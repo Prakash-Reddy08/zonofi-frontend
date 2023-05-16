@@ -136,648 +136,328 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     }
   }, [response]);
 
+  const tableHeader = (headerText: string) => {
+    const renderWidth = () => {
+      switch (headerText) {
+        case 'SKU Code':
+          return '10vw';
+        case 'Status':
+          return '10vw';
+        case 'Product Title':
+          return '16vw';
+        case 'PTS':
+          return '11vw';
+        case 'Tax Category':
+          return '12vw';
+        case 'Category':
+          return '12vw';
+        case 'MOQ':
+          return '12vw';
+        case 'Current Stock':
+          return '10vw';
+        case 'CFA Inventory':
+          return '10vw';
+        case 'Action':
+          return '10vw';
+        case '':
+          return '3vw';
+        default:
+          return '6vw';
+      }
+    };
+    const paddingLeft = headerText === 'SKU Code' ? (editIcon ? 30 : 50) : 0;
+    const sortByList = ['Tax Category', 'PTS', 'Current Stock'];
+    return (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          justifyContent: 'flex-start',
+          width: renderWidth(),
+          paddingLeft,
+        }}
+      >
+        <p
+          style={{
+            fontSize: 14,
+            color: colors.manatee.color,
+            fontFamily: theme.fontConfig.bold.fontFamily,
+          }}
+        >
+          {sortByList.includes(headerText) ? (
+            <>
+              {headerText}
+              <img src={SVGS.SortIcon} style={{ marginLeft: 10 }} />
+            </>
+          ) : (
+            <>{headerText}</>
+          )}
+        </p>
+      </div>
+    );
+  };
   const columns = [
     {
-      id: 'check-box',
-      Header: () => {
-        return (
-          <div
-            style={{
-              borderBottomWidth: 0.1,
-              borderBottomColor: '#292933',
-              justifyContent: 'flex-end',
-              color: '#9295A5',
-              fontSize: 16,
-              width: 20,
-              height: 14,
-              marginLeft: 15,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              textAlign: 'end',
-              alignItems: 'center',
-            }}
-          >
-            <img src={SVGS.CheckBox} />
-          </div>
-        );
-      },
-      accessor: (data: any) => {
-        let list: number[] = [];
-        return (
-          <div
-            style={{
-              alignItems: 'center',
-              width: 20,
-              display: 'flex',
-              flexDirection: 'row',
-              fontSize: 16,
-              marginLeft: 15,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              height: 44,
-              justifyContent: 'flex-end',
-              textAlign: 'start',
-              color: data.color,
-            }}
-            onClick={() => {
-              selectedIds?.includes(data?.id)
-                ? setSelectedIds(selectedIds.filter((x) => x !== data?.id))
-                : setCheckId(data?.id);
-            }}
-          >
-            <img
-              src={
-                selectedIds?.includes(data?.id)
-                  ? SVGS.CheckBoxGreen
-                  : SVGS.CheckBox
-              }
-            />
-          </div>
-        );
-      },
-      alignment: 'flex-start',
-    },
-    {
       id: 'sku-code',
-      Header: () => {
-        return (
-          <div
-            style={{
-              borderBottomWidth: 0.1,
-              borderBottomColor: '#292933',
-              justifyContent: 'flex-start',
-              color: '#9295A5',
-              fontSize: 16,
-              width: '40%',
-              height: 14,
-              // marginLeft: 15,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              textAlign: 'end',
-            }}
-          >
-            SKU Code
-          </div>
-        );
-      },
+      Header: () => tableHeader('SKU Code'),
       accessor: (data: any) => {
         return (
           <div
             style={{
-              alignItems: 'center',
-              width: '40%',
               display: 'flex',
               flexDirection: 'row',
-              fontSize: 16,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              height: 44,
               justifyContent: 'flex-start',
-              textAlign: 'end',
-              color: theme.table.underline,
-              textDecoration: 'underline',
-              marginLeft: 15,
-            }}
-            onClick={() => {
-              setIsOpen(true);
-              setSelectedId(data.id);
+              width: '10vw',
+              paddingLeft: 30,
             }}
           >
-            {data?.sku}
+            {!editIcon && (
+              <img
+                src={
+                  selectedIds?.includes(data?.id)
+                    ? SVGS.CheckBoxGreen
+                    : SVGS.CheckBox
+                }
+                style={{ paddingRight: 20, paddingLeft: 10 }}
+                onClick={() => {
+                  selectedIds?.includes(data?.id)
+                    ? setSelectedIds(selectedIds.filter((x) => x !== data?.id))
+                    : setCheckId(data?.id);
+                }}
+              />
+            )}
+            <p
+              style={{
+                fontSize: 16,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                color: theme.table.underline,
+                textDecoration: 'underline',
+              }}
+              onClick={() => {
+                setIsOpen(true);
+                setSelectedId(data.id);
+              }}
+            >
+              {data?.sku}
+            </p>
           </div>
         );
       },
-      alignment: 'flex-end',
     },
     {
       id: 'status',
-      Header: () => {
-        return (
-          <div
-            style={{
-              borderBottomWidth: 0.1,
-              borderBottomColor: '#292933',
-              justifyContent: 'flex-start',
-              color: '#9295A5',
-              fontSize: 16,
-              width: '40%',
-              height: 14,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              textAlign: 'start',
-            }}
-          >
-            Status
-          </div>
-        );
-      },
+      Header: () => tableHeader('Status'),
       accessor: (data: any) => {
         return (
           <div
             style={{
-              alignItems: 'center',
-              width: '40%',
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              textAlign: 'center',
+              width: '10vw',
             }}
           >
-            <div
+            <p
               style={{
-                color: data?.enable ? '#00C17F' : '#E85B49',
-                backgroundColor: data?.enable ? '#64E6BA1A' : '#E85B491A',
                 fontSize: 10,
-                justifyContent: 'center',
-                alignItems: 'center',
-                padding: 4,
+                color: data?.isActive ? '#00C17F' : '#E85B49',
+                backgroundColor: data?.isActive ? '#64E6BA1A' : '#E85B491A',
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
+                padding: 4,
               }}
             >
               {data?.enable ? 'ACTIVE' : 'INACTIVE'}
-            </div>
+            </p>
           </div>
         );
       },
-      alignment: 'flex-end',
     },
     {
       id: 'product-title',
-      Header: () => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              textAlign: 'start',
-              width: '70%',
-              color: '#9295A5',
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              fontSize: 16,
-            }}
-          >
-            Product Title
-          </div>
-        );
-      },
+      Header: () => tableHeader('Product Title'),
       accessor: (data: any) => {
         return (
           <div
             style={{
-              alignItems: 'center',
               display: 'flex',
-              justifyContent: 'flex-start',
               flexDirection: 'row',
-              fontSize: 16,
-              width: '70%',
-              // width: '100%',
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              textAlign: 'left',
-              color: data.color,
+              justifyContent: 'flex-start',
+              width: '16vw',
             }}
           >
-            {titleTruncate(data?.name ?? '-', 30)}
+            <p
+              style={{
+                fontSize: 16,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              {titleTruncate(data?.name ?? '-', 30)}
+            </p>
           </div>
         );
       },
-      alignment: 'flex-start',
     },
     {
-      id: 'mrp',
-      Header: () => {
+      id: 'pts',
+      Header: () => tableHeader('PTS'),
+      accessor: (data: any) => {
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'center',
-              width: '22%',
-              color: '#9295A5',
-              textAlign: 'end',
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              fontSize: 16,
+              justifyContent: 'flex-start',
+              width: '11vw',
             }}
           >
-            PTS
+            <p
+              style={{
+                fontSize: 16,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              {/* <sup style={{ fontSize: 16 }}>₹</sup> */}
+              {`₹${(data?.price / 100 ?? 0).toFixed(2)}`}
+            </p>
           </div>
         );
       },
-      accessor: (data: any) => {
-        return (
-          <span
-            style={{
-              alignItems: 'center',
-              width: '22%',
-              display: 'flex',
-              justifyContent: 'flex-end',
-              flexDirection: 'row',
-              fontSize: 16,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              textAlign: 'end',
-              color: data.color,
-            }}
-          >
-            <sup style={{ fontSize: 16 }}>₹</sup>
-            {(data?.price / 100 ?? 0).toFixed(2)}
-          </span>
-        );
-      },
-      alignment: 'flex-end',
     },
-    // {
-    //   id: 'division',
-    //   Header: () => {
-    //     return (
-    //       <div
-    //         style={{
-    //           display: 'flex',
-    //           flexDirection: 'row',
-    //           justifyContent: 'center',
-    //           textAlign: 'start',
-    //           width: '40%',
-    //           color: '#9295A5',
-    //           fontFamily: theme.fontConfig.regular.fontFamily,
-    //           fontSize: 16,
-    //         }}
-    //       >
-    //         Division
-    //       </div>
-    //     );
-    //   },
-    //   accessor: (data: any) => {
-    //     return (
-    //       <div
-    //         style={{
-    //           alignItems: 'center',
-    //           width: '70%',
-    //           display: 'flex',
-    //           justifyContent: 'center',
-    //           flexDirection: 'row',
-    //           fontSize: 8,
-    //           fontFamily: theme.fontConfig.regular.fontFamily,
-    //           textAlign: 'center',
-    //           // marginLeft: '12%',
-    //           color: data.color,
-    //           // flexWrap: 'wrap',
-    //         }}
-    //       >
-    //         {data?.division?.map((division: any, index: any) => {
-    //           const colors = [
-    //             { color: '#DBD1F5', bgColor: '#24118A' },
-    //             { color: '#EFFBDA', bgColor: '#7AA049' },
-    //             { color: '#F6DDD4', bgColor: '#893227' },
-    //             { color: '#DEF0FC', bgColor: '#3F6899' },
-    //             { color: '#FDF6D6', bgColor: '#957F39' },
-    //             { color: '#DFFBEF', bgColor: '#5E9A75' },
-    //             { color: '#E3FEFE', bgColor: '#65A49E' },
-    //           ];
-    //           // const background = ['#24118A', '#7AA049', '#893227'];
-    //           return (
-    //             <>
-    //               {index <= 1 ? (
-    //                 <div
-    //                   key={index}
-    //                   style={{
-    //                     height: 20,
-    //                     borderRadius: 4,
-    //                     // border: `1px solid ${colors[index]}`,
-    //                     padding: 4,
-    //                     backgroundColor: `${colors[index].color}`,
-    //                     paddingTop: 4,
-    //                     marginRight: 6,
-    //                     marginTop: 4,
-    //                     paddingBottom: 4,
-    //                     textAlign: 'center',
-    //                     justifyContent: 'center',
-    //                     alignItems: 'center',
-    //                   }}
-    //                 >
-    //                   <span
-    //                     style={{
-    //                       color: `${colors[index].bgColor}`,
-    //                       fontSize: 10,
-    //                       fontFamily: theme.fontConfig.regular.fontFamily,
-    //                       textAlign: 'center',
-    //                       alignSelf: 'center',
-    //                     }}
-    //                   >
-    //                     {titleTruncate(division?.name ?? '-', 18)}
-    //                   </span>
-    //                 </div>
-    //               ) : (
-    //                 <span
-    //                   style={{
-    //                     color: theme.text.primary,
-    //                     fontSize: 16,
-    //                     fontFamily: theme.fontConfig.regular.fontFamily,
-    //                     textAlign: 'center',
-    //                   }}
-    //                 >
-    //                   {`+${data.division.length - 2}`}{' '}
-    //                 </span>
-    //               )}
-    //             </>
-    //           );
-    //         })}
-    //       </div>
-    //     );
-    //   },
-    //   alignment: 'flex-end',
-    // },
     {
       id: 'current-stock',
-      Header: () => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              textAlign: 'start',
-              width: '32%',
-              color: '#9295A5',
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              fontSize: 16,
-            }}
-          >
-            Current Stock
-          </div>
-        );
-      },
+      Header: () => tableHeader('Current Stock'),
       accessor: (data: any) => {
         return (
           <div
             style={{
-              alignItems: 'center',
-              width: '40%',
               display: 'flex',
-              justifyContent: 'flex-start',
               flexDirection: 'row',
-              fontSize: 16,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              textAlign: 'start',
-              // marginLeft: '12%',
-              color: data.color,
+              justifyContent: 'flex-start',
+              width: '10vw',
             }}
           >
-            {'-'}
+            <p
+              style={{
+                fontSize: 16,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              {'-'}
+            </p>
           </div>
         );
       },
-      alignment: 'flex-end',
     },
     {
-      id: 'hsn-code',
-      Header: () => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              textAlign: 'start',
-              width: '32%',
-              color: '#9295A5',
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              fontSize: 16,
-            }}
-          >
-            Tax Category
-          </div>
-        );
-      },
+      id: 'tax-category',
+      Header: () => tableHeader('Tax Category'),
       accessor: (data: any) => {
         return (
           <div
             style={{
-              alignItems: 'center',
-              width: '40%',
               display: 'flex',
-              justifyContent: 'flex-start',
               flexDirection: 'row',
-              fontSize: 16,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              textAlign: 'start',
-              // marginLeft: '12%',
-              color: data.color,
+              justifyContent: 'flex-start',
+              width: '12vw',
             }}
           >
-            {data?.taxCategory?.name}
+            <p
+              style={{
+                fontSize: 16,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              {data?.taxCategory?.name}
+            </p>
           </div>
         );
       },
-      alignment: 'flex-end',
     },
     {
       id: 'cfa-inventory',
-      Header: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              textAlign: 'start',
-              // marginLeft: 2,
-              width: '40%',
-              color: '#9295A5',
-              justifyContent: 'flex-end',
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              fontSize: 16,
-            }}
-          >
-            CFA Inventory
-          </div>
-        );
-      },
+      Header: () => tableHeader('CFA Inventory'),
       accessor: (data: any) => {
         return (
           <div
             style={{
-              alignItems: 'center',
-              width: '40%',
               display: 'flex',
-              textAlign: 'start',
               flexDirection: 'row',
-              fontSize: 16,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              // marginLeft: '17%',
-              justifyContent: 'flex-end',
-              color: data.color,
+              justifyContent: 'flex-start',
+              width: '10vw',
             }}
           >
-            {'-'}
+            <p
+              style={{
+                fontSize: 16,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              {'-'}
+            </p>
           </div>
         );
       },
     },
     {
       id: 'category',
-      Header: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              textAlign: 'start',
-              // marginLeft: 2,
-              width: '40%',
-              color: '#9295A5',
-              justifyContent: 'flex-end',
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              fontSize: 16,
-            }}
-          >
-            Category
-          </div>
-        );
-      },
+      Header: () => tableHeader('Category'),
       accessor: (data: any) => {
         return (
           <div
             style={{
-              alignItems: 'center',
-              width: '40%',
               display: 'flex',
-              textAlign: 'start',
               flexDirection: 'row',
-              fontSize: 16,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              // marginLeft: '17%',
-              justifyContent: 'flex-end',
-              color: data.color,
+              justifyContent: 'flex-start',
+              width: '12vw',
             }}
           >
-            {'-'}
+            <p
+              style={{
+                fontSize: 16,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              {'-'}
+            </p>
           </div>
         );
       },
     },
     {
       id: 'moq',
-      Header: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              textAlign: 'end',
-              // width: 100,
-              width: '55%',
-              color: '#9295A5',
-              justifyContent: 'flex-end',
-              fontSize: 16,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-            }}
-          >
-            MOQ
-          </div>
-        );
-      },
+      Header: () => tableHeader('MOQ'),
       accessor: (data: any) => {
         return (
           <div
             style={{
-              alignItems: 'center',
-              width: '55%',
               display: 'flex',
-              textAlign: 'start',
               flexDirection: 'row',
-              fontSize: 16,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              // marginLeft: '17%',
-              justifyContent: 'flex-end',
-              color: data.color,
+              justifyContent: 'flex-start',
+              width: '12vw',
             }}
           >
-            {'-'}
+            <p
+              style={{
+                fontSize: 16,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              {'-'}
+            </p>
           </div>
         );
       },
     },
-    // {
-    //   id: 'edit',
-    //   Header: () => {
-    //     return (
-    //       // eslint-disable-next-line react/jsx-no-useless-fragment
-    //       <>
-    //         {editIcon && (
-    //           <div
-    //             style={{
-    //               display: 'flex',
-    //               flexDirection: 'row',
-    //               // marginLeft: -60,
-    //               textAlign: 'start',
-    //               width: 60,
-    //               // width: '55%',
-    //               color: '#9295A5',
-    //               justifyContent: 'flex-start',
-    //               fontFamily: theme.fontConfig.regular.fontFamily,
-    //             }}
-    //           ></div>
-    //         )}
-    //       </>
-    //     );
-    //   },
-    //   accessor: (data: any) => {
-    //     return (
-    //       <div
-    //         style={{
-    //           alignItems: 'center',
-    //           // width: '5%',
-    //           display: 'flex',
-    //           textAlign: 'start',
-    //           flexDirection: 'row',
-    //           fontSize: 16,
-    //           fontFamily: theme.fontConfig.regular.fontFamily,
-    //           // marginLeft: '17%',
-    //           justifyContent: 'center',
-    //           color: data.color,
-    //         }}
-    //       >
-    //         {editIcon && (
-    //           <div
-    //             style={{
-    //               marginLeft: '10%',
-    //               textAlign: 'start',
-    //             }}
-    //           >
-    //             <Icon
-    //               type={'feather'}
-    //               name={'edit-2'}
-    //               size={20}
-    //               color={theme.text.primary}
-    //               onPress={() => {
-    //                 setIsOpen(true);
-    //                 setEditableView(true);
-    //                 setSelectedId(data?.id);
-    //                 // setEmptyView(false);
-    //                 // setSelectedId(data?.id);
-    //               }}
-    //             />
-    //           </div>
-    //         )}
-    //       </div>
-    //     );
-    //   },
-    // },
     {
       id: 'addToCart',
-      Header: () => {
-        return (
-          <div
-            style={{
-              alignItems: 'center',
-              width: '40%',
-              display: 'flex',
-              textAlign: 'start',
-              flexDirection: 'row',
-              fontSize: 16,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              marginLeft: '35%',
-              justifyContent: 'flex-start',
-              color: '#9295A5',
-            }}
-          >
-            Action
-          </div>
-        );
-      },
+      Header: () => tableHeader('Action'),
       accessor: (data: any) => {
         const prductInACart =
           orderLines?.find((x: OrderLine) => x?.productVariantId === data.id)
@@ -819,45 +499,25 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         return (
           <div
             style={{
-              alignItems: 'center',
-              // width: '5%',
               display: 'flex',
-              textAlign: 'start',
               flexDirection: 'row',
-              fontSize: 16,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              // marginLeft: '17%',
-              justifyContent: 'center',
-              color: data.color,
+              justifyContent: 'flex-start',
+              width: '10vw',
             }}
           >
             {prductInACart === 0 ? (
-              <div style={{ width: '100%' }}>
+              <div>
                 <TouchableOpacity
                   onPress={async () => {
                     await updateQuantity(data?.id, minOrderQty);
                     changeQuantityToCart(data?.id);
                   }}
                 >
-                  {/* <div
-                    style={{
-                      backgroundColor: theme.table.tag,
-                      borderRadius: 6,
-                      paddingLeft: '20%',
-                      paddingRight: '20%',
-                      paddingTop: 10,
-                      paddingBottom: 10,
-                      marginTop: 10,
-                      marginBottom: 10,
-                      alignItems: 'flex-start',
-                    }}
-                  > */}
                   <div
                     style={{
                       ...fontConfig.default.medium,
                       fontSize: 16,
                       color: theme.table.underline,
-                      textAlign: 'center',
                     }}
                   >
                     Add to Cart
@@ -869,7 +529,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       style={{ marginLeft: 8, marginTop: 1 }}
                     />
                   </div>
-                  {/* </div> */}
                 </TouchableOpacity>
               </div>
             ) : (
@@ -879,13 +538,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   justifyContent: 'center',
                   display: 'flex',
                   alignItems: 'center',
-                  paddingLeft: '15%',
-                  paddingRight: '20%',
-                  // paddingTop: 10,
-                  // paddingBottom: 10,
                   marginTop: 5,
                   marginBottom: 5,
-                  width: '5vw',
                 }}
               >
                 <div
@@ -988,7 +642,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       borderWidth: 2,
                       borderRadius: 8,
                       color: theme.text.primary,
-                      // backgroundColor: colors.eerieBlack.primary,
                       backgroundColor: theme.table.tag,
                       borderStyle: 'solid',
                       textAlign: 'center',
@@ -1037,92 +690,58 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     },
     {
       id: 'options',
-      Header: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              textAlign: 'end',
-              // width: 100,
-              width: '85%',
-              color: '#9295A5',
-              justifyContent: 'flex-end',
-              fontSize: 16,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-            }}
-          ></div>
-        );
-      },
+      Header: () => tableHeader(''),
       accessor: (data: any) => {
         return (
           <div
             style={{
-              alignItems: 'center',
-              width: '85%',
               display: 'flex',
-              textAlign: 'end',
               flexDirection: 'row',
-              fontSize: 16,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              // marginLeft: '17%',
               justifyContent: 'flex-end',
-              color: data.color,
-              borderWidth: 1,
-              borderColor: 'red',
+              width: '3vw',
             }}
           >
-            <div style={{ marginLeft: -20 }}>
-              <Popup
-                trigger={
-                  // <img
-                  //   src={SVGS.infoOutlineIcon}
-                  //   style={{
-                  //     cursor: 'pointer',
-                  //     zIndex: 9999,
-                  //   }}
-                  // />
-                  <View>
-                    <Icon
-                      type={'feather'}
-                      name={'more-vertical'}
-                      color={colors.manatee.color}
-                      size={25}
-                      style={{
-                        zIndex: 9999,
-                      }}
-                    />
-                  </View>
-                }
-                on={['click']}
-                position={['bottom right', 'top right']}
-                closeOnDocumentClick
-                contentStyle={{ zIndex: 1500 }}
-                arrowStyle={{ color: theme.tag }}
+            <Popup
+              trigger={
+                <View>
+                  <Icon
+                    type={'feather'}
+                    name={'more-vertical'}
+                    color={colors.manatee.color}
+                    size={25}
+                  />
+                </View>
+              }
+              on={['click']}
+              position={['bottom right', 'top right']}
+              closeOnDocumentClick
+              contentStyle={{ zIndex: 1500 }}
+              arrowStyle={{ color: theme.tag }}
+            >
+              <div
+                style={{
+                  backgroundColor: theme.tag,
+                  borderRadius: '4px',
+                  borderColor: '#C9CCD6',
+                  padding: '15px',
+                  borderWidth: 1,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
               >
-                <div
+                <p
                   style={{
-                    backgroundColor: theme.tag,
-                    padding: '15px',
-                    borderRadius: '4px',
-                    // borderColor: '#C9CCD6',
+                    fontSize: 16,
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    borderColor: '#C9CCD6',
+                    borderWidth: 1,
                   }}
                 >
-                  <p
-                    style={{
-                      margin: 0,
-                      color: theme.text.primary,
-                      fontSize: '10px',
-                      textTransform: 'uppercase',
-                      letterSpacing: '1px',
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                    }}
-                  >
-                    {data?.enable ? 'Deactivate' : 'Activate'}
-                  </p>
-                </div>
-              </Popup>
-            </div>
+                  {data?.enable ? 'Deactivate' : 'Activate'}
+                </p>
+              </div>
+            </Popup>
           </div>
         );
       },
@@ -1135,9 +754,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           'sku-code',
           'status',
           'product-title',
-          'mrp',
-          // 'division',
-          'hsn-code',
+          'pts',
+          'tax-category',
           'category',
           'moq',
           'options',
@@ -1148,8 +766,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           'check-box',
           'sku-code',
           'product-title',
-          'mrp',
-          // 'division',
+          'pts',
           'current-stock',
           'cfa-inventory',
           'moq',
@@ -1161,10 +778,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     <View
       style={{
         height: '100%',
-        // marginTop: '1%',
-        zIndex: 0,
-        borderBottomLeftRadius: 10,
-        borderBottomRightRadius: 10,
       }}
     >
       <ReactTable

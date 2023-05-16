@@ -119,7 +119,8 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
         style={[
           styles.container,
           {
-            borderColor: theme.filter.divider,
+            // borderColor: theme.filter.divider,
+            borderColor: '#DFE0E0',
           },
         ]}
         onPress={toggleDropdown}

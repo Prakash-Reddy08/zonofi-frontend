@@ -35,7 +35,7 @@ export interface CfaCustomer {
   senderWorkspaceId?: string;
   customerDetails: CustomerDetails;
   workspaceId: null | string;
-  isActive : boolean;
+  isActive: boolean;
   divisions: Divisions[];
   address?: null | string;
   phone: string;
@@ -54,6 +54,8 @@ export interface CfaResponse {
   endRecord: number;
   totalRecords: number;
   cfas: Location[];
+  status: string;
+  statusCode: number;
 }
 
 export interface Location {
@@ -66,6 +68,22 @@ export interface Location {
   PAN: string;
   stateCode: string;
   postalCode: string;
+  numberOfCustomers: number;
+  numberOfDivisions: number;
+  phone: any;
+  isActive: boolean;
+  divisionData: DivisionDaum[];
+}
+export interface DivisionDaum {
+  id: string;
+  name: string;
+  code: string;
+  workspaceId: string;
+  isDefault: boolean;
+  isActive: boolean;
+  createdDate: string;
+  updatedDate: string;
+  headDivisionId: any;
 }
 
 export interface CfaAddress {}

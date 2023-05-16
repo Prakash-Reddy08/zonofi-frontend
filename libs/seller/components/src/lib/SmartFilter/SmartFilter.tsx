@@ -407,7 +407,13 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
           <View style={{ paddingRight: 6 }}>
             <FilterIcon />
           </View>
-          <Text style={[styles.lightText, { color: theme.filter.text }]}>
+          <Text
+            style={{
+              color: theme.filter.text,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 16,
+            }}
+          >
             Filter
           </Text>
         </View>

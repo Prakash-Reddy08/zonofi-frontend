@@ -92,14 +92,14 @@ const CommerceProducts: React.FC = () => {
                 : linkedWorkspace?.principalWorkspaceId
             }
           />
-          {
+          {/* {
             //@ts-ignore
             route?.params?.salesPage && (
               <UploadSalesFloatingNav
                 handleProductsUpload={handleProductsUpload}
               />
             )
-          }
+          } */}
         </View>
       </Suspense>
     </View>

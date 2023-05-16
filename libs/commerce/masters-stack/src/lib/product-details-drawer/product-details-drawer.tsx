@@ -224,7 +224,9 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         <DrawerTab
           focused={focus}
           text="Details"
-          icon={focus ? <img src={SVGS.FileGreen} /> : <img src={SVGS.File} />}
+          icon={
+            focus ? <img src={SVGS.DetailsGreen} /> : <img src={SVGS.Details} />
+          }
         />
       ),
       tabView: (
@@ -239,7 +241,11 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           focused={focus}
           text="Other Info"
           icon={
-            focus ? <img src={SVGS.AtSignGreen} /> : <img src={SVGS.AtSign} />
+            focus ? (
+              <img src={SVGS.OtherInfoGreen} />
+            ) : (
+              <img src={SVGS.OtherInfo} />
+            )
           }
         />
       ),
@@ -290,16 +296,11 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           setProductData(emptyState);
         }}
         direction="right"
-        style={
-          // styles.drawer,
-          {
-            backgroundColor: theme.drawer.background,
-            width: '35%',
-            // backgroundColor: colors.darkGunmetal.color,
-            zIndex: 999999,
-            // paddingHorizontal: '3%',
-          }
-        }
+        style={{
+          backgroundColor: theme.drawer.background,
+          width: '35%',
+          zIndex: 999999,
+        }}
         overlayOpacity={0.9}
       >
         <View style={[styles.flex, { backgroundColor: theme.drawer.header }]}>
@@ -321,48 +322,96 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           )}
           <Divider style={styles.divider} /> */}
           {!enableIcon ? (
-            <View style={styles.productName}>
+            <View
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                paddingHorizontal: '3%',
+              }}
+            >
+              {/* <View style={styles.productName}> */}
               <Text
                 style={[
-                  styles.regular,
+                  // styles.regular,
                   {
                     color: theme.text.primary,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    fontFamily: theme.fontConfig.bold.fontFamily,
+                    fontSize: 22,
                   },
                 ]}
               >
-                {productDetails?.title}
+                {`${productDetails?.sku} - SKU Code`}
               </Text>
+              <Icon
+                type={'antdesign'}
+                name={'closecircle'}
+                color={'#D5DBE8'}
+                size={32}
+              />
+              {/* </View> */}
             </View>
           ) : (
             <>
               {!editableView ? (
-                <View style={styles.productName}>
+                <View
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    padding: '3%',
+                  }}
+                >
+                  {/* <View style={styles.productName}> */}
                   <Text
                     style={[
-                      styles.regular,
+                      // styles.regular,
                       {
                         color: theme.text.primary,
-                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        fontFamily: theme.fontConfig.bold.fontFamily,
+                        fontSize: 22,
                       },
                     ]}
                   >
-                    {productDetails?.title}
+                    {`${productDetails?.sku} - SKU Code`}
                   </Text>
+                  <Icon
+                    type={'antdesign'}
+                    name={'closecircle'}
+                    color={'#D5DBE8'}
+                    size={32}
+                  />
+                  {/* </View> */}
                 </View>
               ) : (
-                <View style={styles.productName}>
+                <View
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    padding: '3%',
+                  }}
+                >
+                  {/* <View style={styles.productName}> */}
                   <Text
                     style={[
-                      styles.regular,
+                      // styles.regular,
                       {
                         color: theme.text.primary,
-                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        fontFamily: theme.fontConfig.bold.fontFamily,
+                        fontSize: 22,
                       },
                     ]}
                   >
-                    {productDetails?.title}
+                    {`${productDetails?.sku} - SKU Code`}
                   </Text>
+                  <Icon
+                    type={'antdesign'}
+                    name={'closecircle'}
+                    color={'#D5DBE8'}
+                    size={32}
+                  />
+                  {/* </View> */}
                 </View>
               )}
             </>
@@ -405,6 +454,8 @@ const styles = StyleSheet.create({
     marginRight: '5%',
     marginBottom: '3%',
     marginTop: '1.5%',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
   regular: {
     fontSize: 20,

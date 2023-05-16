@@ -1,3 +1,5 @@
+export * from './lib/cfa-details/cfa-details';
+export * from './lib/cfa-details-drawer/cfa-details-drawer';
 export * from './lib/cfa-list/cfa-list';
 export * from './lib/product-search-card/product-search-card';
 export * from './lib/product-cfa-list/product-cfa-list';

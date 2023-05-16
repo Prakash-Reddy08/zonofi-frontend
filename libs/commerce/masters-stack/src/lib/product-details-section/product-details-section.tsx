@@ -35,7 +35,8 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
       {divider && (
         <Divider
           style={{
-            backgroundColor: theme.highlight.divider.primary,
+            // backgroundColor: theme.highlight.divider.primary,
+            backgroundColor: '#DFE0E0',
             height: 1,
             marginVertical: 16,
           }}

@@ -1,11 +1,10 @@
 import { LinearGradientCard, Pagination, ThemeContext } from '@zonofi/shared';
 import React, { useState, useEffect, useContext } from 'react';
 import _ from 'lodash';
-import {
-  CfaList,
-  CfaDetailsDrawer,
-  UpdateProps,
-} from '@zonofi/commerce-sales-settings-stack';
+import // CfaList,
+// CfaDetailsDrawer,
+// UpdateProps,
+'@zonofi/commerce-sales-settings-stack';
 import { CustomHeader, FloatingNav } from '@zonofi/commerce-design-system';
 import {
   getPrincipalWorkspaceDetails,
@@ -19,6 +18,11 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import LinearGradient from 'react-native-linear-gradient';
+import {
+  CfaDetailsDrawer,
+  CfaList,
+  UpdateProps,
+} from '@zonofi/commerce-masters-stack';
 
 export const CfaScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
@@ -34,18 +38,19 @@ export const CfaScreen: React.FC = () => {
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
+    setPageNo(1);
   };
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   useEffect(() => {
     fetch({ workspaceId: workspaceId, pageNo: pageNo, pageSize: pageDetails });
-  }, [workspaceId]);
+  }, [workspaceId, pageDetails, pageNo]);
 
   useEffect(() => {
     if (response?.isSuccess) {
       setData(response.data?.cfas);
     }
-  }, [response]);
+  }, [response, pageDetails, pageNo]);
 
   const onOpenDrawer = (obj: UpdateProps) => {
     setOpen(true);
@@ -104,13 +109,22 @@ export const CfaScreen: React.FC = () => {
             lastPage={Math.ceil(response.data?.totalRecords / pageSize)}
           />
         </View> */}
-        <CfaList onOpenDrawer={onOpenDrawer} data={data} />
-        <FloatingNav
+        {/* <CfaList onOpenDrawer={onOpenDrawer} data={data} /> */}
+        {/* <FloatingNav
           onPress={() => {
             onOpenDrawer({id: '', cfaCode: ''});
           }}
-        />
+        /> */}
+        <View style={{ height: '93%' }}>
+          <CfaList onOpenDrawer={onOpenDrawer} data={data} />
+        </View>
       </LinearGradientCard>
+      {/* <CfaDetailsDrawer
+        open={open}
+        cfaCode={cfaCode}
+        onClose={onCloseDrawer}
+        locationId={selectedId}
+      /> */}
       <CfaDetailsDrawer
         open={open}
         cfaCode={cfaCode}

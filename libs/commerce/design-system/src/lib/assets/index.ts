@@ -32,6 +32,11 @@ import UserOutline from './svgs/UserOutline.svg';
 import UserOutlineGreen from './svgs/UserOutlineGreen.svg';
 import ArrowDown from './pngs/arrowDown.png';
 import ArrowUp from './pngs/arrowUp.png';
+import DetailsGreen from './svgs/DetailsGreen.svg';
+import Details from './svgs/Details.svg';
+import OtherInfoGreen from './svgs/OtherInfoGreen.svg';
+import OtherInfo from './svgs/OtherInfo.svg';
+import SortIcon from './svgs/sort.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -66,9 +71,14 @@ export const SVGS = {
   UserOutline: UserOutline,
   UserOutlineGreen: UserOutlineGreen,
   SearchIconGrey: SearchIconGrey,
+  DetailsGreen: DetailsGreen,
+  Details: Details,
+  OtherInfoGreen: OtherInfoGreen,
+  OtherInfo: OtherInfo,
+  SortIcon: SortIcon,
 };
 
 export const PNGS = {
   ArrowDown: ArrowDown,
   ArrowUp: ArrowUp,
-}
+};
