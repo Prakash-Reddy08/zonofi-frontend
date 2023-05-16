@@ -37,7 +37,6 @@ export const CommunicationWebAppScreen: React.FC = () => {
 
   useEffect(() => {
     if (channelsNav === 'ordersList') {
-      // @ts-ignore
       navigation.navigate('principal', { screen: 'orders' });
     } else if (channelsNav === 'claimsList') {
       // @ts-ignore
@@ -88,6 +87,25 @@ export const CommunicationWebAppScreen: React.FC = () => {
                   workspaceObject={workspace}
                 />
               </View>
+            <CommunicationWebApp workspaceId={workspace.id} tokens={tokens} />
+          </View>
+          {showTimeLine && (
+            <View
+              style={{
+                width: '33%',
+                height: '100%',
+                marginHorizontal: '1%',
+                position: 'absolute',
+                right: '0.5%',
+              }}
+            >
+              <TimeLine
+                getEvents={getTimelineEvents}
+                workSpaceId={workspace.id}
+                events={events}
+                workspaceObject={workspace}
+              />
+            </View>
           )}
         </View>
       </Suspense>

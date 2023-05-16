@@ -7,7 +7,6 @@ import {
   store,
   updateCurrentOrderId,
   updatePrincipalWorkspaceDetails,
-  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';
@@ -25,6 +24,10 @@ const App = ({
   principalWorkspaceId,
   orderId = '',
 }) => {
+  React.useEffect(() => {
+    dispatch(updateCurrentOrderId(orderId));
+  }, [orderId]);
+
   React.useEffect(() => {
     if (token) {
       dispatch(addToken(token));
