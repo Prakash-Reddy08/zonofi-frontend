@@ -13,7 +13,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useRoute } from '@react-navigation/native';
 import { PersistGate } from 'redux-persist/integration/react';
-import { AppNavigator } from './navigation';
+
 import { fonts } from '../fonts';
 import { SafeAreaView } from 'react-native';
 import { OrderCartModal } from '@zonofi/commerce-order-stack';
@@ -67,7 +67,7 @@ const App = ({
       <style type="text/css">{fonts}</style>
       <Provider store={store}>
         <PersistGate loading={null} persistor={persistor}>
-          <AppNavigator />
+          {/* <AppNavigator /> */}
           <OrderCartModal />
         </PersistGate>
       </Provider>

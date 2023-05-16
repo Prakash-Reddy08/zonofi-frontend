@@ -44,7 +44,7 @@ const PrincipalSelectionScreen = () => {
       routes: [{ name: 'Principal' }],
     });
     //@ts-ignore
-    navigation.navigate('ledger', params);
+    navigation.navigate('commerce', params);
   };
 
   React.useEffect(() => {

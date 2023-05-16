@@ -23,7 +23,6 @@ const CommerceSalesNavigator = React.lazy(
   async () => await import('commerce-web-app/SalesNavigator')
 );
 
-
 const InovicesStack = createStackNavigator();
 const Sales = createStackNavigator();
 
@@ -36,42 +35,51 @@ const CustomerStackScreen = () => {
         title: 'Customers',
       }}
     >
-      <InovicesStack.Screen name="list"  options={{
+      <InovicesStack.Screen
+        name="list"
+        options={{
           header: () => <SalesHeader />,
-        }}  component={CustomersScreen} />
-      <InovicesStack.Screen name="profile" 
+        }}
+        component={CustomersScreen}
+      />
+      <InovicesStack.Screen
+        name="profile"
         options={{
           headerShown: false,
-        }} 
-        component={CustomerProfileLayout} />
-      <InovicesStack.Screen name="ledger" 
+        }}
+        component={CustomerProfileLayout}
+      />
+      <InovicesStack.Screen
+        name="ledger"
         options={{
           headerShown: false,
-        }}  
-        component={CustomerLedgerLayout} />
-      <InovicesStack.Screen 
-        name="invoice" 
+        }}
+        component={CustomerLedgerLayout}
+      />
+      <InovicesStack.Screen
+        name="invoice"
         options={{
           headerShown: false,
-        }} 
-       component={CustomerInvoiceLayout} />
+        }}
+        component={CustomerInvoiceLayout}
+      />
       <InovicesStack.Screen
         name="transaction"
         options={{
           headerShown: false,
-        }} 
+        }}
         component={CustomerTransactionLayout}
       />
       <InovicesStack.Screen
         name="accountDetails"
         options={{
           headerShown: false,
-        }} 
+        }}
         component={CustomerAccountLayout}
       />
     </InovicesStack.Navigator>
   );
-}
+};
 
 const SalesNavigator = () => {
   const channels = useAppSelector(getAllChannels);
@@ -79,11 +87,11 @@ const SalesNavigator = () => {
   return (
     <Sales.Navigator
       screenOptions={{
-        title: 'Sales'
+        title: 'Sales',
       }}
     >
       <Sales.Screen
-        name="c"
+        name="commerce"
         component={CommerceSalesNavigator}
         initialParams={{
           salesPage: true,
@@ -189,7 +197,6 @@ const SalesNavigator = () => {
         initialParams={{ salesPage: true }}
         options={{ headerShown: false }}
       /> */}
-    
     </Sales.Navigator>
   );
 };
