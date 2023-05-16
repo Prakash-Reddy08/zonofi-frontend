@@ -121,6 +121,10 @@ export interface Theme {
     primary: string;
     secondary: string;
   };
+  // highlightText: {
+  //   primary: string;
+  //   secondary: string;
+  // };
   dropDown: {
     background: string;
     primary: string;

@@ -1,8 +1,9 @@
 import React, { useContext, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { CustomersData, CustomerFilters } from '@zonofi/seller-components';
-import { View, Text } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
+import Icon from 'react-native-easy-icon';
 import {
   AppliedSmartFilterView,
   SmartFilter,
@@ -139,23 +140,42 @@ const Customers: React.FC<CustomersScreenProps> = () => {
             fontFamily: theme.fontConfig.bold.fontFamily,
             fontSize: 24,
             color: theme.text.primary,
+            marginLeft: 4,
           }}
         >
           Customers
         </Text>
-        <View style={{ flexDirection: 'row' }}>
-          <SmartFilter
-            listInputItemOptions={[
-              ListInputItemOptions.customers,
-              ListInputItemOptions.routes,
-              ListInputItemOptions.divisions,
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View
+            style={[
+              styles.icon,
+              {
+                backgroundColor: theme.filter.header,
+              },
             ]}
-            stringInputItemOptions={[
-              StringInputItemOptions.customerCode,
-              StringInputItemOptions.mobileNumber,
-            ]}
-            salesPage={true}
-          />
+          >
+            <Icon
+              name={'search'}
+              type={'font-awesome'}
+              size={16}
+              color={theme.filter.text}
+              onPress={() => {}}
+            />
+          </View>
+          <View style={{ marginRight: 10 }}>
+            <SmartFilter
+              listInputItemOptions={[
+                ListInputItemOptions.customers,
+                ListInputItemOptions.routes,
+                ListInputItemOptions.divisions,
+              ]}
+              stringInputItemOptions={[
+                StringInputItemOptions.customerCode,
+                StringInputItemOptions.mobileNumber,
+              ]}
+              salesPage={true}
+            />
+          </View>
           <Pagination
             startRecord={startRecord}
             endRecord={endRecord}
@@ -220,5 +240,15 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     </LinearGradient>
   );
 };
+
+const styles = StyleSheet.create({
+  icon: {
+    paddingVertical: 13,
+    borderRadius: 6,
+    marginVertical: 10,
+    paddingHorizontal: 15,
+    marginRight: 10,
+  },
+});
 
 export const CustomersScreen = Customers;

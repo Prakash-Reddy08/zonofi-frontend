@@ -46,92 +46,11 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     fetchCustomerPartyAccount(payloadObj);
   };
   const imageChar = (name) => {
-    return name.replace(/[^a-zA-Z]/g, '').substring(0, 1);
+    return name.replace(/[^a-zA-Z]/g, '').substring(0, 2);
   };
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
-  const editCustomer = (event, id) => {
-    event.stopPropagation();
-    linkTo(`/admin/invites/addcustomers?id=${id}&from=zonomoney`);
-  };
-
-  const viewProfile = (event, id) => {
-    event.stopPropagation();
-    getCustomer(id);
-    linkTo('/admin/sales/customers/profile');
-  };
-
-  const renderGroups = (customerGroups) => {
-    if (customerGroups.length) {
-      return (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            padding: '15px 10px',
-            flexDirection: 'row',
-            width: '100%',
-            flex: 'wrap',
-          }}
-        >
-          {customerGroups?.map((group, index) => {
-            const colors = ['#6C46A8', '#86D1FA', '#64E6BA', '#FD6159'];
-            return (
-              <div
-                key={index}
-                style={{
-                  height: 20,
-                  borderRadius: 4,
-                  border: `1px solid ${colors[index]}`,
-                  padding: 4,
-                  backgroundColor: theme.table.tag,
-                  paddingTop: 4,
-                  marginRight: 6,
-                  marginTop: 4,
-                }}
-              >
-                <span
-                  style={{
-                    color: theme.text.primary,
-                    fontSize: 10,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                    textAlign: 'center',
-                  }}
-                >
-                  {group?.name}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      );
-    } else {
-      return (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            padding: '15px 10px',
-            flexDirection: 'row',
-            flexWrap: 'wrap',
-            width: '100%',
-          }}
-        >
-          <span
-            style={{
-              color: theme.text.primary,
-              fontSize: 10,
-              textAlign: 'center',
-            }}
-          >
-            -
-          </span>
-        </div>
-      );
-    }
-  };
 
   const renderPopOver = (item) => {
     return (
@@ -226,13 +145,47 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const getStatus = (status) => {
     switch (status) {
       case 'P':
-        return 'Request Pending';
+        return 'Invited';
       case 'N':
-        return 'Request Not Sent';
+        return 'Not Invited';
+      case 'A':
+        return 'Accepted';
       default:
         return '';
     }
   };
+
+  const renderContext = (color, status, icon) => (
+    <div style={{flexDirection: 'row', alignItems: 'center'}}>
+      <span
+        style={{
+          fontSize: 12,
+          fontFamily: theme.fontConfig.regular.fontFamily,
+          color: color,
+          marginRight: 5,
+        }}
+      >
+        {status}
+      </span>
+      {icon?.length > 0 && (
+        <Icon type={icon[0]} name={icon[1]} size={10} color={color} />
+      )}
+    </div>
+  );
+  const renderStatus = (value) => {
+    const status = getStatus(value);
+    switch (value) {
+      case 'P':
+        return renderContext('#F39C26' , status,  ['entypo', 'back-in-time']);
+      case 'N':
+        return renderContext(theme.text.primary, status, []);
+      case 'A':
+        return renderContext('#4F9E52', status, ['antdesign', 'checkcircle']);
+      default:
+        return '';
+    }
+  };
+
   const columns = [
     {
       id: 'companyName',
@@ -274,7 +227,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
       }) => {
         const profilePic = data.profilePic ?? '';
         const companyName = data.companyName ?? 'Unknown';
-        const status = getStatus(data.status);
+
         return (
           <div
             style={{
@@ -290,8 +243,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             <span style={{ textDecoration: 'none' }}>
               <CustomAvatar
                 style={{
-                  width: 48,
-                  height: 48,
+                  width: 38,
+                  height: 38,
                   borderRadius: 24,
                   marginLeft: 10,
                   marginRight: 15,
@@ -313,11 +266,10 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             >
               <span
                 style={{
-                  textDecoration: 'none',
+                  textDecoration: 'underline',
                   fontFamily: theme.fontConfig.regular.fontFamily,
-                  fontWeight: 600,
                   fontSize: 16,
-                  color: theme.text.primary,
+                  color: theme.text.secondary,
                   width: '15rem',
                   maxWidth: '85%',
                   overflow: 'hidden',
@@ -327,7 +279,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               >
                 {companyName}
               </span>
-              {['P', 'N'].includes(data?.status) && (
+              {['P', 'N', 'A'].includes(data?.status) && (
                 <div
                   style={{
                     display: 'flex',
@@ -336,26 +288,62 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                     marginTop: 4,
                   }}
                 >
-                  {/* <img src={SVGS.UserAddIcon} alt="user+" /> */}
-                  <Icon
-                    type={'feather'}
-                    name={'user-plus'}
-                    size={12}
-                    color={theme.text.primary}
-                  />
-                  <span
-                    style={{
-                      fontSize: 12,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                      color: theme.text.primary,
-                      marginLeft: 5,
-                    }}
-                  >
-                    {status}
-                  </span>
+                  {renderStatus(data.status)}
                 </div>
               )}
             </div>
+          </div>
+        );
+      },
+    },
+    {
+      id: 'status',
+      Header: () => {
+        return (
+          <div
+            style={{
+              height: 30,
+              borderBottomWidth: 2,
+              borderBottomColor: '#292933',
+              width: '6rem',
+              justifyContent: 'center',
+            }}
+          >
+            <span
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontWeight: 500,
+                fontSize: 12,
+                color: '#9295a5',
+              }}
+            >
+              Status
+            </span>
+          </div>
+        );
+      },
+      accessor: (data) => {
+        return (
+          <div
+            style={{
+              width: '6rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginLeft: -25,
+            }}
+          >
+            <span
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 14,
+                fontWeight: 500,
+                color: theme.text.primary,
+                textAlign: 'center',
+              }}
+            >
+              {data?.statusCode ?? '-'}
+            </span>
           </div>
         );
       },
@@ -395,6 +383,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              marginLeft: -30,
             }}
           >
             {customerCode.length < 13 ? (
@@ -494,6 +483,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              marginLeft: 1,
             }}
           >
             <span
@@ -503,7 +493,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 fontWeight: 500,
                 color: theme.text.primary,
                 textAlign: 'center',
-                marginLeft: 23,
               }}
             >
               {mobileNumber}
@@ -513,16 +502,66 @@ export const CustomersData: React.FC<CustomerListProps> = ({
       },
     },
     {
-      id: 'routeGroups',
+      id: 'noOfDivisions',
       Header: () => {
         return (
           <div
             style={{
-              height: 30,
-              borderBottomWidth: 0.1,
-              borderBottomColor: '#292933',
+              width: '6rem',
               display: 'flex',
-              width: '13rem',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <span
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 12,
+                fontWeight: 500,
+                color: '#9295a5',
+              }}
+            >
+              No. of Divisions
+            </span>
+          </div>
+        );
+      },
+      accessor: (data) => {
+        return (
+          <div
+          style={{
+            width: '6rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginLeft: -25,
+          }}
+        >
+          <span
+            style={{
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 14,
+              fontWeight: 500,
+              color: theme.text.primary,
+              textAlign: 'center',
+            }}
+          >
+            {data?.noOfDivisions ?? 0}
+          </span>
+        </div>
+        );
+      },
+    },
+    {
+      id: 'gstNumber',
+      Header: () => {
+        return (
+          <div
+            style={{
+              width: '6rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
           >
             <span
@@ -534,17 +573,85 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 paddingLeft: '10px',
               }}
             >
-              routeGroups
+              GST Number
             </span>
           </div>
         );
       },
-      accessor: (data: { customerGroups: any }) => {
-        const routeGroups = data?.customerGroups ?? [];
+      accessor: (data) => {
         return (
-          <div style={{ width: '13rem', marginLeft: 25 }}>
-            {renderGroups(routeGroups)}
+          <div
+          style={{
+            width: '6rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginLeft: 45,
+          }}
+        >
+          <span
+            style={{
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 14,
+              fontWeight: 500,
+              color: theme.text.primary,
+              textAlign: 'center',
+            }}
+          >
+            {data?.wgstin ?? '-'}
+          </span>
+        </div>
+        );
+      },
+    },
+    {
+      id: 'groups',
+      Header: () => {
+        return (
+          <div
+            style={{
+              width: '8rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <span
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 12,
+                fontWeight: 500,
+                color: '#9295a5',
+              }}
+            >
+              Groups
+            </span>
           </div>
+        );
+      },
+      accessor: (data) => {
+        return (
+          <div
+          style={{
+            width: '6rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginLeft: 26,
+          }}
+        >
+          <span
+            style={{
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 14,
+              fontWeight: 500,
+              color: theme.text.primary,
+              textAlign: 'center',
+            }}
+          >
+            {data?.groups ?? '-'}
+          </span>
+        </div>
         );
       },
     },
@@ -559,6 +666,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               borderBottomColor: '#292933',
               justifyContent: 'center',
               width: '5rem',
+              marginLeft: 30,
             }}
           ></div>
         );
@@ -575,18 +683,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               flexDirection: 'row',
             }}
           >
-            <TouchableOpacity
-              style={{ marginRight: '15%' }}
-              onPress={(event) => editCustomer(event, data?.id)}
-            >
-              <img src={SVGS.CreateIcon} alt="create!" />
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={{ marginRight: '15%' }}
-              onPress={(event) => viewProfile(event, data?.id)}
-            >
-              <img src={SVGS.User} alt="user" />
-            </TouchableOpacity>
             {renderPopOver(data)}
           </div>
         );

@@ -14,6 +14,7 @@ const appTheme: AppTheme = {
       primary: colors.white.color,
       secondary: colors.white.color,
     },
+    
     dropDown: {
       background: colors.gunMetal.teritiary,
       primary: colors.arsenic.color,
@@ -54,6 +55,7 @@ const appTheme: AppTheme = {
         primary: colors.onyx.primary,
       },
     },
+
     datepicker: {
       text: colors.manatee.color,
       background: colors.onyx.color,
