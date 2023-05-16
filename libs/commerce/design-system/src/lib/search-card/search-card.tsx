@@ -1,4 +1,9 @@
-import { View, StyleSheet, TouchableWithoutFeedback } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  TouchableWithoutFeedback,
+  Pressable,
+} from 'react-native';
 import React, { useContext, useState } from 'react';
 import {
   widthPercentageToDP as wp,
@@ -34,22 +39,19 @@ export const SearchCard: React.FC<SearchCardProps> = ({
 
   return (
     <>
-      {/* <TouchableWithoutFeedback
-        onPressIn={handlePressIn}
-        onPressOut={handlePressOut}
-      > */}
-      <View
-        style={[
-          styles.container,
-          {
-            // backgroundColor: isHovered ? 'blue' : 'white',
-          },
-        ]}
-      >
-        <View style={styles.left}>{left}</View>
-        <View style={styles.right}>{right}</View>
-      </View>
-      {/* </TouchableWithoutFeedback> */}
+      <div onMouseEnter={handlePressIn} onMouseLeave={handlePressOut}>
+        <View
+          style={[
+            styles.container,
+            {
+              backgroundColor: isHovered ? '#53799F0D' : 'white',
+            },
+          ]}
+        >
+          <View style={styles.left}>{left}</View>
+          <View style={styles.right}>{right}</View>
+        </View>
+      </div>
       {enableDivider && (
         <Divider
           style={{
