@@ -1,5 +1,5 @@
-import { Strings, colors } from '@zonofi/shared';
-import React, { useEffect, useState } from 'react';
+import { Strings, ThemeContext, colors } from '@zonofi/shared';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   Text,
   Modal,
@@ -19,6 +19,9 @@ import { useNavigation } from '@react-navigation/native';
 import StepIndicatorComponent from '../OrderStatusSteps/StepIndicatorComponent';
 
 const DistributorDashboard = ({}) => {
+  const currentTheme = useContext(ThemeContext);
+
+  const { theme } = currentTheme;
   const navigation = useNavigation();
   const data = [
     {
@@ -59,14 +62,18 @@ const DistributorDashboard = ({}) => {
     });
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
+      <View style={[{ backgroundColor: theme.drawer.tab }, styles.header]}>
         <View style={styles.textView}>
-          <Text style={styles.textBold}>{Strings.PLACE_ORDER}</Text>
-          <Text style={styles.text}>{Strings.FIRST_ORDER_TEXT}</Text>
+          <Text style={[styles.textBold, { color: theme.text.primary }]}>
+            {Strings.PLACE_ORDER}
+          </Text>
+          <Text style={[styles.text, , { color: theme.text.primary }]}>
+            {Strings.FIRST_ORDER_TEXT}
+          </Text>
         </View>
       </View>
       <View style={styles.orderSteps}>
-        <View style={{ width: '65%' }}>
+        <View style={[{ backgroundColor: theme.drawer.tab }, { width: '65%' }]}>
           <StepIndicatorComponent />
         </View>
         <View style={{ paddingLeft: '15%' }}>
@@ -78,9 +85,9 @@ const DistributorDashboard = ({}) => {
           style={{
             fontWeight: 'bold',
             fontSize: 18,
-            fontFamily: 'Fira Sans, SemiBold',
+            fontFamily: theme.fontConfig.semiBold.fontFamily,
             paddingTop: 15,
-            color: 'white',
+            color: theme.text.primary,
           }}
         >
           {' '}
@@ -102,9 +109,8 @@ const DistributorDashboard = ({}) => {
                     <Text
                       style={{
                         fontSize: 14,
-                        fontFamily: 'Fira Sans, SemiBold',
-                        color: '#FFFFFF',
-                        fontWeight: 'bold',
+                        fontFamily: theme.fontConfig.bold.fontFamily,
+                        color: theme.text.primary,
                       }}
                     >
                       {item.item.imageTag}
@@ -137,7 +143,6 @@ const styles = StyleSheet.create({
     paddingTop: '1.5%',
     marginBottom: '0.5%',
     paddingBottom: '1.5%',
-    backgroundColor: '#292933',
   },
   textView: {
     display: 'flex',
@@ -146,14 +151,14 @@ const styles = StyleSheet.create({
   textBold: {
     fontSize: 14,
     fontFamily: 'Fira Sans, SemiBold',
-    color: '#FFFFFF',
+    // color: '#FFFFFF',
     fontWeight: 'bold',
     textAlignVertical: 'center',
   },
   text: {
     fontSize: 12,
     fontFamily: 'Fira Sans, SemiBold',
-    color: '#FFFFFF',
+    // color: '#FFFFFF',
   },
   quickLinks: {
     display: 'flex',
@@ -168,7 +173,7 @@ const styles = StyleSheet.create({
     paddingTop: '1.5%',
     marginBottom: '0.5%',
     paddingBottom: '1.5%',
-    backgroundColor: '#292933',
+    // backgroundColor: '#292933',
     flexDirection: 'row',
   },
 });
