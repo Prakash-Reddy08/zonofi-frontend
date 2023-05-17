@@ -507,7 +507,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                     }
                   }}
                 >
-                  <Text style={styles.errorMsg}>Add New Customer</Text>
+                  <Text style={styles.text4}>Add New Customer</Text>
                 </TouchableOpacity>
                 <Button
                   text="Add Customers"
@@ -695,6 +695,11 @@ const styles = StyleSheet.create({
     ...fontConfig.default.semiBold,
     textAlign: 'center',
     margin: 'auto',
+  },
+  text4: {
+    color: '#6BBE4D',
+    fontSize: 14,
+    ...fontConfig.default.semiBold,
   },
   errorMsg: {
     textAlign: 'center',
