@@ -40,17 +40,24 @@ export interface Product {
   enabled: boolean;
   id: number;
   productVariants: ProductVariants[];
+  productAsset?: ProductAsset;
+  source?: string;
+  preview?: string;
 }
 
+export interface ProductAsset {}
 export interface ProductSKUsRequest {
   skuCodes?: string[];
   productVariantIds?: number[];
   includeDivisions?: boolean;
+  includeCFAs?: boolean;
+  includeCollections?: boolean;
 }
 
 export interface ProductVariants {
   facets: any[];
   taxCategory: ProductsTaxCategory;
+  enabled?: boolean;
   price: number;
   sku: string;
   sortOrder: number;
@@ -66,8 +73,8 @@ export interface ProductVariants {
   shortName: string;
   shortDescription: null;
   productVariantId: string;
-  ean: null;
-  erpId: null;
+  ean: string;
+  erpId: any;
   saleUOM: string;
   hsnCode: null | string;
   baseUom: null;
@@ -80,13 +87,18 @@ export interface ProductVariants {
   grossWeight: number;
   netWeight: number;
   volume: number;
+  ZINS?: boolean;
   division?: Divisions[];
+  MRP?: number;
+  cfa?: Cfa[];
+  collections?: string[];
 }
 
 export interface ProductsTaxCategory {
   createdAt: string;
   updatedAt: string;
   name: string;
+  code?: string;
   isDefault: boolean;
   id: number;
 }
@@ -96,12 +108,18 @@ export interface ProductsRequestBody {
   searchKey?: string;
   // facetFilter?: FacetFilter[];
   includeDivisions?: boolean;
+  includeCFAs?: boolean;
+  includeCollections?: boolean;
   // divisionIdFilter?: string[];
   divisionOperator?: boolean;
   divisionIds?: string[];
   facetValueIds?: string[];
   facetValueOperator?: boolean;
   collectionId?: string;
+  skuCode?: string;
+  statusFilter?: string;
+  sortDirection?: string;
+  sortBy?: string;
 }
 
 export interface ProductsRequestParams {
@@ -291,6 +309,11 @@ export interface ProductDetailsInputData {
   taxCategory: number;
   facets?: Facets[];
   taxCategoryName: string | undefined;
+  ZINS?: boolean;
+  division?: Divisions[];
+  MRP?: number;
+  cfa?: Cfa[];
+  collections?: string[];
 }
 
 export interface facetDataObj {
@@ -352,4 +375,36 @@ export interface Input {
   facetValueIds: any[];
   skip: number;
   take: string;
+}
+
+export interface Cfa {
+  id: string;
+  fulfillmentLocationCode: string;
+  physicalAddress: PhysicalAddressDetails;
+  supplierName: string;
+  fulfillmentAddress: string;
+  GSTNumber: string;
+  businessPan: string;
+  postalCode: string;
+  isActive: boolean;
+  createdDate: string;
+  updatedDate: string;
+  workspaceId: string;
+  stateId: string;
+  cityId: any;
+  country: string;
+  phone: any;
+  state: CfaState;
+}
+
+export interface PhysicalAddressDetails {}
+
+export interface CfaState {
+  id: string;
+  name: string;
+  stateCode: string;
+  isoCode: any;
+  gstStatecode: string;
+  createdDate: string;
+  updatedDate: string;
 }

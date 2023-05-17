@@ -79,15 +79,15 @@ export const LedgerScreen: React.FC = () => {
     if (
       customersResponse.isSuccess &&
       customersResponse.data &&
-      customersResponse.data.records
+      customersResponse.data.customers
     ) {
-      setSelectedCustomer(customersResponse.data.records[0]);
+      setSelectedCustomer(customersResponse.data.customers[0]);
     }
   }, [customersResponse]);
 
   const onSelectCustomer = (id: string) => {
     setSelectedCustomer(
-      customersResponse.data?.records?.find((x) => x.id === id)
+      customersResponse.data?.customers?.find((x) => x.id === id)
     );
     setOpenModal(false);
   };
@@ -144,12 +144,11 @@ export const LedgerScreen: React.FC = () => {
       >
         {customersResponse.isFetching ? (
           <LoadingSpinner size={'large'} />
-        ) : _.isEmpty(customersResponse.data?.records) &&
+        ) : _.isEmpty(customersResponse.data?.customers) &&
           _.isEmpty(principalWorkspaceDetails?.customerId) ? (
           <LedgerEmptyElement setOpenModal={setOpenModal} />
         ) : (
           <>
-            {/* <View style={{ margin: 10 }}> */}
             <LedgerHeader
               setOpenModal={setOpenModal}
               selectedCustomer={selectedCustomer}
@@ -165,7 +164,6 @@ export const LedgerScreen: React.FC = () => {
               setPageNo={setPageNo}
               summaryData={summaryData}
             />
-            {/* </View> */}
             {response.isLoading ? (
               <LoadingSpinner size={'large'} />
             ) : (
@@ -182,7 +180,7 @@ export const LedgerScreen: React.FC = () => {
         <SearchCustomerModal
           openModal={openModal}
           onClose={() => setOpenModal(false)}
-          customerList={customersResponse.data?.records}
+          customerList={customersResponse.data?.customers}
           onSelectCustomer={onSelectCustomer}
           searchKey={searchKey}
           setSearchKey={setSearchKey}

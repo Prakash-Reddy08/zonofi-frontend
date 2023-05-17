@@ -38,19 +38,12 @@ export const CommunicationWebAppScreen: React.FC = () => {
   useEffect(() => {
     if (channelsNav === 'ordersList') {
       // @ts-ignore
-      navigation.navigate('principal', { screen: 'orders' });
+      navigation.navigate('principal', { screen: 'order' });
     } else if (channelsNav === 'claimsList') {
       // @ts-ignore
       navigation.navigate('principal', { screen: 'claims' });
-    } else if (channelsNav.includes('order')) {
-      const orderId = channelsNav.split('-')[1];
-      // @ts-ignore
-      navigation.navigate('principal', {
-        screen: 'orders',
-        params: { orderId: orderId },
-      });
     }
-    setShowTimeLine(channelsNav !== 'claim');
+    setShowTimeLine(channelsNav !== 'claim' && channelsNav !== 'order');
   }, [channelsNav]);
 
   return (

@@ -8,6 +8,7 @@ import {
   StyleSheet,
   FlatList,
   Modal,
+  TextInput as Input,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Divider, TextInput } from 'react-native-paper';
@@ -28,7 +29,7 @@ export interface SelectDropDownProps {
   optionList: DropDownOptions[];
   multiSelect?: boolean;
   disabled?: boolean;
-  initialValue?: DropDownOptions[];
+  initialValue?: DropDownOptions[] | null;
   color?: string;
   enableSearch?: boolean;
   maxLimit?: number;
@@ -52,14 +53,16 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   const [value, setValue] = useState<DropDownOptions[]>([]);
   const [selectedItem, setSelectedItem] = useState<string[]>([]);
   const [options, setOptions] = useState(optionList);
-  // const [searchKey, setSearckKey] = useState('');
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [searchKey, setSearchKey] = useState('');
+
   useEffect(() => {
     if (initialValue) {
+      console.log(initialValue, 'initialValue');
       setValue(initialValue);
       setSelectedItem(initialValue.map((x) => x?.id));
-      // setSearckKey('');
+      setSearchKey('');
       setOptions(optionList);
     }
   }, [initialValue]);
@@ -81,7 +84,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
           px: number,
           py: number
         ) => {
-          setDropdown({ top: py + h, left: px, width: w });
+          setDropdown({ top: py + h - 40, left: px, width: w });
         }
       );
     }
@@ -98,6 +101,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
     } else {
       setSelectedItem([id]);
     }
+    setSearchKey('');
     if (onSelect) {
       onSelect(id);
     }
@@ -108,27 +112,29 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
     setValue(options.filter((x) => selectedItem.includes(x.id)));
   }, [selectedItem]);
 
-  // useEffect(() => {
-  //   if (searchKey.length > 2) {
-  //     let temp: DropDownOptions[];
-  //     temp = optionList.filter((x) =>
-  //       x.mainText.toLowerCase().includes(searchKey.toLowerCase())
-  //     );
-  //     temp.length === 0 ? setOptions(optionList) : setOptions(temp);
-  //   } else setOptions(optionList);
-  // }, [searchKey]);
+  useEffect(() => {
+    if (searchKey.length > 2) {
+      const searchOptionList: DropDownOptions[] = optionList.filter((x) =>
+        x.mainText.toLowerCase().includes(searchKey.toLowerCase())
+      );
+      searchOptionList.length === 0
+        ? setOptions(optionList)
+        : setOptions(searchOptionList);
+    } else setOptions(optionList);
+  }, [searchKey]);
 
   const backGrounds = [
-    colors.pastelRed.color,
-    colors.chineseGold.color,
-    colors.middleBlue.color,
-    colors.acidGreen.color,
-    colors.titaniumYellow.color,
-    colors.munsellGreen.color,
-    colors.vividOrchid.color,
-    colors.blue.color,
-    colors.byzontine.color,
-    colors.uclaBlue.color,
+    colors.colorVarient.varientA,
+    colors.colorVarient.varientC,
+    colors.colorVarient.varientD,
+    colors.colorVarient.varientE,
+    colors.colorVarient.varientF,
+    colors.colorVarient.varientG,
+    colors.colorVarient.varientH,
+    colors.colorVarient.varientI,
+    colors.colorVarient.varientJ,
+    colors.colorVarient.varientK,
+    colors.colorVarient.varientB,
   ];
 
   const getTag = (item: DropDownOptions) => {
@@ -164,20 +170,20 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
       </View>
     );
   };
-
+  const top = enableSearch ? 30 : 0;
   const renderDropdown = () => (
     <View
       style={[
         styles.list,
         {
           backgroundColor: theme.linearGradient.primary,
-          top: dropdown.top,
+          top: dropdown.top - top,
           left: dropdown.left,
           width: dropdown.width,
         },
       ]}
     >
-      {/* {enableSearch ? (
+      {enableSearch ? (
         <View
           style={{
             // borderColor: colors.onyx.color,
@@ -186,9 +192,14 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
             marginVertical: hp(0.5),
             flexDirection: 'row',
             alignItems: 'center',
-            justifyContent: 'space-between',
           }}
         >
+          <Icon
+            type="evilicon"
+            name="search"
+            size={20}
+            color={colors.white.color}
+          />
           <TextInput
             label={
               <Text style={styles.regularText14Grey}>{`Search ${title}`}</Text>
@@ -205,22 +216,22 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
               },
             }}
             value={searchKey}
-            style={{ width: '80%' }}
-            onChangeText={(text) => setSearckKey(text)}
+            style={{ width: '88%', height: 45 }}
+            onChangeText={setSearchKey}
           />
           <Icon
             type="entypo"
             name="cross"
-            size={15}
+            size={20}
             color={colors.white.color}
             onPress={() => {
-              setSearckKey('');
+              setSearchKey('');
               toggleDropdown();
             }}
             style={{ marginHorizontal: 3 }}
           />
         </View>
-      ) : null} */}
+      ) : null}
       <FlatList
         data={options}
         renderItem={({ item }) => (
@@ -238,14 +249,21 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
       />
     </View>
   );
-
+  const textStyle = !_.isUndefined(value[0])
+    ? styles.regularText14Grey
+    : styles.boldText;
   return (
     <>
       <TouchableOpacity
         ref={DropdownButton}
         style={[
           styles.container,
-          { paddingVertical: multiSelect && !_.isEmpty(value) ? hp(0.5) : 0 },
+          {
+            paddingVertical: multiSelect && !_.isEmpty(value) ? hp(0.5) : 0,
+            borderColor: theme.filter.divider,
+            paddingRight: height ? wp(1) : wp(2),
+            justifyContent: 'center',
+          },
         ]}
         onPress={toggleDropdown}
         disabled={disabled}
@@ -284,36 +302,45 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
             </View>
           </View>
         ) : (
-          <TextInput
-            label={
-              <Text
-                style={[
-                  styles.regularText14Grey,
-                  {
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  },
-                ]}
-              >
-                {title}
-              </Text>
-            }
-            theme={{
-              colors: {
-                primary: colors.transparent.color,
-                text: theme.text.primary,
-                accent: colors.transparent.color,
-                background: colors.transparent.color,
-              },
-              fonts: {
-                regular: styles.boldText16,
-              },
+          <View
+            style={{
+              backgroundColor: colors.transparent.color,
+              height: 60,
             }}
-            value={!_.isUndefined(value[0]) ? value[0].mainText : ''}
-            editable={false}
-            style={{ width: '80%', height: height ? height : 'auto' }}
-            underlineColor={colors.transparent.color}
-          />
+          >
+            <Text style={[textStyle, { color: colors.manatee.color }]}>
+              {title}
+            </Text>
+            <Text
+              style={[
+                styles.boldText16,
+                {
+                  color: colors.white.color,
+                  paddingTop: 6,
+                },
+              ]}
+            >
+              {!_.isUndefined(value[0]) ? value[0].mainText : ''}
+            </Text>
+          </View>
+          //   <TextInput
+          //   label={<Text style={styles.regularText14Grey}>{title}</Text>}
+          //   theme={{
+          //     colors: {
+          //       primary: colors.transparent.color,
+          //       text: colors.white.color,
+          //       accent: colors.transparent.color,
+          //       background: colors.transparent.color,
+          //     },
+          //     fonts: {
+          //       regular: styles.boldText16,
+          //     },
+          //   }}
+          //   value={!_.isUndefined(value[0]) ? value[0].mainText : ''}
+          //   editable={false}
+          //   style={{ width: '80%' }}
+          //   underlineColor={colors.transparent.color}
+          // />
         )}
         {!disabled &&
           (focus ? (
@@ -351,18 +378,25 @@ const styles = StyleSheet.create({
   container: {
     borderWidth: 1,
     borderRadius: 10,
-    paddingRight: wp(2),
+    // paddingRight: wp(2),
     paddingLeft: wp(1),
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderColor: colors.onyx.color,
+    // borderColor: colors.onyx.color,
     marginVertical: hp(1),
   },
   regularText14Grey: {
     // ...fontConfig.default.regular,
     fontSize: 14,
-    // color: colors.manatee.color,
+    paddingTop: 2,
+    color: colors.manatee.color,
+  },
+  boldText: {
+    ...fontConfig.default.semiBold,
+    fontSize: 16,
+    color: colors.white.color,
+    paddingTop: 18,
   },
   boldText16: {
     ...fontConfig.default.semiBold,
@@ -411,6 +445,11 @@ const styles = StyleSheet.create({
   extraValue: {
     color: colors.white.color,
     fontSize: 14,
+    ...fontConfig.default.regular,
+  },
+  regularText: {
+    fontSize: 12,
+    color: colors.white.color,
     ...fontConfig.default.regular,
   },
 });

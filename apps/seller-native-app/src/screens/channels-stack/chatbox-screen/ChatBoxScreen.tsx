@@ -163,7 +163,6 @@ export const ChatBoxScreen: React.FC<
   useEffect(() => {
     setIsLoading(true);
     InteractionManager.runAfterInteractions(() => {
-      // console.log('channel in mount chats234', channel);
       if (!_.isEmpty(channel)) {
         getMessagesFromPubnub(channel);
       }

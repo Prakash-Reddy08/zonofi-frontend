@@ -5,12 +5,14 @@ export enum ListInputItemOptions {
   products = 'products',
   teamMembers = 'teamMembers',
   divisions = 'divisions',
+  activeStatus = 'activeStatus',
 }
 
 export enum StringInputItemOptions {
   paymentId = 'paymentId',
   customerCode = 'customerCode',
   mobileNumber = 'mobileNumber',
+  skuCode = 'skuCode',
 }
 
 export enum BooleanInputItemOptions {

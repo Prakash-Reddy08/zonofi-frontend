@@ -119,6 +119,17 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
+          case ListInputItemOptions.activeStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.activeStatus,
+                inputItems: [
+                  { id: 'ACTIVE', value: 'Activate', selected: false },
+                  { id: 'INACTIVE', value: 'Deactivate', selected: false },
+                ],
+              })
+            );
+            break;
           default:
             break;
         }
@@ -401,13 +412,19 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
         <View
           style={[
             styles.filterButton,
-            { backgroundColor: theme.filter.background },
+            { backgroundColor: theme.filter.header },
           ]}
         >
           <View style={{ paddingRight: 6 }}>
             <FilterIcon />
           </View>
-          <Text style={[styles.lightText, { color: theme.filter.text }]}>
+          <Text
+            style={{
+              color: theme.filter.text,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 16,
+            }}
+          >
             Filter
           </Text>
         </View>

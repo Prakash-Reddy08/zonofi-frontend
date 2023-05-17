@@ -9,8 +9,9 @@ import {
   updateListInputItem,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
@@ -19,7 +20,8 @@ import { colors } from './colors';
 export const AppliedSmartFilterView: React.FC<any> = () => {
   const [hover, setHover] = useState('');
   const filterInputs = useAppSelector(getAppliedFilters);
-
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const handleItemCancellation = (key: string, id?: string) => {
     const newValue = filterInputs.listInputItem[key]?.map((item) => {
       return {
@@ -174,7 +176,9 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
 
   return canDisplayView() ? (
     <View style={styles.container}>
-      <Text style={styles.regularText}>Applied Filters</Text>
+      <Text style={[styles.regularText, { color: theme.text.primary }]}>
+        Applied Filters
+      </Text>
       {filterInputs &&
         Object.keys(filterInputs).map((filter) => {
           return FilterOptions(filterInputs[filter]);
@@ -191,11 +195,14 @@ const styles = StyleSheet.create({
     paddingLeft: 25,
     flexDirection: 'row',
     alignItems: 'center',
+    backgroundColor: 'white',
+    marginHorizontal: 10,
+    borderRadius: 4,
   },
   regularText: {
     fontSize: 12,
     fontFamily: 'Fira Sans',
-    color: colors.white,
+    // color: colors.white,
     lineHeight: 20,
   },
   filterContainer: {
