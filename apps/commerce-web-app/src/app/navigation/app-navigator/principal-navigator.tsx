@@ -31,7 +31,6 @@ export const PrincipalsNavigator = () => {
   const newOrderAppNeeded = !newAppPrincipalIds?.includes(
     selectedPrincipal?.principalWorkspaceId
   );
-
   return (
     <PrincipalStack.Navigator initialRouteName="ledger">
       {newOrderAppNeeded && (
@@ -39,7 +38,9 @@ export const PrincipalsNavigator = () => {
           <PrincipalStack.Screen
             name="ledger"
             component={() => (
-              <CommerceAppsWebView><View>{LedgerScreen}</View></CommerceAppsWebView>
+              <CommerceAppsWebView>
+                <LedgerScreen />
+              </CommerceAppsWebView>
             )}
             options={{
               header: () => <PrincipalHeader />,
@@ -48,7 +49,9 @@ export const PrincipalsNavigator = () => {
           <PrincipalStack.Screen
             name="ledgerDetails"
             component={() => (
-              <CommerceAppsWebView>{PaymentDetailsScreen}</CommerceAppsWebView>
+              <CommerceAppsWebView>
+                <PaymentDetailsScreen />
+              </CommerceAppsWebView>
             )}
             options={{
               header: () => <PrincipalHeader />,
@@ -56,14 +59,22 @@ export const PrincipalsNavigator = () => {
           />
           <PrincipalStack.Screen
             name="products"
-            component={ProductsScreen}
+            component={() => (
+              <CommerceAppsWebView>
+                <ProductsScreen />
+              </CommerceAppsWebView>
+            )}
             options={{
               header: () => <PrincipalHeader />,
             }}
           />
           <PrincipalStack.Screen
             name="orders"
-            component={OrderScreen}
+            component={() => (
+              <CommerceAppsWebView>
+                <OrderScreen />
+              </CommerceAppsWebView>
+            )}
             options={{
               header: () => <PrincipalHeader />,
             }}
@@ -72,27 +83,39 @@ export const PrincipalsNavigator = () => {
               id: orderId[0]?.id,
             }}
           />
+          <PrincipalStack.Screen
+            name="schemes"
+            component={() => (
+              <CommerceAppsWebView>
+                <SchemesScreen />
+              </CommerceAppsWebView>
+            )}
+            options={{
+              header: () => <PrincipalHeader />,
+            }}
+          />
         </>
       )}
       {!newOrderAppNeeded && (
         <>
           <PrincipalStack.Screen
             name="orderDetails"
-            component={OrderDetailsScreen}
-            options={{
-              header: () => <PrincipalHeader />,
-            }}
-          />
-          <PrincipalStack.Screen
-            name="schemes"
-            component={SchemesScreen}
+            component={() => (
+              <CommerceAppsWebView>
+                <OrderDetailsScreen />
+              </CommerceAppsWebView>
+            )}
             options={{
               header: () => <PrincipalHeader />,
             }}
           />
           <PrincipalStack.Screen
             name="emptyOrder"
-            component={EmptyOrderScreen}
+            component={() => (
+              <CommerceAppsWebView>
+                <EmptyOrderScreen />
+              </CommerceAppsWebView>
+            )}
             options={{
               header: () => <PrincipalHeader />,
             }}

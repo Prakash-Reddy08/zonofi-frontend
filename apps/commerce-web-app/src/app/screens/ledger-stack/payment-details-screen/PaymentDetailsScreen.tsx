@@ -12,14 +12,14 @@ import {
   useAppSelector,
   useLazyGetIndividualPaymentsQuery,
 } from '@zonofi/seller-rtk-store';
-import { useSearchParams } from 'react-router-dom';
-import { useNavigation } from '@react-navigation/native';
+
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { Header } from '@zonofi/commerce-design-system';
 
 export const PaymentDetailsScreen: React.FC = () => {
   const navigation = useNavigation();
-  const [searchParams] = useSearchParams();
-  const paymentId = searchParams.get('paymentId');
+  const route = useRoute();
+  const paymentId = route?.params?.['paymentId'];
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );

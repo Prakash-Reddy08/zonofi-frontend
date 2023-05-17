@@ -37,7 +37,6 @@ const SalesSettingsNavigator = () => {
 export const SalesNavigator = () => {
     const channels = useAppSelector(getAllChannels);
     const orderId = channels?.filter((el) => el?.appId === 'ORDAPP01');
-
   return (
     <Sales.Navigator>
       <Sales.Screen
