@@ -476,7 +476,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     },
     {
       id: 'Min Qty',
-      Header: () => {
+      HctionRangeader: () => {
         return tableHeader('Min Qty');
       },
       accessor: (data: Scheme) => {

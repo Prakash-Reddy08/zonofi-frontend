@@ -20,6 +20,7 @@ import {
   getToken,
   showToast,
   useAppSelector,
+  useGetProductsListMutation,
   useLazyGetAllSchemesQuery,
   useUpdateActiveOrderItemMutation,
   getSearchKey,

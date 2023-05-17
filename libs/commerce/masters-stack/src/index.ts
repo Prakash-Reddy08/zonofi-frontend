@@ -4,6 +4,7 @@ export * from './lib/cfa-search-card/cfa-search-card';
 export * from './lib/drawer-header/drawer-header';
 export * from './lib/cfa-customer-list/cfa-customer-list';
 export * from './lib/division-list/division-list';
+export * from './lib/scheme-list/scheme-list';
 export * from './lib/cfa-details/cfa-details';
 export * from './lib/cfa-details-drawer/cfa-details-drawer';
 export * from './lib/cfa-list/cfa-list';
