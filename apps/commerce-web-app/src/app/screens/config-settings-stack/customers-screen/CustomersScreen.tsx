@@ -6,6 +6,7 @@ import {
   CustomersList,
   ConfigSettingsHeader,
   ConfigSettingsDrawer,
+  ConfigSettingsHeaderProps,
 } from '@zonofi/commerce-sales-settings-stack';
 import {
   Hierarchy,
@@ -41,7 +42,7 @@ export const CustomersScreen: React.FC = () => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState('');
-  const filterData = ['filter1', 'filter2', 'filter3'];
+  const filterData = [];
   const [data, setData] = useState<Data[]>([]);
   const [selectedData, setSelectedData] = useState<Selected>();
   const [startRecord, setStartRecord] = useState(0);
@@ -51,10 +52,26 @@ export const CustomersScreen: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchCustomerList, customerListRes] = useLazyGetCustomerListQuery();
   const [fetchConfigSummary, configSummaryRes] = useConfigSummaryMutation();
-  
+  const [filters, setFilters] = useState<ConfigSettingsHeaderProps>();
+
+  React.useEffect(() => {
+    setFilters({
+      title: Hierarchy.CUSTOMER,
+      setSearchText: setSearchText,
+      searchText: searchText,
+      isSearchOpen: isSearchOpen,
+      setIsSearchOpen: setIsSearchOpen,
+      isFilterOpen: isFilterOpen,
+      setIsFilterOpen: setIsFilterOpen,
+      onFilterSelection: setSelectedFilter,
+      selectedFilter: selectedFilter,
+      filterData: filterData,
+    })
+  },[isSearchOpen, isFilterOpen])
+
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
- 
+
   const getSelectedDay = (date: string) => {
     const DATE = date?.split('T')[0];
     if (!_.isUndefined(DATE)) {
@@ -63,7 +80,7 @@ export const CustomersScreen: React.FC = () => {
       return '';
     }
   };
-  
+
   React.useEffect(() => {
     if (customerListRes?.data) {
       const data = customerListRes?.data.customers?.map((x) => ({
@@ -86,27 +103,28 @@ export const CustomersScreen: React.FC = () => {
         hierarchy: Hierarchy.CUSTOMER,
       });
     }
-  }
+  };
 
   React.useEffect(() => {
-    getConfigSummary(customerListRes?.data)
+    getConfigSummary(customerListRes?.data);
   }, [customerListRes?.data]);
 
   React.useEffect(() => {
     if (configSummaryRes?.data?.length > 0) {
-      const newData = data?.map(y => {
-        const obj: ConfigSummary = configSummaryRes?.data?.filter((x) => y.id === x?.customerId)[0]
+      const newData = data?.map((y) => {
+        const obj: ConfigSummary = configSummaryRes?.data?.filter(
+          (x) => y.id === x?.customerId
+        )[0];
         return {
           ...y,
           activeSettings: obj?.noOfSettings ?? '0',
           lastUpdated: getSelectedDay(obj?.lastUpdatedAt) ?? '-',
           noOfModules: obj?.noOfModule ?? '0',
-        }
-      })
-      setData(newData)
+        };
+      });
+      setData(newData);
     }
-  },[configSummaryRes])
-
+  }, [configSummaryRes]);
 
   React.useEffect(() => {
     setIsLoading(true);
@@ -114,7 +132,7 @@ export const CustomersScreen: React.FC = () => {
       workspaceId: workspaceId,
       includeCustomerGroupAssignments: 1,
       includeWorkspaceMembers: 1,
-      searchKey: searchText 
+      searchKey: searchText,
     };
     fetchCustomerSearchList(payloadObj);
     setIsLoading(false);
@@ -130,10 +148,9 @@ export const CustomersScreen: React.FC = () => {
         lastUpdated: '-',
       }));
       setData(data);
-      getConfigSummary(customerSearchListRes?.data)
+      getConfigSummary(customerSearchListRes?.data);
     }
-  },[customerSearchListRes])
-
+  }, [customerSearchListRes]);
 
   const onNextPage = () => {
     setPageNo(pageNo + 1);
@@ -172,7 +189,7 @@ export const CustomersScreen: React.FC = () => {
 
   const onCloseDrawer = () => {
     setOpen(false);
-    getConfigSummary(customerListRes?.data)
+    getConfigSummary(customerListRes?.data);
   };
   return (
     <LinearGradientCard
@@ -187,18 +204,7 @@ export const CustomersScreen: React.FC = () => {
         </View>
       ) : (
         <>
-          <ConfigSettingsHeader
-            title={Hierarchy.CUSTOMER}
-            setSearchText={setSearchText}
-            searchText={searchText}
-            isSearchOpen={isSearchOpen}
-            setIsSearchOpen={setIsSearchOpen}
-            isFilterOpen={isFilterOpen}
-            setIsFilterOpen={setIsFilterOpen}
-            onFilterSelection={setSelectedFilter}
-            selectedFilter={selectedFilter}
-            filterData={filterData}
-          />
+          <ConfigSettingsHeader {...filters} />
           <View
             style={{
               marginLeft: 'auto',

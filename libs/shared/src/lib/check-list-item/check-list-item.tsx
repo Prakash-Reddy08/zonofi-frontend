@@ -57,15 +57,20 @@ const styles = StyleSheet.create({
     ...fontConfig.default.regular,
     fontSize: 16,
     color: colors.white.color,
+    maxWidth: '90%',
+    width: 230,
   },
   regularText10: {
     ...fontConfig.default.regular,
     fontSize: 10,
     color: colors.manatee.color,
+    maxWidth: '90%',
+    width: 230,
   },
   container: {
     justifyContent: 'space-between',
     flexDirection: 'row',
     padding: 5,
+    width: '100%'
   },
 });

@@ -6,6 +6,7 @@ import {
   CustomersGroupsList,
   ConfigSettingsHeader,
   ConfigSettingsDrawer,
+  ConfigSettingsHeaderProps,
 } from '@zonofi/commerce-sales-settings-stack';
 import {
   ConfigSummary,
@@ -44,7 +45,7 @@ export const CustomersGroupsScreen: React.FC = () => {
   const [searchData, setSearchData] = useState<Data[]>([]);
   const [selectedData, setSelectedData] = useState<Selected>();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const filterData = ['filter1', 'filter2', 'filter3'];
+  const filterData = [];
   const [fetchConfigSummary, configSummaryRes] = useConfigSummaryMutation();
   const [fetchCustomerGroups, customerGroupsResponse] =
     useLazyGetCustomersGroupsQuery();
@@ -53,6 +54,22 @@ export const CustomersGroupsScreen: React.FC = () => {
     setOpen(true);
     setSelectedData({ id: data?.id, title: data?.customersGroups });
   };
+  const [filters, setFilters] = useState<ConfigSettingsHeaderProps>();
+
+  React.useEffect(() => {
+    setFilters({
+      title: Hierarchy.CUSTOMER_GROUPS,
+      setSearchText: setSearchText,
+      searchText: searchText,
+      isSearchOpen: isSearchOpen,
+      setIsSearchOpen: setIsSearchOpen,
+      isFilterOpen: isFilterOpen,
+      setIsFilterOpen: setIsFilterOpen,
+      onFilterSelection: setSelectedFilter,
+      selectedFilter: selectedFilter,
+      filterData: filterData,
+    })
+  },[isSearchOpen, isFilterOpen])
 
   const getSelectedDay = (date: string) => {
     const DATE = date?.split('T')[0];
@@ -76,10 +93,12 @@ export const CustomersGroupsScreen: React.FC = () => {
   }, [searchText]);
 
   React.useEffect(() => {
+    setIsLoading(true)
     fetchCustomerGroups({
       workspaceId: workspaceId,
       hierarchy: 'route',
     });
+    setIsLoading(false)
   }, []);
 
   React.useEffect(() => {
@@ -137,18 +156,7 @@ export const CustomersGroupsScreen: React.FC = () => {
         </View>
       ) : (
         <>
-          <ConfigSettingsHeader
-            title={Hierarchy.CUSTOMER_GROUPS}
-            setSearchText={setSearchText}
-            searchText={searchText}
-            isSearchOpen={isSearchOpen}
-            setIsSearchOpen={setIsSearchOpen}
-            isFilterOpen={isFilterOpen}
-            setIsFilterOpen={setIsFilterOpen}
-            onFilterSelection={setSelectedFilter}
-            selectedFilter={selectedFilter}
-            filterData={filterData}
-          />
+          <ConfigSettingsHeader {...filters} />
           <View style={{ height: '90%' }}>
             <CustomersGroupsList data={data_} onOpenDrawer={onOpenDrawer} />
           </View>

@@ -23,7 +23,6 @@ import { fontConfig } from '../fonts/fonts';
 import { hash, titleTruncate } from '../helpers';
 import { DropDownOptions } from '../types';
 
-
 /* eslint-disable-next-line */
 export interface SelectDropDownProps {
   title?: string;
@@ -116,7 +115,9 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
       const searchOptionList: DropDownOptions[] = optionList.filter((x) =>
         x.mainText.toLowerCase().includes(searchKey.toLowerCase())
       );
-      searchOptionList.length === 0 ? setOptions(optionList) : setOptions(searchOptionList);
+      searchOptionList.length === 0
+        ? setOptions(optionList)
+        : setOptions(searchOptionList);
     } else setOptions(optionList);
   }, [searchKey]);
 
@@ -167,7 +168,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
       </View>
     );
   };
- const top = enableSearch ? 30 : 0
+  const top = enableSearch ? 30 : 0;
   const renderDropdown = () => (
     <View
       style={[
@@ -191,11 +192,11 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
           }}
         >
           <Icon
-              type="evilicon"
-              name="search"
-              size={20}
-              color={colors.white.color}
-            />
+            type="evilicon"
+            name="search"
+            size={20}
+            color={colors.white.color}
+          />
           <TextInput
             label={
               <Text style={styles.regularText14Grey}>{`Search ${title}`}</Text>
@@ -212,7 +213,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
               },
             }}
             value={searchKey}
-            style={{ width: '88%', height: 45}}
+            style={{ width: '88%', height: 45 }}
             onChangeText={setSearchKey}
           />
           <Icon
@@ -224,7 +225,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
               setSearchKey('');
               toggleDropdown();
             }}
-            style={{ marginHorizontal: 3}}
+            style={{ marginHorizontal: 3 }}
           />
         </View>
       ) : null}
@@ -245,7 +246,9 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
       />
     </View>
   );
-  const textStyle = !_.isUndefined(value[0]) ? styles.regularText14Grey : styles.boldText;
+  const textStyle = !_.isUndefined(value[0])
+    ? styles.regularText14Grey
+    : styles.boldText;
   return (
     <>
       <TouchableOpacity
@@ -263,8 +266,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
             <Text style={styles.regularText14Grey}>{title}</Text>
             <View style={styles.row}>
               <View style={{ flexDirection: 'row' }}>
-                {value.slice(0, maxLimit).map((item) => 
-                 getTag(item))}
+                {value.slice(0, maxLimit).map((item) => getTag(item))}
                 {value.length > maxLimit && (
                   <View
                     style={[
@@ -293,34 +295,47 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
             </View>
           </View>
         ) : (
-          <View style={{
-            backgroundColor: colors.transparent.color,
-            height: 60,
-          }}>
-            <Text style={[textStyle, {color: colors.manatee.color}]}>{title}</Text>
-            <Text style={[styles.boldText16,{
-              color: colors.white.color,
-              paddingTop: 6,
-            }]}>{!_.isUndefined(value[0]) ? value[0].mainText : ''}</Text>
+          <View
+            style={{
+              backgroundColor: colors.transparent.color,
+              height: 60,
+            }}
+          >
+            <Text style={[textStyle, { color: colors.manatee.color }]}>
+              {title}
+            </Text>
+            <Text
+              style={[
+                styles.boldText16,
+                {
+                  color: colors.white.color,
+                  paddingTop: 6,
+                  maxWidth: '90%',
+                  width: 230,
+                },
+              ]}
+            >
+              {!_.isUndefined(value[0]) ? value[0].mainText : ''}
+            </Text>
           </View>
-                  //   <TextInput
-                  //   label={<Text style={styles.regularText14Grey}>{title}</Text>}
-                   //   theme={{
-                  //     colors: {
-                  //       primary: colors.transparent.color,
-                  //       text: colors.white.color,
-                  //       accent: colors.transparent.color,
-                  //       background: colors.transparent.color,
-                  //     },
-                  //     fonts: {
-                  //       regular: styles.boldText16,
-                  //     },
-                  //   }}
-                  //   value={!_.isUndefined(value[0]) ? value[0].mainText : ''}
-                  //   editable={false}
-                  //   style={{ width: '80%' }}
-                  //   underlineColor={colors.transparent.color}
-                  // />
+          //   <TextInput
+          //   label={<Text style={styles.regularText14Grey}>{title}</Text>}
+          //   theme={{
+          //     colors: {
+          //       primary: colors.transparent.color,
+          //       text: colors.white.color,
+          //       accent: colors.transparent.color,
+          //       background: colors.transparent.color,
+          //     },
+          //     fonts: {
+          //       regular: styles.boldText16,
+          //     },
+          //   }}
+          //   value={!_.isUndefined(value[0]) ? value[0].mainText : ''}
+          //   editable={false}
+          //   style={{ width: '80%' }}
+          //   underlineColor={colors.transparent.color}
+          // />
         )}
         {!disabled &&
           (focus ? (
@@ -369,7 +384,7 @@ const styles = StyleSheet.create({
   regularText14Grey: {
     ...fontConfig.default.regular,
     fontSize: 14,
-    paddingTop: 2, 
+    paddingTop: 2,
     color: colors.manatee.color,
   },
   boldText: {

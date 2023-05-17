@@ -99,7 +99,7 @@ export const SelectDropDown: React.FC<selectDropDownProps> = ({
       </Pressable>{' '}
       {showDropdown && (
         <ScrollView
-          showsHorizontalScrollIndicator={false}
+          showsHorizontalScrollIndicator={true}
           keyboardShouldPersistTaps="always"
           nestedScrollEnabled={true}
           style={[styles['dropDown']]}

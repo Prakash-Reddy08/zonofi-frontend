@@ -5,7 +5,13 @@ import {
   DayPickerModal,
   DateFilterOption,
 } from '@zonofi/commerce-design-system';
-import { Button, colors, ErrorVariants, fontConfig, Strings } from '@zonofi/shared';
+import {
+  Button,
+  colors,
+  ErrorVariants,
+  fontConfig,
+  Strings,
+} from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useRef, useState } from 'react';
 import Icon from 'react-native-easy-icon';
@@ -102,7 +108,8 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   const [module, setModule] = useState(options[0]);
   const [getConfigSchema, configSchemaRes] = useLazyGetConfigSchemaQuery();
   const [getConfigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
-  const [createConfigSettings, createConfigSettingsRes] = useCreateConfigSettingsMutation();
+  const [createConfigSettings, createConfigSettingsRes] =
+    useCreateConfigSettingsMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   useEffect(() => {
     if (open) {
@@ -110,11 +117,14 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     }
   }, [module, open]);
 
-  const DROP_DOWN_VALUES = [
-    { id: '1', mainText: 'value1' },
-    { id: '2', mainText: 'value2' },
-    { id: '3', mainText: 'value3' },
-  ];
+  const getSelectedDay = (date: string) => {
+    const DATE = date?.split('T')[0];
+    if (!_.isUndefined(DATE)) {
+      return `${moment(date, 'YYYY-MM-DD').format('Do MMM, YYYY')}`;
+    } else {
+      return '';
+    }
+  };
 
   useEffect(() => {
     if (hierarchy === Hierarchy.WORKSPACE) {
@@ -122,22 +132,36 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     }
   }, [open]);
 
-  const generateSettings = (obj: ConfigSetting, name: string) => {
-    let nameOfSetting;
+  const convertCamelCaseToRegularCase = (name: string) => {
+    let value;
     if (name.includes('_')) {
-      nameOfSetting = name?.replace(/^_*(.)|_+(.)/g, (s, c, d) =>
+      value = name?.replace(/^_*(.)|_+(.)/g, (s, c, d) =>
         c ? c.toUpperCase() : ' ' + d.toUpperCase()
       );
     } else {
       const name_ = name?.replace(/([A-Z])/g, ' $1');
-      nameOfSetting = name_.charAt(0).toUpperCase() + name_.slice(1);
+      value = name_.charAt(0).toUpperCase() + name_.slice(1);
     }
+    return value;
+  };
+
+  const camelCase = (str: string) => {
+    return str
+      .replace(/(?:^\w|[A-Z]|\b\w)/g, (word, index) => {
+        return index === 0 ? word.toLowerCase() : word.toUpperCase();
+      })
+      .replace(/\s+/g, '');
+  };
+
+  const generateSettings = (obj: ConfigSetting, name: string) => {
+    const nameOfSetting = convertCamelCaseToRegularCase(name);
 
     const settingName = { id: '1', mainText: nameOfSetting };
     let key = 0;
-    const settingsValues = obj?.options?.map((x) => {
+    const settingsValues = obj?.options?.map((x: any) => {
       key += 1;
-      const obj = { id: `${key}`, mainText: x.toString() };
+      const val = convertCamelCaseToRegularCase(x?.toString());
+      const obj = { id: `${key}`, mainText: val };
       return obj;
     });
     const settingsObj: configSettings = {
@@ -149,17 +173,24 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       settingsNames: [settingName],
       settingsValues: settingsValues,
       settingValue: { mainText: '', id: '' },
-      createDate: '20/9/2022',
-      validTill: '20/9/2023',
+      createDate: getSelectedDay('20-9-2022'),
+      validTill: getSelectedDay('24-9-2024'),
       dropDownValues: [],
       isEdit: false,
       hierarchy: obj?.hierarchy?.length > 0 ? obj?.hierarchy[0] : '',
     };
     if (configDetailsRes?.data) {
+      settingsObj.createDate = getSelectedDay(
+        configDetailsRes?.data?.updatedDate
+      );
       Object.keys(configDetailsRes?.data?.config)?.map((x: string) => {
-        const settingValue: dropDown = settingsObj.settingsValues.filter(
-          //@ts-ignore
-          (y) => y.mainText === configDetailsRes?.data?.config[x].toString()
+        const settingValue: dropDown = settingsObj?.settingsValues?.filter(
+          (y) =>
+          y.mainText.toString() ===
+            convertCamelCaseToRegularCase(
+              //@ts-ignore
+              configDetailsRes?.data?.config[x].toString()
+            )
         )[0];
         if (settingValue) {
           settingsObj.settingValue = settingValue;
@@ -180,7 +211,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
           type: ErrorVariants.SUCCESS,
         })
       );
-      onClose()
+      onClose();
     } else if (configSchemaRes?.isError) {
       dispatch(
         showToast({
@@ -190,9 +221,9 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
           type: ErrorVariants.DANGER,
         })
       );
-      onClose()
+      onClose();
     }
-  },[createConfigSettingsRes])
+  }, [createConfigSettingsRes]);
 
   useEffect(() => {
     if (configSchemaRes?.data && open) {
@@ -238,14 +269,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     fetchConfigDetails();
   }, [open, module]);
 
-  const getSelectedDay = (date: string) => {
-    if (!_.isUndefined(date)) {
-      return `${moment(date, 'DD/MM/YYYY').format('Do MMM, YYYY')}`;
-    } else {
-      return '';
-    }
-  };
-
   useEffect(() => {
     const newConfigSettings = configSettingsList.map((y) =>
       y.id === createDate.id ? { ...y, createDate: createDate.selectedDate } : y
@@ -287,9 +310,11 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       value = x.settingValue.mainText;
       if (Number(value)) {
         value = Number(value);
-      } else if (['true', 'false'].includes(value)) {
+      } else if (['True', 'False'].includes(value)) {
         const regexPattern = new RegExp('true');
-        value = regexPattern.test(value);
+        value = regexPattern.test(value.toLowerCase());
+      } else {
+        value = camelCase(value);
       }
       hierarchy = x.hierarchy;
       //@ts-ignore
@@ -359,9 +384,11 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                   setModule(v);
                   setShowModuleDropDown(false);
                 }}
-            />
+              />
             )}
-            <View>
+            <View
+              style={{ paddingTop: hierarchy === Hierarchy.WORKSPACE ? 10 : 0 }}
+            >
               <Text style={styles.moduleText}>{`Settings For ${module}`}</Text>
             </View>
           </View>
@@ -398,37 +425,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                 );
                 setConfigSettingsList(newConfigSettings);
               };
-              const onSetDropDownValues = (id: string) => {
-                const mainText = DROP_DOWN_VALUES.filter((s) => s.id === id)[0]
-                  .mainText;
-                const dropDownValues = configSettingsList.filter(
-                  (y) => y.id === x.id
-                )[0].dropDownValues;
-                const isIncluded = dropDownValues.some((y) => y.id === id);
-                let newConfigSettings;
-                if (isIncluded) {
-                  newConfigSettings = configSettingsList.map((y) =>
-                    y.id === x.id
-                      ? {
-                          ...y,
-                          dropDownValues: y.dropDownValues.filter(
-                            (z) => z.id !== id
-                          ),
-                        }
-                      : y
-                  );
-                } else {
-                  newConfigSettings = configSettingsList.map((y) =>
-                    y.id === x.id
-                      ? {
-                          ...y,
-                          dropDownValues: [...dropDownValues, { id, mainText }],
-                        }
-                      : y
-                  );
-                }
-                setConfigSettingsList(newConfigSettings);
-              };
               return (
                 <View>
                   {x.isEdit ? (
@@ -462,7 +458,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                           }}
                           title={'Create Date'}
                           selectedId={DateFilterOption.Select_Date}
-                          selectedDay={getSelectedDay(x.createDate)}
+                          selectedDay={x.createDate}
                         />
                         <DatePicker
                           getDateSelectedId={(dateSelectedId: string) => {
@@ -471,7 +467,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                           }}
                           title={'Valid Till'}
                           selectedId={DateFilterOption.Select_Date}
-                          selectedDay={getSelectedDay(x.validTill)}
+                          selectedDay={x.validTill}
                         />
                         {openDatePickerModal && (
                           <DayPickerModal
@@ -545,6 +541,7 @@ const styles = StyleSheet.create({
   button: {
     paddingVertical: 18,
     borderRadius: 6,
+    marginBottom: -30,
   },
   dropDownContainerStyle: {
     width: '100%',

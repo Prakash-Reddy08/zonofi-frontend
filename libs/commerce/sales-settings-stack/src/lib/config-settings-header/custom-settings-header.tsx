@@ -9,8 +9,7 @@ import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Options from './options';
 import Icon from 'react-native-easy-icon';
-
-interface ConfigSettingsHeaderProps {
+export interface ConfigSettingsHeaderProps {
     title: string;
     setSearchText: (val: string) => void;
     searchText: string,
@@ -46,7 +45,6 @@ export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> =  ({
   };
 
   const handleKeyDown = (e: any) => {
-    console.log('handleKeyDown', e.nativeEvent);
     if (e.nativeEvent.key === 'Enter') {
       setSearchText(text.toLowerCase().replace(' ',''));
     }
@@ -160,7 +158,10 @@ export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> =  ({
               />
               <Icon
                 type="entypo"
-                onPress={() => setText('')}
+                onPress={() => {
+                  setText('')
+                  setSearchText('')
+                }}
                 name="cross"
                 color="#ffffff"
                 size={20}

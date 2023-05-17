@@ -58,6 +58,7 @@ export interface ConfigDetailsResponse {
     customerGroupId: string | null;
     customerId: string | null;
     teamMemberId: string | null;
+    module: ConfigModule;
 }
 
 export type CreateConfigSettingsResponse =  ConfigDetailsResponse

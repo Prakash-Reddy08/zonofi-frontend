@@ -15,6 +15,8 @@ export default (props) => {
     <Text style={styles.infoBox}> {`${id}     |     ${members} members`} </Text>
   );
 
+  const date = new Date()
+
   const renderSingleCustomer = (customer, index) => {
     const companyName = customer?.inviteDetails?.companyName ?? '';
     const isStatusPending = customer?.status === 'P';

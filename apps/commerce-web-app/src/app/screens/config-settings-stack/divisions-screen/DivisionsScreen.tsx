@@ -14,6 +14,7 @@ import {
   ConfigSettingsHeader,
   DivisionsList,
   ConfigSettingsDrawer,
+  ConfigSettingsHeaderProps,
 } from '@zonofi/commerce-sales-settings-stack';
 import moment from 'moment';
 import _ from 'lodash';
@@ -23,7 +24,7 @@ interface DivisionData {
   noOfModules: string;
   activeSettings: string;
   lastUpdated: string;
-}  
+}
 
 interface Selected {
   id: string;
@@ -38,13 +39,29 @@ export const DivisionsScreen: React.FC = () => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState('');
-  const filterData = ['filter1', 'filter2', 'filter3'];
+  const filterData = [];
   const [fetchDivisions, divisionRes] = useLazyGetDivisionsQuery();
   const [fetchConfigSummary, configSummaryRes] = useConfigSummaryMutation();
   const [data, setData] = useState<DivisionData[]>([]);
   const [searchData, setSearchData] = useState<DivisionData[]>([]);
   const [selectedData, setSelectedData] = useState<Selected>();
-  const workspaceId = useAppSelector(getWorkspaceId)
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [filters, setFilters] = useState<ConfigSettingsHeaderProps>();
+
+  React.useEffect(() => {
+    setFilters({
+      title: Hierarchy.DIVISION,
+      setSearchText: setSearchText,
+      searchText: searchText,
+      isSearchOpen: isSearchOpen,
+      setIsSearchOpen: setIsSearchOpen,
+      isFilterOpen: isFilterOpen,
+      setIsFilterOpen: setIsFilterOpen,
+      onFilterSelection: setSelectedFilter,
+      selectedFilter: selectedFilter,
+      filterData: filterData,
+    });
+  }, [isSearchOpen, isFilterOpen]);
 
   const getSelectedDay = (date: string) => {
     const DATE = date?.split('T')[0];
@@ -68,14 +85,16 @@ export const DivisionsScreen: React.FC = () => {
   const onOpenDrawer = (data: DivisionData) => {
     setSelectedId(data.id);
     setOpen(true);
-    setSelectedData({id: data?.id, title: data?.name});
+    setSelectedData({ id: data?.id, title: data?.name });
   };
 
   const onCloseDrawer = () => {
     setOpen(false);
   };
   useEffect(() => {
+    setIsLoading(true);
     fetchDivisions({ workspaceId: workspaceId });
+    setIsLoading(false);
   }, []);
 
   React.useEffect(() => {
@@ -114,9 +133,9 @@ export const DivisionsScreen: React.FC = () => {
     }
   }, [divisionRes?.data]);
 
-  let data_ = searchData?.length > 0 ? searchData : data
+  let data_ = searchData?.length > 0 ? searchData : data;
   if (!data_) {
-    data_ = []
+    data_ = [];
   }
 
   return (
@@ -132,23 +151,9 @@ export const DivisionsScreen: React.FC = () => {
         </View>
       ) : (
         <>
-          <ConfigSettingsHeader
-            title={Hierarchy.DIVISION}
-            setSearchText={setSearchText}
-            searchText={searchText}
-            isSearchOpen={isSearchOpen}
-            setIsSearchOpen={setIsSearchOpen}
-            isFilterOpen={isFilterOpen}
-            setIsFilterOpen={setIsFilterOpen}
-            onFilterSelection={setSelectedFilter}
-            selectedFilter={selectedFilter}
-            filterData={filterData}
-          />
-          <View style={{height: '87%'}}>
-            <DivisionsList
-              data={data_}
-              onOpenDrawer={onOpenDrawer}
-            />
+          <ConfigSettingsHeader {...filters} />
+          <View style={{ height: '87%' }}>
+            <DivisionsList data={data_} onOpenDrawer={onOpenDrawer} />
           </View>
           <ConfigSettingsDrawer
             open={open}

@@ -5,7 +5,6 @@ import { v4 } from 'uuid';
 
 import {
   useAppSelector,
-  useConfigSummaryMutation,
   Hierarchy,
   getWorkspaceId,
   useLazyGetConfigSchemaQuery,
@@ -17,6 +16,7 @@ import {
   ConfigSettingsHeader,
   WorkspaceList,
   ConfigSettingsDrawer,
+  ConfigSettingsHeaderProps,
 } from '@zonofi/commerce-sales-settings-stack';
 import moment from 'moment';
 import _ from 'lodash';
@@ -40,14 +40,29 @@ export const WorkspaceScreen: React.FC = () => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState('');
-  const filterData = ['filter1', 'filter2', 'filter3'];
+  const filterData = [];
   const [data, setData] = useState<workspaceData[]>([]);
   const [selectedData, setSelectedData] = useState<Selected>();
   const [filteredData, setFilteredData] = useState<workspaceData[]>([]);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [fetchConfigSummary, configSummaryRes] = useConfigSummaryMutation();
-  const [getConigDetails, getConfigDetailsRes] = useLazyGetConfigDetailsQuery();
+  const [getConigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
   const [getSchema, schemaResonse] = useLazyGetConfigSchemaQuery();
+  const [filters, setFilters] = useState<ConfigSettingsHeaderProps>();
+
+  React.useEffect(() => {
+    setFilters({
+      title: Hierarchy.WORKSPACE,
+      setSearchText: setSearchText,
+      searchText: searchText,
+      isSearchOpen: isSearchOpen,
+      setIsSearchOpen: setIsSearchOpen,
+      isFilterOpen: isFilterOpen,
+      setIsFilterOpen: setIsFilterOpen,
+      onFilterSelection: setSelectedFilter,
+      selectedFilter: selectedFilter,
+      filterData: filterData,
+    });
+  }, [isSearchOpen, isFilterOpen]);
 
   const getSelectedDay = (date: string) => {
     const DATE = date?.split('T')[0];
@@ -63,38 +78,28 @@ export const WorkspaceScreen: React.FC = () => {
     setOpen(true);
     setSelectedData({ id: data?.id, title: data?.moduleName });
   };
-  const modules = [
-    ConfigModule.ORDER,
-    ConfigModule.CATALOGUE,
-    ConfigModule.CUSTOMER,
-    ConfigModule.PROMOTIONS,
-    ConfigModule.INVOICE,
-    ConfigModule.TAX,
-  ];
 
   const onCloseDrawer = () => {
     setOpen(false);
   };
-  
+
   React.useEffect(() => {
-    const filteredData = data
-      .slice(0, 5)
-      .filter((x) =>
+    const filteredData = data.filter((x) =>
         x.moduleName.toLowerCase().replace(' ', '').includes(searchText)
       );
-    const newData = filterData?.length === 0 ? data : filteredData;
+      
+    const newData = filteredData?.length === 0 ? data : filteredData;
     setFilteredData(newData);
   }, [searchText]);
 
   const getActiveSetting = (module: string, activeSettings) => {
-
     const workspaceData: workspaceData = {
       id: v4(),
       moduleName: module,
-      activeSettings: `${activeSettings ?? 0 } settings`,
+      activeSettings: `${activeSettings ?? 0} settings`,
       lastUpdated: '-',
     };
-    const configDetailsRes = getConigDetails({
+   const configDetailsRes = getConigDetails({
       workspaceId: workspaceId,
       module: module as ConfigModule,
       rollback: false,
@@ -110,27 +115,19 @@ export const WorkspaceScreen: React.FC = () => {
   React.useEffect(() => {
     setIsLoading(true);
     getSchema({});
-  },[])
+  }, []);
 
   React.useEffect(() => {
-    
     if (schemaResonse?.data) {
       let workspaceData: workspaceData[] = [];
       schemaResonse?.data?.forEach((x) => {
-        const workspace = getActiveSetting(x.module, Object.keys(x).length - 1 )
-        workspaceData = [...workspaceData, workspace]
-      })
+        const workspace = getActiveSetting(x.module, Object.keys(x).length - 1);
+        workspaceData = [...workspaceData, workspace];
+      });
       setData(workspaceData);
       setIsLoading(false);
     }
   }, [schemaResonse]);
-
-  React.useEffect(() => {
-    fetchConfigSummary({
-      hierarchy: Hierarchy.WORKSPACE,
-      workspaceId: workspaceId,
-    });
-  }, []);
 
   return (
     <LinearGradientCard
@@ -145,24 +142,9 @@ export const WorkspaceScreen: React.FC = () => {
         </View>
       ) : (
         <>
-          <ConfigSettingsHeader
-            title={Hierarchy.WORKSPACE}
-            setSearchText={setSearchText}
-            searchText={searchText}
-            isSearchOpen={isSearchOpen}
-            setIsSearchOpen={setIsSearchOpen}
-            isFilterOpen={isFilterOpen}
-            setIsFilterOpen={setIsFilterOpen}
-            onFilterSelection={setSelectedFilter}
-            selectedFilter={selectedFilter}
-            filterData={filterData}
-          />
+          <ConfigSettingsHeader {...filters} />
           <WorkspaceList
-            data={
-              filteredData?.length > 0
-                ? filteredData
-                : data
-            }
+            data={filteredData?.length > 0 ? filteredData : data}
             onOpenDrawer={onOpenDrawer}
           />
           <ConfigSettingsDrawer
