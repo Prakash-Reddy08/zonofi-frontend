@@ -16,7 +16,7 @@ import OnHoverScrollContainer, {
   ClassnameWrapper,
 } from '../../CustomScrollDiv';
 import { ThemeContext } from '@zonofi/shared';
-import { PNGS } from '../../Assets';
+import { PNGS, SVGS } from '../../Assets';
 
 export interface TimeLineProps {
   getEvents?: any;
@@ -142,18 +142,32 @@ export const TimeLine: React.FC<TimeLineProps> = ({
             }}
           >
             <img
-              src={PNGS.EmptyFeed}
+              src={SVGS.EmptyFeed}
               style={{
                 height: 80,
                 width: 80,
+                color: 'blue',
               }}
             />
             <Text
               style={{
                 color: Colors.zonoBlack,
-                fontSize: 14,
+                fontSize: 18,
                 fontFamily: 'Fira Sans',
                 fontWeight: '400',
+                paddingTop: '10px',
+              }}
+            >
+              No feeds
+            </Text>
+
+            <Text
+              style={{
+                color: '#808285',
+                fontSize: 12,
+                fontFamily: 'Fira Sans',
+                fontWeight: '400',
+                paddingTop: '5px',
               }}
             >
               You don't have any feeds at this time

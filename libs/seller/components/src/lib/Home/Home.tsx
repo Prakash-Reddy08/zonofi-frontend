@@ -33,6 +33,7 @@ import {
   useLazyGetTeamInviteQuery,
   getEvents,
   useLazyGetLatestOrderQuery,
+  useLazyGetActiveOrderQuery,
 } from '@zonofi/seller-rtk-store';
 import InviteModal from './InviteModal';
 import PendingInvite from './PendingInvite';
@@ -58,6 +59,7 @@ const Home = () => {
   const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
   const workspace = useAppSelector(getWorkspace);
   const [fetch, response] = useLazyGetLatestOrderQuery();
+  const [fetchActiveOrder] = useLazyGetActiveOrderQuery();
 
   let teamInvites = [];
   if (teamInvitesresponse?.data) {
@@ -157,7 +159,13 @@ const Home = () => {
   useEffect(() => {
     dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
   }, []);
-  console.log(selectedLinkedWorkSpace, 'selectedLinkedWorkSpace');
+  useEffect(() => {
+    fetchActiveOrder({
+      sellerWorkspaceId: selectedLinkedWorkSpace?.principalWorkspaceId,
+      customerInviteId: linkedWorkSpaces[0].inviteId,
+    });
+  }, [selectedLinkedWorkSpace, workspace]);
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}

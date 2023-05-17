@@ -16,6 +16,7 @@ import {
 } from '@zonofi/shared';
 import { persistor, store } from '@zonofi/seller-rtk-store';
 import { bugsnagService } from '@zonofi/seller-utilities';
+import { OrderCartModal } from '@zonofi/commerce-order-stack';
 
 const entireScreenWidth = Dimensions.get('window').width;
 const rem = !isWeb() ? entireScreenWidth / 411 : 1;
@@ -46,6 +47,7 @@ export default () => {
               <ThemeContextProvider>
                 <PaperProvider theme={ZonoDarkTheme}>
                   <Routes />
+                  <OrderCartModal />
                 </PaperProvider>
               </ThemeContextProvider>
               <ToastComponent />

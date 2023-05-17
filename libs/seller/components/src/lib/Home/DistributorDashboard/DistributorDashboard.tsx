@@ -24,28 +24,39 @@ const DistributorDashboard = ({}) => {
     {
       imageName: SVGS.SaleIcon,
       imageTag: 'Schemes',
+      navigation: 'schemes',
     },
     {
       imageName: SVGS.InvoiceIcon,
       imageTag: 'Payments',
+      navigation: 'checkBook',
     },
     {
       imageName: SVGS.CheckList,
       imageTag: 'Claims',
+      navigation: 'claims',
     },
     {
       imageName: SVGS.InventoryIcon,
       imageTag: 'Products',
+      navigation: 'products',
     },
     {
       imageName: SVGS.Directory,
       imageTag: 'Ledger',
+      navigation: 'ledger',
     },
     {
       imageName: SVGS.BillIcon,
       imageTag: 'Orders',
+      navigation: 'orders',
     },
   ];
+  const onPress = (item) =>
+    //@ts-ignore
+    navigation.navigate('principal', {
+      screen: item.navigation,
+    });
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -53,34 +64,36 @@ const DistributorDashboard = ({}) => {
           <Text style={styles.textBold}>{Strings.PLACE_ORDER}</Text>
           <Text style={styles.text}>{Strings.FIRST_ORDER_TEXT}</Text>
         </View>
-        <View style={styles.orderSteps}>
-          <View style={{ width: '65%' }}>
-            <StepIndicatorComponent />
-          </View>
-          <View style={{ paddingLeft: '15%' }}>
-            <img src={PNGS.SearchDirectory} height={80} width={80} />
-          </View>
+      </View>
+      <View style={styles.orderSteps}>
+        <View style={{ width: '65%' }}>
+          <StepIndicatorComponent />
         </View>
-        <View style={styles.header}>
-          <Text
-            style={{
-              fontWeight: 'bold',
-              fontSize: 18,
-              fontFamily: 'Fira Sans, SemiBold',
-              paddingTop: 15,
-              color: 'white',
-            }}
-          >
-            {' '}
-            Quick Links
-          </Text>
-          <View style={styles.quickLinks}>
-            <FlatList
-              data={data}
-              horizontal={true}
-              contentContainerStyle={styles.quickLinks}
-              renderItem={(item) => {
-                return (
+        <View style={{ paddingLeft: '15%' }}>
+          <img src={PNGS.SearchDirectory} height={80} width={80} />
+        </View>
+      </View>
+      <View style={styles.header}>
+        <Text
+          style={{
+            fontWeight: 'bold',
+            fontSize: 18,
+            fontFamily: 'Fira Sans, SemiBold',
+            paddingTop: 15,
+            color: 'white',
+          }}
+        >
+          {' '}
+          Quick Links
+        </Text>
+        <View style={styles.quickLinks}>
+          <FlatList
+            data={data}
+            horizontal={true}
+            contentContainerStyle={styles.quickLinks}
+            renderItem={(item) => {
+              return (
+                <TouchableOpacity onPress={() => onPress(item.item)}>
                   <View>
                     <img
                       src={item.item.imageName}
@@ -97,10 +110,10 @@ const DistributorDashboard = ({}) => {
                       {item.item.imageTag}
                     </Text>
                   </View>
-                );
-              }}
-            />
-          </View>
+                </TouchableOpacity>
+              );
+            }}
+          />
         </View>
       </View>
     </View>
@@ -147,6 +160,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     width: '100%',
+    paddingVertical: 20,
   },
   orderSteps: {
     display: 'flex',

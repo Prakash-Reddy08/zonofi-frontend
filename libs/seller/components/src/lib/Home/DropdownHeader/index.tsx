@@ -12,6 +12,8 @@ import {
   dispatch,
   SelectedPrincipal,
   updateSelectedPrincipal,
+  toggleCartModal,
+  getActiveOrder,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../Assets';
 import CustomAvatar from '../../CustomAvatar';
@@ -19,6 +21,7 @@ import { imageTitle } from '@zonofi/seller-helpers';
 import { ThemeContext } from '@zonofi/shared';
 import { OrderCartIcon } from '@zonofi/commerce-order-stack';
 import LinearGradient from 'react-native-linear-gradient';
+import { useAppSelector } from '@zonofi/zono-money-helpers';
 
 interface DropdownHeaderProps {
   linkedWorkSpaces?: any[];
@@ -36,6 +39,11 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
   const handlePress = () => setShowDropdown(!showDropdown);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const activeOrder = useAppSelector(getActiveOrder);
+  const cartCount = activeOrder?.orders?.reduce(
+    (sum, order) => sum + order.orderLine.length,
+    0
+  );
 
   return (
     <View
@@ -91,16 +99,18 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
           </View>
         </Pressable>
 
-        <TouchableOpacity>
-          <View
-            style={{
-              height: '80%',
-              borderRadius: 20,
-            }}
-          >
-            <OrderCartIcon />
-          </View>
-        </TouchableOpacity>
+        {cartCount > 0 && (
+          <TouchableOpacity onPress={() => dispatch(toggleCartModal())}>
+            <View
+              style={{
+                height: '80%',
+                borderRadius: 20,
+              }}
+            >
+              <OrderCartIcon cartCount={cartCount} />
+            </View>
+          </TouchableOpacity>
+        )}
         {/* </View> */}
 
         {showDropdown && linkedWorkSpaces?.length > 0 && (

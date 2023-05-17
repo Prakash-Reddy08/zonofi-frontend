@@ -1,12 +1,15 @@
 import React from 'react';
 import { View, Text } from 'react-native';
+import { TouchableOpacity } from 'react-native-gesture-handler';
 import StepIndicator from 'react-native-step-indicator';
+import { useNavigation } from '@react-navigation/native';
 
 const data = [
   {
     stepTitle: 'Search Products',
     stepText:
       'Explore our vast selection of high-quality products and find exactly what you need to purchase',
+    stepDescription: 'Browse Products',
   },
   {
     stepTitle: 'Add products to cart',
@@ -69,9 +72,16 @@ const customStyles = {
 };
 
 const StepIndicatorComponent = () => {
+  const navigation = useNavigation();
   const renderLabel = ({ position, stepStatus, label, currentPosition }) => {
     return (
-      <View style={{ display: 'flex', justifyContent: 'flex-start' }}>
+      <View
+        style={{
+          display: 'flex',
+          justifyContent: 'flex-start',
+          paddingVertical: 15,
+        }}
+      >
         <Text
           style={{
             marginTop: 25,
@@ -90,6 +100,25 @@ const StepIndicatorComponent = () => {
         >
           {data[position]?.stepText}
         </Text>
+        <TouchableOpacity
+          onPress={() =>
+            //@ts-ignore
+            navigation.navigate('principal', {
+              screen: 'products',
+            })
+          }
+        >
+          <Text
+            style={{
+              marginTop: 15,
+              fontSize: 16,
+              color: '#4481B4',
+              fontFamily: 'Segoe UI, Bold',
+            }}
+          >
+            {data[position]?.stepDescription}
+          </Text>
+        </TouchableOpacity>
       </View>
     );
   };

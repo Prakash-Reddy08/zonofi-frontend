@@ -104,7 +104,7 @@ import InventoryIcon from './svgs/InventoryIcon.svg';
 import Directory from './svgs/Directory.svg';
 import CheckList from './svgs/CheckList.svg';
 import BillIcon from './svgs/BillIcon.svg';
-import EmptyFeed from './pngs/EmptyFeeds.png';
+import EmptyFeed from './svgs/EmptyFeeds.svg';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -124,7 +124,6 @@ export const PNGS = {
   ZonoSettingsLogo: ZonoSettingsLogo,
   ZonoLogoV2: ZonoBrand,
   SearchDirectory: SearchDirectory,
-  EmptyFeed: EmptyFeed,
 };
 
 export const SVGS = {
@@ -218,4 +217,5 @@ export const SVGS = {
   Directory: Directory,
   CheckList: CheckList,
   BillIcon: BillIcon,
+  EmptyFeed: EmptyFeed,
 };

@@ -3,7 +3,11 @@ import React from 'react';
 import { StyleSheet, View, Text } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 
-export const OrderCartIcon = () => {
+export interface OrderCartIconProps {
+  cartCount: number;
+}
+
+export const OrderCartIcon: React.FC<OrderCartIconProps> = ({ cartCount }) => {
   return (
     <LinearGradient
       colors={['#4481B4', '#22415A']}
@@ -30,7 +34,7 @@ export const OrderCartIcon = () => {
       </Text>
       <View style={styles.cartItemCountContainer}>
         <Text style={{ fontSize: 12, color: 'black', alignItems: 'center' }}>
-          2
+          {cartCount}
         </Text>
       </View>
     </LinearGradient>
