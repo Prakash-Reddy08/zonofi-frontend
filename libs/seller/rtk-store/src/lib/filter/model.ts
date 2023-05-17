@@ -6,6 +6,8 @@ export enum ListInputItemOptions {
   teamMembers = 'teamMembers',
   divisions = 'divisions',
   activeStatus = 'activeStatus',
+  schemeActiveStatus = 'Status',
+  schemeType = 'Scheme Type',
 }
 
 export enum StringInputItemOptions {

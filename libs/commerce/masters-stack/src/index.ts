@@ -1,3 +1,4 @@
+export * from './lib/scheme-list/scheme-list';
 export * from './lib/cfa-details/cfa-details';
 export * from './lib/cfa-details-drawer/cfa-details-drawer';
 export * from './lib/cfa-list/cfa-list';
