@@ -106,7 +106,7 @@ export const Header: React.FC<HeaderProps> = ({
           >
             {title}
           </Text>
-          <DateRangeCalendar />
+          {/* <DateRangeCalendar /> */}
           {totalRecords ? (
             <View
               style={[
