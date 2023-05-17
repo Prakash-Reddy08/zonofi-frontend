@@ -35,6 +35,9 @@ export interface ProductsListProps {
   selectedIds: number[];
   setSelectedIds: (ids: number[]) => void;
   setCheckId: (id: number) => void;
+  setSortBy: (value: string) => void;
+  sortDirection: string;
+  setSortDirection: (value: string) => void;
 }
 
 interface ProductQnty {
@@ -53,6 +56,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   selectedIds,
   setSelectedIds,
   setCheckId,
+  setSortBy,
+  sortDirection,
+  setSortDirection,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -187,7 +193,24 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           {sortByList.includes(headerText) ? (
             <>
               {headerText}
-              <img src={SVGS.SortIcon} style={{ marginLeft: 10 }} />
+              <img
+                src={SVGS.SortIcon}
+                style={{ marginLeft: 10 }}
+                onClick={() => {
+                  if (headerText === 'PTS') {
+                    setSortBy('price');
+                  } else if (headerText === 'Tax Category') {
+                    setSortBy('taxCategory');
+                  } else {
+                    setSortBy('');
+                  }
+                  if (sortDirection === 'ASC') {
+                    setSortDirection('DESC');
+                  } else {
+                    setSortDirection('ASC');
+                  }
+                }}
+              />
             </>
           ) : (
             <>{headerText}</>
@@ -260,13 +283,13 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             <p
               style={{
                 fontSize: 10,
-                color: data?.isActive ? '#00C17F' : '#E85B49',
-                backgroundColor: data?.isActive ? '#64E6BA1A' : '#E85B491A',
+                color: data?.enabled ? '#00C17F' : '#E85B49',
+                backgroundColor: data?.enabled ? '#64E6BA1A' : '#E85B491A',
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
                 padding: 4,
               }}
             >
-              {data?.enable ? 'ACTIVE' : 'INACTIVE'}
+              {data?.enabled ? 'ACTIVE' : 'INACTIVE'}
             </p>
           </div>
         );
@@ -285,15 +308,76 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               width: '16vw',
             }}
           >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {titleTruncate(data?.name ?? '-', 30)}
-            </p>
+            <div>
+              <p
+                style={{
+                  fontSize: 16,
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                }}
+              >
+                {titleTruncate(data?.name ?? '-', 30)}
+              </p>
+              {data?.collections?.map((collection: any, index: any) => {
+                const colors = [
+                  { color: '#DBD1F5', bgColor: '#24118A' },
+                  { color: '#EFFBDA', bgColor: '#7AA049' },
+                  { color: '#F6DDD4', bgColor: '#893227' },
+                  { color: '#DEF0FC', bgColor: '#3F6899' },
+                  { color: '#FDF6D6', bgColor: '#957F39' },
+                  { color: '#DFFBEF', bgColor: '#5E9A75' },
+                  { color: '#E3FEFE', bgColor: '#65A49E' },
+                ];
+                return (
+                  <>
+                    {index <= 1 ? (
+                      <div
+                        key={index}
+                        style={{
+                          height: 20,
+                          borderRadius: 4,
+                          // border: `1px solid ${colors[index]}`,
+                          borderColor: '#DFE0E0',
+                          borderWidth: 1,
+                          padding: 4,
+                          backgroundColor: `${colors[index].color}`,
+                          paddingTop: 4,
+                          marginRight: 6,
+                          marginTop: 4,
+                          paddingBottom: 4,
+                          textAlign: 'center',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                        }}
+                      >
+                        <span
+                          style={{
+                            color: `${colors[index].bgColor}`,
+                            fontSize: 10,
+                            fontFamily: theme.fontConfig.regular.fontFamily,
+                            textAlign: 'center',
+                            alignSelf: 'center',
+                          }}
+                        >
+                          {titleTruncate(collection ?? '-', 18)}
+                        </span>
+                      </div>
+                    ) : (
+                      <span
+                        style={{
+                          color: theme.text.primary,
+                          fontSize: 16,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                          textAlign: 'center',
+                        }}
+                      >
+                        {`+${data.collections.length - 2}`}{' '}
+                      </span>
+                    )}
+                  </>
+                );
+              })}
+            </div>
           </div>
         );
       },
@@ -738,7 +822,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     borderWidth: 1,
                   }}
                 >
-                  {data?.enable ? 'Deactivate' : 'Activate'}
+                  {data?.enabled ? 'Deactivate' : 'Activate'}
                 </p>
               </div>
             </Popup>

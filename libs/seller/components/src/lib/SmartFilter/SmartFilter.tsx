@@ -119,6 +119,17 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
+          case ListInputItemOptions.activeStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.activeStatus,
+                inputItems: [
+                  { id: 'ACTIVE', value: 'Activate', selected: false },
+                  { id: 'INACTIVE', value: 'Deactivate', selected: false },
+                ],
+              })
+            );
+            break;
           default:
             break;
         }

@@ -8,10 +8,12 @@ import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 export interface ProductDetailsProps {
   productDetails: ProductDetailsInputData;
+  enableIcon: boolean;
 }
 
 export const ProductDetails: React.FC<ProductDetailsProps> = ({
   productDetails,
+  enableIcon,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -29,10 +31,13 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
             value={productDetails?.description}
           />
           <View style={styles.row}>
-            <View style={{ width: '50%' }}>
+            <View style={styles.width}>
               <ProductDetailsItem heading={'UPC'} value={productDetails?.upc} />
             </View>
-            <ProductDetailsItem heading={'HSN'} value={productDetails?.hsn} />
+            <ProductDetailsItem
+              heading={'HSN Code'}
+              value={productDetails?.hsn}
+            />
           </View>
           <ProductDetailsItem heading={'Collections'} value={''} />
         </View>
@@ -44,13 +49,16 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
       value: (
         <View>
           <View style={styles.row}>
-            <View style={{ width: '50%' }}>
+            <View style={styles.width}>
               <ProductDetailsItem
                 heading={'PTS'}
                 value={productDetails?.price}
               />
             </View>
-            <ProductDetailsItem heading={'MRP'} value={''} />
+            <ProductDetailsItem
+              heading={'MRP'}
+              value={productDetails?.MRP?.toString()}
+            />
           </View>
           <ProductDetailsItem
             heading={'Tax Category'}
@@ -67,7 +75,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
       heading: 'Base Unit & Pack Size',
       value: (
         <View style={styles.row}>
-          <View style={{ width: '50%' }}>
+          <View style={styles.width}>
             <ProductDetailsItem
               heading={'Base UoM'}
               value={productDetails?.baseUom}
@@ -89,7 +97,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
             <View style={styles.row}>
               {item?.values?.map((x) => (
                 <>
-                  <View style={{ width: '50%' }}>
+                  <View style={styles.width}>
                     <ProductDetailsItem
                       heading={'Brand Name'}
                       value={
@@ -137,6 +145,9 @@ const styles = StyleSheet.create({
   margin: { marginVertical: 25 },
   row: {
     flexDirection: 'row',
+  },
+  width: {
+    width: '50%',
   },
 });
 export default ProductDetails;

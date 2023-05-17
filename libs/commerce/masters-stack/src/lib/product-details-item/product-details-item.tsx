@@ -20,7 +20,8 @@ export const ProductDetailsItem: React.FC<ProductDetailsItemProps> = ({
           styles.heading,
           {
             fontFamily: theme.fontConfig.bold.fontFamily,
-            color: theme.text.primary,
+            // color: theme.text.primary,
+            color: '#1D1D2266',
           },
         ]}
       >

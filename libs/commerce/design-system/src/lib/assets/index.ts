@@ -37,6 +37,8 @@ import Details from './svgs/Details.svg';
 import OtherInfoGreen from './svgs/OtherInfoGreen.svg';
 import OtherInfo from './svgs/OtherInfo.svg';
 import SortIcon from './svgs/sort.svg';
+import Default from './svgs/Default.svg';
+import HoverActive from './svgs/HoverActive.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -76,6 +78,8 @@ export const SVGS = {
   OtherInfoGreen: OtherInfoGreen,
   OtherInfo: OtherInfo,
   SortIcon: SortIcon,
+  Default: Default,
+  HoverActive: HoverActive,
 };
 
 export const PNGS = {

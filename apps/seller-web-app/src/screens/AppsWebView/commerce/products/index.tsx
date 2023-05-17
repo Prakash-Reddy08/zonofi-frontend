@@ -14,7 +14,7 @@ import { useRoute } from '@react-navigation/native';
 import {
   UploadSalesFloatingNav,
   AlertMessage,
-  AppliedSmartFilterView,
+  // AppliedSmartFilterView,
 } from '@zonofi/seller-components';
 
 const CommerceProducts: React.FC = () => {
@@ -69,7 +69,7 @@ const CommerceProducts: React.FC = () => {
 
   return (
     <View style={{ flex: 1 }}>
-      <AppliedSmartFilterView />
+      {/* <AppliedSmartFilterView /> */}
       <Suspense
         fallback={
           <View style={{ height: '100vh' }}>

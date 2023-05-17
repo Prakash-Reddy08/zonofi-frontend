@@ -28,7 +28,8 @@ export interface CustomHeaderProps {
   pageNo: number;
   setPageNo?: (value: number) => void;
   lastPage: number;
-  listInputItemOptions: any;
+  listInputItemOptions?: any;
+  stringInputItemOptions?: any;
   setPageSize?: (value: number) => void;
   onSelect?: (value: number) => void;
   data?: any;
@@ -50,6 +51,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   setPageNo,
   lastPage,
   listInputItemOptions,
+  stringInputItemOptions,
   setPageSize,
   onSelect,
   data,
@@ -104,7 +106,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             )}
             {includeFilter && (
               <View style={styles.margin}>
-                <SmartFilter listInputItemOptions={listInputItemOptions} />
+                <SmartFilter
+                  listInputItemOptions={listInputItemOptions}
+                  stringInputItemOptions={stringInputItemOptions}
+                />
               </View>
             )}
             {includePagination && (

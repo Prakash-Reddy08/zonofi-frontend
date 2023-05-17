@@ -54,7 +54,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
             name={'arrow-circle-right'}
             color={theme.secondary}
             size={12}
-            style={{ marginLeft: 8, marginTop: 1 }}
+            style={{ marginLeft: 8, marginTop: 3 }}
           />
         </View>
       }

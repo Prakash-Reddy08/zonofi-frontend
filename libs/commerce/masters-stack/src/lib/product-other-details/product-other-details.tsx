@@ -8,10 +8,12 @@ import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
 
 export interface ProductOtherDetailsProps {
   productDetails: ProductDetailsInputData;
+  enableIcon: boolean;
 }
 
 export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
   productDetails,
+  enableIcon,
 }) => {
   const data = [
     {
@@ -45,7 +47,7 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
           <View style={styles.row}>
             <View style={{ width: '50%' }}>
               <ProductDetailsItem
-                heading={'Warranty Information'}
+                heading={'Product Expiry'}
                 value={productDetails?.warranty}
               />
             </View>

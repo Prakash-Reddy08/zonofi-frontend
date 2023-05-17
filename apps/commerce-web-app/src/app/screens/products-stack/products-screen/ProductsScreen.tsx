@@ -28,11 +28,12 @@ import {
   getCreateProduct,
   updateCreateProduct,
   ListInputItemOptions,
+  StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { CustomHeader, Header } from '@zonofi/commerce-design-system';
 import { View, Text, StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { SmartFilter } from '@zonofi/seller-components';
+import { AppliedSmartFilterView, SmartFilter } from '@zonofi/seller-components';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -65,7 +66,11 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const { theme } = currentTheme;
   const [pageDetails, setPageSize] = useState(20);
   const [searchTerm, setSearchTerm] = useState('');
+  const [skuCode, setSkuCode] = useState('');
+  const [sortDirection, setSortDirection] = useState('ASC');
+  const [sortBy, setSortBy] = useState('');
 
+  console.log(sortBy, sortDirection, 'sortBy');
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
   };
@@ -74,6 +79,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const getData = (filter: {
     facetValueIds: string[];
     divisionIds: string[];
+    statusFilter: string;
   }) => {
     editIcon
       ? post({
@@ -86,6 +92,12 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             // searchKey: searchKey,
             includeFacets: true,
             includeDivisions: true,
+            includeCFAs: true,
+            includeCollections: true,
+            skuCode: skuCode,
+            sortDirection: sortDirection,
+            sortBy: sortBy,
+            // statusFilter: status,
             ...filter,
           },
         })
@@ -100,6 +112,12 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             // searchKey: searchKey,
             includeFacets: true,
             includeDivisions: true,
+            includeCFAs: true,
+            includeCollections: true,
+            skuCode: skuCode,
+            sortDirection: sortDirection,
+            sortBy: sortBy,
+            // statusFilter: status,
             ...filter,
           },
         });
@@ -109,14 +127,19 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
     const selectedFilters =
       appliedFilters?.listInputItem &&
       Object.entries(appliedFilters?.listInputItem);
+    console.log(selectedFilters, 'selectedFilters');
     if (selectedFilters) {
       let temp: any[] = [];
       let selectedDivisions: any[] = [];
+      let selectedStatus: any;
       const findDiv = selectedFilters.find((x) => x[0] === 'Product Divisions');
+      const findStatus = selectedFilters.find((x) => x[0] === 'activeStatus');
       selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
+      selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
       selectedFilters
-        .filter((x) => x[0] !== 'Product Divisions')
+        .filter((x) => x[0] !== 'Product Divisions' && 'activeStatus')
         ?.map((x) => (temp = [...temp, ...x[1]]));
+      console.log(temp, 'temp');
       const tempArr = temp?.map((x) => {
         if (x?.selected) {
           // return { facetId: x?.parentId, facetValueId: [x?.id] };
@@ -125,20 +148,38 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           return null;
         }
       });
-
+      console.log(tempArr, 'productStatus');
       const filterResult = {
-        facetValueIds: tempArr?.filter((x) => !_.isNull(x)),
+        // facetValueIds: tempArr?.filter((x) => !_.isNull(x)),
+        facetValueIds: [],
         divisionIds: selectedDivisions
           .filter((x) => x.selected)
           .map((x) => x.id),
+        statusFilter: selectedStatus
+          .filter((x) => x.selected)
+          .map((x) => x.id)
+          .toString(),
       };
       if (!editableView) {
         getData(filterResult);
       }
     } else {
       if (!editableView) {
-        getData({ facetValueIds: [], divisionIds: [] });
+        getData({ facetValueIds: [], divisionIds: [], statusFilter: '' });
       }
+    }
+    if (appliedFilters) {
+      const skuCode = appliedFilters?.stringInputItem
+        ? appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
+        : '';
+      setSkuCode(skuCode);
+      // const status =
+      //   appliedFilters?.listInputItem &&
+      //   appliedFilters?.listInputItem[ListInputItemOptions.productStatus]
+      //     ?.filter((x) => x?.selected)
+      //     .map((x) => x?.id)
+      //     .toString();
+      // setStatus(status);
     }
   }, [
     selectedPrincipal,
@@ -147,6 +188,9 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
     editableView,
     // searchKey,
     pageDetails,
+    skuCode,
+    sortBy,
+    sortDirection,
   ]);
 
   useEffect(() => {
@@ -161,6 +205,8 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             searchKey: searchTerm,
             includeFacets: true,
             includeDivisions: true,
+            includeCollections: true,
+            includeCFAs: true,
           },
         })
       : productSearch({
@@ -174,6 +220,8 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             searchKey: searchTerm,
             includeFacets: true,
             includeDivisions: true,
+            includeCollections: true,
+            includeCFAs: true,
           },
         });
   }, [searchTerm]);
@@ -306,7 +354,11 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             setPageNo={setPageNo}
             pageNo={pageNo}
             lastPage={Math.ceil(submitResponse?.data?.total / pageDetails)}
-            listInputItemOptions={[ListInputItemOptions.products]}
+            listInputItemOptions={[
+              ListInputItemOptions.products,
+              ListInputItemOptions.activeStatus,
+            ]}
+            stringInputItemOptions={[StringInputItemOptions.skuCode]}
             onSelect={onSelectPage}
             data={productSearchResponse?.data?.products}
             searchText={searchTerm}
@@ -323,13 +375,14 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             // }
           />
         </View>
+        <AppliedSmartFilterView />
         <LinearGradientCard
           cardStyle={{
             width: '99%',
             height: editIcon ? '96%' : '97%',
             borderRadius: 10,
             marginHorizontal: 10,
-            marginTop: 10,
+            marginTop: appliedFilters ? 0 : 10,
             position: 'relative',
             zIndex: 0,
           }}
@@ -392,6 +445,9 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                   selectedIds={selectedIds}
                   setSelectedIds={setSelectedIds}
                   setCheckId={setCheckId}
+                  setSortBy={setSortBy}
+                  sortDirection={sortDirection}
+                  setSortDirection={setSortDirection}
                 />
               </View>
             </>

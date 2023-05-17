@@ -43,6 +43,9 @@ export const emptyState = {
   taxCategory: 0,
   facets: [],
   taxCategoryName: '',
+  division: [],
+  cfa: [],
+  collections: [],
 };
 
 export interface ProductDetailsDrawerProps {
@@ -82,7 +85,15 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const [initialDivisions, setInitialDivisions] = useState<DropDownOptions[]>(
     []
   );
+  const [isHovered, setIsHovered] = useState(false);
 
+  const handlePressIn = () => {
+    setIsHovered(true);
+  };
+
+  const handlePressOut = () => {
+    setIsHovered(false);
+  };
   useEffect(() => {
     fetchTaxCategories(selectedPrincipal?.sellerId ?? '');
   }, []);
@@ -94,6 +105,8 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         body: {
           productVariantIds: [id],
           includeDivisions: true,
+          includeCollections: true,
+          includeCFAs: true,
         },
       });
     } else {
@@ -161,6 +174,9 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         taxCategory: data?.taxCategory?.id ?? 0,
         taxCategoryName: data?.taxCategory?.name ?? '-',
         facets: data?.facets ?? [],
+        division: data?.division ?? [],
+        collections: data?.collections ?? [],
+        cfa: data?.cfa ?? [],
       });
       setProductData({
         title: data?.name ?? '-',
@@ -231,7 +247,10 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
       ),
       tabView: (
         <View style={{ marginTop: '2%' }}>
-          <ProductDetails productDetails={productDetails} />
+          <ProductDetails
+            productDetails={productDetails}
+            enableIcon={enableIcon}
+          />
         </View>
       ),
     },
@@ -251,7 +270,10 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
       ),
       tabView: (
         <View style={{ marginTop: '2%' }}>
-          <ProductOtherDetails productDetails={productDetails} />
+          <ProductOtherDetails
+            productDetails={productDetails}
+            enableIcon={enableIcon}
+          />
         </View>
       ),
     },
@@ -280,8 +302,13 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         />
       ),
       tabView: (
-        <View>
-          <ProductCfaList data={[]} isLoading={false} />
+        <View style={{ marginHorizontal: '3%' }}>
+          <ProductCfaList
+            data={
+              productDetails && productDetails?.cfa ? productDetails?.cfa : []
+            }
+            isLoading={false}
+          />
         </View>
       ),
     },
@@ -343,12 +370,17 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
               >
                 {`${productDetails?.sku} - SKU Code`}
               </Text>
-              <Icon
+              {/* <Icon
                 type={'antdesign'}
                 name={'closecircle'}
                 color={'#D5DBE8'}
                 size={32}
-              />
+              /> */}
+              {isHovered ? (
+                <img src={SVGS.Default} onMouseLeave={handlePressOut} />
+              ) : (
+                <img src={SVGS.Default} onMouseEnter={handlePressIn} />
+              )}
               {/* </View> */}
             </View>
           ) : (
@@ -375,12 +407,17 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                   >
                     {`${productDetails?.sku} - SKU Code`}
                   </Text>
-                  <Icon
+                  {isHovered ? (
+                    <img src={SVGS.Default} onMouseLeave={handlePressOut} />
+                  ) : (
+                    <img src={SVGS.Default} onMouseEnter={handlePressIn} />
+                  )}
+                  {/* <Icon
                     type={'antdesign'}
                     name={'closecircle'}
                     color={'#D5DBE8'}
                     size={32}
-                  />
+                  /> */}
                   {/* </View> */}
                 </View>
               ) : (
@@ -405,12 +442,17 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                   >
                     {`${productDetails?.sku} - SKU Code`}
                   </Text>
-                  <Icon
+                  {isHovered ? (
+                    <img src={SVGS.Default} onMouseLeave={handlePressOut} />
+                  ) : (
+                    <img src={SVGS.Default} onMouseEnter={handlePressIn} />
+                  )}
+                  {/* <Icon
                     type={'antdesign'}
                     name={'closecircle'}
                     color={'#D5DBE8'}
                     size={32}
-                  />
+                  /> */}
                   {/* </View> */}
                 </View>
               )}

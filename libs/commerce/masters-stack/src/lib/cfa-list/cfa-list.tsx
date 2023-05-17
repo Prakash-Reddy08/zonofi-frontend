@@ -1,6 +1,7 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Location } from '@zonofi/seller-rtk-store';
 import {
+  Avatar,
   colors,
   fontConfig,
   ReactTable,
@@ -31,7 +32,7 @@ export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
     const renderWidth = () => {
       switch (headerText) {
         case 'CFA Name':
-          return '9vw';
+          return '12vw';
         case 'Status':
           return '9vw';
         case 'Mobile Number':
@@ -49,7 +50,7 @@ export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
         case 'Number of Customers':
           return '9vw';
         case '':
-          return '5vw';
+          return '3vw';
         default:
           return '6vw';
       }
@@ -105,7 +106,7 @@ export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: '9vw',
+              width: '12vw',
               paddingLeft: 30,
             }}
             onClick={() =>
@@ -115,6 +116,9 @@ export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
               })
             }
           >
+            <span style={{ marginRight: 10, marginTop: 12 }}>
+              <Avatar title={data.supplierName} cfa={true} size={22} />
+            </span>
             <p
               style={{
                 fontSize: 16,
@@ -123,7 +127,7 @@ export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
                 textDecoration: 'underline',
               }}
             >
-              {data.supplierName}
+              {titleTruncate(data?.supplierName, 15)}
             </p>
           </div>
         );
@@ -149,9 +153,28 @@ export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
                 backgroundColor: data?.isActive ? '#64E6BA1A' : '#E85B491A',
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
                 padding: 4,
+                flexDirection: 'row',
+                borderRadius: 4,
+                letterSpacing: 1,
               }}
             >
-              {data?.isActive ? 'ACTIVE' : 'INACTIVE'}
+              {data?.isActive ? (
+                <Icon
+                  type={'evilicon'}
+                  name={'unlock'}
+                  color={'#00C17F'}
+                  size={14}
+                />
+              ) : (
+                <Icon
+                  type={'evilicon'}
+                  name={'lock'}
+                  color={'#E85B49'}
+                  size={14}
+                />
+              )}
+
+              {data?.isActive ? 'UNLOCKED' : 'LOCKED'}
             </p>
           </div>
         );
@@ -296,7 +319,7 @@ export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'center',
+              justifyContent: 'flex-start',
               width: '9vw',
             }}
           >
@@ -322,7 +345,7 @@ export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'center',
+              justifyContent: 'flex-start',
               width: '9vw',
             }}
           >
@@ -348,8 +371,8 @@ export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-end',
-              width: '5vw',
+              justifyContent: 'flex-start',
+              width: '3vw',
             }}
           >
             <Popup
