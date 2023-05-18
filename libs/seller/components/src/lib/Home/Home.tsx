@@ -337,7 +337,12 @@ const Home = () => {
           </ScrollView>
           <View style={styles.timeline}>
             {!response?.data?.erpOrderNumber && (
-              <View style={styles.videoContainer}>
+              <View
+                style={[
+                  styles.videoContainer,
+                  { backgroundColor: theme.principalCard.background },
+                ]}
+              >
                 <View style={styles.video}>
                   <ReactPlayer
                     url="https://www.youtube.com/watch?v=vFf99cUZT_U"

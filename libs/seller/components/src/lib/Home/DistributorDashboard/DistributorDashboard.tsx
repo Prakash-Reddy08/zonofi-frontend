@@ -1,4 +1,4 @@
-import { Strings, ThemeContext, colors } from '@zonofi/shared';
+import { Strings, ThemeContext, colors, fontConfig } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import {
   Text,
@@ -62,31 +62,63 @@ const DistributorDashboard = ({}) => {
     });
   return (
     <View style={styles.container}>
-      <View style={[{ backgroundColor: theme.drawer.tab }, styles.header]}>
+      <View
+        style={[
+          { backgroundColor: theme.principalCard.background },
+          ,
+          styles.header,
+        ]}
+      >
         <View style={styles.textView}>
-          <Text style={[styles.textBold, { color: theme.text.primary }]}>
+          <Text
+            style={{
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.bold.fontFamily,
+              textAlignVertical: 'center',
+              fontSize: 14,
+            }}
+          >
             {Strings.PLACE_ORDER}
           </Text>
-          <Text style={[styles.text, , { color: theme.text.primary }]}>
+          <Text
+            style={{
+              color: theme.principalCard.heading,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 12,
+            }}
+          >
             {Strings.FIRST_ORDER_TEXT}
           </Text>
         </View>
       </View>
       <View style={styles.orderSteps}>
-        <View style={[{ backgroundColor: theme.drawer.tab }, { width: '65%' }]}>
+        <View
+          style={[
+            { backgroundColor: theme.principalCard.background },
+            { width: '100%', display: 'flex', flexDirection: 'row' },
+          ]}
+        >
           <StepIndicatorComponent />
-        </View>
-        <View style={{ paddingLeft: '15%' }}>
-          <img src={PNGS.SearchDirectory} height={80} width={80} />
+          <img
+            src={PNGS.SearchDirectory}
+            height={80}
+            width={80}
+            style={{ paddingRight: '15%', paddingTop: '4%' }}
+          />
         </View>
       </View>
-      <View style={styles.header}>
+      <View
+        style={[
+          { backgroundColor: theme.principalCard.background },
+          styles.header,
+        ]}
+      >
         <Text
           style={{
             fontWeight: 'bold',
             fontSize: 18,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
-            paddingTop: 15,
+            paddingTop: 10,
             color: theme.text.primary,
           }}
         >
@@ -143,38 +175,27 @@ const styles = StyleSheet.create({
     paddingTop: '1.5%',
     marginBottom: '0.5%',
     paddingBottom: '1.5%',
+    borderRadius: 8,
   },
   textView: {
     display: 'flex',
     alignContent: 'center',
-  },
-  textBold: {
-    fontSize: 14,
-    fontFamily: 'Fira Sans, SemiBold',
-    // color: '#FFFFFF',
-    fontWeight: 'bold',
-    textAlignVertical: 'center',
-  },
-  text: {
-    fontSize: 12,
-    fontFamily: 'Fira Sans, SemiBold',
-    // color: '#FFFFFF',
   },
   quickLinks: {
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-around',
     width: '100%',
-    paddingVertical: 20,
+    paddingVertical: 15,
   },
   orderSteps: {
     display: 'flex',
-    marginTop: '1.5%',
-    paddingTop: '1.5%',
     marginBottom: '0.5%',
     paddingBottom: '1.5%',
     // backgroundColor: '#292933',
     flexDirection: 'row',
+    borderTopWidth: 2,
+    borderColor: 'white',
   },
 });
 

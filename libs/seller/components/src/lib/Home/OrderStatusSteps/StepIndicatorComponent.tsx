@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import StepIndicator from 'react-native-step-indicator';
 import { useNavigation } from '@react-navigation/native';
+import { ThemeContext } from '@zonofi/shared';
 
 const data = [
   {
@@ -72,6 +73,9 @@ const customStyles = {
 };
 
 const StepIndicatorComponent = () => {
+  const currentTheme = useContext(ThemeContext);
+
+  const { theme } = currentTheme;
   const navigation = useNavigation();
   const renderLabel = ({ position, stepStatus, label, currentPosition }) => {
     return (
@@ -84,9 +88,10 @@ const StepIndicatorComponent = () => {
       >
         <Text
           style={{
-            marginTop: 25,
-            color: stepStatus === 'finished' ? '#4285F4' : '#C4C4C4',
-            textAlign: 'left',
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.semiBold.fontFamily,
+            textAlignVertical: 'center',
+            fontSize: 16,
           }}
         >
           {`${label}`}
