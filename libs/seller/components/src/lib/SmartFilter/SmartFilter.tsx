@@ -243,8 +243,6 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
   }, [salesPage, selectedPrincipal, workspaceId]);
 
   const storeFilterInputs = useAppSelector(getFilters);
-  console.log('storeFilterInputs', storeFilterInputs);
-
   const getBooleanInputItem = () => {
     return Object.keys(storeFilterInputs.booleanInputItem)
       ?.filter((x) => requiredKeys.includes(x))
