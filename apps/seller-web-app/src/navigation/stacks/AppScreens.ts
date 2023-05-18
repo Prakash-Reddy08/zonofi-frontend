@@ -28,8 +28,16 @@ import {
 } from './InvitesScreenNavigator';
 import PrincipalNavigator from './PrincipalNavigator';
 import SalesNavigator from './SalesNavigator';
+import { OnboardingNavigator } from './OnboardingNavigator';
 
 export const screens = [
+  {
+    path: 'invite',
+    name: 'Invite',
+    icon: 'stream',
+    component: OnboardingNavigator,
+    layout: '/invite',
+  },
   {
     path: 'home',
     name: 'Home',

@@ -142,9 +142,12 @@ export interface Channel2 {
 }
 
 export interface WorkspacePostRequest {
+  isoCountryCode?: string;
+  defaultCurrencyCode?: string;
+  timeZone?: string;
   address?: Address;
   companyName: string;
-  location: string[];
+  location?: string[];
   gstin?: string;
   spaceName: string;
   companyEmail?: string;

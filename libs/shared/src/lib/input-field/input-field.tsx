@@ -14,7 +14,7 @@ import { fontConfig } from '../fonts/fonts';
 export interface InputFieldProps {
   label: string;
   initialValue?: string;
-  validationRules: ValidationRule[];
+  validationRules?: ValidationRule[];
   prefix?: string;
   maxLength?: number;
   keyboardType?: InputKeyboardType;
@@ -37,7 +37,7 @@ export const InputField: React.FC<InputFieldProps> = ({
   onChangeText,
   mask,
   maskType,
-  validationRules,
+  validationRules = [],
   onValidate,
   disabled = false,
   editable = true,

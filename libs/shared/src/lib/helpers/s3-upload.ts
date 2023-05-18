@@ -9,6 +9,7 @@ export const UploadToS3 = (presignedUrl: string, file: any) => {
     headers: {
       'Content-Type': file.type,
     },
+    onUploadProgress: (e: any) => console.log(e, 'onUploadProgress'),
   };
   let bufferValue = Buffer.from(
     file.uri.replace(/^data:application\/pdf;base64,/, ''),

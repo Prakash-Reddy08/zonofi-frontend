@@ -1,14 +1,19 @@
-import { getCustomerInvite, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getCustomerInvite,
+  useAppSelector,
+  useCreateWorkspaceMutation,
+} from '@zonofi/seller-rtk-store';
 import {
   Button,
   colors,
   fontConfig,
   InputField,
   Strings,
+  valueRequired,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import moment from 'moment';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -29,11 +34,44 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
 }) => {
   const inviteData = useAppSelector(getCustomerInvite);
   const firmDetails = inviteData?.inviteDetails;
-
+  const [valid, setValid] = useState(true);
+  const [data, setData] = useState({
+    companyName: firmDetails?.companyName ?? '',
+    address:
+      `${firmDetails?.physicalAddress.Address1}, ${firmDetails?.physicalAddress.Address2}` ??
+      '',
+    state: '',
+    country: 'India',
+    postalCode: firmDetails?.postalCode ?? '',
+    city: firmDetails?.cityName ?? '',
+  });
+  const [post, response] = useCreateWorkspaceMutation();
   const onSubmit = () => {
     setEditable && setEditable(false);
-    navigate();
+    post({
+      companyName: data.companyName,
+      spaceName: data.companyName,
+      companyEmail: inviteData?.buyer.email,
+      gstin: firmDetails?.gstin,
+      isoCountryCode: 'IN',
+      defaultCurrencyCode: 'INR',
+      timeZone: 'Asia/Kolkata',
+      address: {
+        city: data.city,
+        country: data.country,
+        postcode: data.postalCode,
+        state: data.state,
+        formatted: data.address,
+      },
+    });
   };
+
+  useEffect(() => {
+    if (response.isSuccess && response.data) {
+      navigate();
+    }
+  }, [response]);
+
   return (
     <View>
       <View style={styles.rowCenter}>
@@ -53,13 +91,18 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
         <View style={styles.leftHalf}>
           <InputField
             label={editable ? `${Strings.FIRM_NAME}*` : Strings.FIRM_NAME}
-            validationRules={[]}
             editable={editable}
-            initialValue={firmDetails?.companyName}
+            initialValue={data.companyName}
+            validationRules={[valueRequired]}
+            onValidate={(isValid, text) => {
+              setValid(valid && isValid);
+              if (isValid) {
+                setData({ ...data, companyName: text });
+              }
+            }}
           />
           <InputField
             label={Strings.GST_NUMBER}
-            validationRules={[]}
             editable={editable}
             initialValue={firmDetails?.gstin}
             disabled={true}
@@ -68,7 +111,6 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
         <View style={styles.rightHalf}>
           <InputField
             label={Strings.EMAIL_ID}
-            validationRules={[]}
             editable={editable}
             initialValue={inviteData?.buyer.email}
             disabled={true}
@@ -80,25 +122,43 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
         <View style={styles.leftHalf}>
           <InputField
             label={editable ? `${Strings.ADDRESS}*` : Strings.ADDRESS}
-            validationRules={[]}
             editable={editable}
-            initialValue={firmDetails?.physicalAddress.Address1}
+            initialValue={data.address}
+            validationRules={[valueRequired]}
+            onValidate={(isValid, text) => {
+              setValid(valid && isValid);
+              if (isValid) {
+                setData({ ...data, address: text });
+              }
+            }}
           />
           <View style={styles.row}>
             <View style={styles.leftHalf}>
               <InputField
                 label={editable ? `${Strings.STATE}*` : Strings.STATE}
-                validationRules={[]}
                 editable={editable}
-                initialValue={''}
+                initialValue={data.state}
+                validationRules={[valueRequired]}
+                onValidate={(isValid, text) => {
+                  setValid(valid && isValid);
+                  if (isValid) {
+                    setData({ ...data, state: text });
+                  }
+                }}
               />
             </View>
             <View style={styles.rightHalf}>
               <InputField
                 label={editable ? `${Strings.COUNTRY}*` : Strings.COUNTRY}
-                validationRules={[]}
                 editable={editable}
-                initialValue="India"
+                initialValue={data.country}
+                validationRules={[valueRequired]}
+                onValidate={(isValid, text) => {
+                  setValid(valid && isValid);
+                  if (isValid) {
+                    setData({ ...data, country: text });
+                  }
+                }}
               />
             </View>
           </View>
@@ -106,18 +166,30 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
         <View style={[styles.row, styles.rightHalf]}>
           <View style={styles.leftHalf}>
             <InputField
-              label={editable ? `${Strings.CITY}*` : Strings.CITY}
-              validationRules={[]}
+              label={editable ? `${Strings.PINCODE}*` : Strings.PINCODE}
               editable={editable}
-              initialValue={firmDetails?.postalCode}
+              initialValue={data.postalCode}
+              validationRules={[valueRequired]}
+              onValidate={(isValid, text) => {
+                setValid(valid && isValid);
+                if (isValid) {
+                  setData({ ...data, postalCode: text });
+                }
+              }}
             />
           </View>
           <View style={styles.rightHalf}>
             <InputField
               label={editable ? `${Strings.CITY}*` : Strings.CITY}
-              validationRules={[]}
               editable={editable}
-              initialValue={firmDetails?.cityName}
+              initialValue={data.city}
+              validationRules={[valueRequired]}
+              onValidate={(isValid, text) => {
+                setValid(valid && isValid);
+                if (isValid) {
+                  setData({ ...data, city: text });
+                }
+              }}
             />
           </View>
         </View>
@@ -127,7 +199,6 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
         <View style={styles.leftHalf}>
           <InputField
             label={Strings.DL_NUMBER}
-            validationRules={[]}
             editable={false}
             initialValue={firmDetails?.dlNumber}
           />
@@ -135,7 +206,6 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
         <View style={styles.rightHalf}>
           <InputField
             label={Strings.EXPIRY_DATE}
-            validationRules={[]}
             editable={false}
             initialValue={moment(firmDetails?.dlExpiry).format('DD/MM/YY')}
           />

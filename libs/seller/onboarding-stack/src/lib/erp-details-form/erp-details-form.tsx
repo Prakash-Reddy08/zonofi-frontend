@@ -13,36 +13,59 @@ export interface ErpDetailsFormProps {
 
 export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({ navigate }) => {
   return (
-    <View style={{ marginHorizontal: wp(20) }}>
-      <InputField label="ERP Name" validationRules={[]} initialValue="Marg" />
-      <InputField
-        label="ERP Version"
-        validationRules={[]}
-        initialValue="Marg v.12000.89"
-      />
-      <UploadOption
-        label={'Sample Order File'}
-        title={'Upload Sample Order File'}
-        info={
-          'xls, xlsx, csv, txt, xlsb & pdf file of maximum 5 mb size is supported.'
-        }
-        onUpload={function (): void {}}
-      />
-      <UploadOption
-        label={'Sample Return Order File'}
-        title={'Upload Sample Return File'}
-        info={
-          'xls, xlsx, csv, txt, xlsb & pdf file of maximum 5 mb size is supported.'
-        }
-        onUpload={function (): void {}}
-      />
+    <View
+      style={{
+        marginHorizontal: wp(10),
+      }}
+    >
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+        }}
+      >
+        <View style={{ paddingRight: wp(1) }}>
+          <InputField
+            label="ERP Name"
+            validationRules={[]}
+            initialValue="Marg"
+          />
+          <UploadOption
+            label={'Sample Order File'}
+            onUpload={function (): void {}}
+            presignedUrl={''}
+          />
+          <UploadOption
+            label={'Sample Product Mapping File'}
+            onUpload={function (): void {}}
+            presignedUrl={''}
+          />
+        </View>
+        <View style={{ paddingLeft: wp(1) }}>
+          <InputField
+            label="ERP Version"
+            validationRules={[]}
+            initialValue="Marg v.12000.89"
+          />
+          <UploadOption
+            label={'Sample Return Order File'}
+            onUpload={function (): void {}}
+            presignedUrl={''}
+          />
+          <UploadOption
+            label={'Sample Stock Inventory File'}
+            onUpload={function (): void {}}
+            presignedUrl={''}
+          />
+        </View>
+      </View>
       <Button
         variant="gradient"
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
         text="Save & Continue"
         outerStyle={{
           paddingVertical: hp(2),
-          marginHorizontal: wp(3),
+          marginHorizontal: wp(12),
         }}
         onPress={navigate}
       />

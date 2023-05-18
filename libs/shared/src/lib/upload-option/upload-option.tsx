@@ -7,22 +7,21 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import Icon from 'react-native-easy-icon';
-import { getDocumentAsync } from '../helpers';
+import { Strings, getDocumentAsync } from '../helpers';
 import { FileUploadOutput } from '../types';
+import { UploadToS3 } from '../helpers';
 
 /* eslint-disable-next-line */
 export interface UploadOptionProps {
   label: string;
-  title: string;
-  info: string;
   onUpload: () => void;
+  presignedUrl: string;
 }
 
 export const UploadOption: React.FC<UploadOptionProps> = ({
   label,
-  title,
-  info,
   onUpload,
+  presignedUrl,
 }) => {
   const [fileUploaded, setFileuploaded] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -48,7 +47,9 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
     const result = await getDocumentAsync({});
     if (result) {
       const success = result.type === 'success';
-      if (success) {
+      if (success && result?.output) {
+        const file = result?.output[0];
+        await UploadToS3(presignedUrl, file);
         setOutPut(result?.output);
         setSuccess(success);
         onUpload();
@@ -76,12 +77,12 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
             <Icon
               type="feather"
               name="upload"
-              size={16}
+              size={14}
               color={colors.eerieBlack.teritiary}
             />
-            <Text style={styles.regularText}>{title}</Text>
+            <Text style={styles.regularText}>{Strings.UPLOAD}</Text>
           </View>
-          <Text style={styles.italicText}>{info}</Text>
+          <Text style={styles.italicText}>{Strings.UPLOAD_FORMAT_LIMIT}</Text>
         </TouchableOpacity>
       ) : (
         <View style={styles.container}>

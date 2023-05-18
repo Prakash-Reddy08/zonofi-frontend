@@ -39,6 +39,7 @@ import {
   CreateLoginStackNavigator,
   CreateOnBoardingStackNavigator,
   CreateWorkspaceStackNavigator,
+  OnboardingNavigator,
   screens,
 } from '../stacks';
 import moment from 'moment-timezone';
@@ -306,7 +307,7 @@ const getValidPath = (path: string) => {
   if (isLoginScreenVisible && path.startsWith('/onboarding')) {
     return path;
   } else if (isLoginScreenVisible) {
-    path = '/login';
+    return path;
   } else if (!(workSpacesPresentInStore && !isSuccess)) {
     if (isUserDetailsVisible) {
       path = '/userDetails';
@@ -353,6 +354,7 @@ const linking = {
       AuthStack: {
         // path: '',
         screens: {
+          invite: { path: 'invite/:inviteId' },
           Login: { path: '/login' },
           TermsAndConditions: { path: '/termsAndConditions' },
         },
@@ -899,7 +901,7 @@ function Routes() {
               <>
                 <Stack.Screen
                   name="AuthStack"
-                  component={CreateLoginStackNavigator}
+                  component={OnboardingNavigator}
                 />
                 {isOnBoarding && (
                   <Stack.Screen

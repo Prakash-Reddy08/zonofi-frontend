@@ -665,5 +665,7 @@
   "LICENSE_DETAILS": "License Details",
   "DL_NUMBER": "DL Number",
   "EXPIRY_DATE": "Expiry Date",
-  "FIRM_DETAILS_EDIT_NOTE": "Please Note: Any changes made by you will only be used by Pharmarack Internal Team and does not edit the Company Master Records."
+  "FIRM_DETAILS_EDIT_NOTE": "Please Note: Any changes made by you will only be used by Pharmarack Internal Team and does not edit the Company Master Records.",
+  "UPLOAD": "Upload",
+  "UPLOAD_FORMAT_LIMIT": "xls, xlsx, csv, txt, xlsb & pdf file of maximum 5 mb size is supported."
 }

@@ -12,7 +12,6 @@ import { ToastComponent } from '@zonofi/seller-components';
 import { SharedDataProvider, isWeb } from '@zonofi/shared';
 import { persistor, store } from '@zonofi/seller-rtk-store';
 import { bugsnagService } from '@zonofi/seller-utilities';
-import { RootNavigator } from '../navigator';
 
 const entireScreenWidth = Dimensions.get('window').width;
 const rem = !isWeb() ? entireScreenWidth / 411 : 1;
@@ -37,12 +36,10 @@ export default () => {
           }}
         >
           <style type="text/css">{fonts}</style>
-
           <ReduxProvider store={store}>
             <PersistGate loading={null} persistor={persistor}>
               <PaperProvider theme={ZonoDarkTheme}>
-                {/* <Routes /> */}
-                <RootNavigator />
+                <Routes />
               </PaperProvider>
               <ToastComponent />
             </PersistGate>

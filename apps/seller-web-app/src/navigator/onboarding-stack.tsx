@@ -18,7 +18,7 @@ export const OnboardingStack: React.FC<OnboardingStackProps> = () => {
         name="invite"
         component={InviteLoadingScreen}
         options={{ headerShown: false }}
-        // initialParams={{ inviteId: '0811605a-b595-4df5-b925-9f4829c4b60e' }}
+        initialParams={{ inviteId: '4fde928a-4eeb-4d0d-b79b-5c1590f7fabd' }}
       />
       <Stack.Screen
         name="login"

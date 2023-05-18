@@ -56,7 +56,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
       setIsMobile(mobileLogin);
     } else if (inviteData) {
       if (inviteData?.buyer.phone) {
-        setMobileNumber(inviteData?.buyer.phone);
+        setMobileNumber(inviteData?.buyer.phone.slice(3));
       } else {
         setIsMobile(false);
       }
