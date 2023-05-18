@@ -129,8 +129,8 @@ export const TimeLine: React.FC<TimeLineProps> = ({
         <View
           style={{
             alignItems: 'center',
-            backgroundColor: 'white',
             height: '100%',
+            backgroundColor: theme.feed.background,
           }}
         >
           <View
@@ -142,16 +142,20 @@ export const TimeLine: React.FC<TimeLineProps> = ({
             }}
           >
             <img
-              src={SVGS.EmptyFeed}
+              src={
+                theme.enableEdit
+                  ? SVGS.EmptyFeedDarkTheme
+                  : SVGS.EmptyFeedLightTheme
+              }
               style={{
                 height: 80,
                 width: 80,
-                color: 'blue',
+                color: theme.text.primary,
               }}
             />
             <Text
               style={{
-                color: Colors.zonoBlack,
+                color: theme.text.primary,
                 fontSize: 18,
                 fontFamily: 'Fira Sans',
                 fontWeight: '400',

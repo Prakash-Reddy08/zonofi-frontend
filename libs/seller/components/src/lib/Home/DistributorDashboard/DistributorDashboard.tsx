@@ -76,6 +76,7 @@ const DistributorDashboard = ({}) => {
               fontFamily: theme.fontConfig.bold.fontFamily,
               textAlignVertical: 'center',
               fontSize: 14,
+              paddingLeft: 6,
             }}
           >
             {Strings.PLACE_ORDER}
@@ -85,6 +86,8 @@ const DistributorDashboard = ({}) => {
               color: theme.principalCard.heading,
               fontFamily: theme.fontConfig.regular.fontFamily,
               fontSize: 12,
+              paddingLeft: 6,
+              paddingTop: 5,
             }}
           >
             {Strings.FIRST_ORDER_TEXT}
@@ -194,8 +197,7 @@ const styles = StyleSheet.create({
     paddingBottom: '1.5%',
     // backgroundColor: '#292933',
     flexDirection: 'row',
-    borderTopWidth: 2,
-    borderColor: 'white',
+    marginTop: 2,
   },
 });
 

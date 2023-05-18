@@ -104,7 +104,8 @@ import InventoryIcon from './svgs/InventoryIcon.svg';
 import Directory from './svgs/Directory.svg';
 import CheckList from './svgs/CheckList.svg';
 import BillIcon from './svgs/BillIcon.svg';
-import EmptyFeed from './svgs/EmptyFeeds.svg';
+import EmptyFeedDarkTheme from './svgs/EmptyFeedsDarkTheme.svg';
+import EmptyFeedLightTheme from './svgs/EmptyFeedsLightTheme.svg';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -217,5 +218,6 @@ export const SVGS = {
   Directory: Directory,
   CheckList: CheckList,
   BillIcon: BillIcon,
-  EmptyFeed: EmptyFeed,
+  EmptyFeedDarkTheme: EmptyFeedDarkTheme,
+  EmptyFeedLightTheme: EmptyFeedLightTheme,
 };

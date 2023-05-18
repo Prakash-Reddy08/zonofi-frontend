@@ -129,7 +129,7 @@ const StepIndicatorComponent = () => {
   };
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, paddingLeft: 5 }}>
       <StepIndicator
         customStyles={customStyles}
         currentPosition={0}
