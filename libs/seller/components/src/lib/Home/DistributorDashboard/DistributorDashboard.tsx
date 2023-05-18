@@ -171,6 +171,7 @@ const styles = StyleSheet.create({
         : window.innerHeight <= 900
         ? '98%'
         : '99.5%',
+    marginTop: '2%',
   },
   header: {
     display: 'flex',

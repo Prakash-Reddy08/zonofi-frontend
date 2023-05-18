@@ -4,6 +4,7 @@ import { TouchableOpacity } from 'react-native-gesture-handler';
 import StepIndicator from 'react-native-step-indicator';
 import { useNavigation } from '@react-navigation/native';
 import { ThemeContext } from '@zonofi/shared';
+import Icon from 'react-native-easy-icon';
 
 const data = [
   {
@@ -83,7 +84,8 @@ const StepIndicatorComponent = () => {
         style={{
           display: 'flex',
           justifyContent: 'flex-start',
-          paddingVertical: 15,
+          paddingVertical: 25,
+          width: 450,
         }}
       >
         <Text
@@ -96,34 +98,48 @@ const StepIndicatorComponent = () => {
         >
           {`${label}`}
         </Text>
-        <Text
-          style={{
-            marginTop: 15,
-            fontSize: 10,
-            color: stepStatus === 'finished' ? '#4285F4' : '#C4C4C4',
-          }}
-        >
-          {data[position]?.stepText}
-        </Text>
-        <TouchableOpacity
-          onPress={() =>
-            //@ts-ignore
-            navigation.navigate('principal', {
-              screen: 'products',
-            })
-          }
-        >
+        {data[position]?.stepText && (
           <Text
             style={{
               marginTop: 15,
-              fontSize: 16,
-              color: '#4481B4',
-              fontFamily: 'Segoe UI, Bold',
+              fontSize: 10,
+              color: stepStatus === 'finished' ? '#4285F4' : '#C4C4C4',
             }}
           >
-            {data[position]?.stepDescription}
+            {data[position]?.stepText}
           </Text>
-        </TouchableOpacity>
+        )}
+        {data[position]?.stepDescription && (
+          <TouchableOpacity
+            onPress={() =>
+              //@ts-ignore
+              navigation.navigate('principal', {
+                screen: 'products',
+              })
+            }
+          >
+            <View style={{ display: 'flex', flexDirection: 'row' }}>
+              <Text
+                style={{
+                  marginTop: 8,
+                  fontSize: 16,
+                  color: '#4481B4',
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                }}
+              >
+                {data[position]?.stepDescription}
+              </Text>
+              {data[position]?.stepDescription && (
+                <Icon
+                  type="feather"
+                  name="arrow-right-circle"
+                  style={{ paddingLeft: 5, marginTop: 12 }}
+                  color="#4481B4"
+                />
+              )}
+            </View>
+          </TouchableOpacity>
+        )}
       </View>
     );
   };

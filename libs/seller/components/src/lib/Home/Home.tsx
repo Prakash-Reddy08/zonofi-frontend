@@ -240,7 +240,7 @@ const Home = () => {
                     );
                   })}
               </View>
-              {response?.data ? (
+              {!response?.data && !_.isUndefined(response?.data) ? (
                 !_.isEmpty(linkedWorkSpaces) && (
                   <>
                     <View style={styles.ledger}>
@@ -347,7 +347,7 @@ const Home = () => {
             {/* </OnHoverScrollContainer> */}
           </ScrollView>
           <View style={styles.timeline}>
-            {_.isEmpty(response?.data) && (
+            {!response?.data && !_.isUndefined(response?.data) && (
               <View
                 style={[
                   styles.videoContainer,
@@ -462,7 +462,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     height: hp(35),
     width: '100%',
-    marginTop: '1%',
+    marginTop: '4.5%',
     minHeight: '230rem',
   },
   download: {

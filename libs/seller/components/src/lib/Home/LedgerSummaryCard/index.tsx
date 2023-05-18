@@ -88,8 +88,11 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
   return (
     <View
       style={[
-        { backgroundColor: theme.principalCard.background },
         styles.container,
+        {
+          backgroundColor: theme.principalCard.background,
+          display: 'flex',
+        },
       ]}
     >
       {loading ? (
@@ -108,7 +111,7 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
           <View
             style={[
               styles.textView,
-              { paddingBottom: 45, paddingTop: 10, paddingLeft: 6 },
+              { paddingBottom: 15, paddingTop: 10, paddingLeft: 6 },
             ]}
           >
             <Text
@@ -123,7 +126,13 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
               Principal Ledger
             </Text>
           </View>
-          <View style={[styles.flex, { paddingTop: 10 }]}>
+          <View
+            style={[
+              styles.container,
+              styles.flex,
+              { backgroundColor: theme.principalCard.background },
+            ]}
+          >
             <View style={styles.alignment}>
               <Text
                 style={[
@@ -303,10 +312,6 @@ const styles = EStyleSheet.create({
     justifyContent: 'space-evenly',
   },
   alignment: { alignItems: 'center' },
-  textView: {
-    display: 'flex',
-    paddop: '2%',
-  },
 });
 
 export default LedgerSummaryCard;
