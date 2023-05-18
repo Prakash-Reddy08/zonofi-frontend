@@ -1,4 +1,4 @@
-import { Api } from '../../lib';
+import { Api, closeCartModal } from '../../lib';
 import _ from 'lodash';
 import {
   CreateOrderRequest,
@@ -182,6 +182,7 @@ export const ordersApi = Api.injectEndpoints({
                 customerInviteId: request?.customerId,
               })
             );
+            dispatch(closeCartModal());
           })
           .catch((x) => {
             console.error(x);
