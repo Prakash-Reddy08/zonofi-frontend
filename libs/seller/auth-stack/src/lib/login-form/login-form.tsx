@@ -26,10 +26,12 @@ import {
 /* eslint-disable-next-line */
 export interface LoginFormProps {
   navigateToOtpScreen: (value: string, isMobile?: boolean) => void;
+  mobileLogin?: boolean;
 }
 
 export const LoginForm: React.FC<LoginFormProps> = ({
   navigateToOtpScreen,
+  mobileLogin,
 }) => {
   const inviteData = useAppSelector(getCustomerInvite);
   const [checked, setChecked] = useState(false);
@@ -50,7 +52,9 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   }, [isMobile]);
 
   useEffect(() => {
-    if (inviteData) {
+    if (!_.isUndefined(mobileLogin)) {
+      setIsMobile(mobileLogin);
+    } else if (inviteData) {
       if (inviteData?.buyer.phone) {
         setMobileNumber(inviteData?.buyer.phone);
       } else {
@@ -60,7 +64,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         setEmail(inviteData?.buyer.email);
       }
     }
-  }, [inviteData]);
+  }, [inviteData, mobileLogin]);
 
   useEffect(() => {
     // Update network status
@@ -208,7 +212,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
       {isMobile ? (
         <View style={styles.center}>
           <Text style={styles.regular14}>
-            {Strings.ISSUE_WITH_MOBILE_NUMBER}
+            {Strings.ALTERNATIVELY_USE_EMAIL}
           </Text>
           <Text style={styles.bold16Green} onPress={() => setIsMobile(false)}>
             {Strings.SIGN_UP_WITH_EMAIL}
@@ -292,6 +296,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.apple.color,
     lineHeight: 21,
+    textDecorationLine: 'underline',
   },
   error: {
     fontSize: 14,

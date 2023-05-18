@@ -10,12 +10,16 @@ export const OtpScreen: React.FC<OnboardingStackNavProps<'otp'>> = ({
   const navigateToFirmDetails = () => {
     navigation.navigate('firmDetails');
   };
+  const navigateToLogin = (isMobile?: boolean) => {
+    navigation.navigate('login', { isMobile: isMobile });
+  };
   return (
     <PatternedBackdrop showFooter={true}>
       <OtpForm
         value={route?.params?.value}
         isMobile={route?.params?.isMobile}
         navigate={navigateToFirmDetails}
+        navigateToLogin={navigateToLogin}
       />
     </PatternedBackdrop>
   );

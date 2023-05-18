@@ -17,6 +17,7 @@ import { showToast, useSendOTPMutation } from '@zonofi/seller-rtk-store';
 /* eslint-disable-next-line */
 export interface LoginFormProps {
   navigateToOtpScreen: (value: string, isMobile?: boolean) => void;
+  mobileLogin?: boolean;
 }
 
 const MASK_PATTERN = '9999999999';

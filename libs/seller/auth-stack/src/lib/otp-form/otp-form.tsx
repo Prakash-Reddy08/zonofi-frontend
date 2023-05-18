@@ -28,6 +28,7 @@ export interface OtpFormProps {
   value: string;
   isMobile?: boolean;
   navigate: () => void;
+  navigateToLogin?: (state: boolean) => void;
 }
 
 const TIMEOUT = 30;
@@ -37,6 +38,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   value,
   isMobile,
   navigate,
+  navigateToLogin,
 }) => {
   const [otp, setOtp] = useState('');
   const ref = useBlurOnFulfill({ value: otp, cellCount: CELL_COUNT });
@@ -78,15 +80,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     if (verifyUserResponse.isSuccess && verifyUserResponse.data) {
       if (
         verifyUserResponse.data.alertMessage &&
-        verifyUserResponse.data.alertMessage === Strings.INVALID_OTP_MESSAGE &&
+        verifyUserResponse.data.alertMessage === Strings.INVALID_OTP &&
         verifyUserResponse.data.attemptsLeft
       ) {
-        setError(
-          Strings.INCORRECT_OTP_ENTERED.replace(
-            'x',
-            verifyUserResponse.data.attemptsLeft.toString()
-          )
-        );
+        setError(Strings.INVALID_OTP);
       } else {
         navigate();
       }
@@ -199,7 +196,9 @@ export const OtpForm: React.FC<OtpFormProps> = ({
             onPress={() => {
               setResendCodeEnabled(false);
               resendOTPInput();
-              setError('');
+              setError(
+                verifyUserResponse?.data?.loginAttemptsLeftmessage ?? ''
+              );
             }}
             style={styles.resendCodeAlignment}
             disabled={!resendCodeEnabled}
@@ -258,7 +257,12 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           <Text style={styles.regular14}>
             {Strings.UNABLE_TO_RECEIVE_ON_PHONE}
           </Text>
-          <Text style={styles.bold14Green}>{Strings.GET_OVER_EMAIL}</Text>
+          <Text
+            style={styles.bold14Green}
+            onPress={() => navigateToLogin && navigateToLogin(false)}
+          >
+            {Strings.GET_OVER_EMAIL}
+          </Text>
         </View>
       ) : (
         <View style={{ height: hp(0.5) }} />
@@ -347,6 +351,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.apple.color,
     lineHeight: 20,
+    textDecorationLine: 'underline',
   },
   buttonText: {
     ...fontConfig.default.segoeBold,

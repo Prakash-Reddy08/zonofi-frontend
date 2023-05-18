@@ -34,6 +34,7 @@ export interface OtpFormProps {
   value: string;
   isMobile?: boolean;
   navigate: () => void;
+  navigateToLogin?: (state: boolean) => void;
 }
 
 const TIMEOUT = 180;

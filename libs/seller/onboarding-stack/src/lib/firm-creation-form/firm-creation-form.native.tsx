@@ -23,6 +23,8 @@ import { useDispatch } from 'react-redux';
 /* eslint-disable-next-line */
 export interface FirmCreationFormProps {
   navigate: () => void;
+  editable?: boolean;
+  setEditable?: (state: boolean) => void;
 }
 
 export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({

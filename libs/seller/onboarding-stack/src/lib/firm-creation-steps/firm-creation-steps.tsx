@@ -15,6 +15,7 @@ export interface FirmCreationStepsProps {}
 
 export const FirmCreationSteps: React.FC<FirmCreationStepsProps> = () => {
   const [currentStep, setCurrentStep] = useState(0);
+  const [editable, setEditable] = useState(false);
 
   const onBack = () => setCurrentStep(currentStep - 1);
   const onNext = () => setCurrentStep(currentStep + 1);
@@ -22,7 +23,13 @@ export const FirmCreationSteps: React.FC<FirmCreationStepsProps> = () => {
   const renderComponent = () => {
     switch (currentStep) {
       case 0:
-        return <FirmCreationForm navigate={onNext} />;
+        return (
+          <FirmCreationForm
+            navigate={onNext}
+            editable={editable}
+            setEditable={setEditable}
+          />
+        );
       case 1:
         return <ErpDetailsForm navigate={onNext} />;
       case 2:
@@ -36,6 +43,7 @@ export const FirmCreationSteps: React.FC<FirmCreationStepsProps> = () => {
     <View style={styles.container}>
       <View style={{ marginTop: hp(-10) }}>
         <FirmStepHeader
+          firmDetailsEdit={editable}
           currentStep={currentStep}
           onBack={onBack}
           onNext={onNext}

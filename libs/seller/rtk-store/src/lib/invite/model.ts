@@ -102,13 +102,20 @@ export interface AcceptInviteResponse {
   success: boolean;
 }
 
+export interface CustomerInviteRequest {
+  inviteId: string;
+  includeInviteDetails?: boolean;
+}
+
 export interface CustomerInviteResponse {
   id: string;
   inviteId: string;
   status: string;
   userType: null | string;
+  state: any;
   seller: InviteSeller;
   buyer: InviteBuyer;
+  inviteDetails: CustomerInviteDetails;
 }
 
 export interface InviteSeller {
@@ -128,6 +135,21 @@ export interface InviteBuyer {
   email: string;
   customerCode: string;
   userId?: string;
+}
+
+export interface CustomerInviteDetails {
+  companyName: string;
+  gstin: string;
+  physicalAddress: PhysicalAddress;
+  cityName: string;
+  postalCode: string;
+  dlNumber: string;
+  dlExpiry: string;
+}
+
+interface PhysicalAddress {
+  Address1: string;
+  Address2: string;
 }
 
 export interface PrincipalInviteObject {

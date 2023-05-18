@@ -15,7 +15,7 @@ export const InviteLoadingScreen: React.FC<
   console.log(route, 'route');
   useEffect(() => {
     if (inviteId) {
-      fetch(inviteId);
+      fetch({ inviteId: inviteId, includeInviteDetails: true });
     }
   }, [inviteId]);
 

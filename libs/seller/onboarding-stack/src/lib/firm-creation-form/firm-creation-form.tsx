@@ -1,5 +1,13 @@
-import { Button, colors, fontConfig, InputField } from '@zonofi/shared';
+import { getCustomerInvite, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  Button,
+  colors,
+  fontConfig,
+  InputField,
+  Strings,
+} from '@zonofi/shared';
 import _ from 'lodash';
+import moment from 'moment';
 import React, { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
@@ -10,14 +18,20 @@ import {
 /* eslint-disable-next-line */
 export interface FirmCreationFormProps {
   navigate: () => void;
+  editable?: boolean;
+  setEditable?: (state: boolean) => void;
 }
 
 export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
   navigate,
+  editable = false,
+  setEditable,
 }) => {
-  const [editable, setEditable] = useState(false);
+  const inviteData = useAppSelector(getCustomerInvite);
+  const firmDetails = inviteData?.inviteDetails;
+
   const onSubmit = () => {
-    setEditable(false);
+    setEditable && setEditable(false);
     navigate();
   };
   return (
@@ -29,58 +43,59 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
             variant="gradient"
             text="EDIT"
             gradientColors={Object.values(colors.darkBlueLinearGradient)}
-            onPress={() => setEditable(true)}
+            onPress={() => setEditable && setEditable(true)}
             style={styles.editButton}
+            textStyle={styles.buttonText}
           />
         )}
       </View>
       <View style={styles.row}>
         <View style={styles.leftHalf}>
           <InputField
-            label={'Firm Name*'}
+            label={editable ? `${Strings.FIRM_NAME}*` : Strings.FIRM_NAME}
             validationRules={[]}
             editable={editable}
-            initialValue="Padmasri Estate"
+            initialValue={firmDetails?.companyName}
           />
           <InputField
-            label={'GST Number*'}
+            label={Strings.GST_NUMBER}
             validationRules={[]}
             editable={editable}
-            initialValue="22AAAAA0000A1Z5"
+            initialValue={firmDetails?.gstin}
             disabled={true}
           />
         </View>
         <View style={styles.rightHalf}>
           <InputField
-            label={'Email Id*'}
+            label={Strings.EMAIL_ID}
             validationRules={[]}
             editable={editable}
-            initialValue="padmasri.estate@gmail.com"
+            initialValue={inviteData?.buyer.email}
             disabled={true}
           />
         </View>
       </View>
-      <Text style={styles.boldText16}>Firm Address</Text>
+      <Text style={styles.boldText16}>{Strings.FIRM_ADDRESS}</Text>
       <View style={styles.row}>
         <View style={styles.leftHalf}>
           <InputField
-            label={'Address*'}
+            label={editable ? `${Strings.ADDRESS}*` : Strings.ADDRESS}
             validationRules={[]}
             editable={editable}
-            initialValue="Padmasri Estates, Shah Kote, Bandlaguda"
+            initialValue={firmDetails?.physicalAddress.Address1}
           />
           <View style={styles.row}>
             <View style={styles.leftHalf}>
               <InputField
-                label={'State*'}
+                label={editable ? `${Strings.STATE}*` : Strings.STATE}
                 validationRules={[]}
                 editable={editable}
-                initialValue="Telangana"
+                initialValue={''}
               />
             </View>
             <View style={styles.rightHalf}>
               <InputField
-                label={'Country*'}
+                label={editable ? `${Strings.COUNTRY}*` : Strings.COUNTRY}
                 validationRules={[]}
                 editable={editable}
                 initialValue="India"
@@ -91,38 +106,38 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
         <View style={[styles.row, styles.rightHalf]}>
           <View style={styles.leftHalf}>
             <InputField
-              label={'Pin Code*'}
+              label={editable ? `${Strings.CITY}*` : Strings.CITY}
               validationRules={[]}
               editable={editable}
-              initialValue="500023"
+              initialValue={firmDetails?.postalCode}
             />
           </View>
           <View style={styles.rightHalf}>
             <InputField
-              label={'City*'}
+              label={editable ? `${Strings.CITY}*` : Strings.CITY}
               validationRules={[]}
               editable={editable}
-              initialValue="Hyderabad"
+              initialValue={firmDetails?.cityName}
             />
           </View>
         </View>
       </View>
-      <Text style={styles.boldText16}>License Details</Text>
+      <Text style={styles.boldText16}>{Strings.LICENSE_DETAILS}</Text>
       <View style={[styles.row, styles.leftHalf]}>
         <View style={styles.leftHalf}>
           <InputField
-            label={'DL Number'}
+            label={Strings.DL_NUMBER}
             validationRules={[]}
             editable={false}
-            initialValue="D7788999QW34"
+            initialValue={firmDetails?.dlNumber}
           />
         </View>
         <View style={styles.rightHalf}>
           <InputField
-            label={'Expire Date'}
+            label={Strings.EXPIRY_DATE}
             validationRules={[]}
             editable={false}
-            initialValue="12/02/26"
+            initialValue={moment(firmDetails?.dlExpiry).format('DD/MM/YY')}
           />
         </View>
       </View>
@@ -171,6 +186,13 @@ const styles = StyleSheet.create({
   button: {
     paddingVertical: hp(2),
     marginHorizontal: wp(20),
+  },
+  buttonText: {
+    ...fontConfig.default.segoeBold,
+    fontSize: 12,
+    letterSpacing: 1.2,
+    lineHeight: 20,
+    color: colors.white.color,
   },
 });
 

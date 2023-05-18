@@ -18,6 +18,10 @@ export const RootNavigator: React.FC = () => {
           FirmDetails: 'firmDetails',
         },
       },
+      AppStack: {
+        initialRouteName: 'Home',
+        screens: { Home: 'home' },
+      },
     },
   };
   const linking = {

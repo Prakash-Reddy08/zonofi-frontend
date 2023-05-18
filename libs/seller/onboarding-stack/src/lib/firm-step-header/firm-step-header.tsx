@@ -1,4 +1,4 @@
-import { colors, fontConfig } from '@zonofi/shared';
+import { Strings, colors, fontConfig } from '@zonofi/shared';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -11,12 +11,14 @@ import StepIndicator from 'react-native-step-indicator';
 /* eslint-disable-next-line */
 export interface FirmStepHeaderProps {
   currentStep: number;
+  firmDetailsEdit: boolean;
   onBack: () => void;
   onNext: () => void;
 }
 
 export const FirmStepHeader: React.FC<FirmStepHeaderProps> = ({
   currentStep,
+  firmDetailsEdit,
   onBack,
   onNext,
 }) => {
@@ -37,8 +39,9 @@ export const FirmStepHeader: React.FC<FirmStepHeaderProps> = ({
   const headingDetails = [
     {
       header: 'Firm Details',
-      subHeader:
-        'Below details are fetched from your principal. Please verify and edit if needed.',
+      subHeader: firmDetailsEdit
+        ? Strings.FIRM_DETAILS_EDIT_NOTE
+        : 'Below details are fetched from your principal. Please verify and edit if needed.',
     },
     {
       header: 'ERP Details',
@@ -128,7 +131,13 @@ export const FirmStepHeader: React.FC<FirmStepHeaderProps> = ({
       </View>
       <View style={styles.headingContainer}>
         <Text style={styles.header}>{headingDetails[currentStep].header}</Text>
-        <Text style={styles.subHeader}>
+        <Text
+          style={[
+            styles.subHeader,
+            currentStep === 0 &&
+              firmDetailsEdit && { color: colors.persianRed.color },
+          ]}
+        >
           {headingDetails[currentStep].subHeader}
         </Text>
       </View>

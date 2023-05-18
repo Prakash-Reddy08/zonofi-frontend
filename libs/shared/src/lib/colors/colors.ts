@@ -221,6 +221,7 @@ export const colors = {
   darkBlueLinearGradient: { firstColor: '#4481B4', secondColor: '#22415A' },
   lavenderGray: { color: '#BDC2CE' },
   budGreen: { color: '#7FBB5C' },
+  persianRed: { color: '#C93532' },
   colorVarient: {
     varientA: '#57ab5a',
     varientB: '#c69027',

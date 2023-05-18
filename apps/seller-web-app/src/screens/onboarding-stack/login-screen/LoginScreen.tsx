@@ -5,6 +5,7 @@ import React from 'react';
 
 export const LoginScreen: React.FC<OnboardingStackNavProps<'login'>> = ({
   navigation,
+  route,
 }) => {
   const navigateToOtpScreen = (value: string, isMobile?: boolean) => {
     // @ts-ignore
@@ -16,7 +17,10 @@ export const LoginScreen: React.FC<OnboardingStackNavProps<'login'>> = ({
 
   return (
     <PatternedBackdrop showFooter={true}>
-      <LoginForm navigateToOtpScreen={navigateToOtpScreen} />
+      <LoginForm
+        navigateToOtpScreen={navigateToOtpScreen}
+        mobileLogin={route.params?.isMobile}
+      />
     </PatternedBackdrop>
   );
 };
