@@ -496,6 +496,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
 const styles = StyleSheet.create({
   drawer: {
     width: '35%',
+    minWidth: 550,
     backgroundColor: colors.darkGunmetal.color,
     borderColor: colors.onyx.color,
   },
