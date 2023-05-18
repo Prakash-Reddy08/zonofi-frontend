@@ -1,0 +1,253 @@
+import React, { useContext, useState } from 'react';
+import { View, Text } from 'react-native';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import _ from 'lodash';
+import PrincipalCard from './principal-card';
+import PendingInvite from './pending-invite';
+import { ThemeContext } from '@zonofi/shared';
+import {
+  CustomerSummaryResponse,
+  PrincipalInvite,
+  dispatch,
+  getLinkedWorkspaces,
+  getSelectedPrincipal,
+  getWorkspaceId,
+  updateSelectedPrincipal,
+  useAppSelector,
+  useLazyGetCustomerSummaryQuery,
+  useLazyGetPrincipalInviteQuery,
+} from '@zonofi/seller-rtk-store';
+
+export const PrincipalSelectionScreen = () => {
+  const route = useRoute();
+  const navigation = useNavigation();
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const [principalData, setPrincipalData] =
+    useState<CustomerSummaryResponse[]>();
+  const [isLoading, setIsLoading] = useState(false);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+  const [getCustomerSummary, response] = useLazyGetCustomerSummaryQuery();
+  const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] =
+    useLazyGetPrincipalInviteQuery();
+  const [pendingInvites, setPendingInvites] = useState<PrincipalInvite[]>([]);
+  const [modalVisible, setModalVisible] = useState(false);
+
+  React.useEffect(() => {
+    fetchPrincipalInvites();
+  }, []);
+
+  React.useEffect(() => {
+    if (
+      fetchPrincipalInvitesResponse?.isSuccess &&
+      fetchPrincipalInvitesResponse?.data
+    ) {
+      const principalInvite = fetchPrincipalInvitesResponse?.data?.filter((i) =>
+        ['P', 'N', 'pending'].includes(i.status)
+      );
+      setPendingInvites(principalInvite);
+      if (principalInvite?.length > 0) {
+        setModalVisible(true);
+      }
+    }
+  }, [fetchPrincipalInvitesResponse]);
+
+  const currentTheme = useContext(ThemeContext);
+  //@ts-ignore
+  const { theme } = currentTheme;
+  React.useEffect(() => {
+    const getPrincipal = async () => {
+      await getCustomerSummary(workspaceId);
+      if (response.isSuccess && response.data) {
+        setPrincipalData(response.data);
+      }
+    };
+    setIsLoading(true);
+    getPrincipal();
+    setIsLoading(false);
+  }, [workspaceId]);
+
+  const navigateTo = (screen: string, params: any) => {
+    navigation.reset({
+      //@ts-ignore
+      routes: [{ name: 'Principal' }],
+    });
+    //@ts-ignore
+    navigation.navigate('ledger', params);
+  };
+
+  React.useEffect(() => {
+    if (!selectedPrincipal?.id && !_.isEmpty(linkedWorkSpaces)) {
+      dispatch(
+        updateSelectedPrincipal({
+          customerName: linkedWorkSpaces[0].spaceName,
+          id: linkedWorkSpaces[0].id,
+          inviteId: linkedWorkSpaces[0].inviteId,
+          principalWorkspaceId: linkedWorkSpaces[0].principalWorkspaceId,
+          spaceName: linkedWorkSpaces[0].spaceName,
+          workspaceId: workspaceId,
+        })
+      );
+    }
+    if (
+      route?.name === 'order' &&
+      workspaceId === '7d31d883-2c7d-4b36-9101-0d74293aa5e3'
+    ) {
+      dispatch(
+        updateSelectedPrincipal({
+          id: '',
+          customerName: 'All',
+          workspaceId: '',
+        })
+      );
+    }
+
+    navigation.reset({
+      //@ts-ignore
+      routes: [{ name: 'Principal' }],
+    });
+  }, []);
+
+  return (
+    <View
+      style={[
+        styles['mainView'],
+        {
+          backgroundColor: theme.linearGradient.primary,
+        },
+      ]}
+    >
+      <View
+        style={[
+          styles['header'],
+          {
+            backgroundColor: theme.principalHeader.background,
+          },
+        ]}
+      >
+        <Text
+          style={[
+            styles['topTitle'],
+            {
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+          ]}
+        >
+          Select a party
+        </Text>
+        <Text
+          style={[
+            styles['subTitle'],
+            { fontFamily: theme.fontConfig.regular.fontFamily },
+          ]}
+        >
+          View Transaction Details For Individual Firms
+        </Text>
+      </View>
+      <View style={{ width: '100%' }}>
+        {!_.isEmpty(pendingInvites) &&
+          pendingInvites?.map((x) => {
+            return (
+              <PendingInvite
+                principalName={x?.senderWorkspace?.spaceName}
+                setModalVisible={(visible) => {
+                  setModalVisible(visible);
+                }}
+              />
+            );
+          })}
+      </View>
+      <View
+        style={[
+          styles['bodyStyle'],
+          {
+            backgroundColor: theme.principalHeader.background,
+            alignSelf: 'center',
+          },
+        ]}
+      >
+        <View style={styles['scrollViewContainer']}>
+          {linkedWorkSpaces?.map((principal) => {
+            return (
+              <View style={{ width: '33%', padding: '1%' }}>
+                <PrincipalCard
+                  principal={principal}
+                  summary={
+                    !_.isUndefined(principalData) && principalData?.length > 0
+                      ? principalData?.find(
+                          (x) =>
+                            x?.workspaceId === principal?.principalWorkspaceId
+                        )
+                      : undefined
+                  }
+                  isLoading={isLoading}
+                  navigateTo={navigateTo}
+                />
+              </View>
+            );
+          })}
+        </View>
+      </View>
+    </View>
+  );
+};
+
+const styles = EStyleSheet.create({
+  mainView: {
+    height: '99%',
+    width: '99%',
+    marginHorizontal: 10,
+  },
+  header: {
+    height: '8.75%',
+    width: '99%',
+    justifyContent: 'center',
+    paddingLeft: 20,
+    // backgroundColor: '#2D2F39',
+    borderRadius: 10,
+    marginHorizontal: 10,
+    marginTop: 10,
+  },
+  bodyStyle: {
+    height: '89%',
+    width: '99%',
+    display: 'flex',
+    justifyContent: 'space-between',
+    borderRadius: 10,
+    marginTop: '0.5%',
+  },
+  topContainer: {
+    height: '8%',
+    width: '100%',
+  },
+  topTitle: {
+    // color: '#FFFFFF',
+    fontSize: '18rem',
+    lineHeight: '15rem',
+    // fontFamily: 'Fira Sans',
+    opacity: 1,
+    fontWeight: 'bold',
+    marginBottom: 8,
+  },
+  subTitle: {
+    color: '#9295A5',
+    fontSize: '14rem',
+    lineHeight: '17rem',
+    // fontFamily: 'Fira Sans',
+    opacity: 1,
+    textTransform: 'capitalize',
+  },
+  scrollViewContainer: {
+    height: '92%',
+    width: '100%',
+    display: 'flex',
+    flexDirection: 'row',
+    alignContent: 'space-between',
+    flexWrap: 'wrap',
+    overflowY: 'scroll',
+  },
+});
+
+export default PrincipalSelectionScreen;

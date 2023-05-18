@@ -1,7 +1,7 @@
-import { PrincipalSelectionScreen } from '@zonofi/seller-components';
 import { ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
+import { PrincipalSelectionScreen } from '@zonofi/commerce-masters-stack';
 
 export const PrincipalSelectionLayout = (props) => {
   const currentTheme = useContext(ThemeContext);
