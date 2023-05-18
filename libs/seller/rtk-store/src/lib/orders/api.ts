@@ -176,6 +176,7 @@ export const ordersApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then(() => {
+            dispatch(closeCartModal());
             dispatch(
               ordersApi.endpoints.getActiveOrder.initiate({
                 sellerWorkspaceId: request?.sellerWorkspaceId,

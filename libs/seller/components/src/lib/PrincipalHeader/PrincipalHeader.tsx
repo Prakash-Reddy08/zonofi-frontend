@@ -30,6 +30,7 @@ import {
   toggleCartModal,
   updateChannelNavigation,
   getActiveOrder,
+  getCartModalState,
 } from '@zonofi/seller-rtk-store';
 import { colors, getConfigValue } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
@@ -57,6 +58,7 @@ const PrincipalHeader = ({ disable = false }) => {
     (sum, order) => sum + order.orderLine.length,
     0
   );
+  const orderCartModal = useAppSelector(getCartModalState);
 
   React.useEffect(() => {
     dispatch(updateChannelNavigation(''));
@@ -482,22 +484,26 @@ const PrincipalHeader = ({ disable = false }) => {
               alignItems: 'center',
             }}
           >
-            {!isSearchActive ? (
-              <>
-                <TouchableOpacity
-                  onPress={() => {
-                    setIsSearchActive(true);
-                  }}
-                  style={styles.searchButton}
-                >
-                  <img src={SVGS.SearchIcon} />
-                </TouchableOpacity>
-                <SmartFilter
-                  listInputItemOptions={[ListInputItemOptions.products]}
-                />
-              </>
+            {!orderCartModal ? (
+              !isSearchActive ? (
+                <>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setIsSearchActive(true);
+                    }}
+                    style={styles.searchButton}
+                  >
+                    <img src={SVGS.SearchIcon} />
+                  </TouchableOpacity>
+                  <SmartFilter
+                    listInputItemOptions={[ListInputItemOptions.products]}
+                  />
+                </>
+              ) : (
+                renderSearch()
+              )
             ) : (
-              renderSearch()
+              ''
             )}
           </View>
         )}
