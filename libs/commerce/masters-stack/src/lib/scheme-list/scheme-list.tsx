@@ -41,11 +41,12 @@ interface SchemeListProps {
   selectedIds: number[];
   setSelectedIds: (ids: number[]) => void;
   setCheckId: (id: number) => void;
-  setSortBy?: (value: string) => void;
-  sortDirection?: string;
-  setSortDirection?: (value: string) => void;
+  setSortBy: (value: string) => void;
+  sortDirection: string;
+  setSortDirection: (value: string) => void;
   data: any;
   setIsOpen: (state: boolean) => void;
+  isFilterSelected: boolean;
 }
 
 interface ProductQnty {
@@ -68,6 +69,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   setSortDirection,
   setIsOpen,
   data,
+  isFilterSelected,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -78,6 +80,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   const [focusedInputId, setFocusedInputId] = useState<string>();
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
   const [editedId, setEditedId] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
   const updateQuantity = (productId: string, value: string) => {
     setProductQnty(
       productQnty?.map((x) => {
@@ -90,6 +93,169 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           : x;
       })
     );
+  };
+
+  const handlePressIn = () => {
+    setIsHovered(true);
+  };
+
+  const handlePressOut = () => {
+    setIsHovered(false);
+  };
+
+  const schemeStatus = (startAt: Date, endAt: Date) => {
+    if (moment(data?.startsAt).isAfter(moment())) {
+      return (
+        <View>
+          <p
+            style={{
+              fontFamily: theme.fontConfig.firaSansRegular.fontFamily,
+              fontSize: 10,
+              color: '#4481B4',
+            }}
+            onMouseEnter={() => {
+              <Popup
+                position={['bottom left', 'top left']}
+                closeOnDocumentClick
+                contentStyle={{ zIndex: 1500 }}
+                arrowStyle={{ color: theme.tag }}
+              >
+                <div
+                  style={{
+                    backgroundColor: theme.tag,
+                    borderColor: '#C9CCD6',
+                    borderRadius: 5,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    width: 90,
+                    height: 30,
+                    boxShadow: '0px 0px 10px #00000040',
+                  }}
+                >
+                  <p
+                    style={{
+                      fontSize: 16,
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                      borderColor: '#C9CCD6',
+                      borderWidth: 1,
+                      textAlign: 'center',
+                      padding: 5,
+                    }}
+                  >
+                    Starting from {moment(startAt, 'Do MMMM YYYY')}
+                  </p>
+                </div>
+              </Popup>;
+            }}
+            onMouseLeave={() => {}}
+          >
+            Coming Soon
+          </p>
+        </View>
+      );
+    } else if (moment(data?.endsAt).isBefore(moment())) {
+      return (
+        <View>
+          <p
+            style={{
+              fontFamily: theme.fontConfig.firaSansRegular.fontFamily,
+              fontSize: 10,
+              color: '#C93532',
+            }}
+            onMouseEnter={() => {
+              <Popup
+                position={['bottom left', 'top left']}
+                closeOnDocumentClick
+                contentStyle={{ zIndex: 1500 }}
+                arrowStyle={{ color: theme.tag }}
+              >
+                <div
+                  style={{
+                    backgroundColor: theme.tag,
+                    borderColor: '#C9CCD6',
+                    borderRadius: 5,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    width: 90,
+                    height: 30,
+                    boxShadow: '0px 0px 10px #00000040',
+                  }}
+                >
+                  <p
+                    style={{
+                      fontSize: 16,
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                      borderColor: '#C9CCD6',
+                      borderWidth: 1,
+                      textAlign: 'center',
+                      padding: 5,
+                    }}
+                  >
+                    Expired on {moment(endAt, 'Do MMMM YYYY')}
+                  </p>
+                </div>
+              </Popup>;
+            }}
+            onMouseLeave={() => {}}
+          >
+            Expired
+          </p>
+        </View>
+      );
+    } else {
+      return (
+        <View>
+          <p
+            style={{
+              fontFamily: theme.fontConfig.firaSansRegular.fontFamily,
+              fontSize: 10,
+              color: '#4F9E52',
+            }}
+            onMouseEnter={() => {
+              <Popup
+                position={['bottom left', 'top left']}
+                closeOnDocumentClick
+                contentStyle={{ zIndex: 1500 }}
+                arrowStyle={{ color: theme.tag }}
+              >
+                <div
+                  style={{
+                    backgroundColor: theme.tag,
+                    borderColor: '#C9CCD6',
+                    borderRadius: 5,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    width: 90,
+                    height: 30,
+                    boxShadow: '0px 0px 10px #00000040',
+                  }}
+                >
+                  <p
+                    style={{
+                      fontSize: 16,
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                      borderColor: '#C9CCD6',
+                      borderWidth: 1,
+                      textAlign: 'center',
+                      padding: 5,
+                    }}
+                  >
+                    {moment(startAt, 'Do')}
+                    {-moment(endAt, 'Do MMMM YYYY')}
+                  </p>
+                </div>
+              </Popup>;
+            }}
+            onMouseLeave={() => {}}
+          >
+            Active
+          </p>
+        </View>
+      );
+    }
   };
 
   const changeQuantityToCart = (id: number) => {
@@ -181,6 +347,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       ? 'center'
       : 'left';
 
+    const sortByList = ['Min Qty', 'PTS', 'Free Qty', 'Discount'];
     return (
       <div
         style={{
@@ -199,7 +366,35 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             textAlign: textAlign,
           }}
         >
-          {headerText}
+          {sortByList.includes(headerText) ? (
+            <>
+              {headerText}
+              <img
+                src={SVGS.SortIcon}
+                style={{ marginLeft: 10 }}
+                onClick={() => {
+                  if (headerText === 'PTS') {
+                    setSortBy('price');
+                  } else if (headerText === 'Discount') {
+                    setSortBy('discount');
+                  } else if (headerText === 'Free Qty') {
+                    setSortBy('freeQty');
+                  } else if (headerText === 'Min Qty') {
+                    setSortBy('minimumQty');
+                  } else {
+                    setSortBy('');
+                  }
+                  if (sortDirection === 'ASC') {
+                    setSortDirection('DESC');
+                  } else {
+                    setSortDirection('ASC');
+                  }
+                }}
+              />
+            </>
+          ) : (
+            <>{headerText}</>
+          )}
         </p>
       </div>
     );
@@ -252,18 +447,61 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 }}
               />
             )}
+            <View style={{ display: 'flex' }}>
+              <p
+                style={{
+                  fontSize: 16,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  color: theme.table.underline,
+                  textDecoration: 'underline',
+                }}
+                onClick={() => {
+                  onOpenDrawer(data.id);
+                }}
+              >
+                {data?.promotionCode ?? '-'}
+              </p>
+              {!isFilterSelected && schemeStatus(data.startsAt, data.endsAt)}
+            </View>
+          </div>
+        );
+      },
+    },
+    {
+      id: 'status',
+      Header: () => tableHeader('Status'),
+      accessor: (data: any) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'flex-start',
+              width: '10vw',
+            }}
+          >
             <p
               style={{
-                fontSize: 16,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                color: theme.table.underline,
-                textDecoration: 'underline',
-              }}
-              onClick={() => {
-                onOpenDrawer(data.id);
+                fontSize: 10,
+                color: moment(data?.startsAt).isAfter(moment())
+                  ? '#4481B4'
+                  : moment(data?.endsAt).isBefore(moment())
+                  ? '#E85B49'
+                  : '#00C17F',
+                backgroundColor: moment(data?.startsAt).isAfter(moment())
+                  ? '#D0DFEC'
+                  : moment(data?.endsAt).isBefore(moment())
+                  ? '#E85B491A'
+                  : '#64E6BA1A',
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+                padding: 4,
               }}
             >
-              {data?.promotionCode ?? '-'}
+              {moment(data?.startsAt).isAfter(moment())
+                ? 'COMING SOON'
+                : moment(data?.endsAt).isBefore(moment())
+                ? 'INACTIVE'
+                : 'ACTIVE'}
             </p>
           </div>
         );
@@ -301,7 +539,11 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       },
       accessor: (data: Scheme) => {
         return (
-          <div style={{ width: '12vw' }}>
+          <div
+            onMouseEnter={handlePressIn}
+            onMouseLeave={handlePressOut}
+            style={{ width: '12vw' }}
+          >
             <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
@@ -313,6 +555,41 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 ? data?.name
                 : titleTruncate(data?.name, 20)}
             </p>
+            {isHovered && (
+              <Popup
+                position={['bottom left', 'top left']}
+                closeOnDocumentClick
+                contentStyle={{ zIndex: 1500 }}
+                arrowStyle={{ color: theme.tag }}
+              >
+                <div
+                  style={{
+                    backgroundColor: theme.tag,
+                    borderColor: '#C9CCD6',
+                    borderRadius: 5,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    width: 90,
+                    height: 30,
+                    boxShadow: '0px 0px 10px #00000040',
+                  }}
+                >
+                  <p
+                    style={{
+                      fontSize: 16,
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                      borderColor: '#C9CCD6',
+                      borderWidth: 1,
+                      textAlign: 'center',
+                      padding: 5,
+                    }}
+                  >
+                    {data?.name}
+                  </p>
+                </div>
+              </Popup>
+            )}
           </div>
         );
       },
@@ -760,6 +1037,34 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         [
           'Scheme Code',
           'SKU Code',
+          'Title',
+          'Scheme Type',
+          'PTS',
+          'Min Qty',
+          'Free Qty',
+          'Discount',
+          'addToCart',
+        ].includes(x.id)
+      );
+
+  const filteredColumns = isFilterSelected
+    ? requiredColumns.filter((x) =>
+        [
+          'Scheme Code',
+          'status',
+          'SKU Code',
+          'Title',
+          'Scheme Type',
+          'PTS',
+          'Min Qty',
+          'Free Qty',
+          'Discount',
+        ].includes(x.id)
+      )
+    : columnData.filter((x) =>
+        [
+          'Scheme Code',
+          'status',
           'Title',
           'Scheme Type',
           'PTS',

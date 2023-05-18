@@ -16,6 +16,7 @@ import {
 import { SmartFilter } from '@zonofi/seller-components';
 import { TextInput } from 'react-native-paper';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
+import DateRangeCalendar from '../dateRangeCalendar/dateRangeCalendar';
 /* eslint-disable-next-line */
 export interface CustomHeaderProps {
   heading: string;
@@ -37,6 +38,14 @@ export interface CustomHeaderProps {
   right?: JSX.Element;
   searchText: string;
   setSearchText?: (value: string) => void;
+  includeCalendar?: boolean;
+  dateSelectionRange?: Dates;
+  setDateSelectionRange?: (value: Dates) => void;
+}
+
+interface Dates {
+  startDate: Date;
+  endDate: Date;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -59,11 +68,15 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   right,
   searchText,
   setSearchText,
+  includeCalendar,
+  dateSelectionRange,
+  setDateSelectionRange,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [search, setSearch] = useState(false);
   console.log(data, 'data custom', searchText);
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
     <View style={styles.container}>
@@ -110,6 +123,34 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   listInputItemOptions={listInputItemOptions}
                   stringInputItemOptions={stringInputItemOptions}
                 />
+              </View>
+            )}
+            {includeCalendar && (
+              <View
+                style={[
+                  styles.icon,
+                  styles.margin,
+                  {
+                    backgroundColor: theme.filter.header,
+                  },
+                ]}
+              >
+                <Icon
+                  type={'antdesign'}
+                  name={'calendar'}
+                  size={16}
+                  color={theme.filter.text}
+                  onPress={() => {
+                    setIsOpen(true);
+                  }}
+                />
+                {isOpen && (
+                  <DateRangeCalendar
+                    closeDialog={() => {
+                      setIsOpen(false);
+                    }}
+                  />
+                )}
               </View>
             )}
             {includePagination && (

@@ -10,10 +10,10 @@ import {
 import { Button } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
-// import 'react-date-range/dist/styles.css'; // main style file
-// import 'react-date-range/dist/theme/default.css'; // theme css file
+import 'react-date-range/dist/styles.css'; // main style file
+import 'react-date-range/dist/theme/default.css'; // theme css file
 import { DateRangePicker } from 'react-date-range';
-// import './style.css';
+import '../calendar/style.css';
 import {
   colors,
   getCurrentFinancialYearDates,
@@ -29,9 +29,10 @@ export interface DateRangeCalenderProps {
 
 const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
   getRangeDates,
-  openDialog,
   closeDialog,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [selectionRange, setSelectionRange] = useState({
     startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
     endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
@@ -56,21 +57,24 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
   };
   return (
     <View
-      style={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginBottom: '5px',
-        position: 'relative',
-      }}
+      style={[
+        {
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          marginBottom: '5px',
+          position: 'relative',
+          borderRadius: 8,
+        },
+      ]}
     >
       <div
         style={{
           position: 'absolute',
-          left: 0,
+          left: -680,
           right: 0,
           bottom: 0,
-          top: '40px',
+          top: '20px',
           zIndex: 200,
           borderRadius: '4px',
           flexDirection: 'column',
@@ -80,21 +84,37 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
           style={{
             display: 'flex',
             flexDirection: 'row',
-            width: 700,
+            width: 705,
             justifyContent: 'space-between',
             marginTop: 30,
+            backgroundColor: theme.filter.header,
+            paddingVertical: 10,
           }}
         >
-          <Text style={{ paddingLeft: 10, color: 'white' }}>
+          <Text
+            style={{
+              paddingLeft: 10,
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.condensedRegular.fontFamily,
+            }}
+          >
             {moment(selectionRange.startDate).format('DD MMMM YYYY')} -{' '}
             {moment(selectionRange.endDate).format('DD MMMM YYYY')}
           </Text>
-          <Text style={{ color: '#BEBEBE', fontSize: 14 }}>Selected:</Text>
           <Text
             style={{
-              color: 'white',
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.condensedRegular.fontFamily,
               fontSize: 14,
-              fontFamily: 'Segoe UI, Bold',
+            }}
+          >
+            Selected:
+          </Text>
+          <Text
+            style={{
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.condensedRegular.fontFamily,
+              fontSize: 14,
             }}
           >
             {dateDifference > 1
@@ -112,7 +132,6 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
           rangeColors={[colors.blueGray.color]}
           color="white"
           direction="horizontal"
-          minDate={new Date(moment().startOf('month').format('YYYY-MM-DD'))}
         />
         <View
           style={{
@@ -121,7 +140,7 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
             width: 704,
             justifyContent: 'space-between',
             paddingVertical: 10,
-            backgroundColor: colors.darkGunmetal.secondary,
+            backgroundColor: theme.filter.header,
           }}
         >
           <Pressable

@@ -68,6 +68,8 @@ export const SchemesScreen: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
+  const [sortDirection, setSortDirection] = useState('ASC');
+  const [sortBy, setSortBy] = useState('');
 
   const { theme } = currentTheme;
   const onOpenDrawer = (id: number) => {
@@ -226,6 +228,7 @@ export const SchemesScreen: React.FC = () => {
             data={productSearchResponse?.data?.products}
             searchText={searchTerm}
             setSearchText={setSearchTerm}
+            includeCalendar={true}
             // left={
             //   <View>
             //     <Text>{productSearchResponse?.data?.products}</Text>
@@ -262,6 +265,10 @@ export const SchemesScreen: React.FC = () => {
               selectedIds={selectedIds}
               setSelectedIds={setSelectedIds}
               setCheckId={setCheckId}
+              isFilterSelected={isFilterSelected}
+              sortDirection={sortDirection}
+              setSortBy={setSortBy}
+              setSortDirection={setSortDirection}
             />
           )}
           <FloatingAction
