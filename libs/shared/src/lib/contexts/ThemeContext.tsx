@@ -54,6 +54,7 @@ const appTheme: AppTheme = {
         primary: colors.onyx.primary,
       },
       underline: colors.mariGold.primary,
+      text: colors.white.color,
     },
     datepicker: {
       text: colors.manatee.color,
@@ -231,6 +232,7 @@ const appTheme: AppTheme = {
         primary: colors.onyx.primary,
       },
       underline: colors.mariGold.primary,
+      text: colors.black.color,
     },
     datepicker: {
       background: colors.cultured.primary,
