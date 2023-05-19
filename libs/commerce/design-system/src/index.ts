@@ -1,3 +1,4 @@
+export * from './lib/empty-view/empty-view';
 export * from './lib/custom-search-bar/custom-search-bar';
 export * from './lib/pagination-drop-down/pagination-drop-down';
 export * from './lib/search-card/search-card';
