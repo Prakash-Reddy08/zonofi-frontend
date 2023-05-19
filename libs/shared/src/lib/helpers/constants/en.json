@@ -639,7 +639,8 @@
   "TOTAL_TAX": "Total Tax",
   "TOTAL": "Total",
   "INCLUDING_ALL_TAXES": "Including all taxes",
-  "PLACE_ORDER": "Place Order",
+  "PLACE_ORDER": "Place your first order",
   "PAYMENT_DETAIL": "Payment Details",
-  "Total_Amount": "Total Amount"
+  "Total_Amount": "Total Amount",
+  "FIRST_ORDER_TEXT": "Follow these simple steps to place your first order and start enjoying your new product or service!"
 }

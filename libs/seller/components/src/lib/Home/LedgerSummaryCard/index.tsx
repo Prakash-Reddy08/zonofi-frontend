@@ -89,8 +89,10 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
     <View
       style={[
         styles.container,
-        styles.flex,
-        { backgroundColor: theme.principalCard.background },
+        {
+          backgroundColor: theme.principalCard.background,
+          display: 'flex',
+        },
       ]}
     >
       {loading ? (
@@ -106,145 +108,171 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
         />
       ) : (
         <>
-          <View style={styles.alignment}>
-            <Text
-              style={[
-                styles.heading,
-                {
-                  color: theme.principalCard.heading,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                },
-              ]}
-            >
-              Opening Balance
-            </Text>
-            <Text
-              style={[
-                data?.openingBalance >= 0
-                  ? [
-                      styles.creditAmount,
-                      {
-                        color: theme.principalCard.default,
-                        fontFamily: theme.fontConfig.bold.fontFamily,
-                      },
-                    ]
-                  : [
-                      styles.debitAmount,
-                      {
-                        color: theme.principalCard.success,
-                        fontFamily: theme.fontConfig.bold.fontFamily,
-                      },
-                    ],
-              ]}
-            >
-              {currencyFormat.format(Math.abs(data?.openingBalance))}
-            </Text>
-          </View>
           <View
             style={[
-              styles.verticleLine,
-              { backgroundColor: theme.principalCard.divider },
+              styles.textView,
+              { paddingBottom: 15, paddingTop: 10, paddingLeft: 6 },
             ]}
-          />
-          <View style={styles.alignment}>
+          >
             <Text
               style={[
-                styles.heading,
+                styles.text,
                 {
-                  color: theme.principalCard.heading,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
                 },
               ]}
             >
-              Credited
-            </Text>
-            <Text
-              style={[
-                [
-                  styles.creditAmount,
-                  {
-                    color: theme.principalCard.success,
-                    fontFamily: theme.fontConfig.bold.fontFamily,
-                  },
-                ],
-              ]}
-            >
-              {currencyFormat.format(data?.creditAmount)}
+              Principal Ledger
             </Text>
           </View>
           <View
             style={[
-              [
+              styles.container,
+              styles.flex,
+              { backgroundColor: theme.principalCard.background },
+            ]}
+          >
+            <View style={styles.alignment}>
+              <Text
+                style={[
+                  styles.heading,
+                  {
+                    color: theme.principalCard.heading,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
+                Opening Balance
+              </Text>
+              <Text
+                style={[
+                  data?.openingBalance >= 0
+                    ? [
+                        styles.creditAmount,
+                        {
+                          color: theme.principalCard.default,
+                          fontFamily: theme.fontConfig.bold.fontFamily,
+                        },
+                      ]
+                    : [
+                        styles.debitAmount,
+                        {
+                          color: theme.principalCard.success,
+                          fontFamily: theme.fontConfig.bold.fontFamily,
+                        },
+                      ],
+                ]}
+              >
+                {currencyFormat.format(Math.abs(data?.openingBalance))}
+              </Text>
+            </View>
+            <View
+              style={[
                 styles.verticleLine,
                 { backgroundColor: theme.principalCard.divider },
-              ],
-            ]}
-          />
-          <View style={styles.alignment}>
-            <Text
-              style={[
-                styles.heading,
-                {
-                  color: theme.principalCard.heading,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                },
               ]}
-            >
-              Debited
-            </Text>
-            <Text
+            />
+            <View style={styles.alignment}>
+              <Text
+                style={[
+                  styles.heading,
+                  {
+                    color: theme.principalCard.heading,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
+                Credited
+              </Text>
+              <Text
+                style={[
+                  [
+                    styles.creditAmount,
+                    {
+                      color: theme.principalCard.success,
+                      fontFamily: theme.fontConfig.bold.fontFamily,
+                    },
+                  ],
+                ]}
+              >
+                {currencyFormat.format(data?.creditAmount)}
+              </Text>
+            </View>
+            <View
               style={[
                 [
-                  styles.debitAmount,
-                  {
-                    color: theme.principalCard.danger,
-                    fontFamily: theme.fontConfig.bold.fontFamily,
-                  },
+                  styles.verticleLine,
+                  { backgroundColor: theme.principalCard.divider },
                 ],
               ]}
-            >
-              {currencyFormat.format(data?.debitAmount)}
-            </Text>
-          </View>
-          <View
-            style={[
-              styles.verticleLine,
-              { backgroundColor: theme.principalCard.divider },
-            ]}
-          />
-          <View style={styles.alignment}>
-            <Text
+            />
+            <View style={styles.alignment}>
+              <Text
+                style={[
+                  styles.heading,
+                  {
+                    color: theme.principalCard.heading,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
+                Debited
+              </Text>
+              <Text
+                style={[
+                  [
+                    styles.debitAmount,
+                    {
+                      color: theme.principalCard.danger,
+                      fontFamily: theme.fontConfig.bold.fontFamily,
+                    },
+                  ],
+                ]}
+              >
+                {currencyFormat.format(data?.debitAmount)}
+              </Text>
+            </View>
+            <View
               style={[
-                styles.heading,
-                {
-                  color: theme.principalCard.heading,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                },
+                styles.verticleLine,
+                { backgroundColor: theme.principalCard.divider },
               ]}
-            >
-              {data?.closingBalance >= 0 ? 'To Receive' : 'To Pay'}
-            </Text>
-            <Text
-              style={[
-                data?.closingBalance >= 0
-                  ? [
-                      styles.creditAmount,
-                      {
-                        color: theme.principalCard.default,
-                        fontFamily: theme.fontConfig.bold.fontFamily,
-                      },
-                    ]
-                  : [
-                      styles.debitAmount,
-                      {
-                        color: theme.principalCard.success,
-                        fontFamily: theme.fontConfig.bold.fontFamily,
-                      },
-                    ],
-              ]}
-            >
-              {currencyFormat.format(Math.abs(data?.closingBalance))}
-            </Text>
+            />
+            <View style={styles.alignment}>
+              <Text
+                style={[
+                  styles.heading,
+                  {
+                    color: theme.principalCard.heading,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
+                {data?.closingBalance >= 0 ? 'To Receive' : 'To Pay'}
+              </Text>
+              <Text
+                style={[
+                  data?.closingBalance >= 0
+                    ? [
+                        styles.creditAmount,
+                        {
+                          color: theme.principalCard.default,
+                          fontFamily: theme.fontConfig.bold.fontFamily,
+                        },
+                      ]
+                    : [
+                        styles.debitAmount,
+                        {
+                          color: theme.principalCard.success,
+                          fontFamily: theme.fontConfig.bold.fontFamily,
+                        },
+                      ],
+                ]}
+              >
+                {currencyFormat.format(Math.abs(data?.closingBalance))}
+              </Text>
+            </View>
           </View>
         </>
       )}
