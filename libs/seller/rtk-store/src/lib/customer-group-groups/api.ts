@@ -1,6 +1,11 @@
 import { Api } from '../../lib';
 import _ from 'lodash';
-import { CustomerGroupChildGroup, CustomerGroupModel } from './modal';
+import {
+  CreateGroupHierarchy,
+  CreateGroupHierarchyResponse,
+  CustomerGroupChildGroup,
+  CustomerGroupModel,
+} from './modal';
 import { addCustomerGroups, getCustomerGroupSuccess } from './slice';
 
 export const customerGroupGroupsApi = Api.injectEndpoints({
@@ -25,6 +30,18 @@ export const customerGroupGroupsApi = Api.injectEndpoints({
         } catch (err) {
           console.log(err, 'dispatchErr');
         }
+      },
+    }),
+    createGroupHierarchy: builder.mutation<
+      CreateGroupHierarchyResponse[],
+      { workspaceId: string; createGroupHierarchy: CreateGroupHierarchy }
+    >({
+      query: (args) => {
+        return {
+          url: `groups-hierarchies/groups/${args.workspaceId}`,
+          body: args.createGroupHierarchy,
+          method: 'POST',
+        };
       },
     }),
     getChildCustomerGroups: builder.query<
@@ -52,4 +69,5 @@ export const customerGroupGroupsApi = Api.injectEndpoints({
 export const {
   useLazyGetCustomerGroupsQuery,
   useLazyGetChildCustomerGroupsQuery,
+  useCreateGroupHierarchyMutation,
 } = customerGroupGroupsApi;

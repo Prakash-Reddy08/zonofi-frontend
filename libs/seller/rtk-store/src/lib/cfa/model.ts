@@ -16,13 +16,31 @@ export interface CfaCustomerRequest {
   fullFillmentLocationId: string;
 }
 
+interface CustomerDetails {
+  name?: string;
+  companyName?: string;
+  email: null | string;
+  distributorCode?: string;
+}
+interface Divisions {
+  id: string;
+  name: string;
+  isActive: boolean;
+  isDefault: boolean;
+  code: string;
+}
 export interface CfaCustomer {
-  status: string;
-  statusCode: number;
-  cfas: any[];
-  startRecord: number;
-  endRecord: number;
-  totalRecords: number;
+  id: string;
+  userType: null | string;
+  senderWorkspaceId?: string;
+  customerDetails: CustomerDetails;
+  workspaceId: null | string;
+  isActive: boolean;
+  divisions: Divisions[];
+  address?: null | string;
+  phone: string;
+  customerCode: null | string;
+  userId?: string;
 }
 
 export interface CfaRequest {
@@ -50,6 +68,22 @@ export interface Location {
   PAN: string;
   stateCode: string;
   postalCode: string;
+  numberOfCustomers: number;
+  numberOfDivisions: number;
+  phone: any;
+  isActive: boolean;
+  divisionData: DivisionDaum[];
+}
+export interface DivisionDaum {
+  id: string;
+  name: string;
+  code: string;
+  workspaceId: string;
+  isDefault: boolean;
+  isActive: boolean;
+  createdDate: string;
+  updatedDate: string;
+  headDivisionId: any;
 }
 
 export interface CfaAddress {}
@@ -90,10 +124,17 @@ export interface CfaTeamMember {
 }
 export interface AssignRequest {
   workspaceId: string;
-  inviteId?: string;
-  fulfillmentLocationId: string;
-  isDefault: boolean;
+  customerIds?: string[];
+  cfaCode?: string;
+  fulfillmentLocationId?: string;
+  isDefault?: boolean;
+  divisionCodes?: string[];
   teamMemberId?: string;
+}
+export interface RemoveRequest {
+  customerId?: string;
+  fulfillmentLocationId: string;
+  divisionId: string;
 }
 
 export interface AssignCustomerResponse {

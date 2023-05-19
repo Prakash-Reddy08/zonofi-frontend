@@ -482,7 +482,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
         workspaceId: workspaceId,
         searchKey: searchCustomerText,
       });
-      setCustomers(response?.data?.records ?? []);
+      setCustomers(response?.data?.customers ?? []);
     } catch (error) {
       console.error(error);
     }

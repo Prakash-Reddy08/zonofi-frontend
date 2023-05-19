@@ -10,6 +10,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { connect } from 'react-redux';
 import { useLinkTo } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
+import { getWorkspaceId, useAppSelector, useCreateGroupHierarchyMutation } from '@zonofi/seller-rtk-store'
 
 // removed seller store
 
@@ -21,14 +22,19 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useTheme, Button } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import Header from '../header';
+import _ from 'lodash';
+
 
 const CreateGroups = (props) => {
+  const [post, response] = useCreateGroupHierarchyMutation();
+
   const theme = useTheme() as any;
   const linkTo = useLinkTo();
   const { colors, fonts, fontSize } = theme;
   // const { workspaceData, createGroupsForHierarchy, route } = props;
-  const {route} = props
+  const { route } = props
   const [data, setData] = useState(new Map());
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   useEffect(() => {
     buildData();
@@ -36,9 +42,9 @@ const CreateGroups = (props) => {
 
   const buildData = () => {
     const newData = new Map(data);
-    let array = newData.size ? Array.from(newData.values()) : [1, 2, 3];
+    const array = newData.size ? Array.from(newData.values()) : [1, 2, 3];
     array.map((group, index) => {
-      let obj = {
+      const obj = {
         name: group?.name ? group?.name : null,
       };
       newData.set(`${index + 1}`, obj);
@@ -48,7 +54,7 @@ const CreateGroups = (props) => {
 
   const onChangeText = (text, index) => {
     const newData = new Map(data);
-    let obj = {
+    const obj = {
       name: text?.length ? text : null,
     };
     newData.set(`${index}`, obj);
@@ -57,7 +63,7 @@ const CreateGroups = (props) => {
 
   const onClearTextInput = (index) => {
     const newData = new Map(data);
-    let obj = {
+    const obj = {
       name: null,
     };
     newData.set(`${index}`, obj);
@@ -69,7 +75,7 @@ const CreateGroups = (props) => {
     const newGroup = [...Array.from(newData.values())];
     newGroup.push(newData.size + 1);
     newGroup.map((group, index) => {
-      let obj = {
+      const obj = {
         name: group?.name ? group?.name : null,
       };
       newData.set(`${index + 1}`, obj);
@@ -78,7 +84,7 @@ const CreateGroups = (props) => {
   };
 
   const onSave = async () => {
-    let obj: any = {
+    const obj: any = {
       groupsHierarchyDimensionsId: route?.params?.id,
       groups: Array.from(data.values()).filter((item) => {
         if (item?.name) {
@@ -97,9 +103,18 @@ const CreateGroups = (props) => {
 
     // linkTo(`/admin/hierarchy/group?groupId=${response?.data[0].id}`);
     // props.navigation.goBack();
+
+    const response = await post({
+      workspaceId: workspaceId,
+      createGroupHierarchy: obj
+    }).unwrap();
+
+    if (!_.isEmpty(response)) {
+      linkTo(`/admin/hierarchy/group?groupId=${response[0].id}`)
+    }
   };
 
-  let finalGroupsData = Array.from(data.values()).filter((item) => {
+  const finalGroupsData = Array.from(data.values()).filter((item) => {
     if (item?.name) {
       return item;
     }
@@ -122,9 +137,8 @@ const CreateGroups = (props) => {
                 <TextInput
                   maxLength={60}
                   placeholderTextColor={'#9295a5'}
-                  placeholder={`Enter a name for ${route?.params?.name} ${
-                    index + 1
-                  }`}
+                  placeholder={`Enter a name for ${route?.params?.name} ${index + 1
+                    }`}
                   style={[
                     fonts.regular,
                     fontSize.p2,

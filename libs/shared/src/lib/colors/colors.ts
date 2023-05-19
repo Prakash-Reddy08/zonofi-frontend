@@ -334,9 +334,38 @@ export const colors = {
   },
   cadetBlue: {
     color: '#A7AEBC',
+    primary: '#65A49E',
   },
   darkBlueLinearGradient: {
     firstColor: '#4481B4',
     secondColor: '#22415A',
+  },
+  colorVarient: {
+    varientA: '#57ab5a',
+    varientB: '#c69027',
+    varientC: '#e0823d',
+    varientD: '#f47068',
+    varientE: '#e275ad',
+    varientF: '#b083f0',
+    varientG: '#529bf5',
+    varientH: '#df9ab7',
+    varientI: '#69af8d',
+    varientJ: '#4f5cab',
+    varientK: '#cd72af',
+  },
+  forestGreen: {
+    primary: '#5E9A75',
+  },
+  queenBlue: {
+    color: '#3F6899',
+  },
+  burntUmber: {
+    color: '#893227',
+  },
+  palmLeaf: {
+    color: '#7AA049',
+  },
+  boysenBerry: {
+    color: '#7B376E',
   },
 };

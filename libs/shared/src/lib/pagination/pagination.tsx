@@ -4,7 +4,7 @@ import {
   fontConfig,
   ThemeContext,
 } from '@zonofi/shared';
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
@@ -12,6 +12,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import SelectDropDown from '../select-drop-down/select-drop-down';
+import { PaginationDropDown } from '@zonofi/commerce-design-system';
 /* eslint-disable-next-line */
 export interface PaginationProps {
   startRecord: number;
@@ -20,8 +21,9 @@ export interface PaginationProps {
   pageNo: number;
   setPageNo?: (value: number) => void;
   lastPage: number;
-  optionList?: DropDownOptions[];
   enable?: boolean;
+  onSelect?: (value: number) => void;
+  setPageSize?: (value: number) => void;
 }
 
 export const Pagination: React.FC<PaginationProps> = ({
@@ -31,9 +33,47 @@ export const Pagination: React.FC<PaginationProps> = ({
   pageNo,
   setPageNo,
   lastPage,
-  optionList,
   enable = false,
+  onSelect,
+  setPageSize,
 }) => {
+  const perPage = [
+    {
+      id: '10',
+      mainText: '10/page',
+    },
+    {
+      id: '15',
+      mainText: '15/page',
+    },
+    {
+      id: '20',
+      mainText: '20/page',
+    },
+    {
+      id: '25',
+      mainText: '25/page',
+    },
+    {
+      id: '30',
+      mainText: '30/page',
+    },
+    {
+      id: '35',
+      mainText: '35/page',
+    },
+    {
+      id: '40',
+      mainText: '40/page',
+    },
+  ];
+  const [value, setValue] = useState(perPage[2]);
+  const onSelectPage = (id: string) => {
+    let value = perPage.find((x) => x?.id === id);
+    console.log(value, 'onSelect');
+    setPageSize && setPageSize(Number(id));
+    value && setValue(value);
+  };
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
@@ -50,60 +90,75 @@ export const Pagination: React.FC<PaginationProps> = ({
     >
       {totalRecords !== 0 && (
         <>
-          {/* <View style={{ flexDirection: 'row' }}> */}
-          <TouchableOpacity
-            onPress={() => setPageNo && setPageNo(pageNo - 1)}
-            disabled={pageNo === 1}
-          >
-            <Icon
-              type="entypo"
-              name="chevron-left"
-              color={pageNo === 1 ? colors.quartz.color : colors.manatee.color}
-              size={25}
-            />
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => setPageNo && setPageNo(pageNo + 1)}
-            disabled={pageNo === lastPage}
-          >
-            <Icon
-              type="entypo"
-              name="chevron-right"
-              color={
-                pageNo === lastPage ? colors.quartz.color : colors.manatee.color
-              }
-              size={25}
-            />
-          </TouchableOpacity>
-          {/* </View> */}
-          <Text
-            style={[
-              styles.text,
-              {
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              },
-            ]}
-          >
-            {`${startRecord} - ${endRecord} of ${totalRecords}`}
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <TouchableOpacity
+              onPress={() => setPageNo && setPageNo(pageNo - 1)}
+              disabled={pageNo === 1}
+            >
+              <Icon
+                type="entypo"
+                name="chevron-left"
+                color={
+                  pageNo === 1 ? colors.quartz.color : colors.manatee.color
+                }
+                size={25}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => setPageNo && setPageNo(pageNo + 1)}
+              disabled={pageNo === lastPage}
+            >
+              <Icon
+                type="entypo"
+                name="chevron-right"
+                color={
+                  pageNo === lastPage
+                    ? colors.quartz.color
+                    : colors.manatee.color
+                }
+                size={25}
+              />
+            </TouchableOpacity>
+            <View style={{ marginLeft: 5 }}>
+              <Text
+                style={[
+                  styles.text,
+                  {
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  },
+                ]}
+              >
+                {`${startRecord} - ${endRecord} of ${totalRecords}`}
+              </Text>
+            </View>
+          </View>
           {enable && (
             <>
               <View
                 style={{
                   width: 2,
                   height: hp(2.3),
-                  backgroundColor: theme.highlight.divider.primary,
+                  backgroundColor: theme.filter.divider,
                 }}
               ></View>
               <View
                 style={{
-                  maxWidth: wp(10),
-                  // height: hp(3.5),
                   justifyContent: 'center',
                 }}
               >
-                <SelectDropDown optionList={optionList ?? []} height={10} />
+                {/* <SelectDropDown
+                  optionList={perPage}
+                  height={hp(1)}
+                  onSelect={onSelectPage}
+                  initialValue={[value]}
+                  multiSelect={false}
+                /> */}
+                <PaginationDropDown
+                  optionList={perPage}
+                  onSelect={onSelectPage}
+                  initialValue={[value]}
+                />
               </View>
             </>
           )}
@@ -117,17 +172,17 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 6,
   },
   enable: {
     justifyContent: 'space-around',
-    height: hp(4.2),
+    // height: hp(4.2),
     width: wp(20),
+    borderRadius: 6,
+    // paddingVertical: 2,
+    marginVertical: 10,
   },
   text: {
     fontSize: 14,
-    // color: colors.white.color,
-    // ...fontConfig.default.regular,
   },
 });
 

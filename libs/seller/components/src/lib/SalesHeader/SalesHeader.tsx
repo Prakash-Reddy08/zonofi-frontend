@@ -268,7 +268,7 @@ const SalesHeader = ({ disable = false }) => {
                 alignItems: 'center',
               }}
             >
-              {!isSearchActive ? (
+              {/* {!isSearchActive ? (
                 <>
                   <TouchableOpacity
                     onPress={() => {
@@ -297,7 +297,7 @@ const SalesHeader = ({ disable = false }) => {
                 </>
               ) : (
                 renderSearch()
-              )}
+              )} */}
             </View>
           ) : invoices ? (
             <View

@@ -185,6 +185,7 @@ export interface Theme {
       primary: string;
       secondary: string;
     };
+    underline: string;
   };
   header: {
     primary: string;
@@ -219,6 +220,8 @@ export interface Theme {
     highlight: string;
     input: string;
     border: string;
+    header: string;
+    divider: string;
   };
   principalSelection: {
     header: string;

@@ -10,12 +10,14 @@ export interface AvatarProps {
   profileUrl?: string;
   title: string;
   size?: number;
+  cfa?: boolean;
 }
 
 export const Avatar: React.FC<AvatarProps> = ({
   profileUrl,
   title,
   size = 25,
+  cfa,
 }) => {
   const backGrounds = [
     colors.pastelRed.color,
@@ -29,7 +31,18 @@ export const Avatar: React.FC<AvatarProps> = ({
     colors.byzontine.color,
     colors.uclaBlue.color,
   ];
-  const bgColor = backGrounds[hash(title, backGrounds.length)];
+
+  const cfaBackGrounds = [
+    colors.forestGreen.primary,
+    colors.queenBlue.color,
+    colors.burntUmber.color,
+    colors.cadetBlue.primary,
+    colors.palmLeaf.color,
+    colors.boysenBerry.color,
+  ];
+  const bgColor = cfa
+    ? cfaBackGrounds[hash(title, cfaBackGrounds.length)]
+    : backGrounds[hash(title, backGrounds.length)];
 
   return profileUrl ? (
     <RNPAvatar.Image
@@ -40,7 +53,7 @@ export const Avatar: React.FC<AvatarProps> = ({
     />
   ) : (
     <RNPAvatar.Text
-      label={title[0]}
+      label={cfa ? title.slice(0, 2) : title[0]}
       size={hvp(size)}
       labelStyle={{
         ...fontConfig.default.bold,
