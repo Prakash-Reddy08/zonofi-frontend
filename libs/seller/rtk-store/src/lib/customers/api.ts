@@ -26,6 +26,7 @@ import {
   MessageHistoryResponse,
   CustomerSearchResponse,
   CustomerSummaryResponse,
+  CustomerSummaryRequest,
 } from './model';
 import { Api, dispatch } from '../../lib';
 import _ from 'lodash';
@@ -330,11 +331,12 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
-    getCustomerSummary: builder.query<CustomerSummaryResponse[], string>({
+    getCustomerSummary: builder.query<CustomerSummaryResponse[], CustomerSummaryRequest>({
       query(arg) {
         return {
-          url: `commerce-v2/customer/summary/${arg}`,
+          url: `commerce-v2/customer/summary/Tesla`,
           method: 'GET',
+          params: arg,
         };
       },
     }),
