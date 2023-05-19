@@ -19,43 +19,25 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 interface OrdersProps {
-  selectedPrincipal: any;
-  customerId?: string;
+  latestOrderResponse: any;
   workspaceId: string;
+  selectedPrincipal: any;
 }
 
 export const Orders: React.FC<OrdersProps> = ({
-  selectedPrincipal,
-  customerId,
+  latestOrderResponse,
   workspaceId,
+  selectedPrincipal,
 }) => {
   const navigation = useNavigation();
-  const [fetch, response] = useLazyGetLatestOrderQuery();
 
   const channelID = getAllChannels()?.find(
     (x) => x?.appId === 'ORDAPP01' && x?.workspaceId === workspaceId
   )?.id;
-  const loadOrders = async () => {
-    const payload = {
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-      customerId: customerId,
-      requestedTotalItems: 1,
-    };
 
-    //TODOMIGRASTORE
-    fetch(payload);
-  };
-
-  useEffect(() => {
-    if (
-      selectedPrincipal?.principalWorkspaceId &&
-      selectedPrincipal?.workspaceId === workspaceId
-    ) {
-      loadOrders();
-    }
-  }, [selectedPrincipal?.principalWorkspaceId, workspaceId]);
-
-  const order = response?.data ? response?.data : undefined;
+  const order = latestOrderResponse?.data
+    ? latestOrderResponse?.data
+    : undefined;
 
   console.log('latestOrder', order);
 
@@ -157,6 +139,76 @@ export const Orders: React.FC<OrdersProps> = ({
         return undefined;
     }
   };
+
+  // const getData = (type: OrderStatus) => {
+  //   switch (type) {
+  //     case ['PaymentAuthorized', 'Approved', 'WaitingForCNF'].includes(type): {
+  //       return [
+  //         { heading: 'Order Number', value: order?.orderNumber },
+  //         { heading: 'ERP order number', value: order?.erpOrderNumber },
+  //         { heading: 'Ordered date ', value: order?.erpOrderDate },
+  //         {
+  //           heading: 'Schemes applied for number of items',
+  //           value: order?.schemesApplied,
+  //         },
+  //       ];
+  //     }
+  //     case type === 'Confirmed': {
+  //       return [
+  //         { heading: 'ERP order number', value: order?.erpOrderNumber },
+  //         { heading: 'Ordered date ', value: order?.erpOrderDate },
+  //         {
+  //           heading: 'Total Items',
+  //           value: order?.totalItems,
+  //         },
+  //         {
+  //           heading: 'Confirmed Items',
+  //           value: order?.confirmedItems,
+  //         },
+  //       ];
+  //     }
+  //     case ['Billed', 'Dispatched', 'Delivered'].includes(type): {
+  //       return [
+  //         { heading: 'ERP order number', value: order?.erpOrderNumber },
+  //         { heading: 'Ordered date ', value: order?.erpOrderDate },
+  //         {
+  //           heading: 'Confirmed Items',
+  //           value: order?.confirmedItems,
+  //         },
+  //         { heading: 'Invoice number ', value: order?.invoiceNumber },
+  //       ];
+  //     }
+  //     case ['Cancelled', 'SubmittedBySales'].includes(type): {
+  //       return [
+  //         type === 'Cancelled'
+  //           ? { heading: 'ERP order number', value: order?.erpOrderNumber }
+  //           : { heading: 'Order Number', value: order?.orderNumber },
+  //         { heading: 'Ordered date ', value: order?.erpOrderDate },
+  //         {
+  //           heading: 'Total Items',
+  //           value: order?.totalItems,
+  //         },
+  //         type === 'Cancelled'
+  //           ? { heading: 'Ordered value  ', value: order?.orderValue }
+  //           : { heading: 'Ordered value  ', value: order?.orderValue },
+  //       ];
+  //     }
+  //     case type === 'SubmittedBySales': {
+  //       return [
+  //         { heading: 'Order Number', value: order?.erpOrderNumber },
+  //         { heading: 'Ordered date ', value: order?.erpOrderDate },
+  //         {
+  //           heading: 'Total Items',
+  //           value: order?.totalItems,
+  //         },
+  //         {
+  //           heading: 'Total savings (if any discount)  ',
+  //           value: order?.totalSavings,
+  //         },
+  //       ];
+  //     }
+  //   }
+  // };
 
   const getData = (type: OrderVariants) => {
     return [
@@ -329,14 +381,17 @@ export const Orders: React.FC<OrdersProps> = ({
   const getEmptyState = () => {
     if (_.isEmpty(selectedPrincipal?.principalWorkspaceId)) {
       return true;
-    } else if (response?.isLoading) {
+    } else if (latestOrderResponse?.isLoading) {
       return false;
     }
     //@ts-ignore
-    else if (response?.data?.error) {
+    else if (latestOrderResponse?.data?.error) {
       return true;
     } else {
-      return _.isUndefined(response?.data) || _.isEmpty(response?.data);
+      return (
+        _.isUndefined(latestOrderResponse?.data) ||
+        _.isEmpty(latestOrderResponse?.data)
+      );
     }
   };
   const NewAppPrincipalIds: string[] = envConfig
@@ -351,10 +406,10 @@ export const Orders: React.FC<OrdersProps> = ({
       rightTag={getTag(OrderType)}
       inlineTag={OrderType !== OrderVariants.WAITING}
       banner={getBannerDetails(OrderType)}
-      data={getData(OrderType)}
+      data={getData(order?.status)}
       footer={getFooter(OrderType)}
       footerVariant={getFooterVariant(OrderType)}
-      isLoading={response?.isLoading}
+      isLoading={latestOrderResponse?.isLoading}
       isEmpty={getEmptyState()}
       navigateToDetails={() =>
         NewAppPrincipalIds.includes(selectedPrincipal?.principalWorkspaceId)

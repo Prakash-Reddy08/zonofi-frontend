@@ -75,12 +75,12 @@ export const Card: React.FC<CardProps> = ({
     if (type === CardVariants.ORDERS) {
       headerLeft = 'Latest Orders';
       if (!isEmpty) {
-        headerRight = 'ORDER NO';
+        headerRight = 'Order Number';
       }
     } else if (type == CardVariants.CLAIMS) {
       headerLeft = 'Latest Claim';
       if (!isEmpty) {
-        headerRight = 'CLAIMS NO';
+        headerRight = 'Claims Number';
       }
     }
 

@@ -12,11 +12,16 @@ import {
   dispatch,
   SelectedPrincipal,
   updateSelectedPrincipal,
+  toggleCartModal,
+  getActiveOrder,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../Assets';
 import CustomAvatar from '../../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
 import { ThemeContext } from '@zonofi/shared';
+import { OrderCartIcon } from '@zonofi/commerce-order-stack';
+import LinearGradient from 'react-native-linear-gradient';
+import { useAppSelector } from '@zonofi/zono-money-helpers';
 
 interface DropdownHeaderProps {
   linkedWorkSpaces?: any[];
@@ -34,11 +39,29 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
   const handlePress = () => setShowDropdown(!showDropdown);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const activeOrder = useAppSelector(getActiveOrder);
+  const cartCount = activeOrder?.orders?.reduce(
+    (sum, order) => sum + order.orderLine.length,
+    0
+  );
+
   return (
     <View
-      style={[styles.container, { backgroundColor: theme.dropDown.background }]}
+      style={[
+        {
+          backgroundColor: theme.dropDown.background,
+        },
+        styles.container,
+      ]}
     >
       <View style={styles.accordian}>
+        {/* <View
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+            }}
+          > */}
         <Pressable
           style={styles.dropDownContainer}
           disabled={disableDropDown}
@@ -69,11 +92,27 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
                 ? customerName
                 : selectedLinkedWorkSpace?.spaceName}
             </Text>
+
+            {!disableDropDown && (
+              <img src={SVGS.DropdownIcon} height={10} width={17} />
+            )}
           </View>
-          {!disableDropDown && (
-            <img src={SVGS.DropdownIcon} height={10} width={17} />
-          )}
         </Pressable>
+
+        {cartCount > 0 && (
+          <TouchableOpacity onPress={() => dispatch(toggleCartModal())}>
+            <View
+              style={{
+                height: '80%',
+                borderRadius: 20,
+              }}
+            >
+              <OrderCartIcon cartCount={cartCount} />
+            </View>
+          </TouchableOpacity>
+        )}
+        {/* </View> */}
+
         {showDropdown && linkedWorkSpaces?.length > 0 && (
           <View style={styles.dropDownList}>
             <ScrollView
@@ -145,8 +184,12 @@ const styles = EStyleSheet.create({
     marginLeft: 10,
   },
   accordian: {
-    width: '13.5%',
-    height: '100%',
+    height: '95%',
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    width: '92%',
   },
   dropDownContainer: {
     height: '100%',
