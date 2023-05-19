@@ -8,6 +8,8 @@ import {
   FCMTokenResponse,
   loginOnBehalfRequest,
   UserTokens,
+  UserSendOtpRequest,
+  UserSendOtpResponse,
 } from './model';
 
 export const userApi = Api.injectEndpoints({
@@ -21,7 +23,6 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
-
     verifyOTP: build.mutation<User, VerifyOTPRequest>({
       query: (VerifyOTPRequest) => {
         return {
@@ -78,8 +79,16 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
+    userSendOtp: build.mutation<UserSendOtpResponse, UserSendOtpRequest>({
+      query(arg) {
+        return {
+          url: 'change/sendOtp',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
   }),
-
   overrideExisting: true,
 });
 
@@ -92,4 +101,5 @@ export const {
   useLoginOnBehalfMutation,
   useUpdateUserMutation,
   useRegenerateTokenMutation,
+  useUserSendOtpMutation,
 } = userApi;

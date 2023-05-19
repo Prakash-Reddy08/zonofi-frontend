@@ -6,8 +6,14 @@ import {
   FetchBaseQueryError,
   FetchBaseQueryMeta,
 } from '@reduxjs/toolkit/query/react';
-import { store } from '../../lib';
-import { getRefreshToken, getToken, logOut, onRefreshToken } from '../../lib';
+import {
+  getIsInvite,
+  store,
+  getRefreshToken,
+  getToken,
+  logOut,
+  onRefreshToken,
+} from '../../lib';
 import { getConfigValue } from '@zonofi/shared';
 
 interface RefreshTokenResponse {
@@ -39,10 +45,11 @@ export const baseQueryWithReauth: BaseQueryFn<
   let result = await baseQuery(args, api, extraOptions);
   const refreshToken = getRefreshToken(store.getState());
   const accessToken = getToken(store.getState());
+  const isInvite = getIsInvite(store.getState());
   // const refreshToken = store.getState().userAuth.refreshToken;
   // const accessToken = store.getState().userAuth.token;
 
-  if (result.error && result.error.status === 401) {
+  if (!isInvite && result.error && result.error.status === 401) {
     const refreshResult = await baseQuery(
       {
         url: 'regenerate/token',

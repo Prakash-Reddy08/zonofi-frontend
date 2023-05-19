@@ -59,7 +59,7 @@ export interface InviteDetails {
   businessPAN: string;
   distributorCode: string;
   postalCode: string;
-  physicalAddress: InvitePhysicalAddress;
+  physicalAddress: PhysicalAddress;
   token: string;
   cityId: string;
   districtId: string;
@@ -71,7 +71,7 @@ export interface InviteDetails {
   stateId: null;
 }
 
-export interface InvitePhysicalAddress {
+interface PhysicalAddress {
   address1: string;
   address2: string;
 }
@@ -102,28 +102,49 @@ export interface AcceptInviteResponse {
   success: boolean;
 }
 
-export interface CustomerInviteResponse {
+export interface CustomerInviteRequest {
   inviteId: string;
+  includeInviteDetails?: boolean;
+}
+
+export interface CustomerInviteResponse {
+  id: string;
+  inviteId: string;
+  status: string;
+  userType: null | string;
+  state: any;
   seller: InviteSeller;
   buyer: InviteBuyer;
+  inviteDetails?: CustomerInviteDetails;
 }
 
 export interface InviteSeller {
   workspaceId: string;
   name: string;
-  shortName?: string;
-  address?: any;
+  shortName: string;
+  address: null | string;
   phone: string;
-  userId?: string;
+  userId: string;
 }
 
 export interface InviteBuyer {
-  workspaceId: string;
+  workspaceId: null | string;
   name: string;
   address?: any;
   phone: string;
-  customerCode?: string;
+  email: string;
+  customerCode: string;
   userId?: string;
+}
+
+export interface CustomerInviteDetails {
+  companyName: string;
+  gstin: string;
+  physicalAddress: PhysicalAddress;
+  cityName: string;
+  postalCode: string;
+  dlNumber: string;
+  dlExpiry: string;
 }
 
 export interface PrincipalInviteObject {

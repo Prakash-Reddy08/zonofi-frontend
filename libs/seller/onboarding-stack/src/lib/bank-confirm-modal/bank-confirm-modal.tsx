@@ -4,7 +4,7 @@ import {
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import { BlurView } from '@react-native-community/blur';
+// import { BlurView } from '@react-native-community/blur';
 import { Button } from '@zonofi/seller-design-system';
 import { colors, fontConfig, Strings } from '@zonofi/shared';
 import React, { forwardRef } from 'react';
@@ -34,14 +34,15 @@ export const BankConfirmModal: React.FC<BankConfirmModalProps> = forwardRef(
     } = useBottomSheetDynamicSnapPoints(snapPoints);
 
     const blurBackground = () => {
-      return (
-        <BlurView
-          style={styles.absolute}
-          blurType="dark"
-          blurAmount={10}
-          reducedTransparencyFallbackColor="white"
-        />
-      );
+      return null;
+      // return (
+      //   <BlurView
+      //     style={styles.absolute}
+      //     blurType="dark"
+      //     blurAmount={10}
+      //     reducedTransparencyFallbackColor="white"
+      //   />
+      // );
     };
 
     return (
