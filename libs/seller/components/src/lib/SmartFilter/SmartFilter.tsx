@@ -43,7 +43,9 @@ import {
   addListInputItems,
   useLazyFilterTeamMembersListQuery,
   getPrincipalWorkspaceDetails,
+  clearAppliedFilter,
   useLazyFilterAllStatesQuery,
+  useLazyFilterCollectionListQuery,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
 import { ThemeContext } from '@zonofi/shared';
@@ -72,6 +74,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
   const [productsList] = useLazyFilterProductsListQuery();
   const [teamMemberList] = useLazyFilterTeamMembersListQuery();
   const [statesList] = useLazyFilterAllStatesQuery();
+  const [collectionList] = useLazyFilterCollectionListQuery();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [requiredKeys, setRequiredKeys] = useState<string[]>([]);
@@ -125,44 +128,36 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
             );
             break;
           case ListInputItemOptions.activeStatus:
-            dispatch(
-              addListInputItems({
-                key: ListInputItemOptions.activeStatus,
-                inputItems: [
-                  { id: 'ACTIVE', value: 'Activate', selected: false },
-                  { id: 'INACTIVE', value: 'Deactivate', selected: false },
-                ],
-              })
-            );
+            salesPage &&
+              dispatch(
+                addListInputItems({
+                  key: ListInputItemOptions.activeStatus,
+                  inputItems: [
+                    { id: 'ACTIVE', value: 'Active', selected: false },
+                    { id: 'INACTIVE', value: 'Inactive', selected: false },
+                  ],
+                })
+              );
             break;
-          case ListInputItemOptions.schemeActiveStatus:
+          case ListInputItemOptions.cfaStatus:
             dispatch(
               addListInputItems({
-                key: ListInputItemOptions.schemeActiveStatus,
+                key: ListInputItemOptions.cfaStatus,
                 inputItems: [
-                  { id: 'Activate', value: 'Enabled', selected: false },
-                  { id: 'Deactivate', value: 'Disabled', selected: false },
-                ],
-              })
-            );
-            break;
-          case ListInputItemOptions.schemeType:
-            dispatch(
-              addListInputItems({
-                key: ListInputItemOptions.schemeType,
-                inputItems: [
-                  {
-                    id: 'buy_x_get_y_free',
-                    value: 'Free Product',
-                    selected: false,
-                  },
-                  { id: 'product_discount', value: 'Offer', selected: false },
+                  { id: 'Unlocked', value: 'Unlocked', selected: false },
+                  { id: 'Locked', value: 'Locked', selected: false },
                 ],
               })
             );
             break;
           case ListInputItemOptions.states:
             statesList();
+            break;
+          case ListInputItemOptions.collections:
+            selectedPrincipal &&
+              collectionList({
+                sellerWorkspaceId: selectedPrincipal?.sellerId,
+              });
             break;
           case ListInputItemOptions.customerStatus:
             dispatch(
@@ -174,7 +169,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
                 ],
               })
             );
-            break
+            break;
           case ListInputItemOptions.onboardingStatus:
             dispatch(
               addListInputItems({
@@ -186,7 +181,33 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
                 ],
               })
             );
-            break;    
+            break;
+          case ListInputItemOptions.schemeActiveStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.schemeActiveStatus,
+                inputItems: [
+                  { id: 'ACTIVE', value: 'Activate', selected: false },
+                  { id: 'INACTIVE', value: 'Deactivate', selected: false },
+                  { id: 'COMINGSOON', value: 'Coming Soon', selected: false },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.schemeType:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.schemeType,
+                inputItems: [
+                  { id: 'BUYXGETY', value: 'Free Product', selected: false },
+                  { id: 'DISCOUNT', value: 'Offer', selected: false },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.states:
+            statesList();
+            break;
           default:
             break;
         }
@@ -265,7 +286,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
       )
       ?.map((key) => {
         return {
-          title: key,
+          title: key?.includes('_') ? key.split('_')[1] : key,
           type: key,
           contents: (
             <>
@@ -325,12 +346,13 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
             </>
           ),
           icon: (
-            <Icon
-              type="material-community"
-              name={'account-outline'}
-              size={20}
-              style={{ paddingHorizontal: 5 }}
-            />
+            // <Icon
+            //   type="material-community"
+            //   name={'account-outline'}
+            //   size={20}
+            //   style={{ paddingHorizontal: 5 }}
+            // />
+            <></>
           ),
         };
       });
@@ -366,12 +388,13 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
             </View>
           ),
           icon: (
-            <Icon
-              type="font-awesome5"
-              name={'at'}
-              size={20}
-              style={{ paddingHorizontal: 5 }}
-            />
+            // <Icon
+            //   type="font-awesome5"
+            //   name={'at'}
+            //   size={20}
+            //   style={{ paddingHorizontal: 5 }}
+            // />
+            <></>
           ),
         };
       });
@@ -449,11 +472,11 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
   };
 
   const accordionList = () => {
-    const listArray = getListInputItem();
     const stringArray = getStringInputItem();
+    const listArray = getListInputItem();
     const operationArray = getArithmaticInputItem();
-    return [...listArray, ...stringArray, ...operationArray].length > 0
-      ? [...listArray, ...stringArray, ...operationArray]
+    return [...stringArray, ...listArray, ...operationArray].length > 0
+      ? [...stringArray, ...listArray, ...operationArray]
       : [];
   };
 
@@ -493,9 +516,22 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
       >
         {!_.isEmpty(storeFilterInputs?.booleanInputItem) &&
           getBooleanInputItem()}
-        <Text style={[styles.semiBoldText, { color: theme.text.primary }]}>
-          FILTERS
-        </Text>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          <Text style={[styles.semiBoldText, { color: theme.text.primary }]}>
+            FILTERS
+          </Text>
+          <TouchableOpacity onPress={() => dispatch(clearAppliedFilter())}>
+            <Text
+              style={{
+                fontSize: 10,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+                color: theme.filter.tick,
+              }}
+            >
+              Clear
+            </Text>
+          </TouchableOpacity>
+        </View>
         <SmartFilterAccordion list={accordionList()} />
         <SmartFilterGradiantButton
           colors={Object.values(theme.gradientFilter)}
@@ -512,7 +548,6 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
 
 const styles = StyleSheet.create({
   filterButton: {
-    // backgroundColor: colors.onyx,
     borderRadius: 6,
     paddingVertical: 10,
     paddingHorizontal: 20,
@@ -525,7 +560,6 @@ const styles = StyleSheet.create({
   lightText: {
     fontSize: 12,
     fontFamily: 'Fira Sans',
-    // color: colors.white,
   },
   lightTextGrey: {
     fontSize: 12,
@@ -533,7 +567,6 @@ const styles = StyleSheet.create({
     color: colors.manatee,
   },
   container: {
-    // backgroundColor: colors.onyx,
     borderRadius: 6,
     paddingHorizontal: 10,
     paddingVertical: 15,
@@ -558,6 +591,7 @@ const styles = StyleSheet.create({
   },
   inputBox: {
     // backgroundColor: '#373941',
+    borderColor: '#ECF2F7',
     borderRadius: 4,
     padding: 10,
     marginBottom: 10,
