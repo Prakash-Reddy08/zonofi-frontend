@@ -57,6 +57,7 @@ export const RouteList: React.FC<RouteListProps> = ({ navigate }) => {
     if (teamMember) {
       if (teamMember.teamInviteId && teamMember.senderWorkspace.id) {
         fetch({
+          hierarchy: 'route',
           inviteId: teamMember.teamInviteId,
           workspaceId: teamMember.senderWorkspace.id,
         });

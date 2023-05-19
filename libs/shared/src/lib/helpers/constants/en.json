@@ -642,5 +642,6 @@
   "PLACE_ORDER": "Place your first order",
   "PAYMENT_DETAIL": "Payment Details",
   "Total_Amount": "Total Amount",
-  "FIRST_ORDER_TEXT": "Follow these simple steps to place your first order and start enjoying your new product or service!"
+  "FIRST_ORDER_TEXT": "Follow these simple steps to place your first order and start enjoying your new product or service!",
+  "MANAGE_SETTINGS": "Manage Settings"
 }

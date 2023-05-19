@@ -18,7 +18,7 @@ export const filtersApi = Api.injectEndpoints({
         };
       },
       transformResponse: (res: any) => {
-        return res.records ?? [];
+        return res.customers ?? [];
       },
     }),
     filterHierarchyList: builder.query<Routes[], string>({

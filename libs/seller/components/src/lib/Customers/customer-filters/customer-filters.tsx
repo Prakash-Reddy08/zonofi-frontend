@@ -85,8 +85,6 @@ export const CustomerFilters: React.FC<CustomerFiltersProps> = ({
       style={{
         flex: 1,
         flexDirection: 'row',
-        // backgroundColor: Colors.zonoPrimaryDark,
-        backgroundColor: theme.table.linearGradient.primary,
         justifyContent: 'flex-end',
         alignItems: 'center',
         width: '35%',

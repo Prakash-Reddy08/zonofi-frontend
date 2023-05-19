@@ -110,7 +110,6 @@ const Container = (props) => {
       state,
       postcode,
     };
-
     if (!isValidName(name)) {
       AlertMessage('INVALID NAME', 'Please enter a valid name');
     } else if (!isValidEmail(firmEmail)) {
@@ -143,7 +142,7 @@ const Container = (props) => {
         gstin: gst,
       });
 
-      if (response?.status === 200) {
+      if (response?.data?.id !== null) {
         fetchWorkspace();
       } else {
         setFirmDetailsIntialValues();

@@ -452,7 +452,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors?.gunMetal.teritiary,
     height: 440,
     position: 'absolute',
-    top: '45%',
+    top: '40%',
     width: '100%',
   },
   arrowDown: {

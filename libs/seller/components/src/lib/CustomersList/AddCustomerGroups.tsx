@@ -28,7 +28,7 @@ const AddCustomerGroups = (props) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
   const linkedWorkspaceId =
-    linkedWorkspaces.find(
+    linkedWorkspaces?.find(
       (x) =>
         x.clientWorkspaceId === route?.params?.clientWorkspaceId &&
         x.principalWorkspaceId === route?.params?.senderWorkspaceId
