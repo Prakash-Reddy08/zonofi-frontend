@@ -169,6 +169,7 @@ export interface Theme {
       primary: string;
     };
     underline: string;
+    text: string;
   };
   datepicker: {
     background: string;
