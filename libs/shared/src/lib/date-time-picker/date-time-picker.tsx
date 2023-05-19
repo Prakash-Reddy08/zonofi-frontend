@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import moment from 'moment';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { View, TouchableOpacity, Text, StyleSheet, Modal } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
@@ -13,6 +13,7 @@ import { fontConfig } from '../fonts/fonts';
 // import { DatePickerModal, TimePickerModal } from 'react-native-paper-dates';
 import { Calendar, DateRangePicker, Range } from 'react-date-range';
 import { Button } from '../button/button';
+import { ThemeContext } from '@zonofi/shared';
 
 export enum DateTimePickerVariants {
   SINGLE = 'single',
@@ -39,6 +40,8 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
   initialValue,
   disabled,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [focus, setFocus] = useState(false);
   const [displayValue, setDisplayValue] = useState('');
   const [date, setDate] = useState<Date>(new Date());
@@ -101,7 +104,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
             theme={{
               colors: {
                 primary: colors.transparent.color,
-                text: colors.white.color,
+                text: theme.text.primary,
                 accent: colors.transparent.color,
                 background: colors.transparent.color,
               },

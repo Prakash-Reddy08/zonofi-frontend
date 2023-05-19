@@ -1,11 +1,12 @@
 import { Text, View, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import React from 'react';
+import React, { useContext } from 'react';
+import { ThemeContext } from '@zonofi/shared';
 import { useTheme } from 'react-native-paper';
 import { Colors } from '../colors';
 import { SVGS } from '../../Assets';
 // import {ListInputItemOptions} from '@zonofi/seller-store'
-import SmartFilter from '../../SmartFilter/SmartFilter'
+import SmartFilter from '../../SmartFilter/SmartFilter';
 
 interface CustomerFiltersProps {
   startRecord: number;
@@ -24,13 +25,23 @@ export const CustomerFilters: React.FC<CustomerFiltersProps> = ({
   onNextPage,
   onPreviousPage,
 }) => {
-  const theme = useTheme() as any;
-  const { fontSize } = theme;
-
+  const theme1 = useTheme() as any;
+  const { fontSize } = theme1;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const getPagination = () => {
     return (
       <>
-        <Text style={[fontSize.p1, styles.totalRecordText]}>
+        <Text
+          style={[
+            // fontSize.p1,
+            styles.totalRecordText,
+            {
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+          ]}
+        >
           {`${startRecord}-${endRecord} of ${totalRecords}`}
         </Text>
         <TouchableOpacity
@@ -77,6 +88,7 @@ export const CustomerFilters: React.FC<CustomerFiltersProps> = ({
         justifyContent: 'flex-end',
         alignItems: 'center',
         width: '35%',
+        borderRadius: 10,
       }}
     >
       {/* <SmartFilter 
@@ -89,9 +101,10 @@ export const CustomerFilters: React.FC<CustomerFiltersProps> = ({
 
 const styles = EStyleSheet.create({
   totalRecordText: {
-    color: 'white',
+    // color: 'white',
     textAlign: 'right',
     minWidth: 120,
+    fontWeight: 'bold',
   },
   leftArrowStyle: {
     marginLeft: 5,

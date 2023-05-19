@@ -469,7 +469,6 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({ navigation }) => {
             style={{
               backgroundColor: '#1a1b23',
               flex: 1,
-              textAlign: 'center',
               alignItems: 'center',
               justifyContent: 'center',
             }}

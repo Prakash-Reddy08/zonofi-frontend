@@ -1,5 +1,6 @@
+import { ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   View,
   TouchableOpacity,
@@ -34,6 +35,7 @@ export interface SelectDropDownProps {
   color?: string;
   enableSearch?: boolean;
   maxLimit?: number;
+  height?: number;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -47,6 +49,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   color,
   enableSearch = false,
   maxLimit = 2,
+  height,
   style,
 }) => {
   const DropdownButton = useRef(undefined);
@@ -54,10 +57,13 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   const [value, setValue] = useState<DropDownOptions[]>([]);
   const [selectedItem, setSelectedItem] = useState<string[]>([]);
   const [options, setOptions] = useState(optionList);
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [searchKey, setSearchKey] = useState('');
 
   useEffect(() => {
     if (initialValue) {
+      console.log(initialValue, 'initialValue');
       setValue(initialValue);
       setSelectedItem(initialValue.map((x) => x?.id));
       setSearchKey('');
@@ -174,6 +180,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
       style={[
         styles.list,
         {
+          backgroundColor: theme.linearGradient.primary,
           top: dropdown.top - top,
           left: dropdown.left,
           width: dropdown.width,
@@ -373,16 +380,16 @@ const styles = StyleSheet.create({
   container: {
     borderWidth: 1,
     borderRadius: 10,
-    paddingRight: wp(2),
+    // paddingRight: wp(2),
     paddingLeft: wp(1),
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderColor: colors.onyx.color,
+    // borderColor: colors.onyx.color,
     marginVertical: hp(1),
   },
   regularText14Grey: {
-    ...fontConfig.default.regular,
+    // ...fontConfig.default.regular,
     fontSize: 14,
     paddingTop: 2,
     color: colors.manatee.color,
@@ -418,7 +425,7 @@ const styles = StyleSheet.create({
   list: {
     maxHeight: hp(30),
     position: 'absolute',
-    backgroundColor: colors.darkGunmetal.color,
+    // backgroundColor: colors.darkGunmetal.color,
     width: '100%',
     borderColor: colors.manatee.color,
     borderRadius: 6,

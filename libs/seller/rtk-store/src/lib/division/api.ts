@@ -12,7 +12,7 @@ export const divisionApi = Api.injectEndpoints({
   endpoints: (builder) => ({
     getDivisions: builder.query<
       DivisionResponse,
-      { workspaceId: string; id?: string }
+      { workspaceId: string; id?: string; searchKey?: string }
     >({
       query(arg) {
         return {

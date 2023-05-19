@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -14,6 +14,7 @@ import {
   useAppSelector,
   useLazyGetCustomerSummaryQuery,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 const PrincipalSelectionScreen = () => {
   const route = useRoute();
@@ -26,6 +27,8 @@ const PrincipalSelectionScreen = () => {
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const [getCustomerSummary, response] = useLazyGetCustomerSummaryQuery();
 
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   React.useEffect(() => {
     const getPrincipal = async () => {
       await getCustomerSummary(workspaceId);
@@ -80,14 +83,54 @@ const PrincipalSelectionScreen = () => {
   }, []);
 
   return (
-    <View style={styles.mainView}>
-      <View style={styles.header}>
-        <Text style={styles.topTitle}>Select a party</Text>
-        <Text style={styles.subTitle}>
+    <View
+      style={[
+        styles.mainView,
+        {
+          backgroundColor: theme.linearGradient.primary,
+          // backgroundColor: 'black',
+
+          // borderRadius: 10,
+        },
+      ]}
+    >
+      <View
+        style={[
+          styles.header,
+          {
+            backgroundColor: theme.principalHeader.background,
+          },
+        ]}
+      >
+        <Text
+          style={[
+            styles.topTitle,
+            {
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+          ]}
+        >
+          Select a party
+        </Text>
+        <Text
+          style={[
+            styles.subTitle,
+            { fontFamily: theme.fontConfig.regular.fontFamily },
+          ]}
+        >
           View Transaction Details For Individual Firms
         </Text>
       </View>
-      <View style={styles.bodyStyle}>
+      <View
+        style={[
+          styles.bodyStyle,
+          {
+            backgroundColor: theme.principalHeader.background,
+            alignSelf: 'center',
+          },
+        ]}
+      >
         <View style={styles.scrollViewContainer}>
           {linkedWorkSpaces?.map((principal) => {
             return (
@@ -116,32 +159,38 @@ const PrincipalSelectionScreen = () => {
 
 const styles = EStyleSheet.create({
   mainView: {
-    height: '100%',
-    width: '100%',
+    height: '99%',
+    width: '99%',
+    marginHorizontal: 10,
   },
   header: {
     height: '8.75%',
-    width: '100%',
+    width: '99%',
     justifyContent: 'center',
     paddingLeft: 20,
-    backgroundColor: '#2D2F39',
+    // backgroundColor: '#2D2F39',
+    borderRadius: 10,
+    marginHorizontal: 10,
+    marginTop: 10,
   },
   bodyStyle: {
-    height: '91.25%',
-    width: '100%',
-    padding: 20,
+    height: '89%',
+    width: '99%',
+    // padding: 20,
     display: 'flex',
     justifyContent: 'space-between',
+    borderRadius: 10,
+    marginTop: '0.5%',
   },
   topContainer: {
     height: '8%',
     width: '100%',
   },
   topTitle: {
-    color: '#FFFFFF',
+    // color: '#FFFFFF',
     fontSize: '18rem',
     lineHeight: '15rem',
-    fontFamily: 'Fira Sans',
+    // fontFamily: 'Fira Sans',
     opacity: 1,
     fontWeight: 'bold',
     marginBottom: 8,
@@ -150,7 +199,7 @@ const styles = EStyleSheet.create({
     color: '#9295A5',
     fontSize: '14rem',
     lineHeight: '17rem',
-    fontFamily: 'Fira Sans',
+    // fontFamily: 'Fira Sans',
     opacity: 1,
     textTransform: 'capitalize',
   },

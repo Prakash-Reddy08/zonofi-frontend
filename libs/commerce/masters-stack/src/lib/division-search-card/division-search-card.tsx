@@ -1,0 +1,46 @@
+/* eslint-disable-next-line */
+import React from 'react';
+import { SearchCard } from '@zonofi/commerce-design-system';
+import { ThemeContext } from '@zonofi/shared';
+import { useContext } from 'react';
+import { View, Text } from 'react-native';
+import Icon from 'react-native-easy-icon';
+
+export interface DivisionSearchCardProps {
+  name?: string;
+  code?: string;
+  customers?: number;
+  state?: string;
+  enableDivider?: boolean;
+}
+
+export const DivisionSearchCard: React.FC<DivisionSearchCardProps> = ({
+  name,
+  code,
+  customers,
+  state,
+  enableDivider,
+}) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
+  return (
+    <SearchCard
+      left={
+        <View>
+          <Text style={{ fontSize: 16, paddingBottom: 8 }}>{name}</Text>
+          <Text
+            style={{
+              fontSize: 12,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            }}
+          >{`Division Code: ${code} | State: ${state} | No Of Sub-divisions: 45 | No. Of customers: ${customers}`}</Text>
+        </View>
+      }
+      right={<></>}
+      enableDivider={enableDivider}
+    />
+  );
+};
+
+export default DivisionSearchCard;

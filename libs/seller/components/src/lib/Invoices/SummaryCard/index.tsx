@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
 import { Colors } from '../colors';
 import { getPaymentSummaryCardType } from '../helpers/helpers';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { currencyFormat } from '@zonofi/seller-helpers';
+import { ThemeContext } from '@zonofi/shared';
+import { text } from 'stream/consumers';
 
 interface SummaryCardProps {
   summaryType: string;
@@ -16,6 +18,10 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
   amount,
   selectedId,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  console.log(getPaymentSummaryCardType(summaryType), 'summaryColor');
+
   return (
     <View
       style={{
@@ -27,7 +33,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
         width: '15.78vw',
         height: '5rem',
         minHeight: '3.5rem',
-        backgroundColor: Colors.zonoPrimaryDark,
+        backgroundColor: theme.table.card,
         borderRadius: 6,
         paddingLeft: 15,
         borderColor: getBorderColor(selectedId, summaryType),
@@ -38,7 +44,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
     >
       <Text
         style={{
-          color: 'white',
+          color: theme.text.primary,
           fontFamily: 'Fira Sans',
           fontSize: RFPercentage(1.5),
         }}

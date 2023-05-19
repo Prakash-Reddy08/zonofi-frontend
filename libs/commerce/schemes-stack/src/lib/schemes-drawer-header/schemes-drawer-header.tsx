@@ -1,5 +1,5 @@
-import { colors, fontConfig, Strings } from '@zonofi/shared';
-import React from 'react';
+import { colors, fontConfig, Strings, ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
@@ -11,10 +11,22 @@ export interface SchemesDrawerHeaderProps {
 export const SchemesDrawerHeader: React.FC<SchemesDrawerHeaderProps> = ({
   closeDrawer,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <View style={styles.header}>
       <View>
-        <Text style={styles.title}>{Strings.SCHEME_DETAILS}</Text>
+        <Text
+          style={[
+            styles.title,
+            {
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+            },
+          ]}
+        >
+          {Strings.SCHEME_DETAILS}
+        </Text>
       </View>
       {/* <View style={styles.rightAlign}> */}
       {/* <Icon
@@ -51,8 +63,8 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 22,
-    color: colors.white.color,
-    ...fontConfig.default.regular,
+    // color: colors.white.color,
+    // ...fontConfig.default.regular,
   },
   rightAlign: {
     flexDirection: 'row',

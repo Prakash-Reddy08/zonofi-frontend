@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { CustomersData, CustomerFilters } from '@zonofi/seller-components';
-import { View } from 'react-native';
+import { View, Text } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
-import { AppliedSmartFilterView } from 'libs/seller/components/src/lib/SmartFilter';
+import {
+  AppliedSmartFilterView,
+  SmartFilter,
+} from 'libs/seller/components/src/lib/SmartFilter';
 import {
   CustomerData,
   getAppliedFilters,
@@ -14,10 +17,17 @@ import {
   useAppSelector,
   useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
+import { Pagination, ThemeContext } from '@zonofi/shared';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 
 interface CustomersScreenProps {}
 
 const Customers: React.FC<CustomersScreenProps> = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [pageNo, setPageNo] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [totalCount, setTotalCount] = useState(0);
@@ -27,6 +37,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [getCustomerList] = useLazyGetCustomerListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const pageSize = 20;
 
   const onNextPage = () => {
     setPageNo(pageNo + 1);
@@ -45,7 +56,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     let payloadObj: any = {
       workspaceId: workspaceId,
       pageNo: pageNo,
-      pageSize: 20,
+      pageSize: pageSize,
       includeCustomerGroupAssignments: 1,
       includeWorkspaceMembers: 1,
     };
@@ -107,50 +118,57 @@ const Customers: React.FC<CustomersScreenProps> = () => {
 
   return (
     <LinearGradient
-      colors={['#21222b', '#000000']}
-      start={{ y: 0.0, x: 0.0 }}
-      end={{ y: 1.0, x: 0.0 }}
-      style={{
-        flex: 1,
-      }}
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      style={{ paddingBottom: '0.5%', flex: 1 }}
     >
-      <View
+      <LinearGradient
+        colors={[
+          theme.table.linearGradient.primary,
+          theme.table.linearGradient.secondary,
+        ]}
+        start={{ y: 0.0, x: 0.0 }}
+        end={{ y: 1.0, x: 0.0 }}
         style={{
-          height: '5%',
-          flexDirection: 'row',
-          zIndex: 9999,
-          marginRight: 5,
+          flex: 1,
+          marginHorizontal: 10,
+          borderRadius: 10,
         }}
       >
-        <CustomerFilters
-          onNextPage={onNextPage}
-          onPreviousPage={onPreviousPage}
-          startRecord={startRecord}
-          endRecord={endRecord}
-          totalRecords={totalCount}
-        />
-      </View>
-      <AppliedSmartFilterView />
-      {isLoading ? (
-        <View style={{ flex: 1, height: '100vh' }}>
-          <ActivityIndicator
-            color={'#9295A5'}
-            animating
-            size={'large'}
-            style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}
+        <View style={{ flexDirection: 'row', zIndex: 9999, height: '4%' }}>
+          <CustomerFilters
+            onNextPage={onNextPage}
+            onPreviousPage={onPreviousPage}
+            startRecord={startRecord}
+            endRecord={endRecord}
+            totalRecords={totalCount}
           />
         </View>
-      ) : (
-        <View
-          style={{
-            display: 'flex',
-            width: '100%',
-            height: '92%',
-          }}
-        >
-          <CustomersData customersList={customerList} />
-        </View>
-      )}
+        <AppliedSmartFilterView />
+        {isLoading ? (
+          <View style={{ flex: 1, height: '100vh' }}>
+            <ActivityIndicator
+              color={'#9295A5'}
+              animating
+              size={'large'}
+              style={{
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            />
+          </View>
+        ) : (
+          <View
+            style={{
+              display: 'flex',
+              width: '100%',
+              maxHeight: '92%',
+            }}
+          >
+            <CustomersData customersList={customerList} />
+          </View>
+        )}
+      </LinearGradient>
     </LinearGradient>
   );
 };

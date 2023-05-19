@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useContext } from 'react';
 import Icon from 'react-native-easy-icon';
 import {
   FlatList,
@@ -43,8 +43,11 @@ import {
   addListInputItems,
   useLazyFilterTeamMembersListQuery,
   getPrincipalWorkspaceDetails,
+  clearAppliedFilter,
+  useLazyFilterAllStatesQuery,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
+import { ThemeContext } from '@zonofi/shared';
 
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -69,6 +72,9 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
   const [hierarchyRoutesList] = useLazyFilterHierarchyListQuery();
   const [productsList] = useLazyFilterProductsListQuery();
   const [teamMemberList] = useLazyFilterTeamMembersListQuery();
+  const [statesList] = useLazyFilterAllStatesQuery();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [requiredKeys, setRequiredKeys] = useState<string[]>([]);
 
   useEffect(() => {
@@ -115,6 +121,31 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
                 ],
               })
             );
+            break;
+          case ListInputItemOptions.activeStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.activeStatus,
+                inputItems: [
+                  { id: 'ACTIVE', value: 'Activate', selected: false },
+                  { id: 'INACTIVE', value: 'Deactivate', selected: false },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.cfaStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.cfaStatus,
+                inputItems: [
+                  { id: 'Unlocked', value: 'Unlocked', selected: false },
+                  { id: 'Locked', value: 'Locked', selected: false },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.states:
+            statesList();
             break;
           default:
             break;
@@ -272,7 +303,9 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
           title: key,
           type: key,
           contents: (
-            <View style={styles.inputBox}>
+            <View
+              style={[styles.inputBox, { backgroundColor: theme.filter.input }]}
+            >
               <TextInput
                 value={
                   storeFilterInputs.stringInputItem[key]
@@ -334,7 +367,12 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
                 <Picker.Item label="equal to" value={'eq'} />
                 <Picker.Item label="greater than" value={'gt'} />
               </Picker>
-              <View style={styles.inputBox}>
+              <View
+                style={[
+                  styles.inputBox,
+                  { backgroundColor: theme.filter.input },
+                ]}
+              >
                 <Text style={styles.lightText}>{`₹ `}</Text>
                 <TextInput
                   value={
@@ -384,25 +422,55 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
     <Popup
       ref={ref}
       trigger={
-        <View style={styles.filterButton}>
+        <View
+          style={[
+            styles.filterButton,
+            { backgroundColor: theme.filter.header },
+          ]}
+        >
           <View style={{ paddingRight: 6 }}>
             <FilterIcon />
           </View>
-          <Text style={styles.lightText}>Filter</Text>
+          <Text
+            style={{
+              color: theme.filter.text,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 16,
+            }}
+          >
+            Filter
+          </Text>
         </View>
       }
       on={['click']}
       position={'bottom right'}
       closeOnDocumentClick
-      arrowStyle={{ color: '#34353e' }}
+      arrowStyle={{ color: theme.filter.foreground }}
     >
-      <View style={styles.container}>
+      <View
+        style={[styles.container, { backgroundColor: theme.filter.foreground }]}
+      >
         {!_.isEmpty(storeFilterInputs?.booleanInputItem) &&
           getBooleanInputItem()}
-        <Text style={styles.semiBoldText}>FILTERS</Text>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          <Text style={[styles.semiBoldText, { color: theme.text.primary }]}>
+            FILTERS
+          </Text>
+          <TouchableOpacity onPress={() => dispatch(clearAppliedFilter())}>
+            <Text
+              style={{
+                fontSize: 10,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+                color: theme.filter.tick,
+              }}
+            >
+              Clear
+            </Text>
+          </TouchableOpacity>
+        </View>
         <SmartFilterAccordion list={accordionList()} />
         <SmartFilterGradiantButton
-          colors={[colors.pictonBlue, colors.starCommandBlue]}
+          colors={Object.values(theme.gradientFilter)}
           text={'Apply Filter'}
           onPress={() => {
             dispatch(updateAppliedFilters());
@@ -416,7 +484,6 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
 
 const styles = StyleSheet.create({
   filterButton: {
-    backgroundColor: colors.onyx,
     borderRadius: 6,
     paddingVertical: 10,
     paddingHorizontal: 20,
@@ -429,7 +496,6 @@ const styles = StyleSheet.create({
   lightText: {
     fontSize: 12,
     fontFamily: 'Fira Sans',
-    color: colors.white,
   },
   lightTextGrey: {
     fontSize: 12,
@@ -437,7 +503,6 @@ const styles = StyleSheet.create({
     color: colors.manatee,
   },
   container: {
-    backgroundColor: colors.onyx,
     borderRadius: 6,
     paddingHorizontal: 10,
     paddingVertical: 15,
@@ -446,7 +511,7 @@ const styles = StyleSheet.create({
   semiBoldText: {
     fontSize: 10,
     fontFamily: 'Fira Sans',
-    color: colors.manatee,
+    // color: colors.manatee,
     fontWeight: '600',
     letterSpacing: 1,
     paddingTop: 10,
@@ -461,7 +526,7 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
   inputBox: {
-    backgroundColor: '#373941',
+    // backgroundColor: '#373941',
     borderRadius: 4,
     padding: 10,
     marginBottom: 10,

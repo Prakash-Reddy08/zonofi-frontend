@@ -5,12 +5,16 @@ export enum ListInputItemOptions {
   products = 'products',
   teamMembers = 'teamMembers',
   divisions = 'divisions',
+  activeStatus = 'activeStatus',
+  cfaStatus = 'cfaStatus',
+  states = 'states',
 }
 
 export enum StringInputItemOptions {
   paymentId = 'paymentId',
   customerCode = 'customerCode',
   mobileNumber = 'mobileNumber',
+  skuCode = 'skuCode',
 }
 
 export enum BooleanInputItemOptions {
@@ -124,4 +128,14 @@ export interface TeamMember {
 interface CustomerGroup {
   customerGroupId: string;
   customerGroupName: string;
+}
+
+export interface FilterState {
+  id: string;
+  name: string;
+  stateCode: null | string;
+  isoCode: null | string;
+  gstStatecode: string;
+  createdDate?: string | null;
+  updatedDate?: string;
 }

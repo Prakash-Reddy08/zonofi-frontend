@@ -2,8 +2,9 @@ import {
   checkRouteType,
   LinearGradientCard,
   LoadingSpinner,
+  ThemeContext,
 } from '@zonofi/shared';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import {
   LedgerEmptyElement,
   LedgerHeader,
@@ -23,6 +24,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
+import LinearGradient from 'react-native-linear-gradient';
+import { View } from 'react-native';
 
 export const LedgerScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -33,6 +36,8 @@ export const LedgerScreen: React.FC = () => {
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [selectedCustomer, setSelectedCustomer] =
     useState<CustomerRecordsEntity>();
   const [fetch, response] = useGetCustomerLedgerMutation();
@@ -119,50 +124,68 @@ export const LedgerScreen: React.FC = () => {
   }, [summaryResponse]);
 
   return (
-    <LinearGradientCard cardStyle={{ flex: 1 }}>
-      {customersResponse.isFetching ? (
-        <LoadingSpinner size={'large'} />
-      ) : _.isEmpty(customersResponse.data?.customers) &&
-        _.isEmpty(principalWorkspaceDetails?.customerId) ? (
-        <LedgerEmptyElement setOpenModal={setOpenModal} />
-      ) : (
-        <>
-          <LedgerHeader
-            setOpenModal={setOpenModal}
-            selectedCustomer={selectedCustomer}
-            dateSelectionRange={dateSelectionRange}
-            setDateSelectionRange={setDateSelectionRange}
-            startRecord={response?.data?.startRecord ?? 0}
-            endRecord={response?.data?.endRecord ?? 0}
-            totalRecords={response?.data?.totalPartyAccountBook ?? 0}
-            pageNo={pageNo}
-            lastPage={Math.ceil(
-              response?.data?.totalPartyAccountBook / pageSize
-            )}
-            setPageNo={setPageNo}
-            summaryData={summaryData}
-          />
-          {response.isLoading ? (
-            <LoadingSpinner size={'large'} />
-          ) : (
-            <LedgerList
-              ledgers={response.data?.partyAccountBook}
-              navigateToPaymentDetails={navigateToPaymentDetails}
-              isSales={
-                checkRouteType(principalWorkspaceDetails?.type) === 'sales'
-              }
+    <LinearGradient
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      style={{
+        flex: 1,
+        paddingBottom: '0.5%',
+      }}
+    >
+      <LinearGradientCard
+        cardStyle={{
+          flex: 1,
+          borderRadius: 10,
+          marginHorizontal: 10,
+          marginTop:
+            checkRouteType(principalWorkspaceDetails?.type) === 'sales'
+              ? 20
+              : 10,
+        }}
+      >
+        {customersResponse.isFetching ? (
+          <LoadingSpinner size={'large'} />
+        ) : _.isEmpty(customersResponse.data?.customers) &&
+          _.isEmpty(principalWorkspaceDetails?.customerId) ? (
+          <LedgerEmptyElement setOpenModal={setOpenModal} />
+        ) : (
+          <>
+            <LedgerHeader
+              setOpenModal={setOpenModal}
+              selectedCustomer={selectedCustomer}
+              dateSelectionRange={dateSelectionRange}
+              setDateSelectionRange={setDateSelectionRange}
+              startRecord={response?.data?.startRecord ?? 0}
+              endRecord={response?.data?.endRecord ?? 0}
+              totalRecords={response?.data?.totalPartyAccountBook ?? 0}
+              pageNo={pageNo}
+              lastPage={Math.ceil(
+                response?.data?.totalPartyAccountBook / pageSize
+              )}
+              setPageNo={setPageNo}
+              summaryData={summaryData}
             />
-          )}
-        </>
-      )}
-      <SearchCustomerModal
-        openModal={openModal}
-        onClose={() => setOpenModal(false)}
-        customerList={customersResponse.data?.customers}
-        onSelectCustomer={onSelectCustomer}
-        searchKey={searchKey}
-        setSearchKey={setSearchKey}
-      />
-    </LinearGradientCard>
+            {response.isLoading ? (
+              <LoadingSpinner size={'large'} />
+            ) : (
+              <LedgerList
+                ledgers={response.data?.partyAccountBook}
+                navigateToPaymentDetails={navigateToPaymentDetails}
+                isSales={
+                  checkRouteType(principalWorkspaceDetails?.type) === 'sales'
+                }
+              />
+            )}
+          </>
+        )}
+        <SearchCustomerModal
+          openModal={openModal}
+          onClose={() => setOpenModal(false)}
+          customerList={customersResponse.data?.customers}
+          onSelectCustomer={onSelectCustomer}
+          searchKey={searchKey}
+          setSearchKey={setSearchKey}
+        />
+      </LinearGradientCard>
+    </LinearGradient>
   );
 };

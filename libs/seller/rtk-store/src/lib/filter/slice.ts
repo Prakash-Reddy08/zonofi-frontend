@@ -286,6 +286,25 @@ export const filtersSlice = createSlice({
         });
       }
     );
+    builder.addMatcher(
+      filtersApi.endpoints.filterAllStates.matchFulfilled,
+      (state, action) => {
+        const inputItems: InputItem[] = action.payload?.map((x) => {
+          return {
+            id: x.id,
+            value: x.name,
+            selected: false,
+          };
+        });
+        filtersSlice.caseReducers.addListInputItems(state, {
+          payload: {
+            key: ListInputItemOptions.states,
+            inputItems: inputItems,
+          },
+          type: 'states/all/fulfilled',
+        });
+      }
+    );
   },
 });
 

@@ -1,8 +1,8 @@
 import Icon from 'react-native-easy-icon';
-import React from 'react';
+import React, { useContext } from 'react';
 import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
 import { List } from 'react-native-paper';
-import { colors, fontConfig } from '@zonofi/shared';
+import { colors, fontConfig, ThemeContext } from '@zonofi/shared';
 
 interface AccordionListProps {
   list: {
@@ -16,6 +16,8 @@ interface AccordionListProps {
 
 export const AccordionList: React.FC<AccordionListProps> = ({ list }) => {
   const [expandedId, setExpandedId] = React.useState('');
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <List.AccordionGroup
       expandedId={expandedId}
@@ -42,9 +44,10 @@ export const AccordionList: React.FC<AccordionListProps> = ({ list }) => {
                   </TouchableOpacity>
                 );
               }}
-              titleStyle={styles.titleStyle}
+              titleStyle={[styles.titleStyle, { color: theme.text.primary }]}
               style={{
-                backgroundColor: colors.gunMetal.teritiary,
+                // backgroundColor: colors.gunMetal.teritiary,
+                backgroundColor: theme.drawer.foreground,
                 padding: 0,
                 borderRadius: 3,
                 // marginTop: 15,
@@ -53,7 +56,7 @@ export const AccordionList: React.FC<AccordionListProps> = ({ list }) => {
                 <Icon
                   type="feather"
                   name={expandedId === index.toString() ? 'minus' : 'plus'}
-                  color={colors.white.color}
+                  color={theme.text.primary}
                   size={30}
                 />
               )}
@@ -63,8 +66,8 @@ export const AccordionList: React.FC<AccordionListProps> = ({ list }) => {
                   {
                     backgroundColor:
                       expandedId === index.toString()
-                        ? colors.eerieBlack.color
-                        : colors.white.color,
+                        ? theme.drawer.expandedId.secondary
+                        : theme.drawer.expandedId.primary,
                   },
                   styles.container,
                 ]}
@@ -91,7 +94,7 @@ const styles = StyleSheet.create({
   titleStyle: {
     fontSize: 14,
     ...fontConfig.default.medium,
-    color: colors.white.color,
+    // color: colors.white.color,
   },
   title: {
     flexDirection: 'row',

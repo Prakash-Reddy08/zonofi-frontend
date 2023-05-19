@@ -1,6 +1,12 @@
 import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
-import { Button, colors, FCButtonVariants, fontConfig } from '@zonofi/shared';
-import React from 'react';
+import {
+  Button,
+  colors,
+  FCButtonVariants,
+  fontConfig,
+  ThemeContext,
+} from '@zonofi/shared';
+import React, { useContext } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { emptyState } from '../product-details-drawer/product-details-drawer';
 
@@ -22,10 +28,20 @@ export const CreateProductHeader: React.FC<CreateProductHeaderProps> = ({
   createProduct,
   setFacetEdit,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <View style={styles.header}>
       <View>
-        <Text style={styles.title}>
+        <Text
+          style={[
+            styles.title,
+            {
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              color: theme.text.primary,
+            },
+          ]}
+        >
           {create ? 'Create Product' : 'Product Details'}
         </Text>
       </View>
@@ -35,7 +51,7 @@ export const CreateProductHeader: React.FC<CreateProductHeaderProps> = ({
             enable ? ['#49CCA0', '#00AA70'] : ['#9295A5', '#9295A5']
           }
           variant={FCButtonVariants.GRADIENT}
-          style={styles.container}
+          style={[styles.container]}
           text={'Save'}
           onPress={() => {
             createProduct();
@@ -57,9 +73,9 @@ const styles = StyleSheet.create({
     marginBottom: '3%',
   },
   title: {
-    ...fontConfig.default.regular,
+    // ...fontConfig.default.regular,
     fontSize: 22,
-    color: colors.white.color,
+    // color: colors.white.color,
   },
   divider: {
     height: 2,

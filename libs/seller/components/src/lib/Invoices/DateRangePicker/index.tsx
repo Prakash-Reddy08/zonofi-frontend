@@ -1,4 +1,5 @@
-import React from 'react';
+import { ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { SVGS } from '../../Assets';
@@ -14,6 +15,8 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
   placeholder,
   selectedId,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <View
       style={{
@@ -23,8 +26,8 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
         height: 33,
         justifyContent: 'space-between',
         alignItems: 'center',
-        backgroundColor: Colors.zonoPrimaryDark,
-        borderColor: Colors.zonoDarkGrey,
+        backgroundColor: theme.calendar.background,
+        borderColor: theme.calendar.border,
         borderStyle: 'solid',
         borderWidth: 1,
         borderRadius: 6,
@@ -38,8 +41,8 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
         style={{
           color:
             selectedId === InvoicesDateFilterOption.Date_Range
-              ? Colors.zonoDarkGrey
-              : Colors.zonoWhite,
+              ? theme.datepicker.text
+              : theme.datepicker.text,
           fontFamily: 'Fira Sans',
           fontSize:
             selectedId === InvoicesDateFilterOption.Date_Range

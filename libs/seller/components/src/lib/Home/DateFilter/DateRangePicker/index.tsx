@@ -1,4 +1,6 @@
-import React from 'react';
+import { ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
+import { ThemeConsumer } from 'react-bootstrap/esm/ThemeProvider';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { SVGS } from '../../../Assets';
@@ -16,6 +18,8 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
   selectedId,
   getDateSelectedId,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <View
       style={{
@@ -40,8 +44,8 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
         style={{
           color:
             selectedId === HomeDateFilterOption.Date_Range
-              ? Colors.zonoDarkGrey
-              : Colors.zonoWhite,
+              ? theme.text.secondary
+              : theme.text.primary,
           fontFamily: 'Fira Sans',
           fontSize:
             selectedId === HomeDateFilterOption.Date_Range

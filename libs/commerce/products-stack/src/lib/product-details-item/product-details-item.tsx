@@ -1,5 +1,5 @@
-import { colors, fontConfig } from '@zonofi/shared';
-import React from 'react';
+import { colors, fontConfig, ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
 import { Text, View, StyleSheet } from 'react-native';
 
 export interface ProductDetailsItemProps {
@@ -12,11 +12,18 @@ export const ProductDetailsItem: React.FC<ProductDetailsItemProps> = ({
   heading,
   content,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <View style={styles.header}>
       <View style={styles.heading}>
         {/* <Text style={styles.text}>{number}</Text> */}
-        <Text style={styles.text}>{`${number}. ${heading}`}</Text>
+        <Text
+          style={[
+            styles.text,
+            { fontFamily: theme.fontConfig.bold.fontFamily },
+          ]}
+        >{`${number}. ${heading}`}</Text>
       </View>
       <View style={styles.content}>{content}</View>
     </View>
@@ -29,7 +36,7 @@ const styles = StyleSheet.create({
     marginTop: '3%',
   },
   text: {
-    ...fontConfig.default.regular,
+    // ...fontConfig.default.regular,
     fontSize: 16,
     color: colors.metallicSilver.primaryShade,
   },

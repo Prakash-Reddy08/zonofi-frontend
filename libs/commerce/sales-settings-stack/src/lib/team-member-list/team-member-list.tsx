@@ -1,5 +1,11 @@
-import { colors, fontConfig, LoadingSpinner, ReactTable } from '@zonofi/shared';
-import React from 'react';
+import {
+  colors,
+  fontConfig,
+  LoadingSpinner,
+  ReactTable,
+  ThemeContext,
+} from '@zonofi/shared';
+import React, { useContext } from 'react';
 import { View } from 'react-native';
 
 /* eslint-disable-next-line */
@@ -19,6 +25,9 @@ export const TeamMemberList: React.FC<TeamMemberListProps> = ({
   data,
   isLoading,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  console.log(data, 'TeamMemberData');
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
@@ -44,7 +53,7 @@ export const TeamMemberList: React.FC<TeamMemberListProps> = ({
           style={{
             fontSize: 12,
             color: colors.manatee.color,
-            ...fontConfig.default.regular,
+            fontFamily: theme.fontConfig.regular.fontFamily,
           }}
         >
           {headerText}
@@ -62,16 +71,16 @@ export const TeamMemberList: React.FC<TeamMemberListProps> = ({
           <div style={{ width: '13vw' }}>
             <div
               style={{
-                ...fontConfig.default.condensedRegular,
+                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
               }}
             >
               {data?.teamMemberName}
             </div>
             <div
               style={{
-                ...fontConfig.default.regular,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
                 color: colors.manatee.color,
               }}
@@ -90,9 +99,9 @@ export const TeamMemberList: React.FC<TeamMemberListProps> = ({
           <div style={{ width: '13vw' }}>
             <div
               style={{
-                ...fontConfig.default.condensedRegular,
+                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
               }}
             >
               {data?.teamMemberCode}
@@ -109,7 +118,7 @@ export const TeamMemberList: React.FC<TeamMemberListProps> = ({
           <div style={{ width: '5vw' }}>
             <div
               style={{
-                backgroundColor: colors.onyx.color,
+                backgroundColor: theme.button.primary,
                 borderRadius: 6,
                 paddingLeft: 20,
                 paddingRight: 20,
@@ -122,7 +131,7 @@ export const TeamMemberList: React.FC<TeamMemberListProps> = ({
             >
               <div
                 style={{
-                  ...fontConfig.default.medium,
+                  fontFamily: theme.fontConfig.medium.fontFamily,
                   fontSize: 12,
                   color: colors.white.color,
                   textAlign: 'center',

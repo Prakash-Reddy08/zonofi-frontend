@@ -4,10 +4,12 @@ import {
   DropDownOptions,
   fontConfig,
   SelectDropDown,
+  ThemeContext,
   valueRequired,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
+import { ThemeConsumer } from 'react-bootstrap/esm/ThemeProvider';
 import { View, StyleSheet, Text, ScrollView } from 'react-native';
 import { TextInput } from 'react-native-paper';
 import ProductDetailsInputItem from '../product-details-input-item/product-details-input-item';
@@ -27,6 +29,8 @@ export const ProductEditDetails: React.FC<ProductEditDetailsProps> = ({
   taxResponse,
   selectedId,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [focus, setFocus] = useState(false);
   const inputColor = focus
     ? colors.linkColor.color
@@ -98,8 +102,20 @@ export const ProductEditDetails: React.FC<ProductEditDetailsProps> = ({
               ]}
               onFocus={() => setFocus(true)}
               underlineColorAndroid="transparent"
-              label={<Text style={styles.labelStyle}>Enter Description</Text>}
-              selectionColor={colors.zonoWhite.color}
+              label={
+                <Text
+                  style={[
+                    styles.labelStyle,
+                    {
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.bold.fontFamily,
+                    },
+                  ]}
+                >
+                  Enter Description
+                </Text>
+              }
+              selectionColor={theme.text.primary}
               numberOfLines={10}
               maxLength={310}
               multiline={true}
@@ -111,10 +127,10 @@ export const ProductEditDetails: React.FC<ProductEditDetailsProps> = ({
               theme={{
                 colors: {
                   primary: 'transparent',
-                  text: colors.white.color,
+                  text: theme.text.primary,
                   accent: 'transparent',
                   background: 'transparent',
-                  placeholder: 'rgba(255, 255, 255, 0.5)',
+                  placeholder: theme.text.primary,
                 },
 
                 fonts: {
@@ -216,7 +232,7 @@ const styles = StyleSheet.create({
   },
   dropDown: { width: '31vw' },
   inputFontStyle: {
-    ...fontConfig.default.regular,
+    fontFamily: fontConfig.default.circularStdMedium.fontFamily,
     fontSize: 16,
     lineHeight: 22,
     textAlign: 'left',
@@ -235,7 +251,7 @@ const styles = StyleSheet.create({
     width: '31vw',
   },
   labelStyle: {
-    color: colors.labelColor.grey,
+    // color: colors.labelColor.grey,
     fontSize: 14,
     textAlignVertical: 'top',
   },
