@@ -39,9 +39,9 @@ interface SchemeListProps {
   onOpenDrawer: (id: number) => void;
   setEditableView: (state: boolean) => void;
   setSelectedId: (id: number) => void;
-  selectedIds: number[];
-  setSelectedIds: (ids: number[]) => void;
-  setCheckId: (id: number) => void;
+  selectedIds: string[];
+  setSelectedIds: (ids: string[]) => void;
+  setCheckId: (id: string[]) => void;
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
@@ -102,6 +102,17 @@ export const SchemesList: React.FC<SchemeListProps> = ({
 
   const handlePressOut = () => {
     setIsHovered(false);
+  };
+
+  const isSelected = (variantIdsX: string[]) => {
+    const isSelectedArray = variantIdsX?.map((productVariantId) =>
+      selectedIds?.includes(productVariantId)
+    );
+    if (isSelectedArray?.includes(true)) {
+      return true;
+    } else {
+      return false;
+    }
   };
 
   const schemeStatus = (startAt: Date, endAt: Date) => {
@@ -243,7 +254,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       >
         <p
           style={{
-            fontSize: '12px',
+            fontSize: '14px',
             color: colors.manatee.color,
             fontFamily: theme.fontConfig.bold.fontFamily,
             textAlign: textAlign,
@@ -318,15 +329,17 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             {!editIcon && (
               <img
                 src={
-                  selectedIds?.includes(data?.id)
+                  isSelected(data?.variantIdsX)
                     ? SVGS.CheckBoxGreen
                     : SVGS.CheckBox
                 }
                 style={{ paddingRight: 20, paddingLeft: 10 }}
                 onClick={() => {
-                  selectedIds?.includes(data?.id)
-                    ? setSelectedIds(selectedIds.filter((x) => x !== data?.id))
-                    : setCheckId(data?.id);
+                  data?.variantIdsX?.forEach((id) => {
+                    selectedIds?.includes(id)
+                      ? setSelectedIds(selectedIds?.filter((x) => x !== id))
+                      : setCheckId(data?.variantIdsX);
+                  });
                 }}
               />
             )}
@@ -401,7 +414,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
+                fontSize: 16,
                 color: theme.text.primary,
               }}
             >
@@ -430,7 +443,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
+                fontSize: 16,
                 color: theme.text.primary,
               }}
             >
@@ -464,7 +477,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
+                fontSize: 16,
                 color: theme.text.primary,
               }}
             >
@@ -492,12 +505,12 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
+                fontSize: 16,
                 color: theme.text.primary,
                 textAlign: 'center',
               }}
             >
-              {data.promotionType === SchemeTypes.BUYXGETY ? data?.qtyX : '-'}
+              {data?.pts}
             </p>
           </div>
         );
@@ -514,14 +527,12 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
+                fontSize: 16,
                 color: theme.text.primary,
                 textAlign: 'center',
               }}
             >
-              {data.promotionType === SchemeTypes.BUYXGETY
-                ? '-'
-                : data.minimumQty ?? 0}
+              {data?.minimumQty ?? 0}
             </p>
           </div>
         );
@@ -538,7 +549,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
+                fontSize: 16,
                 color: theme.text.primary,
                 textAlign: 'center',
               }}
@@ -556,11 +567,11 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       },
       accessor: (data: Scheme) => {
         return (
-          <div style={{ width: '4vw' }}>
+          <div style={{ width: '6vw' }}>
             <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
+                fontSize: 16,
                 color: theme.text.primary,
                 textAlign: 'center',
               }}
@@ -772,7 +783,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                             style={{
                               margin: 0,
                               color: theme.text.primary,
-                              fontSize: '14px',
+                              fontSize: '16px',
                               paddingTop: '6px',
                               fontFamily: theme.fontConfig.regular.fontFamily,
                             }}

@@ -15,6 +15,7 @@ import { CustomHeader, Header, SVGS } from '@zonofi/commerce-design-system';
 import {
   ErrorVariants,
   ListInputItemOptions,
+  ProductDetails,
   StringInputItemOptions,
   dispatch,
   getPrincipalWorkspaceDetails,
@@ -67,8 +68,8 @@ export const SchemesScreen: React.FC = () => {
   const [post, submitResponse] = useGetProductsListMutation();
   const [pageDetails, setPageSize] = useState(20);
   const [editableView, setEditableView] = useState(false);
-  const [checkId, setCheckId] = useState(0);
-  const [selectedIds, setSelectedIds] = useState([]);
+  const [checkId, setCheckId] = useState<string[]>([]);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [isOpen, setIsOpen] = React.useState(false);
   const currentTheme = useContext(ThemeContext);
   const [searchTerm, setSearchTerm] = useState('');
@@ -122,7 +123,10 @@ export const SchemesScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    checkId !== 0 && setSelectedIds([...selectedIds, checkId]);
+    _.isEmpty(checkId) &&
+      checkId.forEach((productId) =>
+        setSelectedIds([...selectedIds, productId])
+      );
   }, [checkId]);
 
   useEffect(() => {
@@ -192,7 +196,10 @@ export const SchemesScreen: React.FC = () => {
           customerId: pricipalWorkspaceDetails?.inviteId,
           sellerWorkspaceId: pricipalWorkspaceDetails?.sellerId,
           lines: selectedIds.map((id) => {
-            return { productVariantId: id, quantity: 1 };
+            const quantity = response?.data?.promotions.find((promotion) =>
+              promotion.variantIdsX.includes(id)
+            ).minimumQty;
+            return { productVariantId: Number(id), quantity: quantity };
           }),
         },
       });
