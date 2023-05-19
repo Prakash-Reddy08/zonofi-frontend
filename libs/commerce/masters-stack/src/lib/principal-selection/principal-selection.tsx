@@ -11,6 +11,7 @@ import {
   PrincipalInvite,
   dispatch,
   getLinkedWorkspaces,
+  getPrincipalWorkspaceDetails,
   getSelectedPrincipal,
   getWorkspaceId,
   updateSelectedPrincipal,
@@ -27,12 +28,12 @@ export const PrincipalSelectionScreen = () => {
     useState<CustomerSummaryResponse[]>();
   const [isLoading, setIsLoading] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+  const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
   const [getCustomerSummary, response] = useLazyGetCustomerSummaryQuery();
+
   const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] =
     useLazyGetPrincipalInviteQuery();
   const [pendingInvites, setPendingInvites] = useState<PrincipalInvite[]>([]);
-  const [modalVisible, setModalVisible] = useState(false);
 
   React.useEffect(() => {
     fetchPrincipalInvites();
@@ -47,9 +48,6 @@ export const PrincipalSelectionScreen = () => {
         ['P', 'N', 'pending'].includes(i.status)
       );
       setPendingInvites(principalInvite);
-      if (principalInvite?.length > 0) {
-        setModalVisible(true);
-      }
     }
   }, [fetchPrincipalInvitesResponse]);
 
@@ -58,7 +56,7 @@ export const PrincipalSelectionScreen = () => {
   const { theme } = currentTheme;
   React.useEffect(() => {
     const getPrincipal = async () => {
-      await getCustomerSummary(workspaceId);
+      await getCustomerSummary({ customerWorkspaceId: workspaceId });
       if (response.isSuccess && response.data) {
         setPrincipalData(response.data);
       }
@@ -78,14 +76,14 @@ export const PrincipalSelectionScreen = () => {
   };
 
   React.useEffect(() => {
-    if (!selectedPrincipal?.id && !_.isEmpty(linkedWorkSpaces)) {
+    if (!selectedPrincipal?.id && !_.isEmpty(linkedWorkspaces)) {
       dispatch(
         updateSelectedPrincipal({
-          customerName: linkedWorkSpaces[0].spaceName,
-          id: linkedWorkSpaces[0].id,
-          inviteId: linkedWorkSpaces[0].inviteId,
-          principalWorkspaceId: linkedWorkSpaces[0].principalWorkspaceId,
-          spaceName: linkedWorkSpaces[0].spaceName,
+          customerName: linkedWorkspaces[0].spaceName,
+          id: linkedWorkspaces[0].id,
+          inviteId: linkedWorkspaces[0].inviteId,
+          principalWorkspaceId: linkedWorkspaces[0].principalWorkspaceId,
+          spaceName: linkedWorkspaces[0].spaceName,
           workspaceId: workspaceId,
         })
       );
@@ -135,7 +133,7 @@ export const PrincipalSelectionScreen = () => {
             },
           ]}
         >
-          Select a party
+          Principals
         </Text>
         <Text
           style={[
@@ -143,21 +141,8 @@ export const PrincipalSelectionScreen = () => {
             { fontFamily: theme.fontConfig.regular.fontFamily },
           ]}
         >
-          View Transaction Details For Individual Firms
+          View transaction details for individual principal
         </Text>
-      </View>
-      <View style={{ width: '100%' }}>
-        {!_.isEmpty(pendingInvites) &&
-          pendingInvites?.map((x) => {
-            return (
-              <PendingInvite
-                principalName={x?.senderWorkspace?.spaceName}
-                setModalVisible={(visible) => {
-                  setModalVisible(visible);
-                }}
-              />
-            );
-          })}
       </View>
       <View
         style={[
@@ -168,20 +153,34 @@ export const PrincipalSelectionScreen = () => {
           },
         ]}
       >
-        <View style={styles['scrollViewContainer']}>
-          {linkedWorkSpaces?.map((principal) => {
+        {!_.isEmpty(pendingInvites) &&
+          pendingInvites?.map((x) => {
             return (
-              <View style={{ width: '33%', padding: '1%' }}>
+              <PendingInvite
+                principalName={x?.senderWorkspace?.spaceName}
+                setModalVisible={(id) => {
+                  setPendingInvites(pendingInvites.filter((x) => x.id !== id));
+                }}
+                selectedId={x.id}
+              />
+            );
+          })}
+        <View style={styles['scrollViewContainer']}>
+          {linkedWorkspaces?.map((principal) => {
+            return (
+              <View
+                style={{
+                  width: '32%',
+                  maxWidth: 374,
+                  height: 330,
+                  padding: '1%',
+                }}
+              >
                 <PrincipalCard
                   principal={principal}
-                  summary={
-                    !_.isUndefined(principalData) && principalData?.length > 0
-                      ? principalData?.find(
-                          (x) =>
-                            x?.workspaceId === principal?.principalWorkspaceId
-                        )
-                      : undefined
-                  }
+                  summary={response?.data?.find(
+                    (x) => x?.workspaceId === principal?.principalWorkspaceId
+                  )}
                   isLoading={isLoading}
                   navigateTo={navigateTo}
                 />

@@ -31,7 +31,7 @@ const PrincipalSelectionScreen = () => {
   const { theme } = currentTheme;
   React.useEffect(() => {
     const getPrincipal = async () => {
-      await getCustomerSummary(workspaceId);
+      // await getCustomerSummary(workspaceId);
       if (response.isSuccess && response.data) {
         setPrincipalData(response.data);
       }

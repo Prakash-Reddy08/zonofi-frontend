@@ -25,7 +25,7 @@ export const PrincipalCard = (props: principalCardProps) => {
   const imageChar = (name: string) => {
     return name.replace(/[^a-zA-Z]/g, '').substring(0, 1);
   };
-
+  
   const currentTheme = useContext(ThemeContext);
   //@ts-ignore
   const { theme } = currentTheme;
@@ -123,8 +123,8 @@ export const PrincipalCard = (props: principalCardProps) => {
         <View style={styles.rowCenter}>
           <CustomAvatar
             style={{
-              width: 60,
-              height: 60,
+              width: 40,
+              height: 40,
               borderRadius: 30,
               marginRight: 8,
               alignItems: 'center',
@@ -146,12 +146,6 @@ export const PrincipalCard = (props: principalCardProps) => {
             >
               {principal?.spaceName ?? 'Unknown'}
             </Text>
-            <View
-              style={[
-                styles.tagContainer,
-                { backgroundColor: theme.principalSelection.tag },
-              ]}
-            >
               <Text
                 style={[
                   styles.tagText,
@@ -161,9 +155,8 @@ export const PrincipalCard = (props: principalCardProps) => {
                   },
                 ]}
               >
-                CONNECTED
+                ###
               </Text>
-            </View>
           </View>
         </View>
         <Icon

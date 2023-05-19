@@ -625,3 +625,8 @@ export interface CustomerSummaryResponse {
   pendingDeliveryOrders: number;
   creationDate: string;
 }
+
+export interface CustomerSummaryRequest {
+  principalWorkspaceId?: string;
+  customerWorkspaceId: string;
+}

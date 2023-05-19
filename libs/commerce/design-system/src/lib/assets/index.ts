@@ -39,6 +39,7 @@ import OtherInfo from './svgs/OtherInfo.svg';
 import SortIcon from './svgs/sort.svg';
 import Default from './svgs/Default.svg';
 import HoverActive from './svgs/HoverActive.svg';
+import ManKind from './pngs/mankind.png';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -85,4 +86,5 @@ export const SVGS = {
 export const PNGS = {
   ArrowDown: ArrowDown,
   ArrowUp: ArrowUp,
+  ManKind: ManKind,
 };

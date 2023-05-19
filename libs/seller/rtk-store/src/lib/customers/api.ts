@@ -25,6 +25,7 @@ import {
   MessageHistoryRequest,
   MessageHistoryResponse,
   CustomerSearchResponse,
+  CustomerSummaryRequest,
   CustomerSummaryResponse,
 } from './model';
 import { Api, dispatch } from '../../lib';
@@ -330,11 +331,13 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
-    getCustomerSummary: builder.query<CustomerSummaryResponse[], string>({
+    getCustomerSummary: builder.query<CustomerSummaryResponse[], CustomerSummaryRequest>({
       query(arg) {
+        const {principalWorkspaceId, ...otherParams} = arg
         return {
-          url: `commerce-v2/customer/summary/${arg}`,
+          url: `commerce-v2/customer/summary/Tesla`,
           method: 'GET',
+          params: otherParams
         };
       },
     }),
