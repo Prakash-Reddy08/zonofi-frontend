@@ -1,6 +1,7 @@
 import React, { useContext, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { CustomersData, CustomerFilters } from '@zonofi/seller-components';
+import { CustomerFilters } from '@zonofi/seller-components';
+import {CustomersData} from '@zonofi/commerce-masters-stack';
 import { View, Text, StyleSheet } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
