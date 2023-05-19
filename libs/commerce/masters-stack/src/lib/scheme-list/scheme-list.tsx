@@ -29,6 +29,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import EasyIcon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
+import { Tooltip } from '@mui/material';
 import Icon from 'react-native-easy-icon';
 import { SVGS as sellerSVGS } from 'libs/seller/components/src/lib/Assets';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -104,162 +105,44 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   };
 
   const schemeStatus = (startAt: Date, endAt: Date) => {
-    if (moment(data?.startsAt).isAfter(moment())) {
-      return (
-        <View>
+    return (
+      <View>
+        <Tooltip
+          title={
+            moment(startAt).isAfter(moment())
+              ? `Starts on ${moment(startAt).format('Do MMMM YYYY')}`
+              : moment(endAt).isBefore(moment())
+              ? `Expired on ${moment(endAt).format('Do MMMM YYYY')}`
+              : `${moment(startAt).format('Do')} - ${moment(endAt).format(
+                  'Do MMMM YYYY'
+                )}`
+          }
+          placement="bottom"
+          arrow={true}
+        >
           <p
             style={{
               fontFamily: theme.fontConfig.firaSansRegular.fontFamily,
               fontSize: 10,
-              color: '#4481B4',
+              color: moment(startAt).isAfter(moment())
+                ? '#4481B4'
+                : moment(endAt).isBefore(moment())
+                ? '#E85B49'
+                : '#00C17F',
             }}
-            onMouseEnter={() => {
-              <Popup
-                position={['bottom left', 'top left']}
-                closeOnDocumentClick
-                contentStyle={{ zIndex: 1500 }}
-                arrowStyle={{ color: theme.tag }}
-              >
-                <div
-                  style={{
-                    backgroundColor: theme.tag,
-                    borderColor: '#C9CCD6',
-                    borderRadius: 5,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: 90,
-                    height: 30,
-                    boxShadow: '0px 0px 10px #00000040',
-                  }}
-                >
-                  <p
-                    style={{
-                      fontSize: 16,
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                      borderColor: '#C9CCD6',
-                      borderWidth: 1,
-                      textAlign: 'center',
-                      padding: 5,
-                    }}
-                  >
-                    Starting from {moment(startAt, 'Do MMMM YYYY')}
-                  </p>
-                </div>
-              </Popup>;
-            }}
-            onMouseLeave={() => {}}
           >
-            Coming Soon
+            {moment(startAt).isAfter(moment())
+              ? 'Coming soon'
+              : moment(endAt).isBefore(moment())
+              ? 'Expired'
+              : 'Active'}
           </p>
-        </View>
-      );
-    } else if (moment(data?.endsAt).isBefore(moment())) {
-      return (
-        <View>
-          <p
-            style={{
-              fontFamily: theme.fontConfig.firaSansRegular.fontFamily,
-              fontSize: 10,
-              color: '#C93532',
-            }}
-            onMouseEnter={() => {
-              <Popup
-                position={['bottom left', 'top left']}
-                closeOnDocumentClick
-                contentStyle={{ zIndex: 1500 }}
-                arrowStyle={{ color: theme.tag }}
-              >
-                <div
-                  style={{
-                    backgroundColor: theme.tag,
-                    borderColor: '#C9CCD6',
-                    borderRadius: 5,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: 90,
-                    height: 30,
-                    boxShadow: '0px 0px 10px #00000040',
-                  }}
-                >
-                  <p
-                    style={{
-                      fontSize: 16,
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                      borderColor: '#C9CCD6',
-                      borderWidth: 1,
-                      textAlign: 'center',
-                      padding: 5,
-                    }}
-                  >
-                    Expired on {moment(endAt, 'Do MMMM YYYY')}
-                  </p>
-                </div>
-              </Popup>;
-            }}
-            onMouseLeave={() => {}}
-          >
-            Expired
-          </p>
-        </View>
-      );
-    } else {
-      return (
-        <View>
-          <p
-            style={{
-              fontFamily: theme.fontConfig.firaSansRegular.fontFamily,
-              fontSize: 10,
-              color: '#4F9E52',
-            }}
-            onMouseEnter={() => {
-              <Popup
-                position={['bottom left', 'top left']}
-                closeOnDocumentClick
-                contentStyle={{ zIndex: 1500 }}
-                arrowStyle={{ color: theme.tag }}
-              >
-                <div
-                  style={{
-                    backgroundColor: theme.tag,
-                    borderColor: '#C9CCD6',
-                    borderRadius: 5,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: 90,
-                    height: 30,
-                    boxShadow: '0px 0px 10px #00000040',
-                  }}
-                >
-                  <p
-                    style={{
-                      fontSize: 16,
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                      borderColor: '#C9CCD6',
-                      borderWidth: 1,
-                      textAlign: 'center',
-                      padding: 5,
-                    }}
-                  >
-                    {moment(startAt, 'Do')}
-                    {-moment(endAt, 'Do MMMM YYYY')}
-                  </p>
-                </div>
-              </Popup>;
-            }}
-            onMouseLeave={() => {}}
-          >
-            Active
-          </p>
-        </View>
-      );
-    }
+        </Tooltip>
+      </View>
+    );
   };
 
   const changeQuantityToCart = (id: number) => {
-    // setUpdateQuantityLoading(id);
     setEditedId(id);
     !response.isLoading &&
       post({
@@ -551,45 +434,14 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 color: theme.text.primary,
               }}
             >
-              {data?.name?.includes(' ')
-                ? data?.name
-                : titleTruncate(data?.name, 20)}
+              {data.name.length > 20 ? (
+                <Tooltip title={data.name} placement="bottom" arrow={true}>
+                  <div>{titleTruncate(data?.name, 20)}</div>
+                </Tooltip>
+              ) : (
+                data.name
+              )}
             </p>
-            {isHovered && (
-              <Popup
-                position={['bottom left', 'top left']}
-                closeOnDocumentClick
-                contentStyle={{ zIndex: 1500 }}
-                arrowStyle={{ color: theme.tag }}
-              >
-                <div
-                  style={{
-                    backgroundColor: theme.tag,
-                    borderColor: '#C9CCD6',
-                    borderRadius: 5,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: 90,
-                    height: 30,
-                    boxShadow: '0px 0px 10px #00000040',
-                  }}
-                >
-                  <p
-                    style={{
-                      fontSize: 16,
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                      borderColor: '#C9CCD6',
-                      borderWidth: 1,
-                      textAlign: 'center',
-                      padding: 5,
-                    }}
-                  >
-                    {data?.name}
-                  </p>
-                </div>
-              </Popup>
-            )}
           </div>
         );
       },

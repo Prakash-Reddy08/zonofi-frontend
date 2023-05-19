@@ -13,7 +13,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import 'react-date-range/dist/styles.css'; // main style file
 import 'react-date-range/dist/theme/default.css'; // theme css file
 import { DateRangePicker } from 'react-date-range';
-import '../calendar/style.css';
+import './style.css';
 import {
   colors,
   getCurrentFinancialYearDates,
@@ -91,36 +91,43 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
             paddingVertical: 10,
           }}
         >
-          <Text
-            style={{
-              paddingLeft: 10,
-              color: theme.text.primary,
-              fontFamily: theme.fontConfig.condensedRegular.fontFamily,
-            }}
+          {' '}
+          <View>
+            <Text
+              style={{
+                paddingLeft: 10,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
+              }}
+            >
+              {moment(selectionRange.startDate).format('DD MMMM YYYY')} -{' '}
+              {moment(selectionRange.endDate).format('DD MMMM YYYY')}
+            </Text>
+          </View>
+          <View
+            style={{ display: 'flex', flexDirection: 'row', paddingRight: 10 }}
           >
-            {moment(selectionRange.startDate).format('DD MMMM YYYY')} -{' '}
-            {moment(selectionRange.endDate).format('DD MMMM YYYY')}
-          </Text>
-          <Text
-            style={{
-              color: theme.text.primary,
-              fontFamily: theme.fontConfig.condensedRegular.fontFamily,
-              fontSize: 14,
-            }}
-          >
-            Selected:
-          </Text>
-          <Text
-            style={{
-              color: theme.text.primary,
-              fontFamily: theme.fontConfig.condensedRegular.fontFamily,
-              fontSize: 14,
-            }}
-          >
-            {dateDifference > 1
-              ? `${dateDifference} days`
-              : `${dateDifference} day`}
-          </Text>
+            <Text
+              style={{
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
+                fontSize: 14,
+              }}
+            >
+              Selected:
+            </Text>
+            <Text
+              style={{
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
+                fontSize: 14,
+              }}
+            >
+              {dateDifference > 1
+                ? `${dateDifference} days`
+                : `${dateDifference} day`}
+            </Text>
+          </View>
         </View>
         <DateRangePicker
           onChange={handleOnChange}
@@ -132,6 +139,8 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
           rangeColors={[colors.blueGray.color]}
           color="white"
           direction="horizontal"
+          showMonthAndYearPickers={false}
+          showPreview={false}
         />
         <View
           style={{

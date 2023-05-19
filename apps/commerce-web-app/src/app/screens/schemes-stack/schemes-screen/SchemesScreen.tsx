@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import { SchemesDetailsDrawer } from '@zonofi/commerce-schemes-stack';
 import { SchemesList } from '@zonofi/commerce-masters-stack';
 import {
+  Button,
   checkRouteType,
   colors,
   LinearGradientCard,
@@ -12,25 +13,30 @@ import {
 } from '@zonofi/shared';
 import { CustomHeader, Header, SVGS } from '@zonofi/commerce-design-system';
 import {
+  ErrorVariants,
   ListInputItemOptions,
   StringInputItemOptions,
+  dispatch,
   getPrincipalWorkspaceDetails,
   getToken,
+  showToast,
   useAppSelector,
   useGetProductsListMutation,
   useLazyGetAllSchemesQuery,
   useLazyGetUserQuery,
+  useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../../navigation';
 import { FloatingAction } from 'react-native-floating-action';
-import { View } from 'react-native';
+import { View, StyleSheet, Text } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import _ from 'lodash';
 const Filters = [
   { name: 'Buy X Get Y Free', value: [SchemeTypes.BUYXGETY] },
   { name: 'Product Discount', value: [SchemeTypes.PRODUCTDISCOUNT] },
@@ -70,6 +76,9 @@ export const SchemesScreen: React.FC = () => {
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
+  const [toast, setToast] = useState(false);
+  const [postActiveOrder, postActiveOrderResponse] =
+    useUpdateActiveOrderItemMutation();
 
   const { theme } = currentTheme;
   const onOpenDrawer = (id: number) => {
@@ -174,6 +183,51 @@ export const SchemesScreen: React.FC = () => {
         });
   }, [searchTerm]);
 
+  const addItemsToCart = () => {
+    !postActiveOrderResponse.isLoading &&
+      selectedIds.length > 0 &&
+      postActiveOrder({
+        sellerWorkspaceId: pricipalWorkspaceDetails?.sellerId,
+        body: {
+          customerId: pricipalWorkspaceDetails?.inviteId,
+          sellerWorkspaceId: pricipalWorkspaceDetails?.sellerId,
+          lines: selectedIds.map((id) => {
+            return { productVariantId: id, quantity: 1 };
+          }),
+        },
+      });
+  };
+
+  useEffect(() => {
+    selectedIds.length > 0 ? setToast(true) : setToast(false);
+  }, [selectedIds]);
+
+  useEffect(() => {
+    //TODO: Error handing and dispatch better do it in API
+    if (
+      postActiveOrderResponse?.isSuccess &&
+      !_.isEmpty(postActiveOrderResponse?.data?.errors)
+    ) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `${postActiveOrderResponse?.data?.errors[0]?.msg}${postActiveOrderResponse?.data?.errors[0]?.productVariantId}`,
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    } else if (postActiveOrderResponse?.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `${(postActiveOrderResponse?.error as any)?.data?.message}`,
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
+  }, [postActiveOrderResponse]);
+
   const checkSales = checkRouteType(pricipalWorkspaceDetails?.type) === 'sales';
 
   return (
@@ -229,16 +283,6 @@ export const SchemesScreen: React.FC = () => {
             searchText={searchTerm}
             setSearchText={setSearchTerm}
             includeCalendar={true}
-            // left={
-            //   <View>
-            //     <Text>{productSearchResponse?.data?.products}</Text>
-            //   </View>
-            // }
-            // right={
-            //   <View>
-            //     <Text>View Details</Text>
-            //   </View>
-            // }
           />
         </View>
         <LinearGradientCard
@@ -270,6 +314,50 @@ export const SchemesScreen: React.FC = () => {
               setSortBy={setSortBy}
               setSortDirection={setSortDirection}
             />
+          )}
+          {toast && (
+            <View
+              style={{
+                zIndex: 9999,
+                width: wp(91),
+                height: hp(7),
+                borderRadius: 6,
+                backgroundColor: theme.feed.background,
+                marginHorizontal: wp(1),
+                justifyContent: 'space-between',
+                paddingHorizontal: wp(2),
+                position: 'absolute',
+                bottom: 20,
+                flexDirection: 'row',
+                alignItems: 'center',
+              }}
+            >
+              <Text
+                style={{
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                }}
+              >{`${selectedIds.length} Products Selected`}</Text>
+              {/* <View style={styles.button}> */}
+              <Button
+                variant={'gradient'}
+                text={'Add to Cart'}
+                onPress={() => {
+                  addItemsToCart();
+                }}
+                gradientColors={Object.values(theme.gradientButton)}
+                textStyle={[
+                  styles.buttonText,
+                  { fontFamily: theme.fontConfig.semiBold.fontFamily },
+                ]}
+                style={{
+                  paddingVertical: 18,
+                  borderRadius: 10,
+                  paddingHorizontal: 13,
+                }}
+              />
+              {/* </View> */}
+            </View>
           )}
           <FloatingAction
             actions={[
@@ -306,3 +394,13 @@ export const SchemesScreen: React.FC = () => {
     </>
   );
 };
+
+const styles = StyleSheet.create({
+  buttonText: {
+    // ...fontConfig.default.semiBold,
+    color: colors.white.color,
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  button: { paddingHorizontal: '2%', paddingVertical: '1%' },
+});

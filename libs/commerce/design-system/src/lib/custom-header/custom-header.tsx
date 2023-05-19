@@ -16,7 +16,7 @@ import {
 import { SmartFilter } from '@zonofi/seller-components';
 import { TextInput } from 'react-native-paper';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
-import DateRangeCalendar from '../dateRangeCalendar/dateRangeCalendar';
+import DateRangeCalendar from '../dateRangeCalendar/DateRangeCalendar';
 /* eslint-disable-next-line */
 export interface CustomHeaderProps {
   heading: string;

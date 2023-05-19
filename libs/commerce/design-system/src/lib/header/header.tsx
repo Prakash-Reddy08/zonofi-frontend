@@ -13,7 +13,7 @@ import StatusFilter, { StatusFilters } from '../status-filter/status-filter';
 import moment from 'moment';
 import Calendar from '../calendar/calendar';
 import Icon from 'react-native-easy-icon';
-import DateRangeCalendar from '../dateRangeCalendar/dateRangeCalendar';
+import DateRangeCalendar from '../dateRangeCalendar/DateRangeCalendar';
 
 /* eslint-disable-next-line */
 export interface HeaderProps {
