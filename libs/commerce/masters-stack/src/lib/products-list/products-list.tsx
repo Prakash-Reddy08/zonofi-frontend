@@ -20,6 +20,7 @@ import {
   ErrorVariants,
   getActiveOrderLines,
   useLazyGetAllSchemesQuery,
+  Scheme,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import Popup from 'reactjs-popup';
@@ -61,6 +62,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
+  const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
   const editIcon = useAppSelector(getPrincipalWorkspaceDetails)?.type === 'S';
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const orderLines = useAppSelector(getActiveOrderLines);
@@ -68,6 +71,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const [focusedInputId, setFocusedInputId] = useState<string>();
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
   const [getSchemes, SchemesResponse] = useLazyGetAllSchemesQuery();
+  const [schemesData, setSchemesData] = useState<Scheme[]>([]);
   const updateQuantity = (productId: string, value: string) => {
     setProductQnty(
       productQnty?.map((x) => {
@@ -81,6 +85,18 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       })
     );
   };
+
+  useEffect(() => {
+    getSchemes({
+      principalWorkspaceId: sellerWorkspaceId,
+    });
+  }, [sellerWorkspaceId]);
+
+  useEffect(() => {
+    if (SchemesResponse?.isSuccess && SchemesResponse?.data) {
+      setSchemesData(SchemesResponse?.data?.promotions);
+    }
+  }, [SchemesResponse]);
 
   const changeQuantityToCart = (id: number) => {
     // setUpdateQuantityLoading(id);
@@ -421,13 +437,25 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       accessor: (data: any) => {
         let promotionType: any = [];
         let promotionData: any = [];
+        let Ids: any = [];
         let promotions = data?.promotions?.map((x: any) => {
           if (x?.promotionType === 'buy_x_get_y_free') {
             promotionType.push('Free Product');
             promotionData.push({ type: 'Free Product', ...x });
+            Ids.push(x?.id);
           } else {
             promotionType.push('Offer');
             promotionData.push({ type: 'Offer', ...x });
+            Ids.push(x?.id);
+          }
+        });
+        let result = schemesData?.filter((x) => Ids?.includes(x?.id));
+        let finalResult: any = [];
+        result?.map((x) => {
+          if (x?.promotionType === 'buy_x_get_y_free') {
+            finalResult.push({ type: 'Free Product', ...x });
+          } else {
+            finalResult.push({ type: 'Offer', ...x });
           }
         });
         let finalOffers = [...promotionType, ...data?.collections];
@@ -497,7 +525,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                               </>
                             }
                             arrow={false}
-                            event={'hover'}
+                            event={'click'}
                             color={theme.tag}
                             border={{
                               borderRadius: 4,
@@ -508,17 +536,17 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                             padding={'15px'}
                             content={
                               <>
-                                {promotionData &&
-                                  promotionData.map((x: any) =>
+                                {finalResult &&
+                                  finalResult.map((x: any) =>
                                     x?.type === collection ? (
                                       getContent(
                                         x?.type,
                                         x?.name,
                                         x?.promotionCode,
-                                        '-',
-                                        '-',
-                                        '-',
-                                        '-',
+                                        x?.skusX[0],
+                                        x?.pts,
+                                        x?.discountPercentage,
+                                        x?.minimumQty,
                                         '-'
                                       )
                                     ) : (

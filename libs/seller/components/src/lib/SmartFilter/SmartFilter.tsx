@@ -45,6 +45,7 @@ import {
   getPrincipalWorkspaceDetails,
   clearAppliedFilter,
   useLazyFilterAllStatesQuery,
+  useLazyFilterCollectionListQuery,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
 import { ThemeContext } from '@zonofi/shared';
@@ -73,6 +74,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
   const [productsList] = useLazyFilterProductsListQuery();
   const [teamMemberList] = useLazyFilterTeamMembersListQuery();
   const [statesList] = useLazyFilterAllStatesQuery();
+  const [collectionList] = useLazyFilterCollectionListQuery();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [requiredKeys, setRequiredKeys] = useState<string[]>([]);
@@ -146,6 +148,12 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
             break;
           case ListInputItemOptions.states:
             statesList();
+            break;
+          case ListInputItemOptions.collections:
+            selectedPrincipal &&
+              collectionList({
+                sellerWorkspaceId: selectedPrincipal?.sellerId,
+              });
             break;
           default:
             break;
