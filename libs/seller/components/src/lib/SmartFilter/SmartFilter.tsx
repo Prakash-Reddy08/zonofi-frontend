@@ -43,6 +43,8 @@ import {
   addListInputItems,
   useLazyFilterTeamMembersListQuery,
   getPrincipalWorkspaceDetails,
+  clearAppliedFilter,
+  useLazyFilterAllStatesQuery,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
 import { ThemeContext } from '@zonofi/shared';
@@ -70,6 +72,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
   const [hierarchyRoutesList] = useLazyFilterHierarchyListQuery();
   const [productsList] = useLazyFilterProductsListQuery();
   const [teamMemberList] = useLazyFilterTeamMembersListQuery();
+  const [statesList] = useLazyFilterAllStatesQuery();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [requiredKeys, setRequiredKeys] = useState<string[]>([]);
@@ -129,6 +132,20 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
                 ],
               })
             );
+            break;
+          case ListInputItemOptions.cfaStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.cfaStatus,
+                inputItems: [
+                  { id: 'Unlocked', value: 'Unlocked', selected: false },
+                  { id: 'Locked', value: 'Locked', selected: false },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.states:
+            statesList();
             break;
           default:
             break;
@@ -401,10 +418,6 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
 
   const ref = useRef() as any;
 
-  useEffect(() => {
-    console.log(accordionList(), 'accordionList');
-  });
-
   return (
     <Popup
       ref={ref}
@@ -439,9 +452,22 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
       >
         {!_.isEmpty(storeFilterInputs?.booleanInputItem) &&
           getBooleanInputItem()}
-        <Text style={[styles.semiBoldText, { color: theme.text.primary }]}>
-          FILTERS
-        </Text>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          <Text style={[styles.semiBoldText, { color: theme.text.primary }]}>
+            FILTERS
+          </Text>
+          <TouchableOpacity onPress={() => dispatch(clearAppliedFilter())}>
+            <Text
+              style={{
+                fontSize: 10,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+                color: theme.filter.tick,
+              }}
+            >
+              Clear
+            </Text>
+          </TouchableOpacity>
+        </View>
         <SmartFilterAccordion list={accordionList()} />
         <SmartFilterGradiantButton
           colors={Object.values(theme.gradientFilter)}
@@ -458,7 +484,6 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
 
 const styles = StyleSheet.create({
   filterButton: {
-    // backgroundColor: colors.onyx,
     borderRadius: 6,
     paddingVertical: 10,
     paddingHorizontal: 20,
@@ -471,7 +496,6 @@ const styles = StyleSheet.create({
   lightText: {
     fontSize: 12,
     fontFamily: 'Fira Sans',
-    // color: colors.white,
   },
   lightTextGrey: {
     fontSize: 12,
@@ -479,7 +503,6 @@ const styles = StyleSheet.create({
     color: colors.manatee,
   },
   container: {
-    // backgroundColor: colors.onyx,
     borderRadius: 6,
     paddingHorizontal: 10,
     paddingVertical: 15,

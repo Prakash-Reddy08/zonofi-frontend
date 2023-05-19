@@ -222,6 +222,7 @@ export interface Theme {
     border: string;
     header: string;
     divider: string;
+    tick: string;
   };
   principalSelection: {
     header: string;

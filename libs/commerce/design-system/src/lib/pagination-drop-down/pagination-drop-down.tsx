@@ -121,11 +121,12 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
           {
             // borderColor: theme.filter.divider,
             borderColor: '#DFE0E0',
+            borderWidth: 1,
           },
         ]}
         onPress={toggleDropdown}
       >
-        <TextInput
+        {/* <TextInput
           theme={{
             colors: {
               primary: colors.transparent.color,
@@ -140,7 +141,22 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
           value={!_.isUndefined(value[0]) ? value[0].mainText : ''}
           underlineColor={colors.transparent.color}
           style={{ width: '80%', fontSize: 14 }}
-        />
+        /> */}
+        <View
+          style={{
+            width: '80%',
+            backgroundColor: 'transparent',
+          }}
+        >
+          <Text
+            style={{
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              color: theme.text.primary,
+            }}
+          >
+            {!_.isUndefined(value[0]) ? value[0].mainText : ''}
+          </Text>
+        </View>
         {focus ? (
           <Icon
             type={'antdesign'}

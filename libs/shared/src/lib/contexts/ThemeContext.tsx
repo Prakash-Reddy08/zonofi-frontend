@@ -115,6 +115,7 @@ const appTheme: AppTheme = {
       border: colors.manatee.color,
       header: colors.onyx.color,
       divider: colors.manatee.color,
+      tick: colors.jade.secondary,
     },
     principalSelection: {
       border: colors.charlestonGreen.tertiary,
@@ -287,6 +288,7 @@ const appTheme: AppTheme = {
       border: colors.gainsBoro.primary,
       header: colors.white.color,
       divider: colors.chineseWhite.primary,
+      tick: colors.apple.secondary,
     },
     principalSelection: {
       border: colors.brightGray.secondary,

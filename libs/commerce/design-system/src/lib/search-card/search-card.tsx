@@ -39,7 +39,11 @@ export const SearchCard: React.FC<SearchCardProps> = ({
 
   return (
     <>
-      <div onMouseEnter={handlePressIn} onMouseLeave={handlePressOut}>
+      <div
+        onMouseEnter={handlePressIn}
+        onMouseLeave={handlePressOut}
+        style={{ margin: 5 }}
+      >
         <View
           style={[
             styles.container,

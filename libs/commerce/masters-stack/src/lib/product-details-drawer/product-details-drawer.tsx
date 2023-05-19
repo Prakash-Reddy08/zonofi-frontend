@@ -72,14 +72,14 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const [productData, setProductData] =
     useState<ProductDetailsInputData>(emptyState);
   const [isCreate, setIsCreate] = useState(false);
-  const [postProduct, submitPostProduct] = usePostProductDetailsMutation();
+  // const [postProduct, submitPostProduct] = usePostProductDetailsMutation();
   const [taxResponse, setTaxResponse] = useState<DropDownOptions[]>([]);
   const [fetchTaxCategories, tax] = useLazyGetTaxCategoryQuery();
   const [post, submitResponse] = useGetProductsBySKUIdsMutation();
   const [isValid, setIsValid] = useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [postDivisionsToProduct, addDivisionsToProductResponse] =
-    useAddDivisionsToProductMutation();
+  // const [postDivisionsToProduct, addDivisionsToProductResponse] =
+  //   useAddDivisionsToProductMutation();
   const [fetchDivisions] = useLazyGetDivisionsQuery();
   const [selectedDivisions, setSelectedDivisions] = useState<string[]>([]);
   const [initialDivisions, setInitialDivisions] = useState<DropDownOptions[]>(
@@ -118,20 +118,20 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
     fetchDivisions({ workspaceId: selectedPrincipal.sellerId });
   }, []);
 
-  useEffect(() => {
-    if (submitPostProduct?.isSuccess && submitPostProduct?.data) {
-      selectedDivisions?.length > 0 &&
-        postDivisionsToProduct({
-          body: {
-            divisionIds: selectedDivisions,
-            productVariantIds:
-              submitPostProduct?.data?.product?.variants?.map((x) => x?.id) ??
-              [],
-          },
-          workspaceId: selectedPrincipal.sellerId,
-        });
-    }
-  }, [submitPostProduct?.isSuccess]);
+  // useEffect(() => {
+  //   if (submitPostProduct?.isSuccess && submitPostProduct?.data) {
+  //     selectedDivisions?.length > 0 &&
+  //       postDivisionsToProduct({
+  //         body: {
+  //           divisionIds: selectedDivisions,
+  //           productVariantIds:
+  //             submitPostProduct?.data?.product?.variants?.map((x) => x?.id) ??
+  //             [],
+  //         },
+  //         workspaceId: selectedPrincipal.sellerId,
+  //       });
+  //   }
+  // }, [submitPostProduct?.isSuccess]);
 
   useEffect(() => {
     setIsValid(
@@ -282,23 +282,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         <DrawerTab
           focused={focus}
           text="CFAs"
-          icon={
-            focus ? (
-              <Icon
-                name="inbox"
-                type="antdesign"
-                color={colors.mediumAquamarine.color}
-                size={24}
-              />
-            ) : (
-              <Icon
-                name="inbox"
-                type="antdesign"
-                color={theme.text.primary}
-                size={24}
-              />
-            )
-          }
+          icon={focus ? <img src={SVGS.CFAGreen} /> : <img src={SVGS.CFA} />}
         />
       ),
       tabView: (
@@ -313,7 +297,6 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
       ),
     },
   ];
-  console.log(open, selectedId, 'open');
   return (
     <Modal visible={open} transparent animationType="fade">
       <Drawer
@@ -330,24 +313,8 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         }}
         overlayOpacity={0.9}
       >
+        <View style={{ flex: 2 }}></View>
         <View style={[styles.flex, { backgroundColor: theme.drawer.header }]}>
-          {/* {editableView ? (
-            <CreateProductHeader
-              enable={enableIcon}
-              create={isCreate}
-              createProduct={productCreation}
-              setProductData={setProductData}
-              setFacetEdit={setFacetEdit}
-              isValid={isValid}
-            />
-          ) : (
-            <ProductDetailsHeader
-              closeDrawer={closeDrawer}
-              setFacetEdit={setFacetEdit}
-              setSelectedFacetName={setSelectedFacetName}
-            />
-          )}
-          <Divider style={styles.divider} /> */}
           {!enableIcon ? (
             <View
               style={{
@@ -357,10 +324,8 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                 paddingHorizontal: '3%',
               }}
             >
-              {/* <View style={styles.productName}> */}
               <Text
                 style={[
-                  // styles.regular,
                   {
                     color: theme.text.primary,
                     fontFamily: theme.fontConfig.bold.fontFamily,
@@ -370,18 +335,19 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
               >
                 {`${productDetails?.sku} - SKU Code`}
               </Text>
-              {/* <Icon
-                type={'antdesign'}
-                name={'closecircle'}
-                color={'#D5DBE8'}
-                size={32}
-              /> */}
               {isHovered ? (
-                <img src={SVGS.Default} onMouseLeave={handlePressOut} />
+                <img
+                  src={SVGS.HoverActive}
+                  onMouseLeave={handlePressOut}
+                  onClick={() => closeDrawer()}
+                />
               ) : (
-                <img src={SVGS.Default} onMouseEnter={handlePressIn} />
+                <img
+                  src={SVGS.Default}
+                  onMouseEnter={handlePressIn}
+                  onClick={() => closeDrawer()}
+                />
               )}
-              {/* </View> */}
             </View>
           ) : (
             <>
@@ -394,10 +360,8 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                     padding: '3%',
                   }}
                 >
-                  {/* <View style={styles.productName}> */}
                   <Text
                     style={[
-                      // styles.regular,
                       {
                         color: theme.text.primary,
                         fontFamily: theme.fontConfig.bold.fontFamily,
@@ -408,17 +372,18 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                     {`${productDetails?.sku} - SKU Code`}
                   </Text>
                   {isHovered ? (
-                    <img src={SVGS.Default} onMouseLeave={handlePressOut} />
+                    <img
+                      src={SVGS.HoverActive}
+                      onMouseLeave={handlePressOut}
+                      onClick={() => closeDrawer()}
+                    />
                   ) : (
-                    <img src={SVGS.Default} onMouseEnter={handlePressIn} />
+                    <img
+                      src={SVGS.Default}
+                      onMouseEnter={handlePressIn}
+                      onClick={() => closeDrawer()}
+                    />
                   )}
-                  {/* <Icon
-                    type={'antdesign'}
-                    name={'closecircle'}
-                    color={'#D5DBE8'}
-                    size={32}
-                  /> */}
-                  {/* </View> */}
                 </View>
               ) : (
                 <View
@@ -429,10 +394,8 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                     padding: '3%',
                   }}
                 >
-                  {/* <View style={styles.productName}> */}
                   <Text
                     style={[
-                      // styles.regular,
                       {
                         color: theme.text.primary,
                         fontFamily: theme.fontConfig.bold.fontFamily,
@@ -443,17 +406,18 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                     {`${productDetails?.sku} - SKU Code`}
                   </Text>
                   {isHovered ? (
-                    <img src={SVGS.Default} onMouseLeave={handlePressOut} />
+                    <img
+                      src={SVGS.HoverActive}
+                      onMouseLeave={handlePressOut}
+                      onClick={() => closeDrawer()}
+                    />
                   ) : (
-                    <img src={SVGS.Default} onMouseEnter={handlePressIn} />
+                    <img
+                      src={SVGS.Default}
+                      onMouseEnter={handlePressIn}
+                      onClick={() => closeDrawer()}
+                    />
                   )}
-                  {/* <Icon
-                    type={'antdesign'}
-                    name={'closecircle'}
-                    color={'#D5DBE8'}
-                    size={32}
-                  /> */}
-                  {/* </View> */}
                 </View>
               )}
             </>
@@ -474,7 +438,6 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
 
 const styles = StyleSheet.create({
   text: {
-    // ...fontConfig.default.regular,
     fontSize: 13,
     color: colors.manatee.color,
     lineHeight: 18,
@@ -482,12 +445,9 @@ const styles = StyleSheet.create({
   container: {
     height: '78%',
     width: '100%',
-    // marginLeft: '2.5%',
-    // marginTop: '2%',
   },
   drawer: {
     width: '35%',
-    // backgroundColor: colors.darkGunmetal.color,
     zIndex: 999999,
     paddingHorizontal: '3%',
   },
@@ -501,8 +461,6 @@ const styles = StyleSheet.create({
   },
   regular: {
     fontSize: 20,
-    // ...fontConfig.default.regular,
-    // color: colors.white.color,
   },
   divider: {
     height: 2,
@@ -519,7 +477,6 @@ const styles = StyleSheet.create({
   span2: {
     borderLeftWidth: 1,
     borderColor: colors.white.color,
-    // borderType: 'solid',
     color: colors.white.color,
     display: 'flex',
     alignItems: 'center',
@@ -532,7 +489,6 @@ const styles = StyleSheet.create({
     height: 19,
     width: 24,
     display: 'flex',
-    // color: colors.white.color,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -572,7 +528,6 @@ const styles = StyleSheet.create({
   text2: {
     color: colors.white.color,
     fontSize: 18,
-    // ...fontConfig.default.regular,
   },
   facetValue: {
     width: 'auto',

@@ -7,7 +7,9 @@ import // CfaList,
 '@zonofi/commerce-sales-settings-stack';
 import { CustomHeader, FloatingNav } from '@zonofi/commerce-design-system';
 import {
+  getAppliedFilters,
   getPrincipalWorkspaceDetails,
+  ListInputItemOptions,
   Location,
   useAppSelector,
   useLazyGetAllLocationsQuery,
@@ -29,22 +31,73 @@ export const CfaScreen: React.FC = () => {
   const [selectedId, setSelectedId] = useState('');
   const [cfaCode, setCfaCode] = useState('');
   const [fetch, response] = useLazyGetAllLocationsQuery();
+  const [search, SearchResponse] = useLazyGetAllLocationsQuery();
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
   const [data, setData] = useState<Location[]>([]);
   const [pageNo, setPageNo] = useState(1);
-  // const pageSize = 20;
   const [pageDetails, setPageSize] = useState(20);
   const [searchTerm, setSearchTerm] = useState('');
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
   };
+
+  useEffect(() => {
+    setPageNo(1);
+  }, [appliedFilters]);
+  const [sortDirection, setSortDirection] = useState('ASC');
+  const [sortBy, setSortBy] = useState('');
+  const [isActive, setIsActive] = useState('');
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  console.log(appliedFilters, 'appliedFilters');
+  const getData = (filter?: { isActive: boolean; stateId: any }) => {
+    fetch({
+      workspaceId: workspaceId,
+      pageNo: pageNo,
+      pageSize: pageDetails,
+      sortDirection: sortDirection,
+      sortBy: sortBy,
+      ...filter,
+    });
+  };
   useEffect(() => {
-    fetch({ workspaceId: workspaceId, pageNo: pageNo, pageSize: pageDetails });
-  }, [workspaceId, pageDetails, pageNo]);
+    const selectedFilters =
+      appliedFilters?.listInputItem &&
+      Object.entries(appliedFilters?.listInputItem);
+    if (selectedFilters) {
+      let temp: any[] = [];
+      let selectedStatus: any;
+      let selectedStates: any;
+      const findStatus = selectedFilters.find((x) => x[0] === 'cfaStatus');
+      const findState = selectedFilters.find((x) => x[0] === 'states');
+      selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
+      selectedStates = !_.isUndefined(findState) ? findState[1] : [];
+      let final = selectedStates.filter((x) => x.selected).map((x) => x.id);
+      selectedFilters
+        .filter((x) => x[0] !== 'cfaStatus' && 'states')
+        ?.map((x) => (temp = [...temp, ...x[1]]));
+      const filterResult = {
+        isActive: !_.isEmpty(final)
+          ? true
+          : selectedStatus
+              .filter((x) => x.selected)
+              .map((x) => x.id)
+              .toString() === 'Unlocked',
+        stateId: selectedStates.filter((x) => x.selected).map((x) => x.id),
+      };
+      getData(filterResult);
+    } else {
+      getData();
+    }
+  }, [workspaceId, pageDetails, pageNo, sortDirection, sortBy, appliedFilters]);
+
+  useEffect(() => {
+    search({ workspaceId: workspaceId, searchKey: searchTerm });
+  }, [searchTerm, workspaceId]);
 
   useEffect(() => {
     if (response?.isSuccess) {
@@ -81,9 +134,12 @@ export const CfaScreen: React.FC = () => {
           setPageNo={setPageNo}
           pageNo={pageNo}
           lastPage={Math.ceil(response?.data?.totalRecords / pageDetails)}
-          listInputItemOptions={[]}
+          listInputItemOptions={[
+            ListInputItemOptions.cfaStatus,
+            ListInputItemOptions.states,
+          ]}
           onSelect={onSelectPage}
-          data={data}
+          data={SearchResponse?.data?.cfas}
           searchText={searchTerm}
           setSearchText={setSearchTerm}
         />
@@ -116,7 +172,13 @@ export const CfaScreen: React.FC = () => {
           }}
         /> */}
         <View style={{ height: '93%' }}>
-          <CfaList onOpenDrawer={onOpenDrawer} data={data} />
+          <CfaList
+            onOpenDrawer={onOpenDrawer}
+            data={data}
+            setSortBy={setSortBy}
+            sortDirection={sortDirection}
+            setSortDirection={setSortDirection}
+          />
         </View>
       </LinearGradientCard>
       {/* <CfaDetailsDrawer

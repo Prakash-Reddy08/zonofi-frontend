@@ -9,6 +9,13 @@ export interface CfaUpdateRequest {
   workspaceId: string;
   stateId: string;
   country: string;
+  cityId?: string;
+  phone?: string;
+  state?: State;
+  city?: City;
+  isActive?: boolean;
+  numberOfCustomers?: number;
+  numberOfDivisions?: number;
 }
 
 export interface CfaCustomerRequest {
@@ -47,6 +54,11 @@ export interface CfaRequest {
   workspaceId: string;
   pageNo?: number;
   pageSize?: number;
+  searchKey?: string;
+  sortDirection?: string;
+  sortBy?: string;
+  isActive?: boolean;
+  stateId?: string[];
 }
 
 export interface CfaResponse {
@@ -66,13 +78,14 @@ export interface Location {
   fulfillmentAddress: string;
   GSTNumber: string;
   PAN: string;
-  stateCode: string;
+  state: string;
   postalCode: string;
   numberOfCustomers: number;
   numberOfDivisions: number;
   phone: any;
   isActive: boolean;
   divisionData: DivisionDaum[];
+  city?: string;
 }
 export interface DivisionDaum {
   id: string;
@@ -101,7 +114,14 @@ export interface LocationDetails {
   updatedDate: string;
   workspaceId: string;
   stateId: string;
+  cityId: string;
   country: string;
+  phone: string;
+  state: State;
+  city: City;
+  isActive?: boolean;
+  numberOfCustomers?: number;
+  numberOfDivisions?: number;
 }
 
 export interface State {
@@ -110,10 +130,19 @@ export interface State {
   stateCode: null | string;
   isoCode: null | string;
   gstStatecode: string;
-  createdDate: string | null;
-  updatedDate: string;
+  createdDate?: string | null;
+  updatedDate?: string;
 }
 
+export interface City {
+  id: string;
+  cityCode: string;
+  name: string;
+  isoCode: any;
+  createdDate?: any;
+  updatedDate?: any;
+  workspaceId?: string;
+}
 export interface CfaTeamMember {
   teamMemberId: string;
   teamMemberName: string;
@@ -157,4 +186,17 @@ export interface Country {
   timeZone: any;
   createdDate: string;
   updatedDate: string;
+}
+
+export interface CfaCustomerData {
+  id: string;
+  customerName: string;
+  customerCode: string;
+  mobile: string;
+  divisions?: CfaDivision[];
+}
+
+export interface CfaDivision {
+  id: string;
+  name: string;
 }

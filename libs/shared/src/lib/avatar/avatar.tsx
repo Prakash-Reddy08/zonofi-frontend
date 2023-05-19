@@ -53,7 +53,7 @@ export const Avatar: React.FC<AvatarProps> = ({
     />
   ) : (
     <RNPAvatar.Text
-      label={cfa ? title.slice(0, 2) : title[0]}
+      label={cfa ? title?.slice(0, 2) : title[0]}
       size={hvp(size)}
       labelStyle={{
         ...fontConfig.default.bold,

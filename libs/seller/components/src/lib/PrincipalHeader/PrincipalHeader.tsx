@@ -486,7 +486,7 @@ const PrincipalHeader = ({ disable = false }) => {
             alignItems: 'center',
           }}
         >
-          {products && (
+          {/* {products && (
             <View
               style={{
                 marginHorizontal: '3%',
@@ -512,7 +512,7 @@ const PrincipalHeader = ({ disable = false }) => {
                 renderSearch()
               )}
             </View>
-          )}
+          )} */}
           <TouchableOpacity
             style={{
               backgroundColor: theme.datepicker.background,

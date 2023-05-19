@@ -9,7 +9,11 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import SearchCard from '../search-card/search-card';
-import { ProductSearchCard } from '@zonofi/commerce-masters-stack';
+import {
+  CfaSearchCard,
+  DivisionSearchCard,
+  ProductSearchCard,
+} from '@zonofi/commerce-masters-stack';
 /* eslint-disable-next-line */
 export interface CustomSearchBarProps {
   heading: string;
@@ -52,8 +56,29 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             name={item?.productVariants[0]?.name}
             sku={item?.productVariants[0]?.sku}
             pts={item?.productVariants[0]?.price}
-            moq={5}
+            moq={item?.productVariants[0]?.minOrderQty}
             currentStock={500}
+            collections={item?.collections}
+          />
+        );
+      case 'CFA':
+        return (
+          <CfaSearchCard
+            name={item?.supplierName ?? '-'}
+            code={item?.fulfillmentLocationCode ?? '-'}
+            mobile={item?.phone ?? '-'}
+            city={item?.city ?? '-'}
+            state={item?.state ?? '-'}
+            status={item?.isActive ?? '-'}
+          />
+        );
+      case 'Divisions':
+        return (
+          <DivisionSearchCard
+            name={item?.name ?? '-'}
+            code={item?.code ?? '-'}
+            customers={item?.numberOfCustomer ?? '-'}
+            state={item?.state?.name ?? '-'}
           />
         );
       default:
@@ -61,7 +86,6 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     }
   };
 
-  console.log(data, 'data custom', searchText);
   return (
     <View style={{ position: 'relative' }}>
       <View

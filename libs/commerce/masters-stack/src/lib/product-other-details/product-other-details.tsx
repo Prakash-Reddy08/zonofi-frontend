@@ -1,7 +1,7 @@
 /* eslint-disable-next-line */
 import { View, StyleSheet, ScrollView } from 'react-native';
 import React, { useContext } from 'react';
-import { ThemeContext } from '@zonofi/shared';
+import { Button, colors, ThemeContext } from '@zonofi/shared';
 import ProductDetailsItem from '../product-details-item/product-details-item';
 import ProductDetailsSection from '../product-details-section/product-details-section';
 import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
@@ -15,13 +15,41 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
   productDetails,
   enableIcon,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const data = [
+    {
+      heading: 'Stock And Sales',
+      value: (
+        <View>
+          <View style={styles.row}>
+            <View style={styles.width}>
+              <ProductDetailsItem
+                heading={'Current Stock'}
+                value={productDetails?.stock?.toString() ?? '-'}
+              />
+            </View>
+            <ProductDetailsItem heading={'CFA Inventory'} value={'-'} />
+          </View>
+          <View style={styles.row}>
+            <View style={styles.width}>
+              <ProductDetailsItem
+                heading={'Sales (Last 30 Days)'}
+                value={productDetails?.sales?.toString() ?? '-'}
+              />
+            </View>
+            <ProductDetailsItem heading={'Inventory Days'} value={'-'} />
+          </View>
+        </View>
+      ),
+      divider: true,
+    },
     {
       heading: 'Product Attributes',
       value: (
         <View>
           <View style={styles.row}>
-            <View style={{ width: '50%' }}>
+            <View style={styles.width}>
               <ProductDetailsItem
                 heading={'Sort Order'}
                 value={productDetails?.sortOrder.toString()}
@@ -33,7 +61,7 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
             />
           </View>
           <View style={styles.row}>
-            <View style={{ width: '50%' }}>
+            <View style={styles.width}>
               <ProductDetailsItem
                 heading={'Max Order Qty'}
                 value={productDetails?.maxOrderQty.toString()}
@@ -45,7 +73,7 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
             />
           </View>
           <View style={styles.row}>
-            <View style={{ width: '50%' }}>
+            <View style={styles.width}>
               <ProductDetailsItem
                 heading={'Product Expiry'}
                 value={productDetails?.warranty}
@@ -56,7 +84,10 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
               value={productDetails?.condition}
             />
           </View>
-          <ProductDetailsItem heading={'ZINS'} value={''} />
+          <ProductDetailsItem
+            heading={'ZINS'}
+            value={productDetails?.ZINS?.toString()}
+          />
         </View>
       ),
       divider: true,
@@ -66,7 +97,7 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
       value: (
         <View>
           <View style={styles.row}>
-            <View style={{ width: '50%' }}>
+            <View style={styles.width}>
               <ProductDetailsItem
                 heading={'Gross Weight'}
                 value={productDetails?.grossWeight.toString()}
@@ -86,18 +117,42 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
       divider: false,
     },
   ];
+
+  let finalData = enableIcon
+    ? data.filter((x) =>
+        ['Product Attributes', 'Shipping & Size'].includes(x.heading)
+      )
+    : data.filter((x) =>
+        ['Stock And Sales', 'Product Attributes', 'Shipping & Size'].includes(
+          x.heading
+        )
+      );
   return (
     <ScrollView
       style={styles.container}
       contentContainerStyle={{ height: '80vh' }}
     >
-      {data.map((item) => (
+      {finalData.map((item) => (
         <ProductDetailsSection
           heading={item.heading}
           value={item.value}
           divider={item.divider}
         />
       ))}
+      {!enableIcon && (
+        <View style={styles.button}>
+          <Button
+            variant={'gradient'}
+            text={'Add to Cart'}
+            onPress={() => {}}
+            gradientColors={Object.values(theme.gradientButton)}
+            textStyle={[
+              styles.buttonText,
+              { fontFamily: theme.fontConfig.semiBold.fontFamily },
+            ]}
+          />
+        </View>
+      )}
     </ScrollView>
   );
 };
@@ -109,6 +164,16 @@ const styles = StyleSheet.create({
   margin: { marginVertical: 25 },
   row: {
     flexDirection: 'row',
+  },
+  width: { width: '50%' },
+  buttonText: {
+    color: colors.white.color,
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  button: {
+    paddingHorizontal: '2%',
+    paddingVertical: '1%',
   },
 });
 export default ProductOtherDetails;

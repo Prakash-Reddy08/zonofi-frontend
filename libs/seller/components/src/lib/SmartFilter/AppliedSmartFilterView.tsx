@@ -1,6 +1,7 @@
 import {
   ArithmeticOperatorInputItem,
   BooleanInputItem,
+  clearAppliedFilter,
   dispatch,
   getAppliedFilters,
   ListInputItem,
@@ -57,7 +58,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                           style={[
                             styles.circle,
                             {
-                              backgroundColor: colors.jade,
+                              backgroundColor: theme.filter.tick,
                             },
                           ]}
                         >
@@ -101,7 +102,12 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                     listInputItem[key]
                       .filter((x) => x.selected)
                       .map((item) => (
-                        <View style={styles.filterContainer}>
+                        <View
+                          style={[
+                            styles.filterContainer,
+                            { backgroundColor: theme.header.primary },
+                          ]}
+                        >
                           <Text style={styles.regularText}>{item.value}</Text>
                           <div
                             onMouseEnter={() => setHover(item.value)}
@@ -183,13 +189,26 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
         Object.keys(filterInputs).map((filter) => {
           return FilterOptions(filterInputs[filter]);
         })}
+      <TouchableOpacity
+        onPress={() => dispatch(clearAppliedFilter())}
+        style={{ position: 'absolute', right: 20 }}
+      >
+        <Text
+          style={{
+            color: theme.filter.tick,
+            fontSize: 10,
+            fontFamily: theme.fontConfig.bold.fontFamily,
+          }}
+        >
+          Clear All Filters
+        </Text>
+      </TouchableOpacity>
     </View>
   ) : null;
 };
 
 const styles = StyleSheet.create({
   container: {
-    // backgroundColor: colors.gunmetal,
     paddingVertical: 10,
     paddingHorizontal: 30,
     paddingLeft: 25,
@@ -202,12 +221,10 @@ const styles = StyleSheet.create({
   regularText: {
     fontSize: 12,
     fontFamily: 'Fira Sans',
-    // color: colors.white,
     lineHeight: 20,
   },
   filterContainer: {
-    backgroundColor: colors.onyx,
-    borderColor: colors.outerSpace,
+    borderColor: '#DFE0E0',
     padding: 10,
     marginHorizontal: 5,
     flexDirection: 'row',
@@ -216,7 +233,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 4,
     marginLeft: '1.3%',
-    bordeRadius: 5,
   },
   circle: {
     marginHorizontal: 5,

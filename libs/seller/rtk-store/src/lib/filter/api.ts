@@ -1,6 +1,7 @@
 import { Api } from '../api';
 import {
   FilterCustomers,
+  FilterState,
   ProductsDivisions,
   ProductsFacets,
   Routes,
@@ -76,6 +77,11 @@ export const filtersApi = Api.injectEndpoints({
         method: 'GET',
       }),
     }),
+    filterAllStates: builder.query<FilterState[], void>({
+      query() {
+        return { url: 'states', method: 'GET' };
+      },
+    }),
   }),
 });
 
@@ -85,4 +91,5 @@ export const {
   useLazyFilterHierarchyListQuery,
   useLazyFilterProductsListQuery,
   useLazyFilterTeamMembersListQuery,
+  useLazyFilterAllStatesQuery,
 } = filtersApi;
