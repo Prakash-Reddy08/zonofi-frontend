@@ -1,6 +1,12 @@
 import { Division } from '@zonofi/seller-rtk-store';
-import { colors, fontConfig, ReactTable, titleTruncate } from '@zonofi/shared';
-import React from 'react';
+import {
+  colors,
+  fontConfig,
+  ReactTable,
+  ThemeContext,
+  titleTruncate,
+} from '@zonofi/shared';
+import React, { useContext } from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
@@ -14,6 +20,8 @@ export const DivisionList: React.FC<DivisionListProps> = ({
   onOpenDrawer,
   data,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
@@ -47,7 +55,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
           style={{
             fontSize: 12,
             color: colors.manatee.color,
-            ...fontConfig.default.regular,
+            fontFamily: theme.fontConfig.regular.fontFamily,
           }}
         >
           {headerText}
@@ -72,8 +80,8 @@ export const DivisionList: React.FC<DivisionListProps> = ({
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
-                ...fontConfig.default.regular,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               {titleTruncate(data.name, 30)}
@@ -98,8 +106,8 @@ export const DivisionList: React.FC<DivisionListProps> = ({
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
-                ...fontConfig.default.regular,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               {data.code}
@@ -124,8 +132,8 @@ export const DivisionList: React.FC<DivisionListProps> = ({
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
-                ...fontConfig.default.regular,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               -
@@ -150,8 +158,8 @@ export const DivisionList: React.FC<DivisionListProps> = ({
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
-                ...fontConfig.default.regular,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               -
@@ -176,8 +184,8 @@ export const DivisionList: React.FC<DivisionListProps> = ({
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
-                ...fontConfig.default.regular,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               -
@@ -205,7 +213,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
               style={{
                 fontSize: 12,
                 color: colors.mayaBlue.color,
-                ...fontConfig.default.semiBold,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
               }}
             >
               View Details

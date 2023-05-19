@@ -1,63 +1,114 @@
-import { LinearGradientCard } from '@zonofi/shared';
-import React, { useState, useEffect } from 'react';
+import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
+import React, { useState, useEffect, useContext } from 'react';
 import _ from 'lodash';
 import {
-  DivisionList,
+  // DivisionList,
   DivisionDetailsDrawer,
 } from '@zonofi/commerce-sales-settings-stack';
-import { FloatingNav } from '@zonofi/commerce-design-system';
+import { CustomHeader, FloatingNav } from '@zonofi/commerce-design-system';
 import {
   Division,
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useLazyGetDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
+import LinearGradient from 'react-native-linear-gradient';
+import { DivisionList } from '@zonofi/commerce-masters-stack';
+import { View } from 'react-native';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 
 export const DivisionScreen: React.FC = () => {
-  const [open, setOpen] = useState(false);
-  const [selectedId, setSelectedId] = useState('');
+  // const [open, setOpen] = useState(false);
+  // const [selectedId, setSelectedId] = useState('');
   const [fetch, response] = useLazyGetDivisionsQuery();
+  const [search, searchResponse] = useLazyGetDivisionsQuery();
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
   const [data, setData] = useState<Division[]>([]);
+  const [pageNo, setPageNo] = useState(1);
+  const [pageDetails, setPageSize] = useState(20);
+  const [searchTerm, setSearchTerm] = useState('');
 
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   useEffect(() => {
     fetch({ workspaceId: workspaceId });
   }, [workspaceId]);
+  useEffect(() => {
+    search({ workspaceId: workspaceId, searchKey: searchTerm });
+  }, [workspaceId, searchTerm]);
 
   useEffect(() => {
     if (response?.isSuccess) {
       setData(response.data.divisions);
     }
   }, [response]);
-
-  const onOpenDrawer = (id: string) => {
-    setSelectedId(id);
-    setOpen(true);
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+    setPageNo(1);
   };
+  // const onOpenDrawer = (id: string) => {
+  //   setSelectedId(id);
+  //   setOpen(true);
+  // };
 
-  const onCloseDrawer = () => {
-    setSelectedId('');
-    setOpen(false);
-    fetch({ workspaceId: workspaceId });
-  };
+  // const onCloseDrawer = () => {
+  //   setSelectedId('');
+  //   setOpen(false);
+  //   fetch({ workspaceId: workspaceId });
+  // };
 
   return (
-    <>
+    <LinearGradient
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      style={{ flex: 1 }}
+    >
+      <View style={{ zIndex: 99999, marginTop: hp(1) }}>
+        <CustomHeader
+          heading={'Divisions'}
+          includeFilter={true}
+          includePagination={true}
+          includeSearch={true}
+          startRecord={0}
+          endRecord={0}
+          totalRecords={0}
+          setPageNo={setPageNo}
+          pageNo={pageNo}
+          lastPage={1}
+          listInputItemOptions={[]}
+          onSelect={onSelectPage}
+          data={searchResponse?.data?.divisions}
+          searchText={searchTerm}
+          setSearchText={setSearchTerm}
+        />
+      </View>
       <LinearGradientCard
-        cardStyle={{ flex: 1, justifyContent: 'space-between' }}
+        cardStyle={{
+          flex: 1,
+          justifyContent: 'space-between',
+          width: '99%',
+          height: '98%',
+          borderRadius: 10,
+          marginHorizontal: 10,
+          marginBottom: 10,
+          marginTop: 20,
+        }}
       >
-        <DivisionList onOpenDrawer={onOpenDrawer} data={data} />
-        <FloatingNav
+        {/* <DivisionList onOpenDrawer={onOpenDrawer} data={data} /> */}
+        <DivisionList data={data} />
+        {/* <FloatingNav
           onPress={() => {
             onOpenDrawer('');
           }}
-        />
+        /> */}
       </LinearGradientCard>
-      <DivisionDetailsDrawer
+      {/* <DivisionDetailsDrawer
         open={open}
         onClose={onCloseDrawer}
         divisionId={selectedId}
-      />
-    </>
+      /> */}
+    </LinearGradient>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { Colors } from '../colors';
@@ -15,6 +15,8 @@ import _ from 'lodash';
 import OnHoverScrollContainer, {
   ClassnameWrapper,
 } from '../../CustomScrollDiv';
+import { ThemeContext } from '@zonofi/shared';
+import { PNGS, SVGS } from '../../Assets';
 
 export interface TimeLineProps {
   getEvents?: any;
@@ -24,6 +26,7 @@ export interface TimeLineProps {
   entityTypes?: EntityType[];
   selectedPrincipal?: string;
   workspaceObject: {};
+  height?: string;
 }
 
 export const TimeLine: React.FC<TimeLineProps> = ({
@@ -33,7 +36,10 @@ export const TimeLine: React.FC<TimeLineProps> = ({
   selectedPrincipal,
   workspaceObject,
   events,
+  height,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [data, setData] = useState([]);
   const [pageNo, setPageNo] = useState(1);
   const [fetchEvents, response] = useLazyGetEventsQuery();
@@ -91,14 +97,25 @@ export const TimeLine: React.FC<TimeLineProps> = ({
     }
   };
   return (
-    <View style={styles.container}>
-      <Text style={styles.headingText}>Live Feed</Text>
-      <Divider style={styles.divider} />
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: theme.feed.background,
+          height: height ? height : '100vh',
+        },
+      ]}
+    >
+      <Text style={[styles.headingText, { color: theme.text.primary }]}>
+        Feeds
+      </Text>
+      {/* <Divider style={styles.divider} /> */}
       {/* <OnHoverScrollContainer
         className={undefined}
         style={{ rightPosition: '-6px', height: '95vh' }}
       > */}
-      <ClassnameWrapper>
+      {/* <ClassnameWrapper> */}
+      {data && (
         <FlatList
           data={data}
           renderItem={({ item }) => (
@@ -107,7 +124,62 @@ export const TimeLine: React.FC<TimeLineProps> = ({
           onEndReached={onFetchNewData}
           extraData={data}
         />
-      </ClassnameWrapper>
+      )}
+      {_.isEmpty(data) && (
+        <View
+          style={{
+            alignItems: 'center',
+            height: '100%',
+            backgroundColor: theme.feed.background,
+          }}
+        >
+          <View
+            style={{
+              paddingTop: '35%',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+            }}
+          >
+            <img
+              src={
+                theme.enableEdit
+                  ? SVGS.EmptyFeedDarkTheme
+                  : SVGS.EmptyFeedLightTheme
+              }
+              style={{
+                height: 80,
+                width: 80,
+                color: theme.text.primary,
+              }}
+            />
+            <Text
+              style={{
+                color: theme.text.primary,
+                fontSize: 18,
+                fontFamily: 'Fira Sans',
+                fontWeight: '400',
+                paddingTop: '10px',
+              }}
+            >
+              No feeds
+            </Text>
+
+            <Text
+              style={{
+                color: '#808285',
+                fontSize: 12,
+                fontFamily: 'Fira Sans',
+                fontWeight: '400',
+                paddingTop: '5px',
+              }}
+            >
+              You don't have any feeds at this time
+            </Text>
+          </View>
+        </View>
+      )}
+      {/* </ClassnameWrapper> */}
 
       {/* </OnHoverScrollContainer> */}
     </View>
@@ -117,16 +189,13 @@ export const TimeLine: React.FC<TimeLineProps> = ({
 const styles = StyleSheet.create({
   container: {
     borderRadius: 6,
-    height: '100vh',
     width: '100%',
-    backgroundColor: Colors.darkGunMetal,
     margin: '1%',
     padding: '1%',
     paddingBottom: '3%',
     paddingTop: '3%',
   },
   headingText: {
-    color: Colors.white,
     fontSize: 14,
     fontFamily: 'Fira Sans',
     fontWeight: '600',

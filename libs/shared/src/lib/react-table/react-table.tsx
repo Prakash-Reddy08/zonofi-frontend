@@ -1,11 +1,15 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { useTable } from 'react-table';
 import { Table } from 'react-bootstrap';
+import { ThemeContext } from '../contexts/ThemeContext';
 
 export const ReactTable = (props: any) => {
   const { columns, data, padding } = props;
   const [hoveredItemId, setHoveredItemId] = useState('');
   const [hoveredBorderItemId, setHoveredBorderItemId] = useState('');
+
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
     useTable({
       columns,
@@ -34,7 +38,15 @@ export const ReactTable = (props: any) => {
             ))}
           </tr>
         ))}
-        <div style={{ border: '0.2px solid #292933', marginTop: 10 }} />
+        <div
+          style={{
+            borderWidth: 0.2,
+            borderColor: theme.table.highlight,
+            marginTop: 10,
+            backgroundColor: theme.table.highlight,
+            borderStyle: 'solid',
+          }}
+        />
       </thead>
 
       <tbody
@@ -59,10 +71,10 @@ export const ReactTable = (props: any) => {
               style={{
                 backgroundColor:
                   hoveredItemId === rowId
-                    ? '#1b1c24'
+                    ? theme.table.firstRow
                     : evenRow
                     ? 'transparent'
-                    : 'rgb(33, 34, 43)',
+                    : theme.table.secondRow,
                 // : '#21222B',
                 justifyContent: 'center',
                 alignItems: 'center',
@@ -104,7 +116,8 @@ export const ReactTable = (props: any) => {
                 return (
                   <td
                     style={{
-                      color: 'white',
+                      // color: 'white',
+                      color: theme.text.primary,
                       justifyContent: 'center',
                       alignItems: 'center',
                       paddingTop: padding,

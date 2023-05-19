@@ -1,5 +1,6 @@
+import { ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   View,
   TouchableOpacity,
@@ -42,6 +43,8 @@ export const DropDownSearch: React.FC<DropDownSearchProps> = ({
   const [selectedItem, setSelectedItem] = useState<string[]>([]);
   const [options, setOptions] = useState<DropDownOptions[]>(optionList);
   const [searchKey, setSearckKey] = useState('');
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   useEffect(() => {
     if (initialValue) {
@@ -150,6 +153,7 @@ export const DropDownSearch: React.FC<DropDownSearchProps> = ({
       style={[
         styles.list,
         {
+          backgroundColor: theme.linearGradient.primary,
           top: dropdown.top,
           left: dropdown.left,
           maxHeight: options?.length <= 0 ? hp(10) : hp(30),

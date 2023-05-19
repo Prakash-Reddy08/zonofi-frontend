@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -12,10 +12,13 @@ import { CheckCircleIcon, CircleIcon } from '../Icons';
 import { imageTitle } from '@zonofi/seller-utilities';
 import { dispatch, updateSelectedPrincipal } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../Assets';
+import { ThemeContext } from '@zonofi/shared';
 
 const PrincipalDropDown = (props) => {
   const { linkedWorkSpaces, selectedLinkedWorkSpace, show, setShow, disable } =
     props;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <>
       {disable ? (
@@ -23,7 +26,8 @@ const PrincipalDropDown = (props) => {
           style={{
             width: 197,
             marginLeft: '8%',
-            backgroundColor: '#3A3D4A',
+            // backgroundColor: '#3A3D4A',
+            backgroundColor: theme.dropDown.primary,
             zIndex: 1000,
             borderRadius: 6,
             marginTop: '0%',
@@ -37,7 +41,7 @@ const PrincipalDropDown = (props) => {
         >
           <Text
             style={{
-              color: '#FFFFFF',
+              color: theme.text.primary,
               fontSize: 14,
               fontFamily: 'Fira Sans, Regular',
             }}
@@ -59,7 +63,7 @@ const PrincipalDropDown = (props) => {
           style={{
             width: 197,
             marginLeft: '8%',
-            backgroundColor: '#3A3D4A',
+            backgroundColor: theme.dropDown.primary,
             zIndex: 1000,
             borderRadius: 6,
             marginTop: show ? '8rem' : '0%',
@@ -81,7 +85,9 @@ const PrincipalDropDown = (props) => {
                 source={''}
                 title={imageTitle(selectedLinkedWorkSpace?.customerName, 1)}
               />
-              <Text style={styles.selectedText}>
+              <Text
+                style={[styles.selectedText, { color: theme.text.primary }]}
+              >
                 {selectedLinkedWorkSpace?.customerName}
               </Text>
             </View>
@@ -125,7 +131,7 @@ const PrincipalDropDown = (props) => {
                       <View
                         style={[
                           {
-                            color: 'white',
+                            color: theme.text.primary,
                             flexDirection: 'row',
                             width: '89%',
                           },
@@ -153,6 +159,7 @@ const PrincipalDropDown = (props) => {
                               fontSize: 12,
                               marginTop: 2,
                               marginRight: 2,
+                              color: theme.text.primary,
                             },
                           ]}
                         >
@@ -162,7 +169,7 @@ const PrincipalDropDown = (props) => {
                       {selectedLinkedWorkSpace?.id === el.id ? (
                         <View
                           style={{
-                            backgroundColor: 'white',
+                            backgroundColor: theme.text.primary,
                             borderRadius: 100,
                           }}
                         >
@@ -231,7 +238,7 @@ const styles = EStyleSheet.create({
     fontSize: '14rem',
     lineHeight: '17rem',
     fontWeight: 600,
-    color: '#ffffff',
+    // color: '#ffffff',
     fontFamily: 'Fira Sans',
   },
   avatar: {

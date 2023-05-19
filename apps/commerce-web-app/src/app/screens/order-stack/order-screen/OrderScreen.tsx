@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { OrderList, OrderSummary } from '@zonofi/commerce-order-stack';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
@@ -14,11 +14,13 @@ import {
   colors,
   LinearGradientCard,
   LoadingSpinner,
+  ThemeContext,
 } from '@zonofi/shared';
 import { View } from 'react-native';
 import { ROUTES } from '../../../navigation';
 import { FloatingAction } from 'react-native-floating-action';
 import { SVGS } from '@zonofi/commerce-design-system';
+import LinearGradient from 'react-native-linear-gradient';
 import _ from 'lodash';
 
 export const OrderScreen: React.FC = () => {
@@ -34,7 +36,8 @@ export const OrderScreen: React.FC = () => {
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [isDateRange, setIsDateRange] = useState(false);
-
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [pageNo, setPageNo] = useState(1);
   const pageSize = 20;
   const [fetch, response] = useLazyListOrdersQuery();
@@ -106,66 +109,80 @@ export const OrderScreen: React.FC = () => {
   const checkSales = checkRouteType(selectedPrincipal?.type) === 'sales';
 
   return (
-    <LinearGradientCard cardStyle={{ flex: 1 }}>
-      {response?.isFetching ? (
-        <View style={{ height: '100vh' }}>
-          <LoadingSpinner size={'large'} />
-        </View>
-      ) : (
-        <>
-          <OrderSummary
-            totalRecords={response?.data?.totalRecords ?? 0}
-            dateSelectionRange={dateSelectionRange}
-            setDateSelectionRange={setDateSelectionRange}
-            isDateRange={isDateRange}
-            setIsDateRange={setIsDateRange}
-            pageNo={pageNo}
-            setPageNo={setPageNo}
-            startRecord={response?.data?.startRecord ?? 0}
-            endRecord={response?.data?.endRecord ?? 0}
-            lastPage={Math.ceil(response?.data?.totalRecords / pageSize)}
-            totalOrders={response?.data?.totalOrders ?? '0'}
-            totalOrderValue={response?.data?.totalOrderValue ?? '0'}
-            totalAmountSaved={response?.data?.totalAmountSaved ?? '0'}
+    <LinearGradient
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      style={{ flex: 1, paddingBottom: '0.5%' }}
+    >
+      <LinearGradientCard
+        cardStyle={{
+          flex: 1,
+          marginTop: checkSales ? 20 : 10,
+          borderRadius: 10,
+          marginHorizontal: 10,
+        }}
+      >
+        {response?.isFetching ? (
+          <View style={{ height: '100vh' }}>
+            <LoadingSpinner size={'large'} />
+          </View>
+        ) : (
+          <>
+            <OrderSummary
+              totalRecords={response?.data?.totalRecords ?? 0}
+              dateSelectionRange={dateSelectionRange}
+              setDateSelectionRange={setDateSelectionRange}
+              isDateRange={isDateRange}
+              setIsDateRange={setIsDateRange}
+              pageNo={pageNo}
+              setPageNo={setPageNo}
+              startRecord={response?.data?.startRecord ?? 0}
+              endRecord={response?.data?.endRecord ?? 0}
+              lastPage={Math.ceil(response?.data?.totalRecords / pageSize)}
+              totalOrders={response?.data?.totalOrders ?? '0'}
+              totalOrderValue={response?.data?.totalOrderValue ?? '0'}
+              totalAmountSaved={response?.data?.totalAmountSaved ?? '0'}
+            />
+            {/* <OrderCartModal /> */}
+            <OrderList
+              orderList={response?.data?.order}
+              handleSortBy={handleSortBy}
+              sortByOrderValue={sortByOrderValue}
+              setSortByOrderValue={setSortByOrderValue}
+              sortByOrderDate={sortByOrderDate}
+              setSortByOrderDate={setSortByOrderDate}
+              navigate={navigate}
+              inviteId={selectedPrincipal.inviteId}
+            />
+          </>
+        )}
+        {activeOrder === null && (
+          <FloatingAction
+            actions={[
+              {
+                text: 'Search and Order',
+                name: 'searchAndOrder',
+                icon: <img src={SVGS.SearchIcon} />,
+                textBackground: colors.darkCharcoal.color,
+                textColor: colors.white.color,
+                color: colors.darkCharcoal.color,
+              },
+            ]}
+            onPressItem={() => {
+              setOpenOptions(!openOptions);
+              navigate(ROUTES.EMPTY_ORDERS_SCREEN);
+            }}
+            onPressMain={() => setOpenOptions(!openOptions)}
+            onPressBackdrop={() => setOpenOptions(false)}
+            visible={!checkSales}
+            color={
+              openOptions
+                ? colors.charlestonGrey.color
+                : colors.venetianRed.color
+            }
+            overlayColor={colors.onyx.opacity20}
           />
-          {/* <OrderCartModal /> */}
-          <OrderList
-            orderList={response?.data?.order}
-            handleSortBy={handleSortBy}
-            sortByOrderValue={sortByOrderValue}
-            setSortByOrderValue={setSortByOrderValue}
-            sortByOrderDate={sortByOrderDate}
-            setSortByOrderDate={setSortByOrderDate}
-            navigate={navigate}
-            inviteId={selectedPrincipal.inviteId}
-          />
-        </>
-      )}
-      {activeOrder === null && (
-        <FloatingAction
-          actions={[
-            {
-              text: 'Search and Order',
-              name: 'searchAndOrder',
-              icon: <img src={SVGS.SearchIcon} />,
-              textBackground: colors.darkCharcoal.color,
-              textColor: colors.white.color,
-              color: colors.darkCharcoal.color,
-            },
-          ]}
-          onPressItem={() => {
-            setOpenOptions(!openOptions);
-            navigate(ROUTES.EMPTY_ORDERS_SCREEN);
-          }}
-          onPressMain={() => setOpenOptions(!openOptions)}
-          onPressBackdrop={() => setOpenOptions(false)}
-          visible={!checkSales}
-          color={
-            openOptions ? colors.charlestonGrey.color : colors.venetianRed.color
-          }
-          overlayColor={colors.onyx.opacity20}
-        />
-      )}
-    </LinearGradientCard>
+        )}
+      </LinearGradientCard>
+    </LinearGradient>
   );
 };

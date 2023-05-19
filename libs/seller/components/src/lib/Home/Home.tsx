@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text } from 'react-native';
+import React, { useState, useEffect, useContext } from 'react';
+import { View, Text, ScrollView } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import { TimeLine } from './TimeLine/TimeLine';
@@ -32,6 +32,8 @@ import {
   useLazyGetWorkspaceQuery,
   useLazyGetTeamInviteQuery,
   getEvents,
+  useLazyGetLatestOrderQuery,
+  useLazyGetActiveOrderQuery,
   TeamInvite,
   useLazyGetPrincipalInviteQuery,
   PrincipalInvite,
@@ -40,8 +42,19 @@ import InviteModal from './InviteModal';
 import PendingInvite from './PendingInvite';
 import { getFiscalDates } from './helpers';
 import OnHoverScrollContainer from '../CustomScrollDiv';
+import { ThemeContext } from '@zonofi/shared';
+import { Button } from 'react-native-paper';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import DistributorDashboard from './DistributorDashboard/DistributorDashboard';
+import ReactPlayer from 'react-player';
+import { Colors } from './colors';
 
 const Home = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme, toggleTheme } = currentTheme;
   const [fetchWorkspace] = useLazyGetWorkspaceQuery();
   const [fetchTeamInvites, teamInvitesResponse] = useLazyGetTeamInviteQuery();
   const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] = useLazyGetPrincipalInviteQuery();
@@ -50,6 +63,8 @@ const Home = () => {
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
   const workspace = useAppSelector(getWorkspace);
+  const [fetch, response] = useLazyGetLatestOrderQuery();
+  const [fetchActiveOrder] = useLazyGetActiveOrderQuery();
   const [pendingInvites, setPendingInvites] = useState<TeamInvite[] | PrincipalInvite[]>([]);
 
   function isPrincipalInvite(
@@ -58,6 +73,14 @@ const Home = () => {
     return (value as PrincipalInvite).status !== undefined;
   }
 
+  const loadOrders = () => {
+    const payload = {
+      sellerWorkspaceId: selectedLinkedWorkSpace?.principalWorkspaceId,
+      customerId: selectedLinkedWorkSpace?.inviteId,
+      requestedTotalItems: 1,
+    };
+    fetch(payload);
+  };
   useEffect(() => {
     if (teamInvitesResponse?.isSuccess && teamInvitesResponse?.data) {
       const teamInvite = teamInvitesResponse?.data?.filter((i) =>
@@ -88,6 +111,9 @@ const Home = () => {
   React.useEffect(() => {
     fetchWorkspace();
     fetchTeamInvites();
+    if (selectedLinkedWorkSpace?.principalWorkspaceId) {
+      loadOrders();
+    }
     fetchPrincipalInvites()
   }, []);
 
@@ -106,6 +132,11 @@ const Home = () => {
       );
     }
   }, [workspace?.id]);
+  useEffect(() => {
+    if (selectedLinkedWorkSpace?.principalWorkspaceId) {
+      loadOrders();
+    }
+  }, [selectedLinkedWorkSpace?.principalWorkspaceId, workspace]);
 
   const [height, setHeight] = useState(0);
 
@@ -156,10 +187,18 @@ const Home = () => {
   useEffect(() => {
     dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
   }, []);
-  console.log(selectedLinkedWorkSpace, 'selectedLinkedWorkSpace');
+  useEffect(() => {
+    if (!_.isEmpty(linkedWorkSpaces) && !selectedLinkedWorkSpace.id) {
+      fetchActiveOrder({
+        sellerWorkspaceId: selectedLinkedWorkSpace?.principalWorkspaceId,
+        customerInviteId: linkedWorkSpaces[0].inviteId,
+      });
+    }
+  }, [selectedLinkedWorkSpace, workspace]);
+
   return (
     <LinearGradient
-      colors={['#21222B', '#000000']}
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
       style={styles.linearGradientStyle}
@@ -172,7 +211,18 @@ const Home = () => {
           customerName={workspace?.spaceName}
         />
 
-        <div
+        <View style={styles.linearGradient}>
+          <Button
+            uppercase={false}
+            style={[{ backgroundColor: 'grey' }]}
+            onPress={() => toggleTheme()}
+          >
+            <Text style={[{ color: 'white', letterSpacing: 0 }]}>
+              Swap Theme
+            </Text>
+          </Button>
+        </View>
+        {/* <div
           style={{
             display: 'flex',
             flexDirection: 'row',
@@ -180,12 +230,27 @@ const Home = () => {
             height: !_.isEmpty(linkedWorkSpaces) ? '93%' : '100%',
             position: 'relative',
           }}
-        >
-          <OnHoverScrollContainer
+        > */}
+        <View style={styles.scrollContainer}>
+          {/* <OnHoverScrollContainer
             className={undefined}
             style={{ rightPosition: '5px', height: '100%' }}
+          > */}
+          <ScrollView
+            style={[
+              styles.flexColumn,
+              {
+                backgroundColor: theme.feed.background,
+                width: wp(60),
+              },
+            ]}
+            contentContainerStyle={{
+              width: '100%',
+              alignItems: 'center',
+            }}
+            showsVerticalScrollIndicator={false}
           >
-            <View style={styles.flexColumn}>
+            <View style={[styles.flexColumn, { width: wp(58.5) }]}>
               <View style={{ width: '100%' }}>
                 {!_.isEmpty(pendingInvites) &&
                   pendingInvites?.map((x) => {
@@ -204,85 +269,153 @@ const Home = () => {
                     );
                   })}
               </View>
-              {selectedLinkedWorkSpace?.principalWorkspaceId &&
+              {!response?.data && !_.isUndefined(response?.data) ? (
                 !_.isEmpty(linkedWorkSpaces) && (
                   <>
-                    <View style={styles.textView}>
-                      <Text style={styles.text}>Principal Ledger</Text>
-                    </View>
                     <View style={styles.ledger}>
                       <LedgerSummaryCard
                         linkedWorkspaceID={selectedLinkedWorkSpace?.id}
                         workSpaceId={workspace?.id}
                       />
                     </View>
-                    <View style={styles.OrdersClaims}>
-                      <Orders
-                        selectedPrincipal={selectedLinkedWorkSpace}
-                        customerId={selectedLinkedWorkSpace?.inviteId}
-                        workspaceId={workspace?.id}
-                      />
-                      <Claims
-                        selectedPrincipal={selectedLinkedWorkSpace}
-                        workspaceId={workspace?.id}
-                      />
-                    </View>
+                    <DistributorDashboard />{' '}
                   </>
-                )}
-              {!workspace?.isInZonoMoney && (
-                <View style={styles.download}>
-                  <ZonoMoneyDownLoad />
-                </View>
-              )}
-              {workspace?.isInZonoMoney && (
+                )
+              ) : (
                 <>
-                  <View style={styles.DateSelector}>
-                    <View style={styles.zonoView}>
-                      <Text style={styles.zonoMoneyText}>
-                        zono.money Dashboard
-                      </Text>
+                  {selectedLinkedWorkSpace?.principalWorkspaceId &&
+                    !_.isEmpty(linkedWorkSpaces) && (
+                      <>
+                        <View style={styles.ledger}>
+                          <LedgerSummaryCard
+                            linkedWorkspaceID={selectedLinkedWorkSpace?.id}
+                            workSpaceId={workspace?.id}
+                          />
+                        </View>
+                        <View style={styles.OrdersClaims}>
+                          <Orders
+                            latestOrderResponse={response}
+                            workspaceId={workspace.id}
+                            selectedPrincipal={selectedLinkedWorkSpace}
+                          />
+                          <Claims
+                            selectedPrincipal={selectedLinkedWorkSpace}
+                            workspaceId={workspace?.id}
+                          />
+                        </View>
+                      </>
+                    )}
+                  {!workspace?.isInZonoMoney && (
+                    <View style={styles.download}>
+                      <ZonoMoneyDownLoad />
                     </View>
-                    <Header
-                      getDateSelectedId={(dateSelectedId) => {
-                        getSelectedDate(
-                          dateSelectedId,
-                          setOpenDatePickerModal,
-                          updateHomeFilterInfo,
-                          openDatePickerModal,
-                          getFiscalDates
-                        );
-                      }}
-                      selectedId={date?.type}
-                      selectedDay={getDateRangeString()}
-                    />
-                  </View>
-                  <View style={styles.highLight} />
-                  <View style={styles.graphViewOne}>
-                    <InvoicesGraph workspaceID={workspace?.id} date={date} />
-                    <PaymentsGraph workspaceID={workspace?.id} date={date} />
-                  </View>
-                  <View style={styles.graphViewTwo}>
-                    <HomeInvoiceAging workspaceID={workspace?.id} date={date} />
-                    <PaymentsModeGraph
-                      workspaceID={workspace?.id}
-                      date={date}
-                    />
-                  </View>
+                  )}
+                  {workspace?.isInZonoMoney && (
+                    <>
+                      <View style={styles.DateSelector}>
+                        <View style={styles.zonoView}>
+                          <Text
+                            style={[
+                              styles.zonoMoneyText,
+                              {
+                                color: theme.text.primary,
+                                fontFamily:
+                                  theme.fontConfig.semiBold.fontFamily,
+                              },
+                            ]}
+                          >
+                            Dashboard
+                          </Text>
+                        </View>
+                        <Header
+                          getDateSelectedId={(dateSelectedId) => {
+                            getSelectedDate(
+                              dateSelectedId,
+                              setOpenDatePickerModal,
+                              updateHomeFilterInfo,
+                              openDatePickerModal,
+                              getFiscalDates
+                            );
+                          }}
+                          selectedId={date?.type}
+                          selectedDay={getDateRangeString()}
+                        />
+                      </View>
+                      <View
+                        style={[
+                          styles.highLight,
+                          { backgroundColor: theme.highlight.primary },
+                        ]}
+                      >
+                        <View style={styles.graphViewOne}>
+                          <InvoicesGraph
+                            workspaceID={workspace?.id}
+                            date={date}
+                          />
+                          <PaymentsGraph
+                            workspaceID={workspace?.id}
+                            date={date}
+                          />
+                        </View>
+                        <View style={styles.graphViewTwo}>
+                          <HomeInvoiceAging
+                            workspaceID={workspace?.id}
+                            date={date}
+                          />
+                          <PaymentsModeGraph
+                            workspaceID={workspace?.id}
+                            date={date}
+                          />
+                        </View>
+                      </View>
+                    </>
+                  )}
                 </>
               )}
             </View>
-          </OnHoverScrollContainer>
-
+            {/* </OnHoverScrollContainer> */}
+          </ScrollView>
           <View style={styles.timeline}>
+            {!response?.data && !_.isUndefined(response?.data) && (
+              <View
+                style={[
+                  styles.videoContainer,
+                  { backgroundColor: theme.principalCard.background },
+                ]}
+              >
+                <View style={styles.video}>
+                  <ReactPlayer
+                    url="https://www.youtube.com/watch?v=vFf99cUZT_U"
+                    height="193px"
+                    width="346px"
+                    style={{ paddingTop: '5%' }}
+                  />
+                </View>
+                <Text
+                  style={{
+                    paddingLeft: '5%',
+                    paddingTop: '5%',
+                    fontSize: 14,
+                    fontFamily: 'Fira Sans, SemiBold',
+                    color: theme.text.primary,
+                    fontWeight: 'bold',
+                  }}
+                >
+                  Introduction Video
+                </Text>
+              </View>
+            )}
             <TimeLine
               workSpaceId={workspace?.id}
               events={events}
               lastRefreshedDateTime={lastRefreshedDateTime}
               selectedPrincipal={selectedLinkedWorkSpace?.spaceName}
               workspaceObject={workspaceObject}
+              height={'86.5vh'}
             />
           </View>
-        </div>
+        </View>
+        {/* </div> */}
         {openDatePickerModal && (
           <DateRangePickerModal
             openDialog={openDatePickerModal}
@@ -329,17 +462,16 @@ const styles = EStyleSheet.create({
     flexDirection: 'column',
     display: 'flex',
     height: '100%',
-    width: '60%',
-    marginLeft: '1.5%',
-  },
-  textView: {
-    display: 'flex',
-    marginTop: '2%',
+    // width: '60%',
+    // marginLeft: '1.5%',
+    paddingHorizontal: 10,
+    borderRadius: 10,
+    // width: wp(60),
   },
   text: {
     fontSize: 14,
-    fontFamily: 'Fira Sans, SemiBold',
-    color: '#FFFFFF',
+    // fontFamily: 'Fira Sans, SemiBold',
+    // color: '#FFFFFF',
     fontWeight: 'bold',
   },
   ledger: {
@@ -360,9 +492,9 @@ const styles = EStyleSheet.create({
   OrdersClaims: {
     display: 'flex',
     flexDirection: 'row',
-    height: '35%',
+    height: hp(35),
     width: '100%',
-    marginTop: '1%',
+    marginTop: '4.5%',
     minHeight: '230rem',
   },
   download: {
@@ -372,17 +504,19 @@ const styles = EStyleSheet.create({
     marginTop: '1.5%',
   },
   timeline: {
-    display: 'flex',
+    // display: 'flex',
     width: '36%',
-    height: '100%',
-    marginHorizontal: '1%',
-    position: 'absolute',
-    right: '0.5%',
-    zIndex: 9999,
+    // height: '100%',
+    // marginHorizontal: '1%',
+    // position: 'absolute',
+    // right: '0.5%',
+    // zIndex: 9999,
+    paddingLeft: wp(0.3),
+    height: hp(88),
   },
   highLight: {
-    height: 2,
-    backgroundColor: '#292933',
+    height: hp(100),
+    // backgroundColor: '#292933',
     width: '100%',
     marginBottom: '1%',
   },
@@ -391,10 +525,10 @@ const styles = EStyleSheet.create({
     zIndex: 9999,
   },
   zonoMoneyText: {
-    fontFamily: 'Fira Sans, SemiBold',
+    // fontFamily: 'Fira Sans, SemiBold',
     fontSize: 14,
     lineHeight: 30,
-    color: '#FFFFFF',
+    // color: '#FFFFFF',
   },
   zonoView: {
     marginTop: '3.5%',
@@ -419,6 +553,25 @@ const styles = EStyleSheet.create({
     width: '100%',
     overflow: 'hidden',
     height: '100%',
+  },
+  scrollContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    flex: 1,
+    marginLeft: 10,
+  },
+  videoContainer: {
+    display: 'flex',
+    height: '34%',
+    width: '100%',
+    backgroundColor: Colors.darkGunMetal,
+    marginTop: '2%',
+    marginLeft: '1%',
+    borderRadius: 10,
+  },
+  video: {
+    alignItems: 'center',
   },
 });
 

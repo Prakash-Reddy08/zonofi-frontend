@@ -24,6 +24,9 @@
       "@zonofi/commerce-ledger-stack": [
         "libs/commerce/ledger-stack/src/index.ts"
       ],
+      "@zonofi/commerce-masters-stack": [
+        "libs/commerce/masters-stack/src/index.ts"
+      ],
       "@zonofi/commerce-order-stack": [
         "libs/commerce/order-stack/src/index.ts"
       ],

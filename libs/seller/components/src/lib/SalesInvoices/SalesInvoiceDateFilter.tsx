@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { View } from 'react-native';
 import Popup from 'reactjs-popup';
 import DateRangePicker from '../Invoices/DateRangePicker/index';
@@ -15,6 +15,7 @@ import {
   updateDateFilter,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 const SalesInvoiceDateFilter = () => {
   const [openDateRangePickerModal, setOpenDateRangePickerModal] =
@@ -28,6 +29,8 @@ const SalesInvoiceDateFilter = () => {
     startYear: null,
     endYear: null,
   });
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   useEffect(() => {
     let thisFiscalStart = '';

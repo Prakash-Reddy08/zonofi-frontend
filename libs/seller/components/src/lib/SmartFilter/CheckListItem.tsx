@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { colors } from './colors';
 import Icon from 'react-native-easy-icon';
+import { ThemeContext } from '@zonofi/shared';
 
 interface CheckListItemProps {
   listItem: {
@@ -17,6 +18,8 @@ export const SmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
   setSelectedValue,
 }) => {
   const [select, setSelect] = React.useState(listItem.selected);
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <TouchableOpacity
       style={{
@@ -29,12 +32,22 @@ export const SmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
         setSelect(!select);
       }}
     >
-      <Text style={styles.lightText}>{listItem.value}</Text>
+      <Text
+        style={[
+          styles.lightText,
+          {
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+          },
+        ]}
+      >
+        {listItem.value}
+      </Text>
       {select ? (
         <Icon
           type="material"
           name="check-circle"
-          color={colors.jade}
+          color={theme.status.success}
           size={20}
         />
       ) : (
@@ -52,7 +65,7 @@ export const SmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
 const styles = StyleSheet.create({
   lightText: {
     fontSize: 12,
-    fontFamily: 'Fira Sans',
-    color: colors.white,
+    // fontFamily: 'Fira Sans',
+    // color: colors.white,
   },
 });

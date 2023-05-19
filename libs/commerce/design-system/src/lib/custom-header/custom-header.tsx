@@ -1,0 +1,208 @@
+import React, { useState } from 'react';
+import { colors, Pagination, ThemeContext } from '@zonofi/shared';
+import { useContext } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  // TextInput,
+} from 'react-native';
+import Icon from 'react-native-easy-icon';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
+import { SmartFilter } from '@zonofi/seller-components';
+import { TextInput } from 'react-native-paper';
+import CustomSearchBar from '../custom-search-bar/custom-search-bar';
+/* eslint-disable-next-line */
+export interface CustomHeaderProps {
+  heading: string;
+  includeSearch?: boolean;
+  includeFilter?: boolean;
+  includePagination?: boolean;
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
+  pageNo: number;
+  setPageNo?: (value: number) => void;
+  lastPage: number;
+  listInputItemOptions?: any;
+  stringInputItemOptions?: any;
+  setPageSize?: (value: number) => void;
+  onSelect?: (value: number) => void;
+  data?: any;
+  left?: JSX.Element;
+  right?: JSX.Element;
+  searchText: string;
+  setSearchText?: (value: string) => void;
+}
+
+export const CustomHeader: React.FC<CustomHeaderProps> = ({
+  heading,
+  includeSearch,
+  includeFilter,
+  includePagination,
+  startRecord,
+  endRecord,
+  totalRecords,
+  pageNo,
+  setPageNo,
+  lastPage,
+  listInputItemOptions,
+  stringInputItemOptions,
+  setPageSize,
+  onSelect,
+  data,
+  left,
+  right,
+  searchText,
+  setSearchText,
+}) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const [search, setSearch] = useState(false);
+  console.log(data, 'data custom', searchText);
+
+  return (
+    <View style={styles.container}>
+      {!search ? (
+        <>
+          <View style={styles.left}>
+            <Text
+              style={[
+                styles.heading,
+                {
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              {heading}
+            </Text>
+          </View>
+          <View style={styles.right}>
+            {includeSearch && (
+              <View
+                style={[
+                  styles.icon,
+                  styles.margin,
+                  {
+                    backgroundColor: theme.filter.header,
+                  },
+                ]}
+              >
+                <Icon
+                  name={'search'}
+                  type={'font-awesome'}
+                  size={16}
+                  color={theme.filter.text}
+                  onPress={() => {
+                    setSearch(!search);
+                  }}
+                />
+              </View>
+            )}
+            {includeFilter && (
+              <View style={styles.margin}>
+                <SmartFilter
+                  listInputItemOptions={listInputItemOptions}
+                  stringInputItemOptions={stringInputItemOptions}
+                />
+              </View>
+            )}
+            {includePagination && (
+              <View style={styles.margin}>
+                <Pagination
+                  startRecord={startRecord}
+                  endRecord={endRecord}
+                  totalRecords={totalRecords}
+                  pageNo={pageNo}
+                  lastPage={lastPage}
+                  setPageNo={setPageNo}
+                  enable={true}
+                  onSelect={onSelect}
+                  setPageSize={onSelect}
+                />
+              </View>
+            )}
+          </View>
+        </>
+      ) : (
+        <>
+          <View style={styles.left}>
+            <CustomSearchBar
+              search={search}
+              setSearch={setSearch}
+              searchText={searchText}
+              data={data}
+              setSearchText={setSearchText}
+              heading={heading}
+              // left={left}
+              // right={right}
+            />
+          </View>
+          <View style={styles.right}>
+            {includeFilter && (
+              <View style={styles.margin}>
+                <SmartFilter listInputItemOptions={listInputItemOptions} />
+              </View>
+            )}
+            {includePagination && (
+              <View style={styles.margin}>
+                <Pagination
+                  startRecord={startRecord}
+                  endRecord={endRecord}
+                  totalRecords={totalRecords}
+                  pageNo={pageNo}
+                  lastPage={lastPage}
+                  setPageNo={setPageNo}
+                  enable={true}
+                  onSelect={onSelect}
+                  setPageSize={onSelect}
+                />
+              </View>
+            )}
+          </View>
+        </>
+      )}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    width: wp(100),
+    marginHorizontal: wp(1),
+    marginTop: hp(0.8),
+  },
+  heading: {
+    fontSize: 24,
+  },
+  icon: {
+    paddingVertical: 13,
+    borderRadius: 6,
+    marginVertical: 10,
+    paddingHorizontal: 15,
+  },
+  left: {
+    // width: wp(20),
+    justifyContent: 'flex-start',
+    flexDirection: 'row',
+  },
+  right: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    // width: wp(70),
+    marginRight: wp(7.5),
+    justifyContent: 'flex-end',
+  },
+  margin: {
+    marginHorizontal: wp(0.3),
+  },
+});
+export default CustomHeader;

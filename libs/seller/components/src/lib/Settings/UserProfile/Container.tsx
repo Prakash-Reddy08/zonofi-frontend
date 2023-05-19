@@ -41,9 +41,7 @@ const Container = (props) => {
       const response = await props.updateUserToServer({
         userObj: userObj,
       });
-      console.log('response', response);
-
-      if (response?.status !== 200) {
+      if (response?.data?.isProfileUpdate !== true) {
         setUserProfileInitialValues();
         throwError();
       }

@@ -18,9 +18,10 @@ import {
   titleTruncate,
   heightPercentageToDPBoundsViewPort as hvp,
   fontConfig,
+  ThemeContext,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import { View, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import EasyIcon from 'react-native-easy-icon';
@@ -130,6 +131,8 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
     }
   }, [response]);
 
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const columns = [
     {
       id: 'sku-code',
@@ -145,7 +148,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               width: '40%',
               height: 14,
               marginLeft: 15,
-              font: 'normal normal normal 12px/15px Fira Sans',
+              fontFamily: theme.fontConfig.regular.fontFamily,
               textAlign: 'end',
             }}
           >
@@ -161,8 +164,8 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               width: '50%',
               display: 'flex',
               flexDirection: 'row',
-              fontSize: 14,
-              fontFamily: 'Fira Sans',
+              fontSize: 12,
+              fontFamily: theme.fontConfig.regular.fontFamily,
               height: 44,
               justifyContent: 'flex-end',
               textAlign: 'end',
@@ -176,6 +179,50 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
       alignment: 'flex-end',
     },
     {
+      id: 'upc',
+      Header: () => {
+        return (
+          <div
+            style={{
+              borderBottomWidth: 0.1,
+              borderBottomColor: '#292933',
+              justifyContent: 'flex-start',
+              color: '#9295A5',
+              fontSize: 12,
+              width: '10%',
+              height: 14,
+              marginLeft: 30,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              textAlign: 'start',
+            }}
+          >
+            UPC
+          </div>
+        );
+      },
+      accessor: (data: any) => {
+        return (
+          <div
+            style={{
+              alignItems: 'center',
+              width: '10%',
+              display: 'flex',
+              flexDirection: 'row',
+              fontSize: 14,
+              justifyContent: 'flex-end',
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              textAlign: 'end',
+              color: data.color,
+              marginLeft: 30,
+            }}
+          >
+            {data?.ean ?? '-'}
+          </div>
+        );
+      },
+      alignment: 'flex-start',
+    },
+    {
       id: 'product-title',
       Header: () => {
         return (
@@ -187,7 +234,8 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               textAlign: 'start',
               width: 70,
               color: '#9295A5',
-              font: 'normal normal normal 12px/15px Fira Sans',
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 12,
             }}
           >
             Product Title
@@ -204,7 +252,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               flexDirection: 'row',
               fontSize: 14,
               // width: '100%',
-              fontFamily: 'Fira Sans',
+              fontFamily: theme.fontConfig.regular.fontFamily,
               textAlign: 'left',
               color: data.color,
             }}
@@ -215,93 +263,49 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
       },
       alignment: 'flex-start',
     },
-    {
-      id: 'upc',
-      Header: () => {
-        return (
-          <div
-            style={{
-              borderBottomWidth: 0.1,
-              borderBottomColor: '#292933',
-              justifyContent: 'flex-end',
-              color: '#9295A5',
-              fontSize: 12,
-              width: '20%',
-              height: 14,
-              marginLeft: 60,
-              font: 'normal normal normal 12px/15px Fira Sans',
-              textAlign: 'center',
-            }}
-          >
-            UPC
-          </div>
-        );
-      },
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              alignItems: 'center',
-              width: '20%',
-              display: 'flex',
-              flexDirection: 'row',
-              fontSize: 14,
-              justifyContent: 'flex-end',
-              fontFamily: 'Fira Sans',
-              textAlign: 'end',
-              color: data.color,
-              marginLeft: 60,
-            }}
-          >
-            {data?.ean ?? '-'}
-          </div>
-        );
-      },
-      alignment: 'flex-end',
-    },
-    {
-      id: 'base-uom',
-      Header: () => {
-        return (
-          <div
-            style={{
-              borderBottomWidth: 0.1,
-              borderBottomColor: '#292933',
-              justifyContent: 'flex-start',
-              color: '#9295A5',
-              fontSize: 12,
-              width: '100%',
-              height: 14,
-              // marginLeft: 10,
-              font: 'normal normal normal 12px/15px Fira Sans',
-              textAlign: 'center',
-            }}
-          >
-            Base UOM
-          </div>
-        );
-      },
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              alignItems: 'center',
-              width: '100%',
-              display: 'flex',
-              flexDirection: 'row',
-              fontSize: 14,
-              justifyContent: 'center ',
-              fontFamily: 'Fira Sans',
-              color: data.color,
-              textAlign: 'end',
-            }}
-          >
-            {data?.baseUom ?? '-'}
-          </div>
-        );
-      },
-      alignment: 'flex-end',
-    },
+    // {
+    //   id: 'base-uom',
+    //   Header: () => {
+    //     return (
+    //       <div
+    //         style={{
+    //           borderBottomWidth: 0.1,
+    //           borderBottomColor: '#292933',
+    //           justifyContent: 'flex-start',
+    //           color: '#9295A5',
+    //           fontSize: 12,
+    //           width: '30%',
+    //           height: 14,
+    //           // marginLeft: 10,
+    //           fontFamily: theme.fontConfig.regular.fontFamily,
+    //           textAlign: 'start',
+    //         }}
+    //       >
+    //         Base UOM
+    //       </div>
+    //     );
+    //   },
+    //   accessor: (data: any) => {
+    //     return (
+    //       <div
+    //         style={{
+    //           alignItems: 'center',
+    //           width: '30%',
+    //           display: 'flex',
+    //           flexDirection: 'row',
+    //           fontSize: 14,
+    //           justifyContent: 'flex-end',
+    //           fontFamily: theme.fontConfig.regular.fontFamily,
+    //           color: data.color,
+    //           textAlign: 'end',
+    //         }}
+    //       >
+    //         {data?.baseUom ?? '-'}
+    //       </div>
+    //     );
+    //   },
+    //   alignment: 'flex-end',
+    // },
     {
       id: 'mrp',
       Header: () => {
@@ -311,13 +315,14 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'center',
-              width: '100%',
+              width: '22%',
               color: '#9295A5',
-              textAlign: 'center',
-              font: 'normal normal normal 12px/15px Fira Sans',
+              textAlign: 'end',
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 12,
             }}
           >
-            Price
+            PTS
           </div>
         );
       },
@@ -326,13 +331,13 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
           <span
             style={{
               alignItems: 'center',
-              width: '100%',
+              width: '22%',
               display: 'flex',
-              justifyContent: 'center',
+              justifyContent: 'flex-end',
               flexDirection: 'row',
               fontSize: 14,
-              fontFamily: 'Fira Sans',
-              textAlign: 'center',
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              textAlign: 'end',
               color: data.color,
             }}
           >
@@ -351,11 +356,12 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'center',
-              textAlign: 'center',
-              width: '100%',
+              justifyContent: 'flex-start',
+              textAlign: 'start',
+              width: '32%',
               color: '#9295A5',
-              font: 'normal normal normal 12px/15px Fira Sans',
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 12,
             }}
           >
             Tax Category
@@ -367,18 +373,118 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
           <div
             style={{
               alignItems: 'center',
-              width: '100%',
+              width: '40%',
               display: 'flex',
-              justifyContent: 'center',
+              justifyContent: 'flex-start',
               flexDirection: 'row',
               fontSize: 14,
-              fontFamily: 'Fira Sans',
-              textAlign: 'center',
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              textAlign: 'start',
               // marginLeft: '12%',
               color: data.color,
             }}
           >
             {data?.taxCategory?.name}
+          </div>
+        );
+      },
+      alignment: 'flex-end',
+    },
+    {
+      id: 'division',
+      Header: () => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'center',
+              textAlign: 'center',
+              width: '100%',
+              color: '#9295A5',
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 12,
+            }}
+          >
+            Division
+          </div>
+        );
+      },
+      accessor: (data: any) => {
+        return (
+          <div
+            style={{
+              alignItems: 'center',
+              width: '70%',
+              display: 'flex',
+              justifyContent: 'center',
+              flexDirection: 'row',
+              fontSize: 8,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              textAlign: 'center',
+              // marginLeft: '12%',
+              color: data.color,
+              // flexWrap: 'wrap',
+            }}
+          >
+            {data?.division?.map((division: any, index: any) => {
+              const colors = [
+                { color: '#DBD1F5', bgColor: '#24118A' },
+                { color: '#EFFBDA', bgColor: '#7AA049' },
+                { color: '#F6DDD4', bgColor: '#893227' },
+                { color: '#DEF0FC', bgColor: '#3F6899' },
+                { color: '#FDF6D6', bgColor: '#957F39' },
+                { color: '#DFFBEF', bgColor: '#5E9A75' },
+                { color: '#E3FEFE', bgColor: '#65A49E' },
+              ];
+              // const background = ['#24118A', '#7AA049', '#893227'];
+              return (
+                <>
+                  {index <= 1 ? (
+                    <div
+                      key={index}
+                      style={{
+                        height: 20,
+                        borderRadius: 4,
+                        // border: `1px solid ${colors[index]}`,
+                        padding: 4,
+                        backgroundColor: `${colors[index].color}`,
+                        paddingTop: 4,
+                        marginRight: 6,
+                        marginTop: 4,
+                        paddingBottom: 4,
+                        textAlign: 'center',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <span
+                        style={{
+                          color: `${colors[index].bgColor}`,
+                          fontSize: 10,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                          textAlign: 'center',
+                          alignSelf: 'center',
+                        }}
+                      >
+                        {titleTruncate(division?.name ?? '-', 18)}
+                      </span>
+                    </div>
+                  ) : (
+                    <span
+                      style={{
+                        color: theme.text.primary,
+                        fontSize: 14,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        textAlign: 'center',
+                      }}
+                    >
+                      {`+${data.division.length - 2}`}{' '}
+                    </span>
+                  )}
+                </>
+              );
+            })}
           </div>
         );
       },
@@ -397,7 +503,8 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               width: '40%',
               color: '#9295A5',
               justifyContent: 'flex-end',
-              font: 'normal normal normal 12px/15px Fira Sans',
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 12,
             }}
           >
             {!_.isNull(facets) && !_.isNull(facets[0]) ? facets[0]?.name : '-'}
@@ -414,7 +521,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               textAlign: 'start',
               flexDirection: 'row',
               fontSize: 14,
-              fontFamily: 'Fira Sans',
+              fontFamily: theme.fontConfig.regular.fontFamily,
               // marginLeft: '17%',
               justifyContent: 'flex-end',
               color: data.color,
@@ -438,7 +545,8 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               width: '55%',
               color: '#9295A5',
               justifyContent: 'flex-end',
-              font: 'normal normal normal 12px/15px Fira Sans',
+              fontSize: 12,
+              fontFamily: theme.fontConfig.regular.fontFamily,
             }}
           >
             {!_.isNull(facets) && !_.isNull(facets[1]) ? facets[1]?.name : '-'}
@@ -455,7 +563,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               textAlign: 'start',
               flexDirection: 'row',
               fontSize: 14,
-              fontFamily: 'Fira Sans',
+              fontFamily: theme.fontConfig.regular.fontFamily,
               // marginLeft: '17%',
               justifyContent: 'flex-end',
               color: data.color,
@@ -483,7 +591,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                   // width: '55%',
                   color: '#9295A5',
                   justifyContent: 'flex-start',
-                  font: 'normal normal normal 12px/15px Fira Sans',
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                 }}
               ></div>
             )}
@@ -500,7 +608,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               textAlign: 'start',
               flexDirection: 'row',
               fontSize: 14,
-              fontFamily: 'Fira Sans',
+              fontFamily: theme.fontConfig.regular.fontFamily,
               // marginLeft: '17%',
               justifyContent: 'center',
               color: data.color,
@@ -517,7 +625,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                   type={'feather'}
                   name={'edit-2'}
                   size={20}
-                  color={'#FFFFFF'}
+                  color={theme.text.primary}
                   onPress={() => {
                     setIsOpen(true);
                     setEditableView(true);
@@ -543,8 +651,8 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               display: 'flex',
               textAlign: 'start',
               flexDirection: 'row',
-              fontSize: 14,
-              fontFamily: 'Fira Sans',
+              fontSize: 12,
+              fontFamily: theme.fontConfig.regular.fontFamily,
               marginLeft: '35%',
               justifyContent: 'flex-start',
               color: '#9295A5',
@@ -601,7 +709,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
               textAlign: 'start',
               flexDirection: 'row',
               fontSize: 14,
-              fontFamily: 'Fira Sans',
+              fontFamily: theme.fontConfig.regular.fontFamily,
               // marginLeft: '17%',
               justifyContent: 'center',
               color: data.color,
@@ -617,7 +725,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                 >
                   <div
                     style={{
-                      backgroundColor: colors.onyx.color,
+                      backgroundColor: theme.table.tag,
                       borderRadius: 6,
                       paddingLeft: '20%',
                       paddingRight: '20%',
@@ -632,7 +740,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                       style={{
                         ...fontConfig.default.medium,
                         fontSize: 12,
-                        color: colors.white.color,
+                        color: theme.text.primary,
                         textAlign: 'center',
                       }}
                     >
@@ -640,7 +748,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                         type="material-community"
                         name="cart"
                         size={12}
-                        color={colors.white.color}
+                        color={theme.text.primary}
                         style={{ paddingRight: 5 }}
                       />
                       ADD TO CART
@@ -704,7 +812,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                               fontSize: '10px',
                               textTransform: 'uppercase',
                               letterSpacing: '1px',
-                              fontFamily: 'Fira Sans',
+                              fontFamily: theme.fontConfig.regular.fontFamily,
                             }}
                           >
                             INCORRECT Quantity
@@ -712,10 +820,10 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                           <p
                             style={{
                               margin: 0,
-                              color: '#fff',
+                              color: theme.text.primary,
                               fontSize: '14px',
                               paddingTop: '6px',
-                              fontFamily: 'Fira Sans',
+                              fontFamily: theme.fontConfig.regular.fontFamily,
                             }}
                           >
                             {prductInACart % qtyMultiplier !== 0
@@ -733,7 +841,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                     (!_.isUndefined(updateQuantityLoading)
                       ? updateQuantityLoading && (
                           <ActivityIndicator
-                            color={colors.white.color}
+                            color={theme.text.primary}
                             size={20}
                             style={{ marginLeft: -20 }}
                           />
@@ -763,8 +871,9 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                       padding: 3,
                       borderWidth: 2,
                       borderRadius: 8,
-                      color: '#FFFFFF',
-                      backgroundColor: colors.eerieBlack.primary,
+                      color: theme.text.primary,
+                      // backgroundColor: colors.eerieBlack.primary,
+                      backgroundColor: theme.table.tag,
                       borderStyle: 'solid',
                       textAlign: 'center',
                       alignSelf: 'center',
@@ -780,7 +889,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                   />
                   <div
                     style={{
-                      fontFamily: 'Fira Sans',
+                      fontFamily: theme.fontConfig.regular.fontFamily,
                       fontSize: 14,
                       color: '#9295A5',
                       marginLeft: 5,
@@ -795,7 +904,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
                       fontSize: '12px',
                       fontWeight: 'bold',
                       color: colors.lightGrey.color,
-                      fontFamily: 'Fira Sans',
+                      fontFamily: theme.fontConfig.regular.fontFamily,
                       marginTop: 6,
                       marginLeft: -20,
                       fontStyle: 'italic',
@@ -813,19 +922,34 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
   ];
 
   const requiredColumns = editIcon
-    ? columns.filter((x) =>
-        [
-          'sku-code',
-          'product-title',
-          'upc',
-          'base-uom',
-          'mrp',
-          'hsn-code',
-          'drug',
-          'molecule',
-          'edit',
-        ].includes(x.id)
-      )
+    ? theme.enableEdit
+      ? columns.filter((x) =>
+          [
+            'sku-code',
+            'product-title',
+            'upc',
+            'base-uom',
+            'mrp',
+            'hsn-code',
+            'drug',
+            'molecule',
+            'edit',
+            'division',
+          ].includes(x.id)
+        )
+      : columns.filter((x) =>
+          [
+            'sku-code',
+            'product-title',
+            'upc',
+            'base-uom',
+            'mrp',
+            'hsn-code',
+            'drug',
+            'molecule',
+            'division',
+          ].includes(x.id)
+        )
     : columns.filter((x) =>
         [
           'sku-code',
@@ -837,6 +961,7 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
           'drug',
           'molecule',
           'addToCart',
+          'division',
         ].includes(x.id)
       );
 
@@ -845,6 +970,8 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
       style={{
         height: '100%',
         marginTop: '1%',
+        borderBottomLeftRadius: 10,
+        borderBottomRightRadius: 10,
       }}
     >
       <ReactTable

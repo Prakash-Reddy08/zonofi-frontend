@@ -5,8 +5,14 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { checkRouteType, colors, Pagination, Strings } from '@zonofi/shared';
-import React, { useState } from 'react';
+import {
+  checkRouteType,
+  colors,
+  Pagination,
+  Strings,
+  ThemeContext,
+} from '@zonofi/shared';
+import React, { useContext, useState } from 'react';
 import { View } from 'react-native';
 import LedgerDropDown from '../ledger-drop-down/ledger-drop-down';
 import LedgerSummaryCard from '../ledger-summary-card/ledger-summary-card';
@@ -43,7 +49,8 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
-
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const summary = [
     {
       heading: 'Opening Balance',
@@ -52,6 +59,7 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
         (summaryData?.openingBalance ?? 0).toLocaleString()
       ),
       bold: true,
+      color: theme.status.default,
     },
     {
       heading: 'Debited',
@@ -59,7 +67,7 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
         'X',
         (summaryData?.totalDebit ?? 0).toLocaleString()
       ),
-      color: colors.persianOrange.color,
+      color: theme.status.neutral,
     },
     {
       heading: 'Credited',
@@ -67,7 +75,7 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
         'X',
         (summaryData?.totalCredit ?? 0).toLocaleString()
       ),
-      color: colors.crayolaGreen.color,
+      color: theme.status.success,
     },
     {
       heading: 'To Pay',
@@ -75,7 +83,7 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
         'X',
         (summaryData?.closingBalance ?? 0).toLocaleString()
       ),
-      color: colors.venetianRed.color,
+      color: theme.status.danger,
       bold: true,
     },
     // {
@@ -88,14 +96,22 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
   return (
     <View
       style={{
-        backgroundColor: colors.darkGunmetal.color,
-        width: '100%',
+        // backgroundColor: colors.darkGunmetal.color,
+        backgroundColor: theme.table.card,
+        width: '99%',
         paddingVertical: '1%',
-        paddingHorizontal: '2%',
+        // paddingHorizontal: '2%',
         flexDirection: 'row',
         alignItems: 'center',
         zIndex: 300,
         justifyContent: 'space-between',
+        // borderTopLeftRadius: 10,
+        // borderTopRightRadius: 10,
+        paddingRight: 10,
+        paddingLeft: 20,
+        borderRadius: 10,
+        margin: 10,
+        alignSelf: 'center',
       }}
     >
       {checkRouteType(principalWorkspaceDetails?.type ?? '') === 'sales' && (
@@ -105,9 +121,9 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
         />
       )}
       <LedgerSummaryCard data={summary} />
-      <View style={{ paddingHorizontal: 3, alignItems: 'flex-end' }}>
+      <View style={{ marginRight: 5, alignItems: 'flex-end' }}>
         <Calendar
-          startDate={dateSelectionRange?.startDate ??  new Date()}
+          startDate={dateSelectionRange?.startDate ?? new Date()}
           endDate={dateSelectionRange?.endDate ?? new Date()}
           setDateSelectionRange={setDateSelectionRange}
           setDateRange={setIsDateRange}

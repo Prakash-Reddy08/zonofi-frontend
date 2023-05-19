@@ -1,5 +1,5 @@
 //@ts-nocheck
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   Animated,
   TouchableOpacity,
@@ -12,23 +12,29 @@ import { useTheme } from 'react-native-paper';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
+import { ThemeContext } from '@zonofi/shared';
+import LinearGradient from 'react-native-linear-gradient';
 
 const SalesSettingsHeader = () => {
-  const theme = useTheme();
-  const { fonts, fontSize } = theme;
+  const theme1 = useTheme();
+  const { fonts, fontSize } = theme1;
   const route = useRoute();
   const navigation = useNavigation();
   const cfa = route.name === 'cfa';
   const division = route.name === 'division';
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const configSettings = route.name === 'configSettings';
 
   const navigateTo = (screen, params = {}) => {
     navigation.navigate(screen, params);
   };
 
   const tab = (title, selected, onPress, disabled = false) => {
+    const marginLeft = title === 'CFA' ? '4%' : '26%';
     return (
       <TouchableOpacity
-        style={{ marginLeft: '26%' }}
+        style={{ marginLeft }}
         onPress={onPress}
         disabled={disabled}
       >
@@ -52,34 +58,45 @@ const SalesSettingsHeader = () => {
   };
 
   return (
-    <View style={styles.mainView}>
-      <Animated.View>
-        <View style={[styles.animatedMainView]}>
-          <Pressable
-            onPress={() => navigation.goBack()}
-            style={{
-              justifyContent: 'center',
-            }}
-          >
-            <Icon
-              name="chevron-back"
-              type="ionicon"
-              color={'#ffffff'}
-              size={32}
-              style={{ alignItems: 'center', justifyContent: 'center' }}
-            />
-          </Pressable>
-          <View style={styles.tabView}>
-            {tab('CFA', cfa, () => {
-              navigateTo('cfa');
-            })}
-            {tab('Division', division, () => {
-              navigateTo('division');
-            })}
+    <LinearGradient
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 0.0, x: 0.0 }}
+    >
+      <View
+        style={[styles.mainView, { backgroundColor: theme.header.primary }]}
+      >
+        <Animated.View>
+          <View style={[styles.animatedMainView]}>
+            <Pressable
+              onPress={() => navigation.goBack()}
+              style={{
+                justifyContent: 'center',
+              }}
+            >
+              <Icon
+                name="chevron-back"
+                type="ionicon"
+                color={theme.text.primary}
+                size={32}
+                style={{ alignItems: 'center', justifyContent: 'center' }}
+              />
+            </Pressable>
+            <View style={styles.tabView}>
+              {tab('CFA', cfa, () => {
+                navigateTo('cfa');
+              })}
+              {tab('Division', division, () => {
+                navigateTo('division');
+              })}
+              {tab('Config Settings', configSettings, () => {
+                navigateTo('configSettings');
+              })}
+            </View>
           </View>
-        </View>
-      </Animated.View>
-    </View>
+        </Animated.View>
+      </View>
+    </LinearGradient>
   );
 };
 
@@ -114,11 +131,13 @@ const styles = EStyleSheet.create({
   },
   mainView: {
     flexDirection: 'row',
-    backgroundColor: '#2D2F39',
+    // backgroundColor: '#2D2F39',
     justifyContent: 'space-between',
     alignItems: 'center',
-    width: '100%',
+    width: '99%',
     height: '100%',
+    margin: 10,
+    borderRadius: 10,
   },
   text: {
     fontSize: 12,

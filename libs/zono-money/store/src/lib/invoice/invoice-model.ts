@@ -267,7 +267,8 @@ export interface CustomerRoutesResponse {
 
 export interface CustomerRoutesParams {
   workspaceId: string;
-  inviteId: string;
+  inviteId?: string;
+  hierarchy: string;
 }
 
 export interface CustomerGroupParams {

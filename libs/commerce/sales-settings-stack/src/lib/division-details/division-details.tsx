@@ -3,11 +3,12 @@ import {
   colors,
   FloatingLabelInput,
   fontConfig,
+  ThemeContext,
   ValidationRule,
   valueRequired,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text, ScrollView } from 'react-native';
 import DetailsItem from '../details-item/details-item';
 
@@ -25,6 +26,8 @@ export const DivisionDetails: React.FC<DivisionDetailsProps> = ({
   details,
   updateDetails,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const data: {
     label: string;
     validationRules: ValidationRule[];
@@ -67,7 +70,7 @@ export const DivisionDetails: React.FC<DivisionDetailsProps> = ({
     <View style={{ paddingHorizontal: '2%' }}>
       <Text
         style={{
-          ...fontConfig.default.regular,
+          fontFamily: theme.fontConfig.regular.fontFamily,
           fontSize: 14,
           color: colors.manatee.color,
         }}

@@ -1,4 +1,5 @@
-import React from 'react';
+import { ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
 import { TouchableOpacity, Text, StyleSheet, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { colors } from '../colors/colors';
@@ -19,6 +20,8 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
   onPress,
   selectedIds,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <TouchableOpacity
       onPress={() => {
@@ -28,9 +31,28 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
     >
       {listItem.icon && listItem.icon}
       <View>
-        <Text style={styles.regularText}>{listItem.value}</Text>
+        <Text
+          style={[
+            styles.regularText,
+            {
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+          ]}
+        >
+          {listItem.value}
+        </Text>
         {listItem.subHeader && (
-          <Text style={styles.regularText10}>{listItem.subHeader}</Text>
+          <Text
+            style={[
+              styles.regularText10,
+              {
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              },
+            ]}
+          >
+            {listItem.subHeader}
+          </Text>
         )}
       </View>
       {selectedIds.includes(listItem.id) ? (
@@ -54,18 +76,23 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
 
 const styles = StyleSheet.create({
   regularText: {
-    ...fontConfig.default.regular,
+    // ...fontConfig.default.regular,
     fontSize: 16,
     color: colors.white.color,
+    maxWidth: '90%',
+    width: 230,
   },
   regularText10: {
-    ...fontConfig.default.regular,
+    // ...fontConfig.default.regular,
     fontSize: 10,
     color: colors.manatee.color,
+    maxWidth: '90%',
+    width: 230,
   },
   container: {
     justifyContent: 'space-between',
     flexDirection: 'row',
     padding: 5,
+    width: '100%'
   },
 });

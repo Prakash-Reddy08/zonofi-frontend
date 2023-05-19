@@ -640,7 +640,7 @@
   "TOTAL_TAX": "Total Tax",
   "TOTAL": "Total",
   "INCLUDING_ALL_TAXES": "Including all taxes",
-  "PLACE_ORDER": "Place Order",
+  "PLACE_ORDER": "Place your first order",
   "Total_Amount": "Total Amount",
   "HELLO": "Hello! 👋 ",
   "WELCOME_MESSAGE": "Welcome to X digital supply chain Network",
@@ -680,5 +680,7 @@
   "UPLOAD_ERROR": "Upload Error",
   "CONGRATULATIONS": "Congratulations!",
   "YOU_ARE_SUCCESSFULLY_CONNECTED": "You are successfully connected with",
-  "SEAMLESS_COMMERCE_JOURNEY": "Seamless commerce journey is now at your fingertips. Enjoy the convenience of hassle-free transactions"
+  "SEAMLESS_COMMERCE_JOURNEY": "Seamless commerce journey is now at your fingertips. Enjoy the convenience of hassle-free transactions",
+  "FIRST_ORDER_TEXT": "Follow these simple steps to place your first order and start enjoying your new product or service!",
+  "MANAGE_SETTINGS": "Manage Settings"
 }

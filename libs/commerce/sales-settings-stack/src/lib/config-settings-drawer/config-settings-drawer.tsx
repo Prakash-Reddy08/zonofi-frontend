@@ -1,0 +1,598 @@
+import {
+  DrawerHeader,
+  SelectDropDown,
+  DatePicker,
+  DayPickerModal,
+  DateFilterOption,
+} from '@zonofi/commerce-design-system';
+import {
+  Button,
+  colors,
+  ErrorVariants,
+  fontConfig,
+  Strings,
+} from '@zonofi/shared';
+import _ from 'lodash';
+import React, { useEffect, useRef, useState } from 'react';
+import Icon from 'react-native-easy-icon';
+import Drawer from 'react-modern-drawer';
+import 'react-modern-drawer/dist/index.css';
+import { v4 } from 'uuid';
+import {
+  Dimensions,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { SelectDropDown as DropDown } from '@zonofi/shared';
+import moment from 'moment';
+import {
+  ConfigSetting,
+  ConfigModule,
+  useLazyGetConfigSchemaQuery,
+  useLazyGetConfigDetailsQuery,
+  useCreateConfigSettingsMutation,
+  getWorkspaceId,
+  useAppSelector,
+  ConfigDetailsRequest,
+  Hierarchy,
+  Config,
+  CreateConfigSettingsRequest,
+  dispatch,
+  showToast,
+} from '@zonofi/seller-rtk-store';
+
+interface Details {
+  id: string;
+  title: string;
+}
+export interface ConfigSettingsDrawerProps {
+  open: boolean;
+  onClose: () => void;
+  selectedId: string;
+  details: Details;
+  hierarchy: string;
+}
+
+export interface dropDown {
+  id: string;
+  mainText: string;
+}
+
+export interface configSettings {
+  id: string;
+  name: string;
+  buttonVarient: string;
+  settingName: dropDown;
+  settingsNames: dropDown[];
+  settingValue: dropDown;
+  settingsValues: dropDown[];
+  createDate: string;
+  validTill: string;
+  dropDownValues: dropDown[];
+  isEdit: boolean;
+  hierarchy: string;
+  setting: string;
+}
+
+export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
+  open,
+  onClose,
+  selectedId,
+  details,
+  hierarchy,
+}) => {
+  const [showModuleDropDown, setShowModuleDropDown] = useState(false);
+  const [openDatePickerModal, setOpenDatePickerModal] = useState(false);
+  const [createDate, setCreateDate] = useState({ selectedDate: '', id: '' });
+  const [validTillDate, setValidTillDate] = useState({
+    selectedDate: '',
+    id: '',
+  });
+  const [configSettingsList, setConfigSettingsList] = useState<
+    configSettings[]
+  >([]);
+  const [dateType, setDateType] = useState('');
+  const scrollViewRef = useRef() as any;
+  const options = [
+    'Order',
+    'Promotions',
+    'Catalogue',
+    'Invoice',
+    'Customer',
+    'Tax',
+  ];
+  const [module, setModule] = useState(options[0]);
+  const [getConfigSchema, configSchemaRes] = useLazyGetConfigSchemaQuery();
+  const [getConfigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
+  const [createConfigSettings, createConfigSettingsRes] =
+    useCreateConfigSettingsMutation();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  useEffect(() => {
+    if (open) {
+      getConfigSchema({ module: module as ConfigModule });
+    }
+  }, [module, open]);
+
+  const getSelectedDay = (date: string) => {
+    const DATE = date?.split('T')[0];
+    if (!_.isUndefined(DATE)) {
+      return `${moment(date, 'YYYY-MM-DD').format('Do MMM, YYYY')}`;
+    } else {
+      return '';
+    }
+  };
+
+  useEffect(() => {
+    if (hierarchy === Hierarchy.WORKSPACE) {
+      setModule(details?.title);
+    }
+  }, [open]);
+
+  const convertCamelCaseToRegularCase = (name: string) => {
+    let value;
+    if (name.includes('_')) {
+      value = name?.replace(/^_*(.)|_+(.)/g, (s, c, d) =>
+        c ? c.toUpperCase() : ' ' + d.toUpperCase()
+      );
+    } else {
+      const name_ = name?.replace(/([A-Z])/g, ' $1');
+      value = name_.charAt(0).toUpperCase() + name_.slice(1);
+    }
+    return value;
+  };
+
+  const camelCase = (str: string) => {
+    return str
+      .replace(/(?:^\w|[A-Z]|\b\w)/g, (word, index) => {
+        return index === 0 ? word.toLowerCase() : word.toUpperCase();
+      })
+      .replace(/\s+/g, '');
+  };
+
+  const generateSettings = (obj: ConfigSetting, name: string) => {
+    const nameOfSetting = convertCamelCaseToRegularCase(name);
+
+    const settingName = { id: '1', mainText: nameOfSetting };
+    let key = 0;
+    const settingsValues = obj?.options?.map((x: any) => {
+      key += 1;
+      const val = convertCamelCaseToRegularCase(x?.toString());
+      const obj = { id: `${key}`, mainText: val };
+      return obj;
+    });
+    const settingsObj: configSettings = {
+      id: v4(),
+      buttonVarient: obj?.description ?? '',
+      name: nameOfSetting,
+      settingName: settingName,
+      setting: name,
+      settingsNames: [settingName],
+      settingsValues: settingsValues,
+      settingValue: { mainText: '', id: '' },
+      createDate: getSelectedDay('20-9-2022'),
+      validTill: getSelectedDay('24-9-2024'),
+      dropDownValues: [],
+      isEdit: false,
+      hierarchy: obj?.hierarchy?.length > 0 ? obj?.hierarchy[0] : '',
+    };
+    if (configDetailsRes?.data) {
+      settingsObj.createDate = getSelectedDay(
+        configDetailsRes?.data?.updatedDate
+      );
+      Object.keys(configDetailsRes?.data?.config)?.map((x: string) => {
+        const settingValue: dropDown = settingsObj?.settingsValues?.filter(
+          (y) =>
+          y.mainText.toString() ===
+            convertCamelCaseToRegularCase(
+              //@ts-ignore
+              configDetailsRes?.data?.config[x].toString()
+            )
+        )[0];
+        if (settingValue) {
+          settingsObj.settingValue = settingValue;
+        }
+        return null;
+      });
+    }
+    return settingsObj;
+  };
+
+  useEffect(() => {
+    if (createConfigSettingsRes?.isSuccess && createConfigSettingsRes?.data) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Settings updated successfully',
+          responseStatus: 'SUCCESS',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+      onClose();
+    } else if (configSchemaRes?.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Error updating setting',
+          responseStatus: 'ERROR',
+          type: ErrorVariants.DANGER,
+        })
+      );
+      onClose();
+    }
+  }, [createConfigSettingsRes]);
+
+  useEffect(() => {
+    if (configSchemaRes?.data && open) {
+      const settingsList: configSettings[] = [];
+      Object.keys(configSchemaRes?.data[0])?.map((x: string) => {
+        //@ts-ignore
+        const configSchema = generateSettings(configSchemaRes?.data[0][x], x);
+        settingsList.push(configSchema);
+        return null;
+      });
+      const hierarchySettingsList = settingsList.filter(
+        (x) => x.hierarchy === hierarchy || hierarchy === Hierarchy.WORKSPACE
+      );
+      setConfigSettingsList(hierarchySettingsList);
+    }
+  }, [configSchemaRes?.data, configDetailsRes?.data, open]);
+
+  const fetchConfigDetails = () => {
+    if (open) {
+      const payload: ConfigDetailsRequest = {
+        workspaceId: workspaceId,
+        module: module as ConfigModule,
+        rollback: false,
+      };
+      switch (hierarchy) {
+        case Hierarchy.DIVISION:
+          payload.divisionId = details?.id;
+          break;
+        case Hierarchy.CUSTOMER_GROUPS:
+          payload.customerGroupId = details?.id;
+          break;
+        case Hierarchy.CUSTOMER:
+          payload.customerId = details?.id;
+          break;
+        default:
+          break;
+      }
+      getConfigDetails(payload);
+    }
+  };
+
+  useEffect(() => {
+    fetchConfigDetails();
+  }, [open, module]);
+
+  useEffect(() => {
+    const newConfigSettings = configSettingsList.map((y) =>
+      y.id === createDate.id ? { ...y, createDate: createDate.selectedDate } : y
+    );
+    setConfigSettingsList(newConfigSettings);
+  }, [createDate]);
+
+  useEffect(() => {
+    const newConfigSettings = configSettingsList.map((y) =>
+      y.id === validTillDate.id
+        ? { ...y, validTill: validTillDate.selectedDate }
+        : y
+    );
+    setConfigSettingsList(newConfigSettings);
+  }, [validTillDate]);
+
+  const renderButton = (text: string, onPress?: () => void, posMid = false) => {
+    return (
+      <TouchableOpacity
+        style={[styles.button2, posMid && { marginHorizontal: '2%' }]}
+        onPress={onPress}
+      >
+        <Text style={styles.buttonText2}>{text}</Text>
+        <Icon name="plus" type={'antdesign'} color="#ffffff" size={20} />
+      </TouchableOpacity>
+    );
+  };
+
+  const onSaveChanges = () => {
+    const newConfigSettings = configSettingsList.map((y) => ({
+      ...y,
+      isEdit: false,
+    }));
+    setConfigSettingsList(newConfigSettings);
+    const updatedSettings: Config = {};
+    let value: any;
+    let hierarchy: any;
+    configSettingsList?.map((x) => {
+      value = x.settingValue.mainText;
+      if (Number(value)) {
+        value = Number(value);
+      } else if (['True', 'False'].includes(value)) {
+        const regexPattern = new RegExp('true');
+        value = regexPattern.test(value.toLowerCase());
+      } else {
+        value = camelCase(value);
+      }
+      hierarchy = x.hierarchy;
+      //@ts-ignore
+      updatedSettings[x.setting] = value;
+      return null;
+    });
+    const payload: CreateConfigSettingsRequest = {
+      config: updatedSettings,
+      module: module as ConfigModule,
+      hierarchy: hierarchy as Hierarchy,
+      workspaceId: workspaceId,
+    };
+    switch (hierarchy) {
+      case Hierarchy.DIVISION:
+        payload.divisionId = details?.id;
+        break;
+      case Hierarchy.CUSTOMER_GROUPS:
+        payload.customerGroupId = details?.id;
+        break;
+      case Hierarchy.CUSTOMER:
+        payload.customerId = details?.id;
+        break;
+      default:
+        break;
+    }
+    createConfigSettings(payload);
+  };
+
+  return (
+    <Modal visible={open} transparent animationType="fade">
+      <Drawer
+        open={open}
+        onClose={() => {
+          onClose();
+        }}
+        direction="right"
+        style={styles.drawer}
+      >
+        <TouchableOpacity
+          onPress={() => {
+            onClose();
+          }}
+          style={[styles.blur, { height: Dimensions.get('screen').height }]}
+        />
+        <DrawerHeader
+          header={Strings.MANAGE_SETTINGS}
+          subHeader={!_.isEmpty(selectedId) ? details?.title ?? '' : ''}
+          onClose={onClose}
+        />
+        <View style={styles.container}>
+          <View>
+            {hierarchy !== Hierarchy.WORKSPACE && (
+              <SelectDropDown
+                data={options}
+                label={'Select Module'}
+                title={'Module'}
+                labelStyle={{ color: '#fff', paddingTop: 10 }}
+                iconStyle={styles.iconStyle}
+                containerStyle={[
+                  styles.dropDownContainerStyle,
+                  { marginRight: 30 },
+                ]}
+                showDropdown={showModuleDropDown}
+                setShowDropdown={setShowModuleDropDown}
+                selectedValue={module}
+                changeSelected={(v) => {
+                  setModule(v);
+                  setShowModuleDropDown(false);
+                }}
+              />
+            )}
+            <View
+              style={{ paddingTop: hierarchy === Hierarchy.WORKSPACE ? 10 : 0 }}
+            >
+              <Text style={styles.moduleText}>{`Settings For ${module}`}</Text>
+            </View>
+          </View>
+          <ScrollView
+            ref={scrollViewRef}
+            showsVerticalScrollIndicator={true}
+            style={{
+              maxHeight: 160 * 4.2,
+              height: 'auto',
+              flexDirection: 'column',
+            }}
+          >
+            {configSettingsList?.map((x: configSettings) => {
+              const onOpenSettings = () => {
+                const newConfigSettings = configSettingsList.map((y) =>
+                  y.id === x.id
+                    ? { ...y, isEdit: true }
+                    : { ...y, isEdit: false }
+                );
+                setConfigSettingsList(newConfigSettings);
+              };
+              const onSetSettingsName = (id: string, obj: dropDown[]) => {
+                const val = obj.filter((s) => s.id === id)[0];
+
+                const newConfigSettings = configSettingsList.map((y) =>
+                  y.id === x.id ? { ...y, settingName: val } : y
+                );
+                setConfigSettingsList(newConfigSettings);
+              };
+              const onSetSettingsValue = (id: string, obj: dropDown[]) => {
+                const val = obj.filter((s) => s.id === id)[0];
+                const newConfigSettings = configSettingsList.map((y) =>
+                  y.id === x.id ? { ...y, settingValue: val } : y
+                );
+                setConfigSettingsList(newConfigSettings);
+              };
+              return (
+                <View>
+                  {x.isEdit ? (
+                    <View style={styles.settingsContainer}>
+                      <Text style={styles.moduleText}>{x.buttonVarient}</Text>
+                      <View style={styles.container2}>
+                        <DropDown
+                          title={'Settings Name'}
+                          style={{ width: '48%' }}
+                          optionList={x.settingsNames}
+                          initialValue={[x.settingName]}
+                          onSelect={(id) =>
+                            onSetSettingsName(id, x.settingsNames)
+                          }
+                        />
+                        <DropDown
+                          title={'Settings Value'}
+                          style={{ width: '48%' }}
+                          optionList={x.settingsValues}
+                          initialValue={[x.settingValue]}
+                          onSelect={(id) =>
+                            onSetSettingsValue(id, x.settingsValues)
+                          }
+                        />
+                      </View>
+                      <View style={styles.container2}>
+                        <DatePicker
+                          getDateSelectedId={(dateSelectedId: string) => {
+                            setDateType('createDate');
+                            setOpenDatePickerModal(true);
+                          }}
+                          title={'Create Date'}
+                          selectedId={DateFilterOption.Select_Date}
+                          selectedDay={x.createDate}
+                        />
+                        <DatePicker
+                          getDateSelectedId={(dateSelectedId: string) => {
+                            setDateType('validTill');
+                            setOpenDatePickerModal(true);
+                          }}
+                          title={'Valid Till'}
+                          selectedId={DateFilterOption.Select_Date}
+                          selectedDay={x.validTill}
+                        />
+                        {openDatePickerModal && (
+                          <DayPickerModal
+                            openDialog={openDatePickerModal}
+                            closeDialog={() => setOpenDatePickerModal(false)}
+                            getDate={(selectedDate) => {
+                              if (dateType === 'createDate') {
+                                setCreateDate({ selectedDate, id: x.id });
+                              } else {
+                                setValidTillDate({ selectedDate, id: x.id });
+                              }
+                            }}
+                          />
+                        )}
+                      </View>
+                    </View>
+                  ) : (
+                    <View>{renderButton(x.name, onOpenSettings)}</View>
+                  )}
+                </View>
+              );
+            })}
+          </ScrollView>
+        </View>
+        <View style={styles.buttonCont}>
+          <Button
+            variant={'gradient'}
+            text={'Save Changes'}
+            onPress={onSaveChanges}
+            style={styles.button}
+            gradientColors={Object.values(colors.blueGreenLinearGradient)}
+            textStyle={styles.buttonText}
+          />
+        </View>
+      </Drawer>
+    </Modal>
+  );
+};
+
+const styles = StyleSheet.create({
+  drawer: {
+    width: '35%',
+    backgroundColor: colors.darkGunmetal.color,
+    borderColor: colors.onyx.color,
+  },
+  container: {
+    paddingHorizontal: '3%',
+    paddingVertical: '1%',
+    justifyContent: 'space-between',
+    height: '75%',
+  },
+  buttonCont: {
+    paddingHorizontal: '2%',
+    paddingVertical: '1%',
+  },
+  blur: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    bottom: 0,
+    right: 0,
+    backdropFilter: 'blur(5px)',
+    backgroundColor: 'rgba(0,0,0,0.2)',
+  },
+  buttonText: {
+    ...fontConfig.default.semiBold,
+    color: colors.white.color,
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  button: {
+    paddingVertical: 18,
+    borderRadius: 6,
+    marginBottom: -30,
+  },
+  dropDownContainerStyle: {
+    width: '100%',
+    marginTop: 4,
+  },
+  iconStyle: {
+    color: colors.white.color,
+  },
+  moduleText: {
+    color: colors.manatee.color,
+    ...fontConfig.default.medium,
+    fontSize: 16,
+    paddingHorizontal: 3,
+  },
+  button2: {
+    width: '100%',
+    backgroundColor: colors.darkGunmetal.primary,
+    borderRadius: 6,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: '1%',
+    flexDirection: 'row',
+    paddingHorzontal: '1.5%',
+    height: 55,
+    marginTop: 10,
+    paddingVertical: '1.5%',
+  },
+  buttonText2: {
+    fontSize: 14,
+    ...fontConfig.default.medium,
+    color: '#FFFFFF',
+    paddingLeft: 4,
+  },
+  button3: {
+    backgroundColor: 'transperent',
+    border: '1.4px dashed #50C9FF',
+  },
+  settingsContainer: {
+    backgroundColor: colors.darkGunmetal.color,
+    height: 200,
+    marginTop: 10,
+    width: '100%',
+    borderRadius: 6,
+    padding: 10,
+    flexDirection: 'column',
+  },
+  container2: {
+    flexDirection: 'row',
+    width: '100%',
+    justifyContent: 'space-between',
+  },
+});
+
+export default ConfigSettingsDrawer;

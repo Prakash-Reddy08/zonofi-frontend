@@ -1,5 +1,5 @@
-import { colors, fontConfig } from '@zonofi/shared';
-import React from 'react';
+import { colors, fontConfig, ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
@@ -15,10 +15,14 @@ export const ProductDetailsHeader: React.FC<ProductDetailsHeaderProps> = ({
   setFacetEdit,
   setSelectedFacetName,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
-    <View style={styles.header}>
+    <View style={[styles.header, { backgroundColor: theme.drawer.header }]}>
       <View>
-        <Text style={styles.title}>Product Details</Text>
+        <Text style={[styles.title, { color: theme.text.primary }]}>
+          Product Details
+        </Text>
       </View>
       {/* <View style={styles.rightAlign}> */}
       {/* <Icon
@@ -61,7 +65,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 22,
-    color: colors.white.color,
+    // color: colors.white.color,
     ...fontConfig.default.regular,
   },
   rightAlign: {

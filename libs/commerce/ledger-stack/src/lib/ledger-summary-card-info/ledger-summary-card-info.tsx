@@ -1,5 +1,5 @@
-import { colors, fontConfig } from '@zonofi/shared';
-import React from 'react';
+import { colors, fontConfig, ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 /* eslint-disable-next-line */
@@ -16,9 +16,18 @@ export const LedgerSummaryCardInfo: React.FC<LedgerSummaryCardInfoProps> = ({
   color = colors.white.color,
   bold = false,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>{heading}</Text>
+      <Text
+        style={[
+          styles.header,
+          { fontFamily: theme.fontConfig.regular.fontFamily },
+        ]}
+      >
+        {heading}
+      </Text>
       <Text
         style={[
           styles.value,
@@ -26,8 +35,8 @@ export const LedgerSummaryCardInfo: React.FC<LedgerSummaryCardInfoProps> = ({
             color: color,
           },
           bold
-            ? { ...fontConfig.default.semiBold }
-            : { ...fontConfig.default.regular },
+            ? { fontFamily: theme.fontConfig.semiBold.fontFamily }
+            : { fontFamily: theme.fontConfig.regular.fontFamily },
         ]}
       >
         {value}
@@ -42,7 +51,7 @@ const styles = StyleSheet.create({
   },
   header: {
     color: colors.manatee.color,
-    ...fontConfig.default.regular,
+    // ...fontConfig.default.regular,
     fontSize: 12,
   },
   value: { fontSize: 18 },

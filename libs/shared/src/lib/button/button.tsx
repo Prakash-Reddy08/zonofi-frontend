@@ -56,7 +56,14 @@ export const Button: React.FC<ButtonProps> = ({
             end={{ x: 1, y: 1 }}
             style={style ? style : styles.container}
           >
-            <Text style={[textStyle ? textStyle : styles.text]}>{text}</Text>
+            {Icon ? (
+              <View style={styles.alignmentStyle}>
+                <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
+                {Icon}
+              </View>
+            ) : (
+              <Text style={[textStyle ? textStyle : styles.text]}>{text}</Text>
+            )}
           </LinearGradient>
         </TouchableOpacity>
       );

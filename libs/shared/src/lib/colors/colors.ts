@@ -237,4 +237,19 @@ export const colors = {
     varientJ: '#4f5cab',
     varientK: '#cd72af',
   },
+  forestGreen: {
+    primary: '#5E9A75',
+  },
+  queenBlue: {
+    color: '#3F6899',
+  },
+  burntUmber: {
+    color: '#893227',
+  },
+  palmLeaf: {
+    color: '#7AA049',
+  },
+  boysenBerry: {
+    color: '#7B376E',
+  },
 };

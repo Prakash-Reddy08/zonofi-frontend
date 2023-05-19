@@ -5,29 +5,32 @@ import {
   PaymentInvoicesStatusParamCode,
   InvoicePaymentSummaryStatus,
 } from '../types/enum';
-import React from 'react';
+import React, { useContext } from 'react';
+import { ThemeContext } from '@zonofi/shared';
 
 export const getPaymentSummaryCardType = (type: string) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   switch (type) {
     case InvoicePaymentSummaryStatus.All_Payments:
       return {
         text: InvoicePaymentSummaryStatus.All_Payments,
-        color: Colors.zonoWhite,
+        color: theme.status.default,
       };
     case InvoicePaymentSummaryStatus.OverDue:
       return {
         text: InvoicePaymentSummaryStatus.OverDue,
-        color: Colors.zonoBrightRed,
+        color: theme.status.danger,
       };
     case InvoicePaymentSummaryStatus.Paid:
       return {
         text: InvoicePaymentSummaryStatus.Paid,
-        color: Colors.zonoChristmasGreen,
+        color: theme.status.success,
       };
     case InvoicePaymentSummaryStatus.UnPaid:
       return {
         text: InvoicePaymentSummaryStatus.UnPaid,
-        color: Colors.zonoMellowYellow,
+        color: theme.status.neutral,
       };
     default:
       return null;
