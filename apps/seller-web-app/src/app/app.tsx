@@ -41,7 +41,6 @@ export default () => {
           }}
         >
           <style type="text/css">{fonts}</style>
-
           <ReduxProvider store={store}>
             <PersistGate loading={null} persistor={persistor}>
               <ThemeContextProvider>

@@ -3,7 +3,12 @@ import _ from 'lodash';
 import moment from 'moment';
 import { CreateUserResponse, RootState } from '../../lib';
 import { userApi } from './api';
-import { SendOTPResponse, UserTokens, User } from './model';
+import {
+  SendOTPResponse,
+  UserTokens,
+  User,
+  UserSendOtpResponse,
+} from './model';
 
 export const USERAUTH_FEATURE_KEY = 'userAuth';
 
@@ -17,6 +22,7 @@ export interface UserAuthState {
   feedsScreenLastVisitedTime: number;
   lastMessageTimeToken: number;
   fcmToken: string;
+  isInvite: boolean;
 }
 
 export const initialUserAuthState: UserAuthState = {
@@ -37,6 +43,7 @@ export const initialUserAuthState: UserAuthState = {
   feedsScreenLastVisitedTime: 0,
   lastMessageTimeToken: 0,
   fcmToken: '',
+  isInvite: false,
 };
 
 export const userSlice = createSlice({
@@ -50,6 +57,7 @@ export const userSlice = createSlice({
       state.userData = action.payload;
       state.token = action.payload.token;
       state.refreshToken = action.payload.refreshToken;
+      state.isInvite = false;
     },
     onRefreshToken(state, action: PayloadAction<UserTokens>) {
       state.refreshToken = action.payload.refreshToken;
@@ -61,11 +69,15 @@ export const userSlice = createSlice({
       state.token = initialUserAuthState.token;
       state.refreshToken = initialUserAuthState.refreshToken;
       state.userData = initialUserAuthState.userData;
+      state.isInvite = initialUserAuthState.isInvite;
     },
     storeFCMToken(state, action: PayloadAction<string>) {
       state.fcmToken = action.payload;
     },
     onSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
+      state.otp = action?.payload?.otp?.toString();
+    },
+    onUserSendOTPSuccess(state, action: PayloadAction<UserSendOtpResponse>) {
       state.otp = action?.payload?.otp?.toString();
     },
     authenticate(state) {
@@ -83,6 +95,9 @@ export const userSlice = createSlice({
     },
     updateUser(state, action: PayloadAction<CreateUserResponse | User>) {
       state.userData = { ...state.userData, ...action.payload };
+    },
+    updateIsInvite(state, action: PayloadAction<boolean>) {
+      state.isInvite = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -112,6 +127,12 @@ export const userSlice = createSlice({
       userApi.endpoints.regenerateToken.matchFulfilled,
       (state, action) => userSlice.caseReducers.onRefreshToken(state, action)
     );
+    builder.addMatcher(
+      userApi.endpoints.userSendOtp.matchFulfilled,
+      (state, action) => {
+        userSlice.caseReducers.onUserSendOTPSuccess(state, action);
+      }
+    );
   },
 });
 
@@ -128,6 +149,7 @@ export const {
   updateToken,
   addToken,
   updateUser,
+  updateIsInvite,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -163,4 +185,9 @@ export const getOtp = createSelector(getUserAuthState, (state) => state.otp);
 export const getIsAuthenticated = createSelector(
   getUserAuthState,
   (state) => state.isAuthenticated
+);
+
+export const getIsInvite = createSelector(
+  getUserAuthState,
+  (state) => state.isInvite
 );

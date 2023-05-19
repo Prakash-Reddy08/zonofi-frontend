@@ -163,5 +163,25 @@ export const fontConfig = {
       fontFamily: 'FiraSans-Book',
       fontWeight: '500' as '500',
     },
+    segoeRegular: {
+      fontFamily: 'Segoe-UI',
+      fontWeight: '400' as '400',
+    },
+    segoeBold: {
+      fontFamily: 'Segoe-UI-Bold',
+      fontWeight: '700' as '700',
+    },
+    segoeItalic: {
+      fontFamily: 'Segoe-UI-Italic',
+      fontWeight: '400' as '400',
+    },
+    segoeBoldItalic: {
+      fontFamily: 'Segoe-UI-BoldItalic',
+      fontWeight: '700' as '700',
+    },
+    barlowBold: {
+      fontFamily: 'Barlow-Bold',
+      fontWeight: '700' as '700',
+    },
   },
 };

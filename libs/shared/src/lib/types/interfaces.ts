@@ -105,6 +105,14 @@ export interface DropDownOptions {
   id: string;
 }
 
+export interface FileUploadOutput {
+  uri: string | null | ArrayBuffer;
+  name: string;
+  file: File;
+  lastModified: number;
+  size: number;
+}
+
 export interface AppTheme {
   dark: Theme;
   light: Theme;
