@@ -36,7 +36,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   const inviteData = useAppSelector(getCustomerInvite);
   const [checked, setChecked] = useState(false);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
-  const [isValid, setIsValid] = useState(!_.isUndefined(inviteData?.inviteId));
+  const [isValid, setIsValid] = useState(true);
   const [mobileNumber, setMobileNumber] = useState('');
   const [email, setEmail] = useState('');
   const [isMobile, setIsMobile] = useState(true);
@@ -54,14 +54,19 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   useEffect(() => {
     if (!_.isUndefined(mobileLogin)) {
       setIsMobile(mobileLogin);
-    } else if (inviteData) {
-      if (inviteData?.buyer.phone) {
-        setMobileNumber(inviteData?.buyer.phone.slice(3));
+    } else {
+      if (inviteData) {
+        if (inviteData?.buyer.phone) {
+          setMobileNumber(inviteData?.buyer.phone.slice(3));
+        } else {
+          setIsMobile(false);
+        }
+        if (inviteData?.buyer.email) {
+          setEmail(inviteData?.buyer.email);
+        }
+        setIsValid(true);
       } else {
-        setIsMobile(false);
-      }
-      if (inviteData?.buyer.email) {
-        setEmail(inviteData?.buyer.email);
+        setIsValid(false);
       }
     }
   }, [inviteData, mobileLogin]);

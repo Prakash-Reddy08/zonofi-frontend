@@ -1,12 +1,12 @@
 import { LoginForm } from '@zonofi/seller-auth-stack';
 import { PatternedBackdrop } from '@zonofi/seller-design-system';
-import { OnboardingStackNavProps } from '../../../navigator';
 import React from 'react';
+import { useNavigation, useRoute } from '@react-navigation/native';
 
-export const LoginScreen: React.FC<OnboardingStackNavProps<'login'>> = ({
-  navigation,
-  route,
-}) => {
+export const LoginScreen: React.FC = () => {
+  const navigation = useNavigation();
+  const route = useRoute() as any;
+
   const navigateToOtpScreen = (value: string, isMobile?: boolean) => {
     // @ts-ignore
     navigation.navigate('otp', {

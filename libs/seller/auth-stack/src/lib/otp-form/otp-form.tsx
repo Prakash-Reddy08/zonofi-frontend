@@ -17,8 +17,12 @@ import CountDown from 'react-native-countdown-component';
 import _ from 'lodash';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
+  authenticate,
+  dispatch,
+  getCustomerInvite,
   getOtp,
   useAppSelector,
+  useLazyGetWorkspaceQuery,
   useSendOTPMutation,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
@@ -29,6 +33,7 @@ export interface OtpFormProps {
   isMobile?: boolean;
   navigate: () => void;
   navigateToLogin?: (state: boolean) => void;
+  navigateToAddMobile?: (val: string) => void;
 }
 
 const TIMEOUT = 30;
@@ -36,9 +41,10 @@ const CELL_COUNT = 4;
 
 export const OtpForm: React.FC<OtpFormProps> = ({
   value,
-  isMobile,
+  isMobile = true,
   navigate,
   navigateToLogin,
+  navigateToAddMobile,
 }) => {
   const [otp, setOtp] = useState('');
   const ref = useBlurOnFulfill({ value: otp, cellCount: CELL_COUNT });
@@ -49,6 +55,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [sendOtp, sendOTPResponse] = useSendOTPMutation();
   const otpFromStore = useAppSelector(getOtp);
   const [error, setError] = useState('');
+  const [key, setKey] = useState(0);
+  const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
 
   useEffect(() => {
     if (otpFromStore) {
@@ -85,7 +93,13 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       ) {
         setError(Strings.INVALID_OTP);
       } else {
-        navigate();
+        if (!isMobile) {
+          const customerMobile = useAppSelector(getCustomerInvite)?.buyer.phone;
+          if (_.isUndefined(customerMobile) && _.isEmpty(customerMobile)) {
+            navigateToAddMobile && navigateToAddMobile(value);
+          }
+        }
+        fetchWorkspaces();
       }
     } else if (
       verifyUserResponse.isError &&
@@ -109,6 +123,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       ? sendOtp({ authChannel: 'mobile', mobile: `091${value}` })
       : sendOtp({ authChannel: 'email', email: value });
     setOtp('');
+    setKey(key + 1);
   };
 
   useEffect(() => {
@@ -120,6 +135,16 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       setError(sendOTPResponse?.data?.message ?? '');
     }
   }, [sendOTPResponse]);
+
+  useEffect(() => {
+    if (workspaces.isSuccess && workspaces.data) {
+      if (!_.isEmpty(workspaces.data)) {
+        dispatch(authenticate());
+      } else {
+        navigate();
+      }
+    }
+  }, [workspaces]);
 
   return (
     <View style={styles.outerContainer}>
@@ -134,7 +159,9 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         </View>
         <View style={styles.center}>
           <Text style={styles.regular14Light}>{Strings.WE_SENT_CODE_ON}</Text>
-          <Text style={styles.regular24}>{value}</Text>
+          <Text style={styles.regular24}>
+            {isMobile ? `${Strings.MOBILE_PREFIX} ${value}` : value}
+          </Text>
           <Text style={styles.regular14Light}>
             {Strings.ENTER_4_DIGIT_CODE}
           </Text>
@@ -179,6 +206,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           <View style={styles.rowCenter}>
             <Text style={styles.expireText}>{Strings.RESEND_OTP}</Text>
             <CountDown
+              key={key}
               until={TIMEOUT}
               digitStyle={styles.digitBackgroundStyle}
               digitTxtStyle={styles.digitTextStyle}

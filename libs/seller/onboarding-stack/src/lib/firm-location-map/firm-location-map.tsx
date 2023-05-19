@@ -3,7 +3,13 @@ import Geolocation from '@react-native-community/geolocation';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
 import axios from 'axios';
-import { Button, colors, fontConfig, getConfigValue } from '@zonofi/shared';
+import {
+  Button,
+  areNil,
+  colors,
+  fontConfig,
+  getConfigValue,
+} from '@zonofi/shared';
 import _ from 'lodash';
 import {
   heightPercentageToDP as hp,
@@ -11,11 +17,20 @@ import {
 } from 'react-native-responsive-screen';
 import Icon from 'react-native-easy-icon';
 import { Text } from 'react-native';
+import {
+  getCustomerInvite,
+  useAppSelector,
+  useCreateWorkspaceMutation,
+} from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
-export interface FirmLocationMapProps {}
+export interface FirmLocationMapProps {
+  navigate: () => void;
+}
 
-export const FirmLocationMap: React.FC<FirmLocationMapProps> = () => {
+export const FirmLocationMap: React.FC<FirmLocationMapProps> = ({
+  navigate,
+}) => {
   const GOOGLE_API_KEY = getConfigValue('GOOGLE_API_KEY');
   const [userLatitude, setUserLatitude] = useState(0);
   const [userLongitude, setUserLongitude] = useState(0);
@@ -23,8 +38,22 @@ export const FirmLocationMap: React.FC<FirmLocationMapProps> = () => {
     latitude: userLatitude,
     longitude: userLongitude,
   });
+  const inviteDetails = useAppSelector(getCustomerInvite)?.inviteDetails;
 
-  let address = '500032';
+  let address = '';
+  if (inviteDetails) {
+    if (
+      !areNil([
+        inviteDetails?.physicalAddress,
+        inviteDetails?.cityName,
+        inviteDetails?.postalCode,
+      ])
+    ) {
+      address = `${inviteDetails.physicalAddress.address1}, ${inviteDetails.physicalAddress.address2}, ${inviteDetails.cityName}, ${inviteDetails.postalCode}`;
+    } else if (!_.isNull(inviteDetails.postalCode)) {
+      address = inviteDetails.postalCode;
+    }
+  }
 
   const [userAddress, setUserAddress] = useState(address);
 
@@ -72,22 +101,25 @@ export const FirmLocationMap: React.FC<FirmLocationMapProps> = () => {
   useEffect(() => {
     getUserLocation();
   }, [userLatitude, userLongitude, userAddress]);
+  const [post, response] = useCreateWorkspaceMutation();
+
+  const onSubmit = () => {
+    post({
+      location: [userLatitude.toString(), userLongitude.toString()],
+      companyName: inviteDetails?.companyName ?? '',
+      spaceName: inviteDetails?.companyName ?? '',
+    });
+  };
+
+  useEffect(() => {
+    if (response.isSuccess && response.data) {
+      navigate();
+    }
+  }, [response]);
 
   return (
-    <View>
+    <>
       <View style={styles.container}>
-        <TouchableOpacity
-          onPress={getUserCurrentLocation}
-          // style={[
-          //   styles.locationView,
-          //   {
-          //     //@ts-ignore
-          //     backgroundColor: colors.bgDark2,
-          //   },
-          // ]}
-        >
-          <Icon type="material" name="my-location" />
-        </TouchableOpacity>
         <MapView
           provider={PROVIDER_GOOGLE} // remove if not using Google Maps
           style={styles.map}
@@ -105,19 +137,18 @@ export const FirmLocationMap: React.FC<FirmLocationMapProps> = () => {
           scrollDuringRotateOrZoomEnabled
         />
       </View>
-      <Text style={styles.boldText}>Pinned Location</Text>
-      <Text style={styles.regularText}>
-        Padmasri Estates, Hyder Shah Kote, Bandlaguda Jagir, Hyderabad,
-        Telangana, India - 500 032
-      </Text>
-      <Button
-        variant="gradient"
-        gradientColors={Object.values(colors.darkBlueLinearGradient)}
-        text={'Confirm Location'}
-        outerStyle={styles.button}
-        // onPress={}
-      />
-    </View>
+      <View style={styles.footer}>
+        <Text style={styles.boldText}>Pinned Location</Text>
+        <Text style={styles.regularText}>{userAddress} </Text>
+        <Button
+          variant="gradient"
+          gradientColors={Object.values(colors.darkBlueLinearGradient)}
+          text={'Confirm Location'}
+          outerStyle={styles.button}
+          onPress={onSubmit}
+        />
+      </View>
+    </>
   );
 };
 
@@ -125,12 +156,12 @@ const styles = StyleSheet.create({
   container: {
     ...StyleSheet.absoluteFillObject,
     alignItems: 'center',
-    height: hp(40),
   },
   map: {
     ...StyleSheet.absoluteFillObject,
     flex: 1,
     borderRadius: 22,
+    height: hp(45),
   },
   button: {
     paddingVertical: hp(2),
@@ -141,12 +172,18 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 21,
     color: colors.eerieBlack.color,
+    textAlign: 'center',
   },
   regularText: {
     ...fontConfig.default.segoeRegular,
     fontSize: 14,
     lineHeight: 20,
     color: colors.eerieBlack.color,
+    textAlign: 'center',
+  },
+  footer: {
+    marginTop: hp(48),
+    justifyContent: 'center',
   },
 });
 

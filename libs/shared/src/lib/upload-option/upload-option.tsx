@@ -10,56 +10,72 @@ import Icon from 'react-native-easy-icon';
 import { Strings, getDocumentAsync } from '../helpers';
 import { FileUploadOutput } from '../types';
 import { UploadToS3 } from '../helpers';
+import { ProgressBar } from 'react-native-paper';
 
 /* eslint-disable-next-line */
 export interface UploadOptionProps {
   label: string;
-  onUpload: () => void;
-  presignedUrl: string;
+  getPresignedUrl: (mimeType: string) => Promise<string>;
 }
 
 export const UploadOption: React.FC<UploadOptionProps> = ({
   label,
-  onUpload,
-  presignedUrl,
+  getPresignedUrl,
 }) => {
   const [fileUploaded, setFileuploaded] = useState(false);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState<boolean>();
-  const [output, setOutPut] = useState<FileUploadOutput[]>();
+  const [output, setOutPut] = useState<FileUploadOutput>();
+  const [status, setStatus] = useState('');
 
   const getFileSize = (bytes: number) => {
     if (bytes < 1024) {
-      return `${bytes} bytes`;
-    } else {
-      const kb = bytes / 1024;
-      if (kb < 1024) {
-        return `${kb.toFixed(2)} kb`;
-      } else {
-        const mb = kb / 1024;
-        return `${mb.toFixed(2)} mb`;
-      }
+      return { size: bytes, unit: 'bytes' };
     }
+    const kb = bytes / 1024;
+    if (kb < 1024) {
+      return { size: kb, unit: 'kb' };
+    }
+    const mb = kb / 1024;
+    return { size: mb, unit: 'mb' };
+  };
+
+  const [percentCompleted, setPercentCompleted] = useState(0);
+
+  const onUploadProgress = (e: any) => {
+    setPercentCompleted(Math.round((e.loaded * 100) / e.total));
   };
 
   const upload = async () => {
     setLoading(true);
-    const result = await getDocumentAsync({});
-    if (result) {
-      const success = result.type === 'success';
-      if (success && result?.output) {
-        const file = result?.output[0];
-        await UploadToS3(presignedUrl, file);
-        setOutPut(result?.output);
-        setSuccess(success);
-        onUpload();
-        setFileuploaded(true);
+    try {
+      const result = await getDocumentAsync({});
+      if (result) {
+        const success = result.type === 'success';
+        if (success && result?.output) {
+          const file = result?.output[0];
+          setOutPut(file);
+          const fileSize = getFileSize(file.size);
+          if (fileSize.size > 5 && fileSize.unit === 'mb') {
+            setStatus(Strings.FILE_SIZE_EXCEEDED_ERROR);
+            setSuccess(false);
+          } else {
+            const presignedUrl = await getPresignedUrl(file.file.type);
+            await UploadToS3(presignedUrl, file, onUploadProgress);
+            setSuccess(success);
+            setStatus(success ? Strings.UPLOADED : Strings.UPLOAD_ERROR);
+            setFileuploaded(true);
+          }
+        }
       }
-    } else {
+    } catch (error) {
+      console.error(error);
       setSuccess(false);
     }
     setLoading(false);
   };
+
+  const fileSize = getFileSize(output ? output.file.size : 0);
 
   return (
     <View style={styles.outerContainer}>
@@ -85,7 +101,12 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
           <Text style={styles.italicText}>{Strings.UPLOAD_FORMAT_LIMIT}</Text>
         </TouchableOpacity>
       ) : (
-        <View style={styles.container}>
+        <View
+          style={[
+            styles.container,
+            !success && { borderColor: colors.mediumCarmine.opacity50 },
+          ]}
+        >
           <View style={[styles.row, { justifyContent: 'space-between' }]}>
             <View>
               <View style={styles.row}>
@@ -96,17 +117,24 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                   color={colors.eerieBlack.teritiary}
                 />
                 <Text style={[styles.regularText, { paddingLeft: 10 }]}>
-                  {output && output[0].name}
+                  {output && output.name}
                 </Text>
               </View>
               <View style={styles.row}>
                 <Text style={styles.italicText}>
-                  {`${getFileSize(output ? output[0].file.size : 0)} - `}
+                  {`${fileSize.size} ${fileSize.unit}`}
                 </Text>
                 <Text
-                  style={[styles.italicText, { color: colors.apple.color }]}
+                  style={[
+                    styles.italicText,
+                    {
+                      color: success
+                        ? colors.apple.color
+                        : colors.venetianRed.color,
+                    },
+                  ]}
                 >
-                  {success ? 'Uploaded' : 'Upload Error'}
+                  {status}
                 </Text>
               </View>
             </View>
@@ -128,6 +156,13 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
               />
             )}
           </View>
+          {loading && (
+            <ProgressBar
+              progress={percentCompleted}
+              style={{ backgroundColor: colors.lightMossGreen.opacity50 }}
+              color={colors.apple.color}
+            />
+          )}
         </View>
       )}
     </View>

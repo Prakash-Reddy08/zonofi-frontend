@@ -222,6 +222,8 @@ export const colors = {
   lavenderGray: { color: '#BDC2CE' },
   budGreen: { color: '#7FBB5C' },
   persianRed: { color: '#C93532' },
+  lightMossGreen: { color: '#B4DEA5', opacity50: '#B4DEA580' },
+  mediumCarmine: { color: '#BA4139', opacity50: '#BA413980' },
   colorVarient: {
     varientA: '#57ab5a',
     varientB: '#c69027',

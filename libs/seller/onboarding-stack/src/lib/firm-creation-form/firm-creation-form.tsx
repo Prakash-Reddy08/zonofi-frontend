@@ -2,6 +2,7 @@ import {
   getCustomerInvite,
   useAppSelector,
   useCreateWorkspaceMutation,
+  useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -38,13 +39,20 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
   const [data, setData] = useState({
     companyName: firmDetails?.companyName ?? '',
     address:
-      `${firmDetails?.physicalAddress.Address1}, ${firmDetails?.physicalAddress.Address2}` ??
-      '',
+      !_.isEmpty(firmDetails?.physicalAddress.address1) &&
+      !_.isEmpty(firmDetails?.physicalAddress.address2)
+        ? `${firmDetails?.physicalAddress.address1}, ${firmDetails?.physicalAddress.address2}`
+        : !_.isEmpty(firmDetails?.physicalAddress.address1)
+        ? firmDetails?.physicalAddress.address1
+        : !_.isEmpty(firmDetails?.physicalAddress.address2)
+        ? firmDetails?.physicalAddress.address2
+        : '',
     state: '',
     country: 'India',
     postalCode: firmDetails?.postalCode ?? '',
     city: firmDetails?.cityName ?? '',
   });
+
   const [post, response] = useCreateWorkspaceMutation();
   const onSubmit = () => {
     setEditable && setEditable(false);
@@ -66,11 +74,19 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
     });
   };
 
+  const [fetchWorkspace, workspaces] = useLazyGetWorkspaceQuery();
+
   useEffect(() => {
     if (response.isSuccess && response.data) {
-      navigate();
+      fetchWorkspace();
     }
   }, [response]);
+
+  useEffect(() => {
+    if (workspaces.isSuccess) {
+      navigate();
+    }
+  }, [workspaces]);
 
   return (
     <View>
@@ -207,7 +223,11 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
           <InputField
             label={Strings.EXPIRY_DATE}
             editable={false}
-            initialValue={moment(firmDetails?.dlExpiry).format('DD/MM/YY')}
+            initialValue={
+              firmDetails?.dlExpiry
+                ? moment(firmDetails?.dlExpiry).format('DD/MM/YY')
+                : ''
+            }
           />
         </View>
       </View>

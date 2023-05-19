@@ -1,4 +1,10 @@
 import { Z_SVGS } from '@zonofi/seller-design-system';
+import {
+  getCustomerInvite,
+  useAppSelector,
+  dispatch,
+  authenticate,
+} from '@zonofi/seller-rtk-store';
 import { Button, colors, fontConfig, Strings } from '@zonofi/shared';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -11,6 +17,7 @@ import {
 export interface WorkspaceSuccessInfoProps {}
 
 export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = () => {
+  const companyName = useAppSelector(getCustomerInvite)?.seller.name;
   return (
     <View style={styles.container}>
       <View style={{ alignItems: 'center', justifyContent: 'space-between' }}>
@@ -18,59 +25,22 @@ export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = () => {
           src={Z_SVGS.SuccessTick}
           style={{ height: 120, width: 120, paddingBottom: hp(3) }}
         />
-        <Text
-          style={{
-            ...fontConfig.default.segoeBold,
-            fontSize: 22,
-            lineHeight: 25,
-            color: colors.eerieBlack.teritiary,
-            textAlign: 'center',
-          }}
-        >
-          Congratulations!
-        </Text>
+        <Text style={styles.bold22}>{Strings.CONGRATULATIONS}</Text>
         <View style={{ paddingVertical: hp(1) }}>
-          <Text
-            style={{
-              ...fontConfig.default.segoeRegular,
-              fontSize: 16,
-              lineHeight: 19,
-              color: colors.eerieBlack.teritiary,
-              textAlign: 'center',
-            }}
-          >
-            You are successfully connected with
+          <Text style={styles.regular16}>
+            {Strings.YOU_ARE_SUCCESSFULLY_CONNECTED}
           </Text>
-          <Text
-            style={{
-              ...fontConfig.default.segoeBold,
-              fontSize: 16,
-              lineHeight: 19,
-              color: colors.eerieBlack.teritiary,
-              textAlign: 'center',
-            }}
-          >
-            AstraZeneca
-          </Text>
+          <Text style={styles.bold16}>{companyName}</Text>
         </View>
-        <Text
-          style={{
-            ...fontConfig.default.segoeRegular,
-            fontSize: 14,
-            lineHeight: 17,
-            color: colors.eerieBlack.teritiary,
-            textAlign: 'center',
-          }}
-        >
-          Seamless commerce journey is now at your fingertips. Enjoy the
-          convenience of hassle-free transactions
+        <Text style={styles.regular14}>
+          {Strings.SEAMLESS_COMMERCE_JOURNEY}
         </Text>
       </View>
       <Button
         variant="gradient"
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
-        text="Go to Home"
-        // outerStyle={{ paddingVertical: hp(2) }}
+        text={Strings.GO_TO_HOME}
+        onPress={() => dispatch(authenticate())}
       />
     </View>
   );
@@ -87,10 +57,32 @@ const styles = StyleSheet.create({
     justifyContent: 'space-evenly',
     paddingHorizontal: wp(10),
   },
-  boldText: {
-    color: colors.white.color,
-    ...fontConfig.default.semiBold,
-    fontSize: 30,
+  bold22: {
+    ...fontConfig.default.segoeBold,
+    fontSize: 22,
+    lineHeight: 25,
+    color: colors.eerieBlack.teritiary,
+    textAlign: 'center',
+  },
+  regular16: {
+    ...fontConfig.default.segoeRegular,
+    fontSize: 16,
+    lineHeight: 19,
+    color: colors.eerieBlack.teritiary,
+    textAlign: 'center',
+  },
+  bold16: {
+    ...fontConfig.default.segoeBold,
+    fontSize: 16,
+    lineHeight: 19,
+    color: colors.eerieBlack.teritiary,
+    textAlign: 'center',
+  },
+  regular14: {
+    ...fontConfig.default.segoeRegular,
+    fontSize: 14,
+    lineHeight: 17,
+    color: colors.eerieBlack.teritiary,
     textAlign: 'center',
   },
 });

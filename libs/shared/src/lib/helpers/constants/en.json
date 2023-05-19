@@ -667,5 +667,18 @@
   "EXPIRY_DATE": "Expiry Date",
   "FIRM_DETAILS_EDIT_NOTE": "Please Note: Any changes made by you will only be used by Pharmarack Internal Team and does not edit the Company Master Records.",
   "UPLOAD": "Upload",
-  "UPLOAD_FORMAT_LIMIT": "xls, xlsx, csv, txt, xlsb & pdf file of maximum 5 mb size is supported."
+  "UPLOAD_FORMAT_LIMIT": "xls, xlsx, csv, txt, xlsb & pdf file of maximum 5 mb size is supported.",
+  "ERP_NAME": "ERP Name",
+  "ERP_VERSION": "ERP Version",
+  "VERIFY_MOBILE_SEAMLESS_LOGIN": "To ensure a seamless login experience and keep you in the loop for important notifications, kindly verify your mobile number.",
+  "SAMPLE_ORDER_FILE": "Sample Order File",
+  "SAMPLE_PRODUCT_MAPPING_FILE": "Sample Product Mapping File",
+  "SAMPLE_RETURN_ORDER_FILE": "Sample Return Order File",
+  "SAMPLE_STOCK_INVENTORY_FILE": "Sample Stock Inventory File",
+  "FILE_SIZE_EXCEEDED_ERROR": "Upload Error - File size exceeded",
+  "UPLOADED": "Uploaded",
+  "UPLOAD_ERROR": "Upload Error",
+  "CONGRATULATIONS": "Congratulations!",
+  "YOU_ARE_SUCCESSFULLY_CONNECTED": "You are successfully connected with",
+  "SEAMLESS_COMMERCE_JOURNEY": "Seamless commerce journey is now at your fingertips. Enjoy the convenience of hassle-free transactions"
 }

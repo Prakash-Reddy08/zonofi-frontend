@@ -1,13 +1,15 @@
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import React from 'react';
 import {
+  AddMobileScreen,
   FirmDetailsScreen,
   InviteLoadingScreen,
   LoginScreen,
   OtpScreen,
+  WorkspaceSuccessScreen,
 } from '../../screens';
+import { createStackNavigator } from '@react-navigation/stack';
 
-const Stack = createNativeStackNavigator();
+const Stack = createStackNavigator();
 
 export const OnboardingNavigator: React.FC = () => {
   return (
@@ -16,7 +18,6 @@ export const OnboardingNavigator: React.FC = () => {
         name="invite"
         component={InviteLoadingScreen}
         options={{ headerShown: false }}
-        // initialParams={{ inviteId: '4fde928a-4eeb-4d0d-b79b-5c1590f7fabd' }}
       />
       <Stack.Screen
         name="login"
@@ -29,8 +30,18 @@ export const OnboardingNavigator: React.FC = () => {
         options={{ headerShown: false }}
       />
       <Stack.Screen
+        name="addMobile"
+        component={AddMobileScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
         name="firmDetails"
         component={FirmDetailsScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="workspaceSuccess"
+        component={WorkspaceSuccessScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

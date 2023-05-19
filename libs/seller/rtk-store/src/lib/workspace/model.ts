@@ -153,3 +153,12 @@ export interface WorkspacePostRequest {
   companyEmail?: string;
   principal?: string[];
 }
+
+export interface UploadWorkspaceDocumentRequest {
+  workspaceId: string;
+  documentType: string;
+  entityId: string;
+  mimeType: string;
+  subType: string;
+  sequenceNo: string;
+}

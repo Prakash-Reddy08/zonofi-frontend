@@ -4,6 +4,8 @@ import {
   CreateUserResponse,
   InviteViaEmailResponse,
   InviteViaEmailRequest,
+  ERPResponse,
+  ERPRequest,
 } from './model';
 
 export const onboardingApi = Api.injectEndpoints({
@@ -38,6 +40,16 @@ export const onboardingApi = Api.injectEndpoints({
         return { url: `/gst/${arg}`, method: 'GET' };
       },
     }),
+    addErpDetails: builder.mutation<ERPResponse, ERPRequest>({
+      query(arg) {
+        const { workspaceId, ...body } = arg;
+        return {
+          url: `erp-details/${workspaceId}`,
+          method: 'POST',
+          body: body,
+        };
+      },
+    }),
   }),
 });
 
@@ -45,4 +57,5 @@ export const {
   useCreateUserMutation,
   useInviteViaEmailMutation,
   useLazyGetGSTDetailsQuery,
+  useAddErpDetailsMutation,
 } = onboardingApi;

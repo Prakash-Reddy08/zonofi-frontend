@@ -11,9 +11,13 @@ import ErpDetailsForm from '../erp-details-form/erp-details-form';
 import FirmLocationMap from '../firm-location-map/firm-location-map';
 
 /* eslint-disable-next-line */
-export interface FirmCreationStepsProps {}
+export interface FirmCreationStepsProps {
+  navigateToSuccess: () => void;
+}
 
-export const FirmCreationSteps: React.FC<FirmCreationStepsProps> = () => {
+export const FirmCreationSteps: React.FC<FirmCreationStepsProps> = ({
+  navigateToSuccess,
+}) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [editable, setEditable] = useState(false);
 
@@ -33,7 +37,7 @@ export const FirmCreationSteps: React.FC<FirmCreationStepsProps> = () => {
       case 1:
         return <ErpDetailsForm navigate={onNext} />;
       case 2:
-        return <FirmLocationMap />;
+        return <FirmLocationMap navigate={navigateToSuccess} />;
       default:
         return null;
     }
@@ -46,7 +50,7 @@ export const FirmCreationSteps: React.FC<FirmCreationStepsProps> = () => {
           firmDetailsEdit={editable}
           currentStep={currentStep}
           onBack={onBack}
-          onNext={onNext}
+          onNext={currentStep === 2 ? navigateToSuccess : onNext}
         />
       </View>
       <ScrollView style={styles.scrollContainer}>

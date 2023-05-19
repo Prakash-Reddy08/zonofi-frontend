@@ -59,7 +59,7 @@ export interface InviteDetails {
   businessPAN: string;
   distributorCode: string;
   postalCode: string;
-  physicalAddress: InvitePhysicalAddress;
+  physicalAddress: PhysicalAddress;
   token: string;
   cityId: string;
   districtId: string;
@@ -71,7 +71,7 @@ export interface InviteDetails {
   stateId: null;
 }
 
-export interface InvitePhysicalAddress {
+interface PhysicalAddress {
   address1: string;
   address2: string;
 }
@@ -115,7 +115,7 @@ export interface CustomerInviteResponse {
   state: any;
   seller: InviteSeller;
   buyer: InviteBuyer;
-  inviteDetails: CustomerInviteDetails;
+  inviteDetails?: CustomerInviteDetails;
 }
 
 export interface InviteSeller {
@@ -145,11 +145,6 @@ export interface CustomerInviteDetails {
   postalCode: string;
   dlNumber: string;
   dlExpiry: string;
-}
-
-interface PhysicalAddress {
-  Address1: string;
-  Address2: string;
 }
 
 export interface PrincipalInviteObject {

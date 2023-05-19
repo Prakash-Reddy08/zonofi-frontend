@@ -1,30 +1,55 @@
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
+  getUser,
+  useAppSelector,
+  useUserSendOtpMutation,
+} from '@zonofi/seller-rtk-store';
+import {
   Button,
   InputField,
-  InputKeyboardType,
+  Strings,
   colors,
   fontConfig,
   mobileNumberValidate,
   valueRequired,
 } from '@zonofi/shared';
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import Icon from 'react-native-easy-icon';
-import { TextInput } from 'react-native-paper';
+import React, { useEffect, useState } from 'react';
+import { View, Text, StyleSheet } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
-export interface AddMobileFormProps {}
+export interface AddMobileFormProps {
+  email: string;
+  navigateToOtpScreen: (value: string, isMobile?: boolean) => void;
+}
 
 const MASK_PATTERN = '9999999999';
 
-export const AddMobileForm: React.FC<AddMobileFormProps> = () => {
+export const AddMobileForm: React.FC<AddMobileFormProps> = ({
+  email,
+  navigateToOtpScreen,
+}) => {
   const [mobileNumber, setMobileNumber] = useState('');
   const [isValid, setIsValid] = useState(false);
+  const [post, response] = useUserSendOtpMutation();
+  const userId = useAppSelector(getUser).id;
+
+  const onSubmit = () => {
+    post({
+      authChannel: 'mobile',
+      mobile: `091${mobileNumber}`,
+      userId: userId,
+    });
+  };
+
+  useEffect(() => {
+    if (response.isSuccess && response.data) {
+      navigateToOtpScreen(mobileNumber, true);
+    }
+  }, [response]);
 
   return (
     <View style={styles.outerContainer}>
@@ -34,16 +59,15 @@ export const AddMobileForm: React.FC<AddMobileFormProps> = () => {
         </View>
         <View style={styles.center}>
           <Text style={styles.regular16}>
-            To ensure a seamless login experience and keep you in the loop for
-            important notifications, kindly verify your mobile number.
+            {Strings.VERIFY_MOBILE_SEAMLESS_LOGIN}
           </Text>
         </View>
         <View style={[styles.center, { paddingVertical: hp(1) }]}>
-          <Text style={styles.bold14}>{`Email`}</Text>
-          <Text style={styles.regular24}>{`padmasri.estate@gmail.com`}</Text>
+          <Text style={styles.bold14}>{Strings.EMAIL}</Text>
+          <Text style={styles.regular24}>{email}</Text>
           <InputField
-            label={'Mobile Number'}
-            prefix={'+91'}
+            label={Strings.MOBILE_NUMBER}
+            prefix={Strings.MOBILE_PREFIX}
             initialValue={mobileNumber}
             validationRules={[valueRequired, mobileNumberValidate]}
             mask={{
@@ -53,20 +77,25 @@ export const AddMobileForm: React.FC<AddMobileFormProps> = () => {
             onChangeText={(value) => {
               setMobileNumber(value);
             }}
-            onValidate={(isValid) => {
-              setIsValid(isValid);
-            }}
+            onValidate={(isValid) => setIsValid(isValid)}
           />
-          <Text style={styles.regular12}>
-            {`A 4 digit OTP will be sent to your phone`}
-          </Text>
+          <Text style={styles.regular12}>{Strings.OTP_STATEMENT}</Text>
         </View>
       </View>
       <Button
-        variant="gradient"
+        disabled={!isValid}
+        variant={isValid ? 'gradient' : 'plain'}
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
-        text="Generate OTP"
-        outerStyle={{ paddingVertical: hp(2) }}
+        plainColor={colors.chineseWhite.primary}
+        text={Strings.GENERATE_OTP}
+        outerStyle={styles.buttonContainer}
+        textStyle={[
+          styles.buttonText,
+          {
+            color: isValid ? colors.white.color : colors.gray.primary,
+          },
+        ]}
+        onPress={onSubmit}
       />
     </View>
   );
@@ -120,6 +149,12 @@ const styles = StyleSheet.create({
     lineHeight: 21,
     textAlign: 'center',
   },
+  buttonText: {
+    ...fontConfig.default.segoeBold,
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  buttonContainer: { paddingVertical: hp(2), marginHorizontal: wp(5) },
 });
 
 export default AddMobileForm;

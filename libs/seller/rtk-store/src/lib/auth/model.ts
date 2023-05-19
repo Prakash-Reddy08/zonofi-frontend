@@ -81,3 +81,16 @@ export interface FCMTokenResponse {
 export interface loginOnBehalfRequest {
   mobile: string;
 }
+
+export interface UserSendOtpRequest {
+  authChannel: string;
+  mobile: string;
+  userId: string;
+  loginType?: string;
+}
+
+export interface UserSendOtpResponse {
+  message: string;
+  status: string;
+  otp: string;
+}

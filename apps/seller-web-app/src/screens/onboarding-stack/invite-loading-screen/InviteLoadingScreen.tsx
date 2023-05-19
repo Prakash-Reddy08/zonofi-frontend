@@ -2,25 +2,35 @@ import { PatternedBackdrop } from '@zonofi/seller-design-system';
 import { colors } from '@zonofi/shared';
 import React, { useEffect } from 'react';
 import { ActivityIndicator } from 'react-native-paper';
-import { OnboardingStackNavProps } from '../../../navigator';
-import { useLazyGetCustomerInviteDetailsQuery } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  updateIsInvite,
+  useLazyGetCustomerInviteDetailsQuery,
+} from '@zonofi/seller-rtk-store';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import _ from 'lodash';
 
-export const InviteLoadingScreen: React.FC<
-  OnboardingStackNavProps<'invite'>
-> = ({ route, navigation }) => {
-  // 0811605a-b595-4df5-b925-9f4829c4b60e
+export const InviteLoadingScreen: React.FC = () => {
+  const navigation = useNavigation();
+  const route = useRoute() as any;
 
   const inviteId = route.params?.inviteId;
+
   const [fetch, response] = useLazyGetCustomerInviteDetailsQuery();
-  console.log(route, 'route');
+
   useEffect(() => {
-    if (inviteId) {
+    if (!_.isUndefined(inviteId)) {
       fetch({ inviteId: inviteId, includeInviteDetails: true });
+      dispatch(updateIsInvite(!_.isEmpty(inviteId)));
+    } else {
+      // @ts-ignore
+      navigation.navigate('login');
     }
   }, [inviteId]);
 
   useEffect(() => {
     if (response.isSuccess && response.data) {
+      // @ts-ignore
       navigation.navigate('login');
     }
   }, [response]);

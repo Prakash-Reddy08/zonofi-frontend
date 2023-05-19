@@ -354,8 +354,12 @@ const linking = {
       AuthStack: {
         // path: '',
         screens: {
-          invite: { path: 'invite/:inviteId' },
-          Login: { path: '/login' },
+          invite: 'invite/:inviteId',
+          login: 'login',
+          otp: 'otp',
+          firmDetails: 'firmDetails',
+          addMobile: 'addMobile',
+          workspaceSuccess: 'workspaceSuccess',
           TermsAndConditions: { path: '/termsAndConditions' },
         },
       },
@@ -903,12 +907,12 @@ function Routes() {
                   name="AuthStack"
                   component={OnboardingNavigator}
                 />
-                {isOnBoarding && (
+                {/* {isOnBoarding && (
                   <Stack.Screen
                     name="OnBoarding"
                     component={CreateOnBoardingStackNavigator}
                   />
-                )}
+                )} */}
               </>
             ) : !(workSpacesPresentInStore && !isSuccess) ? (
               <>

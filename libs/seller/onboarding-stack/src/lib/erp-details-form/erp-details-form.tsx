@@ -1,6 +1,20 @@
-import { Button, InputField, UploadOption, colors } from '@zonofi/shared';
-import React from 'react';
-import { View } from 'react-native';
+import {
+  getWorkspaceId,
+  useAddErpDetailsMutation,
+  useAppSelector,
+  useUploadWorkspaceDocumentsMutation,
+} from '@zonofi/seller-rtk-store';
+import {
+  Button,
+  InputField,
+  Strings,
+  UploadOption,
+  colors,
+  fontConfig,
+} from '@zonofi/shared';
+import _ from 'lodash';
+import React, { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -11,66 +25,150 @@ export interface ErpDetailsFormProps {
   navigate: () => void;
 }
 
+enum DocumentSubType {
+  SAMPLE_ORDER = 'sample_order',
+  SAMPLE_RETURN_ORDER = 'sample_return_order',
+  SAMPLE_PRODUCT_MAPPING = 'sample_product_mapping',
+  SAMPLE_STOCK_INVENTORY = 'sample_stock_inventory',
+}
+
 export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({ navigate }) => {
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [post, response] = useAddErpDetailsMutation();
+  const [upload] = useUploadWorkspaceDocumentsMutation();
+
+  const [data, setData] = useState<{
+    erpName: string;
+    erpVersion: string;
+  }>({
+    erpName: '',
+    erpVersion: '',
+  });
+
+  const onSubmit = () => {
+    post({ workspaceId: workspaceId, ...data });
+  };
+
+  useEffect(() => {
+    if (response.isSuccess && response.data) {
+      navigate();
+    }
+  }, [response]);
+
+  const onUpload = async (
+    type: DocumentSubType,
+    entityId: string,
+    mimeType: string
+  ) => {
+    const response = await upload({
+      workspaceId: workspaceId,
+      documentType: 'customer',
+      entityId: entityId,
+      mimeType: mimeType,
+      subType: type,
+      sequenceNo: '1',
+    }).unwrap();
+    return response.presignedUrl;
+  };
+
   return (
-    <View
-      style={{
-        marginHorizontal: wp(10),
-      }}
-    >
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-        }}
-      >
-        <View style={{ paddingRight: wp(1) }}>
+    <View style={styles.container}>
+      <View style={styles.row}>
+        <View style={styles.left}>
           <InputField
-            label="ERP Name"
-            validationRules={[]}
-            initialValue="Marg"
+            label={Strings.ERP_NAME}
+            initialValue={data.erpName}
+            onValidate={(isValid, text) => {
+              if (isValid) {
+                setData({ ...data, erpName: text });
+              }
+            }}
           />
           <UploadOption
-            label={'Sample Order File'}
-            onUpload={function (): void {}}
-            presignedUrl={''}
+            label={Strings.SAMPLE_ORDER_FILE}
+            getPresignedUrl={(mimeType: string) =>
+              onUpload(
+                DocumentSubType.SAMPLE_ORDER,
+                `${DocumentSubType.SAMPLE_ORDER}-${workspaceId}`,
+                mimeType
+              )
+            }
           />
           <UploadOption
-            label={'Sample Product Mapping File'}
-            onUpload={function (): void {}}
-            presignedUrl={''}
+            label={Strings.SAMPLE_PRODUCT_MAPPING_FILE}
+            getPresignedUrl={(mimeType: string) =>
+              onUpload(
+                DocumentSubType.SAMPLE_PRODUCT_MAPPING,
+                `${DocumentSubType.SAMPLE_PRODUCT_MAPPING}-${workspaceId}`,
+                mimeType
+              )
+            }
           />
         </View>
-        <View style={{ paddingLeft: wp(1) }}>
+        <View style={styles.right}>
           <InputField
-            label="ERP Version"
-            validationRules={[]}
-            initialValue="Marg v.12000.89"
+            label={Strings.ERP_VERSION}
+            initialValue={data.erpVersion}
+            onValidate={(isValid, text) => {
+              if (isValid) {
+                setData({ ...data, erpVersion: text });
+              }
+            }}
           />
           <UploadOption
-            label={'Sample Return Order File'}
-            onUpload={function (): void {}}
-            presignedUrl={''}
+            label={Strings.SAMPLE_RETURN_ORDER_FILE}
+            getPresignedUrl={(mimeType: string) =>
+              onUpload(
+                DocumentSubType.SAMPLE_RETURN_ORDER,
+                `${DocumentSubType.SAMPLE_RETURN_ORDER}-${workspaceId}`,
+                mimeType
+              )
+            }
           />
           <UploadOption
-            label={'Sample Stock Inventory File'}
-            onUpload={function (): void {}}
-            presignedUrl={''}
+            label={Strings.SAMPLE_STOCK_INVENTORY_FILE}
+            getPresignedUrl={(mimeType: string) =>
+              onUpload(
+                DocumentSubType.SAMPLE_STOCK_INVENTORY,
+                `${DocumentSubType.SAMPLE_STOCK_INVENTORY}-${workspaceId}`,
+                mimeType
+              )
+            }
           />
         </View>
       </View>
       <Button
-        variant="gradient"
+        variant={'gradient'}
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
         text="Save & Continue"
-        outerStyle={{
-          paddingVertical: hp(2),
-          marginHorizontal: wp(12),
-        }}
-        onPress={navigate}
+        outerStyle={styles.button}
+        onPress={onSubmit}
+        textStyle={styles.buttonText}
       />
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    marginHorizontal: wp(10),
+  },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  left: { paddingRight: wp(1) },
+  right: { paddingLeft: wp(1) },
+  button: {
+    paddingVertical: hp(2),
+    marginHorizontal: wp(12),
+  },
+  buttonText: {
+    ...fontConfig.default.segoeBold,
+    fontSize: 16,
+    textAlign: 'center',
+    color: colors.white.color,
+  },
+});
 
 export default ErpDetailsForm;
