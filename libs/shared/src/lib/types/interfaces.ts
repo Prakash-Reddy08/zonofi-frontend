@@ -160,6 +160,7 @@ export interface Theme {
     divider: {
       primary: string;
     };
+    underline: string;
   };
   datepicker: {
     background: string;
@@ -240,6 +241,9 @@ export interface Theme {
   };
   gradientFilter: object;
   enableEdit: boolean;
+  opacity: {
+    primary: string;
+  };
   // background: {
   //   primary: string;
   //   secondary: string;

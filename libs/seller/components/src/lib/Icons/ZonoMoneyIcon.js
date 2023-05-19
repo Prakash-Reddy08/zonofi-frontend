@@ -1,7 +1,11 @@
 import * as React from 'react';
 import Svg, { Path } from 'react-native-svg';
 
-function ZonoMoneyIcon({ color = '#FFFFFF', width = 20.403, height = 19.874 }) {
+function ZonoMoneyIcon({
+  color = '#FFFFFFCC',
+  width = 20.403,
+  height = 19.874,
+}) {
   return (
     <Svg
       xmlns="http://www.w3.org/2000/svg"

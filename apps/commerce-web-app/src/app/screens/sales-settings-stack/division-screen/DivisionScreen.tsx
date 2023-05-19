@@ -34,7 +34,7 @@ export const DivisionScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   useEffect(() => {
-    fetch({ workspaceId: workspaceId });
+    fetch({ workspaceId: workspaceId, pageSize: pageDetails, pageNo: pageNo });
   }, [workspaceId]);
   useEffect(() => {
     search({ workspaceId: workspaceId, searchKey: searchTerm });
@@ -71,9 +71,9 @@ export const DivisionScreen: React.FC = () => {
           includeFilter={true}
           includePagination={true}
           includeSearch={true}
-          startRecord={0}
-          endRecord={0}
-          totalRecords={0}
+          startRecord={response.data?.startRecord ?? 0}
+          endRecord={response?.data?.endRecord ?? 0}
+          totalRecords={response?.data?.totalRecords ?? 0}
           setPageNo={setPageNo}
           pageNo={pageNo}
           lastPage={1}

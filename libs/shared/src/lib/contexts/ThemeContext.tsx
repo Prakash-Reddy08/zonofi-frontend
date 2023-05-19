@@ -27,7 +27,7 @@ const appTheme: AppTheme = {
       divider: colors.metallicSilver.color,
     },
     sideBar: {
-      background: colors.mediumAquamarine.color,
+      background: colors.QueenBlue.color,
       foreground: colors.black.color,
     },
     feed: {
@@ -53,6 +53,7 @@ const appTheme: AppTheme = {
       divider: {
         primary: colors.onyx.primary,
       },
+      underline: colors.mariGold.primary,
     },
     datepicker: {
       text: colors.manatee.color,
@@ -131,6 +132,9 @@ const appTheme: AppTheme = {
     gradientFilter: colors.blueGreenLinearGradient,
     button: {
       primary: colors.onyx.color,
+    },
+    opacity: {
+      primary: colors.zonoWhite.opacity80,
     },
     enableEdit: true,
     fontConfig: {
@@ -226,6 +230,7 @@ const appTheme: AppTheme = {
       divider: {
         primary: colors.onyx.primary,
       },
+      underline: colors.mariGold.primary,
     },
     datepicker: {
       background: colors.cultured.primary,
@@ -303,6 +308,9 @@ const appTheme: AppTheme = {
     gradientButton: colors.darkBlueLinearGradient,
     button: {
       primary: colors.gainsBoro.primary,
+    },
+    opacity: {
+      primary: colors.zonoWhite.opacity80,
     },
     gradientFilter: colors.darkBlueLinearGradient,
     enableEdit: false,

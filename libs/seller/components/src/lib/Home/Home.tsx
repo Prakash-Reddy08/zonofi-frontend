@@ -53,10 +53,11 @@ import { Colors } from './colors';
 
 const Home = () => {
   const currentTheme = useContext(ThemeContext);
-  const { theme, toggleTheme } = currentTheme;
+  const { theme } = currentTheme;
   const [fetchWorkspace] = useLazyGetWorkspaceQuery();
   const [fetchTeamInvites, teamInvitesResponse] = useLazyGetTeamInviteQuery();
-  const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] = useLazyGetPrincipalInviteQuery();
+  const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] =
+    useLazyGetPrincipalInviteQuery();
 
   const events = useAppSelector(getEvents);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
@@ -64,7 +65,9 @@ const Home = () => {
   const workspace = useAppSelector(getWorkspace);
   const [fetch, response] = useLazyGetLatestOrderQuery();
   const [fetchActiveOrder] = useLazyGetActiveOrderQuery();
-  const [pendingInvites, setPendingInvites] = useState<TeamInvite[] | PrincipalInvite[]>([]);
+  const [pendingInvites, setPendingInvites] = useState<
+    TeamInvite[] | PrincipalInvite[]
+  >([]);
 
   function isPrincipalInvite(
     value: TeamInvite | PrincipalInvite
@@ -87,18 +90,19 @@ const Home = () => {
       );
       setPendingInvites(teamInvite);
     }
-  }, [teamInvitesResponse])
-
-
+  }, [teamInvitesResponse]);
 
   useEffect(() => {
-    if (fetchPrincipalInvitesResponse?.isSuccess && fetchPrincipalInvitesResponse?.data) {
+    if (
+      fetchPrincipalInvitesResponse?.isSuccess &&
+      fetchPrincipalInvitesResponse?.data
+    ) {
       const teamInvite = fetchPrincipalInvitesResponse?.data?.filter((i) =>
         ['P', 'N', 'pending'].includes(i.status)
       );
       setPendingInvites(teamInvite);
     }
-  }, [fetchPrincipalInvitesResponse])
+  }, [fetchPrincipalInvitesResponse]);
 
   const workspaceObject = {};
   linkedWorkSpaces?.map((el) => {
@@ -113,7 +117,7 @@ const Home = () => {
     if (selectedLinkedWorkSpace?.principalWorkspaceId) {
       loadOrders();
     }
-    fetchPrincipalInvites()
+    fetchPrincipalInvites();
   }, []);
 
   React.useEffect(() => {
@@ -141,7 +145,9 @@ const Home = () => {
 
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedInviteId, setSelectedInviteId] = useState('');
-  const [selectedInviteType, setSelectedInviteType] = useState<'PrincipalInvite' | 'TeamInvite'>('PrincipalInvite');
+  const [selectedInviteType, setSelectedInviteType] = useState<
+    'PrincipalInvite' | 'TeamInvite'
+  >('PrincipalInvite');
 
   useEffect(() => {
     const height = window.innerHeight;
@@ -154,10 +160,10 @@ const Home = () => {
   const date = userPreferencesData?.selectedDateFilters
     ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
     : {
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: 'Today',
-    };
+        endDate: moment().format('DD/MM/YYYY'),
+        startDate: moment().format('DD/MM/YYYY'),
+        type: 'Today',
+      };
 
   const updateHomeFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
@@ -210,7 +216,7 @@ const Home = () => {
           customerName={workspace?.spaceName}
         />
 
-        <View style={styles.linearGradient}>
+        {/* <View style={styles.linearGradient}>
           <Button
             uppercase={false}
             style={[{ backgroundColor: 'grey' }]}
@@ -220,10 +226,17 @@ const Home = () => {
               Swap Theme
             </Text>
           </Button>
-        </View>
-
+        </View> */}
+        {/* <div
+          style={{
+            display: 'flex',
+            flexDirection: 'row',
+            width: '100%',
+            height: !_.isEmpty(linkedWorkSpaces) ? '93%' : '100%',
+            position: 'relative',
+          }}
+        > */}
         <View style={styles.scrollContainer}>
-
           <ScrollView
             style={[
               styles.flexColumn,
@@ -249,10 +262,12 @@ const Home = () => {
                           setSelectedInviteId(x.id);
                           setModalVisible(visible);
                           setModalVisible(visible);
-                          setSelectedInviteType(isPrincipalInvite(x) ? 'PrincipalInvite' : 'TeamInvite')
-
+                          setSelectedInviteType(
+                            isPrincipalInvite(x)
+                              ? 'PrincipalInvite'
+                              : 'TeamInvite'
+                          );
                         }}
-
                       />
                     );
                   })}
@@ -426,8 +441,6 @@ const Home = () => {
   );
 };
 
-
-
 const styles = EStyleSheet.create({
   container: {
     display: 'flex',
@@ -436,8 +449,8 @@ const styles = EStyleSheet.create({
       window.innerHeight <= 700
         ? '96.5%'
         : window.innerHeight <= 900
-          ? '98%'
-          : '99.5%',
+        ? '98%'
+        : '99.5%',
   },
   flexRow: {
     display: 'flex',

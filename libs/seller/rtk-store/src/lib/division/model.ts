@@ -2,6 +2,9 @@ export interface DivisionResponse {
   divisions: Division[];
   status: string;
   statusCode: number;
+  startRecord?: number;
+  endRecord?: number;
+  totalRecords?: number;
 }
 
 export interface Division {

@@ -368,4 +368,7 @@ export const colors = {
   boysenBerry: {
     color: '#7B376E',
   },
+  QueenBlue: {
+    color: '#3e71a0',
+  },
 };
