@@ -5,8 +5,8 @@ import { BackButton } from '../back-button/back-button';
 import { Header } from '../header/header';
 import { colors } from '../colors/colors';
 import _ from 'lodash';
-import { isWeb } from '@zonofi/zono-money-helpers';
 import { StyleProp, ViewStyle } from 'react-native';
+import { isWeb } from '../helpers';
 
 /* eslint-disable-next-line */
 export interface LinearBackgroundWrapperProps {

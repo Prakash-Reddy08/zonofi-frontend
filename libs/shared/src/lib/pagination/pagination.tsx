@@ -1,9 +1,4 @@
-import {
-  colors,
-  DropDownOptions,
-  fontConfig,
-  ThemeContext,
-} from '@zonofi/shared';
+
 import React, { useContext, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -11,8 +6,10 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import SelectDropDown from '../select-drop-down/select-drop-down';
-import { PaginationDropDown } from '@zonofi/commerce-design-system';
+import { ThemeContext } from '../contexts/ThemeContext';
+import { colors } from '../colors/colors';
+import PaginationDropDown from '../pagination-drop-down/pagination-drop-down';
+
 /* eslint-disable-next-line */
 export interface PaginationProps {
   startRecord: number;
@@ -69,7 +66,7 @@ export const Pagination: React.FC<PaginationProps> = ({
   ];
   const [value, setValue] = useState(perPage[2]);
   const onSelectPage = (id: string) => {
-    let value = perPage.find((x) => x?.id === id);
+    const value = perPage.find((x) => x?.id === id);
     console.log(value, 'onSelect');
     setPageSize && setPageSize(Number(id));
     value && setValue(value);
@@ -81,10 +78,10 @@ export const Pagination: React.FC<PaginationProps> = ({
       style={
         enable
           ? [
-              styles.container,
-              styles.enable,
-              { backgroundColor: theme.dropDown.background },
-            ]
+            styles.container,
+            styles.enable,
+            { backgroundColor: theme.dropDown.background },
+          ]
           : [styles.container]
       }
     >

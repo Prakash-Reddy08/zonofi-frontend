@@ -13,7 +13,7 @@ import { fontConfig } from '../fonts/fonts';
 // import { DatePickerModal, TimePickerModal } from 'react-native-paper-dates';
 import { Calendar, DateRangePicker, Range } from 'react-date-range';
 import { Button } from '../button/button';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext } from '../contexts/ThemeContext';
 
 export enum DateTimePickerVariants {
   SINGLE = 'single',

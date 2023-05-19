@@ -11,16 +11,13 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import {
-  CheckListItem,
-  colors,
-  DropDownOptions,
-  fontConfig,
-  ThemeContext,
-} from '@zonofi/shared';
-import { TextInput } from 'react-native-paper';
+
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
+import { DropDownOptions } from '../types';
+import { CheckListItem } from '../check-list-item/check-list-item';
+import { ThemeContext } from '../contexts/ThemeContext';
+import { colors } from '../colors/colors';
 /* eslint-disable-next-line */
 export interface PaginationDropDownProps {
   onSelect?: (value: string) => void;

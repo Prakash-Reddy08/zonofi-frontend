@@ -1,4 +1,3 @@
-import { ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -9,6 +8,7 @@ import {
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 import { onlyDigits } from '../helpers';
+import { ThemeContext } from '../contexts/ThemeContext';
 
 /* eslint-disable-next-line */
 export interface IncrementDecrementInputProps {

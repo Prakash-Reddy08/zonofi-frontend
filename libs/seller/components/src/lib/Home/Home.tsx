@@ -41,7 +41,6 @@ import {
 import InviteModal from './InviteModal';
 import PendingInvite from './PendingInvite';
 import { getFiscalDates } from './helpers';
-import OnHoverScrollContainer from '../CustomScrollDiv';
 import { ThemeContext } from '@zonofi/shared';
 import { Button } from 'react-native-paper';
 import {
@@ -222,20 +221,9 @@ const Home = () => {
             </Text>
           </Button>
         </View>
-        {/* <div
-          style={{
-            display: 'flex',
-            flexDirection: 'row',
-            width: '100%',
-            height: !_.isEmpty(linkedWorkSpaces) ? '93%' : '100%',
-            position: 'relative',
-          }}
-        > */}
+
         <View style={styles.scrollContainer}>
-          {/* <OnHoverScrollContainer
-            className={undefined}
-            style={{ rightPosition: '5px', height: '100%' }}
-          > */}
+
           <ScrollView
             style={[
               styles.flexColumn,

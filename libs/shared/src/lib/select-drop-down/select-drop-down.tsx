@@ -1,4 +1,3 @@
-import { ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
@@ -23,6 +22,7 @@ import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 import { hash, titleTruncate } from '../helpers';
 import { DropDownOptions } from '../types';
+import { ThemeContext } from '../contexts/ThemeContext';
 
 /* eslint-disable-next-line */
 export interface SelectDropDownProps {
