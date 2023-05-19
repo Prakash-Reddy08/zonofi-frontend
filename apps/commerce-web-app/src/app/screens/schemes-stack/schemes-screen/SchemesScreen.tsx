@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { SchemesDetailsDrawer } from '@zonofi/commerce-schemes-stack';
-import { SchemesList } from '@zonofi/commerce-masters-stack';
+import { SchemesList, SchemeDetailsDrawer } from '@zonofi/commerce-masters-stack';
 import {
   checkRouteType,
   colors,
@@ -142,34 +142,34 @@ export const SchemesScreen: React.FC = () => {
   useEffect(() => {
     editIcon
       ? productSearch({
-          workspaceId: sellerWorkspaceId,
-          params: {
-            pageNo: pageNo,
-            pageSize: pageDetails,
-          },
-          body: {
-            searchKey: searchTerm,
-            includeFacets: true,
-            includeDivisions: true,
-            includeCollections: true,
-            includeCFAs: true,
-          },
-        })
+        workspaceId: sellerWorkspaceId,
+        params: {
+          pageNo: pageNo,
+          pageSize: pageDetails,
+        },
+        body: {
+          searchKey: searchTerm,
+          includeFacets: true,
+          includeDivisions: true,
+          includeCollections: true,
+          includeCFAs: true,
+        },
+      })
       : productSearch({
-          workspaceId: sellerWorkspaceId,
-          params: {
-            pageNo: pageNo,
-            pageSize: pageDetails,
-            customerWorksapceId: pricipalWorkspaceDetails?.customerId,
-          },
-          body: {
-            searchKey: searchTerm,
-            includeFacets: true,
-            includeDivisions: true,
-            includeCollections: true,
-            includeCFAs: true,
-          },
-        });
+        workspaceId: sellerWorkspaceId,
+        params: {
+          pageNo: pageNo,
+          pageSize: pageDetails,
+          customerWorksapceId: pricipalWorkspaceDetails?.customerId,
+        },
+        body: {
+          searchKey: searchTerm,
+          includeFacets: true,
+          includeDivisions: true,
+          includeCollections: true,
+          includeCFAs: true,
+        },
+      });
   }, [searchTerm]);
 
   const checkSales = checkRouteType(pricipalWorkspaceDetails?.type) === 'sales';
@@ -226,16 +226,16 @@ export const SchemesScreen: React.FC = () => {
             data={productSearchResponse?.data?.products}
             searchText={searchTerm}
             setSearchText={setSearchTerm}
-            // left={
-            //   <View>
-            //     <Text>{productSearchResponse?.data?.products}</Text>
-            //   </View>
-            // }
-            // right={
-            //   <View>
-            //     <Text>View Details</Text>
-            //   </View>
-            // }
+          // left={
+          //   <View>
+          //     <Text>{productSearchResponse?.data?.products}</Text>
+          //   </View>
+          // }
+          // right={
+          //   <View>
+          //     <Text>View Details</Text>
+          //   </View>
+          // }
           />
         </View>
         <LinearGradientCard
@@ -290,10 +290,17 @@ export const SchemesScreen: React.FC = () => {
             overlayColor={colors.onyx.opacity20}
           />
         </LinearGradientCard>
-        <SchemesDetailsDrawer
+        {/* <SchemesDetailsDrawer
           open={open}
           onClose={onCloseDrawer}
           schemeId={selectedId}
+          enableIcon={true}
+        /> */}
+        <SchemeDetailsDrawer
+          open={true}
+          onClose={onCloseDrawer}
+          schemeId={selectedId}
+          enableIcon={true}
         />
       </LinearGradient>
     </>

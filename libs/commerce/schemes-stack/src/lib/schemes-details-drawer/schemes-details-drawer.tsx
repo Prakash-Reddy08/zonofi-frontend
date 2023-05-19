@@ -35,12 +35,16 @@ import {
 import { Divider } from 'react-native-paper';
 import DiscountPopUp from '../discount-pop-up/discount-pop-up';
 import SchemesDrawerHeader from '../schemes-drawer-header/schemes-drawer-header';
+import { DrawerTab, SVGS, TabNavigator } from '@zonofi/commerce-design-system';
+import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
 export interface SchemesDetailsDrawerProps {
   open: boolean;
-  onClose: () => void;
   schemeId: number;
+  onClose: () => void;
+  enableIcon: boolean;
+
 }
 const DATETIME_DISPLAY_FORMAT = 'MMM D[,] YYYY[,] hh:mm:ss A';
 const SCHEMES_LIST = [SchemeTypes.BUYXGETY, SchemeTypes.PRODUCTDISCOUNT];
@@ -59,8 +63,9 @@ const CUST_GRPS = [
 
 export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
   open,
-  onClose,
   schemeId,
+  onClose,
+  enableIcon,
 }) => {
   const [selection, setSelection] = useState<SchemeActionButtons>(
     SchemeActionButtons.CONDITIONS
@@ -152,6 +157,65 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
     );
   };
 
+
+  const tabs = [
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text="Details"
+          icon={
+            focus ? <img src={SVGS.DetailsGreen} /> : <img src={SVGS.Details} />
+          }
+        />
+      ),
+      tabView: (
+        <View style={{ marginTop: '2%' }}>
+          {/* <ProductDetails
+            productDetails={productDetails}
+            enableIcon={enableIcon}
+          /> */}
+          hello world
+        </View>
+      ),
+    },
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text="CFAs"
+          icon={
+            focus ? (
+              <Icon
+                name="users"
+                type="font-awesome5"
+                color={colors.mediumAquamarine.color}
+                size={24}
+              />
+            ) : (
+              <Icon
+                name="users"
+                type="font-awesome5"
+                color={theme.text.primary}
+                size={24}
+              />
+            )
+          }
+        />
+      ),
+      tabView: (
+        <View style={{ marginHorizontal: '3%' }}>
+          {/* <ProductCfaList
+            data={
+              productDetails && productDetails?.cfa ? productDetails?.cfa : []
+            }
+            isLoading={false}
+          /> */}
+        </View>
+      ),
+    },
+  ];
+
   return (
     <Modal visible={open} transparent animationType="fade">
       <Drawer
@@ -176,6 +240,8 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
           }}
         >
           <SchemesDrawerHeader closeDrawer={onClose} />
+          <TabNavigator TabList={tabs} />
+
           {response.isFetching ? (
             <LoadingSpinner size={'large'} />
           ) : (

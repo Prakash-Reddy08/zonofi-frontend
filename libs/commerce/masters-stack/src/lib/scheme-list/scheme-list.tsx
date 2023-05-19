@@ -718,7 +718,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                   >
                     {baseUOM}
                   </div>
-                </div>
+                </div>x
                 {focusedInputId === data?.id && (
                   <div
                     style={{
@@ -777,7 +777,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         data={schemes?.filter((x) => x?.promotionType !== null) ?? []}
         isCustomer={false}
         rowBorder={true}
-        navigation={() => {}}
+        navigation={onOpenDrawer}
         padding={4}
       />
     </View>

@@ -58,6 +58,35 @@ export interface Scheme {
   promotionCode: string | null;
 }
 
+export interface GetScheme {
+  startsAt: Date;
+  endsAt: Date;
+  couponCode: null;
+  perCustomerUsageLimit: null;
+  name: string;
+  enabled: boolean;
+  promotionType: null | string;
+  skusX: string[];
+  skusY: string[];
+  sku: string;
+  variantIdsX?: Array<number | null>;
+  variantIdsY?: Array<number | null>;
+  qtyX?: number;
+  qtyY?: number;
+  id: number;
+  minimumQty?: number;
+  discountPercentage?: number;
+  promotionCode: string | null;
+  packSize:number,
+  baseUom:string,
+  boxQty:number,
+  pts:string,
+  ptr:string ,
+  mrp:string,
+  upc:string,
+  maximumQty?: number;
+}
+
 export interface CreateProductPercentageDiscount {
   promotionCode: string | null;
   name: string;
