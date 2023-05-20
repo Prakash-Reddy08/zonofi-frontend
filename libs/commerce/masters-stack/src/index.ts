@@ -1,3 +1,4 @@
+export * from './lib/add-to-cart/add-to-cart';
 export * from './lib/scheme-details-section/scheme-details-section';
 export * from './lib/scheme-details-item/scheme-details-item';
 export * from './lib/scheme-cfa-list/scheme-cfa-list';
