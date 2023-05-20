@@ -376,6 +376,7 @@ export interface CustomerListRequest {
   pageSize?: number;
   workspaceId: string;
   searchKey?: string;
+  status?: boolean;
 }
 export interface CustomerSearchListRequest {
   workspaceId: string;

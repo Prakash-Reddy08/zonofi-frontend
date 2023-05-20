@@ -42,10 +42,11 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [search, setSearch] = useState(false);
   const [searchText, setSearchText] = useState('');
-  const [pageSize, setPageSize] = useState(20)
+  const [pageSize, setPageSize] = useState(20);
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
 
+  console.log('appliedFilters', appliedFilters);
 
   const onNextPage = () => {
     setPageNo(pageNo + 1);
@@ -57,10 +58,10 @@ const Customers: React.FC<CustomersScreenProps> = () => {
 
   React.useEffect(() => {
     if (!search) {
-      setSearchText('')
+      setSearchText('');
       buildData();
     }
-  },[search])
+  }, [search]);
 
   React.useEffect(() => {
     buildData();
@@ -90,6 +91,44 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
         (x) => x.selected
       );
+    const statusCode: InputItem[] =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[
+        ListInputItemOptions.customerStatus
+      ]?.filter((x) => x.selected);
+    let isActive;
+    let statusArray: boolean[] = [];
+    statusCode?.forEach((x) => {
+      if (x.value === 'Unlocked') {
+        statusArray = [...statusArray, true];
+      } else if (x.value === 'Locked') {
+        statusArray = [...statusArray, false];
+      }
+    });
+    const onBoardingStatus: InputItem[] =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[
+        ListInputItemOptions.onboardingStatus
+      ]?.filter((x) => x.selected);
+
+    let status;
+    onBoardingStatus?.forEach((x) => {
+      if (x.value === 'NotInvited') {
+        status = 'N';
+      } else if (x.value === 'Invited') {
+        status = 'P';
+      } else if (x.value === 'Accepted') {
+        status = 'A';
+      }
+    });
+
+    if (statusArray?.length > 0) {
+      const regexPattern = new RegExp('true');
+      isActive = regexPattern.test(statusArray.join('')) ? 1 : 0;
+    }
+
+    console.log('isActive', isActive, statusArray?.join(''));
+
     if (selectedRoutes?.length > 0) {
       payloadObj = {
         ...payloadObj,
@@ -122,6 +161,12 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     }
     if (searchText?.length > 0) {
       payloadObj = { ...payloadObj, searchKey: searchText };
+    }
+    if (statusArray?.length > 0) {
+      payloadObj = { ...payloadObj, isActive };
+    }
+    if (status) {
+      payloadObj = { ...payloadObj, status };
     }
     const response = await getCustomerList(payloadObj);
 
@@ -190,11 +235,10 @@ const Customers: React.FC<CustomersScreenProps> = () => {
                 type={'font-awesome'}
                 size={16}
                 color={theme.filter.text}
-                onPress={() => {}}
               />
             </TouchableOpacity>
           )}
-          <View style={{ marginRight: 10 }}>
+          <TouchableOpacity style={{ marginRight: 10 }}>
             <SmartFilter
               listInputItemOptions={[
                 ListInputItemOptions.divisions,
@@ -208,7 +252,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
               ]}
               salesPage={true}
             />
-          </View>
+          </TouchableOpacity>
           <Pagination
             startRecord={startRecord}
             endRecord={endRecord}
@@ -264,7 +308,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
             style={{
               display: 'flex',
               width: '100%',
-              maxHeight: '92%',
+              maxHeight: '97%',
             }}
           >
             <CustomersData customersList={customerList} buildData={buildData} />
