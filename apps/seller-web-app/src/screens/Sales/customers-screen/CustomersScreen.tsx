@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { CustomerFilters } from '@zonofi/seller-components';
+import { CustomerFilters, EmptyCustomerView } from '@zonofi/seller-components';
 import { CustomersData } from '@zonofi/commerce-masters-stack';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
@@ -308,10 +308,15 @@ const Customers: React.FC<CustomersScreenProps> = () => {
             style={{
               display: 'flex',
               width: '100%',
-              maxHeight: '97%',
+              maxHeight: '94%',
+              minHeight: '95%',
             }}
           >
-            <CustomersData customersList={customerList} buildData={buildData} />
+            {customerList?.length > 0 ? (
+               <CustomersData customersList={customerList} buildData={buildData} />
+            ) : (
+              <EmptyCustomerView />
+            )}
           </View>
         )}
       </LinearGradient>
