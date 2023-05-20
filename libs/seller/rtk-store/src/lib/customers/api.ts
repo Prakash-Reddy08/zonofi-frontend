@@ -27,6 +27,8 @@ import {
   CustomerSearchResponse,
   CustomerSummaryResponse,
   CustomerSummaryRequest,
+  InActiveCustomerResponse, 
+  InActiveCustomerRequest
 } from './model';
 import { Api, dispatch } from '../../lib';
 import _ from 'lodash';
@@ -350,6 +352,16 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    inActiveCustomer: builder.mutation<InActiveCustomerResponse, InActiveCustomerRequest>({
+      query(arg) {
+        const { workspaceId, ...otherParams} = arg;
+        return {
+          url: `customer/${workspaceId}`,
+          method: 'PATCH',
+          params: otherParams,
+        };
+      },
+    }),
   }),
 });
 
@@ -381,4 +393,5 @@ export const {
   useLazySearchCustomerQuery,
   useLazyGetCustomerSummaryQuery,
   useAddGroupsToCustomersMutation,
+  useInActiveCustomerMutation,
 } = customersApi;

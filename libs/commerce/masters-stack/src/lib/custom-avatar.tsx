@@ -6,7 +6,7 @@ import Icon from 'react-native-easy-icon';
 import { hash } from '@zonofi/seller-utilities';
 import { FastImage } from '@zonofi/shared';
 
-const CustomAvatar = (props) => {
+export const CustomAvatar = (props) => {
   const theme = useTheme();
   const {
     userName,
@@ -101,7 +101,7 @@ const CustomAvatar = (props) => {
               style={[
                 theme.fonts.medium,
                 //@ts-ignore
-                theme.fontSize.h3,
+                theme.fontSize.h5,
                 titleStyle,
                 {
                   //@ts-ignore

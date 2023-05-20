@@ -3,15 +3,14 @@ import { View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import _ from 'lodash';
-import PrincipalCard from './principal-card';
-import PendingInvite from './pending-invite';
+import PrincipalCard from './principal-card/principal-card';
+import PendingInvite from './pending-invite/pending-invite';
 import { ThemeContext } from '@zonofi/shared';
 import {
   CustomerSummaryResponse,
   PrincipalInvite,
   dispatch,
   getLinkedWorkspaces,
-  getPrincipalWorkspaceDetails,
   getSelectedPrincipal,
   getWorkspaceId,
   updateSelectedPrincipal,
