@@ -18,7 +18,6 @@ import {
   StringInputItemOptions,
   useAppSelector,
   useLazyGetCustomerListQuery,
-  useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import { Pagination, ThemeContext } from '@zonofi/shared';
 import {
@@ -38,16 +37,11 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const [endRecord, setEndRecord] = useState(0);
   const [customerList, setCustomerList] = useState<CustomerData[]>([]);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const [getCustomerList] = useLazyGetCustomerListQuery();
+  const [getCustomerList, response] = useLazyGetCustomerListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [search, setSearch] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [pageSize, setPageSize] = useState(20);
-  const [fetchCustomerSearchList, customerSearchListRes] =
-    useLazyGetCustomerListSearchQuery();
-
-  console.log('appliedFilters', appliedFilters);
-
   const onNextPage = () => {
     setPageNo(pageNo + 1);
   };
@@ -126,8 +120,6 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       const regexPattern = new RegExp('true');
       isActive = regexPattern.test(statusArray.join('')) ? 1 : 0;
     }
-
-    console.log('isActive', isActive, statusArray?.join(''));
 
     if (selectedRoutes?.length > 0) {
       payloadObj = {
@@ -315,7 +307,9 @@ const Customers: React.FC<CustomersScreenProps> = () => {
             {customerList?.length > 0 ? (
                <CustomersData customersList={customerList} buildData={buildData} />
             ) : (
-              <EmptyCustomerView />
+              <>
+              {response?.isSuccess && <EmptyCustomerView />}
+              </>
             )}
           </View>
         )}
