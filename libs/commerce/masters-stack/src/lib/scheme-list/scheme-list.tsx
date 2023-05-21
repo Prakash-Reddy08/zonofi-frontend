@@ -45,7 +45,6 @@ interface SchemeListProps {
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
-  data: any;
   setIsOpen: (state: boolean) => void;
   isFilterSelected: boolean;
 }
@@ -69,9 +68,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   sortDirection,
   setSortDirection,
   setIsOpen,
-  data,
   isFilterSelected,
 }) => {
+  console.log('schemes ', schemes);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const editIcon = useAppSelector(getPrincipalWorkspaceDetails)?.type === 'S';

@@ -28,6 +28,7 @@ import {
   useUpdateActiveOrderItemMutation,
   getSearchKey,
   getAppliedFilters,
+  Scheme,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
@@ -86,6 +87,7 @@ export const SchemesScreen: React.FC = () => {
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [skuCode, setSkuCode] = useState('');
+  const [schemes, setSchemes] = useState<Scheme[]>([]);
   console.log('sortBy', sortBy, sortDirection);
 
   const { theme } = currentTheme;
@@ -122,9 +124,15 @@ export const SchemesScreen: React.FC = () => {
         sortBy: sortBy,
         // statusFilter: status,
         ...filter,
+        startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
+        endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
       },
     });
   };
+
+  useEffect(() => {
+    response.isSuccess && setSchemes(response?.data?.promotions);
+  }, [response]);
 
   useEffect(() => {
     const selectedFilters =
@@ -171,8 +179,9 @@ export const SchemesScreen: React.FC = () => {
       getData(filterResult);
 
       setIsFilterSelected(true);
+    } else {
+      getData({ status: '', promotionType: '', divisionIds: [] });
     }
-    getData({ status: '', promotionType: '', divisionIds: [] });
     if (appliedFilters) {
       const skuCode = appliedFilters?.stringInputItem
         ? appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
@@ -408,9 +417,8 @@ export const SchemesScreen: React.FC = () => {
             <LoadingSpinner size={'large'} />
           ) : (
             <SchemesList
-              schemes={response?.data?.promotions}
+              schemes={schemes}
               onOpenDrawer={onOpenDrawer}
-              data={response}
               setEditableView={setEditableView}
               setIsOpen={setIsOpen}
               setSelectedId={setSelectedId}
