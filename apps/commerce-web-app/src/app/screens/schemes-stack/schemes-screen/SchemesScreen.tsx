@@ -26,6 +26,8 @@ import {
   useLazyGetAllSchemesQuery,
   useLazyGetUserQuery,
   useUpdateActiveOrderItemMutation,
+  getSearchKey,
+  getAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
@@ -37,7 +39,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import _ from 'lodash';
+import _, { min } from 'lodash';
 const Filters = [
   { name: 'Buy X Get Y Free', value: [SchemeTypes.BUYXGETY] },
   { name: 'Product Discount', value: [SchemeTypes.PRODUCTDISCOUNT] },
@@ -77,9 +79,14 @@ export const SchemesScreen: React.FC = () => {
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
+  const [formatResponse, setFormatResponse] = useState();
   const [toast, setToast] = useState(false);
   const [postActiveOrder, postActiveOrderResponse] =
     useUpdateActiveOrderItemMutation();
+  const searchKey = useAppSelector(getSearchKey);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const [skuCode, setSkuCode] = useState('');
+  console.log('sortBy', sortBy, sortDirection);
 
   const { theme } = currentTheme;
   const onOpenDrawer = (id: number) => {
@@ -93,6 +100,96 @@ export const SchemesScreen: React.FC = () => {
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
   };
+
+  const getData = (filter: {
+    promotionType: string;
+    divisionIds: string[];
+    status: string;
+  }) => {
+    if (sortBy === 'freeQty') {
+      filter.promotionType = 'buy_X_get_Y';
+    } else if (sortBy === 'discount') {
+      filter.promotionType = 'discount';
+    }
+    fetch({
+      principalWorkspaceId: sellerWorkspaceId,
+      params: {
+        pageNo: pageNo,
+        pageSize: pageDetails,
+        // searchKey: searchKey,
+        skuCode: skuCode,
+        sortDirection: sortDirection,
+        sortBy: sortBy,
+        // statusFilter: status,
+        ...filter,
+      },
+    });
+  };
+
+  useEffect(() => {
+    const selectedFilters =
+      appliedFilters?.listInputItem &&
+      Object.entries(appliedFilters?.listInputItem);
+    console.log(selectedFilters, 'selectedFilters');
+    if (selectedFilters) {
+      let temp: any[] = [];
+      let selectedDivisions: any[] = [];
+      let selectedStatus: any;
+      let schemeType: any = '';
+      const findDiv = selectedFilters.find((x) => x[0] === 'divisions');
+      const findSchemeStatus = selectedFilters
+        .find((x) => x[0] === 'Status')
+        .find((x) => x.selected === true);
+      const findSchemeType = selectedFilters
+        .find((x) => x[0] === 'Scheme Type')
+        .find((x) => x.selected === true);
+      selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
+      selectedStatus = !_.isUndefined(findSchemeStatus)
+        ? findSchemeStatus.id
+        : 'ACTIVE';
+      schemeType = !_.isUndefined(findSchemeType)
+        ? findSchemeType.id
+        : 'DISCOUNT';
+      selectedFilters
+        .filter((x) => x[0] !== 'divisions' && 'Scheme Type' && 'activeStatus')
+        ?.map((x) => (temp = [...temp, ...x[1]]));
+      console.log(temp, 'temp');
+      const tempArr = temp?.map((x) => {
+        if (x?.selected) {
+          // return { facetId: x?.parentId, facetValueId: [x?.id] };
+          return x?.id;
+        } else {
+          return null;
+        }
+      });
+      const filterResult = {
+        status: selectedStatus ?? '',
+        promotionType: schemeType ?? '',
+        divisionIds:
+          selectedDivisions.filter((x) => x.selected).map((x) => x.id) ?? [],
+      };
+      getData(filterResult);
+
+      setIsFilterSelected(true);
+    }
+    getData({ status: '', promotionType: '', divisionIds: [] });
+    if (appliedFilters) {
+      const skuCode = appliedFilters?.stringInputItem
+        ? appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
+        : '';
+      setSkuCode(skuCode);
+    }
+  }, [
+    pricipalWorkspaceDetails,
+    pageNo,
+    appliedFilters,
+    editableView,
+    // searchKey,
+    pageDetails,
+    skuCode,
+    sortBy,
+    sortDirection,
+  ]);
 
   const onFilterSelection = (item: { name: string; value: string[] }) => {
     let temp = new Map(selectedFilters);
@@ -197,7 +294,7 @@ export const SchemesScreen: React.FC = () => {
           sellerWorkspaceId: pricipalWorkspaceDetails?.sellerId,
           lines: selectedIds.map((id) => {
             const quantity = response?.data?.promotions.find((promotion) =>
-              promotion.variantIdsX.includes(id)
+              JSON.parse(promotion.variantIdsX ?? '["5489"]')?.includes(id)
             ).minimumQty;
             return { productVariantId: Number(id), quantity: quantity };
           }),
@@ -208,6 +305,10 @@ export const SchemesScreen: React.FC = () => {
   useEffect(() => {
     selectedIds.length > 0 ? setToast(true) : setToast(false);
   }, [selectedIds]);
+
+  useEffect(() => {
+    setPageNo(1);
+  }, [searchKey, appliedFilters]);
 
   useEffect(() => {
     //TODO: Error handing and dispatch better do it in API
@@ -254,7 +355,7 @@ export const SchemesScreen: React.FC = () => {
           pageNo={pageNo}
           setPageNo={setPageNo}
           startRecord={response?.data?.startRecord ?? 0}
-          endRecord={response?.data?.endRecord ?? 0}
+          endRecord={response?.data?.endRecord ?? 0}f
           lastPage={Math.ceil(response?.data?.totalRecords / pageSize)}
           filterList={Filters}
           filterActive={isFilterSelected}

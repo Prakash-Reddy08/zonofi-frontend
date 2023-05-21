@@ -104,9 +104,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     setIsHovered(false);
   };
 
-  const isSelected = (variantIdsX: string[]) => {
-    const isSelectedArray = variantIdsX?.map((productVariantId) =>
-      selectedIds?.includes(productVariantId)
+  const isSelected = (variantIdsX: any) => {
+    const isSelectedArray = JSON.parse(variantIdsX ?? '["5489"]')?.map(
+      (productVariantId: any) => selectedIds?.includes(productVariantId)
     );
     if (isSelectedArray?.includes(true)) {
       return true;
@@ -262,29 +262,29 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         >
           {sortByList.includes(headerText) ? (
             <>
-              {headerText}
-              <img
-                src={SVGS.SortIcon}
-                style={{ marginLeft: 10 }}
-                onClick={() => {
-                  if (headerText === 'PTS') {
-                    setSortBy('price');
-                  } else if (headerText === 'Discount') {
-                    setSortBy('discount');
-                  } else if (headerText === 'Free Qty') {
-                    setSortBy('freeQty');
-                  } else if (headerText === 'Min Qty') {
-                    setSortBy('minimumQty');
-                  } else {
-                    setSortBy('');
-                  }
-                  if (sortDirection === 'ASC') {
-                    setSortDirection('DESC');
-                  } else {
-                    setSortDirection('ASC');
-                  }
-                }}
-              />
+              <div style={{ display: 'flex', flexDirection: 'row' }}>
+                {headerText}
+                <img
+                  src={SVGS.SortIcon}
+                  style={{ marginLeft: 10 }}
+                  onClick={() => {
+                    if (headerText === 'PTS') {
+                      setSortBy('price');
+                    } else if (headerText === 'Min Qty') {
+                      setSortBy('minimumQty');
+                    } else if (headerText === 'Free Qty') {
+                      setSortBy('freeQty');
+                    } else if (headerText === 'Discount') {
+                      setSortBy('discount');
+                    }
+                    if (sortDirection === 'ASC') {
+                      setSortDirection('DESC');
+                    } else {
+                      setSortDirection('ASC');
+                    }
+                  }}
+                />
+              </div>
             </>
           ) : (
             <>{headerText}</>
@@ -335,10 +335,10 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 }
                 style={{ paddingRight: 20, paddingLeft: 10 }}
                 onClick={() => {
-                  data?.variantIdsX?.forEach((id) => {
+                  JSON.parse(data?.variantIdsX ?? '["5489"]')?.forEach((id) => {
                     selectedIds?.includes(id)
                       ? setSelectedIds(selectedIds?.filter((x) => x !== id))
-                      : setCheckId(data?.variantIdsX);
+                      : setCheckId(JSON.parse(data?.variantIdsX ?? '["5489"]'));
                   });
                 }}
               />
@@ -586,67 +586,67 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         );
       },
     },
-    {
-      id: 'options',
-      Header: () => tableHeader(''),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-end',
-              width: '3vw',
-            }}
-          >
-            <Popup
-              trigger={
-                <View>
-                  <Icon
-                    type={'feather'}
-                    name={'more-vertical'}
-                    color={colors.manatee.color}
-                    size={25}
-                  />
-                </View>
-              }
-              on={['click']}
-              position={['bottom left', 'top left']}
-              closeOnDocumentClick
-              contentStyle={{ zIndex: 1500 }}
-              arrowStyle={{ color: theme.tag }}
-            >
-              <div
-                style={{
-                  backgroundColor: theme.tag,
-                  borderColor: '#C9CCD6',
-                  borderRadius: 5,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: 90,
-                  height: 30,
-                  boxShadow: '0px 0px 10px #00000040',
-                }}
-              >
-                <p
-                  style={{
-                    fontSize: 16,
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                    borderColor: '#C9CCD6',
-                    borderWidth: 1,
-                    textAlign: 'center',
-                    padding: 5,
-                  }}
-                >
-                  {data?.enable ? 'Deactivate' : 'Activate'}
-                </p>
-              </div>
-            </Popup>
-          </div>
-        );
-      },
-    },
+    // {
+    //   id: 'options',
+    //   Header: () => tableHeader(''),
+    //   accessor: (data: any) => {
+    //     return (
+    //       <div
+    //         style={{
+    //           display: 'flex',
+    //           flexDirection: 'row',
+    //           justifyContent: 'flex-end',
+    //           width: '3vw',
+    //         }}
+    //       >
+    //         <Popup
+    //           trigger={
+    //             <View>
+    //               <Icon
+    //                 type={'feather'}
+    //                 name={'more-vertical'}
+    //                 color={colors.manatee.color}
+    //                 size={25}
+    //               />
+    //             </View>
+    //           }
+    //           on={['click']}
+    //           position={['bottom left', 'top left']}
+    //           closeOnDocumentClick
+    //           contentStyle={{ zIndex: 1500 }}
+    //           arrowStyle={{ color: theme.tag }}
+    //         >
+    //           <div
+    //             style={{
+    //               backgroundColor: theme.tag,
+    //               borderColor: '#C9CCD6',
+    //               borderRadius: 5,
+    //               alignItems: 'center',
+    //               justifyContent: 'center',
+    //               width: 90,
+    //               height: 30,
+    //               boxShadow: '0px 0px 10px #00000040',
+    //             }}
+    //           >
+    //             <p
+    //               style={{
+    //                 fontSize: 16,
+    //                 color: theme.text.primary,
+    //                 fontFamily: theme.fontConfig.regular.fontFamily,
+    //                 borderColor: '#C9CCD6',
+    //                 borderWidth: 1,
+    //                 textAlign: 'center',
+    //                 padding: 5,
+    //               }}
+    //             >
+    //               {data?.enable ? 'Deactivate' : 'Activate'}
+    //             </p>
+    //           </div>
+    //         </Popup>
+    //       </div>
+    //     );
+    //   },
+    // },
     {
       id: 'addToCart',
       Header: () => tableHeader('Action'),
@@ -882,7 +882,36 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     },
   ];
 
-  const requiredColumns = editIcon
+  const requiredColumns = isFilterSelected
+    ? editIcon
+      ? columnData.filter((x) =>
+          [
+            'Scheme Code',
+            'status',
+            'SKU Code',
+            'Title',
+            'Scheme Type',
+            'PTS',
+            'Min Qty',
+            'Free Qty',
+            'Discount',
+          ].includes(x.id)
+        )
+      : columnData.filter((x) =>
+          [
+            'Scheme Code',
+            'status',
+            'SKU Code',
+            'Title',
+            'Scheme Type',
+            'PTS',
+            'Min Qty',
+            'Free Qty',
+            'Discount',
+            'addToCart',
+          ].includes(x.id)
+        )
+    : editIcon
     ? columnData.filter((x) =>
         [
           'Scheme Code',
@@ -893,41 +922,12 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           'Min Qty',
           'Free Qty',
           'Discount',
-          'options',
         ].includes(x.id)
       )
     : columnData.filter((x) =>
         [
           'Scheme Code',
           'SKU Code',
-          'Title',
-          'Scheme Type',
-          'PTS',
-          'Min Qty',
-          'Free Qty',
-          'Discount',
-          'addToCart',
-        ].includes(x.id)
-      );
-
-  const filteredColumns = isFilterSelected
-    ? requiredColumns.filter((x) =>
-        [
-          'Scheme Code',
-          'status',
-          'SKU Code',
-          'Title',
-          'Scheme Type',
-          'PTS',
-          'Min Qty',
-          'Free Qty',
-          'Discount',
-        ].includes(x.id)
-      )
-    : columnData.filter((x) =>
-        [
-          'Scheme Code',
-          'status',
           'Title',
           'Scheme Type',
           'PTS',

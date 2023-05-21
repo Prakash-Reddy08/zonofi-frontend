@@ -30,6 +30,7 @@ export interface SchemesRequest {
   endDate?: string;
   skuCode?: string;
   status?: string;
+  divisionIds?: string[];
 }
 
 export interface Schemes {
@@ -54,8 +55,8 @@ export interface Scheme {
   upc: string;
   discountPercentage: number;
   sku: any[];
-  variantIdsX: string[];
-  variantIdsY: string[];
+  variantIdsX: string;
+  variantIdsY: string;
   id: number;
   qtyX?: number;
   qtyY?: number;
