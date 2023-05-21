@@ -8,6 +8,8 @@ export enum ListInputItemOptions {
   activeStatus = 'activeStatus',
   cfaStatus = 'cfaStatus',
   states = 'states',
+  schemeActiveStatus = 'status',
+  schemeType = 'Scheme Type',
 }
 
 export enum StringInputItemOptions {

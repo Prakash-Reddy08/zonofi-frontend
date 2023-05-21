@@ -228,6 +228,7 @@ export const Header: React.FC<HeaderProps> = ({
             <View
               style={{
                 marginRight: '2%',
+                paddingRight: '80%',
               }}
             >
               {setDateSelectionRange && setIsDateRange && (

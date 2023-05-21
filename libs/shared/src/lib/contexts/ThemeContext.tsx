@@ -178,6 +178,10 @@ const appTheme: AppTheme = {
         fontFamily: 'FiraSansCondensed-SemiBold',
         fontWeight: '600' as const,
       },
+      firaSansRegular: {
+        fontFamily: 'Fira Sans, Regular',
+        fontWeight: '500' as const,
+      },
     },
   },
   light: {
@@ -354,6 +358,10 @@ const appTheme: AppTheme = {
       condensedSemiBold: {
         fontFamily: '',
         fontWeight: '600' as const,
+      },
+      firaSansRegular: {
+        fontFamily: 'Fira Sans, Regular',
+        fontWeight: '500' as const,
       },
     },
   },

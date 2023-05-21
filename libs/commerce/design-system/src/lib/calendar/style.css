@@ -113,16 +113,17 @@ table.flex-widths.flex-table-aligned thead > tr {
   font-weight: 300;
 }
 .editInputBoxSuccess {
-border: 2px solid #00C17F
+  border: 2px solid #00c17f;
 }
 .editInputBoxFailed {
-  border: 2px solid #E85B49
+  border: 2px solid #e85b49;
 }
 .editInputBox {
-  border: 2px solid #9295A580
+  border: 2px solid #9295a580;
 }
-.editInputBox:focus, .editInputBoxSuccess:focus, .editInputBoxFailed:focus{
-      border: 2px solid #fff;
-      border-radius: 8px;
+.editInputBox:focus,
+.editInputBoxSuccess:focus,
+.editInputBoxFailed:focus {
+  border: 2px solid #fff;
+  border-radius: 8px;
 }
-

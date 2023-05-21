@@ -147,6 +147,29 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
           case ListInputItemOptions.states:
             statesList();
             break;
+            case ListInputItemOptions.schemeActiveStatus:
+              dispatch(
+                addListInputItems({
+                  key: ListInputItemOptions.schemeActiveStatus,
+                  inputItems: [
+                    { id: 'ACTIVE', value: 'Activate', selected: false },
+                    { id: 'INACTIVE', value: 'Deactivate', selected: false },
+                    { id: 'COMINGSOON', value: 'Coming Soon', selected: false },
+                  ],
+                })
+              );
+              break;
+            case ListInputItemOptions.schemeType:
+              dispatch(
+                addListInputItems({
+                  key: ListInputItemOptions.schemeType,
+                  inputItems: [
+                    { id: 'BUYXGETY', value: 'Free Product', selected: false },
+                    { id: 'DISCOUNT', value: 'Offer', selected: false },
+                  ],
+                })
+              );
+              break;  
           default:
             break;
         }
