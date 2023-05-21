@@ -835,34 +835,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         ].includes(x.id)
       );
 
-  const filteredColumns = isFilterSelected
-    ? requiredColumns.filter((x) =>
-        [
-          'Scheme Code',
-          'status',
-          'SKU Code',
-          'Title',
-          'Scheme Type',
-          'PTS',
-          'Min Qty',
-          'Free Qty',
-          'Discount',
-        ].includes(x.id)
-      )
-    : columnData.filter((x) =>
-        [
-          'Scheme Code',
-          'status',
-          'Title',
-          'Scheme Type',
-          'PTS',
-          'Min Qty',
-          'Free Qty',
-          'Discount',
-          'addToCart',
-        ].includes(x.id)
-      );
-
   return (
     <View style={{ flex: 1, maxHeight: '72vh' }}>
       <ReactTable

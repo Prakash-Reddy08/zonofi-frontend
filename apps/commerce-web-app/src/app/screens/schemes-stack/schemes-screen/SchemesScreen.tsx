@@ -69,6 +69,8 @@ export const SchemesScreen: React.FC = () => {
   const [fetch, response] = useLazyGetAllSchemesQuery();
   const [postActiveOrder, postActiveOrderResponse] =
     useUpdateActiveOrderItemMutation();
+  const searchKey = useAppSelector(getSearchKey);
+  console.log('sortBy', sortBy, sortDirection);
 
   // Other Variables
   const currentTheme = useContext(ThemeContext);
@@ -211,6 +213,10 @@ export const SchemesScreen: React.FC = () => {
   useEffect(() => {
     setPageNo(1);
   }, [isSearched, appliedFilters]);
+
+  useEffect(() => {
+    setPageNo(1);
+  }, [searchKey, appliedFilters]);
 
   useEffect(() => {
     //TODO: Error handing and dispatch better do it in API
