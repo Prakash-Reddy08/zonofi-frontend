@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { SchemesDetailsDrawer } from '@zonofi/commerce-schemes-stack';
-import { SchemesList } from '@zonofi/commerce-masters-stack';
+// import { SchemesList, SchemesDetailsDrawer } from '@zonofi/commerce-schemes-stack';
+import { SchemesList, SchemeDetailsDrawer } from '@zonofi/commerce-masters-stack';
 import {
   Button,
   checkRouteType,
@@ -62,6 +62,7 @@ export const SchemesScreen: React.FC = () => {
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
   const [isDateRange, setIsDateRange] = useState(false);
+  const [schemeStatus, setSchemeStatus] = useState('')
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
   const [openOptions, setOpenOptions] = useState(false);
@@ -199,7 +200,7 @@ export const SchemesScreen: React.FC = () => {
             const quantity = response?.data?.promotions.find((promotion) =>
               promotion.variantIdsX.includes(id)
             ).minimumQty;
-            return { productVariantId: Number(id), quantity: quantity };
+            return { productVariantId: Number(id), quantity: Number(quantity) };
           }),
         },
       });
@@ -289,6 +290,7 @@ export const SchemesScreen: React.FC = () => {
             searchText={searchTerm}
             setSearchText={setSearchTerm}
             includeCalendar={true}
+            setDateSelectionRange={setDateSelectionRange}
           />
         </View>
         <LinearGradientCard
@@ -391,10 +393,11 @@ export const SchemesScreen: React.FC = () => {
             overlayColor={colors.onyx.opacity20}
           />
         </LinearGradientCard>
-        <SchemesDetailsDrawer
+        <SchemeDetailsDrawer
           open={open}
           onClose={onCloseDrawer}
           schemeId={selectedId}
+          enableIcon={true}
         />
       </LinearGradient>
   );

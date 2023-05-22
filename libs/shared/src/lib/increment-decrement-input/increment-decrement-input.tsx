@@ -12,7 +12,7 @@ import { ThemeContext } from '../contexts/ThemeContext';
 
 /* eslint-disable-next-line */
 export interface IncrementDecrementInputProps {
-  value: number;
+  value: number | string;
   setValue?: (val: number) => void;
   disabled?: boolean;
   percentage?: boolean;
@@ -53,7 +53,7 @@ export const IncrementDecrementInput: React.FC<
               name={'caretup'}
               size={15}
               color={colors.manatee.color}
-              onPress={() => setValue && setValue(value + 1)}
+              onPress={() => setValue && setValue( Number(value) + 1)}
             />
             <Icon
               type={'antdesign'}
@@ -61,7 +61,7 @@ export const IncrementDecrementInput: React.FC<
               size={15}
               color={colors.manatee.color}
               onPress={() => {
-                if (value > 0) setValue && setValue(value - 1);
+                if (Number(value) > 0) setValue && setValue( Number(value) - 1);
               }}
             />
           </View>

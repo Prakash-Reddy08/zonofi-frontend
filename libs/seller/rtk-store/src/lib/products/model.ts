@@ -89,7 +89,7 @@ export interface ProductVariants {
   volume: number;
   ZINS?: boolean;
   division?: Divisions[];
-  MRP?: number;
+  MRP: number | null;
   PTR?: string;
   cfa?: Cfa[];
   collections?: string[];

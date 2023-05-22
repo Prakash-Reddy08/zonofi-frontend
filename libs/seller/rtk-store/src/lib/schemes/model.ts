@@ -40,13 +40,13 @@ export interface Schemes {
 }
 
 export interface Scheme {
-  startsAt: Date;
-  endsAt: Date;
+  startsAt: string | Date;
+  endsAt: string | Date;
   couponCode: any;
   perCustomerUsageLimit: any;
   name: string;
   enabled: boolean;
-  promotionCode?: string;
+  promotionCode: string | null;
   promotionType: string;
   skusX: string[];
   skusY: string[];
@@ -57,9 +57,12 @@ export interface Scheme {
   variantIdsX: string[];
   variantIdsY: string[];
   id: number;
-  qtyX?: number;
-  qtyY?: number;
-  minimumQty?: number;
+  qtyX: string;
+  qtyY: string;
+  minimumQty: string;
+  title: string;
+  qtyXFrom: string;
+  qtyXTo: string;
 }
 
 export interface CreateProductPercentageDiscount {
@@ -77,7 +80,7 @@ export interface CreateSchemeInputs {
   name: string;
   startsAt: string;
   endsAt: string;
-  minimumQty?: string;
+  minimumQty?: number;
   discountPercentage?: number;
   skus?: string[];
   qtyX?: string;
@@ -85,4 +88,33 @@ export interface CreateSchemeInputs {
   SkusX?: string[];
   SkusY?: string[];
   promotionCode: string;
+}
+
+
+export interface GetScheme {
+  startsAt: string | Date;
+  endsAt: string | Date;
+  couponCode: null;
+  perCustomerUsageLimit: string | null;
+  name: string;
+  enabled: boolean;
+  promotionType: null | string;
+  sku: string;
+  variantIdsX?: Array<number | null>;
+  variantIdsY?: Array<number | null>;
+  qtyX?: string;
+  qtyY?: string;
+  id: number;
+  minimumQty?: number | string;
+  discountPercentage?: number;
+  promotionCode: string | null;
+  packSize: number,
+  baseUom: string | null,
+  boxQty: number,
+  pts: number | string,
+  ptr: string,
+  mrp: number | string | null,
+  upc: string,
+  maximumQty: number | string;
+  freeQty?: string;
 }

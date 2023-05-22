@@ -75,7 +75,7 @@ export const CreateSchemesScreen: React.FC = () => {
             name: inputValues.name,
             startsAt: inputValues.startsAt,
             endsAt: inputValues.endsAt,
-            minimumQty: inputValues.minimumQty,
+            minimumQty: inputValues.minimumQty.toString(),
             discountPercentage: inputValues.discountPercentage,
             skus: inputValues.skus,
             enabled: true,

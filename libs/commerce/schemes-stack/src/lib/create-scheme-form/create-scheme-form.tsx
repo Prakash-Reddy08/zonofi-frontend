@@ -65,7 +65,7 @@ export const CreateSchemeForm: React.FC<CreateSchemeFormProps> = ({
   };
 
   const setMinQty = (qty: number) => {
-    setInputFormParams({ ...inputFormParams, minimumQty: qty.toString() });
+    setInputFormParams({ ...inputFormParams, minimumQty: qty });
   };
 
   const setDiscount = (qty: number) => {

@@ -3,39 +3,22 @@ import { colors, fontConfig, Strings, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import {schemeStatus} from '../scheme-list/scheme-list';
 export interface SchemeDrawerHeaderProps {
   closeDrawer: () => void;
-  schemeId: number,
+  schemeId: number;
+  startsAt: Date | string | undefined;
+  endsAt: Date | string | undefined;
 }
 
 export const SchemeDrawerHeader: React.FC<SchemeDrawerHeaderProps> = ({
   closeDrawer,
-  schemeId
+  schemeId,
+  startsAt,
+  endsAt
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
-
-  const getTag = (text: string) => {
-    let color = '#3b86bf';
-    switch (text?.toLocaleLowerCase()) {
-      case 'active':
-        color = '#64E6BA';
-        break;
-      case 'inactive':
-        color = '#3bbfa0';
-        break;
-    }
-
-    return (
-      <View style={[styles.tagContainer, { backgroundColor: color ,borderColor:color}]}>
-        <Text
-          style={[styles.tagText, { color: theme.text.primary }]}
-        >{` ${text} `}</Text>
-      </View>
-    );
-  };
-
 
   return (
     <View style={styles.header}>
@@ -56,25 +39,11 @@ export const SchemeDrawerHeader: React.FC<SchemeDrawerHeaderProps> = ({
             },
           ]}
         >
-          {/* {Strings.SCHEME_DETAILS} */}
           {schemeId}
         </Text>
-        {getTag('ACTIVE')}
+        {startsAt && endsAt && schemeStatus(startsAt, endsAt, true)}
 
       </View>
-      {/* <View style={styles.rightAlign}> */}
-      {/* <Icon
-        type={'feather'}
-        name={'share-2'}
-        color={colors.manatee.color}
-        size={20}
-      />
-      <Icon
-        type={'feather'}
-        name={'download'}
-        color={colors.manatee.color}
-        size={20}
-      /> */}
       <Icon
         type={'antdesign'}
         name={'close'}
@@ -82,7 +51,6 @@ export const SchemeDrawerHeader: React.FC<SchemeDrawerHeaderProps> = ({
         size={20}
         onPress={closeDrawer}
       />
-      {/* </View> */}
     </View>
 
   );
@@ -98,8 +66,8 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 22,
-    // color: colors.white.color,
-    // ...fontConfig.default.regular,
+    marginRight: 10,
+    marginTop: -4,
   },
   rightAlign: {
     flexDirection: 'row',
@@ -126,7 +94,6 @@ const styles = StyleSheet.create({
     fontFamily: 'Fira Sans',
     fontSize: 9,
     fontWeight: '600',
-    // color: '#fff',
     letterSpacing: 1.2,
   },
 });

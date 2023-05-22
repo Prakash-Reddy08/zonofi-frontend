@@ -33,8 +33,8 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
           justifyContent: 'space-between',
         }}
       >
-        <img src={image} />
-        <Text
+        <img src={image} alt="" />
+        <p
           style={{
             ...theme.fontConfig.semiBold,
             color: theme.text.primary,
@@ -43,8 +43,8 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
           }}
         >
           {header}
-        </Text>
-        <Text
+        </p>
+        <p
           style={{
             ...theme.fontConfig.regular,
             color: theme.filter.text,
@@ -53,10 +53,10 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
           }}
         >
           {subHeader}
-        </Text>
+        </p>
         {filter && (
           <TouchableOpacity onPress={() => dispatch(clearAppliedFilter)}>
-            <Text
+            <p
               style={{
                 ...theme.fontConfig.bold,
                 color: theme.filter.highlight,
@@ -64,8 +64,8 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
                 lineHeight: 16,
               }}
             >
-              {'Clear Filter'}
-            </Text>
+              Clear Filter
+            </p>
           </TouchableOpacity>
         )}
       </View>

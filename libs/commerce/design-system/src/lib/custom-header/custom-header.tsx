@@ -16,7 +16,8 @@ import {
 import { SmartFilter } from '@zonofi/seller-components';
 import { TextInput } from 'react-native-paper';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
-import DateRangeCalendar from '../date-range-calendar/DateRangeCalendar';
+import DateRangeCalendar from '../date-range-calendar/date-range-calendar';
+import moment from 'moment';
 /* eslint-disable-next-line */
 export interface CustomHeaderProps {
   heading: string;
@@ -148,6 +149,18 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   <DateRangeCalendar
                     closeDialog={() => {
                       setIsOpen(false);
+                    }}
+                    getRangeDates={(fromDate, toDate) => {
+                      const startDate = new Date(
+                        moment(fromDate, 'YYYY-MM-DD')
+                          .subtract(30, 'days')
+                          .format('YYYY-MM-DD')
+                      );
+                      const endDate = new Date(
+                        moment(toDate, 'YYYY-MM-DD').format('YYYY-MM-DD')
+                      );
+                      setDateSelectionRange &&
+                        setDateSelectionRange({ startDate, endDate });
                     }}
                   />
                 )}

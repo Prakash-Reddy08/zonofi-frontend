@@ -38,21 +38,17 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
     endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
     key: 'selection',
   });
-  let dateDifference =
+  const dateDifference =
     moment(selectionRange.endDate).diff(
       moment(selectionRange.startDate),
       'days'
     ) + 1;
-  const onChange = (ranges) => {
-    console.log(ranges);
-  };
 
   const convertToDDMMYYYFormat = (date: Date | string) => {
     return moment(date).format('DD/MM/YYYY');
   };
   const handleOnChange = (ranges) => {
     const { selection } = ranges;
-    onChange(selection);
     setSelectionRange(selection);
   };
   return (
@@ -189,11 +185,11 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
               paddingRight: 20,
             }}
             onPress={() => {
-              getRangeDates(
+              getRangeDates && getRangeDates(
                 convertToDDMMYYYFormat(selectionRange.startDate),
                 convertToDDMMYYYFormat(selectionRange.endDate)
               );
-              closeDialog();
+              closeDialog && closeDialog();
             }}
           >
             <LinearGradient
@@ -217,11 +213,11 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
                   justifyContent: 'center',
                 }}
                 onPress={() => {
-                  getRangeDates(
+                  getRangeDates && getRangeDates(
                     convertToDDMMYYYFormat(selectionRange.startDate),
                     convertToDDMMYYYFormat(selectionRange.endDate)
                   );
-                  closeDialog();
+                  closeDialog && closeDialog();
                 }}
               >
                 <Text

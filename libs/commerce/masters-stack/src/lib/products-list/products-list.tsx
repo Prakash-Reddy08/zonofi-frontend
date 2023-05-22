@@ -26,6 +26,7 @@ import Popup from 'reactjs-popup';
 import Icon from 'react-native-easy-icon';
 import { ActivityIndicator } from 'react-native-paper';
 import { CustomPopUp, SVGS } from '@zonofi/commerce-design-system';
+import AddToCart from '../add-to-cart/add-to-cart';
 
 export interface ProductsListProps {
   facets: Facets[];
@@ -791,7 +792,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: '10vw',
+              width: '15vw',
             }}
           >
             {prductInACart === 0 ? (
@@ -973,6 +974,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 )}
               </div>
             )}
+            {' '}
+            <AddToCart selectedOrder={selectedOrder} data={data} />
           </div>
         );
       },

@@ -1,15 +1,17 @@
 /* eslint-disable-next-line */
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TextStyle, StyleProp } from 'react-native';
 import React, { useContext } from 'react';
 import { ThemeContext } from '@zonofi/shared';
 export interface SchemeDetailsItemProps {
   heading: string;
   value: string;
+  textStyles?: StyleProp<TextStyle>
 }
 
 export const SchemeDetailsItem: React.FC<SchemeDetailsItemProps> = ({
   heading,
   value,
+  textStyles,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -20,7 +22,6 @@ export const SchemeDetailsItem: React.FC<SchemeDetailsItemProps> = ({
           styles.heading,
           {
             fontFamily: theme.fontConfig.bold.fontFamily,
-            // color: theme.text.primary,
             color: '#1D1D2266',
           },
         ]}
@@ -34,6 +35,7 @@ export const SchemeDetailsItem: React.FC<SchemeDetailsItemProps> = ({
             fontFamily: theme.fontConfig.regular.fontFamily,
             color: theme.text.primary,
           },
+          textStyles
         ]}
       >
         {value}

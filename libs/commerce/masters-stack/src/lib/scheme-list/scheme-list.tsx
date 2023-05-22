@@ -57,6 +57,66 @@ interface ProductQnty {
   addLoading?: boolean;
 }
 
+export const schemeStatus = (
+  startAt: Date | string,
+  endAt: Date | string,
+  containerStyle: boolean
+) => {
+  return (
+    <View>
+      <Tooltip
+        title={
+          moment(startAt).isAfter(moment())
+            ? `Starts on ${moment(startAt).format('Do MMMM YYYY')}`
+            : moment(endAt).isBefore(moment())
+            ? `Expired on ${moment(endAt).format('Do MMMM YYYY')}`
+            : `${moment(startAt).format('Do')} - ${moment(endAt).format(
+                'Do MMMM YYYY'
+              )}`
+        }
+        placement="bottom"
+        arrow={true}
+      >
+        <View
+          style={{
+            backgroundColor: containerStyle
+              ? moment(startAt).isAfter(moment())
+                ? '#f2e2e1'
+                : moment(endAt).isBefore(moment())
+                ? '#F2c9c7'
+                : '#Dffffb'
+              : '',
+             height: 14,
+             borderRadius: 4,
+             justifyContent: 'center',
+             alignItems: 'center',
+             paddingHorizontal: 3,
+          }}
+        >
+          <p
+            style={{
+              fontFamily: 'sans-serif',
+              fontSize: 10,
+              fontWeight: '600',
+              color: moment(startAt).isAfter(moment())
+                ? '#4481B4'
+                : moment(endAt).isBefore(moment())
+                ? '#E85B49'
+                : '#00C17F',
+            }}
+          >
+            {moment(startAt).isAfter(moment())
+              ? 'Coming soon'
+              : moment(endAt).isBefore(moment())
+              ? 'Expired'
+              : 'Active'}
+          </p>
+        </View>
+      </Tooltip>
+    </View>
+  );
+};
+
 export const SchemesList: React.FC<SchemeListProps> = ({
   schemes,
   onOpenDrawer,
@@ -113,44 +173,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     } else {
       return false;
     }
-  };
-
-  const schemeStatus = (startAt: Date, endAt: Date) => {
-    return (
-      <View>
-        <Tooltip
-          title={
-            moment(startAt).isAfter(moment())
-              ? `Starts on ${moment(startAt).format('Do MMMM YYYY')}`
-              : moment(endAt).isBefore(moment())
-              ? `Expired on ${moment(endAt).format('Do MMMM YYYY')}`
-              : `${moment(startAt).format('Do')} - ${moment(endAt).format(
-                  'Do MMMM YYYY'
-                )}`
-          }
-          placement="bottom"
-          arrow={true}
-        >
-          <p
-            style={{
-              fontFamily: theme.fontConfig.firaSansRegular.fontFamily,
-              fontSize: 10,
-              color: moment(startAt).isAfter(moment())
-                ? '#4481B4'
-                : moment(endAt).isBefore(moment())
-                ? '#E85B49'
-                : '#00C17F',
-            }}
-          >
-            {moment(startAt).isAfter(moment())
-              ? 'Coming soon'
-              : moment(endAt).isBefore(moment())
-              ? 'Expired'
-              : 'Active'}
-          </p>
-        </Tooltip>
-      </View>
-    );
   };
 
   const changeQuantityToCart = (id: number) => {
@@ -329,8 +351,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             {!editIcon && (
               <img
                 src={
-                  isSelected(data?.variantIdsX)
-                    ? SVGS.CheckBoxGreen
+                  false
+                    ? // isSelected(data?.variantIdsX)
+                      SVGS.CheckBoxGreen
                     : SVGS.CheckBox
                 }
                 style={{ paddingRight: 20, paddingLeft: 10 }}
@@ -357,7 +380,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               >
                 {data?.promotionCode ?? '-'}
               </p>
-              {!isFilterSelected && schemeStatus(data.startsAt, data.endsAt)}
+              {!isFilterSelected &&
+                schemeStatus(data.startsAt, data.endsAt, false)}
             </View>
           </div>
         );
@@ -945,7 +969,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         data={schemes?.filter((x) => x?.promotionType !== null) ?? []}
         isCustomer={false}
         rowBorder={true}
-        navigation={() => {}}
+        navigation={(id: number) => {
+          onOpenDrawer(id);
+        }}
         padding={4}
       />
     </View>

@@ -32,13 +32,14 @@ import {
   useAppSelector,
   useGetProductsBySKUIdsMutation,
   useLazyGetSchemeQuery,
+  GetScheme,
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
 import { DrawerTab, SVGS, TabNavigator } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
 import SchemeDrawerHeader from '../scheme-drawer-header/scheme-drawer-header';
-import SchemeDetails from "../scheme-details/scheme-details"
-import SchemeCfaList from '../scheme-cfa-list/scheme-cfa-list'
+import SchemeDetails from '../scheme-details/scheme-details';
+import SchemeCfaList from '../scheme-cfa-list/scheme-cfa-list';
 
 export interface SchemeDetailsDrawerProps {
   open: boolean;
@@ -62,8 +63,6 @@ const CUST_GRPS = [
   { mainText: 'Cus Group 3', id: '2' },
 ];
 
-
-
 export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
   open,
   schemeId,
@@ -75,9 +74,8 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
   );
   const [fetch, response] = useLazyGetSchemeQuery();
   const [fetchXSKUs, responseXSKUs] = useGetProductsBySKUIdsMutation();
-  const [fetchYSKUs, responseYSKUs] = useGetProductsBySKUIdsMutation();
-  const [fetchSKUs, responseSKUs] = useGetProductsBySKUIdsMutation();
   const currentTheme = useContext(ThemeContext);
+  const [data, setData] = useState<GetScheme>();
   const { theme } = currentTheme;
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
@@ -93,22 +91,38 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
           },
           workspaceId: principalWorkspaceDetails?.sellerId,
         });
-      !_.isEmpty(response?.data?.skusY) &&
-        fetchYSKUs({
-          body: {
-            skuCodes: response?.data?.skusY,
-          },
-          workspaceId: principalWorkspaceDetails?.sellerId,
-        });
-      !_.isEmpty(response?.data?.sku) &&
-        fetchSKUs({
-          body: {
-            skuCodes: response?.data?.sku,
-          },
-          workspaceId: principalWorkspaceDetails?.sellerId,
-        });
     }
   }, [response]);
+
+  React.useEffect(() => {
+    if (response?.data && responseXSKUs?.data) {
+      setData({
+        name: response?.data?.title,
+        startsAt: response?.data?.startsAt ?? '-',
+        endsAt: response?.data?.endsAt ?? '-',
+        minimumQty: responseXSKUs?.data[0]?.productVariants[0]?.minOrderQty ?? '-',
+        maximumQty: responseXSKUs?.data[0]?.productVariants[0]?.maxOrderQty ?? '-',
+        freeQty: response?.data?.qtyY ?? '-',
+        discountPercentage: response?.data?.discountPercentage,
+        sku: response?.data?.skusX[0],
+        qtyX: response?.data?.qtyXFrom,
+        qtyY: response?.data?.qtyY,
+        promotionCode: response?.data?.promotionCode,
+        couponCode: null,
+        perCustomerUsageLimit: null,
+        enabled: response?.data?.enabled,
+        promotionType: response?.data?.promotionType,
+        id: response?.data?.id,
+        packSize: responseXSKUs?.data[0]?.productVariants[0]?.packSize,
+        baseUom: responseXSKUs?.data[0]?.productVariants[0]?.baseUom,
+        boxQty: 1,
+        pts: response?.data?.pts ?? '-',
+        ptr: responseXSKUs?.data[0]?.productVariants[0]?.PTR ?? '-',
+        mrp: responseXSKUs?.data[0]?.productVariants[0]?.MRP ?? "-",
+        upc: response?.data?.upc,
+      });
+    }
+  }, [response, responseXSKUs]);
 
   React?.useEffect(() => {
     if (principalWorkspaceDetails?.sellerId && schemeId) {
@@ -119,36 +133,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
     }
   }, [principalWorkspaceDetails?.sellerId, schemeId]);
 
-  console.log("response...",response)
-
-  const sampleData = {
-    name: 'Syringes',
-    startsAt:null,
-    endsAt:null,
-    minimumQty: 66,
-    discountPercentage: 5,
-    sku:'TNQ9Y',
-    qtyX: null,
-    qtyY: null,
-    promotionCode: '',
-    couponCode: null,
-    perCustomerUsageLimit: null,
-    enabled: true,
-    promotionType: 'Offer',
-    skusX:[],
-    skusY: [],
-    variantIdsX:[],
-    variantIdsY:[],
-    id: 1,
-    packSize:10,
-    baseUom:'CSE',
-    boxQty:1,
-    pts:'₹ 56.34',
-    ptr:'₹ 60.00',
-    mrp:"₹ 62.00",
-    upc:'839483',
-    maximumQty:200
-  }
+  console.log('response...', response?.data, responseXSKUs?.data);
 
   const tabs = [
     {
@@ -163,10 +148,9 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
       ),
       tabView: (
         <View style={{ marginTop: '2%' }}>
-          <SchemeDetails
-            schemDetails={sampleData}
-            enableIcon={enableIcon}
-          />
+          {data && (
+            <SchemeDetails schemDetails={data} enableIcon={enableIcon} />
+          )}
         </View>
       ),
     },
@@ -203,7 +187,6 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
             data={[]}
             isLoading={false}
           />
-        
         </View>
       ),
     },
@@ -222,7 +205,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
             width: '35%',
           }
         }
-        overlayOpacity={0.2}
+        overlayOpacity={0.5}
       >
         <View
           style={{
@@ -232,13 +215,18 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
             paddingHorizontal: '2%',
           }}
         >
-          <SchemeDrawerHeader closeDrawer={onClose} schemeId={schemeId}/>
+          <SchemeDrawerHeader
+            closeDrawer={onClose}
+            schemeId={schemeId}
+            startsAt={response?.data?.startsAt}
+            endsAt={response?.data?.endsAt}
+          />
           <TabNavigator TabList={tabs} />
         </View>
       </Drawer>
     </Modal>
   );
-}
+};
 
 const styles = StyleSheet.create({
   drawer: {
