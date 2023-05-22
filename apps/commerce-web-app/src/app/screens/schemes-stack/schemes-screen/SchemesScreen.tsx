@@ -41,6 +41,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import _, { min } from 'lodash';
+import { AppliedSmartFilterView } from '@zonofi/seller-components';
 const Filters = [
   { name: 'Buy X Get Y Free', value: [SchemeTypes.BUYXGETY] },
   { name: 'Product Discount', value: [SchemeTypes.PRODUCTDISCOUNT] },
@@ -145,19 +146,19 @@ export const SchemesScreen: React.FC = () => {
       let selectedStatus: any;
       let schemeType: any = '';
       const findDiv = selectedFilters.find((x) => x[0] === 'divisions');
-      const findSchemeStatus = selectedFilters
-        .find((x) => x[0] === 'Status')
-        .find((x) => x.selected === true);
-      const findSchemeType = selectedFilters
-        .find((x) => x[0] === 'Scheme Type')
-        .find((x) => x.selected === true);
+      const findSchemeStatus = selectedFilters.find((x) => x[0] === 'Status');
+
+      const findSchemeType = selectedFilters.find(
+        (x) => x[0] === 'Scheme Type'
+      );
+      console.log('findDiv', findDiv, findSchemeStatus, findSchemeType);
       selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
       selectedStatus = !_.isUndefined(findSchemeStatus)
-        ? findSchemeStatus.id
-        : 'ACTIVE';
+        ? findSchemeStatus[1].find((x) => x.selected === true)?.id
+        : '';
       schemeType = !_.isUndefined(findSchemeType)
-        ? findSchemeType.id
-        : 'DISCOUNT';
+        ? findSchemeType[1].find((x) => x.selected === true)?.id
+        : '';
       selectedFilters
         .filter((x) => x[0] !== 'divisions' && 'Scheme Type' && 'activeStatus')
         ?.map((x) => (temp = [...temp, ...x[1]]));
@@ -176,6 +177,7 @@ export const SchemesScreen: React.FC = () => {
         divisionIds:
           selectedDivisions.filter((x) => x.selected).map((x) => x.id) ?? [],
       };
+      console.log('filterResult', filterResult);
       getData(filterResult);
 
       setIsFilterSelected(true);
@@ -402,6 +404,7 @@ export const SchemesScreen: React.FC = () => {
             includeCalendar={true}
           />
         </View>
+        <AppliedSmartFilterView />
         <LinearGradientCard
           cardStyle={{
             width: '99%',

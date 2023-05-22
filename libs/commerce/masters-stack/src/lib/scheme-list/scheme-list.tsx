@@ -261,11 +261,17 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         >
           {sortByList.includes(headerText) ? (
             <>
-              <div style={{ display: 'flex', flexDirection: 'row' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'row',
+                  paddingLeft: 3,
+                }}
+              >
                 {headerText}
                 <img
                   src={SVGS.SortIcon}
-                  style={{ marginLeft: 10 }}
+                  style={{ marginLeft: 7 }}
                   onClick={() => {
                     if (headerText === 'PTS') {
                       setSortBy('price');
@@ -409,7 +415,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       },
       accessor: (data: Scheme) => {
         return (
-          <div style={{ width: '9vw' }}>
+          <div style={{ width: '5vw' }}>
             <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
@@ -437,7 +443,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           <div
             onMouseEnter={handlePressIn}
             onMouseLeave={handlePressOut}
-            style={{ width: '12vw' }}
+            style={{ width: '9vw' }}
           >
             <p
               style={{
@@ -470,7 +476,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               alignItems: 'center',
-              width: '13vw',
+              width: '8vw',
             }}
           >
             <p
