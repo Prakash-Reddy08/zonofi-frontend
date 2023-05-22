@@ -187,8 +187,8 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.schemeActiveStatus,
                 inputItems: [
-                  { id: 'ACTIVE', value: 'Activate', selected: false },
-                  { id: 'INACTIVE', value: 'Deactivate', selected: false },
+                  { id: 'Activate', value: 'Activate', selected: false },
+                  { id: 'Deactivate', value: 'Deactivate', selected: false },
                   { id: 'COMINGSOON', value: 'Coming Soon', selected: false },
                 ],
               })
@@ -199,8 +199,8 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.schemeType,
                 inputItems: [
-                  { id: 'BUYXGETY', value: 'Free Product', selected: false },
-                  { id: 'DISCOUNT', value: 'Offer', selected: false },
+                  { id: 'buy_x_get_y', value: 'Free Product', selected: false },
+                  { id: 'product_discount', value: 'Offer', selected: false },
                 ],
               })
             );
@@ -480,6 +480,10 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
 
   const ref = useRef() as any;
 
+  useEffect(() => {
+    console.log(accordionList(), 'accordionList');
+  });
+
   return (
     <Popup
       ref={ref}
@@ -514,22 +518,9 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
       >
         {!_.isEmpty(storeFilterInputs?.booleanInputItem) &&
           getBooleanInputItem()}
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <Text style={[styles.semiBoldText, { color: theme.text.primary }]}>
-            FILTERS
-          </Text>
-          <TouchableOpacity onPress={() => dispatch(clearAppliedFilter())}>
-            <Text
-              style={{
-                fontSize: 10,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-                color: theme.filter.tick,
-              }}
-            >
-              Clear
-            </Text>
-          </TouchableOpacity>
-        </View>
+        <Text style={[styles.semiBoldText, { color: theme.text.primary }]}>
+          FILTERS
+        </Text>
         <SmartFilterAccordion list={accordionList()} />
         <SmartFilterGradiantButton
           colors={Object.values(theme.gradientFilter)}
@@ -546,6 +537,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
 
 const styles = StyleSheet.create({
   filterButton: {
+    // backgroundColor: colors.onyx,
     borderRadius: 6,
     paddingVertical: 10,
     paddingHorizontal: 20,
@@ -558,6 +550,7 @@ const styles = StyleSheet.create({
   lightText: {
     fontSize: 12,
     fontFamily: 'Fira Sans',
+    // color: colors.white,
   },
   lightTextGrey: {
     fontSize: 12,
@@ -565,6 +558,7 @@ const styles = StyleSheet.create({
     color: colors.manatee,
   },
   container: {
+    // backgroundColor: colors.onyx,
     borderRadius: 6,
     paddingHorizontal: 10,
     paddingVertical: 15,
