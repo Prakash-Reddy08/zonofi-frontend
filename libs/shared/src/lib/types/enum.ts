@@ -308,3 +308,9 @@ export const PaymentTypes = [
     value: 'Online',
   },
 ];
+
+export enum Environment {
+  SELLERQA = 'QA',
+  SELLERPROD = 'production',
+  PHARMAQA = 'PHARMA_QA',
+}

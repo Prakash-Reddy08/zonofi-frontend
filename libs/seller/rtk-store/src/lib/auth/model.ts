@@ -41,6 +41,11 @@ export interface VerifyOTPRequest {
 }
 
 export interface SendOTPResponse {
+  resendOtpCount: number;
+  lastResendAttempt: string;
+  uom: string;
+  sendOtp: boolean;
+  communicationUp: boolean;
   message?: string;
   timeLeft?: number;
   status: string;
