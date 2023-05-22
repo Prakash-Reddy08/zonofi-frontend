@@ -121,53 +121,6 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{ paddingBottom: '0.5%', flex: 1 }}
     >
-      <View
-        style={{
-          flexDirection: 'row',
-          // zIndex: 9999,
-          // height: '4%',
-          // backgroundColor: 'red',
-          marginTop: hp(2),
-          marginBottom: hp(1),
-          alignItems: 'center',
-          marginHorizontal: 10,
-          justifyContent: 'space-between',
-        }}
-      >
-        <Text
-          style={{
-            fontFamily: theme.fontConfig.bold.fontFamily,
-            fontSize: 24,
-            color: theme.text.primary,
-          }}
-        >
-          Customers
-        </Text>
-        <View style={{ flexDirection: 'row' }}>
-          <SmartFilter
-            listInputItemOptions={[
-              ListInputItemOptions.customers,
-              ListInputItemOptions.routes,
-              ListInputItemOptions.divisions,
-            ]}
-            stringInputItemOptions={[
-              StringInputItemOptions.customerCode,
-              StringInputItemOptions.mobileNumber,
-            ]}
-            salesPage={true}
-          />
-          <Pagination
-            startRecord={startRecord}
-            endRecord={endRecord}
-            totalRecords={totalCount}
-            pageNo={pageNo}
-            lastPage={Math.ceil(totalCount / pageSize)}
-            setPageNo={setPageNo}
-            enable={true}
-          />
-        </View>
-      </View>
-
       <LinearGradient
         colors={[
           theme.table.linearGradient.primary,
@@ -181,16 +134,15 @@ const Customers: React.FC<CustomersScreenProps> = () => {
           borderRadius: 10,
         }}
       >
-        {/* <View style={{ flexDirection: 'row', zIndex: 9999, height: '4%' }}> */}
-        {/* <CustomerFilters
+        <View style={{ flexDirection: 'row', zIndex: 9999, height: '4%' }}>
+          <CustomerFilters
             onNextPage={onNextPage}
             onPreviousPage={onPreviousPage}
             startRecord={startRecord}
             endRecord={endRecord}
             totalRecords={totalCount}
-          /> */}
-
-        {/* </View> */}
+          />
+        </View>
         <AppliedSmartFilterView />
         {isLoading ? (
           <View style={{ flex: 1, height: '100vh' }}>

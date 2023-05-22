@@ -224,7 +224,7 @@ export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data.stateCode}
+              {data.state}
             </p>
           </div>
         );
@@ -269,7 +269,12 @@ export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
               width: '6vw',
               alignItems: 'center',
             }}
-            onClick={() => onOpenDrawer({id: data.id, cfaCode: data.fulfillmentLocationCode})}
+            onClick={() =>
+              onOpenDrawer({
+                id: data.id,
+                cfaCode: data.fulfillmentLocationCode,
+              })
+            }
           >
             <p
               style={{

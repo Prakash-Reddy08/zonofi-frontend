@@ -16,6 +16,7 @@ import {
 } from '@zonofi/shared';
 import { persistor, store } from '@zonofi/seller-rtk-store';
 import { bugsnagService } from '@zonofi/seller-utilities';
+import { OrderCartModal } from '@zonofi/commerce-order-stack';
 
 const entireScreenWidth = Dimensions.get('window').width;
 const rem = !isWeb() ? entireScreenWidth / 411 : 1;
@@ -40,12 +41,12 @@ export default () => {
           }}
         >
           <style type="text/css">{fonts}</style>
-
           <ReduxProvider store={store}>
             <PersistGate loading={null} persistor={persistor}>
               <ThemeContextProvider>
                 <PaperProvider theme={ZonoDarkTheme}>
                   <Routes />
+                  <OrderCartModal />
                 </PaperProvider>
               </ThemeContextProvider>
               <ToastComponent />

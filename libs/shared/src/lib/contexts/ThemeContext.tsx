@@ -27,7 +27,7 @@ const appTheme: AppTheme = {
       divider: colors.metallicSilver.color,
     },
     sideBar: {
-      background: colors.mediumAquamarine.color,
+      background: colors.QueenBlue.color,
       foreground: colors.black.color,
     },
     feed: {
@@ -53,6 +53,7 @@ const appTheme: AppTheme = {
       divider: {
         primary: colors.onyx.primary,
       },
+      underline: colors.mariGold.primary,
     },
     datepicker: {
       text: colors.manatee.color,
@@ -115,6 +116,7 @@ const appTheme: AppTheme = {
       border: colors.manatee.color,
       header: colors.onyx.color,
       divider: colors.manatee.color,
+      tick: colors.jade.secondary,
     },
     principalSelection: {
       border: colors.charlestonGreen.tertiary,
@@ -131,47 +133,50 @@ const appTheme: AppTheme = {
     button: {
       primary: colors.onyx.color,
     },
+    opacity: {
+      primary: colors.zonoWhite.opacity80,
+    },
     enableEdit: true,
     fontConfig: {
       bold: {
         fontFamily: 'FiraSans-Bold',
-        fontWeight: '900' as '900',
+        fontWeight: '900' as const,
       },
       semiBold: {
         fontFamily: 'FiraSans-SemiBold',
-        fontWeight: '600' as '600',
+        fontWeight: '600' as const,
       },
       regular: {
         fontFamily: 'Fira Sans',
-        fontWeight: '500' as '500',
+        fontWeight: '500' as const,
       },
       medium: {
         fontFamily: 'FiraSans-Medium',
-        fontWeight: '400' as '400',
+        fontWeight: '400' as const,
       },
       light: {
         fontFamily: 'FiraSans-Light',
-        fontWeight: '300' as '300',
+        fontWeight: '300' as const,
       },
       italic: {
         fontFamily: 'FiraSans-Italic',
-        fontWeight: '400' as '400',
+        fontWeight: '400' as const,
       },
       boldItalic: {
         fontFamily: 'FiraSans-BoldItalic',
-        fontWeight: '900' as '900',
+        fontWeight: '900' as const,
       },
       semiBoldItalic: {
         fontFamily: 'FiraSans-SemiBoldItalic',
-        fontWeight: '600' as '600',
+        fontWeight: '600' as const,
       },
       condensedRegular: {
         fontFamily: 'FiraSansCondensed-Regular',
-        fontWeight: '500' as '500',
+        fontWeight: '500' as const,
       },
       condensedSemiBold: {
         fontFamily: 'FiraSansCondensed-SemiBold',
-        fontWeight: '600' as '600',
+        fontWeight: '600' as const,
       },
       firaSansRegular: {
         fontFamily: 'Fira Sans, Regular',
@@ -229,6 +234,7 @@ const appTheme: AppTheme = {
       divider: {
         primary: colors.onyx.primary,
       },
+      underline: colors.mariGold.primary,
     },
     datepicker: {
       background: colors.cultured.primary,
@@ -291,6 +297,7 @@ const appTheme: AppTheme = {
       border: colors.gainsBoro.primary,
       header: colors.white.color,
       divider: colors.chineseWhite.primary,
+      tick: colors.apple.secondary,
     },
     principalSelection: {
       border: colors.brightGray.secondary,
@@ -306,48 +313,51 @@ const appTheme: AppTheme = {
     button: {
       primary: colors.gainsBoro.primary,
     },
+    opacity: {
+      primary: colors.zonoWhite.opacity80,
+    },
     gradientFilter: colors.darkBlueLinearGradient,
     enableEdit: false,
     fontConfig: {
       bold: {
         fontFamily: 'Segoe-UI-Bold',
-        fontWeight: '900' as '900',
+        fontWeight: '900' as const,
       },
       semiBold: {
         fontFamily: 'Segoe-UI-Bold',
-        fontWeight: '600' as '600',
+        fontWeight: '600' as const,
       },
       regular: {
         fontFamily: 'Segoe-UI',
-        fontWeight: '500' as '500',
+        fontWeight: '500' as const,
       },
       medium: {
         fontFamily: 'Segoe-UI-Bold',
-        fontWeight: '400' as '400',
+        fontWeight: '400' as const,
       },
       light: {
         fontFamily: 'Segoe-UI',
-        fontWeight: '300' as '300',
+        fontWeight: '300' as const,
       },
       italic: {
         fontFamily: 'Segoe-UI-Italic',
-        fontWeight: '400' as '400',
+        fontWeight: '400' as const,
       },
       boldItalic: {
         fontFamily: 'Segoe-UI-BoldItalic',
-        fontWeight: '900' as '900',
+        fontWeight: '900' as const,
       },
       semiBoldItalic: {
         fontFamily: '',
-        fontWeight: '600' as '600',
+        fontWeight: '600' as const,
       },
       condensedRegular: {
         fontFamily: 'Segoe-UI-Bold',
-        fontWeight: '500' as '500',
+        fontWeight: '500' as const,
       },
       condensedSemiBold: {
         fontFamily: '',
-        fontWeight: '600' as '600',
+        fontWeight: '600' as const,
       },
       firaSansRegular: {
         fontFamily: 'Fira Sans, Regular',
@@ -373,16 +383,22 @@ interface ProviderProps {
 export const ThemeContextProvider = (props: ProviderProps): JSX.Element => {
   const { children } = props;
 
-  const [currentTheme, setCurrentTheme] = React.useState(appTheme.dark);
-  /**
-   * @description Function to set the current theme.
-   * @param response No response.
-   * @returns {void}
-   */
+  const [currentTheme, setCurrentTheme] = React.useState<Theme>(appTheme.dark);
+
+  // Retrieve the data from localStorage on initial load
+  React.useEffect(() => {
+    const currentThemeString = localStorage.getItem('currentTheme');
+    if (currentThemeString !== null) {
+      const currentTheme = JSON.parse(currentThemeString) as Theme;
+      if (currentTheme) setCurrentTheme(currentTheme);
+    }
+  }, []);
+
   const toggleTheme = () => {
-    currentTheme === appTheme.dark
-      ? setCurrentTheme(appTheme.light)
-      : setCurrentTheme(appTheme.dark);
+    const newTheme =
+      currentTheme === appTheme.dark ? appTheme.light : appTheme.dark;
+    setCurrentTheme(newTheme);
+    localStorage.setItem('currentTheme', JSON.stringify(newTheme));
   };
 
   return (

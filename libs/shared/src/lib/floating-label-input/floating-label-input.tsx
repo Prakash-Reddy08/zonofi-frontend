@@ -21,7 +21,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext } from '../contexts/ThemeContext';
 
 /* eslint-disable-next-line */
 export interface FloatingLabelInputProps {
@@ -217,34 +217,34 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             left={
               !_.isUndefined(prefixIcon)
                 ? prefixIcon.length > 0 &&
-                  focus && (
-                    <TextInput.Icon
-                      name={prefixIcon}
-                      animated
-                      color={prefixIconColor}
-                      size={22}
-                      style={prefixIconStyle}
-                    />
-                  )
+                focus && (
+                  <TextInput.Icon
+                    name={prefixIcon}
+                    animated
+                    color={prefixIconColor}
+                    size={22}
+                    style={prefixIconStyle}
+                  />
+                )
                 : !_.isUndefined(prefixText) &&
-                  prefixText?.length > 0 && (
-                    <TextInput.Affix
-                      text={prefixText}
-                      textStyle={[
-                        {
-                          fontFamily:
-                            fontConfig.default.circularStdMedium.fontFamily,
-                          fontSize: 16,
-                          lineHeight: 22,
-                          textAlign: 'left',
-                          color: disabled
-                            ? colors.disabledGrey.color
-                            : colors.zonoWhite.color,
-                          paddingRight: wp(1),
-                        },
-                      ]}
-                    />
-                  )
+                prefixText?.length > 0 && (
+                  <TextInput.Affix
+                    text={prefixText}
+                    textStyle={[
+                      {
+                        fontFamily:
+                          fontConfig.default.circularStdMedium.fontFamily,
+                        fontSize: 16,
+                        lineHeight: 22,
+                        textAlign: 'left',
+                        color: disabled
+                          ? colors.disabledGrey.color
+                          : colors.zonoWhite.color,
+                        paddingRight: wp(1),
+                      },
+                    ]}
+                  />
+                )
             }
           />
         </View>

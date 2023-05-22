@@ -1,3 +1,4 @@
+import { getQueryParams } from '@zonofi/shared';
 import { Api } from '../api';
 import {
   CfaCustomer,
@@ -50,10 +51,10 @@ export const cfaApi = Api.injectEndpoints({
     getAllLocations: builder.query<CfaResponse, CfaRequest>({
       query(arg) {
         const { workspaceId, ...params } = arg;
+        const queryParams = getQueryParams(params);
         return {
-          url: `fulfillment-locations/${workspaceId}`,
+          url: `fulfillment-locations/${workspaceId}?${queryParams}`,
           method: 'GET',
-          params: params,
         };
       },
     }),
@@ -135,6 +136,7 @@ export const {
   useUpdateCfaMutation,
   useLazyGetLocationDetailsByIdQuery,
   useGetAllStatesQuery,
+  useLazyGetAllStatesQuery,
   useCreateCfaMutation,
   useLazyGetCfaTeamMembersQuery,
   useAssignCustomerToCfaAndDivisionMutation,

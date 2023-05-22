@@ -4,12 +4,14 @@ import { ThemeContext } from '@zonofi/shared';
 /* eslint-disable-next-line */
 export interface ProductDetailsItemProps {
   heading: string;
-  value: string;
+  value?: string;
+  list?: JSX.Element;
 }
 
 export const ProductDetailsItem: React.FC<ProductDetailsItemProps> = ({
   heading,
   value,
+  list,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -27,24 +29,26 @@ export const ProductDetailsItem: React.FC<ProductDetailsItemProps> = ({
       >
         {heading}
       </Text>
-      <Text
-        style={[
-          styles.value,
-          {
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            color: theme.text.primary,
-          },
-        ]}
-      >
-        {value}
-      </Text>
+      {value && (
+        <Text
+          style={[
+            styles.value,
+            {
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              color: theme.text.primary,
+            },
+          ]}
+        >
+          {value}
+        </Text>
+      )}
+      {list && <View>{list}</View>}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    // alignItems: 'center',
     justifyContent: 'center',
     marginHorizontal: 10,
     marginVertical: 25,

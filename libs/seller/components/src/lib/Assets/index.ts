@@ -99,6 +99,17 @@ import RadioInactive from './svgs/RadioInactive.svg';
 import ReminderSuccess from './svgs/ReminderSuccess.svg';
 import FreeItemIcon from './svgs/freeItemIcon.svg';
 import DiscountIcon from './svgs/discountIcon.svg';
+import SearchDirectory from './pngs/SearchDirectory.png';
+import SaleIcon from './svgs/SaleIcon.svg';
+import InvoiceIcon from './svgs/InvoiceIcon.svg';
+import InventoryIcon from './svgs/InventoryIcon.svg';
+import Directory from './svgs/Directory.svg';
+import CheckList from './svgs/CheckList.svg';
+import BillIcon from './svgs/BillIcon.svg';
+import EmptyFeedDarkTheme from './svgs/EmptyFeedsDarkTheme.svg';
+import EmptyFeedLightTheme from './svgs/EmptyFeedsLightTheme.svg';
+import LightTheme from './svgs/LightTheme.svg';
+import DarkTheme from './svgs/DarkTheme.svg';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -117,6 +128,7 @@ export const PNGS = {
   ZonoLogo: ZonoLogo,
   ZonoSettingsLogo: ZonoSettingsLogo,
   ZonoLogoV2: ZonoBrand,
+  SearchDirectory: SearchDirectory,
 };
 
 export const SVGS = {
@@ -206,4 +218,14 @@ export const SVGS = {
   ReminderSuccess: ReminderSuccess,
   FreeItemIcon: FreeItemIcon,
   DiscountIcon: DiscountIcon,
+  SaleIcon: SaleIcon,
+  InvoiceIcon: InvoiceIcon,
+  InventoryIcon: InventoryIcon,
+  Directory: Directory,
+  CheckList: CheckList,
+  BillIcon: BillIcon,
+  EmptyFeedDarkTheme: EmptyFeedDarkTheme,
+  EmptyFeedLightTheme: EmptyFeedLightTheme,
+  DarkTheme: DarkTheme,
+  LightTheme: LightTheme,
 };

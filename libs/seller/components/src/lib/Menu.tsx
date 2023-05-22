@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext, useEffect } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
@@ -14,11 +14,16 @@ import {
   useLazyGetHierarchyListQuery,
 } from '@zonofi/seller-rtk-store';
 import { NavigationService } from '@zonofi/seller-utilities';
+import { ThemeContext } from '@zonofi/shared';
+import { SVGS } from './Assets';
 
 const Menu = () => {
-  const theme = useTheme() as any;
+  const currentTheme = useContext(ThemeContext);
+  const { theme, toggleTheme } = currentTheme;
+
+  const theme1 = useTheme() as any;
   const workspaceData = useAppSelector(getWorkspace);
-  const { fonts, fontSize, colors } = theme;
+  const { fonts, fontSize, colors } = theme1;
   const linkTo = useLinkTo();
   const user = useAppSelector(getUserData);
   const userRole = user?.role;
@@ -36,6 +41,9 @@ const Menu = () => {
     }
   }, [workspaceData]);
 
+  useEffect(() => {
+    console.log(theme, 'theme');
+  }, [theme]);
   return (
     <View style={styles['mainView']}>
       <View style={styles['container']}>
@@ -137,6 +145,37 @@ const Menu = () => {
           </TouchableOpacity>
         )}
         <View style={styles['divider']} />
+        <TouchableOpacity onPress={() => toggleTheme()}>
+          {/* <Text style={[fonts.regular, fontSize.p1, styles['textStyle']]}>
+            {theme.enableEdit ? <>
+            </>'Light Theme' : 'Dark Theme'}
+          </Text> */}
+          {theme.enableEdit ? (
+            <View style={{ flexDirection: 'row', marginLeft: -5 }}>
+              <img
+                src={SVGS.LightTheme}
+                height={30}
+                width={30}
+                style={{ marginTop: 5, marginRight: 2 }}
+              />
+              <Text style={[fonts.regular, fontSize.p1, styles['textStyle']]}>
+                Light Theme
+              </Text>
+            </View>
+          ) : (
+            <View style={{ flexDirection: 'row', marginLeft: -2 }}>
+              <img
+                src={SVGS.DarkTheme}
+                height={23}
+                width={23}
+                style={{ marginTop: 5, marginRight: 2 }}
+              />
+              <Text style={[fonts.regular, fontSize.p1, styles['textStyle']]}>
+                Dark Theme
+              </Text>
+            </View>
+          )}
+        </TouchableOpacity>
         <TouchableOpacity
           onPress={() => linkTo('/admin/settings')}
           style={{ flexDirection: 'row', alignItems: 'center' }}

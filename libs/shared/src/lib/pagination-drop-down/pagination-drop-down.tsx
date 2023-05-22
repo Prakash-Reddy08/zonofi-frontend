@@ -11,16 +11,13 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import {
-  CheckListItem,
-  colors,
-  DropDownOptions,
-  fontConfig,
-  ThemeContext,
-} from '@zonofi/shared';
-import { TextInput } from 'react-native-paper';
+
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
+import { DropDownOptions } from '../types';
+import { CheckListItem } from '../check-list-item/check-list-item';
+import { ThemeContext } from '../contexts/ThemeContext';
+import { colors } from '../colors/colors';
 /* eslint-disable-next-line */
 export interface PaginationDropDownProps {
   onSelect?: (value: string) => void;
@@ -121,11 +118,12 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
           {
             // borderColor: theme.filter.divider,
             borderColor: '#DFE0E0',
+            borderWidth: 1,
           },
         ]}
         onPress={toggleDropdown}
       >
-        <TextInput
+        {/* <TextInput
           theme={{
             colors: {
               primary: colors.transparent.color,
@@ -140,7 +138,22 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
           value={!_.isUndefined(value[0]) ? value[0].mainText : ''}
           underlineColor={colors.transparent.color}
           style={{ width: '80%', fontSize: 14 }}
-        />
+        /> */}
+        <View
+          style={{
+            width: '80%',
+            backgroundColor: 'transparent',
+          }}
+        >
+          <Text
+            style={{
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              color: theme.text.primary,
+            }}
+          >
+            {!_.isUndefined(value[0]) ? value[0].mainText : ''}
+          </Text>
+        </View>
         {focus ? (
           <Icon
             type={'antdesign'}

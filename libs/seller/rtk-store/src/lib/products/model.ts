@@ -90,10 +90,30 @@ export interface ProductVariants {
   ZINS?: boolean;
   division?: Divisions[];
   MRP?: number;
+  PTR?: string;
   cfa?: Cfa[];
   collections?: string[];
+  isSpecial?: string;
+  stock?: number;
+  sales?: number;
+  promotions?: Promotion[];
 }
 
+export interface Promotion {
+  id: number;
+  name: string;
+  conditions: string;
+  perCustomerUsageLimit: any;
+  actions: string;
+  promotionType: string;
+  promotionCode: any;
+  enabled: boolean;
+  createdAt: string;
+  updatedAt: string;
+  priorityScore: number;
+  couponCode: any;
+  productVariantId: string;
+}
 export interface ProductsTaxCategory {
   createdAt: string;
   updatedAt: string;
@@ -314,6 +334,8 @@ export interface ProductDetailsInputData {
   MRP?: number;
   cfa?: Cfa[];
   collections?: string[];
+  stock?: number;
+  sales?: number;
 }
 
 export interface facetDataObj {

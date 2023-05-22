@@ -105,6 +105,14 @@ export interface DropDownOptions {
   id: string;
 }
 
+export interface FileUploadOutput {
+  uri: string | null | ArrayBuffer;
+  name: string;
+  file: File;
+  lastModified: number;
+  size: number;
+}
+
 export interface AppTheme {
   dark: Theme;
   light: Theme;
@@ -160,6 +168,7 @@ export interface Theme {
     divider: {
       primary: string;
     };
+    underline: string;
   };
   datepicker: {
     background: string;
@@ -222,6 +231,7 @@ export interface Theme {
     border: string;
     header: string;
     divider: string;
+    tick: string;
   };
   principalSelection: {
     header: string;
@@ -239,6 +249,9 @@ export interface Theme {
   };
   gradientFilter: object;
   enableEdit: boolean;
+  opacity: {
+    primary: string;
+  };
   // background: {
   //   primary: string;
   //   secondary: string;

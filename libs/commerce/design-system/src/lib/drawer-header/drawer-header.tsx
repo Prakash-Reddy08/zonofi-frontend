@@ -7,7 +7,7 @@ import { Divider } from 'react-native-paper';
 /* eslint-disable-next-line */
 export interface DrawerHeaderProps {
   header: string;
-  subHeader: string;
+  subHeader?: string;
   onClose: () => void;
   createProduct?: boolean;
 }
@@ -53,7 +53,7 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
           onPress={onClose}
         />
       </View>
-      {!createProduct && (
+      {/* {!createProduct && (
         <>
           <Divider
             style={{
@@ -72,7 +72,7 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
             {subHeader}
           </Text>
         </>
-      )}
+      )} */}
     </View>
   );
 };

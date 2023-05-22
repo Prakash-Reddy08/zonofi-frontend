@@ -3,7 +3,6 @@ import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { StyleSheet, TouchableOpacity } from 'react-native';
 import { colors } from '../colors/colors';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { NavigationService } from '@zonofi/zono-money-helpers';
 
 /* eslint-disable-next-line */
 export interface BackButtonProps {
@@ -17,9 +16,9 @@ export const BackButton: React.FC<BackButtonProps> = ({
 }) => {
   const navigateToRoute = () => {
     if (navigation) {
-      NavigationService.navigate(navigation);
+      //NavigationService.navigate(navigation);
     } else {
-      NavigationService.goBack();
+      //NavigationService.goBack();
     }
   };
   return (

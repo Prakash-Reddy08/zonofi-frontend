@@ -57,8 +57,41 @@ export const CommunicationWebAppScreen: React.FC = () => {
       >
         <View style={{ flexDirection: 'row', height: '100vh' }}>
           <View style={{ width: showTimeLine ? '60vw' : '95vw', zIndex: 999 }}>
-            <CommunicationWebApp workspaceId={workspace.id} tokens={tokens} />
+            {channelsNav === 'order' ? (
+              <CommerceWebApp
+                token={tokens}
+                clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
+                //@ts-ignore
+                transactionType={'C'}
+                inviteId={selectedPrincipal?.inviteId}
+                principalId={selectedPrincipal?.id}
+                principalWorkspaceId={linkedWorkspace?.principalWorkspaceId}
+              />
+            ) : (
+              <CommunicationWebApp workspaceId={workspace.id} tokens={tokens} />
+            )}
           </View>
+          {showTimeLine && (
+            <View>
+               <View
+                style={{
+                  width: '33%',
+                  height: '100%',
+                  marginHorizontal: '1%',
+                  position: 'absolute',
+                  right: '0.5%',
+                }}
+              >
+                <TimeLine
+                  getEvents={getTimelineEvents}
+                  workSpaceId={workspace.id}
+                  events={events}
+                  workspaceObject={workspace}
+                />
+              </View>
+            <CommunicationWebApp workspaceId={workspace.id} tokens={tokens} />
+            </View>
+          )}
           {showTimeLine && (
             <View
               style={{

@@ -16,7 +16,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import ImagePicker from 'react-native-image-crop-picker';
+// import ImagePicker from 'react-native-image-crop-picker';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import {
@@ -58,12 +58,12 @@ export const BusinessDetails: React.FC<BusinessDetailsProps> = ({
   const [image, setImage] = useState<PanImage>(useAppSelector(getPanImage));
 
   const uploadImage = () => {
-    ImagePicker.openPicker({ mediaType: 'photo', includeBase64: true }).then(
-      (img) => {
-        setImage({ path: img.path, data: img.data ?? '', mime: img.mime });
-        setIsValid(isValid && !_.isEmpty(img.data));
-      }
-    );
+    // ImagePicker.openPicker({ mediaType: 'photo', includeBase64: true }).then(
+    //   (img) => {
+    //     setImage({ path: img.path, data: img.data ?? '', mime: img.mime });
+    //     setIsValid(isValid && !_.isEmpty(img.data));
+    //   }
+    // );
   };
 
   const [post, response] = useUpdatePanDetailsMutation();

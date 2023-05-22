@@ -27,6 +27,7 @@ export interface ButtonProps {
   isLoading?: boolean;
   outerStyle?: StyleProp<ViewStyle>;
   Icon?: React.ReactChild;
+  plainColor?: string;
 }
 
 export const Button: React.FC<ButtonProps> = ({
@@ -39,6 +40,7 @@ export const Button: React.FC<ButtonProps> = ({
   textStyle,
   outerStyle,
   Icon,
+  plainColor = colors.charlestonGrey.color,
 }) => {
   switch (variant) {
     case FCButtonVariants.GRADIENT:
@@ -54,7 +56,14 @@ export const Button: React.FC<ButtonProps> = ({
             end={{ x: 1, y: 1 }}
             style={style ? style : styles.container}
           >
-            <Text style={[textStyle ? textStyle : styles.text]}>{text}</Text>
+            {Icon ? (
+              <View style={styles.alignmentStyle}>
+                <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
+                {Icon}
+              </View>
+            ) : (
+              <Text style={[textStyle ? textStyle : styles.text]}>{text}</Text>
+            )}
           </LinearGradient>
         </TouchableOpacity>
       );
@@ -65,7 +74,12 @@ export const Button: React.FC<ButtonProps> = ({
           disabled={disabled}
           style={outerStyle}
         >
-          <View style={style ? style : styles.plainContainer}>
+          <View
+            style={[
+              style ? style : styles.plainContainer,
+              { backgroundColor: plainColor },
+            ]}
+          >
             {Icon ? (
               <View style={styles.alignmentStyle}>
                 {Icon}
@@ -84,7 +98,12 @@ export const Button: React.FC<ButtonProps> = ({
           disabled={disabled}
           style={outerStyle}
         >
-          <View style={style ? style : styles.plainContainer}>
+          <View
+            style={[
+              style ? style : styles.plainContainer,
+              { backgroundColor: plainColor },
+            ]}
+          >
             <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
           </View>
         </TouchableOpacity>
@@ -103,7 +122,6 @@ const styles = StyleSheet.create({
   plainContainer: {
     paddingVertical: 18,
     borderRadius: 10,
-    backgroundColor: colors.charlestonGrey.color,
   },
   alignmentStyle: {
     flexDirection: 'row',

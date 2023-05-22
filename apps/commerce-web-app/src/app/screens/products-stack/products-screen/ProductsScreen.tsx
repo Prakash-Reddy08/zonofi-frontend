@@ -42,6 +42,7 @@ import {
   ProductsList,
   ProductDetailsDrawer,
 } from '@zonofi/commerce-masters-stack';
+import Icon from 'react-native-easy-icon';
 interface ProductsScreenProps {}
 
 export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
@@ -149,16 +150,18 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         }
       });
       console.log(tempArr, 'productStatus');
+      let finalArray = tempArr.filter(
+        (x) => x !== 'ACTIVE' && x !== 'INACTIVE'
+      );
       const filterResult = {
-        // facetValueIds: tempArr?.filter((x) => !_.isNull(x)),
-        facetValueIds: [],
-        divisionIds: selectedDivisions
-          .filter((x) => x.selected)
-          .map((x) => x.id),
         statusFilter: selectedStatus
           .filter((x) => x.selected)
           .map((x) => x.id)
           .toString(),
+        facetValueIds: finalArray?.filter((x) => !_.isNull(x)),
+        divisionIds: selectedDivisions
+          .filter((x) => x.selected)
+          .map((x) => x.id),
       };
       if (!editableView) {
         getData(filterResult);
@@ -439,7 +442,6 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                 <ProductsList
                   facets={facets}
                   data={molecule ?? []}
-                  setEditableView={setEditableView}
                   setIsOpen={setIsOpen}
                   setSelectedId={setSelectedId}
                   selectedIds={selectedIds}
@@ -459,14 +461,24 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                 width: wp(91),
                 height: hp(7),
                 borderRadius: 6,
-                backgroundColor: 'red',
+                backgroundColor: 'white',
                 marginHorizontal: wp(1),
                 justifyContent: 'space-between',
-                paddingHorizontal: wp(2),
+                paddingHorizontal: wp(1),
                 position: 'absolute',
                 bottom: 20,
                 flexDirection: 'row',
                 alignItems: 'center',
+                borderColor: '#2B355F1A',
+                borderWidth: 1,
+                shadowColor: '#000000',
+                shadowOffset: {
+                  width: 0,
+                  height: -2,
+                },
+                shadowOpacity: 0.4,
+                shadowRadius: 4,
+                elevation: 2,
               }}
             >
               <Text
@@ -475,7 +487,6 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                   fontFamily: theme.fontConfig.bold.fontFamily,
                 }}
               >{`${selectedIds.length} Products Selected`}</Text>
-              {/* <View style={styles.button}> */}
               <Button
                 variant={'gradient'}
                 text={'Add to Cart'}
@@ -486,12 +497,20 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                   { fontFamily: theme.fontConfig.semiBold.fontFamily },
                 ]}
                 style={{
-                  paddingVertical: 18,
+                  paddingVertical: 15,
                   borderRadius: 10,
-                  paddingHorizontal: 13,
+                  paddingHorizontal: 15,
                 }}
+                Icon={
+                  <Icon
+                    type={'font-awesome'}
+                    name={'arrow-circle-right'}
+                    color={'white'}
+                    size={16}
+                    style={{ marginLeft: 8, marginTop: 3 }}
+                  />
+                }
               />
-              {/* </View> */}
             </View>
           )}
         </LinearGradientCard>

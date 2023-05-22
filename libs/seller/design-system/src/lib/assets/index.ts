@@ -95,6 +95,11 @@ import Team from './svgs/team.svg';
 import TeamGrey from './svgs/teamGrey.svg';
 import Warning from './svgs/warningSymbol.svg';
 
+import PharmarackLogo from './svgs/pharmarackLogo.svg';
+import PharmarackHorizontal from './svgs/pharmarackHorizontal.svg';
+import PharmarackVertical from './svgs/pharmarackVertical.svg';
+import SuccessTick from './svgs/tick.svg';
+
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
   ZonoMoneyIconActive: Zono_Money_Icon_Active,
@@ -192,4 +197,8 @@ export const Z_SVGS = {
   Team: Team,
   TeamGrey: TeamGrey,
   Warning: Warning,
+  PharmarackLogo: PharmarackLogo,
+  PharmarackHorizontal: PharmarackHorizontal,
+  PharmarackVertical: PharmarackVertical,
+  SuccessTick: SuccessTick,
 };

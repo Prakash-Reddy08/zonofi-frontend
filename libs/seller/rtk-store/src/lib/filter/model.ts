@@ -8,6 +8,8 @@ export enum ListInputItemOptions {
   activeStatus = 'activeStatus',
   schemeActiveStatus = 'Status',
   schemeType = 'Scheme Type',
+  cfaStatus = 'cfaStatus',
+  states = 'states',
 }
 
 export enum StringInputItemOptions {
@@ -128,4 +130,14 @@ export interface TeamMember {
 interface CustomerGroup {
   customerGroupId: string;
   customerGroupName: string;
+}
+
+export interface FilterState {
+  id: string;
+  name: string;
+  stateCode: null | string;
+  isoCode: null | string;
+  gstStatecode: string;
+  createdDate?: string | null;
+  updatedDate?: string;
 }

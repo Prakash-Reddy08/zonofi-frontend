@@ -18,12 +18,17 @@ export const CfaDetails: React.FC<CfaDetailsProps> = ({
       heading: 'Cfa Details',
       value: (
         <View>
-          <ProductDetailsItem heading={'Location Name'} value={''} />
+          <ProductDetailsItem
+            heading={'Location Name'}
+            value={details?.supplierName}
+          />
           <ProductDetailsItem
             heading={'Cfa Code'}
             value={details?.fulfillmentLocationCode}
           />
-          <ProductDetailsItem heading={'Phone Number'} value={''} />
+          <ProductDetailsItem heading={'Phone Number'} value={details?.phone} />
+          <ProductDetailsItem heading={'Email'} value={'-'} />
+
           <ProductDetailsItem
             heading={'Address'}
             value={details?.fulfillmentAddress}
@@ -35,13 +40,16 @@ export const CfaDetails: React.FC<CfaDetailsProps> = ({
                 value={details?.postalCode}
               />
             </View>
-            <ProductDetailsItem heading={'City'} value={''} />
+            <ProductDetailsItem heading={'City'} value={details?.city?.name} />
           </View>
           <View style={styles.row}>
             <View style={{ width: '50%' }}>
-              <ProductDetailsItem heading={'State'} value={''} />
+              <ProductDetailsItem
+                heading={'State'}
+                value={details?.state?.name}
+              />
             </View>
-            <ProductDetailsItem heading={'Country'} value={''} />
+            <ProductDetailsItem heading={'Country'} value={details?.country} />
           </View>
         </View>
       ),
@@ -52,9 +60,15 @@ export const CfaDetails: React.FC<CfaDetailsProps> = ({
       value: (
         <View style={styles.row}>
           <View style={{ width: '50%' }}>
-            <ProductDetailsItem heading={'No. Of Divisions'} value={''} />
+            <ProductDetailsItem
+              heading={'No. Of Divisions'}
+              value={details?.numberOfDivisions?.toString()}
+            />
           </View>
-          <ProductDetailsItem heading={'No. Of Customers'} value={''} />
+          <ProductDetailsItem
+            heading={'No. Of Customers'}
+            value={details?.numberOfCustomers?.toString()}
+          />
         </View>
       ),
       divider: false,

@@ -74,6 +74,8 @@ export enum OrderStatus {
   CONFIRMED = 'Confirmed',
   BILLED = 'Billed',
   WAITING_FOR_CONFIRMATION = 'WaitingForCNF',
+  SUBMITTED_BY_SALES = 'SubmittedBySales',
+  APPROVED = 'Approved',
 }
 
 export enum InvoiceAgingCode {

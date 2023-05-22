@@ -385,13 +385,14 @@ const styles = EStyleSheet.create({
     paddingBottom: 6,
   },
   selectedTab: {
-    color: '#E85B49',
+    // color: '#E85B49',
+    color: '#909195',
     textTransform: 'capitalize',
     paddingBottom: 6,
   },
   selectedTabHighlighter: {
     height: 3,
-    backgroundColor: '#E85B49',
+    backgroundColor: '#F39C26',
     borderRadius: 3,
   },
   mainView: {

@@ -23,9 +23,18 @@ export interface UpdateProps {
 export interface CfaListProps {
   onOpenDrawer: (obj: UpdateProps) => void;
   data: Location[];
+  setSortBy: (value: string) => void;
+  sortDirection: string;
+  setSortDirection: (value: string) => void;
 }
 
-export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
+export const CfaList: React.FC<CfaListProps> = ({
+  onOpenDrawer,
+  data,
+  setSortBy,
+  sortDirection,
+  setSortDirection,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const tableHeader = (headerText: string) => {
@@ -86,7 +95,24 @@ export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
           {sortByList.includes(headerText) ? (
             <>
               {headerText}
-              <img src={SVGS.SortIcon} style={{ marginLeft: 10 }} />
+              <img
+                src={SVGS.SortIcon}
+                style={{ marginLeft: 10 }}
+                onClick={() => {
+                  if (headerText === 'CFA Code') {
+                    setSortBy('fulfillmentLocationCode');
+                  } else if (headerText === 'Pin Code') {
+                    setSortBy('postalCode');
+                  } else {
+                    setSortBy('');
+                  }
+                  if (sortDirection === 'ASC') {
+                    setSortDirection('DESC');
+                  } else {
+                    setSortDirection('ASC');
+                  }
+                }}
+              />
             </>
           ) : (
             <>{headerText}</>
@@ -252,7 +278,7 @@ export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {'-'}
+              {data?.city}
             </p>
           </div>
         );
@@ -278,7 +304,7 @@ export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {titleTruncate(data?.stateCode, 15)}
+              {titleTruncate(data?.state, 15)}
             </p>
           </div>
         );
@@ -362,64 +388,64 @@ export const CfaList: React.FC<CfaListProps> = ({ onOpenDrawer, data }) => {
         );
       },
     },
-    {
-      id: 'options',
-      Header: () => tableHeader(''),
-      accessor: (data: Location) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '3vw',
-            }}
-          >
-            <Popup
-              trigger={
-                <View>
-                  <Icon
-                    type={'feather'}
-                    name={'more-vertical'}
-                    color={colors.manatee.color}
-                    size={25}
-                  />
-                </View>
-              }
-              on={['click']}
-              position={['bottom right', 'top right']}
-              closeOnDocumentClick
-              contentStyle={{ zIndex: 1500 }}
-              arrowStyle={{ color: theme.tag }}
-            >
-              <div
-                style={{
-                  backgroundColor: theme.tag,
-                  borderRadius: '4px',
-                  borderColor: '#C9CCD6',
-                  padding: '15px',
-                  borderWidth: 1,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
-              >
-                <p
-                  style={{
-                    fontSize: 16,
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                    borderColor: '#C9CCD6',
-                    borderWidth: 1,
-                  }}
-                >
-                  {data?.isActive ? 'Deactivate' : 'Activate'}
-                </p>
-              </div>
-            </Popup>
-          </div>
-        );
-      },
-    },
+    // {
+    //   id: 'options',
+    //   Header: () => tableHeader(''),
+    //   accessor: (data: Location) => {
+    //     return (
+    //       <div
+    //         style={{
+    //           display: 'flex',
+    //           flexDirection: 'row',
+    //           justifyContent: 'flex-start',
+    //           width: '3vw',
+    //         }}
+    //       >
+    //         <Popup
+    //           trigger={
+    //             <View>
+    //               <Icon
+    //                 type={'feather'}
+    //                 name={'more-vertical'}
+    //                 color={colors.manatee.color}
+    //                 size={25}
+    //               />
+    //             </View>
+    //           }
+    //           on={['click']}
+    //           position={['bottom right', 'top right']}
+    //           closeOnDocumentClick
+    //           contentStyle={{ zIndex: 1500 }}
+    //           arrowStyle={{ color: theme.tag }}
+    //         >
+    //           <div
+    //             style={{
+    //               backgroundColor: theme.tag,
+    //               borderRadius: '4px',
+    //               borderColor: '#C9CCD6',
+    //               padding: '15px',
+    //               borderWidth: 1,
+    //               justifyContent: 'center',
+    //               alignItems: 'center',
+    //             }}
+    //           >
+    //             <p
+    //               style={{
+    //                 fontSize: 16,
+    //                 color: theme.text.primary,
+    //                 fontFamily: theme.fontConfig.regular.fontFamily,
+    //                 borderColor: '#C9CCD6',
+    //                 borderWidth: 1,
+    //               }}
+    //             >
+    //               {data?.isActive ? 'Deactivate' : 'Activate'}
+    //             </p>
+    //           </div>
+    //         </Popup>
+    //       </div>
+    //     );
+    //   },
+    // },
   ];
   return (
     <View style={{ flex: 1, height: '100vh' }}>

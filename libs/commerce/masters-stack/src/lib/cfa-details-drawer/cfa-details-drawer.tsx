@@ -7,6 +7,7 @@ import {
 import {
   AssignRequest,
   CfaUpdateRequest,
+  CfaCustomerData,
   dispatch,
   getPrincipalWorkspaceDetails,
   showToast,
@@ -33,6 +34,7 @@ import Drawer from 'react-modern-drawer';
 import 'react-modern-drawer/dist/index.css';
 import { Modal, StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
+import CfaCustomerList from '../cfa-customer-list/cfa-customer-list';
 import CfaDetails from '../cfa-details/cfa-details';
 // import CfaDetails from '../cfa-details/cfa-details';
 // import CustomerList, { CustomerData } from '../customer-list/customer-list';
@@ -61,6 +63,21 @@ const emptyState: CfaUpdateRequest = {
   supplierName: '',
   country: '',
   workspaceId: '',
+  city: {
+    id: '',
+    cityCode: '',
+    name: '',
+    isoCode: '',
+  },
+  state: {
+    id: '',
+    name: '',
+    stateCode: '',
+    isoCode: '',
+    gstStatecode: '',
+  },
+  numberOfCustomers: 0,
+  numberOfDivisions: 0,
 };
 
 export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
@@ -82,11 +99,11 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
   const [fetchCfaAndDivisionCustomers, cfaAndDivisionCustomers] =
     useLazyGetCfaAndDivisionCustomersQuery();
   const [fetchCfaTeamMembers, cfaTeamMembers] = useLazyGetCfaTeamMembersQuery();
-  // const [customerData, setCustomersData] = useState<CustomerData[]>([]);
+  const [customerData, setCustomersData] = useState<CfaCustomerData[]>([]);
   // const [teamMemberData, setTeamMemberData] = useState<TeamMemberData[]>([]);
   const [customerId, setCustomerId] = useState('');
   const [openTMModal, setOpenTMModal] = useState(false);
-
+  console.log(locationId, 'locationId');
   const [
     assignCustomerToCfaAndDivision,
     assignCustomerToCfaAndDivisionResponse,
@@ -138,25 +155,40 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
         supplierName: response.data.cfa.supplierName,
         country: response.data.cfa.country,
         workspaceId: response.data.cfa.workspaceId,
+        city: {
+          id: response?.data?.cfa?.city?.id ?? '',
+          cityCode: response?.data?.cfa?.city?.cityCode ?? '',
+          name: response?.data?.cfa?.city?.name ?? '',
+          isoCode: response?.data?.cfa?.city?.isoCode ?? '',
+        },
+        state: {
+          id: response?.data?.cfa?.state?.id ?? '',
+          name: response?.data?.cfa?.state?.name ?? '',
+          stateCode: response?.data?.cfa?.state?.stateCode ?? '',
+          isoCode: response?.data?.cfa?.state?.isoCode ?? '',
+          gstStatecode: response?.data?.cfa?.state?.gstStatecode ?? '',
+        },
+        numberOfCustomers: response?.data?.cfa?.numberOfCustomers ?? 0,
+        numberOfDivisions: response?.data?.cfa?.numberOfDivisions ?? 0,
       });
     }
   }, [response]);
 
-  // useEffect(() => {
-  //   if (cfaAndDivisionCustomers.isSuccess && cfaAndDivisionCustomers.data) {
-  //     setCustomersData(
-  //       cfaAndDivisionCustomers.data.customers?.map((x, i) => {
-  //         return {
-  //           id: x.id ?? `${i}`,
-  //           customerCode: x.customerDetails.distributorCode ?? '-',
-  //           customerName: x.customerDetails.companyName ?? '-',
-  //           mobile: x.phone ?? '',
-  //           divisions: x.divisions.map((y) => ({ id: y.id, name: y.name })),
-  //         };
-  //       })
-  //     );
-  //   }
-  // }, [cfaAndDivisionCustomers]);
+  useEffect(() => {
+    if (cfaAndDivisionCustomers.isSuccess && cfaAndDivisionCustomers.data) {
+      setCustomersData(
+        cfaAndDivisionCustomers.data.customers?.map((x, i) => {
+          return {
+            id: x.id ?? `${i}`,
+            customerCode: x.customerDetails.distributorCode ?? '-',
+            customerName: x.customerDetails.companyName ?? '-',
+            mobile: x.phone ?? '',
+            divisions: x.divisions.map((y) => ({ id: y.id, name: y.name })),
+          };
+        })
+      );
+    }
+  }, [cfaAndDivisionCustomers]);
 
   // useEffect(() => {
   //   if (cfaTeamMembers.isSuccess && cfaTeamMembers.data) {
@@ -197,9 +229,9 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
           text="Customer"
           icon={
             focus ? (
-              <img src={SVGS.UserOutlineGreen} />
+              <img src={SVGS.UserGreen} />
             ) : (
-              <img src={SVGS.UserOutline} />
+              <img src={SVGS.DefaultUser} />
             )
           }
         />
@@ -217,7 +249,12 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
         //   }
         //   isLoading={cfaAndDivisionCustomers?.isFetching}
         // />
-        <></>
+        <View style={{ zIndex: 0 }}>
+          <CfaCustomerList
+            data={customerData}
+            isLoading={cfaAndDivisionCustomers?.isFetching}
+          />
+        </View>
       ),
     },
     // {
@@ -386,44 +423,44 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
     }
   }, [assignTeamMemberResponse]);
 
-  const getButtonDetails = () => {
-    switch (selectedTab) {
-      case 0:
-        if (editable) {
-          if (!_.isEmpty(locationId)) {
-            return {
-              buttonText: 'Save Changes',
-              onPress: onSave,
-            };
-          } else {
-            return {
-              buttonText: 'Create CFA',
-              onPress: onSave,
-            };
-          }
-        } else {
-          return {
-            buttonText: 'Edit Details',
-            onPress: () => setEditable(true),
-          };
-        }
-      case 1:
-        return {
-          buttonText: 'Add Customer',
-          onPress: () => setOpenModal(true),
-        };
-      case 2:
-        return {
-          buttonText: 'Add Team Member',
-          onPress: () => setOpenTMModal(true),
-        };
-      default:
-        return {
-          buttonText: '',
-          onPress: () => {},
-        };
-    }
-  };
+  // const getButtonDetails = () => {
+  //   switch (selectedTab) {
+  //     case 0:
+  //       if (editable) {
+  //         if (!_.isEmpty(locationId)) {
+  //           return {
+  //             buttonText: 'Save Changes',
+  //             onPress: onSave,
+  //           };
+  //         } else {
+  //           return {
+  //             buttonText: 'Create CFA',
+  //             onPress: onSave,
+  //           };
+  //         }
+  //       } else {
+  //         return {
+  //           buttonText: 'Edit Details',
+  //           onPress: () => setEditable(true),
+  //         };
+  //       }
+  //     case 1:
+  //       return {
+  //         buttonText: 'Add Customer',
+  //         onPress: () => setOpenModal(true),
+  //       };
+  //     case 2:
+  //       return {
+  //         buttonText: 'Add Team Member',
+  //         onPress: () => setOpenTMModal(true),
+  //       };
+  //     default:
+  //       return {
+  //         buttonText: '',
+  //         onPress: () => {},
+  //       };
+  //   }
+  // };
 
   return (
     <Modal visible={open} transparent animationType="fade">
@@ -440,10 +477,10 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
       >
         <View style={{ backgroundColor: theme.drawer.header }}>
           <DrawerHeader
-            header={Strings.CFA}
-            subHeader={
-              !_.isEmpty(locationId) ? details?.fulfillmentLocationCode : ''
-            }
+            header={details?.supplierName}
+            // subHeader={
+            //   !_.isEmpty(locationId) ? details?.fulfillmentLocationCode : ''
+            // }
             onClose={closeDrawer}
           />
         </View>

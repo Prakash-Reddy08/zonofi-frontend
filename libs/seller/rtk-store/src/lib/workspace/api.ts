@@ -1,5 +1,9 @@
 import { addWorkspace, Api, store, updateLinkedWorkspaces } from '../../lib';
-import { Workspace, WorkspacePostRequest } from './model';
+import {
+  UploadWorkspaceDocumentRequest,
+  Workspace,
+  WorkspacePostRequest,
+} from './model';
 import { updateChannels } from '../channels';
 import _ from 'lodash';
 
@@ -79,6 +83,19 @@ export const workspaceApi = Api.injectEndpoints({
         };
       },
     }),
+    uploadWorkspaceDocuments: builder.mutation<
+      { presignedUrl: string },
+      UploadWorkspaceDocumentRequest
+    >({
+      query(arg) {
+        const { workspaceId, ...body } = arg;
+        return {
+          url: `workspaces/documents/${workspaceId}`,
+          method: 'POST',
+          body: body,
+        };
+      },
+    }),
   }),
 });
 
@@ -87,4 +104,5 @@ export const {
   useCreateWorkspaceMutation,
   useUpdateWorkspaceCredentialsMutation,
   useUpdateWorkspaceDetailsMutation,
+  useUploadWorkspaceDocumentsMutation,
 } = workspaceApi;

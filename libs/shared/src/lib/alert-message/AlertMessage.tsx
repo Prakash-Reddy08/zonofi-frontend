@@ -1,9 +1,7 @@
 import React from 'react';
 import { View, Text, Platform, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-// import { isWeb } from '@zonofi/seller-utilities';
 //TO-DO
-// import { dispatch, showToast } from '@zonofi/seller-store';
 
 const isWebPlatform = Platform.OS === 'web';
 
@@ -17,8 +15,8 @@ export const AlertMessage = (
   warning = false
 ) => {
   console.log(title, msg, isSuccess, duration, notify, linkThread);
-  let isSucessOrError = isSuccess ? '#00b778' : warning ? '#DBA800' : '#ce4837';
-  let colorCode = notify ? '#34353e' : isSucessOrError;
+  const isSucessOrError = isSuccess ? '#00b778' : warning ? '#DBA800' : '#ce4837';
+  const colorCode = notify ? '#34353e' : isSucessOrError;
 
   // dispatch(
   //   showToast({

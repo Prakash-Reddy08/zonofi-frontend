@@ -342,8 +342,7 @@ export const userPreferenceSlice = createSlice({
     builder.addMatcher(
       paymentApi.endpoints.getPaymentPreferences.matchFulfilled,
       (state, actions) => {
-        let obj;
-        obj = {
+        const obj = {
           upi: actions.payload?.linkSetting?.upi ? true : false,
           netBanking: actions.payload?.linkSetting?.netBanking ? true : false,
           wallet: actions.payload?.linkSetting?.wallet ? true : false,
@@ -356,8 +355,7 @@ export const userPreferenceSlice = createSlice({
     builder.addMatcher(
       paymentApi.endpoints.updatePaymentPreferences.matchFulfilled,
       (state, actions) => {
-        let obj;
-        obj = {
+        const obj = {
           upi: actions.payload?.linkSetting?.upi ? true : false,
           netBanking: actions.payload?.linkSetting?.netBanking ? true : false,
           wallet: actions.payload?.linkSetting?.wallet ? true : false,

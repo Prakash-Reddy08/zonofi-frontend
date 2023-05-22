@@ -21,7 +21,6 @@ import {
   Tooltip,
   PrincipalIcon,
   ZonoMoneyIcon,
-  ZonoMoneySelected,
   AcceptTeamInvite,
   SVGS,
   SalesIcon,
@@ -39,6 +38,7 @@ import {
   CreateLoginStackNavigator,
   CreateOnBoardingStackNavigator,
   CreateWorkspaceStackNavigator,
+  OnboardingNavigator,
   screens,
 } from '../stacks';
 import moment from 'moment-timezone';
@@ -72,8 +72,7 @@ import {
   useSendLoginInfoToServerMutation,
   writeSessionData,
 } from '@zonofi/seller-rtk-store';
-import { colors, getConfigValue, ThemeContext } from '@zonofi/shared';
-import { ThemeProvider } from '@mui/material';
+import { getConfigValue, ThemeContext, Environment } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 
 const env = getConfigValue('ENV');
@@ -216,7 +215,7 @@ const WithLayout = (WrappedComponent) => (props) => {
             >
               <Tooltip />
               <WorkspaceList {...props} />
-              {env !== 'production' && renderAddWorkSpaceIcon()}
+              {env !== Environment.SELLERPROD && renderAddWorkSpaceIcon()}
             </View>
           </View>
 
@@ -316,7 +315,7 @@ const getValidPath = (path: string) => {
   if (isLoginScreenVisible && path.startsWith('/onboarding')) {
     return path;
   } else if (isLoginScreenVisible) {
-    path = '/login';
+    return path;
   } else if (!(workSpacesPresentInStore && !isSuccess)) {
     if (isUserDetailsVisible) {
       path = '/userDetails';
@@ -362,10 +361,20 @@ const linking = {
     screens: {
       AuthStack: {
         // path: '',
-        screens: {
-          Login: { path: '/login' },
-          TermsAndConditions: { path: '/termsAndConditions' },
-        },
+        screens:
+          env === Environment.PHARMAQA
+            ? {
+                invite: 'invite/:inviteId',
+                login: 'login',
+                otp: 'otp',
+                firmDetails: 'firmDetails',
+                addMobile: 'addMobile',
+                workspaceSuccess: 'workspaceSuccess',
+              }
+            : {
+                Login: { path: '/login' },
+                TermsAndConditions: { path: '/termsAndConditions' },
+              },
       },
       // Location: 'location',
       // FirmDetails: 'firm-details',
@@ -468,6 +477,15 @@ const linking = {
                 screens: {
                   cfa: { path: 'cfa' },
                   division: { path: 'division' },
+                  configSettings: {
+                    path: 'configSettings',
+                    screens: {
+                      workspace: { path: 'workspace' },
+                      divisions: { path: 'divisions' },
+                      customersGroups: { path: 'customersGroups' },
+                      customers: { path: 'customers' },
+                    },
+                  },
                 },
               },
             },
@@ -906,18 +924,25 @@ function Routes() {
             }}
           >
             {isLoginScreenVisible ? (
-              <>
+              env === Environment.PHARMAQA ? (
                 <Stack.Screen
                   name="AuthStack"
-                  component={CreateLoginStackNavigator}
+                  component={OnboardingNavigator}
                 />
-                {isOnBoarding && (
+              ) : (
+                <>
                   <Stack.Screen
-                    name="OnBoarding"
-                    component={CreateOnBoardingStackNavigator}
+                    name="AuthStack"
+                    component={CreateLoginStackNavigator}
                   />
-                )}
-              </>
+                  {isOnBoarding && (
+                    <Stack.Screen
+                      name="OnBoarding"
+                      component={CreateOnBoardingStackNavigator}
+                    />
+                  )}
+                </>
+              )
             ) : !(workSpacesPresentInStore && !isSuccess) ? (
               <>
                 {isUserDetailsVisible ? (
@@ -1101,7 +1126,7 @@ const renderAppSidebar = (
                   <Text
                     style={{
                       // marginBottom: 10,
-                      color: colors.white.color,
+                      color: theme.opacity.primary,
                       // color: path.includes('admin/home') ? '#64e6ba' : '#a1a3b4',
                       textAlign: 'center',
                       fontSize: 12,
@@ -1142,7 +1167,7 @@ const renderAppSidebar = (
                     type="font-awesome5"
                     name="broadcast-tower"
                     size={24}
-                    color={colors.white.color}
+                    color={theme.opacity.primary}
                     // color={
                     //   path.includes('admin/threads/chat') ||
                     //   path.includes('admin/channels')
@@ -1159,7 +1184,7 @@ const renderAppSidebar = (
                       //   path.includes('admin/channels')
                       //     ? '#64e6ba'
                       //     : '#a1a3b4',
-                      color: colors.white.color,
+                      color: theme.opacity.primary,
                       textAlign: 'center',
                       fontSize: 12,
                       fontFamily: '"Fira Sans", sans-serif',
@@ -1222,7 +1247,7 @@ const renderAppSidebar = (
                       //     ? '#64e6ba'
                       //     : '#a1a3b4'
                       // }
-                      color={colors.white.color}
+                      color={theme.opacity.primary}
                       style={{ alignSelf: 'center' }}
                     />
                   </View>
@@ -1232,7 +1257,7 @@ const renderAppSidebar = (
                       // color: path.includes('admin/communication')
                       //   ? '#64e6ba'
                       //   : '#a1a3b4',
-                      color: colors.white.color,
+                      color: theme.opacity.primary,
                       textAlign: 'center',
                       fontSize: 12,
                       fontFamily: '"Fira Sans", sans-serif',
@@ -1277,14 +1302,14 @@ const renderAppSidebar = (
                     // color={
                     //   currentPath.includes('sales') ? '#64e6ba' : '#a1a3b4'
                     // }
-                    color={colors.white.color}
+                    color={theme.opacity.primary}
                     width={24}
                     height={24}
                   />
                   {/* </View> */}
                   <Text
                     style={{
-                      color: colors.white.color,
+                      color: theme.opacity.primary,
                       // color: currentPath.includes('sales')
                       //   ? '#64e6ba'
                       //   : '#a1a3b4',
@@ -1328,7 +1353,7 @@ const renderAppSidebar = (
                     // color={
                     //   currentPath.includes('principal') ? '#64e6ba' : '#a1a3b4'
                     // }
-                    color={colors.white.color}
+                    color={theme.opacity.primary}
                     width={24}
                     height={24}
                   />
@@ -1339,7 +1364,7 @@ const renderAppSidebar = (
                     // color: currentPath.includes('principal')
                     //   ? '#64e6ba'
                     //   : '#a1a3b4',
-                    color: colors.white.color,
+                    color: theme.opacity.primary,
 
                     textAlign: 'center',
                     fontSize: 12,
@@ -1364,7 +1389,7 @@ const renderAppSidebar = (
                 style={{
                   marginBottom: 10,
                   // color: path.includes('admin/invites') ? '#64e6ba' : '#a1a3b4',
-                  color: colors.white.color,
+                  color: theme.opacity.primary,
 
                   textAlign: 'center',
                   fontSize: 12,
@@ -1414,7 +1439,7 @@ const renderAppSidebar = (
                     // color: currentPath.includes('payments')
                     //   ? '#64e6ba'
                     //   : '#a1a3b4',
-                    color: colors.white.color,
+                    color: theme.opacity.primary,
                     textAlign: 'center',
                     fontSize: 12,
                     fontFamily: '"Fira Sans", sans-serif',
@@ -1431,7 +1456,7 @@ const renderAppSidebar = (
                 name="file-text"
                 type="feather"
                 size={24}
-                color={colors.white.color}
+                color={theme.opacity.primary}
                 // color={path === 'admin/invoices' ? '#64e6ba' : '#a1a3b4'}
                 // color={currentPath.includes('invoices') ? '#64e6ba' : '#a1a3b4'}
                 style={{ alignSelf: 'center' }}
@@ -1440,7 +1465,7 @@ const renderAppSidebar = (
               <Text
                 style={{
                   marginBottom: 10,
-                  color: colors.white.color,
+                  color: theme.opacity.primary,
 
                   // color: path === 'admin/invoices' ? '#64e6ba' : '#a1a3b4',
                   textAlign: 'center',
@@ -1475,13 +1500,13 @@ const renderAppSidebar = (
                   type="font-awesome"
                   name="file-text"
                   size={24}
-                  color={colors.white.color}
+                  color={theme.opacity.primary}
                   // color={path === 'admin/reports' ? '#64e6ba' : '#a1a3b4'}
                   style={{ alignSelf: 'center' }}
                 />
                 <Text
                   style={{
-                    color: colors.white.color,
+                    color: theme.opacity.primary,
                     // color: path === 'admin/reports' ? '#64e6ba' : '#a1a3b4',
                     textAlign: 'center',
                     fontSize: 12,
@@ -1498,7 +1523,7 @@ const renderAppSidebar = (
               name="settings-sharp"
               type="ionicon"
               size={24}
-              color={colors.white.color}
+              color={theme.opacity.primary}
               // color={path === 'admin/settings' ? '#64e6ba' : '#a1a3b4'}
               style={{ alignSelf: 'center' }}
             />

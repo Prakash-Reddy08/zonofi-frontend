@@ -1,9 +1,9 @@
-import { ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { TouchableOpacity, Text, StyleSheet, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
+import { ThemeContext } from '../contexts/ThemeContext';
 interface CheckListItemProps {
   listItem: {
     id: string;
@@ -79,15 +79,20 @@ const styles = StyleSheet.create({
     // ...fontConfig.default.regular,
     fontSize: 16,
     color: colors.white.color,
+    maxWidth: '90%',
+    width: 230,
   },
   regularText10: {
     // ...fontConfig.default.regular,
     fontSize: 10,
     color: colors.manatee.color,
+    maxWidth: '90%',
+    width: 230,
   },
   container: {
     justifyContent: 'space-between',
     flexDirection: 'row',
     padding: 5,
+    width: '100%'
   },
 });
