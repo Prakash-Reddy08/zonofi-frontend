@@ -218,7 +218,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         case 'SKU code':
           return '9vw';
         case 'Title':
-          return '12vw';
+          return '9vw';
         case 'Scheme Type':
           return '13vw';
         case 'PTS':
@@ -327,8 +327,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: '10vw',
-              paddingLeft: 30,
+              width: '8vw',
+              paddingLeft: 15,
             }}
           >
             {!editIcon && (
@@ -338,7 +338,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                     ? SVGS.CheckBoxGreen
                     : SVGS.CheckBox
                 }
-                style={{ paddingRight: 20, paddingLeft: 10 }}
+                style={{ paddingRight: 15, paddingLeft: 5 }}
                 onClick={() => {
                   JSON.parse(data?.variantIdsX ?? '["5489"]')?.forEach((id) => {
                     selectedIds?.includes(id)
