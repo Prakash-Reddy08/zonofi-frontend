@@ -135,9 +135,8 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.schemeActiveStatus,
                 inputItems: [
-                  { id: 'Activate', value: 'Activate', selected: false },
-                  { id: 'Deactivate', value: 'Deactivate', selected: false },
-                  { id: 'COMINGSOON', value: 'Coming Soon', selected: false },
+                  { id: 'Activate', value: 'Enabled', selected: false },
+                  { id: 'Deactivate', value: 'Disabled', selected: false },
                 ],
               })
             );
@@ -147,7 +146,11 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.schemeType,
                 inputItems: [
-                  { id: 'buy_x_get_y', value: 'Free Product', selected: false },
+                  {
+                    id: 'buy_x_get_y_free',
+                    value: 'Free Product',
+                    selected: false,
+                  },
                   { id: 'product_discount', value: 'Offer', selected: false },
                 ],
               })

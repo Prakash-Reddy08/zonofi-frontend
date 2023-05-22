@@ -218,7 +218,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         case 'SKU code':
           return '9vw';
         case 'Title':
-          return '12vw';
+          return '9vw';
         case 'Scheme Type':
           return '13vw';
         case 'PTS':
