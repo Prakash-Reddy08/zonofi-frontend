@@ -239,6 +239,10 @@ export interface Theme {
   };
   gradientFilter: object;
   enableEdit: boolean;
+  addToCart: {
+    input: string;
+    backGround: string;
+  };
   // background: {
   //   primary: string;
   //   secondary: string;

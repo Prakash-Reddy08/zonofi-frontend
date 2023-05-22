@@ -81,6 +81,9 @@ export const colors = {
     color: '#FFFFFF',
     primary: '#FCFDFF',
   },
+  grey: {
+    color: '#BFC0C2',
+  },
   manatee: {
     color: '#9295A5',
     opacity20: '#9295A533',

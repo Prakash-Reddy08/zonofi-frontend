@@ -1,5 +1,5 @@
 import { ThemeContext } from 'libs/shared/src/lib/contexts/ThemeContext';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -65,13 +65,19 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const [post, response] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const orderLines = useAppSelector(getActiveOrderLines);
+  console.log('orderLines', orderLines);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [focusedInputId, setFocusedInputId] = useState<string | null>(null);
   const prductInACart =
     orderLines?.find((x: OrderLine) => x?.productVariantId === data.id)
       ?.quantity || 0;
+
   const [quantity, setQuantity] = useState(prductInACart);
+  console.log(`prductInACart ${data?.productId}`, prductInACart, quantity);
+  useEffect(() => {
+    setQuantity(prductInACart);
+  }, [prductInACart]);
   const minOrderQty =
     _.isUndefined(data?.minOrderQty) || data?.minOrderQty === 0
       ? 1
@@ -113,6 +119,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           ],
         },
       });
+    //
   };
 
   const changeQuantityToCart = (action: Action) => {
@@ -178,10 +185,13 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             <Text
               style={[
                 styles.baseUOM,
-                { fontFamily: theme.fontConfig.regular.fontFamily },
+                {
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  color: '#BFC0C2',
+                },
               ]}
             >
-              {baseUOM}
+              {!isAllowedMultiplier && baseUOM}
             </Text>
             {isAllowedMultiplier && (
               <View style={styles.infoIconContainer}>
@@ -201,13 +211,19 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                   contentStyle={{ zIndex: 1500 }}
                   arrowStyle={{ color: '#34353e' }}
                 >
-                  <View style={styles.popupContainer}>
+                  <View
+                    style={[
+                      styles.popupContainer,
+                      { backgroundColor: theme.addToCart.backGround },
+                    ]}
+                  >
                     <Text
                       style={[
                         styles.popupTitle,
                         {
                           fontFamily: theme.fontConfig.regular.fontFamily,
                           fontSize: 10,
+                          color: theme.text.primary,
                         },
                       ]}
                     >
@@ -237,15 +253,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 style={styles.activityIndicator}
               />
             )}
-            {/* {!response?.isLoading && isAllowedQnty && (
-              <Icon
-                type="material"
-                name="check-circle"
-                color={colors.munsellGreen.color}
-                size={20}
-                style={styles.checkIcon}
-              />
-            )} */}
             <View
               style={[
                 styles.flexEndColumn,
@@ -254,14 +261,19 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                   : styles.editInputBoxFailed,
               ]}
             >
-              <View style={styles.counterContainer}>
+              <View
+                style={[
+                  styles.counterContainer,
+                  { backgroundColor: theme.addToCart.backGround },
+                ]}
+              >
                 <Icon
                   onPress={() => {
                     changeQuantityToCart(Action.delete);
                   }}
                   type="antdesign"
                   name="minus"
-                  color={colors.white.color}
+                  color={theme.table.underline}
                   size={22}
                   style={styles.incrementButtons}
                 />
@@ -276,12 +288,13 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                       marginLeft:
                         isAllowedMultiplier || isAllowedQnty ? 10 : 15,
                       color: theme.text.primary,
-                      backgroundColor: theme.table.tag,
+                      backgroundColor: theme.addToCart.input,
                       borderColor:
                         !response?.isLoading && isAllowedQnty
                           ? colors.munsellGreen.color
-                          : '',
+                          : colors.venetianRed.color,
                       borderWidth: 1,
+                      fontSize: 14,
                     },
                   ]}
                   onBlur={() => isAllowedQnty && updateQuantityToCart()}
@@ -296,7 +309,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                   type="antdesign"
                   name="plus"
                   size={22}
-                  color={colors.white.color}
+                  color={theme.table.underline}
                   style={styles.incrementButtons}
                 />
               </View>
@@ -309,7 +322,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 <Icon
                   type="feather"
                   name="trash-2"
-                  color={colors.white.color}
+                  color={colors.cadetGrey.color}
                   size={22}
                 />
               </TouchableOpacity>
@@ -415,7 +428,6 @@ const styles = StyleSheet.create({
   },
   counterContainer: {
     flexDirection: 'row',
-    backgroundColor: colors.onyx.color,
     borderRadius: 6,
     justifyContent: 'center',
     alignItems: 'center',
@@ -427,10 +439,6 @@ const styles = StyleSheet.create({
     width: '12vw',
   },
   trashButton: {
-    backgroundColor: colors.onyx.color,
-    height: hvp(40),
-    width: hvp(40),
-    borderRadius: hvp(40) / 2,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 10,
