@@ -55,9 +55,9 @@ export const AddMobileForm: React.FC<AddMobileFormProps> = ({
     <View style={styles.outerContainer}>
       <View style={styles.container}>
         <View style={styles.center}>
-          <img src={Z_SVGS.PharmarackLogo} />
+          <img src={Z_SVGS.PharmarackVertical} />
         </View>
-        <View style={styles.center}>
+        <View style={[styles.center, { marginHorizontal: wp(5) }]}>
           <Text style={styles.regular16}>
             {Strings.VERIFY_MOBILE_SEAMLESS_LOGIN}
           </Text>
@@ -102,7 +102,14 @@ export const AddMobileForm: React.FC<AddMobileFormProps> = ({
 };
 
 const styles = StyleSheet.create({
-  outerContainer: { flex: 1, paddingVertical: hp(3), paddingHorizontal: wp(5) },
+  outerContainer: {
+    paddingVertical: hp(5),
+    backgroundColor: colors.white.color,
+    height: hp(70),
+    width: wp(35),
+    alignSelf: 'center',
+    borderRadius: 22,
+  },
   container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },
   center: { alignItems: 'center' },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },

@@ -2,6 +2,7 @@ import {
   getWorkspaceId,
   useAddErpDetailsMutation,
   useAppSelector,
+  useLazyGetWorkspaceQuery,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -23,6 +24,7 @@ import {
 /* eslint-disable-next-line */
 export interface ErpDetailsFormProps {
   navigate: () => void;
+  workspaceId: string;
 }
 
 enum DocumentSubType {
@@ -32,8 +34,10 @@ enum DocumentSubType {
   SAMPLE_STOCK_INVENTORY = 'sample_stock_inventory',
 }
 
-export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({ navigate }) => {
-  const workspaceId = useAppSelector(getWorkspaceId);
+export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
+  navigate,
+  workspaceId,
+}) => {
   const [post, response] = useAddErpDetailsMutation();
   const [upload] = useUploadWorkspaceDocumentsMutation();
 
