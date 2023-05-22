@@ -166,6 +166,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
                 ],
               })
             );
+            break;
           case ListInputItemOptions.states:
             statesList();
             break;
@@ -205,6 +206,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
 
   const storeFilterInputs = useAppSelector(getFilters);
   console.log('storeFilterInputs', storeFilterInputs);
+
   const getBooleanInputItem = () => {
     return Object.keys(storeFilterInputs.booleanInputItem)
       ?.filter((x) => requiredKeys.includes(x))
