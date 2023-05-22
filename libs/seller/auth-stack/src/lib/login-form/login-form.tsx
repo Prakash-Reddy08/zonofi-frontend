@@ -39,7 +39,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   const [isValid, setIsValid] = useState(true);
   const [mobileNumber, setMobileNumber] = useState('');
   const [email, setEmail] = useState('');
-  const [isMobile, setIsMobile] = useState(true);
+  const [isMobile, setIsMobile] = useState(inviteData?.isMobile ?? true);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -58,8 +58,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
       if (inviteData) {
         if (inviteData?.buyer.phone) {
           setMobileNumber(inviteData?.buyer.phone.slice(3));
-        } else {
-          setIsMobile(false);
         }
         if (inviteData?.buyer.email) {
           setEmail(inviteData?.buyer.email);
@@ -100,11 +98,11 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     if (!isOnline) {
       setError(Strings.CONNECTION_ERROR_OTP_FAILED);
     } else if (response.isSuccess && response.data) {
-      if (response.data?.message) {
-        setError(response.data?.message ?? '');
-      } else {
+      if (response.data.sendOtp) {
         setError('');
         navigateToOtpScreen(isMobile ? mobileNumber : email, isMobile);
+      } else if (response.data?.message) {
+        setError(response.data?.message ?? '');
       }
     } else if (response.isError) {
       // @ts-ignore

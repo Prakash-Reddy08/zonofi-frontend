@@ -21,9 +21,11 @@ import {
   dispatch,
   getCustomerInvite,
   getOtp,
+  getUser,
   useAppSelector,
   useLazyGetWorkspaceQuery,
   useSendOTPMutation,
+  useUserSendOtpMutation,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
 
@@ -57,6 +59,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [error, setError] = useState('');
   const [key, setKey] = useState(0);
   const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
+  const invite = useAppSelector(getCustomerInvite);
+  const customerMobile = invite?.isMobile ?? true;
+  const [sendUserOtp, sendUserOTPResponse] = useUserSendOtpMutation();
+  const userId = useAppSelector(getUser).id;
 
   useEffect(() => {
     if (otpFromStore) {
@@ -93,13 +99,11 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       ) {
         setError(Strings.INVALID_OTP);
       } else {
-        if (!isMobile) {
-          const customerMobile = useAppSelector(getCustomerInvite)?.buyer.phone;
-          if (_.isUndefined(customerMobile) && _.isEmpty(customerMobile)) {
-            navigateToAddMobile && navigateToAddMobile(value);
-          }
+        if (!isMobile && !customerMobile) {
+          navigateToAddMobile && navigateToAddMobile(value);
+        } else {
+          fetchWorkspaces();
         }
-        fetchWorkspaces();
       }
     } else if (
       verifyUserResponse.isError &&
@@ -120,7 +124,13 @@ export const OtpForm: React.FC<OtpFormProps> = ({
 
   const resendOTPInput = () => {
     isMobile
-      ? sendOtp({ authChannel: 'mobile', mobile: `091${value}` })
+      ? customerMobile
+        ? sendOtp({ authChannel: 'mobile', mobile: `091${value}` })
+        : sendUserOtp({
+            authChannel: 'mobile',
+            mobile: `091${value}`,
+            userId: userId,
+          })
       : sendOtp({ authChannel: 'email', email: value });
     setOtp('');
     setKey(key + 1);
@@ -134,7 +144,14 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     ) {
       setError(sendOTPResponse?.data?.message ?? '');
     }
-  }, [sendOTPResponse]);
+    if (
+      sendUserOTPResponse?.isSuccess &&
+      sendUserOTPResponse?.data &&
+      sendUserOTPResponse?.data?.message === Strings.OTP_MAX_LIMIT_MSG
+    ) {
+      setError(sendUserOTPResponse?.data?.message ?? '');
+    }
+  }, [sendOTPResponse, sendUserOTPResponse]);
 
   useEffect(() => {
     if (workspaces.isSuccess && workspaces.data) {
@@ -145,6 +162,16 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       }
     }
   }, [workspaces]);
+
+  const onSubmit = () => {
+    isMobile
+      ? verifyUser({
+          authChannel: 'mobile',
+          mobile: `091${value}`,
+          otp: otp,
+        })
+      : verifyUser({ authChannel: 'email', email: value, otp: otp });
+  };
 
   return (
     <View style={styles.outerContainer}>
@@ -270,15 +297,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
                 : colors.gray.primary,
           },
         ]}
-        onPress={() =>
-          isMobile
-            ? verifyUser({
-                authChannel: 'mobile',
-                mobile: `091${value}`,
-                otp: otp,
-              })
-            : verifyUser({ authChannel: 'email', email: value, otp: otp })
-        }
+        onPress={onSubmit}
       />
       {isMobile && isOTPInputEmpty && !(isValid && otp) ? (
         <View style={[styles.rowCenter, { justifyContent: 'center' }]}>

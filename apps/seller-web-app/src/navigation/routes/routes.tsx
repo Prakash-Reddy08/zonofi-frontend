@@ -21,7 +21,6 @@ import {
   Tooltip,
   PrincipalIcon,
   ZonoMoneyIcon,
-  ZonoMoneySelected,
   AcceptTeamInvite,
   SVGS,
   SalesIcon,
@@ -73,8 +72,7 @@ import {
   useSendLoginInfoToServerMutation,
   writeSessionData,
 } from '@zonofi/seller-rtk-store';
-import { colors, getConfigValue, ThemeContext } from '@zonofi/shared';
-import { ThemeProvider } from '@mui/material';
+import { getConfigValue, ThemeContext, Environment } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 
 const env = getConfigValue('ENV');
@@ -217,7 +215,7 @@ const WithLayout = (WrappedComponent) => (props) => {
             >
               <Tooltip />
               <WorkspaceList {...props} />
-              {env !== 'production' && renderAddWorkSpaceIcon()}
+              {env !== Environment.SELLERPROD && renderAddWorkSpaceIcon()}
             </View>
           </View>
 
@@ -363,15 +361,20 @@ const linking = {
     screens: {
       AuthStack: {
         // path: '',
-        screens: {
-          invite: 'invite/:inviteId',
-          login: 'login',
-          otp: 'otp',
-          firmDetails: 'firmDetails',
-          addMobile: 'addMobile',
-          workspaceSuccess: 'workspaceSuccess',
-          TermsAndConditions: { path: '/termsAndConditions' },
-        },
+        screens:
+          env === Environment.PHARMAQA
+            ? {
+                invite: 'invite/:inviteId',
+                login: 'login',
+                otp: 'otp',
+                firmDetails: 'firmDetails',
+                addMobile: 'addMobile',
+                workspaceSuccess: 'workspaceSuccess',
+              }
+            : {
+                Login: { path: '/login' },
+                TermsAndConditions: { path: '/termsAndConditions' },
+              },
       },
       // Location: 'location',
       // FirmDetails: 'firm-details',
@@ -921,18 +924,25 @@ function Routes() {
             }}
           >
             {isLoginScreenVisible ? (
-              <>
+              env === Environment.PHARMAQA ? (
                 <Stack.Screen
                   name="AuthStack"
                   component={OnboardingNavigator}
                 />
-                {/* {isOnBoarding && (
+              ) : (
+                <>
                   <Stack.Screen
-                    name="OnBoarding"
-                    component={CreateOnBoardingStackNavigator}
+                    name="AuthStack"
+                    component={CreateLoginStackNavigator}
                   />
-                )} */}
-              </>
+                  {isOnBoarding && (
+                    <Stack.Screen
+                      name="OnBoarding"
+                      component={CreateOnBoardingStackNavigator}
+                    />
+                  )}
+                </>
+              )
             ) : !(workSpacesPresentInStore && !isSuccess) ? (
               <>
                 {isUserDetailsVisible ? (
