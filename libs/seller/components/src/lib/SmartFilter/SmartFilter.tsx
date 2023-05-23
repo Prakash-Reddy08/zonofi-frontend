@@ -459,10 +459,6 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
 
   const ref = useRef() as any;
 
-  useEffect(() => {
-    console.log(accordionList(), 'accordionList');
-  });
-
   return (
     <Popup
       ref={ref}

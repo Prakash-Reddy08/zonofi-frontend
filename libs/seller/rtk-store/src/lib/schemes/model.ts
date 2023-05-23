@@ -55,12 +55,14 @@ export interface Scheme {
   upc: string;
   discountPercentage: number;
   sku: any[];
-  variantIdsX: string;
-  variantIdsY: string;
+  baseUom?: string;
+  variantIdsX?: string;
+  variantIdsY?: string;
   id: number;
   qtyX?: number;
   qtyY?: number;
   minimumQty?: number;
+  productVariantIds?: string;
 }
 
 export interface CreateProductPercentageDiscount {

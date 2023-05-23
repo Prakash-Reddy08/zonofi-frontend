@@ -89,7 +89,6 @@ export const SchemesScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [skuCode, setSkuCode] = useState('');
   const [schemes, setSchemes] = useState<Scheme[]>([]);
-  console.log('sortBy', sortBy, sortDirection);
 
   const { theme } = currentTheme;
   const onOpenDrawer = (id: number) => {
@@ -139,7 +138,6 @@ export const SchemesScreen: React.FC = () => {
     const selectedFilters =
       appliedFilters?.listInputItem &&
       Object.entries(appliedFilters?.listInputItem);
-    console.log(selectedFilters, 'selectedFilters');
     if (selectedFilters) {
       let temp: any[] = [];
       let selectedDivisions: any[] = [];
@@ -151,7 +149,6 @@ export const SchemesScreen: React.FC = () => {
       const findSchemeType = selectedFilters.find(
         (x) => x[0] === 'Scheme Type'
       );
-      console.log('findDiv', findDiv, findSchemeStatus, findSchemeType);
       selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
       selectedStatus = !_.isUndefined(findSchemeStatus)
         ? findSchemeStatus[1].find((x) => x.selected === true)?.id
@@ -162,7 +159,6 @@ export const SchemesScreen: React.FC = () => {
       selectedFilters
         .filter((x) => x[0] !== 'divisions' && 'Scheme Type' && 'activeStatus')
         ?.map((x) => (temp = [...temp, ...x[1]]));
-      console.log(temp, 'temp');
       const tempArr = temp?.map((x) => {
         if (x?.selected) {
           // return { facetId: x?.parentId, facetValueId: [x?.id] };
@@ -177,7 +173,6 @@ export const SchemesScreen: React.FC = () => {
         divisionIds:
           selectedDivisions.filter((x) => x.selected).map((x) => x.id) ?? [],
       };
-      console.log('filterResult', filterResult);
       getData(filterResult);
 
       setIsFilterSelected(true);
@@ -304,7 +299,7 @@ export const SchemesScreen: React.FC = () => {
           customerId: pricipalWorkspaceDetails?.inviteId,
           sellerWorkspaceId: pricipalWorkspaceDetails?.sellerId,
           lines: selectedIds.map((id) => {
-            const quantity = response?.data?.promotions.find((promotion) =>
+            const quantity = schemes.find((promotion) =>
               JSON.parse(promotion.variantIdsX ?? '["5489"]')?.includes(id)
             ).minimumQty;
             return { productVariantId: Number(id), quantity: quantity };

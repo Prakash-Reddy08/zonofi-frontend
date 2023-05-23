@@ -13,9 +13,6 @@ import {
 } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Scheme } from '@zonofi/seller-rtk-store';
-import EasyIcon from 'react-native-easy-icon';
-import Popup from 'reactjs-popup';
-import Icon from 'react-native-easy-icon';
 
 interface SchemeListProps {
   schemes: Scheme[];
@@ -31,19 +28,21 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
-        case 'Scheme Code':
+        case 'Promotion Code':
           return '8vw';
-        case 'SKU code':
+        case 'Active Dates':
+          return '10vw';
+        case 'SKU':
           return '9vw';
-        case 'Title':
+        case 'Name':
           return '12vw';
-        case 'Scheme Type':
+        case 'Promo type':
           return '13vw';
-        case 'PTS':
+        case 'Base Qty':
           return '4vw';
         case 'Min Qty':
           return '4vw';
-        case 'Discount':
+        case '% Discount':
           return '4vw';
         case 'Free Qty':
           return '4vw';
@@ -54,7 +53,12 @@ export const SchemesList: React.FC<SchemeListProps> = ({
 
     const paddingLeft = headerText === 'Promotion Code' ? 10 : 0;
 
-    const textAlign = ['Min Qty', 'Discount', 'Free Qty'].includes(headerText)
+    const textAlign = [
+      'Base Qty',
+      'Min Qty',
+      '% Discount',
+      'Free Qty',
+    ].includes(headerText)
       ? 'center'
       : 'left';
 
@@ -70,9 +74,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       >
         <p
           style={{
-            fontSize: '12px',
+            fontSize: '14px',
             color: colors.manatee.color,
-            fontFamily: theme.fontConfig.bold.fontFamily,
+            fontFamily: theme.fontConfig.regular.fontFamily,
             textAlign: textAlign,
           }}
         >
@@ -99,9 +103,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
 
   const columnData = [
     {
-      id: 'Scheme Code',
+      id: 'Promotion Code',
       Header: () => {
-        return tableHeader('Scheme Code');
+        return tableHeader('Promotion Code');
       },
       accessor: (data: Scheme) => {
         return (
@@ -119,51 +123,51 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         );
       },
     },
-    // {
-    //   id: 'Active Dates',
-    //   Header: () => {
-    //     return tableHeader('Active Dates');
-    //   },
-    //   accessor: (data: Scheme) => {
-    //     const sameYear =
-    //       moment(data?.startsAt).format('Y') ===
-    //       moment(data?.endsAt).format('Y');
-    //     const sameMonth =
-    //       moment(data?.startsAt).format('M') ===
-    //       moment(data?.endsAt).format('M');
-    //     const val = !areNil([data?.startsAt, data?.endsAt])
-    //       ? sameYear
-    //         ? sameMonth
-    //           ? `${moment(data?.startsAt).format('Do')}-${moment(
-    //               data?.endsAt
-    //             ).format('Do MMM[,] YYYY')}`
-    //           : `${moment(data?.startsAt).format('Do MMM')}-${moment(
-    //               data?.endsAt
-    //             ).format('Do MMM[,] YYYY')}`
-    //         : `${moment(data?.startsAt).format('Do MMM, YYYY')}-${moment(
-    //             data?.endsAt
-    //           ).format('Do MMM, YYYY')}`
-    //       : '-';
-
-    //     return (
-    //       <div style={{ width: '10vw' }}>
-    //         <p
-    //           style={{
-    //             fontFamily: theme.fontConfig.regular.fontFamily,
-    //             fontSize: 14,
-    //             color: theme.text.primary,
-    //           }}
-    //         >
-    //           {val}
-    //         </p>
-    //       </div>
-    //     );
-    //   },
-    // },
     {
-      id: 'SKU Code',
+      id: 'Active Dates',
       Header: () => {
-        return tableHeader('SKU Code');
+        return tableHeader('Active Dates');
+      },
+      accessor: (data: Scheme) => {
+        const sameYear =
+          moment(data?.startsAt).format('Y') ===
+          moment(data?.endsAt).format('Y');
+        const sameMonth =
+          moment(data?.startsAt).format('M') ===
+          moment(data?.endsAt).format('M');
+        const val = !areNil([data?.startsAt, data?.endsAt])
+          ? sameYear
+            ? sameMonth
+              ? `${moment(data?.startsAt).format('Do')}-${moment(
+                  data?.endsAt
+                ).format('Do MMM[,] YYYY')}`
+              : `${moment(data?.startsAt).format('Do MMM')}-${moment(
+                  data?.endsAt
+                ).format('Do MMM[,] YYYY')}`
+            : `${moment(data?.startsAt).format('Do MMM, YYYY')}-${moment(
+                data?.endsAt
+              ).format('Do MMM, YYYY')}`
+          : '-';
+
+        return (
+          <div style={{ width: '10vw' }}>
+            <p
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 14,
+                color: theme.text.primary,
+              }}
+            >
+              {val}
+            </p>
+          </div>
+        );
+      },
+    },
+    {
+      id: 'Sku',
+      Header: () => {
+        return tableHeader('SKU');
       },
       accessor: (data: Scheme) => {
         return (
@@ -186,9 +190,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       },
     },
     {
-      id: 'Title',
+      id: 'Name',
       Header: () => {
-        return tableHeader('Title');
+        return tableHeader('Name');
       },
       accessor: (data: Scheme) => {
         return (
@@ -209,9 +213,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       },
     },
     {
-      id: 'Scheme Type',
+      id: 'PromoType',
       Header: () => {
-        return tableHeader('Scheme type');
+        return tableHeader('Promo type');
       },
       accessor: (data: Scheme) => {
         return (
@@ -244,28 +248,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       },
     },
     {
-      id: 'PTS',
-      Header: () => {
-        return tableHeader('PTS');
-      },
-      accessor: (data: Scheme) => {
-        return (
-          <div style={{ width: '4vw' }}>
-            <p
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
-                color: theme.text.primary,
-                textAlign: 'center',
-              }}
-            >
-              {data.promotionType === SchemeTypes.BUYXGETY ? data?.qtyX : '-'}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
       id: 'Min Qty',
       Header: () => {
         return tableHeader('Min Qty');
@@ -284,6 +266,54 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               {data.promotionType === SchemeTypes.BUYXGETY
                 ? '-'
                 : data.minimumQty ?? 0}
+            </p>
+          </div>
+        );
+      },
+    },
+    {
+      id: '% discount',
+      Header: () => {
+        return tableHeader('% Discount');
+      },
+      accessor: (data: Scheme) => {
+        return (
+          <div style={{ width: '4vw' }}>
+            <p
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 14,
+                color: theme.text.primary,
+                textAlign: 'center',
+              }}
+            >
+              {data.promotionType === SchemeTypes.BUYXGETY
+                ? '-'
+                : data?.discountPercentage
+                ? `${data?.discountPercentage}%`
+                : '-'}
+            </p>
+          </div>
+        );
+      },
+    },
+    {
+      id: 'Base Qty',
+      Header: () => {
+        return tableHeader('Base Qty');
+      },
+      accessor: (data: Scheme) => {
+        return (
+          <div style={{ width: '4vw' }}>
+            <p
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 14,
+                color: theme.text.primary,
+                textAlign: 'center',
+              }}
+            >
+              {data.promotionType === SchemeTypes.BUYXGETY ? data?.qtyX : '-'}
             </p>
           </div>
         );
@@ -312,89 +342,47 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       },
     },
     {
-      id: 'Discount',
+      id: 'FollowLink',
       Header: () => {
-        return tableHeader('Discount');
+        return tableHeader('');
       },
-      accessor: (data: Scheme) => {
+      accessor: () => {
         return (
-          <div style={{ width: '4vw' }}>
-            <p
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
-                color: theme.text.primary,
-                textAlign: 'center',
-              }}
-            >
-              {data.promotionType === SchemeTypes.BUYXGETY
-                ? '-'
-                : data?.discountPercentage
-                ? `${data?.discountPercentage}%`
-                : '-'}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'options',
-      Header: () => tableHeader(''),
-      accessor: (data: any) => {
-        return (
-          <div
+          <Pressable
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-end',
-              width: '3vw',
+              width: '5vw',
             }}
           >
-            <Popup
-              trigger={
-                <View>
-                  <Icon
-                    type={'feather'}
-                    name={'more-vertical'}
-                    color={colors.manatee.color}
-                    size={25}
-                  />
-                </View>
-              }
-              on={['click']}
-              position={['bottom left', 'top left']}
-              closeOnDocumentClick
-              contentStyle={{ zIndex: 1500 }}
-              arrowStyle={{ color: theme.tag }}
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                justifyContent: 'center',
+                alignItems: 'center',
+                alignSelf: 'center',
+                borderRadius: '4px',
+                backgroundColor: theme.table.tag,
+                fontSize: 11,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+                color: colors.manatee.color,
+                padding: 5,
+              }}
             >
-              <div
+              {'ORDER THIS'}
+              <img
                 style={{
-                  backgroundColor: theme.tag,
-                  borderColor: '#C9CCD6',
-                  borderRadius: 5,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: 90,
-                  height: 30,
-                  boxShadow: '0px 0px 10px #00000040',
+                  width: '12px',
+                  height: '12px',
+                  color: colors.manatee.color,
+                  marginLeft: 3,
                 }}
-              >
-                <p
-                  style={{
-                    fontSize: 16,
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                    borderColor: '#C9CCD6',
-                    borderWidth: 1,
-                    textAlign: 'center',
-                    padding: 5,
-                  }}
-                >
-                  {data?.enable ? 'Deactivate' : 'Activate'}
-                </p>
-              </div>
-            </Popup>
-          </div>
+                src={SVGS.rightArrowCircleIconActive}
+                alt=">"
+              />
+            </div>
+          </Pressable>
         );
       },
     },
