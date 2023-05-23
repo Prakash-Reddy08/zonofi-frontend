@@ -159,7 +159,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                  Remove
                 </span>
               }
-              padding={'10px'}git 
+              padding={'10px'} 
               border={{
                 borderRadius: 3,
               }}
