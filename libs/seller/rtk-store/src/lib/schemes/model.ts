@@ -1,3 +1,5 @@
+import { Cfa } from "../products";
+
 export interface CreateBuyXGetYRequest {
   name: string;
   enabled: boolean;
@@ -108,13 +110,14 @@ export interface GetScheme {
   minimumQty?: number | string;
   discountPercentage?: number;
   promotionCode: string | null;
-  packSize: number,
-  baseUom: string | null,
-  boxQty: number,
-  pts: number | string,
-  ptr: string,
-  mrp: number | string | null,
-  upc: string,
+  packSize: number;
+  baseUom: string | null;
+  boxQty: string;
+  pts: number | string;
+  ptr: string;
+  mrp: number | string | null;
+  upc: string;
   maximumQty: number | string;
   freeQty?: string;
+  cfa: Cfa[];
 }

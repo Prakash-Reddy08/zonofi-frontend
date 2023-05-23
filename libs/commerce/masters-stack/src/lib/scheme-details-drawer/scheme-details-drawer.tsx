@@ -2,31 +2,11 @@
 
 import React, { useContext, useState } from 'react';
 import Drawer from 'react-modern-drawer';
-import {
-  StyleSheet,
-  TouchableOpacity,
-  Text,
-  View,
-  ScrollView,
-  Modal,
-} from 'react-native';
+import { StyleSheet, View, Modal } from 'react-native';
 import 'react-modern-drawer/dist/index.css';
-import {
-  colors,
-  DateTimePicker,
-  FloatingLabelInput,
-  fontConfig,
-  GradientView,
-  IncrementDecrementInput,
-  LoadingSpinner,
-  SchemeActionButtons,
-  SchemeTypes,
-  SelectDropDown,
-  Strings,
-  ThemeContext,
-} from '@zonofi/shared';
-import moment from 'moment';
+import { colors, fontConfig, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
+import { useRoute } from '@react-navigation/native';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
@@ -34,8 +14,7 @@ import {
   useLazyGetSchemeQuery,
   GetScheme,
 } from '@zonofi/seller-rtk-store';
-import { Divider } from 'react-native-paper';
-import { DrawerTab, SVGS, TabNavigator } from '@zonofi/commerce-design-system';
+import { DrawerTab, SVGS, TabNavigator, TabBarItem } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
 import SchemeDrawerHeader from '../scheme-drawer-header/scheme-drawer-header';
 import SchemeDetails from '../scheme-details/scheme-details';
@@ -48,30 +27,12 @@ export interface SchemeDetailsDrawerProps {
   enableIcon: boolean;
 }
 
-const DATETIME_DISPLAY_FORMAT = 'MMM D[,] YYYY[,] hh:mm:ss A';
-const SCHEMES_LIST = [SchemeTypes.BUYXGETY, SchemeTypes.PRODUCTDISCOUNT];
-const SCHEMES_LIST_DISPLAY = SCHEMES_LIST.map((item, index) => {
-  return {
-    mainText: _.startCase(item.split('_').join(' ')),
-    id: index.toString(),
-  };
-});
-
-const CUST_GRPS = [
-  { mainText: 'Cus Group 1', id: '1' },
-  { mainText: 'Cus Group 2', id: '2' },
-  { mainText: 'Cus Group 3', id: '2' },
-];
-
 export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
   open,
   schemeId,
   onClose,
   enableIcon,
 }) => {
-  const [selection, setSelection] = useState<SchemeActionButtons>(
-    SchemeActionButtons.CONDITIONS
-  );
   const [fetch, response] = useLazyGetSchemeQuery();
   const [fetchXSKUs, responseXSKUs] = useGetProductsBySKUIdsMutation();
   const currentTheme = useContext(ThemeContext);
@@ -80,6 +41,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
+  const route = useRoute();
 
   React.useEffect(() => {
     //TODO : Clean up needed
@@ -100,26 +62,29 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
         name: response?.data?.title,
         startsAt: response?.data?.startsAt ?? '-',
         endsAt: response?.data?.endsAt ?? '-',
-        minimumQty: responseXSKUs?.data[0]?.productVariants[0]?.minOrderQty ?? '-',
-        maximumQty: responseXSKUs?.data[0]?.productVariants[0]?.maxOrderQty ?? '-',
+        minimumQty:
+          responseXSKUs?.data[0]?.productVariants[0]?.minOrderQty ?? '-',
+        maximumQty:
+          responseXSKUs?.data[0]?.productVariants[0]?.maxOrderQty ?? '-',
         freeQty: response?.data?.qtyY ?? '-',
         discountPercentage: response?.data?.discountPercentage,
         sku: response?.data?.skusX[0],
         qtyX: response?.data?.qtyXFrom,
         qtyY: response?.data?.qtyY,
         promotionCode: response?.data?.promotionCode,
-        couponCode: null,
-        perCustomerUsageLimit: null,
+        couponCode: response?.data?.couponCode,
+        perCustomerUsageLimit: data?.perCustomerUsageLimit ?? '-',
         enabled: response?.data?.enabled,
         promotionType: response?.data?.promotionType,
         id: response?.data?.id,
-        packSize: responseXSKUs?.data[0]?.productVariants[0]?.packSize,
-        baseUom: responseXSKUs?.data[0]?.productVariants[0]?.baseUom,
-        boxQty: 1,
+        packSize: responseXSKUs?.data[0]?.productVariants[0]?.packSize ?? 0,
+        baseUom: responseXSKUs?.data[0]?.productVariants[0]?.baseUom ?? '-',
+        boxQty: '-',
         pts: response?.data?.pts ?? '-',
         ptr: responseXSKUs?.data[0]?.productVariants[0]?.PTR ?? '-',
-        mrp: responseXSKUs?.data[0]?.productVariants[0]?.MRP ?? "-",
-        upc: response?.data?.upc,
+        mrp: responseXSKUs?.data[0]?.productVariants[0]?.MRP ?? '-',
+        upc: response?.data?.upc ?? '-',
+        cfa: responseXSKUs?.data[0]?.productVariants[0]?.cfa ?? [],
       });
     }
   }, [response, responseXSKUs]);
@@ -133,9 +98,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
     }
   }, [principalWorkspaceDetails?.sellerId, schemeId]);
 
-  console.log('response...', response?.data, responseXSKUs?.data);
-
-  const tabs = [
+  const tabs: TabBarItem[] = [
     {
       tabOption: (focus: boolean) => (
         <DrawerTab
@@ -154,8 +117,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
         </View>
       ),
     },
-    {
-      tabOption: (focus: boolean) => (
+    {tabOption: (focus: boolean) => (
         <DrawerTab
           focused={focus}
           text="CFAs"
@@ -181,10 +143,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
       tabView: (
         <View style={{ marginHorizontal: '2%' }}>
           <SchemeCfaList
-            // data={
-            //   productDetails && productDetails?.cfa ? productDetails?.cfa : []
-            // }
-            data={[]}
+            data={data && data?.cfa ? data.cfa : []}
             isLoading={false}
           />
         </View>
@@ -192,6 +151,8 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
     },
   ];
 
+  const tabsList: TabBarItem[]  = route?.path ? route?.path.includes('sales') ? tabs : [tabs[0]] : []
+ 
   return (
     <Modal visible={open} transparent animationType="fade">
       <Drawer
@@ -221,7 +182,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
             startsAt={response?.data?.startsAt}
             endsAt={response?.data?.endsAt}
           />
-          <TabNavigator TabList={tabs} />
+          {tabsList?.length > 0 && <TabNavigator TabList={tabsList} />}
         </View>
       </Drawer>
     </Modal>

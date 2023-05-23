@@ -154,7 +154,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
             <View style={styles.container3}>
               <SchemeDetailsItem
                 heading={'Free Qty'}
-                value={schemDetails?.freeQty?.toString() + 'PCS'}
+                value={schemDetails?.freeQty?.toString() + ' PCS'}
                 textStyles={{ color: '#F08943', fontStyle: 'italic' }}
               />
             </View>
@@ -177,18 +177,18 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
             <View style={styles.width}>
               <SchemeDetailsItem
                 heading={'PTS'}
-                value={schemDetails?.pts.toString()}
+                value={`₹ ${schemDetails?.pts.toString()}`}
               />
             </View>
           </View>
           <View style={styles.row}>
             <View style={styles.width}>
-              <SchemeDetailsItem heading={'PTR'} value={schemDetails?.ptr} />
+              <SchemeDetailsItem heading={'PTR'} value={`₹ ${schemDetails?.ptr}`} />
             </View>
             <View style={styles.width}>
               <SchemeDetailsItem
                 heading={'MRP'}
-                value={schemDetails?.mrp?.toString() ?? ''}
+                value={`₹ ${schemDetails?.mrp?.toString()}` ?? ''}
               />
             </View>
           </View>
