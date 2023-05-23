@@ -286,6 +286,21 @@ export interface PaymentTransactions {
   pageNo?: number;
 }
 
+export interface CustomerGroups {
+  createdDate: string;
+  groupRefCode: null | string;
+  groupsHierarchyDimensionsId: string;
+  heritage: null | string;
+  hierarchyType: string;
+  id: string;
+  lineage: null | string;
+  name: string;
+  parentGroupId: string;
+  updatedBy: null | string;
+  updatedDate: string;
+  workspaceId: string;
+}
+
 export interface CustomerData {
   teamMemberId?: string;
   id: string;
@@ -326,6 +341,7 @@ export interface CustomerData {
   lastPayment: LastPayment;
   dueInvoice: DueInvoice;
   Ledger: LedgerListResponse;
+  dlNumber: string | null;
   visits: Visits[];
   accountDetails: AccountDetails;
   Invoices: CustomerPaymentInvoices;
@@ -335,6 +351,9 @@ export interface CustomerData {
   lastPaymentDate?: Date;
   dueDate?: Date;
   isSelected?: boolean;
+  customerGroups?: CustomerGroups[];
+  divisionCount?: number;
+  isActive?: number;
 }
 
 export type OutStandingCustomers = Array<CustomerData>;
@@ -357,6 +376,7 @@ export interface CustomerListRequest {
   pageSize?: number;
   workspaceId: string;
   searchKey?: string;
+  status?: boolean;
 }
 export interface CustomerSearchListRequest {
   workspaceId: string;
@@ -624,4 +644,18 @@ export interface CustomerSummaryResponse {
   totalOrders: number;
   pendingDeliveryOrders: number;
   creationDate: string;
+}
+
+export interface CustomerSummaryRequest {
+  customerWorkspaceId: string;
+}
+
+export interface  InActiveCustomerResponse {
+  message: string,
+  success: boolean,
+  statusCode: number,
+}
+export interface InActiveCustomerRequest {
+  workspaceId: string;
+  isActive: boolean;
 }

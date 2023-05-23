@@ -62,13 +62,25 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                             },
                           ]}
                         >
-                          <Text style={styles.regularText}>
+                          <Text
+                            style={[
+                              styles.regularText,
+                              { color: colors.white },
+                            ]}
+                          >
                             {_.size(
                               listInputItem[key].filter((x) => x.selected)
                             )}
                           </Text>
                         </View>
-                        <Text style={styles.regularText}>{key}</Text>
+                        <Text
+                          style={[
+                            styles.regularText,
+                            { color: colors.white },
+                          ]}
+                        >
+                          {key}
+                        </Text>
                         <div
                           onMouseEnter={() => setHover(key)}
                           onMouseLeave={() => setHover('')}
@@ -77,7 +89,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                             style={[
                               styles.circle,
                               {
-                                backgroundColor: colors.manatee,
+                                backgroundColor: colors.white,
                               },
                             ]}
                           >
@@ -88,7 +100,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                                 handleItemCancellation(key);
                               }}
                               size={15}
-                              color={hover === key ? colors.onyx : colors.white}
+                              color={hover === key ? colors.pictonBlue : colors.onyx}
                             />
                           </TouchableOpacity>
                         </div>
@@ -108,7 +120,14 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                             { backgroundColor: theme.header.primary },
                           ]}
                         >
-                          <Text style={styles.regularText}>{item.value}</Text>
+                          <Text
+                            style={[
+                              styles.regularText,
+                              { color: theme.text.primary },
+                            ]}
+                          >
+                            {item.value}
+                          </Text>
                           <div
                             onMouseEnter={() => setHover(item.value)}
                             onMouseLeave={() => setHover('')}
@@ -130,8 +149,8 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                                 size={15}
                                 color={
                                   hover === item.value
-                                    ? colors.onyx
-                                    : colors.white
+                                    ? colors.white
+                                    : colors.mayaBlue
                                 }
                               />
                             </TouchableOpacity>
@@ -181,8 +200,8 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
   };
 
   return canDisplayView() ? (
-    <View style={styles.container}>
-      <Text style={[styles.regularText, { color: theme.text.primary }]}>
+    <View style={[styles.container, { backgroundColor: theme?.secondary }]}>
+      <Text style={[styles.regularText, { color: colors.white }]}>
         Applied Filters
       </Text>
       {filterInputs &&
@@ -196,7 +215,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
         <Text
           style={{
             color: theme.filter.tick,
-            fontSize: 10,
+            fontSize: 12,
             fontFamily: theme.fontConfig.bold.fontFamily,
           }}
         >
@@ -214,7 +233,6 @@ const styles = StyleSheet.create({
     paddingLeft: 25,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'white',
     marginHorizontal: 10,
     borderRadius: 4,
   },
