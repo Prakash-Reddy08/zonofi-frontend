@@ -52,7 +52,6 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const ref = useBlurOnFulfill({ value: otp, cellCount: CELL_COUNT });
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
   const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
-  const [isValid, setIsValid] = useState(true);
   const [verifyUser, verifyUserResponse] = useVerifyOTPMutation();
   const [sendOtp, sendOTPResponse] = useSendOTPMutation();
   const otpFromStore = useAppSelector(getOtp);
@@ -63,6 +62,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const customerMobile = invite?.isMobile ?? true;
   const [sendUserOtp, sendUserOTPResponse] = useUserSendOtpMutation();
   const userId = useAppSelector(getUser).id;
+  const [locked, setLocked] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(0);
 
   useEffect(() => {
     if (otpFromStore) {
@@ -93,11 +94,18 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   useEffect(() => {
     if (verifyUserResponse.isSuccess && verifyUserResponse.data) {
       if (
-        verifyUserResponse.data.alertMessage &&
-        verifyUserResponse.data.alertMessage === Strings.INVALID_OTP &&
-        verifyUserResponse.data.attemptsLeft
+        verifyUserResponse.data.attemptsLeft === 0 &&
+        verifyUserResponse.data.message &&
+        verifyUserResponse.data.timeLeft
       ) {
-        setError(Strings.INVALID_OTP);
+        setError(verifyUserResponse.data.message);
+        setOtp('');
+        setResendCodeEnabled(false);
+        setKey(key + 1);
+        setLocked(true);
+        setTimeLeft(verifyUserResponse.data.timeLeft);
+      } else if (verifyUserResponse.data.alertMessage) {
+        setError(verifyUserResponse.data.alertMessage);
       } else {
         if (!isMobile && !customerMobile) {
           navigateToAddMobile && navigateToAddMobile(value);
@@ -105,20 +113,9 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           fetchWorkspaces();
         }
       }
-    } else if (
-      verifyUserResponse.isError &&
+    } else if (verifyUserResponse.isError && verifyUserResponse.error) {
       //@ts-ignore
-      verifyUserResponse.error.status === 422 &&
-      //@ts-ignore
-      verifyUserResponse.error.data &&
-      //@ts-ignore
-      verifyUserResponse.error.data.message.message ===
-        Strings.ACCOUNT_LOCKED_RESPONSE
-    ) {
-      setIsValid(false);
-    } else if (verifyUserResponse.isError) {
-      //@ts-ignore
-      setError(verifyUserResponse.error.data.message.message);
+      setError(verifyUserResponse.error?.data?.message ?? '');
     }
   }, [verifyUserResponse]);
 
@@ -140,16 +137,36 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     if (
       sendOTPResponse?.isSuccess &&
       sendOTPResponse?.data &&
-      sendOTPResponse?.data?.message === Strings.OTP_MAX_LIMIT_MSG
+      sendOTPResponse.data.message
     ) {
       setError(sendOTPResponse?.data?.message ?? '');
+      if (
+        sendOTPResponse.data.attemptsLeft === 0 &&
+        sendOTPResponse.data.timeLeft
+      ) {
+        setOtp('');
+        setResendCodeEnabled(false);
+        setKey(key + 1);
+        setLocked(true);
+        setTimeLeft(sendOTPResponse.data.timeLeft);
+      }
     }
     if (
       sendUserOTPResponse?.isSuccess &&
       sendUserOTPResponse?.data &&
-      sendUserOTPResponse?.data?.message === Strings.OTP_MAX_LIMIT_MSG
+      sendUserOTPResponse?.data?.message
     ) {
       setError(sendUserOTPResponse?.data?.message ?? '');
+      if (
+        sendUserOTPResponse.data.attemptsLeft === 0 &&
+        sendUserOTPResponse.data.timeLeft
+      ) {
+        setOtp('');
+        setResendCodeEnabled(false);
+        setKey(key + 1);
+        setLocked(true);
+        setTimeLeft(sendUserOTPResponse.data.timeLeft);
+      }
     }
   }, [sendOTPResponse, sendUserOTPResponse]);
 
@@ -173,6 +190,27 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       : verifyUser({ authChannel: 'email', email: value, otp: otp });
   };
 
+  const getLockedMessage = () => {
+    const index = error.indexOf(timeLeft.toString());
+    const len = timeLeft.toString().length;
+    return (
+      <Text style={styles.errorText}>
+        {error.slice(0, index)}
+        <CountDown
+          until={(verifyUserResponse.data?.timeLeft ?? 0) * 60}
+          digitStyle={styles.digitBackgroundStyle}
+          digitTxtStyle={styles.errorText}
+          onFinish={() => setError('')}
+          separatorStyle={styles.errorText}
+          timeToShow={['M', 'S']}
+          showSeparator
+          timeLabels={{ m: '', s: '' }}
+        />
+        {error.slice(index + len)}
+      </Text>
+    );
+  };
+
   return (
     <View style={styles.outerContainer}>
       <View style={styles.container}>
@@ -180,9 +218,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           <img src={Z_SVGS.PharmarackVertical} />
         </View>
         <View style={styles.center}>
-          <Text style={styles.regular16}>
-            {`Get Real Time Information On Orders`}
-          </Text>
+          <Text style={styles.regular16}>{Strings.GET_REAL_TIME_INFO} </Text>
         </View>
         <View style={styles.center}>
           <Text style={styles.regular14Light}>{Strings.WE_SENT_CODE_ON}</Text>
@@ -210,7 +246,9 @@ export const OtpForm: React.FC<OtpFormProps> = ({
               style={[
                 styles.cell,
                 isFocused && styles.focusCell,
-                !_.isEmpty(error) && { borderColor: colors.venetianRed.color },
+                !_.isEmpty(error) && {
+                  borderColor: colors.venetianRed.color,
+                },
                 { marginLeft: index === 0 ? 0 : 10 },
               ]}
               onLayout={getCellOnLayoutHandler(index)}
@@ -219,7 +257,9 @@ export const OtpForm: React.FC<OtpFormProps> = ({
             </Text>
           )}
         />
-        {!_.isEmpty(error) && (
+        {locked ? (
+          getLockedMessage()
+        ) : (
           <View style={styles.center}>
             <Text style={styles.errorText}>{error}</Text>
           </View>
@@ -234,11 +274,13 @@ export const OtpForm: React.FC<OtpFormProps> = ({
             <Text style={styles.expireText}>{Strings.RESEND_OTP}</Text>
             <CountDown
               key={key}
-              until={TIMEOUT}
+              until={verifyUserResponse.data?.attemptsLeft !== 0 ? TIMEOUT : 0}
               digitStyle={styles.digitBackgroundStyle}
               digitTxtStyle={styles.digitTextStyle}
               onFinish={() => {
-                setResendCodeEnabled(true);
+                if (verifyUserResponse.data?.attemptsLeft !== 0) {
+                  setResendCodeEnabled(true);
+                }
                 setOtp('');
               }}
               separatorStyle={styles.seperatorStyle}
@@ -282,8 +324,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         </View>
       </View>
       <Button
-        disabled={isOTPInputEmpty && !(isValid && otp)}
-        variant={!isOTPInputEmpty && isValid ? 'gradient' : 'plain'}
+        disabled={isOTPInputEmpty && locked}
+        variant={!isOTPInputEmpty && !locked ? 'gradient' : 'plain'}
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
         text="Verify OTP"
         plainColor={colors.chineseWhite.primary}
@@ -292,14 +334,14 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           styles.buttonText,
           {
             color:
-              !isOTPInputEmpty && isValid
+              !isOTPInputEmpty && !locked
                 ? colors.white.color
                 : colors.gray.primary,
           },
         ]}
         onPress={onSubmit}
       />
-      {isMobile && isOTPInputEmpty && !(isValid && otp) ? (
+      {isMobile && isOTPInputEmpty ? (
         <View style={[styles.rowCenter, { justifyContent: 'center' }]}>
           <Text style={styles.regular14}>
             {Strings.UNABLE_TO_RECEIVE_ON_PHONE}
@@ -409,9 +451,10 @@ const styles = StyleSheet.create({
   errorText: {
     ...fontConfig.default.segoeBold,
     fontSize: 14,
-    lineHeight: 36,
+    lineHeight: 16,
     color: colors.venetianRed.color,
     textAlign: 'center',
+    paddingVertical: hp(1),
   },
 });
 

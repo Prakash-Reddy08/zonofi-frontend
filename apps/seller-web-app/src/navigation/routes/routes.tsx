@@ -364,17 +364,53 @@ const linking = {
         screens:
           env === Environment.PHARMAQA
             ? {
-              invite: 'invite/:inviteId',
-              login: 'login',
-              otp: 'otp',
-              firmDetails: 'firmDetails',
-              addMobile: 'addMobile',
-              workspaceSuccess: 'workspaceSuccess',
-            }
+                onboarding: 'onboarding',
+                login: 'login',
+                otp: 'otp',
+                firmDetails: 'firmDetails',
+                addMobile: 'addMobile',
+                workspaceSuccess: 'workspaceSuccess',
+              }
             : {
-              Login: { path: '/login' },
-              TermsAndConditions: { path: '/termsAndConditions' },
-            },
+                Login: { path: '/login' },
+                TermsAndConditions: { path: '/termsAndConditions' },
+              },
+      },
+      CreateWorkspace: env !== Environment.PHARMAQA && {
+        path: 'workspace/create',
+        screens: {
+          Form: {
+            path: 'form',
+          },
+          Location: {
+            path: 'location',
+          },
+          FirmDetails: {
+            path: 'firm-details',
+          },
+          WorkspaceSuccess: {
+            path: 'workspace-success',
+          },
+          // Reports: 'reports',
+        },
+      },
+      OnBoarding: env !== Environment.PHARMAQA && {
+        path: '/',
+        screens: {
+          OnBoarding: {
+            path: 'onboarding',
+          },
+          CreateFirm: {
+            path: '/onboarding/createfirm',
+          },
+          OTPForm: {
+            path: '/onboarding/otp',
+          },
+          SuccessScreen: {
+            path: '/onboarding/success',
+          },
+          TermsAndConditions: { path: '/onboarding/termsAndConditions' },
+        },
       },
       // Location: 'location',
       // FirmDetails: 'firm-details',
@@ -723,42 +759,6 @@ const linking = {
           batchlog: {
             path: '/imports/batchlog',
           },
-        },
-      },
-      CreateWorkspace: {
-        path: 'workspace/create',
-        screens: {
-          Form: {
-            path: 'form',
-          },
-          Location: {
-            path: 'location',
-          },
-          FirmDetails: {
-            path: 'firm-details',
-          },
-          WorkspaceSuccess: {
-            path: 'workspace-success',
-          },
-          // Reports: 'reports',
-        },
-      },
-      OnBoarding: {
-        path: '/',
-        screens: {
-          OnBoarding: {
-            path: 'onboarding',
-          },
-          CreateFirm: {
-            path: '/onboarding/createfirm',
-          },
-          OTPForm: {
-            path: '/onboarding/otp',
-          },
-          SuccessScreen: {
-            path: '/onboarding/success',
-          },
-          TermsAndConditions: { path: '/onboarding/termsAndConditions' },
         },
       },
     },
