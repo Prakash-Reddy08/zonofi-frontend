@@ -62,7 +62,10 @@ export interface Scheme {
   qtyX?: number;
   qtyY?: number;
   minimumQty?: number;
+  maximumQty?: number;
   productVariantIds?: string;
+  qtyXFrom?: string;
+  qtyXTo?: string;
 }
 
 export interface CreateProductPercentageDiscount {

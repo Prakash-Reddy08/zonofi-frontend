@@ -56,40 +56,15 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
     setSelectionRange(selection);
   };
   return (
-    <View
-      style={[
-        {
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          marginBottom: '5px',
-          position: 'relative',
-          borderRadius: 8,
-        },
-      ]}
-    >
-      <div
-        style={{
-          position: 'absolute',
-          left: -680,
-          right: 0,
-          bottom: 0,
-          top: '20px',
-          zIndex: 200,
-          borderRadius: '4px',
-          flexDirection: 'column',
-        }}
-      >
+    <View style={[styles.container]}>
+      <div style={styles.divisionStyle}>
         <View
-          style={{
-            display: 'flex',
-            flexDirection: 'row',
-            width: 705,
-            justifyContent: 'space-between',
-            marginTop: 30,
-            backgroundColor: theme.filter.header,
-            paddingVertical: 10,
-          }}
+          style={[
+            {
+              backgroundColor: theme.filter.header,
+            },
+            styles.header,
+          ]}
         >
           {' '}
           <View>
@@ -143,23 +118,15 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
           showPreview={false}
         />
         <View
-          style={{
-            display: 'flex',
-            flexDirection: 'row',
-            width: 704,
-            justifyContent: 'space-between',
-            paddingVertical: 10,
-            backgroundColor: theme.filter.header,
-          }}
+          style={[
+            {
+              backgroundColor: theme.filter.header,
+            },
+            styles.calenderView,
+          ]}
         >
           <Pressable
-            style={{
-              width: '85px',
-              height: '32px',
-              alignSelf: 'center',
-              borderRadius: 6,
-              paddingRight: 20,
-            }}
+            style={styles.pressable}
             onPress={() => {
               setSelectionRange({
                 startDate: new Date(moment().format('YYYY-MM-DD')),
@@ -168,26 +135,10 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
               });
             }}
           >
-            <Text
-              style={{
-                paddingLeft: 25,
-                color: '#4481B4',
-                fontFamily: 'Segoe UI, Bold',
-                fontSize: 14,
-                textAlign: 'center',
-              }}
-            >
-              Today
-            </Text>
+            <Text style={styles.textStyle}>Today</Text>
           </Pressable>
           <Pressable
-            style={{
-              width: '62px',
-              height: '32px',
-              alignSelf: 'center',
-              borderRadius: 6,
-              paddingRight: 20,
-            }}
+            style={styles.pressableFooter}
             onPress={() => {
               getRangeDates(
                 convertToDDMMYYYFormat(selectionRange.startDate),
@@ -200,22 +151,10 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
               colors={['#4481B4', '#22415A']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
-              style={{
-                width: '62px',
-                height: '32px',
-                justifyContent: 'center',
-                alignSelf: 'center',
-                borderRadius: 3,
-              }}
+              style={styles.linearGradient}
             >
               <TouchableOpacity
-                style={{
-                  alignSelf: 'center',
-                  width: '100%',
-                  height: '100%',
-                  borderRadius: 6,
-                  justifyContent: 'center',
-                }}
+                style={styles.opcaityStyle}
                 onPress={() => {
                   getRangeDates(
                     convertToDDMMYYYFormat(selectionRange.startDate),
@@ -224,16 +163,7 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
                   closeDialog();
                 }}
               >
-                <Text
-                  style={{
-                    color: 'white',
-                    fontFamily: 'Segoe UI, Bold',
-                    fontSize: 14,
-                    textAlign: 'center',
-                  }}
-                >
-                  Done
-                </Text>
+                <Text style={styles.doneTextStyle}>Done</Text>
               </TouchableOpacity>
             </LinearGradient>
           </Pressable>
@@ -243,6 +173,82 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
   );
 };
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  container: {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: '5px',
+    position: 'relative',
+    borderRadius: 8,
+  },
+  divisionStyle: {
+    position: 'absolute',
+    left: -680,
+    right: 0,
+    bottom: 0,
+    top: '20px',
+    zIndex: 200,
+    borderRadius: 4,
+    flexDirection: 'column',
+  },
+  header: {
+    display: 'flex',
+    flexDirection: 'row',
+    width: 705,
+    justifyContent: 'space-between',
+    marginTop: 30,
+
+    paddingVertical: 10,
+  },
+  calenderView: {
+    display: 'flex',
+    flexDirection: 'row',
+    width: 704,
+    justifyContent: 'space-between',
+    paddingVertical: 10,
+  },
+  pressable: {
+    width: '85px',
+    height: '32px',
+    alignSelf: 'center',
+    borderRadius: 6,
+    paddingRight: 20,
+  },
+  textStyle: {
+    paddingLeft: 25,
+    color: '#4481B4',
+    fontFamily: 'Segoe UI, Bold',
+    fontSize: 14,
+    textAlign: 'center',
+  },
+  pressableFooter: {
+    width: '62px',
+    height: '32px',
+    alignSelf: 'center',
+    borderRadius: 6,
+    paddingRight: 20,
+  },
+  linearGradient: {
+    width: '62px',
+    height: '32px',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    borderRadius: 3,
+  },
+  opcaityStyle: {
+    alignSelf: 'center',
+    width: '100%',
+    height: '100%',
+    borderRadius: 6,
+    justifyContent: 'center',
+  },
+  doneTextStyle: {
+    color: 'white',
+    fontFamily: 'Segoe UI, Bold',
+    fontSize: 14,
+    textAlign: 'center',
+  },
+});
 
 export default DateRangeCalendar;

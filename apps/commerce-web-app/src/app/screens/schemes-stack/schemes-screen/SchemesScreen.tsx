@@ -131,7 +131,21 @@ export const SchemesScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    response.isSuccess && setSchemes(response?.data?.promotions);
+    if (response.isSuccess) {
+      let promotions = response?.data?.promotions;
+      console.log('response', promotions);
+      promotions.forEach((scheme) => {
+        if (
+          scheme.promotionType === 'product_discount' ||
+          scheme.promotionType === 'products_percentage_discount'
+        ) {
+          (scheme.minimumQty = Number(scheme.qtyXFrom) ?? 0),
+            (scheme.variantIdsX = scheme.productVariantIds ?? '');
+        }
+        console.log('response after', response?.data.promotions);
+      });
+      setSchemes(promotions);
+    }
   }, [response]);
 
   useEffect(() => {
