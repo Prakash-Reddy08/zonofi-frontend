@@ -75,7 +75,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   };
 
   const getData = (filter: {
-    facetValueIds: string[];
+    // facetValueIds: string[];
     divisionIds: string[];
     statusFilter: string;
     // collectionIds: string[];
@@ -132,11 +132,9 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       let selectedDivisions: any[] = [];
       let selectedStatus: any;
       let selectedCollections: any;
-      const findDiv = selectedFilters.find((x) => x[0] === 'Product Divisions');
-      const findStatus = selectedFilters.find((x) => x[0] === 'activeStatus');
-      const findCollections = selectedFilters.find(
-        (x) => x[0] === 'collections'
-      );
+      const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
+      const findStatus = selectedFilters.find((x) => x[0] === 'Status');
+      const findCollections = selectedFilters.find((x) => x[0] === 'Category');
       selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
       selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
       selectedCollections = !_.isUndefined(findCollections)
@@ -144,9 +142,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         : [];
 
       selectedFilters
-        .filter(
-          (x) => x[0] !== 'Product Divisions' && 'activeStatus' && 'collections'
-        )
+        .filter((x) => x[0] !== 'Divisions' && 'Status' && 'Category')
         ?.map((x) => (temp = [...temp, ...x[1]]));
       const tempArr = temp?.map((x) => {
         if (x?.selected) {
@@ -164,14 +160,14 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         ?.filter((x) => x.selected)
         ?.map((x) => x.id);
       let finalCollections = collections?.map((x) => x?.toString());
-      let facetFilter = finalArray?.filter((x) => !collections?.includes(x));
-      console.log(facetFilter, 'facetFilter');
+      // let facetFilter = finalArray?.filter((x) => !collections?.includes(x));
+      // console.log(facetFilter, 'facetFilter');
       const filterResult = {
         statusFilter: selectedStatus
           .filter((x) => x.selected)
           .map((x) => x.id)
           .toString(),
-        facetValueIds: facetFilter?.filter((x) => !_.isNull(x)),
+        // facetValueIds: facetFilter?.filter((x) => !_.isNull(x)),
         divisionIds: selectedDivisions
           .filter((x) => x.selected)
           .map((x) => x.id),
@@ -183,7 +179,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
     } else {
       if (!editableView) {
         getData({
-          facetValueIds: [],
+          // facetValueIds: [],
           divisionIds: [],
           statusFilter: '',
           // collectionIds: [],
@@ -369,16 +365,21 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             setPageNo={setPageNo}
             pageNo={pageNo}
             lastPage={Math.ceil(submitResponse?.data?.total / pageDetails)}
+            stringInputItemOptions={[StringInputItemOptions.skuCode]}
             listInputItemOptions={[
-              ListInputItemOptions.products,
+              // ListInputItemOptions.products,
               ListInputItemOptions.activeStatus,
+              ListInputItemOptions.divisions,
               ListInputItemOptions.collections,
             ]}
-            stringInputItemOptions={[StringInputItemOptions.skuCode]}
             onSelect={onSelectPage}
             data={productSearchResponse?.data?.products}
             searchText={searchTerm}
             setSearchText={setSearchTerm}
+            setSelectedId={setSelectedId}
+            setIsOpen={setIsOpen}
+            sales={editIcon}
+
             // left={
             //   <View>
             //     <Text>{productSearchResponse?.data?.products}</Text>

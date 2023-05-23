@@ -309,6 +309,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     };
     const paddingLeft = headerText === 'SKU Code' ? (editIcon ? 60 : 50) : 0;
     const sortByList = ['Tax Category', 'PTS', 'Current Stock'];
+    const selectAll = headerText === 'SKU Code';
     return (
       <div
         style={{
@@ -349,7 +350,39 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               />
             </>
           ) : (
-            <>{headerText}</>
+            <>
+              {!selectAll ? (
+                <>{headerText}</>
+              ) : (
+                <>
+                  {!editIcon ? (
+                    <>
+                      <img
+                        src={
+                          selectedIds?.length > 0
+                            ? selectedIds?.length === data?.length
+                              ? SVGS.Checked
+                              : SVGS.Neutral
+                            : SVGS.DefaultCheck
+                        }
+                        style={{ paddingRight: 20 }}
+                        onClick={() => {
+                          let temp = data?.map((x: any) => x?.id);
+                          if (selectedIds?.length !== 0) {
+                            setSelectedIds([]);
+                          } else {
+                            setSelectedIds(temp);
+                          }
+                        }}
+                      />
+                      {headerText}
+                    </>
+                  ) : (
+                    <>{headerText}</>
+                  )}
+                </>
+              )}
+            </>
           )}
         </p>
       </div>
@@ -367,7 +400,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               flexDirection: 'row',
               justifyContent: 'flex-start',
               width: '12vw',
-              paddingLeft: editIcon ? 120 : 40,
+              paddingLeft: editIcon ? 60 : 40,
             }}
           >
             {!editIcon && (
@@ -519,8 +552,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                                 {getTag(
                                   collection,
                                   collection === 'Free Product'
-                                    ? SVGS.offer
-                                    : SVGS.Free
+                                    ? SVGS.Free
+                                    : SVGS.offer
                                 )}
                               </>
                             }
@@ -720,32 +753,32 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         );
       },
     },
-    {
-      id: 'category',
-      Header: () => tableHeader('Category'),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '12vw',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {'-'}
-            </p>
-          </div>
-        );
-      },
-    },
+    // {
+    //   id: 'category',
+    //   Header: () => tableHeader('Category'),
+    //   accessor: (data: any) => {
+    //     return (
+    //       <div
+    //         style={{
+    //           display: 'flex',
+    //           flexDirection: 'row',
+    //           justifyContent: 'flex-start',
+    //           width: '12vw',
+    //         }}
+    //       >
+    //         <p
+    //           style={{
+    //             fontSize: 16,
+    //             color: theme.text.primary,
+    //             fontFamily: theme.fontConfig.regular.fontFamily,
+    //           }}
+    //         >
+    //           {'-'}
+    //         </p>
+    //       </div>
+    //     );
+    //   },
+    // },
     {
       id: 'moq',
       Header: () => tableHeader('MOQ'),

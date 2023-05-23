@@ -125,15 +125,16 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
             );
             break;
           case ListInputItemOptions.activeStatus:
-            dispatch(
-              addListInputItems({
-                key: ListInputItemOptions.activeStatus,
-                inputItems: [
-                  { id: 'ACTIVE', value: 'Activate', selected: false },
-                  { id: 'INACTIVE', value: 'Deactivate', selected: false },
-                ],
-              })
-            );
+            salesPage &&
+              dispatch(
+                addListInputItems({
+                  key: ListInputItemOptions.activeStatus,
+                  inputItems: [
+                    { id: 'ACTIVE', value: 'Active', selected: false },
+                    { id: 'INACTIVE', value: 'Inactive', selected: false },
+                  ],
+                })
+              );
             break;
           case ListInputItemOptions.cfaStatus:
             dispatch(
@@ -232,7 +233,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
       )
       ?.map((key) => {
         return {
-          title: key,
+          title: key?.includes('_') ? key.split('_')[1] : key,
           type: key,
           contents: (
             <>
@@ -292,12 +293,13 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
             </>
           ),
           icon: (
-            <Icon
-              type="material-community"
-              name={'account-outline'}
-              size={20}
-              style={{ paddingHorizontal: 5 }}
-            />
+            // <Icon
+            //   type="material-community"
+            //   name={'account-outline'}
+            //   size={20}
+            //   style={{ paddingHorizontal: 5 }}
+            // />
+            <></>
           ),
         };
       });
@@ -333,12 +335,13 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
             </View>
           ),
           icon: (
-            <Icon
-              type="font-awesome5"
-              name={'at'}
-              size={20}
-              style={{ paddingHorizontal: 5 }}
-            />
+            // <Icon
+            //   type="font-awesome5"
+            //   name={'at'}
+            //   size={20}
+            //   style={{ paddingHorizontal: 5 }}
+            // />
+            <></>
           ),
         };
       });
@@ -416,11 +419,11 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
   };
 
   const accordionList = () => {
-    const listArray = getListInputItem();
     const stringArray = getStringInputItem();
+    const listArray = getListInputItem();
     const operationArray = getArithmaticInputItem();
-    return [...listArray, ...stringArray, ...operationArray].length > 0
-      ? [...listArray, ...stringArray, ...operationArray]
+    return [...stringArray, ...listArray, ...operationArray].length > 0
+      ? [...stringArray, ...listArray, ...operationArray]
       : [];
   };
 
@@ -535,6 +538,7 @@ const styles = StyleSheet.create({
   },
   inputBox: {
     // backgroundColor: '#373941',
+    borderColor: '#ECF2F7',
     borderRadius: 4,
     padding: 10,
     marginBottom: 10,

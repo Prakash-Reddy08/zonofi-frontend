@@ -113,6 +113,7 @@ export interface CustomerInviteResponse {
   status: string;
   userType: null | string;
   state: any;
+  isMobile: boolean;
   seller: InviteSeller;
   buyer: InviteBuyer;
   inviteDetails?: CustomerInviteDetails;

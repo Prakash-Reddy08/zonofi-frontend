@@ -16,6 +16,7 @@ import {
 import { SmartFilter } from '@zonofi/seller-components';
 import { TextInput } from 'react-native-paper';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
+import { UpdateProps } from '@zonofi/commerce-masters-stack';
 /* eslint-disable-next-line */
 export interface CustomHeaderProps {
   heading: string;
@@ -37,6 +38,10 @@ export interface CustomHeaderProps {
   right?: JSX.Element;
   searchText: string;
   setSearchText?: (value: string) => void;
+  setSelectedId?: (id: number) => void;
+  setIsOpen?: (state: boolean) => void;
+  sales?: boolean;
+  onOpenDrawer?: (obj: UpdateProps) => void;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -59,11 +64,14 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   right,
   searchText,
   setSearchText,
+  setSelectedId,
+  setIsOpen,
+  sales,
+  onOpenDrawer,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [search, setSearch] = useState(false);
-  console.log(data, 'data custom', searchText);
 
   return (
     <View style={styles.container}>
@@ -139,6 +147,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               data={data}
               setSearchText={setSearchText}
               heading={heading}
+              setSelectedId={setSelectedId}
+              setIsOpen={setIsOpen}
+              onOpenDrawer={onOpenDrawer}
               // left={left}
               // right={right}
             />
@@ -146,7 +157,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           <View style={styles.right}>
             {includeFilter && (
               <View style={styles.margin}>
-                <SmartFilter listInputItemOptions={listInputItemOptions} />
+                <SmartFilter
+                  listInputItemOptions={listInputItemOptions}
+                  salesPage={sales}
+                />
               </View>
             )}
             {includePagination && (

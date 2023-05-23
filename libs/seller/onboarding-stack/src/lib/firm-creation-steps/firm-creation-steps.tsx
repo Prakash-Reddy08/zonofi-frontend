@@ -1,5 +1,5 @@
 import { colors } from '@zonofi/shared';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -9,6 +9,13 @@ import FirmStepHeader from '../firm-step-header/firm-step-header';
 import FirmCreationForm from '../firm-creation-form/firm-creation-form';
 import ErpDetailsForm from '../erp-details-form/erp-details-form';
 import FirmLocationMap from '../firm-location-map/firm-location-map';
+import {
+  WorkspacePostRequest,
+  getCustomerInvite,
+  useAppSelector,
+  useCreateWorkspaceMutation,
+} from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface FirmCreationStepsProps {
@@ -29,19 +36,66 @@ export const FirmCreationSteps: React.FC<FirmCreationStepsProps> = ({
       case 0:
         return (
           <FirmCreationForm
-            navigate={onNext}
             editable={editable}
             setEditable={setEditable}
+            firmData={data}
+            setFirmData={setData}
+            onSubmit={onSubmit}
           />
         );
       case 1:
-        return <ErpDetailsForm navigate={onNext} />;
+        return <ErpDetailsForm navigate={onNext} workspaceId={workspaceId} />;
       case 2:
         return <FirmLocationMap navigate={navigateToSuccess} />;
       default:
         return null;
     }
   };
+
+  const inviteData = useAppSelector(getCustomerInvite);
+  const firmDetails = inviteData?.inviteDetails;
+  const [post, response] = useCreateWorkspaceMutation();
+  const [workspaceId, setWorkspaceId] = useState('');
+  const [data, setData] = useState<WorkspacePostRequest>({
+    spaceName: firmDetails?.companyName ?? '',
+    companyName: firmDetails?.companyName ?? '',
+    address: {
+      formatted:
+        !_.isEmpty(firmDetails?.physicalAddress.address1) &&
+        !_.isEmpty(firmDetails?.physicalAddress.address2)
+          ? `${firmDetails?.physicalAddress.address1}, ${firmDetails?.physicalAddress.address2}`
+          : !_.isEmpty(firmDetails?.physicalAddress.address1)
+          ? firmDetails?.physicalAddress.address1
+          : !_.isEmpty(firmDetails?.physicalAddress.address2)
+          ? firmDetails?.physicalAddress.address2
+          : '',
+      state: '',
+      country: 'India',
+      city: firmDetails?.cityName ?? '',
+      postcode: firmDetails?.postalCode ?? '',
+    },
+  });
+
+  const onSubmit = () => {
+    setEditable && setEditable(false);
+    post({
+      companyName: data.companyName,
+      spaceName: data.companyName,
+      companyEmail: inviteData?.buyer.email,
+      gstin: firmDetails?.gstin,
+      isoCountryCode: 'IN',
+      defaultCurrencyCode: 'INR',
+      timeZone: 'Asia/Kolkata',
+      address: data.address,
+    });
+  };
+
+  useEffect(() => {
+    if (response.isSuccess && response.data) {
+      setWorkspaceId(response.data.id);
+      onNext();
+    }
+  }, [response]);
 
   return (
     <View style={styles.container}>

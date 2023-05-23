@@ -143,18 +143,18 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
   }, [locationId, selectedTab, workspaceId, openModal]);
 
   useEffect(() => {
-    if (response.isSuccess && response.data) {
+    if (response?.isSuccess && response?.data) {
       setDetails({
-        fulfillmentLocationId: response.data.cfa.id,
-        fulfillmentLocationCode: response.data.cfa.fulfillmentLocationCode,
-        fulfillmentAddress: response.data.cfa.fulfillmentAddress,
-        GSTNumber: response.data.cfa.GSTNumber,
-        postalCode: response.data.cfa.postalCode,
-        businessPan: response.data.cfa.businessPan,
-        stateId: response.data.cfa.stateId,
-        supplierName: response.data.cfa.supplierName,
-        country: response.data.cfa.country,
-        workspaceId: response.data.cfa.workspaceId,
+        fulfillmentLocationId: response?.data?.cfa?.id,
+        fulfillmentLocationCode: response?.data?.cfa?.fulfillmentLocationCode,
+        fulfillmentAddress: response?.data?.cfa?.fulfillmentAddress,
+        GSTNumber: response?.data?.cfa?.GSTNumber,
+        postalCode: response?.data?.cfa?.postalCode,
+        businessPan: response?.data?.cfa?.businessPan,
+        stateId: response?.data?.cfa?.stateId,
+        supplierName: response?.data?.cfa?.supplierName,
+        country: response?.data?.cfa?.country,
+        workspaceId: response?.data?.cfa?.workspaceId,
         city: {
           id: response?.data?.cfa?.city?.id ?? '',
           cityCode: response?.data?.cfa?.city?.cityCode ?? '',
@@ -179,11 +179,11 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
       setCustomersData(
         cfaAndDivisionCustomers.data.customers?.map((x, i) => {
           return {
-            id: x.id ?? `${i}`,
-            customerCode: x.customerDetails.distributorCode ?? '-',
-            customerName: x.customerDetails.companyName ?? '-',
-            mobile: x.phone ?? '',
-            divisions: x.divisions.map((y) => ({ id: y.id, name: y.name })),
+            id: x?.id ?? `${i}`,
+            customerCode: x?.customerDetails?.distributorCode ?? '-',
+            customerName: x?.customerDetails?.companyName ?? '-',
+            mobile: x?.phone ?? '',
+            divisions: x?.divisions.map((y) => ({ id: y?.id, name: y?.name })),
           };
         })
       );
