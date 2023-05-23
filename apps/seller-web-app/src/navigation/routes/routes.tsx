@@ -191,7 +191,7 @@ const WithLayout = (WrappedComponent) => (props) => {
             }}
           >
             <View>
-              {renderAppSidebar(
+              {RenderAppSidebar(
                 screens,
                 navigation,
                 threadCount,
@@ -364,17 +364,17 @@ const linking = {
         screens:
           env === Environment.PHARMAQA
             ? {
-                invite: 'invite/:inviteId',
-                login: 'login',
-                otp: 'otp',
-                firmDetails: 'firmDetails',
-                addMobile: 'addMobile',
-                workspaceSuccess: 'workspaceSuccess',
-              }
+              invite: 'invite/:inviteId',
+              login: 'login',
+              otp: 'otp',
+              firmDetails: 'firmDetails',
+              addMobile: 'addMobile',
+              workspaceSuccess: 'workspaceSuccess',
+            }
             : {
-                Login: { path: '/login' },
-                TermsAndConditions: { path: '/termsAndConditions' },
-              },
+              Login: { path: '/login' },
+              TermsAndConditions: { path: '/termsAndConditions' },
+            },
       },
       // Location: 'location',
       // FirmDetails: 'firm-details',
@@ -1026,7 +1026,7 @@ const getAppStackScreens = (screens) => {
   });
 };
 
-const renderAppSidebar = (
+const RenderAppSidebar = (
   screens,
   navigation,
   threadCount,
