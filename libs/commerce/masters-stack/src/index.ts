@@ -15,3 +15,5 @@ export * from './lib/product-details/product-details';
 export * from './lib/product-details-item/product-details-item';
 export * from './lib/product-details-drawer/product-details-drawer';
 export * from './lib/products-list/products-list';
+export * from './lib/principal-selection';
+export * from './lib/customers-data/customers-data';

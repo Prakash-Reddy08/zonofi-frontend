@@ -4,18 +4,21 @@ export enum ListInputItemOptions {
   routes = 'routes',
   products = 'products',
   teamMembers = 'teamMembers',
-  divisions = 'divisions',
-  activeStatus = 'activeStatus',
   schemeActiveStatus = 'Status',
   schemeType = 'Scheme Type',
+  divisions = 'Divisions',
+  activeStatus = 'Active Status',
   cfaStatus = 'cfaStatus',
   states = 'states',
+  groups = 'routes',
+  customerStatus = 'Status',
+  onboardingStatus = 'Onboarding Status',
 }
 
 export enum StringInputItemOptions {
   paymentId = 'paymentId',
-  customerCode = 'customerCode',
-  mobileNumber = 'mobileNumber',
+  customerCode = 'Customer Code',
+  mobileNumber = 'Mobile Number',
   skuCode = 'skuCode',
 }
 

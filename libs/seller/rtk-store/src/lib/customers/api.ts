@@ -26,6 +26,9 @@ import {
   MessageHistoryResponse,
   CustomerSearchResponse,
   CustomerSummaryResponse,
+  CustomerSummaryRequest,
+  InActiveCustomerResponse, 
+  InActiveCustomerRequest
 } from './model';
 import { Api, dispatch } from '../../lib';
 import _ from 'lodash';
@@ -330,11 +333,12 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
-    getCustomerSummary: builder.query<CustomerSummaryResponse[], string>({
+    getCustomerSummary: builder.query<CustomerSummaryResponse[], CustomerSummaryRequest>({
       query(arg) {
         return {
-          url: `commerce-v2/customer/summary/${arg}`,
+          url: `commerce-v2/customer/summary/Tesla`,
           method: 'GET',
+          params: arg,
         };
       },
     }),
@@ -345,6 +349,16 @@ export const customersApi = Api.injectEndpoints({
           url: `customers/groupassignment/${senderWorkspaceId}`,
           method: 'POST',
           body: body,
+        };
+      },
+    }),
+    inActiveCustomer: builder.mutation<InActiveCustomerResponse, InActiveCustomerRequest>({
+      query(arg) {
+        const { workspaceId, ...otherParams} = arg;
+        return {
+          url: `customer/${workspaceId}`,
+          method: 'PATCH',
+          params: otherParams,
         };
       },
     }),
@@ -379,4 +393,5 @@ export const {
   useLazySearchCustomerQuery,
   useLazyGetCustomerSummaryQuery,
   useAddGroupsToCustomersMutation,
+  useInActiveCustomerMutation,
 } = customersApi;

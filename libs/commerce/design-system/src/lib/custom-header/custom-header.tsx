@@ -180,6 +180,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               data={data}
               setSearchText={setSearchText}
               heading={heading}
+              
               // left={left}
               // right={right}
             />
