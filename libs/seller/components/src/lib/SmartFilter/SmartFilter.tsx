@@ -95,6 +95,9 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
           case ListInputItemOptions.routes:
             workspaceId && hierarchyRoutesList(workspaceId);
             break;
+          case ListInputItemOptions.groups:
+            workspaceId && hierarchyRoutesList(workspaceId);
+            break;
           case ListInputItemOptions.products:
             selectedPrincipal &&
               (salesPage
@@ -155,6 +158,29 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
               collectionList({
                 sellerWorkspaceId: selectedPrincipal?.sellerId,
               });
+            break;
+          case ListInputItemOptions.customerStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.customerStatus,
+                inputItems: [
+                  { id: 'Unlocked', value: 'Unlocked', selected: false },
+                  { id: 'Locked', value: 'Locked', selected: false },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.onboardingStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.onboardingStatus,
+                inputItems: [
+                  { id: 'NotInvited', value: 'Not Invited', selected: false },
+                  { id: 'Invited', value: 'Invited', selected: false },
+                  { id: 'Acepted', value: 'Acepted', selected: false },
+                ],
+              })
+            );
             break;
           default:
             break;

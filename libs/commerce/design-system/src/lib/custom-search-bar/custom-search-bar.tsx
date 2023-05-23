@@ -13,8 +13,8 @@ import {
   CfaSearchCard,
   DivisionSearchCard,
   ProductSearchCard,
-  UpdateProps,
 } from '@zonofi/commerce-masters-stack';
+import { UpdateProps } from '@zonofi/seller-rtk-store';
 /* eslint-disable-next-line */
 export interface CustomSearchBarProps {
   heading: string;
@@ -28,6 +28,7 @@ export interface CustomSearchBarProps {
   setSelectedId?: (id: number) => void;
   setIsOpen?: (state: boolean) => void;
   onOpenDrawer?: (obj: UpdateProps) => void;
+  handleKeyEnter?: () => void;
 }
 
 export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
@@ -42,6 +43,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   setSelectedId,
   setIsOpen,
   onOpenDrawer,
+  handleKeyEnter,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -53,7 +55,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   };
 
   const onSubmit = () => {
-    setSearchText && setSearchText(text);
+    setSearchText && setSearchText(text.toLowerCase().replace(' ', ''));
   };
   const getCard = (item: any, index: any) => {
     switch (heading) {
@@ -95,6 +97,11 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         );
       default:
         return null;
+    }
+  };
+  const handleKeyDown = (e: any) => {
+    if (e.nativeEvent.key === 'Enter') {
+      handleKeyEnter && handleKeyEnter();
     }
   };
 
@@ -143,6 +150,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             }}
             underlineColor={colors.transparent.color}
             value={text}
+            onKeyPress={handleKeyDown}
             onChangeText={(txt) => {
               setText(txt);
               onSubmit();
@@ -158,7 +166,12 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
           />
         </View>
         <TouchableOpacity onPress={onCancel}>
-          <Icon type={'antdesign'} name={'close'} size={20} />
+          <Icon
+            type={'antdesign'}
+            name={'close'}
+            color={theme.text.primary}
+            size={20}
+          />
         </TouchableOpacity>
       </View>
       {!_.isEmpty(text) && (

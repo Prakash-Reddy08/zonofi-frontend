@@ -11,6 +11,7 @@ import {
   getPrincipalWorkspaceDetails,
   ListInputItemOptions,
   Location,
+  UpdateProps,
   useAppSelector,
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -20,11 +21,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import LinearGradient from 'react-native-linear-gradient';
-import {
-  CfaDetailsDrawer,
-  CfaList,
-  UpdateProps,
-} from '@zonofi/commerce-masters-stack';
+import { CfaDetailsDrawer, CfaList } from '@zonofi/commerce-masters-stack';
 
 export const CfaScreen: React.FC = () => {
   const [open, setOpen] = useState(false);

@@ -5,7 +5,7 @@ import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { UpdateProps } from '@zonofi/commerce-masters-stack';
+import { UpdateProps } from '@zonofi/seller-rtk-store';
 export interface CfaSearchCardProps {
   name?: string;
   code?: string;

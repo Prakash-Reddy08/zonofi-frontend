@@ -9,13 +9,16 @@ export enum ListInputItemOptions {
   cfaStatus = 'CFA_Status',
   states = 'states',
   collections = 'Category',
+  groups = 'routes',
+  customerStatus = 'Status',
+  onboardingStatus = 'Onboarding Status',
 }
 
 export enum StringInputItemOptions {
   paymentId = 'paymentId',
-  customerCode = 'customerCode',
-  mobileNumber = 'mobileNumber',
   skuCode = 'SKU Code',
+  customerCode = 'Customer Code',
+  mobileNumber = 'Mobile Number',
 }
 
 export enum BooleanInputItemOptions {

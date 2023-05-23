@@ -16,7 +16,7 @@ import {
 import { SmartFilter } from '@zonofi/seller-components';
 import { TextInput } from 'react-native-paper';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
-import { UpdateProps } from '@zonofi/commerce-masters-stack';
+import { UpdateProps } from '@zonofi/seller-rtk-store';
 /* eslint-disable-next-line */
 export interface CustomHeaderProps {
   heading: string;
@@ -150,6 +150,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               setSelectedId={setSelectedId}
               setIsOpen={setIsOpen}
               onOpenDrawer={onOpenDrawer}
+
               // left={left}
               // right={right}
             />
