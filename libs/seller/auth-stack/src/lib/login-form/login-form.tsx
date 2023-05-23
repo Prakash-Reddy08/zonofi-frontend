@@ -22,6 +22,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { Linking } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface LoginFormProps {
@@ -110,7 +111,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     }
   }, [isOnline, response]);
 
-  const enable = checked && isValid;
+  const enable = checked && isValid  &&  error === '';
 
   return (
     <View style={styles.outerContainer}>
@@ -180,13 +181,18 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             <Icon
               type="font-awesome"
               name={checked ? 'check-square' : 'square'}
-              color={checked ? colors.apple.color : colors.manatee.color}
+              color={checked ? colors.apple.color : colors.manatee.opacity10}
               size={16}
               style={{ marginRight: 5 }}
             />
           </TouchableOpacity>
           <Text style={styles.regular14}>{`${Strings.I_ACCEPT} `}</Text>
-          <Text style={[styles.regular14, styles.termsAndConditions]}>
+          <Text
+            onPress={() =>
+              Linking.openURL('https://www.zonoapp.com/terms-of-use.html')
+            }
+            style={[styles.regular14, styles.termsAndConditions]}
+          >
             {Strings.TERMS_CONDITION}
           </Text>
           <Text style={styles.regular14}>{` ${Strings.OF_PHARMARACK}`}</Text>
