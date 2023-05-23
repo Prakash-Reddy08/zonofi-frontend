@@ -134,7 +134,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
           borderRadius: 10,
         }}
       >
-        <View style={{ flexDirection: 'row', zIndex: 9999, height: '4%' }}>
+        <View style={{ flexDirection: 'row', marginTop: '10px', zIndex: 9999, height: '4%' }}>
           <CustomerFilters
             onNextPage={onNextPage}
             onPreviousPage={onPreviousPage}
