@@ -55,6 +55,7 @@ import Folder from './svgs/folder.svg';
 import Free from './svgs/Free.svg';
 import FilterIcon from './svgs/FilterIcon';
 import CreateIcon from './svgs/createIcon.svg';
+import ManKind from './pngs/mankind.png';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -117,4 +118,5 @@ export const SVGS = {
 export const PNGS = {
   ArrowDown: ArrowDown,
   ArrowUp: ArrowUp,
+  ManKind: ManKind, 
 };

@@ -180,6 +180,7 @@ const appTheme: AppTheme = {
       },
     },
   },
+  
   light: {
     primary: colors.white.color,
     secondary: colors.steelBlue.color,
