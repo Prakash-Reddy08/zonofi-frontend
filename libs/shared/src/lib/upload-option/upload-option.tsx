@@ -18,6 +18,15 @@ export interface UploadOptionProps {
   getPresignedUrl: (mimeType: string) => Promise<string>;
 }
 
+const ALLOWED_MIME_TYPES = [
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'text/csv',
+  'text/plain',
+  'application/vnd.ms-excel.sheet.binary.macroEnabled.12',
+  'application/pdf',
+];
+
 export const UploadOption: React.FC<UploadOptionProps> = ({
   label,
   getPresignedUrl,
@@ -34,10 +43,10 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
     }
     const kb = bytes / 1024;
     if (kb < 1024) {
-      return { size: kb, unit: 'kb' };
+      return { size: Math.round(kb * 100) / 100, unit: 'kb' };
     }
     const mb = kb / 1024;
-    return { size: mb, unit: 'mb' };
+    return { size: Math.round(mb * 100) / 100, unit: 'mb' };
   };
 
   const [percentCompleted, setPercentCompleted] = useState(0);
@@ -60,12 +69,17 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
             setStatus(Strings.FILE_SIZE_EXCEEDED_ERROR);
             setSuccess(false);
           } else {
-            const presignedUrl = await getPresignedUrl(file.file.type);
-            await UploadToS3(presignedUrl, file, onUploadProgress);
-            setSuccess(success);
-            setStatus(success ? Strings.UPLOADED : Strings.UPLOAD_ERROR);
-            setFileuploaded(true);
+            if (ALLOWED_MIME_TYPES.includes(file.file.type)) {
+              const presignedUrl = await getPresignedUrl(file.file.type);
+              await UploadToS3(presignedUrl, file, onUploadProgress);
+              setSuccess(success);
+              setStatus(success ? Strings.UPLOADED : Strings.UPLOAD_ERROR);
+            } else {
+              setStatus(Strings.FILE_SIZE_EXCEEDED_ERROR);
+              setSuccess(false);
+            }
           }
+          setFileuploaded(true);
         }
       }
     } catch (error) {
@@ -122,7 +136,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
               </View>
               <View style={styles.row}>
                 <Text style={styles.italicText}>
-                  {`${fileSize.size} ${fileSize.unit}`}
+                  {`${fileSize.size} ${fileSize.unit} `}
                 </Text>
                 <Text
                   style={[

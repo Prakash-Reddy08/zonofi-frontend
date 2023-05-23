@@ -79,7 +79,7 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
-    userSendOtp: build.mutation<UserSendOtpResponse, UserSendOtpRequest>({
+    userSendOtp: build.mutation<SendOTPResponse, UserSendOtpRequest>({
       query(arg) {
         return {
           url: 'change/sendOtp',
