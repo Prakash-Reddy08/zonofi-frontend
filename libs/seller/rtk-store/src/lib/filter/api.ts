@@ -1,11 +1,14 @@
 import { Api } from '../api';
 import {
+  Collection,
   FilterCustomers,
   FilterState,
   ProductsDivisions,
   ProductsFacets,
   Routes,
   TeamMember,
+  TranslationData,
+  TranslationItem,
 } from './model';
 
 export const filtersApi = Api.injectEndpoints({
@@ -82,6 +85,24 @@ export const filtersApi = Api.injectEndpoints({
         return { url: 'states', method: 'GET' };
       },
     }),
+    filterCollectionList: builder.query<
+      { collections: TranslationData[] },
+      { sellerWorkspaceId: string }
+    >({
+      query(arg) {
+        return {
+          url: `commerce-v2/collections/${arg.sellerWorkspaceId}`,
+          method: 'GET',
+        };
+      },
+      transformResponse: (res: any) => {
+        return {
+          collections: res?.items?.map(
+            (x: any) => x?.parent?.translations ?? []
+          ),
+        };
+      },
+    }),
   }),
 });
 
@@ -92,4 +113,5 @@ export const {
   useLazyFilterProductsListQuery,
   useLazyFilterTeamMembersListQuery,
   useLazyFilterAllStatesQuery,
+  useLazyFilterCollectionListQuery,
 } = filtersApi;

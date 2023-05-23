@@ -113,7 +113,9 @@ const SalesHeader = ({ disable = false }) => {
             fonts.regular,
             fontSize.p1,
             fonts.bold,
-            selected ? styles.selectedTab : styles.tab,
+            selected
+              ? [styles.selectedTab, { color: theme.highlight.text }]
+              : styles.tab,
           ]}
         >
           {title}
@@ -386,7 +388,7 @@ const styles = EStyleSheet.create({
   },
   selectedTab: {
     // color: '#E85B49',
-    color: '#909195',
+    // color: '#909195',
     textTransform: 'capitalize',
     paddingBottom: 6,
   },

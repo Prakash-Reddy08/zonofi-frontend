@@ -11,6 +11,7 @@ import {
   getPrincipalWorkspaceDetails,
   ListInputItemOptions,
   Location,
+  UpdateProps,
   useAppSelector,
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -20,11 +21,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import LinearGradient from 'react-native-linear-gradient';
-import {
-  CfaDetailsDrawer,
-  CfaList,
-  UpdateProps,
-} from '@zonofi/commerce-masters-stack';
+import { CfaDetailsDrawer, CfaList } from '@zonofi/commerce-masters-stack';
 
 export const CfaScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
@@ -54,7 +51,7 @@ export const CfaScreen: React.FC = () => {
   const { theme } = currentTheme;
 
   console.log(appliedFilters, 'appliedFilters');
-  const getData = (filter?: { isActive: boolean; stateId: any }) => {
+  const getData = (filter?: { isActive?: boolean; stateId: any }) => {
     fetch({
       workspaceId: workspaceId,
       pageNo: pageNo,
@@ -72,23 +69,41 @@ export const CfaScreen: React.FC = () => {
       let temp: any[] = [];
       let selectedStatus: any;
       let selectedStates: any;
-      const findStatus = selectedFilters.find((x) => x[0] === 'cfaStatus');
+      let filterResult: any;
+      console.log(selectedFilters, 'selectedFilters');
+      const findStatus = selectedFilters.find((x) => x[0] === 'CFA_Status');
       const findState = selectedFilters.find((x) => x[0] === 'states');
       selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
       selectedStates = !_.isUndefined(findState) ? findState[1] : [];
       let final = selectedStates.filter((x) => x.selected).map((x) => x.id);
       selectedFilters
-        .filter((x) => x[0] !== 'cfaStatus' && 'states')
+        .filter((x) => x[0] !== 'CFA_Status' && 'states')
         ?.map((x) => (temp = [...temp, ...x[1]]));
-      const filterResult = {
-        isActive: !_.isEmpty(final)
-          ? true
-          : selectedStatus
-              .filter((x) => x.selected)
-              .map((x) => x.id)
-              .toString() === 'Unlocked',
-        stateId: selectedStates.filter((x) => x.selected).map((x) => x.id),
-      };
+      console.log(
+        selectedStatus
+          .filter((x) => x.selected)
+          .map((x) => x.id)
+          .toString(),
+        'selectedStatus'
+      );
+      let finalStatus = selectedStatus
+        .filter((x) => x.selected)
+        .map((x) => x.id)
+        .toString();
+
+      _.isEmpty(finalStatus)
+        ? (filterResult = {
+            stateId: selectedStates.filter((x) => x.selected).map((x) => x.id),
+          })
+        : (filterResult = {
+            isActive: !_.isEmpty(final)
+              ? true
+              : selectedStatus
+                  .filter((x) => x.selected)
+                  .map((x) => x.id)
+                  .toString() === 'Unlocked',
+            stateId: selectedStates.filter((x) => x.selected).map((x) => x.id),
+          });
       getData(filterResult);
     } else {
       getData();
@@ -142,6 +157,7 @@ export const CfaScreen: React.FC = () => {
           data={SearchResponse?.data?.cfas}
           searchText={searchTerm}
           setSearchText={setSearchTerm}
+          onOpenDrawer={onOpenDrawer}
         />
       </View>
       <LinearGradientCard

@@ -14,6 +14,7 @@ import {
   DivisionSearchCard,
   ProductSearchCard,
 } from '@zonofi/commerce-masters-stack';
+import { UpdateProps } from '@zonofi/seller-rtk-store';
 /* eslint-disable-next-line */
 export interface CustomSearchBarProps {
   heading: string;
@@ -24,6 +25,9 @@ export interface CustomSearchBarProps {
   data?: any;
   left?: JSX.Element;
   right?: JSX.Element;
+  setSelectedId?: (id: number) => void;
+  setIsOpen?: (state: boolean) => void;
+  onOpenDrawer?: (obj: UpdateProps) => void;
   handleKeyEnter?: () => void;
 }
 
@@ -36,6 +40,9 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   data,
   left,
   right,
+  setSelectedId,
+  setIsOpen,
+  onOpenDrawer,
   handleKeyEnter,
 }) => {
   const currentTheme = useContext(ThemeContext);
@@ -48,7 +55,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   };
 
   const onSubmit = () => {
-    setSearchText && setSearchText(text.toLowerCase().replace(' ',''));
+    setSearchText && setSearchText(text.toLowerCase().replace(' ', ''));
   };
   const getCard = (item: any, index: any) => {
     switch (heading) {
@@ -61,6 +68,9 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             moq={item?.productVariants[0]?.minOrderQty}
             currentStock={500}
             collections={item?.collections}
+            setSelectedId={setSelectedId}
+            selectedId={item?.productVariants[0]?.id}
+            setIsOpen={setIsOpen}
           />
         );
       case 'CFA':
@@ -72,6 +82,8 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             city={item?.city ?? '-'}
             state={item?.state ?? '-'}
             status={item?.isActive ?? '-'}
+            onOpenDrawer={onOpenDrawer}
+            id={item?.id}
           />
         );
       case 'Divisions':
@@ -89,10 +101,9 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   };
   const handleKeyDown = (e: any) => {
     if (e.nativeEvent.key === 'Enter') {
-      handleKeyEnter && handleKeyEnter()
+      handleKeyEnter && handleKeyEnter();
     }
   };
-
 
   return (
     <View style={{ position: 'relative' }}>
@@ -155,7 +166,12 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
           />
         </View>
         <TouchableOpacity onPress={onCancel}>
-          <Icon type={'antdesign'} name={'close'} color={theme.text.primary} size={20} />
+          <Icon
+            type={'antdesign'}
+            name={'close'}
+            color={theme.text.primary}
+            size={20}
+          />
         </TouchableOpacity>
       </View>
       {!_.isEmpty(text) && (
