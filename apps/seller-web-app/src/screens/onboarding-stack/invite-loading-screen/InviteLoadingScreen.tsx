@@ -5,7 +5,7 @@ import { ActivityIndicator } from 'react-native-paper';
 import {
   dispatch,
   updateIsInvite,
-  useLazyGetCustomerInviteDetailsQuery,
+  useLazyGetInviteByTokenQuery,
 } from '@zonofi/seller-rtk-store';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import _ from 'lodash';
@@ -14,19 +14,19 @@ export const InviteLoadingScreen: React.FC = () => {
   const navigation = useNavigation();
   const route = useRoute() as any;
 
-  const inviteId = route.params?.inviteId;
+  const token = route.params?.token;
 
-  const [fetch, response] = useLazyGetCustomerInviteDetailsQuery();
+  const [fetch, response] = useLazyGetInviteByTokenQuery();
 
   useEffect(() => {
-    if (!_.isUndefined(inviteId)) {
-      fetch({ inviteId: inviteId, includeInviteDetails: true });
-      dispatch(updateIsInvite(!_.isEmpty(inviteId)));
+    if (!_.isUndefined(token)) {
+      fetch(token);
+      dispatch(updateIsInvite(!_.isEmpty(token)));
     } else {
       // @ts-ignore
       navigation.navigate('login');
     }
-  }, [inviteId]);
+  }, [token]);
 
   useEffect(() => {
     if (response.isSuccess && response.data) {
