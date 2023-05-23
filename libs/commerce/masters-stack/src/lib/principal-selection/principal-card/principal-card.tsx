@@ -1,14 +1,13 @@
 import React, { useContext } from 'react';
-import { StyleSheet, Text, View, Image} from 'react-native';
-import CustomAvatar from '../../custom-avatar';
+import { StyleSheet, Text, View, Image } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import { 
+import {
   dispatch,
   updateSelectedPrincipal,
   Principal,
-  CustomerSummaryResponse
+  CustomerSummaryResponse,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, Avatar } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { colors, currencyFormat, fontConfig } from '@zonofi/shared';
 import { Divider } from 'react-native-paper';
@@ -21,11 +20,11 @@ interface principalCardProps {
 }
 
 export const PrincipalCard = (props: principalCardProps) => {
-  const {navigateTo, principal, summary} = props
+  const { navigateTo, principal, summary } = props;
   const imageChar = (name: string) => {
     return name.replace(/[^a-zA-Z]/g, '').substring(0, 1);
   };
-  
+
   const currentTheme = useContext(ThemeContext);
   //@ts-ignore
   const { theme } = currentTheme;
@@ -121,33 +120,26 @@ export const PrincipalCard = (props: principalCardProps) => {
         }}
       >
         <View style={styles.rowCenter}>
-        {principal?.profilePic?.length > 0 ? (
-            <Image
-              source={{ uri: principal?.profilePic }}
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 30,
-                marginRight: 8,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            />
-          ) : (
-            <CustomAvatar
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 30,
-                marginRight: 8,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-              userName={principal?.spaceName ?? 'Unknown'}
-              source={''}
-              title={imageChar(principal?.spaceName ?? 'Unknown')}
-            />
-          )}
+          <View style={{ marginRight: 8 }}>
+            {principal?.profilePic?.length > 0 ? (
+              <Image
+                source={{ uri: principal?.profilePic }}
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 30,
+                  marginRight: 8,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              />
+            ) : (
+              <Avatar
+                title={imageChar(principal?.spaceName ?? 'NA')}
+                size={40}
+              />
+            )}
+          </View>
           <View>
             <Text
               style={[
@@ -160,17 +152,17 @@ export const PrincipalCard = (props: principalCardProps) => {
             >
               {principal?.spaceName ?? 'Unknown'}
             </Text>
-              <Text
-                style={[
-                  styles.tagText,
-                  {
-                    color: theme.principalSelection.text,
-                    fontFamily: theme.fontConfig.bold.fontFamily,
-                  },
-                ]}
-              >
-                -
-              </Text>
+            <Text
+              style={[
+                styles.tagText,
+                {
+                  color: theme.principalSelection.text,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                },
+              ]}
+            >
+              -
+            </Text>
           </View>
         </View>
         <Icon

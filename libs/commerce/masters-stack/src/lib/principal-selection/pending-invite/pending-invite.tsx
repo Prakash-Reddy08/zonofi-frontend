@@ -5,11 +5,11 @@ import LinearGradient from 'react-native-linear-gradient';
 import { PNGS } from '@zonofi/commerce-design-system';
 import { ThemeContext, colors } from '@zonofi/shared';
 import {
-  getPrincipalInvite, 
+  getPrincipalInvite,
   useAcceptPrincipalInviteMutation,
   useAppSelector,
-  getWorkspaceId
-} from '@zonofi/seller-rtk-store'
+  getWorkspaceId,
+} from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 
 interface InviteProps {
@@ -34,7 +34,7 @@ export const PendingInvite: React.FC<InviteProps> = ({
       acceptPrincipalTeamInvite({
         inviteId: invite[0].id,
         workspaceId: workspaceId,
-      })
+      });
     }
   };
   return (

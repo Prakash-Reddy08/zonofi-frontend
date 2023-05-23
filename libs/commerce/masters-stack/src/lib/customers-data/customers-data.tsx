@@ -1,8 +1,7 @@
 import React, { useContext, useState } from 'react';
-import CustomAvatar from '../custom-avatar';
 import Popup from 'reactjs-popup';
 import { TouchableOpacity, View, Text, Modal } from 'react-native';
-import { ThemeContext, ReactTable } from '@zonofi/shared';
+import { ThemeContext, ReactTable, Avatar } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -611,20 +610,12 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               marginLeft: 15,
             }}
           >
-            <span style={{ textDecoration: 'none' }}>
-              <CustomAvatar
-                style={{
-                  width: 38,
-                  height: 38,
-                  borderRadius: 24,
-                  marginLeft: 10,
-                  marginRight: 15,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-                userName={companyName}
-                source={profilePic}
-                title={imageChar(companyName)}
+            <span style={{ textDecoration: 'none', marginRight: 12 }}>
+              <Avatar
+                title={companyName}
+                cfa={true}
+                profileUrl={profilePic}
+                size={32}
               />
             </span>
             <div
