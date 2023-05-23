@@ -72,8 +72,8 @@ export const SchemesScreen: React.FC = () => {
   const [post, submitResponse] = useGetProductsListMutation();
   const [pageDetails, setPageSize] = useState(20);
   const [editableView, setEditableView] = useState(false);
-  const [checkId, setCheckId] = useState<string[]>([]);
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [checkId, setCheckId] = useState<number>();
+  const [selectedIds, setSelectedIds] = useState<number[]>();
   const [isOpen, setIsOpen] = React.useState(false);
   const currentTheme = useContext(ThemeContext);
   const [searchTerm, setSearchTerm] = useState('');
@@ -131,21 +131,7 @@ export const SchemesScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (response.isSuccess) {
-      let promotions = response?.data?.promotions;
-      console.log('response', promotions);
-      promotions.forEach((scheme) => {
-        if (
-          scheme.promotionType === 'product_discount' ||
-          scheme.promotionType === 'products_percentage_discount'
-        ) {
-          (scheme.minimumQty = Number(scheme.qtyXFrom) ?? 0),
-            (scheme.variantIdsX = scheme.productVariantIds ?? '');
-        }
-        console.log('response after', response?.data.promotions);
-      });
-      setSchemes(promotions);
-    }
+    response.isSuccess && setSchemes(response?.data?.promotions);
   }, [response]);
 
   useEffect(() => {
@@ -211,17 +197,6 @@ export const SchemesScreen: React.FC = () => {
     sortDirection,
   ]);
 
-  const onFilterSelection = (item: { name: string; value: string[] }) => {
-    let temp = new Map(selectedFilters);
-    if (temp.get(`${item.name}`)) {
-      temp.delete(`${item.name}`);
-    } else {
-      temp = new Map();
-      temp.set(`${item.name}`, item.value);
-    }
-    setSelectedFilters(temp);
-  };
-
   useEffect(() => {
     post({
       workspaceId: sellerWorkspaceId,
@@ -240,12 +215,8 @@ export const SchemesScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    _.isEmpty(checkId) &&
-      checkId.forEach((productId) =>
-        setSelectedIds([...selectedIds, productId])
-      );
+    checkId !== 0 && setSelectedIds([...selectedIds, checkId]);
   }, [checkId]);
-
   useEffect(() => {
     let temp = '';
     if (selectedFilters.size > 0) {
@@ -313,17 +284,26 @@ export const SchemesScreen: React.FC = () => {
           customerId: pricipalWorkspaceDetails?.inviteId,
           sellerWorkspaceId: pricipalWorkspaceDetails?.sellerId,
           lines: selectedIds.map((id) => {
-            const quantity = schemes.find((promotion) =>
-              JSON.parse(promotion.variantIdsX ?? '["5489"]')?.includes(id)
-            ).minimumQty;
-            return { productVariantId: Number(id), quantity: quantity };
+            const scheme = schemes.find((promotion) => promotion.id === id);
+            return scheme.promotionType === 'products_percentage_discount' ||
+              'product_discount'
+              ? {
+                  productVariantId: Number(
+                    JSON.parse(scheme.productVariantIds)[0]
+                  ),
+                  quantity: scheme.minimumQty,
+                }
+              : {
+                  productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]),
+                  quantity: scheme.qtyXFrom,
+                };
           }),
         },
       });
   };
 
   useEffect(() => {
-    selectedIds.length > 0 ? setToast(true) : setToast(false);
+    selectedIds?.length > 0 ? setToast(true) : setToast(false);
   }, [selectedIds]);
 
   useEffect(() => {

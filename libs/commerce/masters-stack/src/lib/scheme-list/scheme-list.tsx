@@ -39,9 +39,9 @@ interface SchemeListProps {
   onOpenDrawer: (id: number) => void;
   setEditableView: (state: boolean) => void;
   setSelectedId: (id: number) => void;
-  selectedIds: string[];
-  setSelectedIds: (ids: string[]) => void;
-  setCheckId: (id: string[]) => void;
+  selectedIds: number[];
+  setSelectedIds: (ids: number[]) => void;
+  setCheckId: (id: number) => void;
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
@@ -103,15 +103,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     setIsHovered(false);
   };
 
-  const isSelected = (variantIdsX: any) => {
-    const isSelectedArray = JSON.parse(variantIdsX ?? '["5489"]')?.map(
-      (productVariantId: any) => selectedIds?.includes(productVariantId)
-    );
-    if (isSelectedArray?.includes(true)) {
-      return true;
-    } else {
-      return false;
-    }
+  const isSelected = (id: any) => {
+    return selectedIds?.includes(id);
   };
 
   const schemeStatus = (startAt: Date, endAt: Date) => {
@@ -334,17 +327,21 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             {!editIcon && (
               <img
                 src={
-                  isSelected(data?.variantIdsX)
+                  isSelected(
+                    data?.promotionType === 'products_percentage_discount' ||
+                      data?.promotionType === 'product_discount'
+                      ? data?.productVariantIds
+                      : data?.variantIdsX
+                  )
                     ? SVGS.CheckBoxGreen
                     : SVGS.CheckBox
                 }
                 style={{ paddingRight: 15, paddingLeft: 5 }}
                 onClick={() => {
-                  JSON.parse(data?.variantIdsX ?? '["5489"]')?.forEach((id) => {
-                    selectedIds?.includes(id)
-                      ? setSelectedIds(selectedIds?.filter((x) => x !== id))
-                      : setCheckId(JSON.parse(data?.variantIdsX ?? '["5489"]'));
-                  });
+                  console.log('selectedIds', selectedIds);
+                  selectedIds?.includes(data?.id)
+                    ? setSelectedIds(selectedIds.filter((x) => x !== data?.id))
+                    : setCheckId(data?.id);
                 }}
               />
             )}
