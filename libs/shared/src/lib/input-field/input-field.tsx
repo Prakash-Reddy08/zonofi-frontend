@@ -71,8 +71,8 @@ export const InputField: React.FC<InputFieldProps> = ({
               {
                 color:
                   editable && !disabled
-                    ? colors.indigo.color
-                    : colors.cadetBlue.primary,
+                    ? colors.eerieBlack.teritiary
+                    : colors.eerieBlack.opacity40,
               },
             ]}
           >
@@ -102,7 +102,7 @@ export const InputField: React.FC<InputFieldProps> = ({
             primary: colors.indigo.opacity50,
             accent: colors.indigo.opacity50,
             text: colors.eerieBlack.teritiary,
-            placeholder: colors.indigo.color,
+            placeholder: colors.eerieBlack.teritiary,
             background: colors.transparent.color,
             disabled: colors.indigo.opacity20,
           },
@@ -113,8 +113,7 @@ export const InputField: React.FC<InputFieldProps> = ({
           )
         }
         style={styles.text}
-        outlineColor={disabled ? colors.indigo.opacity20 : colors.indigo.color}
-        activeOutlineColor={
+        outlineColor={
           disabled ? colors.indigo.opacity20 : colors.indigo.opacity50
         }
         underlineColor={colors.transparent.color}

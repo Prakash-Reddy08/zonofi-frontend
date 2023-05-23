@@ -676,11 +676,17 @@
   "SAMPLE_RETURN_ORDER_FILE": "Sample Return Order File",
   "SAMPLE_STOCK_INVENTORY_FILE": "Sample Stock Inventory File",
   "FILE_SIZE_EXCEEDED_ERROR": "Upload Error - File size exceeded",
+  "INVALID_FILE_FORMAT_ERROR": "Upload Error - File format not supported",
   "UPLOADED": "Uploaded",
   "UPLOAD_ERROR": "Upload Error",
   "CONGRATULATIONS": "Congratulations!",
   "YOU_ARE_SUCCESSFULLY_CONNECTED": "You are successfully connected with",
   "SEAMLESS_COMMERCE_JOURNEY": "Seamless commerce journey is now at your fingertips. Enjoy the convenience of hassle-free transactions",
   "FIRST_ORDER_TEXT": "Follow these simple steps to place your first order and start enjoying your new product or service!",
-  "MANAGE_SETTINGS": "Manage Settings"
+  "MANAGE_SETTINGS": "Manage Settings",
+  "GET_REAL_TIME_INFO": "Get Real Time Information On Orders",
+  "LOG_IN": "Log in",
+  "TO_CONTINUE": "to continue to X Environment",
+  "FOUR_DIGIT_CODE_SENT": "A 4 digit code will be sent",
+  "MOBILE_OR_EMAIL": "Mobile Number / Email Id"
 }

@@ -15,7 +15,7 @@ export const OnboardingNavigator: React.FC = () => {
   return (
     <Stack.Navigator>
       <Stack.Screen
-        name="invite"
+        name="onboarding"
         component={InviteLoadingScreen}
         options={{ headerShown: false }}
       />

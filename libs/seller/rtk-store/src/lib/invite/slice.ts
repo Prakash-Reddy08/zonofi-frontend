@@ -61,7 +61,7 @@ export const inviteSlice = createSlice({
         inviteSlice.caseReducers.addPrincipalInvite(state, action)
     );
     builder.addMatcher(
-      inviteApi.endpoints.getCustomerInviteDetails.matchFulfilled,
+      inviteApi.endpoints.getInviteByToken.matchFulfilled,
       (state, action) =>
         inviteSlice.caseReducers.updateCustomerInviteDetails(state, action)
     );
