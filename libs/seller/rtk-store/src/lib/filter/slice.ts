@@ -336,7 +336,6 @@ export const filtersSlice = createSlice({
     builder.addMatcher(
       filtersApi.endpoints.filterCollectionList.matchFulfilled,
       (state, action) => {
-        console.log(action.payload?.collections, 'payload collections');
         const inputItems: InputItem[] = action.payload?.collections?.map(
           (x) => {
             return {

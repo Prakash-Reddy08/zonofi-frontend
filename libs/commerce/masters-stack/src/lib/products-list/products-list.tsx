@@ -307,7 +307,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           return '6vw';
       }
     };
-    const paddingLeft = headerText === 'SKU Code' ? (editIcon ? 60 : 50) : 0;
+    const paddingLeft = headerText === 'SKU Code' ? (editIcon ? 60 : 45) : 0;
     const sortByList = ['Tax Category', 'PTS', 'Current Stock'];
     const selectAll = headerText === 'SKU Code';
     return (
@@ -365,7 +365,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                               : SVGS.Neutral
                             : SVGS.DefaultCheck
                         }
-                        style={{ paddingRight: 20 }}
+                        style={{ paddingRight: 20, paddingLeft: 5 }}
                         onClick={() => {
                           let temp = data?.map((x: any) => x?.id);
                           if (selectedIds?.length !== 0) {
@@ -400,7 +400,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               flexDirection: 'row',
               justifyContent: 'flex-start',
               width: '12vw',
-              paddingLeft: editIcon ? 60 : 40,
+              paddingLeft: editIcon ? 60 : 45,
             }}
           >
             {!editIcon && (
@@ -410,7 +410,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     ? SVGS.Checked
                     : SVGS.DefaultCheck
                 }
-                style={{ paddingRight: 20, paddingLeft: 10 }}
+                style={{ paddingRight: 20, paddingLeft: 5 }}
                 onClick={() => {
                   selectedIds?.includes(data?.id)
                     ? setSelectedIds(selectedIds.filter((x) => x !== data?.id))
