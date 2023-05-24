@@ -272,7 +272,8 @@ const Home = () => {
                     );
                   })}
               </View>
-              {!response?.data && !_.isUndefined(response?.data) ? (
+
+              {!response?.data?.erpOrderNumber ? (
                 !_.isEmpty(linkedWorkSpaces) && (
                   <>
                     <View style={styles.ledger}>
@@ -281,6 +282,7 @@ const Home = () => {
                         workSpaceId={workspace?.id}
                       />
                     </View>
+
                     <DistributorDashboard />{' '}
                   </>
                 )
@@ -379,7 +381,7 @@ const Home = () => {
             {/* </OnHoverScrollContainer> */}
           </ScrollView>
           <View style={styles.timeline}>
-            {!response?.data && !_.isUndefined(response?.data) && (
+            {!response?.data?.erpOrderNumber && (
               <View
                 style={[
                   styles.videoContainer,
