@@ -15,7 +15,13 @@ import {
 import { SmartFilter } from '@zonofi/seller-utilities';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
 // import { UpdateProps } from '@zonofi/seller-rtk-store';
-import { UpdateProps } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getSearchActive,
+  UpdateProps,
+  updateSearchActive,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { SVGS } from '../assets';
 /* eslint-disable-next-line */
 export interface CustomHeaderProps {
@@ -86,6 +92,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   const { theme } = currentTheme;
   const [search, setSearch] = useState(false);
   const [highlight, setHighlight] = useState(false);
+  const getSearch = useAppSelector(getSearchActive);
 
   return (
     <View
@@ -96,7 +103,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         },
       ]}
     >
-      {!search ? (
+      {!getSearch ? (
         <>
           <View style={styles.left}>
             <Text
@@ -129,6 +136,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   color={theme.filter.text}
                   onPress={() => {
                     setSearch(!search);
+                    dispatch(updateSearchActive(true));
                   }}
                 />
               </View>
@@ -221,6 +229,15 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 <SmartFilter
                   listInputItemOptions={listInputItemOptions}
                   salesPage={sales}
+                  icon={
+                    <>
+                      {highlight ? (
+                        <img src={SVGS.FilterBlue} />
+                      ) : (
+                        <img src={SVGS.Filters} />
+                      )}{' '}
+                    </>
+                  }
                 />
               </View>
             )}

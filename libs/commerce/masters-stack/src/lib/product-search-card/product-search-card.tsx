@@ -4,6 +4,10 @@ import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import {
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface ProductSearchCardProps {
@@ -33,6 +37,9 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const cartIcon = selectedPrincipal?.type === 'S';
+
   const getTag = (text: any, Icon?: JSX.Element, type?: boolean) => {
     return (
       <View
@@ -92,7 +99,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
               fontSize: 12,
             }}
           >
-            View Details
+            {!cartIcon ? 'Add to Cart' : 'View Details'}
           </Text>
           <Icon
             type={'font-awesome'}

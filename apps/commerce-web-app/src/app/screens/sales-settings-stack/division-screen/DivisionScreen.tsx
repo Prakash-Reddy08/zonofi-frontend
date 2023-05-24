@@ -102,15 +102,17 @@ export const DivisionScreen: React.FC = () => {
         }}
       >
         {/* <DivisionList onOpenDrawer={onOpenDrawer} data={data} /> */}
-        {response?.data?.totalRecords > 0 ? (
-          <DivisionList data={data} />
-        ) : (
-          <EmptyView
-            image={SVGS.NoCFA}
-            header={'No Divisions Available.'}
-            subHeader={''}
-          />
-        )}
+        <View style={{ height: '93%' }}>
+          {response?.data?.totalRecords > 0 ? (
+            <DivisionList data={data} />
+          ) : (
+            <EmptyView
+              image={SVGS.NoCFA}
+              header={'No Divisions Available.'}
+              subHeader={''}
+            />
+          )}
+        </View>
         {/* <FloatingNav
           onPress={() => {
             onOpenDrawer('');

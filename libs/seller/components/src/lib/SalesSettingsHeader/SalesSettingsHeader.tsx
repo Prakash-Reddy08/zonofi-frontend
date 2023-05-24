@@ -14,7 +14,11 @@ import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { ThemeContext } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
-
+import {
+  updateSearchActive,
+  updateSearchKey,
+  dispatch,
+} from '@zonofi/seller-rtk-store';
 const SalesSettingsHeader = () => {
   const theme1 = useTheme();
   const { fonts, fontSize } = theme1;
@@ -28,6 +32,8 @@ const SalesSettingsHeader = () => {
 
   const navigateTo = (screen, params = {}) => {
     navigation.navigate(screen, params);
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
   };
 
   const tab = (title, selected, onPress, disabled = false) => {
