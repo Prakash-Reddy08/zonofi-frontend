@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import moment from 'moment';
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { Button } from 'react-native-paper';
@@ -8,7 +8,11 @@ import 'react-date-range/dist/styles.css'; // main style file
 import 'react-date-range/dist/theme/default.css'; // theme css file
 import { DateRangePicker, RangeKeyDict } from 'react-date-range';
 import './style.css';
-import { colors, getCurrentFinancialYearDates } from '@zonofi/shared';
+import {
+  colors,
+  getCurrentFinancialYearDates,
+  ThemeContext,
+} from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface CalendarProps {
@@ -29,7 +33,8 @@ export const Calendar: React.FC<CalendarProps> = ({
   const fiscalEnd = new Date(
     moment(fiscalYear.fiscalEnd, 'DD/MM/YYYY').toISOString()
   );
-
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [selectionRange, setSelectionRange] = useState({
     startDate: startDate,
     endDate: endDate,
@@ -67,9 +72,9 @@ export const Calendar: React.FC<CalendarProps> = ({
         className="dateRangeInput"
         style={{
           width: '20.5rem',
-          backgroundColor: colors.darkGunmetal.color,
+          backgroundColor: theme.calendar.background,
           borderWidth: 1,
-          borderColor: colors.onyx.color,
+          borderColor: theme.calendar.border,
           borderRadius: '6px',
           display: 'flex',
           justifyContent: 'space-between',
@@ -79,7 +84,6 @@ export const Calendar: React.FC<CalendarProps> = ({
         }}
         onClick={() => setOpenModal(!openModal)}
       >
-        
         <div
           style={{
             flexDirection: 'row',
@@ -98,7 +102,8 @@ export const Calendar: React.FC<CalendarProps> = ({
           <div
             className="dateRangeInputContent"
             style={{
-              color: colors.manatee.color,
+              // color: colors.manatee.color,
+              color: theme.text.primary,
               fontSize: '14px',
               paddingRight: '5px',
               paddingLeft: '12px',
@@ -118,59 +123,66 @@ export const Calendar: React.FC<CalendarProps> = ({
       </div>
       {openModal && (
         <>
-        <TouchableOpacity
-        onPress={() => {
-          setOpenModal(false);
-        }}
-        style={[{ position: 'absolute', height: '180vh', width: '100vw' }]} 
-      />
-      <div
-          style={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            bottom: 0,
-            top: '40px',
-            zIndex: 200,
-            borderRadius: '4px',
-            flexDirection: 'column',
-          }}
-        >
-          <DateRangePicker
-            ranges={[selectionRange]}
-            onChange={handleSelect}
-            showMonthAndYearPickers={false}
-            rangeColors={[colors.venetianRed.color]}
-            maxDate={fiscalEnd}
+          <TouchableOpacity
+            onPress={() => {
+              setOpenModal(false);
+            }}
+            style={[
+              {
+                position: 'absolute',
+                height: '180vh',
+                width: '100vw',
+              },
+            ]}
           />
-          <span
+          <div
             style={{
-              backgroundColor: colors.darkGunmetal.color,
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              bottom: 0,
+              top: '40px',
+              zIndex: 200,
+              borderRadius: '4px',
+              flexDirection: 'column',
             }}
           >
-            <LinearGradient
-              colors={Object.values(colors.blueGreenLinearGradient)}
-              start={{ y: 0.0, x: 0.0 }}
-              end={{ y: 0.0, x: 1.0 }}
-              style={styles.linearGradient}
+            <DateRangePicker
+              ranges={[selectionRange]}
+              onChange={handleSelect}
+              showMonthAndYearPickers={false}
+              rangeColors={[colors.venetianRed.color]}
+              maxDate={fiscalEnd}
+            />
+            <span
+              style={{
+                backgroundColor: colors.darkGunmetal.color,
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
             >
-              <Button
-                uppercase={false}
-                style={[styles.loginButton]}
-                onPress={onConfirm}
+              <LinearGradient
+                colors={Object.values(colors.blueGreenLinearGradient)}
+                start={{ y: 0.0, x: 0.0 }}
+                end={{ y: 0.0, x: 1.0 }}
+                style={styles.linearGradient}
               >
-                <Text style={[{ color: colors.white.color, letterSpacing: 0 }]}>
-                  Confirm
-                </Text>
-              </Button>
-            </LinearGradient>
-          </span>
-        </div>
+                <Button
+                  uppercase={false}
+                  style={[styles.loginButton]}
+                  onPress={onConfirm}
+                >
+                  <Text
+                    style={[{ color: colors.white.color, letterSpacing: 0 }]}
+                  >
+                    Confirm
+                  </Text>
+                </Button>
+              </LinearGradient>
+            </span>
+          </div>
         </>
-        
       )}
     </div>
   );

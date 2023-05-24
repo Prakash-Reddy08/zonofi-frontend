@@ -1,5 +1,5 @@
-import { Pagination } from '@zonofi/shared';
-import React from 'react';
+import { Pagination, ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
 import { View, StyleSheet } from 'react-native';
 import ProductSummaryItem from '../product-summary-item/product-summary-item';
 
@@ -27,6 +27,8 @@ export const ProductsHeader: React.FC<ProductsHeaderProps> = ({
   totalInactive,
   totalUnderPromotions,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const data = [
     {
       text: 'Total Inactive',

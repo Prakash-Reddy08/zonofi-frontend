@@ -9,9 +9,14 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { fonts } from '../fonts';
 import { SafeAreaView } from 'react-native';
 import { ToastComponent } from '@zonofi/seller-components';
-import { SharedDataProvider, isWeb } from '@zonofi/shared';
+import {
+  SharedDataProvider,
+  isWeb,
+  ThemeContextProvider,
+} from '@zonofi/shared';
 import { persistor, store } from '@zonofi/seller-rtk-store';
 import { bugsnagService } from '@zonofi/seller-utilities';
+import { OrderCartModal } from '@zonofi/commerce-order-stack';
 
 const entireScreenWidth = Dimensions.get('window').width;
 const rem = !isWeb() ? entireScreenWidth / 411 : 1;
@@ -36,12 +41,14 @@ export default () => {
           }}
         >
           <style type="text/css">{fonts}</style>
-
           <ReduxProvider store={store}>
             <PersistGate loading={null} persistor={persistor}>
-              <PaperProvider theme={ZonoDarkTheme}>
-                <Routes />
-              </PaperProvider>
+              <ThemeContextProvider>
+                <PaperProvider theme={ZonoDarkTheme}>
+                  <Routes />
+                  <OrderCartModal />
+                </PaperProvider>
+              </ThemeContextProvider>
               <ToastComponent />
             </PersistGate>
           </ReduxProvider>

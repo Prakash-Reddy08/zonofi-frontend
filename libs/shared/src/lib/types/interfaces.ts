@@ -104,3 +104,217 @@ export interface DropDownOptions {
   icon?: React.ReactChild;
   id: string;
 }
+
+export interface FileUploadOutput {
+  uri: string | null | ArrayBuffer;
+  name: string;
+  file: File;
+  lastModified: number;
+  size: number;
+}
+
+export interface AppTheme {
+  dark: Theme;
+  light: Theme;
+}
+
+export interface Theme {
+  primary: string;
+  secondary: string;
+  linearGradient: {
+    primary: string;
+    secondary: string;
+  };
+  text: {
+    primary: string;
+    secondary: string;
+  };
+  dropDown: {
+    background: string;
+    primary: string;
+  };
+  principalCard: {
+    background: string;
+    default: string;
+    success: string;
+    danger: string;
+    heading: string;
+    divider: string;
+  };
+  sideBar: {
+    background: string;
+    foreground: string;
+  };
+  feed: {
+    background: string;
+    heading: string;
+    highlight: string;
+    icon: string;
+    itemBackground: string;
+    iconBackground: string;
+  };
+  graphs: {
+    background: string;
+    header: string;
+    border: string;
+    stroke: string;
+    legend: string;
+    footer: string;
+  };
+  highlight: {
+    primary: string;
+    secondary: string;
+    teritiary: string;
+    divider: {
+      primary: string;
+    };
+    underline: string;
+    text: string;
+  };
+  datepicker: {
+    background: string;
+    text: string;
+  };
+  principalHeader: {
+    background: string;
+    header: string;
+    foreground: string;
+    border: string;
+  };
+  table: {
+    firstRow: string;
+    secondRow: string;
+    linearGradient: {
+      primary: string;
+      secondary: string;
+    };
+    card: string;
+    tag: string;
+    highlight: string;
+    foreground: {
+      primary: string;
+      secondary: string;
+    };
+    underline: string;
+  };
+  header: {
+    primary: string;
+  };
+  status: {
+    success: string;
+    danger: string;
+    default: string;
+    neutral: string;
+    accent: string;
+  };
+  drawer: {
+    background: string;
+    header: string;
+    border: string;
+    foreground: string;
+    expandedId: {
+      primary: string;
+      secondary: string;
+    };
+    tab: string;
+  };
+  tag: string;
+  calendar: {
+    background: string;
+    border: string;
+  };
+  filter: {
+    background: string;
+    text: string;
+    foreground: string;
+    highlight: string;
+    input: string;
+    border: string;
+    header: string;
+    divider: string;
+    tick: string;
+  };
+  principalSelection: {
+    header: string;
+    border: string;
+    background: string;
+    divider: string;
+    footer: string;
+    foreground: string;
+    tag: string;
+    text: string;
+  };
+  gradientButton: object;
+  button: {
+    primary: string;
+  };
+  gradientFilter: object;
+  enableEdit: boolean;
+  opacity: {
+    primary: string;
+  };
+  // background: {
+  //   primary: string;
+  //   secondary: string;
+  //   teritiary: string;
+  //   quaternary: string;
+  // };
+  // icon: {
+  //   primary: string;
+  //   secondary: string;
+  //   teritiary: string;
+  //   teritiary20: string;
+  // };
+  // card: {
+  //   primary: string;
+  //   secondary: string;
+  //   teritiary: string;
+  //   quaternary: string;
+  // };
+  // sideBar: {
+  //   primary: string;
+  //   secondary: string;
+  // };
+  fontConfig: {
+    bold: {
+      fontFamily: string;
+      fontWeight: string;
+    };
+    semiBold: {
+      fontFamily: string;
+      fontWeight: string;
+    };
+    regular: {
+      fontFamily: string;
+      fontWeight: string;
+    };
+    medium: {
+      fontFamily: string;
+      fontWeight: string;
+    };
+    light: {
+      fontFamily: string;
+      fontWeight: string;
+    };
+    italic: {
+      fontFamily: string;
+      fontWeight: string;
+    };
+    boldItalic: {
+      fontFamily: string;
+      fontWeight: string;
+    };
+    semiBoldItalic: {
+      fontFamily: string;
+      fontWeight: string;
+    };
+    condensedRegular: {
+      fontFamily: string;
+      fontWeight: string;
+    };
+    condensedSemiBold: {
+      fontFamily: string;
+      fontWeight: string;
+    };
+  };
+}

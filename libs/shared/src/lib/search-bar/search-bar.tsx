@@ -1,4 +1,3 @@
-import { SearchBarVariants, Strings } from '@zonofi/shared';
 import React from 'react';
 import {
   View,
@@ -16,6 +15,8 @@ import {
 import { colors } from '../colors/colors';
 import { FloatingLabelInput } from '../floating-label-input/floating-label-input';
 import { fontConfig } from '../fonts/fonts';
+import { SearchBarVariants } from '../types/enum';
+import { Strings } from '../helpers';
 
 interface SearchBarProps {
   variant: 'oncancel' | 'notcancel';

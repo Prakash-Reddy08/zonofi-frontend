@@ -2,6 +2,7 @@ import DownloadCircle from './svgs/downloadCircle.svg';
 import CheckBoxGreen from './svgs/checkboxGreen.svg';
 import CheckBox from './svgs/checkbox.svg';
 import CloseIcon from './svgs/closeIcon.svg';
+import CalendarIcon from './svgs/calendar.svg';
 import SearchIcon from './svgs/searchIcon.svg';
 import SearchIconGrey from './svgs/searchIconGrey.svg';
 import DropDown from './svgs/Dropdown.svg';
@@ -32,15 +33,41 @@ import UserOutline from './svgs/UserOutline.svg';
 import UserOutlineGreen from './svgs/UserOutlineGreen.svg';
 import ArrowDown from './pngs/arrowDown.png';
 import ArrowUp from './pngs/arrowUp.png';
+import DetailsGreen from './svgs/DetailsGreen.svg';
+import Details from './svgs/Details.svg';
+import OtherInfoGreen from './svgs/OtherInfoGreen.svg';
+import OtherInfo from './svgs/OtherInfo.svg';
+import SortIcon from './svgs/sort.svg';
+import Default from './svgs/Default.svg';
+import HoverActive from './svgs/HoverActive.svg';
+import UserGreen from './svgs/UserGreen.svg';
+import DefaultUser from './svgs/DefaultUser.svg';
+import CFA from './svgs/Cfa.svg';
+import CFAGreen from './svgs/CfaGreen.svg';
+import Disable from './svgs/Disabled.svg';
+import Neutral from './svgs/Neutral.svg';
+import DefaultCheck from './svgs/DefaultCheck.svg';
+import Checked from './svgs/Checked.svg';
+import New from './svgs/New.svg';
+import offer from './svgs/offer.svg';
+import Special from './svgs/Special.svg';
+import Folder from './svgs/folder.svg';
+import Free from './svgs/Free.svg';
+import FilterIcon from './svgs/FilterIcon';
+import CreateIcon from './svgs/createIcon.svg';
+import ManKind from './pngs/mankind.png';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
   CheckBoxGreen: CheckBoxGreen,
   CheckBox: CheckBox,
   CloseIcon: CloseIcon,
+  CalendarIcon: CalendarIcon,
+  CreateIcon: CreateIcon,
   SearchIcon: SearchIcon,
   DropDown: DropDown,
   Filter: Filter,
+  FilterIcon: FilterIcon,
   Sort: Sort,
   LeftArrowCircleIcon: LeftArrowCircleIcon,
   rightArrowCircleIconActive: rightArrowCircleIconActive,
@@ -66,9 +93,30 @@ export const SVGS = {
   UserOutline: UserOutline,
   UserOutlineGreen: UserOutlineGreen,
   SearchIconGrey: SearchIconGrey,
+  DetailsGreen: DetailsGreen,
+  Details: Details,
+  OtherInfoGreen: OtherInfoGreen,
+  OtherInfo: OtherInfo,
+  SortIcon: SortIcon,
+  Default: Default,
+  HoverActive: HoverActive,
+  UserGreen: UserGreen,
+  DefaultUser: DefaultUser,
+  CFA: CFA,
+  CFAGreen: CFAGreen,
+  Disable: Disable,
+  Neutral: Neutral,
+  DefaultCheck: DefaultCheck,
+  Checked: Checked,
+  New: New,
+  offer: offer,
+  Special: Special,
+  Folder: Folder,
+  Free: Free,
 };
 
 export const PNGS = {
   ArrowDown: ArrowDown,
   ArrowUp: ArrowUp,
-}
+  ManKind: ManKind, 
+};

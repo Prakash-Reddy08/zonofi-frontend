@@ -7,6 +7,7 @@ import {
   AcceptInviteResponse,
   CustomerInviteResponse,
   PrincipalInviteObject,
+  CustomerInviteRequest,
 } from './model';
 
 export const inviteApi = Api.injectEndpoints({
@@ -60,11 +61,18 @@ export const inviteApi = Api.injectEndpoints({
         };
       },
     }),
-    getCustomerInviteDetails: builder.query<CustomerInviteResponse, string>({
-      query: (id) => ({
-        url: `invite/${id}`,
-        method: 'GET',
-      }),
+    getCustomerInviteDetails: builder.query<
+      CustomerInviteResponse,
+      CustomerInviteRequest
+    >({
+      query: (arg) => {
+        const { inviteId, ...params } = arg;
+        return {
+          url: `invite/${inviteId}`,
+          method: 'GET',
+          params: params,
+        };
+      },
     }),
     sendPrincipalInvite: builder.mutation<PrincipalInviteObject, any>({
       query(arg) {
@@ -121,6 +129,15 @@ export const inviteApi = Api.injectEndpoints({
         };
       },
     }),
+    getInviteByToken: builder.query<CustomerInviteResponse, string>({
+      query(arg) {
+        return {
+          url: 'principalinvite/token',
+          method: 'GET',
+          params: { token: arg },
+        };
+      },
+    }),
   }),
 });
 
@@ -133,4 +150,5 @@ export const {
   useSendPrincipalInviteMutation,
   useReInviteCustomerMutation,
   useInviteUploadedCustomerMutation,
+  useLazyGetInviteByTokenQuery,
 } = inviteApi;

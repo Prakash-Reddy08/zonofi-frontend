@@ -1,17 +1,23 @@
 import * as React from 'react';
-import Svg, {Path} from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 
-function ZonoMoneyIcon({color = '#a1a3b4', width = 20.403, height = 19.874}) {
+function ZonoMoneyIcon({
+  color = '#FFFFFFCC',
+  width = 20.403,
+  height = 19.874,
+}) {
   return (
     <Svg
       xmlns="http://www.w3.org/2000/svg"
       width="23.999"
       height="24"
-      viewBox="0 0 23.999 24">
+      viewBox="0 0 23.999 24"
+    >
       <g
         id="Group_204897"
         data-name="Group 204897"
-        transform="translate(14155.736 -5200.139)">
+        transform="translate(14155.736 -5200.139)"
+      >
         <path
           id="Path_302180"
           data-name="Path 302180"
@@ -31,7 +37,7 @@ function ZonoMoneyIcon({color = '#a1a3b4', width = 20.403, height = 19.874}) {
           data-name="Path 302181"
           d="M9.594-128.373h6.785L9.4-121.539v.38H20.838v-.38H14.072l6.96-6.834v-.38H9.594Zm.368,6.834,6.96-6.834h3.567l-6.979,6.834Zm10.876,2.848H9.4v.38H20.838Zm.194-12.909H9.594v.38H21.032Z"
           transform="translate(-14158.899 5337.149)"
-          fill="#2d2f39"
+          fill="#FFFFFF"
         />
         <path
           id="Path_302181_-_Outline"

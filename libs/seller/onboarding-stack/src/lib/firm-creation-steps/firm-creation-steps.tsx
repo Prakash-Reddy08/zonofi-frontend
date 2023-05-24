@@ -1,0 +1,133 @@
+import { colors } from '@zonofi/shared';
+import React, { useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import FirmStepHeader from '../firm-step-header/firm-step-header';
+import FirmCreationForm from '../firm-creation-form/firm-creation-form';
+import ErpDetailsForm from '../erp-details-form/erp-details-form';
+import FirmLocationMap from '../firm-location-map/firm-location-map';
+import {
+  WorkspacePostRequest,
+  getCustomerInvite,
+  useAppSelector,
+  useCreateWorkspaceMutation,
+} from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
+
+/* eslint-disable-next-line */
+export interface FirmCreationStepsProps {
+  navigateToSuccess: () => void;
+}
+
+export const FirmCreationSteps: React.FC<FirmCreationStepsProps> = ({
+  navigateToSuccess,
+}) => {
+  const [currentStep, setCurrentStep] = useState(0);
+  const [editable, setEditable] = useState(false);
+
+  const onBack = () => setCurrentStep(currentStep - 1);
+  const onNext = () => setCurrentStep(currentStep + 1);
+
+  const renderComponent = () => {
+    switch (currentStep) {
+      case 0:
+        return (
+          <FirmCreationForm
+            editable={editable}
+            setEditable={setEditable}
+            firmData={data}
+            setFirmData={setData}
+            onSubmit={onSubmit}
+          />
+        );
+      case 1:
+        return <ErpDetailsForm navigate={onNext} workspaceId={workspaceId} />;
+      case 2:
+        return <FirmLocationMap navigate={navigateToSuccess} />;
+      default:
+        return null;
+    }
+  };
+
+  const inviteData = useAppSelector(getCustomerInvite);
+  const firmDetails = inviteData?.inviteDetails;
+  const [post, response] = useCreateWorkspaceMutation();
+  const [workspaceId, setWorkspaceId] = useState('');
+  const [data, setData] = useState<WorkspacePostRequest>({
+    spaceName: firmDetails?.companyName ?? '',
+    companyName: firmDetails?.companyName ?? '',
+    address: {
+      formatted:
+        !_.isEmpty(firmDetails?.physicalAddress.address1) &&
+        !_.isEmpty(firmDetails?.physicalAddress.address2)
+          ? `${firmDetails?.physicalAddress.address1}, ${firmDetails?.physicalAddress.address2}`
+          : !_.isEmpty(firmDetails?.physicalAddress.address1)
+          ? firmDetails?.physicalAddress.address1
+          : !_.isEmpty(firmDetails?.physicalAddress.address2)
+          ? firmDetails?.physicalAddress.address2
+          : '',
+      state: '',
+      country: 'India',
+      city: firmDetails?.cityName ?? '',
+      postcode: firmDetails?.postalCode ?? '',
+    },
+  });
+
+  const onSubmit = () => {
+    setEditable && setEditable(false);
+    post({
+      companyName: data.companyName,
+      spaceName: data.companyName,
+      companyEmail: inviteData?.buyer.email,
+      gstin: firmDetails?.gstin,
+      isoCountryCode: 'IN',
+      defaultCurrencyCode: 'INR',
+      timeZone: 'Asia/Kolkata',
+      address: data.address,
+    });
+  };
+
+  useEffect(() => {
+    if (response.isSuccess && response.data) {
+      setWorkspaceId(response.data.id);
+      onNext();
+    }
+  }, [response]);
+
+  return (
+    <View style={styles.container}>
+      <View style={{ marginTop: hp(-10) }}>
+        <FirmStepHeader
+          firmDetailsEdit={editable}
+          currentStep={currentStep}
+          onBack={onBack}
+          onNext={currentStep === 2 ? navigateToSuccess : onNext}
+        />
+      </View>
+      <ScrollView style={styles.scrollContainer}>
+        {renderComponent()}
+      </ScrollView>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    backgroundColor: colors.white.color,
+    width: wp(90),
+    height: hp(90),
+    alignSelf: 'center',
+    borderRadius: 22,
+  },
+  scrollContainer: {
+    marginBottom: hp(3),
+    marginHorizontal: wp(3),
+    paddingHorizontal: wp(3),
+    marginTop: hp(-5),
+  },
+});
+
+export default FirmCreationSteps;

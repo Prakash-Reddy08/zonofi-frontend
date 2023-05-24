@@ -1,5 +1,10 @@
-import { colors, fontConfig, titleTruncate } from '@zonofi/shared';
-import React from 'react';
+import {
+  colors,
+  fontConfig,
+  ThemeContext,
+  titleTruncate,
+} from '@zonofi/shared';
+import React, { useContext } from 'react';
 import { Text, TouchableOpacity, View, StyleSheet } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { CustomerRecordsEntity } from '@zonofi/seller-rtk-store';
@@ -14,13 +19,15 @@ export const LedgerDropDown: React.FC<LedgerDropDownProps> = ({
   selectedCustomer,
   setOpenModal,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <TouchableOpacity
       onPress={() => setOpenModal(true)}
       style={{ width: '8%' }}
     >
       <View style={styles.container}>
-        <Text style={styles.text}>
+        <Text style={[styles.text, { color: theme.text.primary }]}>
           {titleTruncate(selectedCustomer?.companyName ?? '', 15)}
         </Text>
         <img src={SVGS.DropDown} />
@@ -39,7 +46,7 @@ const styles = StyleSheet.create({
   text: {
     ...fontConfig.default.regular,
     fontSize: 20,
-    color: colors.white.color,
+    // color: colors.white.color,
     lineHeight: 24,
   },
   subText: {

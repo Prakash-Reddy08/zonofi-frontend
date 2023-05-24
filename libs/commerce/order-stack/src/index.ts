@@ -13,3 +13,4 @@ export * from './lib/render-order-action-items/render-order-action-items';
 export * from './lib/fulfillment-select-input/fulfillment-select-input';
 export * from './lib/order-details-sort/order-details-sort';
 export * from './lib/order-cart-item-list/OrderCartItemList';
+export { OrderCartIcon } from './lib/order-cart-icon/OrderCartIcon';

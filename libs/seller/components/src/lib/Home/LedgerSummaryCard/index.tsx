@@ -1,7 +1,8 @@
 import { currencyFormat } from '@zonofi/seller-helpers';
 import { useLazyGetPrincipalLedgerBalanceQuery } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 import moment from 'moment';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
@@ -24,22 +25,24 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
   linkedWorkspaceID,
   workSpaceId,
 }) => {
-  const theme = useTheme() as any;
-  const { fonts } = theme;
+  const theme1 = useTheme() as any;
+  const { fonts } = theme1;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [data, setData] = useState<Response>(null);
   const [loading, setLoading] = useState(false);
-  const [fetch] = useLazyGetPrincipalLedgerBalanceQuery()
+  const [fetch] = useLazyGetPrincipalLedgerBalanceQuery();
 
   const getBalance = async () => {
-    setLoading(true)
+    setLoading(true);
     try {
       const response = await fetch({
         workspaceId: workSpaceId,
         params: {
           partyWorkspaceId: linkedWorkspaceID,
           fromDate: getCurrentFinancialYearDates()?.thisFiscalStart,
-          toDate: getCurrentFinancialYearDates()?.thisFiscalEnd
-        }
+          toDate: getCurrentFinancialYearDates()?.thisFiscalEnd,
+        },
       }).unwrap();
       setData(response);
       setLoading(false);
@@ -83,7 +86,15 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
   };
 
   return (
-    <View style={[styles.container, styles.flex]}>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: theme.principalCard.background,
+          display: 'flex',
+        },
+      ]}
+    >
       {loading ? (
         <ActivityIndicator
           color="#9295A5"
@@ -97,48 +108,171 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
         />
       ) : (
         <>
-          <View style={styles.alignment}>
-            <Text style={[styles.heading, fonts.regular]}>Opening Balance</Text>
+          <View
+            style={[
+              styles.textView,
+              { paddingBottom: 15, paddingTop: 10, paddingLeft: 6 },
+            ]}
+          >
             <Text
               style={[
-                data?.openingBalance >= 0
-                  ? styles.creditAmount
-                  : styles.debitAmount,
-                fonts.semiBold,
+                styles.text,
+                {
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                },
               ]}
             >
-              {currencyFormat.format(Math.abs(data?.openingBalance))}
+              Principal Ledger
             </Text>
           </View>
-          <View style={styles.verticleLine} />
-          <View style={styles.alignment}>
-            <Text style={[styles.heading, fonts.regular]}>Credited</Text>
-            <Text style={[styles.creditAmount, fonts.semiBold]}>
-              {currencyFormat.format(data?.creditAmount)}
-            </Text>
-          </View>
-          <View style={[styles.verticleLine, { backgroundColor: '#A1A3B4' }]} />
-          <View style={styles.alignment}>
-            <Text style={[styles.heading, fonts.regular]}>Debited</Text>
-            <Text style={[styles.debitAmount, fonts.semiBold]}>
-              {currencyFormat.format(data?.debitAmount)}
-            </Text>
-          </View>
-          <View style={styles.verticleLine} />
-          <View style={styles.alignment}>
-            <Text style={[styles.heading, fonts.regular]}>
-              {data?.closingBalance >= 0 ? 'To Receive' : 'To Pay'}
-            </Text>
-            <Text
+          <View
+            style={[
+              styles.container,
+              styles.flex,
+              { backgroundColor: theme.principalCard.background },
+            ]}
+          >
+            <View style={styles.alignment}>
+              <Text
+                style={[
+                  styles.heading,
+                  {
+                    color: theme.principalCard.heading,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
+                Opening Balance
+              </Text>
+              <Text
+                style={[
+                  data?.openingBalance >= 0
+                    ? [
+                        styles.creditAmount,
+                        {
+                          color: theme.principalCard.default,
+                          fontFamily: theme.fontConfig.bold.fontFamily,
+                        },
+                      ]
+                    : [
+                        styles.debitAmount,
+                        {
+                          color: theme.principalCard.success,
+                          fontFamily: theme.fontConfig.bold.fontFamily,
+                        },
+                      ],
+                ]}
+              >
+                {currencyFormat.format(Math.abs(data?.openingBalance))}
+              </Text>
+            </View>
+            <View
               style={[
-                data?.closingBalance >= 0
-                  ? styles.creditAmount
-                  : styles.debitAmount,
-                fonts.semiBold,
+                styles.verticleLine,
+                { backgroundColor: theme.principalCard.divider },
               ]}
-            >
-              {currencyFormat.format(Math.abs(data?.closingBalance))}
-            </Text>
+            />
+            <View style={styles.alignment}>
+              <Text
+                style={[
+                  styles.heading,
+                  {
+                    color: theme.principalCard.heading,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
+                Credited
+              </Text>
+              <Text
+                style={[
+                  [
+                    styles.creditAmount,
+                    {
+                      color: theme.principalCard.success,
+                      fontFamily: theme.fontConfig.bold.fontFamily,
+                    },
+                  ],
+                ]}
+              >
+                {currencyFormat.format(data?.creditAmount)}
+              </Text>
+            </View>
+            <View
+              style={[
+                [
+                  styles.verticleLine,
+                  { backgroundColor: theme.principalCard.divider },
+                ],
+              ]}
+            />
+            <View style={styles.alignment}>
+              <Text
+                style={[
+                  styles.heading,
+                  {
+                    color: theme.principalCard.heading,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
+                Debited
+              </Text>
+              <Text
+                style={[
+                  [
+                    styles.debitAmount,
+                    {
+                      color: theme.principalCard.danger,
+                      fontFamily: theme.fontConfig.bold.fontFamily,
+                    },
+                  ],
+                ]}
+              >
+                {currencyFormat.format(data?.debitAmount)}
+              </Text>
+            </View>
+            <View
+              style={[
+                styles.verticleLine,
+                { backgroundColor: theme.principalCard.divider },
+              ]}
+            />
+            <View style={styles.alignment}>
+              <Text
+                style={[
+                  styles.heading,
+                  {
+                    color: theme.principalCard.heading,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
+                {data?.closingBalance >= 0 ? 'To Receive' : 'To Pay'}
+              </Text>
+              <Text
+                style={[
+                  data?.closingBalance >= 0
+                    ? [
+                        styles.creditAmount,
+                        {
+                          color: theme.principalCard.default,
+                          fontFamily: theme.fontConfig.bold.fontFamily,
+                        },
+                      ]
+                    : [
+                        styles.debitAmount,
+                        {
+                          color: theme.principalCard.success,
+                          fontFamily: theme.fontConfig.bold.fontFamily,
+                        },
+                      ],
+                ]}
+              >
+                {currencyFormat.format(Math.abs(data?.closingBalance))}
+              </Text>
+            </View>
           </View>
         </>
       )}
@@ -150,47 +284,33 @@ const styles = EStyleSheet.create({
   verticleLine: {
     height: '40%',
     width: 1,
-    backgroundColor: '#A1A3B4',
   },
   heading: {
     fontSize: 12,
-    color: '#A1A3B4',
     marginBottom: 8,
-  },
-  Balance: {
-    fontSize: 18,
-    color: '#FFFFFF',
-    textAlign: 'center',
-    lineHeight: 18,
-    textAlignVertical: 'top',
   },
   creditAmount: {
     fontSize: 18,
-    color: '#1EC17F',
     textAlign: 'center',
     lineHeight: 18,
     textAlignVertical: 'top',
   },
   debitAmount: {
     fontSize: 18,
-    color: '#E85B49',
     textAlign: 'center',
     lineHeight: 18,
     textAlignVertical: 'top',
   },
   container: {
-    backgroundColor: '#21222B',
     borderRadius: 6,
     width: '100%',
     height: '100%',
-    // marginVertical:'1%'
   },
   flex: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-evenly',
   },
-  rupeeSign: { fontSize: 12, lineHeight: 10, color: '#FFFFFF' },
   alignment: { alignItems: 'center' },
 });
 

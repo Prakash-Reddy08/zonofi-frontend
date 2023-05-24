@@ -1,5 +1,11 @@
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { colors, fontConfig, Strings } from '@zonofi/shared';
+import {
+  getCustomerInvite,
+  useAppSelector,
+  dispatch,
+  authenticate,
+} from '@zonofi/seller-rtk-store';
+import { Button, colors, fontConfig, Strings } from '@zonofi/shared';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import {
@@ -11,24 +17,72 @@ import {
 export interface WorkspaceSuccessInfoProps {}
 
 export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = () => {
+  const companyName = useAppSelector(getCustomerInvite)?.seller.name;
   return (
     <View style={styles.container}>
-      <Z_SVGS.WorkspaceSuccess />
-      <Text style={styles.boldText}>{Strings.FIRM_SUCCESS}</Text>
+      <View style={{ alignItems: 'center', justifyContent: 'space-between' }}>
+        <img
+          src={Z_SVGS.SuccessTick}
+          style={{ height: 120, width: 120, paddingBottom: hp(3) }}
+        />
+        <Text style={styles.bold22}>{Strings.CONGRATULATIONS}</Text>
+        <View style={{ paddingVertical: hp(1) }}>
+          <Text style={styles.regular16}>
+            {Strings.YOU_ARE_SUCCESSFULLY_CONNECTED}
+          </Text>
+          <Text style={styles.bold16}>{companyName}</Text>
+        </View>
+        <Text style={styles.regular14}>
+          {Strings.SEAMLESS_COMMERCE_JOURNEY}
+        </Text>
+      </View>
+      <Button
+        variant="gradient"
+        gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        text={Strings.GO_TO_HOME}
+        onPress={() => dispatch(authenticate())}
+      />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    alignItems: 'center',
+    paddingVertical: hp(3),
+    backgroundColor: colors.white.color,
+    height: hp(50),
+    width: wp(35),
+    alignSelf: 'center',
+    borderRadius: 22,
     justifyContent: 'space-evenly',
-    paddingTop: hp(10),
+    paddingHorizontal: wp(10),
   },
-  boldText: {
-    color: colors.white.color,
-    ...fontConfig.default.semiBold,
-    fontSize: 30,
+  bold22: {
+    ...fontConfig.default.segoeBold,
+    fontSize: 22,
+    lineHeight: 25,
+    color: colors.eerieBlack.teritiary,
+    textAlign: 'center',
+  },
+  regular16: {
+    ...fontConfig.default.segoeRegular,
+    fontSize: 16,
+    lineHeight: 19,
+    color: colors.eerieBlack.teritiary,
+    textAlign: 'center',
+  },
+  bold16: {
+    ...fontConfig.default.segoeBold,
+    fontSize: 16,
+    lineHeight: 19,
+    color: colors.eerieBlack.teritiary,
+    textAlign: 'center',
+  },
+  regular14: {
+    ...fontConfig.default.segoeRegular,
+    fontSize: 14,
+    lineHeight: 17,
+    color: colors.eerieBlack.teritiary,
     textAlign: 'center',
   },
 });

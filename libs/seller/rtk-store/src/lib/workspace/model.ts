@@ -142,11 +142,23 @@ export interface Channel2 {
 }
 
 export interface WorkspacePostRequest {
+  isoCountryCode?: string;
+  defaultCurrencyCode?: string;
+  timeZone?: string;
   address?: Address;
   companyName: string;
-  location: string[];
+  location?: string[];
   gstin?: string;
   spaceName: string;
   companyEmail?: string;
   principal?: string[];
+}
+
+export interface UploadWorkspaceDocumentRequest {
+  workspaceId: string;
+  documentType: string;
+  entityId: string;
+  mimeType: string;
+  subType: string;
+  sequenceNo: string;
 }

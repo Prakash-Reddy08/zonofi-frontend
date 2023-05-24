@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import moment from 'moment';
 import _ from 'lodash';
 import { Pressable, View } from 'react-native';
@@ -8,6 +8,7 @@ import {
   fontConfig,
   ReactTable,
   SchemeTypes,
+  ThemeContext,
   titleTruncate,
 } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -22,6 +23,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   schemes,
   onOpenDrawer,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
@@ -73,7 +76,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           style={{
             fontSize: '14px',
             color: colors.manatee.color,
-            ...fontConfig.default.regular,
+            fontFamily: theme.fontConfig.regular.fontFamily,
             textAlign: textAlign,
           }}
         >
@@ -109,9 +112,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           <div style={{ width: '8vw', paddingLeft: 10 }}>
             <p
               style={{
-                ...fontConfig.default.regular,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
               }}
             >
               {data?.promotionCode ?? '-'}
@@ -150,9 +153,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           <div style={{ width: '10vw' }}>
             <p
               style={{
-                ...fontConfig.default.regular,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
               }}
             >
               {val}
@@ -171,9 +174,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           <div style={{ width: '9vw' }}>
             <p
               style={{
-                ...fontConfig.default.regular,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
               }}
             >
               {data.promotionType === SchemeTypes.BUYXGETY
@@ -196,9 +199,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           <div style={{ width: '12vw' }}>
             <p
               style={{
-                ...fontConfig.default.regular,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
               }}
             >
               {data?.name?.includes(' ')
@@ -226,9 +229,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           >
             <p
               style={{
-                ...fontConfig.default.regular,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
               }}
             >
               {data.promotionType === SchemeTypes.BUYXGETY
@@ -254,9 +257,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           <div style={{ width: '4vw' }}>
             <p
               style={{
-                ...fontConfig.default.regular,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
                 textAlign: 'center',
               }}
             >
@@ -278,9 +281,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           <div style={{ width: '4vw' }}>
             <p
               style={{
-                ...fontConfig.default.regular,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
                 textAlign: 'center',
               }}
             >
@@ -304,9 +307,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           <div style={{ width: '4vw' }}>
             <p
               style={{
-                ...fontConfig.default.regular,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
                 textAlign: 'center',
               }}
             >
@@ -326,9 +329,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           <div style={{ width: '4vw' }}>
             <p
               style={{
-                ...fontConfig.default.regular,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
-                color: colors.white.color,
+                color: theme.text.primary,
                 textAlign: 'center',
               }}
             >
@@ -360,9 +363,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 alignItems: 'center',
                 alignSelf: 'center',
                 borderRadius: '4px',
-                backgroundColor: colors.gunMetal.primary,
+                backgroundColor: theme.table.tag,
                 fontSize: 11,
-                ...fontConfig.default.semiBold,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
                 color: colors.manatee.color,
                 padding: 5,
               }}

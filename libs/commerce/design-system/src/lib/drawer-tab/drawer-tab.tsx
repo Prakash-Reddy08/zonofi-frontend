@@ -1,5 +1,5 @@
-import { colors, fontConfig } from '@zonofi/shared';
-import React from 'react';
+import { colors, fontConfig, ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
 import { Text, View } from 'react-native';
 
 /* eslint-disable-next-line */
@@ -14,27 +14,31 @@ export const DrawerTab: React.FC<DrawerTabProps> = ({
   icon,
   text,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <View
       style={{
-        backgroundColor: colors.charlestonGreen.secondary,
-        borderRadius: 6,
-        borderWidth: 1,
-        borderColor: focused
-          ? colors.mediumAquamarine.color
+        // backgroundColor: colors.charlestonGreen.secondary,
+        // backgroundColor: theme.drawer.tab,
+        // borderRadius: 6,
+        borderBottomWidth: 1,
+        borderBottomColor: focused
+          ? theme.status.success
           : colors.transparent.color,
         paddingVertical: 15,
         paddingHorizontal: 10,
         flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'center',
       }}
     >
       {icon}
       <Text
         style={{
-          ...fontConfig.default.bold,
+          fontFamily: theme.fontConfig.bold.fontFamily,
           fontSize: 14,
-          color: focused ? colors.mediumAquamarine.color : colors.white.color,
+          color: focused ? theme.status.success : theme.text.primary,
           marginLeft: 10,
         }}
       >

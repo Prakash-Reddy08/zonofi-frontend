@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { EmptyStateView } from '../../ZonoMoneyCustomers';
@@ -9,6 +9,7 @@ import { InvoiceAgingCode, InvoiceAging as aging } from '../types/enum';
 import { currencyFormat } from '@zonofi/seller-helpers';
 import moment from 'moment';
 import { useLazyGetInvoiceAgingGraphDataQuery } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 export interface InvoiceAgingProps {
   workspaceID: string;
@@ -16,8 +17,10 @@ export interface InvoiceAgingProps {
 }
 export const HomeInvoiceAging: React.FC<InvoiceAgingProps> = ({
   workspaceID,
-  date
+  date,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [data, setData] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [fetch] = useLazyGetInvoiceAgingGraphDataQuery();
@@ -45,12 +48,11 @@ export const HomeInvoiceAging: React.FC<InvoiceAgingProps> = ({
         };
       });
       setData(items);
-      setIsLoading(false)
+      setIsLoading(false);
     } catch (error) {
-      console.log(error)
-      setIsLoading(false)
+      console.log(error);
+      setIsLoading(false);
     }
-
   };
 
   const getMapOfInvoiceAgingCode = (code: string) => {
@@ -100,14 +102,41 @@ export const HomeInvoiceAging: React.FC<InvoiceAgingProps> = ({
             style={[styles.dueCard, { backgroundColor: getCardColour(index) }]}
           >
             <View style={styles.cardText}>
-              <Text style={styles.dueTextStyle}>Due Days</Text>
-              <Text style={styles.daysTextStyle}>{`${x.duration}`}</Text>
+              <Text
+                style={[
+                  styles.dueTextStyle,
+                  { fontFamily: theme.fontConfig.regular.fontFamily },
+                ]}
+              >
+                Due Days
+              </Text>
+              <Text
+                style={[
+                  styles.daysTextStyle,
+                  { fontFamily: theme.fontConfig.regular.fontFamily },
+                ]}
+              >{`${x.duration}`}</Text>
             </View>
             <View style={styles.cardText}>
-              <Text style={[styles.amountTextStyle, { textAlign: 'right' }]}>
+              <Text
+                style={[
+                  styles.amountTextStyle,
+                  {
+                    textAlign: 'right',
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
                 {x?.labelData}
               </Text>
-              <Text style={styles.customerTextStyle}>{x?.invoices}</Text>
+              <Text
+                style={[
+                  styles.customerTextStyle,
+                  { fontFamily: theme.fontConfig.regular.fontFamily },
+                ]}
+              >
+                {x?.invoices}
+              </Text>
             </View>
           </View>
         );
@@ -116,9 +145,32 @@ export const HomeInvoiceAging: React.FC<InvoiceAgingProps> = ({
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.titleContainer}>
-        <Text style={styles.titleText}>InvoiceAging</Text>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: theme.graphs.background,
+          borderColor: theme.graphs.border,
+        },
+      ]}
+    >
+      <View
+        style={[
+          styles.titleContainer,
+          { backgroundColor: theme.graphs.header },
+        ]}
+      >
+        <Text
+          style={[
+            styles.titleText,
+            {
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+          ]}
+        >
+          InvoiceAging
+        </Text>
       </View>
       {!isLoading ? (
         !_.isEmpty(data) ? (
@@ -151,7 +203,7 @@ const styles = EStyleSheet.create({
   container: {
     height: '100%',
     width: '49.2%',
-    backgroundColor: '#21222B',
+    // backgroundColor: '#21222B',
     borderRadius: 6,
     marginRight: '1.5%',
   },
@@ -164,11 +216,11 @@ const styles = EStyleSheet.create({
     padding: 10,
   },
   titleText: {
-    color: '#FFFFFF',
-    fontSize: '16rem',
+    // color: '#FFFFFF',
+    fontSize: '14rem',
     lineHeight: '21rem',
     fontWeight: 'bold',
-    fontStyle: 'Fira Sans',
+    // fontStyle: 'Fira Sans',
   },
   viewAllText: {
     color: '#4CA6D0',
@@ -188,25 +240,25 @@ const styles = EStyleSheet.create({
   },
   dueTextStyle: {
     color: '#ffffff',
-    fontFamily: 'Fira Sans',
+    // fontFamily: 'Fira Sans',
     fontSize: '10rem',
     lineHeight: '8rem',
   },
   daysTextStyle: {
     color: '#ffffff',
-    fontFamily: 'Fira Sans',
+    // fontFamily: 'Fira Sans',
     fontWeight: 300,
     fontSize: '14rem',
   },
   amountTextStyle: {
     color: '#ffffff',
-    fontFamily: 'Fira Sans',
+    // fontFamily: 'Fira Sans',
     fontWeight: 600,
     fontSize: '14rem',
   },
   customerTextStyle: {
     color: '#ffffff',
-    fontFamily: 'Fira Sans',
+    // fontFamily: 'Fira Sans',
     fontSize: '10rem',
     lineHeight: '8rem',
   },

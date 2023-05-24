@@ -1,4 +1,5 @@
-import React from 'react';
+import { ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
 import { SVGS } from '../../../Assets';
 import { Colors } from '../../colors';
@@ -12,6 +13,8 @@ const DateSelectionOption: React.FC<DateSelectionOptionProps> = ({
   label,
   selectedId,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <View
       style={{
@@ -25,7 +28,8 @@ const DateSelectionOption: React.FC<DateSelectionOptionProps> = ({
         style={{
           fontFamily: 'Fira Sans',
           fontSize: 14,
-          color: Colors.zonoWhite,
+          // color: Colors.zonoWhite,
+          color: theme.text.primary,
         }}
       >
         {label}

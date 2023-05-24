@@ -9,3 +9,4 @@ export * from './DrawerNavigator';
 export * from './InvitesScreenNavigator';
 export * from './PaymentsNavigator';
 export * from './TabNavigator';
+export * from './OnboardingNavigator';

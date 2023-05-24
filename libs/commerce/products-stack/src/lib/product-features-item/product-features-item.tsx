@@ -1,6 +1,7 @@
 /* eslint-disable-next-line */
-import { colors, fontConfig } from '@zonofi/shared';
-import React from 'react';
+import { colors, fontConfig, ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
+import { ThemeConsumer } from 'react-bootstrap/esm/ThemeProvider';
 import { View, Text, StyleSheet } from 'react-native';
 export interface ProductFeaturesItemProps {
   domain: any;
@@ -11,10 +12,16 @@ export const ProductFeaturesItem: React.FC<ProductFeaturesItemProps> = ({
   domain,
   domainValue,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <View style={styles.header}>
-      <Text style={styles.domain}>{domain}</Text>
-      <Text style={styles.domainValue}>{domainValue}</Text>
+      <Text style={[styles.domain, { color: theme.text.primary }]}>
+        {domain}
+      </Text>
+      <Text style={[styles.domainValue, { color: theme.text.primary }]}>
+        {domainValue}
+      </Text>
     </View>
   );
 };
@@ -30,12 +37,12 @@ const styles = StyleSheet.create({
   domain: {
     ...fontConfig.default.regular,
     fontSize: 12,
-    color: colors.white.color,
+    // color: colors.white.color,
   },
   domainValue: {
     ...fontConfig.default.bold,
     fontSize: 14,
-    color: colors.white.color,
+    // color: colors.white.color,
   },
 });
 

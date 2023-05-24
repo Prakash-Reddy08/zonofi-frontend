@@ -286,6 +286,47 @@ export const filtersSlice = createSlice({
         });
       }
     );
+    builder.addMatcher(
+      filtersApi.endpoints.filterAllStates.matchFulfilled,
+      (state, action) => {
+        const inputItems: InputItem[] = action.payload?.map((x) => {
+          return {
+            id: x.id,
+            value: x.name,
+            selected: false,
+          };
+        });
+        filtersSlice.caseReducers.addListInputItems(state, {
+          payload: {
+            key: ListInputItemOptions.states,
+            inputItems: inputItems,
+          },
+          type: 'states/all/fulfilled',
+        });
+      }
+    );
+    builder.addMatcher(
+      filtersApi.endpoints.filterCollectionList.matchFulfilled,
+      (state, action) => {
+        console.log(action.payload?.collections, 'payload collections');
+        const inputItems: InputItem[] = action.payload?.collections?.map(
+          (x) => {
+            return {
+              id: x[0]?.id,
+              value: x[0]?.name,
+              selected: false,
+            };
+          }
+        );
+        filtersSlice.caseReducers.addListInputItems(state, {
+          payload: {
+            key: ListInputItemOptions.collections,
+            inputItems: inputItems,
+          },
+          type: 'collections/all/fulfilled',
+        });
+      }
+    );
   },
 });
 

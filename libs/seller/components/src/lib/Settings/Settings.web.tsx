@@ -52,7 +52,15 @@ export default (props) => {
       <View style={{ flexDirection: 'row', height: '100%' }}>
         <SidebarWeb activeTab={activeTab} setActiveTab={onSetActiveTab} />
         {activeTab === FIRMDETAILS && (
-          <FirmDetails setIsLoading={setIsLoading} />
+          <FirmDetails 
+            setIsLoading={setIsLoading} 
+            workspaceData={workspaceData}
+            workspaceId={workspaceId}
+            getWorkspace={getWorkspace}
+            updateWorkspaceDetails={updateWorkspaceDetails}
+            throwError={throwError}
+            hierarchyList={hierarchyList}
+          />
         )}
         {activeTab === USERPROFILE && (
           <UserProfile

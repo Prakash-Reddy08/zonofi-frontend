@@ -8,6 +8,9 @@ export interface Products {
   totalInactive?: number;
   totalUnderPromotions?: number;
   divisionSummary: Divisions[];
+  status?: string;
+  statusCode?: number;
+  input?: Input;
 }
 
 export interface Facets {
@@ -37,17 +40,24 @@ export interface Product {
   enabled: boolean;
   id: number;
   productVariants: ProductVariants[];
+  productAsset?: ProductAsset;
+  source?: string;
+  preview?: string;
 }
 
+export interface ProductAsset {}
 export interface ProductSKUsRequest {
   skuCodes?: string[];
   productVariantIds?: number[];
   includeDivisions?: boolean;
+  includeCFAs?: boolean;
+  includeCollections?: boolean;
 }
 
 export interface ProductVariants {
   facets: any[];
   taxCategory: ProductsTaxCategory;
+  enabled?: boolean;
   price: number;
   sku: string;
   sortOrder: number;
@@ -63,8 +73,8 @@ export interface ProductVariants {
   shortName: string;
   shortDescription: null;
   productVariantId: string;
-  ean: null;
-  erpId: null;
+  ean: string;
+  erpId: any;
   saleUOM: string;
   hsnCode: null | string;
   baseUom: null;
@@ -77,13 +87,38 @@ export interface ProductVariants {
   grossWeight: number;
   netWeight: number;
   volume: number;
+  ZINS?: boolean;
   division?: Divisions[];
+  MRP?: number;
+  PTR?: string;
+  cfa?: Cfa[];
+  collections?: string[];
+  isSpecial?: string;
+  stock?: number;
+  sales?: number;
+  promotions?: Promotion[];
 }
 
+export interface Promotion {
+  id: number;
+  name: string;
+  conditions: string;
+  perCustomerUsageLimit: any;
+  actions: string;
+  promotionType: string;
+  promotionCode: any;
+  enabled: boolean;
+  createdAt: string;
+  updatedAt: string;
+  priorityScore: number;
+  couponCode: any;
+  productVariantId: string;
+}
 export interface ProductsTaxCategory {
   createdAt: string;
   updatedAt: string;
   name: string;
+  code?: string;
   isDefault: boolean;
   id: number;
 }
@@ -91,9 +126,20 @@ export interface ProductsTaxCategory {
 export interface ProductsRequestBody {
   includeFacets: boolean;
   searchKey?: string;
-  facetFilter?: FacetFilter[];
+  // facetFilter?: FacetFilter[];
   includeDivisions?: boolean;
-  divisionIdFilter?: string[];
+  includeCFAs?: boolean;
+  includeCollections?: boolean;
+  // divisionIdFilter?: string[];
+  divisionOperator?: boolean;
+  divisionIds?: string[];
+  facetValueIds?: string[];
+  facetValueOperator?: boolean;
+  collectionId?: string;
+  skuCode?: string;
+  statusFilter?: string;
+  sortDirection?: string;
+  sortBy?: string;
 }
 
 export interface ProductsRequestParams {
@@ -283,6 +329,13 @@ export interface ProductDetailsInputData {
   taxCategory: number;
   facets?: Facets[];
   taxCategoryName: string | undefined;
+  ZINS?: boolean;
+  division?: Divisions[];
+  MRP?: number;
+  cfa?: Cfa[];
+  collections?: string[];
+  stock?: number;
+  sales?: number;
 }
 
 export interface facetDataObj {
@@ -313,14 +366,9 @@ export interface ProductsFacetValue {
 
 export interface ProductFacet {
   id: number;
-  parentId: number;
+  parentId?: number;
   selected: boolean;
   value: string;
-}
-
-export interface ProductFacetFilter {
-  facetId: number;
-  facetValueId: number[];
 }
 
 export interface ModifiedProducts {
@@ -344,4 +392,41 @@ export interface AddDivisionsToProductResponse {
   updatedDate: any;
   divisionId: string;
   productVariantId: string;
+}
+export interface Input {
+  facetValueIds: any[];
+  skip: number;
+  take: string;
+}
+
+export interface Cfa {
+  id: string;
+  fulfillmentLocationCode: string;
+  physicalAddress: PhysicalAddressDetails;
+  supplierName: string;
+  fulfillmentAddress: string;
+  GSTNumber: string;
+  businessPan: string;
+  postalCode: string;
+  isActive: boolean;
+  createdDate: string;
+  updatedDate: string;
+  workspaceId: string;
+  stateId: string;
+  cityId: any;
+  country: string;
+  phone: any;
+  state: CfaState;
+}
+
+export interface PhysicalAddressDetails {}
+
+export interface CfaState {
+  id: string;
+  name: string;
+  stateCode: string;
+  isoCode: any;
+  gstStatecode: string;
+  createdDate: string;
+  updatedDate: string;
 }

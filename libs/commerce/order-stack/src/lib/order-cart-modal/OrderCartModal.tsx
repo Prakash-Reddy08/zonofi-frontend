@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import {
   View,
   Text,
@@ -12,7 +12,13 @@ import { Divider } from 'react-native-paper';
 import EasyIcon from 'react-native-easy-icon';
 import { OrderCartItemList } from '../order-cart-item-list/OrderCartItemList';
 import { PNGS } from '@zonofi/commerce-design-system';
-import { colors, fontConfig, Strings, Button } from '@zonofi/shared';
+import {
+  colors,
+  fontConfig,
+  Strings,
+  Button,
+  ThemeContext,
+} from '@zonofi/shared';
 import {
   closeCartModal,
   dispatch,
@@ -45,7 +51,8 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
   const [fetchActiveOrder] = useLazyGetActiveOrderQuery();
   const [submitCartOrder, submitCartOrderResponse] =
     useSumbitCartOrderMutation();
-
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   React.useEffect(() => {
     if (selectedPrincipal?.sellerId && selectedPrincipal?.inviteId)
       fetchActiveOrder({
@@ -279,7 +286,7 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
                 setPaymentSummaryModalVisible(true);
               }}
             >
-              <View style={{ height: 68 }} />
+              <View style={{ height: '9vh' }} />
               <Image source={{ uri: PNGS.ArrowUp }} style={styles.arrowUp} />
             </TouchableOpacity>
           )}
@@ -445,7 +452,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors?.gunMetal.teritiary,
     height: 440,
     position: 'absolute',
-    top: '45%',
+    top: '40%',
     width: '100%',
   },
   arrowDown: {

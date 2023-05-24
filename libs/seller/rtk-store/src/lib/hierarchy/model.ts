@@ -80,3 +80,12 @@ interface CustomerGroup {
   groupsHierarchyDimensionsId: string;
   isParent: boolean;
 }
+export interface CustomerGroupsResponse {
+  customerGroupName: string;
+  customerGroupId: string;
+}
+
+export interface CustomerGroupsParams {
+  workspaceId: string;
+  hierarchy: string;
+}
