@@ -51,7 +51,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
   };
   const data = [
     {
-      heading: 'Product Identifiers',
+      heading: 'Product Details',
       value: (
         <View>
           <ProductDetailsItem
@@ -124,7 +124,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
             <View style={styles.width}>
               <ProductDetailsItem
                 heading={'MRP'}
-                value={`₹${productDetails?.MRP?.toString()}`}
+                value={`₹${productDetails?.MRP?.toString() ?? '-'}`}
               />
             </View>
             <ProductDetailsItem

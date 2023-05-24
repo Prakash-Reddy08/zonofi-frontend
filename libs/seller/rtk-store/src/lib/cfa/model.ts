@@ -200,3 +200,8 @@ export interface CfaDivision {
   id: string;
   name: string;
 }
+
+export interface UpdateProps {
+  id: string;
+  cfaCode: string;
+}

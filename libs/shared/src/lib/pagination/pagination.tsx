@@ -1,4 +1,3 @@
-
 import React, { useContext, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -78,10 +77,10 @@ export const Pagination: React.FC<PaginationProps> = ({
       style={
         enable
           ? [
-            styles.container,
-            styles.enable,
-            { backgroundColor: theme.dropDown.background },
-          ]
+              styles.container,
+              styles.enable,
+              { backgroundColor: theme.dropDown.background },
+            ]
           : [styles.container]
       }
     >
@@ -96,7 +95,7 @@ export const Pagination: React.FC<PaginationProps> = ({
                 type="entypo"
                 name="chevron-left"
                 color={
-                  pageNo === 1 ? colors.quartz.color : colors.manatee.color
+                  pageNo === 1 ? colors.manatee.color : colors.quartz.color
                 }
                 size={25}
               />
@@ -110,8 +109,8 @@ export const Pagination: React.FC<PaginationProps> = ({
                 name="chevron-right"
                 color={
                   pageNo === lastPage
-                    ? colors.quartz.color
-                    : colors.manatee.color
+                    ? colors.manatee.color
+                    : colors.quartz.color
                 }
                 size={25}
               />

@@ -34,7 +34,7 @@ export const DivisionSearchCard: React.FC<DivisionSearchCardProps> = ({
               fontSize: 12,
               fontFamily: theme.fontConfig.regular.fontFamily,
             }}
-          >{`Division Code: ${code} | State: ${state} | No Of Sub-divisions: 45 | No. Of customers: ${customers}`}</Text>
+          >{`Division Code: ${code} | State: ${state} | No. Of Sub-divisions: ${'-'} | No. Of customers: ${customers}`}</Text>
         </View>
       }
       right={<></>}

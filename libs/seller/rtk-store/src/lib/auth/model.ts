@@ -25,6 +25,10 @@ export interface User {
   attemptsLeft?: number;
   resendAttemptsLeft?: number;
   loginAttemptsLeftmessage?: string;
+  lastLoginFailedAttempt?: string;
+  uom?: string;
+  message?: string;
+  timeLeft?: number;
 }
 
 export interface SendOTPRequest {
