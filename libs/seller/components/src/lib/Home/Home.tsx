@@ -156,14 +156,19 @@ const Home = () => {
 
   const [openDatePickerModal, setOpenDatePickerModal] = useState(false);
   const userPreferencesData = useAppSelector(getUserPreferencesState);
+  const [isLandingPage, setIsLandingPage] = useState(false);
+
+  useEffect(() => {
+    setIsLandingPage(!response?.data?.erpOrderNumber);
+  }, [response]);
 
   const date = userPreferencesData?.selectedDateFilters
     ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
     : {
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: 'Today',
-    };
+        endDate: moment().format('DD/MM/YYYY'),
+        startDate: moment().format('DD/MM/YYYY'),
+        type: 'Today',
+      };
 
   const updateHomeFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
@@ -215,33 +220,14 @@ const Home = () => {
           disableDropDown={_.isEmpty(linkedWorkSpaces)}
           customerName={workspace?.spaceName}
         />
-
-        {/* <View style={styles.linearGradient}>
-          <Button
-            uppercase={false}
-            style={[{ backgroundColor: 'grey' }]}
-            onPress={() => toggleTheme()}
-          >
-            <Text style={[{ color: 'white', letterSpacing: 0 }]}>
-              Swap Theme
-            </Text>
-          </Button>
-        </View> */}
-        {/* <div
-          style={{
-            display: 'flex',
-            flexDirection: 'row',
-            width: '100%',
-            height: !_.isEmpty(linkedWorkSpaces) ? '93%' : '100%',
-            position: 'relative',
-          }}
-        > */}
         <View style={styles.scrollContainer}>
           <ScrollView
             style={[
               styles.flexColumn,
               {
-                backgroundColor: theme.feed.background,
+                backgroundColor: isLandingPage
+                  ? theme.principalCard.background
+                  : theme.feed.background,
                 width: wp(60),
               },
             ]}
@@ -272,13 +258,15 @@ const Home = () => {
                     );
                   })}
               </View>
-              {!response?.data && !_.isUndefined(response?.data) ? (
+
+              {isLandingPage ? (
                 !_.isEmpty(linkedWorkSpaces) && (
                   <>
                     <View style={styles.ledger}>
                       <LedgerSummaryCard
                         linkedWorkspaceID={selectedLinkedWorkSpace?.id}
                         workSpaceId={workspace?.id}
+                        isLandingPage={isLandingPage}
                       />
                     </View>
                     <DistributorDashboard />{' '}
@@ -293,6 +281,7 @@ const Home = () => {
                           <LedgerSummaryCard
                             linkedWorkspaceID={selectedLinkedWorkSpace?.id}
                             workSpaceId={workspace?.id}
+                            isLandingPage={isLandingPage}
                           />
                         </View>
                         <View style={styles.OrdersClaims}>
@@ -347,7 +336,7 @@ const Home = () => {
                       <View
                         style={[
                           styles.highLight,
-                          { backgroundColor: theme.feed.background },
+                          { backgroundColor: theme.principalCard.background },
                         ]}
                       >
                         <View style={styles.graphViewOne}>
@@ -379,11 +368,11 @@ const Home = () => {
             {/* </OnHoverScrollContainer> */}
           </ScrollView>
           <View style={styles.timeline}>
-            {!response?.data && !_.isUndefined(response?.data) && (
+            {isLandingPage && (
               <View
                 style={[
                   styles.videoContainer,
-                  { backgroundColor: theme.principalCard.background },
+                  { backgroundColor: theme.dropDown.background },
                 ]}
               >
                 <View style={styles.video}>
@@ -391,7 +380,10 @@ const Home = () => {
                     url="https://www.youtube.com/watch?v=vFf99cUZT_U"
                     height="193px"
                     width="346px"
-                    style={{ paddingTop: '5%' }}
+                    style={{
+                      paddingTop: '5%',
+                      borderRadius: 50,
+                    }}
                   />
                 </View>
                 <Text
@@ -404,7 +396,7 @@ const Home = () => {
                     fontWeight: 'bold',
                   }}
                 >
-                  Introduction Video
+                  Product Demo Video
                 </Text>
               </View>
             )}
@@ -449,8 +441,8 @@ const styles = EStyleSheet.create({
       window.innerHeight <= 700
         ? '96.5%'
         : window.innerHeight <= 900
-          ? '98%'
-          : '99.5%',
+        ? '98%'
+        : '99.5%',
   },
   flexRow: {
     display: 'flex',
@@ -566,7 +558,7 @@ const styles = EStyleSheet.create({
     display: 'flex',
     height: '34%',
     width: '100%',
-    marginTop: '2%',
+    marginTop: '1%',
     marginLeft: '1%',
     borderRadius: 10,
   },

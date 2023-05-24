@@ -10,6 +10,7 @@ import { useTheme } from 'react-native-paper';
 interface LedgerSummaryCardProps {
   linkedWorkspaceID?: string;
   workSpaceId: string;
+  isLandingPage?: boolean;
 }
 
 interface Response {
@@ -24,6 +25,7 @@ interface Response {
 const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
   linkedWorkspaceID,
   workSpaceId,
+  isLandingPage,
 }) => {
   const theme1 = useTheme() as any;
   const { fonts } = theme1;
@@ -90,7 +92,9 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
       style={[
         styles.container,
         {
-          backgroundColor: theme.principalCard.background,
+          backgroundColor: isLandingPage
+            ? theme.dropDown.background
+            : theme.principalCard.background,
           display: 'flex',
         },
       ]}
@@ -130,7 +134,11 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
             style={[
               styles.container,
               styles.flex,
-              { backgroundColor: theme.principalCard.background },
+              {
+                backgroundColor: isLandingPage
+                  ? theme.dropDown.background
+                  : theme.principalCard.background,
+              },
             ]}
           >
             <View style={styles.alignment}>
@@ -283,7 +291,7 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
 const styles = EStyleSheet.create({
   verticleLine: {
     height: '40%',
-    width: 1,
+    width: 2,
   },
   heading: {
     fontSize: 12,

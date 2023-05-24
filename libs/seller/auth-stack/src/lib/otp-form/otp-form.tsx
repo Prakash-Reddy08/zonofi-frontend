@@ -66,6 +66,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [timeLeft, setTimeLeft] = useState(0);
 
   useEffect(() => {
+    setKey(key + 1);
+  }, []);
+
+  useEffect(() => {
     if (otpFromStore) {
       setOtp(otpFromStore);
     }
@@ -93,19 +97,20 @@ export const OtpForm: React.FC<OtpFormProps> = ({
 
   useEffect(() => {
     if (verifyUserResponse.isSuccess && verifyUserResponse.data) {
-      if (
-        verifyUserResponse.data.attemptsLeft === 0 &&
-        verifyUserResponse.data.message &&
-        verifyUserResponse.data.timeLeft
-      ) {
-        setError(verifyUserResponse.data.message);
+      const attemptsLeft = verifyUserResponse.data.attemptsLeft;
+      const message = verifyUserResponse.data.message;
+      const timeLeft = verifyUserResponse.data.timeLeft;
+      const alertMessage = verifyUserResponse.data.alertMessage;
+
+      if (attemptsLeft === 0 && message && timeLeft) {
+        setError(message);
         setOtp('');
         setResendCodeEnabled(false);
         setKey(key + 1);
         setLocked(true);
-        setTimeLeft(verifyUserResponse.data.timeLeft);
-      } else if (verifyUserResponse.data.alertMessage) {
-        setError(verifyUserResponse.data.alertMessage);
+        setTimeLeft(timeLeft);
+      } else if (alertMessage) {
+        setError(alertMessage);
       } else {
         if (!isMobile && !customerMobile) {
           navigateToAddMobile && navigateToAddMobile(value);
@@ -114,7 +119,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         }
       }
     } else if (verifyUserResponse.isError && verifyUserResponse.error) {
-      //@ts-ignore
+      // @ts-ignore
       setError(verifyUserResponse.error?.data?.message ?? '');
     }
   }, [verifyUserResponse]);
@@ -134,40 +139,32 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   };
 
   useEffect(() => {
-    if (
-      sendOTPResponse?.isSuccess &&
-      sendOTPResponse?.data &&
-      sendOTPResponse.data.message
-    ) {
-      setError(sendOTPResponse?.data?.message ?? '');
-      if (
-        sendOTPResponse.data.attemptsLeft === 0 &&
-        sendOTPResponse.data.timeLeft
-      ) {
-        setOtp('');
-        setResendCodeEnabled(false);
-        setKey(key + 1);
-        setLocked(true);
-        setTimeLeft(sendOTPResponse.data.timeLeft);
+    const handleOTPResponse = (response: any) => {
+      if (response.isSuccess && response.data) {
+        if (response.data.sendOtp) {
+          setError('');
+        } else {
+          const resendAttemptsLeft = response.data.resendAttemptsLeft;
+          const message = response.data.message;
+          const timeLeft = response.data.timeLeft;
+          if (resendAttemptsLeft === 0 && message && timeLeft) {
+            setError(message);
+            setOtp('');
+            setResendCodeEnabled(false);
+            setKey(key + 1);
+            setLocked(true);
+            setTimeLeft(
+              response.data.uom === 'minutes' ? timeLeft * 60 : timeLeft
+            );
+          }
+        }
+      } else if (response.isError) {
+        setError(response.error.data.message);
       }
-    }
-    if (
-      sendUserOTPResponse?.isSuccess &&
-      sendUserOTPResponse?.data &&
-      sendUserOTPResponse?.data?.message
-    ) {
-      setError(sendUserOTPResponse?.data?.message ?? '');
-      if (
-        sendUserOTPResponse.data.attemptsLeft === 0 &&
-        sendUserOTPResponse.data.timeLeft
-      ) {
-        setOtp('');
-        setResendCodeEnabled(false);
-        setKey(key + 1);
-        setLocked(true);
-        setTimeLeft(sendUserOTPResponse.data.timeLeft);
-      }
-    }
+    };
+
+    handleOTPResponse(sendOTPResponse);
+    handleOTPResponse(sendUserOTPResponse);
   }, [sendOTPResponse, sendUserOTPResponse]);
 
   useEffect(() => {
@@ -197,7 +194,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       <Text style={styles.errorText}>
         {error.slice(0, index)}
         <CountDown
-          until={(verifyUserResponse.data?.timeLeft ?? 0) * 60}
+          until={timeLeft}
           digitStyle={styles.digitBackgroundStyle}
           digitTxtStyle={styles.errorText}
           onFinish={() => setError('')}

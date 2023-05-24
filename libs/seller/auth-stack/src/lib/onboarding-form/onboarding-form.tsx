@@ -108,9 +108,7 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
                 Strings.WELCOME_MESSAGE.indexOf('X')
               )}
             </Text>
-            <Text style={styles.bold14}>
-              {inviteData?.seller.name ?? inviteData?.seller.shortName}
-            </Text>
+            <Text style={styles.bold14}>{Strings.PHARMCONNECT}</Text>
             <Text style={styles.regular14}>
               {Strings.WELCOME_MESSAGE.slice(
                 Strings.WELCOME_MESSAGE.indexOf('X') + 1

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Geolocation from '@react-native-community/geolocation';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
 import axios from 'axios';
 import {
@@ -15,21 +15,23 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import Icon from 'react-native-easy-icon';
 import { Text } from 'react-native';
 import {
-  getCustomerInvite,
-  useAppSelector,
+  WorkspacePostRequest,
   useCreateWorkspaceMutation,
 } from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface FirmLocationMapProps {
-  navigate: () => void;
+  navigate: (id: string) => void;
+  firmData: WorkspacePostRequest;
+  workspaceId: string;
 }
 
 export const FirmLocationMap: React.FC<FirmLocationMapProps> = ({
   navigate,
+  firmData,
+  workspaceId,
 }) => {
   const GOOGLE_API_KEY = getConfigValue('GOOGLE_API_KEY');
   const [userLatitude, setUserLatitude] = useState(0);
@@ -38,20 +40,18 @@ export const FirmLocationMap: React.FC<FirmLocationMapProps> = ({
     latitude: userLatitude,
     longitude: userLongitude,
   });
-  const inviteDetails = useAppSelector(getCustomerInvite)?.inviteDetails;
 
   let address = '';
-  if (inviteDetails) {
-    if (
-      !areNil([
-        inviteDetails?.physicalAddress,
-        inviteDetails?.cityName,
-        inviteDetails?.postalCode,
-      ])
-    ) {
-      address = `${inviteDetails.physicalAddress.address1}, ${inviteDetails.physicalAddress.address2}, ${inviteDetails.cityName}, ${inviteDetails.postalCode}`;
-    } else if (!_.isNull(inviteDetails.postalCode)) {
-      address = inviteDetails.postalCode;
+  if (firmData.address) {
+    const firmAddress = firmData.address;
+    if (firmAddress.postcode && !_.isEmpty(firmAddress.postcode)) {
+      address = firmAddress.postcode;
+    }
+    if (firmAddress.city && !_.isEmpty(firmAddress.city)) {
+      address = `${firmAddress.city}, ${address}`;
+    }
+    if (firmAddress.formatted && !_.isEmpty(firmAddress.formatted)) {
+      address = `${firmAddress.formatted}, ${address}`;
     }
   }
 
@@ -106,14 +106,14 @@ export const FirmLocationMap: React.FC<FirmLocationMapProps> = ({
   const onSubmit = () => {
     post({
       location: [userLatitude.toString(), userLongitude.toString()],
-      companyName: inviteDetails?.companyName ?? '',
-      spaceName: inviteDetails?.companyName ?? '',
+      companyName: firmData?.companyName ?? '',
+      spaceName: firmData?.companyName ?? '',
     });
   };
 
   useEffect(() => {
     if (response.isSuccess && response.data) {
-      navigate();
+      navigate(workspaceId);
     }
   }, [response]);
 

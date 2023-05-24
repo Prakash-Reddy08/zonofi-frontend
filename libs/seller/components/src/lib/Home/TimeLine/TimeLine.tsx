@@ -4,17 +4,9 @@ import { Divider } from 'react-native-paper';
 import { Colors } from '../colors';
 import { TimelineItem } from './TimelineItem';
 import moment from 'moment';
-import {
-  useLazyGetEventsQuery,
-  EntityType,
-  useAppSelector,
-  getEvents,
-} from '@zonofi/seller-rtk-store';
+import { useLazyGetEventsQuery, EntityType } from '@zonofi/seller-rtk-store';
 
 import _ from 'lodash';
-import OnHoverScrollContainer, {
-  ClassnameWrapper,
-} from '../../CustomScrollDiv';
 import { ThemeContext } from '@zonofi/shared';
 import { PNGS, SVGS } from '../../Assets';
 
@@ -127,53 +119,27 @@ export const TimeLine: React.FC<TimeLineProps> = ({
       )}
       {_.isEmpty(data) && (
         <View
-          style={{
-            alignItems: 'center',
-            height: '100%',
-            backgroundColor: theme.feed.background,
-          }}
+          style={[
+            {
+              backgroundColor: theme.feed.background,
+            },
+            styles.noFeedContainer,
+          ]}
         >
-          <View
-            style={{
-              paddingTop: '35%',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-            }}
-          >
+          <View style={styles.feedAndTextView}>
             <img
               src={
                 theme.enableEdit
                   ? SVGS.EmptyFeedDarkTheme
                   : SVGS.EmptyFeedLightTheme
               }
-              style={{
-                height: 80,
-                width: 80,
-                color: theme.text.primary,
-              }}
+              style={styles.noFeedIcon}
             />
-            <Text
-              style={{
-                color: theme.text.primary,
-                fontSize: 18,
-                fontFamily: 'Fira Sans',
-                fontWeight: '400',
-                paddingTop: '10px',
-              }}
-            >
+            <Text style={[{ color: theme.text.primary }, styles.noFeedHeader]}>
               No feeds
             </Text>
 
-            <Text
-              style={{
-                color: '#808285',
-                fontSize: 12,
-                fontFamily: 'Fira Sans',
-                fontWeight: '400',
-                paddingTop: '5px',
-              }}
-            >
+            <Text style={styles.noFeedText}>
               You don't have any feeds at this time
             </Text>
           </View>
@@ -205,5 +171,32 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     marginVertical: '1%',
     marginTop: '1%',
+  },
+  noFeedText: {
+    color: '#808285',
+    fontSize: 12,
+    fontFamily: 'Fira Sans',
+    fontWeight: '400',
+    paddingTop: '5px',
+  },
+  noFeedHeader: {
+    fontSize: 18,
+    fontFamily: 'Fira Sans',
+    fontWeight: '600',
+    paddingTop: '45px',
+  },
+  noFeedIcon: {
+    height: 80,
+    width: 80,
+  },
+  feedAndTextView: {
+    paddingTop: '30%',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+  },
+  noFeedContainer: {
+    alignItems: 'center',
+    height: '100%',
   },
 });

@@ -54,13 +54,7 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
       ]}
     >
       <View style={styles.accordian}>
-        {/* <View
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-            }}
-          > */}
+
         <Pressable
           style={styles.dropDownContainer}
           disabled={disableDropDown}
@@ -98,19 +92,18 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
           </View>
         </Pressable>
 
-        {cartCount > 0 && (
-          <TouchableOpacity onPress={() => dispatch(toggleCartModal())}>
-            <View
-              style={{
-                height: '80%',
-                borderRadius: 20,
-              }}
-            >
-              <OrderCartIcon cartCount={cartCount} />
-            </View>
-          </TouchableOpacity>
-        )}
-        {/* </View> */}
+
+        <TouchableOpacity onPress={() => cartCount > 0 && dispatch(toggleCartModal())}>
+          <View
+            style={{
+              height: '80%',
+              borderRadius: 20,
+            }}
+          >
+            <OrderCartIcon cartCount={cartCount || 0} />
+          </View>
+        </TouchableOpacity>
+
 
         {showDropdown && linkedWorkSpaces?.length > 0 && (
           <View style={styles.dropDownList}>
