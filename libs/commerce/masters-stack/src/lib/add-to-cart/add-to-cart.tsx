@@ -23,7 +23,12 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useUpdateActiveOrderItemMutation,
+  getOrderLineQuantityByProductVariantId,
 } from '@zonofi/seller-rtk-store';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 
 interface Product {
   quantity: number;
@@ -43,6 +48,7 @@ interface AddToCartProps {
   data: any | undefined;
   // orderLines?: OrderLine[];
   selectedOrder?: ProductQnty | undefined;
+  isScheme?: boolean;
 }
 
 interface ProductQnty {
@@ -61,20 +67,20 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   data,
   // orderLines,
   selectedOrder,
+  isScheme,
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const orderLines = useAppSelector(getActiveOrderLines);
-  console.log('orderLines', orderLines);
+  const prductInACart = getOrderLineQuantityByProductVariantId(data?.id) || 0;
+  // const prductInACart =
+  //   orderLines?.find((x: OrderLine) => x?.productVariantId === data.id)
+  //     ?.quantity || 0;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [focusedInputId, setFocusedInputId] = useState<string | null>(null);
-  const prductInACart =
-    orderLines?.find((x: OrderLine) => x?.productVariantId === data.id)
-      ?.quantity || 0;
 
   const [quantity, setQuantity] = useState(prductInACart);
-  console.log(`prductInACart ${data?.productId}`, prductInACart, quantity);
   useEffect(() => {
     setQuantity(prductInACart);
   }, [prductInACart]);
@@ -140,9 +146,9 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     function getQuantity(action: Action) {
       switch (action) {
         case Action.add:
-          return quantity + 1;
+          return isScheme ? quantity + minOrderQty : quantity + 1;
         case Action.delete:
-          return quantity - 1;
+          return isScheme ? quantity - minOrderQty : quantity - 1;
         case Action.remove:
           return 0;
         default:
@@ -436,7 +442,7 @@ const styles = StyleSheet.create({
   flexEndColumn: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    width: '12vw',
+    width: wp(12),
   },
   trashButton: {
     alignItems: 'center',
