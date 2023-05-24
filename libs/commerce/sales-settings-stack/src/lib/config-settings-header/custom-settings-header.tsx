@@ -56,7 +56,6 @@ export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> = ({
   return (
     <View
       style={{
-        // backgroundColor: theme.header.secondary,
         borderLeftWidth: 1,
         borderLeftColor: '#34353e',
         paddingBottom: 6,
@@ -65,10 +64,10 @@ export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> = ({
     >
       <View
         style={{
-          // backgroundColor: theme.header.secondary,
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
+          height: 48,
         }}
       >
         <View style={{ paddingLeft: 20 }}>
@@ -77,7 +76,6 @@ export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> = ({
               styles['heading'],
               {
                 color: theme.text.primary,
-                fontFamily: theme.fontConfig.bold.fontFamily,
               },
             ]}
           >
@@ -255,5 +253,6 @@ const styles = EStyleSheet.create({
   },
   heading: {
     fontSize: 20,
+    fontWeight: '600',
   },
 });

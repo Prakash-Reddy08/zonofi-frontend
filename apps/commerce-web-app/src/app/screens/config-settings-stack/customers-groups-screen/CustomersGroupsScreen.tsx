@@ -1,6 +1,11 @@
-import { Text, View } from 'react-native';
+import { Text, View, StyleSheet } from 'react-native';
 import React, { useContext, useState } from 'react';
-import { LinearGradientCard, LoadingSpinner, ThemeContext } from '@zonofi/shared';
+import {
+  LoadingSpinner,
+  ThemeContext,
+  LinearGradientCard,
+} from '@zonofi/shared';
+import LinearGradient from 'react-native-linear-gradient';
 
 import {
   CustomersGroupsList,
@@ -70,8 +75,8 @@ export const CustomersGroupsScreen: React.FC = () => {
       onFilterSelection: setSelectedFilter,
       selectedFilter: selectedFilter,
       filterData: filterData,
-    })
-  },[isSearchOpen, isFilterOpen])
+    });
+  }, [isSearchOpen, isFilterOpen]);
 
   const getSelectedDay = (date: string) => {
     const DATE = date?.split('T')[0];
@@ -95,12 +100,12 @@ export const CustomersGroupsScreen: React.FC = () => {
   }, [searchText]);
 
   React.useEffect(() => {
-    setIsLoading(true)
+    setIsLoading(true);
     fetchCustomerGroups({
       workspaceId: workspaceId,
       hierarchy: 'route',
     });
-    setIsLoading(false)
+    setIsLoading(false);
   }, []);
 
   React.useEffect(() => {
@@ -113,7 +118,7 @@ export const CustomersGroupsScreen: React.FC = () => {
           ...y,
           activeSettings: obj?.noOfSettings ?? '0',
           lastUpdated: getSelectedDay(obj?.lastUpdatedAt) ?? '-',
-          noOfModules: obj?.noOfModule ?? '',
+          noOfModules: obj?.noOfModule ?? '0',
         };
       });
       setData(newData);
@@ -146,12 +151,9 @@ export const CustomersGroupsScreen: React.FC = () => {
   }
 
   return (
-    <LinearGradientCard
-      cardStyle={{
-        width: '100%',
-        height: '100%',
-      }}
+    <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      style={{ flex: 1 }}
     >
       {isLoading ? (
         <View style={{ height: '100vh' }}>
@@ -160,9 +162,11 @@ export const CustomersGroupsScreen: React.FC = () => {
       ) : (
         <>
           <ConfigSettingsHeader {...filters} />
-          <View style={{ height: '90%' }}>
-            <CustomersGroupsList data={data_} onOpenDrawer={onOpenDrawer} />
-          </View>
+          <LinearGradientCard cardStyle={styles.cardStyle}>
+            <View style={{ height: '90%' }}>
+              <CustomersGroupsList data={data_} onOpenDrawer={onOpenDrawer} />
+            </View>
+          </LinearGradientCard>
           <ConfigSettingsDrawer
             open={open}
             onClose={onCloseDrawer}
@@ -172,8 +176,21 @@ export const CustomersGroupsScreen: React.FC = () => {
           />
         </>
       )}
-    </LinearGradientCard>
+    </LinearGradient>
   );
 };
 
 export default CustomersGroupsScreen;
+
+const styles = StyleSheet.create({
+  cardStyle: {
+    flex: 1,
+    justifyContent: 'space-between',
+    width: '99%',
+    height: '98%',
+    borderRadius: 10,
+    marginHorizontal: 10,
+    marginBottom: 10,
+    marginTop: 20,
+  },
+});

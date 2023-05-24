@@ -1,6 +1,11 @@
-import { Text, View } from 'react-native';
+import { Text, View, StyleSheet } from 'react-native';
 import React, { useContext, useState } from 'react';
-import { LinearGradientCard, LoadingSpinner, ThemeContext } from '@zonofi/shared';
+import {
+  LoadingSpinner,
+  ThemeContext,
+  LinearGradientCard,
+} from '@zonofi/shared';
+import LinearGradient from 'react-native-linear-gradient';
 
 import {
   CustomersList,
@@ -68,8 +73,8 @@ export const CustomersScreen: React.FC = () => {
       onFilterSelection: setSelectedFilter,
       selectedFilter: selectedFilter,
       filterData: filterData,
-    })
-  },[isSearchOpen, isFilterOpen])
+    });
+  }, [isSearchOpen, isFilterOpen]);
 
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
@@ -194,11 +199,8 @@ export const CustomersScreen: React.FC = () => {
     getConfigSummary(customerListRes?.data);
   };
   return (
-    <LinearGradientCard
-      cardStyle={{
-        width: '100%',
-        height: '100%',
-      }}
+    <LinearGradient
+      style={{ flex: 1 }}
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
     >
       {isLoading ? (
@@ -224,10 +226,11 @@ export const CustomersScreen: React.FC = () => {
               totalRecords={totalCount}
             />
           </View>
-          <View style={{ height: '87%' }}>
-            <CustomersList data={data} onOpenDrawer={onOpenDrawer} />
-          </View>
-
+          <LinearGradientCard cardStyle={styles.cardStyle}>
+            <View style={{ height: '87%' }}>
+              <CustomersList data={data} onOpenDrawer={onOpenDrawer} />
+            </View>
+          </LinearGradientCard>
           <ConfigSettingsDrawer
             open={open}
             onClose={onCloseDrawer}
@@ -237,8 +240,21 @@ export const CustomersScreen: React.FC = () => {
           />
         </>
       )}
-    </LinearGradientCard>
+    </LinearGradient>
   );
 };
 
 export default CustomersScreen;
+
+const styles = StyleSheet.create({
+  cardStyle: {
+    flex: 1,
+    justifyContent: 'space-between',
+    width: '99%',
+    height: '98%',
+    borderRadius: 10,
+    marginHorizontal: 10,
+    marginBottom: 10,
+    marginTop: 20,
+  },
+});

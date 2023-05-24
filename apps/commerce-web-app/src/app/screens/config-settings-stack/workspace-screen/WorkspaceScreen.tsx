@@ -1,6 +1,10 @@
-import { Text, View } from 'react-native';
+import { Text, View, StyleSheet } from 'react-native';
 import React, { useContext, useEffect, useState } from 'react';
-import { LinearGradientCard, LoadingSpinner, ThemeContext } from '@zonofi/shared';
+import {
+  LoadingSpinner,
+  ThemeContext,
+  LinearGradientCard,
+} from '@zonofi/shared';
 import { v4 } from 'uuid';
 
 import {
@@ -88,9 +92,9 @@ export const WorkspaceScreen: React.FC = () => {
 
   React.useEffect(() => {
     const filteredData = data.filter((x) =>
-        x.moduleName.toLowerCase().replace(' ', '').includes(searchText)
-      );
-      
+      x.moduleName.toLowerCase().replace(' ', '').includes(searchText)
+    );
+
     const newData = filteredData?.length === 0 ? data : filteredData;
     setFilteredData(newData);
   }, [searchText]);
@@ -102,7 +106,7 @@ export const WorkspaceScreen: React.FC = () => {
       activeSettings: `${activeSettings ?? 0} settings`,
       lastUpdated: '-',
     };
-   const configDetailsRes = getConigDetails({
+    const configDetailsRes = getConigDetails({
       workspaceId: workspaceId,
       module: module as ConfigModule,
       rollback: false,
@@ -144,10 +148,12 @@ export const WorkspaceScreen: React.FC = () => {
       ) : (
         <>
           <ConfigSettingsHeader {...filters} />
-          <WorkspaceList
-            data={filteredData?.length > 0 ? filteredData : data}
-            onOpenDrawer={onOpenDrawer}
-          />
+          <LinearGradientCard cardStyle={styles.cardStyle}>
+            <WorkspaceList
+              data={filteredData?.length > 0 ? filteredData : data}
+              onOpenDrawer={onOpenDrawer}
+            />
+          </LinearGradientCard>
           <ConfigSettingsDrawer
             open={open}
             onClose={onCloseDrawer}
@@ -162,3 +168,16 @@ export const WorkspaceScreen: React.FC = () => {
 };
 
 export default WorkspaceScreen;
+
+const styles = StyleSheet.create({
+  cardStyle: {
+    flex: 1,
+    justifyContent: 'space-between',
+    width: '99%',
+    height: '98%',
+    borderRadius: 10,
+    marginHorizontal: 10,
+    marginBottom: 10,
+    marginTop: 20,
+  },
+});

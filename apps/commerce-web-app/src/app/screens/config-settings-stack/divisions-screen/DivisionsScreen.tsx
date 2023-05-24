@@ -1,6 +1,11 @@
-import { Text, View } from 'react-native';
+import { Text, View, StyleSheet } from 'react-native';
 import React, { useState, useEffect, useContext } from 'react';
-import { LinearGradientCard, LoadingSpinner, ThemeContext } from '@zonofi/shared';
+import {
+  LoadingSpinner,
+  ThemeContext,
+  LinearGradientCard,
+} from '@zonofi/shared';
+import LinearGradient from 'react-native-linear-gradient';
 import {
   useAppSelector,
   useLazyGetDivisionsQuery,
@@ -141,12 +146,9 @@ export const DivisionsScreen: React.FC = () => {
   }
 
   return (
-    <LinearGradientCard
-      cardStyle={{
-        width: '100%',
-        height: '100%',
-      }}
+    <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      style={{ flex: 1 }}
     >
       {isLoading ? (
         <View style={{ height: '100vh' }}>
@@ -155,9 +157,12 @@ export const DivisionsScreen: React.FC = () => {
       ) : (
         <>
           <ConfigSettingsHeader {...filters} />
-          <View style={{ height: '87%' }}>
-            <DivisionsList data={data_} onOpenDrawer={onOpenDrawer} />
-          </View>
+          <LinearGradientCard cardStyle={styles.cardStyle}>
+            <View style={{ height: '87%' }}>
+              <DivisionsList data={data_} onOpenDrawer={onOpenDrawer} />
+            </View>
+          </LinearGradientCard>
+
           <ConfigSettingsDrawer
             open={open}
             onClose={onCloseDrawer}
@@ -167,8 +172,21 @@ export const DivisionsScreen: React.FC = () => {
           />
         </>
       )}
-    </LinearGradientCard>
+    </LinearGradient>
   );
 };
 
 export default DivisionsScreen;
+
+const styles = StyleSheet.create({
+  cardStyle: {
+    flex: 1,
+    justifyContent: 'space-between',
+    width: '99%',
+    height: '98%',
+    borderRadius: 10,
+    marginHorizontal: 10,
+    marginBottom: 10,
+    marginTop: 20,
+  },
+});
