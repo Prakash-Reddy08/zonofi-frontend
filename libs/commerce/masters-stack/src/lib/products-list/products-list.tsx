@@ -20,6 +20,7 @@ import {
   ErrorVariants,
   getActiveOrderLines,
   useLazyGetAllSchemesQuery,
+  Scheme,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import Popup from 'reactjs-popup';
@@ -61,6 +62,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
+  const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
   const editIcon = useAppSelector(getPrincipalWorkspaceDetails)?.type === 'S';
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const orderLines = useAppSelector(getActiveOrderLines);
@@ -68,6 +71,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const [focusedInputId, setFocusedInputId] = useState<string>();
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
   const [getSchemes, SchemesResponse] = useLazyGetAllSchemesQuery();
+  const [schemesData, setSchemesData] = useState<Scheme[]>([]);
   const updateQuantity = (productId: string, value: string) => {
     setProductQnty(
       productQnty?.map((x) => {
@@ -81,6 +85,18 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       })
     );
   };
+
+  useEffect(() => {
+    getSchemes({
+      principalWorkspaceId: sellerWorkspaceId,
+    });
+  }, [sellerWorkspaceId]);
+
+  useEffect(() => {
+    if (SchemesResponse?.isSuccess && SchemesResponse?.data) {
+      setSchemesData(SchemesResponse?.data?.promotions);
+    }
+  }, [SchemesResponse]);
 
   const changeQuantityToCart = (id: number) => {
     // setUpdateQuantityLoading(id);
@@ -293,6 +309,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     };
     const paddingLeft = headerText === 'SKU Code' ? (editIcon ? 60 : 50) : 0;
     const sortByList = ['Tax Category', 'PTS', 'Current Stock'];
+    const selectAll = headerText === 'SKU Code';
     return (
       <div
         style={{
@@ -333,7 +350,39 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               />
             </>
           ) : (
-            <>{headerText}</>
+            <>
+              {!selectAll ? (
+                <>{headerText}</>
+              ) : (
+                <>
+                  {!editIcon ? (
+                    <>
+                      <img
+                        src={
+                          selectedIds?.length > 0
+                            ? selectedIds?.length === data?.length
+                              ? SVGS.Checked
+                              : SVGS.Neutral
+                            : SVGS.DefaultCheck
+                        }
+                        style={{ paddingRight: 20 }}
+                        onClick={() => {
+                          let temp = data?.map((x: any) => x?.id);
+                          if (selectedIds?.length !== 0) {
+                            setSelectedIds([]);
+                          } else {
+                            setSelectedIds(temp);
+                          }
+                        }}
+                      />
+                      {headerText}
+                    </>
+                  ) : (
+                    <>{headerText}</>
+                  )}
+                </>
+              )}
+            </>
           )}
         </p>
       </div>
@@ -351,7 +400,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               flexDirection: 'row',
               justifyContent: 'flex-start',
               width: '12vw',
-              paddingLeft: editIcon ? 120 : 40,
+              paddingLeft: editIcon ? 60 : 40,
             }}
           >
             {!editIcon && (
@@ -421,13 +470,25 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       accessor: (data: any) => {
         let promotionType: any = [];
         let promotionData: any = [];
+        let Ids: any = [];
         let promotions = data?.promotions?.map((x: any) => {
           if (x?.promotionType === 'buy_x_get_y_free') {
             promotionType.push('Free Product');
             promotionData.push({ type: 'Free Product', ...x });
+            Ids.push(x?.id);
           } else {
             promotionType.push('Offer');
             promotionData.push({ type: 'Offer', ...x });
+            Ids.push(x?.id);
+          }
+        });
+        let result = schemesData?.filter((x) => Ids?.includes(x?.id));
+        let finalResult: any = [];
+        result?.map((x) => {
+          if (x?.promotionType === 'buy_x_get_y_free') {
+            finalResult.push({ type: 'Free Product', ...x });
+          } else {
+            finalResult.push({ type: 'Offer', ...x });
           }
         });
         let finalOffers = [...promotionType, ...data?.collections];
@@ -491,13 +552,13 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                                 {getTag(
                                   collection,
                                   collection === 'Free Product'
-                                    ? SVGS.offer
-                                    : SVGS.Free
+                                    ? SVGS.Free
+                                    : SVGS.offer
                                 )}
                               </>
                             }
                             arrow={false}
-                            event={'hover'}
+                            event={'click'}
                             color={theme.tag}
                             border={{
                               borderRadius: 4,
@@ -508,17 +569,17 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                             padding={'15px'}
                             content={
                               <>
-                                {promotionData &&
-                                  promotionData.map((x: any) =>
+                                {finalResult &&
+                                  finalResult.map((x: any) =>
                                     x?.type === collection ? (
                                       getContent(
                                         x?.type,
                                         x?.name,
                                         x?.promotionCode,
-                                        '-',
-                                        '-',
-                                        '-',
-                                        '-',
+                                        x?.skusX[0],
+                                        x?.pts,
+                                        x?.discountPercentage,
+                                        x?.minimumQty,
                                         '-'
                                       )
                                     ) : (
@@ -692,32 +753,32 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         );
       },
     },
-    {
-      id: 'category',
-      Header: () => tableHeader('Category'),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '12vw',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {'-'}
-            </p>
-          </div>
-        );
-      },
-    },
+    // {
+    //   id: 'category',
+    //   Header: () => tableHeader('Category'),
+    //   accessor: (data: any) => {
+    //     return (
+    //       <div
+    //         style={{
+    //           display: 'flex',
+    //           flexDirection: 'row',
+    //           justifyContent: 'flex-start',
+    //           width: '12vw',
+    //         }}
+    //       >
+    //         <p
+    //           style={{
+    //             fontSize: 16,
+    //             color: theme.text.primary,
+    //             fontFamily: theme.fontConfig.regular.fontFamily,
+    //           }}
+    //         >
+    //           {'-'}
+    //         </p>
+    //       </div>
+    //     );
+    //   },
+    // },
     {
       id: 'moq',
       Header: () => tableHeader('MOQ'),

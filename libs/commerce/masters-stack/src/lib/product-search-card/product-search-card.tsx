@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { SearchCard } from '@zonofi/commerce-design-system';
 import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
@@ -14,6 +14,9 @@ export interface ProductSearchCardProps {
   moq?: number;
   enableDivider?: boolean;
   collections?: string[];
+  setSelectedId?: (id: number) => void;
+  selectedId?: number;
+  setIsOpen?: (state: boolean) => void;
 }
 
 export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
@@ -24,10 +27,12 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   moq,
   enableDivider,
   collections,
+  setSelectedId,
+  selectedId,
+  setIsOpen,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const dummy = ['1', '2', '3'];
   const getTag = (text: any, Icon?: JSX.Element, type?: boolean) => {
     return (
       <View
@@ -73,7 +78,13 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
         </View>
       }
       right={
-        <View style={{ flexDirection: 'row' }}>
+        <TouchableOpacity
+          style={{ flexDirection: 'row' }}
+          onPress={() => {
+            selectedId && setSelectedId && setSelectedId(selectedId);
+            setIsOpen && setIsOpen(true);
+          }}
+        >
           <Text
             style={{
               color: theme.secondary,
@@ -90,7 +101,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
             size={12}
             style={{ marginLeft: 8, marginTop: 3 }}
           />
-        </View>
+        </TouchableOpacity>
       }
       enableDivider={enableDivider}
     />

@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
     width: '100%',
     margin: '1%',
     padding: '1%',
-    paddingBottom: '3%',
+    paddingBottom: '1%',
     paddingTop: '3%',
   },
   headingText: {

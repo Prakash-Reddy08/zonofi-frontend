@@ -49,7 +49,6 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [post, submitResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const [pageNo, setPageNo] = useState(1);
-  // const pageSize = 20;
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [facets, setFacets] = useState<Facets[]>([]);
   const [isOpen, setIsOpen] = React.useState(false);
@@ -71,16 +70,15 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
 
-  console.log(sortBy, sortDirection, 'sortBy');
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
   };
 
-  console.log(pageDetails, 'pageSize');
   const getData = (filter: {
-    facetValueIds: string[];
+    // facetValueIds: string[];
     divisionIds: string[];
     statusFilter: string;
+    // collectionIds: string[];
   }) => {
     editIcon
       ? post({
@@ -133,14 +131,19 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       let temp: any[] = [];
       let selectedDivisions: any[] = [];
       let selectedStatus: any;
-      const findDiv = selectedFilters.find((x) => x[0] === 'Product Divisions');
-      const findStatus = selectedFilters.find((x) => x[0] === 'activeStatus');
+      let selectedCollections: any;
+      const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
+      const findStatus = selectedFilters.find((x) => x[0] === 'Status');
+      const findCollections = selectedFilters.find((x) => x[0] === 'Category');
       selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
       selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
+      selectedCollections = !_.isUndefined(findCollections)
+        ? findCollections[1]
+        : [];
+
       selectedFilters
-        .filter((x) => x[0] !== 'Product Divisions' && 'activeStatus')
+        .filter((x) => x[0] !== 'Divisions' && 'Status' && 'Category')
         ?.map((x) => (temp = [...temp, ...x[1]]));
-      console.log(temp, 'temp');
       const tempArr = temp?.map((x) => {
         if (x?.selected) {
           // return { facetId: x?.parentId, facetValueId: [x?.id] };
@@ -149,26 +152,38 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           return null;
         }
       });
-      console.log(tempArr, 'productStatus');
       let finalArray = tempArr.filter(
         (x) => x !== 'ACTIVE' && x !== 'INACTIVE'
       );
+
+      let collections = selectedCollections
+        ?.filter((x) => x.selected)
+        ?.map((x) => x.id);
+      let finalCollections = collections?.map((x) => x?.toString());
+      // let facetFilter = finalArray?.filter((x) => !collections?.includes(x));
+      // console.log(facetFilter, 'facetFilter');
       const filterResult = {
         statusFilter: selectedStatus
           .filter((x) => x.selected)
           .map((x) => x.id)
           .toString(),
-        facetValueIds: finalArray?.filter((x) => !_.isNull(x)),
+        // facetValueIds: facetFilter?.filter((x) => !_.isNull(x)),
         divisionIds: selectedDivisions
           .filter((x) => x.selected)
           .map((x) => x.id),
+        // collectionIds: finalCollections,
       };
       if (!editableView) {
         getData(filterResult);
       }
     } else {
       if (!editableView) {
-        getData({ facetValueIds: [], divisionIds: [], statusFilter: '' });
+        getData({
+          // facetValueIds: [],
+          divisionIds: [],
+          statusFilter: '',
+          // collectionIds: [],
+        });
       }
     }
     if (appliedFilters) {
@@ -176,13 +191,6 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         ? appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
         : '';
       setSkuCode(skuCode);
-      // const status =
-      //   appliedFilters?.listInputItem &&
-      //   appliedFilters?.listInputItem[ListInputItemOptions.productStatus]
-      //     ?.filter((x) => x?.selected)
-      //     .map((x) => x?.id)
-      //     .toString();
-      // setStatus(status);
     }
   }, [
     selectedPrincipal,
@@ -357,15 +365,21 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             setPageNo={setPageNo}
             pageNo={pageNo}
             lastPage={Math.ceil(submitResponse?.data?.total / pageDetails)}
-            listInputItemOptions={[
-              ListInputItemOptions.products,
-              ListInputItemOptions.activeStatus,
-            ]}
             stringInputItemOptions={[StringInputItemOptions.skuCode]}
+            listInputItemOptions={[
+              // ListInputItemOptions.products,
+              ListInputItemOptions.activeStatus,
+              ListInputItemOptions.divisions,
+              ListInputItemOptions.collections,
+            ]}
             onSelect={onSelectPage}
             data={productSearchResponse?.data?.products}
             searchText={searchTerm}
             setSearchText={setSearchTerm}
+            setSelectedId={setSelectedId}
+            setIsOpen={setIsOpen}
+            sales={editIcon}
+
             // left={
             //   <View>
             //     <Text>{productSearchResponse?.data?.products}</Text>

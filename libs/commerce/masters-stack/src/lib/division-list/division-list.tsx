@@ -28,9 +28,9 @@ export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
           return '9vw';
         case 'State':
           return '9vw';
-        case 'No of Sub Divisions':
+        case 'No. of Head Divisions':
           return '9vw';
-        case 'No of Customers':
+        case 'No. of Customers':
           return '9vw';
         default:
           return '6vw';
@@ -40,8 +40,8 @@ export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
     const sortByList = [
       'Division Name',
       'State',
-      'No of Sub Divisions',
-      'No of Customers',
+      'No. of Head Divisions',
+      'No. of Customers',
     ];
     return (
       <div
@@ -60,14 +60,15 @@ export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
             fontFamily: theme.fontConfig.bold.fontFamily,
           }}
         >
-          {sortByList.includes(headerText) ? (
+          {/* {sortByList.includes(headerText) ? (
             <>
               {headerText}
               <img src={SVGS.SortIcon} style={{ marginLeft: 10 }} />
             </>
           ) : (
             <>{headerText}</>
-          )}
+          )} */}
+          {headerText}
         </p>
       </div>
     );
@@ -154,7 +155,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
     },
     {
       id: 'subDivisions',
-      Header: () => tableHeader('No of Sub Divisions'),
+      Header: () => tableHeader('No. of Head Divisions'),
       accessor: (data: Division) => {
         return (
           <div
@@ -180,7 +181,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
     },
     {
       id: 'customers',
-      Header: () => tableHeader('No of Customers'),
+      Header: () => tableHeader('No. of Customers'),
       accessor: (data: Division) => {
         return (
           <div

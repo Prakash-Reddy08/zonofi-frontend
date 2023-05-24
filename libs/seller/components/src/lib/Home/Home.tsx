@@ -49,7 +49,6 @@ import {
 } from 'react-native-responsive-screen';
 import DistributorDashboard from './DistributorDashboard/DistributorDashboard';
 import ReactPlayer from 'react-player';
-import { Colors } from './colors';
 
 const Home = () => {
   const currentTheme = useContext(ThemeContext);
@@ -347,7 +346,7 @@ const Home = () => {
                       <View
                         style={[
                           styles.highLight,
-                          { backgroundColor: theme.highlight.primary },
+                          { backgroundColor: theme.feed.background },
                         ]}
                       >
                         <View style={styles.graphViewOne}>
@@ -513,7 +512,7 @@ const styles = EStyleSheet.create({
     // right: '0.5%',
     // zIndex: 9999,
     paddingLeft: wp(0.3),
-    height: hp(88),
+    height: hp(91),
   },
   highLight: {
     height: hp(100),
@@ -566,7 +565,6 @@ const styles = EStyleSheet.create({
     display: 'flex',
     height: '34%',
     width: '100%',
-    backgroundColor: Colors.darkGunMetal,
     marginTop: '2%',
     marginLeft: '1%',
     borderRadius: 10,

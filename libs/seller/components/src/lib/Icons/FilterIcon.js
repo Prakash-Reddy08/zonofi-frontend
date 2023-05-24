@@ -1,7 +1,6 @@
-import React, {useContext} from 'react';
+import React, { useContext } from 'react';
 import Svg, { Path, G } from 'react-native-svg';
 import { ThemeContext } from '@zonofi/shared';
-
 
 export const FilterIcon = () => {
   const currentTheme = useContext(ThemeContext);
