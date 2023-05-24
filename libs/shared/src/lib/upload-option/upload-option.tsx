@@ -11,6 +11,8 @@ import { Strings, getDocumentAsync } from '../helpers';
 import { FileUploadOutput } from '../types';
 import { UploadToS3 } from '../helpers';
 import { ProgressBar } from 'react-native-paper';
+import { CustomPopUp } from '@zonofi/shared';
+
 
 /* eslint-disable-next-line */
 export interface UploadOptionProps {
@@ -153,21 +155,55 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
               </View>
             </View>
             {success ? (
-              <Icon
+              <CustomPopUp
+                icon={ 
+                <Icon
                 type="ionicon"
                 name="close"
                 color={colors.gray.primary}
                 size={16}
                 onPress={() => setFileuploaded(false)}
               />
+              }
+              arrow={true}
+              color={'#9399B0'}
+              event={'hover'}
+              content={
+                <span style={{ color: colors.white.color }}>
+                 Remove
+                </span>
+              }
+              padding={'10px'} 
+              border={{
+                borderRadius: 3,
+              }}
+              />
+            
             ) : (
-              <Icon
+              <CustomPopUp
+              icon={ 
+                <Icon
                 type="ionicon"
                 name="reload"
                 color={colors.apple.color}
                 size={16}
                 onPress={upload}
               />
+            }
+            arrow={true}
+            color={'#9399B0'}
+            event={'hover'}
+            content={
+              <span style={{ color: colors.white.color }}>
+               Reupload
+              </span>
+            }
+            padding={'10px'}
+            border={{
+              borderRadius: 3,
+            }}
+            />
+             
             )}
           </View>
           {loading && (

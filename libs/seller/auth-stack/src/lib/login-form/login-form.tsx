@@ -19,6 +19,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { Linking } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface LoginFormProps {
