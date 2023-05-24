@@ -36,6 +36,7 @@ export const AddMobileForm: React.FC<AddMobileFormProps> = ({
   const [isValid, setIsValid] = useState(false);
   const [post, response] = useUserSendOtpMutation();
   const userId = useAppSelector(getUser).id;
+  const [error, setError] = useState('');
 
   const onSubmit = () => {
     post({
@@ -47,7 +48,12 @@ export const AddMobileForm: React.FC<AddMobileFormProps> = ({
 
   useEffect(() => {
     if (response.isSuccess && response.data) {
-      navigateToOtpScreen(mobileNumber, true);
+      if (response.data.otp) {
+        setError('');
+        navigateToOtpScreen(mobileNumber, true);
+      } else if (response.data?.message) {
+        setError(response.data.message);
+      }
     }
   }, [response]);
 
@@ -78,9 +84,13 @@ export const AddMobileForm: React.FC<AddMobileFormProps> = ({
               setMobileNumber(value);
             }}
             onValidate={(isValid) => setIsValid(isValid)}
+            autofocus={true}
           />
           <Text style={styles.regular12}>{Strings.OTP_STATEMENT}</Text>
         </View>
+      </View>
+      <View style={styles.center}>
+        <Text style={styles.error}>{error}</Text>
       </View>
       <Button
         disabled={!isValid}
@@ -162,6 +172,14 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   buttonContainer: { paddingVertical: hp(2), marginHorizontal: wp(5) },
+  error: {
+    fontSize: 14,
+    color: colors.venetianRed.color,
+    ...fontConfig.default.segoeBold,
+    textAlign: 'center',
+    lineHeight: 16,
+    paddingVertical: hp(1),
+  },
 });
 
 export default AddMobileForm;

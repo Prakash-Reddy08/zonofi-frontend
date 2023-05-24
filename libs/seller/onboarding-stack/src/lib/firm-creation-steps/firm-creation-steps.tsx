@@ -19,7 +19,7 @@ import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface FirmCreationStepsProps {
-  navigateToSuccess: () => void;
+  navigateToSuccess: (id: string) => void;
 }
 
 export const FirmCreationSteps: React.FC<FirmCreationStepsProps> = ({
@@ -46,7 +46,13 @@ export const FirmCreationSteps: React.FC<FirmCreationStepsProps> = ({
       case 1:
         return <ErpDetailsForm navigate={onNext} workspaceId={workspaceId} />;
       case 2:
-        return <FirmLocationMap navigate={navigateToSuccess} />;
+        return (
+          <FirmLocationMap
+            navigate={navigateToSuccess}
+            firmData={data}
+            workspaceId={workspaceId}
+          />
+        );
       default:
         return null;
     }
@@ -104,7 +110,9 @@ export const FirmCreationSteps: React.FC<FirmCreationStepsProps> = ({
           firmDetailsEdit={editable}
           currentStep={currentStep}
           onBack={onBack}
-          onNext={currentStep === 2 ? navigateToSuccess : onNext}
+          onNext={
+            currentStep === 2 ? () => navigateToSuccess(workspaceId) : onNext
+          }
         />
       </View>
       <ScrollView style={styles.scrollContainer}>
