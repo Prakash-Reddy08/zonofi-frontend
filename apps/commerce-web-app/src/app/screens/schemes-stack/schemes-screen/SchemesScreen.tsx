@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { SchemesDetailsDrawer } from '@zonofi/commerce-schemes-stack';
-import { SchemesList } from '@zonofi/commerce-masters-stack';
+import { SchemesList, SchemeDetailsDrawer  } from '@zonofi/commerce-masters-stack';
 import {
   Button,
   checkRouteType,
@@ -195,13 +194,11 @@ export const SchemesScreen: React.FC = () => {
             return scheme.promotionType === 'products_percentage_discount' ||
               scheme.promotionType === 'product_discount'
               ? {
-                productVariantId: Number(
-                  JSON.parse(scheme.productVariantIds)[0]
-                ),
+                productVariantId: scheme.productVariantIds[0],
                 quantity: scheme.minimumQty ?? 1,
               }
               : {
-                productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]),
+                productVariantId: Number(scheme.variantIdsX[0]),
                 quantity: scheme.qtyXFrom ?? 1,
               };
           }),
@@ -251,7 +248,7 @@ export const SchemesScreen: React.FC = () => {
         paddingBottom: '3.8%',
       }}
     >
-      <View style={{ marginTop: editIcon ? hp(1) : hp(0), zIndex: 99999 }}>
+      <View style={{minWidth: '98vw', marginTop: editIcon ? hp(1) : hp(0), zIndex: 99999 }}>
         <CustomHeader
           heading={'Scheme'}
           includeFilter={true}
@@ -273,6 +270,7 @@ export const SchemesScreen: React.FC = () => {
           setSearchText={setSearchTerm}
           includeCalendar={true}
           setIsSearched={setIsSearched}
+          setDateSelectionRange={setDateSelectionRange}
         />
       </View>
       <AppliedSmartFilterView />
@@ -346,10 +344,11 @@ export const SchemesScreen: React.FC = () => {
           </View>
         )}
       </LinearGradientCard>
-      <SchemesDetailsDrawer
+      <SchemeDetailsDrawer
         open={open}
         onClose={onCloseDrawer}
         schemeId={selectedId}
+        enableIcon={true}
       />
     </LinearGradient>
   );

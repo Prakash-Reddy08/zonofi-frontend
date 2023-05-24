@@ -9,7 +9,7 @@ export interface TabNavigatorProps {
   separator?: JSX.Element;
 }
 
-interface TabBarItem {
+export interface TabBarItem {
   tabOption: (focus: boolean) => JSX.Element;
   tabView: JSX.Element;
 }

@@ -14,6 +14,8 @@ import {
 } from 'react-native-responsive-screen';
 import { SmartFilter } from '@zonofi/seller-utilities';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
+import DateRangeCalendar from '../date-range-calendar/date-range-calendar';
+import moment from 'moment'
 // import { UpdateProps } from '@zonofi/seller-rtk-store';
 import { UpdateProps } from '@zonofi/seller-rtk-store';
 /* eslint-disable-next-line */
@@ -81,6 +83,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState(false);
   return (
     <View style={styles.container}>
@@ -144,17 +147,29 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   name={'calendar'}
                   size={16}
                   color={theme.filter.text}
-                // onPress={() => {
-                //   setIsOpen(true);
-                // }}
+                    onPress={() => {
+                    setIsOpen(true);
+                  }}
                 />
-                {/* {isOpen && (
+                {isOpen && (
                   <DateRangeCalendar
                     closeDialog={() => {
-                      setIsOpen(false);
+                      setIsOpen(false)
+                    }}
+                    getRangeDates={(fromDate, toDate) => {
+                      const startDate = new Date(
+                        moment(fromDate, 'YYYY-MM-DD')
+                          .subtract(30, 'days')
+                          .format('YYYY-MM-DD')
+                      );
+                      const endDate = new Date(
+                        moment(toDate, 'YYYY-MM-DD').format('YYYY-MM-DD')
+                      );
+                      setDateSelectionRange &&
+                        setDateSelectionRange({ startDate, endDate });
                     }}
                   />
-                )} */}
+                )}
               </View>
             )}
             {includePagination && (
@@ -228,7 +243,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    width: wp(100),
+    width: '100%',
     marginHorizontal: wp(1),
     marginTop: hp(0.8),
   },
