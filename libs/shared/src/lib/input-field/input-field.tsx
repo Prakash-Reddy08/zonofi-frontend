@@ -25,12 +25,13 @@ export interface InputFieldProps {
   mask?: TextInputMaskOptionProp;
   maskType?: string;
   editable?: boolean;
+  autofocus?: boolean;
 }
 
 export const InputField: React.FC<InputFieldProps> = ({
   label,
   initialValue = '',
-  prefix,
+  prefix = '',
   maxLength,
   keyboardType,
   pasteDisabled = false,
@@ -41,9 +42,10 @@ export const InputField: React.FC<InputFieldProps> = ({
   onValidate,
   disabled = false,
   editable = true,
+  autofocus,
 }) => {
   const [text, setText] = useState(initialValue);
-  const [focus, setFocus] = useState(false);
+  const [focus, setFocus] = useState(!_.isEmpty(prefix));
   const { checkValue } = useInput();
   const [errors, setErrors] = useState('');
   const validate = (isValid: boolean, text: string) => {
@@ -108,7 +110,7 @@ export const InputField: React.FC<InputFieldProps> = ({
           },
         }}
         left={
-          !_.isUndefined(prefix) && (
+          !_.isEmpty(prefix) && (
             <TextInput.Affix text={prefix} textStyle={styles.text} />
           )
         }
@@ -139,6 +141,7 @@ export const InputField: React.FC<InputFieldProps> = ({
         maxLength={maxLength}
         keyboardType={keyboardType}
         editable={editable}
+        autoFocus={autofocus}
       />
       <View style={styles.errorsContainer}>
         {errors.length > 0 && <Text style={styles.errors}>{errors}</Text>}
