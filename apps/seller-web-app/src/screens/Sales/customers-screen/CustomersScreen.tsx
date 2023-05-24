@@ -8,7 +8,7 @@ import Icon from 'react-native-easy-icon';
 import {
   AppliedSmartFilterView,
   SmartFilter,
-} from 'libs/seller/components/src/lib/SmartFilter';
+} from '@zonofi/seller-utilities';
 import {
   CustomerData,
   getAppliedFilters,
@@ -25,7 +25,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { CustomSearchBar } from '@zonofi/commerce-design-system';
-interface CustomersScreenProps {}
+interface CustomersScreenProps { }
 
 const Customers: React.FC<CustomersScreenProps> = () => {
   const currentTheme = useContext(ThemeContext);
@@ -305,10 +305,10 @@ const Customers: React.FC<CustomersScreenProps> = () => {
             }}
           >
             {customerList?.length > 0 ? (
-               <CustomersData customersList={customerList} buildData={buildData} />
+              <CustomersData customersList={customerList} buildData={buildData} />
             ) : (
               <>
-              {response?.isSuccess && <EmptyCustomerView />}
+                {response?.isSuccess && <EmptyCustomerView />}
               </>
             )}
           </View>

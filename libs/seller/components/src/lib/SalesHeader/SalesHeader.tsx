@@ -14,7 +14,8 @@ import { useNavigation, useRoute, useLinkTo } from '@react-navigation/native';
 import { SVGS } from '../Assets';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import SmartFilter from '../SmartFilter/SmartFilter';
+import { SmartFilter } from '@zonofi/seller-utilities';
+
 import LinearGradient from 'react-native-linear-gradient';
 import { SalesInvoiceDateFilter } from '@zonofi/seller-components';
 import Popup from 'reactjs-popup';
@@ -212,12 +213,12 @@ const SalesHeader = ({ disable = false }) => {
               )}
               {disable ? (
                 <View style={[styles.tabView, { width: '50rem' }]}>
-                  {tab('Customers', customers, () => {}, disable)}
-                  {tab('Ledgers', ledger, () => {}, disable)}
-                  {tab('Orders', ordersApp, () => {}, disable)}
-                  {tab('Invoices', invoices, () => {}, disable)}
-                  {tab('Products', products, () => {}, disable)}
-                  {tab('Schemes', schemesApp, () => {}, disable)}
+                  {tab('Customers', customers, () => { }, disable)}
+                  {tab('Ledgers', ledger, () => { }, disable)}
+                  {tab('Orders', ordersApp, () => { }, disable)}
+                  {tab('Invoices', invoices, () => { }, disable)}
+                  {tab('Products', products, () => { }, disable)}
+                  {tab('Schemes', schemesApp, () => { }, disable)}
                 </View>
               ) : (
                 <View style={styles.tabView}>

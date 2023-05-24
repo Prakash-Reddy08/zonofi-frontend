@@ -34,7 +34,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import _, { min } from 'lodash';
-import { AppliedSmartFilterView } from '@zonofi/seller-components';
+import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 const Filters = [
   { name: 'Buy X Get Y Free', value: [SchemeTypes.BUYXGETY] },
   { name: 'Product Discount', value: [SchemeTypes.PRODUCTDISCOUNT] },
@@ -195,15 +195,15 @@ export const SchemesScreen: React.FC = () => {
             return scheme.promotionType === 'products_percentage_discount' ||
               scheme.promotionType === 'product_discount'
               ? {
-                  productVariantId: Number(
-                    JSON.parse(scheme.productVariantIds)[0]
-                  ),
-                  quantity: scheme.minimumQty ?? 1,
-                }
+                productVariantId: Number(
+                  JSON.parse(scheme.productVariantIds)[0]
+                ),
+                quantity: scheme.minimumQty ?? 1,
+              }
               : {
-                  productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]),
-                  quantity: scheme.qtyXFrom ?? 1,
-                };
+                productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]),
+                quantity: scheme.qtyXFrom ?? 1,
+              };
           }),
         },
       });

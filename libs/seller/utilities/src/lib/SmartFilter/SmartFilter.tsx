@@ -12,7 +12,6 @@ import {
 import Popup from 'reactjs-popup';
 import { SmartFilterAccordion } from './Accordion';
 import { colors } from './colors';
-import { FilterIcon } from '../Icons';
 import { SmartFilterGradiantButton } from './GradiantButton';
 import { SmartFilterSearchBar } from './SearchBar';
 import _ from 'lodash';
@@ -54,15 +53,15 @@ interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
   stringInputItemOptions?: StringInputItemOptions[];
   booleanInputItemOptions?: BooleanInputItemOptions[];
-  arithmaticInputItemOptions?: ArithmeticOperatorInputOptions[];
+  arithmeticInputItemOptions?: ArithmeticOperatorInputOptions[];
   salesPage?: boolean;
 }
 
-const SmartFilter: React.FC<SmartFilterProps> = ({
+export const SmartFilter: React.FC<SmartFilterProps> = ({
   listInputItemOptions,
   booleanInputItemOptions,
   stringInputItemOptions,
-  arithmaticInputItemOptions,
+  arithmeticInputItemOptions,
   salesPage = false,
 }) => {
   const [showFilter, setShowFilter] = useState(true);
@@ -84,7 +83,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
       ...(listInputItemOptions ?? []),
       ...(stringInputItemOptions ?? []),
       ...(booleanInputItemOptions ?? []),
-      ...(arithmaticInputItemOptions ?? []),
+      ...(arithmeticInputItemOptions ?? []),
     ]);
     listInputItemOptions &&
       listInputItemOptions?.forEach((x) => {
@@ -227,8 +226,8 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
           })
         );
       });
-    arithmaticInputItemOptions &&
-      arithmaticInputItemOptions?.forEach((x) => {
+    arithmeticInputItemOptions &&
+      arithmeticInputItemOptions?.forEach((x) => {
         dispatch(
           addOperationInputItem({
             key: x,
@@ -492,7 +491,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
           ]}
         >
           <View style={{ paddingRight: 6 }}>
-            <FilterIcon />
+            {/* <FilterIcon /> */}
           </View>
           <Text
             style={{
@@ -598,4 +597,3 @@ const styles = StyleSheet.create({
   },
 });
 
-export default SmartFilter;

@@ -38,7 +38,8 @@ import {
   ListInputItemOptions,
   ArithmeticOperatorInputOptions,
 } from '@zonofi/seller-rtk-store';
-import { AppliedSmartFilterView } from '../../SmartFilter';
+import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
+
 
 const ReceivingPaymentsScreen: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -211,32 +212,32 @@ const ReceivingPaymentsScreen: React.FC = () => {
         .map((x) => x.id);
     const receivedAmount =
       appliedFilters?.arithmeticOperatorInputItem &&
-      appliedFilters?.arithmeticOperatorInputItem[
-        ArithmeticOperatorInputOptions.receivedAmount
-      ]?.value === 0 &&
-      appliedFilters?.arithmeticOperatorInputItem[
-        ArithmeticOperatorInputOptions.receivedAmount
-      ]?.operator === 'lt'
+        appliedFilters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.receivedAmount
+        ]?.value === 0 &&
+        appliedFilters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.receivedAmount
+        ]?.operator === 'lt'
         ? ''
         : appliedFilters?.arithmeticOperatorInputItem
-        ? appliedFilters?.arithmeticOperatorInputItem[
+          ? appliedFilters?.arithmeticOperatorInputItem[
             ArithmeticOperatorInputOptions.receivedAmount
           ]?.value.toString()
-        : '';
+          : '';
     const receivedAmountOperation =
       appliedFilters?.arithmeticOperatorInputItem &&
-      appliedFilters?.arithmeticOperatorInputItem[
-        ArithmeticOperatorInputOptions.receivedAmount
-      ]?.value === 0 &&
-      appliedFilters?.arithmeticOperatorInputItem[
-        ArithmeticOperatorInputOptions.receivedAmount
-      ]?.operator === 'lt'
+        appliedFilters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.receivedAmount
+        ]?.value === 0 &&
+        appliedFilters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.receivedAmount
+        ]?.operator === 'lt'
         ? ''
         : appliedFilters?.arithmeticOperatorInputItem
-        ? appliedFilters?.arithmeticOperatorInputItem[
+          ? appliedFilters?.arithmeticOperatorInputItem[
             ArithmeticOperatorInputOptions.receivedAmount
           ]?.operator
-        : '';
+          : '';
     setPageNo(1);
     setTeamMemberIds(teamMemberIds);
     setReceivedAmount(receivedAmount);

@@ -12,7 +12,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { SmartFilter } from '@zonofi/seller-components';
+import { SmartFilter } from '@zonofi/seller-utilities';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
 // import { UpdateProps } from '@zonofi/seller-rtk-store';
 import { UpdateProps } from '@zonofi/seller-rtk-store';

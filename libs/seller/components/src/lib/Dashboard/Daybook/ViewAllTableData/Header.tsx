@@ -14,7 +14,8 @@ import {
   ListInputItemOptions,
   StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
-import { SmartFilter } from '../../../SmartFilter';
+import { SmartFilter } from '@zonofi/seller-utilities';
+
 
 const Header = ({
   title,
@@ -33,7 +34,7 @@ const Header = ({
 }) => {
   const route = useRoute();
   const navigation = useNavigation()
-  
+
   const goBack = () => {
 
     //@ts-ignore
@@ -105,7 +106,7 @@ const Header = ({
                   ListInputItemOptions.routes,
                 ]}
                 stringInputItemOptions={[StringInputItemOptions.customerCode]}
-                arithmaticInputItemOptions={[
+                arithmeticInputItemOptions={[
                   ArithmeticOperatorInputOptions.pendingPayment,
                 ]}
               />

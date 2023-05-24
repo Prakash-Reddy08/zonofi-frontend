@@ -17,7 +17,8 @@ import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
 import PrincipalDropDown from './PrincipalDropdown';
 import CustomersDropDown from './CustomersDropDown';
-import SmartFilter from '../SmartFilter/SmartFilter';
+import { SmartFilter } from '@zonofi/seller-utilities';
+
 import LinearGradient from 'react-native-linear-gradient';
 import {
   dispatch,

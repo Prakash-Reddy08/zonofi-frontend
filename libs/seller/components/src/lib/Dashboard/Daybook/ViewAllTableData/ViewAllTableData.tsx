@@ -34,7 +34,8 @@ import _ from 'lodash';
 import Card from '../../../DayBook/ViewAll/Card';
 import { SendTemplateModal } from '../../../ZonoMoneyCustomers/Reminders';
 import { downloadText } from '@zonofi/shared';
-import { AppliedSmartFilterView } from '../../../SmartFilter';
+import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
+
 
 interface SelectState {
   value: string;
@@ -87,8 +88,8 @@ const ViewAllTableData = () => {
     route.name === 'collection'
       ? CollectionColumns()
       : route.name === 'due'
-      ? DueColumns(setSort, sortBy)
-      : DepositedColumns();
+        ? DueColumns(setSort, sortBy)
+        : DepositedColumns();
   const [title, setTitle] = useState('');
   const [data, setData] = useState([]);
   const [summary, setSummary] = useState({
@@ -136,8 +137,8 @@ const ViewAllTableData = () => {
     route.name === 'collection'
       ? getPaymentsData()
       : route.name === 'due'
-      ? getInvoicesData()
-      : getChequeDepositedData();
+        ? getInvoicesData()
+        : getChequeDepositedData();
   }, [route, date, pageNo, sortBy]);
 
   const getPaymentsData = async () => {
@@ -372,15 +373,15 @@ const ViewAllTableData = () => {
     SetSelectAllCheckBoxState(
       newTableData.length > 0
         ? newTableData
-            .map((x) => {
-              const filteredValue = selectState.find((y) => y.value === x.id);
-              if (filteredValue && filteredValue.selected) {
-                return true;
-              } else {
-                return false;
-              }
-            })
-            .every((x) => x)
+          .map((x) => {
+            const filteredValue = selectState.find((y) => y.value === x.id);
+            if (filteredValue && filteredValue.selected) {
+              return true;
+            } else {
+              return false;
+            }
+          })
+          .every((x) => x)
         : false
     );
     setData(newTableData);
@@ -400,9 +401,9 @@ const ViewAllTableData = () => {
       )} 00:00:00`,
       customerCode:
         filters?.stringInputItem &&
-        !_.isEmpty(
-          filters?.stringInputItem[StringInputItemOptions.customerCode]
-        )
+          !_.isEmpty(
+            filters?.stringInputItem[StringInputItemOptions.customerCode]
+          )
           ? [filters?.stringInputItem[StringInputItemOptions.customerCode]]
           : [],
       customerIds:
@@ -417,32 +418,32 @@ const ViewAllTableData = () => {
           .map((x) => x.id),
       pendingAmount:
         filters?.arithmeticOperatorInputItem &&
-        filters?.arithmeticOperatorInputItem[
-          ArithmeticOperatorInputOptions.pendingPayment
-        ].value === 0 &&
-        filters?.arithmeticOperatorInputItem[
-          ArithmeticOperatorInputOptions.pendingPayment
-        ].operator === 'lt'
+          filters?.arithmeticOperatorInputItem[
+            ArithmeticOperatorInputOptions.pendingPayment
+          ].value === 0 &&
+          filters?.arithmeticOperatorInputItem[
+            ArithmeticOperatorInputOptions.pendingPayment
+          ].operator === 'lt'
           ? ''
           : filters?.arithmeticOperatorInputItem
-          ? filters?.arithmeticOperatorInputItem[
+            ? filters?.arithmeticOperatorInputItem[
               ArithmeticOperatorInputOptions.pendingPayment
             ].value.toString()
-          : '',
+            : '',
       pendingAmountOperation:
         filters?.arithmeticOperatorInputItem &&
-        filters?.arithmeticOperatorInputItem[
-          ArithmeticOperatorInputOptions.pendingPayment
-        ].value === 0 &&
-        filters?.arithmeticOperatorInputItem[
-          ArithmeticOperatorInputOptions.pendingPayment
-        ].operator === 'lt'
+          filters?.arithmeticOperatorInputItem[
+            ArithmeticOperatorInputOptions.pendingPayment
+          ].value === 0 &&
+          filters?.arithmeticOperatorInputItem[
+            ArithmeticOperatorInputOptions.pendingPayment
+          ].operator === 'lt'
           ? ''
           : filters?.arithmeticOperatorInputItem
-          ? filters?.arithmeticOperatorInputItem[
+            ? filters?.arithmeticOperatorInputItem[
               ArithmeticOperatorInputOptions.pendingPayment
             ].operator
-          : '',
+            : '',
     };
     await smartFilter(payload);
   };
@@ -506,20 +507,20 @@ const ViewAllTableData = () => {
     const payloadObj =
       route.name === 'collection'
         ? {
-            sellerWorkspaceId: workspaceId,
-            startDate: fromDate,
-            endDate: toDate,
-            format: type,
-          }
+          sellerWorkspaceId: workspaceId,
+          startDate: fromDate,
+          endDate: toDate,
+          format: type,
+        }
         : {
-            sellerWorkspaceId: workspaceId,
-            startDate: fromDate,
-            endDate: toDate,
-            format: type,
-            paymentMode: 'CHQ',
-            onlyCheques: true,
-            reportType: 'CHEQUE_REPORT',
-          };
+          sellerWorkspaceId: workspaceId,
+          startDate: fromDate,
+          endDate: toDate,
+          format: type,
+          paymentMode: 'CHQ',
+          onlyCheques: true,
+          reportType: 'CHEQUE_REPORT',
+        };
     downloadCollection(payloadObj);
   };
 
@@ -565,8 +566,7 @@ const ViewAllTableData = () => {
     ) {
       downloadText(
         outstandingDownloadResponse?.data,
-        `outstanding_summary.${
-          outstandingDownloadType === 'CSV' ? 'csv' : 'pdf'
+        `outstanding_summary.${outstandingDownloadType === 'CSV' ? 'csv' : 'pdf'
         }`
       );
       setIsDownload(true);

@@ -52,13 +52,14 @@ import {
   ArithmeticOperatorInputOptions,
 } from '@zonofi/seller-rtk-store';
 import { downloadText, ThemeContext } from '@zonofi/shared';
-import { AppliedSmartFilterView } from '../SmartFilter';
+import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
+
 
 interface SelectState {
   value: string;
   selected: boolean;
 }
-interface InvoiceScreenProps {}
+interface InvoiceScreenProps { }
 
 const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -383,15 +384,15 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
       _.isEmpty(newTableData)
         ? false
         : newTableData
-            .map((x) => {
-              const filteredValue = selectState.find((y) => y.value === x.id);
-              if (filteredValue && filteredValue.selected) {
-                return true;
-              } else {
-                return false;
-              }
-            })
-            .every((x) => x)
+          .map((x) => {
+            const filteredValue = selectState.find((y) => y.value === x.id);
+            if (filteredValue && filteredValue.selected) {
+              return true;
+            } else {
+              return false;
+            }
+          })
+          .every((x) => x)
     );
     setData(newTableData);
   }, [selectState]);
@@ -507,32 +508,32 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
         .map((x) => x.id);
     const pendingAmount =
       filters?.arithmeticOperatorInputItem &&
-      filters?.arithmeticOperatorInputItem[
-        ArithmeticOperatorInputOptions.pendingPayment
-      ]?.value === 0 &&
-      filters?.arithmeticOperatorInputItem[
-        ArithmeticOperatorInputOptions.pendingPayment
-      ]?.operator === 'lt'
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.pendingPayment
+        ]?.value === 0 &&
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.pendingPayment
+        ]?.operator === 'lt'
         ? ''
         : filters?.arithmeticOperatorInputItem
-        ? filters?.arithmeticOperatorInputItem[
+          ? filters?.arithmeticOperatorInputItem[
             ArithmeticOperatorInputOptions.pendingPayment
           ]?.value.toString()
-        : '';
+          : '';
     const pendingAmountOperation =
       filters?.arithmeticOperatorInputItem &&
-      filters?.arithmeticOperatorInputItem[
-        ArithmeticOperatorInputOptions.pendingPayment
-      ]?.value === 0 &&
-      filters?.arithmeticOperatorInputItem[
-        ArithmeticOperatorInputOptions.pendingPayment
-      ]?.operator === 'lt'
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.pendingPayment
+        ]?.value === 0 &&
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.pendingPayment
+        ]?.operator === 'lt'
         ? ''
         : filters?.arithmeticOperatorInputItem
-        ? filters?.arithmeticOperatorInputItem[
+          ? filters?.arithmeticOperatorInputItem[
             ArithmeticOperatorInputOptions.pendingPayment
           ]?.operator
-        : '';
+          : '';
     setPageNo(1);
     setCustomerCode(customerCode);
     setCustomerIds(customerIds);

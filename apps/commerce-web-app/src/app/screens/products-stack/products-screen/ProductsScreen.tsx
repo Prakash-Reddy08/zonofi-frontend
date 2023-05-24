@@ -33,7 +33,7 @@ import {
 import { CustomHeader, Header } from '@zonofi/commerce-design-system';
 import { View, Text, StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { AppliedSmartFilterView, SmartFilter } from '@zonofi/seller-components';
+import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
