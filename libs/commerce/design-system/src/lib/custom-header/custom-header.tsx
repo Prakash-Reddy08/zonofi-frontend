@@ -24,6 +24,7 @@ import {
   updateSearchActive,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+
 import { SVGS } from '../assets';
 import _ from 'lodash';
 /* eslint-disable-next-line */
