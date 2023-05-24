@@ -689,5 +689,6 @@
   "TO_CONTINUE": "to continue to X Environment",
   "FOUR_DIGIT_CODE_SENT": "A 4 digit code will be sent",
   "MOBILE_OR_EMAIL": "Mobile Number / Email Id",
-  "PHARMCONNECT": "Pharmconnect 2.0"
+  "PHARMCONNECT": "Pharmconnect 2.0",
+  "POWERED_BY": "Powered by"
 }
