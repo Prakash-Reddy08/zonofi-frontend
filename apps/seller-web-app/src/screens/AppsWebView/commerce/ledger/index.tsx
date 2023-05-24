@@ -32,7 +32,7 @@ const CommerceLedger: React.FC = () => {
             <View
               style={{
                 flex: 1,
-                backgroundColor: '#21222b',
+                // backgroundColor: '#21222b',
               }}
             >
               <Suspense
@@ -43,7 +43,11 @@ const CommerceLedger: React.FC = () => {
                 }
               >
                 <View
-                  style={{ flex: 1, backgroundColor: '#000000', height: 600 }}
+                  style={{
+                    flex: 1,
+                    // backgroundColor: '#000000',
+                    height: 600,
+                  }}
                 >
                   <CommerceWebApp
                     token={token}

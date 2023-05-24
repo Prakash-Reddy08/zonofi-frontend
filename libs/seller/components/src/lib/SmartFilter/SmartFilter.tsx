@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useContext } from 'react';
 import Icon from 'react-native-easy-icon';
 import {
   FlatList,
@@ -43,8 +43,12 @@ import {
   addListInputItems,
   useLazyFilterTeamMembersListQuery,
   getPrincipalWorkspaceDetails,
+  clearAppliedFilter,
+  useLazyFilterAllStatesQuery,
+  useLazyFilterCollectionListQuery,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
+import { ThemeContext } from '@zonofi/shared';
 
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -69,6 +73,10 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
   const [hierarchyRoutesList] = useLazyFilterHierarchyListQuery();
   const [productsList] = useLazyFilterProductsListQuery();
   const [teamMemberList] = useLazyFilterTeamMembersListQuery();
+  const [statesList] = useLazyFilterAllStatesQuery();
+  const [collectionList] = useLazyFilterCollectionListQuery();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [requiredKeys, setRequiredKeys] = useState<string[]>([]);
 
   useEffect(() => {
@@ -85,6 +93,9 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
             workspaceId && customersList(workspaceId);
             break;
           case ListInputItemOptions.routes:
+            workspaceId && hierarchyRoutesList(workspaceId);
+            break;
+          case ListInputItemOptions.groups:
             workspaceId && hierarchyRoutesList(workspaceId);
             break;
           case ListInputItemOptions.products:
@@ -112,6 +123,61 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
                   { id: 'P', value: 'Success', selected: false },
                   { id: 'F', value: 'Failed', selected: false },
                   { id: 'N', value: 'Cancelled', selected: false },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.activeStatus:
+            salesPage &&
+              dispatch(
+                addListInputItems({
+                  key: ListInputItemOptions.activeStatus,
+                  inputItems: [
+                    { id: 'ACTIVE', value: 'Active', selected: false },
+                    { id: 'INACTIVE', value: 'Inactive', selected: false },
+                  ],
+                })
+              );
+            break;
+          case ListInputItemOptions.cfaStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.cfaStatus,
+                inputItems: [
+                  { id: 'Unlocked', value: 'Unlocked', selected: false },
+                  { id: 'Locked', value: 'Locked', selected: false },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.states:
+            statesList();
+            break;
+          case ListInputItemOptions.collections:
+            selectedPrincipal &&
+              collectionList({
+                sellerWorkspaceId: selectedPrincipal?.sellerId,
+              });
+            break;
+          case ListInputItemOptions.customerStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.customerStatus,
+                inputItems: [
+                  { id: 'Unlocked', value: 'Unlocked', selected: false },
+                  { id: 'Locked', value: 'Locked', selected: false },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.onboardingStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.onboardingStatus,
+                inputItems: [
+                  { id: 'NotInvited', value: 'Not Invited', selected: false },
+                  { id: 'Invited', value: 'Invited', selected: false },
+                  { id: 'Acepted', value: 'Acepted', selected: false },
                 ],
               })
             );
@@ -193,7 +259,7 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
       )
       ?.map((key) => {
         return {
-          title: key,
+          title: key?.includes('_') ? key.split('_')[1] : key,
           type: key,
           contents: (
             <>
@@ -253,12 +319,13 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
             </>
           ),
           icon: (
-            <Icon
-              type="material-community"
-              name={'account-outline'}
-              size={20}
-              style={{ paddingHorizontal: 5 }}
-            />
+            // <Icon
+            //   type="material-community"
+            //   name={'account-outline'}
+            //   size={20}
+            //   style={{ paddingHorizontal: 5 }}
+            // />
+            <></>
           ),
         };
       });
@@ -272,7 +339,9 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
           title: key,
           type: key,
           contents: (
-            <View style={styles.inputBox}>
+            <View
+              style={[styles.inputBox, { backgroundColor: theme.filter.input }]}
+            >
               <TextInput
                 value={
                   storeFilterInputs.stringInputItem[key]
@@ -292,12 +361,13 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
             </View>
           ),
           icon: (
-            <Icon
-              type="font-awesome5"
-              name={'at'}
-              size={20}
-              style={{ paddingHorizontal: 5 }}
-            />
+            // <Icon
+            //   type="font-awesome5"
+            //   name={'at'}
+            //   size={20}
+            //   style={{ paddingHorizontal: 5 }}
+            // />
+            <></>
           ),
         };
       });
@@ -334,7 +404,12 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
                 <Picker.Item label="equal to" value={'eq'} />
                 <Picker.Item label="greater than" value={'gt'} />
               </Picker>
-              <View style={styles.inputBox}>
+              <View
+                style={[
+                  styles.inputBox,
+                  { backgroundColor: theme.filter.input },
+                ]}
+              >
                 <Text style={styles.lightText}>{`₹ `}</Text>
                 <TextInput
                   value={
@@ -370,11 +445,11 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
   };
 
   const accordionList = () => {
-    const listArray = getListInputItem();
     const stringArray = getStringInputItem();
+    const listArray = getListInputItem();
     const operationArray = getArithmaticInputItem();
-    return [...listArray, ...stringArray, ...operationArray].length > 0
-      ? [...listArray, ...stringArray, ...operationArray]
+    return [...stringArray, ...listArray, ...operationArray].length > 0
+      ? [...stringArray, ...listArray, ...operationArray]
       : [];
   };
 
@@ -384,25 +459,55 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
     <Popup
       ref={ref}
       trigger={
-        <View style={styles.filterButton}>
+        <View
+          style={[
+            styles.filterButton,
+            { backgroundColor: theme.filter.header },
+          ]}
+        >
           <View style={{ paddingRight: 6 }}>
             <FilterIcon />
           </View>
-          <Text style={styles.lightText}>Filter</Text>
+          <Text
+            style={{
+              color: theme.filter.text,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 16,
+            }}
+          >
+            Filter
+          </Text>
         </View>
       }
       on={['click']}
       position={'bottom right'}
       closeOnDocumentClick
-      arrowStyle={{ color: '#34353e' }}
+      arrowStyle={{ color: theme.filter.foreground }}
     >
-      <View style={styles.container}>
+      <View
+        style={[styles.container, { backgroundColor: theme.filter.foreground }]}
+      >
         {!_.isEmpty(storeFilterInputs?.booleanInputItem) &&
           getBooleanInputItem()}
-        <Text style={styles.semiBoldText}>FILTERS</Text>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          <Text style={[styles.semiBoldText, { color: theme.text.primary }]}>
+            FILTERS
+          </Text>
+          <TouchableOpacity onPress={() => dispatch(clearAppliedFilter())}>
+            <Text
+              style={{
+                fontSize: 10,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+                color: theme.filter.tick,
+              }}
+            >
+              Clear
+            </Text>
+          </TouchableOpacity>
+        </View>
         <SmartFilterAccordion list={accordionList()} />
         <SmartFilterGradiantButton
-          colors={[colors.pictonBlue, colors.starCommandBlue]}
+          colors={Object.values(theme.gradientFilter)}
           text={'Apply Filter'}
           onPress={() => {
             dispatch(updateAppliedFilters());
@@ -416,7 +521,6 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
 
 const styles = StyleSheet.create({
   filterButton: {
-    backgroundColor: colors.onyx,
     borderRadius: 6,
     paddingVertical: 10,
     paddingHorizontal: 20,
@@ -429,7 +533,6 @@ const styles = StyleSheet.create({
   lightText: {
     fontSize: 12,
     fontFamily: 'Fira Sans',
-    color: colors.white,
   },
   lightTextGrey: {
     fontSize: 12,
@@ -437,7 +540,6 @@ const styles = StyleSheet.create({
     color: colors.manatee,
   },
   container: {
-    backgroundColor: colors.onyx,
     borderRadius: 6,
     paddingHorizontal: 10,
     paddingVertical: 15,
@@ -446,7 +548,7 @@ const styles = StyleSheet.create({
   semiBoldText: {
     fontSize: 10,
     fontFamily: 'Fira Sans',
-    color: colors.manatee,
+    // color: colors.manatee,
     fontWeight: '600',
     letterSpacing: 1,
     paddingTop: 10,
@@ -461,7 +563,8 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
   inputBox: {
-    backgroundColor: '#373941',
+    // backgroundColor: '#373941',
+    borderColor: '#ECF2F7',
     borderRadius: 4,
     padding: 10,
     marginBottom: 10,

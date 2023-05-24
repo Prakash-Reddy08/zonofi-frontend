@@ -2,6 +2,9 @@ export interface DivisionResponse {
   divisions: Division[];
   status: string;
   statusCode: number;
+  startRecord?: number;
+  endRecord?: number;
+  totalRecords?: number;
 }
 
 export interface Division {
@@ -12,6 +15,20 @@ export interface Division {
   isDefault: boolean;
   createdDate: string | null;
   updatedDate: string | null;
+  headDivisionId: any;
+  stateId: any;
+  numberOfCustomer: number;
+  state?: DivisionState;
+}
+
+export interface DivisionState {
+  id: string;
+  name: string;
+  stateCode: null | string;
+  isoCode: null | string;
+  gstStatecode: string;
+  createdDate?: string | null;
+  updatedDate?: string;
 }
 
 export interface CreateDivision {

@@ -1,5 +1,5 @@
-import { colors, fontConfig } from '@zonofi/shared';
-import React from 'react';
+import { colors, fontConfig, ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
 import { Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
@@ -7,7 +7,7 @@ import { Divider } from 'react-native-paper';
 /* eslint-disable-next-line */
 export interface DrawerHeaderProps {
   header: string;
-  subHeader: string;
+  subHeader?: string;
   onClose: () => void;
   createProduct?: boolean;
 }
@@ -18,10 +18,13 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
   onClose,
   createProduct,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   return (
     <View
       style={{
-        backgroundColor: colors.gunMetal.teritiary,
+        backgroundColor: theme.drawer.header,
         paddingHorizontal: 20,
         paddingVertical: createProduct ? '4%' : '2%',
       }}
@@ -35,9 +38,9 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
       >
         <Text
           style={{
-            ...fontConfig.default.regular,
+            fontFamily: theme.fontConfig.regular.fontFamily,
             fontSize: 22,
-            color: colors.white.color,
+            color: theme.text.primary,
           }}
         >
           {header}
@@ -50,7 +53,7 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
           onPress={onClose}
         />
       </View>
-      {!createProduct && (
+      {/* {!createProduct && (
         <>
           <Divider
             style={{
@@ -61,15 +64,15 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
           />
           <Text
             style={{
-              ...fontConfig.default.regular,
+              fontFamily: theme.fontConfig.regular.fontFamily,
               fontSize: 20,
-              color: colors.white.color,
+              color: theme.text.primary,
             }}
           >
             {subHeader}
           </Text>
         </>
-      )}
+      )} */}
     </View>
   );
 };

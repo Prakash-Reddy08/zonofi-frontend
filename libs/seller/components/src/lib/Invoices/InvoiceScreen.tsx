@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Text, Modal, TouchableOpacity, View, Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Colors } from './colors';
@@ -51,7 +51,7 @@ import {
   getAppliedFilters,
   ArithmeticOperatorInputOptions,
 } from '@zonofi/seller-rtk-store';
-import { downloadText } from '@zonofi/shared';
+import { downloadText, ThemeContext } from '@zonofi/shared';
 import { AppliedSmartFilterView } from '../SmartFilter';
 
 interface SelectState {
@@ -89,6 +89,8 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
     loading: false,
     error: '',
   });
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [openDateRangePickerModal, setOpenDateRangePickerModal] =
     useState(false);
   const [openCalendarSearch, setOpenCalendarSearch] = useState(false);
@@ -743,13 +745,16 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
 
   return (
     <LinearGradient
-      colors={[Colors.zonoPrimaryDark, Colors.zonoBlack]}
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
       style={{
-        width: '100%',
+        width: '99%',
         overflow: 'hidden',
         height: '100%',
+        borderRadius: 10,
+        marginTop: 20,
+        marginHorizontal: 10,
       }}
     >
       <View style={styles.invoiceHeader}>
@@ -1033,6 +1038,10 @@ const styles = EStyleSheet.create({
     padding: 20,
     flexDirection: 'row',
     justifyContent: 'space-between',
+    marginTop: 20,
+    marginHorizontal: 10,
+    borderRadius: 20,
+    backgroundColor: 'blue',
   },
   invoiceTable: {
     backgroundColor: Colors.zonoBlackishShade,

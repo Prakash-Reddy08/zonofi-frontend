@@ -14,7 +14,7 @@ import { useRoute } from '@react-navigation/native';
 import {
   UploadSalesFloatingNav,
   AlertMessage,
-  AppliedSmartFilterView,
+  // AppliedSmartFilterView,
 } from '@zonofi/seller-components';
 
 const CommerceProducts: React.FC = () => {
@@ -68,8 +68,8 @@ const CommerceProducts: React.FC = () => {
   }, [uploadResponse]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#21222B' }}>
-      <AppliedSmartFilterView />
+    <View style={{ flex: 1 }}>
+      {/* <AppliedSmartFilterView /> */}
       <Suspense
         fallback={
           <View style={{ height: '100vh' }}>
@@ -92,14 +92,14 @@ const CommerceProducts: React.FC = () => {
                 : linkedWorkspace?.principalWorkspaceId
             }
           />
-          {
+          {/* {
             //@ts-ignore
             route?.params?.salesPage && (
               <UploadSalesFloatingNav
                 handleProductsUpload={handleProductsUpload}
               />
             )
-          }
+          } */}
         </View>
       </Suspense>
     </View>

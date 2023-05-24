@@ -1,0 +1,404 @@
+import React, { createContext, ReactNode } from 'react';
+import { colors } from '../colors/colors';
+import { AppTheme, Theme } from '../types';
+
+const appTheme: AppTheme = {
+  dark: {
+    primary: colors.black.color,
+    secondary: colors.darkGunmetal.primaryColor,
+    linearGradient: {
+      primary: colors.darkGunmetal.color,
+      secondary: colors.black.color,
+    },
+    text: {
+      primary: colors.white.color,
+      secondary: colors.white.color,
+    },
+    dropDown: {
+      background: colors.gunMetal.teritiary,
+      primary: colors.arsenic.color,
+    },
+    principalCard: {
+      background: colors.eerieBlack.color,
+      default: colors.crayolaGreen.color,
+      heading: colors.metallicSilver.color,
+      success: colors.crayolaGreen.color,
+      danger: colors.venetianRed.color,
+      divider: colors.metallicSilver.color,
+    },
+    sideBar: {
+      background: colors.QueenBlue.color,
+      foreground: colors.black.color,
+    },
+    feed: {
+      background: colors.darkGunmetal.color,
+      itemBackground: colors.gunMetal.teritiary,
+      heading: colors.manatee.color,
+      highlight: colors.maximumBlue.color,
+      icon: colors.manatee.color,
+      iconBackground: colors.arsenic.secondary,
+    },
+    graphs: {
+      header: colors.gunMetal.teritiary,
+      background: colors.eerieBlack.color,
+      stroke: colors.winterGreenDream.primary,
+      border: colors.gunMetal.teritiary,
+      legend: colors.darkGunmetal.quaternary,
+      footer: colors.charlestonGreen.quarternary,
+    },
+    highlight: {
+      primary: colors.charlestonGreen.secondary,
+      secondary: colors.onyx.color,
+      teritiary: colors.white.color,
+      divider: {
+        primary: colors.onyx.primary,
+      },
+      underline: colors.mariGold.primary,
+      text: colors.white.color,
+    },
+    datepicker: {
+      text: colors.manatee.color,
+      background: colors.onyx.color,
+    },
+    principalHeader: {
+      background: colors.gunMetal.teritiary,
+      header: colors.gunMetal.teritiary,
+      foreground: colors.eerieBlack.color,
+      border: colors.charlestonGreen.quarternary,
+    },
+    table: {
+      firstRow: colors.darkJungleGreen.color,
+      secondRow: colors.darkGunmetal.color,
+      linearGradient: {
+        primary: colors.darkGunmetal.color,
+        secondary: colors.black.color,
+      },
+      card: colors.darkGunmetal.color,
+      tag: colors.gunMetal.secondary,
+      highlight: colors.charlestonGreen.secondary,
+      foreground: {
+        primary: colors.darkGunmetal.color,
+        secondary: colors.gunMetal.teritiary,
+      },
+      underline: colors.white.color,
+    },
+    header: {
+      primary: colors.gunMetal.teritiary,
+    },
+    status: {
+      success: colors.munsellGreen.primary,
+      danger: colors.venetianRed.color,
+      default: colors.white.color,
+      neutral: colors.persianOrange.color,
+      accent: colors.crayolaGreen.color,
+    },
+    drawer: {
+      background: colors.darkGunmetal.color,
+      header: colors.darkGunmetal.color,
+      border: colors.gainsBoro.primary,
+      foreground: colors.gunMetal.teritiary,
+      expandedId: {
+        primary: colors.white.color,
+        secondary: colors.eerieBlack.color,
+      },
+      tab: colors.charlestonGreen.secondary,
+    },
+    tag: colors.charlestonGreen.tertiary,
+    calendar: {
+      border: colors.onyx.color,
+      background: colors.darkGunmetal.color,
+    },
+    filter: {
+      background: colors.onyx.color,
+      text: colors.white.color,
+      foreground: colors.onyx.color,
+      highlight: colors.mayaBlue.color,
+      input: colors.onyx.secondary,
+      border: colors.manatee.color,
+      header: colors.onyx.color,
+      divider: colors.manatee.color,
+      tick: colors.jade.secondary,
+    },
+    principalSelection: {
+      border: colors.charlestonGreen.tertiary,
+      background: colors.eerieBlack.color,
+      divider: colors.charlestonGreen.color,
+      footer: colors.darkGunmetal.color,
+      header: colors.gunMetal.teritiary,
+      foreground: colors.gunMetal.color,
+      tag: colors.mediumAquamarine.opacity10,
+      text: colors.munsellGreen.color,
+    },
+    gradientButton: colors.blueLinearGradient,
+    gradientFilter: colors.blueGreenLinearGradient,
+    button: {
+      primary: colors.onyx.color,
+    },
+    opacity: {
+      primary: colors.zonoWhite.opacity80,
+    },
+    enableEdit: true,
+    fontConfig: {
+      bold: {
+        fontFamily: 'FiraSans-Bold',
+        fontWeight: '900' as const,
+      },
+      semiBold: {
+        fontFamily: 'FiraSans-SemiBold',
+        fontWeight: '600' as const,
+      },
+      regular: {
+        fontFamily: 'Fira Sans',
+        fontWeight: '500' as const,
+      },
+      medium: {
+        fontFamily: 'FiraSans-Medium',
+        fontWeight: '400' as const,
+      },
+      light: {
+        fontFamily: 'FiraSans-Light',
+        fontWeight: '300' as const,
+      },
+      italic: {
+        fontFamily: 'FiraSans-Italic',
+        fontWeight: '400' as const,
+      },
+      boldItalic: {
+        fontFamily: 'FiraSans-BoldItalic',
+        fontWeight: '900' as const,
+      },
+      semiBoldItalic: {
+        fontFamily: 'FiraSans-SemiBoldItalic',
+        fontWeight: '600' as const,
+      },
+      condensedRegular: {
+        fontFamily: 'FiraSansCondensed-Regular',
+        fontWeight: '500' as const,
+      },
+      condensedSemiBold: {
+        fontFamily: 'FiraSansCondensed-SemiBold',
+        fontWeight: '600' as const,
+      },
+    },
+  },
+  
+  light: {
+    primary: colors.white.color,
+    secondary: colors.steelBlue.color,
+    linearGradient: {
+      primary: colors.brightGray.color,
+      secondary: colors.brightGray.color,
+    },
+    text: {
+      primary: colors.eerieBlack.teritiary,
+      secondary: colors.indigo.color,
+    },
+    dropDown: {
+      background: colors.white.color,
+      primary: colors.antiFlashWhite.color,
+    },
+    principalCard: {
+      background: colors.ghostWhite.color,
+      default: colors.eerieBlack.teritiary,
+      heading: colors.gray.primary,
+      success: colors.apple.secondary,
+      danger: colors.venetianRed.color,
+      divider: colors.lavender.color,
+    },
+    sideBar: {
+      background: colors.blueGray.color,
+      foreground: colors.brightGray.color,
+    },
+    feed: {
+      background: colors.white.color,
+      itemBackground: colors.ghostWhite.color,
+      heading: colors.gray.primary,
+      highlight: colors.steelBlue.color,
+      icon: colors.gainsBoro.primary,
+      iconBackground: colors.antiFlashWhite.color,
+    },
+    graphs: {
+      header: colors.cultured.primary,
+      background: colors.white.color,
+      border: colors.cultured.primary,
+      stroke: colors.apple.secondary,
+      legend: colors.cultured.primary,
+      footer: colors.aliceBlue.color,
+    },
+    highlight: {
+      primary: colors.brightGray.primary,
+      secondary: colors.brightGray.primary,
+      teritiary: colors.mariGold.primary,
+      divider: {
+        primary: colors.onyx.primary,
+      },
+      underline: colors.mariGold.primary,
+      text: colors.black.color,
+    },
+    datepicker: {
+      background: colors.cultured.primary,
+      text: colors.eerieBlack.teritiary,
+    },
+    principalHeader: {
+      background: colors.white.color,
+      header: colors.white.color,
+      foreground: colors.ghostWhite.color,
+      border: colors.antiFlashWhite.primary,
+    },
+    table: {
+      firstRow: colors.white.color,
+      secondRow: colors.ghostWhite.color,
+      linearGradient: {
+        primary: colors.white.color,
+        secondary: colors.white.color,
+      },
+      card: colors.antiFlashWhite.color,
+      tag: colors.antiFlashWhite.color,
+      highlight: colors.brightGray.primary,
+      foreground: {
+        primary: colors.manatee.opacity10,
+        secondary: colors.manatee.opacity10,
+      },
+      underline: colors.steelBlue.color,
+    },
+    header: {
+      primary: colors.white.color,
+    },
+    status: {
+      success: colors.apple.secondary,
+      danger: colors.venetianRed.color,
+      default: colors.eerieBlack.teritiary,
+      neutral: colors.mariGold.primary,
+      accent: colors.apple.secondary,
+    },
+    drawer: {
+      background: colors.ghostWhite.color,
+      header: colors.antiFlashWhite.color,
+      border: colors.gainsBoro.primary,
+      foreground: colors.white.color,
+      expandedId: {
+        primary: colors.white.color,
+        secondary: colors.antiFlashWhite.color,
+      },
+      tab: colors.white.color,
+    },
+    tag: colors.white.color,
+    calendar: {
+      background: colors.white.color,
+      border: colors.cadetBlue.color,
+    },
+    filter: {
+      background: colors.ghostWhite.color,
+      text: colors.gray.primary,
+      foreground: colors.antiFlashWhite.color,
+      highlight: colors.steelBlue.color,
+      input: colors.white.color,
+      border: colors.gainsBoro.primary,
+      header: colors.white.color,
+      divider: colors.chineseWhite.primary,
+      tick: colors.apple.secondary,
+    },
+    principalSelection: {
+      border: colors.brightGray.secondary,
+      background: colors.ghostWhite.color,
+      divider: colors.antiFlashWhite.color,
+      footer: colors.ghostWhite.color,
+      header: colors.white.color,
+      foreground: colors.white.color,
+      tag: colors.apple.opacity10,
+      text: colors.apple.secondary,
+    },
+    gradientButton: colors.darkBlueLinearGradient,
+    button: {
+      primary: colors.gainsBoro.primary,
+    },
+    opacity: {
+      primary: colors.zonoWhite.opacity80,
+    },
+    gradientFilter: colors.darkBlueLinearGradient,
+    enableEdit: false,
+    fontConfig: {
+      bold: {
+        fontFamily: 'Segoe-UI-Bold',
+        fontWeight: '900' as const,
+      },
+      semiBold: {
+        fontFamily: 'Segoe-UI-Bold',
+        fontWeight: '600' as const,
+      },
+      regular: {
+        fontFamily: 'Segoe-UI',
+        fontWeight: '500' as const,
+      },
+      medium: {
+        fontFamily: 'Segoe-UI-Bold',
+        fontWeight: '400' as const,
+      },
+      light: {
+        fontFamily: 'Segoe-UI',
+        fontWeight: '300' as const,
+      },
+      italic: {
+        fontFamily: 'Segoe-UI-Italic',
+        fontWeight: '400' as const,
+      },
+      boldItalic: {
+        fontFamily: 'Segoe-UI-BoldItalic',
+        fontWeight: '900' as const,
+      },
+      semiBoldItalic: {
+        fontFamily: '',
+        fontWeight: '600' as const,
+      },
+      condensedRegular: {
+        fontFamily: 'Segoe-UI-Bold',
+        fontWeight: '500' as const,
+      },
+      condensedSemiBold: {
+        fontFamily: '',
+        fontWeight: '600' as const,
+      },
+    },
+  },
+};
+
+export interface ThemeContextInterface {
+  theme: Theme;
+  toggleTheme: () => void;
+}
+
+export const ThemeContext = createContext<ThemeContextInterface | undefined>(
+  undefined
+);
+
+interface ProviderProps {
+  children: ReactNode;
+}
+
+export const ThemeContextProvider = (props: ProviderProps): JSX.Element => {
+  const { children } = props;
+
+  const [currentTheme, setCurrentTheme] = React.useState<Theme>(appTheme.dark);
+
+  // Retrieve the data from localStorage on initial load
+  React.useEffect(() => {
+    const currentThemeString = localStorage.getItem('currentTheme');
+    if (currentThemeString !== null) {
+      const currentTheme = JSON.parse(currentThemeString) as Theme;
+      if (currentTheme) setCurrentTheme(currentTheme);
+    }
+  }, []);
+
+  const toggleTheme = () => {
+    const newTheme =
+      currentTheme === appTheme.dark ? appTheme.light : appTheme.dark;
+    setCurrentTheme(newTheme);
+    localStorage.setItem('currentTheme', JSON.stringify(newTheme));
+  };
+
+  return (
+    <ThemeContext.Provider value={{ theme: currentTheme, toggleTheme }}>
+      {children}
+    </ThemeContext.Provider>
+  );
+};

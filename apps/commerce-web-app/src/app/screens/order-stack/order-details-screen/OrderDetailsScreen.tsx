@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   checkRouteType,
   colors,
@@ -8,6 +8,7 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   Strings,
+  ThemeContext,
 } from '@zonofi/shared';
 import {
   OrderDetailSort,
@@ -34,6 +35,7 @@ import { View } from 'react-native';
 import { ProductsModal } from '@zonofi/commerce-products-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FloatingNav } from '@zonofi/commerce-design-system';
+import LinearGradient from 'react-native-linear-gradient';
 
 export const OrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -59,7 +61,8 @@ export const OrderDetailsScreen: React.FC = () => {
   const handleShowModal = () => {
     setModalVisible(true);
   };
-
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   React.useEffect(() => {
     fetchLocation({
       principalWorkspaceId: workspaceId,
@@ -133,7 +136,7 @@ export const OrderDetailsScreen: React.FC = () => {
     {
       label: Strings.TOTAL_ITEMS_COUNT,
       value: response.data?.orderLine?.length,
-      color: colors.white.color,
+      color: theme.text.primary,
     },
     {
       label: Strings.ORDER_VALUE,
@@ -148,12 +151,12 @@ export const OrderDetailsScreen: React.FC = () => {
     {
       label: Strings.TOTAL_ORDER_VALUE,
       value: currencyFormat.format(response.data?.subTotalWithTaxAmount ?? 0),
-      color: colors.white.color,
+      color: theme.text.primary,
     },
     {
       label: Strings.TAX,
       value: currencyFormat.format(response.data?.taxAmount ?? 0),
-      color: colors.white.color,
+      color: theme.text.primary,
     },
     {
       label: Strings.NET_ORDER_VALUE,
@@ -192,8 +195,20 @@ export const OrderDetailsScreen: React.FC = () => {
     checkRouteType(principalWorkspaceDetails?.type) === 'communication';
 
   return (
-    <>
-      <LinearGradientCard cardStyle={{ flex: 1 }}>
+    <LinearGradient
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      style={{ flex: 1, paddingBottom: '0.2%' }}
+    >
+      <LinearGradientCard
+        cardStyle={{
+          flex: 1,
+          width: '99%',
+          height: '98%',
+          borderRadius: 10,
+          marginHorizontal: 10,
+          marginVertical: 10,
+        }}
+      >
         {response.isLoading ? (
           <LoadingSpinner size={'large'} />
         ) : (
@@ -261,7 +276,7 @@ export const OrderDetailsScreen: React.FC = () => {
           workspaceId={workspaceId}
         />
       )}
-    </>
+    </LinearGradient>
   );
 };
 

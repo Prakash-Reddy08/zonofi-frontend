@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { StyleProp, ViewStyle } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors as designColors } from '../colors/colors';
 import _ from 'lodash';
+import { ThemeContext } from '../contexts/ThemeContext';
 
 /* eslint-disable-next-line */
 export interface LinearGradientCardProps {
@@ -24,15 +25,18 @@ export interface LinearGradientCardProps {
 }
 
 export const LinearGradientCard: React.FC<LinearGradientCardProps> = ({
-  colors = Object.values(designColors.backgroundLinearGradient),
+  colors,
+  // colors=
   children,
   cardStyle,
   start,
   end,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <LinearGradient
-      colors={colors}
+      colors={Object.values(theme.table.linearGradient)}
       start={!_.isUndefined(start) ? start : { x: 0.25, y: 0 }}
       end={!_.isUndefined(end) ? end : { x: 1, y: 1 }}
       style={cardStyle}

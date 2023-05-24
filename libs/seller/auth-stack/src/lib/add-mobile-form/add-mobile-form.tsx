@@ -1,0 +1,167 @@
+import { Z_SVGS } from '@zonofi/seller-design-system';
+import {
+  getUser,
+  useAppSelector,
+  useUserSendOtpMutation,
+} from '@zonofi/seller-rtk-store';
+import {
+  Button,
+  InputField,
+  Strings,
+  colors,
+  fontConfig,
+  mobileNumberValidate,
+  valueRequired,
+} from '@zonofi/shared';
+import React, { useEffect, useState } from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+
+/* eslint-disable-next-line */
+export interface AddMobileFormProps {
+  email: string;
+  navigateToOtpScreen: (value: string, isMobile?: boolean) => void;
+}
+
+const MASK_PATTERN = '9999999999';
+
+export const AddMobileForm: React.FC<AddMobileFormProps> = ({
+  email,
+  navigateToOtpScreen,
+}) => {
+  const [mobileNumber, setMobileNumber] = useState('');
+  const [isValid, setIsValid] = useState(false);
+  const [post, response] = useUserSendOtpMutation();
+  const userId = useAppSelector(getUser).id;
+
+  const onSubmit = () => {
+    post({
+      authChannel: 'mobile',
+      mobile: `091${mobileNumber}`,
+      userId: userId,
+    });
+  };
+
+  useEffect(() => {
+    if (response.isSuccess && response.data) {
+      navigateToOtpScreen(mobileNumber, true);
+    }
+  }, [response]);
+
+  return (
+    <View style={styles.outerContainer}>
+      <View style={styles.container}>
+        <View style={styles.center}>
+          <img src={Z_SVGS.PharmarackVertical} />
+        </View>
+        <View style={[styles.center, { marginHorizontal: wp(5) }]}>
+          <Text style={styles.regular16}>
+            {Strings.VERIFY_MOBILE_SEAMLESS_LOGIN}
+          </Text>
+        </View>
+        <View style={[styles.center, { paddingVertical: hp(1) }]}>
+          <Text style={styles.bold14}>{Strings.EMAIL}</Text>
+          <Text style={styles.regular24}>{email}</Text>
+          <InputField
+            label={Strings.MOBILE_NUMBER}
+            prefix={Strings.MOBILE_PREFIX}
+            initialValue={mobileNumber}
+            validationRules={[valueRequired, mobileNumberValidate]}
+            mask={{
+              mask: MASK_PATTERN,
+            }}
+            maxLength={10}
+            onChangeText={(value) => {
+              setMobileNumber(value);
+            }}
+            onValidate={(isValid) => setIsValid(isValid)}
+          />
+          <Text style={styles.regular12}>{Strings.OTP_STATEMENT}</Text>
+        </View>
+      </View>
+      <Button
+        disabled={!isValid}
+        variant={isValid ? 'gradient' : 'plain'}
+        gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        plainColor={colors.chineseWhite.primary}
+        text={Strings.GENERATE_OTP}
+        outerStyle={styles.buttonContainer}
+        textStyle={[
+          styles.buttonText,
+          {
+            color: isValid ? colors.white.color : colors.gray.primary,
+          },
+        ]}
+        onPress={onSubmit}
+      />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  outerContainer: {
+    paddingVertical: hp(5),
+    backgroundColor: colors.white.color,
+    height: hp(70),
+    width: wp(35),
+    alignSelf: 'center',
+    borderRadius: 22,
+  },
+  container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },
+  center: { alignItems: 'center' },
+  rowCenter: { flexDirection: 'row', alignItems: 'center' },
+  regular20: {
+    fontSize: 20,
+    lineHeight: 26,
+    ...fontConfig.default.segoeRegular,
+    color: colors.eerieBlack.teritiary,
+  },
+  bold20: {
+    fontSize: 20,
+    lineHeight: 26,
+    ...fontConfig.default.segoeBold,
+    color: colors.eerieBlack.teritiary,
+  },
+  regular14: {
+    fontSize: 14,
+    lineHeight: 20,
+    ...fontConfig.default.segoeRegular,
+    color: colors.eerieBlack.teritiary,
+  },
+  bold14: {
+    fontSize: 14,
+    lineHeight: 20,
+    ...fontConfig.default.segoeBold,
+    color: colors.eerieBlack.teritiary,
+  },
+  regular24: {
+    fontSize: 24,
+    lineHeight: 28,
+    ...fontConfig.default.segoeRegular,
+    color: colors.metallicSilver.primaryShade,
+  },
+  regular12: {
+    fontSize: 12,
+    lineHeight: 16,
+    ...fontConfig.default.segoeRegular,
+    color: colors.manatee.color,
+  },
+  regular16: {
+    ...fontConfig.default.segoeRegular,
+    fontSize: 16,
+    color: colors.eerieBlack.teritiary,
+    lineHeight: 21,
+    textAlign: 'center',
+  },
+  buttonText: {
+    ...fontConfig.default.segoeBold,
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  buttonContainer: { paddingVertical: hp(2), marginHorizontal: wp(5) },
+});
+
+export default AddMobileForm;

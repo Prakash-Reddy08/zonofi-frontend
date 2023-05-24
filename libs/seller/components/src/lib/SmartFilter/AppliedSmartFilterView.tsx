@@ -1,6 +1,7 @@
 import {
   ArithmeticOperatorInputItem,
   BooleanInputItem,
+  clearAppliedFilter,
   dispatch,
   getAppliedFilters,
   ListInputItem,
@@ -9,8 +10,9 @@ import {
   updateListInputItem,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
@@ -19,7 +21,8 @@ import { colors } from './colors';
 export const AppliedSmartFilterView: React.FC<any> = () => {
   const [hover, setHover] = useState('');
   const filterInputs = useAppSelector(getAppliedFilters);
-
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const handleItemCancellation = (key: string, id?: string) => {
     const newValue = filterInputs.listInputItem[key]?.map((item) => {
       return {
@@ -55,17 +58,29 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                           style={[
                             styles.circle,
                             {
-                              backgroundColor: colors.jade,
+                              backgroundColor: theme.filter.tick,
                             },
                           ]}
                         >
-                          <Text style={styles.regularText}>
+                          <Text
+                            style={[
+                              styles.regularText,
+                              { color: colors.white },
+                            ]}
+                          >
                             {_.size(
                               listInputItem[key].filter((x) => x.selected)
                             )}
                           </Text>
                         </View>
-                        <Text style={styles.regularText}>{key}</Text>
+                        <Text
+                          style={[
+                            styles.regularText,
+                            { color: colors.white },
+                          ]}
+                        >
+                          {key}
+                        </Text>
                         <div
                           onMouseEnter={() => setHover(key)}
                           onMouseLeave={() => setHover('')}
@@ -74,7 +89,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                             style={[
                               styles.circle,
                               {
-                                backgroundColor: colors.manatee,
+                                backgroundColor: colors.white,
                               },
                             ]}
                           >
@@ -85,7 +100,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                                 handleItemCancellation(key);
                               }}
                               size={15}
-                              color={hover === key ? colors.onyx : colors.white}
+                              color={hover === key ? colors.pictonBlue : colors.onyx}
                             />
                           </TouchableOpacity>
                         </div>
@@ -99,8 +114,20 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                     listInputItem[key]
                       .filter((x) => x.selected)
                       .map((item) => (
-                        <View style={styles.filterContainer}>
-                          <Text style={styles.regularText}>{item.value}</Text>
+                        <View
+                          style={[
+                            styles.filterContainer,
+                            { backgroundColor: theme.header.primary },
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              styles.regularText,
+                              { color: theme.text.primary },
+                            ]}
+                          >
+                            {item.value}
+                          </Text>
                           <div
                             onMouseEnter={() => setHover(item.value)}
                             onMouseLeave={() => setHover('')}
@@ -122,8 +149,8 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                                 size={15}
                                 color={
                                   hover === item.value
-                                    ? colors.onyx
-                                    : colors.white
+                                    ? colors.white
+                                    : colors.mayaBlue
                                 }
                               />
                             </TouchableOpacity>
@@ -173,34 +200,49 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
   };
 
   return canDisplayView() ? (
-    <View style={styles.container}>
-      <Text style={styles.regularText}>Applied Filters</Text>
+    <View style={[styles.container, { backgroundColor: theme?.secondary }]}>
+      <Text style={[styles.regularText, { color: colors.white }]}>
+        Applied Filters
+      </Text>
       {filterInputs &&
         Object.keys(filterInputs).map((filter) => {
           return FilterOptions(filterInputs[filter]);
         })}
+      <TouchableOpacity
+        onPress={() => dispatch(clearAppliedFilter())}
+        style={{ position: 'absolute', right: 20 }}
+      >
+        <Text
+          style={{
+            color: theme.filter.tick,
+            fontSize: 12,
+            fontFamily: theme.fontConfig.bold.fontFamily,
+          }}
+        >
+          Clear All Filters
+        </Text>
+      </TouchableOpacity>
     </View>
   ) : null;
 };
 
 const styles = StyleSheet.create({
   container: {
-    // backgroundColor: colors.gunmetal,
     paddingVertical: 10,
     paddingHorizontal: 30,
     paddingLeft: 25,
     flexDirection: 'row',
     alignItems: 'center',
+    marginHorizontal: 10,
+    borderRadius: 4,
   },
   regularText: {
     fontSize: 12,
     fontFamily: 'Fira Sans',
-    color: colors.white,
     lineHeight: 20,
   },
   filterContainer: {
-    backgroundColor: colors.onyx,
-    borderColor: colors.outerSpace,
+    borderColor: '#DFE0E0',
     padding: 10,
     marginHorizontal: 5,
     flexDirection: 'row',
@@ -209,7 +251,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 4,
     marginLeft: '1.3%',
-    bordeRadius: 5,
   },
   circle: {
     marginHorizontal: 5,

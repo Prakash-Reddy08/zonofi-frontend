@@ -4,6 +4,7 @@ import CloseIcon from './pngs/close_icon.png';
 import ErrorImage from './pngs/errorImage.png';
 import HDFCLogo from './pngs/HdfcLogo.png';
 import MarkerImage from './pngs/marker.png';
+import People from './pngs/people.png';
 import PhoneBookPermissionIcon from './pngs/phonebookPermissiosnIcon.png';
 import TallyLogo from './pngs/tallyLogo.png';
 import TeamCycling from './pngs/TeamCycling.png';
@@ -81,6 +82,7 @@ import UploadInvoiceHistory from './svgs/uploadInvoiceHistory.svg';
 import UserLogo from './svgs/userLogo.svg';
 import User from './svgs/user.svg';
 import UserAddIcon from './svgs/userAddIcon.svg';
+import UserAdd from './svgs/userAddBlack.svg';
 import WarningSymbol from './svgs/warningSymbol.svg';
 import Whatsapp from './svgs/whatsapp.svg';
 import Zono_Money_Icon from './svgs/Zono_Money_Icon.svg';
@@ -96,6 +98,18 @@ import ZonoBrand from './pngs/ZonoBrand.png';
 import RadioActive from './svgs/RadioActive.svg';
 import RadioInactive from './svgs/RadioInactive.svg';
 import ReminderSuccess from './svgs/ReminderSuccess.svg';
+import SearchDirectory from './pngs/SearchDirectory.png';
+import SaleIcon from './svgs/SaleIcon.svg';
+import InvoiceIcon from './svgs/InvoiceIcon.svg';
+import InventoryIcon from './svgs/InventoryIcon.svg';
+import Directory from './svgs/Directory.svg';
+import CheckList from './svgs/CheckList.svg';
+import BillIcon from './svgs/BillIcon.svg';
+import EmptyFeedDarkTheme from './svgs/EmptyFeedsDarkTheme.svg';
+import EmptyFeedLightTheme from './svgs/EmptyFeedsLightTheme.svg';
+import LightTheme from './svgs/LightTheme.svg';
+import DarkTheme from './svgs/DarkTheme.svg';
+
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -114,6 +128,8 @@ export const PNGS = {
   ZonoLogo: ZonoLogo,
   ZonoSettingsLogo: ZonoSettingsLogo,
   ZonoLogoV2: ZonoBrand,
+  SearchDirectory: SearchDirectory,
+  People: People,
 };
 
 export const SVGS = {
@@ -186,6 +202,7 @@ export const SVGS = {
   User: User,
   UserLogo: UserLogo,
   UserAddIcon: UserAddIcon,
+  UserAdd: UserAdd,
   WarningSymbol: WarningSymbol,
   Whatsapp: Whatsapp,
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -200,4 +217,14 @@ export const SVGS = {
   RadioActive: RadioActive,
   RadioInactive: RadioInactive,
   ReminderSuccess: ReminderSuccess,
+  SaleIcon: SaleIcon,
+  InvoiceIcon: InvoiceIcon,
+  InventoryIcon: InventoryIcon,
+  Directory: Directory,
+  CheckList: CheckList,
+  BillIcon: BillIcon,
+  EmptyFeedDarkTheme: EmptyFeedDarkTheme,
+  EmptyFeedLightTheme: EmptyFeedLightTheme,
+  DarkTheme: DarkTheme,
+  LightTheme: LightTheme,
 };

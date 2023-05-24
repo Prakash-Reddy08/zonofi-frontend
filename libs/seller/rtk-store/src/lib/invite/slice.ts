@@ -2,7 +2,12 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import _ from 'lodash';
 import { RootState } from '../root';
 import { inviteApi } from './api';
-import { PrincipalInvite, TeamInvite, PrincipalInviteObject } from './model';
+import {
+  PrincipalInvite,
+  TeamInvite,
+  PrincipalInviteObject,
+  CustomerInviteResponse,
+} from './model';
 
 export const INVITE_FEATURE_KEY = 'inviteData';
 
@@ -10,6 +15,7 @@ export interface InviteState {
   teamInvites: TeamInvite[];
   principalInvite: PrincipalInvite[];
   sentPrincipalInvites: PrincipalInviteObject[];
+  customerInviteData?: CustomerInviteResponse;
 }
 
 export const initialInviteState: InviteState = {
@@ -31,6 +37,12 @@ export const inviteSlice = createSlice({
     addPrincipalInvite(state, action: PayloadAction<PrincipalInviteObject>) {
       state.sentPrincipalInvites.push(action.payload);
     },
+    updateCustomerInviteDetails(
+      state,
+      action: PayloadAction<CustomerInviteResponse>
+    ) {
+      state.customerInviteData = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -47,6 +59,11 @@ export const inviteSlice = createSlice({
       inviteApi.endpoints.sendPrincipalInvite.matchFulfilled,
       (state, action) =>
         inviteSlice.caseReducers.addPrincipalInvite(state, action)
+    );
+    builder.addMatcher(
+      inviteApi.endpoints.getInviteByToken.matchFulfilled,
+      (state, action) =>
+        inviteSlice.caseReducers.updateCustomerInviteDetails(state, action)
     );
   },
 });
@@ -82,4 +99,9 @@ export const getPendingTeamInvites = createSelector(
 export const getSentPrincipalInvites = createSelector(
   getInviteSliceState,
   (state) => state.sentPrincipalInvites
+);
+
+export const getCustomerInvite = createSelector(
+  getInviteSliceState,
+  (state) => state.customerInviteData
 );

@@ -1,5 +1,5 @@
-import { colors, fontConfig } from '@zonofi/shared';
-import React from 'react';
+import { colors, fontConfig, ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 /* eslint-disable-next-line */
@@ -12,10 +12,29 @@ export const DetailsItem: React.FC<LocationDetailItemProps> = ({
   heading,
   value,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <View style={styles.container}>
-      <Text style={styles.regularTextGrey}>{heading}</Text>
-      <Text style={styles.regularTextWhite}>{value}</Text>
+      <Text
+        style={[
+          styles.regularTextGrey,
+          { fontFamily: theme.fontConfig.regular.fontFamily },
+        ]}
+      >
+        {heading}
+      </Text>
+      <Text
+        style={[
+          styles.regularTextWhite,
+          {
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            color: theme.text.primary,
+          },
+        ]}
+      >
+        {value}
+      </Text>
     </View>
   );
 };
@@ -23,14 +42,14 @@ export const DetailsItem: React.FC<LocationDetailItemProps> = ({
 const styles = StyleSheet.create({
   container: { paddingVertical: '2%' },
   regularTextGrey: {
-    ...fontConfig.default.regular,
+    // ...fontConfig.default.regular,
     color: colors.manatee.color,
     fontSize: 14,
     lineHeight: 25,
   },
   regularTextWhite: {
-    ...fontConfig.default.regular,
-    color: colors.white.color,
+    // ...fontConfig.default.regular,
+    // color: colors.white.color,
     fontSize: 20,
     lineHeight: 24,
   },

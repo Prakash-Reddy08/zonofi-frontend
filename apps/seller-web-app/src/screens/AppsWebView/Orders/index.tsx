@@ -48,7 +48,7 @@ const OrdersAppWebView = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const user = getUser();
   const linkedWorkspaceId = selectedPrincipal?.id;
-  const orderId = route ? route?.params?.id : id;
+  const orderId = route && route?.params?.orderId;
   const mode = 'new';
   const salesPage =
     route?.name === 'orders' || route?.name === 'products' ? true : false;
@@ -126,7 +126,7 @@ const OrdersAppWebView = () => {
   }, [response]);
 
   const webviewUrl = `${APPS_ENDPOINT}orders/index.html`;
-  // const webviewUrl = 'http://localhost:3000/apps/orders/index.html';
+  //const webviewUrl = 'http://localhost:3000/apps/orders/index.html';
 
   let payload: any = {
     token: accessToken,
@@ -289,7 +289,7 @@ const OrdersAppWebView = () => {
             <View
               style={{
                 flex: 1,
-                backgroundColor: '#21222b',
+                // backgroundColor: '#21222b',
               }}
             >
               <IframeComm

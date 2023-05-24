@@ -1,10 +1,11 @@
 import _ from 'lodash';
-import React from 'react';
+import React, { useContext } from 'react';
 import { StyleSheet, Text, View, ActivityIndicator } from 'react-native';
 import CustomAvatar from '../CustomAvatar';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import moment from 'moment';
 import { dispatch, updateSelectedPrincipal } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { colors, currencyFormat, fontConfig } from '@zonofi/shared';
 import { Divider } from 'react-native-paper';
@@ -14,6 +15,8 @@ const PrincipalCard = ({ navigateTo, principal, summary, isLoading }) => {
     return name.replace(/[^a-zA-Z]/g, '').substring(0, 1);
   };
 
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const updateSelectedPrincipalData = () => {
     dispatch(
       updateSelectedPrincipal({
@@ -29,11 +32,31 @@ const PrincipalCard = ({ navigateTo, principal, summary, isLoading }) => {
 
   const renderInfo = (text: string, value: number, isAmount?: boolean) => {
     return (
-      <View style={styles.infoCard}>
-        <Text style={styles.infoTextBold}>
+      <View
+        style={[
+          styles.infoCard,
+          { backgroundColor: theme.principalSelection.foreground },
+        ]}
+      >
+        <Text
+          style={[
+            styles.infoTextBold,
+            {
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.bold.fontFamily,
+            },
+          ]}
+        >
           {isAmount ? currencyFormat.format(value) : value}
         </Text>
-        <Text style={styles.infoTextLight}>{text}</Text>
+        <Text
+          style={[
+            styles.infoTextLight,
+            { fontFamily: theme.fontConfig.bold.fontFamily },
+          ]}
+        >
+          {text}
+        </Text>
       </View>
     );
   };
@@ -41,11 +64,17 @@ const PrincipalCard = ({ navigateTo, principal, summary, isLoading }) => {
   const renderCard = (text: string, isActive?: boolean) => {
     let active = isActive ?? true;
     return (
-      <View style={styles.card}>
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: theme.principalSelection.foreground },
+        ]}
+      >
         <Text
           style={[
             {
-              color: active ? colors.white.color : colors.manatee.color,
+              color: active ? theme.text.primary : colors.manatee.color,
+              fontFamily: theme.fontConfig.bold.fontFamily,
             },
             styles.cardText,
           ]}
@@ -55,9 +84,24 @@ const PrincipalCard = ({ navigateTo, principal, summary, isLoading }) => {
   };
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: theme.principalSelection.background,
+          borderColor: theme.principalSelection.border,
+        },
+      ]}
+    >
       <TouchableOpacity
-        style={styles.headerContainer}
+        style={[
+          styles.headerContainer,
+          {
+            backgroundColor: theme.principalSelection.header,
+            borderBottomColor: theme.principalSelection.border,
+            borderBottomWidth: 1,
+          },
+        ]}
         onPress={() => {
           updateSelectedPrincipalData();
           navigateTo();
@@ -78,11 +122,34 @@ const PrincipalCard = ({ navigateTo, principal, summary, isLoading }) => {
             title={imageChar(principal?.spaceName ?? 'Unknown')}
           />
           <View>
-            <Text style={styles.headerText}>
+            <Text
+              style={[
+                styles.headerText,
+                {
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                },
+              ]}
+            >
               {principal?.spaceName ?? 'Unknown'}
             </Text>
-            <View style={styles.tagContainer}>
-              <Text style={styles.tagText}>CONNECTED</Text>
+            <View
+              style={[
+                styles.tagContainer,
+                { backgroundColor: theme.principalSelection.tag },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.tagText,
+                  {
+                    color: theme.principalSelection.text,
+                    fontFamily: theme.fontConfig.bold.fontFamily,
+                  },
+                ]}
+              >
+                CONNECTED
+              </Text>
             </View>
           </View>
         </View>
@@ -102,13 +169,39 @@ const PrincipalCard = ({ navigateTo, principal, summary, isLoading }) => {
         {renderInfo('Current Outstanding', summary?.outstandingAmt ?? 0)}
       </View>
       <View style={styles.midContainer}>
-        <Divider style={styles.divider} />
-        <Text style={styles.mediumTxt}>
+        <Divider
+          style={[
+            styles.divider,
+            { backgroundColor: theme.principalSelection.divider },
+          ]}
+        />
+        <Text
+          style={[
+            styles.mediumTxt,
+            {
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.bold.fontFamily,
+            },
+          ]}
+        >
           {`Company Credit Limit ${currencyFormat.format(1326)}`}
         </Text>
-        <Divider style={styles.divider} />
+        <Divider
+          style={[
+            styles.divider,
+            { backgroundColor: theme.principalSelection.divider },
+          ]}
+        />
       </View>
-      <View style={styles.footer}>
+      <View
+        style={[
+          styles.footer,
+          {
+            backgroundColor: theme.principalSelection.footer,
+            borderColor: theme.principalSelection.border,
+          },
+        ]}
+      >
         <View style={{ width: '32%' }}>
           {renderCard('Orders')}
           {renderCard('Promotions')}
@@ -127,9 +220,11 @@ const PrincipalCard = ({ navigateTo, principal, summary, isLoading }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { borderRadius: 6, backgroundColor: colors.eerieBlack.color },
+  container: {
+    borderRadius: 6,
+    borderWidth: 1,
+  },
   headerContainer: {
-    backgroundColor: colors.gunMetal.teritiary,
     borderTopLeftRadius: 6,
     borderTopRightRadius: 6,
     paddingHorizontal: '2%',
@@ -140,13 +235,10 @@ const styles = StyleSheet.create({
   },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
   headerText: {
-    ...fontConfig.default.semiBold,
     fontSize: 18,
-    color: colors.white.color,
     lineHeight: 21,
   },
   tagContainer: {
-    backgroundColor: colors.mediumAquamarine.opacity10,
     paddingVertical: 6,
     paddingHorizontal: 10,
     marginTop: 2,
@@ -154,9 +246,7 @@ const styles = StyleSheet.create({
     width: 'fit-content',
   },
   tagText: {
-    ...fontConfig.default.semiBold,
     fontSize: 12,
-    color: colors.munsellGreen.color,
     letterSpacing: 1.2,
   },
   infoContainer: {
@@ -167,23 +257,18 @@ const styles = StyleSheet.create({
     paddingVertical: '3%',
   },
   infoCard: {
-    backgroundColor: colors.gunMetal.teritiary,
     borderRadius: 4,
     padding: '2%',
     width: '30%',
   },
   infoTextBold: {
-    ...fontConfig.default.medium,
     fontSize: 20,
-    color: colors.white.color,
   },
   infoTextLight: {
-    ...fontConfig.default.regular,
     fontSize: 12,
     color: colors.metallicSilver.color,
   },
   card: {
-    backgroundColor: colors.gunMetal.color,
     borderRadius: 4,
     paddingHorizontal: '2%',
     paddingVertical: '1%',
@@ -191,23 +276,20 @@ const styles = StyleSheet.create({
     height: '5%',
   },
   cardText: {
-    ...fontConfig.default.regular,
     fontSize: 13,
   },
   midContainer: { paddingHorizontal: '5%', justifyContent: 'center' },
-  divider: { backgroundColor: colors.charlestonGreen.color, height: 2 },
+  divider: {
+    height: 2,
+  },
   mediumTxt: {
-    ...fontConfig.default.medium,
     fontSize: 12,
-    color: colors.white.color,
     letterSpacing: 0.12,
     textAlign: 'center',
     paddingVertical: '2%',
   },
   footer: {
     borderRadius: 5,
-    backgroundColor: colors.darkGunmetal.color,
-    borderColor: colors.charlestonGreen.tertiary,
     borderWidth: 1,
     marginHorizontal: '5%',
     marginVertical: '3%',

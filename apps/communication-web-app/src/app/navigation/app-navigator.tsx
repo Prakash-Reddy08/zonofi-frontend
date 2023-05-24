@@ -7,6 +7,7 @@ import {
   ChannelsScreen,
   LoadingScreen,
   ClaimDetailsScreen,
+  OrderDetailsScreen,
 } from '../screens';
 
 export const AppNavigator = () => {
@@ -36,6 +37,10 @@ export const AppNavigator = () => {
         <Route
           path={`${COMMUNICATION_WEB_APP_ROUTES.CLAIM_DETAILS_SCREEN}`}
           element={<ClaimDetailsScreen />}
+        />
+        <Route
+          path={`${COMMUNICATION_WEB_APP_ROUTES.ORDER_DETAILS_SCREEN}`}
+          element={<OrderDetailsScreen />}
         />
       </Routes>
     </BrowserRouter>

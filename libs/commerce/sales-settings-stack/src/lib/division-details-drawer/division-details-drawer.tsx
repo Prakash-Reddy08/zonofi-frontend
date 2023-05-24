@@ -23,9 +23,10 @@ import {
   ErrorVariants,
   fontConfig,
   Strings,
+  ThemeContext,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import Drawer from 'react-modern-drawer';
 import 'react-modern-drawer/dist/index.css';
 import { Modal, StyleSheet, Text, View } from 'react-native';
@@ -72,6 +73,8 @@ export const DivisionDetailsDrawer: React.FC<DivisionDetailsDrawerProps> = ({
     useAssignCustomerToDivisionMutation();
   const [assignTeamMember, assignTeamMemberResponse] =
     useAssignTeamMemberToDivisionMutation();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   useEffect(() => {
     if (_.isEmpty(divisionId)) {
@@ -320,7 +323,11 @@ export const DivisionDetailsDrawer: React.FC<DivisionDetailsDrawerProps> = ({
         open={open}
         onClose={closeDrawer}
         direction="right"
-        style={styles.drawer}
+        style={{
+          width: '35%',
+          backgroundColor: theme.drawer.background,
+          borderColor: theme.drawer.border,
+        }}
       >
         <DrawerHeader
           header={Strings.DIVISION}
@@ -363,7 +370,7 @@ export const DivisionDetailsDrawer: React.FC<DivisionDetailsDrawerProps> = ({
             variant={'gradient'}
             text={getButtonDetails().buttonText}
             onPress={getButtonDetails().onPress}
-            gradientColors={Object.values(colors.blueGreenLinearGradient)}
+            gradientColors={Object.values(theme.gradientButton)}
             textStyle={styles.buttonText}
           />
         </View>

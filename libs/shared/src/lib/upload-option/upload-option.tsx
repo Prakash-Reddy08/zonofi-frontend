@@ -1,0 +1,261 @@
+import React, { useState } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { fontConfig } from '../fonts/fonts';
+import { colors } from '../colors/colors';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import Icon from 'react-native-easy-icon';
+import { Strings, getDocumentAsync } from '../helpers';
+import { FileUploadOutput } from '../types';
+import { UploadToS3 } from '../helpers';
+import { ProgressBar } from 'react-native-paper';
+import { CustomPopUp } from '@zonofi/shared';
+
+
+/* eslint-disable-next-line */
+export interface UploadOptionProps {
+  label: string;
+  getPresignedUrl: (mimeType: string) => Promise<string>;
+}
+
+const ALLOWED_MIME_TYPES = [
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'text/csv',
+  'text/plain',
+  'application/vnd.ms-excel.sheet.binary.macroEnabled.12',
+  'application/pdf',
+];
+
+export const UploadOption: React.FC<UploadOptionProps> = ({
+  label,
+  getPresignedUrl,
+}) => {
+  const [fileUploaded, setFileuploaded] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState<boolean>();
+  const [output, setOutPut] = useState<FileUploadOutput>();
+  const [status, setStatus] = useState('');
+
+  const getFileSize = (bytes: number) => {
+    if (bytes < 1024) {
+      return { size: bytes, unit: 'bytes' };
+    }
+    const kb = bytes / 1024;
+    if (kb < 1024) {
+      return { size: Math.round(kb * 100) / 100, unit: 'kb' };
+    }
+    const mb = kb / 1024;
+    return { size: Math.round(mb * 100) / 100, unit: 'mb' };
+  };
+
+  const [percentCompleted, setPercentCompleted] = useState(0);
+
+  const onUploadProgress = (e: any) => {
+    setPercentCompleted(Math.round((e.loaded * 100) / e.total));
+  };
+
+  const upload = async () => {
+    setLoading(true);
+    try {
+      const result = await getDocumentAsync({});
+      if (result) {
+        const success = result.type === 'success';
+        if (success && result?.output) {
+          const file = result?.output[0];
+          setOutPut(file);
+          const fileSize = getFileSize(file.size);
+          if (fileSize.size > 5 && fileSize.unit === 'mb') {
+            setStatus(Strings.FILE_SIZE_EXCEEDED_ERROR);
+            setSuccess(false);
+          } else {
+            if (ALLOWED_MIME_TYPES.includes(file.file.type)) {
+              const presignedUrl = await getPresignedUrl(file.file.type);
+              await UploadToS3(presignedUrl, file, onUploadProgress);
+              setSuccess(success);
+              setStatus(success ? Strings.UPLOADED : Strings.UPLOAD_ERROR);
+            } else {
+              setStatus(Strings.FILE_SIZE_EXCEEDED_ERROR);
+              setSuccess(false);
+            }
+          }
+          setFileuploaded(true);
+        }
+      }
+    } catch (error) {
+      console.error(error);
+      setSuccess(false);
+    }
+    setLoading(false);
+  };
+
+  const fileSize = getFileSize(output ? output.file.size : 0);
+
+  return (
+    <View style={styles.outerContainer}>
+      <Text style={styles.boldText}>{label}</Text>
+      {!fileUploaded ? (
+        <TouchableOpacity style={styles.container} onPress={upload}>
+          <View
+            style={[
+              styles.row,
+              {
+                justifyContent: 'center',
+              },
+            ]}
+          >
+            <Icon
+              type="feather"
+              name="upload"
+              size={14}
+              color={colors.eerieBlack.teritiary}
+            />
+            <Text style={styles.regularText}>{Strings.UPLOAD}</Text>
+          </View>
+          <Text style={styles.italicText}>{Strings.UPLOAD_FORMAT_LIMIT}</Text>
+        </TouchableOpacity>
+      ) : (
+        <View
+          style={[
+            styles.container,
+            !success && { borderColor: colors.mediumCarmine.opacity50 },
+          ]}
+        >
+          <View style={[styles.row, { justifyContent: 'space-between' }]}>
+            <View>
+              <View style={styles.row}>
+                <Icon
+                  type="antdesign"
+                  name="file1"
+                  size={16}
+                  color={colors.eerieBlack.teritiary}
+                />
+                <Text style={[styles.regularText, { paddingLeft: 10 }]}>
+                  {output && output.name}
+                </Text>
+              </View>
+              <View style={styles.row}>
+                <Text style={styles.italicText}>
+                  {`${fileSize.size} ${fileSize.unit} `}
+                </Text>
+                <Text
+                  style={[
+                    styles.italicText,
+                    {
+                      color: success
+                        ? colors.apple.color
+                        : colors.venetianRed.color,
+                    },
+                  ]}
+                >
+                  {status}
+                </Text>
+              </View>
+            </View>
+            {success ? (
+              <CustomPopUp
+                icon={ 
+                <Icon
+                type="ionicon"
+                name="close"
+                color={colors.gray.primary}
+                size={16}
+                onPress={() => setFileuploaded(false)}
+              />
+              }
+              arrow={true}
+              color={'#9399B0'}
+              event={'hover'}
+              content={
+                <span style={{ color: colors.white.color }}>
+                 Remove
+                </span>
+              }
+              padding={'10px'} 
+              border={{
+                borderRadius: 3,
+              }}
+              />
+            
+            ) : (
+              <CustomPopUp
+              icon={ 
+                <Icon
+                type="ionicon"
+                name="reload"
+                color={colors.apple.color}
+                size={16}
+                onPress={upload}
+              />
+            }
+            arrow={true}
+            color={'#9399B0'}
+            event={'hover'}
+            content={
+              <span style={{ color: colors.white.color }}>
+               Reupload
+              </span>
+            }
+            padding={'10px'}
+            border={{
+              borderRadius: 3,
+            }}
+            />
+             
+            )}
+          </View>
+          {loading && (
+            <ProgressBar
+              progress={percentCompleted}
+              style={{ backgroundColor: colors.lightMossGreen.opacity50 }}
+              color={colors.apple.color}
+            />
+          )}
+        </View>
+      )}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  outerContainer: { paddingVertical: hp(1) },
+  boldText: {
+    ...fontConfig.default.segoeBold,
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.manatee.color,
+  },
+  container: {
+    marginTop: hp(1),
+    paddingVertical: hp(1),
+    backgroundColor: colors.antiFlashWhite.color,
+    borderColor: colors.gainsBoro.color,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderRadius: 4,
+    paddingHorizontal: wp(2),
+    justifyContent: 'center',
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  regularText: {
+    ...fontConfig.default.segoeRegular,
+    fontSize: 16,
+    lineHeight: 20,
+    color: colors.eerieBlack.teritiary,
+    textAlign: 'center',
+  },
+  italicText: {
+    ...fontConfig.default.segoeItalic,
+    fontSize: 12,
+    lineHeight: 16,
+    color: colors.manatee.color,
+    textAlign: 'center',
+  },
+});
+
+export default UploadOption;

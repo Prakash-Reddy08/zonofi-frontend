@@ -23,7 +23,7 @@ import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../../navigation';
 import { FloatingAction } from 'react-native-floating-action';
-
+import { View } from 'react-native';
 const Filters = [
   { name: 'Buy X Get Y Free', value: [SchemeTypes.BUYXGETY] },
   { name: 'Product Discount', value: [SchemeTypes.PRODUCTDISCOUNT] },
@@ -100,7 +100,18 @@ export const SchemesScreen: React.FC = () => {
 
   return (
     <>
-      <LinearGradientCard cardStyle={{ width: '100%', height: '100%' }}>
+      <LinearGradientCard
+        cardStyle={{
+          width: '99%',
+          height: '98%',
+          borderRadius: 10,
+          // margin: 10,
+          marginHorizontal: 10,
+          marginBottom: 10,
+          marginTop: checkSales ? 20 : 10,
+        }}
+      >
+        {/* <View style={{ margin: 10 }}> */}
         <Header
           title={Strings.SCHEMES_VIEW}
           allowSearch={false}
@@ -121,6 +132,7 @@ export const SchemesScreen: React.FC = () => {
           isDateRange={isDateRange}
           setIsDateRange={setIsDateRange}
         />
+        {/* </View> */}
         {response.isFetching ? (
           <LoadingSpinner size={'large'} />
         ) : (

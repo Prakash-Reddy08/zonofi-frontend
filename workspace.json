@@ -3,6 +3,7 @@
   "projects": {
     "commerce-design-system": "libs/commerce/design-system",
     "commerce-ledger-stack": "libs/commerce/ledger-stack",
+    "commerce-masters-stack": "libs/commerce/masters-stack",
     "commerce-order-stack": "libs/commerce/order-stack",
     "commerce-products-stack": "libs/commerce/products-stack",
     "commerce-sales-settings-stack": "libs/commerce/sales-settings-stack",

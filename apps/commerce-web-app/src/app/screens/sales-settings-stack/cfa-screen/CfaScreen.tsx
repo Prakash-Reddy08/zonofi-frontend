@@ -1,38 +1,124 @@
-import { LinearGradientCard, Pagination } from '@zonofi/shared';
-import React, { useState, useEffect } from 'react';
+import { LinearGradientCard, Pagination, ThemeContext } from '@zonofi/shared';
+import React, { useState, useEffect, useContext } from 'react';
 import _ from 'lodash';
+import // CfaList,
+// CfaDetailsDrawer,
+// UpdateProps,
+'@zonofi/commerce-sales-settings-stack';
+import { CustomHeader, FloatingNav } from '@zonofi/commerce-design-system';
 import {
-  CfaList,
-  CfaDetailsDrawer,
-  UpdateProps,
-} from '@zonofi/commerce-sales-settings-stack';
-import { FloatingNav } from '@zonofi/commerce-design-system';
-import {
+  getAppliedFilters,
   getPrincipalWorkspaceDetails,
+  ListInputItemOptions,
   Location,
+  UpdateProps,
   useAppSelector,
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
 import { View } from 'react-native';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import LinearGradient from 'react-native-linear-gradient';
+import { CfaDetailsDrawer, CfaList } from '@zonofi/commerce-masters-stack';
 
 export const CfaScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [cfaCode, setCfaCode] = useState('');
   const [fetch, response] = useLazyGetAllLocationsQuery();
+  const [search, SearchResponse] = useLazyGetAllLocationsQuery();
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
   const [data, setData] = useState<Location[]>([]);
   const [pageNo, setPageNo] = useState(1);
-  const pageSize = 20;
+  const [pageDetails, setPageSize] = useState(20);
+  const [searchTerm, setSearchTerm] = useState('');
+  const appliedFilters = useAppSelector(getAppliedFilters);
+
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
+
   useEffect(() => {
-    fetch({ workspaceId: workspaceId, pageNo: pageNo, pageSize: pageSize });
-  }, [workspaceId]);
+    setPageNo(1);
+  }, [appliedFilters]);
+  const [sortDirection, setSortDirection] = useState('ASC');
+  const [sortBy, setSortBy] = useState('');
+  const [isActive, setIsActive] = useState('');
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
+  console.log(appliedFilters, 'appliedFilters');
+  const getData = (filter?: { isActive?: boolean; stateId: any }) => {
+    fetch({
+      workspaceId: workspaceId,
+      pageNo: pageNo,
+      pageSize: pageDetails,
+      sortDirection: sortDirection,
+      sortBy: sortBy,
+      ...filter,
+    });
+  };
+  useEffect(() => {
+    const selectedFilters =
+      appliedFilters?.listInputItem &&
+      Object.entries(appliedFilters?.listInputItem);
+    if (selectedFilters) {
+      let temp: any[] = [];
+      let selectedStatus: any;
+      let selectedStates: any;
+      let filterResult: any;
+      console.log(selectedFilters, 'selectedFilters');
+      const findStatus = selectedFilters.find((x) => x[0] === 'CFA_Status');
+      const findState = selectedFilters.find((x) => x[0] === 'states');
+      selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
+      selectedStates = !_.isUndefined(findState) ? findState[1] : [];
+      let final = selectedStates.filter((x) => x.selected).map((x) => x.id);
+      selectedFilters
+        .filter((x) => x[0] !== 'CFA_Status' && 'states')
+        ?.map((x) => (temp = [...temp, ...x[1]]));
+      console.log(
+        selectedStatus
+          .filter((x) => x.selected)
+          .map((x) => x.id)
+          .toString(),
+        'selectedStatus'
+      );
+      let finalStatus = selectedStatus
+        .filter((x) => x.selected)
+        .map((x) => x.id)
+        .toString();
+
+      _.isEmpty(finalStatus)
+        ? (filterResult = {
+            stateId: selectedStates.filter((x) => x.selected).map((x) => x.id),
+          })
+        : (filterResult = {
+            isActive: !_.isEmpty(final)
+              ? true
+              : selectedStatus
+                  .filter((x) => x.selected)
+                  .map((x) => x.id)
+                  .toString() === 'Unlocked',
+            stateId: selectedStates.filter((x) => x.selected).map((x) => x.id),
+          });
+      getData(filterResult);
+    } else {
+      getData();
+    }
+  }, [workspaceId, pageDetails, pageNo, sortDirection, sortBy, appliedFilters]);
+
+  useEffect(() => {
+    search({ workspaceId: workspaceId, searchKey: searchTerm });
+  }, [searchTerm, workspaceId]);
 
   useEffect(() => {
     if (response?.isSuccess) {
       setData(response.data?.cfas);
     }
-  }, [response]);
+  }, [response, pageDetails, pageNo]);
 
   const onOpenDrawer = (obj: UpdateProps) => {
     setOpen(true);
@@ -47,11 +133,46 @@ export const CfaScreen: React.FC = () => {
   };
 
   return (
-    <>
+    <LinearGradient
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      style={{ flex: 1 }}
+    >
+      <View style={{ zIndex: 99999, marginTop: hp(1) }}>
+        <CustomHeader
+          heading={'CFA'}
+          includeFilter={true}
+          includePagination={true}
+          includeSearch={true}
+          startRecord={response.data?.startRecord ?? 0}
+          endRecord={response?.data?.endRecord ?? 0}
+          totalRecords={response?.data?.totalRecords ?? 0}
+          setPageNo={setPageNo}
+          pageNo={pageNo}
+          lastPage={Math.ceil(response?.data?.totalRecords / pageDetails)}
+          listInputItemOptions={[
+            ListInputItemOptions.cfaStatus,
+            ListInputItemOptions.states,
+          ]}
+          onSelect={onSelectPage}
+          data={SearchResponse?.data?.cfas}
+          searchText={searchTerm}
+          setSearchText={setSearchTerm}
+          onOpenDrawer={onOpenDrawer}
+        />
+      </View>
       <LinearGradientCard
-        cardStyle={{ flex: 1, justifyContent: 'space-between' }}
+        cardStyle={{
+          flex: 1,
+          justifyContent: 'space-between',
+          width: '99%',
+          height: '98%',
+          borderRadius: 10,
+          marginHorizontal: 10,
+          marginBottom: 10,
+          marginTop: 10,
+        }}
       >
-        <View style={{ alignItems: 'flex-end' }}>
+        {/* <View style={{ alignItems: 'flex-end' }}>
           <Pagination
             startRecord={response.data?.startRecord}
             endRecord={response.data?.endRecord}
@@ -59,20 +180,35 @@ export const CfaScreen: React.FC = () => {
             pageNo={pageNo}
             lastPage={Math.ceil(response.data?.totalRecords / pageSize)}
           />
-        </View>
-        <CfaList onOpenDrawer={onOpenDrawer} data={data} />
-        <FloatingNav
+        </View> */}
+        {/* <CfaList onOpenDrawer={onOpenDrawer} data={data} /> */}
+        {/* <FloatingNav
           onPress={() => {
             onOpenDrawer({id: '', cfaCode: ''});
           }}
-        />
+        /> */}
+        <View style={{ height: '93%' }}>
+          <CfaList
+            onOpenDrawer={onOpenDrawer}
+            data={data}
+            setSortBy={setSortBy}
+            sortDirection={sortDirection}
+            setSortDirection={setSortDirection}
+          />
+        </View>
       </LinearGradientCard>
+      {/* <CfaDetailsDrawer
+        open={open}
+        cfaCode={cfaCode}
+        onClose={onCloseDrawer}
+        locationId={selectedId}
+      /> */}
       <CfaDetailsDrawer
         open={open}
         cfaCode={cfaCode}
         onClose={onCloseDrawer}
         locationId={selectedId}
       />
-    </>
+    </LinearGradient>
   );
 };

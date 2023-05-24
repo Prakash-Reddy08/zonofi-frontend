@@ -129,12 +129,10 @@ export const invoiceApi = zonoApi.injectEndpoints({
       CustomerRoutesParams
     >({
       query: (params) => {
+        const {workspaceId, ...otherParams} = params
         return {
-          url: `teams/groups/${params.workspaceId}`,
-          params: {
-            hierarchy: 'route',
-            inviteId: params.inviteId,
-          },
+          url: `teams/groups/${workspaceId}`,
+          params: otherParams,
           method: 'GET',
         };
       },

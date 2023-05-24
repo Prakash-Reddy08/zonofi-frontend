@@ -4,6 +4,8 @@ import {
   HierarchyGroups,
   HierarchyList,
   HierarchyResponse,
+  CustomerGroupsResponse,
+  CustomerGroupsParams
 } from './model';
 
 export const hierarchyApi = Api.injectEndpoints({
@@ -77,6 +79,19 @@ export const hierarchyApi = Api.injectEndpoints({
         };
       },
     }),
+    getCustomersGroups: builder.query<
+      CustomerGroupsResponse[],
+      CustomerGroupsParams
+    >({
+      query: (params) => {
+        const {workspaceId, ...otherParams} = params
+        return {
+          url: `teams/groups/${workspaceId}`,
+          params: otherParams,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
@@ -86,4 +101,5 @@ export const {
   useUpdateHierarchyNameMutation,
   useCreateHierarchyMutation,
   useLazyGetHierarchyGroupsQuery,
+  useLazyGetCustomersGroupsQuery
 } = hierarchyApi;
