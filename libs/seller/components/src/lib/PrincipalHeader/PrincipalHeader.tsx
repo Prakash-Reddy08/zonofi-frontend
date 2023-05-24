@@ -34,7 +34,7 @@ import {
   getActiveOrder,
   getCartModalState,
 } from '@zonofi/seller-rtk-store';
-import { colors, getConfigValue, ThemeContext } from '@zonofi/shared';
+import { colors, getConfigValue, OrderCartIcon, ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 
 const PrincipalHeader = ({ disable = false }) => {
@@ -507,83 +507,16 @@ const PrincipalHeader = ({ disable = false }) => {
             alignItems: 'center',
           }}
         >
-          {products && (
+          <TouchableOpacity onPress={() => cartCount > 0 && dispatch(toggleCartModal())}>
             <View
               style={{
-                marginHorizontal: '3%',
-                flexDirection: 'row',
-                alignItems: 'center',
+                height: '80%',
+                borderRadius: 20,
+                marginRight: 30,
               }}
             >
-              {!orderCartModal ? (
-                !isSearchActive ? (
-                  <>
-                    <TouchableOpacity
-                      onPress={() => {
-                        setIsSearchActive(true);
-                      }}
-                      style={styles.searchButton}
-                    >
-                      <img src={SVGS.SearchIcon} />
-                    </TouchableOpacity>
-                    <SmartFilter
-                      listInputItemOptions={[ListInputItemOptions.products]}
-                    />
-                  </>
-                ) : (
-                  renderSearch()
-                )
-              ) : (
-                ''
-              )}
+              <OrderCartIcon cartCount={cartCount || 0} />
             </View>
-          )}
-          <TouchableOpacity
-            style={{
-              backgroundColor: theme.datepicker.background,
-              padding: 10,
-              flexDirection: 'column',
-              justifyContent: 'center',
-              alignItems: 'center',
-              borderRadius: 10,
-              marginRight: 60,
-            }}
-            disabled={cartCount === 0}
-            onPress={() => dispatch(toggleCartModal())}
-          >
-            {cartCount > 0 && (
-              <View
-                style={{
-                  backgroundColor: '#EB7554',
-                  height: 30,
-                  width: 30,
-                  borderRadius: 25,
-                  alignSelf: 'flex-end',
-                  marginLeft: 22,
-                  position: 'absolute',
-                  top: -7,
-                  left: 11,
-                  justifyContent: 'center',
-                }}
-              >
-                <Text
-                  style={{
-                    color: '#ffffff',
-                    textAlign: 'center',
-                    fontWeight: 600,
-                    fontSize: 14,
-                  }}
-                >
-                  {cartCount}
-                </Text>
-              </View>
-            )}
-            <Icon
-              name="shopping-cart"
-              type="feather"
-              color={theme.text.primary}
-              size={22}
-            />
           </TouchableOpacity>
         </View>
       </View>
