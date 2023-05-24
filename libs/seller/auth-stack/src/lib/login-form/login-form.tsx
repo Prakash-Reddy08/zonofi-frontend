@@ -19,7 +19,6 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { Linking } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface LoginFormProps {
@@ -61,7 +60,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         setError('');
         navigateToOtpScreen(value, isMobile);
       } else if (response.data?.message) {
-        setError(response.data?.message ?? '');
+        setError(response.data.message);
         setLocked(true);
       }
     } else if (response.isError) {
@@ -71,14 +70,14 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   }, [isOnline, response]);
 
   const getLockedMessage = () => {
-    const timeLeft = response.data?.timeLeft?.toString() ?? '';
-    const index = error.indexOf(timeLeft);
-    const len = timeLeft.length;
+    const timeLeft = response.data?.timeLeft ?? 0;
+    const index = error.indexOf(timeLeft.toString());
+    const len = timeLeft.toString().length;
     return (
       <Text style={styles.error}>
         {error.slice(0, index)}
         <CountDown
-          until={(response.data?.timeLeft ?? 0) * 60}
+          until={timeLeft}
           digitStyle={styles.digitBackgroundStyle}
           digitTxtStyle={styles.error}
           onFinish={() => setError('')}
@@ -118,11 +117,11 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               setLocked(false);
               setError('');
             }}
-            prefix={
-              !_.isEmpty(value) && isMobile ? Strings.MOBILE_PREFIX : undefined
-            }
+            prefix={!_.isEmpty(value) && isMobile ? Strings.MOBILE_PREFIX : ''}
             onValidate={(isValid) => setIsValid(isValid)}
             mask={isMobile ? { mask: MASK_PATTERN } : undefined}
+            maxLength={isMobile ? 10 : undefined}
+            autofocus={true}
           />
           <Text style={styles.regular12}>{Strings.FOUR_DIGIT_CODE_SENT}</Text>
         </View>

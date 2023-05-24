@@ -4,9 +4,11 @@ import {
   useAppSelector,
   dispatch,
   authenticate,
+  useAcceptPrincipalInviteMutation,
+  useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
 import { Button, colors, fontConfig, Strings } from '@zonofi/shared';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -14,10 +16,35 @@ import {
 } from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
-export interface WorkspaceSuccessInfoProps {}
+export interface WorkspaceSuccessInfoProps {
+  workspaceId: string;
+}
 
-export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = () => {
-  const companyName = useAppSelector(getCustomerInvite)?.seller.name;
+export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = ({
+  workspaceId,
+}) => {
+  const inviteDetails = useAppSelector(getCustomerInvite);
+  const companyName = inviteDetails?.seller.name;
+  const inviteId = inviteDetails?.inviteId ?? '';
+  const [acceptInvite, acceptInviteResponse] =
+    useAcceptPrincipalInviteMutation();
+  const [fetchWorkspace, workspace] = useLazyGetWorkspaceQuery();
+  const onAccept = () => {
+    acceptInvite({ inviteId: inviteId, workspaceId: workspaceId });
+  };
+
+  useEffect(() => {
+    if (acceptInviteResponse.isSuccess && acceptInviteResponse.data) {
+      fetchWorkspace();
+    }
+  }, [acceptInviteResponse]);
+
+  useEffect(() => {
+    if (workspace.isSuccess && workspace.data) {
+      dispatch(authenticate());
+    }
+  }, [workspace]);
+
   return (
     <View style={styles.container}>
       <View style={{ alignItems: 'center', justifyContent: 'space-between' }}>
@@ -40,7 +67,7 @@ export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = () => {
         variant="gradient"
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
         text={Strings.GO_TO_HOME}
-        onPress={() => dispatch(authenticate())}
+        onPress={() => fetchWorkspace()}
       />
     </View>
   );

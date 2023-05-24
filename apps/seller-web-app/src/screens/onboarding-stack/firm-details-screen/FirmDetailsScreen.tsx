@@ -6,9 +6,9 @@ import { useNavigation } from '@react-navigation/native';
 export const FirmDetailsScreen: React.FC = () => {
   const navigation = useNavigation();
 
-  const navigateToSuccess = () => {
+  const navigateToSuccess = (id: string) => {
     // @ts-ignore
-    navigation.navigate('workspaceSuccess');
+    navigation.navigate('workspaceSuccess', { workspaceId: id });
   };
 
   return (
