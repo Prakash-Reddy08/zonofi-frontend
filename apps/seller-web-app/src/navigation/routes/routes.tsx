@@ -191,7 +191,7 @@ const WithLayout = (WrappedComponent) => (props) => {
             }}
           >
             <View>
-              {renderAppSidebar(
+              {RenderAppSidebar(
                 screens,
                 navigation,
                 threadCount,
@@ -375,6 +375,42 @@ const linking = {
               Login: { path: '/login' },
               TermsAndConditions: { path: '/termsAndConditions' },
             },
+      },
+      CreateWorkspace: env !== Environment.PHARMAQA && {
+        path: 'workspace/create',
+        screens: {
+          Form: {
+            path: 'form',
+          },
+          Location: {
+            path: 'location',
+          },
+          FirmDetails: {
+            path: 'firm-details',
+          },
+          WorkspaceSuccess: {
+            path: 'workspace-success',
+          },
+          // Reports: 'reports',
+        },
+      },
+      OnBoarding: env !== Environment.PHARMAQA && {
+        path: '/',
+        screens: {
+          OnBoarding: {
+            path: 'onboarding',
+          },
+          CreateFirm: {
+            path: '/onboarding/createfirm',
+          },
+          OTPForm: {
+            path: '/onboarding/otp',
+          },
+          SuccessScreen: {
+            path: '/onboarding/success',
+          },
+          TermsAndConditions: { path: '/onboarding/termsAndConditions' },
+        },
       },
       CreateWorkspace: env !== Environment.PHARMAQA && {
         path: 'workspace/create',
@@ -1026,7 +1062,7 @@ const getAppStackScreens = (screens) => {
   });
 };
 
-const renderAppSidebar = (
+const RenderAppSidebar = (
   screens,
   navigation,
   threadCount,

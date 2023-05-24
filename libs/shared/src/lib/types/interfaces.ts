@@ -316,5 +316,9 @@ export interface Theme {
       fontFamily: string;
       fontWeight: string;
     };
+    firaSansRegular: {
+      fontFamily: string;
+      fontWeight: string;
+    };
   };
 }

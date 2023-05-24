@@ -29,6 +29,7 @@ export interface CustomSearchBarProps {
   setIsOpen?: (state: boolean) => void;
   onOpenDrawer?: (obj: UpdateProps) => void;
   handleKeyEnter?: () => void;
+  setIsSearched?: (value: boolean) => void;
 }
 
 export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
@@ -44,6 +45,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   setIsOpen,
   onOpenDrawer,
   handleKeyEnter,
+  setIsSearched,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -154,7 +156,14 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             onChangeText={(txt) => {
               setText(txt);
               onSubmit();
+              //@ts-ignore
+              heading === 'Scheme' && txt === '' && setIsSearched(false);
             }}
+            onSubmitEditing={() =>
+              heading === 'Scheme' &&
+              //@ts-ignore
+              (text === '' ? setIsSearched(false) : setIsSearched(true))
+            }
             // onKeyPress={(event) => {
             //   //@ts-ignore
             //   console.log(event.key);

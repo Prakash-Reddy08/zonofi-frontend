@@ -28,6 +28,10 @@ export interface SchemesRequest {
   promotionType?: string;
   startDate?: string;
   endDate?: string;
+  skuCode?: string;
+  status?: string;
+  divisionIds?: string[];
+  schemeCode?: string;
 }
 
 export interface Schemes {
@@ -40,22 +44,29 @@ export interface Schemes {
 export interface Scheme {
   startsAt: Date;
   endsAt: Date;
-  couponCode: null;
-  perCustomerUsageLimit: null;
+  couponCode: any;
+  perCustomerUsageLimit: any;
   name: string;
   enabled: boolean;
-  promotionType: null | string;
+  promotionCode?: string;
+  promotionType: string;
   skusX: string[];
   skusY: string[];
-  sku: string[];
-  variantIdsX?: Array<number | null>;
-  variantIdsY?: Array<number | null>;
+  pts: number;
+  upc: string;
+  discountPercentage: number;
+  sku: any[];
+  baseUom?: string;
+  variantIdsX?: string;
+  variantIdsY?: string;
+  id: number;
   qtyX?: number;
   qtyY?: number;
-  id: number;
   minimumQty?: number;
-  discountPercentage?: number;
-  promotionCode: string | null;
+  maximumQty?: number;
+  productVariantIds?: string;
+  qtyXFrom?: number;
+  qtyXTo?: number;
 }
 
 export interface CreateProductPercentageDiscount {
