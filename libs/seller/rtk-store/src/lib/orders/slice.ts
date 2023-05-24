@@ -145,21 +145,6 @@ export const getActiveOrderLines = createSelector(
   (state) => _.flatMap(state?.activeOrder?.orders, 'orderLine')
 );
 
-export const getOrderLineQuantityByProductVariantId = createSelector(
-  [getOrdersSliceState, (filter) => filter],
-  (state, id: number) => {
-    const activeOrder = state?.activeOrder;
-    if (activeOrder) {
-      const orderLine = _.flatMap(
-        state?.activeOrder?.orders,
-        'orderLine'
-      )?.find((orderLine) => orderLine.id === id);
-      return orderLine?.quantity || 0;
-    }
-    return 0;
-  }
-);
-
 export const getOrder = createSelector(
   [getOrdersSliceState, (filter) => filter],
   (state, id: number) => {

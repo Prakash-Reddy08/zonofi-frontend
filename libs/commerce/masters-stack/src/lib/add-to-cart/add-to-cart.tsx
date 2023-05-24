@@ -23,7 +23,6 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useUpdateActiveOrderItemMutation,
-  getOrderLineQuantityByProductVariantId,
 } from '@zonofi/seller-rtk-store';
 import {
   heightPercentageToDP as hp,
@@ -72,10 +71,9 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const [post, response] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const orderLines = useAppSelector(getActiveOrderLines);
-  const prductInACart = getOrderLineQuantityByProductVariantId(data?.id) || 0;
-  // const prductInACart =
-  //   orderLines?.find((x: OrderLine) => x?.productVariantId === data.id)
-  //     ?.quantity || 0;
+  const prductInACart =
+    orderLines?.find((x: OrderLine) => x?.productVariantId === data.id)
+      ?.quantity || 0;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [focusedInputId, setFocusedInputId] = useState<string | null>(null);
@@ -197,60 +195,58 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 },
               ]}
             >
-              {!isAllowedMultiplier && baseUOM}
+              {!isAllowedMultiplier && !response?.isLoading && baseUOM}
             </Text>
             {isAllowedMultiplier && (
-              <View style={styles.infoIconContainer}>
-                <Popup
-                  trigger={
-                    <img
-                      src={SVGS.infoOutlineIcon}
-                      style={{
-                        cursor: 'pointer',
-                        zIndex: 9999,
-                      }}
-                    />
-                  }
-                  on={['click']}
-                  position={['bottom center', 'top center']}
-                  closeOnDocumentClick
-                  contentStyle={{ zIndex: 1500 }}
-                  arrowStyle={{ color: '#34353e' }}
+              <Popup
+                trigger={
+                  <img
+                    src={SVGS.infoOutlineIcon}
+                    style={{
+                      cursor: 'pointer',
+                      zIndex: 9999,
+                    }}
+                  />
+                }
+                on={['click']}
+                position={['bottom center', 'top center']}
+                closeOnDocumentClick
+                contentStyle={{ zIndex: 1500 }}
+                arrowStyle={{ color: '#34353e' }}
+              >
+                <View
+                  style={[
+                    styles.popupContainer,
+                    { backgroundColor: theme.addToCart.backGround },
+                  ]}
                 >
-                  <View
+                  <Text
                     style={[
-                      styles.popupContainer,
-                      { backgroundColor: theme.addToCart.backGround },
+                      styles.popupTitle,
+                      {
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        fontSize: 10,
+                        color: theme.text.primary,
+                      },
                     ]}
                   >
-                    <Text
-                      style={[
-                        styles.popupTitle,
-                        {
-                          fontFamily: theme.fontConfig.regular.fontFamily,
-                          fontSize: 10,
-                          color: theme.text.primary,
-                        },
-                      ]}
-                    >
-                      INCORRECT Quantity
-                    </Text>
-                    <Text
-                      style={[
-                        styles.popupText,
-                        {
-                          fontFamily: theme.fontConfig.regular.fontFamily,
-                          color: theme.text.primary,
-                        },
-                      ]}
-                    >
-                      {prductInACart % qtyMultiplier !== 0
-                        ? `Please enter a quantity in multipliers of ${qtyMultiplier}`
-                        : `Please enter a quantity between the range ${minOrderQty} - ${maxOrderQty}`}
-                    </Text>
-                  </View>
-                </Popup>
-              </View>
+                    INCORRECT Quantity
+                  </Text>
+                  <Text
+                    style={[
+                      styles.popupText,
+                      {
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        color: theme.text.primary,
+                      },
+                    ]}
+                  >
+                    {prductInACart % qtyMultiplier !== 0
+                      ? `Please enter a quantity in multipliers of ${qtyMultiplier}`
+                      : `Please enter a quantity between the range ${minOrderQty} - ${maxOrderQty}`}
+                  </Text>
+                </View>
+              </Popup>
             )}
             {isAllowedQnty && response?.isLoading && (
               <ActivityIndicator
@@ -259,18 +255,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 style={styles.activityIndicator}
               />
             )}
-            <View
-              style={[
-                styles.flexEndColumn,
-                response.isSuccess
-                  ? styles.editInputBox
-                  : styles.editInputBoxFailed,
-              ]}
-            >
+            <View style={[styles.flexEndColumn]}>
               <View
                 style={[
                   styles.counterContainer,
-                  { backgroundColor: theme.addToCart.backGround },
+                  { backgroundColor: theme.highlight.primary },
                 ]}
               >
                 <Icon
@@ -291,15 +280,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                   style={[
                     styles.inputBox,
                     {
-                      marginLeft:
-                        isAllowedMultiplier || isAllowedQnty ? 10 : 15,
                       color: theme.text.primary,
                       backgroundColor: theme.addToCart.input,
-                      borderColor:
-                        !response?.isLoading && isAllowedQnty
-                          ? colors.munsellGreen.color
-                          : colors.venetianRed.color,
-                      borderWidth: 1,
+                      borderColor: colors.venetianRed.color,
+                      borderWidth:
+                        !response?.isLoading && isAllowedQnty ? 0 : 0.2,
                       fontSize: 14,
                     },
                   ]}
@@ -314,7 +299,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                   }}
                   type="antdesign"
                   name="plus"
-                  size={22}
+                  size={20}
                   color={theme.table.underline}
                   style={styles.incrementButtons}
                 />
@@ -375,9 +360,6 @@ const styles = StyleSheet.create({
     display: 'flex',
     alignItems: 'center',
   },
-  infoIconContainer: {
-    marginLeft: -20,
-  },
   infoIcon: {
     cursor: 'pointer',
     zIndex: 9999,
@@ -405,24 +387,16 @@ const styles = StyleSheet.create({
     marginLeft: -20,
   },
   inputBox: {
-    width: 47,
-    height: 30,
+    width: wp(2.5),
+    height: hp(3.5),
     display: 'flex',
     padding: 3,
-    borderRadius: 8,
     textAlign: 'center',
     alignSelf: 'center',
-  },
-  editInputBox: {
-    marginLeft: 15,
-  },
-  editInputBoxFailed: {
-    marginLeft: 10,
   },
   baseUOM: {
     fontSize: 16,
     color: '#9295A5',
-    marginRight: 5,
   },
   limitText: {
     fontSize: 12,
@@ -441,8 +415,10 @@ const styles = StyleSheet.create({
   },
   flexEndColumn: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
-    width: wp(12),
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: wp(14),
+    height: hp(6),
   },
   trashButton: {
     alignItems: 'center',
