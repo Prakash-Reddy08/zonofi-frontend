@@ -84,7 +84,6 @@ export const AddMobileForm: React.FC<AddMobileFormProps> = ({
               setMobileNumber(value);
             }}
             onValidate={(isValid) => setIsValid(isValid)}
-            autofocus={true}
           />
           <Text style={styles.regular12}>{Strings.OTP_STATEMENT}</Text>
         </View>

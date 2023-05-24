@@ -31,7 +31,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   navigateToOtpScreen,
 }) => {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
-  const [isValid, setIsValid] = useState(true);
+  const [isValid, setIsValid] = useState(false);
   const [value, setValue] = useState('');
   const [isMobile, setIsMobile] = useState(true);
   const [error, setError] = useState('');
@@ -63,9 +63,9 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         setError(response.data.message);
         setLocked(true);
       }
-    } else if (response.isError) {
+    } else if (response.isError && response.error) {
       // @ts-ignore
-      setError(response.error.data.message);
+      setError(response.error?.data?.message);
     }
   }, [isOnline, response]);
 
@@ -121,7 +121,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             onValidate={(isValid) => setIsValid(isValid)}
             mask={isMobile ? { mask: MASK_PATTERN } : undefined}
             maxLength={isMobile ? 10 : undefined}
-            autofocus={true}
           />
           <Text style={styles.regular12}>{Strings.FOUR_DIGIT_CODE_SENT}</Text>
         </View>
@@ -157,7 +156,7 @@ const styles = StyleSheet.create({
   outerContainer: {
     paddingVertical: hp(5),
     backgroundColor: colors.white.color,
-    height: hp(70),
+    marginVertical: hp(10),
     width: wp(35),
     alignSelf: 'center',
     borderRadius: 22,
