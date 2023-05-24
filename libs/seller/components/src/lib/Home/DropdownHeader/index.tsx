@@ -19,8 +19,7 @@ import { SVGS } from '../../Assets';
 import CustomAvatar from '../../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
 import { ThemeContext } from '@zonofi/shared';
-import { OrderCartIcon } from '@zonofi/commerce-order-stack';
-import LinearGradient from 'react-native-linear-gradient';
+import { OrderCartIcon } from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 
 interface DropdownHeaderProps {

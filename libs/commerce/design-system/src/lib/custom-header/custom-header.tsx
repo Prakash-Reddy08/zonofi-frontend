@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import { colors, Pagination, ThemeContext } from '@zonofi/shared';
+import { Pagination, ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
 import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   // TextInput,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -14,10 +13,8 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { SmartFilter } from '@zonofi/seller-components';
-import { TextInput } from 'react-native-paper';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
 // import { UpdateProps } from '@zonofi/seller-rtk-store';
-import DateRangeCalendar from '../dateRangeCalendar/DateRangeCalendar';
 import { UpdateProps } from '@zonofi/seller-rtk-store';
 /* eslint-disable-next-line */
 export interface CustomHeaderProps {
@@ -85,7 +82,6 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [search, setSearch] = useState(false);
-
   return (
     <View style={styles.container}>
       {!search ? (
@@ -148,17 +144,17 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   name={'calendar'}
                   size={16}
                   color={theme.filter.text}
-                  onPress={() => {
-                    setIsOpen(true);
-                  }}
+                // onPress={() => {
+                //   setIsOpen(true);
+                // }}
                 />
-                {isOpen && (
+                {/* {isOpen && (
                   <DateRangeCalendar
                     closeDialog={() => {
                       setIsOpen(false);
                     }}
                   />
-                )}
+                )} */}
               </View>
             )}
             {includePagination && (
@@ -189,12 +185,11 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               setSearchText={setSearchText}
               heading={heading}
               setSelectedId={setSelectedId}
-              setIsOpen={setIsOpen}
               onOpenDrawer={onOpenDrawer}
               setIsSearched={setIsSearched}
 
-              // left={left}
-              // right={right}
+            // left={left}
+            // right={right}
             />
           </View>
           <View style={styles.right}>

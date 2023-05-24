@@ -134,6 +134,7 @@ const Home = () => {
       );
     }
   }, [workspace?.id]);
+
   useEffect(() => {
     if (selectedLinkedWorkSpace?.principalWorkspaceId) {
       loadOrders();
@@ -159,10 +160,10 @@ const Home = () => {
   const date = userPreferencesData?.selectedDateFilters
     ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
     : {
-        endDate: moment().format('DD/MM/YYYY'),
-        startDate: moment().format('DD/MM/YYYY'),
-        type: 'Today',
-      };
+      endDate: moment().format('DD/MM/YYYY'),
+      startDate: moment().format('DD/MM/YYYY'),
+      type: 'Today',
+    };
 
   const updateHomeFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
@@ -448,8 +449,8 @@ const styles = EStyleSheet.create({
       window.innerHeight <= 700
         ? '96.5%'
         : window.innerHeight <= 900
-        ? '98%'
-        : '99.5%',
+          ? '98%'
+          : '99.5%',
   },
   flexRow: {
     display: 'flex',

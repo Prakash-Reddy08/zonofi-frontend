@@ -56,6 +56,7 @@ import {
   getCurrentWorkspaceId,
   getIsAuthenticated,
   getIsInZonoMoney,
+  getLinkedWorkspaces,
   getToken,
   getUser,
   getUserData,
@@ -364,53 +365,17 @@ const linking = {
         screens:
           env === Environment.PHARMAQA
             ? {
-                onboarding: 'onboarding',
-                login: 'login',
-                otp: 'otp',
-                firmDetails: 'firmDetails',
-                addMobile: 'addMobile',
-                workspaceSuccess: 'workspaceSuccess',
-              }
+              onboarding: 'onboarding',
+              login: 'login',
+              otp: 'otp',
+              firmDetails: 'firmDetails',
+              addMobile: 'addMobile',
+              workspaceSuccess: 'workspaceSuccess',
+            }
             : {
               Login: { path: '/login' },
               TermsAndConditions: { path: '/termsAndConditions' },
             },
-      },
-      CreateWorkspace: env !== Environment.PHARMAQA && {
-        path: 'workspace/create',
-        screens: {
-          Form: {
-            path: 'form',
-          },
-          Location: {
-            path: 'location',
-          },
-          FirmDetails: {
-            path: 'firm-details',
-          },
-          WorkspaceSuccess: {
-            path: 'workspace-success',
-          },
-          // Reports: 'reports',
-        },
-      },
-      OnBoarding: env !== Environment.PHARMAQA && {
-        path: '/',
-        screens: {
-          OnBoarding: {
-            path: 'onboarding',
-          },
-          CreateFirm: {
-            path: '/onboarding/createfirm',
-          },
-          OTPForm: {
-            path: '/onboarding/otp',
-          },
-          SuccessScreen: {
-            path: '/onboarding/success',
-          },
-          TermsAndConditions: { path: '/onboarding/termsAndConditions' },
-        },
       },
       CreateWorkspace: env !== Environment.PHARMAQA && {
         path: 'workspace/create',
@@ -1092,9 +1057,8 @@ const RenderAppSidebar = (
     ? screens.filter((s) => !hideFromLeftWhenIsInZonoMoney.includes(s.path))
     : screens;
 
-  const communicationAppV1WIds = getConfigValue(
-    'COMMUNICATION_APP_V1_WIDs'
-  ).split(',');
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+
 
   return screens.map((prop, key) => {
     if (prop.layout === '/admin' && !prop.hide) {
@@ -1308,9 +1272,7 @@ const RenderAppSidebar = (
             )
           }
           {
-            // !_isEmpty(salesWorkspaceIds) &&
-            // salesWorkspaceIds.includes(workspaceId) &&
-            prop.path === 'sales' && (
+            _.isEmpty(linkedWorkSpaces) && prop.path === 'sales' && (
               <View
                 style={{
                   alignItems: 'center',
@@ -1360,7 +1322,7 @@ const RenderAppSidebar = (
               </View>
             )
           }
-          {prop.path === 'principal' && (
+          {!_.isEmpty(linkedWorkSpaces) && prop.path === 'principal' && (
             <View
               style={{
                 alignItems: 'center',

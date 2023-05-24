@@ -102,12 +102,12 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
             selectedPrincipal &&
               (salesPage
                 ? productsList({
-                    sellerWorkspaceId: selectedPrincipal?.sellerId,
-                  })
+                  sellerWorkspaceId: selectedPrincipal?.sellerId,
+                })
                 : productsList({
-                    sellerWorkspaceId: selectedPrincipal?.sellerId,
-                    customerWorksapceId: selectedPrincipal?.customerId,
-                  }));
+                  sellerWorkspaceId: selectedPrincipal?.sellerId,
+                  customerWorksapceId: selectedPrincipal?.customerId,
+                }));
             break;
           case ListInputItemOptions.divisions:
             workspaceId && divisionsList(workspaceId);
@@ -204,9 +204,6 @@ const SmartFilter: React.FC<SmartFilterProps> = ({
                 ],
               })
             );
-            break;
-          case ListInputItemOptions.states:
-            statesList();
             break;
           default:
             break;
