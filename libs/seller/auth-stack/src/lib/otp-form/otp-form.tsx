@@ -63,7 +63,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [sendUserOtp, sendUserOTPResponse] = useUserSendOtpMutation();
   const userId = useAppSelector(getUser).id;
   const [locked, setLocked] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(0);
+  const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
 
   useEffect(() => {
     setKey(key + 1);
@@ -101,14 +101,14 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       const message = verifyUserResponse.data.message;
       const timeLeft = verifyUserResponse.data.timeLeft;
       const alertMessage = verifyUserResponse.data.alertMessage;
-
+      const uom = verifyUserResponse.data.uom ?? 'minutes';
       if (attemptsLeft === 0 && message && timeLeft) {
         setError(message);
         setOtp('');
         setResendCodeEnabled(false);
         setKey(key + 1);
         setLocked(true);
-        setTimeLeft(timeLeft);
+        setTimeLeft({ time: timeLeft, uom: uom });
       } else if (alertMessage) {
         setError(alertMessage);
       } else {
@@ -147,15 +147,14 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           const resendAttemptsLeft = response.data.resendAttemptsLeft;
           const message = response.data.message;
           const timeLeft = response.data.timeLeft;
+          const uom = response.data.uom;
           if (resendAttemptsLeft === 0 && message && timeLeft) {
             setError(message);
             setOtp('');
             setResendCodeEnabled(false);
             setKey(key + 1);
             setLocked(true);
-            setTimeLeft(
-              response.data.uom === 'minutes' ? timeLeft * 60 : timeLeft
-            );
+            setTimeLeft({ time: timeLeft, uom: uom });
           }
         }
       } else if (response.isError) {
@@ -188,13 +187,16 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   };
 
   const getLockedMessage = () => {
-    const index = error.indexOf(timeLeft.toString());
-    const len = timeLeft.toString().length;
+    const reqTime =
+      timeLeft.uom === 'minutes' ? timeLeft.time * 60 : timeLeft.time;
+    const index = error.indexOf(timeLeft.time.toString());
+    const len = timeLeft.time.toString().length;
+    console.log(error, index, len, timeLeft, 'getLockedMessage');
     return (
       <Text style={styles.errorText}>
         {error.slice(0, index)}
         <CountDown
-          until={timeLeft}
+          until={reqTime}
           digitStyle={styles.digitBackgroundStyle}
           digitTxtStyle={styles.errorText}
           onFinish={() => setError('')}
@@ -321,7 +323,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         </View>
       </View>
       <Button
-        disabled={isOTPInputEmpty || locked}
+        disabled={isOTPInputEmpty}
         variant={!isOTPInputEmpty && !locked ? 'gradient' : 'plain'}
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
         text="Verify OTP"
@@ -338,7 +340,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         ]}
         onPress={onSubmit}
       />
-      {isMobile && isOTPInputEmpty ? (
+      {invite && customerMobile && isMobile && isOTPInputEmpty ? (
         <View style={[styles.rowCenter, { justifyContent: 'center' }]}>
           <Text style={styles.regular14}>
             {Strings.UNABLE_TO_RECEIVE_ON_PHONE}
@@ -359,10 +361,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
 
 const styles = StyleSheet.create({
   outerContainer: {
-    paddingVertical: hp(5),
+    paddingVertical: hp(3),
     backgroundColor: colors.white.color,
-    height: hp(70),
-    width: wp(35),
+    height: hp(80),
+    width: wp(40),
     alignSelf: 'center',
     borderRadius: 22,
   },

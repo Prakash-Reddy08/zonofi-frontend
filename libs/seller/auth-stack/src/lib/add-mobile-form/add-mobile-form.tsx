@@ -112,10 +112,10 @@ export const AddMobileForm: React.FC<AddMobileFormProps> = ({
 
 const styles = StyleSheet.create({
   outerContainer: {
-    paddingVertical: hp(5),
+    paddingVertical: hp(3),
     backgroundColor: colors.white.color,
-    height: hp(70),
-    width: wp(35),
+    height: hp(80),
+    width: wp(40),
     alignSelf: 'center',
     borderRadius: 22,
   },

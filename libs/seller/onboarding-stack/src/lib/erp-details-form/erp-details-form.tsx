@@ -76,7 +76,7 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
   };
 
   return (
-    <View style={styles.container}>
+    <View>
       <View style={styles.row}>
         <View style={styles.left}>
           <InputField

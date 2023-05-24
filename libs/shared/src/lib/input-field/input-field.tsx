@@ -26,6 +26,7 @@ export interface InputFieldProps {
   maskType?: string;
   editable?: boolean;
   autofocus?: boolean;
+  width?: number;
 }
 
 export const InputField: React.FC<InputFieldProps> = ({
@@ -42,7 +43,7 @@ export const InputField: React.FC<InputFieldProps> = ({
   onValidate,
   disabled = false,
   editable = true,
-  autofocus,
+  width,
 }) => {
   const [text, setText] = useState(initialValue);
   const [focus, setFocus] = useState(!_.isEmpty(prefix));
@@ -114,13 +115,13 @@ export const InputField: React.FC<InputFieldProps> = ({
             <TextInput.Affix text={prefix} textStyle={styles.text} />
           )
         }
-        style={styles.text}
+        style={[styles.text, { width: width }]}
         outlineColor={
           disabled ? colors.indigo.opacity20 : colors.indigo.opacity50
         }
         underlineColor={colors.transparent.color}
         onFocus={() => setFocus(true)}
-        onBlur={() => setFocus(false)}
+        // onBlur={() => setFocus(false)}
         disabled={editable && disabled}
         onKeyPress={(event) => {
           if (pasteDisabled) {
@@ -141,9 +142,8 @@ export const InputField: React.FC<InputFieldProps> = ({
         maxLength={maxLength}
         keyboardType={keyboardType}
         editable={editable}
-        autoFocus={autofocus}
       />
-      <View style={styles.errorsContainer}>
+      <View style={[styles.errorsContainer, { width: width }]}>
         {errors.length > 0 && <Text style={styles.errors}>{errors}</Text>}
       </View>
     </View>
