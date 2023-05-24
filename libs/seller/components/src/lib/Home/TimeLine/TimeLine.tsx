@@ -93,7 +93,7 @@ export const TimeLine: React.FC<TimeLineProps> = ({
       style={[
         styles.container,
         {
-          backgroundColor: theme.feed.background,
+          backgroundColor: theme.dropDown.background,
           height: height ? height : '100vh',
         },
       ]}
@@ -121,7 +121,7 @@ export const TimeLine: React.FC<TimeLineProps> = ({
         <View
           style={[
             {
-              backgroundColor: theme.feed.background,
+              backgroundColor: theme.dropDown.background,
             },
             styles.noFeedContainer,
           ]}

@@ -381,21 +381,12 @@ const Home = () => {
                     height="193px"
                     width="346px"
                     style={{
-                      paddingTop: '5%',
+                      paddingTop: hp(3),
                       borderRadius: 50,
                     }}
                   />
                 </View>
-                <Text
-                  style={{
-                    paddingLeft: '5%',
-                    paddingTop: '5%',
-                    fontSize: 14,
-                    fontFamily: 'Fira Sans, SemiBold',
-                    color: theme.text.primary,
-                    fontWeight: 'bold',
-                  }}
-                >
+                <Text style={[{ color: theme.text.primary }, styles.videoText]}>
                   Product Demo Video
                 </Text>
               </View>
@@ -436,7 +427,7 @@ const Home = () => {
 const styles = EStyleSheet.create({
   container: {
     display: 'flex',
-    width: '100%',
+    flex: 1,
     height:
       window.innerHeight <= 700
         ? '96.5%'
@@ -469,9 +460,9 @@ const styles = EStyleSheet.create({
   },
   ledger: {
     display: 'flex',
-    marginVertical: '1.2%',
+    marginVertical: hp(1.2),
     width: '100%',
-    height: '9%',
+    height: hp(9),
     minHeight: '80rem',
   },
   divStyle: {
@@ -556,14 +547,21 @@ const styles = EStyleSheet.create({
   },
   videoContainer: {
     display: 'flex',
-    height: '34%',
+    height: hp(32),
     width: '100%',
-    marginTop: '1%',
-    marginLeft: '1%',
+    marginVertical: hp(0.8),
+    marginHorizontal: wp(0.5),
     borderRadius: 10,
   },
   video: {
     alignItems: 'center',
+  },
+  videoText: {
+    paddingLeft: wp(3),
+    paddingTop: hp(3),
+    fontSize: 14,
+    fontFamily: 'Fira Sans, SemiBold',
+    fontWeight: 'bold',
   },
 });
 

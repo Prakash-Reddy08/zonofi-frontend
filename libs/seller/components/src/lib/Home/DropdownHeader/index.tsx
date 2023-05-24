@@ -21,6 +21,10 @@ import { imageTitle } from '@zonofi/seller-helpers';
 import { ThemeContext } from '@zonofi/shared';
 import { OrderCartIcon } from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 
 interface DropdownHeaderProps {
   linkedWorkSpaces?: any[];
@@ -54,7 +58,6 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
       ]}
     >
       <View style={styles.accordian}>
-
         <Pressable
           style={styles.dropDownContainer}
           disabled={disableDropDown}
@@ -92,8 +95,9 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
           </View>
         </Pressable>
 
-
-        <TouchableOpacity onPress={() => cartCount > 0 && dispatch(toggleCartModal())}>
+        <TouchableOpacity
+          onPress={() => cartCount > 0 && dispatch(toggleCartModal())}
+        >
           <View
             style={{
               height: '80%',
@@ -103,7 +107,6 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
             <OrderCartIcon cartCount={cartCount || 0} />
           </View>
         </TouchableOpacity>
-
 
         {showDropdown && linkedWorkSpaces?.length > 0 && (
           <View style={styles.dropDownList}>
