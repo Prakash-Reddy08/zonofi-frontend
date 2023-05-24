@@ -39,7 +39,7 @@ import {
   colors,
   getConfigValue,
   OrderCartIcon,
-  ThemeContext,
+  OrderCartIcon, ThemeContext,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 
