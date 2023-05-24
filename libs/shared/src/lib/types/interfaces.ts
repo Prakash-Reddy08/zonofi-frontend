@@ -169,6 +169,7 @@ export interface Theme {
       primary: string;
     };
     underline: string;
+    text: string;
   };
   datepicker: {
     background: string;
@@ -312,6 +313,10 @@ export interface Theme {
       fontWeight: string;
     };
     condensedSemiBold: {
+      fontFamily: string;
+      fontWeight: string;
+    };
+    firaSansRegular: {
       fontFamily: string;
       fontWeight: string;
     };

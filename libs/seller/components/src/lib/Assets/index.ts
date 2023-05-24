@@ -4,6 +4,7 @@ import CloseIcon from './pngs/close_icon.png';
 import ErrorImage from './pngs/errorImage.png';
 import HDFCLogo from './pngs/HdfcLogo.png';
 import MarkerImage from './pngs/marker.png';
+import People from './pngs/people.png';
 import PhoneBookPermissionIcon from './pngs/phonebookPermissiosnIcon.png';
 import TallyLogo from './pngs/tallyLogo.png';
 import TeamCycling from './pngs/TeamCycling.png';
@@ -109,6 +110,9 @@ import EmptyFeedLightTheme from './svgs/EmptyFeedsLightTheme.svg';
 import LightTheme from './svgs/LightTheme.svg';
 import DarkTheme from './svgs/DarkTheme.svg';
 
+import FreeItemIcon from './svgs/freeItemIcon.svg';
+import DiscountIcon from './svgs/discountIcon.svg';
+
 export const PNGS = {
   BroadCast: BroadCast,
   ChatImage: ChatImage,
@@ -127,6 +131,7 @@ export const PNGS = {
   ZonoSettingsLogo: ZonoSettingsLogo,
   ZonoLogoV2: ZonoBrand,
   SearchDirectory: SearchDirectory,
+  People: People,
 };
 
 export const SVGS = {
@@ -214,6 +219,8 @@ export const SVGS = {
   RadioActive: RadioActive,
   RadioInactive: RadioInactive,
   ReminderSuccess: ReminderSuccess,
+  FreeItemIcon: FreeItemIcon,
+  DiscountIcon: DiscountIcon,
   SaleIcon: SaleIcon,
   InvoiceIcon: InvoiceIcon,
   InventoryIcon: InventoryIcon,

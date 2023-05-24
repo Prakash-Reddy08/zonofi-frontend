@@ -129,6 +129,15 @@ export const inviteApi = Api.injectEndpoints({
         };
       },
     }),
+    getInviteByToken: builder.query<CustomerInviteResponse, string>({
+      query(arg) {
+        return {
+          url: 'principalinvite/token',
+          method: 'GET',
+          params: { token: arg },
+        };
+      },
+    }),
   }),
 });
 
@@ -141,4 +150,5 @@ export const {
   useSendPrincipalInviteMutation,
   useReInviteCustomerMutation,
   useInviteUploadedCustomerMutation,
+  useLazyGetInviteByTokenQuery,
 } = inviteApi;

@@ -53,9 +53,10 @@ import {
   useUploadCSVFileMutation,
 } from '@zonofi/seller-rtk-store';
 import { downloadText } from '@zonofi/shared';
-import { AppliedSmartFilterView } from '../../SmartFilter';
+import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 
-interface PaymentsScreenProps {}
+
+interface PaymentsScreenProps { }
 
 const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -268,18 +269,16 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
     let requestObject: any = {
       endDate: date?.endDate
         ? `${moment(date.endDate, 'DD/MM/YYYY').format(
-            Strings.DATE_FORMAT_API
-          )} ${Strings.DAY_END_TIME}`
-        : `${moment().endOf('week').format(Strings.DATE_FORMAT_API)} ${
-            Strings.DAY_END_TIME
-          }`,
+          Strings.DATE_FORMAT_API
+        )} ${Strings.DAY_END_TIME}`
+        : `${moment().endOf('week').format(Strings.DATE_FORMAT_API)} ${Strings.DAY_END_TIME
+        }`,
       startDate: date?.startDate
         ? `${moment(date.startDate, 'DD/MM/YYYY').format(
-            Strings.DATE_FORMAT_API
-          )} ${Strings.DAY_START_TIME}`
-        : `${moment().startOf('week').format(Strings.DATE_FORMAT_API)} ${
-            Strings.DAY_START_TIME
-          }`,
+          Strings.DATE_FORMAT_API
+        )} ${Strings.DAY_START_TIME}`
+        : `${moment().startOf('week').format(Strings.DATE_FORMAT_API)} ${Strings.DAY_START_TIME
+        }`,
       sellerWorkspaceId: workspaceId,
       searchKey: searchText,
       format: 'CSV',
@@ -325,18 +324,16 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
     let requestObject: any = {
       endDate: date?.endDate
         ? `${moment(date.endDate, 'DD/MM/YYYY').format(
-            Strings.DATE_FORMAT_API
-          )} ${Strings.DAY_END_TIME}`
-        : `${moment().endOf('week').format(Strings.DATE_FORMAT_API)} ${
-            Strings.DAY_END_TIME
-          }`,
+          Strings.DATE_FORMAT_API
+        )} ${Strings.DAY_END_TIME}`
+        : `${moment().endOf('week').format(Strings.DATE_FORMAT_API)} ${Strings.DAY_END_TIME
+        }`,
       startDate: date?.startDate
         ? `${moment(date.startDate, 'DD/MM/YYYY').format(
-            Strings.DATE_FORMAT_API
-          )} ${Strings.DAY_START_TIME}`
-        : `${moment().startOf('week').format(Strings.DATE_FORMAT_API)} ${
-            Strings.DAY_START_TIME
-          }`,
+          Strings.DATE_FORMAT_API
+        )} ${Strings.DAY_START_TIME}`
+        : `${moment().startOf('week').format(Strings.DATE_FORMAT_API)} ${Strings.DAY_START_TIME
+        }`,
       pageNo: pageNo,
       pageSize: 20,
       sellerWorkspaceId: workspaceId,
@@ -410,18 +407,16 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
     let requestObject: any = {
       endDate: date?.endDate
         ? `${moment(date.endDate, 'DD/MM/YYYY').format(
-            Strings.DATE_FORMAT_API
-          )} ${Strings.DAY_END_TIME}`
-        : `${moment().endOf('week').format(Strings.DATE_FORMAT_API)} ${
-            Strings.DAY_END_TIME
-          }`,
+          Strings.DATE_FORMAT_API
+        )} ${Strings.DAY_END_TIME}`
+        : `${moment().endOf('week').format(Strings.DATE_FORMAT_API)} ${Strings.DAY_END_TIME
+        }`,
       startDate: date?.startDate
         ? `${moment(date.startDate, 'DD/MM/YYYY').format(
-            Strings.DATE_FORMAT_API
-          )} ${Strings.DAY_START_TIME}`
-        : `${moment().startOf('week').format(Strings.DATE_FORMAT_API)} ${
-            Strings.DAY_START_TIME
-          }`,
+          Strings.DATE_FORMAT_API
+        )} ${Strings.DAY_START_TIME}`
+        : `${moment().startOf('week').format(Strings.DATE_FORMAT_API)} ${Strings.DAY_START_TIME
+        }`,
       pageNo: pageNo,
       pageSize: 20,
       sellerWorkspaceId: workspaceId,
@@ -666,32 +661,32 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
       setPaymentStatus(['P', 'F', 'N']);
     const pendingAmount =
       filters?.arithmeticOperatorInputItem &&
-      filters?.arithmeticOperatorInputItem[
-        ArithmeticOperatorInputOptions.paidAmount
-      ]?.value === 0 &&
-      filters?.arithmeticOperatorInputItem[
-        ArithmeticOperatorInputOptions.paidAmount
-      ]?.operator === 'lt'
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.paidAmount
+        ]?.value === 0 &&
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.paidAmount
+        ]?.operator === 'lt'
         ? ''
         : filters?.arithmeticOperatorInputItem
-        ? filters?.arithmeticOperatorInputItem[
+          ? filters?.arithmeticOperatorInputItem[
             ArithmeticOperatorInputOptions.paidAmount
           ]?.value.toString()
-        : '';
+          : '';
     const pendingAmountOperation =
       filters?.arithmeticOperatorInputItem &&
-      filters?.arithmeticOperatorInputItem[
-        ArithmeticOperatorInputOptions.paidAmount
-      ]?.value === 0 &&
-      filters?.arithmeticOperatorInputItem[
-        ArithmeticOperatorInputOptions.paidAmount
-      ]?.operator === 'lt'
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.paidAmount
+        ]?.value === 0 &&
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.paidAmount
+        ]?.operator === 'lt'
         ? ''
         : filters?.arithmeticOperatorInputItem
-        ? filters?.arithmeticOperatorInputItem[
+          ? filters?.arithmeticOperatorInputItem[
             ArithmeticOperatorInputOptions.paidAmount
           ]?.operator
-        : '';
+          : '';
     setPageNo(1);
     setCustomerCode(customerCode);
     setPaymentId(paymentId);
@@ -703,8 +698,8 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
         : setPaymentStatus(['P', 'F', 'N'])
       : filters?.booleanInputItem &&
         filters?.booleanInputItem[BooleanInputItemOptions.PendingPayment]
-      ? setPaymentStatus([...paymentStatus, 'C'])
-      : setPaymentStatus(paymentStatus);
+        ? setPaymentStatus([...paymentStatus, 'C'])
+        : setPaymentStatus(paymentStatus);
     setPendingAmount(pendingAmount);
     setPendingAmountOperation(pendingAmountOperation);
   };

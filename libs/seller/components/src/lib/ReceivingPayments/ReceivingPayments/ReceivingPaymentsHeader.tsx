@@ -6,7 +6,8 @@ import Popup from 'reactjs-popup';
 import DateFilterPickerModal from '../../Payments/PaymentTransactionsList/DateFilter/DateFilterPickerModal';
 import { PaymentsDateFilterOption } from '../../Payments/types/enums';
 import { DateRangePicker } from '../../Invoices';
-import { SmartFilter } from '../../SmartFilter';
+import { SmartFilter } from '@zonofi/seller-utilities';
+
 import {
   ArithmeticOperatorInputOptions,
   ListInputItemOptions,
@@ -42,7 +43,7 @@ const ReceivingPaymentsHeader: React.FC<ReceivingPaymentsHeaderProps> = ({
         >
           <SmartFilter
             listInputItemOptions={[ListInputItemOptions.teamMembers]}
-            arithmaticInputItemOptions={[
+            arithmeticInputItemOptions={[
               ArithmeticOperatorInputOptions.receivedAmount,
             ]}
           />

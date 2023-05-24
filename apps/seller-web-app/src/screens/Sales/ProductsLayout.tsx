@@ -1,6 +1,6 @@
 import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { ProductsContainer } from '@zonofi/seller-components';
+// import { ProductsContainer } from '@zonofi/seller-components';
 
 const ProductsLayout = (props) => {
   return (
@@ -12,7 +12,7 @@ const ProductsLayout = (props) => {
         flex: 1,
       }}
     >
-      <ProductsContainer {...props} />
+      {/* <ProductsContainer {...props} /> */}
     </LinearGradient>
   );
 };

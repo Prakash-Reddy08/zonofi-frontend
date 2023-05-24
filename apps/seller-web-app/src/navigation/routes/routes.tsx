@@ -56,6 +56,7 @@ import {
   getCurrentWorkspaceId,
   getIsAuthenticated,
   getIsInZonoMoney,
+  getLinkedWorkspaces,
   getToken,
   getUser,
   getUserData,
@@ -191,7 +192,7 @@ const WithLayout = (WrappedComponent) => (props) => {
             }}
           >
             <View>
-              {renderAppSidebar(
+              {RenderAppSidebar(
                 screens,
                 navigation,
                 threadCount,
@@ -364,17 +365,53 @@ const linking = {
         screens:
           env === Environment.PHARMAQA
             ? {
-                invite: 'invite/:inviteId',
-                login: 'login',
-                otp: 'otp',
-                firmDetails: 'firmDetails',
-                addMobile: 'addMobile',
-                workspaceSuccess: 'workspaceSuccess',
-              }
+              onboarding: 'onboarding',
+              login: 'login',
+              otp: 'otp',
+              firmDetails: 'firmDetails',
+              addMobile: 'addMobile',
+              workspaceSuccess: 'workspaceSuccess',
+            }
             : {
-                Login: { path: '/login' },
-                TermsAndConditions: { path: '/termsAndConditions' },
-              },
+              Login: { path: '/login' },
+              TermsAndConditions: { path: '/termsAndConditions' },
+            },
+      },
+      CreateWorkspace: env !== Environment.PHARMAQA && {
+        path: 'workspace/create',
+        screens: {
+          Form: {
+            path: 'form',
+          },
+          Location: {
+            path: 'location',
+          },
+          FirmDetails: {
+            path: 'firm-details',
+          },
+          WorkspaceSuccess: {
+            path: 'workspace-success',
+          },
+          // Reports: 'reports',
+        },
+      },
+      OnBoarding: env !== Environment.PHARMAQA && {
+        path: '/',
+        screens: {
+          OnBoarding: {
+            path: 'onboarding',
+          },
+          CreateFirm: {
+            path: '/onboarding/createfirm',
+          },
+          OTPForm: {
+            path: '/onboarding/otp',
+          },
+          SuccessScreen: {
+            path: '/onboarding/success',
+          },
+          TermsAndConditions: { path: '/onboarding/termsAndConditions' },
+        },
       },
       // Location: 'location',
       // FirmDetails: 'firm-details',
@@ -725,42 +762,6 @@ const linking = {
           },
         },
       },
-      CreateWorkspace: {
-        path: 'workspace/create',
-        screens: {
-          Form: {
-            path: 'form',
-          },
-          Location: {
-            path: 'location',
-          },
-          FirmDetails: {
-            path: 'firm-details',
-          },
-          WorkspaceSuccess: {
-            path: 'workspace-success',
-          },
-          // Reports: 'reports',
-        },
-      },
-      OnBoarding: {
-        path: '/',
-        screens: {
-          OnBoarding: {
-            path: 'onboarding',
-          },
-          CreateFirm: {
-            path: '/onboarding/createfirm',
-          },
-          OTPForm: {
-            path: '/onboarding/otp',
-          },
-          SuccessScreen: {
-            path: '/onboarding/success',
-          },
-          TermsAndConditions: { path: '/onboarding/termsAndConditions' },
-        },
-      },
     },
   },
   getStateFromPath(path, config) {
@@ -1026,7 +1027,7 @@ const getAppStackScreens = (screens) => {
   });
 };
 
-const renderAppSidebar = (
+const RenderAppSidebar = (
   screens,
   navigation,
   threadCount,
@@ -1056,9 +1057,8 @@ const renderAppSidebar = (
     ? screens.filter((s) => !hideFromLeftWhenIsInZonoMoney.includes(s.path))
     : screens;
 
-  const communicationAppV1WIds = getConfigValue(
-    'COMMUNICATION_APP_V1_WIDs'
-  ).split(',');
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+
 
   return screens.map((prop, key) => {
     if (prop.layout === '/admin' && !prop.hide) {
@@ -1092,7 +1092,7 @@ const renderAppSidebar = (
                 style={{
                   width: 60,
                   borderRadius: 10,
-                  backgroundColor: path.includes('admin/home')
+                  backgroundColor: currentPath.includes('home')
                     ? theme.sideBar.background
                     : 'transparent',
                   justifyContent: 'center',
@@ -1227,7 +1227,7 @@ const renderAppSidebar = (
                     justifyContent: 'center',
                     width: 60,
                     borderRadius: 10,
-                    backgroundColor: path.includes('admin/communication')
+                    backgroundColor: currentPath.includes('communication')
                       ? theme.sideBar.background
                       : 'transparent',
                     paddingVertical: 5,
@@ -1272,9 +1272,7 @@ const renderAppSidebar = (
             )
           }
           {
-            // !_isEmpty(salesWorkspaceIds) &&
-            // salesWorkspaceIds.includes(workspaceId) &&
-            prop.path === 'sales' && (
+            _.isEmpty(linkedWorkSpaces) && prop.path === 'sales' && (
               <View
                 style={{
                   alignItems: 'center',
@@ -1287,7 +1285,7 @@ const renderAppSidebar = (
                     justifyContent: 'center',
                     width: 60,
                     borderRadius: 10,
-                    backgroundColor: path.includes('admin/sales')
+                    backgroundColor: currentPath.includes('sales')
                       ? theme.sideBar.background
                       : 'transparent',
                     paddingVertical: 6,
@@ -1324,7 +1322,7 @@ const renderAppSidebar = (
               </View>
             )
           }
-          {prop.path === 'principal' && (
+          {!_.isEmpty(linkedWorkSpaces) && prop.path === 'principal' && (
             <View
               style={{
                 alignItems: 'center',
@@ -1338,7 +1336,7 @@ const renderAppSidebar = (
                   justifyContent: 'center',
                   width: 60,
                   borderRadius: 10,
-                  backgroundColor: path.includes('admin/principal')
+                  backgroundColor: currentPath.includes('principal')
                     ? theme.sideBar.background
                     : 'transparent',
                   paddingVertical: 5,
@@ -1413,7 +1411,7 @@ const renderAppSidebar = (
                   justifyContent: 'center',
                   width: 60,
                   borderRadius: 10,
-                  backgroundColor: path.includes('admin/payments')
+                  backgroundColor: currentPath.includes('payments')
                     ? theme.sideBar.background
                     : 'transparent',
                   paddingVertical: 5,

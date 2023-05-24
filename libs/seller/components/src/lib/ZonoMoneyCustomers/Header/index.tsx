@@ -14,7 +14,8 @@ import {
   StringInputItemOptions,
   updateCustomerSelectedTab,
 } from '@zonofi/seller-rtk-store';
-import { SmartFilter } from '../../SmartFilter';
+
+import { SmartFilter } from '@zonofi/seller-utilities';
 
 const Header = (props) => {
   const {
@@ -186,7 +187,7 @@ const Header = (props) => {
                       StringInputItemOptions.customerCode,
                       StringInputItemOptions.mobileNumber,
                     ]}
-                    arithmaticInputItemOptions={[
+                    arithmeticInputItemOptions={[
                       ArithmeticOperatorInputOptions.outstandingPayment,
                     ]}
                   />

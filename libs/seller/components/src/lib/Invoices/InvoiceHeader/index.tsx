@@ -7,7 +7,8 @@ import Popup from 'reactjs-popup';
 import { InvoicesDateFilterOption } from '../types/enum';
 import UploadProgressBar from '../UploadProgressBar';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { SmartFilter } from '../../SmartFilter';
+import { SmartFilter } from '@zonofi/seller-utilities';
+
 import {
   ArithmeticOperatorInputOptions,
   ListInputItemOptions,
@@ -116,7 +117,7 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
                 ListInputItemOptions.routes,
               ]}
               stringInputItemOptions={[StringInputItemOptions.customerCode]}
-              arithmaticInputItemOptions={[
+              arithmeticInputItemOptions={[
                 ArithmeticOperatorInputOptions.pendingPayment,
               ]}
             />

@@ -1,8 +1,10 @@
+export * from './lib/scheme-list/scheme-list';
 export * from './lib/division-search-card/division-search-card';
 export * from './lib/cfa-search-card/cfa-search-card';
 export * from './lib/drawer-header/drawer-header';
 export * from './lib/cfa-customer-list/cfa-customer-list';
 export * from './lib/division-list/division-list';
+export * from './lib/scheme-list/scheme-list';
 export * from './lib/cfa-details/cfa-details';
 export * from './lib/cfa-details-drawer/cfa-details-drawer';
 export * from './lib/cfa-list/cfa-list';
@@ -14,3 +16,5 @@ export * from './lib/product-details/product-details';
 export * from './lib/product-details-item/product-details-item';
 export * from './lib/product-details-drawer/product-details-drawer';
 export * from './lib/products-list/products-list';
+export * from './lib/principal-selection';
+export * from './lib/customers-data/customers-data';

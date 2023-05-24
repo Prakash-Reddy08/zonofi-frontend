@@ -74,9 +74,9 @@ export const DivisionScreen: React.FC = () => {
           startRecord={response.data?.startRecord ?? 0}
           endRecord={response?.data?.endRecord ?? 0}
           totalRecords={response?.data?.totalRecords ?? 0}
+          lastPage={Math.ceil(response?.data?.totalRecords / pageDetails)}
           setPageNo={setPageNo}
           pageNo={pageNo}
-          lastPage={1}
           listInputItemOptions={[]}
           onSelect={onSelectPage}
           data={searchResponse?.data?.divisions}

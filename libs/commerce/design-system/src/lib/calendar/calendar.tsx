@@ -1,6 +1,6 @@
 import React, { useContext, useState } from 'react';
 import moment from 'moment';
-import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Button } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';

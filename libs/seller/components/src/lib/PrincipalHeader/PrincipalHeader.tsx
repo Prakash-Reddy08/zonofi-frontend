@@ -17,7 +17,8 @@ import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
 import PrincipalDropDown from './PrincipalDropdown';
 import CustomersDropDown from './CustomersDropDown';
-import SmartFilter from '../SmartFilter/SmartFilter';
+import { SmartFilter } from '@zonofi/seller-utilities';
+
 import LinearGradient from 'react-native-linear-gradient';
 import {
   dispatch,
@@ -214,7 +215,9 @@ const PrincipalHeader = ({ disable = false }) => {
                       fontSize.p1,
 
                       fonts.bold,
-                      route.name === 'ledger' ? styles.selectedTab : styles.tab,
+                      route.name === 'ledger'
+                        ? [styles.selectedTab, { color: theme.highlight.text }]
+                        : styles.tab,
                       styles.paddingLeftTwenty,
                     ]}
                   >
@@ -236,7 +239,7 @@ const PrincipalHeader = ({ disable = false }) => {
                       fontSize.p1,
                       fonts.bold,
                       route.name === 'checkBook'
-                        ? styles.selectedTab
+                        ? [styles.selectedTab, { color: theme.highlight.text }]
                         : styles.tab,
                       styles.paddingLeftTwenty,
                     ]}
@@ -258,7 +261,9 @@ const PrincipalHeader = ({ disable = false }) => {
                       fonts.regular,
                       fontSize.p1,
                       fonts.bold,
-                      ordersApp ? styles.selectedTab : styles.tab,
+                      ordersApp
+                        ? [styles.selectedTab, { color: theme.highlight.text }]
+                        : styles.tab,
                     ]}
                   >
                     Orders
@@ -278,7 +283,9 @@ const PrincipalHeader = ({ disable = false }) => {
                       fonts.regular,
                       fontSize.p1,
                       fonts.bold,
-                      claimsApp ? styles.selectedTab : styles.tab,
+                      claimsApp
+                        ? [styles.selectedTab, { color: theme.highlight.text }]
+                        : styles.tab,
                     ]}
                   >
                     Claims
@@ -298,7 +305,9 @@ const PrincipalHeader = ({ disable = false }) => {
                       fonts.regular,
                       fontSize.p1,
                       fonts.bold,
-                      claimsApp ? styles.selectedTab : styles.tab,
+                      claimsApp
+                        ? [styles.selectedTab, { color: theme.highlight.text }]
+                        : styles.tab,
                     ]}
                   >
                     Products
@@ -330,7 +339,9 @@ const PrincipalHeader = ({ disable = false }) => {
                       fontSize.p1,
 
                       fonts.bold,
-                      route.name === 'ledger' ? styles.selectedTab : styles.tab,
+                      route.name === 'ledger'
+                        ? [styles.selectedTab, { color: theme.highlight.text }]
+                        : styles.tab,
                       styles.paddingLeftTwenty,
                     ]}
                   >
@@ -359,7 +370,7 @@ const PrincipalHeader = ({ disable = false }) => {
                       fontSize.p1,
                       fonts.bold,
                       route.name === 'checkBook'
-                        ? styles.selectedTab
+                        ? [styles.selectedTab, { color: theme.highlight.text }]
                         : styles.tab,
                       styles.paddingLeftTwenty,
                     ]}
@@ -388,7 +399,9 @@ const PrincipalHeader = ({ disable = false }) => {
                       fonts.regular,
                       fontSize.p1,
                       fonts.bold,
-                      ordersApp ? styles.selectedTab : styles.tab,
+                      ordersApp
+                        ? [styles.selectedTab, { color: theme.highlight.text }]
+                        : styles.tab,
                     ]}
                   >
                     Orders
@@ -413,7 +426,9 @@ const PrincipalHeader = ({ disable = false }) => {
                       fonts.regular,
                       fontSize.p1,
                       fonts.bold,
-                      claimsApp ? styles.selectedTab : styles.tab,
+                      claimsApp
+                        ? [styles.selectedTab, { color: theme.highlight.text }]
+                        : styles.tab,
                     ]}
                   >
                     Claims
@@ -438,7 +453,9 @@ const PrincipalHeader = ({ disable = false }) => {
                       fonts.regular,
                       fontSize.p1,
                       fonts.bold,
-                      products ? styles.selectedTab : styles.tab,
+                      products
+                        ? [styles.selectedTab, { color: theme.highlight.text }]
+                        : styles.tab,
                       styles.paddingLeftTwenty,
                     ]}
                   >
@@ -464,7 +481,9 @@ const PrincipalHeader = ({ disable = false }) => {
                       fonts.regular,
                       fontSize.p1,
                       fonts.bold,
-                      schemesApp ? styles.selectedTab : styles.tab,
+                      schemesApp
+                        ? [styles.selectedTab, { color: theme.highlight.text }]
+                        : styles.tab,
                     ]}
                   >
                     Schemes
@@ -620,7 +639,9 @@ const PrincipalHeader = ({ disable = false }) => {
                   fontSize.p1,
 
                   fonts.bold,
-                  route.name === 'ledger' ? styles.selectedTab : styles.tab,
+                  route.name === 'ledger'
+                    ? [styles.selectedTab, { color: theme.highlight.text }]
+                    : styles.tab,
                   styles.paddingLeftTwenty,
                 ]}
               >
@@ -647,7 +668,9 @@ const PrincipalHeader = ({ disable = false }) => {
                   fonts.regular,
                   fontSize.p1,
                   fonts.bold,
-                  ordersApp ? styles.selectedTab : styles.tab,
+                  ordersApp
+                    ? [styles.selectedTab, { color: theme.highlight.text }]
+                    : styles.tab,
                 ]}
               >
                 Orders
@@ -686,7 +709,7 @@ const styles = EStyleSheet.create({
   },
   selectedTab: {
     // color: '#E85B49',
-    color: '#909195',
+    // color: '#909195',
     textTransform: 'capitalize',
     paddingBottom: 6,
   },

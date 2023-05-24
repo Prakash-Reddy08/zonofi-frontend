@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import { colors, Pagination, ThemeContext } from '@zonofi/shared';
+import { Pagination, ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
 import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   // TextInput,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -13,9 +12,10 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { SmartFilter } from '@zonofi/seller-components';
-import { TextInput } from 'react-native-paper';
+import { SmartFilter } from '@zonofi/seller-utilities';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
+// import { UpdateProps } from '@zonofi/seller-rtk-store';
+import { UpdateProps } from '@zonofi/seller-rtk-store';
 /* eslint-disable-next-line */
 export interface CustomHeaderProps {
   heading: string;
@@ -37,6 +37,18 @@ export interface CustomHeaderProps {
   right?: JSX.Element;
   searchText: string;
   setSearchText?: (value: string) => void;
+  setSelectedId?: (id: number) => void;
+  sales?: boolean;
+  onOpenDrawer?: (obj: UpdateProps) => void;
+  includeCalendar?: boolean;
+  dateSelectionRange?: Dates;
+  setDateSelectionRange?: (value: Dates) => void;
+  setIsSearched?: (value: boolean) => void;
+}
+
+interface Dates {
+  startDate: Date;
+  endDate: Date;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -59,12 +71,17 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   right,
   searchText,
   setSearchText,
+  setSelectedId,
+  sales,
+  onOpenDrawer,
+  includeCalendar,
+  dateSelectionRange,
+  setDateSelectionRange,
+  setIsSearched,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [search, setSearch] = useState(false);
-  console.log(data, 'data custom', searchText);
-
   return (
     <View style={styles.container}>
       {!search ? (
@@ -112,6 +129,34 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 />
               </View>
             )}
+            {includeCalendar && (
+              <View
+                style={[
+                  styles.icon,
+                  styles.margin,
+                  {
+                    backgroundColor: theme.filter.header,
+                  },
+                ]}
+              >
+                <Icon
+                  type={'antdesign'}
+                  name={'calendar'}
+                  size={16}
+                  color={theme.filter.text}
+                // onPress={() => {
+                //   setIsOpen(true);
+                // }}
+                />
+                {/* {isOpen && (
+                  <DateRangeCalendar
+                    closeDialog={() => {
+                      setIsOpen(false);
+                    }}
+                  />
+                )} */}
+              </View>
+            )}
             {includePagination && (
               <View style={styles.margin}>
                 <Pagination
@@ -139,14 +184,21 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               data={data}
               setSearchText={setSearchText}
               heading={heading}
-              // left={left}
-              // right={right}
+              setSelectedId={setSelectedId}
+              onOpenDrawer={onOpenDrawer}
+              setIsSearched={setIsSearched}
+
+            // left={left}
+            // right={right}
             />
           </View>
           <View style={styles.right}>
             {includeFilter && (
               <View style={styles.margin}>
-                <SmartFilter listInputItemOptions={listInputItemOptions} />
+                <SmartFilter
+                  listInputItemOptions={listInputItemOptions}
+                  salesPage={sales}
+                />
               </View>
             )}
             {includePagination && (

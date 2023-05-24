@@ -19,8 +19,7 @@ import { SVGS } from '../../Assets';
 import CustomAvatar from '../../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
 import { ThemeContext } from '@zonofi/shared';
-import { OrderCartIcon } from '@zonofi/commerce-order-stack';
-import LinearGradient from 'react-native-linear-gradient';
+import { OrderCartIcon } from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 
 interface DropdownHeaderProps {
@@ -55,13 +54,7 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
       ]}
     >
       <View style={styles.accordian}>
-        {/* <View
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-            }}
-          > */}
+
         <Pressable
           style={styles.dropDownContainer}
           disabled={disableDropDown}
@@ -99,19 +92,18 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
           </View>
         </Pressable>
 
-        {cartCount > 0 && (
-          <TouchableOpacity onPress={() => dispatch(toggleCartModal())}>
-            <View
-              style={{
-                height: '80%',
-                borderRadius: 20,
-              }}
-            >
-              <OrderCartIcon cartCount={cartCount} />
-            </View>
-          </TouchableOpacity>
-        )}
-        {/* </View> */}
+
+        <TouchableOpacity onPress={() => cartCount > 0 && dispatch(toggleCartModal())}>
+          <View
+            style={{
+              height: '80%',
+              borderRadius: 20,
+            }}
+          >
+            <OrderCartIcon cartCount={cartCount || 0} />
+          </View>
+        </TouchableOpacity>
+
 
         {showDropdown && linkedWorkSpaces?.length > 0 && (
           <View style={styles.dropDownList}>

@@ -12,7 +12,8 @@ import { Text } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { FileDownload } from '../../Icons';
-import { SmartFilter } from '../../SmartFilter';
+import { SmartFilter } from '@zonofi/seller-utilities';
+
 import {
   ArithmeticOperatorInputOptions,
   BooleanInputItemOptions,
@@ -164,7 +165,7 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
                   StringInputItemOptions.customerCode,
                   StringInputItemOptions.paymentId,
                 ]}
-                arithmaticInputItemOptions={[
+                arithmeticInputItemOptions={[
                   ArithmeticOperatorInputOptions.paidAmount,
                 ]}
               />

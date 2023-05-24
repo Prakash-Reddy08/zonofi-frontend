@@ -138,7 +138,8 @@ export const colors = {
     color: '#1A1B23',
     primary: '#1A1A21',
     secondary: '#181920',
-    teritiary: '#1d1d22',
+    teritiary: '#1D1D22',
+    opacity40: '#1D1D2266',
   },
   chineseBlack: {
     color: '#0F0F12',

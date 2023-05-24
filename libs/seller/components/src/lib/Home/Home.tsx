@@ -49,7 +49,6 @@ import {
 } from 'react-native-responsive-screen';
 import DistributorDashboard from './DistributorDashboard/DistributorDashboard';
 import ReactPlayer from 'react-player';
-import { Colors } from './colors';
 
 const Home = () => {
   const currentTheme = useContext(ThemeContext);
@@ -135,6 +134,7 @@ const Home = () => {
       );
     }
   }, [workspace?.id]);
+
   useEffect(() => {
     if (selectedLinkedWorkSpace?.principalWorkspaceId) {
       loadOrders();
@@ -160,10 +160,10 @@ const Home = () => {
   const date = userPreferencesData?.selectedDateFilters
     ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
     : {
-        endDate: moment().format('DD/MM/YYYY'),
-        startDate: moment().format('DD/MM/YYYY'),
-        type: 'Today',
-      };
+      endDate: moment().format('DD/MM/YYYY'),
+      startDate: moment().format('DD/MM/YYYY'),
+      type: 'Today',
+    };
 
   const updateHomeFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
@@ -272,7 +272,8 @@ const Home = () => {
                     );
                   })}
               </View>
-              {!response?.data && !_.isUndefined(response?.data) ? (
+
+              {!response?.data?.erpOrderNumber ? (
                 !_.isEmpty(linkedWorkSpaces) && (
                   <>
                     <View style={styles.ledger}>
@@ -281,6 +282,7 @@ const Home = () => {
                         workSpaceId={workspace?.id}
                       />
                     </View>
+
                     <DistributorDashboard />{' '}
                   </>
                 )
@@ -347,7 +349,7 @@ const Home = () => {
                       <View
                         style={[
                           styles.highLight,
-                          { backgroundColor: theme.highlight.primary },
+                          { backgroundColor: theme.feed.background },
                         ]}
                       >
                         <View style={styles.graphViewOne}>
@@ -379,7 +381,7 @@ const Home = () => {
             {/* </OnHoverScrollContainer> */}
           </ScrollView>
           <View style={styles.timeline}>
-            {!response?.data && !_.isUndefined(response?.data) && (
+            {!response?.data?.erpOrderNumber && (
               <View
                 style={[
                   styles.videoContainer,
@@ -449,8 +451,8 @@ const styles = EStyleSheet.create({
       window.innerHeight <= 700
         ? '96.5%'
         : window.innerHeight <= 900
-        ? '98%'
-        : '99.5%',
+          ? '98%'
+          : '99.5%',
   },
   flexRow: {
     display: 'flex',
@@ -513,7 +515,7 @@ const styles = EStyleSheet.create({
     // right: '0.5%',
     // zIndex: 9999,
     paddingLeft: wp(0.3),
-    height: hp(88),
+    height: hp(91),
   },
   highLight: {
     height: hp(100),
@@ -566,7 +568,6 @@ const styles = EStyleSheet.create({
     display: 'flex',
     height: '34%',
     width: '100%',
-    backgroundColor: Colors.darkGunMetal,
     marginTop: '2%',
     marginLeft: '1%',
     borderRadius: 10,

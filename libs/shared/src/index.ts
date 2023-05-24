@@ -1,3 +1,4 @@
+export * from './lib/custom-pop-up/custom-pop-up';
 export * from './lib/upload-option/upload-option';
 export * from './lib/input-field/input-field';
 export * from './lib/upload-option/upload-option';
@@ -47,3 +48,4 @@ export * from './lib/data-context/data-context';
 export * from './lib/dropdown-search/dropdown-search';
 export * from './lib/contexts/ThemeContext';
 export * from './lib/pagination-drop-down/pagination-drop-down';
+export * from './lib/order-cart-icon/OrderCartIcon';

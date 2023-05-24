@@ -54,6 +54,7 @@ const appTheme: AppTheme = {
         primary: colors.onyx.primary,
       },
       underline: colors.mariGold.primary,
+      text: colors.white.color,
     },
     datepicker: {
       text: colors.manatee.color,
@@ -178,8 +179,13 @@ const appTheme: AppTheme = {
         fontFamily: 'FiraSansCondensed-SemiBold',
         fontWeight: '600' as const,
       },
+      firaSansRegular: {
+        fontFamily: 'Fira Sans, Regular',
+        fontWeight: '500' as '500',
+      },
     },
   },
+  
   light: {
     primary: colors.white.color,
     secondary: colors.steelBlue.color,
@@ -231,6 +237,7 @@ const appTheme: AppTheme = {
         primary: colors.onyx.primary,
       },
       underline: colors.mariGold.primary,
+      text: colors.black.color,
     },
     datepicker: {
       background: colors.cultured.primary,
@@ -354,6 +361,10 @@ const appTheme: AppTheme = {
       condensedSemiBold: {
         fontFamily: '',
         fontWeight: '600' as const,
+      },
+      firaSansRegular: {
+        fontFamily: 'Fira Sans, Regular',
+        fontWeight: '500' as '500',
       },
     },
   },
