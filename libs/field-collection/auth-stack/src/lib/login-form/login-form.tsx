@@ -136,7 +136,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               }
               style={styles.secondaryTextStyle}
             >
-              {` ${Strings.TERMS_CONDITION} `}
+              {` ${Strings.TERMS_CONDITION}`}
             </Text>
             <Text style={styles.primaryTextStyle}>{Strings.OF_ZONO}</Text>
           </Text>

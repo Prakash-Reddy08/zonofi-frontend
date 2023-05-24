@@ -18,7 +18,7 @@ import { TextInput } from 'react-native-paper';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
 // import { UpdateProps } from '@zonofi/seller-rtk-store';
 import DateRangeCalendar from '../dateRangeCalendar/DateRangeCalendar';
-import { UpdateProps } from '@zonofi/commerce-masters-stack';
+import { UpdateProps } from '@zonofi/seller-rtk-store';
 /* eslint-disable-next-line */
 export interface CustomHeaderProps {
   heading: string;
@@ -85,7 +85,6 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [search, setSearch] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
 
   return (
     <View style={styles.container}>
@@ -189,8 +188,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               data={data}
               setSearchText={setSearchText}
               heading={heading}
-              // setSelectedId={setSelectedId}
-              // onOpenDrawer={onOpenDrawer}
+              setSelectedId={setSelectedId}
+              setIsOpen={setIsOpen}
+              onOpenDrawer={onOpenDrawer}
               setIsSearched={setIsSearched}
 
               // left={left}
@@ -200,7 +200,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           <View style={styles.right}>
             {includeFilter && (
               <View style={styles.margin}>
-                <SmartFilter listInputItemOptions={listInputItemOptions} />
+                <SmartFilter
+                  listInputItemOptions={listInputItemOptions}
+                  salesPage={sales}
+                />
               </View>
             )}
             {includePagination && (

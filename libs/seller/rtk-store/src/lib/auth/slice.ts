@@ -77,7 +77,7 @@ export const userSlice = createSlice({
     onSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
       state.otp = action?.payload?.otp?.toString();
     },
-    onUserSendOTPSuccess(state, action: PayloadAction<UserSendOtpResponse>) {
+    onUserSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
       state.otp = action?.payload?.otp?.toString();
     },
     authenticate(state) {

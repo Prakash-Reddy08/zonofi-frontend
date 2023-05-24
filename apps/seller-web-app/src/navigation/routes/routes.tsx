@@ -372,9 +372,45 @@ const linking = {
                 workspaceSuccess: 'workspaceSuccess',
               }
             : {
-                Login: { path: '/login' },
-                TermsAndConditions: { path: '/termsAndConditions' },
-              },
+              Login: { path: '/login' },
+              TermsAndConditions: { path: '/termsAndConditions' },
+            },
+      },
+      CreateWorkspace: env !== Environment.PHARMAQA && {
+        path: 'workspace/create',
+        screens: {
+          Form: {
+            path: 'form',
+          },
+          Location: {
+            path: 'location',
+          },
+          FirmDetails: {
+            path: 'firm-details',
+          },
+          WorkspaceSuccess: {
+            path: 'workspace-success',
+          },
+          // Reports: 'reports',
+        },
+      },
+      OnBoarding: env !== Environment.PHARMAQA && {
+        path: '/',
+        screens: {
+          OnBoarding: {
+            path: 'onboarding',
+          },
+          CreateFirm: {
+            path: '/onboarding/createfirm',
+          },
+          OTPForm: {
+            path: '/onboarding/otp',
+          },
+          SuccessScreen: {
+            path: '/onboarding/success',
+          },
+          TermsAndConditions: { path: '/onboarding/termsAndConditions' },
+        },
       },
       CreateWorkspace: env !== Environment.PHARMAQA && {
         path: 'workspace/create',
@@ -1092,7 +1128,7 @@ const RenderAppSidebar = (
                 style={{
                   width: 60,
                   borderRadius: 10,
-                  backgroundColor: path.includes('admin/home')
+                  backgroundColor: currentPath.includes('home')
                     ? theme.sideBar.background
                     : 'transparent',
                   justifyContent: 'center',
@@ -1227,7 +1263,7 @@ const RenderAppSidebar = (
                     justifyContent: 'center',
                     width: 60,
                     borderRadius: 10,
-                    backgroundColor: path.includes('admin/communication')
+                    backgroundColor: currentPath.includes('communication')
                       ? theme.sideBar.background
                       : 'transparent',
                     paddingVertical: 5,
@@ -1287,7 +1323,7 @@ const RenderAppSidebar = (
                     justifyContent: 'center',
                     width: 60,
                     borderRadius: 10,
-                    backgroundColor: path.includes('admin/sales')
+                    backgroundColor: currentPath.includes('sales')
                       ? theme.sideBar.background
                       : 'transparent',
                     paddingVertical: 6,
@@ -1338,7 +1374,7 @@ const RenderAppSidebar = (
                   justifyContent: 'center',
                   width: 60,
                   borderRadius: 10,
-                  backgroundColor: path.includes('admin/principal')
+                  backgroundColor: currentPath.includes('principal')
                     ? theme.sideBar.background
                     : 'transparent',
                   paddingVertical: 5,
@@ -1413,7 +1449,7 @@ const RenderAppSidebar = (
                   justifyContent: 'center',
                   width: 60,
                   borderRadius: 10,
-                  backgroundColor: path.includes('admin/payments')
+                  backgroundColor: currentPath.includes('payments')
                     ? theme.sideBar.background
                     : 'transparent',
                   paddingVertical: 5,

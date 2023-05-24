@@ -14,6 +14,7 @@ import {
   DivisionSearchCard,
   ProductSearchCard,
 } from '@zonofi/commerce-masters-stack';
+import { UpdateProps } from '@zonofi/seller-rtk-store';
 /* eslint-disable-next-line */
 export interface CustomSearchBarProps {
   heading: string;
@@ -24,6 +25,9 @@ export interface CustomSearchBarProps {
   data?: any;
   left?: JSX.Element;
   right?: JSX.Element;
+  setSelectedId?: (id: number) => void;
+  setIsOpen?: (state: boolean) => void;
+  onOpenDrawer?: (obj: UpdateProps) => void;
   handleKeyEnter?: () => void;
   setIsSearched?: (value: boolean) => void;
 }
@@ -37,6 +41,9 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   data,
   left,
   right,
+  setSelectedId,
+  setIsOpen,
+  onOpenDrawer,
   handleKeyEnter,
   setIsSearched,
 }) => {
@@ -63,6 +70,9 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             moq={item?.productVariants[0]?.minOrderQty}
             currentStock={500}
             collections={item?.collections}
+            setSelectedId={setSelectedId}
+            selectedId={item?.productVariants[0]?.id}
+            setIsOpen={setIsOpen}
           />
         );
       case 'CFA':
@@ -74,6 +84,8 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             city={item?.city ?? '-'}
             state={item?.state ?? '-'}
             status={item?.isActive ?? '-'}
+            onOpenDrawer={onOpenDrawer}
+            id={item?.id}
           />
         );
       case 'Divisions':

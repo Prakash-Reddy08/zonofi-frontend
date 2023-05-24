@@ -7,9 +7,10 @@ export enum ListInputItemOptions {
   schemeActiveStatus = 'Status',
   schemeType = 'Scheme Type',
   divisions = 'Divisions',
-  activeStatus = 'Active Status',
-  cfaStatus = 'cfaStatus',
+  activeStatus = 'Status',
+  cfaStatus = 'CFA_Status',
   states = 'states',
+  collections = 'Category',
   groups = 'routes',
   customerStatus = 'Status',
   onboardingStatus = 'Onboarding Status',
@@ -18,9 +19,9 @@ export enum ListInputItemOptions {
 
 export enum StringInputItemOptions {
   paymentId = 'paymentId',
+  skuCode = 'SKU Code',
   customerCode = 'Customer Code',
   mobileNumber = 'Mobile Number',
-  skuCode = 'skuCode',
 }
 
 export enum BooleanInputItemOptions {

@@ -1,5 +1,5 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { Location } from '@zonofi/seller-rtk-store';
+import { Location, UpdateProps } from '@zonofi/seller-rtk-store';
 import {
   Avatar,
   colors,
@@ -14,11 +14,6 @@ import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 
 /* eslint-disable-next-line */
-
-export interface UpdateProps {
-  id: string;
-  cfaCode: string;
-}
 
 export interface CfaListProps {
   onOpenDrawer: (obj: UpdateProps) => void;

@@ -3,8 +3,9 @@ import React from 'react';
 import { SearchCard } from '@zonofi/commerce-design-system';
 import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { UpdateProps } from '@zonofi/seller-rtk-store';
 export interface CfaSearchCardProps {
   name?: string;
   code?: string;
@@ -13,6 +14,8 @@ export interface CfaSearchCardProps {
   state?: number;
   enableDivider?: boolean;
   status?: boolean;
+  id?: any;
+  onOpenDrawer?: (obj: UpdateProps) => void;
 }
 
 export const CfaSearchCard: React.FC<CfaSearchCardProps> = ({
@@ -23,6 +26,8 @@ export const CfaSearchCard: React.FC<CfaSearchCardProps> = ({
   state,
   enableDivider,
   status,
+  onOpenDrawer,
+  id,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -95,7 +100,16 @@ export const CfaSearchCard: React.FC<CfaSearchCardProps> = ({
         </View>
       }
       right={
-        <View style={{ flexDirection: 'row' }}>
+        <TouchableOpacity
+          style={{ flexDirection: 'row' }}
+          onPress={() => {
+            //@ts-ignore
+            onOpenDrawer({
+              id: id?.toString() ?? '-',
+              cfaCode: code?.toString() ?? '-',
+            });
+          }}
+        >
           <Text
             style={{
               color: theme.secondary,
@@ -112,7 +126,7 @@ export const CfaSearchCard: React.FC<CfaSearchCardProps> = ({
             size={12}
             style={{ marginLeft: 8, marginTop: 3 }}
           />
-        </View>
+        </TouchableOpacity>
       }
       enableDivider={enableDivider}
     />
