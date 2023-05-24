@@ -31,6 +31,7 @@ export interface SchemesRequest {
   skuCode?: string;
   status?: string;
   divisionIds?: string[];
+  schemeCode?: string;
 }
 
 export interface Schemes {

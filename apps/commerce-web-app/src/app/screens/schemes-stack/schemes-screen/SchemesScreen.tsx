@@ -8,32 +8,25 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   SchemeTypes,
-  Strings,
   ThemeContext,
 } from '@zonofi/shared';
 import { CustomHeader, Header, SVGS } from '@zonofi/commerce-design-system';
 import {
   ErrorVariants,
   ListInputItemOptions,
-  ProductDetails,
   StringInputItemOptions,
   dispatch,
   getPrincipalWorkspaceDetails,
   getToken,
   showToast,
   useAppSelector,
-  useGetProductsListMutation,
   useLazyGetAllSchemesQuery,
-  useLazyGetUserQuery,
   useUpdateActiveOrderItemMutation,
   getSearchKey,
   getAppliedFilters,
-  Scheme,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
-import { ROUTES } from '../../../navigation';
-import { FloatingAction } from 'react-native-floating-action';
 import { View, StyleSheet, Text } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -48,19 +41,9 @@ const Filters = [
 ];
 
 export const SchemesScreen: React.FC = () => {
-  const navigate = useNavigate();
-  const tokenValue = useAppSelector(getToken);
-  const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
-  const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
-  // const [fetchUser] = useLazyGetUserQuery();
-  const [fetch, response] = useLazyGetAllSchemesQuery();
+  // State Hooks
   const [pageNo, setPageNo] = useState(1);
-  const pageSize = 20;
   const [isFilterSelected, setIsFilterSelected] = useState(false);
-  const [selectedFilters, setSelectedFilters] = React.useState<
-    Map<string, string[]>
-  >(new Map());
-  const [filter, setFilter] = useState<string>();
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -68,25 +51,30 @@ export const SchemesScreen: React.FC = () => {
   const [isDateRange, setIsDateRange] = useState(false);
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
-  const [openOptions, setOpenOptions] = useState(false);
-  const [post, submitResponse] = useGetProductsListMutation();
   const [pageDetails, setPageSize] = useState(20);
-  const [editableView, setEditableView] = useState(false);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
-  const [isOpen, setIsOpen] = React.useState(false);
-  const currentTheme = useContext(ThemeContext);
   const [searchTerm, setSearchTerm] = useState('');
-  const editIcon = pricipalWorkspaceDetails?.type === 'S';
-  const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
+  const [skuCode, setSkuCode] = useState('');
+  const [isSearched, setIsSearched] = useState(false);
+
+  // Redux Selector
+  const tokenValue = useAppSelector(getToken);
+  const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
+  const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
+
+  // Custom Hooks
+  const [fetch, response] = useLazyGetAllSchemesQuery();
   const [postActiveOrder, postActiveOrderResponse] =
     useUpdateActiveOrderItemMutation();
-  const searchKey = useAppSelector(getSearchKey);
-  const appliedFilters = useAppSelector(getAppliedFilters);
-  const [skuCode, setSkuCode] = useState('');
 
+  // Other Variables
+  const currentTheme = useContext(ThemeContext);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const { theme } = currentTheme;
+
   const onOpenDrawer = (id: number) => {
     setOpen(true);
     setSelectedId(id);
@@ -114,11 +102,10 @@ export const SchemesScreen: React.FC = () => {
       params: {
         pageNo: pageNo,
         pageSize: pageDetails,
-        // searchKey: searchKey,
+        schemeCode: searchTerm,
         skuCode: skuCode,
         sortDirection: sortDirection,
         sortBy: sortBy,
-        // statusFilter: status,
         ...filter,
         startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
         endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
@@ -131,10 +118,9 @@ export const SchemesScreen: React.FC = () => {
       appliedFilters?.listInputItem &&
       Object.entries(appliedFilters?.listInputItem);
     if (selectedFilters) {
-      let temp: any[] = [];
       let selectedDivisions: any[] = [];
-      let selectedStatus: any;
-      let schemeType: any = '';
+      let selectedStatus: string = '';
+      let schemeType: string = '';
       const findDiv = selectedFilters.find((x) => x[0] === 'divisions');
       const findSchemeStatus = selectedFilters.find((x) => x[0] === 'Status');
 
@@ -148,17 +134,6 @@ export const SchemesScreen: React.FC = () => {
       schemeType = !_.isUndefined(findSchemeType)
         ? findSchemeType[1].find((x) => x.selected === true)?.id
         : '';
-      selectedFilters
-        .filter((x) => x[0] !== 'divisions' && 'Scheme Type' && 'activeStatus')
-        ?.map((x) => (temp = [...temp, ...x[1]]));
-      const tempArr = temp?.map((x) => {
-        if (x?.selected) {
-          // return { facetId: x?.parentId, facetValueId: [x?.id] };
-          return x?.id;
-        } else {
-          return null;
-        }
-      });
       const filterResult = {
         status: selectedStatus ?? '',
         promotionType: schemeType ?? '',
@@ -181,89 +156,27 @@ export const SchemesScreen: React.FC = () => {
     pricipalWorkspaceDetails,
     pageNo,
     appliedFilters,
-    editableView,
-    // searchKey,
+    isSearched,
     pageDetails,
     skuCode,
     sortBy,
     sortDirection,
+    editIcon,
   ]);
-
-  useEffect(() => {
-    post({
-      workspaceId: sellerWorkspaceId,
-      params: {
-        pageNo: pageNo,
-        pageSize: pageDetails,
-      },
-      body: {
-        // searchKey: searchKey,
-        includeFacets: true,
-        includeDivisions: true,
-        includeCFAs: true,
-        includeCollections: true,
-      },
-    });
-  }, []);
-
-
-  useEffect(() => {
-    let temp = '';
-    if (selectedFilters.size > 0) {
-      temp = Array.from(selectedFilters.values()).join('');
-    }
-    setFilter(temp);
-    setPageNo(1);
-  }, [selectedFilters]);
 
   React.useEffect(() => {
     if (tokenValue) {
-      // fetchUser();
       fetch({
         principalWorkspaceId: sellerWorkspaceId,
         params: {
           pageNo: pageNo,
-          pageSize: pageSize,
-          promotionType: filter,
+          pageSize: pageDetails,
           startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
           endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
         },
       });
     }
-  }, [tokenValue, pageNo, pageSize, filter, dateSelectionRange]);
-
-  useEffect(() => {
-    editIcon
-      ? productSearch({
-        workspaceId: sellerWorkspaceId,
-        params: {
-          pageNo: pageNo,
-          pageSize: pageDetails,
-        },
-        body: {
-          searchKey: searchTerm,
-          includeFacets: true,
-          includeDivisions: true,
-          includeCollections: true,
-          includeCFAs: true,
-        },
-      })
-      : productSearch({
-        workspaceId: sellerWorkspaceId,
-        params: {
-          pageNo: pageNo,
-          pageSize: pageDetails,
-          customerWorksapceId: pricipalWorkspaceDetails?.customerId,
-        },
-        body: {
-          searchKey: searchTerm,
-          includeFacets: true,
-          includeDivisions: true,
-          includeCollections: true,
-          includeCFAs: true,
-        },
-      });
-  }, [searchTerm]);
+  }, [tokenValue, pageNo, pageDetails, dateSelectionRange]);
 
   const addItemsToCart = () => {
     !postActiveOrderResponse.isLoading &&
@@ -274,28 +187,29 @@ export const SchemesScreen: React.FC = () => {
           customerId: pricipalWorkspaceDetails?.inviteId,
           sellerWorkspaceId: pricipalWorkspaceDetails?.sellerId,
           lines: selectedIds.map((id) => {
-            const scheme = response?.data?.promotions?.find((promotion) => promotion.id === id);
+            const scheme = response?.data?.promotions?.find(
+              (promotion) => promotion.id === id
+            );
             return scheme.promotionType === 'products_percentage_discount' ||
               scheme.promotionType === 'product_discount'
               ? {
-                productVariantId: Number(
-                  JSON.parse(scheme.productVariantIds)[0]
-                ),
-                quantity: scheme.minimumQty,
-              }
+                  productVariantId: Number(
+                    JSON.parse(scheme.productVariantIds)[0]
+                  ),
+                  quantity: scheme.minimumQty ?? 1,
+                }
               : {
-                productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]),
-                quantity: scheme.qtyXFrom,
-              };
+                  productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]),
+                  quantity: scheme.qtyXFrom ?? 1,
+                };
           }),
         },
       });
   };
 
-
   useEffect(() => {
     setPageNo(1);
-  }, [searchKey, appliedFilters]);
+  }, [isSearched, appliedFilters]);
 
   useEffect(() => {
     //TODO: Error handing and dispatch better do it in API
@@ -323,8 +237,6 @@ export const SchemesScreen: React.FC = () => {
     }
   }, [postActiveOrderResponse]);
 
-  const checkSales = checkRouteType(pricipalWorkspaceDetails?.type) === 'sales';
-
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -333,28 +245,6 @@ export const SchemesScreen: React.FC = () => {
         paddingBottom: '3.8%',
       }}
     >
-      {/* <View style={{ margin: 10 }}> */}
-      {/* <Header
-          title={Strings.SCHEMES_VIEW}
-          allowSearch={false}
-          totalRecords={response.data?.totalRecords}
-          pageNo={pageNo}
-          setPageNo={setPageNo}
-          startRecord={response?.data?.startRecord ?? 0}
-          endRecord={response?.data?.endRecord ?? 0}f
-          lastPage={Math.ceil(response?.data?.totalRecords / pageSize)}
-          filterList={Filters}
-          filterActive={isFilterSelected}
-          setFilterActive={setIsFilterSelected}
-          onFilterSelection={onFilterSelection}
-          selectedFilters={selectedFilters}
-          setSelectedFilters={setSelectedFilters}
-          dateSelectionRange={dateSelectionRange}
-          setDateSelectionRange={setDateSelectionRange}
-          isDateRange={isDateRange}
-          setIsDateRange={setIsDateRange}
-        /> */}
-      {/* </View> */}
       <View style={{ marginTop: editIcon ? hp(1) : hp(0), zIndex: 99999 }}>
         <CustomHeader
           heading={'Scheme'}
@@ -373,10 +263,10 @@ export const SchemesScreen: React.FC = () => {
           ]}
           stringInputItemOptions={[StringInputItemOptions.skuCode]}
           onSelect={onSelectPage}
-          data={productSearchResponse?.data?.products}
           searchText={searchTerm}
           setSearchText={setSearchTerm}
           includeCalendar={true}
+          setIsSearched={setIsSearched}
         />
       </View>
       <AppliedSmartFilterView />
@@ -397,9 +287,6 @@ export const SchemesScreen: React.FC = () => {
           <SchemesList
             schemes={response?.data?.promotions}
             onOpenDrawer={onOpenDrawer}
-            setEditableView={setEditableView}
-            setIsOpen={setIsOpen}
-            setSelectedId={setSelectedId}
             selectedIds={selectedIds}
             setSelectedIds={setSelectedIds}
             isFilterSelected={isFilterSelected}
@@ -452,31 +339,6 @@ export const SchemesScreen: React.FC = () => {
             {/* </View> */}
           </View>
         )}
-        <FloatingAction
-          actions={[
-            {
-              text: 'New Scheme',
-              name: 'newScheme',
-              icon: <img src={SVGS.File} />,
-              textBackground: colors.darkCharcoal.color,
-              textColor: colors.white.color,
-              color: colors.darkCharcoal.color,
-            },
-          ]}
-          onPressItem={() => {
-            setOpenOptions(!openOptions);
-            navigate(ROUTES.CREATE_SCHEMES_SCREEN);
-          }}
-          onPressMain={() => setOpenOptions(!openOptions)}
-          onPressBackdrop={() => setOpenOptions(false)}
-          visible={checkSales}
-          color={
-            openOptions
-              ? colors.charlestonGrey.color
-              : colors.venetianRed.color
-          }
-          overlayColor={colors.onyx.opacity20}
-        />
       </LinearGradientCard>
       <SchemesDetailsDrawer
         open={open}

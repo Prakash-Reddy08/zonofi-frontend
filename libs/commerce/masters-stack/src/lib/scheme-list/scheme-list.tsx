@@ -37,14 +37,11 @@ import { SVGS } from '@zonofi/commerce-design-system';
 interface SchemeListProps {
   schemes: Scheme[];
   onOpenDrawer: (id: number) => void;
-  setEditableView: (state: boolean) => void;
-  setSelectedId: (id: number) => void;
   selectedIds: number[];
   setSelectedIds: (ids: number[]) => void;
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
-  setIsOpen: (state: boolean) => void;
   isFilterSelected: boolean;
 }
 
@@ -58,17 +55,13 @@ interface ProductQnty {
 export const SchemesList: React.FC<SchemeListProps> = ({
   schemes,
   onOpenDrawer,
-  setEditableView,
-  setSelectedId,
   selectedIds,
   setSelectedIds,
   setSortBy,
   sortDirection,
   setSortDirection,
-  setIsOpen,
   isFilterSelected,
 }) => {
-  console.log('schemes ', schemes);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const editIcon = useAppSelector(getPrincipalWorkspaceDetails)?.type === 'S';
@@ -77,28 +70,18 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   const [post, response] = useUpdateActiveOrderItemMutation();
   const [focusedInputId, setFocusedInputId] = useState<string>();
   const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
-  const [editedId, setEditedId] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
   const updateQuantity = (productId: string, value: string) => {
     setProductQnty(
       productQnty?.map((x) => {
         return x.id === parseInt(productId)
           ? {
-            ...x,
-            quantity: parseInt(value.length === 0 ? '0' : value),
-            update: x.quantity !== parseInt(value.length === 0 ? '0' : value),
-          }
+              ...x,
+              quantity: parseInt(value.length === 0 ? '0' : value),
+              update: x.quantity !== parseInt(value.length === 0 ? '0' : value),
+            }
           : x;
       })
     );
-  };
-
-  const handlePressIn = () => {
-    setIsHovered(true);
-  };
-
-  const handlePressOut = () => {
-    setIsHovered(false);
   };
 
   const isSelected = (id: any) => {
@@ -113,8 +96,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             moment(startAt).isAfter(moment())
               ? `Starts on ${moment(startAt).format('Do MMMM YYYY')}`
               : moment(endAt).isBefore(moment())
-                ? `Expired on ${moment(endAt).format('Do MMMM YYYY')}`
-                : `${moment(startAt).format('Do')} - ${moment(endAt).format(
+              ? `Expired on ${moment(endAt).format('Do MMMM YYYY')}`
+              : `${moment(startAt).format('Do')} - ${moment(endAt).format(
                   'Do MMMM YYYY'
                 )}`
           }
@@ -128,15 +111,15 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               color: moment(startAt).isAfter(moment())
                 ? '#4481B4'
                 : moment(endAt).isBefore(moment())
-                  ? '#E85B49'
-                  : '#00C17F',
+                ? '#E85B49'
+                : '#00C17F',
             }}
           >
             {moment(startAt).isAfter(moment())
               ? 'Coming soon'
               : moment(endAt).isBefore(moment())
-                ? 'Expired'
-                : 'Active'}
+              ? 'Expired'
+              : 'Active'}
           </p>
         </Tooltip>
       </View>
@@ -144,7 +127,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   };
 
   const changeQuantityToCart = (id: number) => {
-    setEditedId(id);
     !response.isLoading &&
       post({
         sellerWorkspaceId: selectedPrincipal?.sellerId,
@@ -163,20 +145,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         },
       });
   };
-
-  // useEffect(() => {
-  //   const productQuantity = data?.map((product: any) => {
-  //     const newObject = {
-  //       id: parseInt(product?.id),
-  //       quantity:
-  //         orderLines?.find((x: OrderLine) => x?.productVariantId === product.id)
-  //           ?.quantity || 0,
-  //       update: false,
-  //     };
-  //     return newObject;
-  //   });
-  //   setProductQnty(productQuantity);
-  // }, [orderLines, data]);
 
   useEffect(() => {
     //TODO: Error handing and dispatch better do it in API
@@ -324,19 +292,16 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           >
             {!editIcon && (
               <img
-                src={
-                  isSelected(data?.id)
-                    ? SVGS.CheckBoxGreen
-                    : SVGS.CheckBox
-                }
+                src={isSelected(data?.id) ? SVGS.CheckBoxGreen : SVGS.CheckBox}
                 style={{ paddingRight: 15, paddingLeft: 5 }}
                 onClick={() => {
                   if (!selectedIds?.includes(data.id)) {
                     setSelectedIds([...selectedIds, data.id]);
                   } else {
-                    setSelectedIds(selectedIds.filter((number) => number !== data.id));
+                    setSelectedIds(
+                      selectedIds.filter((number) => number !== data.id)
+                    );
                   }
-
                 }}
               />
             )}
@@ -379,13 +344,13 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 color: moment(data?.startsAt).isAfter(moment())
                   ? '#4481B4'
                   : moment(data?.endsAt).isBefore(moment())
-                    ? '#E85B49'
-                    : '#00C17F',
+                  ? '#E85B49'
+                  : '#00C17F',
                 backgroundColor: moment(data?.startsAt).isAfter(moment())
                   ? '#D0DFEC'
                   : moment(data?.endsAt).isBefore(moment())
-                    ? '#E85B491A'
-                    : '#64E6BA1A',
+                  ? '#E85B491A'
+                  : '#64E6BA1A',
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
                 padding: 4,
               }}
@@ -393,8 +358,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               {moment(data?.startsAt).isAfter(moment())
                 ? 'COMING SOON'
                 : moment(data?.endsAt).isBefore(moment())
-                  ? 'INACTIVE'
-                  : 'ACTIVE'}
+                ? 'INACTIVE'
+                : 'ACTIVE'}
             </p>
           </div>
         );
@@ -418,8 +383,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               {data.promotionType === SchemeTypes.BUYXGETY
                 ? data?.skusX.join(', ')
                 : data.promotionType === SchemeTypes.PRODUCTDISCOUNT
-                  ? data?.sku.join(', ')
-                  : '-'}
+                ? data?.sku.join(', ')
+                : '-'}
             </p>
           </div>
         );
@@ -432,11 +397,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       },
       accessor: (data: Scheme) => {
         return (
-          <div
-            onMouseEnter={handlePressIn}
-            onMouseLeave={handlePressOut}
-            style={{ width: '9vw' }}
-          >
+          <div style={{ width: '9vw' }}>
             <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
@@ -485,8 +446,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             {data.promotionType === SchemeTypes.BUYXGETY
               ? getSvgComponent(sellerSVGS.FreeItemIcon)
               : data.promotionType === SchemeTypes.PRODUCTDISCOUNT
-                ? getSvgComponent(sellerSVGS.DiscountIcon)
-                : null}
+              ? getSvgComponent(sellerSVGS.DiscountIcon)
+              : null}
           </div>
         );
       },
@@ -576,74 +537,13 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               {data.promotionType === SchemeTypes.BUYXGETY
                 ? '-'
                 : data?.discountPercentage
-                  ? `${data?.discountPercentage}%`
-                  : '-'}
+                ? `${data?.discountPercentage}%`
+                : '-'}
             </p>
           </div>
         );
       },
     },
-    // {
-    //   id: 'options',
-    //   Header: () => tableHeader(''),
-    //   accessor: (data: any) => {
-    //     return (
-    //       <div
-    //         style={{
-    //           display: 'flex',
-    //           flexDirection: 'row',
-    //           justifyContent: 'flex-end',
-    //           width: '3vw',
-    //         }}
-    //       >
-    //         <Popup
-    //           trigger={
-    //             <View>
-    //               <Icon
-    //                 type={'feather'}
-    //                 name={'more-vertical'}
-    //                 color={colors.manatee.color}
-    //                 size={25}
-    //               />
-    //             </View>
-    //           }
-    //           on={['click']}
-    //           position={['bottom left', 'top left']}
-    //           closeOnDocumentClick
-    //           contentStyle={{ zIndex: 1500 }}
-    //           arrowStyle={{ color: theme.tag }}
-    //         >
-    //           <div
-    //             style={{
-    //               backgroundColor: theme.tag,
-    //               borderColor: '#C9CCD6',
-    //               borderRadius: 5,
-    //               alignItems: 'center',
-    //               justifyContent: 'center',
-    //               width: 90,
-    //               height: 30,
-    //               boxShadow: '0px 0px 10px #00000040',
-    //             }}
-    //           >
-    //             <p
-    //               style={{
-    //                 fontSize: 16,
-    //                 color: theme.text.primary,
-    //                 fontFamily: theme.fontConfig.regular.fontFamily,
-    //                 borderColor: '#C9CCD6',
-    //                 borderWidth: 1,
-    //                 textAlign: 'center',
-    //                 padding: 5,
-    //               }}
-    //             >
-    //               {data?.enable ? 'Deactivate' : 'Activate'}
-    //             </p>
-    //           </div>
-    //         </Popup>
-    //       </div>
-    //     );
-    //   },
-    // },
     {
       id: 'addToCart',
       Header: () => tableHeader('Action'),
@@ -799,12 +699,12 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                     isAllowedQnty &&
                     (!_.isUndefined(updateQuantityLoading)
                       ? updateQuantityLoading && (
-                        <ActivityIndicator
-                          color={theme.text.primary}
-                          size={20}
-                          style={{ marginLeft: -20 }}
-                        />
-                      )
+                          <ActivityIndicator
+                            color={theme.text.primary}
+                            size={20}
+                            style={{ marginLeft: -20 }}
+                          />
+                        )
                       : null)}
                   {!changeQuantity && (
                     <Icon
@@ -882,34 +782,34 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   const requiredColumns = isFilterSelected
     ? editIcon
       ? columnData.filter((x) =>
-        [
-          'Scheme Code',
-          'status',
-          'SKU Code',
-          'Title',
-          'Scheme Type',
-          'PTS',
-          'Min Qty',
-          'Free Qty',
-          'Discount',
-        ].includes(x.id)
-      )
+          [
+            'Scheme Code',
+            'status',
+            'SKU Code',
+            'Title',
+            'Scheme Type',
+            'PTS',
+            'Min Qty',
+            'Free Qty',
+            'Discount',
+          ].includes(x.id)
+        )
       : columnData.filter((x) =>
-        [
-          'Scheme Code',
-          'status',
-          'SKU Code',
-          'Title',
-          'Scheme Type',
-          'PTS',
-          'Min Qty',
-          'Free Qty',
-          'Discount',
-          'addToCart',
-        ].includes(x.id)
-      )
+          [
+            'Scheme Code',
+            'status',
+            'SKU Code',
+            'Title',
+            'Scheme Type',
+            'PTS',
+            'Min Qty',
+            'Free Qty',
+            'Discount',
+            'addToCart',
+          ].includes(x.id)
+        )
     : editIcon
-      ? columnData.filter((x) =>
+    ? columnData.filter((x) =>
         [
           'Scheme Code',
           'SKU Code',
@@ -921,7 +821,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           'Discount',
         ].includes(x.id)
       )
-      : columnData.filter((x) =>
+    : columnData.filter((x) =>
         [
           'Scheme Code',
           'SKU Code',
@@ -942,7 +842,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         data={schemes?.filter((x) => x?.promotionType !== null) ?? []}
         isCustomer={false}
         rowBorder={true}
-        navigation={() => { }}
+        navigation={() => {}}
         padding={4}
       />
     </View>

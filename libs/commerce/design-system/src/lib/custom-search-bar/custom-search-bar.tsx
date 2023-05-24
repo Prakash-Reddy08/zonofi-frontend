@@ -25,6 +25,7 @@ export interface CustomSearchBarProps {
   left?: JSX.Element;
   right?: JSX.Element;
   handleKeyEnter?: () => void;
+  setIsSearched?: (value: boolean) => void;
 }
 
 export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
@@ -37,6 +38,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   left,
   right,
   handleKeyEnter,
+  setIsSearched,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -48,7 +50,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   };
 
   const onSubmit = () => {
-    setSearchText && setSearchText(text.toLowerCase().replace(' ',''));
+    setSearchText && setSearchText(text.toLowerCase().replace(' ', ''));
   };
   const getCard = (item: any, index: any) => {
     switch (heading) {
@@ -89,10 +91,9 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   };
   const handleKeyDown = (e: any) => {
     if (e.nativeEvent.key === 'Enter') {
-      handleKeyEnter && handleKeyEnter()
+      handleKeyEnter && handleKeyEnter();
     }
   };
-
 
   return (
     <View style={{ position: 'relative' }}>
@@ -143,7 +144,14 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             onChangeText={(txt) => {
               setText(txt);
               onSubmit();
+              //@ts-ignore
+              heading === 'Scheme' && txt === '' && setIsSearched(false);
             }}
+            onSubmitEditing={() =>
+              heading === 'Scheme' &&
+              //@ts-ignore
+              (text === '' ? setIsSearched(false) : setIsSearched(true))
+            }
             // onKeyPress={(event) => {
             //   //@ts-ignore
             //   console.log(event.key);
@@ -155,7 +163,12 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
           />
         </View>
         <TouchableOpacity onPress={onCancel}>
-          <Icon type={'antdesign'} name={'close'} color={theme.text.primary} size={20} />
+          <Icon
+            type={'antdesign'}
+            name={'close'}
+            color={theme.text.primary}
+            size={20}
+          />
         </TouchableOpacity>
       </View>
       {!_.isEmpty(text) && (

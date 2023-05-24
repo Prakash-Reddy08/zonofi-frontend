@@ -41,6 +41,7 @@ export interface CustomHeaderProps {
   includeCalendar?: boolean;
   dateSelectionRange?: Dates;
   setDateSelectionRange?: (value: Dates) => void;
+  setIsSearched?: (value: boolean) => void;
 }
 
 interface Dates {
@@ -71,11 +72,11 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   includeCalendar,
   dateSelectionRange,
   setDateSelectionRange,
+  setIsSearched,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [search, setSearch] = useState(false);
-  console.log(data, 'data custom', searchText);
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -180,7 +181,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               data={data}
               setSearchText={setSearchText}
               heading={heading}
-              
+              setIsSearched={setIsSearched}
+
               // left={left}
               // right={right}
             />
