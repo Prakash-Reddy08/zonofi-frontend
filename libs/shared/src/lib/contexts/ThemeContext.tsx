@@ -138,6 +138,9 @@ const appTheme: AppTheme = {
       primary: colors.zonoWhite.opacity80,
     },
     enableEdit: true,
+    menu: {
+      background: colors.quartz.color,
+    },
     fontConfig: {
       bold: {
         fontFamily: 'FiraSans-Bold',
@@ -185,7 +188,7 @@ const appTheme: AppTheme = {
       },
     },
   },
-  
+
   light: {
     primary: colors.white.color,
     secondary: colors.steelBlue.color,
@@ -320,6 +323,9 @@ const appTheme: AppTheme = {
       primary: colors.zonoWhite.opacity80,
     },
     gradientFilter: colors.darkBlueLinearGradient,
+    menu: {
+      background: colors.white.color,
+    },
     enableEdit: false,
     fontConfig: {
       bold: {

@@ -9,6 +9,7 @@ import {
   TeamMember,
   TranslationData,
   TranslationItem,
+  TranslationsResponseData,
 } from './model';
 
 export const filtersApi = Api.injectEndpoints({
@@ -86,7 +87,7 @@ export const filtersApi = Api.injectEndpoints({
       },
     }),
     filterCollectionList: builder.query<
-      { collections: TranslationData[] },
+      { collections: TranslationsResponseData[] },
       { sellerWorkspaceId: string }
     >({
       query(arg) {
@@ -96,9 +97,20 @@ export const filtersApi = Api.injectEndpoints({
         };
       },
       transformResponse: (res: any) => {
+        console.log(
+          res?.items?.map(
+            (x: any) =>
+              x?.translations?.map((y: any) => {
+                return { parentId: x?.id, ...y };
+              }),
+            'translations'
+          )
+        );
         return {
-          collections: res?.items?.map(
-            (x: any) => x?.parent?.translations ?? []
+          collections: res?.items?.map((x: any) =>
+            x?.translations?.map((y: any) => {
+              return { parentId: x?.id, ...y };
+            })
           ),
         };
       },

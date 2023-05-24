@@ -13,7 +13,7 @@ export enum ListInputItemOptions {
   groups = 'routes',
   customerStatus = 'Status',
   onboardingStatus = 'Onboarding Status',
-  collections = 'collections',
+  collections = 'Category',
 }
 
 export enum StringInputItemOptions {
@@ -246,4 +246,15 @@ export interface TranslationsData {
   slug: string;
   description: string;
   id: number;
+}
+
+export interface TranslationsResponseData {
+  createdAt: string;
+  updatedAt: string;
+  languageCode: string;
+  name: string;
+  slug: string;
+  description: string;
+  id: number;
+  parentId: number;
 }

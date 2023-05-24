@@ -63,7 +63,8 @@ const PrincipalDropDown = (props) => {
           style={{
             width: 197,
             marginLeft: '8%',
-            backgroundColor: theme.dropDown.primary,
+            // backgroundColor: theme.dropDown.primary,
+            backgroundColor: theme.header.primary,
             zIndex: 1000,
             borderRadius: 6,
             marginTop: show ? '8rem' : '0%',
