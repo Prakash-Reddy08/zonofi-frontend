@@ -14,7 +14,15 @@ import {
   DivisionSearchCard,
   ProductSearchCard,
 } from '@zonofi/commerce-masters-stack';
-import { UpdateProps } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getSearchActive,
+  getSearchKey,
+  UpdateProps,
+  updateSearchActive,
+  updateSearchKey,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 /* eslint-disable-next-line */
 export interface CustomSearchBarProps {
   heading: string;
@@ -49,15 +57,22 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [text, setText] = useState(searchText);
+  const getSearchText = useAppSelector(getSearchKey);
+  const [text, setText] = useState(getSearchText);
   const onCancel = () => {
     setSearch(!search);
     setText('');
     setSearchText && setSearchText('');
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
   };
-
+  const getSearch = useAppSelector(getSearchActive);
   const onSubmit = () => {
-    setSearchText && setSearchText(text.toLowerCase().replace(' ', ''));
+    // setSearchText && setSearchText(text.toLowerCase().replace(' ', ''));
+    setSearchText && setSearchText(text);
+    dispatch(updateSearchKey(text));
+    dispatch(updateSearchActive(true));
+    console.log(getSearchText, 'getSearch');
   };
   const getCard = (item: any, index: any) => {
     switch (heading) {
