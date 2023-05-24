@@ -101,7 +101,6 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState(false);
   const [highlight, setHighlight] = useState(false);
   const getSearch = useAppSelector(getSearchActive);
