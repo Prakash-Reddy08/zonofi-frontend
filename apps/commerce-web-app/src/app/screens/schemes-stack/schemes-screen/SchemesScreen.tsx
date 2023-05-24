@@ -1,5 +1,8 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { SchemesList, SchemeDetailsDrawer  } from '@zonofi/commerce-masters-stack';
+import {
+  SchemesList,
+  SchemeDetailsDrawer,
+} from '@zonofi/commerce-masters-stack';
 import {
   Button,
   checkRouteType,
@@ -38,17 +41,21 @@ const Filters = [
   { name: 'Buy X Get Y Free', value: [SchemeTypes.BUYXGETY] },
   { name: 'Product Discount', value: [SchemeTypes.PRODUCTDISCOUNT] },
 ];
+interface DateSelect {
+  startDate: string | Date;
+  endDate: string | Date;
+}
 
 export const SchemesScreen: React.FC = () => {
   // State Hooks
   const [pageNo, setPageNo] = useState(1);
   const [isFilterSelected, setIsFilterSelected] = useState(false);
-  const [dateSelectionRange, setDateSelectionRange] = useState({
+  const [dateSelectionRange, setDateSelectionRange] = useState<DateSelect>({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
-  const [isDateRange, setIsDateRange] = useState(false);
   const [open, setOpen] = useState(false);
+  const [openCalender, setOpenCalender] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
   const [pageDetails, setPageSize] = useState(20);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -68,7 +75,6 @@ export const SchemesScreen: React.FC = () => {
   const [postActiveOrder, postActiveOrderResponse] =
     useUpdateActiveOrderItemMutation();
   const searchKey = useAppSelector(getSearchKey);
-  console.log('sortBy', sortBy, sortDirection);
 
   // Other Variables
   const currentTheme = useContext(ThemeContext);
@@ -108,8 +114,12 @@ export const SchemesScreen: React.FC = () => {
         sortDirection: sortDirection,
         sortBy: sortBy,
         ...filter,
-        startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
-        endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
+        startDate: moment(dateSelectionRange.startDate, 'DD/MM/YYYY').format(
+          'YYYY-MM-DD'
+        ),
+        endDate: moment(dateSelectionRange.endDate, 'DD/MM/YYYY').format(
+          'YYYY-MM-DD'
+        ),
       },
     });
   };
@@ -172,8 +182,12 @@ export const SchemesScreen: React.FC = () => {
         params: {
           pageNo: pageNo,
           pageSize: pageDetails,
-          startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
-          endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
+          startDate: moment(dateSelectionRange.startDate, 'DD/MM/YYYY').format(
+            'YYYY-MM-DD'
+          ),
+          endDate: moment(dateSelectionRange.endDate, 'DD/MM/YYYY').format(
+            'YYYY-MM-DD'
+          ),
         },
       });
     }
@@ -194,13 +208,13 @@ export const SchemesScreen: React.FC = () => {
             return scheme.promotionType === 'products_percentage_discount' ||
               scheme.promotionType === 'product_discount'
               ? {
-                productVariantId: scheme.productVariantIds[0],
-                quantity: scheme.minimumQty ?? 1,
-              }
+                  productVariantId: scheme.productVariantIds[0],
+                  quantity: scheme.minimumQty ?? 1,
+                }
               : {
-                productVariantId: Number(scheme.variantIdsX[0]),
-                quantity: scheme.qtyXFrom ?? 1,
-              };
+                  productVariantId: Number(scheme.variantIdsX[0]),
+                  quantity: scheme.qtyXFrom ?? 1,
+                };
           }),
         },
       });
@@ -248,102 +262,113 @@ export const SchemesScreen: React.FC = () => {
         paddingBottom: '3.8%',
       }}
     >
-      <View style={{minWidth: '98vw', marginTop: editIcon ? hp(1) : hp(0), zIndex: 99999 }}>
-        <CustomHeader
-          heading={'Scheme'}
-          includeFilter={true}
-          includePagination={true}
-          includeSearch={true}
-          startRecord={response?.data?.startRecord ?? 0}
-          endRecord={response?.data?.endRecord ?? 0}
-          totalRecords={response.data?.totalRecords}
-          setPageNo={setPageNo}
-          pageNo={pageNo}
-          lastPage={Math.ceil(response?.data?.totalRecords / pageDetails)}
-          listInputItemOptions={[
-            ListInputItemOptions.schemeActiveStatus,
-            ListInputItemOptions.schemeType,
-          ]}
-          stringInputItemOptions={[StringInputItemOptions.skuCode]}
-          onSelect={onSelectPage}
-          searchText={searchTerm}
-          setSearchText={setSearchTerm}
-          includeCalendar={true}
-          setIsSearched={setIsSearched}
-          setDateSelectionRange={setDateSelectionRange}
-        />
-      </View>
-      <AppliedSmartFilterView />
-      <LinearGradientCard
-        cardStyle={{
-          width: '99%',
-          height: editIcon ? '96%' : '97%',
-          borderRadius: 10,
-          marginHorizontal: 10,
-          // marginTop: appliedFilters ? 0 : 10,
-          position: 'relative',
-          zIndex: 0,
-        }}
-      >
-        {response.isFetching ? (
-          <LoadingSpinner size={'large'} />
-        ) : (
-          <SchemesList
-            schemes={response?.data?.promotions}
-            onOpenDrawer={onOpenDrawer}
-            selectedIds={selectedIds}
-            setSelectedIds={setSelectedIds}
-            isFilterSelected={isFilterSelected}
-            sortDirection={sortDirection}
-            setSortBy={setSortBy}
-            setSortDirection={setSortDirection}
-          />
-        )}
-        {selectedIds?.length > 0 && (
+      {response.isFetching ? (
+        <LoadingSpinner size={'large'} />
+      ) : (
+        <>
           <View
             style={{
-              zIndex: 9999,
-              width: wp(91),
-              height: hp(7),
-              borderRadius: 6,
-              backgroundColor: theme.feed.background,
-              marginHorizontal: wp(1),
-              justifyContent: 'space-between',
-              paddingHorizontal: wp(2),
-              position: 'absolute',
-              bottom: 20,
-              flexDirection: 'row',
-              alignItems: 'center',
+              minWidth: '98vw',
+              marginTop: editIcon ? hp(1) : hp(0),
+              zIndex: 99999,
             }}
           >
-            <Text
-              style={{
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-              }}
-            >{`${selectedIds.length} Products Selected`}</Text>
-            {/* <View style={styles.button}> */}
-            <Button
-              variant={'gradient'}
-              text={'Add to Cart'}
-              onPress={() => {
-                addItemsToCart();
-              }}
-              gradientColors={Object.values(theme.gradientButton)}
-              textStyle={[
-                styles.buttonText,
-                { fontFamily: theme.fontConfig.semiBold.fontFamily },
+            <CustomHeader
+              heading={'Scheme'}
+              includeFilter={true}
+              includePagination={true}
+              includeSearch={true}
+              startRecord={response?.data?.startRecord ?? 0}
+              endRecord={response?.data?.endRecord ?? 0}
+              totalRecords={response.data?.totalRecords}
+              setPageNo={setPageNo}
+              pageNo={pageNo}
+              lastPage={Math.ceil(response?.data?.totalRecords / pageDetails)}
+              listInputItemOptions={[
+                ListInputItemOptions.schemeActiveStatus,
+                ListInputItemOptions.schemeType,
               ]}
-              style={{
-                paddingVertical: 18,
-                borderRadius: 10,
-                paddingHorizontal: 13,
-              }}
+              stringInputItemOptions={[StringInputItemOptions.skuCode]}
+              onSelect={onSelectPage}
+              searchText={searchTerm}
+              setSearchText={setSearchTerm}
+              includeCalendar={true}
+              setIsSearched={setIsSearched}
+              setDateSelectionRange={setDateSelectionRange}
+              isOpen={openCalender}
+              setIsOpen={setOpenCalender}
             />
-            {/* </View> */}
           </View>
-        )}
-      </LinearGradientCard>
+          <AppliedSmartFilterView />
+          <LinearGradientCard
+            cardStyle={{
+              width: '99%',
+              height: editIcon ? '96%' : '97%',
+              borderRadius: 10,
+              marginHorizontal: 10,
+              // marginTop: appliedFilters ? 0 : 10,
+              position: 'relative',
+              zIndex: 0,
+            }}
+          >
+            <SchemesList
+              schemes={response?.data?.promotions}
+              onOpenDrawer={onOpenDrawer}
+              selectedIds={selectedIds}
+              setSelectedIds={setSelectedIds}
+              isFilterSelected={isFilterSelected}
+              sortDirection={sortDirection}
+              setSortBy={setSortBy}
+              setSortDirection={setSortDirection}
+            />
+            {selectedIds?.length > 0 && (
+              <View
+                style={{
+                  zIndex: 9999,
+                  width: wp(91),
+                  height: hp(7),
+                  borderRadius: 6,
+                  backgroundColor: theme.feed.background,
+                  marginHorizontal: wp(1),
+                  justifyContent: 'space-between',
+                  paddingHorizontal: wp(2),
+                  position: 'absolute',
+                  bottom: 20,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                }}
+              >
+                <Text
+                  style={{
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.bold.fontFamily,
+                  }}
+                >{`${selectedIds.length} Products Selected`}</Text>
+                {/* <View style={styles.button}> */}
+                <Button
+                  variant={'gradient'}
+                  text={'Add to Cart'}
+                  onPress={() => {
+                    addItemsToCart();
+                  }}
+                  gradientColors={Object.values(theme.gradientButton)}
+                  textStyle={[
+                    styles.buttonText,
+                    { fontFamily: theme.fontConfig.semiBold.fontFamily },
+                  ]}
+                  style={{
+                    paddingVertical: 18,
+                    borderRadius: 10,
+                    paddingHorizontal: 13,
+                  }}
+                />
+                {/* </View> */}
+              </View>
+            )}
+          </LinearGradientCard>
+        </>
+      )}
+
       <SchemeDetailsDrawer
         open={open}
         onClose={onCloseDrawer}

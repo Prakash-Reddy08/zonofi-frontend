@@ -19,7 +19,13 @@ import moment from 'moment'
 // import { UpdateProps } from '@zonofi/seller-rtk-store';
 import { UpdateProps } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../assets';
+import _ from 'lodash';
 /* eslint-disable-next-line */
+
+interface DateSelect {
+  startDate: string | Date;
+  endDate: string | Date;
+}
 export interface CustomHeaderProps {
   heading: string;
   includeSearch?: boolean;
@@ -45,9 +51,10 @@ export interface CustomHeaderProps {
   onOpenDrawer?: (obj: UpdateProps) => void;
   includeCalendar?: boolean;
   dateSelectionRange?: Dates;
-  setDateSelectionRange?: (value: Dates) => void;
+  setDateSelectionRange?: (value: DateSelect) => void;
   setIsSearched?: (value: boolean) => void;
   setIsOpen?: (state: boolean) => void;
+  isOpen?: boolean
 }
 
 interface Dates {
@@ -83,10 +90,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   setDateSelectionRange,
   setIsSearched,
   setIsOpen,
+  isOpen
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState(false);
   const [highlight, setHighlight] = useState(false);
 
@@ -171,23 +178,17 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   size={16}
                   color={theme.filter.text}
                     onPress={() => {
-                    setIsOpen(true);
+                    setIsOpen && setIsOpen(true);
                   }}
                 />
-                {isOpen && (
+                {!_.isUndefined(isOpen) && isOpen && (
                   <DateRangeCalendar
                     closeDialog={() => {
-                      setIsOpen(false)
+                      setIsOpen && setIsOpen(false)
                     }}
                     getRangeDates={(fromDate, toDate) => {
-                      const startDate = new Date(
-                        moment(fromDate, 'YYYY-MM-DD')
-                          .subtract(30, 'days')
-                          .format('YYYY-MM-DD')
-                      );
-                      const endDate = new Date(
-                        moment(toDate, 'YYYY-MM-DD').format('YYYY-MM-DD')
-                      );
+                      const startDate = fromDate;
+                      const endDate = toDate;
                       setDateSelectionRange &&
                         setDateSelectionRange({ startDate, endDate });
                     }}

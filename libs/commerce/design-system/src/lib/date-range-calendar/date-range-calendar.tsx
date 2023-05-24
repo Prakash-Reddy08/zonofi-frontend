@@ -2,13 +2,10 @@ import React, { useContext, useState } from 'react';
 import moment from 'moment';
 import {
   Pressable,
-  StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Button } from 'react-native-paper';
-import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import 'react-date-range/dist/styles.css'; // main style file
 import 'react-date-range/dist/theme/default.css'; // theme css file
@@ -16,13 +13,11 @@ import { DateRangePicker } from 'react-date-range';
 import './style.css';
 import {
   colors,
-  getCurrentFinancialYearDates,
   ThemeContext,
 } from '@zonofi/shared';
-import { addDays, subDays } from 'date-fns';
 
 export interface DateRangeCalenderProps {
-  getRangeDates?: (fromDate: string, toDate: string) => void;
+  getRangeDates?: (fromDate: string | Date, toDate: string | Date) => void;
   openDialog?: boolean;
   closeDialog?: () => void;
 }
@@ -51,6 +46,7 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
     const { selection } = ranges;
     setSelectionRange(selection);
   };
+
   return (
     <View
       style={[
@@ -70,7 +66,7 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
           left: -680,
           right: 0,
           bottom: 0,
-          top: '20px',
+          top: 0,
           zIndex: 200,
           borderRadius: '4px',
           flexDirection: 'column',
@@ -133,10 +129,10 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
           showDateDisplay={false}
           fixedHeight={true}
           rangeColors={[colors.blueGray.color]}
-          color="white"
           direction="horizontal"
           showMonthAndYearPickers={false}
           showPreview={false}
+          color={theme.primary}
         />
         <View
           style={{
@@ -238,7 +234,5 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
     </View>
   );
 };
-
-const styles = StyleSheet.create({});
 
 export default DateRangeCalendar;
