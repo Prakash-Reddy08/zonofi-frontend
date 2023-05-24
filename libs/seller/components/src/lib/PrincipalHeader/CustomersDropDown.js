@@ -103,7 +103,8 @@ const CustomersDropDown = (props) => {
           style={{
             width: 197,
             marginLeft: '8%',
-            backgroundColor: '#3A3D4A',
+            // backgroundColor: '#3A3D4A',
+            backgroundColor: 'white',
             zIndex: 1000,
             borderRadius: 6,
             marginTop: show ? '11rem' : '0%',

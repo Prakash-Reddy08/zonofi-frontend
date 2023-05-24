@@ -59,6 +59,10 @@ import Expired from './svgs/expired.svg';
 import CommingSoon from './svgs/commingSoon.svg';
 import Active from './svgs/active.svg';
 import ManKind from './pngs/mankind.png';
+import Filters from './svgs/filter.svg';
+import NoProducts from './svgs/NoProducts.svg';
+import FilterBlue from './svgs/filterBlue.svg';
+import NoCFA from './svgs/NoCFA.svg';
 
  
 export const SVGS = {
@@ -117,6 +121,10 @@ export const SVGS = {
   Special: Special,
   Folder: Folder,
   Free: Free,
+  Filters: Filters,
+  NoProducts: NoProducts,
+  FilterBlue: FilterBlue,
+  NoCFA: NoCFA,
   Expired: Expired,
   CommingSoon: CommingSoon,
   Active: Active,
@@ -125,5 +133,5 @@ export const SVGS = {
 export const PNGS = {
   ArrowDown: ArrowDown,
   ArrowUp: ArrowUp,
-  ManKind: ManKind, 
+  ManKind: ManKind,
 };

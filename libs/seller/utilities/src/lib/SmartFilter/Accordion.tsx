@@ -54,7 +54,7 @@ export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
                 backgroundColor:
                   expandedId === index.toString()
                     ? theme.filter.background
-                    : theme.filter.foreground,
+                    : theme.filter.header,
                 padding: 0,
               }}
               right={() => (

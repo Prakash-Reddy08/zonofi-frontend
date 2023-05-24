@@ -57,6 +57,9 @@ interface SmartFilterProps {
   booleanInputItemOptions?: BooleanInputItemOptions[];
   arithmeticInputItemOptions?: ArithmeticOperatorInputOptions[];
   salesPage?: boolean;
+  icon?: JSX.Element;
+  highlight?: boolean;
+  setHighlight?: (state: boolean) => void;
 }
 
 export const SmartFilter: React.FC<SmartFilterProps> = ({
@@ -65,6 +68,9 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   stringInputItemOptions,
   arithmeticInputItemOptions,
   salesPage = false,
+  icon,
+  highlight,
+  setHighlight,
 }) => {
   const [showFilter, setShowFilter] = useState(true);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -103,12 +109,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             selectedPrincipal &&
               (salesPage
                 ? productsList({
-                  sellerWorkspaceId: selectedPrincipal?.sellerId,
-                })
+                    sellerWorkspaceId: selectedPrincipal?.sellerId,
+                  })
                 : productsList({
-                  sellerWorkspaceId: selectedPrincipal?.sellerId,
-                  customerWorksapceId: selectedPrincipal?.customerId,
-                }));
+                    sellerWorkspaceId: selectedPrincipal?.sellerId,
+                    customerWorksapceId: selectedPrincipal?.customerId,
+                  }));
             break;
           case ListInputItemOptions.divisions:
             workspaceId && divisionsList(workspaceId);
@@ -489,7 +495,11 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
         <View
           style={[
             styles.filterButton,
-            { backgroundColor: theme.filter.header },
+            {
+              backgroundColor: highlight ? '#D0DFEC' : theme.filter.header,
+              borderColor: highlight ? '#5281B040' : '',
+              borderWidth: highlight ? 1 : 0,
+            },
           ]}
         >
           <TouchableOpacity style={{ paddingRight: 6 }}>
@@ -497,7 +507,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           </TouchableOpacity>
           <Text
             style={{
-              color: theme.filter.text,
+              color: highlight ? '#4481B4' : theme.filter.text,
               fontFamily: theme.fontConfig.regular.fontFamily,
               fontSize: 16,
             }}
@@ -507,18 +517,43 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
         </View>
       }
       on={['click']}
-      position={'bottom right'}
+      position={'bottom left'}
       closeOnDocumentClick
-      arrowStyle={{ color: theme.filter.foreground }}
+      arrowStyle={{ color: theme.filter.header }}
+      onOpen={() => setHighlight(true)}
+      onClose={() => setHighlight(false)}
     >
       <View
-        style={[styles.container, { backgroundColor: theme.filter.foreground }]}
+        style={[styles.container, { backgroundColor: theme.filter.header }]}
       >
         {!_.isEmpty(storeFilterInputs?.booleanInputItem) &&
           getBooleanInputItem()}
-        <Text style={[styles.semiBoldText, { color: theme.text.primary }]}>
-          FILTERS
-        </Text>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          <Text
+            style={[
+              styles.semiBoldText,
+              {
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+              },
+            ]}
+          >
+            FILTERS
+          </Text>
+          <TouchableOpacity onPress={() => dispatch(clearAppliedFilter())}>
+            <Text
+              style={{
+                fontSize: 10,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+                color: theme.filter.tick,
+                paddingTop: 10,
+                paddingBottom: 20,
+              }}
+            >
+              Clear
+            </Text>
+          </TouchableOpacity>
+        </View>
         <SmartFilterAccordion list={accordionList()} />
         <SmartFilterGradiantButton
           colors={Object.values(theme.gradientFilter)}
@@ -564,7 +599,7 @@ const styles = StyleSheet.create({
   },
   semiBoldText: {
     fontSize: 10,
-    fontFamily: 'Fira Sans',
+    // fontFamily: 'Fira Sans',
     // color: colors.manatee,
     fontWeight: '600',
     letterSpacing: 1,
@@ -598,4 +633,3 @@ const styles = StyleSheet.create({
     maxHeight: 200,
   },
 });
-

@@ -590,7 +590,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                             }
                           />
                         ) : (
-                          getTag(collection, SVGS.Folder)
+                          <>
+                            {collection === 'New'
+                              ? getTag(collection, SVGS.New)
+                              : getTag(collection, SVGS.Folder)}
+                          </>
                         )
                       ) : (
                         <></>
@@ -636,7 +640,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                               margin: 5,
                             }}
                           >
-                            {getTag(collection, SVGS.Folder)}
+                            {collection === 'New'
+                              ? getTag(collection, SVGS.New)
+                              : getTag(collection, SVGS.Folder)}
                           </div>
                         );
                       })}

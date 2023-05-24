@@ -30,7 +30,12 @@ import {
   ListInputItemOptions,
   StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
-import { CustomHeader, Header } from '@zonofi/commerce-design-system';
+import {
+  CustomHeader,
+  Header,
+  EmptyView,
+  SVGS,
+} from '@zonofi/commerce-design-system';
 import { View, Text, StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
@@ -43,7 +48,7 @@ import {
   ProductDetailsDrawer,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
-interface ProductsScreenProps { }
+interface ProductsScreenProps {}
 
 export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [post, submitResponse] = useGetProductsListMutation();
@@ -78,48 +83,48 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
     // facetValueIds: string[];
     divisionIds: string[];
     statusFilter: string;
-    // collectionIds: string[];
+    collectionIds: string[];
   }) => {
     editIcon
       ? post({
-        workspaceId: selectedPrincipal?.sellerId,
-        params: {
-          pageNo: pageNo,
-          pageSize: pageDetails,
-        },
-        body: {
-          // searchKey: searchKey,
-          includeFacets: true,
-          includeDivisions: true,
-          includeCFAs: true,
-          includeCollections: true,
-          skuCode: skuCode,
-          sortDirection: sortDirection,
-          sortBy: sortBy,
-          // statusFilter: status,
-          ...filter,
-        },
-      })
+          workspaceId: selectedPrincipal?.sellerId,
+          params: {
+            pageNo: pageNo,
+            pageSize: pageDetails,
+          },
+          body: {
+            // searchKey: searchKey,
+            includeFacets: true,
+            includeDivisions: true,
+            includeCFAs: true,
+            includeCollections: true,
+            skuCode: skuCode,
+            sortDirection: sortDirection,
+            sortBy: sortBy,
+            // statusFilter: status,
+            ...filter,
+          },
+        })
       : post({
-        workspaceId: selectedPrincipal?.sellerId,
-        params: {
-          pageNo: pageNo,
-          pageSize: pageDetails,
-          customerWorksapceId: selectedPrincipal?.customerId,
-        },
-        body: {
-          // searchKey: searchKey,
-          includeFacets: true,
-          includeDivisions: true,
-          includeCFAs: true,
-          includeCollections: true,
-          skuCode: skuCode,
-          sortDirection: sortDirection,
-          sortBy: sortBy,
-          // statusFilter: status,
-          ...filter,
-        },
-      });
+          workspaceId: selectedPrincipal?.sellerId,
+          params: {
+            pageNo: pageNo,
+            pageSize: pageDetails,
+            customerWorksapceId: selectedPrincipal?.customerId,
+          },
+          body: {
+            // searchKey: searchKey,
+            includeFacets: true,
+            includeDivisions: true,
+            includeCFAs: true,
+            includeCollections: true,
+            skuCode: skuCode,
+            sortDirection: sortDirection,
+            sortBy: sortBy,
+            // statusFilter: status,
+            ...filter,
+          },
+        });
   };
 
   useEffect(() => {
@@ -171,7 +176,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         divisionIds: selectedDivisions
           .filter((x) => x.selected)
           .map((x) => x.id),
-        // collectionIds: finalCollections,
+        collectionIds: finalCollections,
       };
       if (!editableView) {
         getData(filterResult);
@@ -182,7 +187,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           // facetValueIds: [],
           divisionIds: [],
           statusFilter: '',
-          // collectionIds: [],
+          collectionIds: [],
         });
       }
     }
@@ -207,34 +212,34 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   useEffect(() => {
     editIcon
       ? productSearch({
-        workspaceId: selectedPrincipal?.sellerId,
-        params: {
-          pageNo: pageNo,
-          pageSize: pageDetails,
-        },
-        body: {
-          searchKey: searchTerm,
-          includeFacets: true,
-          includeDivisions: true,
-          includeCollections: true,
-          includeCFAs: true,
-        },
-      })
+          workspaceId: selectedPrincipal?.sellerId,
+          params: {
+            pageNo: pageNo,
+            pageSize: pageDetails,
+          },
+          body: {
+            searchKey: searchTerm,
+            includeFacets: true,
+            includeDivisions: true,
+            includeCollections: true,
+            includeCFAs: true,
+          },
+        })
       : productSearch({
-        workspaceId: selectedPrincipal?.sellerId,
-        params: {
-          pageNo: pageNo,
-          pageSize: pageDetails,
-          customerWorksapceId: selectedPrincipal?.customerId,
-        },
-        body: {
-          searchKey: searchTerm,
-          includeFacets: true,
-          includeDivisions: true,
-          includeCollections: true,
-          includeCFAs: true,
-        },
-      });
+          workspaceId: selectedPrincipal?.sellerId,
+          params: {
+            pageNo: pageNo,
+            pageSize: pageDetails,
+            customerWorksapceId: selectedPrincipal?.customerId,
+          },
+          body: {
+            searchKey: searchTerm,
+            includeFacets: true,
+            includeDivisions: true,
+            includeCollections: true,
+            includeCFAs: true,
+          },
+        });
   }, [searchTerm]);
 
   useEffect(() => {
@@ -259,26 +264,26 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         const facet1 = item?.facets.find((x) => x.id === facets[0]?.id);
         return !_.isUndefined(facet1)
           ? {
-            ...item,
-            facet1: facet1.values
-              .map((x: { facetValue: any }) => {
-                return x.facetValue;
-              })
-              .join(', '),
-          }
+              ...item,
+              facet1: facet1.values
+                .map((x: { facetValue: any }) => {
+                  return x.facetValue;
+                })
+                .join(', '),
+            }
           : { ...item, facet1: '-' };
       });
       const molecule = resp?.map((item) => {
         const facet2 = item?.facets.find((x) => x.id === facets[1]?.id);
         return !_.isUndefined(facet2)
           ? {
-            ...item,
-            facet2: facet2.values
-              .map((x: { facetValue: any }) => {
-                return x.facetValue;
-              })
-              .join(','),
-          }
+              ...item,
+              facet2: facet2.values
+                .map((x: { facetValue: any }) => {
+                  return x.facetValue;
+                })
+                .join(','),
+            }
           : { ...item, facet2: '-' };
       });
       setMolecule(molecule);
@@ -356,9 +361,9 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         <View style={{ marginTop: editIcon ? hp(1) : hp(0), zIndex: 99999 }}>
           <CustomHeader
             heading={'Products'}
-            includeFilter={true}
-            includePagination={true}
-            includeSearch={true}
+            includeFilter={submitResponse?.data?.total > 0}
+            includePagination={submitResponse?.data?.total > 0}
+            includeSearch={submitResponse?.data?.total > 0}
             startRecord={submitResponse?.data?.startRecord ?? 0}
             endRecord={submitResponse?.data?.endRecord ?? 0}
             totalRecords={submitResponse?.data?.total ?? 0}
@@ -378,17 +383,17 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             setSearchText={setSearchTerm}
             setSelectedId={setSelectedId}
             sales={editIcon}
-
-          // left={
-          //   <View>
-          //     <Text>{productSearchResponse?.data?.products}</Text>
-          //   </View>
-          // }
-          // right={
-          //   <View>
-          //     <Text>View Details</Text>
-          //   </View>
-          // }
+            setIsOpen={setIsOpen}
+            // left={
+            //   <View>
+            //     <Text>{productSearchResponse?.data?.products}</Text>
+            //   </View>
+            // }
+            // right={
+            //   <View>
+            //     <Text>View Details</Text>
+            //   </View>
+            // }
           />
         </View>
         <AppliedSmartFilterView />
@@ -452,18 +457,28 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                   setIsOpen={setIsOpen}
                   setSelectedId={setSelectedId}
                 /> */}
-                <ProductsList
-                  facets={facets}
-                  data={molecule ?? []}
-                  setIsOpen={setIsOpen}
-                  setSelectedId={setSelectedId}
-                  selectedIds={selectedIds}
-                  setSelectedIds={setSelectedIds}
-                  setCheckId={setCheckId}
-                  setSortBy={setSortBy}
-                  sortDirection={sortDirection}
-                  setSortDirection={setSortDirection}
-                />
+                {submitResponse?.data?.total > 0 ? (
+                  <ProductsList
+                    facets={facets}
+                    data={molecule ?? []}
+                    setIsOpen={setIsOpen}
+                    setSelectedId={setSelectedId}
+                    selectedIds={selectedIds}
+                    setSelectedIds={setSelectedIds}
+                    setCheckId={setCheckId}
+                    setSortBy={setSortBy}
+                    sortDirection={sortDirection}
+                    setSortDirection={setSortDirection}
+                  />
+                ) : (
+                  <EmptyView
+                    image={SVGS.NoProducts}
+                    header={'No products available.'}
+                    subHeader={
+                      'Kindly contact your Principal or support team to enable product catalogue.'
+                    }
+                  />
+                )}
               </View>
             </>
           )}
@@ -503,7 +518,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
               <Button
                 variant={'gradient'}
                 text={'Add to Cart'}
-                onPress={() => { }}
+                onPress={() => {}}
                 gradientColors={Object.values(theme.gradientButton)}
                 textStyle={[
                   styles.buttonText,

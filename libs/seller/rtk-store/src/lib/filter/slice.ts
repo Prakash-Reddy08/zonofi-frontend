@@ -340,8 +340,8 @@ export const filtersSlice = createSlice({
         const inputItems: InputItem[] = action.payload?.collections?.map(
           (x) => {
             return {
-              id: x[0]?.id,
-              value: x[0]?.name,
+              id: x[0]?.parentId,
+              value: x[0]?.slug,
               selected: false,
             };
           }

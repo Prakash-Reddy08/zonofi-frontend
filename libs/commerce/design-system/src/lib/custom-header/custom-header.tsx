@@ -18,6 +18,7 @@ import DateRangeCalendar from '../date-range-calendar/date-range-calendar';
 import moment from 'moment'
 // import { UpdateProps } from '@zonofi/seller-rtk-store';
 import { UpdateProps } from '@zonofi/seller-rtk-store';
+import { SVGS } from '../assets';
 /* eslint-disable-next-line */
 export interface CustomHeaderProps {
   heading: string;
@@ -46,6 +47,7 @@ export interface CustomHeaderProps {
   dateSelectionRange?: Dates;
   setDateSelectionRange?: (value: Dates) => void;
   setIsSearched?: (value: boolean) => void;
+  setIsOpen?: (state: boolean) => void;
 }
 
 interface Dates {
@@ -80,13 +82,23 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   dateSelectionRange,
   setDateSelectionRange,
   setIsSearched,
+  setIsOpen,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState(false);
+  const [highlight, setHighlight] = useState(false);
+
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        {
+          minHeight: totalRecords > 0 ? '' : hp(6),
+        },
+      ]}
+    >
       {!search ? (
         <>
           <View style={styles.left}>
@@ -115,7 +127,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               >
                 <Icon
                   name={'search'}
-                  type={'font-awesome'}
+                  type={'feather'}
                   size={16}
                   color={theme.filter.text}
                   onPress={() => {
@@ -129,6 +141,17 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 <SmartFilter
                   listInputItemOptions={listInputItemOptions}
                   stringInputItemOptions={stringInputItemOptions}
+                  icon={
+                    <>
+                      {highlight ? (
+                        <img src={SVGS.FilterBlue} />
+                      ) : (
+                        <img src={SVGS.Filters} />
+                      )}{' '}
+                    </>
+                  }
+                  highlight={highlight}
+                  setHighlight={setHighlight}
                 />
               </View>
             )}
@@ -202,9 +225,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               setSelectedId={setSelectedId}
               onOpenDrawer={onOpenDrawer}
               setIsSearched={setIsSearched}
-
-            // left={left}
-            // right={right}
+              setIsOpen={setIsOpen}
+              // left={left}
+              // right={right}
             />
           </View>
           <View style={styles.right}>

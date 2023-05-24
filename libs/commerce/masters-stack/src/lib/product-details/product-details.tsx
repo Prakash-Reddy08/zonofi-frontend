@@ -10,6 +10,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { SVGS } from '@zonofi/commerce-design-system';
 export interface ProductDetailsProps {
   productDetails: ProductDetailsInputData;
   enableIcon: boolean;
@@ -21,7 +22,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const getTag = (text: any, Icon?: JSX.Element, type?: boolean) => {
+  const getTag = (text: any, icon?: string, type?: boolean) => {
     return (
       <View
         style={{
@@ -30,12 +31,14 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           padding: 4,
           alignItems: 'center',
           justifyContent: 'center',
+          flexDirection: 'row',
           borderRadius: 4,
           maxWidth: 80,
           marginRight: 15,
           backgroundColor: type ? '#EFFBDA' : 'transparent',
         }}
       >
+        {icon && <img src={icon} style={{ padding: 3 }} />}
         <Text
           style={{
             fontSize: 10,
@@ -95,7 +98,9 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
               heading={'Collections'}
               list={
                 <View style={{ flexDirection: 'row' }}>
-                  {productDetails?.collections?.map((x) => getTag(x))}
+                  {productDetails?.collections?.map((x) =>
+                    x === 'New' ? getTag(x, SVGS.New) : getTag(x, SVGS.Folder)
+                  )}
                 </View>
               }
             />

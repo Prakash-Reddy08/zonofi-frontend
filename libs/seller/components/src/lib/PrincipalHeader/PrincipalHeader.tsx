@@ -501,7 +501,7 @@ const PrincipalHeader = ({ disable = false }) => {
             )}
           </View>
         </Animated.View>
-        <View
+        {/* <View
           style={{
             flexDirection: 'row',
             alignItems: 'center',
@@ -585,7 +585,7 @@ const PrincipalHeader = ({ disable = false }) => {
               size={22}
             />
           </TouchableOpacity>
-        </View>
+        </View> */}
       </View>
     </LinearGradient>
   ) : (

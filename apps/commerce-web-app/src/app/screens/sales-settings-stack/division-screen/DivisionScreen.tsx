@@ -5,7 +5,12 @@ import {
   // DivisionList,
   DivisionDetailsDrawer,
 } from '@zonofi/commerce-sales-settings-stack';
-import { CustomHeader, FloatingNav } from '@zonofi/commerce-design-system';
+import {
+  CustomHeader,
+  EmptyView,
+  FloatingNav,
+  SVGS,
+} from '@zonofi/commerce-design-system';
 import {
   Division,
   getPrincipalWorkspaceDetails,
@@ -68,9 +73,9 @@ export const DivisionScreen: React.FC = () => {
       <View style={{ zIndex: 99999, marginTop: hp(1) }}>
         <CustomHeader
           heading={'Divisions'}
-          includeFilter={true}
-          includePagination={true}
-          includeSearch={true}
+          includeFilter={response?.data?.totalRecords > 0}
+          includePagination={response?.data?.totalRecords > 0}
+          includeSearch={response?.data?.totalRecords > 0}
           startRecord={response.data?.startRecord ?? 0}
           endRecord={response?.data?.endRecord ?? 0}
           totalRecords={response?.data?.totalRecords ?? 0}
@@ -97,7 +102,15 @@ export const DivisionScreen: React.FC = () => {
         }}
       >
         {/* <DivisionList onOpenDrawer={onOpenDrawer} data={data} /> */}
-        <DivisionList data={data} />
+        {response?.data?.totalRecords > 0 ? (
+          <DivisionList data={data} />
+        ) : (
+          <EmptyView
+            image={SVGS.NoCFA}
+            header={'No Divisions Available.'}
+            subHeader={''}
+          />
+        )}
         {/* <FloatingNav
           onPress={() => {
             onOpenDrawer('');

@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
   container: {
     paddingVertical: 8,
     borderRadius: 6,
-    marginHorizontal: 20,
+    marginHorizontal: 10,
     marginVertical: 10,
   },
 });
