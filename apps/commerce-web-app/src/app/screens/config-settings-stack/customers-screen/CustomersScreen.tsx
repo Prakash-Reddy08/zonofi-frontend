@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
-import React, { useState } from 'react';
-import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
+import React, { useContext, useState } from 'react';
+import { LinearGradientCard, LoadingSpinner, ThemeContext } from '@zonofi/shared';
 
 import {
   CustomersList,
@@ -35,6 +35,8 @@ interface Selected {
 }
 
 export const CustomersScreen: React.FC = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -197,6 +199,7 @@ export const CustomersScreen: React.FC = () => {
         width: '100%',
         height: '100%',
       }}
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
     >
       {isLoading ? (
         <View style={{ height: '100vh' }}>

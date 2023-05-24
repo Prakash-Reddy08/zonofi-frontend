@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
-import React, { useEffect, useState } from 'react';
-import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
+import React, { useContext, useEffect, useState } from 'react';
+import { LinearGradientCard, LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import { v4 } from 'uuid';
 
 import {
@@ -20,6 +20,7 @@ import {
 } from '@zonofi/commerce-sales-settings-stack';
 import moment from 'moment';
 import _ from 'lodash';
+import LinearGradient from 'react-native-linear-gradient';
 interface workspaceData {
   id: string;
   moduleName: string;
@@ -33,6 +34,8 @@ interface Selected {
 }
 
 export const WorkspaceScreen: React.FC = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -130,11 +133,9 @@ export const WorkspaceScreen: React.FC = () => {
   }, [schemaResonse]);
 
   return (
-    <LinearGradientCard
-      cardStyle={{
-        width: '100%',
-        height: '100%',
-      }}
+    <LinearGradient
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      style={{ flex: 1 }}
     >
       {isLoading ? (
         <View style={{ height: '100vh' }}>
@@ -156,7 +157,7 @@ export const WorkspaceScreen: React.FC = () => {
           />
         </>
       )}
-    </LinearGradientCard>
+    </LinearGradient>
   );
 };
 

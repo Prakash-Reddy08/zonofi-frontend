@@ -1,10 +1,11 @@
-import React from 'react';
+import React,{useContext } from 'react';
 import { Text, View, TouchableOpacity, ScrollView } from 'react-native';
 import Popup from 'reactjs-popup';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { ThemeContext } from '@zonofi/shared';
 
 interface OptionsProps {
     filterData:  string[],
@@ -18,8 +19,10 @@ const Options: React.FC<OptionsProps> = ({
     onFilterSelection, 
     setIsFilterOpen
 }) => {
-  const theme = useTheme() as any;
-  const {fonts, fontSize } = theme;
+  const theme2 = useTheme() as any;
+  const {fonts, fontSize } = theme2;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   return (
     <TouchableOpacity
@@ -35,7 +38,7 @@ const Options: React.FC<OptionsProps> = ({
               width: 34,
               height: 34,
               borderRadius: 4,
-              backgroundColor: '#34353e',
+              backgroundColor: theme.header.primary,
               justifyContent: 'center',
               alignItems: 'center',
             }}
@@ -56,7 +59,7 @@ const Options: React.FC<OptionsProps> = ({
               fonts.regular,
               fontSize.p10,
               {
-                color: '#9295a5',
+                color: theme.text.primary,
                 marginTop: 15,
                 marginBottom: 10,
                 letterSpacing: 1,
@@ -67,7 +70,7 @@ const Options: React.FC<OptionsProps> = ({
           </Text>
           <ScrollView
             style={{
-              backgroundColor: '#34353e',
+              backgroundColor: theme.header.primary,
             }}
           >
             {filterData?.map((item : string, index: number) => {
@@ -81,7 +84,7 @@ const Options: React.FC<OptionsProps> = ({
                   }}
                 >
                   <Text
-                    style={[fonts.regular, { color: '#ffffff', fontSize: 14 }]}
+                    style={[fonts.regular, { color: theme.text.primary, fontSize: 14 }]}
                   >
                     {item}
                   </Text>

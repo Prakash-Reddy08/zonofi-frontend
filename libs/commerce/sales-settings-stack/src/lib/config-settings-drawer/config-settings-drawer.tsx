@@ -11,9 +11,10 @@ import {
   ErrorVariants,
   fontConfig,
   Strings,
+  ThemeContext,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useContext } from 'react';
 import Icon from 'react-native-easy-icon';
 import Drawer from 'react-modern-drawer';
 import 'react-modern-drawer/dist/index.css';
@@ -85,6 +86,8 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   details,
   hierarchy,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [showModuleDropDown, setShowModuleDropDown] = useState(false);
   const [openDatePickerModal, setOpenDatePickerModal] = useState(false);
   const [createDate, setCreateDate] = useState({ selectedDate: '', id: '' });
@@ -428,7 +431,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
               return (
                 <View>
                   {x.isEdit ? (
-                    <View style={styles.settingsContainer}>
+                    <View style={[styles.settingsContainer]}>
                       <Text style={styles.moduleText}>{x.buttonVarient}</Text>
                       <View style={styles.container2}>
                         <DropDown
