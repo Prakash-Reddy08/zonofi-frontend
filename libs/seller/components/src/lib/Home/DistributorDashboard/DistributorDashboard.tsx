@@ -64,31 +64,31 @@ const DistributorDashboard = ({}) => {
     <View style={styles.container}>
       <View
         style={[
-          { backgroundColor: theme.principalCard.background },
+          { backgroundColor: theme.dropDown.background },
           ,
           styles.header,
         ]}
       >
         <View style={styles.textView}>
           <Text
-            style={{
-              color: theme.text.primary,
-              fontFamily: theme.fontConfig.bold.fontFamily,
-              textAlignVertical: 'center',
-              fontSize: 14,
-              paddingLeft: 6,
-            }}
+            style={[
+              {
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+              },
+              styles.placeOrderHeader,
+            ]}
           >
             {Strings.PLACE_ORDER}
           </Text>
           <Text
-            style={{
-              color: theme.principalCard.heading,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              fontSize: 12,
-              paddingLeft: 6,
-              paddingTop: 5,
-            }}
+            style={[
+              styles.PlaceOrderText,
+              {
+                color: theme.principalCard.heading,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              },
+            ]}
           >
             {Strings.FIRST_ORDER_TEXT}
           </Text>
@@ -97,33 +97,30 @@ const DistributorDashboard = ({}) => {
       <View style={styles.orderSteps}>
         <View
           style={[
-            { backgroundColor: theme.principalCard.background },
-            { width: '100%', display: 'flex', flexDirection: 'row' },
+            { backgroundColor: theme.dropDown.background },
+            styles.StepIndicatorView,
           ]}
         >
           <StepIndicatorComponent />
           <img
             src={PNGS.SearchDirectory}
-            height={80}
-            width={80}
+            height={120}
+            width={120}
             style={{ paddingRight: '15%', paddingTop: '4%' }}
           />
         </View>
       </View>
       <View
-        style={[
-          { backgroundColor: theme.principalCard.background },
-          styles.header,
-        ]}
+        style={[{ backgroundColor: theme.dropDown.background }, styles.header]}
       >
         <Text
-          style={{
-            fontWeight: 'bold',
-            fontSize: 18,
-            fontFamily: theme.fontConfig.semiBold.fontFamily,
-            paddingTop: 10,
-            color: theme.text.primary,
-          }}
+          style={[
+            {
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+            },
+            styles.linkHeaderText,
+          ]}
         >
           {' '}
           Quick Links
@@ -177,7 +174,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     marginTop: '1.5%',
     paddingTop: '1.5%',
-    marginBottom: '0.5%',
+    marginBottom: '0.25%',
     paddingBottom: '1.5%',
     borderRadius: 8,
   },
@@ -199,6 +196,18 @@ const styles = StyleSheet.create({
     // backgroundColor: '#292933',
     flexDirection: 'row',
     marginTop: 2,
+  },
+  linkHeaderText: {
+    fontWeight: 'bold',
+    fontSize: 18,
+    paddingTop: 10,
+  },
+  StepIndicatorView: { width: '100%', display: 'flex', flexDirection: 'row' },
+  PlaceOrderText: { fontSize: 12, paddingLeft: 6, paddingTop: 5 },
+  placeOrderHeader: {
+    textAlignVertical: 'center',
+    fontSize: 14,
+    paddingLeft: 6,
   },
 });
 

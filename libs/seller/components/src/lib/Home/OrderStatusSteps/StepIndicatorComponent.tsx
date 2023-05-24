@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import StepIndicator from 'react-native-step-indicator';
 import { useNavigation } from '@react-navigation/native';
@@ -14,13 +14,13 @@ const data = [
     stepDescription: 'Browse Products',
   },
   {
-    stepTitle: 'Add products to cart',
+    stepHeader: 'Add products to cart',
   },
   {
-    stepTitle: 'Review cart',
+    stepHeader: 'Review cart',
   },
   {
-    stepTitle: 'Checkout',
+    stepHeader: 'Checkout',
   },
 ];
 
@@ -80,31 +80,36 @@ const StepIndicatorComponent = () => {
   const navigation = useNavigation();
   const renderLabel = ({ position, stepStatus, label, currentPosition }) => {
     return (
-      <View
-        style={{
-          display: 'flex',
-          justifyContent: 'flex-start',
-          paddingVertical: 25,
-          width: 450,
-        }}
-      >
+      <View style={styles.container}>
         <Text
-          style={{
-            color: theme.text.primary,
-            fontFamily: theme.fontConfig.semiBold.fontFamily,
-            textAlignVertical: 'center',
-            fontSize: 16,
-          }}
+          style={[
+            {
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              marginBottom: data[position]?.stepTitle ? -15 : 0,
+            },
+            styles.textHeader,
+          ]}
         >
-          {`${label}`}
+          {data[position]?.stepTitle}
+        </Text>
+        <Text
+          style={[
+            {
+              color: '#808285',
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+            styles.textHeader,
+          ]}
+        >
+          {data[position]?.stepHeader}
         </Text>
         {data[position]?.stepText && (
           <Text
-            style={{
-              marginTop: 15,
-              fontSize: 10,
-              color: stepStatus === 'finished' ? '#4285F4' : '#C4C4C4',
-            }}
+            style={[
+              styles.text,
+              { fontFamily: theme.fontConfig.regular.fontFamily },
+            ]}
           >
             {data[position]?.stepText}
           </Text>
@@ -157,5 +162,23 @@ const StepIndicatorComponent = () => {
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  text: {
+    marginTop: 15,
+    fontSize: 12,
+    color: '#808285',
+  },
+  textHeader: {
+    // textAlignVertical: 'center',
+    fontSize: 16,
+  },
+  container: {
+    display: 'flex',
+    justifyContent: 'flex-start',
+    paddingVertical: 25,
+    width: 450,
+  },
+});
 
 export default StepIndicatorComponent;
