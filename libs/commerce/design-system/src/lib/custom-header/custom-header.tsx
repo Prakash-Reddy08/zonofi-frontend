@@ -16,8 +16,9 @@ import {
 import { SmartFilter } from '@zonofi/seller-components';
 import { TextInput } from 'react-native-paper';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
-import { UpdateProps } from '@zonofi/seller-rtk-store';
+// import { UpdateProps } from '@zonofi/seller-rtk-store';
 import DateRangeCalendar from '../dateRangeCalendar/DateRangeCalendar';
+import { UpdateProps } from '@zonofi/commerce-masters-stack';
 /* eslint-disable-next-line */
 export interface CustomHeaderProps {
   heading: string;
@@ -188,6 +189,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               data={data}
               setSearchText={setSearchText}
               heading={heading}
+              // setSelectedId={setSelectedId}
+              // onOpenDrawer={onOpenDrawer}
               setIsSearched={setIsSearched}
 
               // left={left}

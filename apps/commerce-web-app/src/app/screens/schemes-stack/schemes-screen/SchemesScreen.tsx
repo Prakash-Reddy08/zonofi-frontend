@@ -20,7 +20,6 @@ import {
   getToken,
   showToast,
   useAppSelector,
-  useGetProductsListMutation,
   useLazyGetAllSchemesQuery,
   useUpdateActiveOrderItemMutation,
   getSearchKey,
@@ -216,7 +215,7 @@ export const SchemesScreen: React.FC = () => {
 
   useEffect(() => {
     setPageNo(1);
-  }, [searchKey, appliedFilters]);
+  }, [isSearched, appliedFilters]);
 
   useEffect(() => {
     //TODO: Error handing and dispatch better do it in API
