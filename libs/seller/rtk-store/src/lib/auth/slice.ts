@@ -77,7 +77,7 @@ export const userSlice = createSlice({
     onSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
       state.otp = action?.payload?.otp?.toString();
     },
-    onUserSendOTPSuccess(state, action: PayloadAction<UserSendOtpResponse>) {
+    onUserSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
       state.otp = action?.payload?.otp?.toString();
     },
     authenticate(state) {
@@ -130,7 +130,7 @@ export const userSlice = createSlice({
     builder.addMatcher(
       userApi.endpoints.userSendOtp.matchFulfilled,
       (state, action) => {
-        userSlice.caseReducers.onUserSendOTPSuccess(state, action);
+        userSlice.caseReducers.onUserSendOTPSuccess(state, action)
       }
     );
   },

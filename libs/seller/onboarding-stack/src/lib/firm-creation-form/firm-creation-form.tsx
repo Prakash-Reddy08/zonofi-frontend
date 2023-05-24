@@ -19,6 +19,8 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { stateOptions } from './constants';
+import SelectDropDown from "./selectDropDown"
 
 /* eslint-disable-next-line */
 export interface FirmCreationFormProps {
@@ -39,6 +41,7 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
   const inviteData = useAppSelector(getCustomerInvite);
   const firmDetails = inviteData?.inviteDetails;
   const [valid, setValid] = useState(true);
+  const [showState, setShowState] = useState(false);
 
   return (
     <View>
@@ -105,12 +108,14 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
           />
           <View style={styles.row}>
             <View style={styles.leftHalf}>
-              <InputField
-                label={editable ? `${Strings.STATE}*` : Strings.STATE}
+              <SelectDropDown
+                data={stateOptions}
                 editable={editable}
-                initialValue={firmData.address?.state}
-                validationRules={[valueRequired]}
-                onValidate={(isValid, text) => {
+                title={editable ? `${Strings.STATE}*` : Strings.STATE}
+                showDropdown={showState}
+                setShowDropdown={setShowState}
+                selectedValue={firmData.address?.state}
+                changeSelected={(isValid, text) => {
                   setValid(valid && isValid);
                   if (isValid) {
                     setFirmData({
