@@ -223,7 +223,7 @@ const Home = () => {
                 backgroundColor: !response?.data?.erpOrderNumber
                   ? theme.principalCard.background
                   : theme.feed.background,
-                width: wp(60),
+                width: '60vw',
               },
             ]}
             contentContainerStyle={{
@@ -232,7 +232,7 @@ const Home = () => {
             }}
             showsVerticalScrollIndicator={false}
           >
-            <View style={[styles.flexColumn, { width: wp(58.5) }]}>
+            <View style={[styles.flexColumn, { width: '58.5vw' }]}>
               <View style={{ width: '100%' }}>
                 {!_.isEmpty(pendingInvites) &&
                   pendingInvites?.map((x) => {
@@ -375,8 +375,8 @@ const Home = () => {
                 <View style={styles.video}>
                   <ReactPlayer
                     url="https://www.youtube.com/watch?v=vFf99cUZT_U"
-                    height={hp(22)}
-                    width={wp(28)}
+                    height={'22vh'}
+                    width={'28vw'}
                     style={{
                       paddingTop: hp(3),
                       borderRadius: 50,
@@ -456,9 +456,9 @@ const styles = EStyleSheet.create({
   },
   ledger: {
     display: 'flex',
-    marginVertical: hp(1.2),
+    marginVertical: 10,
     width: '100%',
-    height: hp(9),
+    height: '9vh',
     minHeight: '80rem',
   },
   divStyle: {
@@ -472,7 +472,7 @@ const styles = EStyleSheet.create({
   OrdersClaims: {
     display: 'flex',
     flexDirection: 'row',
-    height: hp(35),
+    height: '35vh',
     width: '100%',
     marginTop: '4.5%',
     minHeight: '230rem',
@@ -491,14 +491,14 @@ const styles = EStyleSheet.create({
     // position: 'absolute',
     // right: '0.5%',
     // zIndex: 9999,
-    paddingLeft: wp(0.3),
-    height: hp(91),
+    paddingLeft: '0.3vw',
+    height: '91vh',
   },
   highLight: {
-    height: hp(100),
+    height: '100vh',
     // backgroundColor: '#292933',
     width: '100%',
-    marginBottom: '1%',
+    marginBottom: '1vh',
   },
   DateSelector: {
     flexDirection: 'row',
@@ -543,18 +543,18 @@ const styles = EStyleSheet.create({
   },
   videoContainer: {
     display: 'flex',
-    height: hp(32),
+    height: '32vh',
     width: '100%',
-    marginVertical: hp(0.8),
-    marginHorizontal: wp(0.5),
+    marginVertical: 5,
+    marginHorizontal: '0.5vw',
     borderRadius: 10,
   },
   video: {
     alignItems: 'center',
   },
   videoText: {
-    paddingLeft: wp(3),
-    paddingTop: hp(3),
+    paddingLeft: '3vw',
+    paddingTop: '3vh',
     fontSize: 14,
     fontFamily: 'Fira Sans, SemiBold',
     fontWeight: 'bold',

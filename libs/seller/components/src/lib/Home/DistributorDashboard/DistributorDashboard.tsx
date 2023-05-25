@@ -10,10 +10,6 @@ import {
   StyleSheet,
   FlatList,
 } from 'react-native';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
 import { PNGS, SVGS } from '../../Assets';
 import { useNavigation } from '@react-navigation/native';
 import StepIndicatorComponent from '../OrderStatusSteps/StepIndicatorComponent';
@@ -106,7 +102,7 @@ const DistributorDashboard = ({}) => {
             src={PNGS.SearchDirectory}
             height={120}
             width={120}
-            style={{ paddingRight: wp(12), paddingTop: hp(4) }}
+            style={{ paddingRight: '12vw', paddingTop: '4vh' }}
           />
         </View>
       </View>
@@ -178,12 +174,12 @@ const styles = StyleSheet.create({
   },
   header: {
     display: 'flex',
-    marginTop: hp(2),
-    paddingTop: hp(1.5),
-    marginBottom: hp(0.25),
-    paddingBottom: hp(1.5),
+    marginTop: '2vh',
+    paddingTop: '1.5vh',
+    marginBottom: '0.25vh',
+    paddingBottom: '1.5vh',
     borderRadius: 8,
-    paddingHorizontal: wp(1),
+    paddingHorizontal: '1vw',
   },
   textView: {
     display: 'flex',
@@ -194,25 +190,30 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     width: '100%',
-    paddingVertical: hp(2),
+    paddingVertical: '2vh',
   },
   orderSteps: {
     display: 'flex',
-    paddingBottom: hp(1.5),
+    paddingBottom: '1.5vh',
     flexDirection: 'row',
-    marginTop: hp(0.5),
+    marginTop: '0.5vh',
   },
   linkHeaderText: {
     fontWeight: 'bold',
     fontSize: 18,
-    paddingTop: hp(2),
+    paddingTop: '2vh',
   },
-  StepIndicatorView: { width: '100%', display: 'flex', flexDirection: 'row' },
-  PlaceOrderText: { fontSize: 12, paddingLeft: wp(1), paddingTop: hp(1) },
+  StepIndicatorView: {
+    width: '100%',
+    display: 'flex',
+    flexDirection: 'row',
+    paddingHorizontal: '1vw',
+  },
+  PlaceOrderText: { fontSize: 12, paddingLeft: '1vw', paddingTop: '1vh' },
   placeOrderHeader: {
     textAlignVertical: 'center',
     fontSize: 14,
-    paddingLeft: wp(1),
+    paddingLeft: '1vw',
   },
 });
 
