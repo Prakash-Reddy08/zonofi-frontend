@@ -384,6 +384,7 @@ export interface Divisions {
   isDefault: boolean;
   createdDate: string;
   updatedDate: string;
+  headDivisionId?: any;
 }
 
 export interface AddDivisionsToProductResponse {

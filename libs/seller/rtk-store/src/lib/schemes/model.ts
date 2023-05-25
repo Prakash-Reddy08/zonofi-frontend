@@ -1,4 +1,4 @@
-import { Cfa } from "../products"; 
+import { Cfa } from '../products';
 
 export interface CreateBuyXGetYRequest {
   name: string;
@@ -59,17 +59,17 @@ export interface Scheme {
   discountPercentage: number;
   sku: any[];
   baseUom?: string;
-  variantIdsX: string[];
-  variantIdsY: string[];
+  variantIdsX: string;
+  variantIdsY: string;
   id: number;
   qtyX?: string;
   qtyY?: string;
   minimumQty: string;
-  productVariantIds?: number[];
+  productVariantIds?: string;
   title: string;
   qtyXFrom?: string;
   qtyXTo?: string;
-  cfaDetails?: Cfa[]
+  cfaDetails?: Cfa[];
 }
 export interface Schemes {
   promotions: Scheme[];
@@ -77,7 +77,6 @@ export interface Schemes {
   startRecord: number;
   endRecord: number;
 }
-
 
 export interface CreateProductPercentageDiscount {
   promotionCode: string | null;

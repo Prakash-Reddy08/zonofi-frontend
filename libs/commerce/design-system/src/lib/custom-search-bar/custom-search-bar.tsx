@@ -8,7 +8,6 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import SearchCard from '../search-card/search-card';
 import {
   CfaSearchCard,
   DivisionSearchCard,

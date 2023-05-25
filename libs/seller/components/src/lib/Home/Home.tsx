@@ -156,11 +156,6 @@ const Home = () => {
 
   const [openDatePickerModal, setOpenDatePickerModal] = useState(false);
   const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const [isLandingPage, setIsLandingPage] = useState(false);
-
-  useEffect(() => {
-    setIsLandingPage(!response?.data?.erpOrderNumber);
-  }, [response]);
 
   const date = userPreferencesData?.selectedDateFilters
     ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
@@ -225,19 +220,19 @@ const Home = () => {
             style={[
               styles.flexColumn,
               {
-                backgroundColor: isLandingPage
+                backgroundColor: !response?.data?.erpOrderNumber
                   ? theme.principalCard.background
                   : theme.feed.background,
-                width: wp(60),
+                width: '60vw',
               },
             ]}
             contentContainerStyle={{
               width: '100%',
-              alignItems: 'center',
+              alignItems: 'flex-start',
             }}
             showsVerticalScrollIndicator={false}
           >
-            <View style={[styles.flexColumn, { width: wp(58.5) }]}>
+            <View style={[styles.flexColumn, { width: '58.5vw' }]}>
               <View style={{ width: '100%' }}>
                 {!_.isEmpty(pendingInvites) &&
                   pendingInvites?.map((x) => {
@@ -259,17 +254,19 @@ const Home = () => {
                   })}
               </View>
 
-              {isLandingPage ? (
+              {!response?.data?.erpOrderNumber ? (
                 !_.isEmpty(linkedWorkSpaces) && (
                   <>
                     <View style={styles.ledger}>
                       <LedgerSummaryCard
                         linkedWorkspaceID={selectedLinkedWorkSpace?.id}
                         workSpaceId={workspace?.id}
-                        isLandingPage={isLandingPage}
+                        isLandingPage={!response?.data?.erpOrderNumber}
                       />
+                      <View style={{ marginTop: '30px' }}>
+                        <DistributorDashboard />{' '}
+                      </View>
                     </View>
-                    <DistributorDashboard />{' '}
                   </>
                 )
               ) : (
@@ -281,7 +278,7 @@ const Home = () => {
                           <LedgerSummaryCard
                             linkedWorkspaceID={selectedLinkedWorkSpace?.id}
                             workSpaceId={workspace?.id}
-                            isLandingPage={isLandingPage}
+                            isLandingPage={!response?.data?.erpOrderNumber}
                           />
                         </View>
                         <View style={styles.OrdersClaims}>
@@ -368,7 +365,7 @@ const Home = () => {
             {/* </OnHoverScrollContainer> */}
           </ScrollView>
           <View style={styles.timeline}>
-            {isLandingPage && (
+            {!response?.data?.erpOrderNumber && (
               <View
                 style={[
                   styles.videoContainer,
@@ -378,24 +375,15 @@ const Home = () => {
                 <View style={styles.video}>
                   <ReactPlayer
                     url="https://www.youtube.com/watch?v=vFf99cUZT_U"
-                    height="193px"
-                    width="346px"
+                    height={'22vh'}
+                    width={'28vw'}
                     style={{
-                      paddingTop: '5%',
+                      paddingTop: '15px',
                       borderRadius: 50,
                     }}
                   />
                 </View>
-                <Text
-                  style={{
-                    paddingLeft: '5%',
-                    paddingTop: '5%',
-                    fontSize: 14,
-                    fontFamily: 'Fira Sans, SemiBold',
-                    color: theme.text.primary,
-                    fontWeight: 'bold',
-                  }}
-                >
+                <Text style={[{ color: theme.text.primary }, styles.videoText]}>
                   Product Demo Video
                 </Text>
               </View>
@@ -436,7 +424,7 @@ const Home = () => {
 const styles = EStyleSheet.create({
   container: {
     display: 'flex',
-    width: '100%',
+    flex: 1,
     height:
       window.innerHeight <= 700
         ? '96.5%'
@@ -459,7 +447,6 @@ const styles = EStyleSheet.create({
     // marginLeft: '1.5%',
     paddingHorizontal: 10,
     borderRadius: 10,
-    // width: wp(60),
   },
   text: {
     fontSize: 14,
@@ -469,9 +456,9 @@ const styles = EStyleSheet.create({
   },
   ledger: {
     display: 'flex',
-    marginVertical: '1.2%',
+    marginVertical: 10,
     width: '100%',
-    height: '9%',
+    height: '9vh',
     minHeight: '80rem',
   },
   divStyle: {
@@ -485,7 +472,7 @@ const styles = EStyleSheet.create({
   OrdersClaims: {
     display: 'flex',
     flexDirection: 'row',
-    height: hp(35),
+    height: '35vh',
     width: '100%',
     marginTop: '4.5%',
     minHeight: '230rem',
@@ -504,14 +491,14 @@ const styles = EStyleSheet.create({
     // position: 'absolute',
     // right: '0.5%',
     // zIndex: 9999,
-    paddingLeft: wp(0.3),
-    height: hp(91),
+    paddingLeft: '15px',
+    height: '91vh',
   },
   highLight: {
-    height: hp(100),
+    height: '100vh',
     // backgroundColor: '#292933',
     width: '100%',
-    marginBottom: '1%',
+    marginBottom: '10px',
   },
   DateSelector: {
     flexDirection: 'row',
@@ -556,14 +543,22 @@ const styles = EStyleSheet.create({
   },
   videoContainer: {
     display: 'flex',
-    height: '34%',
+    height: '32vh',
     width: '100%',
-    marginTop: '1%',
-    marginLeft: '1%',
+    marginVertical: 5,
+    marginHorizontal: '5px',
     borderRadius: 10,
   },
   video: {
     alignItems: 'center',
+  },
+  videoText: {
+    paddingLeft: '16px',
+    paddingBottom: '20px',
+    paddingTop: '18px',
+    fontSize: 14,
+    fontFamily: 'Fira Sans, SemiBold',
+    fontWeight: 'bold',
   },
 });
 

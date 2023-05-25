@@ -138,8 +138,13 @@ const appTheme: AppTheme = {
       primary: colors.zonoWhite.opacity80,
     },
     enableEdit: true,
+    addToCart: {
+      input: colors.onyx.color,
+      backGround: colors.onyx.primary,
+    },
     menu: {
       background: colors.quartz.color,
+
     },
     fontConfig: {
       bold: {
@@ -184,7 +189,7 @@ const appTheme: AppTheme = {
       },
       firaSansRegular: {
         fontFamily: 'Fira Sans, Regular',
-        fontWeight: '500' as '500',
+        fontWeight: '500' as const,
       },
     },
   },
@@ -327,6 +332,10 @@ const appTheme: AppTheme = {
       background: colors.white.color,
     },
     enableEdit: false,
+    addToCart: {
+      input: colors.white.color,
+      backGround: colors.grey.color,
+    },
     fontConfig: {
       bold: {
         fontFamily: 'Segoe-UI-Bold',
@@ -370,7 +379,7 @@ const appTheme: AppTheme = {
       },
       firaSansRegular: {
         fontFamily: 'Fira Sans, Regular',
-        fontWeight: '500' as '500',
+        fontWeight: '500' as const,
       },
     },
   },

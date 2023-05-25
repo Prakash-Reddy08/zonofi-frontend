@@ -15,6 +15,9 @@ export const colors = {
     color2: 'rgba(255, 63, 63, 0.8)',
     color3: '#D3393B',
   },
+  grey: {
+    color: '#BFC0C2',
+  },
   zonoWhite: {
     color: '#FFFFFF',
     opacity5: 'rgba(255, 255, 255, 0.05)',
