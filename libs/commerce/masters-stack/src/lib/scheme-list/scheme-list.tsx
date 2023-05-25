@@ -1,12 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import moment from 'moment';
 import _ from 'lodash';
-import {
-  ActivityIndicator,
-  Pressable,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { View } from 'react-native';
 import {
   areNil,
   colors,
@@ -68,10 +63,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const editIcon = useAppSelector(getPrincipalWorkspaceDetails)?.type === 'S';
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const orderLines = useAppSelector(getActiveOrderLines);
-  const [post, response] = useUpdateActiveOrderItemMutation();
-  const [focusedInputId, setFocusedInputId] = useState<string>();
 
   const isSelected = (id: any) => {
     return selectedIds?.includes(id);
@@ -114,29 +105,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       </View>
     );
   };
-
-  useEffect(() => {
-    //TODO: Error handing and dispatch better do it in API
-    if (response?.isSuccess && !_.isEmpty(response?.data?.errors)) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: `${response?.data?.errors[0]?.msg}${response?.data?.errors[0]?.productVariantId}`,
-          responseStatus: 'WARNING',
-          type: ErrorVariants.WARNING,
-        })
-      );
-    } else if (response?.isError) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: `${(response?.error as any)?.data?.message}`,
-          responseStatus: 'WARNING',
-          type: ErrorVariants.WARNING,
-        })
-      );
-    }
-  }, [response]);
 
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
