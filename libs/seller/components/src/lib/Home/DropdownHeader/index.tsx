@@ -209,7 +209,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    width: '92%',
+    width: '98%',
   },
   dropDownContainer: {
     height: '100%',
