@@ -156,11 +156,6 @@ const Home = () => {
 
   const [openDatePickerModal, setOpenDatePickerModal] = useState(false);
   const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const [isLandingPage, setIsLandingPage] = useState(false);
-
-  useEffect(() => {
-    setIsLandingPage(!response?.data?.erpOrderNumber);
-  }, [response]);
 
   const date = userPreferencesData?.selectedDateFilters
     ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
@@ -225,7 +220,7 @@ const Home = () => {
             style={[
               styles.flexColumn,
               {
-                backgroundColor: isLandingPage
+                backgroundColor: !response?.data?.erpOrderNumber
                   ? theme.principalCard.background
                   : theme.feed.background,
                 width: wp(60),
@@ -259,14 +254,14 @@ const Home = () => {
                   })}
               </View>
 
-              {isLandingPage ? (
+              {!response?.data?.erpOrderNumber ? (
                 !_.isEmpty(linkedWorkSpaces) && (
                   <>
                     <View style={styles.ledger}>
                       <LedgerSummaryCard
                         linkedWorkspaceID={selectedLinkedWorkSpace?.id}
                         workSpaceId={workspace?.id}
-                        isLandingPage={isLandingPage}
+                        isLandingPage={!response?.data?.erpOrderNumber}
                       />
                       <DistributorDashboard />{' '}
                     </View>
@@ -281,7 +276,7 @@ const Home = () => {
                           <LedgerSummaryCard
                             linkedWorkspaceID={selectedLinkedWorkSpace?.id}
                             workSpaceId={workspace?.id}
-                            isLandingPage={isLandingPage}
+                            isLandingPage={!response?.data?.erpOrderNumber}
                           />
                         </View>
                         <View style={styles.OrdersClaims}>
@@ -368,7 +363,7 @@ const Home = () => {
             {/* </OnHoverScrollContainer> */}
           </ScrollView>
           <View style={styles.timeline}>
-            {isLandingPage && (
+            {!response?.data?.erpOrderNumber && (
               <View
                 style={[
                   styles.videoContainer,
