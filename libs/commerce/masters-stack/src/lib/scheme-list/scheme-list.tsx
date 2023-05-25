@@ -6,6 +6,7 @@ import {
   Pressable,
   TouchableOpacity,
   View,
+  Image
 } from 'react-native';
 import {
   areNil,
@@ -52,6 +53,81 @@ interface ProductQnty {
   addLoading?: boolean;
 }
 
+
+export const schemeStatus = (
+  startAt: Date | string,
+  endAt: Date | string,
+  containerStyle: boolean
+) => {
+  return (
+    <View>
+      <Tooltip
+        title={
+          moment(startAt).isAfter(moment())
+            ? `Starts on ${moment(startAt).format('Do MMMM YYYY')}`
+            : moment(endAt).isBefore(moment())
+            ? `Expired on ${moment(endAt).format('Do MMMM YYYY')}`
+            : `${moment(startAt).format('Do')} - ${moment(endAt).format(
+                'Do MMMM YYYY'
+              )}`
+        }
+        placement="bottom"
+        arrow={true}
+      >
+        <View style={{flexDirection: 'row', alignItems: 'center', }}>
+        {!containerStyle && (
+          <View style={{marginRight: 5}}>
+            {moment(startAt).isAfter(moment())
+              ? 
+              <Image source={{uri: SVGS.CommingSoon}} style={{height: 18, width: 18}} />
+              : moment(endAt).isBefore(moment())
+              ? <Image source={{uri: SVGS.Expired}} style={{height: 18, width: 18}} />
+              : <Image source={{uri: SVGS.Active}} style={{height: 18, width: 18}} />
+            }
+
+          </View>
+        )}
+        <View
+          style={{
+            backgroundColor: containerStyle
+              ? moment(startAt).isAfter(moment())
+                ? '#f2e2e1'
+                : moment(endAt).isBefore(moment())
+                ? '#F2c9c7'
+                : '#Dffffb'
+              : '',
+             height: 14,
+             borderRadius: 4,
+             justifyContent: 'center',
+             alignItems: 'center',
+             paddingHorizontal: 3,
+          }}
+        >
+          <p
+            style={{
+              fontFamily: 'sans-serif',
+              fontSize: 10,
+              fontWeight: '600',
+              color: moment(startAt).isAfter(moment())
+                ? '#4481B4'
+                : moment(endAt).isBefore(moment())
+                ? '#E85B49'
+                : '#00C17F',
+            }}
+          >
+            {moment(startAt).isAfter(moment())
+              ? 'Coming soon'
+              : moment(endAt).isBefore(moment())
+              ? 'Expired'
+              : 'Active'}
+          </p>
+        </View>
+        </View>
+      </Tooltip>
+    </View>
+  );
+};
+
 export const SchemesList: React.FC<SchemeListProps> = ({
   schemes,
   onOpenDrawer,
@@ -86,44 +162,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
 
   const isSelected = (id: any) => {
     return selectedIds?.includes(id);
-  };
-
-  const schemeStatus = (startAt: Date, endAt: Date) => {
-    return (
-      <View>
-        <Tooltip
-          title={
-            moment(startAt).isAfter(moment())
-              ? `Starts on ${moment(startAt).format('Do MMMM YYYY')}`
-              : moment(endAt).isBefore(moment())
-              ? `Expired on ${moment(endAt).format('Do MMMM YYYY')}`
-              : `${moment(startAt).format('Do')} - ${moment(endAt).format(
-                  'Do MMMM YYYY'
-                )}`
-          }
-          placement="bottom"
-          arrow={true}
-        >
-          <p
-            style={{
-              fontFamily: theme.fontConfig.firaSansRegular.fontFamily,
-              fontSize: 10,
-              color: moment(startAt).isAfter(moment())
-                ? '#4481B4'
-                : moment(endAt).isBefore(moment())
-                ? '#E85B49'
-                : '#00C17F',
-            }}
-          >
-            {moment(startAt).isAfter(moment())
-              ? 'Coming soon'
-              : moment(endAt).isBefore(moment())
-              ? 'Expired'
-              : 'Active'}
-          </p>
-        </Tooltip>
-      </View>
-    );
   };
 
   const changeQuantityToCart = (id: number) => {
@@ -207,6 +245,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           flexDirection: 'row',
           justifyContent: 'flex-start',
           width: renderWidth(),
+          minWidth: 100,
           paddingLeft,
         }}
       >
@@ -287,13 +326,14 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               flexDirection: 'row',
               justifyContent: 'flex-start',
               width: '8vw',
-              paddingLeft: 15,
+              height: 40,
+              alignItems: 'center'
             }}
           >
             {!editIcon && (
               <img
                 src={isSelected(data?.id) ? SVGS.CheckBoxGreen : SVGS.CheckBox}
-                style={{ paddingRight: 15, paddingLeft: 5 }}
+                style={{paddingLeft: 2, marginRight: 5, marginTop: 6}}
                 onClick={() => {
                   if (!selectedIds?.includes(data.id)) {
                     setSelectedIds([...selectedIds, data.id]);
@@ -305,13 +345,15 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 }}
               />
             )}
-            <View style={{ display: 'flex' }}>
+            <View style={{ flexDirection: 'column'}}>
               <p
                 style={{
-                  fontSize: 16,
+                  fontSize: 14,
                   fontFamily: theme.fontConfig.regular.fontFamily,
                   color: theme.table.underline,
                   textDecoration: 'underline',
+                  marginBottom: 1,
+
                 }}
                 onClick={() => {
                   onOpenDrawer(data.id);
@@ -319,48 +361,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               >
                 {data?.promotionCode ?? '-'}
               </p>
-              {!isFilterSelected && schemeStatus(data.startsAt, data.endsAt)}
+              
+              {schemeStatus(data.startsAt, data.endsAt, false)}
             </View>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'status',
-      Header: () => tableHeader('Status'),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '10vw',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 10,
-                color: moment(data?.startsAt).isAfter(moment())
-                  ? '#4481B4'
-                  : moment(data?.endsAt).isBefore(moment())
-                  ? '#E85B49'
-                  : '#00C17F',
-                backgroundColor: moment(data?.startsAt).isAfter(moment())
-                  ? '#D0DFEC'
-                  : moment(data?.endsAt).isBefore(moment())
-                  ? '#E85B491A'
-                  : '#64E6BA1A',
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
-                padding: 4,
-              }}
-            >
-              {moment(data?.startsAt).isAfter(moment())
-                ? 'COMING SOON'
-                : moment(data?.endsAt).isBefore(moment())
-                ? 'INACTIVE'
-                : 'ACTIVE'}
-            </p>
           </div>
         );
       },
@@ -405,9 +408,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 color: theme.text.primary,
               }}
             >
-              {data.name.length > 20 ? (
+              {data.name.length > 14 ? (
                 <Tooltip title={data.name} placement="bottom" arrow={true}>
-                  <div>{titleTruncate(data?.name, 20)}</div>
+                  <div>{titleTruncate(data?.name, 14)}</div>
                 </Tooltip>
               ) : (
                 data.name
@@ -466,6 +469,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 fontSize: 16,
                 color: theme.text.primary,
                 textAlign: 'center',
+                marginLeft: -15,
               }}
             >
               {data?.pts}
@@ -476,7 +480,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     },
     {
       id: 'Min Qty',
-      HctionRangeader: () => {
+      Header: () => {
         return tableHeader('Min Qty');
       },
       accessor: (data: Scheme) => {
@@ -488,6 +492,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 fontSize: 16,
                 color: theme.text.primary,
                 textAlign: 'center',
+                marginLeft: -22,
               }}
             >
               {data?.minimumQty ?? 0}
@@ -503,7 +508,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       },
       accessor: (data: Scheme) => {
         return (
-          <div style={{ width: '4vw' }}>
+          <div style={{ width: '4vw', marginLeft: -16 }}>
             <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
@@ -525,7 +530,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       },
       accessor: (data: Scheme) => {
         return (
-          <div style={{ width: '6vw' }}>
+          <div style={{ width: '6vw', marginLeft: -19 }}>
             <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,

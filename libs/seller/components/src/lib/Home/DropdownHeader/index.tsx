@@ -103,63 +103,62 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
             <OrderCartIcon cartCount={cartCount || 0} />
           </View>
         </TouchableOpacity>
-
-
-        {showDropdown && linkedWorkSpaces?.length > 0 && (
-          <View style={styles.dropDownList}>
-            <ScrollView
-              showsHorizontalScrollIndicator={false}
-              keyboardShouldPersistTaps="always"
-              nestedScrollEnabled={true}
-              style={[
-                styles.dropDown,
-                { backgroundColor: theme.dropDown.background },
-              ]}
-            >
-              {linkedWorkSpaces?.map((item, index) => {
-                return (
-                  <TouchableOpacity
-                    key={index}
-                    style={[styles.dropDownListStyle]}
-                    onPress={() => {
-                      dispatch(
-                        updateSelectedPrincipal({
-                          customerName: item.spaceName,
-                          id: item.id,
-                          inviteId: item.inviteId,
-                          principalWorkspaceId: item.principalWorkspaceId,
-                          spaceName: item.spaceName,
-                          workspaceId: item.clientWorkspaceId,
-                        })
-                      );
-
-                      handlePress();
-                    }}
-                  >
-                    <CustomAvatar
-                      style={styles.avatar}
-                      userName={item.spaceName}
-                      source={item.icon ?? ''}
-                      title={imageTitle(item.spaceName, 1)}
-                    />
-                    <Text
-                      style={[
-                        styles.selectedText,
-                        {
-                          color: theme.text.secondary,
-                          fontFamily: theme.fontConfig.bold.fontFamily,
-                        },
-                      ]}
-                    >
-                      {item.spaceName}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-          </View>
-        )}
       </View>
+
+      {showDropdown && linkedWorkSpaces?.length > 0 && (
+        <View style={styles.dropDownList}>
+          <ScrollView
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="always"
+            nestedScrollEnabled={true}
+            style={[
+              styles.dropDown,
+              { backgroundColor: theme.dropDown.background },
+            ]}
+          >
+            {linkedWorkSpaces?.map((item, index) => {
+              return (
+                <TouchableOpacity
+                  key={index}
+                  style={[styles.dropDownListStyle]}
+                  onPress={() => {
+                    dispatch(
+                      updateSelectedPrincipal({
+                        customerName: item.spaceName,
+                        id: item.id,
+                        inviteId: item.inviteId,
+                        principalWorkspaceId: item.principalWorkspaceId,
+                        spaceName: item.spaceName,
+                        workspaceId: item.clientWorkspaceId,
+                      })
+                    );
+
+                    handlePress();
+                  }}
+                >
+                  <CustomAvatar
+                    style={styles.avatar}
+                    userName={item.spaceName}
+                    source={item.icon ?? ''}
+                    title={imageTitle(item.spaceName, 1)}
+                  />
+                  <Text
+                    style={[
+                      styles.selectedText,
+                      {
+                        color: theme.text.secondary,
+                        fontFamily: theme.fontConfig.bold.fontFamily,
+                      },
+                    ]}
+                  >
+                    {item.spaceName}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        </View>
+      )}
     </View>
   );
 };
@@ -189,7 +188,6 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    width: '100%',
     paddingHorizontal: '15rem',
     paddingVertical: '8rem',
   },

@@ -254,7 +254,7 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
                             {Strings.X_QTY}
                           </Text>
                           <IncrementDecrementInput
-                            value={response?.data?.qtyX || 0}
+                            value={Number(response?.data?.qtyX) || 0}
                             disabled={true}
                           />
                         </View>
@@ -293,7 +293,7 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
                             {Strings.Y_QTY}
                           </Text>
                           <IncrementDecrementInput
-                            value={response?.data?.qtyY || 0}
+                            value={Number(response?.data?.qtyY) || 0}
                             disabled={true}
                           />
                         </View>
@@ -336,7 +336,7 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
                         {'MIN QTY'}
                       </Text>
                       <IncrementDecrementInput
-                        value={response?.data?.minimumQty || 0}
+                        value={Number(response?.data?.minimumQty) || 0}
                         disabled={true}
                       />
                     </View>
