@@ -70,17 +70,17 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   }, [prductInACart]);
   const minOrderQty =
     _.isUndefined(selectedOrder?.minOrderQty) ||
-      selectedOrder?.minOrderQty === 0
+    selectedOrder?.minOrderQty === 0
       ? 1
       : selectedOrder?.minOrderQty ?? 1;
   const maxOrderQty =
     _.isUndefined(selectedOrder?.maxOrderQty) ||
-      selectedOrder?.maxOrderQty === 0
+    selectedOrder?.maxOrderQty === 0
       ? 1000
       : selectedOrder?.maxOrderQty ?? 1000;
   const qtyMultiplier =
     _.isUndefined(selectedOrder?.qtyMultiplier) ||
-      selectedOrder?.qtyMultiplier === 0
+    selectedOrder?.qtyMultiplier === 0
       ? 1
       : selectedOrder?.qtyMultiplier ?? 1;
   const baseUOM = selectedOrder?.baseUom ?? 'PCS';
@@ -172,7 +172,12 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   return (
     <View style={styles.container}>
       {prductInACart === 0 ? (
-        <View style={{ paddingLeft: '3.5vw' }}>
+        <View
+          style={{
+            // paddingLeft: '3.5vw'
+            paddingLeft: 4,
+          }}
+        >
           <TouchableOpacity
             onPress={async () => {
               setQuantity(minOrderQty);
@@ -275,7 +280,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                   styles.counterContainer,
                   {
                     backgroundColor: theme?.highlight.primary,
-                    paddingLeft: '-3vw',
+                    // paddingLeft: '-3vw',
                   },
                 ]}
               >

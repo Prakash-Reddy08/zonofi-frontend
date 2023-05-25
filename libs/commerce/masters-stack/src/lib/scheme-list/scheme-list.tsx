@@ -7,7 +7,7 @@ import {
   Pressable,
   TouchableOpacity,
   View,
-  Image
+  Image,
 } from 'react-native';
 
 import {
@@ -58,7 +58,6 @@ interface ProductQnty {
   maxOrderQty: number;
 }
 
-
 export const schemeStatus = (
   startAt: Date | string,
   endAt: Date | string,
@@ -71,25 +70,33 @@ export const schemeStatus = (
           moment(startAt).isAfter(moment())
             ? `Starts on ${moment(startAt).format('Do MMMM YYYY')}`
             : moment(endAt).isBefore(moment())
-              ? `Expired on ${moment(endAt).format('Do MMMM YYYY')}`
-              : `${moment(startAt).format('Do')} - ${moment(endAt).format(
+            ? `Expired on ${moment(endAt).format('Do MMMM YYYY')}`
+            : `${moment(startAt).format('Do')} - ${moment(endAt).format(
                 'Do MMMM YYYY'
               )}`
         }
         placement="bottom"
         arrow={true}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'center', }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           {!containerStyle && (
             <View style={{ marginRight: 5 }}>
-              {moment(startAt).isAfter(moment())
-                ?
-                <Image source={{ uri: SVGS.CommingSoon }} style={{ height: 18, width: 18 }} />
-                : moment(endAt).isBefore(moment())
-                  ? <Image source={{ uri: SVGS.Expired }} style={{ height: 18, width: 18 }} />
-                  : <Image source={{ uri: SVGS.Active }} style={{ height: 18, width: 18 }} />
-              }
-
+              {moment(startAt).isAfter(moment()) ? (
+                <Image
+                  source={{ uri: SVGS.CommingSoon }}
+                  style={{ height: 18, width: 18 }}
+                />
+              ) : moment(endAt).isBefore(moment()) ? (
+                <Image
+                  source={{ uri: SVGS.Expired }}
+                  style={{ height: 18, width: 18 }}
+                />
+              ) : (
+                <Image
+                  source={{ uri: SVGS.Active }}
+                  style={{ height: 18, width: 18 }}
+                />
+              )}
             </View>
           )}
           <View
@@ -98,8 +105,8 @@ export const schemeStatus = (
                 ? moment(startAt).isAfter(moment())
                   ? '#f2e2e1'
                   : moment(endAt).isBefore(moment())
-                    ? '#F2c9c7'
-                    : '#Dffffb'
+                  ? '#F2c9c7'
+                  : '#Dffffb'
                 : '',
               height: 14,
               borderRadius: 4,
@@ -116,15 +123,15 @@ export const schemeStatus = (
                 color: moment(startAt).isAfter(moment())
                   ? '#4481B4'
                   : moment(endAt).isBefore(moment())
-                    ? '#E85B49'
-                    : '#00C17F',
+                  ? '#E85B49'
+                  : '#00C17F',
               }}
             >
               {moment(startAt).isAfter(moment())
                 ? 'Coming soon'
                 : moment(endAt).isBefore(moment())
-                  ? 'Expired'
-                  : 'Active'}
+                ? 'Expired'
+                : 'Active'}
             </p>
           </View>
         </View>
@@ -150,8 +157,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   const isSelected = (id: any) => {
     return selectedIds?.includes(id);
   };
-
-
 
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
@@ -202,8 +207,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           justifyContent: 'flex-start',
           width: renderWidth(),
           paddingLeft: paddingLeft,
-          marginLeft: marginLeft(),
-          minWidth: 100,
+          // marginLeft: marginLeft(),
+          // minWidth: 100,
         }}
       >
         <p
@@ -315,7 +320,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               justifyContent: 'flex-start',
               width: '12vw',
               paddingLeft: 15,
-
             }}
           >
             {!editIcon && (
@@ -341,8 +345,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                   color: theme.table.underline,
                   textDecoration: 'underline',
                   marginBottom: 1,
-                  paddingLeft: 15
-
+                  paddingLeft: 15,
                 }}
                 onClick={() => {
                   onOpenDrawer(data.id);
@@ -375,8 +378,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               {data.promotionType === SchemeTypes.BUYXGETY
                 ? data?.skusX.join(', ')
                 : data.promotionType === SchemeTypes.PRODUCTDISCOUNT
-                  ? data?.sku.join(', ')
-                  : '-'}
+                ? data?.sku.join(', ')
+                : '-'}
             </p>
           </div>
         );
@@ -438,8 +441,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             {data.promotionType === SchemeTypes.BUYXGETY
               ? getSvgComponent(sellerSVGS.FreeItemIcon)
               : data.promotionType === SchemeTypes.PRODUCTDISCOUNT
-                ? getSvgComponent(sellerSVGS.DiscountIcon)
-                : null}
+              ? getSvgComponent(sellerSVGS.DiscountIcon)
+              : null}
           </div>
         );
       },
@@ -480,7 +483,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 fontSize: 16,
                 color: theme.text.primary,
                 textAlign: 'left',
-
               }}
             >
               {data?.minimumQty ?? 0}
@@ -496,7 +498,12 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       },
       accessor: (data: Scheme) => {
         return (
-          <div style={{ width: '4vw', marginLeft: -16 }}>
+          <div
+            style={{
+              width: '4vw',
+              // marginLeft: -16
+            }}
+          >
             <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
@@ -519,7 +526,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       accessor: (data: Scheme) => {
         return (
           <div style={{ width: '4vw' }}>
-
             <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
@@ -531,8 +537,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               {data.promotionType === SchemeTypes.BUYXGETY
                 ? '-'
                 : data?.discountPercentage
-                  ? `${data?.discountPercentage}%`
-                  : '-'}
+                ? `${data?.discountPercentage}%`
+                : '-'}
             </p>
           </div>
         );
@@ -552,12 +558,12 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           baseUom: data?.baseUom,
           minOrderQty:
             data.promotionType === SchemeTypes.BUYXGETY ||
-              data.promotionType === 'buy_x_get_y'
+            data.promotionType === 'buy_x_get_y'
               ? data?.qtyXFrom
               : data?.minimumQty ?? 1,
           maxOrderQty:
             data.promotionType === SchemeTypes.BUYXGETY ||
-              data.promotionType === 'buy_x_get_y'
+            data.promotionType === 'buy_x_get_y'
               ? data?.qtyXTo
               : data?.maximumQty ?? 100,
         };
@@ -566,7 +572,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           <div
             style={{
               display: 'flex',
-              width: '6 vw',
+              width: '6vw',
             }}
           >
             {' '}
@@ -580,34 +586,34 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   const requiredColumns = isFilterSelected
     ? editIcon
       ? columnData.filter((x) =>
-        [
-          'Scheme Code',
-          'status',
-          'SKU Code',
-          'Title',
-          'Scheme Type',
-          'PTS',
-          'Min Qty',
-          'Free Qty',
-          'Discount',
-        ].includes(x.id)
-      )
+          [
+            'Scheme Code',
+            'status',
+            'SKU Code',
+            'Title',
+            'Scheme Type',
+            'PTS',
+            'Min Qty',
+            'Free Qty',
+            'Discount',
+          ].includes(x.id)
+        )
       : columnData.filter((x) =>
-        [
-          'Scheme Code',
-          'status',
-          'SKU Code',
-          'Title',
-          'Scheme Type',
-          'PTS',
-          'Min Qty',
-          'Free Qty',
-          'Discount',
-          'addToCart',
-        ].includes(x.id)
-      )
+          [
+            'Scheme Code',
+            'status',
+            'SKU Code',
+            'Title',
+            'Scheme Type',
+            'PTS',
+            'Min Qty',
+            'Free Qty',
+            'Discount',
+            'addToCart',
+          ].includes(x.id)
+        )
     : editIcon
-      ? columnData.filter((x) =>
+    ? columnData.filter((x) =>
         [
           'Scheme Code',
           'SKU Code',
@@ -619,7 +625,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           'Discount',
         ].includes(x.id)
       )
-      : columnData.filter((x) =>
+    : columnData.filter((x) =>
         [
           'Scheme Code',
           'SKU Code',
@@ -640,7 +646,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         data={schemes?.filter((x) => x?.promotionType !== null) ?? []}
         isCustomer={false}
         rowBorder={true}
-        navigation={() => { }}
+        navigation={() => {}}
         padding={4}
       />
     </View>
