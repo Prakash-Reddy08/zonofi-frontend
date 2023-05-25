@@ -10,10 +10,6 @@ import {
   StyleSheet,
   FlatList,
 } from 'react-native';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
 import { PNGS, SVGS } from '../../Assets';
 import { useNavigation } from '@react-navigation/native';
 import StepIndicatorComponent from '../OrderStatusSteps/StepIndicatorComponent';
@@ -106,18 +102,24 @@ const DistributorDashboard = ({}) => {
             src={PNGS.SearchDirectory}
             height={120}
             width={120}
-            style={{ paddingRight: '15%', paddingTop: '4%' }}
+            style={{ paddingRight: '12vw', paddingTop: '4vh' }}
           />
         </View>
       </View>
       <View
-        style={[{ backgroundColor: theme.dropDown.background }, styles.header]}
+        style={[
+          styles.header,
+          {
+            backgroundColor: theme.dropDown.background,
+          },
+        ]}
       >
         <Text
           style={[
             {
               color: theme.text.primary,
               fontFamily: theme.fontConfig.semiBold.fontFamily,
+              fontSize: 14,
             },
             styles.linkHeaderText,
           ]}
@@ -168,15 +170,16 @@ const styles = StyleSheet.create({
         : window.innerHeight <= 900
         ? '98%'
         : '99.5%',
-    marginTop: '2%',
+    paddingTop: 5,
   },
   header: {
     display: 'flex',
-    marginTop: '1.5%',
-    paddingTop: '1.5%',
-    marginBottom: '0.25%',
-    paddingBottom: '1.5%',
+    marginTop: '2vh',
+    paddingTop: '1.5vh',
+    marginBottom: '0.25vh',
+    paddingBottom: '1.5vh',
     borderRadius: 8,
+    paddingHorizontal: '1vw',
   },
   textView: {
     display: 'flex',
@@ -187,27 +190,30 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     width: '100%',
-    paddingVertical: 15,
+    paddingVertical: '2vh',
   },
   orderSteps: {
     display: 'flex',
-    marginBottom: '0.5%',
-    paddingBottom: '1.5%',
-    // backgroundColor: '#292933',
+    paddingBottom: '1.5vh',
     flexDirection: 'row',
-    marginTop: 2,
+    marginTop: '0.5vh',
   },
   linkHeaderText: {
     fontWeight: 'bold',
     fontSize: 18,
-    paddingTop: 10,
+    paddingTop: '2vh',
   },
-  StepIndicatorView: { width: '100%', display: 'flex', flexDirection: 'row' },
-  PlaceOrderText: { fontSize: 12, paddingLeft: 6, paddingTop: 5 },
+  StepIndicatorView: {
+    width: '100%',
+    display: 'flex',
+    flexDirection: 'row',
+    paddingHorizontal: '1vw',
+  },
+  PlaceOrderText: { fontSize: 12, paddingLeft: '1vw', paddingTop: '1vh' },
   placeOrderHeader: {
     textAlignVertical: 'center',
     fontSize: 14,
-    paddingLeft: 6,
+    paddingLeft: '1vw',
   },
 });
 
