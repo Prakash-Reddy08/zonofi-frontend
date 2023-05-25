@@ -9,8 +9,10 @@ import { ThemeContext } from '@zonofi/shared';
 import {
   CustomerSummaryResponse,
   PrincipalInvite,
+  SelectedDateFilterType,
   dispatch,
   getLinkedWorkspaces,
+  getPrincipalWorkspaceDetails,
   getSelectedPrincipal,
   getWorkspaceId,
   updateSelectedPrincipal,
@@ -29,6 +31,8 @@ export const PrincipalSelectionScreen = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
   const [getCustomerSummary, response] = useLazyGetCustomerSummaryQuery();
+  const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
+  const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
 
   const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] =
     useLazyGetPrincipalInviteQuery();
@@ -55,7 +59,10 @@ export const PrincipalSelectionScreen = () => {
   const { theme } = currentTheme;
   React.useEffect(() => {
     const getPrincipal = async () => {
-      await getCustomerSummary({ customerWorkspaceId: workspaceId });
+      await getCustomerSummary({
+        customerWorkspaceId: workspaceId,
+        principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+      });
       if (response.isSuccess && response.data) {
         setPrincipalData(response.data);
       }
