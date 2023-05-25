@@ -24,7 +24,6 @@ import {
   updateSearchActive,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { SVGS } from '../assets';
 import _ from 'lodash';
 import { SVGS } from '../assets';
 /* eslint-disable-next-line */
@@ -186,7 +185,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   name={'calendar'}
                   size={16}
                   color={theme.filter.text}
-                    onPress={() => {
+                  onPress={() => {
                     setIsOpen && setIsOpen(true);
                   }}
                 />
@@ -236,8 +235,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               onOpenDrawer={onOpenDrawer}
               setIsSearched={setIsSearched}
               setIsOpen={setIsOpen}
-              // left={left}
-              // right={right}
+            // left={left}
+            // right={right}
             />
           </View>
           <View style={styles.right}>
