@@ -308,7 +308,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       }
     };
     const paddingLeft = headerText === 'SKU Code' ? (editIcon ? 60 : 45) : 0;
-    const sortByList = ['Tax Category', 'PTS', 'Current Stock'];
+    const sortByList = ['Tax Category', 'PTS'];
     const selectAll = headerText === 'SKU Code';
     return (
       <div
