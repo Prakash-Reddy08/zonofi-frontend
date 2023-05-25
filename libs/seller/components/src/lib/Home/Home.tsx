@@ -233,7 +233,7 @@ const Home = () => {
             ]}
             contentContainerStyle={{
               width: '100%',
-              alignItems: 'center',
+              alignItems: 'flex-start',
             }}
             showsVerticalScrollIndicator={false}
           >
@@ -268,8 +268,8 @@ const Home = () => {
                         workSpaceId={workspace?.id}
                         isLandingPage={isLandingPage}
                       />
+                      <DistributorDashboard />{' '}
                     </View>
-                    <DistributorDashboard />{' '}
                   </>
                 )
               ) : (
@@ -378,8 +378,8 @@ const Home = () => {
                 <View style={styles.video}>
                   <ReactPlayer
                     url="https://www.youtube.com/watch?v=vFf99cUZT_U"
-                    height="193px"
-                    width="346px"
+                    height={hp(22)}
+                    width={wp(28)}
                     style={{
                       paddingTop: hp(3),
                       borderRadius: 50,
@@ -450,7 +450,6 @@ const styles = EStyleSheet.create({
     // marginLeft: '1.5%',
     paddingHorizontal: 10,
     borderRadius: 10,
-    // width: wp(60),
   },
   text: {
     fontSize: 14,

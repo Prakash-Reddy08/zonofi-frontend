@@ -244,6 +244,10 @@ export interface Theme {
     tag: string;
     text: string;
   };
+  addToCart: {
+    input: string;
+    backGround: string;
+  };
   gradientButton: object;
   button: {
     primary: string;

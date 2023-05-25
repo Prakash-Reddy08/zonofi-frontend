@@ -138,6 +138,10 @@ const appTheme: AppTheme = {
       primary: colors.zonoWhite.opacity80,
     },
     enableEdit: true,
+    addToCart: {
+      input: colors.onyx.color,
+      backGround: colors.onyx.primary,
+    },
     fontConfig: {
       bold: {
         fontFamily: 'FiraSans-Bold',
@@ -185,7 +189,7 @@ const appTheme: AppTheme = {
       },
     },
   },
-  
+
   light: {
     primary: colors.white.color,
     secondary: colors.steelBlue.color,
@@ -321,6 +325,10 @@ const appTheme: AppTheme = {
     },
     gradientFilter: colors.darkBlueLinearGradient,
     enableEdit: false,
+    addToCart: {
+      input: colors.white.color,
+      backGround: colors.grey.color,
+    },
     fontConfig: {
       bold: {
         fontFamily: 'Segoe-UI-Bold',

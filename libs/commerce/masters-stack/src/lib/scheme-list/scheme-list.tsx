@@ -33,6 +33,8 @@ import { Tooltip } from '@mui/material';
 import Icon from 'react-native-easy-icon';
 import { SVGS as sellerSVGS } from 'libs/seller/components/src/lib/Assets';
 import { SVGS } from '@zonofi/commerce-design-system';
+import AddToCart from '../add-to-cart/add-to-cart';
+import { widthPercentageToDP } from 'react-native-responsive-screen';
 
 interface SchemeListProps {
   schemes: Scheme[];
@@ -47,9 +49,10 @@ interface SchemeListProps {
 
 interface ProductQnty {
   id: number;
-  quantity: number;
-  update: boolean;
-  addLoading?: boolean;
+  quantity?: number;
+  baseUom: string;
+  minOrderQty: number;
+  maxOrderQty: number;
 }
 
 export const SchemesList: React.FC<SchemeListProps> = ({
@@ -69,20 +72,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   const orderLines = useAppSelector(getActiveOrderLines);
   const [post, response] = useUpdateActiveOrderItemMutation();
   const [focusedInputId, setFocusedInputId] = useState<string>();
-  const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
-  const updateQuantity = (productId: string, value: string) => {
-    setProductQnty(
-      productQnty?.map((x) => {
-        return x.id === parseInt(productId)
-          ? {
-              ...x,
-              quantity: parseInt(value.length === 0 ? '0' : value),
-              update: x.quantity !== parseInt(value.length === 0 ? '0' : value),
-            }
-          : x;
-      })
-    );
-  };
 
   const isSelected = (id: any) => {
     return selectedIds?.includes(id);
@@ -126,26 +115,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     );
   };
 
-  const changeQuantityToCart = (id: number) => {
-    !response.isLoading &&
-      post({
-        sellerWorkspaceId: selectedPrincipal?.sellerId,
-        body: {
-          customerId: selectedPrincipal?.inviteId,
-          sellerWorkspaceId: selectedPrincipal?.sellerId,
-          lines: [
-            {
-              productVariantId: id,
-              quantity:
-                productQnty?.find((x) => x.id === id)?.quantity === 0
-                  ? 1
-                  : productQnty?.find((x) => x.id === id)?.quantity ?? 1,
-            },
-          ],
-        },
-      });
-  };
-
   useEffect(() => {
     //TODO: Error handing and dispatch better do it in API
     if (response?.isSuccess && !_.isEmpty(response?.data?.errors)) {
@@ -173,13 +142,13 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     const renderWidth = () => {
       switch (headerText) {
         case 'Scheme Code':
-          return '8vw';
+          return '12vw';
         case 'SKU code':
           return '9vw';
         case 'Title':
-          return '9vw';
+          return '12vw';
         case 'Scheme Type':
-          return '13vw';
+          return '10vw';
         case 'PTS':
           return '4vw';
         case 'Min Qty':
@@ -189,17 +158,27 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         case 'Free Qty':
           return '4vw';
         default:
-          return '5vw';
+          return '6vw';
       }
     };
 
-    const paddingLeft = headerText === 'Promotion Code' ? 10 : 0;
+    const paddingLeft = headerText === 'Scheme Code' ? 25 : 0;
 
-    const textAlign = ['Min Qty', 'Discount', 'Free Qty'].includes(headerText)
-      ? 'center'
-      : 'left';
+    const marginLeft = () => {
+      switch (headerText) {
+        case 'Min Qty':
+          return '-4vw';
+        case 'Discount':
+          return '-9vw';
+        case 'Free Qty':
+          return '-6vw';
+        default:
+          return '0vw';
+      }
+    };
+    const sortByList = ['Min Qty', 'Discount', 'Free Qty', 'PTS'];
+    const selectAll = headerText === 'Scheme Code';
 
-    const sortByList = ['Min Qty', 'PTS', 'Free Qty', 'Discount'];
     return (
       <div
         style={{
@@ -207,7 +186,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           flexDirection: 'row',
           justifyContent: 'flex-start',
           width: renderWidth(),
-          paddingLeft,
+          paddingLeft: paddingLeft,
+          marginLeft: marginLeft(),
         }}
       >
         <p
@@ -215,7 +195,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             fontSize: '14px',
             color: colors.manatee.color,
             fontFamily: theme.fontConfig.bold.fontFamily,
-            textAlign: textAlign,
+            // textAlign: textAlign,
           }}
         >
           {sortByList.includes(headerText) ? (
@@ -224,7 +204,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 style={{
                   display: 'flex',
                   flexDirection: 'row',
-                  paddingLeft: 3,
                 }}
               >
                 {headerText}
@@ -251,7 +230,39 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               </div>
             </>
           ) : (
-            <>{headerText}</>
+            <>
+              {!selectAll ? (
+                <>{headerText}</>
+              ) : (
+                <>
+                  {!editIcon ? (
+                    <>
+                      <img
+                        src={
+                          selectedIds?.length > 0
+                            ? selectedIds?.length === schemes?.length
+                              ? SVGS.Checked
+                              : SVGS.Neutral
+                            : SVGS.DefaultCheck
+                        }
+                        style={{ paddingRight: 20 }}
+                        onClick={() => {
+                          let temp = schemes?.map((x: any) => x?.id);
+                          if (selectedIds?.length !== 0) {
+                            setSelectedIds([]);
+                          } else {
+                            setSelectedIds(temp);
+                          }
+                        }}
+                      />
+                      {headerText}
+                    </>
+                  ) : (
+                    <>{headerText}</>
+                  )}
+                </>
+              )}
+            </>
           )}
         </p>
       </div>
@@ -265,7 +276,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         src={icon}
         style={{
           marginLeft: '5px',
-          marginTop: '2px',
+          alignSelf: 'center',
           width: 20,
           height: 20,
         }}
@@ -286,7 +297,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: '8vw',
+              width: '12vw',
               paddingLeft: 15,
             }}
           >
@@ -372,7 +383,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       },
       accessor: (data: Scheme) => {
         return (
-          <div style={{ width: '5vw' }}>
+          <div style={{ width: '9vw' }}>
             <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
@@ -397,7 +408,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       },
       accessor: (data: Scheme) => {
         return (
-          <div style={{ width: '9vw' }}>
+          <div style={{ width: '12vw' }}>
             <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
@@ -428,8 +439,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'row',
-              alignItems: 'center',
-              width: '8vw',
+              alignItems: 'left',
+              width: '10vw',
             }}
           >
             <p
@@ -465,7 +476,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 16,
                 color: theme.text.primary,
-                textAlign: 'center',
+                textAlign: 'left',
               }}
             >
               {data?.pts}
@@ -476,7 +487,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     },
     {
       id: 'Min Qty',
-      HctionRangeader: () => {
+      Header: () => {
         return tableHeader('Min Qty');
       },
       accessor: (data: Scheme) => {
@@ -487,7 +498,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 16,
                 color: theme.text.primary,
-                textAlign: 'center',
+                textAlign: 'left',
               }}
             >
               {data?.minimumQty ?? 0}
@@ -509,7 +520,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 16,
                 color: theme.text.primary,
-                textAlign: 'center',
+                textAlign: 'left',
               }}
             >
               {data.promotionType === SchemeTypes.BUYXGETY ? data?.qtyY : '-'}
@@ -525,13 +536,13 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       },
       accessor: (data: Scheme) => {
         return (
-          <div style={{ width: '6vw' }}>
+          <div style={{ width: '4vw' }}>
             <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 16,
                 color: theme.text.primary,
-                textAlign: 'center',
+                textAlign: 'left',
               }}
             >
               {data.promotionType === SchemeTypes.BUYXGETY
@@ -546,233 +557,37 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     },
     {
       id: 'addToCart',
-      Header: () => tableHeader('Action'),
+      Header: () => tableHeader(''),
       accessor: (data: any) => {
-        const prductInACart =
-          orderLines?.find((x: OrderLine) => x?.productVariantId === data.id)
-            ?.quantity || 0;
+        const selectedOrder: ProductQnty = {
+          id: parseInt(
+            data.promotionType === SchemeTypes.BUYXGETY ||
+              data.promotionType === 'buy_x_get_y'
+              ? JSON.parse(data.variantIdsX)[0]
+              : JSON.parse(data.productVariantIds)[0]
+          ),
+          baseUom: data?.baseUom,
+          minOrderQty:
+            data.promotionType === SchemeTypes.BUYXGETY ||
+            data.promotionType === 'buy_x_get_y'
+              ? data?.qtyXFrom
+              : data?.minimumQty ?? 1,
+          maxOrderQty:
+            data.promotionType === SchemeTypes.BUYXGETY ||
+            data.promotionType === 'buy_x_get_y'
+              ? data?.qtyXTo
+              : data?.maximumQty ?? 100,
+        };
 
-        const selectedOrder = productQnty?.find(
-          (x) => x.id === parseInt(data.id)
-        );
-        const qnty = selectedOrder?.quantity ?? 0;
-        const updateQuantityLoading = response?.isLoading;
-        const changeQuantity = selectedOrder?.update ?? false;
-
-        const minOrderQty =
-          _.isUndefined(data?.minOrderQty) || data?.minOrderQty === 0
-            ? 1
-            : data?.minOrderQty ?? 1;
-
-        const maxOrderQty =
-          _.isUndefined(data?.maxOrderQty) || data?.maxOrderQty === 0
-            ? 1000
-            : data?.maxOrderQty ?? 1000;
-
-        const qtyMultiplier =
-          _.isUndefined(data?.qtyMultiplier) || data?.qtyMultiplier === 0
-            ? 1
-            : data?.qtyMultiplier ?? 1;
-
-        const baseUOM = data?.baseUom ?? 'PCS';
-
-        const isAllowedQnty =
-          minOrderQty <= qnty &&
-          qnty <= maxOrderQty &&
-          qnty % qtyMultiplier === 0;
-
-        const isAllowedMultiplier =
-          minOrderQty > qnty ||
-          qnty > maxOrderQty ||
-          qnty % qtyMultiplier !== 0;
         return (
           <div
             style={{
               display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '10vw',
+              width: '6 vw',
             }}
           >
-            {prductInACart === 0 ? (
-              <div>
-                <TouchableOpacity
-                  onPress={async () => {
-                    await updateQuantity(data?.id, minOrderQty);
-                    changeQuantityToCart(data?.id);
-                  }}
-                >
-                  <div
-                    style={{
-                      ...fontConfig.default.medium,
-                      fontSize: 16,
-                      color: theme.table.underline,
-                    }}
-                  >
-                    Add to Cart
-                    <Icon
-                      type={'font-awesome'}
-                      name={'arrow-circle-right'}
-                      color={theme.table.underline}
-                      size={12}
-                      style={{ marginLeft: 8, marginTop: 1 }}
-                    />
-                  </div>
-                </TouchableOpacity>
-              </div>
-            ) : (
-              <div
-                style={{
-                  flexDirection: 'column',
-                  justifyContent: 'center',
-                  display: 'flex',
-                  alignItems: 'center',
-                  marginTop: 5,
-                  marginBottom: 5,
-                }}
-              >
-                <div
-                  style={{
-                    flexDirection: 'row',
-                    justifyContent: 'center',
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
-                >
-                  {isAllowedMultiplier && (
-                    <div style={{ marginLeft: -20 }}>
-                      <Popup
-                        trigger={
-                          <img
-                            src={SVGS.infoOutlineIcon}
-                            style={{
-                              cursor: 'pointer',
-                              zIndex: 9999,
-                            }}
-                          />
-                        }
-                        on={['click']}
-                        position={['bottom center', 'top center']}
-                        closeOnDocumentClick
-                        contentStyle={{ zIndex: 1500 }}
-                        arrowStyle={{ color: '#34353e' }}
-                      >
-                        <div
-                          style={{
-                            backgroundColor: '#34353e',
-                            padding: '15px',
-                            borderRadius: '4px',
-                          }}
-                        >
-                          <p
-                            style={{
-                              margin: 0,
-                              color: '#9295a5',
-                              fontSize: '10px',
-                              textTransform: 'uppercase',
-                              letterSpacing: '1px',
-                              fontFamily: theme.fontConfig.regular.fontFamily,
-                            }}
-                          >
-                            INCORRECT Quantity
-                          </p>
-                          <p
-                            style={{
-                              margin: 0,
-                              color: theme.text.primary,
-                              fontSize: '16px',
-                              paddingTop: '6px',
-                              fontFamily: theme.fontConfig.regular.fontFamily,
-                            }}
-                          >
-                            {prductInACart % qtyMultiplier !== 0
-                              ? `Please enter a quantity in multipliers of
-                        ${qtyMultiplier}`
-                              : `Please enter a quantity between the range ${minOrderQty}
-                        - ${maxOrderQty}`}
-                          </p>
-                        </div>
-                      </Popup>
-                    </div>
-                  )}
-                  {changeQuantity &&
-                    isAllowedQnty &&
-                    (!_.isUndefined(updateQuantityLoading)
-                      ? updateQuantityLoading && (
-                          <ActivityIndicator
-                            color={theme.text.primary}
-                            size={20}
-                            style={{ marginLeft: -20 }}
-                          />
-                        )
-                      : null)}
-                  {!changeQuantity && (
-                    <Icon
-                      type="material"
-                      name="check-circle"
-                      color={colors.munsellGreen.color}
-                      size={20}
-                      style={{ marginLeft: -20 }}
-                    />
-                  )}
-                  <input
-                    className={
-                      !changeQuantity ? 'editInputBox' : 'editInputBoxFailed'
-                    }
-                    onChange={(e) => {
-                      updateQuantity(data?.id, e.target.value);
-                    }}
-                    value={qnty}
-                    style={{
-                      width: 47,
-                      height: 30,
-                      display: 'inline-block',
-                      padding: 3,
-                      borderWidth: 2,
-                      borderRadius: 8,
-                      color: theme.text.primary,
-                      backgroundColor: theme.table.tag,
-                      borderStyle: 'solid',
-                      textAlign: 'center',
-                      alignSelf: 'center',
-                      marginLeft:
-                        isAllowedMultiplier || isAllowedQnty ? 10 : 15,
-                    }}
-                    onBlur={() =>
-                      isAllowedQnty && changeQuantityToCart(data?.id)
-                    }
-                    onFocus={() => {
-                      setFocusedInputId(data?.id);
-                    }}
-                  />
-                  <div
-                    style={{
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                      fontSize: 16,
-                      color: '#9295A5',
-                      marginLeft: 5,
-                    }}
-                  >
-                    {baseUOM}
-                  </div>
-                </div>
-                {focusedInputId === data?.id && (
-                  <div
-                    style={{
-                      fontSize: '12px',
-                      fontWeight: 'bold',
-                      color: colors.lightGrey.color,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                      marginTop: 6,
-                      marginLeft: -20,
-                      fontStyle: 'italic',
-                    }}
-                  >
-                    Limit • {minOrderQty} - {maxOrderQty}
-                  </div>
-                )}
-              </div>
-            )}
+            {' '}
+            <AddToCart selectedOrder={selectedOrder} isScheme={true} />
           </div>
         );
       },
