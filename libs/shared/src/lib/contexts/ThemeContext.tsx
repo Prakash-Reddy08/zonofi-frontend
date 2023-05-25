@@ -189,7 +189,7 @@ const appTheme: AppTheme = {
       },
       firaSansRegular: {
         fontFamily: 'Fira Sans, Regular',
-        fontWeight: '500' as '500',
+        fontWeight: '500' as const,
       },
     },
   },
@@ -379,7 +379,7 @@ const appTheme: AppTheme = {
       },
       firaSansRegular: {
         fontFamily: 'Fira Sans, Regular',
-        fontWeight: '500' as '500',
+        fontWeight: '500' as const,
       },
     },
   },

@@ -56,9 +56,10 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const [post, response] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const orderLines = useAppSelector(getActiveOrderLines);
-  const prductInACart =
-    orderLines?.find((x: OrderLine) => x?.productVariantId === selectedOrder.id)
-      ?.quantity || 0;
+  // const prductInACart =
+  //   orderLines?.find((x: OrderLine) => x?.productVariantId === selectedOrder.id)
+  //     ?.quantity || 0;
+  const prductInACart = 0;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [focusedInputId, setFocusedInputId] = useState<string | null>(null);
@@ -69,17 +70,17 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   }, [prductInACart]);
   const minOrderQty =
     _.isUndefined(selectedOrder?.minOrderQty) ||
-    selectedOrder?.minOrderQty === 0
+      selectedOrder?.minOrderQty === 0
       ? 1
       : selectedOrder?.minOrderQty ?? 1;
   const maxOrderQty =
     _.isUndefined(selectedOrder?.maxOrderQty) ||
-    selectedOrder?.maxOrderQty === 0
+      selectedOrder?.maxOrderQty === 0
       ? 1000
       : selectedOrder?.maxOrderQty ?? 1000;
   const qtyMultiplier =
     _.isUndefined(selectedOrder?.qtyMultiplier) ||
-    selectedOrder?.qtyMultiplier === 0
+      selectedOrder?.qtyMultiplier === 0
       ? 1
       : selectedOrder?.qtyMultiplier ?? 1;
   const baseUOM = selectedOrder?.baseUom ?? 'PCS';
@@ -181,7 +182,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             <Text
               style={{
                 fontSize: 16,
-                color: theme.table.underline,
+                color: theme?.table.underline,
                 ...fontConfig.default.medium,
               }}
             >
@@ -189,7 +190,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               <Icon
                 type={'font-awesome'}
                 name={'arrow-circle-right'}
-                color={theme.table.underline}
+                color={theme?.table.underline}
                 size={12}
                 style={styles.addToCartIcon}
               />
@@ -203,7 +204,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               style={[
                 styles.baseUOM,
                 {
-                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontFamily: theme?.fontConfig.regular.fontFamily,
                   color: '#BFC0C2',
                 },
               ]}
@@ -230,16 +231,16 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 <View
                   style={[
                     styles.popupContainer,
-                    { backgroundColor: theme.addToCart.backGround },
+                    { backgroundColor: theme?.addToCart?.backGround },
                   ]}
                 >
                   <Text
                     style={[
                       styles.popupTitle,
                       {
-                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        fontFamily: theme?.fontConfig.regular.fontFamily,
                         fontSize: 10,
-                        color: theme.text.primary,
+                        color: theme?.text.primary,
                       },
                     ]}
                   >
@@ -249,8 +250,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                     style={[
                       styles.popupText,
                       {
-                        fontFamily: theme.fontConfig.regular.fontFamily,
-                        color: theme.text.primary,
+                        fontFamily: theme?.fontConfig.regular.fontFamily,
+                        color: theme?.text.primary,
                       },
                     ]}
                   >
@@ -263,7 +264,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             )}
             {isAllowedQnty && response?.isLoading && (
               <ActivityIndicator
-                color={theme.text.primary}
+                color={theme?.text.primary}
                 size={20}
                 style={styles.activityIndicator}
               />
@@ -273,7 +274,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 style={[
                   styles.counterContainer,
                   {
-                    backgroundColor: theme.highlight.primary,
+                    backgroundColor: theme?.highlight.primary,
                     paddingLeft: '-3vw',
                   },
                 ]}
@@ -284,7 +285,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                   }}
                   type="antdesign"
                   name="minus"
-                  color={theme.table.underline}
+                  color={theme?.table.underline}
                   size={22}
                   style={styles.incrementButtons}
                 />
@@ -296,8 +297,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                   style={[
                     styles.inputBox,
                     {
-                      color: theme.text.primary,
-                      backgroundColor: theme.addToCart.input,
+                      color: theme?.text.primary,
+                      backgroundColor: theme?.addToCart?.input,
                       borderColor: colors.venetianRed.color,
                       borderWidth:
                         !response?.isLoading && isAllowedQnty ? 0 : 0.2,
@@ -316,7 +317,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                   type="antdesign"
                   name="plus"
                   size={20}
-                  color={theme.table.underline}
+                  color={theme?.table.underline}
                   style={styles.incrementButtons}
                 />
               </View>
@@ -339,7 +340,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             <Text
               style={[
                 styles.limitText,
-                { fontFamily: theme.fontConfig.regular.fontFamily },
+                { fontFamily: theme?.fontConfig.regular.fontFamily },
               ]}
             >
               Limit • {minOrderQty} - {maxOrderQty}

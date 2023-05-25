@@ -130,8 +130,8 @@ export const SchemesScreen: React.FC = () => {
       Object.entries(appliedFilters?.listInputItem);
     if (selectedFilters) {
       let selectedDivisions: any[] = [];
-      let selectedStatus: string = '';
-      let schemeType: string = '';
+      let selectedStatus = '';
+      let schemeType = '';
       const findDiv = selectedFilters.find((x) => x[0] === 'divisions');
       const findSchemeStatus = selectedFilters.find((x) => x[0] === 'Status');
 
@@ -205,7 +205,19 @@ export const SchemesScreen: React.FC = () => {
             const scheme = response?.data?.promotions?.find(
               (promotion) => promotion.id === id
             );
-return scheme.promotionType === 'products_percentage_discount' || scheme.promotionType === 'product_discount' ? { productVariantId: Number( JSON.parse(scheme.productVariantIds)[0] ), quantity: scheme.minimumQty ?? 1, } : { productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]), quantity: scheme.qtyXFrom ?? 1, }; }), },
+            return scheme.promotionType === 'products_percentage_discount' ||
+              scheme.promotionType === 'product_discount'
+              ? {
+                productVariantId: Number(
+                  JSON.parse(scheme.productVariantIds)[0]
+                ),
+                quantity: scheme.minimumQty ?? 1,
+              }
+              : {
+                productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]),
+                quantity: scheme.qtyXFrom ?? 1,
+              };
+          }),
         },
       });
   };
