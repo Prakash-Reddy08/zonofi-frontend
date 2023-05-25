@@ -648,6 +648,7 @@ export interface CustomerSummaryResponse {
 
 export interface CustomerSummaryRequest {
   customerWorkspaceId: string;
+  principalWorkspaceId: string;
 }
 
 export interface  InActiveCustomerResponse {

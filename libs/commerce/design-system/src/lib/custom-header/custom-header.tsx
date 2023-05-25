@@ -25,7 +25,6 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import { SVGS } from '../assets';
 /* eslint-disable-next-line */
 
 interface DateSelect {
@@ -156,15 +155,6 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 <SmartFilter
                   listInputItemOptions={listInputItemOptions}
                   stringInputItemOptions={stringInputItemOptions}
-                  icon={
-                    <>
-                      {highlight ? (
-                        <img src={SVGS.FilterBlue} />
-                      ) : (
-                        <img src={SVGS.Filters} />
-                      )}{' '}
-                    </>
-                  }
                   highlight={highlight}
                   setHighlight={setHighlight}
                 />
@@ -185,6 +175,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   name={'calendar'}
                   size={16}
                   color={theme.filter.text}
+                  //   onPress={() => {
+                  //   setIsOpen && setIsOpen(true);
+                  // }}
                   onPress={() => {
                     setIsOpen && setIsOpen(true);
                   }}
@@ -245,15 +238,6 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 <SmartFilter
                   listInputItemOptions={listInputItemOptions}
                   salesPage={sales}
-                  icon={
-                    <>
-                      {highlight ? (
-                        <img src={SVGS.FilterBlue} />
-                      ) : (
-                        <img src={SVGS.Filters} />
-                      )}{' '}
-                    </>
-                  }
                 />
               </View>
             )}
