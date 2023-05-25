@@ -111,7 +111,12 @@ const DistributorDashboard = ({}) => {
         </View>
       </View>
       <View
-        style={[styles.header, { backgroundColor: theme.dropDown.background }]}
+        style={[
+          styles.header,
+          {
+            backgroundColor: theme.dropDown.background,
+          },
+        ]}
       >
         <Text
           style={[
@@ -169,7 +174,7 @@ const styles = StyleSheet.create({
         : window.innerHeight <= 900
         ? '98%'
         : '99.5%',
-    marginTop: hp(3),
+    paddingTop: 5,
   },
   header: {
     display: 'flex',

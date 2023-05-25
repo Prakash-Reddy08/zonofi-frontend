@@ -263,7 +263,9 @@ const Home = () => {
                         workSpaceId={workspace?.id}
                         isLandingPage={!response?.data?.erpOrderNumber}
                       />
-                      <DistributorDashboard />{' '}
+                      <View style={{ marginTop: 35 }}>
+                        <DistributorDashboard />{' '}
+                      </View>
                     </View>
                   </>
                 )
