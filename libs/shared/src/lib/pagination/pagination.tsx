@@ -36,31 +36,31 @@ export const Pagination: React.FC<PaginationProps> = ({
   const perPage = [
     {
       id: '10',
-      mainText: '10/page',
+      mainText: '10 / page',
     },
     {
       id: '15',
-      mainText: '15/page',
+      mainText: '15 / page',
     },
     {
       id: '20',
-      mainText: '20/page',
+      mainText: '20 / page',
     },
     {
       id: '25',
-      mainText: '25/page',
+      mainText: '25 / page',
     },
     {
       id: '30',
-      mainText: '30/page',
+      mainText: '30 / page',
     },
     {
       id: '35',
-      mainText: '35/page',
+      mainText: '35 / page',
     },
     {
       id: '40',
-      mainText: '40/page',
+      mainText: '40 / page',
     },
   ];
   const [value, setValue] = useState(perPage[2]);
@@ -79,25 +79,32 @@ export const Pagination: React.FC<PaginationProps> = ({
           ? [
               styles.container,
               styles.enable,
-              { backgroundColor: theme.dropDown.background },
+              // { backgroundColor: theme.dropDown.background },
             ]
           : [styles.container]
       }
     >
       {totalRecords !== 0 && (
         <>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+            }}
+          >
             <TouchableOpacity
               onPress={() => setPageNo && setPageNo(pageNo - 1)}
               disabled={pageNo === 1}
             >
               <Icon
                 type="entypo"
-                name="chevron-left"
+                name="chevron-thin-left"
                 color={
-                  pageNo === 1 ? colors.manatee.color : colors.quartz.color
+                  pageNo === 1
+                    ? colors.gray.primary
+                    : colors.eerieBlack.teritiary
                 }
-                size={25}
+                size={16}
               />
             </TouchableOpacity>
             <TouchableOpacity
@@ -106,22 +113,23 @@ export const Pagination: React.FC<PaginationProps> = ({
             >
               <Icon
                 type="entypo"
-                name="chevron-right"
+                name="chevron-thin-right"
                 color={
                   pageNo === lastPage
-                    ? colors.manatee.color
-                    : colors.quartz.color
+                    ? colors.gray.primary
+                    : colors.eerieBlack.teritiary
                 }
-                size={25}
+                size={16}
               />
             </TouchableOpacity>
-            <View style={{ marginLeft: 5 }}>
+            <View style={{ marginLeft: 15 }}>
               <Text
                 style={[
                   styles.text,
                   {
                     color: theme.text.primary,
-                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    fontSize: 16,
                   },
                 ]}
               >
@@ -131,13 +139,13 @@ export const Pagination: React.FC<PaginationProps> = ({
           </View>
           {enable && (
             <>
-              <View
+              {/* <View
                 style={{
                   width: 2,
                   height: hp(2.3),
                   backgroundColor: theme.filter.divider,
                 }}
-              ></View>
+              ></View> */}
               <View
                 style={{
                   justifyContent: 'center',
@@ -172,10 +180,11 @@ const styles = StyleSheet.create({
   enable: {
     justifyContent: 'space-around',
     // height: hp(4.2),
+    // justifyContent: 'space-between',
     width: wp(20),
     borderRadius: 6,
     // paddingVertical: 2,
-    marginVertical: 10,
+    // marginVertical: 10,
   },
   text: {
     fontSize: 14,

@@ -411,7 +411,8 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     width: '99%',
     height: '100%',
-    borderRadius: 10,
+    // borderRadius: 10,
+    borderRadius: 4,
     margin: 10,
   },
   text: {

@@ -22,6 +22,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  console.log(productDetails?.division, 'productDetailsDivision');
   const getTag = (text: any, icon?: string, type?: boolean) => {
     return (
       <View
@@ -83,7 +84,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
                     list={
                       <View style={{ flexDirection: 'row' }}>
                         {productDetails?.division?.map((x) =>
-                          getTag(x, undefined, true)
+                          getTag(x?.name, undefined, true)
                         )}
                       </View>
                     }

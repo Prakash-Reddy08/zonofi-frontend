@@ -96,8 +96,8 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             // searchKey: searchKey,
             includeFacets: true,
             includeDivisions: true,
-            includeCFAs: true,
-            includeCollections: true,
+            // includeCFAs: true,
+            // includeCollections: true,
             skuCode: skuCode,
             sortDirection: sortDirection,
             sortBy: sortBy,
@@ -116,8 +116,8 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             // searchKey: searchKey,
             includeFacets: true,
             includeDivisions: true,
-            includeCFAs: true,
-            includeCollections: true,
+            // includeCFAs: true,
+            // includeCollections: true,
             skuCode: skuCode,
             sortDirection: sortDirection,
             sortBy: sortBy,
@@ -317,7 +317,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
         style={{
           flex: 1,
-          paddingBottom: '3.8%',
+          // paddingBottom: '2%',
         }}
       >
         {/* <View
@@ -358,7 +358,18 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             />
           </View>
         </View> */}
-        <View style={{ marginTop: editIcon ? hp(1) : hp(0), zIndex: 99999 }}>
+        <AppliedSmartFilterView />
+
+        {/* <View
+          style={{
+            marginTop: editIcon ? hp(1) : hp(0),
+            width: '99%',
+            zIndex: 99999,
+            marginHorizontal: 10,
+            marginBottom: 0,
+            backgroundColor: 'white',
+          }}
+        >
           <CustomHeader
             heading={'Products'}
             includeFilter={submitResponse?.data?.total > 0}
@@ -384,28 +395,22 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             setSelectedId={setSelectedId}
             sales={editIcon}
             setIsOpen={setIsOpen}
-            // left={
-            //   <View>
-            //     <Text>{productSearchResponse?.data?.products}</Text>
-            //   </View>
-            // }
-            // right={
-            //   <View>
-            //     <Text>View Details</Text>
-            //   </View>
-            // }
           />
-        </View>
-        <AppliedSmartFilterView />
+        </View> */}
+        {/* <AppliedSmartFilterView /> */}
         <LinearGradientCard
           cardStyle={{
             width: '99%',
             height: editIcon ? '96%' : '97%',
-            borderRadius: 10,
+            // borderBottomLeftRadius: 4,
+            // borderBottomRightRadius: 4,
+            borderRadius: 4,
             marginHorizontal: 10,
-            marginTop: appliedFilters ? 0 : 10,
+            // marginTop: appliedFilters ? 0 : 10,
             position: 'relative',
             zIndex: 0,
+            // marginTop: editIcon ? hp(2) : hp(1),
+            marginTop: editIcon ? 20 : 10,
           }}
         >
           {submitResponse?.isLoading ? (
@@ -444,9 +449,35 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                 />
               </View>
             )} */}
+              <CustomHeader
+                heading={'Products'}
+                includeFilter={submitResponse?.data?.total > 0}
+                includePagination={submitResponse?.data?.total > 0}
+                includeSearch={submitResponse?.data?.total > 0}
+                startRecord={submitResponse?.data?.startRecord ?? 0}
+                endRecord={submitResponse?.data?.endRecord ?? 0}
+                totalRecords={submitResponse?.data?.total ?? 0}
+                setPageNo={setPageNo}
+                pageNo={pageNo}
+                lastPage={Math.ceil(submitResponse?.data?.total / pageDetails)}
+                stringInputItemOptions={[StringInputItemOptions.skuCode]}
+                listInputItemOptions={[
+                  // ListInputItemOptions.products,
+                  ListInputItemOptions.activeStatus,
+                  ListInputItemOptions.divisions,
+                  ListInputItemOptions.collections,
+                ]}
+                onSelect={onSelectPage}
+                data={productSearchResponse?.data?.products}
+                searchText={searchTerm}
+                setSearchText={setSearchTerm}
+                setSelectedId={setSelectedId}
+                sales={editIcon}
+                setIsOpen={setIsOpen}
+              />
               <View
                 style={{
-                  height: selectedPrincipal?.type === 'S' ? '90%' : '94%',
+                  height: selectedPrincipal?.type === 'S' ? '90%' : '85%',
                   zIndex: 0,
                 }}
               >

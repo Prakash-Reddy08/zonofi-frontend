@@ -117,8 +117,8 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
           styles.container,
           {
             // borderColor: theme.filter.divider,
-            borderColor: '#DFE0E0',
-            borderWidth: 1,
+            // borderColor: '#DFE0E0',
+            // borderWidth: 1,
           },
         ]}
         onPress={toggleDropdown}
@@ -141,14 +141,16 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
         /> */}
         <View
           style={{
-            width: '80%',
+            // width: '80%',
             backgroundColor: 'transparent',
+            paddingRight: 10,
           }}
         >
           <Text
             style={{
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              fontFamily: theme.fontConfig.regular.fontFamily,
               color: theme.text.primary,
+              fontSize: 16,
             }}
           >
             {!_.isUndefined(value[0]) ? value[0].mainText : ''}
@@ -183,15 +185,17 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    height: 28,
+    // height: 28,
+    // height: 20,
     borderRadius: 5,
     width: wp(6.5),
-    borderWidth: 1,
+    // borderWidth: 1,
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginVertical: hp(0.8),
+    // justifyContent: 'space-between',
+    // marginVertical: hp(0.8),
     flexDirection: 'row',
     paddingHorizontal: 5,
+    // paddingLeft: 5,
   },
   list: {
     maxHeight: hp(30),

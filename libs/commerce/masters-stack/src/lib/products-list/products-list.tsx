@@ -163,7 +163,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     return (
       <div
         style={{
-          borderRadius: 2,
+          borderRadius: 4,
           borderColor: '#DFE0E0',
           borderWidth: 1,
           borderStyle: 'solid',
@@ -172,6 +172,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           display: 'flex',
           maxHeight: 20,
           backgroundColor: 'white',
+          padding: '0px 4px',
         }}
       >
         {icon && <img src={icon} style={{ padding: 3 }} />}
@@ -309,7 +310,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           return '6vw';
       }
     };
-    const paddingLeft = headerText === 'SKU Code' ? (editIcon ? 60 : 45) : 0;
+    const paddingLeft = headerText === 'SKU Code' ? (editIcon ? 60 : 30) : 0;
     const sortByList = ['Tax Category', 'PTS'];
     const selectAll = headerText === 'SKU Code';
     return (
@@ -402,7 +403,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               flexDirection: 'row',
               justifyContent: 'flex-start',
               width: '12vw',
-              paddingLeft: editIcon ? 60 : 45,
+              paddingLeft: editIcon ? 60 : 30,
             }}
           >
             {!editIcon && (
@@ -506,7 +507,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               alignItems: 'center',
             }}
           >
-            <div style={{ justifyContent: 'center' }}>
+            <div
+              style={{
+                justifyContent: 'space-between',
+              }}
+            >
               <CustomPopUp
                 icon={
                   <p
@@ -514,6 +519,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       fontSize: 16,
                       color: theme.text.primary,
                       fontFamily: theme.fontConfig.regular.fontFamily,
+                      marginTop: !_.isEmpty(finalOffers) ? -3 : 0,
                     }}
                   >
                     {titleTruncate(data?.name ?? '-', 30)}
@@ -523,7 +529,13 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 color={'#9399B0'}
                 event={'hover'}
                 content={
-                  <span style={{ color: colors.white.color }}>
+                  <span
+                    style={{
+                      color: colors.white.color,
+                      fontSize: 16,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                    }}
+                  >
                     {data?.name}
                   </span>
                 }
@@ -536,8 +548,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 style={{
                   flexDirection: 'row',
                   display: 'flex',
-                  alignItems: 'center',
-                  marginTop: -10,
+                  // alignItems: 'center',
+                  marginTop: -12,
                 }}
               >
                 {data?.isSpecial && getTag('Special Product', SVGS.Special)}
@@ -828,10 +840,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           <div
             style={{
               display: 'flex',
-              width: '16vw',
+              flexDirection: 'row',
+              justifyContent: 'flex-start',
+              width: '10vw',
             }}
           >
-            {' '}
             <AddToCart selectedOrder={data} />
           </div>
         );
@@ -927,7 +940,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   return (
     <View
       style={{
-        height: '100%',
+        height: '76vh',
       }}
     >
       <ReactTable
