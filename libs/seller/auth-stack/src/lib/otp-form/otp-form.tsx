@@ -28,13 +28,14 @@ import {
   useUserSendOtpMutation,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
+import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 
 /* eslint-disable-next-line */
 export interface OtpFormProps {
   value: string;
   isMobile?: boolean;
   navigate: () => void;
-  navigateToLogin?: (state: boolean) => void;
+  navigateToLogin?: (state?: boolean) => void;
   navigateToAddMobile?: (val: string) => void;
 }
 
@@ -66,8 +67,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
 
   useEffect(() => {
-    setKey(key + 1);
-  }, []);
+    if (isMobile && !customerMobile) {
+      setKey(key + 1);
+    }
+  }, [isMobile, customerMobile]);
 
   useEffect(() => {
     if (otpFromStore) {
@@ -186,30 +189,6 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       : verifyUser({ authChannel: 'email', email: value, otp: otp });
   };
 
-  const getLockedMessage = () => {
-    const reqTime =
-      timeLeft.uom === 'minutes' ? timeLeft.time * 60 : timeLeft.time;
-    const index = error.indexOf(timeLeft.time.toString());
-    const len = timeLeft.time.toString().length;
-    console.log(error, index, len, timeLeft, 'getLockedMessage');
-    return (
-      <Text style={styles.errorText}>
-        {error.slice(0, index)}
-        <CountDown
-          until={reqTime}
-          digitStyle={styles.digitBackgroundStyle}
-          digitTxtStyle={styles.errorText}
-          onFinish={() => setError('')}
-          separatorStyle={styles.errorText}
-          timeToShow={['M', 'S']}
-          showSeparator
-          timeLabels={{ m: '', s: '' }}
-        />
-        {error.slice(index + len)}
-      </Text>
-    );
-  };
-
   return (
     <View style={styles.outerContainer}>
       <View style={styles.container}>
@@ -256,28 +235,34 @@ export const OtpForm: React.FC<OtpFormProps> = ({
             </Text>
           )}
         />
-        {locked ? (
-          getLockedMessage()
-        ) : (
-          <View style={styles.center}>
-            <Text style={styles.errorText}>{error}</Text>
-          </View>
-        )}
+        <View style={[styles.center, { width: wp(20) }]}>
+          {locked ? (
+            <OtpLockMessage
+              error={error}
+              timeLeft={timeLeft.time}
+              uom={timeLeft.uom}
+              setError={setError}
+              setLocked={setLocked}
+            />
+          ) : (
+            <Text style={styles.error}>{error}</Text>
+          )}
+        </View>
         <View
           style={[
             styles.rowCenter,
-            { justifyContent: 'space-between', width: wp(25) },
+            { justifyContent: 'space-between', width: wp(20) },
           ]}
         >
           <View style={styles.rowCenter}>
             <Text style={styles.expireText}>{Strings.RESEND_OTP}</Text>
             <CountDown
               key={key}
-              until={verifyUserResponse.data?.attemptsLeft !== 0 ? TIMEOUT : 0}
+              until={locked ? 0 : TIMEOUT}
               digitStyle={styles.digitBackgroundStyle}
               digitTxtStyle={styles.digitTextStyle}
               onFinish={() => {
-                if (verifyUserResponse.data?.attemptsLeft !== 0) {
+                if (!locked) {
                   setResendCodeEnabled(true);
                 }
                 setOtp('');
@@ -362,14 +347,13 @@ export const OtpForm: React.FC<OtpFormProps> = ({
 const styles = StyleSheet.create({
   outerContainer: {
     paddingVertical: hp(3),
+    paddingHorizontal: wp(5),
     backgroundColor: colors.white.color,
-    height: hp(80),
-    width: wp(40),
     alignSelf: 'center',
     borderRadius: 22,
   },
   container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },
-  center: { alignItems: 'center' },
+  center: { alignItems: 'center', paddingVertical: hp(2) },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
   regular16: {
     fontSize: 16,
@@ -446,8 +430,8 @@ const styles = StyleSheet.create({
     fontSize: 16,
     textAlign: 'center',
   },
-  buttonContainer: { paddingVertical: hp(2), marginHorizontal: wp(5) },
-  errorText: {
+  buttonContainer: { paddingTop: hp(2) },
+  error: {
     ...fontConfig.default.segoeBold,
     fontSize: 14,
     lineHeight: 16,

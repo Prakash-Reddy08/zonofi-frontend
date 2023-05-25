@@ -14,11 +14,11 @@ import {
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import CountDown from 'react-native-countdown-component';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 
 /* eslint-disable-next-line */
 export interface LoginFormProps {
@@ -69,29 +69,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     }
   }, [isOnline, response]);
 
-  const getLockedMessage = () => {
-    const timeLeft = response.data?.timeLeft ?? 0;
-    const index = error.indexOf(timeLeft.toString());
-    const len = timeLeft.toString().length;
-    const reqTime = response.data?.uom === 'minutes' ? timeLeft * 60 : timeLeft;
-    return (
-      <Text style={styles.error}>
-        {error.slice(0, index)}
-        <CountDown
-          until={reqTime}
-          digitStyle={styles.digitBackgroundStyle}
-          digitTxtStyle={styles.error}
-          onFinish={() => setError('')}
-          separatorStyle={styles.error}
-          timeToShow={['M', 'S']}
-          showSeparator
-          timeLabels={{ m: '', s: '' }}
-        />
-        {error.slice(index + len)}
-      </Text>
-    );
-  };
-
   return (
     <View style={styles.outerContainer}>
       <View style={styles.container}>
@@ -111,10 +88,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               isMobile ? mobileNumberValidate : emailValidate,
             ]}
             onChangeText={(text) => {
+              setValue(text);
               _.isEmpty(text)
                 ? setIsMobile(true)
                 : setIsMobile(!_.isNaN(Number(text[0])));
-              setValue(text);
               setLocked(false);
               setError('');
             }}
@@ -122,17 +99,23 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             onValidate={(isValid) => setIsValid(isValid)}
             mask={isMobile ? { mask: MASK_PATTERN } : undefined}
             maxLength={isMobile ? 10 : undefined}
-            width={wp(25)}
+            width={wp(20)}
           />
           <Text style={styles.regular12}>{Strings.FOUR_DIGIT_CODE_SENT}</Text>
         </View>
-        {locked ? (
-          getLockedMessage()
-        ) : (
-          <View style={styles.center}>
+        <View style={[styles.center, { width: wp(20) }]}>
+          {locked ? (
+            <OtpLockMessage
+              error={error}
+              timeLeft={response.data?.timeLeft}
+              uom={response.data?.uom}
+              setError={setError}
+              setLocked={setLocked}
+            />
+          ) : (
             <Text style={styles.error}>{error}</Text>
-          </View>
-        )}
+          )}
+        </View>
       </View>
       <Button
         disabled={!isValid && locked}
@@ -157,14 +140,13 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 const styles = StyleSheet.create({
   outerContainer: {
     paddingVertical: hp(3),
+    paddingHorizontal: wp(5),
     backgroundColor: colors.white.color,
-    height: hp(80),
-    width: wp(40),
     alignSelf: 'center',
     borderRadius: 22,
   },
   container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },
-  center: { alignItems: 'center' },
+  center: { alignItems: 'center', paddingVertical: hp(2) },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
   digitBackgroundStyle: {
     backgroundColor: 'transparent',
@@ -204,7 +186,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     textAlign: 'center',
   },
-  buttonContainer: { paddingVertical: hp(2), marginHorizontal: wp(5) },
+  buttonContainer: { paddingTop: hp(2) },
 });
 
 export default LoginForm;

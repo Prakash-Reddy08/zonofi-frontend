@@ -77,7 +77,7 @@ import { getConfigValue, ThemeContext, Environment } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 
 const env = getConfigValue('ENV');
-
+const isPharma = env === Environment.PHARMAQA;
 const WorkspaceList = (props) => {
   const { workspaces, workspaceId } = props;
   return (
@@ -362,22 +362,21 @@ const linking = {
     screens: {
       AuthStack: {
         // path: '',
-        screens:
-          env === Environment.PHARMAQA
-            ? {
-                onboarding: 'onboarding',
-                login: 'login',
-                otp: 'otp',
-                firmDetails: 'firmDetails',
-                addMobile: 'addMobile',
-                workspaceSuccess: 'workspaceSuccess',
-              }
-            : {
-                Login: { path: '/login' },
-                TermsAndConditions: { path: '/termsAndConditions' },
-              },
+        screens: isPharma
+          ? {
+              onboarding: 'onboarding',
+              login: 'login',
+              otp: 'otp',
+              firmDetails: 'firmDetails',
+              addMobile: 'addMobile',
+              workspaceSuccess: 'workspaceSuccess',
+            }
+          : {
+              Login: { path: '/login' },
+              TermsAndConditions: { path: '/termsAndConditions' },
+            },
       },
-      CreateWorkspace: env !== Environment.PHARMAQA && {
+      CreateWorkspace: !isPharma && {
         path: 'workspace/create',
         screens: {
           Form: {
@@ -395,7 +394,7 @@ const linking = {
           // Reports: 'reports',
         },
       },
-      OnBoarding: env !== Environment.PHARMAQA && {
+      OnBoarding: !isPharma && {
         path: '/',
         screens: {
           OnBoarding: {
@@ -886,9 +885,8 @@ function Routes() {
     setUpAnalytics();
   }, [user]);
 
-  const isUserDetailsVisible = env !== Environment.PHARMAQA && !user?.firstName;
-  const isTeamInviteScreenVisible =
-    env !== Environment.PHARMAQA && user?.teamInviteId;
+  const isUserDetailsVisible = !isPharma && !user?.firstName;
+  const isTeamInviteScreenVisible = !isPharma && user?.teamInviteId;
 
   return (
     <View
@@ -926,7 +924,7 @@ function Routes() {
             }}
           >
             {isLoginScreenVisible ? (
-              env === Environment.PHARMAQA ? (
+              isPharma ? (
                 <Stack.Screen
                   name="AuthStack"
                   component={OnboardingNavigator}
@@ -999,7 +997,7 @@ function Routes() {
                     component={SuccessScreen}
                   />
                 )}
-                {env !== Environment.PHARMAQA && (
+                {!isPharma && (
                   <Stack.Screen
                     name="CreateWorkspace"
                     component={CreateWorkspaceStackNavigator}

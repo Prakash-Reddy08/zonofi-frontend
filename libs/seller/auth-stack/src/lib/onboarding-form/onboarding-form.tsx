@@ -14,11 +14,11 @@ import {
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import CountDown from 'react-native-countdown-component';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 
 /* eslint-disable-next-line */
 export interface OnboardingFormProps {
@@ -90,29 +90,6 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
       setError(response.error.data.message);
     }
   }, [isOnline, response]);
-
-  const getLockedMessage = () => {
-    const timeLeft = response.data?.timeLeft ?? 0;
-    const index = error.indexOf(timeLeft.toString());
-    const len = timeLeft.toString().length;
-    const reqTime = response.data?.uom === 'minutes' ? timeLeft * 60 : timeLeft;
-    return (
-      <Text style={styles.error}>
-        {error.slice(0, index)}
-        <CountDown
-          until={reqTime}
-          digitStyle={styles.digitBackgroundStyle}
-          digitTxtStyle={styles.error}
-          onFinish={() => setError('')}
-          separatorStyle={styles.error}
-          timeToShow={['M', 'S']}
-          showSeparator
-          timeLabels={{ m: '', s: '' }}
-        />
-        {error.slice(index + len)}
-      </Text>
-    );
-  };
 
   const enable = checked && isValid;
 
@@ -186,13 +163,19 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
         ]}
         onPress={onSubmit}
       />
-      {locked ? (
-        getLockedMessage()
-      ) : (
-        <View style={styles.center}>
+      <View style={[styles.center, { width: wp(20) }]}>
+        {locked ? (
+          <OtpLockMessage
+            error={error}
+            timeLeft={response.data?.timeLeft}
+            uom={response.data?.uom}
+            setError={setError}
+            setLocked={setLocked}
+          />
+        ) : (
           <Text style={styles.error}>{error}</Text>
-        </View>
-      )}
+        )}
+      </View>
       {isMobile ? (
         <View style={styles.center}>
           <Text style={styles.regular14}>
@@ -212,14 +195,13 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
 const styles = StyleSheet.create({
   outerContainer: {
     paddingVertical: hp(3),
+    paddingHorizontal: wp(5),
     backgroundColor: colors.white.color,
-    height: hp(80),
-    width: wp(40),
     alignSelf: 'center',
     borderRadius: 22,
   },
   container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },
-  center: { alignItems: 'center' },
+  center: { alignItems: 'center', paddingVertical: hp(2) },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
   regular20: {
     fontSize: 20,
@@ -293,7 +275,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     textAlign: 'center',
   },
-  buttonContainer: { paddingVertical: hp(2), marginHorizontal: wp(5) },
+  buttonContainer: { paddingTop: hp(2) },
   digitBackgroundStyle: {
     backgroundColor: 'transparent',
     width: 'auto',

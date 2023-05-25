@@ -126,7 +126,6 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.white.color,
     width: wp(90),
-    height: hp(90),
     alignSelf: 'center',
     borderRadius: 22,
   },

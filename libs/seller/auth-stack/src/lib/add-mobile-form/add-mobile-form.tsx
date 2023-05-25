@@ -63,7 +63,7 @@ export const AddMobileForm: React.FC<AddMobileFormProps> = ({
         <View style={styles.center}>
           <img src={Z_SVGS.PharmarackVertical} />
         </View>
-        <View style={[styles.center, { marginHorizontal: wp(5) }]}>
+        <View style={[styles.center, { width: wp(20) }]}>
           <Text style={styles.regular16}>
             {Strings.VERIFY_MOBILE_SEAMLESS_LOGIN}
           </Text>
@@ -84,12 +84,14 @@ export const AddMobileForm: React.FC<AddMobileFormProps> = ({
               setMobileNumber(value);
             }}
             onValidate={(isValid) => setIsValid(isValid)}
+            autofocus={true}
+            width={wp(20)}
           />
           <Text style={styles.regular12}>{Strings.OTP_STATEMENT}</Text>
         </View>
-      </View>
-      <View style={styles.center}>
-        <Text style={styles.error}>{error}</Text>
+        <View style={[styles.center, { width: wp(20) }]}>
+          <Text style={styles.error}>{error}</Text>
+        </View>
       </View>
       <Button
         disabled={!isValid}
@@ -113,14 +115,13 @@ export const AddMobileForm: React.FC<AddMobileFormProps> = ({
 const styles = StyleSheet.create({
   outerContainer: {
     paddingVertical: hp(3),
+    paddingHorizontal: wp(5),
     backgroundColor: colors.white.color,
-    height: hp(80),
-    width: wp(40),
     alignSelf: 'center',
     borderRadius: 22,
   },
   container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },
-  center: { alignItems: 'center' },
+  center: { alignItems: 'center', paddingVertical: hp(2) },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
   regular20: {
     fontSize: 20,
@@ -170,7 +171,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     textAlign: 'center',
   },
-  buttonContainer: { paddingVertical: hp(2), marginHorizontal: wp(5) },
+  buttonContainer: { paddingTop: hp(2) },
   error: {
     fontSize: 14,
     color: colors.venetianRed.color,

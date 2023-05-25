@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
   },
   left: { paddingRight: wp(1) },
   right: { paddingLeft: wp(1) },

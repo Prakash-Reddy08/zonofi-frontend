@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { TextInput } from 'react-native-paper';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
@@ -43,6 +43,7 @@ export const InputField: React.FC<InputFieldProps> = ({
   onValidate,
   disabled = false,
   editable = true,
+  autofocus = false,
   width,
 }) => {
   const [text, setText] = useState(initialValue);
@@ -55,9 +56,18 @@ export const InputField: React.FC<InputFieldProps> = ({
     }
   };
 
+  const ref = useRef<any>(null);
+
+  useEffect(() => {
+    if (autofocus) {
+      ref.current.focus();
+    }
+  }, [autofocus]);
+
   return (
     <View style={styles.paddingV1}>
       <TextInput
+        ref={ref}
         label={
           <Text
             style={[

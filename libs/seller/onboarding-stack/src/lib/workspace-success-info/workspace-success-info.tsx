@@ -49,7 +49,7 @@ export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = ({
       if (workspace.isSuccess && workspace.data) {
         dispatch(authenticate());
       }
-    }, 800);
+    }, 700);
   }, [workspace]);
 
   return (
@@ -57,16 +57,24 @@ export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = ({
       <View style={{ alignItems: 'center', justifyContent: 'space-between' }}>
         <img
           src={Z_SVGS.SuccessTick}
-          style={{ height: 120, width: 120, paddingBottom: hp(3) }}
+          style={{
+            height: 120,
+            width: 120,
+            paddingBottom: hp(2),
+          }}
         />
-        <Text style={styles.bold22}>{Strings.CONGRATULATIONS}</Text>
+        <Text style={[styles.bold22, { paddingVertical: hp(1) }]}>
+          {Strings.CONGRATULATIONS}
+        </Text>
         <View style={{ paddingVertical: hp(1) }}>
           <Text style={styles.regular16}>
             {Strings.YOU_ARE_SUCCESSFULLY_CONNECTED}
           </Text>
           <Text style={styles.bold16}>{companyName}</Text>
         </View>
-        <Text style={styles.regular14}>
+        <Text
+          style={[styles.regular14, { paddingVertical: hp(1), width: wp(10) }]}
+        >
           {Strings.SEAMLESS_COMMERCE_JOURNEY}
         </Text>
       </View>
@@ -83,13 +91,11 @@ export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = ({
 const styles = StyleSheet.create({
   container: {
     paddingVertical: hp(3),
+    paddingHorizontal: wp(5),
     backgroundColor: colors.white.color,
-    height: hp(50),
-    width: wp(35),
     alignSelf: 'center',
     borderRadius: 22,
-    justifyContent: 'space-evenly',
-    paddingHorizontal: wp(10),
+    justifyContent: 'space-between',
   },
   bold22: {
     ...fontConfig.default.segoeBold,

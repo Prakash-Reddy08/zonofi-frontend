@@ -12,7 +12,7 @@ import { FileUploadOutput } from '../types';
 import { UploadToS3 } from '../helpers';
 import { ProgressBar } from 'react-native-paper';
 import { CustomPopUp } from '@zonofi/shared';
-
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface UploadOptionProps {
@@ -77,12 +77,15 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
               setSuccess(success);
               setStatus(success ? Strings.UPLOADED : Strings.UPLOAD_ERROR);
             } else {
-              setStatus(Strings.FILE_SIZE_EXCEEDED_ERROR);
+              setStatus(Strings.INVALID_FILE_FORMAT_ERROR);
               setSuccess(false);
             }
           }
           setFileuploaded(true);
         }
+      } else {
+        setStatus(Strings.UPLOAD_ERROR);
+        setSuccess(false);
       }
     } catch (error) {
       console.error(error);
@@ -114,7 +117,9 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
             />
             <Text style={styles.regularText}>{Strings.UPLOAD}</Text>
           </View>
-          <Text style={styles.italicText}>{Strings.UPLOAD_FORMAT_LIMIT}</Text>
+          <Text style={styles.italicText}>
+            {_.isUndefined(success) ? Strings.UPLOAD_FORMAT_LIMIT : status}
+          </Text>
         </TouchableOpacity>
       ) : (
         <View
@@ -156,54 +161,48 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
             </View>
             {success ? (
               <CustomPopUp
-                icon={ 
-                <Icon
-                type="ionicon"
-                name="close"
-                color={colors.gray.primary}
-                size={16}
-                onPress={() => setFileuploaded(false)}
+                icon={
+                  <Icon
+                    type="ionicon"
+                    name="close"
+                    color={colors.gray.primary}
+                    size={16}
+                    onPress={() => setFileuploaded(false)}
+                  />
+                }
+                arrow={true}
+                color={'#9399B0'}
+                event={'hover'}
+                content={
+                  <span style={{ color: colors.white.color }}>Remove</span>
+                }
+                padding={'10px'}
+                border={{
+                  borderRadius: 3,
+                }}
               />
-              }
-              arrow={true}
-              color={'#9399B0'}
-              event={'hover'}
-              content={
-                <span style={{ color: colors.white.color }}>
-                 Remove
-                </span>
-              }
-              padding={'10px'} 
-              border={{
-                borderRadius: 3,
-              }}
-              />
-            
             ) : (
               <CustomPopUp
-              icon={ 
-                <Icon
-                type="ionicon"
-                name="reload"
-                color={colors.apple.color}
-                size={16}
-                onPress={upload}
+                icon={
+                  <Icon
+                    type="ionicon"
+                    name="reload"
+                    color={colors.apple.color}
+                    size={16}
+                    onPress={upload}
+                  />
+                }
+                arrow={true}
+                color={'#9399B0'}
+                event={'hover'}
+                content={
+                  <span style={{ color: colors.white.color }}>Reupload</span>
+                }
+                padding={'10px'}
+                border={{
+                  borderRadius: 3,
+                }}
               />
-            }
-            arrow={true}
-            color={'#9399B0'}
-            event={'hover'}
-            content={
-              <span style={{ color: colors.white.color }}>
-               Reupload
-              </span>
-            }
-            padding={'10px'}
-            border={{
-              borderRadius: 3,
-            }}
-            />
-             
             )}
           </View>
           {loading && (
