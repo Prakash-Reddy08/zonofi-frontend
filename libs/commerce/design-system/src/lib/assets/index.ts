@@ -63,6 +63,7 @@ import Filters from './svgs/filter.svg';
 import NoProducts from './svgs/NoProducts.svg';
 import FilterBlue from './svgs/filterBlue.svg';
 import NoCFA from './svgs/NoCFA.svg';
+import NoSchemeIcon from './svgs/NoSchemeIcon.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -127,6 +128,7 @@ export const SVGS = {
   Expired: Expired,
   CommingSoon: CommingSoon,
   Active: Active,
+  NoSchemeIcon: NoSchemeIcon,
 };
 
 export const PNGS = {

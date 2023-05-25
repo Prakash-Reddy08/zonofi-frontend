@@ -54,7 +54,6 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
       ]}
     >
       <View style={styles.accordian}>
-
         <Pressable
           style={styles.dropDownContainer}
           disabled={disableDropDown}
@@ -92,8 +91,9 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
           </View>
         </Pressable>
 
-
-        <TouchableOpacity onPress={() => cartCount > 0 && dispatch(toggleCartModal())}>
+        <TouchableOpacity
+          onPress={() => cartCount > 0 && dispatch(toggleCartModal())}
+        >
           <View
             style={{
               height: '80%',
@@ -103,9 +103,6 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
             <OrderCartIcon cartCount={cartCount || 0} />
           </View>
         </TouchableOpacity>
-
-
-
       </View>
       {showDropdown && linkedWorkSpaces?.length > 0 && (
         <View style={styles.dropDownList}>
@@ -170,7 +167,7 @@ const styles = EStyleSheet.create({
     // backgroundColor: '#2D2F39',
     width: '98.7%',
     height: '7%',
-    minHeight: '68rem',
+    minHeight: '55rem',
     zIndex: 9999,
     borderRadius: 10,
     marginVertical: 10,

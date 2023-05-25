@@ -205,7 +205,11 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.schemeType,
                 inputItems: [
-                  { id: 'buy_x_get_y', value: 'Free Product', selected: false },
+                  {
+                    id: 'buy_x_get_y_free',
+                    value: 'Free Product',
+                    selected: false,
+                  },
                   { id: 'product_discount', value: 'Offer', selected: false },
                 ],
               })

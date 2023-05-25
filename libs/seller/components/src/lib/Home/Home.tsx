@@ -493,6 +493,7 @@ const styles = EStyleSheet.create({
     // zIndex: 9999,
     paddingLeft: '15px',
     height: '91vh',
+    paddingRight: '20px',
   },
   highLight: {
     height: '100vh',
