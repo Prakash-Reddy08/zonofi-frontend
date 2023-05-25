@@ -1004,7 +1004,7 @@ function Routes() {
                     name="CreateWorkspace"
                     component={CreateWorkspaceStackNavigator}
                   />
-                )}{' '}
+                )}
               </>
             )}
           </Stack.Navigator>
