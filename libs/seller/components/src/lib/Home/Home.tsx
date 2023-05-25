@@ -263,7 +263,7 @@ const Home = () => {
                         workSpaceId={workspace?.id}
                         isLandingPage={!response?.data?.erpOrderNumber}
                       />
-                      <View style={{ marginTop: 35 }}>
+                      <View style={{ marginTop: '30px' }}>
                         <DistributorDashboard />{' '}
                       </View>
                     </View>
@@ -378,7 +378,7 @@ const Home = () => {
                     height={'22vh'}
                     width={'28vw'}
                     style={{
-                      paddingTop: hp(3),
+                      paddingTop: '15px',
                       borderRadius: 50,
                     }}
                   />
@@ -491,14 +491,14 @@ const styles = EStyleSheet.create({
     // position: 'absolute',
     // right: '0.5%',
     // zIndex: 9999,
-    paddingLeft: '0.3vw',
+    paddingLeft: '15px',
     height: '91vh',
   },
   highLight: {
     height: '100vh',
     // backgroundColor: '#292933',
     width: '100%',
-    marginBottom: '1vh',
+    marginBottom: '10px',
   },
   DateSelector: {
     flexDirection: 'row',
@@ -546,15 +546,16 @@ const styles = EStyleSheet.create({
     height: '32vh',
     width: '100%',
     marginVertical: 5,
-    marginHorizontal: '0.5vw',
+    marginHorizontal: '5px',
     borderRadius: 10,
   },
   video: {
     alignItems: 'center',
   },
   videoText: {
-    paddingLeft: '3vw',
-    paddingTop: '3vh',
+    paddingLeft: '16px',
+    paddingBottom: '20px',
+    paddingTop: '18px',
     fontSize: 14,
     fontFamily: 'Fira Sans, SemiBold',
     fontWeight: 'bold',

@@ -183,7 +183,8 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontFamily: 'Fira Sans',
     fontWeight: '600',
-    paddingTop: '45px',
+    paddingTop: '16px',
+    paddingLeft: '16px',
   },
   noFeedIcon: {
     height: 80,
