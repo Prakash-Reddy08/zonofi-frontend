@@ -186,12 +186,11 @@ export const SchemesList: React.FC<SchemeListProps> = ({
 
     const marginLeft = () => {
       switch (headerText) {
-        case 'Min Qty':
-          return '-4vw';
-        case 'Discount':
-          return '-9vw';
-        case 'Free Qty':
-          return '-6vw';
+        case 'Title':
+          return '-0.5vw';
+        case 'PTS':
+          return '0.6vw';
+
         default:
           return '0vw';
       }
@@ -207,7 +206,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           justifyContent: 'flex-start',
           width: renderWidth(),
           paddingLeft: paddingLeft,
-          // marginLeft: marginLeft(),
+          marginLeft: marginLeft(),
           // minWidth: 100,
         }}
       >
@@ -400,7 +399,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 color: theme.text.primary,
               }}
             >
-              {data.name.length > 14 ? (
+              {data.name.length > 20 ? (
                 <Tooltip title={data.name} placement="bottom" arrow={true}>
                   <div>{titleTruncate(data?.name, 14)}</div>
                 </Tooltip>
