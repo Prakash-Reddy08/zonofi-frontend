@@ -791,7 +791,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: '12vw',
+              width: '4vw',
             }}
           >
             <p
@@ -822,7 +822,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           <div
             style={{
               display: 'flex',
-              width: '10vw',
+              width: '16vw',
             }}
           >
             {' '}

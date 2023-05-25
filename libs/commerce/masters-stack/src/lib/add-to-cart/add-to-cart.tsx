@@ -42,12 +42,6 @@ interface AddToCartProps {
   isScheme?: boolean;
 }
 
-interface ProductQnty {
-  id: number;
-  quantity: number;
-  update: boolean;
-  addLoading?: boolean;
-}
 enum Action {
   add = 'add',
   remove = 'remove',
@@ -278,7 +272,10 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               <View
                 style={[
                   styles.counterContainer,
-                  { backgroundColor: theme.highlight.primary },
+                  {
+                    backgroundColor: theme.highlight.primary,
+                    paddingLeft: '-3vw',
+                  },
                 ]}
               >
                 <Icon
@@ -434,7 +431,7 @@ const styles = StyleSheet.create({
   },
   flexEndColumn: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'center',
     width: wp(14),
     height: hp(6),
