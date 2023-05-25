@@ -55,12 +55,21 @@ import Folder from './svgs/folder.svg';
 import Free from './svgs/Free.svg';
 import FilterIcon from './svgs/FilterIcon';
 import CreateIcon from './svgs/createIcon.svg';
+import Expired from './svgs/expired.svg';
+import CommingSoon from './svgs/commingSoon.svg';
+import Active from './svgs/active.svg';
 import ManKind from './pngs/mankind.png';
 import Filters from './svgs/filter.svg';
 import NoProducts from './svgs/NoProducts.svg';
 import FilterBlue from './svgs/filterBlue.svg';
 import NoCFA from './svgs/NoCFA.svg';
 
+ import Filters from './svgs/filter.svg';
+import NoProducts from './svgs/NoProducts.svg';
+import FilterBlue from './svgs/filterBlue.svg';
+import NoCFA from './svgs/NoCFA.svg';
+
+ 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
   CheckBoxGreen: CheckBoxGreen,
@@ -121,6 +130,16 @@ export const SVGS = {
   NoProducts: NoProducts,
   FilterBlue: FilterBlue,
   NoCFA: NoCFA,
+  Expired: Expired,
+  CommingSoon: CommingSoon,
+  Active: Active,
+  Filters: Filters,
+  NoProducts: NoProducts,
+  FilterBlue: FilterBlue,
+  NoCFA: NoCFA,
+  Expired: Expired,
+  CommingSoon: CommingSoon,
+  Active: Active,
 };
 
 export const PNGS = {

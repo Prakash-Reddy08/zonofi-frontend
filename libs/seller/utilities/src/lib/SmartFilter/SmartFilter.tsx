@@ -7,6 +7,7 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
+  Image,
   View,
 } from 'react-native';
 import Popup from 'reactjs-popup';
@@ -16,6 +17,7 @@ import { SmartFilterGradiantButton } from './GradiantButton';
 import { SmartFilterSearchBar } from './SearchBar';
 import _ from 'lodash';
 import { SmartFilterCheckListItem } from './CheckListItem';
+import {SVGS} from '@zonofi/commerce-design-system'
 import {
   getWorkspaceId,
   useLazyFilterDivisionListQuery,
@@ -500,6 +502,9 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             },
           ]}
         >
+          <TouchableOpacity style={{ paddingRight: 6 }}>
+           {SVGS.FilterIcon()}
+          </TouchableOpacity>
           <View style={{ paddingRight: 6 }}>
             {/* <FilterIcon /> */}
             {icon}

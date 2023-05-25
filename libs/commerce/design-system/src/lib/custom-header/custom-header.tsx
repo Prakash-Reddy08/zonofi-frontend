@@ -14,6 +14,8 @@ import {
 } from 'react-native-responsive-screen';
 import { SmartFilter } from '@zonofi/seller-utilities';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
+import DateRangeCalendar from '../date-range-calendar/date-range-calendar';
+import moment from 'moment'
 // import { UpdateProps } from '@zonofi/seller-rtk-store';
 import {
   dispatch,
@@ -23,7 +25,14 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../assets';
+import _ from 'lodash';
+import { SVGS } from '../assets';
 /* eslint-disable-next-line */
+
+interface DateSelect {
+  startDate: string | Date;
+  endDate: string | Date;
+}
 export interface CustomHeaderProps {
   heading: string;
   includeSearch?: boolean;
@@ -49,9 +58,10 @@ export interface CustomHeaderProps {
   onOpenDrawer?: (obj: UpdateProps) => void;
   includeCalendar?: boolean;
   dateSelectionRange?: Dates;
-  setDateSelectionRange?: (value: Dates) => void;
+  setDateSelectionRange?: (value: DateSelect) => void;
   setIsSearched?: (value: boolean) => void;
   setIsOpen?: (state: boolean) => void;
+  isOpen?: boolean
 }
 
 interface Dates {
@@ -87,6 +97,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   setDateSelectionRange,
   setIsSearched,
   setIsOpen,
+  isOpen
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -175,17 +186,23 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   name={'calendar'}
                   size={16}
                   color={theme.filter.text}
-                  // onPress={() => {
-                  //   setIsOpen(true);
-                  // }}
+                    onPress={() => {
+                    setIsOpen && setIsOpen(true);
+                  }}
                 />
-                {/* {isOpen && (
+                {!_.isUndefined(isOpen) && isOpen && (
                   <DateRangeCalendar
                     closeDialog={() => {
-                      setIsOpen(false);
+                      setIsOpen && setIsOpen(false)
+                    }}
+                    getRangeDates={(fromDate, toDate) => {
+                      const startDate = fromDate;
+                      const endDate = toDate;
+                      setDateSelectionRange &&
+                        setDateSelectionRange({ startDate, endDate });
                     }}
                   />
-                )} */}
+                )}
               </View>
             )}
             {includePagination && (
@@ -268,7 +285,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    width: wp(100),
+    width: '100%',
     marginHorizontal: wp(1),
     marginTop: hp(0.8),
   },
