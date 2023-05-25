@@ -225,8 +225,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               onOpenDrawer={onOpenDrawer}
               setIsSearched={setIsSearched}
               setIsOpen={setIsOpen}
-              // left={left}
-              // right={right}
+            // left={left}
+            // right={right}
             />
           </View>
           <View style={styles.right}>

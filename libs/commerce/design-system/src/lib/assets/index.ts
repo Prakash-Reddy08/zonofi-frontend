@@ -64,6 +64,7 @@ import NoProducts from './svgs/NoProducts.svg';
 import FilterBlue from './svgs/filterBlue.svg';
 import NoCFA from './svgs/NoCFA.svg';
 
+
 export const SVGS = {
   DownloadCircle: DownloadCircle,
   CheckBoxGreen: CheckBoxGreen,
