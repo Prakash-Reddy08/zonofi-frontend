@@ -505,6 +505,10 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           <TouchableOpacity style={{ paddingRight: 6 }}>
            {SVGS.FilterIcon()}
           </TouchableOpacity>
+          <View style={{ paddingRight: 6 }}>
+            {/* <FilterIcon /> */}
+            {icon}
+          </View>
           <Text
             style={{
               color: highlight ? '#4481B4' : theme.filter.text,
