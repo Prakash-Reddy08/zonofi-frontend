@@ -14,8 +14,9 @@ import {
   useLazyGetHierarchyListQuery,
 } from '@zonofi/seller-rtk-store';
 import { NavigationService } from '@zonofi/seller-utilities';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import { SVGS } from './Assets';
+import { color } from 'react-native-reanimated';
 
 const Menu = () => {
   const currentTheme = useContext(ThemeContext);
@@ -23,7 +24,7 @@ const Menu = () => {
 
   const theme1 = useTheme() as any;
   const workspaceData = useAppSelector(getWorkspace);
-  const { fonts, fontSize, colors } = theme1;
+  const { fonts, fontSize } = theme1;
   const linkTo = useLinkTo();
   const user = useAppSelector(getUserData);
   const userRole = user?.role;
@@ -41,14 +42,24 @@ const Menu = () => {
     }
   }, [workspaceData]);
 
-  useEffect(() => {
-    console.log(theme, 'theme');
-  }, [theme]);
   return (
     <View style={styles['mainView']}>
-      <View style={styles['container']}>
+      <View
+        style={[
+          styles.container,
+          {
+            backgroundColor: theme?.menu?.background,
+          },
+        ]}
+      >
         <View>
-          <Text style={[fonts.semiBold, fontSize.p3, { color: colors.white }]}>
+          <Text
+            style={[
+              fonts.semiBold,
+              fontSize.p3,
+              { color: theme?.text?.primary },
+            ]}
+          >
             {workspaceTitle}
             {userfirstName === workspaceTitle ? '' : '/'}
             {userfirstName === workspaceTitle ? '' : userfirstName}
@@ -68,11 +79,18 @@ const Menu = () => {
           <Icon
             type="material"
             name="person-add-alt-1"
-            color="#fff"
+            color={theme.text.primary}
             size={20}
             style={styles['iconStyle']}
           />
-          <Text style={[fonts.regular, fontSize.p1, styles['textStyle']]}>
+          <Text
+            style={[
+              fonts.regular,
+              fontSize.p1,
+              styles.textStyle,
+              { color: theme.text.primary },
+            ]}
+          >
             Teams
           </Text>
         </TouchableOpacity>
@@ -81,7 +99,7 @@ const Menu = () => {
           style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Icon type='font-awesome'
             name="group"
-            color="#fff"
+            color={theme.text.primary}
             size={20}
             style={styles.iconStyle}
           />
@@ -102,11 +120,18 @@ const Menu = () => {
           <Icon
             type="ionicon"
             name="md-settings"
-            color="#fff"
+            color={theme.text.primary}
             size={20}
             style={styles['iconStyle']}
           />
-          <Text style={[fonts.regular, fontSize.p1, styles['textStyle']]}>
+          <Text
+            style={[
+              fonts.regular,
+              fontSize.p1,
+              styles.textStyle,
+              { color: theme.text.primary },
+            ]}
+          >
             Customers Hierarchy
           </Text>
         </TouchableOpacity>
@@ -117,11 +142,18 @@ const Menu = () => {
           <Icon
             type="material-community"
             name="file-search"
-            color="#fff"
+            color={theme.text.primary}
             size={20}
             style={styles['iconStyle']}
           />
-          <Text style={[fonts.regular, fontSize.p1, styles['textStyle']]}>
+          <Text
+            style={[
+              fonts.regular,
+              fontSize.p1,
+              styles.textStyle,
+              { color: theme.text.primary },
+            ]}
+          >
             Imports
           </Text>
         </TouchableOpacity>
@@ -135,45 +167,67 @@ const Menu = () => {
             <Icon
               type="material-community"
               name="login-variant"
-              color="#fff"
+              color={theme.text.primary}
               size={20}
               style={styles['iconStyle']}
             />
-            <Text style={[fonts.regular, fontSize.p1, styles['textStyle']]}>
+            <Text
+              style={[
+                fonts.regular,
+                fontSize.p1,
+                styles.textStyle,
+                { color: theme.text.primary },
+              ]}
+            >
               Login On Behalf
             </Text>
           </TouchableOpacity>
         )}
         <View style={styles['divider']} />
-        <TouchableOpacity onPress={() => toggleTheme()}>
-          {/* <Text style={[fonts.regular, fontSize.p1, styles['textStyle']]}>
-            {theme.enableEdit ? <>
-            </>'Light Theme' : 'Dark Theme'}
-          </Text> */}
+        <TouchableOpacity
+          onPress={() => toggleTheme()}
+          style={{ flexDirection: 'row', alignItems: 'center' }}
+        >
           {theme.enableEdit ? (
-            <View style={{ flexDirection: 'row', marginLeft: -5 }}>
-              <img
-                src={SVGS.LightTheme}
-                height={30}
-                width={30}
-                style={{ marginTop: 5, marginRight: 2 }}
+            <>
+              <Icon
+                type="ionicon"
+                name="sunny"
+                color={theme.text.primary}
+                size={20}
+                style={styles['iconStyle']}
               />
-              <Text style={[fonts.regular, fontSize.p1, styles['textStyle']]}>
+              <Text
+                style={[
+                  fonts.regular,
+                  fontSize.p1,
+                  styles.textStyle,
+                  { color: theme.text.primary },
+                ]}
+              >
                 Light Theme
               </Text>
-            </View>
+            </>
           ) : (
-            <View style={{ flexDirection: 'row', marginLeft: -2 }}>
-              <img
-                src={SVGS.DarkTheme}
-                height={23}
-                width={23}
-                style={{ marginTop: 5, marginRight: 2 }}
+            <>
+              <Icon
+                type="ionicon"
+                name="moon"
+                color={theme.text.primary}
+                size={20}
+                style={styles['iconStyle']}
               />
-              <Text style={[fonts.regular, fontSize.p1, styles['textStyle']]}>
+              <Text
+                style={[
+                  fonts.regular,
+                  fontSize.p1,
+                  styles.textStyle,
+                  { color: theme.text.primary },
+                ]}
+              >
                 Dark Theme
               </Text>
-            </View>
+            </>
           )}
         </TouchableOpacity>
         <TouchableOpacity
@@ -183,11 +237,18 @@ const Menu = () => {
           <Icon
             type="ionicon"
             name="md-settings"
-            color="#fff"
+            color={theme.text.primary}
             size={20}
             style={styles['iconStyle']}
           />
-          <Text style={[fonts.regular, fontSize.p1, styles['textStyle']]}>
+          <Text
+            style={[
+              fonts.regular,
+              fontSize.p1,
+              styles.textStyle,
+              { color: theme.text.primary },
+            ]}
+          >
             Preferences
           </Text>
         </TouchableOpacity>
@@ -198,11 +259,18 @@ const Menu = () => {
           <Icon
             type="entypo"
             name="help-with-circle" // Placeholder Icon Only
-            color="#fff"
+            color={theme.text.primary}
             size={20}
             style={styles['iconStyle']}
           />
-          <Text style={[fonts.regular, fontSize.p1, styles['textStyle']]}>
+          <Text
+            style={[
+              fonts.regular,
+              fontSize.p1,
+              styles.textStyle,
+              { color: theme.text.primary },
+            ]}
+          >
             Help
           </Text>
         </TouchableOpacity>
@@ -216,16 +284,28 @@ const Menu = () => {
           <Icon
             type="material-community"
             name="logout-variant" // Placeholder Icon Only
-            color="#fff"
+            color={theme.text.primary}
             size={20}
             style={styles['iconStyle']}
           />
-          <Text style={[fonts.regular, fontSize.p1, styles['textStyle']]}>
+          <Text
+            style={[
+              fonts.regular,
+              fontSize.p1,
+              styles.textStyle,
+              { color: theme.text.primary },
+            ]}
+          >
             Logout
           </Text>
         </TouchableOpacity>
       </View>
-      <View style={[styles['triangle']]} />
+      <View
+        style={[
+          styles.triangle,
+          { borderBottomColor: theme?.menu?.background },
+        ]}
+      />
     </View>
   );
 };
@@ -236,7 +316,7 @@ const styles = EStyleSheet.create({
     width: '238rem',
     paddingVertical: '25rem',
     paddingHorizontal: '20rem',
-    backgroundColor: '#4a4c58',
+    // backgroundColor: '#4a4c58',
     marginLeft: '20rem',
     borderRadius: '6rem',
   },
@@ -247,7 +327,7 @@ const styles = EStyleSheet.create({
     marginVertical: '20rem',
   },
   textStyle: {
-    color: '#fff',
+    // color: '#fff',
     paddingVertical: '10rem',
   },
   iconStyle: {
@@ -268,7 +348,7 @@ const styles = EStyleSheet.create({
     marginTop: -1,
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
-    borderBottomColor: '#4a4c58',
+    // borderBottomColor: '#4a4c58',
     transform: [{ rotate: '180deg' }],
   },
   logout: {

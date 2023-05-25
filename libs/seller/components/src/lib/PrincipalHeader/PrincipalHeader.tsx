@@ -33,8 +33,14 @@ import {
   updateChannelNavigation,
   getActiveOrder,
   getCartModalState,
+  updateSearchActive,
 } from '@zonofi/seller-rtk-store';
-import { colors, getConfigValue, OrderCartIcon, ThemeContext } from '@zonofi/shared';
+import {
+  colors,
+  getConfigValue,
+  OrderCartIcon,
+  ThemeContext,
+} from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 
 const PrincipalHeader = ({ disable = false }) => {
@@ -82,6 +88,7 @@ const PrincipalHeader = ({ disable = false }) => {
     setIsSearchActive(false);
     setText('');
     dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
   };
 
   React.useEffect(() => {
@@ -501,7 +508,7 @@ const PrincipalHeader = ({ disable = false }) => {
             )}
           </View>
         </Animated.View>
-        <View
+        {/* <View
           style={{
             flexDirection: 'row',
             alignItems: 'center',
@@ -518,7 +525,7 @@ const PrincipalHeader = ({ disable = false }) => {
               <OrderCartIcon cartCount={cartCount || 0} />
             </View>
           </TouchableOpacity>
-        </View>
+        </View> */}
       </View>
     </LinearGradient>
   ) : (

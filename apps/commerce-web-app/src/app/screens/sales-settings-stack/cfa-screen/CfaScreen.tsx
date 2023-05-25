@@ -5,7 +5,12 @@ import // CfaList,
 // CfaDetailsDrawer,
 // UpdateProps,
 '@zonofi/commerce-sales-settings-stack';
-import { CustomHeader, FloatingNav } from '@zonofi/commerce-design-system';
+import {
+  CustomHeader,
+  EmptyView,
+  FloatingNav,
+  SVGS,
+} from '@zonofi/commerce-design-system';
 import {
   getAppliedFilters,
   getPrincipalWorkspaceDetails,
@@ -140,9 +145,9 @@ export const CfaScreen: React.FC = () => {
       <View style={{ zIndex: 99999, marginTop: hp(1) }}>
         <CustomHeader
           heading={'CFA'}
-          includeFilter={true}
-          includePagination={true}
-          includeSearch={true}
+          includeFilter={response?.data?.totalRecords > 0}
+          includePagination={response?.data?.totalRecords > 0}
+          includeSearch={response?.data?.totalRecords > 0}
           startRecord={response.data?.startRecord ?? 0}
           endRecord={response?.data?.endRecord ?? 0}
           totalRecords={response?.data?.totalRecords ?? 0}
@@ -188,13 +193,21 @@ export const CfaScreen: React.FC = () => {
           }}
         /> */}
         <View style={{ height: '93%' }}>
-          <CfaList
-            onOpenDrawer={onOpenDrawer}
-            data={data}
-            setSortBy={setSortBy}
-            sortDirection={sortDirection}
-            setSortDirection={setSortDirection}
-          />
+          {response?.data?.totalRecords > 0 ? (
+            <CfaList
+              onOpenDrawer={onOpenDrawer}
+              data={data}
+              setSortBy={setSortBy}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+            />
+          ) : (
+            <EmptyView
+              image={SVGS.NoCFA}
+              header={'No CFAs Invited.'}
+              subHeader={''}
+            />
+          )}
         </View>
       </LinearGradientCard>
       {/* <CfaDetailsDrawer

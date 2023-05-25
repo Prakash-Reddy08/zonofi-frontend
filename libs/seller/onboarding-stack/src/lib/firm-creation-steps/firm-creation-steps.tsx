@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     marginBottom: hp(3),
     marginHorizontal: wp(3),
     paddingHorizontal: wp(3),
-    marginTop: hp(-5),
+    marginTop: hp(-3),
   },
 });
 

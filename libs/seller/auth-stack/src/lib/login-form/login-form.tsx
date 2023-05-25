@@ -73,11 +73,12 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     const timeLeft = response.data?.timeLeft ?? 0;
     const index = error.indexOf(timeLeft.toString());
     const len = timeLeft.toString().length;
+    const reqTime = response.data?.uom === 'minutes' ? timeLeft * 60 : timeLeft;
     return (
       <Text style={styles.error}>
         {error.slice(0, index)}
         <CountDown
-          until={timeLeft}
+          until={reqTime}
           digitStyle={styles.digitBackgroundStyle}
           digitTxtStyle={styles.error}
           onFinish={() => setError('')}
@@ -121,6 +122,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             onValidate={(isValid) => setIsValid(isValid)}
             mask={isMobile ? { mask: MASK_PATTERN } : undefined}
             maxLength={isMobile ? 10 : undefined}
+            width={wp(25)}
           />
           <Text style={styles.regular12}>{Strings.FOUR_DIGIT_CODE_SENT}</Text>
         </View>
@@ -154,10 +156,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 
 const styles = StyleSheet.create({
   outerContainer: {
-    paddingVertical: hp(5),
+    paddingVertical: hp(3),
     backgroundColor: colors.white.color,
-    marginVertical: hp(10),
-    width: wp(35),
+    height: hp(80),
+    width: wp(40),
     alignSelf: 'center',
     borderRadius: 22,
   },
@@ -175,6 +177,7 @@ const styles = StyleSheet.create({
     ...fontConfig.default.segoeRegular,
     color: colors.eerieBlack.teritiary,
     paddingVertical: hp(1),
+    textAlign: 'center',
   },
   bold20: {
     fontSize: 20,

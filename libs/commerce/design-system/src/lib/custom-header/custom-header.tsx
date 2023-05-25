@@ -14,9 +14,24 @@ import {
 } from 'react-native-responsive-screen';
 import { SmartFilter } from '@zonofi/seller-utilities';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
+import DateRangeCalendar from '../date-range-calendar/date-range-calendar';
+import moment from 'moment';
 // import { UpdateProps } from '@zonofi/seller-rtk-store';
-import { UpdateProps } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getSearchActive,
+  UpdateProps,
+  updateSearchActive,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
+import { SVGS } from '../assets';
 /* eslint-disable-next-line */
+
+interface DateSelect {
+  startDate: string | Date;
+  endDate: string | Date;
+}
 export interface CustomHeaderProps {
   heading: string;
   includeSearch?: boolean;
@@ -42,8 +57,10 @@ export interface CustomHeaderProps {
   onOpenDrawer?: (obj: UpdateProps) => void;
   includeCalendar?: boolean;
   dateSelectionRange?: Dates;
-  setDateSelectionRange?: (value: Dates) => void;
+  setDateSelectionRange?: (value: DateSelect) => void;
   setIsSearched?: (value: boolean) => void;
+  setIsOpen?: (state: boolean) => void;
+  isOpen?: boolean;
 }
 
 interface Dates {
@@ -78,13 +95,25 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   dateSelectionRange,
   setDateSelectionRange,
   setIsSearched,
+  setIsOpen,
+  isOpen,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [search, setSearch] = useState(false);
+  const [highlight, setHighlight] = useState(false);
+  const getSearch = useAppSelector(getSearchActive);
+
   return (
-    <View style={styles.container}>
-      {!search ? (
+    <View
+      style={[
+        styles.container,
+        {
+          minHeight: totalRecords > 0 ? '' : hp(6),
+        },
+      ]}
+    >
+      {!getSearch ? (
         <>
           <View style={styles.left}>
             <Text
@@ -112,11 +141,12 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               >
                 <Icon
                   name={'search'}
-                  type={'font-awesome'}
+                  type={'feather'}
                   size={16}
                   color={theme.filter.text}
                   onPress={() => {
                     setSearch(!search);
+                    dispatch(updateSearchActive(true));
                   }}
                 />
               </View>
@@ -126,6 +156,17 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 <SmartFilter
                   listInputItemOptions={listInputItemOptions}
                   stringInputItemOptions={stringInputItemOptions}
+                  highlight={highlight}
+                  setHighlight={setHighlight}
+                  icon={
+                    <>
+                      {highlight ? (
+                        <img src={SVGS.FilterBlue} />
+                      ) : (
+                        <img src={SVGS.Filters} />
+                      )}
+                    </>
+                  }
                 />
               </View>
             )}
@@ -144,17 +185,26 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   name={'calendar'}
                   size={16}
                   color={theme.filter.text}
-                // onPress={() => {
-                //   setIsOpen(true);
-                // }}
+                  //   onPress={() => {
+                  //   setIsOpen && setIsOpen(true);
+                  // }}
+                  onPress={() => {
+                    setIsOpen && setIsOpen(true);
+                  }}
                 />
-                {/* {isOpen && (
+                {!_.isUndefined(isOpen) && isOpen && (
                   <DateRangeCalendar
                     closeDialog={() => {
-                      setIsOpen(false);
+                      setIsOpen && setIsOpen(false);
+                    }}
+                    getRangeDates={(fromDate, toDate) => {
+                      const startDate = fromDate;
+                      const endDate = toDate;
+                      setDateSelectionRange &&
+                        setDateSelectionRange({ startDate, endDate });
                     }}
                   />
-                )} */}
+                )}
               </View>
             )}
             {includePagination && (
@@ -187,9 +237,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               setSelectedId={setSelectedId}
               onOpenDrawer={onOpenDrawer}
               setIsSearched={setIsSearched}
-
-            // left={left}
-            // right={right}
+              setIsOpen={setIsOpen}
+              // left={left}
+              // right={right}
             />
           </View>
           <View style={styles.right}>
@@ -198,6 +248,15 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 <SmartFilter
                   listInputItemOptions={listInputItemOptions}
                   salesPage={sales}
+                  icon={
+                    <>
+                      {highlight ? (
+                        <img src={SVGS.FilterBlue} />
+                      ) : (
+                        <img src={SVGS.Filters} />
+                      )}
+                    </>
+                  }
                 />
               </View>
             )}

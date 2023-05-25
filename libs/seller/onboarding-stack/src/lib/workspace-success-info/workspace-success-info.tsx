@@ -8,7 +8,7 @@ import {
   useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
 import { Button, colors, fontConfig, Strings } from '@zonofi/shared';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -29,20 +29,27 @@ export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = ({
   const [acceptInvite, acceptInviteResponse] =
     useAcceptPrincipalInviteMutation();
   const [fetchWorkspace, workspace] = useLazyGetWorkspaceQuery();
+  const [submit, setSubmit] = useState(false);
   const onAccept = () => {
-    acceptInvite({ inviteId: inviteId, workspaceId: workspaceId });
+    // acceptInvite({ inviteId: inviteId, workspaceId: workspaceId });
+    setSubmit(true);
   };
 
   useEffect(() => {
-    if (acceptInviteResponse.isSuccess && acceptInviteResponse.data) {
+    // if (acceptInviteResponse.isSuccess && acceptInviteResponse.data) {
+    //   fetchWorkspace();
+    // }
+    if (submit) {
       fetchWorkspace();
     }
-  }, [acceptInviteResponse]);
+  }, [submit]);
 
   useEffect(() => {
-    if (workspace.isSuccess && workspace.data) {
-      dispatch(authenticate());
-    }
+    setTimeout(() => {
+      if (workspace.isSuccess && workspace.data) {
+        dispatch(authenticate());
+      }
+    }, 800);
   }, [workspace]);
 
   return (
@@ -67,7 +74,7 @@ export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = ({
         variant="gradient"
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
         text={Strings.GO_TO_HOME}
-        onPress={() => fetchWorkspace()}
+        onPress={onAccept}
       />
     </View>
   );

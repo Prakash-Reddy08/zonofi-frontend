@@ -23,7 +23,7 @@ export const SmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
   return (
     <TouchableOpacity
       style={{
-        justifyContent: 'space-between',
+        justifyContent: 'flex-start',
         flexDirection: 'row',
         padding: 5,
       }}
@@ -32,6 +32,23 @@ export const SmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
         setSelect(!select);
       }}
     >
+      {select ? (
+        <Icon
+          type="material"
+          name="check-circle"
+          color={theme.status.success}
+          size={20}
+          style={{ paddingRight: 10 }}
+        />
+      ) : (
+        <Icon
+          type="material"
+          name="circle"
+          color={colors.chineseBlack}
+          size={20}
+          style={{ paddingRight: 10 }}
+        />
+      )}
       <Text
         style={[
           styles.lightText,
@@ -43,21 +60,6 @@ export const SmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
       >
         {listItem.value}
       </Text>
-      {select ? (
-        <Icon
-          type="material"
-          name="check-circle"
-          color={theme.status.success}
-          size={20}
-        />
-      ) : (
-        <Icon
-          type="material"
-          name="circle"
-          color={colors.chineseBlack}
-          size={20}
-        />
-      )}
     </TouchableOpacity>
   );
 };

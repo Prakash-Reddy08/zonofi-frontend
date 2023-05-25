@@ -336,7 +336,7 @@ export const customersApi = Api.injectEndpoints({
     getCustomerSummary: builder.query<CustomerSummaryResponse[], CustomerSummaryRequest>({
       query(arg) {
         return {
-          url: `commerce-v2/customer/summary/Tesla`,
+          url: `commerce-v2/customer/summary/${arg.principalWorkspaceId}`,
           method: 'GET',
           params: arg,
         };

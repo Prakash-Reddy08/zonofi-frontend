@@ -32,6 +32,8 @@ import {
   updateSelectedPrincipal,
   useAppSelector,
   clearAppliedFilter,
+  updateSearchActive,
+  getSearchActive,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 const SalesHeader = ({ disable = false }) => {
@@ -56,6 +58,7 @@ const SalesHeader = ({ disable = false }) => {
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const getSearch = useAppSelector(getSearchActive);
 
   const navigateTo = (screen, params) => {
     navigation.reset({
@@ -66,7 +69,10 @@ const SalesHeader = ({ disable = false }) => {
     setText('');
     dispatch(updateSearchKey(''));
     dispatch(clearAppliedFilter());
+    dispatch(updateSearchActive(false));
   };
+
+  console.log(getSearch, 'getSearch');
 
   React.useEffect(() => {
     if (!selectedPrincipal?.id && !_.isEmpty(linkedWorkSpaces)) {
@@ -213,12 +219,12 @@ const SalesHeader = ({ disable = false }) => {
               )}
               {disable ? (
                 <View style={[styles.tabView, { width: '50rem' }]}>
-                  {tab('Customers', customers, () => { }, disable)}
-                  {tab('Ledgers', ledger, () => { }, disable)}
-                  {tab('Orders', ordersApp, () => { }, disable)}
-                  {tab('Invoices', invoices, () => { }, disable)}
-                  {tab('Products', products, () => { }, disable)}
-                  {tab('Schemes', schemesApp, () => { }, disable)}
+                  {tab('Customers', customers, () => {}, disable)}
+                  {tab('Ledgers', ledger, () => {}, disable)}
+                  {tab('Orders', ordersApp, () => {}, disable)}
+                  {tab('Invoices', invoices, () => {}, disable)}
+                  {tab('Products', products, () => {}, disable)}
+                  {tab('Schemes', schemesApp, () => {}, disable)}
                 </View>
               ) : (
                 <View style={styles.tabView}>

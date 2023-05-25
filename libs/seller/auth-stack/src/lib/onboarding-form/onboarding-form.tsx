@@ -14,6 +14,7 @@ import {
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import CountDown from 'react-native-countdown-component';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -37,6 +38,7 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
   const [email, setEmail] = useState('');
   const [isMobile, setIsMobile] = useState(inviteData?.isMobile);
   const [error, setError] = useState('');
+  const [locked, setLocked] = useState(false);
 
   useEffect(() => {
     if (!_.isUndefined(mobileLogin)) {
@@ -80,13 +82,37 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
         setError('');
         navigateToOtpScreen(isMobile ? mobileNumber : email, isMobile);
       } else if (response.data?.message) {
-        setError(response.data?.message ?? '');
+        setError(response.data.message);
+        setLocked(true);
       }
     } else if (response.isError) {
       // @ts-ignore
       setError(response.error.data.message);
     }
   }, [isOnline, response]);
+
+  const getLockedMessage = () => {
+    const timeLeft = response.data?.timeLeft ?? 0;
+    const index = error.indexOf(timeLeft.toString());
+    const len = timeLeft.toString().length;
+    const reqTime = response.data?.uom === 'minutes' ? timeLeft * 60 : timeLeft;
+    return (
+      <Text style={styles.error}>
+        {error.slice(0, index)}
+        <CountDown
+          until={reqTime}
+          digitStyle={styles.digitBackgroundStyle}
+          digitTxtStyle={styles.error}
+          onFinish={() => setError('')}
+          separatorStyle={styles.error}
+          timeToShow={['M', 'S']}
+          showSeparator
+          timeLabels={{ m: '', s: '' }}
+        />
+        {error.slice(index + len)}
+      </Text>
+    );
+  };
 
   const enable = checked && isValid;
 
@@ -160,7 +186,9 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
         ]}
         onPress={onSubmit}
       />
-      {!_.isEmpty(error) && (
+      {locked ? (
+        getLockedMessage()
+      ) : (
         <View style={styles.center}>
           <Text style={styles.error}>{error}</Text>
         </View>
@@ -183,10 +211,10 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
 
 const styles = StyleSheet.create({
   outerContainer: {
-    paddingVertical: hp(5),
+    paddingVertical: hp(3),
     backgroundColor: colors.white.color,
-    height: hp(70),
-    width: wp(35),
+    height: hp(80),
+    width: wp(40),
     alignSelf: 'center',
     borderRadius: 22,
   },
@@ -266,6 +294,11 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   buttonContainer: { paddingVertical: hp(2), marginHorizontal: wp(5) },
+  digitBackgroundStyle: {
+    backgroundColor: 'transparent',
+    width: 'auto',
+    height: 16,
+  },
 });
 
 export default OnboardingForm;

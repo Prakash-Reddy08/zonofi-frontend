@@ -142,6 +142,10 @@ const appTheme: AppTheme = {
       input: colors.onyx.color,
       backGround: colors.onyx.primary,
     },
+    menu: {
+      background: colors.quartz.color,
+
+    },
     fontConfig: {
       bold: {
         fontFamily: 'FiraSans-Bold',
@@ -324,6 +328,9 @@ const appTheme: AppTheme = {
       primary: colors.zonoWhite.opacity80,
     },
     gradientFilter: colors.darkBlueLinearGradient,
+    menu: {
+      background: colors.white.color,
+    },
     enableEdit: false,
     addToCart: {
       input: colors.white.color,

@@ -15,6 +15,7 @@ export interface FiltersState {
   appliedFilters: FilterInputs | object;
   error: string | null;
   searchKey?: string;
+  searchActive?: boolean;
 }
 
 const initialState: FiltersState = {
@@ -30,6 +31,8 @@ const initialState: FiltersState = {
   },
   appliedFilters: {},
   error: null,
+  searchKey: '',
+  searchActive: false,
 };
 
 export const filtersSlice = createSlice({
@@ -174,6 +177,9 @@ export const filtersSlice = createSlice({
     },
     updateSearchKey(state, action: PayloadAction<string>) {
       state.searchKey = action.payload;
+    },
+    updateSearchActive(state, action: PayloadAction<boolean>) {
+      state.searchActive = action.payload;
     },
     addOperationInputItem(
       state,
@@ -336,12 +342,11 @@ export const filtersSlice = createSlice({
     builder.addMatcher(
       filtersApi.endpoints.filterCollectionList.matchFulfilled,
       (state, action) => {
-        console.log(action.payload?.collections, 'payload collections');
         const inputItems: InputItem[] = action.payload?.collections?.map(
           (x) => {
             return {
-              id: x[0]?.id,
-              value: x[0]?.name,
+              id: x[0]?.parentId,
+              value: x[0]?.slug,
               selected: false,
             };
           }
@@ -368,6 +373,7 @@ export const {
   addBooleanInputItem,
   updateBooleanInputItem,
   updateSearchKey,
+  updateSearchActive,
   clearAppliedFilter,
   addOperationInputItem,
   updateOperationInputItem,
@@ -388,4 +394,9 @@ export const getAppliedFilters = createSelector(
 export const getSearchKey = createSelector(
   getFiltersSliceState,
   (state) => state?.searchKey
+);
+
+export const getSearchActive = createSelector(
+  getFiltersSliceState,
+  (state) => state?.searchActive
 );

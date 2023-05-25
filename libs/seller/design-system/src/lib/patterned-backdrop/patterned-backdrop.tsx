@@ -1,7 +1,8 @@
 import React from 'react';
-import { ImageBackground, Text, View } from 'react-native';
+import { ImageBackground, StyleSheet, Text, View } from 'react-native';
 import { Z_SVGS } from '../assets';
-import { colors, fontConfig } from '@zonofi/shared';
+import { Strings, colors, fontConfig } from '@zonofi/shared';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
 export interface PatternedBackdropProps {
@@ -17,39 +18,50 @@ export const PatternedBackdrop: React.FC<PatternedBackdropProps> = ({
     <ImageBackground
       // @ts-ignore
       source={Z_SVGS.PharmarackLogo}
-      style={{
-        flex: 1,
-        backgroundColor: colors.ghostWhite.color,
-        padding: 10,
-        justifyContent: 'center',
-        alignItems: 'center',
-      }}
+      style={styles.background}
       resizeMode="repeat"
     >
-      {children}
-      {showFooter && (
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            paddingVertical: 20,
-          }}
-        >
-          <Text
-            style={{
-              ...fontConfig.default.segoeRegular,
-              fontSize: 12,
-              color: colors.eerieBlack.teritiary,
-              lineHeight: 21,
-            }}
-          >
-            Powered by
-          </Text>
-          <img src={Z_SVGS.PharmarackHorizontal} style={{ paddingLeft: 10 }} />
-        </View>
-      )}{' '}
+      <View style={styles.outerContainer}>
+        {children}
+        {showFooter && (
+          <View style={styles.container}>
+            <Text style={styles.text}>{Strings.POWERED_BY}</Text>
+            <img
+              src={Z_SVGS.PharmarackHorizontal}
+              style={{ paddingLeft: 10 }}
+            />
+          </View>
+        )}
+      </View>
     </ImageBackground>
   );
 };
+
+const styles = StyleSheet.create({
+  background: {
+    flex: 1,
+    backgroundColor: colors.ghostWhite.color,
+    paddingHorizontal: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  outerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginVertical: hp(5),
+  },
+  container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingTop: 20,
+  },
+  text: {
+    ...fontConfig.default.segoeRegular,
+    fontSize: 12,
+    color: colors.eerieBlack.teritiary,
+    lineHeight: 21,
+  },
+});
 
 export default PatternedBackdrop;

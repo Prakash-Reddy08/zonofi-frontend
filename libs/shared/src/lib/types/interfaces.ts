@@ -253,6 +253,9 @@ export interface Theme {
     primary: string;
   };
   gradientFilter: object;
+  menu: {
+    background: string;
+  };
   enableEdit: boolean;
   opacity: {
     primary: string;

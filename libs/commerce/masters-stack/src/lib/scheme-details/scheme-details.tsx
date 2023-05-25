@@ -1,0 +1,311 @@
+/* eslint-disable-next-line */
+
+import React, { useContext } from 'react';
+import { View, StyleSheet, ScrollView, Text, Image } from 'react-native';
+import SchemeDetailsItem from '../scheme-details-item/scheme-details-item';
+import { Scheme, GetScheme } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
+import { ThemeContext } from '@zonofi/shared';
+import SchemeDetailsSection from '../scheme-details-section/scheme-details-section';
+import { SVGS } from 'libs/seller/components/src/lib/Assets';
+import moment from 'moment';
+
+export interface SchemeDetailsProps {
+  schemDetails: GetScheme;
+  enableIcon: boolean;
+}
+
+export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
+  schemDetails,
+  enableIcon,
+}) => {
+  const getSelectedDay = (date: any) => {
+    const DATE = date?.split('T')[0];
+    if (!_.isUndefined(DATE)) {
+      return `${moment(date, 'YYYY-MM-DD').format('Do MMM, YYYY')}`;
+    } else {
+      return '';
+    }
+  };
+
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const data = [
+    {
+      heading: 'Scheme Details',
+      value: (
+        <View>
+          <SchemeDetailsItem heading={'Title'} value={schemDetails?.name} />
+          <View style={styles.offerbox}>
+            <p style={styles.text}>
+              For every {schemDetails?.minimumQty} you will get{' '}
+              {schemDetails?.discountPercentage}% discount
+            </p>
+          </View>
+          <View style={[styles.container2]}>
+            <Text
+              style={[
+                styles.heading,
+                {
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                  color: '#1D1D2266',
+                },
+              ]}
+            >
+              Scheme Type
+            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Text
+                style={[
+                  styles.value,
+                  {
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    color: theme.text.primary,
+                  },
+                ]}
+              >
+                {schemDetails?.promotionType === 'buy_x_get_y_free' ? 'Free Product' : 'Discount'}
+              </Text>
+              <Image
+                source={{ uri: SVGS?.FreeItemIcon }}
+                style={{
+                  marginRight: 8,
+                  marginTop: 2,
+                  width: 15,
+                  height: 15,
+                }}
+              />
+              <View style={styles.box}>
+                <Text style={styles.text2}>EXCLUSIVE</Text>
+              </View>
+            </View>
+          </View>
+          <View
+            style={[
+              styles.container2,
+              { marginTop: -10, marginBottom: -2, maxHeight: 68 },
+            ]}
+          >
+            <Text
+              style={[
+                styles.heading,
+                {
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                  color: '#1D1D2266',
+                },
+              ]}
+            >
+              Start Date - End Date
+            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Image
+                source={{ uri: SVGS?.CalendarIcon }}
+                style={{
+                  marginRight: 8,
+                  marginTop: 2,
+                  width: 15,
+                  height: 15,
+                }}
+              />
+              <Text
+                style={[
+                  styles.value,
+                  {
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    color: theme.text.primary,
+                  },
+                ]}
+              >
+                {`${getSelectedDay(schemDetails?.startsAt)} - ${getSelectedDay(
+                  schemDetails?.endsAt
+                )}`}
+              </Text>
+            </View>
+          </View>
+        </View>
+      ),
+      divider: true,
+    },
+    {
+      heading: 'Offer Details',
+      value: (
+        <View>
+          <View style={styles.row}>
+            <View style={styles.container3}>
+              <SchemeDetailsItem
+                heading={'Min Qty'}
+                value={
+                  !_.isUndefined(schemDetails?.minimumQty)
+                    ? schemDetails?.minimumQty.toString()
+                    : ''
+                }
+              />
+            </View>
+            <View style={styles.container3}>
+              <SchemeDetailsItem
+                heading={'Max Qty'}
+                value={
+                  !_.isUndefined(schemDetails?.minimumQty)
+                    ? schemDetails?.maximumQty.toString()
+                    : ''
+                }
+              />
+            </View>
+            <View style={styles.container3}>
+              <SchemeDetailsItem
+                heading={'Free Qty'}
+                value={schemDetails?.freeQty?.toString() + ' PCS'}
+                textStyles={{ color: '#F08943', fontStyle: 'italic' }}
+              />
+            </View>
+          </View>
+        </View>
+      ),
+      divider: true,
+    },
+    {
+      heading: 'Product Details',
+      value: (
+        <>
+          <View style={styles.row}>
+            <View style={styles.width}>
+              <SchemeDetailsItem
+                heading={'SKU Code'}
+                value={schemDetails?.sku}
+              />
+            </View>
+            <View style={styles.width}>
+              <SchemeDetailsItem
+                heading={'PTS'}
+                value={`₹ ${schemDetails?.pts.toString()}`}
+              />
+            </View>
+          </View>
+          <View style={styles.row}>
+            <View style={styles.width}>
+              <SchemeDetailsItem heading={'PTR'} value={`₹ ${schemDetails?.ptr}`} />
+            </View>
+            <View style={styles.width}>
+              <SchemeDetailsItem
+                heading={'MRP'}
+                value={`₹ ${schemDetails?.mrp?.toString()}` ?? ''}
+              />
+            </View>
+          </View>
+          <View style={styles.row}>
+            <View style={styles.width}>
+              <SchemeDetailsItem heading={'UPC'} value={schemDetails?.upc} />
+            </View>
+          </View>
+        </>
+      ),
+      divider: true,
+    },
+    {
+      heading: 'Base Unit & Pack Size',
+      value: (
+        <>
+          <View style={styles.row}>
+            <View style={styles.width}>
+              <SchemeDetailsItem
+                heading={'Base UoM'}
+                value={schemDetails?.baseUom ?? ''}
+              />
+            </View>
+            <View style={styles.width}>
+              <SchemeDetailsItem
+                heading={'Pack Size'}
+                value={schemDetails?.packSize.toString()}
+              />
+            </View>
+          </View>
+          <View style={styles.row}>
+            <View style={styles.width}>
+              <SchemeDetailsItem
+                heading={'Box Qty'}
+                value={schemDetails?.boxQty?.toString()}
+              />
+            </View>
+          </View>
+        </>
+      ),
+      divider: false,
+    },
+  ];
+
+  return (
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={{ height: '80vh' }}
+    >
+      {data.map((item) => (
+        <SchemeDetailsSection
+          heading={item.heading}
+          value={item.value}
+          divider={item.divider}
+        />
+      ))}
+    </ScrollView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    marginHorizontal: 25,
+  },
+  margin: { marginVertical: 25 },
+  row: {
+    flexDirection: 'row',
+  },
+  width: {
+    width: '50%',
+    maxHeight: 68,
+  },
+  container3: {
+    width: '33%',
+    maxHeight: 68,
+  },
+  offerbox: {
+    borderWidth: 1,
+    borderColor: '#DFE0E0B3',
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '94%',
+    borderRadius: 4,
+    height: 32,
+  },
+  text: {
+    color: '#F08943',
+    fontStyle: 'italic',
+    fontWeight: 'bold',
+    fontSize: 12,
+    marginLeft: 4,
+  },
+  container2: {
+    justifyContent: 'center',
+    marginHorizontal: 10,
+    marginVertical: 25,
+  },
+  heading: {
+    fontSize: 12,
+    paddingBottom: 12,
+  },
+  value: {
+    fontSize: 16,
+    marginRight: 8,
+  },
+  box: {
+    backgroundColor: '#EED3E9',
+    width: 67,
+    height: 16,
+    borderRadius: 4,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  text2: {
+    color: '#853071',
+    fontSize: 10,
+  },
+});
+
+export default SchemeDetails;
