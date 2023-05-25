@@ -178,6 +178,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   //   onPress={() => {
                   //   setIsOpen && setIsOpen(true);
                   // }}
+                  onPress={() => {
+                    setIsOpen && setIsOpen(true);
+                  }}
                 />
                 {!_.isUndefined(isOpen) && isOpen && (
                   <DateRangeCalendar
