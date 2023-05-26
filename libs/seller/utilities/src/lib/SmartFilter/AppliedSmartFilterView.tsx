@@ -76,7 +76,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                         <Text
                           style={[
                             styles.regularText,
-                            { color: colors.white },
+                            { color: theme.text.primary },
                           ]}
                         >
                           {key}
@@ -89,7 +89,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                             style={[
                               styles.circle,
                               {
-                                backgroundColor: colors.white,
+                                backgroundColor: '#9295A5',
                               },
                             ]}
                           >
@@ -99,8 +99,10 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                               onPress={() => {
                                 handleItemCancellation(key);
                               }}
-                              size={15}
-                              color={hover === key ? colors.pictonBlue : colors.onyx}
+                              size={12}
+                              color={
+                                hover === key ? colors.pictonBlue : colors.onyx
+                              }
                             />
                           </TouchableOpacity>
                         </div>
@@ -200,8 +202,16 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
   };
 
   return canDisplayView() ? (
-    <View style={[styles.container, { backgroundColor: theme?.secondary }]}>
-      <Text style={[styles.regularText, { color: colors.white }]}>
+    <View style={[styles.container]}>
+      <Text
+        style={[
+          styles.regularText,
+          {
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.bold.fontFamily,
+          },
+        ]}
+      >
         Applied Filters
       </Text>
       {filterInputs &&
@@ -254,9 +264,9 @@ const styles = StyleSheet.create({
   },
   circle: {
     marginHorizontal: 5,
-    height: 20,
-    width: 20,
-    borderRadius: 10,
+    height: 16,
+    width: 16,
+    borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
   },

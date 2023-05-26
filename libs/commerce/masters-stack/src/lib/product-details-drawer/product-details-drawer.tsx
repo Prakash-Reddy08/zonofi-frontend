@@ -322,6 +322,8 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                 flexDirection: 'row',
                 justifyContent: 'space-between',
                 paddingHorizontal: '3%',
+                marginTop: 20,
+                marginBottom: 20,
               }}
             >
               <Text
@@ -358,6 +360,8 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                     flexDirection: 'row',
                     justifyContent: 'space-between',
                     padding: '3%',
+                    marginTop: 20,
+                    marginBottom: 20,
                   }}
                 >
                   <Text
@@ -392,6 +396,8 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                     flexDirection: 'row',
                     justifyContent: 'space-between',
                     padding: '3%',
+                    marginTop: 20,
+                    marginBottom: 20,
                   }}
                 >
                   <Text

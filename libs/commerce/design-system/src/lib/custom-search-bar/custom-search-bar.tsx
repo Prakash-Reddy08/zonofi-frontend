@@ -1,6 +1,6 @@
 import { colors, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { FlatList, TouchableOpacity, View, Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
@@ -66,6 +66,12 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     dispatch(updateSearchActive(false));
   };
   const getSearch = useAppSelector(getSearchActive);
+  const inputRef = useRef(null);
+
+  useEffect(() => {
+    // Focus on the input field when the component mounts
+    inputRef.current.focus();
+  }, []);
   const onSubmit = () => {
     // setSearchText && setSearchText(text.toLowerCase().replace(' ', ''));
     setSearchText && setSearchText(text);
@@ -178,6 +184,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
               //@ts-ignore
               (text === '' ? setIsSearched(false) : setIsSearched(true))
             }
+            ref={inputRef}
             // onKeyPress={(event) => {
             //   //@ts-ignore
             //   console.log(event.key);
@@ -211,7 +218,9 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             renderItem={({ item, index }) => getCard(item, index)}
             scrollEnabled={true}
             nestedScrollEnabled={true}
-            contentContainerStyle={{ maxHeight: hp(30) }}
+            contentContainerStyle={{
+              maxHeight: hp(30),
+            }}
           />
         </View>
       )}

@@ -21,6 +21,7 @@ import { imageTitle } from '@zonofi/seller-helpers';
 import { ThemeContext } from '@zonofi/shared';
 import { OrderCartIcon } from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
+import { CheckCircleIcon, CircleIcon } from '../../Icons';
 
 interface DropdownHeaderProps {
   linkedWorkSpaces?: any[];
@@ -135,30 +136,56 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
                     handlePress();
                   }}
                 >
-                  <CustomAvatar
-                    style={styles.avatar}
-                    userName={item.spaceName}
-                    source={item.icon ?? ''}
-                    title={imageTitle(item.spaceName, 1)}
-                  />
-                  <Text
+                  <View
                     style={[
-                      styles.selectedText,
                       {
-                        color: theme.text.secondary,
-                        fontFamily: theme.fontConfig.bold.fontFamily,
+                        flexDirection: 'row',
+                        width: '89%',
                       },
                     ]}
                   >
-                    {item.spaceName}
-                  </Text>
+                    <CustomAvatar
+                      style={styles.avatar}
+                      userName={item.spaceName}
+                      source={item.icon ?? ''}
+                      title={imageTitle(item.spaceName, 1)}
+                    />
+                    <Text
+                      style={[
+                        styles.selectedText,
+                        {
+                          width: '72%',
+                          fontSize: 12,
+                          marginTop: 2,
+                          marginRight: 2,
+                          color: theme.text.secondary,
+                          fontFamily: theme.fontConfig.bold.fontFamily,
+                        },
+                      ]}
+                    >
+                      {item.spaceName}
+                    </Text>
+                  </View>
+                  {selectedLinkedWorkSpace?.id === item.id ? (
+                    <View
+                      style={{
+                        backgroundColor: theme.text.primary,
+                        borderRadius: 100,
+                      }}
+                    >
+                      <CheckCircleIcon />
+                    </View>
+                  ) : (
+                    <CircleIcon />
+                  )}
                 </TouchableOpacity>
               );
             })}
           </ScrollView>
         </View>
-      )}
-    </View>
+      )
+      }
+    </View >
   );
 };
 
@@ -179,7 +206,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    width: '92%',
+    width: '98%',
   },
   dropDownContainer: {
     height: '100%',
@@ -195,10 +222,11 @@ const styles = EStyleSheet.create({
     zIndex: 99999,
   },
   dropDown: {
-    // backgroundColor: '#2D2F39',
+    backgroundColor: '#2D2F39',
     maxHeight: '200rem',
     position: 'absolute',
-    width: '100%',
+    width:'20%',
+    borderRadius:10, 
   },
   dropDownListStyle: {
     paddingHorizontal: '15rem',

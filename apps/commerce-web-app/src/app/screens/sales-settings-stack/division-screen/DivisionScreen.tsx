@@ -70,7 +70,7 @@ export const DivisionScreen: React.FC = () => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{ flex: 1 }}
     >
-      <View style={{ zIndex: 99999, marginTop: hp(1) }}>
+      {/* <View style={{ zIndex: 99999, marginTop: hp(1) }}>
         <CustomHeader
           heading={'Divisions'}
           includeFilter={response?.data?.totalRecords > 0}
@@ -88,11 +88,11 @@ export const DivisionScreen: React.FC = () => {
           searchText={searchTerm}
           setSearchText={setSearchTerm}
         />
-      </View>
+      </View> */}
       <LinearGradientCard
         cardStyle={{
           flex: 1,
-          justifyContent: 'space-between',
+          // justifyContent: 'space-between',
           width: '99%',
           height: '98%',
           borderRadius: 10,
@@ -102,7 +102,26 @@ export const DivisionScreen: React.FC = () => {
         }}
       >
         {/* <DivisionList onOpenDrawer={onOpenDrawer} data={data} /> */}
-        <View style={{ height: '93%' }}>
+        <View style={{ zIndex: 99999 }}>
+          <CustomHeader
+            heading={'Divisions'}
+            includeFilter={response?.data?.totalRecords > 0}
+            includePagination={response?.data?.totalRecords > 0}
+            includeSearch={response?.data?.totalRecords > 0}
+            startRecord={response.data?.startRecord ?? 0}
+            endRecord={response?.data?.endRecord ?? 0}
+            totalRecords={response?.data?.totalRecords ?? 0}
+            lastPage={Math.ceil(response?.data?.totalRecords / pageDetails)}
+            setPageNo={setPageNo}
+            pageNo={pageNo}
+            listInputItemOptions={[]}
+            onSelect={onSelectPage}
+            data={searchResponse?.data?.divisions}
+            searchText={searchTerm}
+            setSearchText={setSearchTerm}
+          />
+        </View>
+        <View style={{ height: '86%' }}>
           {response?.data?.totalRecords > 0 ? (
             <DivisionList data={data} />
           ) : (

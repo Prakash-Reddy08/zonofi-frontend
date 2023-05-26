@@ -7,7 +7,6 @@ export const ReactTable = (props: any) => {
   const { columns, data, padding } = props;
   const [hoveredItemId, setHoveredItemId] = useState('');
   const [hoveredBorderItemId, setHoveredBorderItemId] = useState('');
-
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
@@ -20,13 +19,18 @@ export const ReactTable = (props: any) => {
   return (
     <Table
       className="flex-table"
-      style={{ marginTop: 20, marginLeft: '0.9%' }}
+      style={{
+        // marginTop: 20,
+        marginLeft: '0%',
+        marginRight: '0%',
+      }}
       borderless
       {...getTableProps()}
     >
       <thead
         style={{
-          width: '99%',
+          // width: '98.5%',
+          width: '100%',
           paddingRight: 10,
           paddingLeft: 10,
         }}
@@ -42,7 +46,7 @@ export const ReactTable = (props: any) => {
           style={{
             borderWidth: 0.2,
             borderColor: theme.table.highlight,
-            marginTop: 10,
+            // marginTop: 10,
             backgroundColor: theme.table.highlight,
             borderStyle: 'solid',
           }}
@@ -55,7 +59,8 @@ export const ReactTable = (props: any) => {
           alignItems: 'center',
           overflowY: 'scroll',
           overflowX: 'hidden',
-          width: '99%',
+          width: '100%',
+          // width: '99%',
           paddingRight: 10,
           paddingLeft: 10,
         }}

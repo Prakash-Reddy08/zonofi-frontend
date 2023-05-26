@@ -51,7 +51,7 @@ export const CfaList: React.FC<CfaListProps> = ({
           return '9vw';
         case 'No. of Divisions':
           return '9vw';
-        case 'Number of Customers':
+        case 'No. of Customers':
           return '9vw';
         case '':
           return '3vw';
@@ -67,7 +67,7 @@ export const CfaList: React.FC<CfaListProps> = ({
       'State',
       'Pin Code',
       'No. of Divisions',
-      'Number of Customers',
+      'No. of Customers',
     ];
 
     return (
@@ -359,7 +359,7 @@ export const CfaList: React.FC<CfaListProps> = ({
     },
     {
       id: 'customers',
-      Header: () => tableHeader('Number of Customers'),
+      Header: () => tableHeader('No. of Customers'),
       accessor: (data: Location) => {
         return (
           <div
@@ -443,7 +443,12 @@ export const CfaList: React.FC<CfaListProps> = ({
     // },
   ];
   return (
-    <View style={{ flex: 1, height: '100vh' }}>
+    <View
+      style={{
+        flex: 1,
+        height: '76vh',
+      }}
+    >
       <ReactTable
         columns={columns}
         data={data ? data : []}

@@ -267,15 +267,20 @@ export const SchemesScreen: React.FC = () => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{
         flex: 1,
-        paddingBottom: '3.8%',
+        // paddingBottom: '2vh',
       }}
     >
       <>
-        <View
-          style={{
-            minWidth: '98vw',
-            marginTop: editIcon ? hp(1) : hp(0),
-            zIndex: 99999,
+        <LinearGradientCard
+          cardStyle={{
+            width: '99%',
+            height: editIcon ? '96%' : '97%',
+            borderRadius: 4,
+            marginHorizontal: 10,
+            // marginTop: appliedFilters ? 0 : 10,
+            position: 'relative',
+            zIndex: 0,
+            marginTop: editIcon ? 20 : 10,
           }}
         >
           <CustomHeader
@@ -303,19 +308,7 @@ export const SchemesScreen: React.FC = () => {
             isOpen={openCalender}
             setIsOpen={setOpenCalender}
           />
-        </View>
-        <AppliedSmartFilterView />
-        <LinearGradientCard
-          cardStyle={{
-            width: '99%',
-            height: editIcon ? '96%' : '97%',
-            borderRadius: 10,
-            marginHorizontal: 10,
-            // marginTop: appliedFilters ? 0 : 10,
-            position: 'relative',
-            zIndex: 0,
-          }}
-        >
+          {isFilterSelected && <AppliedSmartFilterView />}
           {response?.isLoading ? (
             <View style={{ height: '100vh' }}>
               <LoadingSpinner size={'large'} />
@@ -324,7 +317,7 @@ export const SchemesScreen: React.FC = () => {
             <View
               style={{
                 height:
-                  pricipalWorkspaceDetails[0]?.type === 'S' ? '90%' : '94%',
+                  pricipalWorkspaceDetails[0]?.type === 'S' ? '90%' : '85%',
                 zIndex: 0,
               }}
             >
@@ -363,6 +356,16 @@ export const SchemesScreen: React.FC = () => {
                 bottom: 20,
                 flexDirection: 'row',
                 alignItems: 'center',
+                borderColor: '#2B355F1A',
+                borderWidth: 1,
+                shadowColor: '#000000',
+                shadowOffset: {
+                  width: 0,
+                  height: -2,
+                },
+                shadowOpacity: 0.4,
+                shadowRadius: 4,
+                elevation: 2,
               }}
             >
               <Text

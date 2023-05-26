@@ -105,41 +105,43 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   const getSearch = useAppSelector(getSearchActive);
 
   return (
-    <View
-      style={[
-        styles.container,
-        {
-          minHeight: totalRecords > 0 ? '' : hp(6),
-        },
-      ]}
-    >
-      {!getSearch ? (
-        <>
-          <View style={styles.left}>
-            <Text
-              style={[
-                styles.heading,
-                {
-                  fontFamily: theme.fontConfig.bold.fontFamily,
-                  color: theme.text.primary,
-                },
-              ]}
-            >
-              {heading}
-            </Text>
-          </View>
-          <View style={styles.right}>
-            {includeSearch && (
-              <View
+    <View>
+      <View
+        style={[
+          styles.container,
+          {
+            // minHeight: totalRecords > 0 ? '' : hp(6),
+            // backgroundColor: 'white',
+          },
+        ]}
+      >
+        {!getSearch ? (
+          <>
+            <View style={styles.left}>
+              <Text
                 style={[
-                  styles.icon,
-                  styles.margin,
+                  styles.heading,
                   {
-                    backgroundColor: theme.filter.header,
+                    fontFamily: theme.fontConfig.bold.fontFamily,
+                    color: theme.text.primary,
                   },
                 ]}
               >
-                <Icon
+                {heading}
+              </Text>
+            </View>
+            <View style={styles.right}>
+              {includeSearch && (
+                <View
+                  style={[
+                    styles.icon,
+                    styles.margin,
+                    {
+                      // backgroundColor: theme.filter.header,
+                    },
+                  ]}
+                >
+                  {/* <Icon
                   name={'search'}
                   type={'feather'}
                   size={16}
@@ -148,136 +150,172 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     setSearch(!search);
                     dispatch(updateSearchActive(true));
                   }}
-                />
-              </View>
-            )}
-            {includeFilter && (
-              <View style={styles.margin}>
-                <SmartFilter
-                  listInputItemOptions={listInputItemOptions}
-                  stringInputItemOptions={stringInputItemOptions}
-                  highlight={highlight}
-                  setHighlight={setHighlight}
-                  icon={
-                    <>
-                      {highlight ? (
-                        <img src={SVGS.FilterBlue} />
-                      ) : (
-                        <img src={SVGS.Filters} />
-                      )}
-                    </>
-                  }
-                />
-              </View>
-            )}
-            {includeCalendar && (
-              <View
-                style={[
-                  styles.icon,
-                  styles.margin,
-                  {
-                    backgroundColor: theme.filter.header,
-                  },
-                ]}
-              >
-                <Icon
-                  type={'antdesign'}
-                  name={'calendar'}
-                  size={16}
-                  color={theme.filter.text}
-                  //   onPress={() => {
-                  //   setIsOpen && setIsOpen(true);
-                  // }}
-                  onPress={() => {
-                    setIsOpen && setIsOpen(true);
-                  }}
-                />
-                {!_.isUndefined(isOpen) && isOpen && (
-                  <DateRangeCalendar
-                    closeDialog={() => {
-                      setIsOpen && setIsOpen(false);
-                    }}
-                    getRangeDates={(fromDate, toDate) => {
-                      const startDate = fromDate;
-                      const endDate = toDate;
-                      setDateSelectionRange &&
-                        setDateSelectionRange({ startDate, endDate });
+                /> */}
+                  <img
+                    src={SVGS.Search}
+                    onClick={() => {
+                      setSearch(!search);
+                      dispatch(updateSearchActive(true));
                     }}
                   />
-                )}
-              </View>
-            )}
-            {includePagination && (
-              <View style={styles.margin}>
-                <Pagination
-                  startRecord={startRecord}
-                  endRecord={endRecord}
-                  totalRecords={totalRecords}
-                  pageNo={pageNo}
-                  lastPage={lastPage}
-                  setPageNo={setPageNo}
-                  enable={true}
-                  onSelect={onSelect}
-                  setPageSize={onSelect}
-                />
-              </View>
-            )}
-          </View>
-        </>
-      ) : (
-        <>
-          <View style={styles.left}>
-            <CustomSearchBar
-              search={search}
-              setSearch={setSearch}
-              searchText={searchText}
-              data={data}
-              setSearchText={setSearchText}
-              heading={heading}
-              setSelectedId={setSelectedId}
-              onOpenDrawer={onOpenDrawer}
-              setIsSearched={setIsSearched}
-              setIsOpen={setIsOpen}
-              // left={left}
-              // right={right}
-            />
-          </View>
-          <View style={styles.right}>
-            {includeFilter && (
-              <View style={styles.margin}>
-                <SmartFilter
-                  listInputItemOptions={listInputItemOptions}
-                  salesPage={sales}
-                  icon={
-                    <>
-                      {highlight ? (
-                        <img src={SVGS.FilterBlue} />
-                      ) : (
-                        <img src={SVGS.Filters} />
-                      )}
-                    </>
-                  }
-                />
-              </View>
-            )}
-            {includePagination && (
-              <View style={styles.margin}>
-                <Pagination
-                  startRecord={startRecord}
-                  endRecord={endRecord}
-                  totalRecords={totalRecords}
-                  pageNo={pageNo}
-                  lastPage={lastPage}
-                  setPageNo={setPageNo}
-                  enable={true}
-                  onSelect={onSelect}
-                  setPageSize={onSelect}
-                />
-              </View>
-            )}
-          </View>
-        </>
-      )}
+                </View>
+              )}
+              {includeFilter && (
+                <View style={styles.margin}>
+                  <SmartFilter
+                    listInputItemOptions={listInputItemOptions}
+                    stringInputItemOptions={stringInputItemOptions}
+                    highlight={highlight}
+                    setHighlight={setHighlight}
+                    icon={
+                      <>
+                        {highlight ? (
+                          <img src={SVGS.FilterBlue} />
+                        ) : (
+                          <img src={SVGS.Filters} />
+                        )}
+                      </>
+                    }
+                  />
+                </View>
+              )}
+              {includeCalendar && (
+                <View
+                  style={[
+                    styles.icon,
+                    styles.margin,
+                    {
+                      backgroundColor: theme.filter.header,
+                    },
+                  ]}
+                >
+                  <Icon
+                    type={'antdesign'}
+                    name={'calendar'}
+                    size={16}
+                    color={theme.filter.text}
+                    //   onPress={() => {
+                    //   setIsOpen && setIsOpen(true);
+                    // }}
+                    onPress={() => {
+                      setIsOpen && setIsOpen(true);
+                    }}
+                  />
+                  {!_.isUndefined(isOpen) && isOpen && (
+                    <DateRangeCalendar
+                      closeDialog={() => {
+                        setIsOpen && setIsOpen(false);
+                      }}
+                      getRangeDates={(fromDate, toDate) => {
+                        const startDate = fromDate;
+                        const endDate = toDate;
+                        setDateSelectionRange &&
+                          setDateSelectionRange({ startDate, endDate });
+                      }}
+                    />
+                  )}
+                </View>
+              )}
+              <View
+                style={{
+                  width: 2,
+                  height: hp(2.3),
+                  backgroundColor: theme.filter.divider,
+                  marginHorizontal: 7,
+                }}
+              ></View>
+              {includePagination && (
+                <View
+                // style={styles.margin}
+                >
+                  <Pagination
+                    startRecord={startRecord}
+                    endRecord={endRecord}
+                    totalRecords={totalRecords}
+                    pageNo={pageNo}
+                    lastPage={lastPage}
+                    setPageNo={setPageNo}
+                    enable={true}
+                    onSelect={onSelect}
+                    setPageSize={onSelect}
+                  />
+                </View>
+              )}
+            </View>
+          </>
+        ) : (
+          <>
+            <View style={styles.left}>
+              <CustomSearchBar
+                search={search}
+                setSearch={setSearch}
+                searchText={searchText}
+                data={data}
+                setSearchText={setSearchText}
+                heading={heading}
+                setSelectedId={setSelectedId}
+                onOpenDrawer={onOpenDrawer}
+                setIsSearched={setIsSearched}
+                setIsOpen={setIsOpen}
+                // left={left}
+                // right={right}
+              />
+            </View>
+            <View style={styles.right}>
+              {includeFilter && (
+                <View style={styles.margin}>
+                  <SmartFilter
+                    listInputItemOptions={listInputItemOptions}
+                    salesPage={sales}
+                    icon={
+                      <>
+                        {highlight ? (
+                          <img src={SVGS.FilterBlue} />
+                        ) : (
+                          <img src={SVGS.Filters} />
+                        )}
+                      </>
+                    }
+                  />
+                </View>
+              )}
+              <View
+                style={{
+                  width: 2,
+                  height: hp(2.3),
+                  backgroundColor: theme.filter.divider,
+                  marginHorizontal: 7,
+                }}
+              ></View>
+              {includePagination && (
+                <View style={styles.margin}>
+                  <Pagination
+                    startRecord={startRecord}
+                    endRecord={endRecord}
+                    totalRecords={totalRecords}
+                    pageNo={pageNo}
+                    lastPage={lastPage}
+                    setPageNo={setPageNo}
+                    enable={true}
+                    onSelect={onSelect}
+                    setPageSize={onSelect}
+                  />
+                </View>
+              )}
+            </View>
+          </>
+        )}
+      </View>
+      <View
+        style={{
+          borderWidth: 1,
+          borderColor: theme.table.highlight,
+          backgroundColor: theme.table.highlight,
+          marginHorizontal: 10,
+          // marginLeft: 10,
+          // marginRight: 10,
+        }}
+      ></View>
     </View>
   );
 };
@@ -287,9 +325,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    width: wp(100),
-    marginHorizontal: wp(1),
-    marginTop: hp(0.8),
+    paddingLeft: 18,
+    borderTopLeftRadius: 4,
+    borderTopRightRadius: 4,
+
+    // width: wp(98),
+    // width: wp(98.5),
+    // width: '94vw',
+    // marginHorizontal: wp(1),
+    // marginHorizontal: 10,
+
+    // marginTop: hp(0.8),
   },
   heading: {
     fontSize: 24,
@@ -309,11 +355,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     // width: wp(70),
-    marginRight: wp(7.5),
+    // marginRight: wp(7.5),
     justifyContent: 'flex-end',
   },
   margin: {
-    marginHorizontal: wp(0.3),
+    // marginHorizontal: wp(0.3),
+    marginHorizontal: 7,
   },
 });
 export default CustomHeader;

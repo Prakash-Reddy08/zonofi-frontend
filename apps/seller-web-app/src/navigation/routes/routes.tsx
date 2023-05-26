@@ -186,7 +186,8 @@ const WithLayout = (WrappedComponent) => (props) => {
               justifyContent: 'space-between',
               paddingTop: 20,
               alignItems: 'center',
-              borderRadius: 10,
+              // borderRadius: 10,
+              borderRadius: 4,
               marginVertical: 8,
               marginLeft: 10,
             }}

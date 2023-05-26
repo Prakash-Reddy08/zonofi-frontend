@@ -499,7 +499,9 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           style={[
             styles.filterButton,
             {
-              backgroundColor: highlight ? '#D0DFEC' : theme.filter.header,
+              // backgroundColor: highlight ? '#D0DFEC' : theme.filter.header,
+              backgroundColor: highlight ? '#D0DFEC' : '',
+
               borderColor: highlight ? '#5281B040' : '',
               borderWidth: highlight ? 1 : 0,
             },
@@ -509,7 +511,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             {/* <FilterIcon /> */}
             {icon}
           </View>
-          <Text
+          {/* <Text
             style={{
               color: highlight ? '#4481B4' : theme.filter.text,
               fontFamily: theme.fontConfig.regular.fontFamily,
@@ -517,7 +519,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             }}
           >
             Filter
-          </Text>
+          </Text> */}
         </View>
       }
       on={['click']}
@@ -526,6 +528,10 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       arrowStyle={{ color: theme.filter.header }}
       onOpen={() => !_.isUndefined(setHighlight) && setHighlight(true)}
       onClose={() => !_.isUndefined(setHighlight)  && setHighlight(false)}
+      contentStyle={{
+        zIndex: 1500,
+        boxShadow: '0px 2px 4px #00000014',
+      }}
     >
       <View
         style={[styles.container, { backgroundColor: theme.filter.header }]}
@@ -576,12 +582,13 @@ const styles = StyleSheet.create({
   filterButton: {
     // backgroundColor: colors.onyx,
     borderRadius: 6,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    padding: 10,
+    // paddingVertical: 10,
+    // paddingHorizontal: 20,
+    // flexDirection: 'row',
+    // justifyContent: 'space-between',
     height: 42,
-    width: 99,
+    // width: 99,
     alignItems: 'center',
   },
   lightText: {
