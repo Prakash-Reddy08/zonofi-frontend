@@ -328,6 +328,7 @@ const styles = StyleSheet.create({
     paddingLeft: 18,
     borderTopLeftRadius: 4,
     borderTopRightRadius: 4,
+    height: '5vh',
 
     // width: wp(98),
     // width: wp(98.5),

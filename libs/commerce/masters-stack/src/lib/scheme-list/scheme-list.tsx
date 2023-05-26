@@ -378,7 +378,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             >
               {data.promotionType === SchemeTypes.BUYXGETY
                 ? data?.skusX.join(', ')
-                : data.promotionType === SchemeTypes.PRODUCTDISCOUNT
+                : data.promotionType === 'product_discount' ||
+                  data.promotionType === SchemeTypes.PRODUCTDISCOUNT
                 ? data?.sku.join(', ')
                 : '-'}
             </p>
@@ -441,7 +442,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             </p>
             {data.promotionType === SchemeTypes.BUYXGETY
               ? getSvgComponent(sellerSVGS.FreeItemIcon)
-              : data.promotionType === SchemeTypes.PRODUCTDISCOUNT
+              : data.promotionType === 'product_discount' ||
+                data.promotionType === SchemeTypes.PRODUCTDISCOUNT
               ? getSvgComponent(sellerSVGS.DiscountIcon)
               : null}
           </div>

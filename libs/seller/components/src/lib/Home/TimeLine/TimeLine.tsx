@@ -101,7 +101,7 @@ export const TimeLine: React.FC<TimeLineProps> = ({
       <Text style={[styles.headingText, { color: theme.text.primary }]}>
         Feeds
       </Text>
-      {/* <Divider style={styles.divider} /> */}
+
       {/* <OnHoverScrollContainer
         className={undefined}
         style={{ rightPosition: '-6px', height: '95vh' }}
@@ -126,6 +126,7 @@ export const TimeLine: React.FC<TimeLineProps> = ({
             styles.noFeedContainer,
           ]}
         >
+          <Divider style={[styles.divider, { borderColor: '#ddd' }]} />
           <View style={styles.feedAndTextView}>
             <img
               src={
@@ -167,10 +168,9 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   divider: {
-    borderColor: Colors.onyx,
     borderWidth: 1,
-    marginVertical: '1%',
     marginTop: '1%',
+    width: '102%',
   },
   noFeedText: {
     color: '#808285',
@@ -199,5 +199,10 @@ const styles = StyleSheet.create({
   noFeedContainer: {
     alignItems: 'center',
     height: '100%',
+  },
+  horizontalLine: {
+    height: 2,
+    backgroundColor: '#292933',
+    marginBottom: 20,
   },
 });
