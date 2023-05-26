@@ -398,7 +398,6 @@ const styles = StyleSheet.create({
     lineHeight: 19,
     ...fontConfig.default.segoeRegular,
     color: colors.manatee.color,
-    paddingVertical: hp(0.5),
   },
   codeFieldRoot: { marginTop: hp(2) },
   cell: {
