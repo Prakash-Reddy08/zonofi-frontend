@@ -125,7 +125,10 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
         <View
           style={[
             styles.container,
-            !success && { borderColor: colors.mediumCarmine.opacity50 },
+            !success && {
+              borderColor: colors.mediumCarmine.opacity50,
+              backgroundColor: colors.mediumCarmine.opacity5,
+            },
           ]}
         >
           <View style={[styles.row, { justifyContent: 'space-between' }]}>
@@ -231,7 +234,7 @@ const styles = StyleSheet.create({
     paddingVertical: hp(1),
     backgroundColor: colors.antiFlashWhite.color,
     borderColor: colors.gainsBoro.color,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderStyle: 'dashed',
     borderRadius: 4,
     paddingHorizontal: wp(2),

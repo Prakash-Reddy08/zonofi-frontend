@@ -16,7 +16,7 @@ export const onlyDigits: ValidationRule = (
 
 export const valueRequired: ValidationRule = (
   value: string,
-  error = InputErrorType.VALUE_REQUIRED
+  error = ''
 ): ValidationResult => {
   if (value) return { success: true };
   return { success: false, error };
