@@ -92,19 +92,27 @@ table.flex-widths.flex-table-aligned thead > tr {
   color: red;
 }
 
-.rdrDayNumber span {
-  color: #fff;
+.rdrDayNumber .light span {
+  color: #000;
 }
-.rdrCalendarWrapper {
+
+.rdrDayNumber .dark span {
+  color: white
+}
+/* .rdrCalendarWrapper {
+  background-color: #fff;
+}
+.rdrCalendarWrapper2 {
   background-color: #21222b;
-}
+} */
 .custom-calendar {
   box-shadow: 0 1em 3em rgba(156, 136, 255, 0.2);
   margin-left: 20px;
 }
-.rdrMonthAndYearPickers {
-  color: #fff;
-}
+/* .rdrMonthAndYearPickers {
+  color: #000!important;
+} */
+
 .calenderModal {
   height: 1050px;
 }
