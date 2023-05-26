@@ -70,7 +70,11 @@ export const AddMobileForm: React.FC<AddMobileFormProps> = ({
         </View>
         <View style={[styles.center, { paddingVertical: hp(1) }]}>
           <Text style={styles.bold14}>{Strings.EMAIL}</Text>
-          <Text style={styles.regular24}>{email}</Text>
+          <Text style={styles.regular14}>{email}</Text>
+          <View style={styles.rowCenter}>
+            <img src={Z_SVGS.Verified} />
+            <Text style={styles.regular12}>{Strings.VERIFIED}</Text>
+          </View>
           <InputField
             label={Strings.MOBILE_NUMBER}
             prefix={Strings.MOBILE_PREFIX}
@@ -145,13 +149,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     ...fontConfig.default.segoeBold,
-    color: colors.eerieBlack.teritiary,
-  },
-  regular24: {
-    fontSize: 24,
-    lineHeight: 28,
-    ...fontConfig.default.segoeRegular,
-    color: colors.metallicSilver.primaryShade,
+    color: colors.gray.primary,
   },
   regular12: {
     fontSize: 12,

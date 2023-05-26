@@ -36,7 +36,7 @@ export const InviteLoadingScreen: React.FC = () => {
   }, [token, isAuthenticated]);
 
   useEffect(() => {
-    if (response.isSuccess && response.data) {
+    if (!response.isUninitialized && !response.isLoading) {
       // @ts-ignore
       navigation.navigate('login');
     }

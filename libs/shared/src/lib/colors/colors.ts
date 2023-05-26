@@ -227,7 +227,11 @@ export const colors = {
   budGreen: { color: '#7FBB5C' },
   persianRed: { color: '#C93532' },
   lightMossGreen: { color: '#B4DEA5', opacity50: '#B4DEA580' },
-  mediumCarmine: { color: '#BA4139', opacity50: '#BA413980' },
+  mediumCarmine: {
+    color: '#BA4139',
+    opacity50: '#BA413980',
+    opacity5: '#BA41390D',
+  },
   colorVarient: {
     varientA: '#57ab5a',
     varientB: '#c69027',

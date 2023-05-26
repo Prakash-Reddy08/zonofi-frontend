@@ -24,32 +24,33 @@ export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = ({
   workspaceId,
 }) => {
   const inviteDetails = useAppSelector(getCustomerInvite);
-  const companyName = inviteDetails?.seller.name;
+  const companyName = inviteDetails?.seller.shortName;
   const inviteId = inviteDetails?.inviteId ?? '';
   const [acceptInvite, acceptInviteResponse] =
     useAcceptPrincipalInviteMutation();
   const [fetchWorkspace, workspace] = useLazyGetWorkspaceQuery();
   const [submit, setSubmit] = useState(false);
   const onAccept = () => {
-    // acceptInvite({ inviteId: inviteId, workspaceId: workspaceId });
-    setSubmit(true);
+    if (inviteId) {
+      acceptInvite({ inviteId: inviteId, workspaceId: workspaceId });
+    } else {
+      setSubmit(true);
+    }
   };
 
   useEffect(() => {
-    // if (acceptInviteResponse.isSuccess && acceptInviteResponse.data) {
-    //   fetchWorkspace();
-    // }
-    if (submit) {
+    if (
+      (acceptInviteResponse.isSuccess && acceptInviteResponse.data) ||
+      submit
+    ) {
       fetchWorkspace();
     }
-  }, [submit]);
+  }, [submit, acceptInviteResponse]);
 
   useEffect(() => {
-    setTimeout(() => {
-      if (workspace.isSuccess && workspace.data) {
-        dispatch(authenticate());
-      }
-    }, 700);
+    if (workspace.isSuccess && workspace.data) {
+      dispatch(authenticate());
+    }
   }, [workspace]);
 
   return (
@@ -72,11 +73,6 @@ export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = ({
           </Text>
           <Text style={styles.bold16}>{companyName}</Text>
         </View>
-        <Text
-          style={[styles.regular14, { paddingVertical: hp(1), width: wp(10) }]}
-        >
-          {Strings.SEAMLESS_COMMERCE_JOURNEY}
-        </Text>
       </View>
       <Button
         variant="gradient"

@@ -160,12 +160,13 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     justifyContent: 'center',
+    marginHorizontal: wp(5),
   },
   left: { paddingRight: wp(1) },
   right: { paddingLeft: wp(1) },
   button: {
     paddingVertical: hp(2),
-    marginHorizontal: wp(12),
+    marginHorizontal: wp(20),
   },
   buttonText: {
     ...fontConfig.default.segoeBold,
