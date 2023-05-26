@@ -571,7 +571,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                                 )}
                               </>
                             }
-                            arrow={false}
+                            arrow={true}
                             event={'click'}
                             color={theme.tag}
                             border={{

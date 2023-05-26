@@ -528,6 +528,10 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       arrowStyle={{ color: theme.filter.header }}
       onOpen={() => setHighlight(true)}
       onClose={() => setHighlight(false)}
+      contentStyle={{
+        zIndex: 1500,
+        boxShadow: '0px 2px 4px #00000014',
+      }}
     >
       <View
         style={[styles.container, { backgroundColor: theme.filter.header }]}

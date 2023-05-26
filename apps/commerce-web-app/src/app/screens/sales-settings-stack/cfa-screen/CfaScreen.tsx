@@ -142,7 +142,7 @@ export const CfaScreen: React.FC = () => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{ flex: 1 }}
     >
-      <View style={{ zIndex: 99999, marginTop: hp(1) }}>
+      {/* <View style={{ zIndex: 99999, marginTop: hp(1) }}>
         <CustomHeader
           heading={'CFA'}
           includeFilter={response?.data?.totalRecords > 0}
@@ -164,19 +164,46 @@ export const CfaScreen: React.FC = () => {
           setSearchText={setSearchTerm}
           onOpenDrawer={onOpenDrawer}
         />
-      </View>
+      </View> */}
       <LinearGradientCard
         cardStyle={{
           flex: 1,
-          justifyContent: 'space-between',
+          // justifyContent: 'space-between',
           width: '99%',
-          height: '98%',
+          height: '97%',
           borderRadius: 10,
           marginHorizontal: 10,
           marginBottom: 10,
-          marginTop: 10,
+          marginTop: 20,
         }}
       >
+        <View
+          style={{
+            zIndex: 99999,
+          }}
+        >
+          <CustomHeader
+            heading={'CFA'}
+            includeFilter={response?.data?.totalRecords > 0}
+            includePagination={response?.data?.totalRecords > 0}
+            includeSearch={response?.data?.totalRecords > 0}
+            startRecord={response.data?.startRecord ?? 0}
+            endRecord={response?.data?.endRecord ?? 0}
+            totalRecords={response?.data?.totalRecords ?? 0}
+            setPageNo={setPageNo}
+            pageNo={pageNo}
+            lastPage={Math.ceil(response?.data?.totalRecords / pageDetails)}
+            listInputItemOptions={[
+              ListInputItemOptions.cfaStatus,
+              ListInputItemOptions.states,
+            ]}
+            onSelect={onSelectPage}
+            data={SearchResponse?.data?.cfas}
+            searchText={searchTerm}
+            setSearchText={setSearchTerm}
+            onOpenDrawer={onOpenDrawer}
+          />
+        </View>
         {/* <View style={{ alignItems: 'flex-end' }}>
           <Pagination
             startRecord={response.data?.startRecord}
@@ -192,7 +219,7 @@ export const CfaScreen: React.FC = () => {
             onOpenDrawer({id: '', cfaCode: ''});
           }}
         /> */}
-        <View style={{ height: '93%' }}>
+        <View style={{ height: '86%' }}>
           {response?.data?.totalRecords > 0 ? (
             <CfaList
               onOpenDrawer={onOpenDrawer}

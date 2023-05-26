@@ -218,7 +218,9 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             renderItem={({ item, index }) => getCard(item, index)}
             scrollEnabled={true}
             nestedScrollEnabled={true}
-            contentContainerStyle={{ maxHeight: hp(30) }}
+            contentContainerStyle={{
+              maxHeight: hp(30),
+            }}
           />
         </View>
       )}

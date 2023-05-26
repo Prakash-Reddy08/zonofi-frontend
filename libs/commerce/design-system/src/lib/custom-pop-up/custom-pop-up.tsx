@@ -43,9 +43,11 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
         contentStyle={{
           zIndex: 1500,
           boxShadow: '0px 2px 4px #00000014',
+          // border: '1px solid #000',
         }}
         arrowStyle={{
           color: color,
+          // border: '1px solid #000',
         }}
         arrow={arrow}
       >
