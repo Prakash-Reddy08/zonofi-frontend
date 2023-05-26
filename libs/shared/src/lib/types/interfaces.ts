@@ -233,6 +233,10 @@ export interface Theme {
     divider: string;
     tick: string;
   };
+  columnFilter: {
+    background: string;
+    text: string;
+  };
   principalSelection: {
     header: string;
     border: string;

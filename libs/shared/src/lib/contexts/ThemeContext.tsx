@@ -118,6 +118,10 @@ const appTheme: AppTheme = {
       divider: colors.manatee.color,
       tick: colors.jade.secondary,
     },
+    columnFilter: {
+      background: colors.onyx.color,
+      text: colors.white.color,
+    },
     principalSelection: {
       border: colors.charlestonGreen.tertiary,
       background: colors.eerieBlack.color,
@@ -295,6 +299,10 @@ const appTheme: AppTheme = {
       header: colors.white.color,
       divider: colors.chineseWhite.primary,
       tick: colors.apple.secondary,
+    },
+    columnFilter: {
+      background: colors.ghostWhite.color,
+      text: colors.gray.primary,
     },
     principalSelection: {
       border: colors.brightGray.secondary,

@@ -3,10 +3,13 @@ import { PartyAccountBook } from '@zonofi/seller-rtk-store';
 import {
   Button,
   colors,
+  ColumnFilter,
   fontConfig,
   ReactTable,
   Strings,
   ThemeContext,
+  useGenerateColumns,
+  
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext } from 'react';
@@ -281,11 +284,13 @@ export const LedgerList: React.FC<LedgerListProps> = ({
     },
   ];
 
-  const [h, setH] = React.useState(columns);
+  const [unfilteredColumns, setUnfilteredColumns] = React.useState(columns);
 
   const filteredColumns = React.useMemo(() => {
-    return h.filter((column) => column.isVisible !== false);
-  }, [h]);
+    return unfilteredColumns.filter((column) => column.isVisible !== false);
+  }, [unfilteredColumns]);
+  console.log(theme, 'theme current')
+  console.log( useGenerateColumns( ledgers))
 
   return (
     <View
@@ -294,20 +299,13 @@ export const LedgerList: React.FC<LedgerListProps> = ({
         borderBottomLeftRadius: 10,
         borderBottomRightRadius: 10,
         flex: 1,
+        display: 'flex',
+        flexDirection: 'row'
       }}
     >
-      <Button
-        text="PRESS"
-        variant="plain"
-        onPress={() => {
-          const old = columns;
-          old.find(
-            (val) => val.id === 'date' && ((val.isVisible = false), true)
-          );
+     
 
-          setH(old);
-        }}
-      />
+     
       <ReactTable
         columns={filteredColumns}
         data={ledgers ?? []}
@@ -316,6 +314,10 @@ export const LedgerList: React.FC<LedgerListProps> = ({
         navigation={() => {}}
         padding={4}
       />
+       <ColumnFilter
+       columns={unfilteredColumns}
+       setColumns={setUnfilteredColumns}
+        />
     </View>
   );
 };

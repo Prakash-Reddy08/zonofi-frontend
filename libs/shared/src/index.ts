@@ -1,3 +1,5 @@
+export * from './lib/column-filter/column-filter';
+export * from './lib/use-generate-columns/use-generate-columns';
 export * from './lib/upload-option/upload-option';
 export * from './lib/input-field/input-field';
 export * from './lib/upload-option/upload-option';
