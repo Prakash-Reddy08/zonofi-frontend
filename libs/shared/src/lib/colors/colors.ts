@@ -68,6 +68,7 @@ export const colors = {
     opacity20: '#9295A533',
     opacity10: 'rgba(146, 149, 165, 0.1)',
     opacity50: '#9295A580',
+    primary: '#9399B0',
   },
   mediumSeaGreen: { color: '#34AA54' },
   lightGrey: { color: '#9295A5' },

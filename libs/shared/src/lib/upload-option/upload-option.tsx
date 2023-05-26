@@ -7,7 +7,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import Icon from 'react-native-easy-icon';
-import { Strings, getDocumentAsync } from '../helpers';
+import { Strings, getDocumentAsync, titleTruncate } from '../helpers';
 import { FileUploadOutput } from '../types';
 import { UploadToS3 } from '../helpers';
 import { ProgressBar } from 'react-native-paper';
@@ -139,10 +139,31 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                   name="file1"
                   size={16}
                   color={colors.eerieBlack.teritiary}
+                  style={{ paddingRight: 10 }}
                 />
-                <Text style={[styles.regularText, { paddingLeft: 10 }]}>
-                  {output && output.name}
-                </Text>
+                {output &&
+                  output.name &&
+                  (output.name.length < 25 ? (
+                    <Text style={styles.regularText}>{output.name}</Text>
+                  ) : (
+                    <CustomPopUp
+                      icon={
+                        <Text style={styles.regularText}>
+                          {titleTruncate(output.name, 25)}
+                        </Text>
+                      }
+                      arrow={true}
+                      color={colors.manatee.primary}
+                      event={'hover'}
+                      content={
+                        <Text style={styles.regularText}>{output.name}</Text>
+                      }
+                      padding={3}
+                      border={{
+                        borderRadius: 3,
+                      }}
+                    />
+                  ))}
               </View>
               <View style={styles.row}>
                 <Text style={styles.italicText}>
@@ -174,7 +195,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                   />
                 }
                 arrow={true}
-                color={'#9399B0'}
+                color={colors.manatee.primary}
                 event={'hover'}
                 content={
                   <span style={{ color: colors.white.color }}>Remove</span>
@@ -196,7 +217,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                   />
                 }
                 arrow={true}
-                color={'#9399B0'}
+                color={colors.manatee.primary}
                 event={'hover'}
                 content={
                   <span style={{ color: colors.white.color }}>Reupload</span>

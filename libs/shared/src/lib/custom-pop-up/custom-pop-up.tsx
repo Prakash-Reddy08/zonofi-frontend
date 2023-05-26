@@ -11,7 +11,7 @@ export interface CustomPopUpProps {
   width?: number;
   arrow?: boolean;
   color?: string;
-  padding?: string;
+  padding?: string | number;
   border: {
     borderWidth?: number;
     borderColor?: string;

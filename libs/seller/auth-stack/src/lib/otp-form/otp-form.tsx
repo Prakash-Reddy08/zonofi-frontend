@@ -195,7 +195,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     invite.buyer.email &&
     customerMobile &&
     isMobile &&
-    isOTPInputEmpty;
+    isOTPInputEmpty &&
+    !locked;
 
   return (
     <View style={styles.outerContainer}>
@@ -209,7 +210,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         <View style={styles.center}>
           <Text style={styles.regular14Light}>{Strings.WE_SENT_CODE_ON}</Text>
           <View style={styles.rowCenter}>
-            <Text style={styles.regular24}>
+            <Text style={[styles.regular24, { paddingVertical: 10 }]}>
               {isMobile
                 ? `${Strings.MOBILE_PREFIX} ${value.slice(0, 5)} ${value.slice(
                     5
@@ -276,7 +277,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         <View
           style={[
             styles.rowCenter,
-            { justifyContent: 'space-between', width: wp(25) },
+            { justifyContent: 'space-between', width: wp(22) },
           ]}
         >
           <View style={styles.rowCenter}>
@@ -410,7 +411,7 @@ const styles = StyleSheet.create({
     borderColor: colors.lavenderGray.color,
     fontSize: 28,
     lineHeight: 68,
-    ...fontConfig.default.segoeBold,
+    ...fontConfig.default.barlowSemiBold,
   },
   focusCell: {
     borderColor: colors.indigo.color,
