@@ -37,7 +37,7 @@ export const homeApi = Api.injectEndpoints({
     getLatestOrder: builder.query<OrderResponse, OrderRequest>({
       query(params: OrderRequest) {
         return {
-          url: `commerce/orders/view/latest`,
+          url: `commerce-v2/orders/view/latest`,
           method: 'GET',
           params: params,
         };

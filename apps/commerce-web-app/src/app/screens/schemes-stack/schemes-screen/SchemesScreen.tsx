@@ -284,7 +284,7 @@ export const SchemesScreen: React.FC = () => {
           }}
         >
           <CustomHeader
-            heading={'Scheme'}
+            heading={'Schemes'}
             includeFilter={hasPromotions}
             includePagination={hasPromotions}
             includeSearch={hasPromotions}

@@ -663,7 +663,7 @@ const styles = EStyleSheet.create({
     backgroundColor: '#2D2F39',
     justifyContent: 'space-between',
     alignItems: 'center',
-    height: '8vh',
+    height: '6vh',
     // borderRadius: 10,
     borderRadius: 4,
     marginHorizontal: 10,
