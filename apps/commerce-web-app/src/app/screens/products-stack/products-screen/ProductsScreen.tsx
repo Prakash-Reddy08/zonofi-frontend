@@ -413,6 +413,38 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             marginTop: editIcon ? 20 : 10,
           }}
         >
+          <View
+            style={{
+              zIndex: 99999,
+            }}
+          >
+            <CustomHeader
+              heading={'Products'}
+              includeFilter={submitResponse?.data?.total > 0}
+              includePagination={submitResponse?.data?.total > 0}
+              includeSearch={submitResponse?.data?.total > 0}
+              startRecord={submitResponse?.data?.startRecord ?? 0}
+              endRecord={submitResponse?.data?.endRecord ?? 0}
+              totalRecords={submitResponse?.data?.total ?? 0}
+              setPageNo={setPageNo}
+              pageNo={pageNo}
+              lastPage={Math.ceil(submitResponse?.data?.total / pageDetails)}
+              stringInputItemOptions={[StringInputItemOptions.skuCode]}
+              listInputItemOptions={[
+                // ListInputItemOptions.products,
+                ListInputItemOptions.activeStatus,
+                ListInputItemOptions.divisions,
+                ListInputItemOptions.collections,
+              ]}
+              onSelect={onSelectPage}
+              data={productSearchResponse?.data?.products}
+              searchText={searchTerm}
+              setSearchText={setSearchTerm}
+              setSelectedId={setSelectedId}
+              sales={editIcon}
+              setIsOpen={setIsOpen}
+            />
+          </View>
           {submitResponse?.isLoading ? (
             <View style={{ height: '100vh' }}>
               <LoadingSpinner size={'large'} />
@@ -449,40 +481,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                 />
               </View>
             )} */}
-              <View
-                style={{
-                  zIndex: 99999,
-                }}
-              >
-                <CustomHeader
-                  heading={'Products'}
-                  includeFilter={submitResponse?.data?.total > 0}
-                  includePagination={submitResponse?.data?.total > 0}
-                  includeSearch={submitResponse?.data?.total > 0}
-                  startRecord={submitResponse?.data?.startRecord ?? 0}
-                  endRecord={submitResponse?.data?.endRecord ?? 0}
-                  totalRecords={submitResponse?.data?.total ?? 0}
-                  setPageNo={setPageNo}
-                  pageNo={pageNo}
-                  lastPage={Math.ceil(
-                    submitResponse?.data?.total / pageDetails
-                  )}
-                  stringInputItemOptions={[StringInputItemOptions.skuCode]}
-                  listInputItemOptions={[
-                    // ListInputItemOptions.products,
-                    ListInputItemOptions.activeStatus,
-                    ListInputItemOptions.divisions,
-                    ListInputItemOptions.collections,
-                  ]}
-                  onSelect={onSelectPage}
-                  data={productSearchResponse?.data?.products}
-                  searchText={searchTerm}
-                  setSearchText={setSearchTerm}
-                  setSelectedId={setSelectedId}
-                  sales={editIcon}
-                  setIsOpen={setIsOpen}
-                />
-              </View>
+
               <View
                 style={{
                   height: selectedPrincipal?.type === 'S' ? '90%' : '85%',
