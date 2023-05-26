@@ -11,13 +11,11 @@ import { SVGS } from 'libs/seller/components/src/lib/Assets';
 import moment from 'moment';
 
 export interface SchemeDetailsProps {
-  schemDetails: GetScheme;
-  enableIcon: boolean;
+  schemeDetails: any;
 }
 
 export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
-  schemDetails,
-  enableIcon,
+  schemeDetails,
 }) => {
   const getSelectedDay = (date: any) => {
     const DATE = date?.split('T')[0];
@@ -35,11 +33,16 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
       heading: 'Scheme Details',
       value: (
         <View>
-          <SchemeDetailsItem heading={'Title'} value={schemDetails?.name} />
+          <SchemeDetailsItem heading={'Title'} value={schemeDetails?.name} />
           <View style={styles.offerbox}>
             <p style={styles.text}>
-              For every {schemDetails?.minimumQty} you will get{' '}
-              {schemDetails?.discountPercentage}% discount
+              {schemeDetails?.promotionType ===
+                'products_percentage_discount' ||
+              schemeDetails?.promotionType === 'product_discount'
+                ? `For every ${schemeDetails?.minimumQty} you will get
+              ${schemeDetails?.discountPercentage}% discount`
+                : `For every ${schemeDetails?.minimumQty} Pcs you will get
+              ${schemeDetails?.freeQty} Pcs free`}
             </p>
           </View>
           <View style={[styles.container2]}>
@@ -64,7 +67,9 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
                   },
                 ]}
               >
-                {schemDetails?.promotionType === 'buy_x_get_y_free' ? 'Free Product' : 'Discount'}
+                {schemeDetails?.promotionType === 'buy_x_get_y_free'
+                  ? 'Free Product'
+                  : 'Discount'}
               </Text>
               <Image
                 source={{ uri: SVGS?.FreeItemIcon }}
@@ -116,8 +121,8 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
                   },
                 ]}
               >
-                {`${getSelectedDay(schemDetails?.startsAt)} - ${getSelectedDay(
-                  schemDetails?.endsAt
+                {`${getSelectedDay(schemeDetails?.startsAt)} - ${getSelectedDay(
+                  schemeDetails?.endsAt
                 )}`}
               </Text>
             </View>
@@ -135,8 +140,8 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
               <SchemeDetailsItem
                 heading={'Min Qty'}
                 value={
-                  !_.isUndefined(schemDetails?.minimumQty)
-                    ? schemDetails?.minimumQty.toString()
+                  !_.isUndefined(schemeDetails?.minimumQty)
+                    ? schemeDetails?.minimumQty.toString()
                     : ''
                 }
               />
@@ -145,8 +150,8 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
               <SchemeDetailsItem
                 heading={'Max Qty'}
                 value={
-                  !_.isUndefined(schemDetails?.minimumQty)
-                    ? schemDetails?.maximumQty.toString()
+                  !_.isUndefined(schemeDetails?.minimumQty)
+                    ? schemeDetails?.maximumQty.toString()
                     : ''
                 }
               />
@@ -154,7 +159,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
             <View style={styles.container3}>
               <SchemeDetailsItem
                 heading={'Free Qty'}
-                value={schemDetails?.freeQty?.toString() + ' PCS'}
+                value={schemeDetails?.freeQty?.toString() + ' PCS'}
                 textStyles={{ color: '#F08943', fontStyle: 'italic' }}
               />
             </View>
@@ -171,30 +176,41 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
             <View style={styles.width}>
               <SchemeDetailsItem
                 heading={'SKU Code'}
-                value={schemDetails?.sku}
+                value={schemeDetails?.sku}
               />
             </View>
             <View style={styles.width}>
               <SchemeDetailsItem
                 heading={'PTS'}
-                value={`₹ ${schemDetails?.pts.toString()}`}
+                value={
+                  schemeDetails?.pts.toString()
+                    ? `₹ ${schemeDetails?.pts.toString()}`
+                    : `-`
+                }
               />
             </View>
           </View>
           <View style={styles.row}>
             <View style={styles.width}>
-              <SchemeDetailsItem heading={'PTR'} value={`₹ ${schemDetails?.ptr}`} />
+              <SchemeDetailsItem
+                heading={'PTR'}
+                value={schemeDetails?.ptr ? `₹ ${schemeDetails?.ptr}` : '-'}
+              />
             </View>
             <View style={styles.width}>
               <SchemeDetailsItem
                 heading={'MRP'}
-                value={`₹ ${schemDetails?.mrp?.toString()}` ?? ''}
+                value={
+                  schemeDetails?.mrp
+                    ? `₹ ${schemeDetails?.mrp?.toString()}`
+                    : `-`
+                }
               />
             </View>
           </View>
           <View style={styles.row}>
             <View style={styles.width}>
-              <SchemeDetailsItem heading={'UPC'} value={schemDetails?.upc} />
+              <SchemeDetailsItem heading={'UPC'} value={schemeDetails?.upc} />
             </View>
           </View>
         </>
@@ -209,13 +225,13 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
             <View style={styles.width}>
               <SchemeDetailsItem
                 heading={'Base UoM'}
-                value={schemDetails?.baseUom ?? ''}
+                value={schemeDetails?.baseUom ?? ''}
               />
             </View>
             <View style={styles.width}>
               <SchemeDetailsItem
                 heading={'Pack Size'}
-                value={schemDetails?.packSize.toString()}
+                value={schemeDetails?.packSize.toString()}
               />
             </View>
           </View>
@@ -223,7 +239,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
             <View style={styles.width}>
               <SchemeDetailsItem
                 heading={'Box Qty'}
-                value={schemDetails?.boxQty?.toString()}
+                value={schemeDetails?.boxQty?.toString()}
               />
             </View>
           </View>
