@@ -317,7 +317,7 @@ export const SchemesScreen: React.FC = () => {
             <View
               style={{
                 height:
-                  pricipalWorkspaceDetails[0]?.type === 'S' ? '90%' : '94%',
+                  pricipalWorkspaceDetails[0]?.type === 'S' ? '90%' : '85%',
                 zIndex: 0,
               }}
             >

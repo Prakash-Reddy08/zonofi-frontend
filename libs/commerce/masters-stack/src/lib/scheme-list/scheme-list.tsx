@@ -416,7 +416,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     {
       id: 'Scheme Type',
       Header: () => {
-        return tableHeader('Scheme type');
+        return tableHeader('Scheme Type');
       },
       accessor: (data: Scheme) => {
         return (
@@ -641,7 +641,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       );
 
   return (
-    <View style={{ flex: 1, maxHeight: '72vh' }}>
+    <View style={{ flex: 1, maxHeight: '80vh' }}>
       <ReactTable
         columns={requiredColumns}
         data={schemes?.filter((x) => x?.promotionType !== null) ?? []}
