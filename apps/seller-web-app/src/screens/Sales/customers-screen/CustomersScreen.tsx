@@ -9,6 +9,7 @@ import { AppliedSmartFilterView, SmartFilter } from '@zonofi/seller-utilities';
 import {
   CustomerData,
   getAppliedFilters,
+  getPrincipalWorkspaceDetails,
   getWorkspaceId,
   InputItem,
   ListInputItemOptions,
@@ -16,7 +17,7 @@ import {
   useAppSelector,
   useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
-import { Pagination, ThemeContext } from '@zonofi/shared';
+import { Pagination, ThemeContext, LinearGradientCard } from '@zonofi/shared';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -40,6 +41,8 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const [searchText, setSearchText] = useState('');
   const [pageSize, setPageSize] = useState(20);
   const [highlight, setHighlight] = useState(false);
+  const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
+  const editIcon = pricipalWorkspaceDetails?.type === 'S';
 
   React.useEffect(() => {
     if (!search) {
@@ -171,7 +174,19 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{ paddingBottom: '0.5%', flex: 1 }}
     >
-      <View
+        <LinearGradientCard
+          cardStyle={{
+            width: '99%',
+            height: editIcon ? '96%' : '97%',
+            borderRadius: 4,
+            marginHorizontal: 10,
+            // marginTop: appliedFilters ? 0 : 10,
+            position: 'relative',
+            zIndex: 0,
+            marginTop: editIcon ? 20 : 10,
+          }}
+        >
+                <View
         style={{
           flexDirection: 'row',
           marginTop: hp(2),
@@ -257,31 +272,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
           />
         </View>
       </View>
-
-      <LinearGradient
-        colors={[
-          theme.table.linearGradient.primary,
-          theme.table.linearGradient.secondary,
-        ]}
-        start={{ y: 0.0, x: 0.0 }}
-        end={{ y: 1.0, x: 0.0 }}
-        style={{
-          flex: 1,
-          marginHorizontal: 10,
-          borderRadius: 10,
-        }}
-      >
-        {/* <View style={{ flexDirection: 'row', zIndex: 9999, height: '4%' }}> */}
-        {/* <CustomerFilters
-            onNextPage={onNextPage}
-            onPreviousPage={onPreviousPage}
-            startRecord={startRecord}
-            endRecord={endRecord}
-            totalRecords={totalCount}
-          /> */}
-
-        {/* </View> */}
-        <AppliedSmartFilterView />
+      <AppliedSmartFilterView />
         {isLoading ? (
           <View style={{ flex: 1, height: '100vh' }}>
             <ActivityIndicator
@@ -314,7 +305,19 @@ const Customers: React.FC<CustomersScreenProps> = () => {
             )}
           </View>
         )}
-      </LinearGradient>
+        </LinearGradientCard>
+
+        {/* <View style={{ flexDirection: 'row', zIndex: 9999, height: '4%' }}> */}
+        {/* <CustomerFilters
+            onNextPage={onNextPage}
+            onPreviousPage={onPreviousPage}
+            startRecord={startRecord}
+            endRecord={endRecord}
+            totalRecords={totalCount}
+          /> */}
+
+        {/* </View> */}
+       
     </LinearGradient>
   );
 };
