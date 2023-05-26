@@ -307,6 +307,7 @@ export const SchemesScreen: React.FC = () => {
             setDateSelectionRange={setDateSelectionRange}
             isOpen={openCalender}
             setIsOpen={setOpenCalender}
+            pageDetails={pageDetails}
           />
           {isFilterSelected && <AppliedSmartFilterView />}
           {response?.isLoading ? (

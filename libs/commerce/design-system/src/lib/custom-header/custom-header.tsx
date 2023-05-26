@@ -61,6 +61,7 @@ export interface CustomHeaderProps {
   setIsSearched?: (value: boolean) => void;
   setIsOpen?: (state: boolean) => void;
   isOpen?: boolean;
+  pageDetails: number;
 }
 
 interface Dates {
@@ -97,6 +98,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   setIsSearched,
   setIsOpen,
   isOpen,
+  pageDetails,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -216,15 +218,17 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 )}
               </View>
             )}
-            <View
-              style={{
-                width: 2,
-                height: hp(2.8),
-                backgroundColor: theme.filter.divider,
-                marginLeft: 7,
-                marginRight: 14,
-              }}
-            ></View>
+            {totalRecords > 0 && (
+              <View
+                style={{
+                  width: 2,
+                  height: hp(2.8),
+                  backgroundColor: theme.filter.divider,
+                  marginLeft: 7,
+                  marginRight: 14,
+                }}
+              ></View>
+            )}
             {includePagination && (
               <View
               // style={styles.margin}
@@ -239,6 +243,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   enable={true}
                   onSelect={onSelect}
                   setPageSize={onSelect}
+                  pageDetails={pageDetails}
                 />
               </View>
             )}
@@ -280,15 +285,17 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 />
               </View>
             )}
-            <View
-              style={{
-                width: 2,
-                height: hp(2.8),
-                backgroundColor: theme.filter.divider,
-                marginLeft: 7,
-                marginRight: 14,
-              }}
-            ></View>
+            {totalRecords > 0 && (
+              <View
+                style={{
+                  width: 2,
+                  height: hp(2.8),
+                  backgroundColor: theme.filter.divider,
+                  marginLeft: 7,
+                  marginRight: 14,
+                }}
+              ></View>
+            )}
             {includePagination && (
               <View style={{ marginLeft: 18 }}>
                 <Pagination
@@ -301,6 +308,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   enable={true}
                   onSelect={onSelect}
                   setPageSize={onSelect}
+                  pageDetails={pageDetails}
                 />
               </View>
             )}

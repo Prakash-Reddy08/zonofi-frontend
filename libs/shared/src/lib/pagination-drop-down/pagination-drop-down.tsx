@@ -23,12 +23,14 @@ export interface PaginationDropDownProps {
   onSelect?: (value: string) => void;
   optionList: DropDownOptions[];
   initialValue?: DropDownOptions[];
+  totalRecords: number;
 }
 
 export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
   onSelect,
   optionList,
   initialValue,
+  totalRecords,
 }) => {
   const DropdownButton = useRef(undefined);
   const [focus, setFocus] = useState(false);
@@ -122,6 +124,10 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
             // borderColor: theme.filter.divider,
             // borderColor: '#DFE0E0',
             // borderWidth: 1,
+            backgroundColor: focus ? '#D0DFEC' : 'transparent',
+            borderColor: focus ? '#5281B040' : '',
+            borderWidth: focus ? 1 : 0,
+            borderRadius: focus ? 4 : 0,
           },
         ]}
         onPress={toggleDropdown}
@@ -145,19 +151,32 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
         <View
           style={{
             // width: '80%',
-            backgroundColor: 'transparent',
             paddingRight: 10,
+            backgroundColor: focus ? '#D0DFEC' : 'transparent',
+            // borderColor: focus ? '#5281B040' : '',
           }}
         >
-          <Text
-            style={{
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              color: theme.text.primary,
-              fontSize: 16,
-            }}
-          >
-            {!_.isUndefined(value[0]) ? value[0].mainText : ''}
-          </Text>
+          {totalRecords !== 0 ? (
+            <Text
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                color: theme.text.primary,
+                fontSize: 16,
+              }}
+            >
+              {!_.isUndefined(value[0]) ? value[0].mainText : ''}
+            </Text>
+          ) : (
+            <Text
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                color: theme.text.primary,
+                fontSize: 16,
+              }}
+            >
+              {'0 / page'}
+            </Text>
+          )}
         </View>
         {focus ? (
           <Icon

@@ -311,7 +311,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           return '6vw';
       }
     };
-    const paddingLeft = headerText === 'SKU Code' ? (editIcon ? 60 : 30) : 0;
+    const paddingLeft = headerText === 'SKU Code' ? (editIcon ? 30 : 30) : 0;
     const sortByList = ['Tax Category', 'PTS'];
     const selectAll = headerText === 'SKU Code';
     return (
@@ -404,7 +404,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               flexDirection: 'row',
               justifyContent: 'flex-start',
               width: '12vw',
-              paddingLeft: editIcon ? 60 : 30,
+              paddingLeft: editIcon ? 30 : 30,
             }}
           >
             {!editIcon && (

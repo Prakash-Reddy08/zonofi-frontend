@@ -1,4 +1,8 @@
-import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
+import {
+  LinearGradientCard,
+  LoadingSpinner,
+  ThemeContext,
+} from '@zonofi/shared';
 import React, { useState, useEffect, useContext } from 'react';
 import _ from 'lodash';
 import {
@@ -12,8 +16,11 @@ import {
   SVGS,
 } from '@zonofi/commerce-design-system';
 import {
+  dispatch,
   Division,
+  getPaginationKey,
   getPrincipalWorkspaceDetails,
+  updatePaginationKey,
   useAppSelector,
   useLazyGetDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -33,7 +40,8 @@ export const DivisionScreen: React.FC = () => {
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
   const [data, setData] = useState<Division[]>([]);
   const [pageNo, setPageNo] = useState(1);
-  const [pageDetails, setPageSize] = useState(20);
+  const pagination = useAppSelector(getPaginationKey);
+  const [pageDetails, setPageSize] = useState(pagination);
   const [searchTerm, setSearchTerm] = useState('');
 
   const currentTheme = useContext(ThemeContext);
@@ -51,9 +59,14 @@ export const DivisionScreen: React.FC = () => {
     }
   }, [response]);
   const onSelectPage = (pageSize: number) => {
+    dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
     setPageNo(1);
   };
+
+  useEffect(() => {
+    setPageNo(1);
+  }, [pageDetails]);
   // const onOpenDrawer = (id: string) => {
   //   setSelectedId(id);
   //   setOpen(true);
@@ -105,9 +118,9 @@ export const DivisionScreen: React.FC = () => {
         <View style={{ zIndex: 99999 }}>
           <CustomHeader
             heading={'Divisions'}
-            includeFilter={response?.data?.totalRecords > 0}
-            includePagination={response?.data?.totalRecords > 0}
-            includeSearch={response?.data?.totalRecords > 0}
+            includeFilter={true}
+            includePagination={true}
+            includeSearch={true}
             startRecord={response.data?.startRecord ?? 0}
             endRecord={response?.data?.endRecord ?? 0}
             totalRecords={response?.data?.totalRecords ?? 0}
@@ -119,19 +132,26 @@ export const DivisionScreen: React.FC = () => {
             data={searchResponse?.data?.divisions}
             searchText={searchTerm}
             setSearchText={setSearchTerm}
+            pageDetails={pageDetails}
           />
         </View>
-        <View style={{ height: '86%' }}>
-          {response?.data?.totalRecords > 0 ? (
-            <DivisionList data={data} />
-          ) : (
-            <EmptyView
-              image={SVGS.NoCFA}
-              header={'No Divisions Available.'}
-              subHeader={''}
-            />
-          )}
-        </View>
+        {response?.isLoading ? (
+          <View style={{ height: '100vh' }}>
+            <LoadingSpinner size={'large'} />
+          </View>
+        ) : (
+          <View style={{ height: '86%' }}>
+            {response?.data?.totalRecords > 0 ? (
+              <DivisionList data={data} />
+            ) : (
+              <EmptyView
+                image={SVGS.NoCFA}
+                header={'No Divisions Available.'}
+                subHeader={''}
+              />
+            )}
+          </View>
+        )}
         {/* <FloatingNav
           onPress={() => {
             onOpenDrawer('');

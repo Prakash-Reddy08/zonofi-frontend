@@ -29,6 +29,8 @@ import {
   updateCreateProduct,
   ListInputItemOptions,
   StringInputItemOptions,
+  getPaginationKey,
+  updatePaginationKey,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomHeader,
@@ -69,14 +71,17 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [toast, setToast] = useState(false);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [pageDetails, setPageSize] = useState(20);
+  const pagination = useAppSelector(getPaginationKey);
+  const [pageDetails, setPageSize] = useState(pagination);
   const [searchTerm, setSearchTerm] = useState('');
   const [skuCode, setSkuCode] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
 
   const onSelectPage = (pageSize: number) => {
+    dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
+    console.log(pageDetails, 'pageDetails');
   };
 
   const getData = (filter: {
@@ -244,7 +249,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
 
   useEffect(() => {
     setPageNo(1);
-  }, [searchKey, appliedFilters]);
+  }, [searchKey, appliedFilters, pageDetails]);
 
   useEffect(() => {
     if (submitResponse?.data && submitResponse?.data?.products) {
@@ -420,9 +425,9 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           >
             <CustomHeader
               heading={'Products'}
-              includeFilter={submitResponse?.data?.total > 0}
-              includePagination={submitResponse?.data?.total > 0}
-              includeSearch={submitResponse?.data?.total > 0}
+              includeFilter={true}
+              includePagination={true}
+              includeSearch={true}
               startRecord={submitResponse?.data?.startRecord ?? 0}
               endRecord={submitResponse?.data?.endRecord ?? 0}
               totalRecords={submitResponse?.data?.total ?? 0}
@@ -443,6 +448,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
               setSelectedId={setSelectedId}
               sales={editIcon}
               setIsOpen={setIsOpen}
+              pageDetails={pageDetails}
             />
           </View>
           {submitResponse?.isLoading ? (
