@@ -61,6 +61,8 @@ export interface CustomHeaderProps {
   setIsSearched?: (value: boolean) => void;
   setIsOpen?: (state: boolean) => void;
   isOpen?: boolean;
+  handleKeyEnter?: () => void;
+  handleSearch?: (value: boolean) => void;
 }
 
 interface Dates {
@@ -97,13 +99,19 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   setIsSearched,
   setIsOpen,
   isOpen,
+  handleKeyEnter,
+  handleSearch,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [search, setSearch] = useState(false);
   const [highlight, setHighlight] = useState(false);
   const getSearch = useAppSelector(getSearchActive);
-
+  
+  React.useEffect(() => {
+    handleSearch && handleSearch(search)
+  }, [search])
+  
   return (
     <View>
       <View
@@ -257,6 +265,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 onOpenDrawer={onOpenDrawer}
                 setIsSearched={setIsSearched}
                 setIsOpen={setIsOpen}
+                handleKeyEnter={handleKeyEnter ? handleKeyEnter : () => {}}
                 // left={left}
                 // right={right}
               />

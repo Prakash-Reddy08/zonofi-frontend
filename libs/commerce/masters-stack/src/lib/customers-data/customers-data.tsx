@@ -1,7 +1,12 @@
 import React, { useContext, useState } from 'react';
 import Popup from 'reactjs-popup';
 import { TouchableOpacity, View, Text, Modal } from 'react-native';
-import { ThemeContext, ReactTable, Avatar, titleTruncate } from '@zonofi/shared';
+import {
+  ThemeContext,
+  ReactTable,
+  Avatar,
+  titleTruncate,
+} from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -638,7 +643,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   textOverflow: 'ellipsis',
                 }}
               >
-                {titleTruncate(companyName  ?? '-', 18)}
+                {titleTruncate(companyName ?? '-', 18)}
               </span>
               {['P', 'N', 'A'].includes(data?.status) && (
                 <div
@@ -957,7 +962,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 fontSize: 14,
                 fontWeight: 500,
                 color: theme.text.primary,
-                minWidth: '8rem'
+                minWidth: '8rem',
               }}
             >
               {data?.dlNumber ?? '-'}
