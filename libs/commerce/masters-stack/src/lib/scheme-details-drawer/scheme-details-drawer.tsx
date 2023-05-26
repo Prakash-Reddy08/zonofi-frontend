@@ -34,14 +34,12 @@ export interface SchemeDetailsDrawerProps {
   open: boolean;
   schemeId: number;
   onClose: () => void;
-  enableIcon: boolean;
 }
 
 export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
   open,
   schemeId,
   onClose,
-  enableIcon,
 }) => {
   const [fetch, response] = useLazyGetSchemeQuery();
   const [fetchXSKUs, responseXSKUs] = useGetProductsBySKUIdsMutation();
@@ -121,9 +119,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
       ),
       tabView: (
         <View style={{ marginTop: '2%' }}>
-          {data && (
-            <SchemeDetails schemDetails={data} enableIcon={enableIcon} />
-          )}
+          {data && <SchemeDetails schemeDetails={data} />}
         </View>
       ),
     },
@@ -132,23 +128,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
         <DrawerTab
           focused={focus}
           text="CFAs"
-          icon={
-            focus ? (
-              <Icon
-                name="users"
-                type="font-awesome5"
-                color={colors.mediumAquamarine.color}
-                size={24}
-              />
-            ) : (
-              <Icon
-                name="users"
-                type="font-awesome5"
-                color={theme.text.primary}
-                size={24}
-              />
-            )
-          }
+          icon={focus ? <img src={SVGS.CFAGreen} /> : <img src={SVGS.CFA} />}
         />
       ),
       tabView: (
@@ -192,11 +172,15 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
           >
             <SchemeDrawerHeader
               closeDrawer={onClose}
-              schemeId={schemeId}
+              schemeName={response?.data?.name || ''}
               startsAt={response?.data?.startsAt}
               endsAt={response?.data?.endsAt}
             />
-            <TabNavigator TabList={tabs} />
+            <TabNavigator
+              TabList={
+                principalWorkspaceDetails.type === 'S' ? tabs : [tabs[0]]
+              }
+            />
           </View>
         )}
       </Drawer>

@@ -197,7 +197,7 @@ export const SchemesScreen: React.FC = () => {
         },
       });
     }
-  }, [tokenValue, pageNo, pageDetails, dateSelectionRange]);
+  }, [tokenValue, dateSelectionRange]);
 
   const addItemsToCart = () => {
     !postActiveOrderResponse.isLoading &&
@@ -401,7 +401,6 @@ export const SchemesScreen: React.FC = () => {
         open={open}
         onClose={onCloseDrawer}
         schemeId={selectedId}
-        enableIcon={true}
       />
     </LinearGradient>
   );
