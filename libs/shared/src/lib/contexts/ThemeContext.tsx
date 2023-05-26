@@ -146,6 +146,12 @@ const appTheme: AppTheme = {
       background: colors.quartz.color,
 
     },
+
+    communication: {   
+      background: colors.eerieBlack.color,
+      foreground: colors.gunMetal.color,
+      border: colors.charlestonGreen.tertiary,
+    },
     fontConfig: {
       bold: {
         fontFamily: 'FiraSans-Bold',
@@ -319,6 +325,11 @@ const appTheme: AppTheme = {
       foreground: colors.white.color,
       tag: colors.apple.opacity10,
       text: colors.apple.secondary,
+    },
+    communication: {
+      border: colors.brightGray.secondary,
+      background: colors.ghostWhite.color,
+      foreground: colors.white.color,
     },
     gradientButton: colors.darkBlueLinearGradient,
     button: {

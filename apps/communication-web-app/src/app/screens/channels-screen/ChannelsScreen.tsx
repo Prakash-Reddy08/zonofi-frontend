@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   AddChannel,
@@ -7,7 +7,7 @@ import {
 } from '@zonofi/seller-channels-stack';
 import { ThreadsContainer } from '@zonofi/seller-threads-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { COMMUNICATION_WEB_APP_ROUTES } from '@zonofi/shared';
+import { COMMUNICATION_WEB_APP_ROUTES, ThemeContext } from '@zonofi/shared';
 import {
   dispatch,
   getSelectedChannel,
@@ -29,6 +29,8 @@ export const ChannelsScreen = () => {
   const navigation = useNavigate();
   const [query, setQuery] = useState({ id: '', name: '' });
   const [queryParameters] = useSearchParams();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const channelID =
     queryParameters.get('channelId') || queryParameters.get('threadChannelID');
   const [fetchThreadsList, response] = useLazyGetThreadsQuery();
@@ -78,9 +80,10 @@ export const ChannelsScreen = () => {
   };
 
   const renderToggleHeader = () => {
+    console.log( theme, 'whats the theme 456')
     return (
-      <View style={styles.renderToggleView}>
-        <View style={styles.viewSwitcher}>
+      <View style={[styles.renderToggleView, { backgroundColor: theme.communication.background} ]}>
+        <View style={[styles.viewSwitcher, { backgroundColor: theme.communication.foreground   }]}>
           <TouchableOpacity
             onPress={() => {
               toggleSwitch(ScreenType.channel);
@@ -90,7 +93,7 @@ export const ChannelsScreen = () => {
               style={[
                 styles.channelText,
                 {
-                  color: toggleUi === ScreenType.channel ? '#e85b49' : 'white',
+                  color: theme.text.primary,
                 },
               ]}
             >
@@ -108,7 +111,7 @@ export const ChannelsScreen = () => {
             <Text
               style={[
                 {
-                  color: toggleUi === ScreenType.thread ? '#e85b49' : 'white',
+                  color: theme.text.primary,
                   textTransform: 'capitalize',
                 },
               ]}
@@ -128,7 +131,7 @@ export const ChannelsScreen = () => {
     <View style={styles.mainContainerView}>
       <View style={styles.subMainContainer}>
         <View style={styles.headerPrimaryView}>{renderToggleHeader()}</View>
-        {toggleUi === ScreenType.channel && (
+        {/* {toggleUi === ScreenType.channel && (
           <ChannelsContainer
             selectedChannelWorkspaceId={selectedChannelWorkspaceId}
             setForwardModal={setForwardModal}
@@ -159,7 +162,7 @@ export const ChannelsScreen = () => {
               );
             }}
           />
-        )}
+        )} */}
       </View>
       <Modal transparent visible={openChannelModal}>
         <View style={styles.blur} />
@@ -220,7 +223,7 @@ const styles = StyleSheet.create({
   renderToggleView: {
     position: 'relative',
     justifyContent: 'center',
-    backgroundColor: '#2D2F39',
+    // backgroundColor: '',
     height: '100%',
   },
   forwardChatView: {
@@ -241,6 +244,8 @@ const styles = StyleSheet.create({
   },
   mainContainerView: {
     height: '100vh',
+    marginHorizontal: 10,
+    marginTop: 10
   },
   subMainContainer: {
     backgroundColor: '#21222b',
@@ -255,8 +260,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     width: '100%',
     height: '100%',
-
-    backgroundColor: '#2D2F39',
+    borderRadius: 4,
+    backgroundColor: 'white',
     flexDirection: 'row',
     alignItems: 'center',
     marginLeft: 'auto',

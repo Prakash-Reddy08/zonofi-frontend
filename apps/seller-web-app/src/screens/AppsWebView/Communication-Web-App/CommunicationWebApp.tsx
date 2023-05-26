@@ -68,6 +68,7 @@ export const CommunicationWebAppScreen: React.FC = () => {
                 principalWorkspaceId={linkedWorkspace?.principalWorkspaceId}
               />
             ) : (
+             
               <CommunicationWebApp workspaceId={workspace.id} tokens={tokens} />
             )}
           </View>

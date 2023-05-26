@@ -244,6 +244,11 @@ export interface Theme {
     tag: string;
     text: string;
   };
+  communication: {
+    background: string;
+    foreground: string;
+    border: string;
+  };
   addToCart: {
     input: string;
     backGround: string;

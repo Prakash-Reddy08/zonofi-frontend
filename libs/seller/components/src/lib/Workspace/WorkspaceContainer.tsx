@@ -517,6 +517,7 @@ const WorkspaceContainer = (props) => {
             height: 30,
           }}
         >
+          {console.log(theme, 'current theme')}
           <Text
             style={[
               fonts.regular,

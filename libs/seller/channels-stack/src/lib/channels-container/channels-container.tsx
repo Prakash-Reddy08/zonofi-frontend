@@ -1,6 +1,6 @@
 import { AlertMessage, LoadingSpinner, colors } from '@zonofi/shared';
 import { ChatHeader, Conversation } from '@zonofi/seller-chats-stack';
-import { List, useTheme } from 'react-native-paper';
+import { List } from 'react-native-paper';
 import {
   Platform,
   ScrollView,
@@ -22,8 +22,9 @@ import {
   unreadMessegeCountMyChannels,
   useLazyGetCustomerGroupChannelsQuery,
 } from '@zonofi/seller-rtk-store';
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
+import { ThemeContext } from '@zonofi/shared';
 
 import ChannelHeader from '../channel-header/channel-header';
 import { ChannelList } from '../channel-list/channel-list';
@@ -66,8 +67,9 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
   selectedChannelWorkspaceId,
 }) => {
   const isWeb = Platform.OS === 'web';
-  const theme = useTheme();
-  const { fonts } = theme;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  // const { fonts } = theme;
   const [floatingIcon, setFloatingIcon] = useState(false);
   const workspaceData = useAppSelector(getWorkspace);
   const [expandedId, setExpandedId] = React.useState('my_channels');
@@ -206,15 +208,16 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
   };
 
   const getUnReadMessageCount = (channelType: ChannelType) => {
+    console.log(theme, 'current theme')
     return (
       channelHeaderCount(channelType) > 0 && (
         <View style={styles.unreadmsgCountView}>
           <Text
             style={[
-              theme.fonts.regular,
-              theme.fonts.thin,
+              // theme.fonts.regular,
+              // theme.fonts.thin,
               {
-                color: theme.colors.primary,
+                // color: theme.colors.primary,
                 alignItems: 'center',
                 justifyContent: 'center',
                 alignSelf: 'center',
@@ -293,11 +296,12 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
             height: 30,
           }}
         >
+          {console.log(theme, 'current theme ####')}
           <Text
             style={[
-              fonts.regular,
+              // fonts.regular,
               {
-                color: 'white',
+                color: theme.text.primary,
                 alignItems: 'center',
                 justifyContent: 'center',
               },
