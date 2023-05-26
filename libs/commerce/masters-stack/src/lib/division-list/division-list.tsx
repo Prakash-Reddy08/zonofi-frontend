@@ -215,7 +215,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
         isCustomer={false}
         navigation={() => {}}
         padding={5}
-        // rowBorder={true}
+        rowBorder={true}
       />
     </View>
   );

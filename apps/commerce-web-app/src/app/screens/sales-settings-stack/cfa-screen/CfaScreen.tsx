@@ -227,6 +227,7 @@ export const CfaScreen: React.FC = () => {
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
+              sortBy={sortBy}
             />
           ) : (
             <EmptyView

@@ -40,7 +40,7 @@ export const DivisionScreen: React.FC = () => {
   const { theme } = currentTheme;
   useEffect(() => {
     fetch({ workspaceId: workspaceId, pageSize: pageDetails, pageNo: pageNo });
-  }, [workspaceId]);
+  }, [workspaceId, pageDetails, pageNo]);
   useEffect(() => {
     search({ workspaceId: workspaceId, searchKey: searchTerm });
   }, [workspaceId, searchTerm]);

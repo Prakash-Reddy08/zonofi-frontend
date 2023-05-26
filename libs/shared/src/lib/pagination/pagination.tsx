@@ -149,6 +149,7 @@ export const Pagination: React.FC<PaginationProps> = ({
               <View
                 style={{
                   justifyContent: 'center',
+                  marginLeft: 15,
                 }}
               >
                 {/* <SelectDropDown
@@ -181,7 +182,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     // height: hp(4.2),
     // justifyContent: 'space-between',
-    width: wp(20),
+    // width: wp(20),
     borderRadius: 6,
     // paddingVertical: 2,
     // marginVertical: 10,

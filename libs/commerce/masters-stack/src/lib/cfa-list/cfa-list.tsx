@@ -8,6 +8,7 @@ import {
   ThemeContext,
   titleTruncate,
 } from '@zonofi/shared';
+import { sortBy } from 'lodash';
 import React, { useContext } from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -21,6 +22,7 @@ export interface CfaListProps {
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
+  sortBy: string;
 }
 
 export const CfaList: React.FC<CfaListProps> = ({
@@ -29,6 +31,7 @@ export const CfaList: React.FC<CfaListProps> = ({
   setSortBy,
   sortDirection,
   setSortDirection,
+  sortBy,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -61,13 +64,13 @@ export const CfaList: React.FC<CfaListProps> = ({
     };
     const paddingLeft = headerText === 'CFA Name' ? 30 : 0;
     const sortByList = [
-      'CFA Name',
+      // 'CFA Name',
       'CFA Code',
-      'City',
-      'State',
+      // 'City',
+      // 'State',
       'Pin Code',
-      'No. of Divisions',
-      'No. of Customers',
+      // 'No. of Divisions',
+      // 'No. of Customers',
     ];
 
     return (
@@ -101,10 +104,12 @@ export const CfaList: React.FC<CfaListProps> = ({
                   } else {
                     setSortBy('');
                   }
-                  if (sortDirection === 'ASC') {
+                  if (sortDirection === 'ASC' && sortBy !== '') {
                     setSortDirection('DESC');
                   } else {
-                    setSortDirection('ASC');
+                    if (sortBy !== '') {
+                      setSortDirection('ASC');
+                    }
                   }
                 }}
               />
@@ -137,7 +142,12 @@ export const CfaList: React.FC<CfaListProps> = ({
               })
             }
           >
-            <span style={{ marginRight: 10, marginTop: 12 }}>
+            <span
+              style={{
+                marginRight: 10,
+                alignSelf: 'center',
+              }}
+            >
               <Avatar title={data.supplierName} cfa={true} size={22} />
             </span>
             <p
@@ -455,6 +465,8 @@ export const CfaList: React.FC<CfaListProps> = ({
         isCustomer={false}
         navigation={() => {}}
         padding={5}
+        rowBorder={true}
+        margin={true}
       />
     </View>
   );

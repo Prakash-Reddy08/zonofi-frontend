@@ -85,7 +85,8 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
       style={[
         styles.list,
         {
-          backgroundColor: theme.linearGradient.primary,
+          // backgroundColor: theme.linearGradient.primary,
+          backgroundColor: 'white',
           top: dropdown.top,
           left: dropdown.left,
           width: dropdown.width,
@@ -104,8 +105,10 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
             selectedIds={selectedItem}
           />
         )}
+        contentContainerStyle={{ paddingHorizontal: 10 }}
         scrollEnabled={true}
         nestedScrollEnabled={true}
+        showsVerticalScrollIndicator={false}
       />
     </View>
   );
@@ -188,7 +191,7 @@ const styles = StyleSheet.create({
     // height: 28,
     // height: 20,
     borderRadius: 5,
-    width: wp(6.5),
+    // width: wp(6.5),
     // borderWidth: 1,
     alignItems: 'center',
     // justifyContent: 'space-between',
@@ -207,7 +210,7 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     shadowOffset: { height: 4, width: 0 },
     shadowOpacity: 0.5,
-    paddingHorizontal: wp(1),
+    // paddingHorizontal: wp(1),
   },
   overlay: {
     width: '100%',

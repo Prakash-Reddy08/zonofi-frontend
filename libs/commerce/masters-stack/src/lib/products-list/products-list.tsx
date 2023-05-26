@@ -197,12 +197,13 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       <View
         style={{
           paddingHorizontal: 5,
+          paddingVertical: 8,
         }}
       >
         <Text
           style={{
             color: theme.text.primary,
-            fontSize: 10,
+            fontSize: 12,
             fontFamily: theme.fontConfig.bold.fontFamily,
           }}
         >
@@ -211,7 +212,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         <Text
           style={{
             color: theme.text.primary,
-            fontSize: 10,
+            fontSize: 14,
             fontFamily: theme.fontConfig.regular.fontFamily,
           }}
         >
@@ -234,10 +235,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       <View>
         <Text
           style={{
-            paddingVertical: 15,
+            paddingVertical: 8,
             paddingHorizontal: 5,
             color: '#808285',
-            fontSize: 10,
+            fontSize: 12,
             fontFamily: theme.fontConfig.bold.fontFamily,
           }}
         >
@@ -248,7 +249,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             paddingVertical: 15,
             paddingHorizontal: 5,
             color: theme.text.primary,
-            fontSize: 12,
+            fontSize: 14,
             fontFamily: theme.fontConfig.bold.fontFamily,
           }}
         >
@@ -519,7 +520,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       fontSize: 16,
                       color: theme.text.primary,
                       fontFamily: theme.fontConfig.regular.fontFamily,
-                      marginTop: !_.isEmpty(finalOffers) ? -3 : 0,
+                      padding: 0,
+                      margin: 0,
+                      marginBottom: 3,
+                      // marginTop: !_.isEmpty(finalOffers) ? -3 : 0,
                     }}
                   >
                     {titleTruncate(data?.name ?? '-', 30)}
@@ -527,6 +531,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 }
                 arrow={true}
                 color={'#9399B0'}
+                arrowColor={'#9399B0'}
                 event={'hover'}
                 content={
                   <span
@@ -549,7 +554,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   flexDirection: 'row',
                   display: 'flex',
                   // alignItems: 'center',
-                  marginTop: -12,
+                  // marginTop: -12,
                 }}
               >
                 {data?.isSpecial && getTag('Special Product', SVGS.Special)}
@@ -574,11 +579,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                             arrow={true}
                             event={'click'}
                             color={theme.tag}
+                            arrowColor={'#00000029'}
                             border={{
                               borderRadius: 4,
-                              borderColor: '#C9CCD6',
-                              borderWidth: 1,
-                              borderStyle: 'solid',
+                              // borderColor: '#C9CCD6',
+                              // borderWidth: 1,
+                              // borderStyle: 'solid',
                             }}
                             padding={'15px'}
                             content={
@@ -588,7 +594,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                                     x?.type === collection ? (
                                       getContent(
                                         x?.type,
-                                        x?.name,
+                                        x?.name ?? '-',
                                         x?.promotionCode,
                                         x?.skusX[0],
                                         x?.pts,
