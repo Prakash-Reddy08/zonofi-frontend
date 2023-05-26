@@ -475,7 +475,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         let promotionType: any = [];
         let promotionData: any = [];
         let Ids: any = [];
-        let promotions = data?.promotions?.map((x: any) => {
+        data?.promotions?.map((x: any) => {
           if (x?.promotionType === 'buy_x_get_y_free') {
             promotionType.push('Free Product');
             promotionData.push({ type: 'Free Product', ...x });
@@ -498,6 +498,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         let finalOffers = [...promotionType, ...data?.collections];
         let additionalOffers: any = [];
         additionalOffers = finalOffers.slice(2);
+
         return (
           <div
             style={{
@@ -523,7 +524,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       padding: 0,
                       margin: 0,
                       marginBottom: 3,
-                      // marginTop: !_.isEmpty(finalOffers) ? -3 : 0,
                     }}
                   >
                     {titleTruncate(data?.name ?? '-', 30)}
@@ -553,75 +553,65 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 style={{
                   flexDirection: 'row',
                   display: 'flex',
-                  // alignItems: 'center',
-                  // marginTop: -12,
                 }}
               >
                 {data?.isSpecial && getTag('Special Product', SVGS.Special)}
 
-                {finalOffers?.map((collection: any, index: any) => {
-                  return (
-                    <div style={{ flexDirection: 'row', display: 'flex' }}>
-                      {index <= 1 ? (
-                        collection === 'Free Product' ||
-                        collection === 'Offer' ? (
-                          <CustomPopUp
-                            icon={
-                              <>
-                                {getTag(
-                                  collection,
-                                  collection === 'Free Product'
-                                    ? SVGS.Free
-                                    : SVGS.offer
-                                )}
-                              </>
-                            }
-                            arrow={true}
-                            event={'click'}
-                            color={theme.tag}
-                            arrowColor={'#00000029'}
-                            border={{
-                              borderRadius: 4,
-                              // borderColor: '#C9CCD6',
-                              // borderWidth: 1,
-                              // borderStyle: 'solid',
-                            }}
-                            padding={'15px'}
-                            content={
-                              <>
-                                {finalResult &&
-                                  finalResult.map((x: any) =>
-                                    x?.type === collection ? (
-                                      getContent(
-                                        x?.type,
-                                        x?.name ?? '-',
-                                        x?.promotionCode,
-                                        x?.skusX[0],
-                                        x?.pts,
-                                        x?.discountPercentage,
-                                        x?.minimumQty,
-                                        '-'
-                                      )
-                                    ) : (
-                                      <></>
-                                    )
+                {finalOffers &&
+                  finalOffers?.map((collection: any, index: any) => {
+                    return (
+                      <div style={{ flexDirection: 'row', display: 'flex' }}>
+                        {index <= 1 ? (
+                          collection === 'Free Product' ||
+                          collection === 'Offer' ? (
+                            <CustomPopUp
+                              icon={
+                                <>
+                                  {getTag(
+                                    finalResult[index]?.type,
+                                    finalResult[index]?.type === 'Free Product'
+                                      ? SVGS.Free
+                                      : SVGS.offer
                                   )}
-                              </>
-                            }
-                          />
+                                </>
+                              }
+                              arrow={true}
+                              event={'click'}
+                              color={theme.tag}
+                              arrowColor={'#00000029'}
+                              border={{
+                                borderRadius: 4,
+                              }}
+                              padding={'15px'}
+                              content={
+                                <>
+                                  {getContent(
+                                    finalResult[index]?.type ?? '-',
+                                    finalResult[index]?.name ?? '-',
+                                    finalResult[index]?.promotionCode ?? '-',
+                                    finalResult[index]?.skusX[0] ?? '-',
+                                    finalResult[index]?.pts ?? '-',
+                                    finalResult[index]?.discountPercentage ??
+                                      '-',
+                                    finalResult[index]?.minimumQty ?? '-',
+                                    '-'
+                                  )}
+                                </>
+                              }
+                            />
+                          ) : (
+                            <>
+                              {collection === 'New'
+                                ? getTag(collection, SVGS.New)
+                                : getTag(collection, SVGS.Folder)}
+                            </>
+                          )
                         ) : (
-                          <>
-                            {collection === 'New'
-                              ? getTag(collection, SVGS.New)
-                              : getTag(collection, SVGS.Folder)}
-                          </>
-                        )
-                      ) : (
-                        <></>
-                      )}
-                    </div>
-                  );
-                })}
+                          <></>
+                        )}
+                      </div>
+                    );
+                  })}
                 <CustomPopUp
                   icon={
                     <span
