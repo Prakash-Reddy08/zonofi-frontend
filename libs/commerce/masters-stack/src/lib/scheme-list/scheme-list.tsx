@@ -80,7 +80,7 @@ export const schemeStatus = (
       >
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           {!containerStyle && (
-            <View style={{ marginRight: 5 }}>
+            <View style={{ marginRight: 2, paddingLeft: 15 }}>
               {moment(startAt).isAfter(moment()) ? (
                 <Image
                   source={{ uri: SVGS.CommingSoon }}
@@ -190,6 +190,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           return '-0.5vw';
         case 'PTS':
           return '0.6vw';
+        case 'Min Qty':
+          return '0.33vw';
 
         default:
           return '0vw';
