@@ -7,12 +7,13 @@ import LinearGradient from 'react-native-linear-gradient';
 import 'react-date-range/dist/styles.css'; // main style file
 import 'react-date-range/dist/theme/default.css'; // theme css file
 import { DateRangePicker, RangeKeyDict } from 'react-date-range';
-import './style.css';
 import {
   colors,
   getCurrentFinancialYearDates,
   ThemeContext,
 } from '@zonofi/shared';
+
+import './style.css';
 
 /* eslint-disable-next-line */
 export interface CalendarProps {
@@ -69,7 +70,7 @@ export const Calendar: React.FC<CalendarProps> = ({
       }}
     >
       <div
-        className="dateRangeInput"
+        className={theme.enableEdit && "dateRangeInput"}
         style={{
           width: '20.5rem',
           backgroundColor: theme.calendar.background,
@@ -100,7 +101,7 @@ export const Calendar: React.FC<CalendarProps> = ({
             />
           </div>
           <div
-            className="dateRangeInputContent"
+            className={theme.enableEdit && "dateRangeInputContent"}
             style={{
               // color: colors.manatee.color,
               color: theme.text.primary,
@@ -120,6 +121,8 @@ export const Calendar: React.FC<CalendarProps> = ({
           size={24}
           color={colors.manatee.color}
         />
+                    {console.log(theme, '####')}
+
       </div>
       {openModal && (
         <>
