@@ -1,14 +1,11 @@
 import React, { useContext, useEffect, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { CustomerFilters, EmptyCustomerView } from '@zonofi/seller-components';
+import { EmptyCustomerView } from '@zonofi/seller-components';
 import { CustomersData } from '@zonofi/commerce-masters-stack';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
-import {
-  AppliedSmartFilterView,
-  SmartFilter,
-} from '@zonofi/seller-utilities';
+import { AppliedSmartFilterView, SmartFilter } from '@zonofi/seller-utilities';
 import {
   CustomerData,
   getAppliedFilters,
@@ -24,8 +21,8 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { CustomSearchBar } from '@zonofi/commerce-design-system';
-interface CustomersScreenProps { }
+import { CustomSearchBar, SVGS } from '@zonofi/commerce-design-system';
+interface CustomersScreenProps {}
 
 const Customers: React.FC<CustomersScreenProps> = () => {
   const currentTheme = useContext(ThemeContext);
@@ -42,13 +39,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const [search, setSearch] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [pageSize, setPageSize] = useState(20);
-  const onNextPage = () => {
-    setPageNo(pageNo + 1);
-  };
-
-  const onPreviousPage = () => {
-    setPageNo(pageNo - 1);
-  };
+  const [highlight, setHighlight] = useState(false);
 
   React.useEffect(() => {
     if (!search) {
@@ -243,6 +234,15 @@ const Customers: React.FC<CustomersScreenProps> = () => {
                 StringInputItemOptions.mobileNumber,
               ]}
               salesPage={true}
+              setHighlight={setHighlight}
+              highlight={highlight}
+              icon={
+                highlight ? (
+                  <img src={SVGS.FilterBlue} alt="" />
+                ) : (
+                  <img src={SVGS.Filters} alt="" />
+                )
+              }
             />
           </TouchableOpacity>
           <Pagination
@@ -305,11 +305,12 @@ const Customers: React.FC<CustomersScreenProps> = () => {
             }}
           >
             {customerList?.length > 0 ? (
-              <CustomersData customersList={customerList} buildData={buildData} />
+              <CustomersData
+                customersList={customerList}
+                buildData={buildData}
+              />
             ) : (
-              <>
-                {response?.isSuccess && <EmptyCustomerView />}
-              </>
+              <>{response?.isSuccess && <EmptyCustomerView />}</>
             )}
           </View>
         )}

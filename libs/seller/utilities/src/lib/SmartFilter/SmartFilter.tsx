@@ -524,8 +524,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       position={'bottom left'}
       closeOnDocumentClick
       arrowStyle={{ color: theme.filter.header }}
-      onOpen={() => setHighlight(true)}
-      onClose={() => setHighlight(false)}
+      onOpen={() => !_.isUndefined(setHighlight) && setHighlight(true)}
+      onClose={() => !_.isUndefined(setHighlight)  && setHighlight(false)}
     >
       <View
         style={[styles.container, { backgroundColor: theme.filter.header }]}
