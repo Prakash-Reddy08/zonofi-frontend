@@ -57,12 +57,8 @@ export const CfaScreen: React.FC = () => {
     // setPageNo(1);
   };
 
-  useEffect(() => {
-    setPageNo(1);
-  }, [appliedFilters, pageDetails]);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
-  const [isActive, setIsActive] = useState('');
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -127,6 +123,10 @@ export const CfaScreen: React.FC = () => {
   }, [workspaceId, pageDetails, pageNo, sortDirection, sortBy, appliedFilters]);
 
   useEffect(() => {
+    setPageNo(1);
+  }, [appliedFilters, pageDetails]);
+
+  useEffect(() => {
     search({ workspaceId: workspaceId, searchKey: searchTerm });
   }, [searchTerm, workspaceId]);
 
@@ -134,7 +134,7 @@ export const CfaScreen: React.FC = () => {
     if (response?.isSuccess) {
       setData(response.data?.cfas);
     }
-  }, [response, pageDetails, pageNo]);
+  }, [response]);
 
   const onOpenDrawer = (obj: UpdateProps) => {
     setOpen(true);
@@ -145,7 +145,6 @@ export const CfaScreen: React.FC = () => {
   const onCloseDrawer = () => {
     setOpen(false);
     setSelectedId('');
-    fetch({ workspaceId: workspaceId });
   };
 
   return (

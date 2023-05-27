@@ -40,8 +40,10 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
   console.log(data, 'product-cfa-list');
   useEffect(() => {
     if (value !== '') {
-      let result = data?.filter((x) =>
-        x?.customerName.toLowerCase().includes(value.toLowerCase())
+      let result = data?.filter(
+        (x) =>
+          x?.customerName.toLowerCase().includes(value.toLowerCase()) ||
+          x?.customerCode.toLowerCase().includes(value.toLowerCase())
       );
       setCfaDetails(result);
     } else {
@@ -288,7 +290,7 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
     },
   ];
   return (
-    <View style={{ flex: 1, maxHeight: '85%' }}>
+    <View style={{ flex: 1, maxHeight: '86%' }}>
       {isLoading ? (
         <LoadingSpinner size={'large'} />
       ) : (
@@ -338,7 +340,7 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
           </View>
           <ReactTable
             columns={columns}
-            data={data ?? []}
+            data={cfaDetails ?? []}
             isCustomer={false}
             rowBorder={false}
             navigation={() => {}}

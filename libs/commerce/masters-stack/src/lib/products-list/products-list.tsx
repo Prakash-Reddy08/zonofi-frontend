@@ -739,7 +739,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.taxCategory?.name}
+              {`${data?.taxCategory?.name?.split('_').slice(1)}%`}
             </p>
           </div>
         );
