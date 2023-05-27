@@ -564,7 +564,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
 
   const columns = [
     {
-      id: 'companyName',
+      id: 'customerName',
       Header: () => {
         return (
           <div
@@ -588,7 +588,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               paddingLeft: '25px',
               }}
             >
-              Company Name
+              Customer Name
             </span>
           </div>
         );
