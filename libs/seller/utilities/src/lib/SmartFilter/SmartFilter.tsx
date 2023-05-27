@@ -389,6 +389,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                   );
                 }}
                 style={styles.lightText}
+                placeholder={`Enter ${key} `}
               />
             </View>
           ),
@@ -606,7 +607,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     paddingHorizontal: 10,
     paddingVertical: 15,
-    width: 250,
+    width: 217,
   },
   semiBoldText: {
     fontSize: 10,

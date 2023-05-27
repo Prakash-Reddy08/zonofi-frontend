@@ -8,6 +8,7 @@ import {
   StringInputItem,
   updateAppliedFilters,
   updateListInputItem,
+  updateStringInputItems,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
@@ -23,6 +24,18 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
   const filterInputs = useAppSelector(getAppliedFilters);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const handleItemsCancellation = (key: string, value: string) => {
+    console.log("key", key, value, filterInputs.listInputItem[key])
+
+    dispatch(
+      updateStringInputItems({
+        value: '',
+        key: key,
+      })
+    );
+    dispatch(updateAppliedFilters());
+  }
   const handleItemCancellation = (key: string, id?: string) => {
     const newValue = filterInputs.listInputItem[key]?.map((item) => {
       return {
@@ -42,11 +55,125 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
     );
     dispatch(updateAppliedFilters());
   };
+  const RenderStringFilter = (key, value) => {
+    return (
+      <>
+        <Popup
+          trigger={
+            key && (
+              <View style={styles.filterContainer}>
+                <View
+                  style={[
+                    styles.circle,
+                    {
+                      backgroundColor: theme.filter.tick,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.regularText,
+                      { color: colors.white },
+                    ]}
+                  >
+                    {1}
+                  </Text>
+                </View>
+                <Text
+                  style={[
+                    styles.regularText,
+                    { color: colors.white },
+                  ]}
+                >
+                  {key}
+                </Text>
+                <div
+                  onMouseEnter={() => setHover(key)}
+                  onMouseLeave={() => setHover('')}
+                >
+                  <TouchableOpacity
+                    style={[
+                      styles.circle,
+                      {
+                        backgroundColor: colors.white,
+                      },
+                    ]}
+                  >
+                    <Icon
+                      type="entypo"
+                      name="cross"
+                      onPress={() => {
+                        handleItemsCancellation(key, value);
+                      }}
+                      size={15}
+                      color={hover === key ? colors.pictonBlue : colors.onyx}
+                    />
+                  </TouchableOpacity>
+                </div>
+              </View>
+            )
+          }
+          on={'click'}
+          position={'bottom center'}
+        >
+          {
+            !_.isEmpty(value) && (
+              <View
+                style={[
+                  styles.filterContainer,
+                  { backgroundColor: theme.header.primary },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.regularText,
+                    { color: theme.text.primary },
+                  ]}
+                >
+                  {value}
+                </Text>
+                <div
+                  onMouseEnter={() => setHover(value)}
+                  onMouseLeave={() => setHover('')}
+                >
+                  <TouchableOpacity
+                    style={[
+                      styles.circle,
+                      {
+                        backgroundColor: colors.manatee,
+                      },
+                    ]}
+                  >
+                    <Icon
+                      type="entypo"
+                      name="cross"
+                      onPress={() => {
+                        handleItemsCancellation(key, value);
+                      }}
+                      size={15}
+                      color={
+                        hover === value
+                          ? colors.white
+                          : colors.mayaBlue
+                      }
+                    />
+                  </TouchableOpacity>
+                </div>
+              </View>
+            )
+          }
+        </Popup>
+      </>
+    );
+  }
 
   const getPopFilter = (listInputItem: ListInputItem) => {
     return (
       <>
         {Object.keys(listInputItem).map((key) => {
+          if (key === 'SKU Code') {
+            return RenderStringFilter(key, listInputItem[key])
+          }
           try {
             return (
               listInputItem[key]?.filter((x) => x?.selected)?.length > 0 && (
@@ -76,7 +203,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                         <Text
                           style={[
                             styles.regularText,
-                            { color: theme.text.primary },
+                            { color: colors.white },
                           ]}
                         >
                           {key}
@@ -89,7 +216,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                             style={[
                               styles.circle,
                               {
-                                backgroundColor: '#9295A5',
+                                backgroundColor: colors.white,
                               },
                             ]}
                           >
@@ -99,10 +226,8 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                               onPress={() => {
                                 handleItemCancellation(key);
                               }}
-                              size={12}
-                              color={
-                                hover === key ? colors.pictonBlue : colors.onyx
-                              }
+                              size={15}
+                              color={hover === key ? colors.pictonBlue : colors.onyx}
                             />
                           </TouchableOpacity>
                         </div>
@@ -179,14 +304,27 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
     return selectedValues;
   };
 
+  const getSelectedStringInputFilters = () => {
+    const selectedValues = Object.keys(filterInputs.stringInputItem)
+      ?.map((y) => {
+        return filterInputs.stringInputItem[y].length > 0
+      })
+      ?.filter((x) => x !== false);
+    return selectedValues
+  }
+
   const canDisplayView = () => {
     let appliedListInputItems = [];
+    let appliedStringInputItems = [];
     Object.keys(filterInputs).forEach((input) => {
       if (filterInputs.listInputItem && isListInputItem(filterInputs[input])) {
         appliedListInputItems = getSelectedListItemFilters();
       }
+      if (filterInputs.listInputItem && isStringInputItem(filterInputs[input])) {
+        appliedStringInputItems = getSelectedStringInputFilters();
+      }
     });
-    return appliedListInputItems?.length > 0;
+    return appliedListInputItems?.length > 0 || appliedStringInputItems.length > 0;
   };
   const FilterOptions = (
     filterInputs:
@@ -200,18 +338,9 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
     }
     return null;
   };
-
   return canDisplayView() ? (
-    <View style={[styles.container]}>
-      <Text
-        style={[
-          styles.regularText,
-          {
-            color: theme.text.primary,
-            fontFamily: theme.fontConfig.bold.fontFamily,
-          },
-        ]}
-      >
+    <View style={[styles.container, { backgroundColor: theme?.secondary }]}>
+      <Text style={[styles.regularText, { color: colors.white }]}>
         Applied Filters
       </Text>
       {filterInputs &&
@@ -264,9 +393,9 @@ const styles = StyleSheet.create({
   },
   circle: {
     marginHorizontal: 5,
-    height: 16,
-    width: 16,
-    borderRadius: 8,
+    height: 20,
+    width: 20,
+    borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
   },
