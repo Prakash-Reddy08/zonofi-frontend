@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { TouchableOpacity, View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
@@ -9,6 +9,7 @@ import {
   useAppSelector,
   useSendTeamMemberInviteMutation,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 interface InviteTeamProps {
   onModalClose: () => void;
@@ -21,11 +22,13 @@ interface Data {
 }
 
 const AddTeamInviteContainer = (props: InviteTeamProps) => {
-  const theme = useTheme() as any;
+  const theme2 = useTheme() as any;
   const { onModalClose } = props;
   const [data, setData] = useState<Data[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const { fonts } = theme;
+  const { fonts } = theme2;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [errMsg, setErrMsg] = useState('');
   const [sendTeamInvite] = useSendTeamMemberInviteMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -94,8 +97,8 @@ const AddTeamInviteContainer = (props: InviteTeamProps) => {
   };
 
   return (
-    <View style={styles['wrapper']}>
-      <Text style={[fonts.regular, styles['header']]}> Add Team </Text>
+    <View style={[styles['wrapper'], {backgroundColor: theme.header.primary}]}>
+      <Text style={[fonts.regular, styles['header'],{color: theme.text.primary}]}> Add Team </Text>
       <TouchableOpacity style={styles['iconView']} onPress={onModalClose}>
         <Icon
           type="entypo"
@@ -112,11 +115,9 @@ const AddTeamInviteContainer = (props: InviteTeamProps) => {
 
 const styles = EStyleSheet.create({
   wrapper: {
-    backgroundColor: '#21222b',
     borderRadius: 22,
   },
   header: {
-    color: '#ffffff',
     fontSize: 30,
     textAlign: 'center',
     marginTop: 40,

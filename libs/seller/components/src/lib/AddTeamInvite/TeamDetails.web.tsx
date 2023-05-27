@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useContext } from 'react';
 import {
   View,
   Text,
@@ -13,6 +13,7 @@ import Icon from 'react-native-easy-icon';
 import { FloatingTextInput } from '../FloatingTextInput';
 import SelectDropDown from '../Settings/selectDropDown';
 import { AnalyticsService, isWeb } from '@zonofi/seller-utilities';
+import { ThemeContext } from '@zonofi/shared';
 
 const MOBILE_DIGITS = 10;
 interface TeamListProps {
@@ -26,12 +27,15 @@ const TeamDetails = (props: TeamListProps) => {
   const scrollViewRef = useRef() as any;
   const [inputCount, setInputCount] = useState(1);
   const [dropDownShown, setDropDownShown] = useState(false);
-  const theme = useTheme() as any;
+  const theme2 = useTheme() as any;
   const [userType, setUserType] = useState('');
   const [phone, setPhone] = useState('');
   const { data, setData, onSend, isLoading, errMsg } = props;
   const [errorMsg, setErrorMsg] = useState(errMsg);
   const userTypeOptions = ['CFA', 'Sales'];
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
 
   React.useEffect(() => {
     phone.length === 10 && setErrorMsg('');
@@ -132,7 +136,7 @@ const TeamDetails = (props: TeamListProps) => {
         <Icon
           type="material-community"
           name="account-group-outline"
-          color={'white'}
+          color={theme?.text.primary}
           size={97}
         />
         <Text
@@ -142,7 +146,7 @@ const TeamDetails = (props: TeamListProps) => {
             fontFamily: 'normal normal normal 16px/25px Fira Sans',
             textAlign: 'center',
             fontSize: 15,
-            color: '#DEE6E9',
+            color: theme?.text.primary,
           }}
         >
           Get started by entering the team you want to add
@@ -175,9 +179,9 @@ const TeamDetails = (props: TeamListProps) => {
         >
           <FloatingTextInput
             //@ts-ignore
-            containerStyle={[styles.inputContainerStyleN, theme.fonts.regular]}
+            containerStyle={[styles.inputContainerStyleN, theme2.fonts.regular]}
             placeholderTextstyle={[
-              theme.fonts.regular,
+              theme2.fonts.regular,
               styles.placeholderTextstyle,
             ]}
             deleteInputButtn={[styles.floatingTextInputDelete]}
@@ -185,8 +189,8 @@ const TeamDetails = (props: TeamListProps) => {
             titleInactiveColor="#9295a5"
             textInputStyles={[
               styles.textInputStyle,
-              theme.fonts.regular,
-              { color: theme.colors.white },
+              theme2.fonts.regular,
+              { color: theme2.colors.white },
             ]}
             title="Enter Full Name"
             value={data[0]?.name ?? ''}
@@ -198,18 +202,18 @@ const TeamDetails = (props: TeamListProps) => {
           />
           <FloatingTextInput
             //@ts-ignore
-            containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
+            containerStyle={[styles.inputContainerStyle, theme2.fonts.regular]}
             deleteInputButtn={[styles.floatingTextInputDelete]}
             placeholderTextstyle={[
-              theme.fonts.regular,
+              theme2.fonts.regular,
               styles.placeholderTextstyle,
             ]}
             titleActiveColor="#9295a5"
             titleInactiveColor="#9295a5"
             textInputStyles={[
               styles.textInputStyle,
-              theme.fonts.regular,
-              { color: theme.colors.white },
+              theme2.fonts.regular,
+              { color: theme2.colors.white },
               { paddingLeft: 3 },
             ]}
             title="Enter Mobile Number"
@@ -262,10 +266,10 @@ const TeamDetails = (props: TeamListProps) => {
               //@ts-ignore
               containerStyle={[
                 styles.inputContainerStyleN2,
-                theme.fonts.regular,
+                theme2.fonts.regular,
               ]}
               placeholderTextstyle={[
-                theme.fonts.regular,
+                theme2.fonts.regular,
                 styles.placeholderTextstyle,
               ]}
               deleteInputButtn={[styles.floatingTextInputDelete]}
@@ -273,8 +277,8 @@ const TeamDetails = (props: TeamListProps) => {
               titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
-                theme.fonts.regular,
-                { color: theme.colors.white },
+                theme2.fonts.regular,
+                { color: theme2.colors.white },
               ]}
               title="Enter Full Name"
               // isDeleteIconVisible={
@@ -289,10 +293,10 @@ const TeamDetails = (props: TeamListProps) => {
               //@ts-ignore
               containerStyle={[
                 styles.inputContainerStyle2,
-                theme.fonts.regular,
+                theme2.fonts.regular,
               ]}
               placeholderTextstyle={[
-                theme.fonts.regular,
+                theme2.fonts.regular,
                 styles.placeholderTextstyle,
               ]}
               deleteInputButtn={[styles.floatingTextInputDelete]}
@@ -300,8 +304,8 @@ const TeamDetails = (props: TeamListProps) => {
               titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
-                theme.fonts.regular,
-                { color: theme.colors.white },
+                theme2.fonts.regular,
+                { color: theme2.colors.white },
               ]}
               title="Enter Another Mobile Number"
               isMobileNumber
@@ -345,9 +349,9 @@ const TeamDetails = (props: TeamListProps) => {
           >
             <Text
               style={[
-                theme.fonts.semiBold,
-                theme.fontSize.p2,
-                { color: theme.colors.white, letterSpacing: 0 },
+                theme2.fonts.semiBold,
+                theme2.fontSize.p2,
+                { color: theme2.colors.white, letterSpacing: 0 },
               ]}
             >
               Send Invite
@@ -366,9 +370,9 @@ const TeamDetails = (props: TeamListProps) => {
           >
             <Text
               style={[
-                theme.fonts.semiBold,
-                theme.fontSize.p2,
-                { color: theme.colors.white, letterSpacing: 0 },
+                theme2.fonts.semiBold,
+                theme2.fontSize.p2,
+                { color: theme2.colors.white, letterSpacing: 0 },
               ]}
             >
               Send Invite
