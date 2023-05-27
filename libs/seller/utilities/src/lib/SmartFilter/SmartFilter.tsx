@@ -209,8 +209,14 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     id: 'buy_x_get_y_free',
                     value: 'Free Product',
                     selected: false,
+                    eitherOr: true,
                   },
-                  { id: 'product_discount', value: 'Offer', selected: false },
+                  {
+                    id: 'product_discount',
+                    value: 'Offer',
+                    selected: false,
+                    eitherOr: true,
+                  },
                 ],
               })
             );
@@ -329,11 +335,17 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     setSelectedValue={(id, value, isSelected) => {
                       const newValue = storeFilterInputs.listInputItem[key].map(
                         (item) => {
-                          return {
-                            ...item,
-                            selected:
-                              item.id === id ? isSelected : item.selected,
-                          };
+                          return item?.eitherOr
+                            ? {
+                                ...item,
+                                selected:
+                                  item.id === id ? !item.selected : false,
+                              }
+                            : {
+                                ...item,
+                                selected:
+                                  item.id === id ? isSelected : item.selected,
+                              };
                         }
                       );
                       dispatch(
@@ -389,7 +401,6 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                   );
                 }}
                 style={styles.lightText}
-                placeholder={`Enter ${key} `}
               />
             </View>
           ),
@@ -528,7 +539,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       closeOnDocumentClick
       arrowStyle={{ color: theme.filter.header }}
       onOpen={() => !_.isUndefined(setHighlight) && setHighlight(true)}
-      onClose={() => !_.isUndefined(setHighlight)  && setHighlight(false)}
+      onClose={() => !_.isUndefined(setHighlight) && setHighlight(false)}
       contentStyle={{
         zIndex: 1500,
         boxShadow: '0px 2px 4px #00000014',
