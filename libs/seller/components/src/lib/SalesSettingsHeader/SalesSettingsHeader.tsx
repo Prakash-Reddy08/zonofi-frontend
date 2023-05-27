@@ -17,6 +17,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import {
   updateSearchActive,
   updateSearchKey,
+  updatePaginationKey,
   dispatch,
 } from '@zonofi/seller-rtk-store';
 const SalesSettingsHeader = () => {
@@ -34,6 +35,7 @@ const SalesSettingsHeader = () => {
     navigation.navigate(screen, params);
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
+    dispatch(updatePaginationKey(20));
   };
 
   const tab = (title, selected, onPress, disabled = false) => {

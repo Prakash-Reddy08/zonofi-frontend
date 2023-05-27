@@ -77,6 +77,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [skuCode, setSkuCode] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
+  const [filterEmpty, setFilterEmpty] = useState(false);
 
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
@@ -316,6 +317,14 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   useEffect(() => {
     selectedIds.length > 0 ? setToast(true) : setToast(false);
   }, [selectedIds]);
+
+  useEffect(() => {
+    if (submitResponse?.data?.total !== 0) {
+      setFilterEmpty(false);
+    } else {
+      setFilterEmpty(true);
+    }
+  }, [submitResponse, appliedFilters]);
   return (
     <>
       <LinearGradient
@@ -454,6 +463,16 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           </View>
           {submitResponse?.isLoading ? (
             <View style={{ height: '100vh' }}>
+              <View
+                style={{
+                  borderWidth: 1,
+                  borderColor: theme.table.highlight,
+                  backgroundColor: theme.table.highlight,
+                  marginHorizontal: 10,
+                  // marginLeft: 10,
+                  // marginRight: 10,
+                }}
+              ></View>
               <LoadingSpinner size={'large'} />
             </View>
           ) : (
@@ -516,13 +535,25 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                     setSortDirection={setSortDirection}
                   />
                 ) : (
-                  <EmptyView
-                    image={SVGS.NoProducts}
-                    header={'No products available.'}
-                    subHeader={
-                      'Kindly contact your Principal or support team to enable product catalogue.'
-                    }
-                  />
+                  <>
+                    {filterEmpty ? (
+                      <EmptyView
+                        image={SVGS.NoProducts}
+                        header={'No products available.'}
+                        subHeader={
+                          'Kindly contact your Principal or support team to enable product catalogue.'
+                        }
+                      />
+                    ) : (
+                      <EmptyView
+                        image={SVGS.NoProducts}
+                        header={'No filtered products available.'}
+                        subHeader={
+                          'Kindly contact your Principal or support team to enable product catalogue.'
+                        }
+                      />
+                    )}
+                  </>
                 )}
               </View>
             </>

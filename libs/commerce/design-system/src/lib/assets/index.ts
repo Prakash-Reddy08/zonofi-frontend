@@ -67,6 +67,7 @@ import NoSchemeIcon from './svgs/NoSchemeIcon.svg';
 import Ascending from './svgs/Assending.svg';
 import Descending from './svgs/Decending.svg';
 import Search from './svgs/search.svg';
+import NoSearchResults from './svgs/NoSearchResults.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -135,6 +136,7 @@ export const SVGS = {
   Ascending: Ascending,
   Descending: Descending,
   Search: Search,
+  NoSearchResults: NoSearchResults,
 };
 
 export const PNGS = {

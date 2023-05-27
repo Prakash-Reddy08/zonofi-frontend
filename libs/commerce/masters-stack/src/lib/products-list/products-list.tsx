@@ -936,7 +936,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   return (
     <View
       style={{
-        height: '76vh',
+        height: '80vh',
       }}
     >
       <ReactTable
@@ -946,6 +946,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         isCustomer={false}
         navigation={() => {}}
         excludeColumnIds={['addToCart']}
+        rowBorder={true}
       />
     </View>
   );

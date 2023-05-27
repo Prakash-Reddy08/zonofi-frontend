@@ -319,7 +319,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           width: '35%',
           zIndex: 999999,
         }}
-        overlayOpacity={0.9}
+        overlayOpacity={0.2}
       >
         {submitResponse?.isLoading ? (
           <View style={{ height: '100vh' }}>
