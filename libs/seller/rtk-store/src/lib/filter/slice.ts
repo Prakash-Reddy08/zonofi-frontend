@@ -133,7 +133,7 @@ export const filtersSlice = createSlice({
         state.filters.listInputItem = Object.fromEntries(
           Object.entries(state.filters.listInputItem).map(([key, value]) => [
             key,
-            value.map((x: any) => {
+            value?.map((x: any) => {
               return { ...x, selected: false };
             }),
           ])

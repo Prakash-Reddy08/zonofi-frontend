@@ -2,26 +2,23 @@ import React, { useContext, useEffect, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { EmptyCustomerView } from '@zonofi/seller-components';
 import { CustomersData } from '@zonofi/commerce-masters-stack';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
-import Icon from 'react-native-easy-icon';
-import { AppliedSmartFilterView, SmartFilter } from '@zonofi/seller-utilities';
+import { AppliedSmartFilterView} from '@zonofi/seller-utilities';
+import {CustomHeader} from '@zonofi/commerce-design-system';
 import {
   CustomerData,
   getAppliedFilters,
+  getPrincipalWorkspaceDetails,
   getWorkspaceId,
   InputItem,
   ListInputItemOptions,
   StringInputItemOptions,
   useAppSelector,
   useLazyGetCustomerListQuery,
+  useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
-import { Pagination, ThemeContext } from '@zonofi/shared';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
-import { CustomSearchBar, SVGS } from '@zonofi/commerce-design-system';
+import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
 interface CustomersScreenProps {}
 
 const Customers: React.FC<CustomersScreenProps> = () => {
@@ -39,7 +36,14 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const [search, setSearch] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [pageSize, setPageSize] = useState(20);
-  const [highlight, setHighlight] = useState(false);
+  const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
+  const editIcon = pricipalWorkspaceDetails?.type === 'S';
+  const [fetchCustomerSearchList, customerSearchListRes] =
+    useLazyGetCustomerListSearchQuery();
+
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+  };
 
   React.useEffect(() => {
     if (!search) {
@@ -161,6 +165,21 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       setCustomerList(response.data?.customers ?? []);
     }
   };
+  
+
+  React.useEffect(() => {
+    setIsLoading(true);
+    const payloadObj = {
+      workspaceId: workspaceId,
+      includeCustomerGroupAssignments: 1,
+      includeWorkspaceMembers: 1,
+      searchKey: searchText,
+    };
+    fetchCustomerSearchList(payloadObj);
+    setIsLoading(false);
+  }, [searchText]);
+
+
 
   const handleKeyEnter = () => {
     buildData();
@@ -169,118 +188,48 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ paddingBottom: '0.5%', flex: 1 }}
+      style={{ flex: 1 ,zIndex: 0}}
     >
-      <View
-        style={{
-          flexDirection: 'row',
-          marginTop: hp(2),
-          marginBottom: hp(1),
-          alignItems: 'center',
+      <LinearGradientCard
+        cardStyle={{
+          width: '99%',
+          height: editIcon ? '96%' : '97%',
+          borderRadius: 4,
           marginHorizontal: 10,
-          justifyContent: 'space-between',
+          // marginTop: appliedFilters ? 0 : 10,
+          position: 'relative',
+          zIndex: 0,
+          marginTop: 20,
         }}
       >
-        {!search ? (
-          <Text
-            style={{
-              fontFamily: theme.fontConfig.bold.fontFamily,
-              fontSize: 24,
-              color: theme.text.primary,
-              marginLeft: 4,
-            }}
-          >
-            Customers
-          </Text>
-        ) : (
-          <CustomSearchBar
-            search={search}
-            setSearch={setSearch}
-            searchText={searchText}
-            setSearchText={setSearchText}
-            heading={''}
-            handleKeyEnter={handleKeyEnter}
-          />
-        )}
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          {!search && (
-            <TouchableOpacity
-              style={[
-                styles.icon,
-                {
-                  backgroundColor: theme.filter.header,
-                },
-              ]}
-              onPress={() => setSearch(true)}
-            >
-              <Icon
-                name={'search'}
-                type={'font-awesome'}
-                size={16}
-                color={theme.filter.text}
-              />
-            </TouchableOpacity>
-          )}
-          <TouchableOpacity style={{ marginRight: 10 }}>
-            <SmartFilter
-              listInputItemOptions={[
-                ListInputItemOptions.divisions,
-                ListInputItemOptions.groups,
-                ListInputItemOptions.customerStatus,
-                ListInputItemOptions.onboardingStatus,
-              ]}
-              stringInputItemOptions={[
-                StringInputItemOptions.customerCode,
-                StringInputItemOptions.mobileNumber,
-              ]}
-              salesPage={true}
-              setHighlight={setHighlight}
-              highlight={highlight}
-              icon={
-                highlight ? (
-                  <img src={SVGS.FilterBlue} alt="" />
-                ) : (
-                  <img src={SVGS.Filters} alt="" />
-                )
-              }
-            />
-          </TouchableOpacity>
-          <Pagination
+         <CustomHeader
+            heading={'Customers'}
+            includeFilter={true}
+            includePagination={true}
+            includeSearch={true}
             startRecord={startRecord}
             endRecord={endRecord}
             totalRecords={totalCount}
+            setPageNo={setPageNo}
             pageNo={pageNo}
             lastPage={Math.ceil(totalCount / pageSize)}
-            setPageNo={setPageNo}
-            enable={true}
-            setPageSize={setPageSize}
+            listInputItemOptions={[
+              ListInputItemOptions.divisions,
+              ListInputItemOptions.groups,
+              ListInputItemOptions.customerStatus,
+              ListInputItemOptions.onboardingStatus,
+            ]}
+            stringInputItemOptions={[
+              StringInputItemOptions.customerCode,
+              StringInputItemOptions.mobileNumber,
+            ]}
+            onSelect={onSelectPage}
+            searchText={searchText}
+            setSearchText={setSearchText}
+            handleKeyEnter={handleKeyEnter}
+            handleSearch={setSearch}
+            data={customerSearchListRes?.data?.customers ?? []}
           />
-        </View>
-      </View>
-
-      <LinearGradient
-        colors={[
-          theme.table.linearGradient.primary,
-          theme.table.linearGradient.secondary,
-        ]}
-        start={{ y: 0.0, x: 0.0 }}
-        end={{ y: 1.0, x: 0.0 }}
-        style={{
-          flex: 1,
-          marginHorizontal: 10,
-          borderRadius: 10,
-        }}
-      >
-        {/* <View style={{ flexDirection: 'row', zIndex: 9999, height: '4%' }}> */}
-        {/* <CustomerFilters
-            onNextPage={onNextPage}
-            onPreviousPage={onPreviousPage}
-            startRecord={startRecord}
-            endRecord={endRecord}
-            totalRecords={totalCount}
-          /> */}
-
-        {/* </View> */}
         <AppliedSmartFilterView />
         {isLoading ? (
           <View style={{ flex: 1, height: '100vh' }}>
@@ -302,6 +251,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
               width: '100%',
               maxHeight: '94%',
               minHeight: '95%',
+              zIndex: -1,
             }}
           >
             {customerList?.length > 0 ? (
@@ -314,25 +264,9 @@ const Customers: React.FC<CustomersScreenProps> = () => {
             )}
           </View>
         )}
-      </LinearGradient>
+      </LinearGradientCard>
     </LinearGradient>
   );
 };
-
-const styles = StyleSheet.create({
-  icon: {
-    paddingVertical: 13,
-    borderRadius: 6,
-    marginVertical: 10,
-    paddingHorizontal: 15,
-    marginRight: 10,
-    width: 44,
-    height: 38,
-  },
-  left: {
-    justifyContent: 'flex-start',
-    flexDirection: 'row',
-  },
-});
 
 export const CustomersScreen = Customers;

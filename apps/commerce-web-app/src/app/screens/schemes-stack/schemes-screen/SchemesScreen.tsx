@@ -319,7 +319,7 @@ export const SchemesScreen: React.FC = () => {
               style={{
                 height:
                   pricipalWorkspaceDetails[0]?.type === 'S' ? '90%' : '85%',
-                zIndex: 0,
+                zIndex: -1,
               }}
             >
               {hasPromotions ? (

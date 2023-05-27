@@ -12,6 +12,7 @@ import {
   CfaSearchCard,
   DivisionSearchCard,
   ProductSearchCard,
+  CustomerSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import {
   dispatch,
@@ -119,6 +120,16 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             state={item?.state?.name ?? '-'}
           />
         );
+      case 'Customers':
+        return (
+          <CustomerSearchCard 
+            companyName={item?.companyName ?? '-'}
+            customerCode={item?.distributorCode}
+            mobile={item?.phone ?? '-'}
+            status={item?.status ?? '-'}
+            cityName={item?.cityName ?? '-'}
+          />
+        )  
       default:
         return null;
     }

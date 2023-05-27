@@ -14,7 +14,7 @@ import { colors, ThemeContext } from '@zonofi/shared';
 /* eslint-disable-next-line */
 export interface SearchCardProps {
   left: JSX.Element;
-  right: JSX.Element;
+  right?: JSX.Element;
   enableDivider?: boolean;
 }
 
@@ -53,7 +53,7 @@ export const SearchCard: React.FC<SearchCardProps> = ({
           ]}
         >
           <View style={styles.left}>{left}</View>
-          <View style={styles.right}>{right}</View>
+          <View style={styles.right}>{right && right}</View>
         </View>
       </div>
       {enableDivider && (
