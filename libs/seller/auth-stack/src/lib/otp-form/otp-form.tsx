@@ -106,13 +106,17 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       const timeLeft = verifyUserResponse.data.timeLeft;
       const alertMessage = verifyUserResponse.data.alertMessage;
       const uom = verifyUserResponse.data.uom ?? 'minutes';
-      if (attemptsLeft === 0 && message && timeLeft) {
-        setError(message);
-        setOtp('');
-        setResendCodeEnabled(false);
-        setKey(key + 1);
-        setLocked(true);
-        setTimeLeft({ time: timeLeft, uom: uom });
+      if (message) {
+        setError(
+          `${message}\n${verifyUserResponse.data.loginAttemptsLeftmessage}`
+        );
+        if (attemptsLeft === 0 && timeLeft) {
+          setOtp('');
+          setResendCodeEnabled(false);
+          setKey(key + 1);
+          setLocked(true);
+          setTimeLeft({ time: timeLeft, uom: uom });
+        }
       } else if (alertMessage) {
         setError(alertMessage);
       } else {
@@ -146,19 +150,21 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     const handleOTPResponse = (response: any) => {
       if (response.isSuccess && response.data) {
         if (response.data.sendOtp) {
-          setError('');
+          setError(response.data.message);
         } else {
           const resendAttemptsLeft = response.data.resendAttemptsLeft;
           const message = response.data.message;
           const timeLeft = response.data.timeLeft;
           const uom = response.data.uom;
-          if (resendAttemptsLeft === 0 && message && timeLeft) {
+          if (message) {
             setError(message);
-            setOtp('');
-            setResendCodeEnabled(false);
-            setKey(key + 1);
-            setLocked(true);
-            setTimeLeft({ time: timeLeft, uom: uom });
+            if (resendAttemptsLeft === 0 && timeLeft) {
+              setOtp('');
+              setResendCodeEnabled(false);
+              setKey(key + 1);
+              setLocked(true);
+              setTimeLeft({ time: timeLeft, uom: uom });
+            }
           }
         }
       } else if (response.isError) {
