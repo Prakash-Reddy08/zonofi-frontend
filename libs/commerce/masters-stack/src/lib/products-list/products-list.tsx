@@ -290,21 +290,21 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         case 'Status':
           return '10vw';
         case 'Product Title':
-          return '20vw';
+          return editIcon ? '21vw' : '18vw';
         case 'PTS':
-          return '12vw';
+          return editIcon ? '8vw' : '3.5vw';
         case 'Tax Category':
           return '12vw';
         case 'Category':
           return '12vw';
         case 'MOQ':
-          return '12vw';
+          return editIcon ? '10vw' : '5vw';
         case 'Current Stock':
-          return '10vw';
+          return '7vw';
         case 'CFA Inventory':
-          return '10vw';
+          return '6vw';
         case 'Action':
-          return '10vw';
+          return '8vw';
         case '':
           return '3vw';
         default:
@@ -314,12 +314,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     const paddingLeft = headerText === 'SKU Code' ? (editIcon ? 30 : 30) : 0;
     const sortByList = ['Tax Category', 'PTS'];
     const selectAll = headerText === 'SKU Code';
+    const numberList = ['PTS', 'Current Stock', 'MOQ', 'Tax Category'];
+    let justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
     return (
       <div
         style={{
           display: 'flex',
           flexDirection: 'row',
-          justifyContent: 'flex-start',
+          justifyContent: justifyContent,
           width: renderWidth(),
           paddingLeft,
         }}
@@ -505,7 +507,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: '20vw',
+              width: editIcon ? '21vw' : '18vw',
               alignItems: 'center',
             }}
           >
@@ -674,8 +676,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '12vw',
+              justifyContent: 'flex-end',
+              width: editIcon ? '8vw' : '3.5vw',
             }}
           >
             <p
@@ -700,8 +702,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '10vw',
+              justifyContent: 'flex-end',
+              width: '7vw',
             }}
           >
             <p
@@ -726,7 +728,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-start',
+              justifyContent: 'flex-end',
               width: '12vw',
             }}
           >
@@ -753,7 +755,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: '10vw',
+              width: '6vw',
             }}
           >
             <p
@@ -804,8 +806,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '4vw',
+              justifyContent: 'flex-end',
+              width: editIcon ? '10vw' : '5vw',
             }}
           >
             <p
@@ -838,7 +840,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: '10vw',
+              width: '8vw',
             }}
           >
             <AddToCart selectedOrder={data} />
@@ -936,7 +938,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   return (
     <View
       style={{
-        height: '80vh',
+        height: '85vh',
       }}
     >
       <ReactTable

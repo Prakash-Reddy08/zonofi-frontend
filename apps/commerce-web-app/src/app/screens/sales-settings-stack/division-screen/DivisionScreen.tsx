@@ -189,7 +189,7 @@ export const DivisionScreen: React.FC = () => {
             <LoadingSpinner size={'large'} />
           </View>
         ) : (
-          <View style={{ height: '86%' }}>
+          <View style={{ height: '95%' }}>
             {response?.data?.totalRecords > 0 ? (
               <DivisionList data={data} />
             ) : (

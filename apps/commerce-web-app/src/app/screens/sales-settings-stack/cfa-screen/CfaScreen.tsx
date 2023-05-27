@@ -54,7 +54,7 @@ export const CfaScreen: React.FC = () => {
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
-    setPageNo(1);
+    // setPageNo(1);
   };
 
   useEffect(() => {
@@ -248,7 +248,7 @@ export const CfaScreen: React.FC = () => {
             <LoadingSpinner size={'large'} />
           </View>
         ) : (
-          <View style={{ height: '86%' }}>
+          <View style={{ height: '95%' }}>
             {response?.data?.totalRecords > 0 ? (
               <CfaList
                 onOpenDrawer={onOpenDrawer}

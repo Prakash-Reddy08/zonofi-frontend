@@ -49,27 +49,28 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
     }
   }, [value]);
   const backGrounds = [
-    // { background: '#DBD1F5', color: '#24118A' },
-    // { background: '#EFFBDA', color: '#7AA049' },
-    // { background: '#F6DDD4', color: '#A38E4E' },
-    // { background: '#DEF0FC', color: '#862E29' },
-    // { background: '#FDF6D6', color: '#5E9A75' },
-    // { background: '#F9E9D4', color: '#8D532F' },
-    // { background: '#F1D5D6', color: '#862E29' },
-    // // { background: '#EED3E9', color: '#24118A' },
+    { background: '#DBD1F5', color: '#24118A' },
+    { background: '#EFFBDA', color: '#7AA049' },
+    { background: '#F6DDD4', color: '#A38E4E' },
+    { background: '#DEF0FC', color: '#862E29' },
+    { background: '#FDF6D6', color: '#5E9A75' },
+    { background: '#F9E9D4', color: '#8D532F' },
+    { background: '#F1D5D6', color: '#862E29' },
+    { background: '#F1EFE6', color: '#A38E4E' },
+    { background: '#DFFBEF', color: '#5E9A75' },
 
     // // '#EED3E9',
-    colors.colorVarient.varientA,
-    colors.colorVarient.varientC,
-    colors.colorVarient.varientD,
-    colors.colorVarient.varientE,
-    colors.colorVarient.varientF,
-    colors.colorVarient.varientG,
-    colors.colorVarient.varientH,
-    colors.colorVarient.varientI,
-    colors.colorVarient.varientJ,
-    colors.colorVarient.varientK,
-    colors.colorVarient.varientB,
+    // colors.colorVarient.varientA,
+    // colors.colorVarient.varientC,
+    // colors.colorVarient.varientD,
+    // colors.colorVarient.varientE,
+    // colors.colorVarient.varientF,
+    // colors.colorVarient.varientG,
+    // colors.colorVarient.varientH,
+    // colors.colorVarient.varientI,
+    // colors.colorVarient.varientJ,
+    // colors.colorVarient.varientK,
+    // colors.colorVarient.varientB,
   ];
   const getTag = (mainText: string, truncate: number, styleType: number) => {
     const bgColor = backGrounds[hash(mainText, backGrounds.length)];
@@ -78,12 +79,14 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
     return (
       <View
         style={[
-          { backgroundColor: bgColor, borderColor: bgColor },
+          { backgroundColor: bgColor?.background },
           styles.tagContainer,
           { width },
         ]}
       >
-        <Text style={styles.tagText}>{titleTruncate(mainText, truncate)}</Text>
+        <Text style={[styles.tagText, { color: bgColor?.color }]}>
+          {titleTruncate(mainText, truncate)}
+        </Text>
       </View>
     );
   };
@@ -195,7 +198,7 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
               style={{
                 width: '8vw',
                 flexDirection: 'row',
-                alignItems: 'flex-start',
+                // alignItems: 'flex-start',
               }}
             >
               {data?.divisions && (
@@ -250,17 +253,22 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
                           <View
                             style={[
                               {
-                                borderColor: colors.manatee.color,
-                                borderStyle: 'solid',
-                                borderWidth: 1,
+                                // borderColor: colors.manatee.color,
+                                // borderStyle: 'solid',
+                                // borderWidth: 1,
                                 borderRadius: 4,
+                                backgroundColor: '#DCE2E9',
+                                padding: 2,
                               },
                             ]}
                           >
                             <Text
                               style={[
                                 styles.extraValue,
-                                { color: theme.text.primary },
+                                {
+                                  // color: theme.text.primary
+                                  color: '#5D5E60',
+                                },
                               ]}
                             >
                               {`+ ${data?.divisions.length - maxLimit}`}
@@ -344,7 +352,7 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
 
 const styles = StyleSheet.create({
   tagContainer: {
-    borderWidth: 0.5,
+    // borderWidth: 0.5,
     borderRadius: 3,
     paddingHorizontal: 4,
     paddingVertical: 2,
@@ -362,7 +370,7 @@ const styles = StyleSheet.create({
   tagText: {
     ...fontConfig.default.regular,
     fontSize: 12,
-    color: colors.white.color,
+    // color: colors.white.color,
     lineHeight: 25,
   },
   extraValue: {

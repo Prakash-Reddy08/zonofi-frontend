@@ -209,7 +209,7 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
             isCustomer={false}
             // rowBorder={false}
             navigation={() => {}}
-            padding={5}
+            padding={6}
           />
         </>
       )}
