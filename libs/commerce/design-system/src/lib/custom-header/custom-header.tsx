@@ -192,12 +192,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               </View>
             )}
             {includeCalendar && (
-              <View
-                style={[
-                  styles.icon,
-                  styles.margin,
-                ]}
-              >
+              <View style={[styles.icon, styles.margin]}>
                 <Icon
                   type={'antdesign'}
                   name={'calendar'}
@@ -267,10 +262,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               onOpenDrawer={onOpenDrawer}
               setIsSearched={setIsSearched}
               setIsOpen={setIsOpen}
-              handleKeyEnter={handleKeyEnter ? handleKeyEnter : () => { }}
-            // left={left}
-            // left={left}
-            // right={right}
+              handleKeyEnter={handleKeyEnter ? handleKeyEnter : () => {}}
+              // left={left}
+              // left={left}
+              // right={right}
             />
           </View>
           <View style={styles.right}>
@@ -342,7 +337,7 @@ const styles = StyleSheet.create({
     // paddingLeft: 18,
     // borderTopLeftRadius: 4,
     // borderTopRightRadius: 4,
-    height: '5vh',
+    height: 50,
     // flexDirection: 'row',
     // justifyContent: 'space-between',
     // alignItems: 'center',
