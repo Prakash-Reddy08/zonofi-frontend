@@ -103,7 +103,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           />
           <Text style={styles.regular12}>{Strings.FOUR_DIGIT_CODE_SENT}</Text>
         </View>
-        <View style={[styles.center, { width: wp(20) }]}>
+        {!_.isEmpty(error) && <View style={[styles.center, { width: wp(20) }]}>
           {locked ? (
             <OtpLockMessage
               error={error}
@@ -116,7 +116,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             <Text style={styles.error}>{error}</Text>
           )}
         </View>
-      </View>
+        }      </View>
       <Button
         disabled={!isValid && locked}
         variant={isValid && !locked ? 'gradient' : 'plain'}
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
   },
   container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },
-  center: { alignItems: 'center', paddingVertical: hp(2) },
+  center: { alignItems: 'center', paddingVertical: hp(1.5) },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
   digitBackgroundStyle: {
     backgroundColor: 'transparent',
