@@ -64,7 +64,7 @@ export interface CustomHeaderProps {
   isOpen?: boolean;
   handleKeyEnter?: () => void;
   handleSearch?: (value: boolean) => void;
-  pageDetails: number;
+  pageDetails?: number;
 }
 
 interface Dates {
@@ -162,56 +162,64 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     dispatch(updateSearchActive(true));
                   }}
                 /> */}
-                  <TouchableOpacity>
-                    <img
-                      src={SVGS.Search}
-                      onClick={() => {
-                        setSearch(!search);
-                        dispatch(updateSearchActive(true));
-                      }}
-                      alt="search"
-                    />
-                  </TouchableOpacity>
-                </View>
-              )}
-              {includeFilter && (
-                <View style={styles.margin}>
-                  <SmartFilter
-                    listInputItemOptions={listInputItemOptions}
-                    stringInputItemOptions={stringInputItemOptions}
-                    highlight={highlight}
-                    setHighlight={setHighlight}
-                    icon={
-                      highlight ? (
-                        <TouchableOpacity>
-                          <img src={SVGS.FilterBlue} alt="" />
-                        </TouchableOpacity>
-                      ) : (
-                        <TouchableOpacity>
-                          <img src={SVGS.Filters} alt="" />
-                        </TouchableOpacity>
-                      )
-                    }
+                <TouchableOpacity>
+                  <img
+                    src={SVGS.Search}
+                    onClick={() => {
+                      setSearch(!search);
+                      dispatch(updateSearchActive(true));
+                    }}
+                    alt="search"
                   />
-                </View>
-              )}
-              {includeCalendar && (
-                <View
-                  style={[
-                    styles.icon,
-                    styles.margin,
-                    {
-                      backgroundColor: theme.filter.header,
-                    },
-                  ]}
-                >
-                  <Icon
-                    type={'antdesign'}
-                    name={'calendar'}
-                    size={16}
-                    color={theme.filter.text}
-                    onPress={() => {
-                      setIsOpen && setIsOpen(true);
+                </TouchableOpacity>
+              </View>
+            )}
+            {includeFilter && (
+              <View style={styles.margin}>
+                <SmartFilter
+                  listInputItemOptions={listInputItemOptions}
+                  stringInputItemOptions={stringInputItemOptions}
+                  highlight={highlight}
+                  setHighlight={setHighlight}
+                  icon={
+                    highlight ? (
+                      <img src={SVGS.FilterBlue} alt="" />
+                    ) : (
+                      <img src={SVGS.Filters} alt="" />
+                    )
+                  }
+                />
+              </View>
+            )}
+            {includeCalendar && (
+              <View
+                style={[
+                  styles.icon,
+                  styles.margin,
+                  {
+                    backgroundColor: theme.filter.header,
+                  },
+                ]}
+              >
+                <Icon
+                  type={'antdesign'}
+                  name={'calendar'}
+                  size={16}
+                  color={theme.filter.text}
+                  onPress={() => {
+                    setIsOpen && setIsOpen(true);
+                  }}
+                />
+                {!_.isUndefined(isOpen) && isOpen && (
+                  <DateRangeCalendar
+                    closeDialog={() => {
+                      setIsOpen && setIsOpen(false);
+                    }}
+                    getRangeDates={(fromDate, toDate) => {
+                      const startDate = fromDate;
+                      const endDate = toDate;
+                      setDateSelectionRange &&
+                        setDateSelectionRange({ startDate, endDate });
                     }}
                   />
                 )}
@@ -227,64 +235,64 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   marginRight: 14,
                 }}
               ></View>
-              {includePagination && (
-                <View
-                // style={styles.margin}
-                >
-                  <Pagination
-                    startRecord={startRecord}
-                    endRecord={endRecord}
-                    totalRecords={totalRecords}
-                    pageNo={pageNo}
-                    lastPage={lastPage}
-                    setPageNo={setPageNo}
-                    enable={true}
-                    onSelect={onSelect}
-                    setPageSize={onSelect}
-                  />
-                </View>
-              )}
-            </View>
-          </>
-        ) : (
-          <>
-            <View style={styles.left}>
-              <CustomSearchBar
-                search={search}
-                setSearch={setSearch}
-                searchText={searchText}
-                data={data}
-                setSearchText={setSearchText}
-                heading={heading}
-                setSelectedId={setSelectedId}
-                onOpenDrawer={onOpenDrawer}
-                setIsSearched={setIsSearched}
-                setIsOpen={setIsOpen}
-                handleKeyEnter={handleKeyEnter ? handleKeyEnter : () => {}}
-                // left={left}
-                // right={right}
-              />
-            </View>
-            <View style={styles.right}>
-              {includeFilter && (
-                <View style={styles.margin}>
-                  <SmartFilter
-                    listInputItemOptions={listInputItemOptions}
-                    salesPage={sales}
-                    icon={
-                      highlight ? (
-                        <TouchableOpacity>
-                          <img src={SVGS.FilterBlue} alt="" />
-                        </TouchableOpacity>
-                      ) : (
-                        <TouchableOpacity>
-                          <img src={SVGS.Filters} alt="" />
-                        </TouchableOpacity>
-                      )
-                    }
-                  />
-                </View>
-              )}
+            )}
+            {includePagination && (
+              <View
+              // style={styles.margin}
+              >
+                <Pagination
+                  startRecord={startRecord}
+                  endRecord={endRecord}
+                  totalRecords={totalRecords}
+                  pageNo={pageNo}
+                  lastPage={lastPage}
+                  setPageNo={setPageNo}
+                  enable={true}
+                  onSelect={onSelect}
+                  setPageSize={onSelect}
+                  pageDetails={pageDetails}
+                />
+              </View>
+            )}
+          </View>
+        </>
+      ) : (
+        <>
+          <View style={styles.left}>
+            <CustomSearchBar
+              search={search}
+              setSearch={setSearch}
+              searchText={searchText}
+              data={data}
+              setSearchText={setSearchText}
+              heading={heading}
+              setSelectedId={setSelectedId}
+              onOpenDrawer={onOpenDrawer}
+              setIsSearched={setIsSearched}
+              setIsOpen={setIsOpen}
+              handleKeyEnter={handleKeyEnter ? handleKeyEnter : () => {}}
+              // left={left}
+              // left={left}
+              // right={right}
+            />
+          </View>
+          <View style={styles.right}>
+            {includeFilter && (
+              <View style={styles.margin}>
+                <SmartFilter
+                  listInputItemOptions={listInputItemOptions}
+                  salesPage={sales}
+                  icon={
+                    highlight ? (
+                      <img src={SVGS.FilterBlue} alt="" />
+                    ) : (
+                      <img src={SVGS.Filters} alt="" />
+                    )
+                  }
+                />
+              </View>
+            )}
+            {totalRecords > 0 && (
               <View
                 style={{
                   width: 2,
