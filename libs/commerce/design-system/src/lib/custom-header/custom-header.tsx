@@ -196,9 +196,6 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 style={[
                   styles.icon,
                   styles.margin,
-                  {
-                    backgroundColor: theme.filter.header,
-                  },
                 ]}
               >
                 <Icon
@@ -270,10 +267,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               onOpenDrawer={onOpenDrawer}
               setIsSearched={setIsSearched}
               setIsOpen={setIsOpen}
-              handleKeyEnter={handleKeyEnter ? handleKeyEnter : () => {}}
-              // left={left}
-              // left={left}
-              // right={right}
+              handleKeyEnter={handleKeyEnter ? handleKeyEnter : () => { }}
+            // left={left}
+            // left={left}
+            // right={right}
             />
           </View>
           <View style={styles.right}>
