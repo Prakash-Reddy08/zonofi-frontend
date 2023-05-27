@@ -1,6 +1,7 @@
 import React, { createContext, ReactNode } from 'react';
 import { colors } from '../colors/colors';
-import { AppTheme, Theme } from '../types';
+import { AppTheme, Environment, Theme } from '../types';
+import { getConfigValue } from '../helpers';
 
 const appTheme: AppTheme = {
   dark: {
@@ -400,8 +401,10 @@ interface ProviderProps {
 
 export const ThemeContextProvider = (props: ProviderProps): JSX.Element => {
   const { children } = props;
+  const env = getConfigValue('ENV');
 
-  const [currentTheme, setCurrentTheme] = React.useState<Theme>(appTheme.dark);
+
+  const [currentTheme, setCurrentTheme] = React.useState<Theme>(env === Environment.PHARMAQA ? appTheme.light : appTheme.dark);
 
   // Retrieve the data from localStorage on initial load
   React.useEffect(() => {
