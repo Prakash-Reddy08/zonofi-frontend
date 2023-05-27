@@ -221,12 +221,12 @@ const SalesHeader = ({ disable = false }) => {
               )}
               {disable ? (
                 <View style={[styles.tabView, { width: '50rem' }]}>
-                  {tab('Customers', customers, () => {}, disable)}
-                  {tab('Ledgers', ledger, () => {}, disable)}
-                  {tab('Orders', ordersApp, () => {}, disable)}
-                  {tab('Invoices', invoices, () => {}, disable)}
-                  {tab('Products', products, () => {}, disable)}
-                  {tab('Schemes', schemesApp, () => {}, disable)}
+                  {tab('Customers', customers, () => { }, disable)}
+                  {tab('Ledgers', ledger, () => { }, disable)}
+                  {tab('Orders', ordersApp, () => { }, disable)}
+                  {tab('Invoices', invoices, () => { }, disable)}
+                  {tab('Products', products, () => { }, disable)}
+                  {tab('Schemes', schemesApp, () => { }, disable)}
                 </View>
               ) : (
                 <View style={styles.tabView}>
@@ -383,7 +383,7 @@ const styles = EStyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 0,
     width: '100%',
-    height: '6vh',
+    height: '4vh',
   },
   tabView: {
     flexDirection: 'row',
