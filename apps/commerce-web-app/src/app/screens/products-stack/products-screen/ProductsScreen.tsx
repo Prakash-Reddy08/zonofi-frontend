@@ -566,10 +566,10 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                   width: wp(91),
                   height: hp(7),
                   borderRadius: 6,
-                  backgroundColor: 'white',
+                  backgroundColor: theme.feed.background,
                   marginHorizontal: wp(1),
                   justifyContent: 'space-between',
-                  paddingHorizontal: wp(1),
+                  paddingHorizontal: wp(0.5),
                   position: 'absolute',
                   bottom: 20,
                   flexDirection: 'row',
@@ -581,8 +581,8 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                     width: 0,
                     height: -2,
                   },
-                  shadowOpacity: 0.4,
-                  shadowRadius: 4,
+                  shadowOpacity: 0.2,
+                  shadowRadius: 2,
                   elevation: 2,
                 }}
               >
@@ -592,6 +592,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                     fontFamily: theme.fontConfig.bold.fontFamily,
                   }}
                 >{`${selectedIds.length} Products Selected`}</Text>
+                {/* <View style={styles.button}> */}
                 <Button
                   variant={'gradient'}
                   text={'Add to Cart'}
@@ -602,7 +603,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                     { fontFamily: theme.fontConfig.semiBold.fontFamily },
                   ]}
                   style={{
-                    paddingVertical: 15,
+                    paddingVertical: 10,
                     borderRadius: 10,
                     paddingHorizontal: 15,
                   }}

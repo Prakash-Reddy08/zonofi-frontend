@@ -5,17 +5,19 @@ import { View, StyleSheet, ScrollView, Text, Image } from 'react-native';
 import SchemeDetailsItem from '../scheme-details-item/scheme-details-item';
 import { Scheme, GetScheme } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import { ThemeContext } from '@zonofi/shared';
+import { Button, ThemeContext, colors } from '@zonofi/shared';
 import SchemeDetailsSection from '../scheme-details-section/scheme-details-section';
 import { SVGS } from 'libs/seller/components/src/lib/Assets';
 import moment from 'moment';
 
 export interface SchemeDetailsProps {
   schemeDetails: any;
+  isPrincipal: boolean;
 }
 
 export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
   schemeDetails,
+  isPrincipal,
 }) => {
   const getSelectedDay = (date: any) => {
     const DATE = date?.split('T')[0];
@@ -250,24 +252,40 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
   ];
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={{ height: '80vh' }}
-    >
-      {data.map((item) => (
-        <SchemeDetailsSection
-          heading={item.heading}
-          value={item.value}
-          divider={item.divider}
-        />
-      ))}
-    </ScrollView>
+    <>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={{ height: '80vh' }}
+      >
+        {data.map((item) => (
+          <SchemeDetailsSection
+            heading={item.heading}
+            value={item.value}
+            divider={item.divider}
+          />
+        ))}
+      </ScrollView>
+      {!isPrincipal && (
+        <View style={styles.button}>
+          <Button
+            variant={'gradient'}
+            text={'Add to Cart'}
+            onPress={() => {}}
+            gradientColors={Object.values(theme.gradientButton)}
+            textStyle={[
+              styles.buttonText,
+              { fontFamily: theme.fontConfig.semiBold.fontFamily },
+            ]}
+          />
+        </View>
+      )}
+    </>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    marginHorizontal: 25,
+    marginLeft: 25,
   },
   margin: { marginVertical: 25 },
   row: {
@@ -321,6 +339,15 @@ const styles = StyleSheet.create({
   text2: {
     color: '#853071',
     fontSize: 10,
+  },
+  buttonText: {
+    color: colors.white.color,
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  button: {
+    paddingHorizontal: '2%',
+    paddingVertical: '1%',
   },
 });
 
