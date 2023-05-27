@@ -13,6 +13,7 @@ import {
 import { PNGS, SVGS } from '../../Assets';
 import { useNavigation } from '@react-navigation/native';
 import StepIndicatorComponent from '../OrderStatusSteps/StepIndicatorComponent';
+import { Divider } from 'react-native-paper';
 
 const DistributorDashboard = ({}) => {
   const currentTheme = useContext(ThemeContext);
@@ -60,7 +61,11 @@ const DistributorDashboard = ({}) => {
     <View style={styles.container}>
       <View
         style={[
-          { backgroundColor: theme.dropDown.background },
+          {
+            backgroundColor: theme.dropDown.background,
+            borderTopLeftRadius: 8,
+            borderTopRightRadius: 8,
+          },
           ,
           styles.header,
         ]}
@@ -90,10 +95,20 @@ const DistributorDashboard = ({}) => {
           </Text>
         </View>
       </View>
+      <Divider
+        style={[
+          styles.divider,
+          { backgroundColor: theme.principalCard.background },
+        ]}
+      />
       <View style={styles.orderSteps}>
         <View
           style={[
-            { backgroundColor: theme.dropDown.background },
+            {
+              backgroundColor: theme.dropDown.background,
+              borderBottomLeftRadius: 8,
+              borderBottomRightRadius: 8,
+            },
             styles.StepIndicatorView,
           ]}
         >
@@ -111,6 +126,9 @@ const DistributorDashboard = ({}) => {
           styles.header,
           {
             backgroundColor: theme.dropDown.background,
+            borderRadius: 8,
+            marginTop: -5,
+            paddingTop: 0,
           },
         ]}
       >
@@ -135,7 +153,7 @@ const DistributorDashboard = ({}) => {
             renderItem={(item) => {
               return (
                 <TouchableOpacity onPress={() => onPress(item.item)}>
-                  <View>
+                  <View style={{ alignItems: 'center' }}>
                     <img
                       src={item.item.imageName}
                       style={{ height: 30, width: 30 }}
@@ -143,6 +161,7 @@ const DistributorDashboard = ({}) => {
                     <Text
                       style={{
                         fontSize: 14,
+                        paddingTop: 10,
                         fontFamily: theme.fontConfig.bold.fontFamily,
                         color: theme.text.primary,
                       }}
@@ -174,12 +193,11 @@ const styles = StyleSheet.create({
   },
   header: {
     display: 'flex',
-    marginTop: '2vh',
-    paddingTop: '1.5vh',
-    marginBottom: '0.25vh',
-    paddingBottom: '1.5vh',
-    borderRadius: 8,
-    paddingHorizontal: '1vw',
+    marginTop: '20px',
+    paddingTop: '15px',
+    // marginBottom: '0.25vh',
+    paddingBottom: '15px',
+    paddingHorizontal: '10px',
   },
   textView: {
     display: 'flex',
@@ -190,18 +208,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     width: '100%',
-    paddingVertical: '2vh',
+    paddingVertical: '20px',
   },
   orderSteps: {
     display: 'flex',
-    paddingBottom: '1.5vh',
+    paddingBottom: '15px',
     flexDirection: 'row',
-    marginTop: '0.5vh',
   },
   linkHeaderText: {
     fontWeight: 'bold',
     fontSize: 18,
-    paddingTop: '2vh',
+    paddingTop: '20px',
   },
   StepIndicatorView: {
     width: '100%',
@@ -209,11 +226,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingHorizontal: '1vw',
   },
-  PlaceOrderText: { fontSize: 12, paddingLeft: '1vw', paddingTop: '1vh' },
+  PlaceOrderText: { fontSize: 12, paddingLeft: '10px', paddingTop: '10px' },
   placeOrderHeader: {
     textAlignVertical: 'center',
     fontSize: 14,
-    paddingLeft: '1vw',
+    paddingLeft: '10px',
+  },
+  divider: {
+    width: '100%',
+    height: '1.5px',
   },
 });
 
