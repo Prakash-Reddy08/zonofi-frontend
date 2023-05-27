@@ -42,10 +42,7 @@ import {
 } from 'react-native-responsive-screen';
 import _, { min } from 'lodash';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
-const Filters = [
-  { name: 'Buy X Get Y Free', value: [SchemeTypes.BUYXGETY] },
-  { name: 'Product Discount', value: [SchemeTypes.PRODUCTDISCOUNT] },
-];
+import Icon from 'react-native-easy-icon';
 interface DateSelect {
   startDate: string | Date;
   endDate: string | Date;
@@ -117,7 +114,7 @@ export const SchemesScreen: React.FC = () => {
         pageSize: pageDetails,
         schemeCode: searchTerm,
         skuCode: skuCode,
-        sortDirection: sortDirection,
+        sortDirection: sortBy ? sortDirection : '',
         sortBy: sortBy,
         ...filter,
         startDate: moment(dateSelectionRange.startDate, 'DD/MM/YYYY').format(
@@ -179,25 +176,9 @@ export const SchemesScreen: React.FC = () => {
     sortBy,
     sortDirection,
     editIcon,
+    tokenValue,
+    dateSelectionRange,
   ]);
-
-  React.useEffect(() => {
-    if (tokenValue) {
-      fetch({
-        principalWorkspaceId: sellerWorkspaceId,
-        params: {
-          pageNo: pageNo,
-          pageSize: pageDetails,
-          startDate: moment(dateSelectionRange.startDate, 'DD/MM/YYYY').format(
-            'YYYY-MM-DD'
-          ),
-          endDate: moment(dateSelectionRange.endDate, 'DD/MM/YYYY').format(
-            'YYYY-MM-DD'
-          ),
-        },
-      });
-    }
-  }, [tokenValue, dateSelectionRange]);
 
   const addItemsToCart = () => {
     !postActiveOrderResponse.isLoading &&
@@ -227,10 +208,6 @@ export const SchemesScreen: React.FC = () => {
         },
       });
   };
-
-  useEffect(() => {
-    setPageNo(1);
-  }, [isSearched, appliedFilters]);
 
   useEffect(() => {
     setPageNo(1);
@@ -285,9 +262,9 @@ export const SchemesScreen: React.FC = () => {
         >
           <CustomHeader
             heading={'Schemes'}
-            includeFilter={hasPromotions}
-            includePagination={hasPromotions}
-            includeSearch={hasPromotions}
+            includeFilter={true}
+            includePagination={true}
+            includeSearch={true}
             startRecord={response?.data?.startRecord ?? 0}
             endRecord={response?.data?.endRecord ?? 0}
             totalRecords={response.data?.totalRecords}
@@ -297,12 +274,13 @@ export const SchemesScreen: React.FC = () => {
             listInputItemOptions={[
               ListInputItemOptions.schemeActiveStatus,
               ListInputItemOptions.schemeType,
+              ListInputItemOptions.divisions,
             ]}
             stringInputItemOptions={[StringInputItemOptions.skuCode]}
             onSelect={onSelectPage}
             searchText={searchTerm}
             setSearchText={setSearchTerm}
-            includeCalendar={hasPromotions}
+            includeCalendar={true}
             setIsSearched={setIsSearched}
             setDateSelectionRange={setDateSelectionRange}
             isOpen={openCalender}
@@ -310,7 +288,7 @@ export const SchemesScreen: React.FC = () => {
             pageDetails={pageDetails}
           />
           {isFilterSelected && <AppliedSmartFilterView />}
-          {response?.isLoading ? (
+          {response?.isFetching ? (
             <View style={{ height: '100vh' }}>
               <LoadingSpinner size={'large'} />
             </View>
@@ -352,7 +330,7 @@ export const SchemesScreen: React.FC = () => {
                 backgroundColor: theme.feed.background,
                 marginHorizontal: wp(1),
                 justifyContent: 'space-between',
-                paddingHorizontal: wp(2),
+                paddingHorizontal: wp(0.5),
                 position: 'absolute',
                 bottom: 20,
                 flexDirection: 'row',
@@ -364,8 +342,8 @@ export const SchemesScreen: React.FC = () => {
                   width: 0,
                   height: -2,
                 },
-                shadowOpacity: 0.4,
-                shadowRadius: 4,
+                shadowOpacity: 0.2,
+                shadowRadius: 2,
                 elevation: 2,
               }}
             >
@@ -388,10 +366,19 @@ export const SchemesScreen: React.FC = () => {
                   { fontFamily: theme.fontConfig.semiBold.fontFamily },
                 ]}
                 style={{
-                  paddingVertical: 18,
+                  paddingVertical: 10,
                   borderRadius: 10,
-                  paddingHorizontal: 13,
+                  paddingHorizontal: 15,
                 }}
+                Icon={
+                  <Icon
+                    type={'font-awesome'}
+                    name={'arrow-circle-right'}
+                    color={'white'}
+                    size={16}
+                    style={{ marginLeft: 8, marginTop: 3 }}
+                  />
+                }
               />
               {/* </View> */}
             </View>

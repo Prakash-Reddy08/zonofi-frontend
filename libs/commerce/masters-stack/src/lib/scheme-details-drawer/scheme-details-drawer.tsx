@@ -119,7 +119,12 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
       ),
       tabView: (
         <View style={{ marginTop: '2%' }}>
-          {data && <SchemeDetails schemeDetails={data} />}
+          {data && (
+            <SchemeDetails
+              schemeDetails={data}
+              isPrincipal={principalWorkspaceDetails.type === 'S'}
+            />
+          )}
         </View>
       ),
     },
@@ -176,11 +181,19 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
               startsAt={response?.data?.startsAt}
               endsAt={response?.data?.endsAt}
             />
-            <TabNavigator
-              TabList={
-                principalWorkspaceDetails.type === 'S' ? tabs : [tabs[0]]
-              }
-            />
+            {
+              <>
+                {principalWorkspaceDetails.type === 'S' ? (
+                  <TabNavigator TabList={tabs} />
+                ) : (
+                  <View style={{ marginTop: '2%' }}>
+                    {data && (
+                      <SchemeDetails schemeDetails={data} isPrincipal={false} />
+                    )}
+                  </View>
+                )}
+              </>
+            }
           </View>
         )}
       </Drawer>
