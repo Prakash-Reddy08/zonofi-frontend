@@ -259,7 +259,7 @@ export const CfaList: React.FC<CfaListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.fulfillmentLocationCode}
+              {data?.fulfillmentLocationCode ?? '-'}
             </p>
           </div>
         );
@@ -285,7 +285,7 @@ export const CfaList: React.FC<CfaListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.city}
+              {data?.city ?? '-'}
             </p>
           </div>
         );
@@ -311,7 +311,7 @@ export const CfaList: React.FC<CfaListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {titleTruncate(data?.state, 15)}
+              {titleTruncate(data?.state ?? '-', 15)}
             </p>
           </div>
         );
@@ -337,7 +337,7 @@ export const CfaList: React.FC<CfaListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.postalCode}
+              {data?.postalCode ?? '-'}
             </p>
           </div>
         );
@@ -363,7 +363,7 @@ export const CfaList: React.FC<CfaListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.numberOfDivisions}
+              {data?.numberOfDivisions ?? '-'}
             </p>
           </div>
         );
@@ -389,7 +389,7 @@ export const CfaList: React.FC<CfaListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.numberOfCustomers}
+              {data?.numberOfCustomers ?? '-'}
             </p>
           </div>
         );

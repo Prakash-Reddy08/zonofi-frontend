@@ -469,7 +469,8 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
         onClose={closeDrawer}
         direction="right"
         style={{
-          backgroundColor: theme.drawer.background,
+          // backgroundColor: theme.drawer.background,
+          backgroundColor: 'white',
           width: '35%',
           zIndex: 999999,
         }}

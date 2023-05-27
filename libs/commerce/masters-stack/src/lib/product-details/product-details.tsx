@@ -162,7 +162,10 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
               value={productDetails?.packSize.toString()}
             />
           </View>
-          <ProductDetailsItem heading={'Box Qty'} value={'-'} />
+          <ProductDetailsItem
+            heading={'Box Qty'}
+            value={productDetails?.packingInfo ?? '-'}
+          />
         </View>
       ),
       divider: true,
@@ -201,17 +204,19 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
     },
   ];
   return (
-    <ScrollView
-      style={styles.container}
-      // contentContainerStyle={{ height: '80vh' }}
-    >
-      {data.map((item) => (
-        <ProductDetailsSection
-          heading={item.heading}
-          value={item.value}
-          divider={item.divider}
-        />
-      ))}
+    <>
+      <ScrollView
+        style={styles.container}
+        // contentContainerStyle={{ height: '80vh' }}
+      >
+        {data.map((item) => (
+          <ProductDetailsSection
+            heading={item.heading}
+            value={item.value}
+            divider={item.divider}
+          />
+        ))}
+      </ScrollView>
       {!enableIcon && (
         <View style={styles.button}>
           <Button

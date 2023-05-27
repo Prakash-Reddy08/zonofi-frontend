@@ -1,4 +1,4 @@
-import { SVGS } from '@zonofi/commerce-design-system';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { Cfa, CustomerData } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -7,6 +7,7 @@ import {
   ReactTable,
   ThemeContext,
 } from '@zonofi/shared';
+import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -29,7 +30,6 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
   const { theme } = currentTheme;
   const [value, setValue] = useState('');
   const [cfaDetails, setCfaDetails] = useState(data);
-  console.log(data, 'product-cfa-list');
   useEffect(() => {
     if (value !== '') {
       let result = cfaDetails?.filter(
@@ -161,56 +161,76 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
         <LoadingSpinner size={'large'} />
       ) : (
         <>
-          <View
-            style={{
-              width: wp(33),
-              borderWidth: 1,
-              height: 35,
-              borderColor: '#5281B080',
-              flexDirection: 'row',
-              borderRadius: 6,
-              // paddingVertical: 8,
-              paddingHorizontal: 10,
-              marginVertical: 14,
-              // justifyContent: 'space-between',
-              alignItems: 'center',
-            }}
-          >
-            <Icon
-              type={'feather'}
-              name={'search'}
-              size={20}
-              style={{ marginRight: 10 }}
-              color={colors.gray.primary}
-            />
-            <TextInput
-              style={{ width: '90%' }}
-              theme={{
-                colors: {
-                  primary: colors.transparent.color,
-                  text: theme.text.primary,
-                  accent: colors.transparent.color,
-                  background: colors.transparent.color,
-                },
-                fonts: {
-                  regular: { fontFamily: theme.fontConfig.semiBold.fontFamily },
-                },
+          {!_.isEmpty(cfaDetails) ? (
+            <>
+              <View
+                style={{
+                  width: wp(33),
+                  borderWidth: 1,
+                  height: 35,
+                  borderColor: '#5281B080',
+                  flexDirection: 'row',
+                  borderRadius: 6,
+                  // paddingVertical: 8,
+                  paddingHorizontal: 10,
+                  marginVertical: 14,
+                  // justifyContent: 'space-between',
+                  alignItems: 'center',
+                }}
+              >
+                <Icon
+                  type={'feather'}
+                  name={'search'}
+                  size={20}
+                  style={{ marginRight: 10 }}
+                  color={colors.gray.primary}
+                />
+                <TextInput
+                  style={{ width: '90%' }}
+                  theme={{
+                    colors: {
+                      primary: colors.transparent.color,
+                      text: theme.text.primary,
+                      accent: colors.transparent.color,
+                      background: colors.transparent.color,
+                    },
+                    fonts: {
+                      regular: {
+                        fontFamily: theme.fontConfig.semiBold.fontFamily,
+                      },
+                    },
+                  }}
+                  underlineColor={colors.transparent.color}
+                  value={value}
+                  onChangeText={(txt) => {
+                    setValue(txt);
+                  }}
+                />
+              </View>
+              <ReactTable
+                columns={columns}
+                data={cfaDetails ?? []}
+                isCustomer={false}
+                // rowBorder={false}
+                navigation={() => {}}
+                padding={6}
+              />
+            </>
+          ) : (
+            <View
+              style={{
+                justifyContent: 'center',
+                alignItems: 'center',
+                marginTop: '50%',
               }}
-              underlineColor={colors.transparent.color}
-              value={value}
-              onChangeText={(txt) => {
-                setValue(txt);
-              }}
-            />
-          </View>
-          <ReactTable
-            columns={columns}
-            data={cfaDetails ?? []}
-            isCustomer={false}
-            // rowBorder={false}
-            navigation={() => {}}
-            padding={6}
-          />
+            >
+              <EmptyView
+                image={SVGS.NoCFA}
+                header={'No CFAs linked for the Product'}
+                subHeader={''}
+              />
+            </View>
+          )}
         </>
       )}
     </View>
