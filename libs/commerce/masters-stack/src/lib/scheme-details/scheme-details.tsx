@@ -6,6 +6,7 @@ import SchemeDetailsItem from '../scheme-details-item/scheme-details-item';
 import { Scheme, GetScheme } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { Button, ThemeContext, colors } from '@zonofi/shared';
+import { Button, ThemeContext, colors } from '@zonofi/shared';
 import SchemeDetailsSection from '../scheme-details-section/scheme-details-section';
 import { SVGS } from 'libs/seller/components/src/lib/Assets';
 import moment from 'moment';
@@ -295,7 +296,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginLeft: '20px',
+    marginLeft: 20,
   },
   margin: { marginVertical: 25 },
   row: {
