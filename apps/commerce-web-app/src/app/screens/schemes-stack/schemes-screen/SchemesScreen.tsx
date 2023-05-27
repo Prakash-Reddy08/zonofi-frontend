@@ -302,7 +302,7 @@ export const SchemesScreen: React.FC = () => {
             onSelect={onSelectPage}
             searchText={searchTerm}
             setSearchText={setSearchTerm}
-            includeCalendar={hasPromotions}
+            includeCalendar={!response?.isLoading}
             setIsSearched={setIsSearched}
             setDateSelectionRange={setDateSelectionRange}
             isOpen={openCalender}
