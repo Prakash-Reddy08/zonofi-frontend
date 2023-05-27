@@ -142,7 +142,6 @@ const DistributorDashboard = ({}) => {
             styles.linkHeaderText,
           ]}
         >
-          {' '}
           Quick Links
         </Text>
         <View style={styles.quickLinks}>
@@ -217,7 +216,6 @@ const styles = StyleSheet.create({
   },
   linkHeaderText: {
     fontWeight: 'bold',
-    fontSize: 18,
     paddingTop: '20px',
   },
   StepIndicatorView: {
