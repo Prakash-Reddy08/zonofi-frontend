@@ -199,7 +199,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   size={16}
                   color={theme.filter.text}
                   onPress={() => {
-                    setIsOpen && setIsOpen(true);
+                    setIsOpen && setIsOpen(!isOpen);
                   }}
                 />
                 {!_.isUndefined(isOpen) && isOpen && (

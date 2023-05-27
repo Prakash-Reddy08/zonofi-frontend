@@ -121,7 +121,6 @@ export const Calendar: React.FC<CalendarProps> = ({
           size={24}
           color={colors.manatee.color}
         />
-                    {console.log(theme, '####')}
 
       </div>
       {openModal && (

@@ -1,21 +1,12 @@
 import React, { useContext, useState } from 'react';
 import moment from 'moment';
-import {
-  Pressable,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import 'react-date-range/dist/styles.css'; // main style file
 import 'react-date-range/dist/theme/default.css'; // theme css file
 import { DateRangePicker } from 'react-date-range';
-import Icon from 'react-native-easy-icon';
 import './style.css';
-import {
-  colors,
-  ThemeContext,
-} from '@zonofi/shared';
+import { colors, ThemeContext } from '@zonofi/shared';
 
 export interface DateRangeCalenderProps {
   getRangeDates?: (fromDate: string | Date, toDate: string | Date) => void;
@@ -68,9 +59,17 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
           right: 0,
           bottom: 0,
           top: 0,
-          zIndex: 42000,
+          zIndex: 420,
+          boxShadow: '0px 2px 3px #0000000D',
           borderRadius: '4px',
           flexDirection: 'column',
+          backgroundColor: theme.filter.header,
+          marginTop: 17.5,
+          borderWidth: 1,
+          borderStyle: 'solid',
+          borderColor: theme.enableEdit ? 'rgb(41, 41, 51)' : '#C9CCD680',
+          height: 473.6,
+          width: 705,
         }}
       >
         <View
@@ -79,8 +78,10 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
             flexDirection: 'row',
             width: 705,
             justifyContent: 'space-between',
-            marginTop: 30,
-            zIndex: 42000,
+            alignItems: 'center',
+            paddingTop: 6,
+            height: 48,
+            zIndex: 420,
             backgroundColor: theme.filter.header,
             paddingVertical: 10,
           }}
@@ -98,14 +99,13 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
               {moment(selectionRange.endDate).format('DD MMMM YYYY')}
             </Text>
           </View>
-          <View
-            style={{ display: 'flex', flexDirection: 'row', paddingRight: 10 }}
-          >
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text
               style={{
                 color: theme.text.primary,
                 fontFamily: theme.fontConfig.condensedRegular.fontFamily,
                 fontSize: 14,
+                marginRight: 6,
               }}
             >
               Selected:
@@ -122,16 +122,17 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
                 ? `${dateDifference} days`
                 : `${dateDifference} day`}
             </Text>
-            <Icon
-              type={'antdesign'}
-              name={'close'}
-              color={colors.manatee.color}
-              size={20}
-              onPress={closeDialog}
-            />
           </View>
-           
         </View>
+        <View
+          style={{
+            width: '100%',
+            height: 1,
+            backgroundColor: theme.enableEdit
+              ? 'rgb(41, 41, 51)'
+              : theme.filter.divider,
+          }}
+        />
         <DateRangePicker
           onChange={handleOnChange}
           moveRangeOnFirstSelection={false}
@@ -144,25 +145,37 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
           showMonthAndYearPickers={false}
           showPreview={false}
           color={theme.primary}
-          className={theme.enableEdit ? 'darkModeCalenderWrapper' : 'lightModeCalenderWrapper'}
+          className={
+            theme.enableEdit
+              ? 'darkModeCalenderWrapper'
+              : 'lightModeCalenderWrapper'
+          }
+        />
+        <View
+          style={{
+            width: '100%',
+            height: 1,
+            backgroundColor: theme.enableEdit
+              ? 'rgb(41, 41, 51)'
+              : theme.filter.divider,
+          }}
         />
         <View
           style={{
             display: 'flex',
             flexDirection: 'row',
+            height: 50,
             width: 704,
+            marginTop: 10,
             justifyContent: 'space-between',
-            paddingVertical: 10,
+            alignItems: 'center',
             backgroundColor: theme.filter.header,
           }}
         >
-          <Pressable
+          <TouchableOpacity
             style={{
               width: '85px',
               height: '32px',
-              alignSelf: 'center',
-              borderRadius: 6,
-              paddingRight: 20,
             }}
             onPress={() => {
               setSelectionRange({
@@ -183,49 +196,58 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
             >
               Today
             </Text>
-          </Pressable>
-          <Pressable
+          </TouchableOpacity>
+          <View
             style={{
-              width: '62px',
-              height: '32px',
-              alignSelf: 'center',
-              borderRadius: 6,
-              paddingRight: 20,
-            }}
-            onPress={() => {
-              getRangeDates && getRangeDates(
-                convertToDDMMYYYFormat(selectionRange.startDate),
-                convertToDDMMYYYFormat(selectionRange.endDate)
-              );
-              closeDialog && closeDialog();
+              flexDirection: 'row',
+              marginBottom: -15,
+              height: 50,
             }}
           >
-            <LinearGradient
-              colors={['#4481B4', '#22415A']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
+            <TouchableOpacity
               style={{
+                marginRight: 12,
                 width: '62px',
                 height: '32px',
-                justifyContent: 'center',
-                alignSelf: 'center',
-                borderRadius: 3,
+                borderRadius: 6,
+              }}
+              onPress={() => {
+                closeDialog && closeDialog();
               }}
             >
-              <TouchableOpacity
+              <Text
                 style={{
-                  alignSelf: 'center',
-                  width: '100%',
-                  height: '100%',
-                  borderRadius: 6,
-                  justifyContent: 'center',
+                  color: '#82807f',
+                  fontFamily: 'Segoe UI, Bold',
+                  fontSize: 14,
+                  textAlign: 'center',
                 }}
-                onPress={() => {
-                  getRangeDates && getRangeDates(
+              >
+                Cancel
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{ marginTop: -9 }}
+              onPress={() => {
+                getRangeDates &&
+                  getRangeDates(
                     convertToDDMMYYYFormat(selectionRange.startDate),
                     convertToDDMMYYYFormat(selectionRange.endDate)
                   );
-                  closeDialog && closeDialog();
+                closeDialog && closeDialog();
+              }}
+            >
+              <LinearGradient
+                colors={['#4481B4', '#22415A']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={{
+                  width: '62px',
+                  height: '32px',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  borderRadius: 3,
+                  marginRight: 10,
                 }}
               >
                 <Text
@@ -238,9 +260,9 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
                 >
                   Done
                 </Text>
-              </TouchableOpacity>
-            </LinearGradient>
-          </Pressable>
+              </LinearGradient>
+            </TouchableOpacity>
+          </View>
         </View>
       </div>
     </View>
