@@ -24,3 +24,31 @@
   /* Set the background color to a lighter shade of the desired color code */
   background-color: #a7c2d6;
 }
+
+.rdrDateRangeWrapper{
+  background: transparent;
+}
+
+.lightModeCalenderWrapper {
+  background: #fff !important;
+}
+.darkModeCalenderWrapper {
+  background: #21222b !important;
+}
+
+.lightModeCalenderWrapper .rdrDayNumber span {
+  color: #000;
+}
+
+.darkModeCalenderWrapper .rdrDayNumber span {
+  color: #fff;
+}
+.darkModeCalenderWrapper .rdrMonthAndYearPickers {
+  color: #fff !important;
+}
+
+.lightModeCalenderWrapper .rdrMonthAndYearPickers {
+  color: #000 !important;
+}
+
+

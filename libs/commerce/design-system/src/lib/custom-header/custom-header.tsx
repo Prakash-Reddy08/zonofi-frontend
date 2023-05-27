@@ -61,6 +61,7 @@ export interface CustomHeaderProps {
   setIsSearched?: (value: boolean) => void;
   setIsOpen?: (state: boolean) => void;
   isOpen?: boolean;
+  pageDetails: number;
 }
 
 interface Dates {
@@ -97,6 +98,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   setIsSearched,
   setIsOpen,
   isOpen,
+  pageDetails,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -105,43 +107,43 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   const getSearch = useAppSelector(getSearchActive);
 
   return (
-    <View>
-      <View
-        style={[
-          styles.container,
-          {
-            // minHeight: totalRecords > 0 ? '' : hp(6),
-            // backgroundColor: 'white',
-          },
-        ]}
-      >
-        {!getSearch ? (
-          <>
-            <View style={styles.left}>
-              <Text
+    // <View>
+    <View
+      style={[
+        styles.container,
+        {
+          // minHeight: totalRecords > 0 ? '' : hp(6),
+          // backgroundColor: 'white',
+        },
+      ]}
+    >
+      {!getSearch ? (
+        <>
+          <View style={styles.left}>
+            <Text
+              style={[
+                styles.heading,
+                {
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              {heading}
+            </Text>
+          </View>
+          <View style={styles.right}>
+            {includeSearch && (
+              <View
                 style={[
-                  styles.heading,
+                  styles.icon,
+                  styles.margin,
                   {
-                    fontFamily: theme.fontConfig.bold.fontFamily,
-                    color: theme.text.primary,
+                    // backgroundColor: theme.filter.header,
                   },
                 ]}
               >
-                {heading}
-              </Text>
-            </View>
-            <View style={styles.right}>
-              {includeSearch && (
-                <View
-                  style={[
-                    styles.icon,
-                    styles.margin,
-                    {
-                      // backgroundColor: theme.filter.header,
-                    },
-                  ]}
-                >
-                  {/* <Icon
+                {/* <Icon
                   name={'search'}
                   type={'feather'}
                   size={16}
@@ -151,183 +153,198 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     dispatch(updateSearchActive(true));
                   }}
                 /> */}
-                  <img
-                    src={SVGS.Search}
-                    onClick={() => {
-                      setSearch(!search);
-                      dispatch(updateSearchActive(true));
+                <img
+                  src={SVGS.Search}
+                  onClick={() => {
+                    setSearch(!search);
+                    dispatch(updateSearchActive(true));
+                  }}
+                />
+              </View>
+            )}
+            {includeFilter && (
+              <View style={styles.margin}>
+                <SmartFilter
+                  listInputItemOptions={listInputItemOptions}
+                  stringInputItemOptions={stringInputItemOptions}
+                  highlight={highlight}
+                  setHighlight={setHighlight}
+                  icon={
+                    <>
+                      {highlight ? (
+                        <img src={SVGS.FilterBlue} />
+                      ) : (
+                        <img src={SVGS.Filters} />
+                      )}
+                    </>
+                  }
+                />
+              </View>
+            )}
+            {includeCalendar && (
+              <View
+                style={[
+                  styles.icon,
+                  styles.margin,
+                  {
+                    backgroundColor: theme.filter.header,
+                  },
+                ]}
+              >
+                <Icon
+                  type={'antdesign'}
+                  name={'calendar'}
+                  size={16}
+                  color={theme.filter.text}
+                  //   onPress={() => {
+                  //   setIsOpen && setIsOpen(true);
+                  // }}
+                  onPress={() => {
+                    setIsOpen && setIsOpen(true);
+                  }}
+                />
+                {!_.isUndefined(isOpen) && isOpen && (
+                  <DateRangeCalendar
+                    closeDialog={() => {
+                      setIsOpen && setIsOpen(false);
+                    }}
+                    getRangeDates={(fromDate, toDate) => {
+                      const startDate = fromDate;
+                      const endDate = toDate;
+                      setDateSelectionRange &&
+                        setDateSelectionRange({ startDate, endDate });
                     }}
                   />
-                </View>
-              )}
-              {includeFilter && (
-                <View style={styles.margin}>
-                  <SmartFilter
-                    listInputItemOptions={listInputItemOptions}
-                    stringInputItemOptions={stringInputItemOptions}
-                    highlight={highlight}
-                    setHighlight={setHighlight}
-                    icon={
-                      <>
-                        {highlight ? (
-                          <img src={SVGS.FilterBlue} />
-                        ) : (
-                          <img src={SVGS.Filters} />
-                        )}
-                      </>
-                    }
-                  />
-                </View>
-              )}
-              {includeCalendar && (
-                <View
-                  style={[
-                    styles.icon,
-                    styles.margin,
-                    {
-                      backgroundColor: theme.filter.header,
-                    },
-                  ]}
-                >
-                  <Icon
-                    type={'antdesign'}
-                    name={'calendar'}
-                    size={16}
-                    color={theme.filter.text}
-                    //   onPress={() => {
-                    //   setIsOpen && setIsOpen(true);
-                    // }}
-                    onPress={() => {
-                      setIsOpen && setIsOpen(true);
-                    }}
-                  />
-                  {!_.isUndefined(isOpen) && isOpen && (
-                    <DateRangeCalendar
-                      closeDialog={() => {
-                        setIsOpen && setIsOpen(false);
-                      }}
-                      getRangeDates={(fromDate, toDate) => {
-                        const startDate = fromDate;
-                        const endDate = toDate;
-                        setDateSelectionRange &&
-                          setDateSelectionRange({ startDate, endDate });
-                      }}
-                    />
-                  )}
-                </View>
-              )}
+                )}
+              </View>
+            )}
+            {totalRecords > 0 && (
               <View
                 style={{
                   width: 2,
-                  height: hp(2.3),
+                  height: hp(2.8),
                   backgroundColor: theme.filter.divider,
-                  marginHorizontal: 7,
+                  marginLeft: 7,
+                  marginRight: 14,
                 }}
               ></View>
-              {includePagination && (
-                <View
-                // style={styles.margin}
-                >
-                  <Pagination
-                    startRecord={startRecord}
-                    endRecord={endRecord}
-                    totalRecords={totalRecords}
-                    pageNo={pageNo}
-                    lastPage={lastPage}
-                    setPageNo={setPageNo}
-                    enable={true}
-                    onSelect={onSelect}
-                    setPageSize={onSelect}
-                  />
-                </View>
-              )}
-            </View>
-          </>
-        ) : (
-          <>
-            <View style={styles.left}>
-              <CustomSearchBar
-                search={search}
-                setSearch={setSearch}
-                searchText={searchText}
-                data={data}
-                setSearchText={setSearchText}
-                heading={heading}
-                setSelectedId={setSelectedId}
-                onOpenDrawer={onOpenDrawer}
-                setIsSearched={setIsSearched}
-                setIsOpen={setIsOpen}
-                // left={left}
-                // right={right}
-              />
-            </View>
-            <View style={styles.right}>
-              {includeFilter && (
-                <View style={styles.margin}>
-                  <SmartFilter
-                    listInputItemOptions={listInputItemOptions}
-                    salesPage={sales}
-                    icon={
-                      <>
-                        {highlight ? (
-                          <img src={SVGS.FilterBlue} />
-                        ) : (
-                          <img src={SVGS.Filters} />
-                        )}
-                      </>
-                    }
-                  />
-                </View>
-              )}
+            )}
+            {includePagination && (
+              <View
+              // style={styles.margin}
+              >
+                <Pagination
+                  startRecord={startRecord}
+                  endRecord={endRecord}
+                  totalRecords={totalRecords}
+                  pageNo={pageNo}
+                  lastPage={lastPage}
+                  setPageNo={setPageNo}
+                  enable={true}
+                  onSelect={onSelect}
+                  setPageSize={onSelect}
+                  pageDetails={pageDetails}
+                />
+              </View>
+            )}
+          </View>
+        </>
+      ) : (
+        <>
+          <View style={styles.left}>
+            <CustomSearchBar
+              search={search}
+              setSearch={setSearch}
+              searchText={searchText}
+              data={data}
+              setSearchText={setSearchText}
+              heading={heading}
+              setSelectedId={setSelectedId}
+              onOpenDrawer={onOpenDrawer}
+              setIsSearched={setIsSearched}
+              setIsOpen={setIsOpen}
+              // left={left}
+              // right={right}
+            />
+          </View>
+          <View style={styles.right}>
+            {includeFilter && (
+              <View style={styles.margin}>
+                <SmartFilter
+                  listInputItemOptions={listInputItemOptions}
+                  salesPage={sales}
+                  icon={
+                    <>
+                      {highlight ? (
+                        <img src={SVGS.FilterBlue} />
+                      ) : (
+                        <img src={SVGS.Filters} />
+                      )}
+                    </>
+                  }
+                />
+              </View>
+            )}
+            {totalRecords > 0 && (
               <View
                 style={{
                   width: 2,
-                  height: hp(2.3),
+                  height: hp(2.8),
                   backgroundColor: theme.filter.divider,
-                  marginHorizontal: 7,
+                  marginLeft: 7,
+                  marginRight: 14,
                 }}
               ></View>
-              {includePagination && (
-                <View style={styles.margin}>
-                  <Pagination
-                    startRecord={startRecord}
-                    endRecord={endRecord}
-                    totalRecords={totalRecords}
-                    pageNo={pageNo}
-                    lastPage={lastPage}
-                    setPageNo={setPageNo}
-                    enable={true}
-                    onSelect={onSelect}
-                    setPageSize={onSelect}
-                  />
-                </View>
-              )}
-            </View>
-          </>
-        )}
-      </View>
-      <View
-        style={{
-          borderWidth: 1,
-          borderColor: theme.table.highlight,
-          backgroundColor: theme.table.highlight,
-          marginHorizontal: 10,
-          // marginLeft: 10,
-          // marginRight: 10,
-        }}
-      ></View>
+            )}
+            {includePagination && (
+              <View style={{ marginLeft: 18 }}>
+                <Pagination
+                  startRecord={startRecord}
+                  endRecord={endRecord}
+                  totalRecords={totalRecords}
+                  pageNo={pageNo}
+                  lastPage={lastPage}
+                  setPageNo={setPageNo}
+                  enable={true}
+                  onSelect={onSelect}
+                  setPageSize={onSelect}
+                  pageDetails={pageDetails}
+                />
+              </View>
+            )}
+          </View>
+        </>
+      )}
     </View>
+    // <View
+    //   style={{
+    //     borderWidth: 1,
+    //     borderColor: theme.table.highlight,
+    //     backgroundColor: theme.table.highlight,
+    //     marginHorizontal: 10,
+    //     // marginLeft: 10,
+    //     // marginRight: 10,
+    //   }}
+    // ></View>
+    // </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingLeft: 18,
-    borderTopLeftRadius: 4,
-    borderTopRightRadius: 4,
+    // flexDirection: 'row',
+    // justifyContent: 'space-between',
+    // alignItems: 'center',
+    // paddingLeft: 18,
+    // borderTopLeftRadius: 4,
+    // borderTopRightRadius: 4,
+    height: '5vh',
+    // flexDirection: 'row',
+    // justifyContent: 'space-between',
+    // alignItems: 'center',
+    // paddingLeft: 18,
+    // borderTopLeftRadius: 4,
+    // borderTopRightRadius: 4,
 
     // width: wp(98),
     // width: wp(98.5),
@@ -336,6 +353,11 @@ const styles = StyleSheet.create({
     // marginHorizontal: 10,
 
     // marginTop: hp(0.8),
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
   },
   heading: {
     fontSize: 24,

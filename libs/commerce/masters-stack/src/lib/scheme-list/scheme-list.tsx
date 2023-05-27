@@ -80,7 +80,7 @@ export const schemeStatus = (
       >
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           {!containerStyle && (
-            <View style={{ marginRight: 5 }}>
+            <View style={{ marginRight: 2, paddingLeft: 15 }}>
               {moment(startAt).isAfter(moment()) ? (
                 <Image
                   source={{ uri: SVGS.CommingSoon }}
@@ -190,6 +190,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           return '-0.5vw';
         case 'PTS':
           return '0.6vw';
+        case 'Min Qty':
+          return '0.33vw';
 
         default:
           return '0vw';
@@ -376,7 +378,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             >
               {data.promotionType === SchemeTypes.BUYXGETY
                 ? data?.skusX.join(', ')
-                : data.promotionType === SchemeTypes.PRODUCTDISCOUNT
+                : data.promotionType === 'product_discount' ||
+                  data.promotionType === SchemeTypes.PRODUCTDISCOUNT
                 ? data?.sku.join(', ')
                 : '-'}
             </p>
@@ -414,7 +417,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     {
       id: 'Scheme Type',
       Header: () => {
-        return tableHeader('Scheme type');
+        return tableHeader('Scheme Type');
       },
       accessor: (data: Scheme) => {
         return (
@@ -439,7 +442,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             </p>
             {data.promotionType === SchemeTypes.BUYXGETY
               ? getSvgComponent(sellerSVGS.FreeItemIcon)
-              : data.promotionType === SchemeTypes.PRODUCTDISCOUNT
+              : data.promotionType === 'product_discount' ||
+                data.promotionType === SchemeTypes.PRODUCTDISCOUNT
               ? getSvgComponent(sellerSVGS.DiscountIcon)
               : null}
           </div>
@@ -639,7 +643,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       );
 
   return (
-    <View style={{ flex: 1, maxHeight: '72vh' }}>
+    <View style={{ flex: 1, maxHeight: '80vh' }}>
       <ReactTable
         columns={requiredColumns}
         data={schemes?.filter((x) => x?.promotionType !== null) ?? []}

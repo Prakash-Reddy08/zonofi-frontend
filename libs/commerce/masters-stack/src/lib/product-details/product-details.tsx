@@ -1,7 +1,7 @@
 /* eslint-disable-next-line */
 import { View, StyleSheet, ScrollView, Text } from 'react-native';
 import React, { useContext } from 'react';
-import { Button, colors, ThemeContext } from '@zonofi/shared';
+import { Button, colors, ThemeContext, titleTruncate } from '@zonofi/shared';
 import ProductDetailsItem from '../product-details-item/product-details-item';
 import ProductDetailsSection from '../product-details-section/product-details-section';
 import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
@@ -22,7 +22,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  console.log(productDetails?.division, 'productDetailsDivision');
+  console.log(productDetails?.MRP, 'productDetailsDivision');
   const getTag = (text: any, icon?: string, type?: boolean) => {
     return (
       <View
@@ -48,7 +48,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           numberOfLines={2}
           ellipsizeMode="tail"
         >
-          {text}
+          {titleTruncate(text ?? '-', 10)}
         </Text>
       </View>
     );

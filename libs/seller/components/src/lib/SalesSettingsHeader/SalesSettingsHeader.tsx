@@ -112,7 +112,7 @@ const styles = EStyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 0,
     width: '100%',
-    height: '8vh',
+    height: '5.5vh',
   },
   tabView: {
     flexDirection: 'row',

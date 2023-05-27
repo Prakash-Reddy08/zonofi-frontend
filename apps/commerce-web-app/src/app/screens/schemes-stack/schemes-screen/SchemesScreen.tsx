@@ -197,7 +197,7 @@ export const SchemesScreen: React.FC = () => {
         },
       });
     }
-  }, [tokenValue, pageNo, pageDetails, dateSelectionRange]);
+  }, [tokenValue, dateSelectionRange]);
 
   const addItemsToCart = () => {
     !postActiveOrderResponse.isLoading &&
@@ -284,7 +284,7 @@ export const SchemesScreen: React.FC = () => {
           }}
         >
           <CustomHeader
-            heading={'Scheme'}
+            heading={'Schemes'}
             includeFilter={hasPromotions}
             includePagination={hasPromotions}
             includeSearch={hasPromotions}
@@ -307,6 +307,7 @@ export const SchemesScreen: React.FC = () => {
             setDateSelectionRange={setDateSelectionRange}
             isOpen={openCalender}
             setIsOpen={setOpenCalender}
+            pageDetails={pageDetails}
           />
           {isFilterSelected && <AppliedSmartFilterView />}
           {response?.isLoading ? (
@@ -317,7 +318,7 @@ export const SchemesScreen: React.FC = () => {
             <View
               style={{
                 height:
-                  pricipalWorkspaceDetails[0]?.type === 'S' ? '90%' : '94%',
+                  pricipalWorkspaceDetails[0]?.type === 'S' ? '90%' : '85%',
                 zIndex: 0,
               }}
             >
@@ -401,7 +402,6 @@ export const SchemesScreen: React.FC = () => {
         open={open}
         onClose={onCloseDrawer}
         schemeId={selectedId}
-        enableIcon={true}
       />
     </LinearGradient>
   );

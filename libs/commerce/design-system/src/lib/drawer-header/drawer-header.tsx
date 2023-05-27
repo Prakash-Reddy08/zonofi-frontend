@@ -38,7 +38,7 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
       >
         <Text
           style={{
-            fontFamily: theme.fontConfig.regular.fontFamily,
+            fontFamily: theme.fontConfig.bold.fontFamily,
             fontSize: 22,
             color: theme.text.primary,
           }}

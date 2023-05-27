@@ -34,6 +34,7 @@ import {
   getActiveOrder,
   getCartModalState,
   updateSearchActive,
+  updatePaginationKey,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -89,6 +90,7 @@ const PrincipalHeader = ({ disable = false }) => {
     setText('');
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
+    dispatch(updatePaginationKey(20));
   };
 
   React.useEffect(() => {
@@ -663,7 +665,7 @@ const styles = EStyleSheet.create({
     backgroundColor: '#2D2F39',
     justifyContent: 'space-between',
     alignItems: 'center',
-    height: '8vh',
+    height: '6vh',
     // borderRadius: 10,
     borderRadius: 4,
     marginHorizontal: 10,

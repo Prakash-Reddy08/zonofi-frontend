@@ -4,7 +4,12 @@ import React, { useContext, useState } from 'react';
 import Drawer from 'react-modern-drawer';
 import { StyleSheet, View, Modal } from 'react-native';
 import 'react-modern-drawer/dist/index.css';
-import { colors, fontConfig, ThemeContext } from '@zonofi/shared';
+import {
+  colors,
+  fontConfig,
+  LoadingSpinner,
+  ThemeContext,
+} from '@zonofi/shared';
 import _ from 'lodash';
 import { useRoute } from '@react-navigation/native';
 import {
@@ -14,7 +19,12 @@ import {
   useLazyGetSchemeQuery,
   GetScheme,
 } from '@zonofi/seller-rtk-store';
-import { DrawerTab, SVGS, TabNavigator, TabBarItem } from '@zonofi/commerce-design-system';
+import {
+  DrawerTab,
+  SVGS,
+  TabNavigator,
+  TabBarItem,
+} from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
 import SchemeDrawerHeader from '../scheme-drawer-header/scheme-drawer-header';
 import SchemeDetails from '../scheme-details/scheme-details';
@@ -24,14 +34,12 @@ export interface SchemeDetailsDrawerProps {
   open: boolean;
   schemeId: number;
   onClose: () => void;
-  enableIcon: boolean;
 }
 
 export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
   open,
   schemeId,
   onClose,
-  enableIcon,
 }) => {
   const [fetch, response] = useLazyGetSchemeQuery();
   const [fetchXSKUs, responseXSKUs] = useGetProductsBySKUIdsMutation();
@@ -111,33 +119,16 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
       ),
       tabView: (
         <View style={{ marginTop: '2%' }}>
-          {data && (
-            <SchemeDetails schemDetails={data} enableIcon={enableIcon} />
-          )}
+          {data && <SchemeDetails schemeDetails={data} />}
         </View>
       ),
     },
-    {tabOption: (focus: boolean) => (
+    {
+      tabOption: (focus: boolean) => (
         <DrawerTab
           focused={focus}
           text="CFAs"
-          icon={
-            focus ? (
-              <Icon
-                name="users"
-                type="font-awesome5"
-                color={colors.mediumAquamarine.color}
-                size={24}
-              />
-            ) : (
-              <Icon
-                name="users"
-                type="font-awesome5"
-                color={theme.text.primary}
-                size={24}
-              />
-            )
-          }
+          icon={focus ? <img src={SVGS.CFAGreen} /> : <img src={SVGS.CFA} />}
         />
       ),
       tabView: (
@@ -166,22 +157,32 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
         }
         overlayOpacity={0.5}
       >
-        <View
-          style={{
-            flex: 1,
-            height: '100%',
-            paddingVertical: '2%',
-            paddingHorizontal: '2%',
-          }}
-        >
-          <SchemeDrawerHeader
-            closeDrawer={onClose}
-            schemeId={schemeId}
-            startsAt={response?.data?.startsAt}
-            endsAt={response?.data?.endsAt}
-          />
-          <TabNavigator TabList={tabs} />
-        </View>
+        {response?.isLoading || responseXSKUs?.isLoading ? (
+          <View style={{ height: '100vh' }}>
+            <LoadingSpinner size={'large'} />
+          </View>
+        ) : (
+          <View
+            style={{
+              flex: 1,
+              height: '100%',
+              paddingVertical: '2%',
+              paddingHorizontal: '2%',
+            }}
+          >
+            <SchemeDrawerHeader
+              closeDrawer={onClose}
+              schemeName={response?.data?.name || ''}
+              startsAt={response?.data?.startsAt}
+              endsAt={response?.data?.endsAt}
+            />
+            <TabNavigator
+              TabList={
+                principalWorkspaceDetails.type === 'S' ? tabs : [tabs[0]]
+              }
+            />
+          </View>
+        )}
       </Drawer>
     </Modal>
   );

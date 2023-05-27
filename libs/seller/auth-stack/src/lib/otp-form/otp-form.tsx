@@ -68,6 +68,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
 
   useEffect(() => {
     if (isMobile && !customerMobile) {
+      setResendCodeEnabled(false);
       setKey(key + 1);
     }
   }, [isMobile, customerMobile]);
@@ -189,6 +190,14 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       : verifyUser({ authChannel: 'email', email: value, otp: otp });
   };
 
+  const allowEmailLogin =
+    invite &&
+    invite.buyer.email &&
+    customerMobile &&
+    isMobile &&
+    isOTPInputEmpty &&
+    !locked;
+
   return (
     <View style={styles.outerContainer}>
       <View style={styles.container}>
@@ -200,12 +209,29 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         </View>
         <View style={styles.center}>
           <Text style={styles.regular14Light}>{Strings.WE_SENT_CODE_ON}</Text>
-          <Text style={styles.regular24}>
-            {isMobile ? `${Strings.MOBILE_PREFIX} ${value}` : value}
-          </Text>
-          <Text style={styles.regular14Light}>
-            {Strings.ENTER_4_DIGIT_CODE}
-          </Text>
+          <View style={styles.rowCenter}>
+            <Text style={[styles.regular24, { paddingVertical: 10 }]}>
+              {isMobile
+                ? `${Strings.MOBILE_PREFIX} ${value.slice(0, 5)} ${value.slice(
+                    5
+                  )}`
+                : value}
+            </Text>
+            {isMobile && !customerMobile && (
+              <Button
+                variant="gradient"
+                text="EDIT"
+                gradientColors={Object.values(colors.darkBlueLinearGradient)}
+                onPress={() =>
+                  navigateToAddMobile &&
+                  navigateToAddMobile(invite?.buyer.email ?? '')
+                }
+                style={styles.editButton}
+                textStyle={styles.editbuttonText}
+              />
+            )}
+          </View>
+          <Text style={styles.regular14Light}>{Strings.FOUR_DIGIT_BELOW}</Text>
         </View>
         <CodeField
           {...props}
@@ -244,18 +270,18 @@ export const OtpForm: React.FC<OtpFormProps> = ({
               setError={setError}
               setLocked={setLocked}
             />
-          ) : (
+          ) : !_.isEmpty(error) ? (
             <Text style={styles.error}>{error}</Text>
-          )}
+          ) : null}
         </View>
         <View
           style={[
             styles.rowCenter,
-            { justifyContent: 'space-between', width: wp(20) },
+            { justifyContent: 'space-between', width: wp(22) },
           ]}
         >
           <View style={styles.rowCenter}>
-            <Text style={styles.expireText}>{Strings.RESEND_OTP}</Text>
+            <Text style={styles.expireText}>{Strings.RESEND_OTP_IN}</Text>
             <CountDown
               key={key}
               until={locked ? 0 : TIMEOUT}
@@ -294,7 +320,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
                 },
               ]}
             >
-              {Strings.RESEND_CODE}
+              {Strings.RESEND_OTP}
             </Text>
             <Icon
               name="reload"
@@ -308,7 +334,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         </View>
       </View>
       <Button
-        disabled={isOTPInputEmpty}
+        disabled={isOTPInputEmpty || locked}
         variant={!isOTPInputEmpty && !locked ? 'gradient' : 'plain'}
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
         text="Verify OTP"
@@ -325,7 +351,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         ]}
         onPress={onSubmit}
       />
-      {invite && customerMobile && isMobile && isOTPInputEmpty ? (
+      {allowEmailLogin ? (
         <View style={[styles.rowCenter, { justifyContent: 'center' }]}>
           <Text style={styles.regular14}>
             {Strings.UNABLE_TO_RECEIVE_ON_PHONE}
@@ -384,7 +410,7 @@ const styles = StyleSheet.create({
     borderColor: colors.lavenderGray.color,
     fontSize: 28,
     lineHeight: 68,
-    ...fontConfig.default.barlowBold,
+    ...fontConfig.default.barlowSemiBold,
   },
   focusCell: {
     borderColor: colors.indigo.color,
@@ -438,6 +464,19 @@ const styles = StyleSheet.create({
     color: colors.venetianRed.color,
     textAlign: 'center',
     paddingVertical: hp(1),
+  },
+  editButton: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    marginHorizontal: 5,
+    borderRadius: 4,
+  },
+  editbuttonText: {
+    ...fontConfig.default.segoeBold,
+    fontSize: 12,
+    letterSpacing: 1.2,
+    lineHeight: 20,
+    color: colors.white.color,
   },
 });
 

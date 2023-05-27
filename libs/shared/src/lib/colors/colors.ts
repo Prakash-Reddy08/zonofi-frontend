@@ -68,6 +68,7 @@ export const colors = {
     opacity20: '#9295A533',
     opacity10: 'rgba(146, 149, 165, 0.1)',
     opacity50: '#9295A580',
+    primary: '#9399B0',
   },
   mediumSeaGreen: { color: '#34AA54' },
   lightGrey: { color: '#9295A5' },
@@ -227,7 +228,11 @@ export const colors = {
   budGreen: { color: '#7FBB5C' },
   persianRed: { color: '#C93532' },
   lightMossGreen: { color: '#B4DEA5', opacity50: '#B4DEA580' },
-  mediumCarmine: { color: '#BA4139', opacity50: '#BA413980' },
+  mediumCarmine: {
+    color: '#BA4139',
+    opacity50: '#BA413980',
+    opacity5: '#BA41390D',
+  },
   colorVarient: {
     varientA: '#57ab5a',
     varientB: '#c69027',

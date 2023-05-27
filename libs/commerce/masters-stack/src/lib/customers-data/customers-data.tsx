@@ -1,7 +1,7 @@
 import React, { useContext, useState } from 'react';
 import Popup from 'reactjs-popup';
 import { TouchableOpacity, View, Text, Modal } from 'react-native';
-import { ThemeContext, ReactTable, Avatar } from '@zonofi/shared';
+import { ThemeContext, ReactTable, Avatar, titleTruncate } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -566,7 +566,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               height: 30,
               borderBottomWidth: 2,
               borderBottomColor: '#292933',
-              width: '20rem',
+              minWidth: '12rem',
               display: 'flex',
               justifyContent: 'flex-start',
               alignItems: 'center',
@@ -603,7 +603,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'row',
-              width: '20rem',
+              width: '12rem',
               alignItems: 'center',
               paddingBottom: 5,
               paddingTop: 5,
@@ -622,7 +622,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               style={{
                 display: 'flex',
                 flexDirection: 'column',
-                width: '15rem',
+                width: '12rem',
                 maxWidth: '85%',
               }}
             >
@@ -632,14 +632,13 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   fontFamily: theme.fontConfig.regular.fontFamily,
                   fontSize: 16,
                   color: theme.text.secondary,
-                  width: '15rem',
-                  maxWidth: '85%',
+                  width: '12rem',
                   overflow: 'hidden',
                   whiteSpace: 'nowrap',
                   textOverflow: 'ellipsis',
                 }}
               >
-                {companyName}
+                {titleTruncate(companyName  ?? '-', 18)}
               </span>
               {['P', 'N', 'A'].includes(data?.status) && (
                 <div
@@ -692,6 +691,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               width: '6rem',
               display: 'flex',
               alignItems: 'center',
+              minWidth: '6rem',
               justifyContent: 'center',
             }}
           >
@@ -742,10 +742,11 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           <div
             style={{
               width: '10rem',
+              minWidth: '12rem',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              marginLeft: -30,
+              marginLeft: -37,
             }}
           >
             {customerCode.length < 13 ? (
@@ -845,7 +846,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              marginLeft: -7,
+              marginLeft: -5,
             }}
           >
             <span
@@ -896,7 +897,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              marginLeft: -2,
+              marginLeft: -32,
             }}
           >
             <span
@@ -905,7 +906,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 fontSize: 14,
                 fontWeight: 500,
                 color: theme.text.primary,
-                textAlign: 'center',
               }}
             >
               {data?.divisionCount ?? 0}
@@ -924,6 +924,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              marginLeft: -32,
             }}
           >
             <span
@@ -948,7 +949,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              marginLeft: 10,
             }}
           >
             <span
@@ -957,7 +957,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 fontSize: 14,
                 fontWeight: 500,
                 color: theme.text.primary,
-                textAlign: 'center',
+                minWidth: '8rem'
               }}
             >
               {data?.dlNumber ?? '-'}
@@ -984,7 +984,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 fontSize: 12,
                 fontWeight: 500,
                 color: '#9295a5',
-                paddingLeft: '10px',
               }}
             >
               GST Number
@@ -1000,7 +999,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              marginLeft: 48,
             }}
           >
             <span
@@ -1009,7 +1007,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 fontSize: 14,
                 fontWeight: 500,
                 color: theme.text.primary,
-                textAlign: 'center',
               }}
             >
               {data?.wgstin ?? '-'}

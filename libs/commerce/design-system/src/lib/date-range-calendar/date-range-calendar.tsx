@@ -10,6 +10,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import 'react-date-range/dist/styles.css'; // main style file
 import 'react-date-range/dist/theme/default.css'; // theme css file
 import { DateRangePicker } from 'react-date-range';
+import Icon from 'react-native-easy-icon';
 import './style.css';
 import {
   colors,
@@ -113,13 +114,22 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
                 color: theme.text.primary,
                 fontFamily: theme.fontConfig.condensedRegular.fontFamily,
                 fontSize: 14,
+                marginRight: 10,
               }}
             >
               {dateDifference > 1
                 ? `${dateDifference} days`
                 : `${dateDifference} day`}
             </Text>
+            <Icon
+              type={'antdesign'}
+              name={'close'}
+              color={colors.manatee.color}
+              size={20}
+              onPress={closeDialog}
+            />
           </View>
+           
         </View>
         <DateRangePicker
           onChange={handleOnChange}
@@ -133,6 +143,7 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
           showMonthAndYearPickers={false}
           showPreview={false}
           color={theme.primary}
+          className={theme.enableEdit ? 'darkModeCalenderWrapper' : 'lightModeCalenderWrapper'}
         />
         <View
           style={{

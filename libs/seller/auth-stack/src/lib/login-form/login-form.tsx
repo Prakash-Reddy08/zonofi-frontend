@@ -77,7 +77,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           <Text style={styles.regular16}>{Strings.GET_REAL_TIME_INFO}</Text>
         </View>
         <View style={styles.center}>
-          <Text style={styles.bold20}>{Strings.LOG_IN}</Text>
+          <Text style={styles.bold20}>{Strings.LETS_GET_STARTED}</Text>
         </View>
         <View style={styles.center}>
           <InputField

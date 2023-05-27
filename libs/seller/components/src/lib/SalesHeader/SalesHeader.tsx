@@ -34,6 +34,7 @@ import {
   clearAppliedFilter,
   updateSearchActive,
   getSearchActive,
+  updatePaginationKey,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 const SalesHeader = ({ disable = false }) => {
@@ -70,6 +71,7 @@ const SalesHeader = ({ disable = false }) => {
     dispatch(updateSearchKey(''));
     dispatch(clearAppliedFilter());
     dispatch(updateSearchActive(false));
+    dispatch(updatePaginationKey(20));
   };
 
   console.log(getSearch, 'getSearch');

@@ -487,7 +487,10 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
         <View
           style={[
             styles.container,
-            { backgroundColor: theme.drawer.background },
+            {
+              // backgroundColor: theme.drawer.background
+              backgroundColor: 'white',
+            },
           ]}
         >
           <View>

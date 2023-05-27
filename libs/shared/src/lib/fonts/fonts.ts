@@ -183,5 +183,9 @@ export const fontConfig = {
       fontFamily: 'Barlow-Bold',
       fontWeight: '700' as '700',
     },
+    barlowSemiBold: {
+      fontFamily: 'Barlow-SemiBold',
+      fontWeight: '600' as '600',
+    },
   },
 };
