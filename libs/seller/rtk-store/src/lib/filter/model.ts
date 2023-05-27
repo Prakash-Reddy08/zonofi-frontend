@@ -58,6 +58,7 @@ export interface InputItem {
   selected: boolean;
   icon?: string;
   parentId?: string | number;
+  eitherOr?: boolean;
 }
 export interface ArithmeticOperator {
   operator: Operator;
