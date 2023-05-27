@@ -5,6 +5,7 @@ import {
   View,
   Text,
   StyleSheet,
+  TouchableOpacity,
   // TextInput,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -107,11 +108,11 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   const [search, setSearch] = useState(false);
   const [highlight, setHighlight] = useState(false);
   const getSearch = useAppSelector(getSearchActive);
-  
+
   React.useEffect(() => {
-    handleSearch && handleSearch(search)
-  }, [search])
-  
+    handleSearch && handleSearch(search);
+  }, [search]);
+
   return (
     <View>
       <View
@@ -159,13 +160,16 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     dispatch(updateSearchActive(true));
                   }}
                 /> */}
-                  <img
-                    src={SVGS.Search}
-                    onClick={() => {
-                      setSearch(!search);
-                      dispatch(updateSearchActive(true));
-                    }}
-                  />
+                  <TouchableOpacity>
+                    <img
+                      src={SVGS.Search}
+                      onClick={() => {
+                        setSearch(!search);
+                        dispatch(updateSearchActive(true));
+                      }}
+                      alt="search"
+                    />
+                  </TouchableOpacity>
                 </View>
               )}
               {includeFilter && (
@@ -176,13 +180,15 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     highlight={highlight}
                     setHighlight={setHighlight}
                     icon={
-                      <>
-                        {highlight ? (
-                          <img src={SVGS.FilterBlue} />
-                        ) : (
-                          <img src={SVGS.Filters} />
-                        )}
-                      </>
+                      highlight ? (
+                        <TouchableOpacity>
+                          <img src={SVGS.FilterBlue} alt="" />
+                        </TouchableOpacity>
+                      ) : (
+                        <TouchableOpacity>
+                          <img src={SVGS.Filters} alt="" />
+                        </TouchableOpacity>
+                      )
                     }
                   />
                 </View>
@@ -202,9 +208,6 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     name={'calendar'}
                     size={16}
                     color={theme.filter.text}
-                    //   onPress={() => {
-                    //   setIsOpen && setIsOpen(true);
-                    // }}
                     onPress={() => {
                       setIsOpen && setIsOpen(true);
                     }}
@@ -277,13 +280,15 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     listInputItemOptions={listInputItemOptions}
                     salesPage={sales}
                     icon={
-                      <>
-                        {highlight ? (
-                          <img src={SVGS.FilterBlue} />
-                        ) : (
-                          <img src={SVGS.Filters} />
-                        )}
-                      </>
+                      highlight ? (
+                        <TouchableOpacity>
+                          <img src={SVGS.FilterBlue} alt="" />
+                        </TouchableOpacity>
+                      ) : (
+                        <TouchableOpacity>
+                          <img src={SVGS.Filters} alt="" />
+                        </TouchableOpacity>
+                      )
                     }
                   />
                 </View>

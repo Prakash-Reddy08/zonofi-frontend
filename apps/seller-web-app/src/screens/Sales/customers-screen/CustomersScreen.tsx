@@ -16,6 +16,7 @@ import {
   StringInputItemOptions,
   useAppSelector,
   useLazyGetCustomerListQuery,
+  useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
 interface CustomersScreenProps {}
@@ -37,6 +38,8 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const [pageSize, setPageSize] = useState(20);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
+  const [fetchCustomerSearchList, customerSearchListRes] =
+    useLazyGetCustomerListSearchQuery();
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -162,6 +165,21 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       setCustomerList(response.data?.customers ?? []);
     }
   };
+  
+
+  React.useEffect(() => {
+    setIsLoading(true);
+    const payloadObj = {
+      workspaceId: workspaceId,
+      includeCustomerGroupAssignments: 1,
+      includeWorkspaceMembers: 1,
+      searchKey: searchText,
+    };
+    fetchCustomerSearchList(payloadObj);
+    setIsLoading(false);
+  }, [searchText]);
+
+
 
   const handleKeyEnter = () => {
     buildData();
@@ -170,7 +188,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1 }}
+      style={{ flex: 1 ,zIndex: 0}}
     >
       <LinearGradientCard
         cardStyle={{
@@ -210,6 +228,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
             setSearchText={setSearchText}
             handleKeyEnter={handleKeyEnter}
             handleSearch={setSearch}
+            data={customerSearchListRes?.data?.customers ?? []}
           />
         <AppliedSmartFilterView />
         {isLoading ? (
@@ -232,6 +251,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
               width: '100%',
               maxHeight: '94%',
               minHeight: '95%',
+              zIndex: -1,
             }}
           >
             {customerList?.length > 0 ? (

@@ -6,6 +6,7 @@ import {
   ReactTable,
   Avatar,
   titleTruncate,
+  colors,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
@@ -568,7 +569,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         return (
           <div
             style={{
-              height: 30,
+              height: 45,
               borderBottomWidth: 2,
               borderBottomColor: '#292933',
               minWidth: '12rem',
@@ -579,12 +580,12 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           >
             <span
               style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontWeight: 500,
-                fontSize: 12,
-                color: '#9295a5',
-                textAlign: 'left',
-                paddingLeft: '25px',
+              fontWeight: 500,
+              fontSize: 14,
+              color: colors.manatee.color,
+              fontFamily: theme.fontConfig.bold.fontFamily,
+              textAlign: 'left',
+              paddingLeft: '25px',
               }}
             >
               Company Name
@@ -612,7 +613,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               alignItems: 'center',
               paddingBottom: 5,
               paddingTop: 5,
-              marginLeft: 15,
+              marginLeft: 20,
             }}
           >
             <span style={{ textDecoration: 'none', marginRight: 12 }}>
@@ -668,19 +669,21 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         return (
           <div
             style={{
-              height: 30,
+              height: 45,
               borderBottomWidth: 2,
               borderBottomColor: '#292933',
               width: '6rem',
-              justifyContent: 'center',
+              alignItems: 'center',
+              display: 'flex',
+              justifyContent: 'center'
             }}
           >
             <span
               style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 14,
+                color: colors.manatee.color,
+                fontFamily: theme.fontConfig.bold.fontFamily,
                 fontWeight: 500,
-                fontSize: 12,
-                color: '#9295a5',
               }}
             >
               Status
@@ -696,7 +699,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               width: '6rem',
               display: 'flex',
               alignItems: 'center',
-              minWidth: '6rem',
+              minWidth: 100,
               justifyContent: 'center',
             }}
           >
@@ -707,6 +710,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 fontWeight: 500,
                 color: theme.text.primary,
                 textAlign: 'center',
+                marginLeft: -15,
               }}
             >
               {getStatusTag(isActive)}
@@ -721,19 +725,21 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         return (
           <div
             style={{
-              height: 30,
+              height: 45,
               borderBottomWidth: 2,
               borderBottomColor: '#292933',
-              width: '10rem',
+              width: '8rem',
               justifyContent: 'center',
+              alignItems: 'center',
+              display: 'flex',
             }}
           >
             <span
               style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontWeight: 500,
-                fontSize: 12,
-                color: '#9295a5',
+                fontSize: 14,
+                color: colors.manatee.color,
+                fontFamily: theme.fontConfig.bold.fontFamily,
               }}
             >
               Customer Code
@@ -746,12 +752,11 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         return (
           <div
             style={{
-              width: '10rem',
-              minWidth: '12rem',
+              width: '10%',
+              minWidth: 100,
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center',
-              marginLeft: -37,
+              marginLeft: -2,
             }}
           >
             {customerCode.length < 13 ? (
@@ -761,7 +766,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   fontSize: 14,
                   fontWeight: 500,
                   color: theme.text.primary,
-                  textAlign: 'center',
                 }}
               >
                 {customerCode && customerCode.length > 0 ? customerCode : '-'}
@@ -822,19 +826,22 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         return (
           <div
             style={{
-              height: 30,
+              height: 45,
               borderBottomWidth: 2,
               borderBottomColor: '#292933',
               width: '6rem',
               justifyContent: 'center',
+              alignItems: 'center',
+              display: 'flex',
+              minWidth:  105,
             }}
           >
             <span
               style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontWeight: 500,
-                fontSize: 12,
-                color: '#9295a5',
+                fontSize: 14,
+                color: colors.manatee.color,
+                fontFamily: theme.fontConfig.bold.fontFamily,
               }}
             >
               Mobile Number
@@ -850,8 +857,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               width: '6rem',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center',
-              marginLeft: -5,
+              marginLeft: -10,
             }}
           >
             <span
@@ -860,7 +866,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 fontSize: 14,
                 fontWeight: 500,
                 color: theme.text.primary,
-                textAlign: 'center',
               }}
             >
               {mobileNumber}
@@ -879,14 +884,17 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              height: 45,
+              minWidth: 110,
+              marginLeft: 20,
             }}
           >
             <span
               style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 12,
+                fontSize: 14,
+                color: colors.manatee.color,
+                fontFamily: theme.fontConfig.bold.fontFamily,
                 fontWeight: 500,
-                color: '#9295a5',
               }}
             >
               No. of Divisions
@@ -902,7 +910,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              marginLeft: -32,
+              marginLeft: -25,
             }}
           >
             <span
@@ -929,15 +937,16 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              marginLeft: -32,
+              marginLeft: -12,
+              height: 45,
             }}
           >
             <span
               style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 12,
                 fontWeight: 500,
-                color: '#9295a5',
+                fontSize: 14,
+                color: colors.manatee.color,
+                fontFamily: theme.fontConfig.bold.fontFamily,
                 paddingLeft: '10px',
               }}
             >
@@ -951,6 +960,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           <div
             style={{
               width: '6rem',
+              marginLeft: 13,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -981,14 +991,15 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              height: 45,
             }}
           >
             <span
               style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 12,
                 fontWeight: 500,
-                color: '#9295a5',
+                fontSize: 14,
+                color: colors.manatee.color,
+                fontFamily: theme.fontConfig.bold.fontFamily,
               }}
             >
               GST Number
@@ -1003,7 +1014,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               width: '6rem',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center',
+              marginLeft: 1,
             }}
           >
             <span
@@ -1014,7 +1025,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 color: theme.text.primary,
               }}
             >
-              {data?.wgstin ?? '-'}
+              {data?.gstin ?? '-'}
             </span>
           </div>
         );
@@ -1030,14 +1041,15 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              height: 45,
             }}
           >
             <span
               style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 12,
                 fontWeight: 500,
-                color: '#9295a5',
+                fontSize: 14,
+                color: colors.manatee.color,
+                fontFamily: theme.fontConfig.bold.fontFamily,
               }}
             >
               Groups
@@ -1077,7 +1089,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         return (
           <div
             style={{
-              height: 30,
+              height: 45,
               borderBottomWidth: 0.1,
               borderBottomColor: '#292933',
               justifyContent: 'center',

@@ -68,7 +68,7 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
           right: 0,
           bottom: 0,
           top: 0,
-          zIndex: 200,
+          zIndex: 42000,
           borderRadius: '4px',
           flexDirection: 'column',
         }}
@@ -80,6 +80,7 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
             width: 705,
             justifyContent: 'space-between',
             marginTop: 30,
+            zIndex: 42000,
             backgroundColor: theme.filter.header,
             paddingVertical: 10,
           }}
