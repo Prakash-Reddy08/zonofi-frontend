@@ -3,32 +3,32 @@ import { colors, fontConfig, Strings, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import {schemeStatus} from '../scheme-list/scheme-list';
+import { schemeStatus } from '../scheme-list/scheme-list';
 export interface SchemeDrawerHeaderProps {
   closeDrawer: () => void;
-  schemeId: number;
+  schemeName: string;
   startsAt: Date | string | undefined;
   endsAt: Date | string | undefined;
 }
 
 export const SchemeDrawerHeader: React.FC<SchemeDrawerHeaderProps> = ({
   closeDrawer,
-  schemeId,
+  schemeName,
   startsAt,
-  endsAt
+  endsAt,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   return (
     <View style={styles.header}>
-      <View 
-      style={{
-        display: 'flex',
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center'
-      }}
+      <View
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
       >
         <Text
           style={[
@@ -39,10 +39,9 @@ export const SchemeDrawerHeader: React.FC<SchemeDrawerHeaderProps> = ({
             },
           ]}
         >
-          {schemeId}
+          {schemeName}
         </Text>
         {startsAt && endsAt && schemeStatus(startsAt, endsAt, true)}
-
       </View>
       <Icon
         type={'antdesign'}
@@ -52,9 +51,8 @@ export const SchemeDrawerHeader: React.FC<SchemeDrawerHeaderProps> = ({
         onPress={closeDrawer}
       />
     </View>
-
   );
-}
+};
 
 const styles = StyleSheet.create({
   header: {
@@ -84,7 +82,7 @@ const styles = StyleSheet.create({
   tagContainer: {
     borderRadius: 1,
     paddingHorizontal: '3%',
-    paddingVertical:'2%',
+    paddingVertical: '2%',
     marginLeft: '4%',
     justifyContent: 'center',
     alignItems: 'center',

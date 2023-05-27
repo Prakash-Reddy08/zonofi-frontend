@@ -54,7 +54,7 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
       }
     };
     const sortByList = ['Current Stock'];
-
+    let paddingLeft = headerText === 'CFA Name & ID' ? 8 : 0;
     return (
       <div
         style={{
@@ -62,9 +62,10 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
           flexDirection: 'row',
           justifyContent: 'flex-start',
           width: renderWidth(),
+          paddingLeft: paddingLeft,
         }}
       >
-        <div
+        <p
           style={{
             fontSize: 14,
             color: colors.manatee.color,
@@ -80,7 +81,7 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
           ) : (
             <>{headerText}</>
           )}
-        </div>
+        </p>
       </div>
     );
   };
@@ -96,26 +97,33 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
               width: '10vw',
               flexDirection: 'column',
               alignItems: 'flex-start',
+              paddingLeft: 8,
             }}
           >
-            <div
+            <p
               style={{
                 fontFamily: theme.fontConfig.bold.fontFamily,
                 fontSize: 14,
                 color: theme.text.primary,
+                margin: 0,
+                padding: 0,
+                marginBottom: 3,
               }}
             >
               {data?.supplierName}
-            </div>
-            <div
+            </p>
+            <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
                 color: colors.metallicSilver.primaryShade,
+                margin: 0,
+                padding: 0,
+                marginBottom: 3,
               }}
             >
               {`#${data?.fulfillmentLocationCode}`}
-            </div>
+            </p>
           </div>
         );
       },
@@ -132,7 +140,7 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
               flexDirection: 'row',
             }}
           >
-            <div
+            <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
@@ -140,7 +148,7 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
               }}
             >
               {/* {`${data?.mobile.slice(3)}`} */}
-            </div>
+            </p>
           </div>
         );
       },
@@ -163,7 +171,7 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
               borderRadius: 6,
               // paddingVertical: 8,
               paddingHorizontal: 10,
-              marginTop: 20,
+              marginVertical: 14,
               // justifyContent: 'space-between',
               alignItems: 'center',
             }}

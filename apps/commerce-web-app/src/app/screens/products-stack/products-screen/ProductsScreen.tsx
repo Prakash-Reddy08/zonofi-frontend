@@ -29,6 +29,8 @@ import {
   updateCreateProduct,
   ListInputItemOptions,
   StringInputItemOptions,
+  getPaginationKey,
+  updatePaginationKey,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomHeader,
@@ -69,14 +71,17 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [toast, setToast] = useState(false);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [pageDetails, setPageSize] = useState(20);
+  const pagination = useAppSelector(getPaginationKey);
+  const [pageDetails, setPageSize] = useState(pagination);
   const [searchTerm, setSearchTerm] = useState('');
   const [skuCode, setSkuCode] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
 
   const onSelectPage = (pageSize: number) => {
+    dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
+    console.log(pageDetails, 'pageDetails');
   };
 
   const getData = (filter: {
@@ -244,7 +249,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
 
   useEffect(() => {
     setPageNo(1);
-  }, [searchKey, appliedFilters]);
+  }, [searchKey, appliedFilters, pageDetails]);
 
   useEffect(() => {
     if (submitResponse?.data && submitResponse?.data?.products) {
@@ -413,6 +418,39 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             marginTop: editIcon ? 20 : 10,
           }}
         >
+          <View
+            style={{
+              zIndex: 99999,
+            }}
+          >
+            <CustomHeader
+              heading={'Products'}
+              includeFilter={true}
+              includePagination={true}
+              includeSearch={true}
+              startRecord={submitResponse?.data?.startRecord ?? 0}
+              endRecord={submitResponse?.data?.endRecord ?? 0}
+              totalRecords={submitResponse?.data?.total ?? 0}
+              setPageNo={setPageNo}
+              pageNo={pageNo}
+              lastPage={Math.ceil(submitResponse?.data?.total / pageDetails)}
+              stringInputItemOptions={[StringInputItemOptions.skuCode]}
+              listInputItemOptions={[
+                // ListInputItemOptions.products,
+                ListInputItemOptions.activeStatus,
+                ListInputItemOptions.divisions,
+                ListInputItemOptions.collections,
+              ]}
+              onSelect={onSelectPage}
+              data={productSearchResponse?.data?.products}
+              searchText={searchTerm}
+              setSearchText={setSearchTerm}
+              setSelectedId={setSelectedId}
+              sales={editIcon}
+              setIsOpen={setIsOpen}
+              pageDetails={pageDetails}
+            />
+          </View>
           {submitResponse?.isLoading ? (
             <View style={{ height: '100vh' }}>
               <LoadingSpinner size={'large'} />
@@ -449,40 +487,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                 />
               </View>
             )} */}
-              <View
-                style={{
-                  zIndex: 99999,
-                }}
-              >
-                <CustomHeader
-                  heading={'Products'}
-                  includeFilter={submitResponse?.data?.total > 0}
-                  includePagination={submitResponse?.data?.total > 0}
-                  includeSearch={submitResponse?.data?.total > 0}
-                  startRecord={submitResponse?.data?.startRecord ?? 0}
-                  endRecord={submitResponse?.data?.endRecord ?? 0}
-                  totalRecords={submitResponse?.data?.total ?? 0}
-                  setPageNo={setPageNo}
-                  pageNo={pageNo}
-                  lastPage={Math.ceil(
-                    submitResponse?.data?.total / pageDetails
-                  )}
-                  stringInputItemOptions={[StringInputItemOptions.skuCode]}
-                  listInputItemOptions={[
-                    // ListInputItemOptions.products,
-                    ListInputItemOptions.activeStatus,
-                    ListInputItemOptions.divisions,
-                    ListInputItemOptions.collections,
-                  ]}
-                  onSelect={onSelectPage}
-                  data={productSearchResponse?.data?.products}
-                  searchText={searchTerm}
-                  setSearchText={setSearchTerm}
-                  setSelectedId={setSelectedId}
-                  sales={editIcon}
-                  setIsOpen={setIsOpen}
-                />
-              </View>
+
               <View
                 style={{
                   height: selectedPrincipal?.type === 'S' ? '90%' : '85%',

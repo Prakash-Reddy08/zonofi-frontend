@@ -51,6 +51,7 @@ export const emptyState = {
   division: [],
   cfa: [],
   collections: [],
+  MRP: 0,
 };
 
 export interface ProductDetailsDrawerProps {
@@ -182,6 +183,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         division: data?.division ?? [],
         collections: data?.collections ?? [],
         cfa: data?.cfa ?? [],
+        MRP: data?.MRP ?? 0,
       });
       setProductData({
         title: data?.name ?? '-',
@@ -312,7 +314,8 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         }}
         direction="right"
         style={{
-          backgroundColor: theme.drawer.background,
+          // backgroundColor: theme.drawer.background,
+          backgroundColor: 'white',
           width: '35%',
           zIndex: 999999,
         }}
@@ -447,7 +450,10 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         <View
           style={[
             styles.container,
-            { backgroundColor: theme.drawer.background },
+            {
+              // backgroundColor: theme.drawer.background
+              backgroundColor: 'white',
+            },
           ]}
         >
           <TabNavigator TabList={enableIcon ? tabs : tabs.slice(0, 2)} />

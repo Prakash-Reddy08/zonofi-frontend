@@ -197,7 +197,7 @@ export const SchemesScreen: React.FC = () => {
         },
       });
     }
-  }, [tokenValue, pageNo, pageDetails, dateSelectionRange]);
+  }, [tokenValue, dateSelectionRange]);
 
   const addItemsToCart = () => {
     !postActiveOrderResponse.isLoading &&
@@ -307,6 +307,7 @@ export const SchemesScreen: React.FC = () => {
             setDateSelectionRange={setDateSelectionRange}
             isOpen={openCalender}
             setIsOpen={setOpenCalender}
+            pageDetails={pageDetails}
           />
           {isFilterSelected && <AppliedSmartFilterView />}
           {response?.isLoading ? (
@@ -401,7 +402,6 @@ export const SchemesScreen: React.FC = () => {
         open={open}
         onClose={onCloseDrawer}
         schemeId={selectedId}
-        enableIcon={true}
       />
     </LinearGradient>
   );
