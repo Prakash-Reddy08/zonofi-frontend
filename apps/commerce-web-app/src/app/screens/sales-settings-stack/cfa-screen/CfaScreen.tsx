@@ -35,6 +35,7 @@ import {
 } from 'react-native-responsive-screen';
 import LinearGradient from 'react-native-linear-gradient';
 import { CfaDetailsDrawer, CfaList } from '@zonofi/commerce-masters-stack';
+import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 
 export const CfaScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
@@ -152,6 +153,8 @@ export const CfaScreen: React.FC = () => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{ flex: 1 }}
     >
+      <AppliedSmartFilterView />
+
       {/* <View style={{ zIndex: 99999, marginTop: hp(1) }}>
         <CustomHeader
           heading={'CFA'}
@@ -232,6 +235,16 @@ export const CfaScreen: React.FC = () => {
         /> */}
         {response?.isLoading ? (
           <View style={{ height: '100vh' }}>
+            <View
+              style={{
+                borderWidth: 1,
+                borderColor: theme.table.highlight,
+                backgroundColor: theme.table.highlight,
+                marginHorizontal: 10,
+                // marginLeft: 10,
+                // marginRight: 10,
+              }}
+            ></View>
             <LoadingSpinner size={'large'} />
           </View>
         ) : (

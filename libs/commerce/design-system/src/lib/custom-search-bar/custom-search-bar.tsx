@@ -265,11 +265,9 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
           }}
         >
           <EmptyView
-            image={SVGS.NoProducts}
-            header={'No products available.'}
-            subHeader={
-              'Kindly contact your Principal or support team to enable product catalogue.'
-            }
+            image={SVGS.NoSearchResults}
+            header={'No Search Results Found.'}
+            subHeader={' '}
           />
         </View>
       )}

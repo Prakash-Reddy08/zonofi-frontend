@@ -473,7 +473,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
           width: '35%',
           zIndex: 999999,
         }}
-        overlayOpacity={0.9}
+        overlayOpacity={0.2}
       >
         <View style={{ backgroundColor: theme.drawer.header }}>
           <DrawerHeader

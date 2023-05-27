@@ -90,7 +90,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
                     }
                   />
                 </View>
-                <ProductDetailsItem heading={'Category'} value={''} />
+                {/* <ProductDetailsItem heading={'Category'} value={''} /> */}
               </View>
             </>
           )}
