@@ -13,6 +13,7 @@ import {
 import { PNGS, SVGS } from '../../Assets';
 import { useNavigation } from '@react-navigation/native';
 import StepIndicatorComponent from '../OrderStatusSteps/StepIndicatorComponent';
+import { Divider } from 'react-native-paper';
 
 const DistributorDashboard = ({}) => {
   const currentTheme = useContext(ThemeContext);
@@ -61,11 +62,10 @@ const DistributorDashboard = ({}) => {
       <View
         style={[
           { backgroundColor: theme.dropDown.background },
-          ,
-          styles.header,
+          styles.orderSteps,
         ]}
       >
-        <View style={styles.textView}>
+        <View style={{ paddingVertical: 16, paddingLeft: 16 }}>
           <Text
             style={[
               {
@@ -89,14 +89,8 @@ const DistributorDashboard = ({}) => {
             {Strings.FIRST_ORDER_TEXT}
           </Text>
         </View>
-      </View>
-      <View style={styles.orderSteps}>
-        <View
-          style={[
-            { backgroundColor: theme.dropDown.background },
-            styles.StepIndicatorView,
-          ]}
-        >
+        <Divider style={styles.divider} />
+        <View style={[styles.StepIndicatorView]}>
           <StepIndicatorComponent />
           <img
             src={PNGS.SearchDirectory}
@@ -164,13 +158,14 @@ const styles = StyleSheet.create({
   container: {
     display: 'flex',
     width: '100%',
-    height:
-      window.innerHeight <= 700
-        ? '96.5%'
-        : window.innerHeight <= 900
-        ? '98%'
-        : '99.5%',
+    // height:
+    //   window.innerHeight <= 700
+    //     ? '96.5%'
+    //     : window.innerHeight <= 900
+    //     ? '98%'
+    //     : '99.5%',
     paddingTop: 5,
+    marginTop: 8,
   },
   header: {
     display: 'flex',
@@ -193,10 +188,10 @@ const styles = StyleSheet.create({
     paddingVertical: '2vh',
   },
   orderSteps: {
-    display: 'flex',
-    paddingBottom: '1.5vh',
-    flexDirection: 'row',
-    marginTop: '0.5vh',
+    paddingBottom: 8,
+    flexDirection: 'column',
+    marginTop: 8,
+    borderRadius: 6,
   },
   linkHeaderText: {
     fontWeight: 'bold',
@@ -214,6 +209,10 @@ const styles = StyleSheet.create({
     textAlignVertical: 'center',
     fontSize: 14,
     paddingLeft: '1vw',
+  },
+  divider: {
+    backgroundColor: colors.manatee.opacity20,
+    height: 2,
   },
 });
 
