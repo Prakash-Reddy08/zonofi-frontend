@@ -162,6 +162,8 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 color: theme.text.primary,
                 fontSize: 16,
+                flexDirection: 'row',
+                alignItems: 'center',
               }}
             >
               {!_.isUndefined(value[0]) ? value[0].mainText : ''}
