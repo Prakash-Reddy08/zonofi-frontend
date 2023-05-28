@@ -147,6 +147,16 @@ const appTheme: AppTheme = {
       background: colors.quartz.color,
 
     },
+    horizontalLine: {
+      primary: colors.charlestonGreen.secondary,
+    },
+    active: {
+      primary: colors.charlestonGreen.primaryColor,
+    },
+    input: {
+      border: colors.grey.primary,
+      placeHolder: colors.white.secondary,
+    },
     fontConfig: {
       bold: {
         fontFamily: 'FiraSans-Bold',
@@ -336,6 +346,16 @@ const appTheme: AppTheme = {
     addToCart: {
       input: colors.white.color,
       backGround: colors.grey.color,
+    },
+    horizontalLine: {
+      primary: colors.lightGrey.secondColor,
+    },
+    active: {
+      primary: colors.mediumSeaGreen.secondColor,
+    },
+    input: {
+      border: colors.manatee.secondary,
+      placeHolder: colors.grey.secondary,
     },
     fontConfig: {
       bold: {

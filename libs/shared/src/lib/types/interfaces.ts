@@ -260,6 +260,17 @@ export interface Theme {
   opacity: {
     primary: string;
   };
+  horizontalLine: {
+    primary: string;
+  }
+  active: {
+    primary: string;
+  }
+  input: {
+    border: string;
+    placeHolder: string;
+  }
+  
   // background: {
   //   primary: string;
   //   secondary: string;

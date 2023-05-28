@@ -185,12 +185,12 @@ const TeamDetails = (props: TeamListProps) => {
             containerStyle={[
               styles.inputContainerStyleN,
               theme2.fonts.regular,
-              { borderColor: theme.enableEdit ? '#34353e' : '#989db3' },
+              { borderColor: theme.input.border },
             ]}
             placeholderTextstyle={[
               theme2.fonts.regular,
               styles.placeholderTextstyle,
-              { color: theme.enableEdit ? '#9295a5' : '#525151' },
+              { color: theme.input.placeHolder },
             ]}
             deleteInputButtn={[styles.floatingTextInputDelete]}
             titleActiveColor="#9295a5"
@@ -213,13 +213,13 @@ const TeamDetails = (props: TeamListProps) => {
             containerStyle={[
               styles.inputContainerStyle,
               theme2.fonts.regular,
-              { borderColor: theme.enableEdit ? '#34353e' : '#989db3' },
+              { borderColor: theme.input.border },
             ]}
             deleteInputButtn={[styles.floatingTextInputDelete]}
             placeholderTextstyle={[
               theme2.fonts.regular,
               styles.placeholderTextstyle,
-              { color: theme.enableEdit ? '#9295a5' : '#525151' },
+              { color: theme.input.placeHolder },
             ]}
             titleActiveColor="#9295a5"
             titleInactiveColor="#9295a5"
@@ -280,12 +280,12 @@ const TeamDetails = (props: TeamListProps) => {
               containerStyle={[
                 styles.inputContainerStyleN2,
                 theme2.fonts.regular,
-                { borderColor: theme.enableEdit ? '#34353e' : '#989db3' },
+                { borderColor: theme.input.border },
               ]}
               placeholderTextstyle={[
                 theme2.fonts.regular,
                 styles.placeholderTextstyle,
-                { color: theme.enableEdit ? '#9295a5' : '#525151' },
+                { color: theme.input.placeHolder },
               ]}
               deleteInputButtn={[styles.floatingTextInputDelete]}
               titleActiveColor="#9295a5"
@@ -309,12 +309,12 @@ const TeamDetails = (props: TeamListProps) => {
               containerStyle={[
                 styles.inputContainerStyle2,
                 theme2.fonts.regular,
-                { borderColor: theme.enableEdit ? '#34353e' : '#989db3' },
+                { borderColor: theme.input.border },
               ]}
               placeholderTextstyle={[
                 theme2.fonts.regular,
                 styles.placeholderTextstyle,
-                { color: theme.enableEdit ? '#9295a5' : '#525151' },
+                { color: theme.input.placeHolder },
               ]}
               deleteInputButtn={[styles.floatingTextInputDelete]}
               titleActiveColor="#9295a5"

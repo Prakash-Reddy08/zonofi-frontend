@@ -43,7 +43,7 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
       <Pressable
         style={[
           styles.dropDownContainer,
-          { borderColor: theme.enableEdit ? '#34353e' : '#989db3' },
+          { borderColor: theme.input.border },
         ]}
         onPress={() => {
           setShowDropdown(!showDropdown);
@@ -55,7 +55,7 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
             style={[
               styles.dropDownTextInputStyle,
               fontConfig.default.segoeRegular,
-              { color: theme.enableEdit ? '#9295a5' : '#525151' },
+              { color: theme.input.placeHolder },
             ]}
           >
             {title}
@@ -79,7 +79,7 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
           nestedScrollEnabled={true}
           style={[
             styles.dropDown,
-            { borderColor: theme.enableEdit ? '#34353e' : '#989db3' },
+            { borderColor: theme.input.border },
           ]}
         >
           {data.map((label, index) => {

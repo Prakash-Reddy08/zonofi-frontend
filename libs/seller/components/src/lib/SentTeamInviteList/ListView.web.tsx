@@ -405,17 +405,30 @@ export default (props) => {
                 <Text
                   style={[
                     styles.name,
-                    { color: theme.text.primary, marginLeft: 1, fontSize: 14 },
+                    {
+                      color: theme.text.primary,
+                      marginLeft: 1,
+                      fontSize: 14,
+                      marginRight: 2,
+                    },
                   ]}
                 >
                   {name}
                 </Text>
 
                 {!!userType && (
-                  <Text style={[styles.userType,{
-                    backgroundColor: theme.enableEdit ? '#87e2bd' : '#Dffffb',
-                    color:  theme.enableEdit ?  '#000' : '#00C17F'
-                  }]}> {userType} </Text>
+                  <Text
+                    style={[
+                      styles.userType,
+                      {
+                        backgroundColor: theme.active.primary,
+                        color: theme.enableEdit ? '#000' : '#00C17F',
+                      },
+                    ]}
+                  >
+                    {' '}
+                    {userType}{' '}
+                  </Text>
                 )}
               </View>
 
@@ -447,6 +460,7 @@ export default (props) => {
     const userType = member.userType || '';
     const customerGroups = member?.customerGroups;
     const isTeamOwner = member.inviteType === 'teamowner' ? true : false;
+    const activeColor = theme.enableEdit ? '#000' : '#00C17F';
 
     return (
       <View key={id} style={styles.singleRowWrapper}>
@@ -481,34 +495,57 @@ export default (props) => {
                   flexDirection: 'row',
                 }}
               >
-                <Text style={[styles.name, { color: theme.text.primary }]}>
+                <Text
+                  style={[
+                    styles.name,
+                    { color: theme.text.primary, marginRight: 2 },
+                  ]}
+                >
                   {name}
                 </Text>
                 {member?.userRole === 'admin' && (
                   <Text
-                    style={[fontSize.p10, fonts.semiBold, styles.textStyle, {
-                      backgroundColor: theme.enableEdit ? '#87e2bd' : '#Dffffb',
-                      color:  theme.enableEdit ?  '#000' : '#00C17F'
-                    }]}
+                    style={[
+                      fontSize.p10,
+                      fonts.semiBold,
+                      styles.textStyle,
+                      {
+                        backgroundColor: theme.active.primary,
+                        color: activeColor,
+                      },
+                    ]}
                   >
                     ADMIN
                   </Text>
                 )}
                 {member?.inviteType === 'teamowner' && (
                   <Text
-                    style={[fontSize.p10, fonts.semiBold, styles.textStyle, {
-                      backgroundColor: theme.enableEdit ? '#87e2bd' : '#Dffffb',
-                      color:  theme.enableEdit ?  '#000' : '#00C17F'
-                    }]}
+                    style={[
+                      fontSize.p10,
+                      fonts.semiBold,
+                      styles.textStyle,
+                      {
+                        backgroundColor: theme.active.primary,
+                        color: activeColor,
+                      },
+                    ]}
                   >
                     TEAM-OWNER
                   </Text>
                 )}
                 {!!userType && (
-                  <Text style={[styles.userType, {
-                    backgroundColor: theme.enableEdit ? '#87e2bd' : '#Dffffb',
-                    color:  theme.enableEdit ?  '#000' : '#00C17F'
-                  }]}> {userType} </Text>
+                  <Text
+                    style={[
+                      styles.userType,
+                      {
+                        backgroundColor: theme.active.primary,
+                        color: activeColor,
+                      },
+                    ]}
+                  >
+                    {' '}
+                    {userType}{' '}
+                  </Text>
                 )}
               </View>
 
@@ -575,14 +612,26 @@ export default (props) => {
               }}
             >
               <View style={{ flexDirection: 'row' }}>
-                <Text style={[styles.name, { color: theme.text.primary }]}>
+                <Text
+                  style={[
+                    styles.name,
+                    { color: theme.text.primary, marginRight: 2 },
+                  ]}
+                >
                   {firstName}
                 </Text>
                 {userType !== '' && (
-                  <Text style={[styles.userType, {
-                    backgroundColor: theme.enableEdit ? '#87e2bd' : '#Dffffb',
-                    color:  theme.enableEdit ?  '#000' : '#00C17F'
-                  }]}>{userType}</Text>
+                  <Text
+                    style={[
+                      styles.userType,
+                      {
+                        backgroundColor: theme.active.primary,
+                        color: theme.enableEdit ? '#000' : '#00C17F',
+                      },
+                    ]}
+                  >
+                    {userType}
+                  </Text>
                 )}
               </View>
               <Text style={styles.pendingPhonePending}> {mobile} </Text>
@@ -611,10 +660,7 @@ export default (props) => {
             </Text>
           </View>
           <View
-            style={[
-              styles.hr,
-              { backgroundColor: theme.enableEdit ? '#292933' : '#C9CCD680' },
-            ]}
+            style={[styles.hr, { backgroundColor: theme.horizontalLine }]}
           />
         </View>
         {teamMembers.map(renderSingleTeamMember)}
@@ -633,10 +679,7 @@ export default (props) => {
             </Text>
           </View>
           <View
-            style={[
-              styles.hr,
-              { backgroundColor: theme.enableEdit ? '#292933' : '#C9CCD680' },
-            ]}
+            style={[styles.hr, { backgroundColor: theme.horizontalLine }]}
           />
         </View>
         {pendingTeamMembers.map(renderSinglePendingTeamMember)}
