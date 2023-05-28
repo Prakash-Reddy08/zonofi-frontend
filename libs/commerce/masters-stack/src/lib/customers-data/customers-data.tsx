@@ -9,6 +9,7 @@ import {
   colors,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
+import { useLinkTo } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   CustomerData,
@@ -25,6 +26,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   customersList,
   buildData,
 }) => {
+  const linkTo = useLinkTo();
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
   const [fetchCustomerStatus, customerStatusRes] =
@@ -151,8 +153,10 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     );
   };
 
-  const imageChar = (name: string) => {
-    return name.replace(/[^a-zA-Z]/g, '').substring(0, 2);
+  const onNavigationToGroup = (item: CustomerData) => {
+    linkTo(
+      `/admin/invites/selectionhiearachy?id=${item?.id}&senderWorkspaceId=${item.senderWorkspaceId}&clientWorkspaceId=${item?.senderUserId}&from=zonomoney`
+    );
   };
 
   const currentTheme = useContext(ThemeContext);
@@ -512,6 +516,26 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 {item?.isActive === 1 ? `De-active User` : `Active User`}
               </p>
             </TouchableOpacity>
+
+            {/* <TouchableOpacity
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                height: '32px',
+              }}
+              onPress={() => onNavigationToGroup(item)}
+            >
+              <p
+                style={{
+                  fontSize: 14,
+                  color: theme.text.primary,
+                  fontFamily: 'Fira Sans',
+                  fontWeight: 'bolder',
+                }}
+              >
+                Assign to a Group
+              </p>
+            </TouchableOpacity> */}
           </div>
         </Popup>
       </div>
@@ -580,12 +604,12 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           >
             <span
               style={{
-              fontWeight: 500,
-              fontSize: 14,
-              color: colors.manatee.color,
-              fontFamily: theme.fontConfig.bold.fontFamily,
-              textAlign: 'left',
-              paddingLeft: '25px',
+                fontWeight: 500,
+                fontSize: 14,
+                color: colors.manatee.color,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+                textAlign: 'left',
+                paddingLeft: '25px',
               }}
             >
               Customer Name
@@ -634,10 +658,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             >
               <span
                 style={{
-                  textDecoration: 'underline',
                   fontFamily: theme.fontConfig.regular.fontFamily,
                   fontSize: 16,
-                  color: theme.text.secondary,
+                  color: theme.text.primary,
                   width: '12rem',
                   overflow: 'hidden',
                   whiteSpace: 'nowrap',
@@ -675,7 +698,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               width: '6rem',
               alignItems: 'center',
               display: 'flex',
-              justifyContent: 'center'
+              justifyContent: 'center',
             }}
           >
             <span
@@ -833,7 +856,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               justifyContent: 'center',
               alignItems: 'center',
               display: 'flex',
-              minWidth:  105,
+              minWidth: 105,
             }}
           >
             <span
