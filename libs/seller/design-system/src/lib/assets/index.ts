@@ -5,7 +5,7 @@ import PaytmLogo from './svgs/paytm.svg';
 import PhonePeLogo from './svgs/phone_pe.svg';
 import GooglePay from './svgs/google_pay.svg';
 import BhimUpi from './svgs/bhim_upi.svg';
-import Copy from './svgs/copyLink.svg';
+import Copy from './svgs/copyLink_02.svg';
 import RouteIcon from './svgs/route_icon.svg';
 import Avatar from './svgs/avatar.svg';
 import ReceivedIcon from './svgs/received_icon.svg';
@@ -14,8 +14,8 @@ import Delivery from './svgs/delivery.svg';
 import Money from './svgs/money.svg';
 import Paper from './svgs/paper.svg';
 import BarChart from './svgs/bar_chart.svg';
-import Search from './svgs/searchIcon.svg';
-import Filter from './svgs/filter.svg';
+import Search from './svgs/searchIcon_02.svg';
+import Filter from './svgs/filter_01.svg';
 import RupeeGreen from './svgs/rupeeGreen.svg';
 import Logout from './svgs/log-out.svg';
 import User from './svgs/user.svg';
@@ -100,7 +100,7 @@ import PharmarackHorizontal from './svgs/pharmarackHorizontal.svg';
 import PharmarackVertical from './svgs/pharmarackVertical.svg';
 import SuccessTick from './svgs/tick.svg';
 import CheckUnselected from './svgs/checkbox.svg';
-import CheckSelected from './svgs/checkboxGreen.svg';
+import CheckSelected from './svgs/checkboxGreen_02.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,

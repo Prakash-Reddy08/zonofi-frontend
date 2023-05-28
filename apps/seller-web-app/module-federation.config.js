@@ -7,7 +7,7 @@ module.exports = {
         'react',
         'react-router-dom',
         'react-native-paper',
-        'react-native',
+
         '@react-navigation',
         '@react-navigation/native-stack',
         '@react-navigation/native',
@@ -34,6 +34,15 @@ module.exports = {
       ].includes(libraryName)
     ) {
       return { ...libraryConfig, eager: true };
+    } else if (
+      libraryName === 'react-native' ||
+      libraryName === 'react-native-paper'
+    ) {
+      return {
+        ...libraryConfig,
+        singleton: true,
+        strictVersion: true,
+      };
     } else {
       return { ...libraryConfig, eager: true };
     }

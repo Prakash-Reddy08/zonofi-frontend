@@ -23,6 +23,5 @@
       }
     }
   },
-  "tags": [],
-  "implicitDependencies": ["zono-money-design-system"]
+  "tags": []
 }

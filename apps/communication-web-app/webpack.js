@@ -1,9 +1,25 @@
-const withModuleFederation = require('@nrwl/react/module-federation');
+const withModuleFederation = require('@nx/react/module-federation');
 
 const federatedWebpack = withModuleFederation({
   name: 'communication-web-app',
   exposes: {
     './Module': './src/remote-entry.ts',
+  },
+  shared: (libraryName, libraryConfig) => {
+    if (['@zonofi/shared'].includes(libraryName)) {
+      return { ...libraryConfig, eager: true };
+    } else if (
+      libraryName === 'react-native' ||
+      libraryName === 'react-native-paper'
+    ) {
+      return {
+        ...libraryConfig,
+        singleton: true,
+        strictVersion: true,
+      };
+    } else {
+      return { ...libraryConfig, eager: true };
+    }
   },
   // additionalShared: {
   //   // ...deps,
@@ -113,6 +129,15 @@ module.exports = new Promise((resolve) => {
                     },
                   ],
                   ['@babel/plugin-transform-react-jsx', { loose: true }],
+                  ['@babel/plugin-transform-private-methods', { loose: false }],
+                  [
+                    '@babel/plugin-transform-private-property-in-object',
+                    { loose: false },
+                  ],
+                  [
+                    '@babel/plugin-transform-class-properties',
+                    { loose: false },
+                  ],
                   [
                     '@babel/plugin-proposal-export-default-from',
                     { loose: true },

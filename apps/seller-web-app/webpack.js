@@ -1,7 +1,7 @@
 const getWebpackConfig = require('@nrwl/react/plugins/webpack');
 const CircularDependencyPlugin = require('circular-dependency-plugin');
 const webpack = require('webpack');
-const withModuleFederation = require('@nrwl/react/module-federation');
+const withModuleFederation = require('@nx/react/module-federation');
 const moduleFederationConfig = require('./module-federation.config');
 
 const federatedWebpack = withModuleFederation({
@@ -127,6 +127,15 @@ module.exports = new Promise((resolve) => {
                     },
                   ],
                   ['@babel/plugin-transform-react-jsx', { loose: true }],
+                  ['@babel/plugin-transform-private-methods', { loose: false }],
+                  [
+                    '@babel/plugin-transform-private-property-in-object',
+                    { loose: false },
+                  ],
+                  [
+                    '@babel/plugin-transform-class-properties',
+                    { loose: false },
+                  ],
                   [
                     '@babel/plugin-proposal-export-default-from',
                     { loose: true },
