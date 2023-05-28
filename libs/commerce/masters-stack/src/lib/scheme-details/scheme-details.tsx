@@ -53,7 +53,8 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
                 styles.heading,
                 {
                   fontFamily: theme.fontConfig.bold.fontFamily,
-                  color: '#1D1D2266',
+                  color: theme.text.primary,
+                  opacity: 0.5
                 },
               ]}
             >
@@ -98,7 +99,8 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
                 styles.heading,
                 {
                   fontFamily: theme.fontConfig.bold.fontFamily,
-                  color: '#1D1D2266',
+                  color: theme.text.primary,
+                  opacity: 0.5
                 },
               ]}
             >

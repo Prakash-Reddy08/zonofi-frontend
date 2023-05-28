@@ -15,7 +15,7 @@ import { CustomAvatar } from '../Threads/Web';
 import { imageTitle, isWeb } from '@zonofi/seller-helpers';
 import { GroupOperations } from '../GroupOperations';
 import { BlurView } from '../BlurView';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, Avatar } from '@zonofi/shared';
 
 const ACCEPTED = 'A';
 const PENDING = 'P';
@@ -193,7 +193,10 @@ export default (props) => {
           closeOnDocumentClick
         >
           <View
-            style={[styles.popOverView, { backgroundColor: theme.table.tag }]}
+            style={[
+              styles.popOverView,
+              { backgroundColor: theme.graphs.header },
+            ]}
           >
             <Text
               style={[
@@ -409,7 +412,10 @@ export default (props) => {
                 </Text>
 
                 {!!userType && (
-                  <Text style={styles.userType}> {userType} </Text>
+                  <Text style={[styles.userType,{
+                    backgroundColor: theme.enableEdit ? '#87e2bd' : '#Dffffb',
+                    color:  theme.enableEdit ?  '#000' : '#00C17F'
+                  }]}> {userType} </Text>
                 )}
               </View>
 
@@ -480,20 +486,29 @@ export default (props) => {
                 </Text>
                 {member?.userRole === 'admin' && (
                   <Text
-                    style={[fontSize.p10, fonts.semiBold, styles.textStyle]}
+                    style={[fontSize.p10, fonts.semiBold, styles.textStyle, {
+                      backgroundColor: theme.enableEdit ? '#87e2bd' : '#Dffffb',
+                      color:  theme.enableEdit ?  '#000' : '#00C17F'
+                    }]}
                   >
                     ADMIN
                   </Text>
                 )}
                 {member?.inviteType === 'teamowner' && (
                   <Text
-                    style={[fontSize.p10, fonts.semiBold, styles.textStyle]}
+                    style={[fontSize.p10, fonts.semiBold, styles.textStyle, {
+                      backgroundColor: theme.enableEdit ? '#87e2bd' : '#Dffffb',
+                      color:  theme.enableEdit ?  '#000' : '#00C17F'
+                    }]}
                   >
                     TEAM-OWNER
                   </Text>
                 )}
                 {!!userType && (
-                  <Text style={styles.userType}> {userType} </Text>
+                  <Text style={[styles.userType, {
+                    backgroundColor: theme.enableEdit ? '#87e2bd' : '#Dffffb',
+                    color:  theme.enableEdit ?  '#000' : '#00C17F'
+                  }]}> {userType} </Text>
                 )}
               </View>
 
@@ -530,14 +545,17 @@ export default (props) => {
 
     return (
       <View key={id} style={styles.singleRowWrapper}>
-        <View style={styles.imageStyle}>
-          <Icon
+        <Avatar
+          title={member.name.toUpperCase() ?? 'UN'}
+          cfa={true}
+          size={40}
+        />
+        {/* <Icon
             type="font-awesome5"
             name="user-alt"
             size={30}
             color="#21222b"
-          />
-        </View>
+          /> */}
         <View
           style={{
             flex: 1,
@@ -557,9 +575,14 @@ export default (props) => {
               }}
             >
               <View style={{ flexDirection: 'row' }}>
-                <Text style={[styles.name, {color: theme.text.primary}]}>{firstName}</Text>
+                <Text style={[styles.name, { color: theme.text.primary }]}>
+                  {firstName}
+                </Text>
                 {userType !== '' && (
-                  <Text style={styles.userType}>{userType}</Text>
+                  <Text style={[styles.userType, {
+                    backgroundColor: theme.enableEdit ? '#87e2bd' : '#Dffffb',
+                    color:  theme.enableEdit ?  '#000' : '#00C17F'
+                  }]}>{userType}</Text>
                 )}
               </View>
               <Text style={styles.pendingPhonePending}> {mobile} </Text>
@@ -587,7 +610,12 @@ export default (props) => {
               )}
             </Text>
           </View>
-          <View style={styles.hr} />
+          <View
+            style={[
+              styles.hr,
+              { backgroundColor: theme.enableEdit ? '#292933' : '#C9CCD680' },
+            ]}
+          />
         </View>
         {teamMembers.map(renderSingleTeamMember)}
       </View>
@@ -604,7 +632,12 @@ export default (props) => {
               {applyLetterSpacing('INVITE PENDING')}{' '}
             </Text>
           </View>
-          <View style={styles.hr} />
+          <View
+            style={[
+              styles.hr,
+              { backgroundColor: theme.enableEdit ? '#292933' : '#C9CCD680' },
+            ]}
+          />
         </View>
         {pendingTeamMembers.map(renderSinglePendingTeamMember)}
       </View>
@@ -687,7 +720,7 @@ const styles = EStyleSheet.create({
   hr: {
     marginTop: 30,
     marginLeft: 20,
-    backgroundColor: '#292933',
+    // backgroundColor: '#C9CCD680',
     height: 1,
     flex: 1,
   },

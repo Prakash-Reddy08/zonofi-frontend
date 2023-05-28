@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   Text,
   View,
@@ -11,6 +11,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { CircleIcon, CheckCircleIcon } from '../Icons';
 import { isWeb } from '@zonofi/seller-utilities';
+import { ThemeContext, fontConfig } from '@zonofi/shared';
 
 const LABEL_FONT_SIZE = isWeb() ? 18 : 16;
 interface selectDropDownProps {
@@ -32,27 +33,38 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
   changeSelected,
   onOpen,
 }) => {
-  const theme = useTheme() as any;
-  const { colors, fonts } = theme;
+  const theme2 = useTheme() as any;
+  const { colors, fonts } = theme2;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   return (
     <View style={styles.container}>
       <Pressable
-        style={styles.dropDownContainer}
+        style={[
+          styles.dropDownContainer,
+          { borderColor: theme.enableEdit ? '#34353e' : '#989db3' },
+        ]}
         onPress={() => {
           setShowDropdown(!showDropdown);
           onOpen();
         }}
       >
         <View>
-          <Text style={[styles.dropDownTextInputStyle, fonts.regular]}>
+          <Text
+            style={[
+              styles.dropDownTextInputStyle,
+              fontConfig.default.segoeRegular,
+              { color: theme.enableEdit ? '#9295a5' : '#525151' },
+            ]}
+          >
             {title}
           </Text>
           <Text
             style={[
-              fonts.regular,
               styles.selectedStyle,
-              { color: colors.white },
+              fontConfig.default.segoeRegular,
+              { color: theme.text.primary },
             ]}
           >
             {selectedValue}
@@ -65,7 +77,10 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
           showsHorizontalScrollIndicator={false}
           keyboardShouldPersistTaps="always"
           nestedScrollEnabled={true}
-          style={[styles.dropDown]}
+          style={[
+            styles.dropDown,
+            { borderColor: theme.enableEdit ? '#34353e' : '#989db3' },
+          ]}
         >
           {data.map((label, index) => {
             return (
@@ -78,9 +93,9 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
               >
                 <Text
                   style={[
-                    fonts.regular,
                     styles.textStyle,
-                    { color: colors.white },
+                    fontConfig.default.segoeRegular,
+                    { color: theme.text.primary },
                   ]}
                 >
                   {label}
@@ -115,7 +130,7 @@ const styles = EStyleSheet.create({
     marginTop: '-10rem',
   },
   dropDownContainer: {
-    borderColor: '#34353e',
+    // borderColor: '#34353e',
     borderWidth: 1,
     height: '65rem',
     borderRadius: '6rem',

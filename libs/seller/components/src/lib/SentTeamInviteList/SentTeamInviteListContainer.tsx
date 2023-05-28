@@ -203,37 +203,44 @@ const SentTeamInviteListContainer = () => {
             There is no one in your team. {'\n'} To get started, send an invite.
           </Text>
           {workspaceData?.role === 'admin' && (
-            <TouchableOpacity
+            <LinearGradient
+              colors={['#4481B4', '#22415A']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
               style={styles.button}
-              onPress={() => {
-                AnalyticsService.logEvent({
-                  category: 'Team Invite',
-                  action: 'invite_sent',
-                });
-                if (isWeb()) {
-                  onAddTeamClickWeb();
-                } else {
-                  onAddTeamClick();
-                }
-              }}
             >
-              <Icon
-                type="ionicon"
-                name="add-outline"
-                size={22}
-                color={theme.text.primary}
-                style={{ paddingRight: 2, paddingTop: 3 }}
-              />
-              <Text
-                style={[
-                  fonts.semiBold,
-                  fontSize.p1,
-                  { color: theme.text.primary, paddingTop: isWeb() ? 3 : 0 },
-                ]}
+              <TouchableOpacity
+                style={styles.buttonText}
+                onPress={() => {
+                  AnalyticsService.logEvent({
+                    category: 'Team Invite',
+                    action: 'invite_sent',
+                  });
+                  if (isWeb()) {
+                    onAddTeamClickWeb();
+                  } else {
+                    onAddTeamClick();
+                  }
+                }}
               >
-                {isWeb() ? 'Add Team Member' : 'Send Invite'}
-              </Text>
-            </TouchableOpacity>
+                <Icon
+                  type="ionicon"
+                  name="add-outline"
+                  size={22}
+                  color={'#ffffff'}
+                  style={{ paddingRight: 2, paddingTop: 3 }}
+                />
+                <Text
+                  style={[
+                    fonts.semiBold,
+                    fontSize.p1,
+                    { color: '#ffffff', paddingTop: isWeb() ? 3 : 0 },
+                  ]}
+                >
+                  {isWeb() ? 'Add Team Member' : 'Send Invite'}
+                </Text>
+              </TouchableOpacity>
+            </LinearGradient>
           )}
         </View>
       );
@@ -319,16 +326,19 @@ const styles = EStyleSheet.create({
     margin: 'auto',
   },
   button: {
-    backgroundColor: '#34353e',
+    // backgroundColor: '#34353e',
     height: '44rem',
     width: '210rem',
     borderRadius: '4rem',
-    justifyContent: 'center',
-    alignItems: 'center',
     marginTop: '10rem',
-    flexDirection: 'row',
-    alignSelf: 'center',
   },
+  buttonText: {
+    height: 44,
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  }
 });
 
 export default SentTeamInviteListContainer;

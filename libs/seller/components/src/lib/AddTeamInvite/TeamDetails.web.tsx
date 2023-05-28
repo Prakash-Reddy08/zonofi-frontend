@@ -13,7 +13,7 @@ import Icon from 'react-native-easy-icon';
 import { FloatingTextInput } from '../FloatingTextInput';
 import SelectDropDown from '../Settings/selectDropDown';
 import { AnalyticsService, isWeb } from '@zonofi/seller-utilities';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, fontConfig, colors } from '@zonofi/shared';
 
 const MOBILE_DIGITS = 10;
 interface TeamListProps {
@@ -35,7 +35,6 @@ const TeamDetails = (props: TeamListProps) => {
   const userTypeOptions = ['CFA', 'Sales'];
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
 
   React.useEffect(() => {
     phone.length === 10 && setErrorMsg('');
@@ -136,29 +135,33 @@ const TeamDetails = (props: TeamListProps) => {
         <Icon
           type="material-community"
           name="account-group-outline"
-          color={theme?.text.primary}
+          color={theme?.text.secondary}
           size={97}
         />
         <Text
-          style={{
-            width: '356px',
-            height: '19px',
-            fontFamily: 'normal normal normal 16px/25px Fira Sans',
-            textAlign: 'center',
-            fontSize: 15,
-            color: theme?.text.primary,
-          }}
+          style={[
+            fontConfig.default.segoeRegular,
+            {
+              width: '356px',
+              height: '19px',
+              fontFamily: 'normal normal normal 16px/25px Fira Sans',
+              textAlign: 'center',
+              fontSize: 15,
+              color: theme?.text.primary,
+            },
+          ]}
         >
           Get started by entering the team you want to add
         </Text>
       </View>
       <ScrollView
         ref={scrollViewRef}
+        showsVerticalScrollIndicator={false}
         // onContentSizeChange={() =>
         //   scrollViewRef.current.scrollToEnd({ animated: true })
         // }
         style={{
-          maxHeight: 65 * 4.2,
+          maxHeight: 67 * 4.2,
           height: 680,
           padding: 24,
           // borderColor: 'red',
@@ -179,18 +182,23 @@ const TeamDetails = (props: TeamListProps) => {
         >
           <FloatingTextInput
             //@ts-ignore
-            containerStyle={[styles.inputContainerStyleN, theme2.fonts.regular]}
+            containerStyle={[
+              styles.inputContainerStyleN,
+              theme2.fonts.regular,
+              { borderColor: theme.enableEdit ? '#34353e' : '#989db3' },
+            ]}
             placeholderTextstyle={[
               theme2.fonts.regular,
               styles.placeholderTextstyle,
+              { color: theme.enableEdit ? '#9295a5' : '#525151' },
             ]}
             deleteInputButtn={[styles.floatingTextInputDelete]}
             titleActiveColor="#9295a5"
             titleInactiveColor="#9295a5"
             textInputStyles={[
               styles.textInputStyle,
-              theme2.fonts.regular,
-              { color: theme2.colors.white },
+              fontConfig.default.segoeRegular,
+              { color: theme.text.primary },
             ]}
             title="Enter Full Name"
             value={data[0]?.name ?? ''}
@@ -202,18 +210,23 @@ const TeamDetails = (props: TeamListProps) => {
           />
           <FloatingTextInput
             //@ts-ignore
-            containerStyle={[styles.inputContainerStyle, theme2.fonts.regular]}
+            containerStyle={[
+              styles.inputContainerStyle,
+              theme2.fonts.regular,
+              { borderColor: theme.enableEdit ? '#34353e' : '#989db3' },
+            ]}
             deleteInputButtn={[styles.floatingTextInputDelete]}
             placeholderTextstyle={[
               theme2.fonts.regular,
               styles.placeholderTextstyle,
+              { color: theme.enableEdit ? '#9295a5' : '#525151' },
             ]}
             titleActiveColor="#9295a5"
             titleInactiveColor="#9295a5"
             textInputStyles={[
               styles.textInputStyle,
-              theme2.fonts.regular,
-              { color: theme2.colors.white },
+              fontConfig.default.segoeRegular,
+              { color: theme.text.primary },
               { paddingLeft: 3 },
             ]}
             title="Enter Mobile Number"
@@ -267,18 +280,20 @@ const TeamDetails = (props: TeamListProps) => {
               containerStyle={[
                 styles.inputContainerStyleN2,
                 theme2.fonts.regular,
+                { borderColor: theme.enableEdit ? '#34353e' : '#989db3' },
               ]}
               placeholderTextstyle={[
                 theme2.fonts.regular,
                 styles.placeholderTextstyle,
+                { color: theme.enableEdit ? '#9295a5' : '#525151' },
               ]}
               deleteInputButtn={[styles.floatingTextInputDelete]}
               titleActiveColor="#9295a5"
               titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
-                theme2.fonts.regular,
-                { color: theme2.colors.white },
+                fontConfig.default.segoeRegular,
+                { color: theme.text.primary },
               ]}
               title="Enter Full Name"
               // isDeleteIconVisible={
@@ -294,18 +309,20 @@ const TeamDetails = (props: TeamListProps) => {
               containerStyle={[
                 styles.inputContainerStyle2,
                 theme2.fonts.regular,
+                { borderColor: theme.enableEdit ? '#34353e' : '#989db3' },
               ]}
               placeholderTextstyle={[
                 theme2.fonts.regular,
                 styles.placeholderTextstyle,
+                { color: theme.enableEdit ? '#9295a5' : '#525151' },
               ]}
               deleteInputButtn={[styles.floatingTextInputDelete]}
               titleActiveColor="#9295a5"
               titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
-                theme2.fonts.regular,
-                { color: theme2.colors.white },
+                fontConfig.default.segoeRegular,
+                { color: theme.text.primary },
               ]}
               title="Enter Another Mobile Number"
               isMobileNumber
@@ -330,7 +347,7 @@ const TeamDetails = (props: TeamListProps) => {
       </ScrollView>
       {!isButtonDisabled() ? (
         <LinearGradient
-          colors={['#50c9ff', '#007ab2']}
+          colors={['#4481B4', '#22415A']}
           start={{ y: 0.0, x: 0.0 }}
           end={{ y: 0.0, x: 1.0 }}
           style={styles.linearGradient}
@@ -435,7 +452,7 @@ const styles = EStyleSheet.create({
     alignSelf: 'center',
   },
   inputContainerStyle: {
-    borderColor: '#34353e',
+    // borderColor: '#34353e',
     borderWidth: 1,
     height: '65rem',
     borderRadius: '6rem',
@@ -446,7 +463,7 @@ const styles = EStyleSheet.create({
   },
 
   inputContainerStyleN: {
-    borderColor: '#34353e',
+    // borderColor: '#34353e',
     borderWidth: 1,
     height: '65rem',
     borderRadius: '6rem',
@@ -471,7 +488,7 @@ const styles = EStyleSheet.create({
     top: -8,
   },
   inputContainerStyleN2: {
-    borderColor: '#34353e',
+    // borderColor: '#34353e',
     borderWidth: 1,
     height: '65rem',
     borderRadius: '6rem',
@@ -481,7 +498,7 @@ const styles = EStyleSheet.create({
     right: 5,
   },
   inputContainerStyle2: {
-    borderColor: '#34353e',
+    // borderColor: '#34353e',
     borderWidth: 1,
     height: '65rem',
     borderRadius: '6rem',

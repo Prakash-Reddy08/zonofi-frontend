@@ -9,7 +9,7 @@ import {
   useAppSelector,
   useSendTeamMemberInviteMutation,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 
 interface InviteTeamProps {
   onModalClose: () => void;
@@ -97,15 +97,22 @@ const AddTeamInviteContainer = (props: InviteTeamProps) => {
   };
 
   return (
-    <View style={[styles['wrapper'], {backgroundColor: theme.header.primary}]}>
-      <Text style={[fonts.regular, styles['header'],{color: theme.text.primary}]}> Add Team </Text>
+    <View
+      style={[styles['wrapper'], { backgroundColor: theme.drawer.background }]}
+    >
+      <Text
+        style={[fonts.regular, styles['header'], { color: theme.text.primary }]}
+      >
+        {' '}
+        Add Team{' '}
+      </Text>
       <TouchableOpacity style={styles['iconView']} onPress={onModalClose}>
         <Icon
-          type="entypo"
+          type={'antdesign'}
+          name={'close'}
           style={{ marginLeft: 'auto' }}
-          name="circle-with-cross"
-          color={'#34353e'}
-          size={30}
+          color={colors.manatee.color}
+          size={22}
         />
       </TouchableOpacity>
       <TeamDetailsWeb {...teamDetailsProps} />
