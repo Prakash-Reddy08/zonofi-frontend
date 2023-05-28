@@ -137,3 +137,7 @@ table.flex-widths.flex-table-aligned thead > tr {
   border: 2px solid #fff;
   border-radius: 8px;
 }
+.rdrMonthName {
+  text-align: center;
+  font-weight: 600;
+}

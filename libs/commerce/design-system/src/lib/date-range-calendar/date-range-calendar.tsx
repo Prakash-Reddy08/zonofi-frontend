@@ -68,7 +68,7 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
           borderWidth: 1,
           borderStyle: 'solid',
           borderColor: theme.enableEdit ? 'rgb(41, 41, 51)' : '#C9CCD680',
-          height: 473.6,
+          height: 467,
           width: 705,
         }}
       >
@@ -102,7 +102,7 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text
               style={{
-                color: theme.text.primary,
+                color: '#82807f',
                 fontFamily: theme.fontConfig.condensedRegular.fontFamily,
                 fontSize: 14,
                 marginRight: 6,
@@ -164,9 +164,9 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
           style={{
             display: 'flex',
             flexDirection: 'row',
-            height: 50,
+            maxHeight: 42,
             width: 704,
-            marginTop: 10,
+            marginTop: 18,
             justifyContent: 'space-between',
             alignItems: 'center',
             backgroundColor: theme.filter.header,
@@ -192,6 +192,7 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
                 fontFamily: 'Segoe UI, Bold',
                 fontSize: 14,
                 textAlign: 'center',
+                fontWeight: '600',
               }}
             >
               Today
