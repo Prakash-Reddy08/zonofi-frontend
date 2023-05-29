@@ -68,10 +68,14 @@ export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = ({
           {Strings.CONGRATULATIONS}
         </Text>
         <View style={{ paddingTop: hp(1), paddingBottom: hp(5) }}>
-          <Text style={styles.regular16}>
-            {Strings.YOU_ARE_SUCCESSFULLY_CONNECTED}
-          </Text>
-          <Text style={styles.bold16}>{companyName}</Text>
+          {companyName && (
+            <>
+              <Text style={styles.regular16}>
+                {Strings.YOU_ARE_SUCCESSFULLY_CONNECTED}
+              </Text>
+              <Text style={styles.bold16}>{companyName}</Text>
+            </>
+          )}
         </View>
       </View>
       <Button
