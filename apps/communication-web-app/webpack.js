@@ -14,8 +14,8 @@ const federatedWebpack = withModuleFederation({
     ) {
       return {
         ...libraryConfig,
-        singleton: true,
-        strictVersion: true,
+        eager: true,
+        strictVersion: false,
       };
     } else {
       return { ...libraryConfig, eager: true };

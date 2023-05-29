@@ -3,6 +3,8 @@ const CircularDependencyPlugin = require('circular-dependency-plugin');
 const webpack = require('webpack');
 const withModuleFederation = require('@nx/react/module-federation');
 const moduleFederationConfig = require('./module-federation.config');
+const SpeedMeasurePlugin = require('speed-measure-webpack-plugin');
+const smp = new SpeedMeasurePlugin();
 
 const federatedWebpack = withModuleFederation({
   ...moduleFederationConfig,
@@ -147,7 +149,8 @@ module.exports = new Promise((resolve) => {
         );
       }
 
-      return fn(config);
+      // return fn(config);
+      return smp.wrap(fn(config));
     });
   });
 });
