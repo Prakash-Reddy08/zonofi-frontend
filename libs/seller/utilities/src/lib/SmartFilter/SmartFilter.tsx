@@ -215,6 +215,9 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
+            // case ListInputItemOptions.divisionStates:
+            //   statesList();
+            break;
           default:
             break;
         }

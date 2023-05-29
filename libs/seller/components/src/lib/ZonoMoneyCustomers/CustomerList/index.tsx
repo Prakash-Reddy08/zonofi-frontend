@@ -369,6 +369,7 @@ const CustomerList = (props: any) => {
                   }}
                 >
                   Assign to a Group
+                  
                 </p>
               </a>
             </div>

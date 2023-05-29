@@ -229,6 +229,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
             handleKeyEnter={handleKeyEnter}
             handleSearch={setSearch}
             data={customerSearchListRes?.data?.customers ?? []}
+            pageDetails={pageSize}
           />
         <AppliedSmartFilterView />
         {isLoading ? (
