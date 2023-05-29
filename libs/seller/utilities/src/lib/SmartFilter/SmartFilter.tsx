@@ -215,6 +215,9 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
+            // case ListInputItemOptions.divisionStates:
+            //   statesList();
+            break;
           default:
             break;
         }
@@ -528,7 +531,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       closeOnDocumentClick
       arrowStyle={{ color: theme.filter.header }}
       onOpen={() => !_.isUndefined(setHighlight) && setHighlight(true)}
-      onClose={() => !_.isUndefined(setHighlight)  && setHighlight(false)}
+      onClose={() => !_.isUndefined(setHighlight) && setHighlight(false)}
       contentStyle={{
         zIndex: 1500,
         boxShadow: '0px 2px 4px #00000014',
