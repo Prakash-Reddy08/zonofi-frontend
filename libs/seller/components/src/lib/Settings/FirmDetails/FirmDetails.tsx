@@ -136,8 +136,7 @@ export default (props) => {
                 styles.number,
                 fonts.semiBold,
                 {
-                  color: theme.input.label,
-                  fontFamily: theme.fontConfig.bold.fontFamily,
+                  color: theme.enableEdit ? 'rgb(52, 52, 60)' : theme.input.label,
                 },
               ]}
             >
@@ -253,8 +252,7 @@ export default (props) => {
                 styles.number,
                 fonts.semiBold,
                 {
-                  color: theme.input.label,
-                  fontFamily: theme.fontConfig.bold.fontFamily,
+                  color: theme.enableEdit ? 'rgb(52, 52, 60)' : theme.input.label,
                 },
               ]}
             >
@@ -406,8 +404,7 @@ export default (props) => {
                 styles.number,
                 fonts.semiBold,
                 {
-                  color: theme.input.label,
-                  fontFamily: theme.fontConfig.bold.fontFamily,
+                  color: theme.enableEdit ? 'rgb(52, 52, 60)' : theme.input.label,
                 },
               ]}
             >
@@ -461,8 +458,7 @@ export default (props) => {
                 styles.number,
                 fonts.semiBold,
                 {
-                  color: theme.input.label,
-                  fontFamily: theme.fontConfig.bold.fontFamily,
+                  color: theme.enableEdit ? 'rgb(52, 52, 60)' : theme.input.label,
                 },
               ]}
             >

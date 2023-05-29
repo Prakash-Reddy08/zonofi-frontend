@@ -58,8 +58,6 @@ export default (props) => {
         styles.wrapper,
         {
           backgroundColor: theme.header.primary,
-          borderTopRightRadius: 5,
-          marginTop: 20,
         },
       ]}
     >
@@ -266,7 +264,10 @@ export default (props) => {
 const styles = EStyleSheet.create({
   wrapper: {
     width: 206,
-    height: '100%',
+    height: '89.3%',
+    borderRadius: 5,
+    marginTop: 20,
+    marginLeft: 10,
     // backgroundColor: '#21222b',
     // borderTopColor: '#34353e',
   },
