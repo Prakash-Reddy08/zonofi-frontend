@@ -91,7 +91,6 @@ const SalesSettingsHeader = () => {
               onPress={() => goBack()}
               style={{
                 justifyContent: 'center',
-                backgroundColor: 'red',
               }}
             >
               <Icon
