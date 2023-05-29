@@ -15,7 +15,7 @@ export const CfaDetails: React.FC<CfaDetailsProps> = ({
 }) => {
   const data = [
     {
-      heading: 'Cfa Details',
+      heading: 'CFA Details',
       value: (
         <View>
           <ProductDetailsItem
