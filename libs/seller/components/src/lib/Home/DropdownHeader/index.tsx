@@ -93,20 +93,18 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
           </View>
         </Pressable>
 
-        {!_.isEmpty(linkedWorkSpaces) && (
-          <TouchableOpacity
-            onPress={() => cartCount > 0 && dispatch(toggleCartModal())}
+        <TouchableOpacity
+          onPress={() => cartCount > 0 && dispatch(toggleCartModal())}
+        >
+          <View
+            style={{
+              height: '80%',
+              borderRadius: 20,
+            }}
           >
-            <View
-              style={{
-                height: '80%',
-                borderRadius: 20,
-              }}
-            >
-              <OrderCartIcon cartCount={cartCount || 0} />
-            </View>
-          </TouchableOpacity>
-        )}
+            <OrderCartIcon cartCount={cartCount || 0} />
+          </View>
+        </TouchableOpacity>
       </View>
       {showDropdown && linkedWorkSpaces?.length > 0 && (
         <View style={styles.dropDownList}>
