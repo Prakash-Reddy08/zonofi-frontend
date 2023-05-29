@@ -9,8 +9,8 @@ import { PaymentsDateFilterOption } from '../Payments';
 import { SVGS } from '../Assets';
 
 const HeaderMain = (props) => {
-  const theme = useTheme();
-  const { colors, fonts, fontSize } = theme;
+  const themedefault = useTheme();
+  const { colors, fonts, fontSize } = themedefault;
   const {
     getDateRangeString,
     getDateSelectedId,

@@ -145,7 +145,11 @@ const appTheme: AppTheme = {
     },
     menu: {
       background: colors.quartz.color,
-
+    },
+    dateRangePicker: {
+      backdrop: colors.blackCoffee.primary,
+      background: colors.darkGunmetal.color,
+      heading: colors.white.color,
     },
     fontConfig: {
       bold: {
@@ -332,6 +336,11 @@ const appTheme: AppTheme = {
     menu: {
       background: colors.white.color,
     },
+    dateRangePicker: {
+      backdrop: colors.zonoWhite.opacity80,
+      background: colors.ghostWhite.color,
+      heading: colors.eerieBlack.teritiary,
+    },
     enableEdit: false,
     addToCart: {
       input: colors.white.color,
@@ -403,8 +412,9 @@ export const ThemeContextProvider = (props: ProviderProps): JSX.Element => {
   const { children } = props;
   const env = getConfigValue('ENV');
 
-
-  const [currentTheme, setCurrentTheme] = React.useState<Theme>(env === Environment.PHARMAQA ? appTheme.light : appTheme.dark);
+  const [currentTheme, setCurrentTheme] = React.useState<Theme>(
+    env === Environment.PHARMAQA ? appTheme.light : appTheme.dark
+  );
 
   // Retrieve the data from localStorage on initial load
   React.useEffect(() => {

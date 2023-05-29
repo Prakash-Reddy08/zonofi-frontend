@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState, useContext } from 'react';
+import React, { useEffect, useMemo, useState, useContext } from 'react';
 import { useTable, useSortBy, HeaderGroup } from 'react-table';
 import { Columns } from './Data';
 import { Colors } from '../colors';
@@ -10,11 +10,7 @@ import {
   Pressable,
 } from 'react-native';
 import TableCellModified from './TableCell';
-import {
-  InvoiceColumnTypes,
-  InvoiceSortDirection,
-  InvoicesMoreOptions,
-} from '../types/enum';
+import { InvoiceColumnTypes, InvoiceSortDirection } from '../types/enum';
 import Popup from 'reactjs-popup';
 import { MoreOptionArray2 } from '../helpers';
 import { STRINGS } from '../strings';
@@ -342,13 +338,27 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
             />
             <Text style={styles.errorText}>{loadingStatus.error}</Text>
             <TouchableOpacity
-              style={styles.uploadButton}
+              style={[
+                styles.uploadButton,
+                {
+                  backgroundColor: theme.button.primary,
+                },
+              ]}
               onPress={uploadInvoice}
             >
               <View style={styles.fileUpload}>
                 <img src={SVGS.FileUploadSVG} />
               </View>
-              <Text style={styles.uploadText}>{'Upload Invoices'}</Text>
+              <Text
+                style={[
+                  styles.uploadText,
+                  {
+                    color: theme.text.primary,
+                  },
+                ]}
+              >
+                {'Upload Invoices'}
+              </Text>
             </TouchableOpacity>
           </View>
         );
@@ -485,8 +495,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                                     flex: 1,
                                     height: 35,
                                     width: 150,
-                                    backgroundColor:
-                                      Colors.zonoMidnightSkyBackground,
+                                    backgroundColor: theme.button.primary,
                                     padding: 15,
                                     borderRadius: 5,
                                     justifyContent: 'flex-start',
@@ -497,7 +506,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                                     style={{
                                       fontFamily: 'Fira Sans',
                                       fontSize: 14,
-                                      color: Colors.zonoWhite,
+                                      color: theme.text.primary,
                                     }}
                                   >
                                     {value.text}
@@ -556,10 +565,10 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
       >
         <thead
           style={{
-            borderTopColor: Colors.zonoMidnightGrety,
+            borderTopColor: theme.table.highlight,
             borderTopWidth: '2px',
             borderTopStyle: 'solid',
-            borderBottomColor: Colors.zonoMidnightGrety,
+            borderBottomColor: theme.table.highlight,
             borderBottomWidth: '2px',
             borderBottomStyle: 'solid',
             height: '3.5rem',
@@ -657,10 +666,8 @@ const styles = EStyleSheet.create({
     marginTop: 15,
     padding: 10,
     borderRadius: 4,
-    backgroundColor: Colors.zonoMidnightSkyBackground,
   },
   uploadText: {
-    color: Colors.zonoWhite,
     fontFamily: 'Fira Sans',
     fontSize: 12,
     paddingHorizontal: 10,

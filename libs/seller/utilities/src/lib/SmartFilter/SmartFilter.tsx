@@ -502,7 +502,6 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             {
               // backgroundColor: highlight ? '#D0DFEC' : theme.filter.header,
               backgroundColor: highlight ? '#D0DFEC' : '',
-
               borderColor: highlight ? '#5281B040' : '',
               borderWidth: highlight ? 1 : 0,
             },
@@ -528,7 +527,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       closeOnDocumentClick
       arrowStyle={{ color: theme.filter.header }}
       onOpen={() => !_.isUndefined(setHighlight) && setHighlight(true)}
-      onClose={() => !_.isUndefined(setHighlight)  && setHighlight(false)}
+      onClose={() => !_.isUndefined(setHighlight) && setHighlight(false)}
       contentStyle={{
         zIndex: 1500,
         boxShadow: '0px 2px 4px #00000014',

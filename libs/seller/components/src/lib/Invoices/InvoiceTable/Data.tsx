@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Colors } from '../colors';
 import { STRINGS } from '../strings';
@@ -14,12 +14,15 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../../Assets';
 import { currencyFormat } from '@zonofi/seller-helpers';
+import { ThemeContext } from '@zonofi/shared';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.
  * @information Header - For Column Header & Accessor renders the cells under that columns.
  * */
 export const Columns = (handleCheckBoxSelection) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   let navigation = useNavigation();
   return [
     {
@@ -45,7 +48,7 @@ export const Columns = (handleCheckBoxSelection) => {
                 )}
               </View>
             </div>
-            <Text style={styles.textAccessor}>
+            <Text style={[styles.textAccessor, { color: theme.text.primary }]}>
               {moment(data.invoiceDate).format('Do MMM, YYYY')}
             </Text>
           </View>
@@ -60,7 +63,11 @@ export const Columns = (handleCheckBoxSelection) => {
       },
       //InvoicesEntity
       accessor: (data) => {
-        return <Text style={styles.textAccessor}>{data.docNumber}</Text>;
+        return (
+          <Text style={[styles.textAccessor, { color: theme.text.primary }]}>
+            {data.docNumber}
+          </Text>
+        );
       },
       alignment: 'flex-end',
       filter: 'fuzzyText',
@@ -74,7 +81,7 @@ export const Columns = (handleCheckBoxSelection) => {
       //InvoicesEntity
       accessor: (data) => {
         return (
-          <Text style={styles.textAccessor}>
+          <Text style={[styles.textAccessor, { color: theme.text.primary }]}>
             {data.customerName.length > 0 ? data.customerName : '-'}
           </Text>
         );
@@ -91,7 +98,7 @@ export const Columns = (handleCheckBoxSelection) => {
       // InvoicesEntity
       accessor: (data) => {
         return (
-          <Text style={styles.textAccessor}>
+          <Text style={[styles.textAccessor, { color: theme.text.primary }]}>
             {data.dueDate ? moment(data.dueDate).format('Do MMM, YYYY') : ''}
           </Text>
         );
@@ -107,7 +114,7 @@ export const Columns = (handleCheckBoxSelection) => {
       //InvoicesEntity
       accessor: (data) => {
         return (
-          <Text style={styles.textAccessor}>
+          <Text style={[styles.textAccessor, { color: theme.text.primary }]}>
             {currencyFormat.format(data.invoiceAmount)}
           </Text>
         );
@@ -123,7 +130,7 @@ export const Columns = (handleCheckBoxSelection) => {
       //InvoicesEntity
       accessor: (data) => {
         return (
-          <Text style={styles.textAccessor}>
+          <Text style={[styles.textAccessor, { color: theme.text.primary }]}>
             {data?.paidAmount === 0
               ? '-'
               : `${currencyFormat.format(data?.paidAmount)}`}
@@ -161,7 +168,7 @@ export const Columns = (handleCheckBoxSelection) => {
                   >
                     <Text
                       style={[
-                        styles.textAccessor,
+                        [styles.textAccessor, { color: theme.text.primary }],
                         { textDecorationLine: 'underline' },
                       ]}
                     >
@@ -173,7 +180,11 @@ export const Columns = (handleCheckBoxSelection) => {
                 );
               })
             ) : (
-              <Text style={styles.textAccessor}>-</Text>
+              <Text
+                style={[styles.textAccessor, { color: theme.text.primary }]}
+              >
+                -
+              </Text>
             )}
           </View>
         );
@@ -210,7 +221,12 @@ export const Columns = (handleCheckBoxSelection) => {
                 false
               )
             )}
-            <Text style={[styles.textAccessor, { marginLeft: 4 }]}>
+            <Text
+              style={[
+                [styles.textAccessor, { color: theme.text.primary }],
+                { marginLeft: 4 },
+              ]}
+            >
               {data?.invoiceStatus === 'PP' && isOverDue
                 ? 'Partially Paid'
                 : getFitlerSelectionOptionQueryParamCode(
@@ -246,7 +262,6 @@ const styles = EStyleSheet.create({
     fontFamily: 'Fira Sans',
     justifyContent: 'center',
     alignItems: 'center',
-    color: Colors.zonoWhite,
   },
   moreVertBox: {
     width: 20,

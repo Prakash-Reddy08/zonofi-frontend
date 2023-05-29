@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Animated, TouchableOpacity, View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
@@ -7,14 +7,17 @@ import { useTheme } from 'react-native-paper';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import DaybookIcon from '../Icons/DaybookIcon';
 import { clearAppliedFilter, dispatch } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 interface ZonoMoneyHeaderProps {}
 
 const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
-  const theme = useTheme() as any;
-  const { fonts, fontSize } = theme;
+  const themeDefault = useTheme() as any;
+  const { fonts, fontSize } = themeDefault;
   const route = useRoute();
   const navigation = useNavigation();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   const navigateTo = (screen: string) => {
     navigation.reset({
@@ -27,7 +30,7 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
   };
 
   return (
-    <View style={styles.mainView}>
+    <View style={[styles.mainView, { backgroundColor: theme.header.primary }]}>
       <Animated.View>
         <View style={styles.animatedMainView}>
           <View style={styles.tabView}>
@@ -42,7 +45,7 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                   ['details', 'collection', 'due', 'deposited'].includes(
                     route.name
                   )
-                    ? styles.selectedTab
+                    ? [styles.selectedTab, { color: theme.highlight.text }]
                     : styles.tab,
                   styles.paddingLeftTwenty,
                 ]}
@@ -87,7 +90,7 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                     'transaction',
                     'accountDetails',
                   ].includes(route.name)
-                    ? styles.selectedTab
+                    ? [styles.selectedTab, { color: theme.highlight.text }]
                     : styles.tab,
                   styles.paddingLeftTwenty,
                 ]}
@@ -122,7 +125,7 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                   fontSize.p1,
                   fonts.bold,
                   ['all', 'paid', 'unPaid', 'overDue'].includes(route.name)
-                    ? styles.selectedTab
+                    ? [styles.selectedTab, { color: theme.highlight.text }]
                     : styles.tab,
                   styles.paddingLeftTwenty,
                 ]}
@@ -150,7 +153,7 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                   fontSize.p1,
                   fonts.bold,
                   route.name === 'transactions'
-                    ? styles.selectedTab
+                    ? [styles.selectedTab, { color: theme.highlight.text }]
                     : styles.tab,
                   styles.paddingLeftTwenty,
                 ]}
@@ -178,10 +181,10 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                   fontSize.p1,
                   fonts.bold,
                   ['settlements'].includes(route.name)
-                    ? styles.selectedTab
+                    ? [styles.selectedTab, { color: theme.highlight.text }]
                     : styles.tab,
                   styles.paddingLeftTwenty,
-                  {zIndex: 200}
+                  { zIndex: 200 },
                 ]}
               >
                 Settlements
@@ -207,10 +210,10 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                   fontSize.p1,
                   fonts.bold,
                   route.name === 'receivingPayments'
-                    ? styles.selectedTab
+                    ? [styles.selectedTab, { color: theme.highlight.text }]
                     : styles.tab,
                   styles.paddingLeftTwenty,
-                  {zIndex: 200}
+                  { zIndex: 200 },
                 ]}
               >
                 Received

@@ -260,6 +260,11 @@ export interface Theme {
   opacity: {
     primary: string;
   };
+  dateRangePicker: {
+    backdrop: string;
+    background: string;
+    heading: string;
+  };
   // background: {
   //   primary: string;
   //   secondary: string;

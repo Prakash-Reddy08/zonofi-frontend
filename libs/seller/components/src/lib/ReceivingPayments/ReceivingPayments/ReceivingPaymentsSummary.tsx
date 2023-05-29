@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
 import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { currencyFormat } from '@zonofi/seller-helpers';
+import { ThemeContext } from '@zonofi/shared';
 
 interface ReceivingPaymentsSummaryProps {
   summaryData: any;
@@ -11,18 +12,35 @@ interface ReceivingPaymentsSummaryProps {
 const ReceivingPaymentsSummary: React.FC<ReceivingPaymentsSummaryProps> = ({
   summaryData,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   const SummaryCard = (label, value, isAmount = true) => {
     return (
       <View style={styles.summaryCardView}>
         <Text style={styles.labelStyles}>{label}</Text>
-        <Text style={styles.amountStyles}>
+        <Text
+          style={[
+            styles.amountStyles,
+            {
+              color: theme.text.primary,
+            },
+          ]}
+        >
           {isAmount ? currencyFormat.format(value) : value}
         </Text>
       </View>
     );
   };
   return (
-    <View style={styles.summarView}>
+    <View
+      style={[
+        styles.summarView,
+        {
+          backgroundColor: theme.linearGradient.primary,
+        },
+      ]}
+    >
       {SummaryCard(
         'Total Amount Received',
         summaryData?.totalAmountReceived ?? 0
@@ -57,7 +75,6 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-evenly',
     alignItems: 'center',
-    backgroundColor: Colors.zonoPrimaryDark,
     borderRadius: 6,
     width: '84%',
   },
@@ -76,7 +93,6 @@ const styles = EStyleSheet.create({
     fontSize: 12,
   },
   amountStyles: {
-    color: Colors.zonoWhite,
     fontFamily: 'Fira Sans',
     fontSize: 20,
   },

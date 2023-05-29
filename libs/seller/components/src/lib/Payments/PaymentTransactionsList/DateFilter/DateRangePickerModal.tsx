@@ -1,6 +1,6 @@
 //todo
 import moment from 'moment-timezone';
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, Text, TouchableOpacity, Modal, Pressable } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { DateRangePicker } from 'react-date-range';
@@ -9,6 +9,7 @@ import { RFPercentage } from 'react-native-responsive-fontsize';
 import { Colors } from '../../colors';
 import { STRINGS } from '../../strings';
 import { BlurView } from '../../../BlurView';
+import { ThemeContext } from '@zonofi/shared';
 
 interface DateRangePickerModalProps {
   getRangeDates: (fromDate: string, toDate: string) => void;
@@ -21,6 +22,8 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
   openDialog,
   closeDialog,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [selectionRange, setSelectionRange] = useState({
     startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
     endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
@@ -45,7 +48,7 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
       >
         <View
           style={{
-            backgroundColor: Colors.zonoPrimaryDark,
+            backgroundColor: theme.dateRangePicker.background,
             width: '32%',
             height: 515,
             alignItems: 'center',
@@ -70,7 +73,7 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
             >
               <Text
                 style={{
-                  color: Colors.zonoWhite,
+                  color: theme.dateRangePicker.heading,
                   fontFamily: 'Fira Sans',
                   fontSize: RFPercentage(1.95),
                   flex: 1,
@@ -89,7 +92,7 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
             <Text
               style={{
                 alignSelf: 'center',
-                color: Colors.zonoWhite,
+                color: theme.dateRangePicker.heading,
                 fontFamily: 'Fira Sans',
                 fontSize: RFPercentage(0.9),
                 paddingBottom: 10,
@@ -102,6 +105,11 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
 
             <View>
               <DateRangePicker
+                className={
+                  theme.enableEdit
+                    ? 'darkModeCalenderWrapper'
+                    : 'lightModeCalenderWrapper'
+                }
                 ranges={[selectionRange]}
                 onChange={(date) => {
                   setSelectionRange({
@@ -131,7 +139,7 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
               }}
             >
               <LinearGradient
-                colors={['#50c9ff', '#007ab2']}
+                colors={Object.values(theme.gradientFilter)}
                 start={{ y: 0.0, x: 0.0 }}
                 end={{ y: 0.0, x: 1.0 }}
                 style={{

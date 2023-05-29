@@ -38,9 +38,7 @@ const Container = (props) => {
         contentType: contentType,
       };
 
-      const response = await props.updateUserToServer({
-        userObj: userObj,
-      });
+      const response = await props.updateUserToServer(userObj);
       if (response?.data?.isProfileUpdate !== true) {
         setUserProfileInitialValues();
         throwError();

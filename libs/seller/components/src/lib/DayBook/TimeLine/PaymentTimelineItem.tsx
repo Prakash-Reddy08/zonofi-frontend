@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Colors } from '../colors';
 import { SVGS } from '../../Assets';
@@ -7,6 +7,7 @@ import moment from 'moment';
 import { useLinkTo } from '@react-navigation/native';
 import { currencyFormat, titleTruncate } from '@zonofi/seller-helpers';
 import { getPaymentMode, toTitleCase } from '../../Home/helpers';
+import { ThemeContext } from '@zonofi/shared';
 
 interface PaymentTimelineItemProps {
   item: Event;
@@ -20,9 +21,12 @@ export const PaymentTimelineItem: React.FC<PaymentTimelineItemProps> = ({
 };
 
 const getPaymentFeed = (item: Event, addInfo: PaymentAddInfo, linkTo: any) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   return addInfo?.clientInfo?.buyer?.name ? (
     <TouchableOpacity
-      style={styles.container}
+      style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
       onPress={() => {
         linkTo(
           `/admin/payments/details?id=${addInfo.id}&inviteId=${addInfo?.clientInfo?.inviteId}`
@@ -32,7 +36,11 @@ const getPaymentFeed = (item: Event, addInfo: PaymentAddInfo, linkTo: any) => {
       <View
         style={[
           styles.checkContainer,
-          item?.isRead && styles.selectedHighlight,
+          { backgroundColor: theme.feed.iconBackground },
+          item?.isRead && [
+            styles.selectedHighlight,
+            { borderRightColor: theme.feed.highlight },
+          ],
         ]}
       >
         {item?.isRead ? (
@@ -43,13 +51,13 @@ const getPaymentFeed = (item: Event, addInfo: PaymentAddInfo, linkTo: any) => {
       </View>
       <View style={styles.infoContainer}>
         <View>
-          <Text style={styles.datetimeText}>
+          <Text style={[styles.datetimeText, { color: theme.feed.heading }]}>
             {`${moment(item?.date).format('DD MMM YYYY | hh:mm a')}`}{' '}
             {addInfo?.memberInfo?.name && `| ${addInfo?.memberInfo?.name}`}
           </Text>
           <View style={{ flexDirection: 'row' }}>
             <View>
-              <Text style={styles.nameText}>
+              <Text style={[styles.nameText, { color: theme.text.primary }]}>
                 {titleTruncate(
                   toTitleCase(addInfo?.clientInfo?.buyer?.name),
                   25
@@ -61,11 +69,13 @@ const getPaymentFeed = (item: Event, addInfo: PaymentAddInfo, linkTo: any) => {
         <View>
           {addInfo?.amountPaid && (
             <>
-              <Text style={styles.paymentModeText}>
+              <Text
+                style={[styles.paymentModeText, { color: theme.feed.heading }]}
+              >
                 {getPaymentMode(addInfo?.paymentMode?.toLocaleUpperCase()) ??
                   ''}
               </Text>
-              <Text style={styles.amountText}>
+              <Text style={[styles.amountText, { color: theme.text.primary }]}>
                 {currencyFormat.format(addInfo?.amountPaid)}
               </Text>
             </>

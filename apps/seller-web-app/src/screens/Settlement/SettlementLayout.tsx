@@ -1,11 +1,14 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { SettlementContainer } from '@zonofi/seller-components';
+import { ThemeContext } from '@zonofi/shared';
 
 const SettlementHomeLayout = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <LinearGradient
-      colors={['#21222b', '#000000']}
+      colors={Object.values(theme.linearGradient)}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
       style={{
