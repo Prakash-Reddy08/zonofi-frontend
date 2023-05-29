@@ -309,6 +309,7 @@ export interface TaxRate {
 }
 
 export interface ProductDetailsInputData {
+  PTR?: number;
   title: string;
   shortTitle: string;
   description: string;

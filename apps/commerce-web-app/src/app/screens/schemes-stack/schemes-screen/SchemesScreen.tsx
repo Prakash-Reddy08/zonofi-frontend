@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import {
   SchemesList,
   SchemeDetailsDrawer,
+  schemeStatus,
 } from '@zonofi/commerce-masters-stack';
 import {
   Button,
@@ -100,7 +101,7 @@ export const SchemesScreen: React.FC = () => {
   const getData = (filter: {
     promotionType: string;
     divisionIds: string[];
-    status: string;
+    status: string[];
   }) => {
     if (sortBy === 'freeQty') {
       filter.promotionType = 'buy_x_get_y_free';
@@ -133,23 +134,26 @@ export const SchemesScreen: React.FC = () => {
       Object.entries(appliedFilters?.listInputItem);
     if (selectedFilters) {
       let selectedDivisions: any[] = [];
-      let selectedStatus = '';
+      let selectedStatus: string[] = [];
       let schemeType = '';
       const findDiv = selectedFilters.find((x) => x[0] === 'divisions');
-      const findSchemeStatus = selectedFilters.find((x) => x[0] === 'Status');
+      const findSchemeStatus = selectedFilters.find(
+        (x) => x[0] === 'Scheme Status'
+      );
 
       const findSchemeType = selectedFilters.find(
         (x) => x[0] === 'Scheme Type'
       );
       selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
       selectedStatus = !_.isUndefined(findSchemeStatus)
-        ? findSchemeStatus[1].find((x) => x.selected === true)?.id
-        : '';
+        ? findSchemeStatus[1]?.filter((x) => x.selected)
+        : [''];
       schemeType = !_.isUndefined(findSchemeType)
         ? findSchemeType[1].find((x) => x.selected === true)?.id
         : '';
+      const selectedSchemeStatusId = _.flatMap(selectedStatus, 'id');
       const filterResult = {
-        status: selectedStatus ?? '',
+        status: selectedSchemeStatusId ?? [''],
         promotionType: schemeType ?? '',
         divisionIds:
           selectedDivisions.filter((x) => x.selected).map((x) => x.id) ?? [],
@@ -158,7 +162,7 @@ export const SchemesScreen: React.FC = () => {
 
       setIsFilterSelected(true);
     } else {
-      getData({ status: '', promotionType: '', divisionIds: [] });
+      getData({ status: [''], promotionType: '', divisionIds: [] });
     }
     if (appliedFilters) {
       const skuCode = appliedFilters?.stringInputItem
