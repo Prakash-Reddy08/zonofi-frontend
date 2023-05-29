@@ -59,7 +59,7 @@ export const ChannelsScreen = () => {
   useEffect(() => {
     if (response.isSuccess) {
       navigate(
-        `${COMMUNICATION_WEB_APP_ROUTES.THREADS_SCREEN}?threadChannelID=${response.currentData[0].id}`
+        `${COMMUNICATION_WEB_APP_ROUTES.THREADS_SCREEN}?threadChannelID=${response.currentData[0]?.id}`
       );
     }
   }, [response]);
@@ -80,10 +80,20 @@ export const ChannelsScreen = () => {
   };
 
   const renderToggleHeader = () => {
-    console.log( theme, 'whats the theme 456')
+    console.log(theme, 'whats the theme 456');
     return (
-      <View style={[styles.renderToggleView, { backgroundColor: theme.communication.background} ]}>
-        <View style={[styles.viewSwitcher, { backgroundColor: theme.communication.foreground   }]}>
+      <View
+        style={[
+          styles.renderToggleView,
+          { backgroundColor: theme?.communication?.background },
+        ]}
+      >
+        <View
+          style={[
+            styles.viewSwitcher,
+            { backgroundColor: theme?.communication?.foreground },
+          ]}
+        >
           <TouchableOpacity
             onPress={() => {
               toggleSwitch(ScreenType.channel);
@@ -92,15 +102,25 @@ export const ChannelsScreen = () => {
             <Text
               style={[
                 styles.channelText,
-                {
-                  color: theme.text.primary,
-                },
+                toggleUi === ScreenType.channel
+                  ? {
+                      color: theme.text.primary,
+                      fontWeight: '800',
+                    }
+                  : {
+                      color: theme.text.primary,
+                    },
               ]}
             >
               Channels
             </Text>
             {toggleUi === ScreenType.channel && (
-              <View style={styles.channelUnderLineUi} />
+              <View
+                style={[
+                  { backgroundColor: theme.communication.underline },
+                  styles.channelUnderLineUi,
+                ]}
+              />
             )}
           </TouchableOpacity>
           <TouchableOpacity
@@ -108,18 +128,27 @@ export const ChannelsScreen = () => {
               toggleSwitch(ScreenType.thread);
             }}
           >
-            <Text
+               <Text
               style={[
-                {
-                  color: theme.text.primary,
-                  textTransform: 'capitalize',
-                },
+                styles.channelText,
+                toggleUi === ScreenType.thread
+                  ? {
+                      color: theme.text.primary,
+                      fontWeight: '800',
+                    }
+                  : {
+                      color: theme.text.primary,
+                    },
               ]}
             >
               Threads
             </Text>
+            
             {toggleUi === ScreenType.thread && (
-              <View style={styles.channelUnderLineUi} />
+              <View  style={[
+                { backgroundColor: theme.communication.underline },
+                styles.channelUnderLineUi,
+              ]} />
             )}
           </TouchableOpacity>
         </View>
@@ -131,7 +160,7 @@ export const ChannelsScreen = () => {
     <View style={styles.mainContainerView}>
       <View style={styles.subMainContainer}>
         <View style={styles.headerPrimaryView}>{renderToggleHeader()}</View>
-        {/* {toggleUi === ScreenType.channel && (
+        {toggleUi === ScreenType.channel && (
           <ChannelsContainer
             selectedChannelWorkspaceId={selectedChannelWorkspaceId}
             setForwardModal={setForwardModal}
@@ -162,7 +191,7 @@ export const ChannelsScreen = () => {
               );
             }}
           />
-        )} */}
+        )}
       </View>
       <Modal transparent visible={openChannelModal}>
         <View style={styles.blur} />
@@ -217,7 +246,6 @@ const styles = StyleSheet.create({
   channelUnderLineUi: {
     width: '100%',
     height: 3,
-    backgroundColor: '#e85b49',
     borderRadius: 3,
   },
   renderToggleView: {
@@ -245,7 +273,7 @@ const styles = StyleSheet.create({
   mainContainerView: {
     height: '100vh',
     marginHorizontal: 10,
-    marginTop: 10
+    marginTop: 10,
   },
   subMainContainer: {
     backgroundColor: '#21222b',
@@ -260,7 +288,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     width: '100%',
     height: '100%',
-    borderRadius: 4,
     backgroundColor: 'white',
     flexDirection: 'row',
     alignItems: 'center',

@@ -159,7 +159,7 @@ export const InputToolbar = (props) => {
     ? styles.borderRadiusBottomInputContainer
     : styles.borderRadiusTopInputContainer;
 
-  const footerColor = !_isEmpty(props.replyingFor)
+  const footerColor =  !_isEmpty(props.replyingFor)
     ? styles.footerBgColor
     : styles.footerReplyBgColor;
 

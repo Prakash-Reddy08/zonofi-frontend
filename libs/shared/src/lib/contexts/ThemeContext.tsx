@@ -144,13 +144,17 @@ const appTheme: AppTheme = {
     },
     menu: {
       background: colors.quartz.color,
-
     },
 
-    communication: {   
+    communication: {
       background: colors.eerieBlack.color,
       foreground: colors.gunMetal.color,
       border: colors.charlestonGreen.tertiary,
+      sideListBackground: colors.eerieBlack.color,
+      primaryButton: { text: colors.white.color, background: '#34353e' },
+      underline: '#e85b49',
+      accordionIcon: '#9295a5',
+      containerBg: '#21222B',
     },
     fontConfig: {
       bold: {
@@ -328,8 +332,13 @@ const appTheme: AppTheme = {
     },
     communication: {
       border: colors.brightGray.secondary,
-      background: colors.ghostWhite.color,
-      foreground: colors.white.color,
+      background: 'transparent',
+      foreground: '#ECF0F5',
+      primaryButton: { text: colors.white.color, background: '#4481B4' },
+      sideListBackground: colors.white.color,
+      underline: '#F39C26',
+      accordionIcon: '#4481B4',
+      containerBg: '#ECF0F5',
     },
     gradientButton: colors.darkBlueLinearGradient,
     button: {

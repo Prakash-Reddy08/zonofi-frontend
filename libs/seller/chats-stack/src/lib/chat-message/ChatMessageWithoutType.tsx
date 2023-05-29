@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Message, utils, Time } from 'react-native-gifted-chat';
 import {
@@ -13,7 +13,7 @@ import {
 } from '../../lib';
 import { useTheme } from 'react-native-paper';
 import moment from 'moment';
-import { isWeb } from '@zonofi/shared';
+import { isWeb, ThemeContext } from '@zonofi/shared';
 
 export const ChatMessage = (props) => {
   const {
@@ -35,9 +35,11 @@ export const ChatMessage = (props) => {
     selectedMsgId,
     renderReply,
   } = props;
-  const theme = useTheme();
+  const theme1 = useTheme();
   //@ts-ignore
-  const { colors, fonts, fontSize } = theme;
+  const { colors, fonts, fontSize } = theme1;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   const isExistingUser = currentMessage.user.id === user.id ? true : false;
 
@@ -110,7 +112,7 @@ export const ChatMessage = (props) => {
           fonts.regular,
           {
             //@ts-ignore
-            color: colors.white,
+            color: theme.text.primary,
             lineHeight: 20,
           },
         ]}

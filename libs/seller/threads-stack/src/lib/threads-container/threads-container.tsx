@@ -1,5 +1,5 @@
 import { isWeb } from '@zonofi/shared';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import {
   StyleSheet,
   Text,
@@ -12,7 +12,7 @@ import Icon from 'react-native-easy-icon';
 import { ThreadListItem, ThreadSearchList } from '@zonofi/seller-threads-stack';
 import { Conversation, ChatHeader } from '@zonofi/seller-chats-stack';
 import LinearGradient from 'react-native-linear-gradient';
-import { colors } from '@zonofi/shared';
+import { colors, ThemeContext } from '@zonofi/shared';
 import {
   useLazyGetThreadsQuery,
   getAllThreads,
@@ -47,6 +47,9 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
   const user = useAppSelector(getUserData);
   const selectedChannel = useAppSelector(getSelectedChannel);
   const channel = getThreadById(selectedChannel.id);
+
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   const [fetchChannelMembers, channelResponse] =
     useLazyGetChannelMembersQuery();
@@ -154,14 +157,15 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
     }
   };
   return (
-    <View style={styles.mainView}>
+    <View style={[ {backgroundColor: theme.communication.sideListBackground, color: '#fff' } , styles.mainView]}>
       <View style={{ width: '30%' }}>
         <View style={{ height: 77 }}>{headerSearchForWeb()}</View>
         {threadSearch ? (
           <ThreadSearchList
             threadSearch={threadSearch}
             setThreadSearch={setThreadSearch}
-          />
+          /> 
+      
         ) : (
           <FlatList
             data={
@@ -175,6 +179,7 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
             onEndReached={handleLoadMore}
             onEndReachedThreshold={0.5}
             showsHorizontalScrollIndicator={false}
+            style={{ color: '#fff'}}
           />
         )}
       </View>

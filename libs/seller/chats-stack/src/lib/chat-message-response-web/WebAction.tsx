@@ -111,6 +111,7 @@ export const WebAction = (props) => {
         on={['hover', 'focus']}
         closeOnDocumentClick
       >
+        
         <View style={styles.popOverView}>
           <Text style={[styles.popOverTitle, fonts.regular, fontSize.p10]}>
             MORE OPTIONS

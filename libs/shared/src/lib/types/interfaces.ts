@@ -248,6 +248,11 @@ export interface Theme {
     background: string;
     foreground: string;
     border: string;
+    primaryButton: { text: string, background: string};
+    sideListBackground: string;
+    underline: string;
+    accordionIcon: string;
+    containerBg: string;
   };
   addToCart: {
     input: string;

@@ -19,6 +19,7 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
     if (!_.isEmpty(tempMsg)) {
       return (
         <TouchableOpacity activeOpacity={0.7} style={styles.rplyContainer}>
+          
           <View style={[styles.borderRadiusRightTopBottom]}>
             <View style={styles.repliedForContainer}>
               <View

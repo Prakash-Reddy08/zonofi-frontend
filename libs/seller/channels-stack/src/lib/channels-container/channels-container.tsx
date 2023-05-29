@@ -131,7 +131,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
         type="feather"
         name="minus"
         size={28}
-        color="#9295a5"
+        color={theme.communication.accordionIcon}
         style={{ marginRight: 8 }}
       />
     ) : (
@@ -139,7 +139,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
         type="ionicon"
         name="add-outline"
         size={30}
-        color="#fff"
+        color={theme.communication.accordionIcon}
         style={{ marginRight: 5 }}
       />
     );
@@ -159,7 +159,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
       position: 2,
       text: 'New Channel',
       textStyle: [{ color: colors.white.color }],
-      textBackground: '#24252e',
+      // textBackground: '#24252e',
       color: '#137fb7',
       buttonSize: 40,
     },
@@ -252,9 +252,9 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
   const renderAddChannelForMobile = () => {
     return (
       <FloatingAction
-        color={floatingIcon ? '#4a4c58' : '#e85b49'}
+        // color={floatingIcon ? '#4a4c58' : '#e85b49'}
         iconWidth={floatingIcon ? 22 : 20}
-        overlayColor="rgba(37,38,48, 0.5)"
+        // overlayColor="rgba(37,38,48, 0.5)"
         onPressBackdrop={() => setFloatingIcon(false)}
         onPressMain={() => {
           setFloatingIcon(!floatingIcon);
@@ -289,7 +289,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
           }}
           style={{
             margin: 20,
-            backgroundColor: '#34353e',
+            backgroundColor: theme?.communication?.primaryButton?.background,
             borderRadius: 6,
             alignItems: 'center',
             justifyContent: 'center',
@@ -301,7 +301,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
             style={[
               // fonts.regular,
               {
-                color: theme.text.primary,
+                color: theme?.communication?.primaryButton?.text,
                 alignItems: 'center',
                 justifyContent: 'center',
               },
@@ -317,7 +317,8 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
   };
 
   return (
-    <View style={styles.mainView}>
+    // <></>
+    <View style={[ {backgroundColor: theme.communication.sideListBackground, } , styles.mainView]}>
       {!customerGroupResponse.isFetching ? (
         <View style={{ width: '30%' }}>
           {isWeb && renderAddChannelForWeb()}
@@ -335,12 +336,12 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
                 right={({ isExpanded }) => toggleAccordionGroupIcon(isExpanded)}
                 left={({ color }) => (
                   <View>
-                    <Text style={styles.accordionTitle}>My Channels</Text>
+                    <Text style={[ { color: theme.text.primary}, styles.accordionTitle]}>My Channels</Text>
                   </View>
                 )}
                 title=""
                 id="my_channels"
-                style={{ backgroundColor: '#21222b' }}
+                style={{ backgroundColor: theme.communication.sideListBackground}}
               >
                 <View
                   style={{
@@ -361,7 +362,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
                 <List.Accordion
                   right={({ isExpanded }) =>
                     toggleAccordionGroupIcon(isExpanded)
-                  }
+                  }   
                   left={({ color }) => (
                     <View>
                       <Text style={styles.accordionTitle}>
@@ -371,8 +372,8 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
                   )}
                   title=""
                   id="principal_channels"
-                  style={{ backgroundColor: '#21222b' }}
-                >
+                  style={{ backgroundColor: theme.communication.sideListBackground }}
+                  >
                   <View
                     style={{
                       marginTop: 20,
@@ -402,14 +403,14 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
                   }
                   left={({ color }) => (
                     <View>
-                      <Text style={styles.accordionTitle}>
+                      <Text style={[ {color: theme.text.primary }, styles.accordionTitle]}>
                         Customer Channels
                       </Text>
                     </View>
                   )}
                   title=""
                   id="customer_channels"
-                  style={{ backgroundColor: '#21222b' }}
+                  style={{ backgroundColor: theme.communication.sideListBackground }}
                 >
                   <View
                     style={{
@@ -463,6 +464,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
               navigateToOrders={navigateToOrdersScreen}
               navigateToClaims={navigateToClaimsScreen}
             />
+            
 
             <Conversation
               user={user}
@@ -480,12 +482,14 @@ const styles = StyleSheet.create({
   mainView: {
     flexDirection: 'row',
     height: '100%',
+    borderRightColor: 'red',
+    borderRightWidth: 1,
   },
   linearGradStyle: {
     width: '73%',
     marginTop: '-6.5%',
     height: '101%',
-    backgroundColor: 'black',
+    // backgroundColor: 'black',
   },
   principalDividerLine: {
     height: 2,
@@ -505,7 +509,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   mainViewPrincipal: {
-    backgroundColor: '#242031',
+    // backgroundColor: '#242031',
     borderColor: '#6C46A8',
     width: '100%',
     borderRadius: 6,
@@ -530,7 +534,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: '85%',
     marginLeft: '7%',
-    backgroundColor: '#34353e',
+    // backgroundColor: '#34353e',
   },
   customerChannelParentName: {
     alignItems: 'center',
@@ -541,7 +545,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   indicatorStyle: {
-    backgroundColor: colors.mediumAquamarine.color,
+    // backgroundColor: colors.mediumAquamarine.color,
     height: 3,
     left: 15,
     borderRadius: 6,
@@ -550,7 +554,7 @@ const styles = StyleSheet.create({
     width: 'auto',
   },
   tabBarStyle: {
-    backgroundColor: colors.richBlack.color,
+    // backgroundColor: colors.richBlack.color,
     paddingLeft: 10,
   },
   label: {
@@ -561,7 +565,7 @@ const styles = StyleSheet.create({
   unreadmsgCountView: {
     width: 22,
     height: 22,
-    backgroundColor: '#e85b49',
+    // backgroundColor: '#e85b49',
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 12,
@@ -576,7 +580,6 @@ const styles = StyleSheet.create({
   notFoundTextStyle: { color: 'gray', textAlign: 'center' },
   accordionTitle: {
     fontSize: 12,
-    color: 'white',
     paddingLeft: 10,
     fontWeight: '600',
     fontFamily: 'Fira Sans, sans-serif',

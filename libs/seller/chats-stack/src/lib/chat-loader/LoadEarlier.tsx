@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, TouchableOpacity, Text, ActivityIndicator } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { CustomAvatar } from '../../lib';
-import { imageTitle } from '@zonofi/shared';
+import { imageTitle, ThemeContext } from '@zonofi/shared';
 import { useTheme } from 'react-native-paper';
+import { white } from 'react-native-paper/lib/typescript/styles/colors';
 
 interface LoadEarlierProps {
   channel: any;
@@ -18,9 +19,11 @@ export const LoadEarlier: React.FC<LoadEarlierProps> = ({
   isLoading,
   loadEarlierMessages,
 }) => {
-  const theme = useTheme();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const theme1 = useTheme();
   //@ts-ignore
-  const { colors, fonts, fontSize } = theme;
+  const { colors, fonts, fontSize } = theme1;
 
   let title = channel?.channelName ?? 'Unknown';
   return (
@@ -38,7 +41,9 @@ export const LoadEarlier: React.FC<LoadEarlierProps> = ({
             fonts.regular,
             fontSize.h2,
             //@ts-ignore
-            { color: colors.white, paddingTop: 10, paddingBottom: 5 },
+            {
+              
+              color: 'white', paddingTop: 10, paddingBottom: 5 },
           ]}
         >
           {title}
@@ -56,7 +61,7 @@ export const LoadEarlier: React.FC<LoadEarlierProps> = ({
       {showLoadEalier && (
         <TouchableOpacity
           onPress={() => loadEarlierMessages()}
-          style={styles.loadView}
+          style={[ { backgroundColor: theme.communication.primaryButton.background} , styles.loadView]}
         >
           <Text
             style={[
@@ -64,7 +69,7 @@ export const LoadEarlier: React.FC<LoadEarlierProps> = ({
               fontSize.p1,
               {
                 //@ts-ignore
-                color: colors.white,
+                color: theme.communication.primaryButton.text,
                 justifyContent: 'center',
                 alignItems: 'center',
                 paddingRight: 5,
@@ -96,7 +101,7 @@ const styles = EStyleSheet.create({
     fontSize: '30rem',
   },
   loadView: {
-    backgroundColor: '#21222b',
+
     alignSelf: 'center',
     borderRadius: '20rem',
     marginVertical: '15rem',

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   View,
   Image,
@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
-import { isWeb } from '@zonofi/shared';
+import { isWeb, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 
 interface ChatFooterProps {
@@ -21,7 +21,9 @@ export const ChatFooter: React.FC<ChatFooterProps> = ({
   replyingFor,
   resetReplyingFor,
 }) => {
-  const theme = useTheme();
+  // const theme = useTheme();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
   if (!_.isEmpty(replyingFor)) {
@@ -146,7 +148,7 @@ export const ChatFooter: React.FC<ChatFooterProps> = ({
 
 const styles = StyleSheet.create({
   footerContainer: {
-    backgroundColor: '#34353e',
+    backgroundColor: 'red',
     borderTopLeftRadius: 25,
     borderTopRightRadius: 25,
     padding: 5,
