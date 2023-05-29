@@ -35,6 +35,7 @@ import {
   getCartModalState,
   updateSearchActive,
   updatePaginationKey,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -91,6 +92,7 @@ const PrincipalHeader = ({ disable = false }) => {
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updatePaginationKey(20));
+    dispatch(clearAppliedFilter());
   };
 
   React.useEffect(() => {
