@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Colors } from '../colors';
@@ -16,6 +16,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 import { SmartFilter } from '@zonofi/seller-utilities';
+import { ThemeContext } from '@zonofi/shared';
 
 const Header = (props) => {
   const {
@@ -44,8 +45,10 @@ const Header = (props) => {
   const [isCustomerListPage, setIsCustomerListPage] = useState(
     screenName === 'list'
   );
-  const theme = useTheme() as any;
-  const { fontSize } = theme;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const theme1 = useTheme() as any;
+  const { fontSize } = theme1;
 
   const customerNavigation = () => {
     // dispatch(updateInviteId(null));
@@ -109,7 +112,7 @@ const Header = (props) => {
       style={{
         flex: 1,
         flexDirection: 'row',
-        backgroundColor: Colors.zonoPrimaryDark,
+        backgroundColor: theme.dropDown.primary,
         zIndex: -1,
         justifyContent: isCustomerListPage ? 'flex-end' : 'flex-start',
         alignItems: 'center',
@@ -289,7 +292,7 @@ const Header = (props) => {
           >
             <ArrowBack color={Colors.zonoWhite} />
           </TouchableOpacity>
-          <Text style={styles.headerText}>Customer Details</Text>
+          <Text style={[styles.headerText, {color: theme.text.primary}]}>Customer Details</Text>
         </View>
       )}
     </View>
@@ -316,7 +319,6 @@ const styles = EStyleSheet.create({
     marginLeft: 20,
   },
   headerText: {
-    color: Colors.zonoWhite,
     letterSpacing: 0,
     textAlign: 'left',
     opacity: 1,

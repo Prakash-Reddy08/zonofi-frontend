@@ -85,6 +85,7 @@ const appTheme: AppTheme = {
     },
     header: {
       primary: colors.gunMetal.teritiary,
+      secondary: colors.philippineGrey.color,
     },
     status: {
       success: colors.munsellGreen.primary,
@@ -276,6 +277,7 @@ const appTheme: AppTheme = {
     },
     header: {
       primary: colors.white.color,
+      secondary: colors.philippineGrey.color,
     },
     status: {
       success: colors.apple.secondary,

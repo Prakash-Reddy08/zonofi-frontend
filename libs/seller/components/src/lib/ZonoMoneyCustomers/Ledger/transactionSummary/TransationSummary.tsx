@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { useAppSelector, getCustomerState } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { View } from 'react-native';
@@ -6,8 +6,11 @@ import { View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Colors } from '../../colors';
 import Summaryinfo from './summaryInfo';
+import { ThemeContext } from '@zonofi/shared';
 
 const TransationSummary = (props) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const { selectedFilter, searchKey } = props;
 
   const filterTxt =
@@ -21,7 +24,7 @@ const TransationSummary = (props) => {
 
   const textLabel = {
     height: 14,
-    color: '#A1A3B4',
+    color: theme.header.secondary,
     fontFamily: 'Fira Sans',
     fontSize: 14,
   };
@@ -29,7 +32,7 @@ const TransationSummary = (props) => {
   const openingBalanceVal = {
     height: 22,
     font: 'normal normal 600 18px/22px Fira Sans',
-    color: '#FFFFFF',
+    color: theme.text.primary,
   };
 
   const debitedVal = {
@@ -45,7 +48,7 @@ const TransationSummary = (props) => {
   };
 
   return (
-    <View style={styles.summarView}>
+    <View style={[styles.summarView, {backgroundColor: theme.dropDown.background}]}>
       {!openBalanceShow && (
         <>
           <Summaryinfo
@@ -95,7 +98,6 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-evenly',
     alignItems: 'center',
-    backgroundColor: Colors.zonoPrimaryDark,
     borderRadius: 6,
     height: 63,
   },

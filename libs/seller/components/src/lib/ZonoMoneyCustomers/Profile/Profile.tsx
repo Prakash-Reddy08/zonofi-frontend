@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -10,8 +10,11 @@ import Details from '../CustomerDetails/Details';
 import CustomersListView from '../CustomerDetails/CustomersListView';
 import Header from '../Header';
 import { getCustomerState, useAppSelector } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 const Profile = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const customerData = useAppSelector(getCustomerState);
   return (
     <View style={styles.profileContainer}>
@@ -47,12 +50,22 @@ const Profile = () => {
                 <CustomerTabs />
               </View>
               <View style={styles.horizontalLine} />
-              <View style={styles.detailsContainer}>
+              <View
+                style={[
+                  styles.detailsContainer,
+                  { backgroundColor: theme.dropDown.background },
+                ]}
+              >
                 <View style={styles.addressSection}>
                   <CompanyDetails />
                 </View>
 
-                <View style={styles.detailsSection}>
+                <View
+                  style={[
+                    styles.detailsSection,
+                    { backgroundColor: theme.principalCard.background },
+                  ]}
+                >
                   <CheckInDetails />
                   <View style={styles.lineBreak} />
                   <MessagesHistory />
@@ -83,6 +96,8 @@ const styles = EStyleSheet.create({
     width: '22%',
     height: '100%',
     display: 'flex',
+    padding: 20,
+    paddingRight: 0,
   },
   detailsStyle: {
     width: '78%',
@@ -100,9 +115,7 @@ const styles = EStyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     width: '100%',
-    height: '88%',
     padding: 20,
-    backgroundColor: Colors.zonoPrimaryDark,
     borderRadius: 6,
   },
   addressSection: {
@@ -118,7 +131,6 @@ const styles = EStyleSheet.create({
     padding: 20,
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#1A1B23',
     borderRadius: 6,
     height: '100%',
     width: '50%',

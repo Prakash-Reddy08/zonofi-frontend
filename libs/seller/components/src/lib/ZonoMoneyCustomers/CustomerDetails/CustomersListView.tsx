@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import {
   View,
   Text,
@@ -28,8 +28,11 @@ import { useNavigation } from '@react-navigation/native';
 import CustomersItem from './CustomersItem';
 import moment from 'moment-timezone';
 import _ from 'lodash';
+import { ThemeContext } from '@zonofi/shared';
 
 const CustomersList = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [customerSearch, setCustomerSearch] = useState('');
   const [isloading, setIsloading] = useState(false);
   const [totalRecords, setTotalRecords] = useState(0);
@@ -199,7 +202,7 @@ const CustomersList = () => {
     );
   };
   return (
-    <View style={styles.customersList}>
+    <View style={[styles.customersList, {backgroundColor: theme.dropDown.background}]}>
       {
         <>
           <View
@@ -228,7 +231,9 @@ const CustomersList = () => {
 const styles = EStyleSheet.create({
   customersList: {
     flex: 1,
-    backgroundColor: '#21222B',
+    padding: '1rem',
+    paddingLeft: 0,
+    borderRadius: 6,
   },
   customerHeaderWeb: {
     color: '#ffffff',

@@ -1,19 +1,22 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import CustomAvatar from '../../CustomAvatar';
+import { ThemeContext } from '@zonofi/shared';
 
 const CustomersItem = (props) => {
-  const theme = useTheme();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const theme1 = useTheme();
   //@ts-ignore
-  const { fontSize } = theme;
+  const { fontSize } = theme1;
   const { customerObj, selectedId, onCustomerPress } = props;
 
   const renderCustomerName = () => {
     return (
-      <Text numberOfLines={1} ellipsizeMode="tail" style={styles.nameStyle}>
+      <Text numberOfLines={1} ellipsizeMode="tail" style={[styles.nameStyle, {color: theme.text.primary}]}>
         {customerObj?.companyName ?? 'Unknown'}
       </Text>
     );
@@ -27,7 +30,7 @@ const CustomersItem = (props) => {
     <TouchableOpacity
       style={[
         styles.customerStyle,
-        { backgroundColor: customerObj?.id === selectedId ? '#1A1B23' : '' },
+        { backgroundColor: customerObj?.id === selectedId ? theme.header.secondary : '' },
       ]}
       onPress={() => {
         if (customerObj?.id) {
@@ -106,7 +109,6 @@ const styles = EStyleSheet.create({
     fontSize: '16rem',
     fontFamily: 'Fira Sans',
     fontWeight: 500,
-    color: '#ffffff',
   },
   addressStyle: {
     fontSize: '12rem',
