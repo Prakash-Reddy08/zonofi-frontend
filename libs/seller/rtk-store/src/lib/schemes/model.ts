@@ -31,7 +31,7 @@ export interface SchemesRequest {
   startDate?: string;
   endDate?: string;
   skuCode?: string;
-  status?: string;
+  status?: string[];
   divisionIds?: string[];
   schemeCode?: string;
 }

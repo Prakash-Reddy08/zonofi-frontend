@@ -58,12 +58,14 @@ export const filtersSlice = createSlice({
               value: x.value,
               selected: false,
               parentId: x?.parentId,
+              eitherOr: x?.eitherOr ?? false,
             };
           } else {
             return {
               id: x.id,
               value: x.value,
               selected: false,
+              eitherOr: x?.eitherOr ?? false,
             };
           }
         });
