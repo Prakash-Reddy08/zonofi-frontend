@@ -199,8 +199,10 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
         </View>
       </View>
       <Button
-        variant="gradient"
+        variant={!_.isEmpty(firmData.companyName) ? 'gradient' : 'plain'}
+        disabled={_.isEmpty(firmData.companyName)}
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        plainColor={colors.chineseWhite.primary}
         text={editable ? 'Save & Continue' : 'Continue'}
         outerStyle={styles.button}
         onPress={onSubmit}

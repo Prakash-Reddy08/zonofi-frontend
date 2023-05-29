@@ -295,7 +295,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       ?.map((key) => {
         return {
           title: key?.includes('_') ? key.split('_')[1] : key,
-          type: key,
+          type: 'listinput',
           contents: (
             <>
               <SmartFilterSearchBar
@@ -372,7 +372,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       ?.map((key) => {
         return {
           title: key,
-          type: key,
+          type: 'stringinput',
           contents: (
             <View
               style={[styles.inputBox, { backgroundColor: theme.filter.input }]}
@@ -415,7 +415,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       ?.map((key) => {
         return {
           title: key,
-          type: key,
+          type: 'arithmaticinput',
           contents: (
             <>
               <Picker

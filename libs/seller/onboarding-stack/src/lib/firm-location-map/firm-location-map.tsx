@@ -160,7 +160,6 @@ const styles = StyleSheet.create({
   },
   button: {
     paddingVertical: hp(2),
-    marginHorizontal: wp(20),
   },
   boldText: {
     ...fontConfig.default.segoeBold,
@@ -178,6 +177,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     marginTop: hp(48),
+    marginHorizontal: wp(20),
     justifyContent: 'center',
   },
   buttonText: {

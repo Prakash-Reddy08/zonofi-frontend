@@ -1,9 +1,10 @@
 /* eslint-disable-next-line */
 import { colors, fontConfig, Strings, ThemeContext } from '@zonofi/shared';
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { schemeStatus } from '../scheme-list/scheme-list';
+import { SVGS } from '@zonofi/commerce-design-system';
 export interface SchemeDrawerHeaderProps {
   closeDrawer: () => void;
   schemeName: string;
@@ -19,9 +20,18 @@ export const SchemeDrawerHeader: React.FC<SchemeDrawerHeaderProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [isHovered, setIsHovered] = useState(false);
+
+  const handlePressIn = () => {
+    setIsHovered(true);
+  };
+
+  const handlePressOut = () => {
+    setIsHovered(false);
+  };
 
   return (
-    <View style={styles.header}>
+    <View style={[styles.header, { backgroundColor: theme.drawer.header }]}>
       <View
         style={{
           display: 'flex',
@@ -43,13 +53,19 @@ export const SchemeDrawerHeader: React.FC<SchemeDrawerHeaderProps> = ({
         </Text>
         {startsAt && endsAt && schemeStatus(startsAt, endsAt, true)}
       </View>
-      <Icon
-        type={'antdesign'}
-        name={'close'}
-        color={colors.manatee.color}
-        size={20}
-        onPress={closeDrawer}
-      />
+      {isHovered ? (
+        <img
+          src={SVGS.HoverActive}
+          onMouseLeave={handlePressOut}
+          onClick={() => closeDrawer()}
+        />
+      ) : (
+        <img
+          src={SVGS.Default}
+          onMouseEnter={handlePressIn}
+          onClick={() => closeDrawer()}
+        />
+      )}
     </View>
   );
 };
@@ -59,8 +75,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: '4%',
+    paddingVertical: '4%',
     width: '100%',
+    paddingHorizontal: '20px',
   },
   title: {
     fontSize: 22,
