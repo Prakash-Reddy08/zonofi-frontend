@@ -123,8 +123,8 @@ export const schemeStatus = (
                 color: moment(startAt).isAfter(moment())
                   ? '#4481B4'
                   : moment(endAt).isBefore(moment())
-                  ? '#E85B49'
-                  : '#4f9e52',
+                  ? '#C93532'
+                  : '#00C17F',
               }}
             >
               {moment(startAt).isAfter(moment())
@@ -326,7 +326,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           >
             {!editIcon && (
               <img
-                src={isSelected(data?.id) ? SVGS.CheckBoxGreen : SVGS.CheckBox}
+                src={isSelected(data?.id) ? SVGS.Checked : SVGS.DefaultCheck}
                 style={{ paddingLeft: 2, marginRight: 5, marginTop: 6 }}
                 onClick={() => {
                   if (!selectedIds?.includes(data.id)) {
@@ -391,7 +391,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     {
       id: 'Title',
       Header: () => {
-        return tableHeader('Title');
+        return tableHeader('Product Title');
       },
       accessor: (data: Scheme) => {
         return (
@@ -403,12 +403,12 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 color: theme.text.primary,
               }}
             >
-              {data.name.length > 20 ? (
-                <Tooltip title={data.name} placement="bottom" arrow={true}>
-                  <div>{titleTruncate(data?.name, 14)}</div>
+              {data.title.length > 20 ? (
+                <Tooltip title={data.title} placement="bottom" arrow={true}>
+                  <div>{titleTruncate(data?.title, 14)}</div>
                 </Tooltip>
               ) : (
-                data.name
+                data.title
               )}
             </p>
           </div>
