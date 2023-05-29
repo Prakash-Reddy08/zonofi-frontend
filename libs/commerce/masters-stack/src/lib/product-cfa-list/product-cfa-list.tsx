@@ -226,7 +226,7 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
             >
               <EmptyView
                 image={SVGS.NoCFA}
-                header={'No CFAs linked for the Product'}
+                header={'No CFAs are linked to the Product'}
                 subHeader={''}
               />
             </View>

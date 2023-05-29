@@ -267,7 +267,7 @@ export const SchemesScreen: React.FC = () => {
             includeSearch={true}
             startRecord={response?.data?.startRecord ?? 0}
             endRecord={response?.data?.endRecord ?? 0}
-            totalRecords={response.data?.totalRecords}
+            totalRecords={response.data?.totalRecords ?? 0}
             setPageNo={setPageNo}
             pageNo={pageNo}
             lastPage={Math.ceil(response?.data?.totalRecords / pageDetails)}
@@ -290,6 +290,16 @@ export const SchemesScreen: React.FC = () => {
           {isFilterSelected && <AppliedSmartFilterView />}
           {response?.isFetching ? (
             <View style={{ height: '100vh' }}>
+              <View
+                style={{
+                  borderWidth: 1,
+                  borderColor: theme.table.highlight,
+                  backgroundColor: theme.table.highlight,
+                  marginHorizontal: 10,
+                  // marginLeft: 10,
+                  // marginRight: 10,
+                }}
+              ></View>
               <LoadingSpinner size={'large'} />
             </View>
           ) : (

@@ -1,8 +1,5 @@
 import {
-  getWorkspaceId,
   useAddErpDetailsMutation,
-  useAppSelector,
-  useLazyGetWorkspaceQuery,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -40,7 +37,13 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
 }) => {
   const [post, response] = useAddErpDetailsMutation();
   const [upload] = useUploadWorkspaceDocumentsMutation();
-
+  const [valid, setValid] = useState(false);
+  const [fileUploaded, setFileUploaded] = useState({
+    [DocumentSubType.SAMPLE_ORDER]: false,
+    [DocumentSubType.SAMPLE_PRODUCT_MAPPING]: false,
+    [DocumentSubType.SAMPLE_RETURN_ORDER]: false,
+    [DocumentSubType.SAMPLE_STOCK_INVENTORY]: false,
+  });
   const [data, setData] = useState<{
     erpName: string;
     erpVersion: string;
@@ -50,7 +53,11 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
   });
 
   const onSubmit = () => {
-    post({ workspaceId: workspaceId, ...data });
+    if (valid) {
+      post({ workspaceId: workspaceId, ...data });
+    } else {
+      navigate();
+    }
   };
 
   useEffect(() => {
@@ -83,8 +90,9 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
             label={Strings.ERP_NAME}
             initialValue={data.erpName}
             onValidate={(isValid, text) => {
-              if (isValid) {
+              if (isValid && !_.isEmpty(text)) {
                 setData({ ...data, erpName: text });
+                setValid(isValid && !_.isEmpty(data.erpVersion));
               }
             }}
           />
@@ -97,6 +105,12 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
                 mimeType
               )
             }
+            checkUpload={(value) =>
+              setFileUploaded({
+                ...fileUploaded,
+                [DocumentSubType.SAMPLE_ORDER]: value,
+              })
+            }
           />
           <UploadOption
             label={Strings.SAMPLE_PRODUCT_MAPPING_FILE}
@@ -107,6 +121,12 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
                 mimeType
               )
             }
+            checkUpload={(value) =>
+              setFileUploaded({
+                ...fileUploaded,
+                [DocumentSubType.SAMPLE_PRODUCT_MAPPING]: value,
+              })
+            }
           />
         </View>
         <View style={styles.right}>
@@ -114,8 +134,9 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
             label={Strings.ERP_VERSION}
             initialValue={data.erpVersion}
             onValidate={(isValid, text) => {
-              if (isValid) {
+              if (isValid && !_.isEmpty(text)) {
                 setData({ ...data, erpVersion: text });
+                setValid(isValid && !_.isEmpty(data.erpName));
               }
             }}
           />
@@ -128,6 +149,12 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
                 mimeType
               )
             }
+            checkUpload={(value) =>
+              setFileUploaded({
+                ...fileUploaded,
+                [DocumentSubType.SAMPLE_RETURN_ORDER]: value,
+              })
+            }
           />
           <UploadOption
             label={Strings.SAMPLE_STOCK_INVENTORY_FILE}
@@ -138,12 +165,24 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
                 mimeType
               )
             }
+            checkUpload={(value) =>
+              setFileUploaded({
+                ...fileUploaded,
+                [DocumentSubType.SAMPLE_STOCK_INVENTORY]: value,
+              })
+            }
           />
         </View>
       </View>
       <Button
-        variant={'gradient'}
+        variant={
+          valid || Object.values(fileUploaded).some((x) => x)
+            ? 'gradient'
+            : 'plain'
+        }
+        disabled={!(valid || Object.values(fileUploaded).some((x) => x))}
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        plainColor={colors.chineseWhite.primary}
         text="Save & Continue"
         outerStyle={styles.button}
         onPress={onSubmit}
@@ -162,8 +201,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginHorizontal: wp(5),
   },
-  left: { paddingRight: wp(1) },
-  right: { paddingLeft: wp(1) },
+  left: { paddingRight: wp(1), width: wp(25) },
+  right: { paddingLeft: wp(1), width: wp(25) },
   button: {
     paddingVertical: hp(2),
     marginHorizontal: wp(20),
