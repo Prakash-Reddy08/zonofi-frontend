@@ -22,6 +22,7 @@ import { ThemeContext } from '@zonofi/shared';
 import { OrderCartIcon } from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { CheckCircleIcon, CircleIcon } from '../../Icons';
+import _ from 'lodash';
 
 interface DropdownHeaderProps {
   linkedWorkSpaces?: any[];
@@ -92,18 +93,20 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
           </View>
         </Pressable>
 
-        <TouchableOpacity
-          onPress={() => cartCount > 0 && dispatch(toggleCartModal())}
-        >
-          <View
-            style={{
-              height: '80%',
-              borderRadius: 20,
-            }}
+        {!_.isEmpty(linkedWorkSpaces) && (
+          <TouchableOpacity
+            onPress={() => cartCount > 0 && dispatch(toggleCartModal())}
           >
-            <OrderCartIcon cartCount={cartCount || 0} />
-          </View>
-        </TouchableOpacity>
+            <View
+              style={{
+                height: '80%',
+                borderRadius: 20,
+              }}
+            >
+              <OrderCartIcon cartCount={cartCount || 0} />
+            </View>
+          </TouchableOpacity>
+        )}
       </View>
       {showDropdown && linkedWorkSpaces?.length > 0 && (
         <View style={styles.dropDownList}>
@@ -183,9 +186,8 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
             })}
           </ScrollView>
         </View>
-      )
-      }
-    </View >
+      )}
+    </View>
   );
 };
 
@@ -225,8 +227,8 @@ const styles = EStyleSheet.create({
     backgroundColor: '#2D2F39',
     maxHeight: '200rem',
     position: 'absolute',
-    width:'20%',
-    borderRadius:10, 
+    width: '20%',
+    borderRadius: 10,
   },
   dropDownListStyle: {
     paddingHorizontal: '15rem',
