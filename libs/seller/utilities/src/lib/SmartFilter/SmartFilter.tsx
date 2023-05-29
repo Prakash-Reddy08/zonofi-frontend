@@ -84,6 +84,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [requiredKeys, setRequiredKeys] = useState<string[]>([]);
+  const [listKey, setListKey] = useState(1);
 
   useEffect(() => {
     setRequiredKeys([
@@ -108,12 +109,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             selectedPrincipal &&
               (salesPage
                 ? productsList({
-                    sellerWorkspaceId: selectedPrincipal?.sellerId,
-                  })
+                  sellerWorkspaceId: selectedPrincipal?.sellerId,
+                })
                 : productsList({
-                    sellerWorkspaceId: selectedPrincipal?.sellerId,
-                    customerWorksapceId: selectedPrincipal?.customerId,
-                  }));
+                  sellerWorkspaceId: selectedPrincipal?.sellerId,
+                  customerWorksapceId: selectedPrincipal?.customerId,
+                }));
             break;
           case ListInputItemOptions.divisions:
             workspaceId && divisionsList(workspaceId);
@@ -332,22 +333,27 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 extraData={storeFilterInputs?.listInputItem[key]}
                 renderItem={({ item }) => (
                   <SmartFilterCheckListItem
+                    key={listKey}
                     setSelectedValue={(id, value, isSelected) => {
                       const newValue = storeFilterInputs.listInputItem[key].map(
                         (item) => {
                           return item?.eitherOr
                             ? {
-                                ...item,
-                                selected:
-                                  item.id === id ? !item.selected : false,
-                              }
+                              ...item,
+                              selected:
+                                item.id === id ? !item.selected : false,
+                            }
                             : {
-                                ...item,
-                                selected:
-                                  item.id === id ? isSelected : item.selected,
-                              };
+                              ...item,
+                              selected:
+                                item.id === id ? isSelected : item.selected,
+                            };
+
                         }
                       );
+                      if (item.eitherOr) {
+                        setListKey(Math.random())
+                      }
                       dispatch(
                         updateListInputItem({
                           value: newValue,
