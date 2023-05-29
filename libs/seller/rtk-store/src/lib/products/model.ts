@@ -97,6 +97,7 @@ export interface ProductVariants {
   stock?: number;
   sales?: number;
   promotions?: Promotion[];
+  packingInfo?: any;
 }
 
 export interface Promotion {
@@ -339,6 +340,7 @@ export interface ProductDetailsInputData {
   collections?: string[];
   stock?: number;
   sales?: number;
+  packingInfo?: any;
 }
 
 export interface facetDataObj {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { fontConfig } from '../fonts/fonts';
 import { colors } from '../colors/colors';
@@ -18,6 +18,7 @@ import _ from 'lodash';
 export interface UploadOptionProps {
   label: string;
   getPresignedUrl: (mimeType: string) => Promise<string>;
+  checkUpload?: (state: boolean) => void;
 }
 
 const ALLOWED_MIME_TYPES = [
@@ -32,6 +33,7 @@ const ALLOWED_MIME_TYPES = [
 export const UploadOption: React.FC<UploadOptionProps> = ({
   label,
   getPresignedUrl,
+  checkUpload,
 }) => {
   const [fileUploaded, setFileuploaded] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -93,6 +95,12 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
     }
     setLoading(false);
   };
+
+  useEffect(() => {
+    if (checkUpload) {
+      checkUpload(success ?? false);
+    }
+  }, [success]);
 
   const fileSize = getFileSize(output ? output.file.size : 0);
 
@@ -156,7 +164,9 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                       color={colors.manatee.primary}
                       event={'hover'}
                       content={
-                        <Text style={styles.regularText}>{output.name}</Text>
+                        <Text style={styles.regularTextWhite}>
+                          {output.name}
+                        </Text>
                       }
                       padding={3}
                       border={{
@@ -197,9 +207,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                 arrow={true}
                 color={colors.manatee.primary}
                 event={'hover'}
-                content={
-                  <span style={{ color: colors.white.color }}>Remove</span>
-                }
+                content={<Text style={styles.regularTextWhite}>Remove</Text>}
                 padding={'10px'}
                 border={{
                   borderRadius: 3,
@@ -219,9 +227,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                 arrow={true}
                 color={colors.manatee.primary}
                 event={'hover'}
-                content={
-                  <span style={{ color: colors.white.color }}>Reupload</span>
-                }
+                content={<Text style={styles.regularTextWhite}>Reupload</Text>}
                 padding={'10px'}
                 border={{
                   borderRadius: 3,
@@ -229,14 +235,17 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
               />
             )}
           </View>
-          {loading && (
-            <ProgressBar
-              progress={percentCompleted}
-              style={{ backgroundColor: colors.lightMossGreen.opacity50 }}
-              color={colors.apple.color}
-            />
-          )}
         </View>
+      )}
+      {loading && (
+        <ProgressBar
+          progress={percentCompleted}
+          style={{
+            backgroundColor: colors.lightMossGreen.opacity50,
+            marginBottom: hp(-1),
+          }}
+          color={colors.apple.color}
+        />
       )}
     </View>
   );
@@ -270,6 +279,13 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 20,
     color: colors.eerieBlack.teritiary,
+    textAlign: 'center',
+  },
+  regularTextWhite: {
+    ...fontConfig.default.segoeRegular,
+    fontSize: 16,
+    lineHeight: 20,
+    color: colors.white.color,
     textAlign: 'center',
   },
   italicText: {

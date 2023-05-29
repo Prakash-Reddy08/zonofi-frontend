@@ -72,13 +72,15 @@ export const CfaList: React.FC<CfaListProps> = ({
       // 'No. of Divisions',
       // 'No. of Customers',
     ];
+    const numberList = ['No. of Divisions', 'No. of Customers'];
+    let justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
 
     return (
       <div
         style={{
           display: 'flex',
           flexDirection: 'row',
-          justifyContent: 'flex-start',
+          justifyContent: justifyContent,
           width: renderWidth(),
           paddingLeft,
         }}
@@ -257,7 +259,7 @@ export const CfaList: React.FC<CfaListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.fulfillmentLocationCode}
+              {data?.fulfillmentLocationCode ?? '-'}
             </p>
           </div>
         );
@@ -283,7 +285,7 @@ export const CfaList: React.FC<CfaListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.city}
+              {data?.city ?? '-'}
             </p>
           </div>
         );
@@ -309,7 +311,7 @@ export const CfaList: React.FC<CfaListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {titleTruncate(data?.state, 15)}
+              {titleTruncate(data?.state ?? '-', 15)}
             </p>
           </div>
         );
@@ -335,7 +337,7 @@ export const CfaList: React.FC<CfaListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.postalCode}
+              {data?.postalCode ?? '-'}
             </p>
           </div>
         );
@@ -350,7 +352,7 @@ export const CfaList: React.FC<CfaListProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-start',
+              justifyContent: 'flex-end',
               width: '9vw',
             }}
           >
@@ -361,7 +363,7 @@ export const CfaList: React.FC<CfaListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.numberOfDivisions}
+              {data?.numberOfDivisions ?? '-'}
             </p>
           </div>
         );
@@ -376,7 +378,7 @@ export const CfaList: React.FC<CfaListProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-start',
+              justifyContent: 'flex-end',
               width: '9vw',
             }}
           >
@@ -387,7 +389,7 @@ export const CfaList: React.FC<CfaListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.numberOfCustomers}
+              {data?.numberOfCustomers ?? '-'}
             </p>
           </div>
         );
@@ -456,7 +458,7 @@ export const CfaList: React.FC<CfaListProps> = ({
     <View
       style={{
         flex: 1,
-        height: '76vh',
+        height: '100vh',
       }}
     >
       <ReactTable

@@ -51,11 +51,11 @@ const styles = StyleSheet.create({
   container: {
     justifyContent: 'center',
     marginHorizontal: 10,
-    marginVertical: 25,
+    marginVertical: 16,
   },
   heading: {
     fontSize: 12,
-    paddingBottom: 12,
+    paddingBottom: 6,
   },
   value: {
     fontSize: 16,

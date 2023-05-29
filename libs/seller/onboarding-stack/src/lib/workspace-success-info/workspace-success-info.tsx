@@ -67,7 +67,7 @@ export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = ({
         <Text style={[styles.bold22, { paddingVertical: hp(1) }]}>
           {Strings.CONGRATULATIONS}
         </Text>
-        <View style={{ paddingVertical: hp(1) }}>
+        <View style={{ paddingTop: hp(1), paddingBottom: hp(5) }}>
           <Text style={styles.regular16}>
             {Strings.YOU_ARE_SUCCESSFULLY_CONNECTED}
           </Text>
@@ -79,6 +79,7 @@ export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = ({
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
         text={Strings.GO_TO_HOME}
         onPress={onAccept}
+        textStyle={styles.buttonText}
       />
     </View>
   );
@@ -120,6 +121,12 @@ const styles = StyleSheet.create({
     lineHeight: 17,
     color: colors.eerieBlack.teritiary,
     textAlign: 'center',
+  },
+  buttonText: {
+    ...fontConfig.default.segoeBold,
+    fontSize: 16,
+    textAlign: 'center',
+    color: colors.white.color,
   },
 });
 

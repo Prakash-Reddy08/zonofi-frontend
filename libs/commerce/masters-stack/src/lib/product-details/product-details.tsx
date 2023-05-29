@@ -36,6 +36,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           borderRadius: 4,
           maxWidth: 80,
           marginRight: 15,
+          marginBottom: 8,
           backgroundColor: type ? '#EFFBDA' : 'transparent',
         }}
       >
@@ -94,11 +95,11 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
               </View>
             </>
           )}
-          <View style={{ width: '70%' }}>
+          <View style={{ width: '100%' }}>
             <ProductDetailsItem
               heading={'Collections'}
               list={
-                <View style={{ flexDirection: 'row' }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
                   {productDetails?.collections?.map((x) =>
                     x === 'New' ? getTag(x, SVGS.New) : getTag(x, SVGS.Folder)
                   )}
@@ -161,7 +162,10 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
               value={productDetails?.packSize.toString()}
             />
           </View>
-          <ProductDetailsItem heading={'Box Qty'} value={'-'} />
+          <ProductDetailsItem
+            heading={'Box Qty'}
+            value={productDetails?.packingInfo ?? '-'}
+          />
         </View>
       ),
       divider: true,
@@ -203,7 +207,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
     <>
       <ScrollView
         style={styles.container}
-        contentContainerStyle={{ height: '77vh' }}
+        // contentContainerStyle={{ height: '80vh' }}
       >
         {data.map((item) => (
           <ProductDetailsSection
@@ -233,7 +237,9 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginHorizontal: 25,
+    // marginHorizontal: 25,
+    paddingHorizontal: 20,
+    height: '80vh',
   },
   margin: { marginVertical: 25 },
   row: {

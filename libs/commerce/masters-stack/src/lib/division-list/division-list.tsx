@@ -43,12 +43,14 @@ export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
       'No. of Head Divisions',
       'No. of Customers',
     ];
+    const numberList = ['No. of Head Divisions', 'No. of Customers'];
+    let justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
     return (
       <div
         style={{
           display: 'flex',
           flexDirection: 'row',
-          justifyContent: 'flex-start',
+          justifyContent: justifyContent,
           width: renderWidth(),
           paddingLeft,
         }}
@@ -162,7 +164,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-start',
+              justifyContent: 'flex-end',
               width: '9vw',
             }}
           >
@@ -188,7 +190,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-start',
+              justifyContent: 'flex-end',
               width: '9vw',
             }}
           >

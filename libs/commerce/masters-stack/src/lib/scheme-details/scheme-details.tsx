@@ -285,7 +285,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginLeft: 25,
+    marginLeft: '20px',
   },
   margin: { marginVertical: 25 },
   row: {
