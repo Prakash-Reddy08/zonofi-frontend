@@ -19,6 +19,7 @@ import {
   updateSearchKey,
   updatePaginationKey,
   dispatch,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 const SalesSettingsHeader = () => {
   const theme1 = useTheme();
@@ -36,7 +37,17 @@ const SalesSettingsHeader = () => {
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updatePaginationKey(20));
+    dispatch(clearAppliedFilter())
   };
+
+  const goBack = () => {
+    const isStackEmpty = navigation.canGoBack()
+    if(!isStackEmpty){
+      navigation.replace('sales')
+    }else{
+      navigation.goBack()
+    }
+  }
 
   const tab = (title, selected, onPress, disabled = false) => {
     const marginLeft = title === 'CFA' ? '4%' : '26%';
@@ -77,9 +88,10 @@ const SalesSettingsHeader = () => {
         <Animated.View>
           <View style={[styles.animatedMainView]}>
             <Pressable
-              onPress={() => navigation.goBack()}
+              onPress={() => goBack()}
               style={{
                 justifyContent: 'center',
+                backgroundColor: 'red',
               }}
             >
               <Icon
