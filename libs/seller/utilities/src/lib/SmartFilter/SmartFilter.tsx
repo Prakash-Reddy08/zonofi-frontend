@@ -85,6 +85,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   const { theme } = currentTheme;
   const [requiredKeys, setRequiredKeys] = useState<string[]>([]);
   const [listKey, setListKey] = useState(1);
+  const optionOnlyKeyList = ['Scheme Status', 'Scheme Type'];
 
   useEffect(() => {
     setRequiredKeys([
@@ -109,12 +110,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             selectedPrincipal &&
               (salesPage
                 ? productsList({
-                  sellerWorkspaceId: selectedPrincipal?.sellerId,
-                })
+                    sellerWorkspaceId: selectedPrincipal?.sellerId,
+                  })
                 : productsList({
-                  sellerWorkspaceId: selectedPrincipal?.sellerId,
-                  customerWorksapceId: selectedPrincipal?.customerId,
-                }));
+                    sellerWorkspaceId: selectedPrincipal?.sellerId,
+                    customerWorksapceId: selectedPrincipal?.customerId,
+                  }));
             break;
           case ListInputItemOptions.divisions:
             workspaceId && divisionsList(workspaceId);
@@ -194,9 +195,9 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.schemeActiveStatus,
                 inputItems: [
-                  { id: 'Activate', value: 'Activate', selected: false },
-                  { id: 'Deactivate', value: 'Deactivate', selected: false },
-                  { id: 'COMINGSOON', value: 'Coming Soon', selected: false },
+                  { id: 'active', value: 'Active', selected: false },
+                  { id: 'expired', value: 'Expired', selected: false },
+                  { id: 'comingSoon', value: 'Coming Soon', selected: false },
                 ],
               })
             );
@@ -305,28 +306,30 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           type: 'listinput',
           contents: (
             <>
-              <SmartFilterSearchBar
-                placeholder={`Search ${key} Name`}
-                defaultValue={
-                  storeFilterInputs.searchInputItem.listInputItem[key]
-                    ? storeFilterInputs?.searchInputItem.searchTerm
-                    : ''
-                }
-                setSearchTerm={(value) => {
-                  dispatch(
-                    updateListSearchInputItem({
-                      searchTerm: value,
-                      value: storeFilterInputs?.listInputItem[key]?.filter(
-                        (x) =>
-                          x?.value
-                            ?.toLowerCase()
-                            ?.includes(value?.toLowerCase())
-                      ),
-                      key: key,
-                    })
-                  );
-                }}
-              />
+              {!optionOnlyKeyList.includes(key) && (
+                <SmartFilterSearchBar
+                  placeholder={`Search ${key} Name`}
+                  defaultValue={
+                    storeFilterInputs.searchInputItem.listInputItem[key]
+                      ? storeFilterInputs?.searchInputItem.searchTerm
+                      : ''
+                  }
+                  setSearchTerm={(value) => {
+                    dispatch(
+                      updateListSearchInputItem({
+                        searchTerm: value,
+                        value: storeFilterInputs?.listInputItem[key]?.filter(
+                          (x) =>
+                            x?.value
+                              ?.toLowerCase()
+                              ?.includes(value?.toLowerCase())
+                        ),
+                        key: key,
+                      })
+                    );
+                  }}
+                />
+              )}
               <FlatList
                 data={
                   storeFilterInputs.searchInputItem.searchTerm !== ''
@@ -342,20 +345,19 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                         (item) => {
                           return item?.eitherOr
                             ? {
-                              ...item,
-                              selected:
-                                item.id === id ? !item.selected : false,
-                            }
+                                ...item,
+                                selected:
+                                  item.id === id ? !item.selected : false,
+                              }
                             : {
-                              ...item,
-                              selected:
-                                item.id === id ? isSelected : item.selected,
-                            };
-
+                                ...item,
+                                selected:
+                                  item.id === id ? isSelected : item.selected,
+                              };
                         }
                       );
                       if (item.eitherOr) {
-                        setListKey(Math.random())
+                        setListKey(Math.random());
                       }
                       dispatch(
                         updateListInputItem({
