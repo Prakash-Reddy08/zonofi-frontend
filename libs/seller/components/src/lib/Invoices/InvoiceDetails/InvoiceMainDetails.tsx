@@ -142,20 +142,68 @@ const InvoiceMainDetails: React.FC<InvoiceMainDetailsProps> = ({
         <View style={styles.detailHeaderPartition} />
         <View style={styles.detailsOtherHeader}>
           <View>
-            <Text style={styles.detailsOtherHeaderText}>INVOICE AMOUNT</Text>
-            <Text style={styles.detailsOtherHeaderBelowText}>
+            <Text
+              style={[
+                styles.detailsOtherHeaderText,
+                {
+                  color: theme.details.subheader,
+                },
+              ]}
+            >
+              INVOICE AMOUNT
+            </Text>
+            <Text
+              style={[
+                styles.detailsOtherHeaderBelowText,
+                {
+                  color: theme.text.primary,
+                },
+              ]}
+            >
               {currencyFormat.format(data?.invoiceAmount ?? 0)}
             </Text>
           </View>
           <View>
-            <Text style={styles.detailsOtherHeaderText}>RECEIVED AMOUNT</Text>
-            <Text style={styles.detailsOtherHeaderBelowText}>
+            <Text
+              style={[
+                styles.detailsOtherHeaderText,
+                {
+                  color: theme.details.subheader,
+                },
+              ]}
+            >
+              RECEIVED AMOUNT
+            </Text>
+            <Text
+              style={[
+                styles.detailsOtherHeaderBelowText,
+                {
+                  color: theme.text.primary,
+                },
+              ]}
+            >
               {currencyFormat.format(Number(data?.paidAmount) ?? 0)}
             </Text>
           </View>
           <View>
-            <Text style={styles.detailsOtherHeaderText}>BALANCE AMOUNT</Text>
-            <Text style={styles.detailsOtherHeaderBelowText}>
+            <Text
+              style={[
+                styles.detailsOtherHeaderText,
+                {
+                  color: theme.details.subheader,
+                },
+              ]}
+            >
+              BALANCE AMOUNT
+            </Text>
+            <Text
+              style={[
+                styles.detailsOtherHeaderBelowText,
+                {
+                  color: theme.text.primary,
+                },
+              ]}
+            >
               {currencyFormat.format(
                 data?.invoiceAmount - Number(data?.paidAmount) ?? 0
               )}
@@ -169,7 +217,14 @@ const InvoiceMainDetails: React.FC<InvoiceMainDetailsProps> = ({
           <Text style={styles.detailsFromDetailText}>
             {billDetails?.seller?.name}
           </Text>
-          <Text style={styles.detailsFromPhoneNumberText}>
+          <Text
+            style={[
+              styles.detailsFromPhoneNumberText,
+              {
+                color: theme.details.subheader,
+              },
+            ]}
+          >
             PHONE NO • +91{' '}
             {billDetails?.seller?.phoneNumber?.length > 10
               ? billDetails?.seller?.phoneNumber.substring(3)
@@ -184,7 +239,14 @@ const InvoiceMainDetails: React.FC<InvoiceMainDetailsProps> = ({
           <Text style={styles.detailsFromDetailText}>
             {billDetails?.customer?.name}
           </Text>
-          <Text style={styles.detailsFromPhoneNumberText}>
+          <Text
+            style={[
+              styles.detailsFromPhoneNumberText,
+              {
+                color: theme.details.subheader,
+              },
+            ]}
+          >
             PHONE NO • +91{' '}
             {billDetails?.customer?.phoneNumber?.length > 10
               ? billDetails?.customer?.phoneNumber.substring(3)
@@ -195,14 +257,46 @@ const InvoiceMainDetails: React.FC<InvoiceMainDetailsProps> = ({
       <View style={styles.detailsDueDate}>
         <View style={styles.detailsDueDateDetails}>
           <View>
-            <Text style={styles.detailsDueDateDetailsHeader}>INVOICE DATE</Text>
-            <Text style={styles.detailsDueDateDetailsValue}>
+            <Text
+              style={[
+                styles.detailsDueDateDetailsHeader,
+                {
+                  color: theme.details.subheader,
+                },
+              ]}
+            >
+              INVOICE DATE
+            </Text>
+            <Text
+              style={[
+                styles.detailsDueDateDetailsValue,
+                {
+                  color: theme.details.header,
+                },
+              ]}
+            >
               {moment(data?.invoiceDate).format('Do MMM, YYYY')}
             </Text>
           </View>
           <View style={styles.marginLeftDueDate}>
-            <Text style={styles.detailsDueDateDetailsHeader}>DUE DATE</Text>
-            <Text style={styles.detailsDueDateDetailsValue}>
+            <Text
+              style={[
+                styles.detailsDueDateDetailsHeader,
+                {
+                  color: theme.details.subheader,
+                },
+              ]}
+            >
+              DUE DATE
+            </Text>
+            <Text
+              style={[
+                styles.detailsDueDateDetailsValue,
+                {
+                  color: theme.details.header,
+                },
+              ]}
+            >
               {moment(data?.dueDate).format('Do MMM, YYYY')}
             </Text>
           </View>
@@ -252,7 +346,6 @@ const styles = EStyleSheet.create({
   },
   detailsOtherHeaderText: {
     letterSpacing: '1.4px',
-    color: '#A1A3B3',
     textTransform: 'uppercase',
     fontFamily: 'Fira Sans',
     fontSize: RFPercentage(1.09),
@@ -260,7 +353,6 @@ const styles = EStyleSheet.create({
     opacity: 1,
   },
   detailsOtherHeaderBelowText: {
-    color: '#FFFFFF',
     fontFamily: 'Fira Sans',
     fontSize: RFPercentage(1.55),
     opacity: 1,
@@ -290,7 +382,6 @@ const styles = EStyleSheet.create({
     fontFamily: 'Fira Sans',
     fontSize: RFPercentage(1.09),
     letterSpacing: '1.4px',
-    color: '#A1A3B3',
     textTransform: 'uppercase',
     opacity: 1,
     marginTop: '2%',
@@ -316,14 +407,12 @@ const styles = EStyleSheet.create({
     letterSpacing: '1.4px',
     fontFamily: 'Fira Sans',
     fontSize: RFPercentage(1.09),
-    color: '#A1A3B3',
     textTransform: 'uppercase',
     opacity: 1,
   },
   detailsDueDateDetailsValue: {
     fontFamily: 'Fira Sans',
     fontSize: RFPercentage(1.24),
-    color: '#E4E4E4',
     opacity: 1,
     marginTop: '3%',
   },

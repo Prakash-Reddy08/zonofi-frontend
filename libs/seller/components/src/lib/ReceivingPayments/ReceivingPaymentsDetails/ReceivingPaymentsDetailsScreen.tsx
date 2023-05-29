@@ -1,5 +1,5 @@
 import moment from 'moment-timezone';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Colors } from '../colors';
@@ -19,6 +19,7 @@ import {
   useAppSelector,
   useLazyGetRecievedPaymentDetailsQuery,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 const ReceivingPaymentsDetailsScreen: React.FC = () => {
   const [getReceivedPaymentsDetail, recievedPaymentResponse] =

@@ -54,7 +54,7 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
       style={[
         styles.headerMain,
         {
-          backgroundColor: theme.linearGradient.primary,
+          backgroundColor: theme.header.primary,
         },
       ]}
     >
@@ -96,7 +96,9 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
               color: theme.text.primary,
             },
           ]}
-        >{`Invoice No • ${invoiceNo}`}</Text>
+        >
+          {`Invoice No • ${invoiceNo}`}
+        </Text>
       </View>
 
       <View style={styles.buttonGroup}>

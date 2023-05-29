@@ -24,7 +24,7 @@ const PaymentsTransactionsTable: React.FC<PaymentsTransactionsTableProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const MemomizedColumns = useMemo(() => Columns(theme), []);
+  const MemomizedColumns = useMemo(() => Columns(theme), [theme]);
 
   const { getTableProps, headerGroups, rows, prepareRow } = useTable({
     columns: MemomizedColumns,

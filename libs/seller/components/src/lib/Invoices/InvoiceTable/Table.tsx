@@ -129,7 +129,10 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
     });
   };
 
-  const MemomizedColumns = useMemo(() => Columns(handleCheckBoxSelection), []);
+  const MemomizedColumns = useMemo(
+    () => Columns(handleCheckBoxSelection, theme),
+    [theme]
+  );
 
   const { getTableProps, headerGroups, rows, prepareRow } = useTable(
     {

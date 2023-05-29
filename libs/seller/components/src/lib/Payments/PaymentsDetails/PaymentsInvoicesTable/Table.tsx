@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useContext, useMemo, useState } from 'react';
 //todo
 import { useTable } from 'react-table';
 import { Columns } from './Data';
@@ -11,6 +11,7 @@ import { useRoute } from '@react-navigation/native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { InvoicesEntity } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 interface PaymentsInvoicesTableProps {
   id: string;
@@ -27,14 +28,15 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
   isChequeMode,
   invoicesWithDetail,
 }) => {
-  const MemomizedColumns = useMemo(() => Columns(id), []);
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const MemomizedColumns = useMemo(() => Columns(id, theme), []);
   const [data, setData] = useState([]);
 
   const { getTableProps, headerGroups, rows, prepareRow } = useTable({
     columns: MemomizedColumns,
     data: id ? invoicesWithDetail ?? [] : data,
   });
-  const route = useRoute();
 
   return (
     <>
@@ -46,7 +48,16 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
             styles.mainHeaderLeftContent,
           ]}
         >
-          <Text style={styles.mainHeaderLeftContentLabel}>Paid Invoices</Text>
+          <Text
+            style={[
+              styles.mainHeaderLeftContentLabel,
+              {
+                color: theme.text.primary,
+              },
+            ]}
+          >
+            Paid Invoices
+          </Text>
         </View>
         <View style={styles.mainHeaderRightContent}></View>
       </View>
@@ -56,7 +67,7 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
         <Table
           {...getTableProps()}
           style={{
-            backgroundColor: Colors.zonoBlackishShade,
+            backgroundColor: theme.table.firstRow,
             display: 'flex',
             flexDirection: 'column',
             width: '100%',
@@ -65,13 +76,13 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
         >
           <th
             style={{
-              borderTopColor: Colors.zonoMidnightGrety,
+              borderTopColor: theme.table.highlight,
               borderTopWidth: '2px',
               borderTopStyle: 'solid',
-              borderBottomColor: Colors.zonoMidnightGrety,
+              borderBottomColor: theme.table.highlight,
               borderBottomWidth: '2px',
               borderBottomStyle: 'solid',
-              borderColor: Colors.zonoMidnightGrety,
+              borderColor: theme.table.highlight,
               height: '3.5rem',
               display: 'flex',
               justifyContent: 'center',
@@ -202,7 +213,6 @@ const styles = EStyleSheet.create({
     width: '55%',
   },
   mainHeaderLeftContentLabel: {
-    color: '#FFFFFF',
     opacity: 1,
     fontSize: 20,
     fontFamily: 'Fira Sans',

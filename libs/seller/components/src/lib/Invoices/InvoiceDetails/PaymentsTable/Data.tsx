@@ -8,12 +8,13 @@ import { PaymentType } from '../../types/constants';
 import { PaymentModeCode, getMapOfPaymentsModeCode } from '../../../Payments';
 import { useNavigation } from '@react-navigation/native';
 import { currencyFormat } from '@zonofi/seller-helpers';
+import { Theme } from '@zonofi/shared';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.
  * @information Header - For Column Header & Accessor renders the cells under that columns.
  * */
-export const Columns = (inviteId?: string) => [
+export const Columns = (inviteId?: string, theme?: Theme) => [
   {
     id: 'paidDate',
     Header: () => {
@@ -22,7 +23,14 @@ export const Columns = (inviteId?: string) => [
     accessor: (data: any) => {
       return (
         <View style={styles.flexAlignCenter}>
-          <Text style={styles.accessor}>
+          <Text
+            style={[
+              styles.accessor,
+              {
+                color: theme.text.primary,
+              },
+            ]}
+          >
             {moment(data.paymenDate).format('Do MMM, YYYY')}
           </Text>
         </View>
@@ -50,7 +58,15 @@ export const Columns = (inviteId?: string) => [
             });
           }}
         >
-          <Text style={[styles.accessor, { textDecorationLine: 'underline' }]}>
+          <Text
+            style={[
+              styles.accessor,
+              {
+                color: theme.text.primary,
+                textDecorationLine: 'underline',
+              },
+            ]}
+          >
             {data.paymentRefCode}
           </Text>
         </Pressable>
@@ -67,12 +83,28 @@ export const Columns = (inviteId?: string) => [
         <View style={styles.paymentDetailsMainView}>
           <UPIIcon />
           <View style={styles.paymentDetailsMainViewDetail}>
-            <Text style={styles.accessor}>
+            <Text
+              style={[
+                styles.accessor,
+                {
+                  color: theme.text.primary,
+                },
+              ]}
+            >
               {PaymentType.find((pt) => pt.key === data.paymentType)?.value} -{' '}
               {getMapOfPaymentsModeCode(data.paymentMode)}
             </Text>
             {getMoreDetails(data)?.length > 0 && (
-              <Text style={styles.accessor}>{getMoreDetails(data)}</Text>
+              <Text
+                style={[
+                  styles.accessor,
+                  {
+                    color: theme.text.primary,
+                  },
+                ]}
+              >
+                {getMoreDetails(data)}
+              </Text>
             )}
           </View>
         </View>
@@ -86,7 +118,14 @@ export const Columns = (inviteId?: string) => [
     },
     accessor: (data: any) => {
       return (
-        <Text style={styles.accessor}>
+        <Text
+          style={[
+            styles.accessor,
+            {
+              color: theme.text.primary,
+            },
+          ]}
+        >
           {currencyFormat.format(data?.amountPaid ?? 0)}
         </Text>
       );
@@ -100,7 +139,14 @@ export const Columns = (inviteId?: string) => [
     },
     accessor: (data: any) => {
       return (
-        <Text style={styles.accessor}>
+        <Text
+          style={[
+            styles.accessor,
+            {
+              color: theme.text.primary,
+            },
+          ]}
+        >
           {currencyFormat.format(data?.amountCleared ?? 0)}
         </Text>
       );
@@ -129,7 +175,6 @@ const styles = EStyleSheet.create({
     fontFamily: 'Fira Sans',
     justifyContent: 'center',
     alignItems: 'center',
-    color: Colors.zonoWhite,
   },
   paymentDetailsMainView: {
     flexDirection: 'row',

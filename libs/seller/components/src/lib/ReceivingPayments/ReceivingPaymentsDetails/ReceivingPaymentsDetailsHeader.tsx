@@ -1,19 +1,11 @@
-import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  Pressable,
-  TouchableOpacity,
-  ActivityIndicator,
-} from 'react-native';
+import React, { useContext, useState } from 'react';
+import { View, Text, Pressable, TouchableOpacity } from 'react-native';
 import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { useNavigation } from '@react-navigation/native';
-import LinearGradient from 'react-native-linear-gradient';
-import { Button } from 'react-native-paper';
 import { SVGS } from '../../Assets';
-import { FileDownload } from '../../Icons';
+import { ThemeContext } from '@zonofi/shared';
 
 interface ReceivingPaymentsDetailsHEaderProps {
   title: string;
@@ -23,6 +15,8 @@ interface ReceivingPaymentsDetailsHEaderProps {
 const ReceivingPaymentsDetailsHEader: React.FC<
   ReceivingPaymentsDetailsHEaderProps
 > = ({ title, onEdit }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const navigation = useNavigation();
   const [hovered, setHovered] = useState(false);
 
@@ -35,7 +29,14 @@ const ReceivingPaymentsDetailsHEader: React.FC<
     navigation.navigate('payments', { screen: 'receivingPayments' });
   };
   return (
-    <View style={styles.headerMain}>
+    <View
+      style={[
+        styles.headerMain,
+        {
+          backgroundColor: theme.header.primary,
+        },
+      ]}
+    >
       <View style={styles.arrowView}>
         <TouchableOpacity
           style={{
@@ -60,7 +61,7 @@ const ReceivingPaymentsDetailsHEader: React.FC<
             />
           </Pressable>
         </TouchableOpacity>
-        <Text style={styles.headerText}>
+        <Text style={[styles.headerText, { color: theme.text.primary }]}>
           Received Payment {title?.length > 0 && `From ${title}`}
         </Text>
       </View>
@@ -72,9 +73,16 @@ const ReceivingPaymentsDetailsHEader: React.FC<
         <TouchableOpacity
           onPress={onEdit}
           disabled={false}
-          style={styles.downloadButtonStyle}
+          style={[
+            styles.downloadButtonStyle,
+            { backgroundColor: theme.button.primary },
+          ]}
         >
-          <Text style={styles.cancelButtonText}>Edit</Text>
+          <Text
+            style={[styles.cancelButtonText, { color: theme.text.primary }]}
+          >
+            Edit
+          </Text>
         </TouchableOpacity>
         {/* <TouchableOpacity
           onPress={() => {}}
@@ -104,7 +112,6 @@ const styles = EStyleSheet.create({
   headerMain: {
     flex: 1,
     flexDirection: 'row',
-    backgroundColor: Colors.zonoPrimaryDark,
     justifyContent: 'space-between',
     alignItems: 'center',
   },

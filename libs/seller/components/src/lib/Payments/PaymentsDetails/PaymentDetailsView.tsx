@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -13,6 +13,7 @@ import { PaymentModeObj } from '../constants';
 import { PaymentSettleMentStatusEnum } from '../types/enums';
 import _ from 'lodash';
 import { RecordDetails } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 interface PaymentDetailsViewProps {
   recordDetails: RecordDetails;
@@ -24,9 +25,10 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
   recordDetails,
   customerName,
 }) => {
-  const theme = useTheme() as any;
-
-  const { fonts, fontSize } = theme;
+  const themeDefault = useTheme() as any;
+  const { fonts, fontSize } = themeDefault;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   const getStatusStyle = (paymentStatus) => {
     switch (paymentStatus) {
@@ -89,7 +91,7 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
     return (
       <View
         style={[
-          theme.fonts.regular,
+          themeDefault.fonts.regular,
           styles.renderFieldMainViewStyle,
           {
             width: width,
@@ -101,7 +103,7 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
         <View>
           <Text
             style={[
-              theme.fonts.regular,
+              themeDefault.fonts.regular,
               {
                 fontSize: font ?? '1.1vw',
                 color: '#9295A5',
@@ -114,10 +116,10 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
           </Text>
           <Text
             style={[
-              theme.fonts.regular,
+              themeDefault.fonts.regular,
               {
                 fontSize: font ? font - 1 : '1.2vw',
-                color: '#FFFFFF',
+                color: theme.text.primary,
                 marginTop: 3,
                 flexWrap: 'wrap',
               },
@@ -133,7 +135,7 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
     return (
       <View
         style={[
-          theme.fonts.regular,
+          themeDefault.fonts.regular,
           styles.renderFieldMainViewStyle,
           {
             width: width,
@@ -144,7 +146,7 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
         <View>
           <Text
             style={[
-              theme.fonts.regular,
+              themeDefault.fonts.regular,
               {
                 fontSize: font ?? '1.1vw',
                 color: '#9295A5',
@@ -157,10 +159,10 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
           <Text
             numberOfLines={1}
             style={[
-              theme.fonts.regular,
+              themeDefault.fonts.regular,
               {
                 fontSize: font ? font - 1 : '1.2vw',
-                color: '#FFFFFF',
+                color: theme.text.primary,
                 marginTop: 5,
                 width: '96%',
               },
@@ -178,7 +180,10 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
     <View
       style={[
         styles.details,
-        { height: recordDetails.status === 'P' ? '30%' : '15%' },
+        {
+          height: recordDetails.status === 'P' ? '30%' : '15%',
+          backgroundColor: theme.linearGradient.secondary,
+        },
       ]}
     >
       <View
@@ -186,11 +191,19 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
           styles.detailsHeader,
           {
             height: recordDetails.status === 'P' ? '43%' : '80%',
+            backgroundColor: theme.linearGradient.primary,
           },
         ]}
       >
         <View style={styles.detailsHeaderLeftContent}>
-          <Text style={styles.detailsMainHeaderText}>
+          <Text
+            style={[
+              styles.detailsMainHeaderText,
+              {
+                color: theme.details.header,
+              },
+            ]}
+          >
             Payment ID : {recordDetails.paymentId ?? 'Unknown'}
           </Text>
           <View
@@ -287,6 +300,9 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
           <View
             style={[
               styles.detailFieldGroupView,
+              {
+                backgroundColor: theme.linearGradient.secondary,
+              },
               styles.marginTopPointFive,
               styles.marginBottomOne,
             ]}
@@ -317,6 +333,9 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
           <View
             style={[
               styles.detailFieldGroupView,
+              {
+                backgroundColor: theme.linearGradient.secondary,
+              },
               styles.marginTopPointFive,
               styles.marginBottomOne,
             ]}
@@ -359,6 +378,9 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
           <View
             style={[
               styles.detailFieldGroupView,
+              {
+                backgroundColor: theme.linearGradient.secondary,
+              },
               styles.marginTopPointFive,
               styles.marginBottomOne,
             ]}
@@ -391,6 +413,9 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
           <View
             style={[
               styles.detailFieldGroupView,
+              {
+                backgroundColor: theme.linearGradient.secondary,
+              },
               styles.marginTopPointFive,
               styles.marginBottomOne,
             ]}
@@ -417,6 +442,9 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
           <View
             style={[
               styles.detailFieldGroupView,
+              {
+                backgroundColor: theme.linearGradient.secondary,
+              },
               styles.marginTopPointFive,
               styles.marginBottomOne,
             ]}
@@ -445,6 +473,9 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
           <View
             style={[
               styles.detailFieldGroupView,
+              {
+                backgroundColor: theme.linearGradient.secondary,
+              },
               styles.marginTopPointFive,
               styles.marginBottomOne,
             ]}
@@ -485,7 +516,16 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
         )}
       {recordDetails.paymentMode === PaymentModeCode.OfflineCash &&
         recordDetails.status === 'P' && (
-          <View style={[styles.detailFieldGroupView, styles.marginBottomOne]}>
+          <View
+            style={[
+              styles.detailFieldGroupView,
+              {
+                backgroundColor: theme.linearGradient.secondary,
+              },
+              styles.marginBottomOne,
+            ]}
+          >
+            ,
             {renderField(
               'COLLECTED BY',
               recordDetails.collectedBy,
@@ -493,7 +533,6 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
               '2%',
               18
             )}
-
             {renderNotes(
               'NOTES',
               recordDetails.narration && recordDetails.narration !== ''
@@ -508,7 +547,16 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
       {recordDetails.paymentMode === PaymentModeCode.offlineDD &&
         recordDetails.status === 'P' &&
         recordDetails.narration && (
-          <View style={[styles.detailFieldGroupView, styles.marginBottomOne]}>
+          <View
+            style={[
+              styles.detailFieldGroupView,
+              {
+                backgroundColor: theme.linearGradient.secondary,
+              },
+              styles.marginBottomOne,
+            ]}
+          >
+            ,
             {renderField(
               'DRAFT NUMBER',
               recordDetails.instrumentNumber,
@@ -538,6 +586,9 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
         <View
           style={[
             styles.detailFieldGroupView,
+            {
+              backgroundColor: theme.linearGradient.secondary,
+            },
             styles.marginTopPointFive,
             styles.marginBottomOne,
             { marginTop: '2%' },
@@ -744,7 +795,6 @@ const styles = EStyleSheet.create({
     borderRadius: 6,
     width: '97%',
     marginTop: '0%',
-    backgroundColor: 'black',
   },
   renderPaymentIdStyle: {
     // borderColor: 'blue',

@@ -1,7 +1,6 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Text, Modal, TouchableOpacity, View, Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { Colors } from './colors';
 import DateRangePickerModal from './DateRangePickerModal';
 import InvoiceHeader from './InvoiceHeader';
 import TabledInvoice from './InvoiceTable/Table';

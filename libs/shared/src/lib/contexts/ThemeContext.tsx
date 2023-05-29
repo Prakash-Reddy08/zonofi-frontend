@@ -153,6 +153,7 @@ const appTheme: AppTheme = {
     },
     details: {
       header: colors.platinum.color,
+      subheader: colors.metallicSilver.primaryShade,
     },
     fontConfig: {
       bold: {
@@ -351,6 +352,7 @@ const appTheme: AppTheme = {
     },
     details: {
       header: colors.darkGunmetal.color,
+      subheader: colors.charlestonGrey.color,
     },
     fontConfig: {
       bold: {
