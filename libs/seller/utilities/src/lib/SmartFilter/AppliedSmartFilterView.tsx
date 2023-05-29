@@ -12,7 +12,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
-import _ from 'lodash';
+import _, { filter } from 'lodash';
 import React, { useContext, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -26,8 +26,6 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
   const { theme } = currentTheme;
 
   const handleItemsCancellation = (key: string, value: string) => {
-    console.log("key", key, value, filterInputs.listInputItem[key])
-
     dispatch(
       updateStringInputItems({
         value: '',
@@ -171,7 +169,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
     return (
       <>
         {Object.keys(listInputItem).map((key) => {
-          if (key === 'SKU Code') {
+          if (!Array.isArray(listInputItem[key]) && listInputItem[key].length > 0) {
             return RenderStringFilter(key, listInputItem[key])
           }
           try {

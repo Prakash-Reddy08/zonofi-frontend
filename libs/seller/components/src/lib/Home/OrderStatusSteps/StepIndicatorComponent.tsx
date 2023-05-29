@@ -101,7 +101,7 @@ const StepIndicatorComponent = () => {
                 <Icon
                   type="feather"
                   name="arrow-right-circle"
-                  style={{ paddingLeft: 5 }}
+                  style={{ paddingLeft: 5, paddingTop: 5 }}
                   color="#4481B4"
                 />
               )}

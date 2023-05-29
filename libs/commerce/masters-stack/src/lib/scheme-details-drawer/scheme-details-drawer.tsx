@@ -171,8 +171,8 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
             style={{
               flex: 1,
               height: '100%',
-              paddingVertical: '2%',
-              paddingHorizontal: '2%',
+              paddingBottom: '2%',
+              // paddingHorizontal: '2%',
             }}
           >
             <SchemeDrawerHeader
@@ -207,7 +207,6 @@ const styles = StyleSheet.create({
     flex: 1,
     height: '100%',
     paddingVertical: '2%',
-    paddingHorizontal: '5%',
   },
   button: {
     paddingVertical: '2%',
