@@ -66,6 +66,14 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
     }
   }, [response]);
 
+  useEffect(() => {
+    if (Object.values(data).filter((x) => _.isEmpty(x)).length === 0) {
+      setValid(true);
+    } else {
+      setValid(false);
+    }
+  }, [data]);
+
   const onUpload = async (
     type: DocumentSubType,
     entityId: string,
@@ -90,9 +98,8 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
             label={Strings.ERP_NAME}
             initialValue={data.erpName}
             onValidate={(isValid, text) => {
-              if (isValid && !_.isEmpty(text)) {
+              if (isValid) {
                 setData({ ...data, erpName: text });
-                setValid(isValid && !_.isEmpty(data.erpVersion));
               }
             }}
           />
@@ -134,9 +141,8 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
             label={Strings.ERP_VERSION}
             initialValue={data.erpVersion}
             onValidate={(isValid, text) => {
-              if (isValid && !_.isEmpty(text)) {
+              if (isValid) {
                 setData({ ...data, erpVersion: text });
-                setValid(isValid && !_.isEmpty(data.erpName));
               }
             }}
           />
@@ -176,11 +182,13 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
       </View>
       <Button
         variant={
-          valid || Object.values(fileUploaded).some((x) => x)
+          valid
+            ? 'gradient'
+            : Object.values(fileUploaded).some((x) => x)
             ? 'gradient'
             : 'plain'
         }
-        disabled={!(valid || Object.values(fileUploaded).some((x) => x))}
+        disabled={!valid && !Object.values(fileUploaded).some((x) => x)}
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
         plainColor={colors.chineseWhite.primary}
         text="Save & Continue"
