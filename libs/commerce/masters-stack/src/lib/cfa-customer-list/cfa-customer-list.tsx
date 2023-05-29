@@ -36,8 +36,7 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
   const { theme } = currentTheme;
   const [selectDivisionId, setSelectDivisionId] = useState('');
   const [value, setValue] = useState('');
-  const [cfaDetails, setCfaDetails] = useState(data);
-  console.log(data, 'product-cfa-list');
+  const [cfaDetails, setCfaDetails] = useState<CfaCustomerData[]>(data);
   useEffect(() => {
     if (value !== '') {
       let result = data?.filter(
@@ -50,6 +49,10 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
       setCfaDetails(data);
     }
   }, [value]);
+
+  useEffect(() => {
+    setCfaDetails(data);
+  },[data])
   const backGrounds = [
     { background: '#DBD1F5', color: '#24118A' },
     { background: '#EFFBDA', color: '#7AA049' },
