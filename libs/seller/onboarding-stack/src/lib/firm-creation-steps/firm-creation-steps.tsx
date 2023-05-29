@@ -105,7 +105,7 @@ export const FirmCreationSteps: React.FC<FirmCreationStepsProps> = ({
 
   return (
     <View style={styles.container}>
-      <View style={{ marginTop: hp(-10) }}>
+      <View style={{ marginTop: hp(-12) }}>
         <FirmStepHeader
           firmDetailsEdit={editable}
           currentStep={currentStep}
@@ -133,7 +133,6 @@ const styles = StyleSheet.create({
     marginBottom: hp(3),
     marginHorizontal: wp(3),
     paddingHorizontal: wp(3),
-    marginTop: hp(-3),
   },
 });
 

@@ -287,23 +287,25 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           ]}
         >
           <View style={styles.rowCenter}>
-            <Text style={styles.expireText}>{Strings.RESEND_OTP_IN}</Text>
-            <CountDown
-              key={key}
-              until={locked ? 0 : TIMEOUT}
-              digitStyle={styles.digitBackgroundStyle}
-              digitTxtStyle={styles.digitTextStyle}
-              onFinish={() => {
-                if (!locked) {
-                  setResendCodeEnabled(true);
-                }
-                setOtp('');
-              }}
-              separatorStyle={styles.seperatorStyle}
-              timeToShow={['M', 'S']}
-              showSeparator
-              timeLabels={{ m: '', s: '' }}
-            />
+            <Text style={styles.expireText}>
+              {`${Strings.RESEND_OTP_IN} `}
+              <CountDown
+                key={key}
+                until={locked ? 0 : TIMEOUT}
+                digitStyle={styles.digitBackgroundStyle}
+                digitTxtStyle={styles.digitTextStyle}
+                onFinish={() => {
+                  if (!locked) {
+                    setResendCodeEnabled(true);
+                  }
+                  setOtp('');
+                }}
+                separatorStyle={styles.seperatorStyle}
+                timeToShow={['M', 'S']}
+                showSeparator
+                timeLabels={{ m: '', s: '' }}
+              />
+            </Text>
           </View>
           <TouchableOpacity
             onPress={() => {
