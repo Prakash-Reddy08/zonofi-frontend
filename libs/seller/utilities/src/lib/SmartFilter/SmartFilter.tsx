@@ -84,6 +84,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [requiredKeys, setRequiredKeys] = useState<string[]>([]);
+  const [listKey, setListKey] = useState(1);
+  const optionOnlyKeyList = ['Scheme Status', 'Scheme Type'];
 
   useEffect(() => {
     setRequiredKeys([
@@ -193,9 +195,9 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.schemeActiveStatus,
                 inputItems: [
-                  { id: 'Activate', value: 'Activate', selected: false },
-                  { id: 'Deactivate', value: 'Deactivate', selected: false },
-                  { id: 'COMINGSOON', value: 'Coming Soon', selected: false },
+                  { id: 'active', value: 'Active', selected: false },
+                  { id: 'expired', value: 'Expired', selected: false },
+                  { id: 'comingSoon', value: 'Coming Soon', selected: false },
                 ],
               })
             );
@@ -209,8 +211,14 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     id: 'buy_x_get_y_free',
                     value: 'Free Product',
                     selected: false,
+                    eitherOr: true,
                   },
-                  { id: 'product_discount', value: 'Offer', selected: false },
+                  {
+                    id: 'product_discount',
+                    value: 'Offer',
+                    selected: false,
+                    eitherOr: true,
+                  },
                 ],
               })
             );
@@ -298,28 +306,30 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           type: 'listinput',
           contents: (
             <>
-              <SmartFilterSearchBar
-                placeholder={`Search ${key} Name`}
-                defaultValue={
-                  storeFilterInputs.searchInputItem.listInputItem[key]
-                    ? storeFilterInputs?.searchInputItem.searchTerm
-                    : ''
-                }
-                setSearchTerm={(value) => {
-                  dispatch(
-                    updateListSearchInputItem({
-                      searchTerm: value,
-                      value: storeFilterInputs?.listInputItem[key]?.filter(
-                        (x) =>
-                          x?.value
-                            ?.toLowerCase()
-                            ?.includes(value?.toLowerCase())
-                      ),
-                      key: key,
-                    })
-                  );
-                }}
-              />
+              {!optionOnlyKeyList.includes(key) && (
+                <SmartFilterSearchBar
+                  placeholder={`Search ${key} Name`}
+                  defaultValue={
+                    storeFilterInputs.searchInputItem.listInputItem[key]
+                      ? storeFilterInputs?.searchInputItem.searchTerm
+                      : ''
+                  }
+                  setSearchTerm={(value) => {
+                    dispatch(
+                      updateListSearchInputItem({
+                        searchTerm: value,
+                        value: storeFilterInputs?.listInputItem[key]?.filter(
+                          (x) =>
+                            x?.value
+                              ?.toLowerCase()
+                              ?.includes(value?.toLowerCase())
+                        ),
+                        key: key,
+                      })
+                    );
+                  }}
+                />
+              )}
               <FlatList
                 data={
                   storeFilterInputs.searchInputItem.searchTerm !== ''
@@ -329,16 +339,26 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 extraData={storeFilterInputs?.listInputItem[key]}
                 renderItem={({ item }) => (
                   <SmartFilterCheckListItem
+                    key={listKey}
                     setSelectedValue={(id, value, isSelected) => {
                       const newValue = storeFilterInputs.listInputItem[key].map(
                         (item) => {
-                          return {
-                            ...item,
-                            selected:
-                              item.id === id ? isSelected : item.selected,
-                          };
+                          return item?.eitherOr
+                            ? {
+                                ...item,
+                                selected:
+                                  item.id === id ? !item.selected : false,
+                              }
+                            : {
+                                ...item,
+                                selected:
+                                  item.id === id ? isSelected : item.selected,
+                              };
                         }
                       );
+                      if (item.eitherOr) {
+                        setListKey(Math.random());
+                      }
                       dispatch(
                         updateListInputItem({
                           value: newValue,
@@ -392,7 +412,6 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                   );
                 }}
                 style={styles.lightText}
-                placeholder={`Enter ${key} `}
               />
             </View>
           ),
