@@ -199,13 +199,14 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     };
     const sortByList = ['Min Qty', 'Discount', 'Free Qty', 'PTS'];
     const selectAll = headerText === 'Scheme Code';
-
+    const numberList = ['PTS', 'Free Qty', 'Min Qty', 'Discount'];
+    let justifyContent = numberList.includes(headerText) ? 'flex-end' : 'flex-start';
     return (
       <div
         style={{
           display: 'flex',
           flexDirection: 'row',
-          justifyContent: 'flex-start',
+          justifyContent:justifyContent,
           width: renderWidth(),
           paddingLeft: paddingLeft,
           marginLeft: marginLeft(),
@@ -463,7 +464,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 16,
                 color: theme.text.primary,
-                textAlign: 'left',
+                textAlign: 'right',
               }}
             >
               {data?.pts}
@@ -485,7 +486,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 16,
                 color: theme.text.primary,
-                textAlign: 'left',
+                textAlign: 'right',
               }}
             >
               {data?.minimumQty ?? 0}
@@ -512,7 +513,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 16,
                 color: theme.text.primary,
-                textAlign: 'left',
+                textAlign: 'right',
               }}
             >
               {data.promotionType === SchemeTypes.BUYXGETY ? data?.qtyY : '-'}
@@ -534,7 +535,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 16,
                 color: theme.text.primary,
-                textAlign: 'left',
+                textAlign: 'right',
               }}
             >
               {data.promotionType === SchemeTypes.BUYXGETY
@@ -643,7 +644,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       );
 
   return (
-    <View style={{ flex: 1, maxHeight: '80vh' }}>
+    <View style={{ flex: 1, maxHeight: '85vh' }}>
       <ReactTable
         columns={requiredColumns}
         data={schemes?.filter((x) => x?.promotionType !== null) ?? []}
