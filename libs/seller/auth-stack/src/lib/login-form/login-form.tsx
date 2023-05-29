@@ -88,10 +88,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               isMobile ? mobileNumberValidate : emailValidate,
             ]}
             onChangeText={(text) => {
+              setIsMobile(!_.isNaN(Number(text[0])));
               setValue(text);
-              _.isEmpty(text)
-                ? setIsMobile(true)
-                : setIsMobile(!_.isNaN(Number(text[0])));
               setLocked(false);
               setError('');
             }}
@@ -103,20 +101,22 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           />
           <Text style={styles.regular12}>{Strings.FOUR_DIGIT_CODE_SENT}</Text>
         </View>
-        {!_.isEmpty(error) && <View style={[styles.center, { width: wp(20) }]}>
-          {locked ? (
-            <OtpLockMessage
-              error={error}
-              timeLeft={response.data?.timeLeft}
-              uom={response.data?.uom}
-              setError={setError}
-              setLocked={setLocked}
-            />
-          ) : (
-            <Text style={styles.error}>{error}</Text>
-          )}
-        </View>
-        }      </View>
+        {!_.isEmpty(error) && (
+          <View style={[styles.center, { width: wp(20) }]}>
+            {locked ? (
+              <OtpLockMessage
+                error={error}
+                timeLeft={response.data?.timeLeft}
+                uom={response.data?.uom}
+                setError={setError}
+                setLocked={setLocked}
+              />
+            ) : (
+              <Text style={styles.error}>{error}</Text>
+            )}
+          </View>
+        )}
+      </View>
       <Button
         disabled={!isValid && locked}
         variant={isValid && !locked ? 'gradient' : 'plain'}
