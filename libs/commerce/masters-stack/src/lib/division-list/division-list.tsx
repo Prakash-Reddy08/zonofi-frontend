@@ -28,7 +28,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
           return '9vw';
         case 'State':
           return '9vw';
-        case 'No. of Head Divisions':
+        case 'No. of Sub Divisions':
           return '9vw';
         case 'No. of Customers':
           return '9vw';
@@ -157,7 +157,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
     },
     {
       id: 'subDivisions',
-      Header: () => tableHeader('No. of Head Divisions'),
+      Header: () => tableHeader('No. of Sub Divisions'),
       accessor: (data: Division) => {
         return (
           <div
