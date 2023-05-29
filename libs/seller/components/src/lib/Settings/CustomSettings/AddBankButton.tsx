@@ -11,7 +11,7 @@ interface AddBankButtonProps {}
 export const AddBankButton: React.FC<AddBankButtonProps> = () => {
   return (
     <LinearGradient
-      colors={['#50C9FF', '#007AB2']}
+      colors={['#4481B4', '#22415A']}
       style={styles.gradientContainer}
     >
       <Button

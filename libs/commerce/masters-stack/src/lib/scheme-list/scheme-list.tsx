@@ -124,7 +124,7 @@ export const schemeStatus = (
                   ? '#4481B4'
                   : moment(endAt).isBefore(moment())
                   ? '#E85B49'
-                  : '#00C17F',
+                  : '#4f9e52',
               }}
             >
               {moment(startAt).isAfter(moment())

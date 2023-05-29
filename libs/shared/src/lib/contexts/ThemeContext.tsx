@@ -156,6 +156,7 @@ const appTheme: AppTheme = {
     input: {
       border: colors.grey.primary,
       placeHolder: colors.white.secondary,
+      label: colors.white.secondary,
     },
     fontConfig: {
       bold: {
@@ -356,6 +357,7 @@ const appTheme: AppTheme = {
     input: {
       border: colors.manatee.secondary,
       placeHolder: colors.grey.secondary,
+      label: colors.grey.tertiary,
     },
     fontConfig: {
       bold: {

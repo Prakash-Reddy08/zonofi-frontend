@@ -269,6 +269,7 @@ export interface Theme {
   input: {
     border: string;
     placeHolder: string;
+    label: string;
   }
   
   // background: {

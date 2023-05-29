@@ -19,6 +19,7 @@ export const colors = {
     color: '#BFC0C2',
     primary: '#34353e',
     secondary: '#525151',
+    tertiary: '#464745',
   },
   zonoWhite: {
     color: '#FFFFFF',

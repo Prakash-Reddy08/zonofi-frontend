@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import { Text, View, Pressable } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -10,11 +10,14 @@ import {
   CUSTOMSETTINGS,
 } from './constants';
 import { AnalyticsService } from '@zonofi/seller-helpers';
+import { ThemeContext } from '@zonofi/shared';
 
 export default (props) => {
-  const theme = useTheme() as any;
-  const { fonts } = theme;
+  const theme2 = useTheme() as any;
+  const { fonts } = theme2;
   const { activeTab, setActiveTab } = props;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   const [firmHover, setFirmHover] = useState(false);
   const [settingsHover, setSettingsHover] = useState(false);
@@ -30,7 +33,7 @@ export default (props) => {
   const isGSTProfileActive = activeTab === GSTPROFILE;
   const isSettingsActive = activeTab === CUSTOMSETTINGS;
 
-  const settingsFontColor = isSettingsActive ? '#fff' : '#9295a5';
+  const settingsFontColor = isSettingsActive ? theme.highlight.text : '#909195';
   const settingsActiveStyle = isSettingsActive ? styles.buttonActive : {};
   const firmDetailsActiveStyle = isFirmDetailsActive ? styles.buttonActive : {};
   const userProfileActiveStyle = isUserProfileActive ? styles.buttonActive : {};
@@ -39,19 +42,39 @@ export default (props) => {
   const GSTProfileFont = isGSTProfileActive ? fonts.semiBold : fonts.regular;
   const settingsFont = isSettingsActive ? fonts.semiBold : fonts.regular;
   const userprofileFont = isUserProfileActive ? fonts.semiBold : fonts.regular;
-  const firmDetailsFontColor = isFirmDetailsActive ? '#fff' : '#9295a5';
-  const GSTProfileFontColor = isGSTProfileActive ? '#fff' : '#9295a5';
-  const userProfileFontColor = isUserProfileActive ? '#fff' : '#9295a5';
+  const firmDetailsFontColor = isFirmDetailsActive
+    ? theme.highlight.text
+    : '#909195';
+  const GSTProfileFontColor = isGSTProfileActive
+    ? theme.highlight.text
+    : '#909195';
+  const userProfileFontColor = isUserProfileActive
+    ? theme.highlight.text
+    : '#909195';
 
   return (
-    <View style={styles.wrapper}>
+    <View
+      style={[
+        styles.wrapper,
+        {
+          backgroundColor: theme.header.primary,
+          borderTopRightRadius: 5,
+          marginTop: 20,
+        },
+      ]}
+    >
       <Pressable
         onPress={() => setActiveTab(USERPROFILE)}
         style={[
           styles.button,
           userProfileActiveStyle,
           {
-            backgroundColor: profile || isUserProfileActive ? '#1A1B23' : '',
+            backgroundColor:
+              profile || isUserProfileActive
+                ? theme.enableEdit
+                  ? '#1A1B23'
+                  : theme.linearGradient.secondary
+                : '',
           },
         ]}
       >
@@ -88,7 +111,12 @@ export default (props) => {
           styles.button,
           firmDetailsActiveStyle,
           {
-            backgroundColor: firmHover || isFirmDetailsActive ? '#1A1B23' : '',
+            backgroundColor:
+              firmHover || isFirmDetailsActive
+                ? theme.enableEdit
+                  ? '#1A1B23'
+                  : theme.linearGradient.secondary
+                : '',
           },
         ]}
         onPress={() => {
@@ -151,7 +179,12 @@ export default (props) => {
           styles.button,
           GSTProfileActiveStyle,
           {
-            backgroundColor: gstHover || isGSTProfileActive ? '#1a1b23' : '',
+            backgroundColor:
+              gstHover || isGSTProfileActive
+                ? theme.enableEdit
+                  ? '#1A1B23'
+                  : theme.linearGradient.secondary
+                : '',
           },
         ]}
         onPress={() => setActiveTab(GSTPROFILE)}
@@ -188,7 +221,12 @@ export default (props) => {
           styles.button,
           settingsActiveStyle,
           {
-            backgroundColor: settingsHover || isSettingsActive ? '#1A1B23' : '',
+            backgroundColor:
+              settingsHover || isSettingsActive
+                ? theme.enableEdit
+                  ? '#1A1B23'
+                  : theme.linearGradient.secondary
+                : '',
           },
         ]}
         onPress={() => {
@@ -229,9 +267,8 @@ const styles = EStyleSheet.create({
   wrapper: {
     width: 206,
     height: '100%',
-    backgroundColor: '#21222b',
-    borderTopWidth: 1,
-    borderTopColor: '#34353e',
+    // backgroundColor: '#21222b',
+    // borderTopColor: '#34353e',
   },
   button: {
     marginTop: 15,
@@ -239,9 +276,9 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
   },
   buttonActive: {
-    backgroundColor: '#1a1b23',
+    // backgroundColor: '#F39C26',
     borderRightWidth: 3,
-    borderRightColor: '#00c17f',
+    borderRightColor: '#F39C26',
   },
   icon: {
     alignSelf: 'center',
