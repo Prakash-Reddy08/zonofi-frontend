@@ -151,6 +151,9 @@ const appTheme: AppTheme = {
       background: colors.darkGunmetal.color,
       heading: colors.white.color,
     },
+    details: {
+      header: colors.platinum.color,
+    },
     fontConfig: {
       bold: {
         fontFamily: 'FiraSans-Bold',
@@ -345,6 +348,9 @@ const appTheme: AppTheme = {
     addToCart: {
       input: colors.white.color,
       backGround: colors.grey.color,
+    },
+    details: {
+      header: colors.darkGunmetal.color,
     },
     fontConfig: {
       bold: {

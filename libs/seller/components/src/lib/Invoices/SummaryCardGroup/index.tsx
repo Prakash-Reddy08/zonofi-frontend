@@ -21,8 +21,6 @@ const SummaryCardGroup: React.FC<SummaryCardGroupProps> = ({
   LoadingStatus,
   selectedStatusId,
 }) => {
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
   const getSummaryCards = (
     SummaryCards: InvoiceSummaryCardGroupType,
     Loading: { loading: boolean; error: string }

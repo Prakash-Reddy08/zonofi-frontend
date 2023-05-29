@@ -1,5 +1,4 @@
-// @ts-nocheck
-import React, { useMemo, useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { Colors } from '../colors';
 import CustomAvatar from '../../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
@@ -29,10 +28,13 @@ import {
   getOutStandingCustomers,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 const CustomerList = (props: any) => {
-  const theme = useTheme() as any;
-  const { fonts, fontSize, colors } = theme;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const themeDefault = useTheme() as any;
+  const { fonts, fontSize, colors } = themeDefault;
   const linkTo = useLinkTo();
   const navigation = useNavigation();
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
@@ -130,7 +132,7 @@ const CustomerList = (props: any) => {
     return (
       <div
         style={{
-          backgroundColor: '#34353e',
+          backgroundColor: theme.highlight.secondary,
           paddingLeft: 15,
           paddingRight: 15,
           paddingBottom: 15,
@@ -159,14 +161,14 @@ const CustomerList = (props: any) => {
             type="antdesign"
             name="mail"
             style={{ fontSize: 18, marginRight: 10 }}
-            color={'white'}
+            color={theme.text.primary}
           />
           <span
             style={{
               fontSize: 14,
               fontFamily: 'Fira Sans',
               fontWeight: 'bolder',
-              color: Colors.zonoWhite,
+              color: theme.text.primary,
             }}
           >
             Invite with email
@@ -190,7 +192,7 @@ const CustomerList = (props: any) => {
           <Icon
             type="antdesign"
             name="message1"
-            color={'white'}
+            color={theme.text.primary}
             style={{ fontSize: 18, marginRight: 10 }}
           />
           <span
@@ -198,7 +200,7 @@ const CustomerList = (props: any) => {
               fontSize: 14,
               fontFamily: 'Fira Sans',
               fontWeight: 'bolder',
-              color: Colors.zonoWhite,
+              color: theme.text.primary,
             }}
           >
             Invite with SMS
@@ -251,7 +253,7 @@ const CustomerList = (props: any) => {
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
                 fontWeight: 'bolder',
-                color: '#fff',
+                color: theme.text.primary,
               }}
             >
               Re-Invite
@@ -285,7 +287,7 @@ const CustomerList = (props: any) => {
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
                 fontWeight: 'bolder',
-                color: '#fff',
+                color: theme.text.primary,
               }}
             >
               Invite
@@ -326,7 +328,7 @@ const CustomerList = (props: any) => {
         >
           <div
             style={{
-              backgroundColor: '#34353e',
+              backgroundColor: theme.highlight.secondary,
               paddingLeft: 15,
               paddingRight: 15,
               paddingBottom: 15,
@@ -365,11 +367,10 @@ const CustomerList = (props: any) => {
                     fontSize: 14,
                     fontFamily: 'Fira Sans',
                     fontWeight: 'bolder',
-                    color: '#fff',
+                    color: theme.text.primary,
                   }}
                 >
                   Assign to a Group
-                  
                 </p>
               </a>
             </div>
@@ -391,7 +392,7 @@ const CustomerList = (props: any) => {
                     fonts.semiBold,
                     fontSize.p1,
                     {
-                      color: '#fff',
+                      color: theme.text.primary,
                     },
                   ]}
                 >
@@ -467,7 +468,7 @@ const CustomerList = (props: any) => {
                   fonts.semiBold,
                   fontSize.p2,
                   {
-                    color: 'white',
+                    color: theme.text.primary,
                     textAlign: 'center',
                   },
                 ]}
@@ -540,7 +541,10 @@ const CustomerList = (props: any) => {
                 }}
               >
                 <Text
-                  style={[styles.nameStyle, { marginLeft: 1, fontSize: 14 }]}
+                  style={[
+                    styles.nameStyle,
+                    { marginLeft: 1, fontSize: 14, color: theme.text.primary },
+                  ]}
                 >
                   {name}
                 </Text>
@@ -617,7 +621,7 @@ const CustomerList = (props: any) => {
                   borderRadius: 4,
                   border: `1px solid ${colors[index]}`,
                   padding: 4,
-                  backgroundColor: '#252d38',
+                  backgroundColor: 'transparent',
                   paddingTop: 4,
                   marginRight: 6,
                   marginTop: 4,
@@ -625,7 +629,7 @@ const CustomerList = (props: any) => {
               >
                 <span
                   style={{
-                    color: Colors.zonoWhite,
+                    color: theme.text.primary,
                     fontSize: 10,
                     fontFamily: 'Fira Sans',
                     textAlign: 'center',
@@ -652,7 +656,7 @@ const CustomerList = (props: any) => {
         >
           <span
             style={{
-              color: Colors.zonoWhite,
+              color: theme.text.primary,
               fontSize: 10,
               textAlign: 'center',
             }}
@@ -698,7 +702,7 @@ const CustomerList = (props: any) => {
   ) : (
     <ManageReminders
       imageChar={imageChar}
-      isSendReminder={props?.isSendReminder}
+      // isSendReminder={props?.isSendReminder}
       setShowReminderMethod={props?.setShowReminderMethod}
     />
   );
@@ -708,7 +712,6 @@ const styles = EStyleSheet.create({
   nameStyle: {
     marginLeft: 12,
     fontSize: 18,
-    color: '#ffffff',
   },
   pendingPhonePending: {
     color: '#9295a5',

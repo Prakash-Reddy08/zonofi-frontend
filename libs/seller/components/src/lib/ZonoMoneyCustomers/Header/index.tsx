@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Colors } from '../colors';
 import { useTheme } from 'react-native-paper';
 import { SVGS } from '../../Assets';
-import { ArrowBack } from '../../Icons';
+import { ArrowBack, FilterIcon } from '../../Icons';
 import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -16,6 +16,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 import { SmartFilter } from '@zonofi/seller-utilities';
+import { ThemeContext } from '@zonofi/shared';
 
 const Header = (props) => {
   const {
@@ -44,8 +45,10 @@ const Header = (props) => {
   const [isCustomerListPage, setIsCustomerListPage] = useState(
     screenName === 'list'
   );
-  const theme = useTheme() as any;
-  const { fontSize } = theme;
+  const themedefault = useTheme() as any;
+  const { fontSize } = themedefault;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   const customerNavigation = () => {
     // dispatch(updateInviteId(null));
@@ -109,7 +112,7 @@ const Header = (props) => {
       style={{
         flex: 1,
         flexDirection: 'row',
-        backgroundColor: Colors.zonoPrimaryDark,
+        backgroundColor: theme.header.primary,
         zIndex: -1,
         justifyContent: isCustomerListPage ? 'flex-end' : 'flex-start',
         alignItems: 'center',
@@ -119,7 +122,14 @@ const Header = (props) => {
       {isCustomerListPage ? (
         !isSendReminder ? (
           <>
-            <View style={styles.tabcontainer}>
+            <View
+              style={[
+                styles.tabcontainer,
+                {
+                  backgroundColor: theme.principalCard.background,
+                },
+              ]}
+            >
               <TouchableOpacity
                 onPress={() => {
                   updateSelectedListTab(true);
@@ -190,9 +200,15 @@ const Header = (props) => {
                     arithmeticInputItemOptions={[
                       ArithmeticOperatorInputOptions.outstandingPayment,
                     ]}
+                    icon={<FilterIcon />}
                   />
                   <TouchableOpacity
-                    style={styles.setReminderStyle}
+                    style={[
+                      styles.setReminderStyle,
+                      {
+                        backgroundColor: theme.datepicker.background,
+                      },
+                    ]}
                     onPress={() => {
                       setIsSendReminder(true);
                     }}
@@ -200,7 +216,7 @@ const Header = (props) => {
                     <img src={SVGS.CalendarIcon} alt="" />
                   </TouchableOpacity>
                   <LinearGradient
-                    colors={['#50C9FF', '#007AB2']}
+                    colors={Object.values(theme.gradientFilter)}
                     start={{ x: 0, y: 1 }}
                     end={{ x: 1, y: 0 }}
                     style={styles.sendSMSStyle}
@@ -226,6 +242,7 @@ const Header = (props) => {
                     StringInputItemOptions.customerCode,
                     StringInputItemOptions.mobileNumber,
                   ]}
+                  icon={<FilterIcon />}
                 />
               )}
             </View>
@@ -363,7 +380,6 @@ const styles = EStyleSheet.create({
     height: '40rem',
     width: '200rem',
     padding: 5,
-    backgroundColor: '#1A1B23',
     marginRight: '5rem',
   },
   allTab: {
@@ -397,7 +413,6 @@ const styles = EStyleSheet.create({
     borderRadius: 6,
     marginRight: '10rem',
     marginLeft: '5rem',
-    backgroundColor: '#34353E',
   },
   sendSMSStyle: {
     display: 'flex',

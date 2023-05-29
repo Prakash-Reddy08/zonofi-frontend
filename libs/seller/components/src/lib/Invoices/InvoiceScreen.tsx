@@ -752,9 +752,6 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
         width: '99%',
         overflow: 'hidden',
         height: '100%',
-        borderRadius: 10,
-        marginTop: 20,
-        marginHorizontal: 10,
       }}
     >
       <View style={styles.invoiceHeader}>

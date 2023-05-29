@@ -265,6 +265,7 @@ export interface Theme {
     background: string;
     heading: string;
   };
+  details: { header: string };
   // background: {
   //   primary: string;
   //   secondary: string;

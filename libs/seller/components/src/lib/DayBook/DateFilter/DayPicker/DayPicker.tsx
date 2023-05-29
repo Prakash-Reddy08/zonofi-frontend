@@ -27,7 +27,7 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
         height: 33,
         justifyContent: 'space-between',
         alignItems: 'center',
-        backgroundColor: theme.header.primary,
+        backgroundColor: theme.datepicker.background,
         borderColor: theme.datepicker.text,
         borderStyle: 'solid',
         borderWidth: 1,

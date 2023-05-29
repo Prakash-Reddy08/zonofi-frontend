@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View } from 'react-native';
 import PaymentSummaryCard from './PaymentsTransactionsSummaryCard';
 import { STRINGS } from '../strings';
@@ -6,6 +6,7 @@ import { PaymentSyles } from '../style';
 import { Colors } from '../colors';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { ThemeContext } from '@zonofi/shared';
 
 interface PaymentsSummaryProps {
   successPayment: number;
@@ -18,8 +19,17 @@ const PaymentsTransactionsSummary: React.FC<PaymentsSummaryProps> = ({
   pendingPayment,
   failurePayment,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
-    <View style={styles.summarView}>
+    <View
+      style={[
+        styles.summarView,
+        {
+          backgroundColor: theme.linearGradient.primary,
+        },
+      ]}
+    >
       <PaymentSummaryCard
         amountTextStyle={[
           PaymentSyles.FiraSansSuccessGreen20,
@@ -55,7 +65,6 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-evenly',
     alignItems: 'center',
-    backgroundColor: Colors.zonoPrimaryDark,
     borderRadius: 6,
     width: '82%',
   },

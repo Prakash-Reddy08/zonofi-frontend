@@ -3,10 +3,6 @@ import { Pressable, Text, View } from 'react-native';
 import { Colors } from '../colors';
 import { STRINGS } from '../strings';
 import { getInvoicePaymentStatusAsset } from '../helpers';
-
-// removed seller store
-
-// import { InvoicesEntity } from '@zonofi/seller-store';
 import moment from 'moment-timezone';
 import { getFitlerSelectionOptionQueryParamCode } from '../helpers/helpers';
 import { PaymentInvoicesStatusParamCode } from '../types/enum';

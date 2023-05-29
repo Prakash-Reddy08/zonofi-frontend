@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { SVGS } from '../../Assets';
+import { ThemeContext } from '@zonofi/shared';
 
 const SettlementHeader = (props) => {
   const { onNextPage, onPreviousPage, pagination } = props;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   return (
     <View
@@ -28,7 +31,14 @@ const SettlementHeader = (props) => {
             justifyContent: 'flex-end',
           }}
         >
-          <Text style={[styles.totalRecordText]}>
+          <Text
+            style={[
+              styles.totalRecordText,
+              {
+                color: theme.text.primary,
+              },
+            ]}
+          >
             {`${pagination.startRecord ?? 0}-${pagination.endRecord ?? 0} of ${
               pagination.totalCount ?? 0
             }`}
@@ -131,7 +141,6 @@ const styles = EStyleSheet.create({
     marginRight: '10rem',
   },
   totalRecordText: {
-    color: 'white',
     textAlign: 'right',
   },
   leftArrowStyle: {

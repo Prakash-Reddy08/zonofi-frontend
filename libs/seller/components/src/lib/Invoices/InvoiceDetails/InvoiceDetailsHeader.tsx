@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   View,
   Text,
@@ -15,6 +15,7 @@ import { Button } from 'react-native-paper';
 import { SVGS } from '../../Assets';
 import { STRINGS } from '../strings';
 import { FileDownload } from '../../Icons';
+import { ThemeContext } from '@zonofi/shared';
 
 interface InvoiceDetailsHeaderProps {
   invoiceNo: string;
@@ -37,6 +38,8 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
   cancelInvoice,
   isCancelled,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const navigation = useNavigation();
   const [hovered, setHovered] = useState(false);
   const goBack = () => {
@@ -47,7 +50,14 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
     navigation.goBack();
   };
   return (
-    <View style={styles.headerMain}>
+    <View
+      style={[
+        styles.headerMain,
+        {
+          backgroundColor: theme.linearGradient.primary,
+        },
+      ]}
+    >
       <View style={styles.arrowView}>
         <TouchableOpacity
           onPress={goBack}
@@ -58,7 +68,7 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
             paddingTop: 10,
             paddingBottom: 10,
             paddingRight: 1,
-            backgroundColor: hovered && '#2D2F39',
+            backgroundColor: hovered && theme.header.primary,
           }}
         >
           <Pressable
@@ -79,13 +89,20 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
           </Pressable>
         </TouchableOpacity>
 
-        <Text style={styles.headerText}>{`Invoice No • ${invoiceNo}`}</Text>
+        <Text
+          style={[
+            styles.headerText,
+            {
+              color: theme.text.primary,
+            },
+          ]}
+        >{`Invoice No • ${invoiceNo}`}</Text>
       </View>
 
       <View style={styles.buttonGroup}>
         {!(invoiceStatus === 'PD' || isCancelled) && (
           <LinearGradient
-            colors={['#34353E', '#34353E']}
+            colors={[theme.button.primary, theme.button.primary]}
             start={{ y: 0.0, x: 0.0 }}
             end={{ y: 0.0, x: 1.0 }}
             style={{ borderRadius: 6 }}
@@ -101,7 +118,12 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
                 style={
                   invoiceStatus === 'PD' || isCancelled
                     ? styles.disabledButtonText
-                    : styles.cancelButtonText
+                    : [
+                        styles.cancelButtonText,
+                        {
+                          color: theme.text.primary,
+                        },
+                      ]
                 }
               >
                 Cancel
@@ -112,9 +134,22 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
         <TouchableOpacity
           onPress={() => downloadPdf(id)}
           disabled={false}
-          style={[styles.downloadButtonStyle, styles.marginLeftTen]}
+          style={[
+            styles.downloadButtonStyle,
+            styles.marginLeftTen,
+            {
+              backgroundColor: theme.button.primary,
+            },
+          ]}
         >
-          <View style={styles.searchIconView}>
+          <View
+            style={[
+              styles.searchIconView,
+              {
+                backgroundColor: theme.button.primary,
+              },
+            ]}
+          >
             {loaders ? (
               <ActivityIndicator
                 color={Colors.zonoDarkGrey}
@@ -126,7 +161,7 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
                 }}
               />
             ) : (
-              <FileDownload color={'#9295A5'} height="23" width="23" />
+              <FileDownload />
             )}
           </View>
         </TouchableOpacity>
@@ -142,7 +177,16 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
                 onPress={() => shareRemindEventHandler(STRINGS.REMINDER)}
                 style={[styles.buttonStyle]}
               >
-                <Text style={styles.cancelButtonText}>Send Reminder</Text>
+                <Text
+                  style={[
+                    styles.cancelButtonText,
+                    {
+                      color: 'white',
+                    },
+                  ]}
+                >
+                  Send Reminder
+                </Text>
               </Button>
             </LinearGradient>
           </Pressable>
@@ -163,7 +207,7 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
               </Button>
             </LinearGradient>
           </Pressable>
-        )}{' '}
+        )}
       </View>
     </View>
   );
@@ -173,7 +217,6 @@ const styles = EStyleSheet.create({
   headerMain: {
     // flex: 1,
     flexDirection: 'row',
-    backgroundColor: Colors.zonoPrimaryDark,
     justifyContent: 'space-between',
     alignItems: 'center',
     height: '8.75%',
@@ -187,7 +230,6 @@ const styles = EStyleSheet.create({
   headerText: {
     fontFamily: 'Fira Sans',
     fontSize: 20,
-    color: Colors.zonoWhite,
     marginLeft: 6,
   },
   buttonGroup: {
@@ -214,7 +256,6 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#34353E',
     marginRight: '10rem',
   },
   downloadText: {
@@ -250,7 +291,6 @@ const styles = EStyleSheet.create({
     fontFamily: 'Fira Sans',
     fontWeight: '600',
     letterSpacing: 0,
-    color: '#FFFFFF',
     textTransform: 'capitalize',
     opacity: 1,
   },
@@ -270,7 +310,6 @@ const styles = EStyleSheet.create({
     width: '80%',
     height: '56%',
     borderRadius: 4,
-    backgroundColor: '#34353e',
     justifyContent: 'center',
     alignItems: 'center',
   },

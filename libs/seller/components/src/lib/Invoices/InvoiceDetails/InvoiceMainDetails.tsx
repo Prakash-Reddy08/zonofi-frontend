@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
@@ -11,6 +11,7 @@ import { getFitlerSelectionOptionQueryParamCode } from '../helpers/helpers';
 import { PaymentInvoicesStatusParamCode } from '../types/enum';
 import { SVGS } from '../../Assets';
 import { BillDetail, Invoice } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 interface InvoiceMainDetailsProps {
   data: Invoice;
@@ -22,8 +23,11 @@ const InvoiceMainDetails: React.FC<InvoiceMainDetailsProps> = ({
   data,
   billDetails,
 }) => {
-  const theme = useTheme() as any;
-  const { fonts, fontSize } = theme;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const themeDefault = useTheme() as any;
+  const { fonts, fontSize } = themeDefault;
+
   const getStatusStyle = (paymentStatus) => {
     switch (paymentStatus) {
       case 'P':
@@ -63,10 +67,31 @@ const InvoiceMainDetails: React.FC<InvoiceMainDetailsProps> = ({
     ].includes(data?.invoiceStatus) && moment().diff(data.dueDate, 'days') > 0;
 
   return (
-    <View style={styles.details}>
-      <View style={styles.detailsHeader}>
+    <View
+      style={[
+        styles.details,
+        {
+          backgroundColor: theme.linearGradient.secondary,
+        },
+      ]}
+    >
+      <View
+        style={[
+          styles.detailsHeader,
+          {
+            backgroundColor: theme.linearGradient.primary,
+          },
+        ]}
+      >
         <View style={styles.detailsHeaderLeftContent}>
-          <Text style={styles.detailsMainHeaderText}>
+          <Text
+            style={[
+              styles.detailsMainHeaderText,
+              {
+                color: theme.details.header,
+              },
+            ]}
+          >
             Invoice No • {data?.referenceInvoiceNumber}
           </Text>
           <View
@@ -191,7 +216,6 @@ const styles = EStyleSheet.create({
   details: {
     justifyContent: 'flex-start',
     alignItems: 'flex-start',
-    backgroundColor: Colors.zonoBlack,
     borderRadius: 6,
     border: '1px solid #34353E',
     marginHorizontal: '1%',
@@ -202,7 +226,6 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-start',
     alignItems: 'center',
-    backgroundColor: Colors.zonoPrimaryDark,
     borderRadius: 6,
     marginVertical: '1%',
     marginLeft: '1%',
@@ -218,7 +241,6 @@ const styles = EStyleSheet.create({
     border: '1px solid #34353E',
   },
   detailsMainHeaderText: {
-    color: '#E4E4E4',
     fontFamily: 'Fira Sans',
     fontSize: RFPercentage(1.55),
   },
