@@ -87,17 +87,17 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               valueRequired,
               isMobile ? mobileNumberValidate : emailValidate,
             ]}
-            onChangeText={(text) => {
+            prefix={!_.isEmpty(value) && isMobile ? Strings.MOBILE_PREFIX : ''}
+            onValidate={(isValid, text) => {
               setIsMobile(!_.isNaN(Number(text[0])));
               setValue(text);
               setLocked(false);
               setError('');
+              setIsValid(isValid);
             }}
-            prefix={!_.isEmpty(value) && isMobile ? Strings.MOBILE_PREFIX : ''}
-            onValidate={(isValid) => setIsValid(isValid)}
-            mask={isMobile ? { mask: MASK_PATTERN } : undefined}
             maxLength={isMobile ? 10 : undefined}
             width={wp(20)}
+            displayError={false}
           />
           <Text style={styles.regular12}>{Strings.FOUR_DIGIT_CODE_SENT}</Text>
         </View>
