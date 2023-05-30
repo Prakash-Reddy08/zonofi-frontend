@@ -40,7 +40,9 @@ const SummaryCardGroup: React.FC<SummaryCardGroupProps> = ({
       );
     } else {
       if (Loading.error) {
-        return <Text style={{ color: 'white' }}>{Loading.error}</Text>;
+        return (
+          <Text style={{ color: theme.text.primary }}>{Loading.error}</Text>
+        );
       } else {
         if (SummaryCards) {
           return SummaryCards.summaryCard.map((value) => {
@@ -50,7 +52,7 @@ const SummaryCardGroup: React.FC<SummaryCardGroupProps> = ({
                 onPressIn={() => {
                   getSelectedStatusId(value.id);
                 }}
-                style={{ marginRight: 20, borderColor: '#1b1c24' }}
+                style={{ marginRight: 20 }}
                 onPress={() => {
                   getSelectedStatusId(value.id);
                 }}
@@ -75,7 +77,7 @@ const SummaryCardGroup: React.FC<SummaryCardGroupProps> = ({
         flex: 1,
         flexDirection: 'row',
         borderRadius: 10,
-        marginTop: 20,
+        // marginTop: 20,
         marginHorizontal: 10,
       }}
     >

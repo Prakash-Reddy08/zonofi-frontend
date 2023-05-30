@@ -4,7 +4,7 @@ import { Colors } from '../colors';
 import { getPaymentSummaryCardType } from '../helpers/helpers';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { currencyFormat } from '@zonofi/seller-helpers';
-import { ThemeContext } from '@zonofi/shared';
+import { Theme, ThemeContext, colors } from '@zonofi/shared';
 import { text } from 'stream/consumers';
 
 interface SummaryCardProps {
@@ -20,7 +20,6 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  console.log(getPaymentSummaryCardType(summaryType), 'summaryColor');
 
   return (
     <View
@@ -33,10 +32,10 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
         width: '15.78vw',
         height: '5rem',
         minHeight: '3.5rem',
-        backgroundColor: theme.table.card,
+        backgroundColor: theme.table.linearGradient.primary,
         borderRadius: 6,
         paddingLeft: 15,
-        borderColor: getBorderColor(selectedId, summaryType),
+        borderColor: getBorderColor(selectedId, summaryType, theme),
         borderStyle: 'solid',
         borderWidth: 1,
         paddingVertical: 15,
@@ -46,7 +45,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
         style={{
           color: theme.text.primary,
           fontFamily: 'Fira Sans',
-          fontSize: RFPercentage(1.5),
+          fontSize: 12,
         }}
       >
         {getPaymentSummaryCardType(summaryType).text}
@@ -55,8 +54,9 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
         style={{
           color: getPaymentSummaryCardType(summaryType).color,
           fontFamily: 'Fira Sans',
-          fontSize: RFPercentage(1),
+          fontSize: 20,
           paddingTop: 3,
+          fontWeight: 'bold',
         }}
       >
         {currencyFormat.format(Number(amount) ?? 0)}
@@ -65,11 +65,11 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
   );
 };
 
-const getBorderColor = (id: string, summaryType: string) => {
+const getBorderColor = (id: string, summaryType: string, theme: Theme) => {
   if (id === summaryType) {
-    return Colors.zonoNeonGreen;
+    return theme.text.secondary;
   } else {
-    return '#1b1c24';
+    return theme.table.linearGradient.primary;
   }
 };
 

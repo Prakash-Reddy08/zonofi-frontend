@@ -22,35 +22,28 @@ const PaymentsTransactionsSummary: React.FC<PaymentsSummaryProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
-    <View
-      style={[
-        styles.summarView,
-        {
-          backgroundColor: theme.linearGradient.primary,
-        },
-      ]}
-    >
+    <View style={styles.summarView}>
       <PaymentSummaryCard
         amountTextStyle={[
-          PaymentSyles.FiraSansSuccessGreen20,
+          PaymentSyles(theme).FiraSansSuccessGreen20,
           styles.marginTopThree,
         ]}
         label={STRINGS.Total_Successfull_Payment}
         amount={successPayment}
       />
-      <View style={styles.summaryCardView} />
+      {/* <View style={styles.summaryCardView} /> */}
       <PaymentSummaryCard
         amountTextStyle={[
-          PaymentSyles.FiraSansFailRed20,
+          PaymentSyles(theme).FiraSansPendingRed20,
           styles.marginTopThree,
         ]}
         label={STRINGS.Total_Pending_Payment}
         amount={pendingPayment}
       />
-      <View style={styles.summaryCardView} />
+      {/* <View style={styles.summaryCardView} /> */}
       <PaymentSummaryCard
         amountTextStyle={[
-          PaymentSyles.FiraSansFailRed20,
+          PaymentSyles(theme).FiraSansFailRed20,
           styles.marginTopThree,
         ]}
         label={STRINGS.Total_Failed_Payment}
