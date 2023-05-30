@@ -237,7 +237,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 inputItems: [
                   { id: 'NotInvited', value: 'Not Invited', selected: false },
                   { id: 'Invited', value: 'Invited', selected: false },
-                  { id: 'Acepted', value: 'Acepted', selected: false },
+                  { id: 'Accepted', value: 'Accepted', selected: false },
                 ],
               })
             );

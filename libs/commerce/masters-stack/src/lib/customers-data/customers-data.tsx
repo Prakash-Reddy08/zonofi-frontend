@@ -19,7 +19,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 interface CustomerListProps {
   customersList?: CustomerData[];
-  buildData: () => void;
+  buildData: (val: boolean) => Promise<void>;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -35,14 +35,14 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     if (inviteResponse?.data?.success) {
       setInviteSuccessModal(true);
       setTimeout(() => {
-        buildData();
+        buildData(false);
       }, 2500);
     }
   }, [inviteResponse?.data]);
 
   React.useEffect(() => {
     if (customerStatusRes?.data?.success) {
-      buildData();
+      buildData(false);
     }
   }, [customerStatusRes]);
 

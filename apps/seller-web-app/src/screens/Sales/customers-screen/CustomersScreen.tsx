@@ -48,23 +48,37 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   React.useEffect(() => {
     if (!search) {
       setSearchText('');
-      buildData();
+      buildData(true);
     }
   }, [search]);
 
   React.useEffect(() => {
-    buildData();
-  }, [pageNo, appliedFilters, pageSize]);
+    buildData(false);
+  }, [pageNo, pageSize]);
 
-  const buildData = async () => {
+  React.useEffect(() => {
+    buildData(true);
+  }, [appliedFilters]);
+
+  React.useEffect(() => {
+    buildData(false)
+  },[])  
+
+
+  const buildData = async (isFilter: boolean) => {
     setIsLoading(true);
     let payloadObj: any = {
       workspaceId: workspaceId,
-      pageNo: pageNo,
-      pageSize: pageSize,
-      includeCustomerGroupAssignments: 1,
+      ncludeCustomerGroupAssignments: 1,
       includeWorkspaceMembers: 1,
     };
+    if (!isFilter) {
+      payloadObj = {
+        ...payloadObj,
+        pageNo: pageNo,
+        pageSize: pageSize,
+      };
+    }
     const selectedCustomers: InputItem[] =
       appliedFilters?.listInputItem &&
       appliedFilters?.listInputItem[ListInputItemOptions.customers]?.filter(
@@ -179,7 +193,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   }, [searchText]);
 
   const handleKeyEnter = () => {
-    buildData();
+    buildData(true);
   };
 
   return (
