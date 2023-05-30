@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import {
   View,
   StatusBar,
@@ -11,171 +11,201 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
+import { ThemeContext } from '@zonofi/shared';
 
 const Header = (props) => {
-  const theme: any = useTheme();
-  const { colors, fonts, fontSize } = theme;
+  const theme2: any = useTheme();
+  const { colors, fonts, fontSize } = theme2;
   const [visible, setVisible] = useState(false);
   const navigation = useNavigation();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   const goBack = () => {
     navigation.goBack();
   };
 
   return (
-    <View>
-      <StatusBar backgroundColor={'#21222b'} />
-      <Appbar.Header style={{ backgroundColor: '#21222b', height: 70 }}>
-        <TouchableOpacity disabled={!props.haveBackButton}>
-          {props.text === 'Imports' ? (
-            props.haveBackButton ? (
-              <Pressable onPress={goBack}>
+    <LinearGradient
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 0.0, x: 0.0 }}
+    >
+      <View
+        style={[styles.mainView, { backgroundColor: theme.header.primary }]}
+      >
+        <StatusBar backgroundColor={theme.header.primary} />
+        <View
+          style={{
+            backgroundColor: theme.header.primary,
+            width: '100%',
+            flexDirection: 'row',
+            alignItems: 'center',
+            borderRadius: 10
+          }}
+        >
+          <TouchableOpacity disabled={!props.haveBackButton}>
+            {props.text === 'Imports' ? (
+              props.haveBackButton ? (
+                <Pressable onPress={goBack}>
+                  <Icon
+                    type="ionicon"
+                    name="chevron-back"
+                    color={theme.text.secondary}
+                    size={28}
+                    style={{ alignItems: 'center', justifyContent: 'center' }}
+                  />
+                </Pressable>
+              ) : (
                 <Icon
                   type="ionicon"
-                  name="chevron-back"
-                  color={colors.white}
+                  name="download-outline"
+                  color={theme.text.secondary}
                   size={28}
-                  style={{ alignItems: 'center', justifyContent: 'center' }}
+                  style={{
+                    alignSelf: 'center',
+                    justifyContent: 'center',
+                    marginLeft: 22,
+                  }}
                 />
-              </Pressable>
+              )
             ) : (
               <Icon
-                type="ionicon"
-                name="download-outline"
-                color="#9295a5"
+                type="feather"
+                name="file-text"
                 size={28}
+                color={theme.text.secondary}
                 style={{
                   alignSelf: 'center',
                   justifyContent: 'center',
                   marginLeft: 22,
                 }}
               />
-            )
-          ) : (
-            <Icon
-              type="feather"
-              name="file-text"
-              size={28}
-              color={colors.white}
-              style={{
-                alignSelf: 'center',
-                justifyContent: 'center',
-                marginLeft: 22,
-              }}
-            />
-          )}
-        </TouchableOpacity>
-        <Appbar.Content
-          title={props.text}
-          titleStyle={[
-            theme.fonts.regular,
-            theme.fontSize.h4,
-            { color: colors.white, marginLeft: -9 },
-          ]}
-        />
-        <View
-          style={{ flexDirection: 'row', alignItems: 'center', marginEnd: 30 }}
-        >
-          <TouchableOpacity
-            onPress={props.onRefresh}
+            )}
+          </TouchableOpacity>
+          <Appbar.Content
+            title={props.text}
+            titleStyle={[
+              theme2.fonts.regular,
+              theme2.fontSize.h4,
+              { color: theme.text.primary, marginLeft: -9, width: '100%' },
+            ]}
+          />
+          <View
             style={{
-              width: 94,
-              height: 34,
-              backgroundColor: '#34353e',
-              borderRadius: 4,
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginHorizontal: 15,
               flexDirection: 'row',
+              alignItems: 'center',
+              marginEnd: 30,
+              height: 70,
+              alignSelf: 'flex-end',
             }}
           >
-            <Icon type="feather" name="refresh-cw" size={16} color="white" />
-            <Text
-              style={[
-                fonts.regular,
-                fontSize.p0,
-                { color: colors.white, paddingLeft: 5 },
-              ]}
+            <TouchableOpacity
+              onPress={props.onRefresh}
+              style={{
+                width: 94,
+                height: 34,
+                backgroundColor: theme.enableEdit ? '#50c9ff' : theme.linearGradient.secondary,
+                borderRadius: 4,
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginHorizontal: 15,
+                flexDirection: 'row',
+              }}
             >
-              Refresh
-            </Text>
-          </TouchableOpacity>
-          {props.text !== 'Imports' && (
-            <TouchableOpacity>
-              <Menu
-                style={{ marginTop: '2.29rem', width: '9.2rem' }}
-                visible={visible}
-                onDismiss={() => setVisible(false)}
-                anchor={
-                  <LinearGradient
-                    colors={['#00aa70', '#49cca0']}
-                    start={{ y: 0.0, x: 0.0 }}
-                    end={{ y: 0.0, x: 1.0 }}
-                    style={styles.linearGradient}
-                  >
-                    <Button
-                      onPress={() => {
-                        setVisible(true);
-                        //props.downloadInvoiceFiles();
-                      }}
-                      uppercase={false}
-                      style={[styles.buttonStyle]}
-                    >
-                      <Icon
-                        type="ionicon"
-                        name="md-download-outline"
-                        size={18}
-                        color="white"
-                      />
-                      <Text
-                        style={[
-                          fonts.semiBold,
-                          fontSize.p0,
-                          { color: colors.white, letterSpacing: 0 },
-                        ]}
-                      >
-                        Download in bulk
-                      </Text>
-                    </Button>
-                  </LinearGradient>
-                }
+              <Icon
+                type="feather"
+                name="refresh-cw"
+                size={16}
+                color={theme.text.primary}
+              />
+              <Text
+                style={[
+                  fonts.regular,
+                  fontSize.p0,
+                  { color: theme.text.primary, paddingLeft: 5 },
+                ]}
               >
-                <TouchableOpacity>
-                  <Menu.Item
-                    titleStyle={{ fontSize: 14 }}
-                    onPress={() => {
-                      setVisible(false);
-                      props.downloadInvoiceFiles('application/xlsx');
-                    }}
-                    title="Download as Excel"
-                  />
-                </TouchableOpacity>
-                <TouchableOpacity>
-                  <Menu.Item
-                    titleStyle={{ fontSize: 14 }}
-                    onPress={() => {
-                      setVisible(false);
-                      props.downloadInvoiceFiles('text/csv');
-                    }}
-                    title="Download as CSV"
-                  />
-                </TouchableOpacity>
-                <TouchableOpacity>
-                  <Menu.Item
-                    titleStyle={{ fontSize: 14 }}
-                    onPress={() => {
-                      setVisible(false);
-                      props.downloadInvoiceFiles('application/json');
-                    }}
-                    title="Download as JSON"
-                  />
-                </TouchableOpacity>
-              </Menu>
+                Refresh
+              </Text>
             </TouchableOpacity>
-          )}
+            {props.text !== 'Imports' && (
+              <TouchableOpacity>
+                <Menu
+                  style={{ marginTop: '2.29rem', width: '9.2rem' }}
+                  visible={visible}
+                  onDismiss={() => setVisible(false)}
+                  anchor={
+                    <LinearGradient
+                      colors={['#00aa70', '#49cca0']}
+                      start={{ y: 0.0, x: 0.0 }}
+                      end={{ y: 0.0, x: 1.0 }}
+                      style={styles.linearGradient}
+                    >
+                      <Button
+                        onPress={() => {
+                          setVisible(true);
+                          //props.downloadInvoiceFiles();
+                        }}
+                        uppercase={false}
+                        style={[styles.buttonStyle]}
+                      >
+                        <Icon
+                          type="ionicon"
+                          name="md-download-outline"
+                          size={18}
+                          color="white"
+                        />
+                        <Text
+                          style={[
+                            fonts.semiBold,
+                            fontSize.p0,
+                            { color: colors.white, letterSpacing: 0 },
+                          ]}
+                        >
+                          Download in bulk
+                        </Text>
+                      </Button>
+                    </LinearGradient>
+                  }
+                >
+                  <TouchableOpacity>
+                    <Menu.Item
+                      titleStyle={{ fontSize: 14 }}
+                      onPress={() => {
+                        setVisible(false);
+                        props.downloadInvoiceFiles('application/xlsx');
+                      }}
+                      title="Download as Excel"
+                    />
+                  </TouchableOpacity>
+                  <TouchableOpacity>
+                    <Menu.Item
+                      titleStyle={{ fontSize: 14 }}
+                      onPress={() => {
+                        setVisible(false);
+                        props.downloadInvoiceFiles('text/csv');
+                      }}
+                      title="Download as CSV"
+                    />
+                  </TouchableOpacity>
+                  <TouchableOpacity>
+                    <Menu.Item
+                      titleStyle={{ fontSize: 14 }}
+                      onPress={() => {
+                        setVisible(false);
+                        props.downloadInvoiceFiles('application/json');
+                      }}
+                      title="Download as JSON"
+                    />
+                  </TouchableOpacity>
+                </Menu>
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
-      </Appbar.Header>
-    </View>
+      </View>
+    </LinearGradient>
   );
 };
 
@@ -196,6 +226,14 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  mainView: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '99%',
+    height: 70,
+    margin: 10,
+    borderRadius: 10,
   },
 });
 

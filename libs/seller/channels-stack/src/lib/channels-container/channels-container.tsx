@@ -115,13 +115,13 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
         setChannel(
           getChannelById(
             channels?.find((x) => x?.channelName === 'General')?.id ||
-              channels[0]?.id
+            channels[0]?.id
           )
         );
     }
     setPrincipalChannels(
       workspaces.find((x) => x.id === selectedChannelWorkspaceId)?.principal ??
-        []
+      []
     );
   }, [selectedChannelWorkspaceId]);
 
@@ -318,7 +318,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
 
   return (
     // <></>
-    <View style={[ {backgroundColor: theme.communication.sideListBackground, } , styles.mainView]}>
+    <View style={[{ backgroundColor: theme.communication.sideListBackground, }, styles.mainView]}>
       {!customerGroupResponse.isFetching ? (
         <View style={{ width: '30%' }}>
           {isWeb && renderAddChannelForWeb()}
@@ -336,12 +336,12 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
                 right={({ isExpanded }) => toggleAccordionGroupIcon(isExpanded)}
                 left={({ color }) => (
                   <View>
-                    <Text style={[ { color: theme.text.primary}, styles.accordionTitle]}>My Channels</Text>
+                    <Text style={[{ color: theme.text.primary }, styles.accordionTitle]}>My Channels</Text>
                   </View>
                 )}
                 title=""
                 id="my_channels"
-                style={{ backgroundColor: theme.communication.sideListBackground}}
+                style={{ backgroundColor: theme.communication.sideListBackground }}
               >
                 <View
                   style={{
@@ -362,7 +362,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
                 <List.Accordion
                   right={({ isExpanded }) =>
                     toggleAccordionGroupIcon(isExpanded)
-                  }   
+                  }
                   left={({ color }) => (
                     <View>
                       <Text style={styles.accordionTitle}>
@@ -373,7 +373,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
                   title=""
                   id="principal_channels"
                   style={{ backgroundColor: theme.communication.sideListBackground }}
-                  >
+                >
                   <View
                     style={{
                       marginTop: 20,
@@ -403,7 +403,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
                   }
                   left={({ color }) => (
                     <View>
-                      <Text style={[ {color: theme.text.primary }, styles.accordionTitle]}>
+                      <Text style={[{ color: theme.text.primary }, styles.accordionTitle]}>
                         Customer Channels
                       </Text>
                     </View>
@@ -438,7 +438,17 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
           </ScrollView>
         </View>
       ) : (
+
         <View style={{ width: '30%' }}>
+          <View
+            style={{
+              borderWidth: 1,
+              borderColor: theme?.table?.highlight,
+              backgroundColor: theme.table.highlight,
+              marginHorizontal: 10,
+
+            }}
+          ></View>
           <LoadingSpinner size={'large'} />
         </View>
       )}
@@ -464,7 +474,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
               navigateToOrders={navigateToOrdersScreen}
               navigateToClaims={navigateToClaimsScreen}
             />
-            
+
 
             <Conversation
               user={user}

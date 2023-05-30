@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   Modal,
   View,
@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { BlurView } from '../../BlurView';
+import { ThemeContext, fontConfig } from '@zonofi/shared';
 
 interface RenameHierarchyModalProps {
   openDialog: boolean;
@@ -33,6 +34,9 @@ export const RenameHierarchyModal: React.FC<RenameHierarchyModalProps> = ({
     groupsData.get(levels[levels.length - 1]).name
   );
 
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   const path = `${nodeName}>${levels
     .map((item) => groupsData.get(`${item}`).name)
     .join('>')}`;
@@ -49,13 +53,19 @@ export const RenameHierarchyModal: React.FC<RenameHierarchyModalProps> = ({
             </Text>
             <Text style={styles.hirarchyTree}>{path}</Text>
           </View>
-          <View style={styles.inputContainer}>
+          <View
+            style={[styles.inputContainer, { borderColor: theme.input.border }]}
+          >
             <TextInput
               placeholder="Enter Name"
               value={value}
               onChangeText={(text) => setValue(text)}
-              style={styles.inputStyle}
-              placeholderTextColor="#9295A5"
+              style={[
+                styles.inputStyle,
+                fontConfig.default.segoeRegular,
+                { color: theme.text.primary },
+              ]}
+              placeholderTextColor={theme.input.placeHolder}
             />
           </View>
           <View
@@ -73,7 +83,7 @@ export const RenameHierarchyModal: React.FC<RenameHierarchyModalProps> = ({
               }}
             >
               <LinearGradient
-                colors={['#50c9ff', '#007ab2']}
+                colors={['#4481B4', '#22415A']}
                 start={{ y: 0.0, x: 0.0 }}
                 end={{ y: 0.0, x: 1.0 }}
                 style={styles.buttonGradient}
@@ -148,7 +158,7 @@ const styles = StyleSheet.create({
   hirarchyTree: { fontFamily: 'Fira Sans', fontSize: 14, color: '#9295A5' },
   inputContainer: {
     borderRadius: 6,
-    borderColor: '#34353E',
+    // borderColor: '#34353E',
     borderWidth: 1,
     padding: '2%',
     width: '60%',

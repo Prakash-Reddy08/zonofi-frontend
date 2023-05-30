@@ -22,7 +22,8 @@ export const SchemeDetailsItem: React.FC<SchemeDetailsItemProps> = ({
           styles.heading,
           {
             fontFamily: theme.fontConfig.bold.fontFamily,
-            color: '#1D1D2266',
+            color: theme.text.primary,
+            opacity: 0.5
           },
         ]}
       >
@@ -53,7 +54,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontSize: 12,
-    paddingBottom: 12,
+    paddingBottom: 6,
   },
   value: {
     fontSize: 16,

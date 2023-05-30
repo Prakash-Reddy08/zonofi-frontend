@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   Text,
   View,
@@ -10,7 +10,11 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { connect } from 'react-redux';
 import { useLinkTo } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
-import { getWorkspaceId, useAppSelector, useCreateGroupHierarchyMutation } from '@zonofi/seller-rtk-store'
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useCreateGroupHierarchyMutation,
+} from '@zonofi/seller-rtk-store';
 
 // removed seller store
 
@@ -23,16 +27,18 @@ import { useTheme, Button } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import Header from '../header';
 import _ from 'lodash';
-
+import { ThemeContext, LinearGradientCard, fontConfig } from '@zonofi/shared';
 
 const CreateGroups = (props) => {
   const [post, response] = useCreateGroupHierarchyMutation();
 
-  const theme = useTheme() as any;
+  const theme2 = useTheme() as any;
   const linkTo = useLinkTo();
-  const { colors, fonts, fontSize } = theme;
+  const { colors, fonts, fontSize } = theme2;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   // const { workspaceData, createGroupsForHierarchy, route } = props;
-  const { route } = props
+  const { route } = props;
   const [data, setData] = useState(new Map());
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -106,11 +112,11 @@ const CreateGroups = (props) => {
 
     const response = await post({
       workspaceId: workspaceId,
-      createGroupHierarchy: obj
+      createGroupHierarchy: obj,
     }).unwrap();
 
     if (!_.isEmpty(response)) {
-      linkTo(`/admin/hierarchy/group?groupId=${response[0].id}`)
+      linkTo(`/admin/hierarchy/group?groupId=${response[0].id}`);
     }
   };
 
@@ -126,71 +132,98 @@ const CreateGroups = (props) => {
         title={route?.params?.name}
         goBack={() => props.navigation.goBack()}
       />
-      <ScrollView
-        style={{ marginBottom: 100 }}
-        keyboardShouldPersistTaps={'handled'}
+      <LinearGradientCard
+        cardStyle={{
+          width: '99%',
+          height: '92%',
+          borderRadius: 4,
+          marginHorizontal: 10,
+          position: 'relative',
+          zIndex: 0,
+          marginTop: 20,
+        }}
       >
-        <View style={{ marginTop: 22, justifyContent: 'center' }}>
-          {Array.from(data.values()).map((group, index) => {
-            return (
-              <View style={styles.textInputView} key={index}>
-                <TextInput
-                  maxLength={60}
-                  placeholderTextColor={'#9295a5'}
-                  placeholder={`Enter a name for ${route?.params?.name} ${index + 1
-                    }`}
+        <ScrollView
+          style={{ marginBottom: 100 }}
+          keyboardShouldPersistTaps={'handled'}
+        >
+          <View style={{ marginTop: 22, justifyContent: 'center' }}>
+            {Array.from(data.values()).map((group, index) => {
+              return (
+                <View
                   style={[
-                    fonts.regular,
-                    fontSize.p2,
-                    { color: colors.white, paddingLeft: 15, width: '88%' },
+                    styles.textInputView,
+                    { borderColor: theme.input.border },
                   ]}
-                  value={group?.name ?? ''}
-                  onChangeText={(text) => onChangeText(text, index + 1)}
-                />
-                {group?.name && (
-                  <TouchableOpacity
-                    style={styles.crossIcon}
-                    onPress={() => onClearTextInput(index + 1)}
-                  >
-                    <Icon
-                      type="evilicon"
-                      name="close"
-                      size={25}
-                      color="#9295a5"
-                      style={{ alignItems: 'center', justifyContent: 'center' }}
-                    />
-                  </TouchableOpacity>
-                )}
-              </View>
-            );
-          })}
-        </View>
+                  key={index}
+                >
+                  <TextInput
+                    maxLength={60}
+                    placeholderTextColor={theme.input.placeHolder}
+                    placeholder={`Enter a name for ${route?.params?.name} ${
+                      index + 1
+                    }`}
+                    style={[
+                      fonts.regular,
+                      fontSize.p2,
+                      fontConfig.default.segoeRegular,
+                      {
+                        color: theme.text.primary,
+                        paddingLeft: 15,
+                        width: '88%',
+                      },
+                    ]}
+                    value={group?.name ?? ''}
+                    onChangeText={(text) => onChangeText(text, index + 1)}
+                  />
+                  {group?.name && (
+                    <TouchableOpacity
+                      style={styles.crossIcon}
+                      onPress={() => onClearTextInput(index + 1)}
+                    >
+                      <Icon
+                        type="evilicon"
+                        name="close"
+                        size={25}
+                        color={theme.text.primary}
+                        style={{
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      />
+                    </TouchableOpacity>
+                  )}
+                </View>
+              );
+            })}
+          </View>
 
-        <TouchableOpacity style={styles.button} onPress={onAddGroup}>
-          <Icon
-            type="ionicon"
-            name="add"
-            color="#6c46a8"
-            style={styles.addIcon}
-          />
-          <Text
-            style={[
-              fonts.semiBold,
-              fontSize.p0,
-              {
-                color: '#6c46a8',
-                letterSpacing: 1.2,
-                textTransform: 'uppercase',
-              },
-            ]}
-          >
-            {`Add ${route?.params?.name}`}
-          </Text>
-        </TouchableOpacity>
-      </ScrollView>
+          <TouchableOpacity style={styles.button} onPress={onAddGroup}>
+            <Icon
+              type="ionicon"
+              name="add"
+              color="#6c46a8"
+              style={styles.addIcon}
+            />
+            <Text
+              style={[
+                fonts.semiBold,
+                fontSize.p0,
+                {
+                  color: '#6c46a8',
+                  letterSpacing: 1.2,
+                  textTransform: 'uppercase',
+                },
+              ]}
+            >
+              {`Add ${route?.params?.name}`}
+            </Text>
+          </TouchableOpacity>
+        </ScrollView>
+      </LinearGradientCard>
       {finalGroupsData?.length ? (
         <LinearGradient
-          colors={['#50c9ff', '#007ab2']}
+          colors={['#4481B4', '#22415A']}
           start={{ y: 0.0, x: 0.0 }}
           end={{ y: 0.0, x: 1.0 }}
           style={styles.linearGradient}
@@ -239,7 +272,7 @@ const styles = EStyleSheet.create({
     marginHorizontal: '29rem',
     height: '70rem',
     borderRadius: '6rem',
-    borderColor: '#34353e',
+    // borderColor: '#34353e',
     borderWidth: 2,
     marginVertical: '6rem',
     alignItems: 'center',

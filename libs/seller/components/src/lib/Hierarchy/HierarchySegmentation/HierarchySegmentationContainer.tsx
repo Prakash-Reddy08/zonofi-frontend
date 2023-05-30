@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Text, View, Keyboard, ScrollView } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -26,10 +26,11 @@ import {
   useCreateHierarchyMutation,
   useLazyGetHierarchyListQuery,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
 
 const HierarchySegmentationContainer = () => {
-  const theme = useTheme() as any;
-  const { colors, fonts, fontSize } = theme;
+  const theme2 = useTheme() as any;
+  const { colors, fonts, fontSize } = theme2;
   const workspaceData = useAppSelector(getWorkspace);
   const [createHierarchy, createResponse] = useCreateHierarchyMutation();
   const [entities, setEntities] = useState(new Map());
@@ -42,7 +43,10 @@ const HierarchySegmentationContainer = () => {
   const navigation = useNavigation();
   const [getHierarchyList, hierarchyList] = useLazyGetHierarchyListQuery();
   const linkTo = useLinkTo();
-
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  
+  
   useEffect(() => {
     Keyboard.addListener('keyboardDidShow', onKeyboardDidShow);
     Keyboard.addListener('keyboardDidHide', onKeyboardDidHide);
@@ -357,109 +361,143 @@ const HierarchySegmentationContainer = () => {
         title={route?.params?.name}
         goBack={() => navigation.goBack()}
       />
-      <ScrollView keyboardShouldPersistTaps={'handled'}>
-        <View style={{ marginTop: showButton ? 60 : 30, marginBottom: 20 }}>
+      <LinearGradientCard
+        cardStyle={{
+          width: '99%',
+          height: '92%',
+          borderRadius: 4,
+          marginHorizontal: 10,
+          position: 'relative',
+          zIndex: 0,
+          marginTop: 20,
+        }}
+      >
+        <ScrollView keyboardShouldPersistTaps={'handled'}>
+          <View style={{ marginTop: showButton ? 60 : 30, marginBottom: 20 }}>
+            <View
+              style={{
+                alignSelf: 'center',
+                width: '50%',
+                alignItems: 'center',
+              }}
+            >
+              <Icon
+                type="ionicon"
+                name="layers-outline"
+                size={50}
+                color={theme.text.secondary}
+              />
+              <Text
+                style={[
+                  fonts.regular,
+                  fontSize.p2,
+                  {
+                    color: theme?.enableEdit ? colors.white : theme.input.label,
+                    textAlign: 'center',
+                    marginTop: 10,
+                  },
+                ]}
+              >
+                Add multiple levels to the hierarchy to segment customer as per
+                your business needs
+              </Text>
+            </View>
+          </View>
           <View
             style={{
-              alignSelf: 'center',
-              width: '50%',
-              alignItems: 'center',
+              borderColor: theme.input.border,
+              borderWidth: 1,
+              marginHorizontal: 15,
+              borderRadius: 6,
             }}
           >
-            <Icon type="ionicon" name="layers-outline" size={50} color="#fff" />
-            <Text
-              style={[
-                fonts.regular,
-                fontSize.p2,
-                { color: colors.white, textAlign: 'center', marginTop: 10 },
-              ]}
-            >
-              Add multiple levels to the hierarchy to segment customer as per
-              your business needs
-            </Text>
-          </View>
-        </View>
-        <View
-          style={{
-            borderColor: '#6c46a8',
-            borderWidth: 1,
-            marginHorizontal: 15,
-            borderRadius: 6,
-          }}
-        >
-          {!_isEmpty(data) ? (
-            <HierarchySegmentationLevel
-              node={data}
-              onAddSubLevel={onAddSubLevel}
-              showTextInput={showTextInput}
-              text={text}
-              setText={setText}
-              onEnter={onAddGroup}
-              onEdit={onEdit}
-              editText={editText}
-              onSelectLevel={onSelectLevel}
-              entities={entities}
-              setEditText={setEditText}
-              onModifyText={onModifyText}
-            />
-          ) : (
-            <View style={styles.innerView}>
-              <HierarchyTextInput
+            {!_isEmpty(data) ? (
+              <HierarchySegmentationLevel
+                node={data}
+                onAddSubLevel={onAddSubLevel}
+                showTextInput={showTextInput}
                 text={text}
                 setText={setText}
                 onEnter={onAddGroup}
-                level={1}
+                onEdit={onEdit}
+                editText={editText}
+                onSelectLevel={onSelectLevel}
+                entities={entities}
+                setEditText={setEditText}
+                onModifyText={onModifyText}
               />
-            </View>
-          )}
-        </View>
-      </ScrollView>
-      {showButton && (
-        <View>
-          {entities.size ? (
-            <LinearGradient
-              colors={['#50c9ff', '#007ab2']}
-              start={{ y: 0.0, x: 0.0 }}
-              end={{ y: 0.0, x: 1.0 }}
-              style={styles.linearGradient}
-            >
-              <Button
-                uppercase={false}
-                style={[styles.loginButton]}
-                onPress={onSave}
+            ) : (
+              <View
+                style={[
+                  styles.innerView,
+                  {
+                    backgroundColor: theme.enableEdit
+                      ? '#1f1b2a'
+                      : theme.linearGradient.secondary,
+                  },
+                ]}
               >
-                <Text
-                  style={[
-                    fonts.semiBold,
-                    fontSize.p2,
-                    { color: colors.white, letterSpacing: 0, paddingRight: 10 },
-                  ]}
-                >
-                  Save and Continue
-                </Text>
-              </Button>
-            </LinearGradient>
-          ) : (
-            <View style={styles.linearGradient}>
-              <Button
-                uppercase={false}
-                disabled
-                style={[styles.loginButton, { backgroundColor: 'grey' }]}
+                <HierarchyTextInput
+                  text={text}
+                  setText={setText}
+                  onEnter={onAddGroup}
+                  level={1}
+                />
+              </View>
+            )}
+          </View>
+        </ScrollView>
+        {showButton && (
+          <View>
+            {entities.size ? (
+              <LinearGradient
+                colors={['#4481B4', '#22415A']}
+                start={{ y: 0.0, x: 0.0 }}
+                end={{ y: 0.0, x: 1.0 }}
+                style={styles.linearGradient}
               >
-                <Text
-                  style={[
-                    fonts.semiBold,
-                    fontSize.p2,
-                    { color: colors.white, letterSpacing: 0 },
-                  ]}
+                <Button
+                  uppercase={false}
+                  style={[styles.loginButton]}
+                  onPress={onSave}
                 >
-                  Create and Continue
-                </Text>
-              </Button>
-            </View>
-          )}
-        </View>
-      )}
+                  <Text
+                    style={[
+                      fonts.semiBold,
+                      fontSize.p2,
+                      {
+                        color: colors.white,
+                        letterSpacing: 0,
+                        paddingRight: 10,
+                      },
+                    ]}
+                  >
+                    Save and Continue
+                  </Text>
+                </Button>
+              </LinearGradient>
+            ) : (
+              <View style={styles.linearGradient}>
+                <Button
+                  uppercase={false}
+                  disabled
+                  style={[styles.loginButton, { backgroundColor: 'grey' }]}
+                >
+                  <Text
+                    style={[
+                      fonts.semiBold,
+                      fontSize.p2,
+                      { color: colors.white, letterSpacing: 0 },
+                    ]}
+                  >
+                    Create and Continue
+                  </Text>
+                </Button>
+              </View>
+            )}
+          </View>
+        )}
+      </LinearGradientCard>
     </View>
   );
 };
@@ -482,7 +520,7 @@ const styles = EStyleSheet.create({
   innerView: {
     // width: '330rem',
     // height: '150rem',
-    backgroundColor: '#1f1b2a',
+    // backgroundColor: '#1f1b2a',
     borderRadius: '6rem',
     // alignSelf: 'center',
     // paddingHorizontal: '15rem',

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import Header from '../header';
 import {
@@ -20,6 +20,7 @@ import {
   useUpdateHierarchyNameMutation,
 } from '@zonofi/seller-rtk-store';
 import { isWeb } from '@zonofi/seller-utilities';
+import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
 
 const HirerachyGroup = () => {
   const linkTo = useLinkTo();
@@ -44,6 +45,9 @@ const HirerachyGroup = () => {
     updateHierarchyCustomerGroupName,
     updateHierarchyCustomerGroupNameResponse,
   ] = useUpdateHierarchyCustomerGroupNameMutation();
+
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   const buildData = async () => {
     const response = await getHierarchy({
@@ -297,11 +301,22 @@ const HirerachyGroup = () => {
         editable={true}
         editHeading={editHierarchyName}
       />
-      <ScrollView>
+      <LinearGradientCard
+        cardStyle={{
+          width: '99%',
+          height: '92%',
+          borderRadius: 4,
+          marginHorizontal: 10,
+          position: 'relative',
+          zIndex: 0,
+          marginTop: 20,
+        }}
+      >
+        <ScrollView>
         {Object.keys(treeNodeData).length > 0 && (
           <View
             style={{
-              borderColor: '#6c46a8',
+              borderColor: theme.input.border,
               borderWidth: 1,
               margin: 15,
               borderRadius: 6,
@@ -318,6 +333,7 @@ const HirerachyGroup = () => {
           </View>
         )}
       </ScrollView>
+      </LinearGradientCard>
     </View>
   );
 };

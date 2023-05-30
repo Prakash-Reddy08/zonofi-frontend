@@ -72,6 +72,11 @@ export const PrincipalSelectionScreen = () => {
     setIsLoading(false);
   }, [workspaceId]);
 
+  const inviteSuccess = (id : string) => {
+    const newList = pendingInvites.filter((x) => x.id !== id)
+    setPendingInvites(newList)
+  }
+
   const navigateTo = (screen: string, params: any) => {
     navigation.reset({
       //@ts-ignore
@@ -168,6 +173,7 @@ export const PrincipalSelectionScreen = () => {
                   setPendingInvites(pendingInvites.filter((x) => x.id !== id));
                 }}
                 selectedId={x.id}
+                inviteSuccess={inviteSuccess}
               />
             );
           })}
