@@ -117,6 +117,10 @@ export interface AppTheme {
   dark: Theme;
   light: Theme;
 }
+export enum CurrentTheme {
+  light = 'light',
+  dark = 'dark',
+}
 
 export interface Theme {
   primary: string;
