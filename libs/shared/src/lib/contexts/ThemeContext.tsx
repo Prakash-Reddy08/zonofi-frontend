@@ -1,6 +1,6 @@
 import React, { createContext, ReactNode } from 'react';
 import { colors } from '../colors/colors';
-import { AppTheme, Environment, Theme } from '../types';
+import { AppTheme, CurrentTheme, Environment, Theme } from '../types';
 import { getConfigValue } from '../helpers';
 
 const appTheme: AppTheme = {
@@ -173,18 +173,6 @@ const appTheme: AppTheme = {
       accordionIcon: '#9295a5',
       containerBg: '#21222B',
     },
-    horizontalLine: {
-      primary: colors.charlestonGreen.secondary,
-    },
-    active: {
-      primary: colors.charlestonGreen.primaryColor,
-    },
-    input: {
-      border: colors.grey.primary,
-      placeHolder: colors.white.secondary,
-      label: colors.white.secondary,
-    },
-
     listItems: {
       listItemColor1: '#ff7069',
       listItemColor2: '#cc9308',
@@ -197,6 +185,18 @@ const appTheme: AppTheme = {
       listItemColor9: '#f1e70d',
       listItemColor10: '#a72ea4',
       listItemColor11: '#5b6997',
+    },
+
+    horizontalLine: {
+      primary: colors.charlestonGreen.secondary,
+    },
+    active: {
+      primary: colors.charlestonGreen.primaryColor,
+    },
+    input: {
+      border: colors.grey.primary,
+      placeHolder: colors.white.secondary,
+      label: colors.white.secondary,
     },
     fontConfig: {
       bold: {
@@ -390,6 +390,7 @@ const appTheme: AppTheme = {
       accordionIcon: '#4481B4',
       containerBg: '#ECF0F5',
     },
+    
     listItems: {
       listItemColor1: '#244091',
       listItemColor2: '#492999',

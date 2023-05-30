@@ -11,7 +11,7 @@ const CustomAvatar = (props) => {
   
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const { colors, fonts, fontSize } = themeOld
+  const { colors, fonts } = themeOld
   const { userName, style, source, title, titleStyle } = props;
   useEffect(() => {
     if (!_isEmpty(source)) {
@@ -94,13 +94,13 @@ const CustomAvatar = (props) => {
             style={[
               fonts.medium,
               //@ts-ignore
-              fontSize.h3,
               titleStyle,
               {
                 //@ts-ignore
                 color: title ? colors.white : bgColor,
                 alignItems: 'center',
                 justifyContent: 'center',
+                fontSize: 22,
               },
             ]}
           >
