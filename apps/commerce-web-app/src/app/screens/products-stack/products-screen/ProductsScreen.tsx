@@ -144,7 +144,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       let selectedStatus: any;
       let selectedCollections: any;
       const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
-      const findStatus = selectedFilters.find((x) => x[0] === 'Status');
+      const findStatus = selectedFilters.find((x) => x[0] === 'Active Status');
       const findCollections = selectedFilters.find((x) => x[0] === 'Category');
       selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
       selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
@@ -153,7 +153,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         : [];
 
       selectedFilters
-        .filter((x) => x[0] !== 'Divisions' && 'Status' && 'Category')
+        .filter((x) => x[0] !== 'Divisions' && 'Active Status' && 'Category')
         ?.map((x) => (temp = [...temp, ...x[1]]));
       const tempArr = temp?.map((x) => {
         if (x?.selected) {
@@ -331,7 +331,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
         style={{
           flex: 1,
-          // marginTop: 20,
+          marginTop: 20,
           // paddingBottom: '2%',
         }}
       >
@@ -426,7 +426,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
               position: 'relative',
               zIndex: 0,
               // marginTop: editIcon ? hp(2) : hp(1),
-              marginTop: editIcon ? 20 : 10,
+              marginTop: editIcon ? 5 : 5,
             }}
           >
             {/* <View
@@ -451,6 +451,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                 ListInputItemOptions.activeStatus,
                 ListInputItemOptions.divisions,
                 ListInputItemOptions.collections,
+                ListInputItemOptions.activeStatus,
               ]}
               onSelect={onSelectPage}
               data={productSearchResponse?.data?.products}

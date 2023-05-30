@@ -188,6 +188,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                       <img src={SVGS.Filters} alt="" />
                     )
                   }
+                  salesPage={sales}
                 />
               </View>
             )}

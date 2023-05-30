@@ -150,7 +150,7 @@ export const CfaScreen: React.FC = () => {
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1 }}
+      style={{ flex: 1 ,marginTop:20}}
     >
       <AppliedSmartFilterView />
 
@@ -186,7 +186,7 @@ export const CfaScreen: React.FC = () => {
           borderRadius: 10,
           marginHorizontal: 10,
           marginBottom: 10,
-          marginTop: 20,
+          marginTop: 5,
         }}
       >
         <View

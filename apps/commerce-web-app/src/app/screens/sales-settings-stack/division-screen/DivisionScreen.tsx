@@ -97,7 +97,9 @@ export const DivisionScreen: React.FC = () => {
         ?.map((x) => (temp = [...temp, ...x[1]]));
 
       filterResult = {
-        stateId: selectedStates.filter((x) => x.selected).map((x) => x.id),
+        stateId: selectedStates
+          .filter((x) => x.selected)
+          .map((x) => x.id ?? ['']),
       };
       getData(filterResult);
     } else {
@@ -118,7 +120,7 @@ export const DivisionScreen: React.FC = () => {
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1 }}
+      style={{ flex: 1,marginTop:20 }}
     >
       <AppliedSmartFilterView />
 
@@ -150,7 +152,7 @@ export const DivisionScreen: React.FC = () => {
           borderRadius: 10,
           marginHorizontal: 10,
           marginBottom: 10,
-          marginTop: 20,
+          marginTop: 5,
         }}
       >
         {/* <DivisionList onOpenDrawer={onOpenDrawer} data={data} /> */}

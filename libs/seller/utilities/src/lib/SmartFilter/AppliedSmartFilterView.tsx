@@ -24,7 +24,6 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
   const filterInputs = useAppSelector(getAppliedFilters);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  console.log("theme",theme)
 
   const handleItemsCancellation = (key: string, value: string) => {
     dispatch(
@@ -81,7 +80,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                 <Text
                   style={[
                     styles.regularText,
-                    { color: colors.white },
+                    { color: colors.gunmetal },
                   ]}
                 >
                   {key}
@@ -94,7 +93,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                     style={[
                       styles.circle,
                       {
-                        backgroundColor: colors.white,
+                        backgroundColor: colors.manatee,
                       },
                     ]}
                   >
@@ -105,7 +104,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                         handleItemsCancellation(key, value);
                       }}
                       size={15}
-                      color={hover === key ? colors.pictonBlue : colors.onyx}
+                      color={hover === key ? colors.pictonBlue : colors.white}
                     />
                   </TouchableOpacity>
                 </div>
@@ -126,7 +125,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                 <Text
                   style={[
                     styles.regularText,
-                    { color: theme.text.primary },
+                    { color:colors.gunmetal},
                   ]}
                 >
                   {value}
@@ -202,7 +201,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                         <Text
                           style={[
                             styles.regularText,
-                            { color: colors.white },
+                            { color: colors.gunmetal },
                           ]}
                         >
                           {key}
@@ -215,7 +214,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                             style={[
                               styles.circle,
                               {
-                                backgroundColor: colors.white,
+                                backgroundColor: colors.manatee,
                               },
                             ]}
                           >
@@ -226,7 +225,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                                 handleItemCancellation(key);
                               }}
                               size={15}
-                              color={hover === key ? colors.pictonBlue : colors.onyx}
+                              color={hover === key ? colors.pictonBlue : colors.white}
                             />
                           </TouchableOpacity>
                         </div>
@@ -338,8 +337,8 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
     return null;
   };
   return canDisplayView() ? (
-    <View style={[styles.container, { backgroundColor: theme?.secondary }]}>
-      <Text style={[styles.regularText, { color: colors.white }]}>
+    <View style={[styles.container, { backgroundColor: theme?.primary }]}>
+      <Text style={[styles.regularText, { color:colors.gunmetal, fontFamily: theme.fontConfig.bold.fontFamily, }]}>
         Applied Filters
       </Text>
       {filterInputs &&
@@ -352,7 +351,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
       >
         <Text
           style={{
-            color: theme.filter.input,
+            color: theme.filter.tick,
             fontSize: 12,
             fontFamily: theme.fontConfig.bold.fontFamily,
           }}
@@ -371,7 +370,7 @@ const styles = StyleSheet.create({
     paddingLeft: 25,
     flexDirection: 'row',
     alignItems: 'center',
-    marginHorizontal: 10,
+    marginLeft: 10,
     borderRadius: 4,
   },
   regularText: {

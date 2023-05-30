@@ -137,9 +137,7 @@ export const SchemesScreen: React.FC = () => {
       let selectedStatus: string[] = [];
       let schemeType = '';
       const findDiv = selectedFilters.find((x) => x[0] === 'divisions');
-      const findSchemeStatus = selectedFilters.find(
-        (x) => x[0] === 'Scheme Status'
-      );
+      const findSchemeStatus = selectedFilters.find((x) => x[0] === 'Status ');
 
       const findSchemeType = selectedFilters.find(
         (x) => x[0] === 'Scheme Type'
@@ -199,15 +197,15 @@ export const SchemesScreen: React.FC = () => {
             return scheme.promotionType === 'products_percentage_discount' ||
               scheme.promotionType === 'product_discount'
               ? {
-                  productVariantId: Number(
-                    JSON.parse(scheme.productVariantIds)[0]
-                  ),
-                  quantity: scheme.minimumQty ?? 1,
-                }
+                productVariantId: Number(
+                  JSON.parse(scheme.productVariantIds)[0]
+                ),
+                quantity: scheme.minimumQty ?? 1,
+              }
               : {
-                  productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]),
-                  quantity: scheme.qtyXFrom ?? 1,
-                };
+                productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]),
+                quantity: scheme.qtyXFrom ?? 1,
+              };
           }),
         },
       });
@@ -249,8 +247,10 @@ export const SchemesScreen: React.FC = () => {
       style={{
         flex: 1,
         // paddingBottom: '2vh',
+        marginTop:20
       }}
     >
+      {isFilterSelected && <AppliedSmartFilterView />}
       <>
         <LinearGradientCard
           cardStyle={{
@@ -261,7 +261,7 @@ export const SchemesScreen: React.FC = () => {
             // marginTop: appliedFilters ? 0 : 10,
             position: 'relative',
             zIndex: 0,
-            marginTop: editIcon ? 20 : 10,
+            marginTop: editIcon ? 5 : 5,
           }}
         >
           <CustomHeader
@@ -291,7 +291,6 @@ export const SchemesScreen: React.FC = () => {
             setIsOpen={setOpenCalender}
             pageDetails={pageDetails}
           />
-          {isFilterSelected && <AppliedSmartFilterView />}
           {response?.isFetching ? (
             <View style={{ height: '100vh' }}>
               <View
@@ -310,7 +309,7 @@ export const SchemesScreen: React.FC = () => {
             <View
               style={{
                 height:
-                  pricipalWorkspaceDetails[0]?.type === 'S' ? '90%' : '100%',
+                  pricipalWorkspaceDetails[0]?.type === 'S' ? '90%' : '95%',
                 zIndex: -1,
               }}
             >

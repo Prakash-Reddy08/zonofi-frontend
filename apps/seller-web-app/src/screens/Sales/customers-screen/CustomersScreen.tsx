@@ -4,8 +4,8 @@ import { EmptyCustomerView } from '@zonofi/seller-components';
 import { CustomersData } from '@zonofi/commerce-masters-stack';
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
-import { AppliedSmartFilterView} from '@zonofi/seller-utilities';
-import {CustomHeader} from '@zonofi/commerce-design-system';
+import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
+import { CustomHeader } from '@zonofi/commerce-design-system';
 import {
   CustomerData,
   getAppliedFilters,
@@ -19,7 +19,7 @@ import {
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
-interface CustomersScreenProps {}
+interface CustomersScreenProps { }
 
 const Customers: React.FC<CustomersScreenProps> = () => {
   const currentTheme = useContext(ThemeContext);
@@ -165,7 +165,6 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       setCustomerList(response.data?.customers ?? []);
     }
   };
-  
 
   React.useEffect(() => {
     setIsLoading(true);
@@ -179,8 +178,6 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     setIsLoading(false);
   }, [searchText]);
 
-
-
   const handleKeyEnter = () => {
     buildData();
   };
@@ -188,8 +185,9 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1 ,zIndex: 0}}
+      style={{ flex: 1, zIndex: 0 ,marginTop:20}}
     >
+      <AppliedSmartFilterView />
       <LinearGradientCard
         cardStyle={{
           width: '99%',
@@ -199,39 +197,39 @@ const Customers: React.FC<CustomersScreenProps> = () => {
           // marginTop: appliedFilters ? 0 : 10,
           position: 'relative',
           zIndex: 0,
-          marginTop: 20,
+          marginTop: 5,
         }}
       >
-         <CustomHeader
-            heading={'Customers'}
-            includeFilter={true}
-            includePagination={true}
-            includeSearch={true}
-            startRecord={startRecord}
-            endRecord={endRecord}
-            totalRecords={totalCount}
-            setPageNo={setPageNo}
-            pageNo={pageNo}
-            lastPage={Math.ceil(totalCount / pageSize)}
-            listInputItemOptions={[
-              ListInputItemOptions.divisions,
-              ListInputItemOptions.groups,
-              ListInputItemOptions.customerStatus,
-              ListInputItemOptions.onboardingStatus,
-            ]}
-            stringInputItemOptions={[
-              StringInputItemOptions.customerCode,
-              StringInputItemOptions.mobileNumber,
-            ]}
-            onSelect={onSelectPage}
-            searchText={searchText}
-            setSearchText={setSearchText}
-            handleKeyEnter={handleKeyEnter}
-            handleSearch={setSearch}
-            data={customerSearchListRes?.data?.customers ?? []}
-            pageDetails={pageSize}
-          />
-        <AppliedSmartFilterView />
+        <CustomHeader
+          heading={'Customers'}
+          includeFilter={true}
+          includePagination={true}
+          includeSearch={true}
+          startRecord={startRecord}
+          endRecord={endRecord}
+          totalRecords={totalCount}
+          setPageNo={setPageNo}
+          pageNo={pageNo}
+          lastPage={Math.ceil(totalCount / pageSize)}
+          listInputItemOptions={[
+            ListInputItemOptions.divisions,
+            ListInputItemOptions.groups,
+            ListInputItemOptions.customerStatus,
+            ListInputItemOptions.onboardingStatus,
+          ]}
+          stringInputItemOptions={[
+            StringInputItemOptions.customerCode,
+            StringInputItemOptions.mobileNumber,
+          ]}
+          onSelect={onSelectPage}
+          searchText={searchText}
+          setSearchText={setSearchText}
+          handleKeyEnter={handleKeyEnter}
+          handleSearch={setSearch}
+          data={customerSearchListRes?.data?.customers ?? []}
+          pageDetails={pageSize}
+          sales={editIcon}
+        />
         {isLoading ? (
           <View style={{ flex: 1, height: '100vh' }}>
             <ActivityIndicator

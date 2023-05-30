@@ -39,6 +39,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
+  Environment,
   getConfigValue,
   OrderCartIcon,
   ThemeContext,
@@ -65,12 +66,8 @@ const PrincipalHeader = ({ disable = false }) => {
   const workspaceData = useAppSelector(getWorkspace);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const activeOrder = useAppSelector(getActiveOrder);
-  console.log(activeOrder, 'activeOrder');
-  const cartCount = activeOrder?.orders?.reduce(
-    (sum, order) => sum + order.orderLine.length,
-    0
-  );
-  const orderCartModal = useAppSelector(getCartModalState);
+
+  const env = getConfigValue('ENV');
 
   React.useEffect(() => {
     dispatch(updateChannelNavigation(''));
@@ -127,53 +124,7 @@ const PrincipalHeader = ({ disable = false }) => {
     });
   }, []);
 
-  const renderSearch = () => {
-    return (
-      <View style={styles.searchBarView}>
-        <View style={styles.inputView}>
-          <TextInput
-            value={text}
-            onChangeText={setText}
-            placeholder="Search..."
-            placeholderTextColor="#9295a5"
-            style={[
-              {
-                color: 'white',
-                paddingVertical: 0,
-                width: '8vw',
-              },
-            ]}
-          />
-          <Icon
-            name="close"
-            type="antdesign"
-            size={20}
-            color={'#9295A5'}
-            onPress={() => {
-              setText('');
-              dispatch(updateSearchKey(''));
-            }}
-          />
-        </View>
-        <View style={styles.searchBarActionView}>
-          <TouchableOpacity onPress={() => dispatch(updateSearchKey(text))}>
-            <Text style={[styles.searchBarGo]}>GO</Text>
-          </TouchableOpacity>
-        </View>
-        <TouchableOpacity
-          onPress={() => {
-            setIsSearchActive(false);
-            setText('');
-            dispatch(updateSearchKey(''));
-          }}
-        >
-          <img src={SVGS.CloseIconSVG} alt="" height="20px" />
-        </TouchableOpacity>
-      </View>
-    );
-  };
-
-  return workspaceData?.id !== '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
+  return env === Environment.PHARMAQA ? (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       start={{ y: 0.0, x: 0.0 }}
@@ -338,7 +289,7 @@ const PrincipalHeader = ({ disable = false }) => {
                 <TouchableOpacity
                   style={{
                     marginLeft:
-                      route?.name !== 'principalLedger' ? '20%' : '10%',
+                      route?.name !== 'principalLedger' ? '25%' : '20%',
                   }}
                   onPress={() => {
                     navigateTo('ledger', '');
@@ -367,38 +318,9 @@ const PrincipalHeader = ({ disable = false }) => {
                     />
                   )}
                 </TouchableOpacity>
+
                 <TouchableOpacity
-                  style={{ marginLeft: '15%' }}
-                  onPress={() => {
-                    navigateTo('checkBook', {
-                      id: 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa',
-                    });
-                  }}
-                >
-                  <Text
-                    style={[
-                      fonts.regular,
-                      fontSize.p1,
-                      fonts.bold,
-                      route.name === 'checkBook'
-                        ? [styles.selectedTab, { color: theme.highlight.text }]
-                        : styles.tab,
-                      styles.paddingLeftTwenty,
-                    ]}
-                  >
-                    Cheque Book
-                  </Text>
-                  {route.name === 'checkBook' && (
-                    <View
-                      style={[
-                        styles.selectedTabHighlighter,
-                        styles.marginLeftTwenty,
-                      ]}
-                    />
-                  )}
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={{ marginLeft: '15%' }}
+                  style={{ marginLeft: '25%' }}
                   onPress={() => {
                     !NewAppPrincipalIds?.includes(selectedPrincipal?.sellerId)
                       ? navigateTo('orders')
@@ -426,35 +348,9 @@ const PrincipalHeader = ({ disable = false }) => {
                     />
                   )}
                 </TouchableOpacity>
+
                 <TouchableOpacity
-                  style={{ marginLeft: '15%' }}
-                  onPress={() => {
-                    navigateTo('claims');
-                  }}
-                >
-                  <Text
-                    style={[
-                      fonts.regular,
-                      fontSize.p1,
-                      fonts.bold,
-                      claimsApp
-                        ? [styles.selectedTab, { color: theme.highlight.text }]
-                        : styles.tab,
-                    ]}
-                  >
-                    Claims
-                  </Text>
-                  {claimsApp && (
-                    <View
-                      style={[
-                        styles.selectedTabHighlighter,
-                        styles.marginLeftTwenty,
-                      ]}
-                    />
-                  )}
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={{ marginLeft: '15%' }}
+                  style={{ marginLeft: '25%' }}
                   onPress={() => {
                     navigateTo('products');
                   }}
@@ -482,7 +378,7 @@ const PrincipalHeader = ({ disable = false }) => {
                   )}
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={{ marginLeft: '15%' }}
+                  style={{ marginLeft: '25%' }}
                   onPress={() => {
                     navigateTo('schemes');
                   }}
@@ -667,7 +563,7 @@ const styles = EStyleSheet.create({
     backgroundColor: '#2D2F39',
     justifyContent: 'space-between',
     alignItems: 'center',
-    height: '6vh',
+    height: '7vh',
     // borderRadius: 10,
     borderRadius: 4,
     marginHorizontal: 10,

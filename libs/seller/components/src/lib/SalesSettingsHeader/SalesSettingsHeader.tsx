@@ -37,17 +37,17 @@ const SalesSettingsHeader = () => {
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updatePaginationKey(20));
-    dispatch(clearAppliedFilter())
+    dispatch(clearAppliedFilter());
   };
 
   const goBack = () => {
-    const isStackEmpty = navigation.canGoBack()
-    if(!isStackEmpty){
-      navigation.replace('sales')
-    }else{
-      navigation.goBack()
+    const isStackEmpty = navigation.canGoBack();
+    if (!isStackEmpty) {
+      navigation.replace('sales');
+    } else {
+      navigation.goBack();
     }
-  }
+  };
 
   const tab = (title, selected, onPress, disabled = false) => {
     const marginLeft = title === 'CFA' ? '4%' : '26%';
@@ -105,7 +105,7 @@ const SalesSettingsHeader = () => {
               {tab('CFA', cfa, () => {
                 navigateTo('cfa');
               })}
-              {tab('Division', division, () => {
+              {tab('Divisions', division, () => {
                 navigateTo('division');
               })}
               {tab('Config Settings', configSettings, () => {
