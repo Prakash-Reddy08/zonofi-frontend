@@ -9,18 +9,24 @@ import Icon from 'react-native-easy-icon';
 const data = [
   {
     stepTitle: 'Search Products',
-    stepText:
-      'Explore our vast selection of high-quality products and find exactly what you need to purchase',
+    stepText: 'Search from our vast collection of products. ',
     stepDescription: 'Browse Products',
   },
   {
     stepTitle: 'Add products to cart',
+    stepText: 'Choose products from catalogue.',
+    stepDescription: 'Browse Products',
   },
   {
     stepTitle: 'Review cart',
+    stepText:
+      'Proceed to cart and review items added before proceeding further.',
+    stepDescription: 'Go to Cart',
   },
   {
     stepTitle: 'Checkout',
+    stepText: 'Confirm and proceed to checkout.',
+    stepDescription: `Checkout PO's`,
   },
 ];
 
@@ -55,13 +61,12 @@ const StepIndicatorComponent = () => {
   const navigation = useNavigation();
   const renderLabel = ({ position, stepStatus, label, currentPosition }) => {
     return (
-      <View style={styles.container}>
+      <View style={[styles.container, { marginTop: position === 0 ? 38 : 36 }]}>
         <Text
           style={[
             {
-              color: data[position]?.stepText ? theme.text.primary : '#808285',
+              color: position === 0 ? theme.text.primary : '#808285',
               fontFamily: theme.fontConfig.semiBold.fontFamily,
-              marginTop: data[position]?.stepText ? 50 : 0,
             },
             styles.textHeader,
           ]}
@@ -81,17 +86,19 @@ const StepIndicatorComponent = () => {
         {data[position]?.stepDescription && (
           <TouchableOpacity
             onPress={() =>
-              //@ts-ignore
-              navigation.navigate('principal', {
-                screen: 'products',
-              })
+              position === 0
+                ? //@ts-ignore
+                  navigation.navigate('principal', {
+                    screen: 'products',
+                  })
+                : ''
             }
           >
             <View style={{ display: 'flex', flexDirection: 'row' }}>
               <Text
                 style={{
-                  fontSize: 16,
-                  color: '#4481B4',
+                  fontSize: 12,
+                  color: position === 0 ? '#4481B4' : '#808285  ',
                   fontFamily: theme.fontConfig.bold.fontFamily,
                 }}
               >
@@ -140,7 +147,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'flex-start',
     width: 450,
-    height: 80,
+    height: 62,
     paddingLeft: 5,
   },
 });

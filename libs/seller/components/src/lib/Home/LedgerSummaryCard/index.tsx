@@ -313,6 +313,7 @@ const styles = EStyleSheet.create({
     borderRadius: 6,
     width: '100%',
     height: '100%',
+    padding: 10,
   },
   flex: {
     flexDirection: 'row',
