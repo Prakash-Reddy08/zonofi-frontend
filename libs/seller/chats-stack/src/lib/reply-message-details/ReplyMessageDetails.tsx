@@ -1,6 +1,7 @@
-import React from 'react';
+import React, {useContext} from 'react';
 import { getMessageById, Message, User } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
+import { ThemeContext } from '@zonofi/shared';
 import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 /* eslint-disable-next-line */
@@ -13,6 +14,8 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
   currentMessage,
   user,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   if (currentMessage.rFor || currentMessage.rFor) {
     const tempMsg = getMessageById(currentMessage.rFor || currentMessage.rFor);
     const contentType = tempMsg?.type ?? tempMsg?.type;
@@ -36,7 +39,7 @@ export const ReplyMessageDetails: React.FC<ReplyMessageDetailsProps> = ({
                   style={[
                     styles.repliedForText,
                     {
-                      color: 'white',
+                      color: theme.text.primary,
                       lineHeight: 14,
                     },
                   ]}
@@ -145,7 +148,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     // backgroundColor: 'red',
     borderRadius: 5,
-    borderWidth: 1,
+    borderWidth: 0,
     paddingTop: -20,
     position: 'absolute',
     paddingLeft: 54,

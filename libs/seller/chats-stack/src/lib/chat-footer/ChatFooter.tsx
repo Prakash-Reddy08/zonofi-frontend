@@ -1,3 +1,4 @@
+
 import React, { useContext } from 'react';
 import {
   View,
@@ -21,11 +22,11 @@ export const ChatFooter: React.FC<ChatFooterProps> = ({
   replyingFor,
   resetReplyingFor,
 }) => {
-  // const theme = useTheme();
+  const themeOld = useTheme();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   //@ts-ignore
-  const { colors, fonts, fontSize } = theme;
+  const { colors, fonts, fontSize } = themeOld;
   if (!_.isEmpty(replyingFor)) {
     return (
       <View style={styles.footerContainer}>
