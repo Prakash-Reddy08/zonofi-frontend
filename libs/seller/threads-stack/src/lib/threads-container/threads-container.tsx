@@ -185,10 +185,7 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
         )}
       </View>
       <LinearGradient
-        colors={[
-          // colors.darkGunmetal.color,
-          // colors.backgroundLinearGradient.secondColor,
-        ]}
+        colors={Object.values(theme.linearGradient)}
         start={{ y: 0.0, x: 0.0 }}
         end={{ y: 1.0, x: 0.0 }}
         style={[  styles.linearGradStyle]}

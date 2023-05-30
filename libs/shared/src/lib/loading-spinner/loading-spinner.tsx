@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { StyleProp, StyleSheet, ViewStyle } from 'react-native';
-
+import { ThemeContext } from '../contexts/ThemeContext';
 import { ActivityIndicator } from 'react-native-paper';
 import { colors } from '../colors/colors';
 
@@ -16,6 +16,8 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
   containerStyle,
   customStyle,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <ActivityIndicator
       color={colors.lightGrey.color}
