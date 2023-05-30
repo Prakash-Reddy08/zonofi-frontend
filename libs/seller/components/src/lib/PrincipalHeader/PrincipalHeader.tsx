@@ -1,5 +1,5 @@
 //@ts-nocheck
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useEffect } from 'react';
 import {
   Animated,
   TouchableOpacity,
@@ -66,7 +66,10 @@ const PrincipalHeader = ({ disable = false }) => {
   const workspaceData = useAppSelector(getWorkspace);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const activeOrder = useAppSelector(getActiveOrder);
-
+  const cartCount = activeOrder?.orders?.reduce(
+    (sum, order) => sum + order.orderLine.length,
+    0
+  );
   const env = getConfigValue('ENV');
 
   React.useEffect(() => {
@@ -408,13 +411,15 @@ const PrincipalHeader = ({ disable = false }) => {
             )}
           </View>
         </Animated.View>
-        {/* <View
+        <View
           style={{
             flexDirection: 'row',
             alignItems: 'center',
           }}
         >
-          <TouchableOpacity onPress={() => cartCount > 0 && dispatch(toggleCartModal())}>
+          <TouchableOpacity
+            onPress={() => cartCount > 0 && dispatch(toggleCartModal())}
+          >
             <View
               style={{
                 height: '80%',
@@ -425,7 +430,7 @@ const PrincipalHeader = ({ disable = false }) => {
               <OrderCartIcon cartCount={cartCount || 0} />
             </View>
           </TouchableOpacity>
-        </View> */}
+        </View>
       </View>
     </LinearGradient>
   ) : (
