@@ -124,7 +124,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
             </View>
             <ProductDetailsItem
               heading={'PTR'}
-              value={`₹${productDetails?.PTR?.toString()??'-'}`}
+              value={`₹${productDetails?.PTR?.toString() ?? '-'}`}
             />
           </View>
           <View style={styles.row}>
@@ -239,7 +239,8 @@ const styles = StyleSheet.create({
   container: {
     // marginHorizontal: 25,
     paddingHorizontal: 20,
-    height: '80vh',
+    // height: '80vh',
+    height: '77vh',
   },
   margin: { marginVertical: 25 },
   row: {
