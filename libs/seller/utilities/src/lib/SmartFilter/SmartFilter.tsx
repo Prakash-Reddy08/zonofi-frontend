@@ -169,8 +169,18 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 addListInputItems({
                   key: ListInputItemOptions.activeStatus,
                   inputItems: [
-                    { id: 'ACTIVE', value: 'Active', selected: false },
-                    { id: 'INACTIVE', value: 'Inactive', selected: false },
+                    {
+                      id: 'ACTIVE',
+                      value: 'Active',
+                      selected: false,
+                      eitherOr: true,
+                    },
+                    {
+                      id: 'INACTIVE',
+                      value: 'Inactive',
+                      selected: false,
+                      eitherOr: true,
+                    },
                   ],
                 })
               );
@@ -180,8 +190,18 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.cfaStatus,
                 inputItems: [
-                  { id: 'Unlocked', value: 'Unlocked', selected: false },
-                  { id: 'Locked', value: 'Locked', selected: false },
+                  {
+                    id: 'Unlocked',
+                    value: 'Unlocked',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'Locked',
+                    value: 'Locked',
+                    selected: false,
+                    eitherOr: true,
+                  },
                 ],
               })
             );
@@ -200,7 +220,11 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.customerStatus,
                 inputItems: [
-                  { id: 'Unlocked', value: 'Unlocked', selected: false },
+                  {
+                    id: 'Unlocked',
+                    value: 'Unlocked',
+                    selected: false,
+                  },
                   { id: 'Locked', value: 'Locked', selected: false },
                 ],
               })
@@ -334,30 +358,31 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           type: 'listinput',
           contents: (
             <>
-              {!optionOnlyKeyList.includes(key) && (
-                <SmartFilterSearchBar
-                  placeholder={`Search ${key} Name`}
-                  defaultValue={
-                    storeFilterInputs.searchInputItem.listInputItem[key]
-                      ? storeFilterInputs?.searchInputItem.searchTerm
-                      : ''
-                  }
-                  setSearchTerm={(value) => {
-                    dispatch(
-                      updateListSearchInputItem({
-                        searchTerm: value,
-                        value: storeFilterInputs?.listInputItem[key]?.filter(
-                          (x) =>
-                            x?.value
-                              ?.toLowerCase()
-                              ?.includes(value?.toLowerCase())
-                        ),
-                        key: key,
-                      })
-                    );
-                  }}
-                />
-              )}
+              {!optionOnlyKeyList.includes(key) &&
+                storeFilterInputs?.listInputItem[key]?.length > 5 && (
+                  <SmartFilterSearchBar
+                    placeholder={`Search ${key} Name`}
+                    defaultValue={
+                      storeFilterInputs.searchInputItem.listInputItem[key]
+                        ? storeFilterInputs?.searchInputItem.searchTerm
+                        : ''
+                    }
+                    setSearchTerm={(value) => {
+                      dispatch(
+                        updateListSearchInputItem({
+                          searchTerm: value,
+                          value: storeFilterInputs?.listInputItem[key]?.filter(
+                            (x) =>
+                              x?.value
+                                ?.toLowerCase()
+                                ?.includes(value?.toLowerCase())
+                          ),
+                          key: key,
+                        })
+                      );
+                    }}
+                  />
+                )}
               <FlatList
                 data={
                   storeFilterInputs.searchInputItem.searchTerm !== ''

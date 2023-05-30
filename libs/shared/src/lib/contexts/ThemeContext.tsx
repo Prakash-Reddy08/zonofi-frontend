@@ -146,7 +146,6 @@ const appTheme: AppTheme = {
     menu: {
       background: colors.quartz.color,
     },
-
     communication: {
       background: colors.eerieBlack.color,
       foreground: colors.gunMetal.color,
@@ -295,7 +294,7 @@ const appTheme: AppTheme = {
       accent: colors.apple.secondary,
     },
     drawer: {
-      background: colors.ghostWhite.color,
+      background: colors.white.color,
       header: colors.antiFlashWhite.color,
       border: colors.gainsBoro.primary,
       foreground: colors.white.color,
@@ -423,8 +422,9 @@ export const ThemeContextProvider = (props: ProviderProps): JSX.Element => {
   const { children } = props;
   const env = getConfigValue('ENV');
 
-
-  const [currentTheme, setCurrentTheme] = React.useState<Theme>(env === Environment.PHARMAQA ? appTheme.light : appTheme.dark);
+  const [currentTheme, setCurrentTheme] = React.useState<Theme>(
+    env === Environment.PHARMAQA ? appTheme.light : appTheme.dark
+  );
 
   // Retrieve the data from localStorage on initial load
   React.useEffect(() => {
