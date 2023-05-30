@@ -177,7 +177,8 @@ const styles = StyleSheet.create({
   },
   button: {
     paddingHorizontal: '2%',
-    paddingVertical: '1%',
+    paddingTop: '1%',
+    paddingBottom: '2%',
   },
 });
 export default ProductOtherDetails;

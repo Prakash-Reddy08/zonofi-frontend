@@ -61,7 +61,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [isOpen, setIsOpen] = React.useState(false);
   const [editableView, setEditableView] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
-  const [checkId, setCheckId] = useState(0);
+  // const [checkId, setCheckId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const editIcon = selectedPrincipal?.type === 'S';
   const [molecule, setMolecule] = useState([]);
@@ -302,9 +302,9 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
     }
   }, [submitResponse]);
 
-  useEffect(() => {
-    checkId !== 0 && setSelectedIds([...selectedIds, checkId]);
-  }, [checkId]);
+  // useEffect(() => {
+  //   checkId !== 0 && setSelectedIds([...selectedIds, checkId]);
+  // }, [checkId]);
 
   useEffect(() => {
     if (createProduct) {
@@ -531,7 +531,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                       setSelectedId={setSelectedId}
                       selectedIds={selectedIds}
                       setSelectedIds={setSelectedIds}
-                      setCheckId={setCheckId}
+                      // setCheckId={setCheckId}
                       setSortBy={setSortBy}
                       sortDirection={sortDirection}
                       setSortDirection={setSortDirection}
