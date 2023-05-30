@@ -12,7 +12,7 @@ import {
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, Text } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -38,6 +38,7 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
   const [post, response] = useAddErpDetailsMutation();
   const [upload] = useUploadWorkspaceDocumentsMutation();
   const [valid, setValid] = useState(false);
+  const [error, setError] = useState(false);
   const [fileUploaded, setFileUploaded] = useState({
     [DocumentSubType.SAMPLE_ORDER]: false,
     [DocumentSubType.SAMPLE_PRODUCT_MAPPING]: false,
@@ -74,6 +75,14 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
     }
   }, [data]);
 
+  useEffect(() => {
+    if (Object.values(fileUploaded).some((x) => x) && !valid) {
+      setError(true);
+    } else {
+      setError(false);
+    }
+  }, [valid, fileUploaded]);
+
   const onUpload = async (
     type: DocumentSubType,
     entityId: string,
@@ -103,6 +112,10 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
               }
             }}
           />
+          {error && _.isEmpty(data.erpName) && (
+            <Text style={styles.error}>{'ERP Name cannot be empty'}</Text>
+          )}
+
           <UploadOption
             label={Strings.SAMPLE_ORDER_FILE}
             getPresignedUrl={(mimeType: string) =>
@@ -146,6 +159,9 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
               }
             }}
           />
+          {error && _.isEmpty(data.erpVersion) && (
+            <Text style={styles.error}>{'ERP Version cannot be empty'}</Text>
+          )}
           <UploadOption
             label={Strings.SAMPLE_RETURN_ORDER_FILE}
             getPresignedUrl={(mimeType: string) =>
@@ -181,14 +197,8 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
         </View>
       </View>
       <Button
-        variant={
-          valid
-            ? 'gradient'
-            : Object.values(fileUploaded).some((x) => x)
-            ? 'gradient'
-            : 'plain'
-        }
-        disabled={!valid && !Object.values(fileUploaded).some((x) => x)}
+        variant={valid ? 'gradient' : 'plain'}
+        disabled={!valid}
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
         plainColor={colors.chineseWhite.primary}
         text="Save & Continue"
@@ -220,6 +230,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     textAlign: 'center',
     color: colors.white.color,
+  },
+  error: {
+    fontSize: 12,
+    color: colors.venetianRed.color,
+    ...fontConfig.default.segoeRegular,
   },
 });
 

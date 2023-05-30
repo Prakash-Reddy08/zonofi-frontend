@@ -201,7 +201,10 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                     name="close"
                     color={colors.gray.primary}
                     size={16}
-                    onPress={() => setFileuploaded(false)}
+                    onPress={() => {
+                      setFileuploaded(false);
+                      setSuccess(undefined);
+                    }}
                   />
                 }
                 arrow={true}
