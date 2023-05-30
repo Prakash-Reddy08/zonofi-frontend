@@ -1,6 +1,6 @@
 import React, { createContext, ReactNode } from 'react';
 import { colors } from '../colors/colors';
-import { AppTheme, Environment, Theme } from '../types';
+import { AppTheme, CurrentTheme, Environment, Theme } from '../types';
 import { getConfigValue } from '../helpers';
 
 const appTheme: AppTheme = {
@@ -486,8 +486,11 @@ export const ThemeContextProvider = (props: ProviderProps): JSX.Element => {
   React.useEffect(() => {
     const currentThemeString = localStorage.getItem('currentTheme');
     if (currentThemeString !== null) {
-      const currentTheme = JSON.parse(currentThemeString) as Theme;
-      if (currentTheme) setCurrentTheme(currentTheme);
+      setCurrentTheme(
+        currentThemeString === CurrentTheme.dark
+          ? appTheme.dark
+          : appTheme.light
+      );
     }
   }, []);
 
@@ -495,7 +498,10 @@ export const ThemeContextProvider = (props: ProviderProps): JSX.Element => {
     const newTheme =
       currentTheme === appTheme.dark ? appTheme.light : appTheme.dark;
     setCurrentTheme(newTheme);
-    localStorage.setItem('currentTheme', JSON.stringify(newTheme));
+    localStorage.setItem(
+      'currentTheme',
+      currentTheme === appTheme.dark ? CurrentTheme.light : CurrentTheme.dark
+    );
   };
 
   return (

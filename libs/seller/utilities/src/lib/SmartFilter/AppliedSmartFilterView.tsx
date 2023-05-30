@@ -80,7 +80,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                 <Text
                   style={[
                     styles.regularText,
-                    { color: colors.gunmetal },
+                    { color: colors.white },
                   ]}
                 >
                   {key}
@@ -138,7 +138,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                     style={[
                       styles.circle,
                       {
-                        backgroundColor: colors.manatee,
+                        backgroundColor: colors.white,
                       },
                     ]}
                   >
@@ -151,7 +151,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                       size={15}
                       color={
                         hover === value
-                          ? colors.white
+                          ? colors.onyx
                           : colors.mayaBlue
                       }
                     />
@@ -201,7 +201,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                         <Text
                           style={[
                             styles.regularText,
-                            { color: colors.gunmetal },
+                            { color: colors.white },
                           ]}
                         >
                           {key}
@@ -214,7 +214,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                             style={[
                               styles.circle,
                               {
-                                backgroundColor: colors.manatee,
+                                backgroundColor: colors.white,
                               },
                             ]}
                           >
@@ -225,7 +225,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                                 handleItemCancellation(key);
                               }}
                               size={15}
-                              color={hover === key ? colors.pictonBlue : colors.white}
+                              color={hover === key ? colors.pictonBlue : colors.onyx}
                             />
                           </TouchableOpacity>
                         </div>
@@ -337,8 +337,8 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
     return null;
   };
   return canDisplayView() ? (
-    <View style={[styles.container, { backgroundColor: theme?.primary }]}>
-      <Text style={[styles.regularText, { color:colors.gunmetal, fontFamily: theme.fontConfig.bold.fontFamily, }]}>
+    <View style={[styles.container, { backgroundColor: theme?.secondary }]}>
+      <Text style={[styles.regularText, { color:theme.filter.input, fontFamily: theme.fontConfig.bold.fontFamily, }]}>
         Applied Filters
       </Text>
       {filterInputs &&

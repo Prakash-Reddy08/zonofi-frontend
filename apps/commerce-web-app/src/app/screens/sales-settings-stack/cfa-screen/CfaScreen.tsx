@@ -7,9 +7,9 @@ import {
 import React, { useState, useEffect, useContext } from 'react';
 import _ from 'lodash';
 import // CfaList,
-// CfaDetailsDrawer,
-// UpdateProps,
-'@zonofi/commerce-sales-settings-stack';
+  // CfaDetailsDrawer,
+  // UpdateProps,
+  '@zonofi/commerce-sales-settings-stack';
 import {
   CustomHeader,
   EmptyView,
@@ -49,6 +49,7 @@ export const CfaScreen: React.FC = () => {
   const pagination = useAppSelector(getPaginationKey);
   const [pageDetails, setPageSize] = useState(pagination);
   const [searchTerm, setSearchTerm] = useState('');
+  const [filtersApplied,setFiltersApplied] = useState(false)
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const onSelectPage = (pageSize: number) => {
@@ -77,6 +78,7 @@ export const CfaScreen: React.FC = () => {
     const selectedFilters =
       appliedFilters?.listInputItem &&
       Object.entries(appliedFilters?.listInputItem);
+      setFiltersApplied(Object.keys(appliedFilters)?.length > 0)
     if (selectedFilters) {
       let temp: any[] = [];
       let selectedStatus: any;
@@ -146,13 +148,11 @@ export const CfaScreen: React.FC = () => {
     setOpen(false);
     setSelectedId('');
   };
-
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1 ,marginTop:20}}
+      style={{ flex: 1, marginTop: 20 }}
     >
-      <AppliedSmartFilterView />
 
       {/* <View style={{ zIndex: 99999, marginTop: hp(1) }}>
         <CustomHeader
@@ -232,6 +232,7 @@ export const CfaScreen: React.FC = () => {
             onOpenDrawer({id: '', cfaCode: ''});
           }}
         /> */}
+        <AppliedSmartFilterView />
         {response?.isLoading ? (
           <View style={{ height: '100vh' }}>
             <View
@@ -247,7 +248,7 @@ export const CfaScreen: React.FC = () => {
             <LoadingSpinner size={'large'} />
           </View>
         ) : (
-          <View style={{ height: '95%' }}>
+          <View style={{ height: filtersApplied ? '85%' : '95%' }}>
             {response?.data?.totalRecords > 0 ? (
               <CfaList
                 onOpenDrawer={onOpenDrawer}

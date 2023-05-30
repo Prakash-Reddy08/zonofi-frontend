@@ -185,9 +185,8 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1, zIndex: 0 ,marginTop:20}}
+      style={{ flex: 1, zIndex: 0, marginTop: 20 }}
     >
-      <AppliedSmartFilterView />
       <LinearGradientCard
         cardStyle={{
           width: '99%',
@@ -230,6 +229,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
           pageDetails={pageSize}
           sales={editIcon}
         />
+        <AppliedSmartFilterView />
         {isLoading ? (
           <View style={{ flex: 1, height: '100vh' }}>
             <ActivityIndicator
@@ -248,8 +248,8 @@ const Customers: React.FC<CustomersScreenProps> = () => {
             style={{
               display: 'flex',
               width: '100%',
-              maxHeight: '94%',
-              minHeight: '95%',
+              maxHeight: Object.keys(appliedFilters)?.length ? '85%' :'95%',
+              // minHeight: '95%',
               zIndex: -1,
             }}
           >

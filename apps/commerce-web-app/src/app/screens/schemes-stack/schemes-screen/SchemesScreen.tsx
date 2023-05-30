@@ -247,10 +247,9 @@ export const SchemesScreen: React.FC = () => {
       style={{
         flex: 1,
         // paddingBottom: '2vh',
-        marginTop:20
+        marginTop: 20
       }}
     >
-      {isFilterSelected && <AppliedSmartFilterView />}
       <>
         <LinearGradientCard
           cardStyle={{
@@ -291,6 +290,7 @@ export const SchemesScreen: React.FC = () => {
             setIsOpen={setOpenCalender}
             pageDetails={pageDetails}
           />
+          {isFilterSelected && <AppliedSmartFilterView />}
           {response?.isFetching ? (
             <View style={{ height: '100vh' }}>
               <View
@@ -309,7 +309,7 @@ export const SchemesScreen: React.FC = () => {
             <View
               style={{
                 height:
-                  pricipalWorkspaceDetails[0]?.type === 'S' ? '90%' : '95%',
+                  pricipalWorkspaceDetails[0]?.type === 'S' ? '90%' : isFilterSelected ? '85%' : '95%',
                 zIndex: -1,
               }}
             >
