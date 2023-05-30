@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 import { CustomHeader } from '@zonofi/commerce-design-system';
+import { useRoute } from '@react-navigation/native';
 import {
   CustomerData,
   getAppliedFilters,
@@ -25,6 +26,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [pageNo, setPageNo] = useState(1);
+  const route = useRoute();
   const [isLoading, setIsLoading] = useState(false);
   const [totalCount, setTotalCount] = useState(0);
   const [startRecord, setStartRecord] = useState(0);
@@ -48,37 +50,24 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   React.useEffect(() => {
     if (!search) {
       setSearchText('');
-      buildData(true);
+      buildData();
     }
   }, [search]);
 
-  React.useEffect(() => {
-    buildData(false);
-  }, [pageNo, pageSize]);
 
   React.useEffect(() => {
-    buildData(true);
-  }, [appliedFilters]);
-
-  React.useEffect(() => {
-    buildData(false)
-  },[])  
+    buildData();
+  }, [pageNo, pageSize, appliedFilters]);
 
 
-  const buildData = async (isFilter: boolean) => {
+  const buildData = async () => {
     setIsLoading(true);
     let payloadObj: any = {
       workspaceId: workspaceId,
       ncludeCustomerGroupAssignments: 1,
       includeWorkspaceMembers: 1,
     };
-    if (!isFilter) {
-      payloadObj = {
-        ...payloadObj,
-        pageNo: pageNo,
-        pageSize: pageSize,
-      };
-    }
+
     const selectedCustomers: InputItem[] =
       appliedFilters?.listInputItem &&
       appliedFilters?.listInputItem[ListInputItemOptions.customers]?.filter(
@@ -113,17 +102,30 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       appliedFilters?.listInputItem[
         ListInputItemOptions.onboardingStatus
       ]?.filter((x) => x.selected);
-
-    let status;
+    let onboardingStatus;
     onBoardingStatus?.forEach((x) => {
-      if (x.value === 'NotInvited') {
-        status = 'N';
+      if (x.value === 'Not Invited') {
+        onboardingStatus = 'N';
       } else if (x.value === 'Invited') {
-        status = 'P';
+        onboardingStatus = 'P';
       } else if (x.value === 'Accepted') {
-        status = 'A';
+        onboardingStatus = 'A';
       }
     });
+
+    if (
+      !(selectedCustomers?.length > 0 ||
+      selectedRoutes?.length > 0 ||
+      selectedDivisions?.length > 0 ||
+      statusCode?.length > 0 ||
+      onBoardingStatus?.length > 0)
+    ) {
+      payloadObj = {
+        ...payloadObj,
+        pageNo: pageNo,
+        pageSize: pageSize,
+      };
+    }
 
     if (statusArray?.length > 0) {
       const regexPattern = new RegExp('true');
@@ -166,8 +168,8 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     if (statusArray?.length > 0) {
       payloadObj = { ...payloadObj, isActive };
     }
-    if (status) {
-      payloadObj = { ...payloadObj, status };
+    if (onboardingStatus) {
+      payloadObj = { ...payloadObj, onboardingStatus };
     }
     const response = await getCustomerList(payloadObj);
 
@@ -193,7 +195,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   }, [searchText]);
 
   const handleKeyEnter = () => {
-    buildData(true);
+    buildData();
   };
 
   return (

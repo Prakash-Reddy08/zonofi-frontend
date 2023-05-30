@@ -124,7 +124,7 @@ export const schemeStatus = (
                   ? '#4481B4'
                   : moment(endAt).isBefore(moment())
                   ? '#F2c9c7'
-                  : '#4f9e52',
+                  : '#00C17F',
               }}
             >
               {moment(startAt).isAfter(moment())
@@ -377,6 +377,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 16,
                 color: theme.text.primary,
+                marginLeft: 2,
               }}
             >
               {data.promotionType === SchemeTypes.BUYXGETY
@@ -403,10 +404,11 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 16,
                 color: theme.text.primary,
+                marginLeft: 11
               }}
             >
               {data.title.length > 20 ? (
-                <Tooltip title={data.title} placement="bottom" arrow={true}>
+                <Tooltip title={[data.title]} placement="bottom" arrow={true}>
                   <div>{titleTruncate(data?.title, 14)}</div>
                 </Tooltip>
               ) : (
@@ -428,8 +430,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'row',
-              alignItems: 'left',
               width: '10vw',
+              marginLeft: -10,
             }}
           >
             <p
@@ -482,7 +484,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       },
       accessor: (data: Scheme) => {
         return (
-          <div style={{ width: '4vw' }}>
+          <div style={{ width: '4vw',marginLeft: 20 }}>
             <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
@@ -507,7 +509,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           <div
             style={{
               width: '4vw',
-              // marginLeft: -16
+              marginLeft: 32.5
             }}
           >
             <p
