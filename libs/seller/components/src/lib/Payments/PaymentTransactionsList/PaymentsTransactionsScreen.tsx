@@ -534,10 +534,21 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
           ]}
         >
           <BlurView />
-          <View style={styles.customerModalUploadHistory}>
+          <View
+            style={[
+              styles.customerModalUploadHistory,
+              {
+                backgroundColor: theme.linearGradient.primary,
+              },
+            ]}
+          >
             <View style={styles.customerModalTitle}>
               <View style={styles.recordPaymentHeader}>
-                <Text style={styles.modalTitleText}>Record Payment</Text>
+                <Text
+                  style={[styles.modalTitleText, { color: theme.text.primary }]}
+                >
+                  Record Payment
+                </Text>
               </View>
               <View style={styles.closeIconView}>
                 <img
@@ -553,8 +564,13 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
               <TextInput
                 ref={inputRef}
                 mode="outlined"
-                label="Customer Name"
-                style={styles.searchInput}
+                label={<Text style={{ color: '#9295a5' }}>Customer Name</Text>}
+                style={[
+                  styles.searchInput,
+                  {
+                    backgroundColor: theme.linearGradient.primary,
+                  },
+                ]}
                 onChangeText={(text) => {
                   setSearchCustomerText(text);
                 }}
@@ -562,6 +578,12 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
                 placeholderTextColor="#9295a5"
                 onFocus={() => {
                   setShowCustomerList(true);
+                }}
+                outlineColor={'#9295a5'}
+                theme={{
+                  colors: {
+                    text: theme.text.primary,
+                  },
                 }}
               />
               <img
@@ -577,14 +599,22 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
             {showCustomerList && (
               <View style={styles.customerListContainer}>
                 <ScrollView
-                  style={styles.customerList}
+                  style={[
+                    styles.customerList,
+                    {
+                      backgroundColor: theme.linearGradient.primary,
+                    },
+                  ]}
                   showsVerticalScrollIndicator={true}
                   persistentScrollbar={true}
                 >
                   {customers.map((customer) => {
                     return (
                       <Text
-                        style={styles.customerListItem}
+                        style={[
+                          styles.customerListItem,
+                          { color: theme.text.primary },
+                        ]}
                         onPress={() => {
                           setSelectedCustomer(customer);
                           setSearchCustomerText(customer.companyName);
@@ -844,7 +874,6 @@ const styles = EStyleSheet.create({
     width: '560rem',
     height: '280rem',
     borderRadius: 22,
-    backgroundColor: '#21222b',
   },
   customerModalTitle: {
     flexDirection: 'row',
@@ -866,7 +895,6 @@ const styles = EStyleSheet.create({
   searchInput: {
     height: '56rem',
     width: '370rem',
-    backgroundColor: '#21222B',
   },
   customerListContainer: {
     position: 'relative',
@@ -877,7 +905,6 @@ const styles = EStyleSheet.create({
     position: 'absolute',
     width: '66%',
     marginLeft: '3%',
-    backgroundColor: '#21222b',
     maxHeight: '300rem',
     borderRadius: 6,
     borderColor: '#34353E',
@@ -927,7 +954,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     marginHorizontal: 15,
     marginVertical: 10,
-    height: '8%',
+    // height: '8%',
     width: '100%',
   },
   paginationView: {

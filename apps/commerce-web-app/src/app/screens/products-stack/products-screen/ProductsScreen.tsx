@@ -61,7 +61,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [isOpen, setIsOpen] = React.useState(false);
   const [editableView, setEditableView] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
-  const [checkId, setCheckId] = useState(0);
+  // const [checkId, setCheckId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const editIcon = selectedPrincipal?.type === 'S';
   const [molecule, setMolecule] = useState([]);
@@ -144,7 +144,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       let selectedStatus: any;
       let selectedCollections: any;
       const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
-      const findStatus = selectedFilters.find((x) => x[0] === 'Active Status');
+      const findStatus = selectedFilters.find((x) => x[0] === 'Active_Status');
       const findCollections = selectedFilters.find((x) => x[0] === 'Category');
       selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
       selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
@@ -153,7 +153,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         : [];
 
       selectedFilters
-        .filter((x) => x[0] !== 'Divisions' && 'Active Status' && 'Category')
+        .filter((x) => x[0] !== 'Divisions' && 'Active_Status' && 'Category')
         ?.map((x) => (temp = [...temp, ...x[1]]));
       const tempArr = temp?.map((x) => {
         if (x?.selected) {
@@ -302,9 +302,9 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
     }
   }, [submitResponse]);
 
-  useEffect(() => {
-    checkId !== 0 && setSelectedIds([...selectedIds, checkId]);
-  }, [checkId]);
+  // useEffect(() => {
+  //   checkId !== 0 && setSelectedIds([...selectedIds, checkId]);
+  // }, [checkId]);
 
   useEffect(() => {
     if (createProduct) {
@@ -534,7 +534,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                       setSelectedId={setSelectedId}
                       selectedIds={selectedIds}
                       setSelectedIds={setSelectedIds}
-                      setCheckId={setCheckId}
+                      // setCheckId={setCheckId}
                       setSortBy={setSortBy}
                       sortDirection={sortDirection}
                       setSortDirection={setSortDirection}

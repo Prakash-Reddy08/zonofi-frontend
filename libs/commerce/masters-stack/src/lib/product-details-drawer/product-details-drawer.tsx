@@ -51,7 +51,7 @@ export const emptyState = {
   division: [],
   cfa: [],
   collections: [],
-  MRP: 0,
+  MRP: '',
   packingInfo: '',
 };
 
@@ -163,7 +163,6 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         shortTitle: data?.shortName ?? '-',
         description: data?.shortDescription ?? '-',
         sku: data?.sku ?? '-',
-        upc: data?.ean ?? '-',
         hsn: data?.hsnCode ?? '-',
         price: (data?.price / 100).toFixed(2) ?? '-',
         // msrp: 0,
@@ -184,8 +183,9 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         division: data?.division ?? [],
         collections: data?.collections ?? [],
         cfa: data?.cfa ?? [],
-        MRP: data?.MRP ?? 0,
+        MRP: (data?.MRP / 100).toFixed(2) ?? '-',
         packingInfo: data?.packingInfo ?? '-',
+        upc: data?.upcCode ?? '-',
       });
       setProductData({
         title: data?.name ?? '-',

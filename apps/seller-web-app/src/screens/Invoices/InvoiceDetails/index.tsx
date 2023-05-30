@@ -22,8 +22,8 @@ export const InvoiceDetailsLayout = () => {
 const styles = EStyleSheet.create({
   linearGradient: {
     flex: 1,
-    borderRadius: 10,
-    marginTop: 20,
-    marginHorizontal: 10,
+    // borderRadius: 10,
+    // marginTop: 20,
+    // marginHorizontal: 10,
   },
 });

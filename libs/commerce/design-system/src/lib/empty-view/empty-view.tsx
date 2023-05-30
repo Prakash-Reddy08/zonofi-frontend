@@ -13,12 +13,14 @@ export interface EmptyViewProps {
   image: string;
   header: string;
   subHeader: string;
+  clearSearch?:boolean;
 }
 
 export const EmptyView: React.FC<EmptyViewProps> = ({
   image,
   header,
   subHeader,
+  clearSearch = false
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -59,6 +61,14 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
           >
             {subHeader}
           </Text>
+          {clearSearch && <Text
+          style={{
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            color: theme.filter.text,
+            fontSize: 12,
+          }}>
+            clear search
+            </Text>}
         </View>
       </View>
     </View>

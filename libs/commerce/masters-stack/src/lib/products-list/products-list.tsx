@@ -37,7 +37,7 @@ export interface ProductsListProps {
   setSelectedId: (id: number) => void;
   selectedIds: number[];
   setSelectedIds: (ids: number[]) => void;
-  setCheckId: (id: number) => void;
+  // setCheckId: (id: number) => void;
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
@@ -58,7 +58,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   setSelectedId,
   selectedIds,
   setSelectedIds,
-  setCheckId,
+  // setCheckId,
   setSortBy,
   sortDirection,
   setSortDirection,
@@ -422,7 +422,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 onClick={() => {
                   selectedIds?.includes(data?.id)
                     ? setSelectedIds(selectedIds.filter((x) => x !== data?.id))
-                    : setCheckId(data?.id);
+                    : setSelectedIds([...selectedIds, data?.id]);
                 }}
               />
             )}

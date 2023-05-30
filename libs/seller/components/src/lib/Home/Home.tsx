@@ -69,7 +69,6 @@ const Home = () => {
   >([]);
   const env = getConfigValue('ENV');
 
-
   function isPrincipalInvite(
     value: TeamInvite | PrincipalInvite
   ): value is PrincipalInvite {
@@ -162,10 +161,10 @@ const Home = () => {
   const date = userPreferencesData?.selectedDateFilters
     ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
     : {
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: 'Today',
-    };
+        endDate: moment().format('DD/MM/YYYY'),
+        startDate: moment().format('DD/MM/YYYY'),
+        type: 'Today',
+      };
 
   const updateHomeFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
@@ -234,7 +233,14 @@ const Home = () => {
             }}
             showsVerticalScrollIndicator={false}
           >
-            <View style={[styles.flexColumn, { width: '58.5vw' }]}>
+            <View
+              style={[
+                styles.flexColumn,
+                {
+                  width: '58.5vw',
+                },
+              ]}
+            >
               <View style={{ width: '100%' }}>
                 {!_.isEmpty(pendingInvites) &&
                   pendingInvites?.map((x) => {
@@ -263,9 +269,8 @@ const Home = () => {
                 />
               </View>
 
-            </View>
-            {
-              !_.isEmpty(linkedWorkSpaces) && !response?.data?.erpOrderNumber ? (
+              {!_.isEmpty(linkedWorkSpaces) &&
+              !response?.data?.erpOrderNumber ? (
                 <View>
                   <DistributorDashboard />
                 </View>
@@ -281,74 +286,72 @@ const Home = () => {
                     workspaceId={workspace?.id}
                   />
                 </View>
-              )
-            }
-            {env !== Environment.PHARMAQA && (
-              workspace?.isInZonoMoney ? (
-                <>
-                  <View style={styles.DateSelector}>
-                    <View style={styles.zonoView}>
-                      <Text
-                        style={[
-                          styles.zonoMoneyText,
-                          {
-                            color: theme.text.primary,
-                            fontFamily:
-                              theme.fontConfig.semiBold.fontFamily,
-                          },
-                        ]}
-                      >
-                        Dashboard
-                      </Text>
+              )}
+              {env !== Environment.PHARMAQA &&
+                (workspace?.isInZonoMoney ? (
+                  <>
+                    <View style={styles.DateSelector}>
+                      <View style={styles.zonoView}>
+                        <Text
+                          style={[
+                            styles.zonoMoneyText,
+                            {
+                              color: theme.text.primary,
+                              fontFamily: theme.fontConfig.semiBold.fontFamily,
+                            },
+                          ]}
+                        >
+                          Dashboard
+                        </Text>
+                      </View>
+                      <Header
+                        getDateSelectedId={(dateSelectedId) => {
+                          getSelectedDate(
+                            dateSelectedId,
+                            setOpenDatePickerModal,
+                            updateHomeFilterInfo,
+                            openDatePickerModal,
+                            getFiscalDates
+                          );
+                        }}
+                        selectedId={date?.type}
+                        selectedDay={getDateRangeString()}
+                      />
                     </View>
-                    <Header
-                      getDateSelectedId={(dateSelectedId) => {
-                        getSelectedDate(
-                          dateSelectedId,
-                          setOpenDatePickerModal,
-                          updateHomeFilterInfo,
-                          openDatePickerModal,
-                          getFiscalDates
-                        );
-                      }}
-                      selectedId={date?.type}
-                      selectedDay={getDateRangeString()}
-                    />
+                    <View
+                      style={[
+                        styles.highLight,
+                        { backgroundColor: theme.principalCard.background },
+                      ]}
+                    >
+                      <View style={styles.graphViewOne}>
+                        <InvoicesGraph
+                          workspaceID={workspace?.id}
+                          date={date}
+                        />
+                        <PaymentsGraph
+                          workspaceID={workspace?.id}
+                          date={date}
+                        />
+                      </View>
+                      <View style={styles.graphViewTwo}>
+                        <HomeInvoiceAging
+                          workspaceID={workspace?.id}
+                          date={date}
+                        />
+                        <PaymentsModeGraph
+                          workspaceID={workspace?.id}
+                          date={date}
+                        />
+                      </View>
+                    </View>
+                  </>
+                ) : (
+                  <View style={styles.download}>
+                    <ZonoMoneyDownLoad />
                   </View>
-                  <View
-                    style={[
-                      styles.highLight,
-                      { backgroundColor: theme.principalCard.background },
-                    ]}
-                  >
-                    <View style={styles.graphViewOne}>
-                      <InvoicesGraph
-                        workspaceID={workspace?.id}
-                        date={date}
-                      />
-                      <PaymentsGraph
-                        workspaceID={workspace?.id}
-                        date={date}
-                      />
-                    </View>
-                    <View style={styles.graphViewTwo}>
-                      <HomeInvoiceAging
-                        workspaceID={workspace?.id}
-                        date={date}
-                      />
-                      <PaymentsModeGraph
-                        workspaceID={workspace?.id}
-                        date={date}
-                      />
-                    </View>
-                  </View>
-                </>
-              ) : (
-                <View style={styles.download}>
-                  <ZonoMoneyDownLoad />
-                </View>
-              )
-            )}
+                ))}
+            </View>
 
             {/* </OnHoverScrollContainer> */}
           </ScrollView>
@@ -417,8 +420,8 @@ const styles = EStyleSheet.create({
       window.innerHeight <= 700
         ? '96.5%'
         : window.innerHeight <= 900
-          ? '98%'
-          : '99.5%',
+        ? '98%'
+        : '99.5%',
   },
   flexRow: {
     display: 'flex',
@@ -430,7 +433,7 @@ const styles = EStyleSheet.create({
   flexColumn: {
     flexDirection: 'column',
     display: 'flex',
-    height: '100%',
+    // height: '100%',
     // width: '60%',
     // marginLeft: '1.5%',
     paddingHorizontal: 10,
@@ -446,8 +449,7 @@ const styles = EStyleSheet.create({
     display: 'flex',
     marginVertical: 10,
     width: '100%',
-    height: '9vh',
-    minHeight: '80rem',
+    // height: '9vh',
   },
   divStyle: {
     display: 'flex',
@@ -526,7 +528,7 @@ const styles = EStyleSheet.create({
   scrollContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     flex: 1,
     marginLeft: 10,
   },
@@ -534,7 +536,7 @@ const styles = EStyleSheet.create({
     display: 'flex',
     height: '32vh',
     width: '100%',
-    marginVertical: 5,
+    marginBottom: 5,
     marginHorizontal: '5px',
     borderRadius: 10,
   },

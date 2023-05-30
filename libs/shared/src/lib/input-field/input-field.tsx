@@ -27,6 +27,7 @@ export interface InputFieldProps {
   editable?: boolean;
   autofocus?: boolean;
   width?: number;
+  displayError?: boolean;
 }
 
 export const InputField: React.FC<InputFieldProps> = ({
@@ -45,6 +46,7 @@ export const InputField: React.FC<InputFieldProps> = ({
   editable = true,
   autofocus = false,
   width,
+  displayError = true,
 }) => {
   const [text, setText] = useState(initialValue);
   const [focus, setFocus] = useState(!_.isEmpty(prefix));
@@ -153,15 +155,17 @@ export const InputField: React.FC<InputFieldProps> = ({
         keyboardType={keyboardType}
         editable={editable}
       />
-      <View style={[styles.errorsContainer, { width: width }]}>
-        {errors.length > 0 && <Text style={styles.errors}>{errors}</Text>}
-      </View>
+      {displayError && (
+        <View style={[styles.errorsContainer, { width: width }]}>
+          {errors.length > 0 && <Text style={styles.errors}>{errors}</Text>}
+        </View>
+      )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  paddingV1: { paddingVertical: hp(1) },
+  paddingV1: { paddingVertical: hp(0.5) },
   errorsContainer: { paddingVertical: hp(0.5) },
   label: {
     paddingHorizontal: 4,
