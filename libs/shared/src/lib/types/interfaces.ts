@@ -266,6 +266,19 @@ export interface Theme {
     accordionIcon: string;
     containerBg: string;
   };
+  listItems: {
+    listItemColor1: string,
+    listItemColor2: string,
+    listItemColor3: string,
+    listItemColor4: string,
+    listItemColor5: string,
+    listItemColor6: string,
+    listItemColor7: string,
+    listItemColor8: string,
+    listItemColor9: string,
+    listItemColor10: string,
+    listItemColor11: string,
+  }
   addToCart: {
     input: string;
     backGround: string;

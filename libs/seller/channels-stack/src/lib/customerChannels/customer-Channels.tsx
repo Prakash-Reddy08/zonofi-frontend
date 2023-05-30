@@ -20,7 +20,6 @@ const CustomerChannels = (props) => {
   const theme1: any = useTheme();
 
   const { fonts, fontSize, colors } = theme1;
-  console.log(theme1, theme, 'theme is here')
   const {
     item,
     index,
@@ -133,8 +132,8 @@ const CustomerChannels = (props) => {
             <View style={styles.unreadmsgCountView}>
               <Text
                 style={[
-                  theme.fonts.bold,
-                  theme.fontSize.p0,
+                  fonts.bold,
+                  fontSize.p0,
                   styles.unreadmsgCountText,
                   {color: theme.text.primary}
                 ]}
@@ -275,8 +274,8 @@ const CustomerChannels = (props) => {
               <View style={styles.unreadmsgCountView}>
                 <Text
                   style={[
-                    theme.fonts.bold,
-                    theme.fontSize.p0,
+                    fonts.bold,
+                    fontSize.p0,
                     styles.unreadmsgCountText,
                   ]}
                 >
