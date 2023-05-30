@@ -643,7 +643,8 @@
   "PLACE_ORDER": "Place your first order",
   "Total_Amount": "Total Amount",
   "HELLO": "Hello! 👋 ",
-  "WELCOME_MESSAGE": "Welcome to X your digital supply chain network",
+  "WELCOME_MESSAGE_1": "Welcome to X your",
+  "WELCOME_MESSAGE_2": "Digital Supply Chain Network.",
   "EMAIL": "Email",
   "OF_PHARMARACK": "of Pharmarack",
   "GENERATE_OTP": "Generate OTP",
@@ -693,5 +694,6 @@
   "PHARMCONNECT": "PharmConnect 2.0",
   "POWERED_BY": "Powered by",
   "TERMS_AND_CONDITION": "Terms and Conditions",
-  "VERIFIED": "Verified"
+  "VERIFIED": "Verified",
+  "REGISTRATION_MESSAGE": "To register for X verify your "
 }
