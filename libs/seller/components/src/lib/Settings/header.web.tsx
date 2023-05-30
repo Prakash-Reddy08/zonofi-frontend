@@ -64,7 +64,7 @@ export default (props: any) => {
           style={[
             styles.headerTitle,
             fonts.regular,
-            { color: theme.text.primary },
+            { color: theme.text.secondary },
           ]}
         >
           Preferences
@@ -163,6 +163,7 @@ const styles = EStyleSheet.create({
     alignSelf: 'center',
     marginLeft: 8,
     fontSize: 20,
+    fontWeight: 500,
   },
   headerCancelButton: {
     alignSelf: 'center',

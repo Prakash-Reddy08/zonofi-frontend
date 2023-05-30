@@ -59,13 +59,10 @@ export default (props) => {
         ) : (
           <Text
             style={[
-              theme2.fontSize.h1,
+              styles.headerTitle,
               theme2.fonts.regular,
-              styles.marginLeftStyles,
-              { 
-                color: theme.text.primary,
-                fontWeight: 600
-              },
+              
+              { color: theme.text.secondary, fontWeight: 600 },
             ]}
           >
             {headerTitle}
@@ -112,5 +109,10 @@ const styles = EStyleSheet.create({
     height: '100%',
     margin: 10,
     borderRadius: 10,
+  },
+  headerTitle: {
+    fontSize: 20,
+    marginLeft: 8,
+    fontWeight: 600,
   },
 });
