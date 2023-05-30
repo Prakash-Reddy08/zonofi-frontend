@@ -323,10 +323,10 @@ const appTheme: AppTheme = {
       accent: colors.maximumBlue.color,
       background: {
         success: colors.mediumJungleGreen.color,
-        danger: colors.blackCoffee.color,
+        danger: colors.venetianRed.opacity10,
         default: colors.transparent.color,
         neutral: colors.transparent.color,
-        accent: colors.japaneseIndigo.primary,
+        accent: colors.babyBlueEyes.opacity20,
       },
     },
     drawer: {
