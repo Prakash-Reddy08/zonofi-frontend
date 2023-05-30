@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   View,
   Text,
@@ -16,6 +16,7 @@ import { SVGS } from '../../Assets';
 import { FileDownload } from '../../Icons';
 import LinearGradient from 'react-native-linear-gradient';
 import { Button } from 'react-native-paper';
+import { ThemeContext } from '@zonofi/shared';
 
 interface PaymentDetailsHeaderProps {
   paymentId: string;
@@ -39,6 +40,8 @@ const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
   isEditable,
   setShowCancellationConfrimationModal,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const navigation = useNavigation();
   const [hovered, setHovered] = useState(false);
 
@@ -66,7 +69,14 @@ const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
   };
 
   return (
-    <View style={styles.headerMain}>
+    <View
+      style={[
+        styles.headerMain,
+        {
+          backgroundColor: theme.header.primary,
+        },
+      ]}
+    >
       <View style={styles.arrowView}>
         <TouchableOpacity
           onPress={goBack}
@@ -77,7 +87,7 @@ const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
             paddingTop: 10,
             paddingBottom: 10,
             paddingRight: 1,
-            backgroundColor: hovered && '#2D2F39',
+            backgroundColor: hovered && theme.button.primary,
           }}
         >
           <Pressable
@@ -87,7 +97,7 @@ const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
             }}
           >
             <img
-              src={SVGS.BackArrow}
+              src={theme.enableEdit ? SVGS.BackArrowDT : SVGS.BackArrowLT}
               onMouseEnter={() => {
                 setHovered(true);
               }}
@@ -97,7 +107,16 @@ const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
             />
           </Pressable>
         </TouchableOpacity>
-        <Text style={styles.headerText}>Payment</Text>
+        <Text
+          style={[
+            styles.headerText,
+            {
+              color: theme.text.primary,
+            },
+          ]}
+        >
+          Payment
+        </Text>
       </View>
       <View
         style={{
@@ -140,7 +159,12 @@ const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
             <TouchableOpacity
               onPress={edit}
               disabled={false}
-              style={styles.downloadButtonStyle}
+              style={[
+                styles.downloadButtonStyle,
+                {
+                  backgroundColor: theme.button.primary,
+                },
+              ]}
             >
               <Text style={styles.cancelButtonText}>Edit</Text>
             </TouchableOpacity>
@@ -150,7 +174,12 @@ const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
         <TouchableOpacity
           onPress={() => downloadPdf(id)}
           disabled={false}
-          style={styles.downloadButtonStyle}
+          style={[
+            styles.downloadButtonStyle,
+            {
+              backgroundColor: theme.button.primary,
+            },
+          ]}
         >
           {pdfLoading ? (
             <ActivityIndicator
@@ -163,7 +192,7 @@ const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
               }}
             />
           ) : (
-            <FileDownload color={'#FFFFFF'} height="23" width="23" />
+            <FileDownload />
           )}
         </TouchableOpacity>
         {/* <TouchableOpacity
@@ -182,7 +211,6 @@ const styles = EStyleSheet.create({
   headerMain: {
     flex: 1,
     flexDirection: 'row',
-    backgroundColor: Colors.zonoPrimaryDark,
     justifyContent: 'space-between',
     alignItems: 'center',
     height: '8.75%',

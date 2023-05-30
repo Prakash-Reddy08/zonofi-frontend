@@ -1,467 +1,454 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useContext } from 'react';
 import { Colors } from '../colors';
-import { View, Text, TouchableOpacity } from 'react-native';
-
-// removed seller store
-
-// import {
-//   PaymentsInvoicesEntity,
-//   InvoicesEntity,
-//   PaymentInvoices,
-//   PaymentInvoicesPayloadProps,
-// } from '@zonofi/seller-store';
+import { View, Text } from 'react-native';
 import _ from 'lodash';
-//todo
-import { Container, Table } from 'react-bootstrap';
-import { SVGS } from '../../Assets';
-import { AxiosResponse } from 'axios';
-import { useRoute } from '@react-navigation/native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import FilterInputTextField from '../FilterInputTextField';
 import moment from 'moment-timezone';
 import ReactTable from '../../ReactTable';
 import { getMapOfPaymentsModeCode } from '../../Dashboard/helpers';
+import { ThemeContext } from '@zonofi/shared';
 
 const ReceivingPaymentsDetailsTable = ({ data }) => {
-  const [searchText, setSearchText] = useState('');
-  const route = useRoute();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
-  const columns = useMemo(
-    () => [
-      {
-        id: 'paymentId',
-        Header: () => {
-          return (
+  const columns = [
+    {
+      id: 'paymentId',
+      Header: () => {
+        return (
+          <div
+            style={{
+              height: 30,
+              borderBottomWidth: 2,
+              borderBottomColor: '#292933',
+              justifyContent: 'left',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
             <div
               style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                justifyContent: 'left',
-                display: 'flex',
-                alignItems: 'center',
+                fontFamily: 'Fira Sans',
+                fontWeight: 500,
+                fontSize: 12,
+                color: '#9295a5',
+                paddingLeft: 19,
               }}
             >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                  paddingLeft: 19,
-                }}
-              >
-                Payment Id
-              </div>
+              Payment Id
             </div>
-          );
-        },
-        accessor: (data) => {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'left',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'center',
-                  paddingLeft: 19,
-                }}
-              >
-                {data?.paymentRefCode ?? '-'}
-              </div>
-            </div>
-          );
-        },
+          </div>
+        );
       },
-      {
-        id: 'customerName',
-        Header: () => {
-          return (
+      accessor: (data) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'left',
+            }}
+          >
             <div
               style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'left',
+                fontFamily: 'Fira Sans',
+                fontSize: 14,
+                fontWeight: 500,
+                color: theme.text.primary,
+                textAlign: 'center',
+                paddingLeft: 19,
               }}
             >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                }}
-              >
-                Customer Name
-              </div>
+              {data?.paymentRefCode ?? '-'}
             </div>
-          );
-        },
-        accessor: (data) => {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'left',
-                marginLeft: '2%',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'left',
-                  textTransform: 'capitalize',
-                }}
-              >
-                {data?.customerName ?? '-'}
-              </div>
-            </div>
-          );
-        },
+          </div>
+        );
       },
-      {
-        id: 'amount',
-        Header: () => {
-          return (
+    },
+    {
+      id: 'customerName',
+      Header: () => {
+        return (
+          <div
+            style={{
+              height: 30,
+              borderBottomWidth: 2,
+              borderBottomColor: '#292933',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'left',
+            }}
+          >
             <div
               style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'right',
-                paddingRight: '30%',
+                fontFamily: 'Fira Sans',
+                fontWeight: 500,
+                fontSize: 12,
+                color: '#9295a5',
               }}
             >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                }}
-              >
-                Amount
-              </div>
+              Customer Name
             </div>
-          );
-        },
-        accessor: (data) => {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                paddingBottom: 17,
-                paddingTop: 17,
-                justifyContent: 'right',
-                marginLeft: '4%',
-                paddingRight: '24%',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                }}
-              >
-                ₹{data?.amount ?? 0}
-              </div>
-            </div>
-          );
-        },
+          </div>
+        );
       },
-      {
-        id: 'paymentMode',
-        Header: () => {
-          return (
+      accessor: (data) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'left',
+              marginLeft: '2%',
+            }}
+          >
             <div
               style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
+                fontFamily: 'Fira Sans',
+                fontSize: 14,
+                fontWeight: 500,
+                color: theme.text.primary,
+                textAlign: 'left',
+                textTransform: 'capitalize',
               }}
             >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                }}
-              >
-                Payment Mode
-              </div>
+              {data?.customerName ?? '-'}
             </div>
-          );
-        },
-        accessor: (data) => {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                marginLeft: '6%',
-                justifyContent: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'center',
-                }}
-              >
-                {getMapOfPaymentsModeCode(data?.paymentMode) ?? ''}
-              </div>
-            </div>
-          );
-        },
+          </div>
+        );
       },
-      {
-        id: 'invoiceCount',
-        Header: () => {
-          return (
+    },
+    {
+      id: 'amount',
+      Header: () => {
+        return (
+          <div
+            style={{
+              height: 30,
+              borderBottomWidth: 2,
+              borderBottomColor: '#292933',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'right',
+              paddingRight: '30%',
+            }}
+          >
             <div
               style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
+                fontFamily: 'Fira Sans',
+                fontWeight: 500,
+                fontSize: 12,
+                color: '#9295a5',
               }}
             >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                }}
-              >
-                No of Invoices
-              </div>
+              Amount
             </div>
-          );
-        },
-        accessor: (data) => {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                marginLeft: '8%',
-                justifyContent: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'center',
-                }}
-              >
-                {data?.noOfInvoices ?? '-'}
-              </div>
-            </div>
-          );
-        },
+          </div>
+        );
       },
-      {
-        id: 'invoiceNumber',
-        Header: () => {
-          return (
+      accessor: (data) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              paddingBottom: 17,
+              paddingTop: 17,
+              justifyContent: 'right',
+              marginLeft: '4%',
+              paddingRight: '24%',
+            }}
+          >
             <div
               style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
+                fontFamily: 'Fira Sans',
+                fontSize: 14,
+                fontWeight: 500,
+                color: theme.text.primary,
               }}
             >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                }}
-              >
-                Invoice Number
-              </div>
+              ₹{data?.amount ?? 0}
             </div>
-          );
-        },
-        accessor: (data) => {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                marginLeft: '10%',
-                justifyContent: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'center',
-                }}
-              >
-                {data?.invoiceNumber ?? '-'}
-              </div>
-            </div>
-          );
-        },
+          </div>
+        );
       },
-      {
-        id: 'paymentDate',
-        Header: () => {
-          return (
+    },
+    {
+      id: 'paymentMode',
+      Header: () => {
+        return (
+          <div
+            style={{
+              height: 30,
+              borderBottomWidth: 2,
+              borderBottomColor: '#292933',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             <div
               style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                justifyContent: 'left',
-                display: 'flex',
-                alignItems: 'center',
+                fontFamily: 'Fira Sans',
+                fontWeight: 500,
+                fontSize: 12,
+                color: '#9295a5',
               }}
             >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                  paddingLeft: 19,
-                }}
-              >
-                Payment Date
-              </div>
+              Payment Mode
             </div>
-          );
-        },
-        accessor: (data) => {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'left',
-                marginLeft: '12%',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'center',
-                  paddingLeft: 19,
-                }}
-              >
-                {moment(data?.paymentDate).format('Do MMM, YYYY') ?? '-'}
-              </div>
-            </div>
-          );
-        },
+          </div>
+        );
       },
-      {
-        id: 'comment',
-        Header: () => {
-          return (
+      accessor: (data) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              marginLeft: '6%',
+              justifyContent: 'center',
+            }}
+          >
             <div
               style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                justifyContent: 'left',
-                display: 'flex',
-                alignItems: 'center',
+                fontFamily: 'Fira Sans',
+                fontSize: 14,
+                fontWeight: 500,
+                color: theme.text.primary,
+                textAlign: 'center',
               }}
             >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                }}
-              >
-                Comments
-              </div>
+              {getMapOfPaymentsModeCode(data?.paymentMode) ?? ''}
             </div>
-          );
-        },
-        accessor: (data) => {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'left',
-                marginLeft: '14%',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'center',
-                }}
-              >
-                {data?.narration ?? '-'}
-              </div>
-            </div>
-          );
-        },
+          </div>
+        );
       },
-    ],
-    []
-  );
+    },
+    {
+      id: 'invoiceCount',
+      Header: () => {
+        return (
+          <div
+            style={{
+              height: 30,
+              borderBottomWidth: 2,
+              borderBottomColor: '#292933',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <div
+              style={{
+                fontFamily: 'Fira Sans',
+                fontWeight: 500,
+                fontSize: 12,
+                color: '#9295a5',
+              }}
+            >
+              No of Invoices
+            </div>
+          </div>
+        );
+      },
+      accessor: (data) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              marginLeft: '8%',
+              justifyContent: 'center',
+            }}
+          >
+            <div
+              style={{
+                fontFamily: 'Fira Sans',
+                fontSize: 14,
+                fontWeight: 500,
+                color: theme.text.primary,
+                textAlign: 'center',
+              }}
+            >
+              {data?.noOfInvoices ?? '-'}
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      id: 'invoiceNumber',
+      Header: () => {
+        return (
+          <div
+            style={{
+              height: 30,
+              borderBottomWidth: 2,
+              borderBottomColor: '#292933',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <div
+              style={{
+                fontFamily: 'Fira Sans',
+                fontWeight: 500,
+                fontSize: 12,
+                color: '#9295a5',
+              }}
+            >
+              Invoice Number
+            </div>
+          </div>
+        );
+      },
+      accessor: (data) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              marginLeft: '10%',
+              justifyContent: 'center',
+            }}
+          >
+            <div
+              style={{
+                fontFamily: 'Fira Sans',
+                fontSize: 14,
+                fontWeight: 500,
+                color: theme.text.primary,
+                textAlign: 'center',
+              }}
+            >
+              {data?.invoiceNumber ?? '-'}
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      id: 'paymentDate',
+      Header: () => {
+        return (
+          <div
+            style={{
+              height: 30,
+              borderBottomWidth: 2,
+              borderBottomColor: '#292933',
+              justifyContent: 'left',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <div
+              style={{
+                fontFamily: 'Fira Sans',
+                fontWeight: 500,
+                fontSize: 12,
+                color: '#9295a5',
+                paddingLeft: 19,
+              }}
+            >
+              Payment Date
+            </div>
+          </div>
+        );
+      },
+      accessor: (data) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'left',
+              marginLeft: '12%',
+            }}
+          >
+            <div
+              style={{
+                fontFamily: 'Fira Sans',
+                fontSize: 14,
+                fontWeight: 500,
+                color: theme.text.primary,
+                textAlign: 'center',
+                paddingLeft: 19,
+              }}
+            >
+              {moment(data?.paymentDate).format('Do MMM, YYYY') ?? '-'}
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      id: 'comment',
+      Header: () => {
+        return (
+          <div
+            style={{
+              height: 30,
+              borderBottomWidth: 2,
+              borderBottomColor: '#292933',
+              justifyContent: 'left',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <div
+              style={{
+                fontFamily: 'Fira Sans',
+                fontWeight: 500,
+                fontSize: 12,
+                color: '#9295a5',
+              }}
+            >
+              Comments
+            </div>
+          </div>
+        );
+      },
+      accessor: (data) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'left',
+              marginLeft: '14%',
+            }}
+          >
+            <div
+              style={{
+                fontFamily: 'Fira Sans',
+                fontSize: 14,
+                fontWeight: 500,
+                color: theme.text.primary,
+                textAlign: 'center',
+              }}
+            >
+              {data?.narration ?? '-'}
+            </div>
+          </div>
+        );
+      },
+    },
+  ];
 
   return (
     <>
       <View style={styles.breakLine} />
       <View style={styles.mainHeader}>
         <View style={styles.mainHeaderLeftContent}>
-          <Text style={styles.mainHeaderLeftContentLabel}>
+          <Text
+            style={[
+              styles.mainHeaderLeftContentLabel,
+              { color: theme.text.primary },
+            ]}
+          >
             Collected Amounts
           </Text>
         </View>

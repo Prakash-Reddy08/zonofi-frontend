@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -17,8 +17,11 @@ import moment from 'moment-timezone';
 import { ArrowBack, FileDownload } from '../../Icons';
 import { SVGS } from '../../Assets';
 import { isUndefined } from 'lodash';
+import { ThemeContext } from '@zonofi/shared';
 
 const Header = ({ title, ...props }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const navigation = useNavigation();
   const route = useRoute();
   const isSummary = [
@@ -125,7 +128,7 @@ const Header = ({ title, ...props }) => {
       >
         <Text
           style={{
-            color: '#fff',
+            color: theme.text.primary,
             fontSize: 14,
             fontWeight: 'bold',
             fontFamily: 'Fira Sans',
@@ -138,16 +141,32 @@ const Header = ({ title, ...props }) => {
   };
 
   return (
-    <View style={styles.headerContainer}>
+    <View
+      style={[
+        styles.headerContainer,
+        {
+          backgroundColor: theme.header.primary,
+        },
+      ]}
+    >
       <View style={styles.titleContainer}>
         <TouchableOpacity
           onPress={() => {
             isSummary ? goBack() : navigateDaybookPage();
           }}
         >
-          <ArrowBack color={Colors.zonoWhite} />
+          <ArrowBack color={theme.text.primary} />
         </TouchableOpacity>
-        <Text style={styles.headerText}>{title}</Text>
+        <Text
+          style={[
+            styles.headerText,
+            {
+              color: theme.text.primary,
+            },
+          ]}
+        >
+          {title}
+        </Text>
       </View>
       <View
         style={{
@@ -310,7 +329,6 @@ const styles = EStyleSheet.create({
   headerContainer: {
     flex: 1,
     flexDirection: 'row',
-    backgroundColor: Colors.zonoPrimaryDark,
     alignItems: 'center',
     width: '100%',
     paddingRight: 20,

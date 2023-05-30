@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Colors } from '../colors';
@@ -21,8 +21,8 @@ import DayPickerModal from '../DateFilter/DayPickerModal/DayPickerModal';
 import DateRangePickerModal from '../DateFilter/DateRangePickerModal/DateRangePickerModal';
 import { updateDateFilters } from '../helpers/helpers';
 import ReactTable from '../../ReactTable';
-import { DashboardColors } from '../../Dashboard';
 import CardName from './CardName';
+import { ThemeContext } from '@zonofi/shared';
 
 const ViewAll = ({
   columns,
@@ -35,6 +35,8 @@ const ViewAll = ({
   isLoading = false,
   ...props
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const dueByRoutes = useAppSelector(getDueByRoutes);
   const outstandingSummaryOfTeamMember = useAppSelector(
     getOutstandingSummaryOfTeamMember
@@ -77,7 +79,7 @@ const ViewAll = ({
   };
   return (
     <LinearGradient
-      colors={[Colors.zonoPrimaryDark, Colors.zonoBlack]}
+      colors={Object.values(theme.linearGradient)}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
       style={{
@@ -132,22 +134,22 @@ const ViewAll = ({
             <Card
               title={'Team Members'}
               amount={outstandingSummaryOfTeamMember?.totalTeamMembers ?? 0}
-              color={DashboardColors.zonoWhite}
+              color={theme.status.default}
             />
             <Card
               title={'Customers'}
               amount={outstandingSummaryOfTeamMember?.totalCustomers ?? 0}
-              color={DashboardColors.ZonoNeoBlue}
+              color={theme.status.accent}
             />
             <Card
               title={'Invoices Due'}
               amount={outstandingSummaryOfTeamMember?.totalDueInvoices ?? 0}
-              color={DashboardColors.zonoMellowYellow}
+              color={theme.status.neutral}
             />
             <Card
               title={'Amount Due'}
               amount={outstandingSummaryOfTeamMember?.totalDueAmount ?? 0}
-              color={DashboardColors.zonoBrightRed}
+              color={theme.status.danger}
             />
           </View>
         )}
@@ -165,7 +167,7 @@ const ViewAll = ({
               title={'Route Name'}
               subTitle={outstandingRouteSummary?.summary?.routeName ?? '-'}
               address={''}
-              color={DashboardColors.zonoWhite}
+              color={theme.status.default}
             />
             {/* <Card
               title={'Team Members'}
@@ -175,14 +177,14 @@ const ViewAll = ({
             <Card
               title={'No of Invoices'}
               amount={outstandingRouteSummary?.totalInvoices ?? 0}
-              color={DashboardColors.ZonoPrimeGreen}
+              color={theme.status.success}
             />
             <Card
               title={'Due Amount'}
               amount={
                 outstandingRouteSummary?.summary?.totalUnpaidInvoiceAmount ?? 0
               }
-              color={DashboardColors.zonoBrightRed}
+              color={theme.status.danger}
             />
           </View>
         )}

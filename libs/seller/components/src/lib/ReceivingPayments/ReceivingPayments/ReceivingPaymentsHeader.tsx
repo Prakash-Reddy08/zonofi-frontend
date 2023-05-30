@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Colors } from '../colors';
@@ -12,6 +12,8 @@ import {
   ArithmeticOperatorInputOptions,
   ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
+import { FilterIcon } from '../../Icons';
 
 interface ReceivingPaymentsHeaderProps {
   getDateSelectedId: (dateSelectedId: string) => void;
@@ -24,8 +26,17 @@ const ReceivingPaymentsHeader: React.FC<ReceivingPaymentsHeaderProps> = ({
   selectedId,
   dateRange,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
-    <View style={styles.mainView}>
+    <View
+      style={[
+        styles.mainView,
+        {
+          backgroundColor: theme.header.primary,
+        },
+      ]}
+    >
       <View
         style={{
           flexDirection: 'row',
@@ -46,6 +57,7 @@ const ReceivingPaymentsHeader: React.FC<ReceivingPaymentsHeaderProps> = ({
             arithmeticInputItemOptions={[
               ArithmeticOperatorInputOptions.receivedAmount,
             ]}
+            icon={<FilterIcon />}
           />
         </View>
         <Popup
@@ -89,7 +101,6 @@ const ReceivingPaymentsHeader: React.FC<ReceivingPaymentsHeaderProps> = ({
 const styles = EStyleSheet.create({
   mainView: {
     flexDirection: 'row',
-    backgroundColor: Colors.zonoPrimaryDark,
     justifyContent: 'flex-end',
     alignItems: 'center',
     width: '55%',

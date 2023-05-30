@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Colors } from '../colors';
 import _isUndefined from 'lodash/isUndefined';
 import _ from 'lodash';
@@ -15,9 +15,11 @@ import {
   useLazyDownloadTeamMemberOutstandingSummaryQuery,
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
-import { downloadText } from '@zonofi/shared';
+import { ThemeContext, downloadText } from '@zonofi/shared';
 
 const OutStandingSummaryOfTeamMembers = (props) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const navigation = useNavigation();
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date =
@@ -157,12 +159,17 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   textAlign: 'center',
                   paddingLeft: 17,
                 }}
               >
-                <span style={{ borderBottom: '1px solid white' }}>
+                <span
+                  style={{
+                    borderBottom: '1px solid',
+                    borderColor: theme.text.primary,
+                  }}
+                >
                   {data?.teamMemberName ?? '-'}
                 </span>
               </div>
@@ -214,7 +221,7 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   textAlign: 'center',
                   padding: '16px',
                 }}
@@ -269,7 +276,7 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   textAlign: 'center',
                   paddingLeft: 4,
                 }}
@@ -324,7 +331,7 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   textAlign: 'center',
                   paddingLeft: 4,
                 }}
@@ -379,7 +386,7 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   textAlign: 'center',
                 }}
               >

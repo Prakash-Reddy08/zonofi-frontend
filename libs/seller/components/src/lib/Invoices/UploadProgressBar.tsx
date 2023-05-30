@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { SVGS } from '../Assets';
 import { Text, TouchableOpacity, View } from 'react-native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { ProgressBar } from 'react-native-paper';
+import { ThemeContext } from '@zonofi/shared';
 
 interface UploadProgressBarProps {
   progress: number;
@@ -12,6 +13,8 @@ interface UploadProgressBarProps {
 
 const UploadProgressBar = (props: UploadProgressBarProps) => {
   const { progress, onClick } = props;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <View style={styles.uploadProgressBar}>
       <TouchableOpacity style={styles.metaDataTouchable} onPress={onClick}>
@@ -28,6 +31,9 @@ const UploadProgressBar = (props: UploadProgressBarProps) => {
             style={[
               styles.uploadText,
               { font: 'normal normal normal 12px/15px Fira Sans' },
+              {
+                color: theme.text.primary,
+              },
             ]}
           >
             Uploading
@@ -62,7 +68,6 @@ const styles = EStyleSheet.create({
     marginTop: 5,
   },
   uploadText: {
-    color: '#fff',
     paddingLeft: 5,
   },
   progressBar: {

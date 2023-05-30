@@ -1,11 +1,11 @@
-// @ts-nocheck
-import React, { useMemo, useState } from 'react';
+import React, { useContext } from 'react';
 import { Colors } from '../colors';
 import CustomAvatar from '../../CustomAvatar';
 import Popup from 'reactjs-popup';
 import { SVGS } from '../../Assets';
 
 import ReactTable from '../../ReactTable';
+import { ThemeContext } from '@zonofi/shared';
 
 const AllCustomersList = (props: any) => {
   const {
@@ -21,6 +21,8 @@ const AllCustomersList = (props: any) => {
     renderAddTeamModal,
     customersList,
   } = props;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const getStatus = (status) => {
     switch (status) {
       case 'P':
@@ -115,7 +117,7 @@ const AllCustomersList = (props: any) => {
                   fontFamily: 'Fira Sans',
                   fontWeight: 600,
                   fontSize: 16,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   width: '15rem',
                   maxWidth: '85%',
                   overflow: 'hidden',
@@ -134,7 +136,10 @@ const AllCustomersList = (props: any) => {
                     marginTop: 4,
                   }}
                 >
-                  <img src={SVGS.UserAddIcon} alt="" />
+                  <img
+                    src={theme.enableEdit ? SVGS.UserAddIcon : SVGS.UserAdd}
+                    alt=""
+                  />
                   <span
                     style={{
                       fontSize: 12,
@@ -195,7 +200,7 @@ const AllCustomersList = (props: any) => {
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   textAlign: 'center',
                 }}
               >
@@ -209,7 +214,7 @@ const AllCustomersList = (props: any) => {
                       fontFamily: 'Fira Sans',
                       fontSize: 14,
                       fontWeight: 500,
-                      color: Colors.zonoWhite,
+                      color: theme.text.primary,
                       textAlign: 'center',
                       width: '10rem',
                       flexWrap: 'wrap',
@@ -239,7 +244,7 @@ const AllCustomersList = (props: any) => {
                     style={{
                       fontSize: 12,
                       fontFamily: 'Fira Sans',
-                      color: Colors.zonoWhite,
+                      color: theme.text.primary,
                     }}
                   >
                     {customerCode}
@@ -294,7 +299,7 @@ const AllCustomersList = (props: any) => {
                 fontFamily: 'Fira Sans',
                 fontSize: 14,
                 fontWeight: 500,
-                color: Colors.zonoWhite,
+                color: theme.text.primary,
                 textAlign: 'center',
               }}
             >
@@ -378,7 +383,7 @@ const AllCustomersList = (props: any) => {
               onClick={(event) => viewProfile(event, id)}
               style={{ marginRight: '15%' }}
             >
-              <img src={SVGS.User} alt="" />
+              <img src={theme.enableEdit ? SVGS.User : SVGS.UserDark} alt="" />
             </a>
             {renderPopOver(data)}
           </div>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { Colors } from './colors';
 import LinearGradient from 'react-native-linear-gradient';
@@ -49,10 +49,13 @@ import {
   downloadFile,
   getConfigValue,
   getCSVDocumentAsync,
+  ThemeContext,
 } from '@zonofi/shared';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 
 const Customers = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [pageNo, setPageNo] = useState(1);
   const navigation = useNavigation();
   const [isLoading, setIsLoading] = useState(false);
@@ -358,32 +361,32 @@ const Customers = () => {
           ?.map((x) => x.id);
       const outstandingAmount =
         appliedFilters?.arithmeticOperatorInputItem &&
-          appliedFilters?.arithmeticOperatorInputItem[
-            ArithmeticOperatorInputOptions.outstandingPayment
-          ]?.value === 0 &&
-          appliedFilters?.arithmeticOperatorInputItem[
-            ArithmeticOperatorInputOptions.outstandingPayment
-          ]?.operator === 'lt'
+        appliedFilters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.outstandingPayment
+        ]?.value === 0 &&
+        appliedFilters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.outstandingPayment
+        ]?.operator === 'lt'
           ? ''
           : appliedFilters?.arithmeticOperatorInputItem
-            ? appliedFilters?.arithmeticOperatorInputItem[
+          ? appliedFilters?.arithmeticOperatorInputItem[
               ArithmeticOperatorInputOptions.outstandingPayment
             ]?.value.toString()
-            : '';
+          : '';
       const outstandingAmountOperator =
         appliedFilters?.arithmeticOperatorInputItem &&
-          appliedFilters?.arithmeticOperatorInputItem[
-            ArithmeticOperatorInputOptions.outstandingPayment
-          ]?.value === 0 &&
-          appliedFilters?.arithmeticOperatorInputItem[
-            ArithmeticOperatorInputOptions.outstandingPayment
-          ]?.operator === 'lt'
+        appliedFilters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.outstandingPayment
+        ]?.value === 0 &&
+        appliedFilters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.outstandingPayment
+        ]?.operator === 'lt'
           ? ''
           : appliedFilters?.arithmeticOperatorInputItem
-            ? appliedFilters?.arithmeticOperatorInputItem[
+          ? appliedFilters?.arithmeticOperatorInputItem[
               ArithmeticOperatorInputOptions.outstandingPayment
             ]?.operator
-            : '';
+          : '';
       setIsLoading(true);
       setPageNo(1);
       setCustomerGroupId(customerGroupId);
@@ -394,16 +397,16 @@ const Customers = () => {
       setOutstandingAmountOperator(outstandingAmountOperator);
       setShowSearchedCustomers(
         customerGroupId?.length > 0 ||
-        customerIds?.length > 0 ||
-        mobileNumber?.length > 0 ||
-        customerCode?.length > 0
+          customerIds?.length > 0 ||
+          mobileNumber?.length > 0 ||
+          customerCode?.length > 0
       );
       setIsFilterApplied(
         customerCode?.length > 0 ||
-        mobileNumber?.length > 0 ||
-        customerIds?.length > 0 ||
-        customerGroupId?.length > 0 ||
-        outstandingAmount?.length > 0
+          mobileNumber?.length > 0 ||
+          customerIds?.length > 0 ||
+          customerGroupId?.length > 0 ||
+          outstandingAmount?.length > 0
       );
     }
   }, [appliedFilters]);
@@ -479,7 +482,7 @@ const Customers = () => {
 
   return (
     <LinearGradient
-      colors={[Colors.zonoPrimaryDark, Colors.zonoBlack]}
+      colors={Object.values(theme.linearGradient)}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
       style={{
@@ -577,8 +580,8 @@ const Customers = () => {
                   ? customerSearchListRes.data?.customers ?? []
                   : outStandingCustomers ?? []
                 : isAllCustomersTab
-                  ? customerListRes.data?.customers ?? []
-                  : outstandingCustomerListRes.data?.customers ?? []
+                ? customerListRes.data?.customers ?? []
+                : outstandingCustomerListRes.data?.customers ?? []
             }
             pageNo={pageNo}
             getCustomer={getCustomerData}

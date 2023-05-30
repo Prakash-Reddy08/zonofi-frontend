@@ -1,5 +1,4 @@
-// @ts-nocheck
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { Colors } from '../colors';
 import CustomAvatar from '../../CustomAvatar';
 import Popup from 'reactjs-popup';
@@ -15,7 +14,7 @@ import {
 import moment from 'moment-timezone';
 import ReactTable from '../../ReactTable';
 import { currencyFormat } from '@zonofi/seller-helpers';
-import { xor } from 'lodash';
+import { ThemeContext } from '@zonofi/shared';
 
 const OutstandingCustomersList = (props: any) => {
   const {
@@ -32,6 +31,8 @@ const OutstandingCustomersList = (props: any) => {
     customersList,
     isSendReminder,
   } = props;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const customerState = useAppSelector(getCustomerState);
   const selectedCustomerIds = customerState?.selectedCustomerIds;
   const isAllSelected = customerState?.isSelectAllCustomers;
@@ -57,7 +58,7 @@ const OutstandingCustomersList = (props: any) => {
     );
   };
   const handleCustomerSelection = (event, selectedId, isSelected) => {
-    console.log('handleCustomer27', event, selectedId, isSelected)
+    console.log('handleCustomer27', event, selectedId, isSelected);
     dispatch(
       updateCustomerSelectionById({ id: selectedId, selected: isSelected })
     );
@@ -129,7 +130,7 @@ const OutstandingCustomersList = (props: any) => {
       }) => {
         const profilePic = data.profilePic ?? '';
         const companyName = data.companyName ?? 'Unknown';
-        console.log('handleCustomer27', data)
+        console.log('handleCustomer27', data);
         return (
           <div
             style={{
@@ -190,7 +191,7 @@ const OutstandingCustomersList = (props: any) => {
                   fontFamily: 'Fira Sans',
                   fontWeight: 600,
                   fontSize: 16,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   width: '15rem',
                   maxWidth: '85%',
                   overflow: 'hidden',
@@ -248,7 +249,7 @@ const OutstandingCustomersList = (props: any) => {
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   textAlign: 'center',
                 }}
               >
@@ -262,7 +263,7 @@ const OutstandingCustomersList = (props: any) => {
                       fontFamily: 'Fira Sans',
                       fontSize: 14,
                       fontWeight: 500,
-                      color: Colors.zonoWhite,
+                      color: theme.text.primary,
                       textAlign: 'center',
                       width: '10rem',
                       flexWrap: 'wrap',
@@ -292,7 +293,7 @@ const OutstandingCustomersList = (props: any) => {
                     style={{
                       fontSize: 12,
                       fontFamily: 'Fira Sans',
-                      color: Colors.zonoWhite,
+                      color: theme.text.primary,
                     }}
                   >
                     {customerCode}
@@ -345,7 +346,7 @@ const OutstandingCustomersList = (props: any) => {
                 fontFamily: 'Fira Sans',
                 fontSize: 14,
                 fontWeight: 500,
-                color: Colors.zonoWhite,
+                color: theme.text.primary,
                 textAlign: 'center',
               }}
             >
@@ -395,7 +396,7 @@ const OutstandingCustomersList = (props: any) => {
                 fontFamily: 'Fira Sans',
                 fontSize: 14,
                 fontWeight: 500,
-                color: Colors.zonoWhite,
+                color: theme.text.primary,
                 textAlign: 'center',
               }}
             >
@@ -445,7 +446,7 @@ const OutstandingCustomersList = (props: any) => {
                 fontFamily: 'Fira Sans',
                 fontSize: 14,
                 fontWeight: 500,
-                color: Colors.zonoWhite,
+                color: theme.text.primary,
                 textAlign: 'center',
               }}
             >
@@ -503,11 +504,7 @@ const OutstandingCustomersList = (props: any) => {
   ];
   return (
     <>
-      <ReactTable
-        columns={columns}
-        data={data}
-        navigation={()=> {}}
-      />
+      <ReactTable columns={columns} data={data} navigation={() => {}} />
       {inviteSuccessModal && renderModal()}
       {renderAddTeamModal()}
     </>

@@ -1,9 +1,10 @@
 import { currencyFormat } from '@zonofi/seller-helpers';
-import React from 'react';
+import React, { useContext } from 'react';
 import { StyleProp, Text, TextStyle, View } from 'react-native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { PaymentSyles } from '../style';
+import { Theme, ThemeContext } from '@zonofi/shared';
 
 interface PaymentsTransactionsSummaryCardProps {
   amountTextStyle: StyleProp<TextStyle>;
@@ -14,16 +15,28 @@ interface PaymentsTransactionsSummaryCardProps {
 const PaymentsTransactionsSummaryCard: React.FC<
   PaymentsTransactionsSummaryCardProps
 > = ({ amount, amountTextStyle, label }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
-    <View style={styles.summaryCardView}>
-      <Text style={[PaymentSyles.FiraSansDarkGrey12]}>{label}</Text>
+    <View
+      style={{
+        flex: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'flex-start',
+        justifyContent: 'center',
+        width: '13.78vw',
+        backgroundColor: theme.table.linearGradient.primary,
+        borderRadius: 6,
+        paddingLeft: 15,
+        paddingVertical: 15,
+        marginRight: 20,
+      }}
+    >
+      <Text style={[PaymentSyles(theme).FiraSansDarkGrey12]}>{label}</Text>
       <Text style={amountTextStyle}>{currencyFormat.format(amount)}</Text>
     </View>
   );
 };
-
-const styles = EStyleSheet.create({
-  summaryCardView: { flexDirection: 'column', alignItems: 'center' },
-});
 
 export default PaymentsTransactionsSummaryCard;

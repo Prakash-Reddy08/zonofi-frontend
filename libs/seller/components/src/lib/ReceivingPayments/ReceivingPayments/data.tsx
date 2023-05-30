@@ -1,15 +1,18 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Colors } from '../colors';
 import moment from 'moment-timezone';
 import _ from 'lodash';
 import { currencyFormat } from '@zonofi/seller-helpers';
 import { SVGS } from '../../Assets';
 import { Pressable } from 'react-native';
+import { ThemeContext } from '@zonofi/shared';
 /**
  * @description Each Column has three items, an Id, Header & Accessor.
  * @information Header - For Column Header & Accessor renders the cells under that columns.
  * */
 export const Columns = (sortDirection, setSortDirection) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return [
     {
       id: 'date',
@@ -82,7 +85,7 @@ export const Columns = (sortDirection, setSortDirection) => {
                 fontFamily: 'Fira Sans',
                 fontSize: 14,
                 fontWeight: 500,
-                color: Colors.zonoWhite,
+                color: theme.text.primary,
                 textAlign: 'center',
                 paddingLeft: 17,
               }}
@@ -137,7 +140,7 @@ export const Columns = (sortDirection, setSortDirection) => {
                 fontFamily: 'Fira Sans',
                 fontSize: 14,
                 fontWeight: 500,
-                color: Colors.zonoWhite,
+                color: theme.text.primary,
                 textAlign: 'left',
                 textTransform: 'capitalize',
               }}
@@ -194,7 +197,7 @@ export const Columns = (sortDirection, setSortDirection) => {
                 fontFamily: 'Fira Sans',
                 fontSize: 14,
                 fontWeight: 500,
-                color: Colors.zonoWhite,
+                color: theme.text.primary,
               }}
             >
               {currencyFormat.format(data?.totalAmountReceived) ?? '-'}
@@ -249,7 +252,7 @@ export const Columns = (sortDirection, setSortDirection) => {
                 fontFamily: 'Fira Sans',
                 fontSize: 14,
                 fontWeight: 500,
-                color: Colors.zonoWhite,
+                color: theme.text.primary,
               }}
             >
               {currencyFormat.format(data?.totalAmountByCash) ?? '-'}
@@ -304,7 +307,7 @@ export const Columns = (sortDirection, setSortDirection) => {
                 fontFamily: 'Fira Sans',
                 fontSize: 14,
                 fontWeight: 500,
-                color: Colors.zonoWhite,
+                color: theme.text.primary,
               }}
             >
               {currencyFormat.format(data?.totalAmountByCheque) ?? '-'}
@@ -357,7 +360,7 @@ export const Columns = (sortDirection, setSortDirection) => {
                 fontFamily: 'Fira Sans',
                 fontSize: 14,
                 fontWeight: 500,
-                color: Colors.zonoWhite,
+                color: theme.text.primary,
                 textAlign: 'center',
               }}
             >
@@ -411,7 +414,7 @@ export const Columns = (sortDirection, setSortDirection) => {
                 fontFamily: 'Fira Sans',
                 fontSize: 14,
                 fontWeight: 500,
-                color: Colors.zonoWhite,
+                color: theme.text.primary,
                 textAlign: 'center',
                 textTransform: 'capitalize',
               }}

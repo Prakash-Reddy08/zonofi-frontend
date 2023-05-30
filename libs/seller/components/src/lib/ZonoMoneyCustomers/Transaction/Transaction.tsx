@@ -144,6 +144,8 @@ const styles = EStyleSheet.create({
     width: '22%',
     height: '100%',
     display: 'flex',
+    padding: 20,
+    paddingRight: 0,
   },
   detailsStyle: {
     width: '78%',
@@ -157,7 +159,7 @@ const styles = EStyleSheet.create({
     backgroundColor: '#292933',
   },
   header: {
-    height: '11.75%',
+    height: '8.75%',
     flexDirection: 'row',
     zIndex: 9999,
   },

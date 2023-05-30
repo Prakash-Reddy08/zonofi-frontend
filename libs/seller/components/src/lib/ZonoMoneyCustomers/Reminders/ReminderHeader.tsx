@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 //todo
 import { useAppSelector, getCustomerState } from '@zonofi/seller-rtk-store';
@@ -7,8 +7,11 @@ import { Colors } from '../colors';
 import { ArrowBack } from '../../Icons';
 import { SVGS } from '../../Assets';
 import LinearGradient from 'react-native-linear-gradient';
+import { ThemeContext } from '@zonofi/shared';
 
 const ReminderHeader = (props) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const { setIsManageReminders, setShowReminderMethod, deleteReminder } = props;
   const customerState = useAppSelector(getCustomerState);
   const reminderPayload = customerState?.reminderPayload;
@@ -19,7 +22,7 @@ const ReminderHeader = (props) => {
       style={{
         flex: 1,
         flexDirection: 'row',
-        backgroundColor: Colors.zonoPrimaryDark,
+        backgroundColor: theme.linearGradient.primary,
         alignItems: 'center',
         width: '100%',
         justifyContent: 'space-between',
@@ -32,9 +35,18 @@ const ReminderHeader = (props) => {
             setIsManageReminders(false);
           }}
         >
-          <ArrowBack color={Colors.zonoWhite} />
+          <ArrowBack color={theme.text.primary} />
         </TouchableOpacity>
-        <Text style={styles.headerText}>Manage Reminders</Text>
+        <Text
+          style={[
+            styles.headerText,
+            {
+              color: theme.text.primary,
+            },
+          ]}
+        >
+          Manage Reminders
+        </Text>
       </View>
       <View style={styles.rightContainer}>
         <LinearGradient
@@ -84,7 +96,6 @@ const styles = EStyleSheet.create({
     width: '30%',
   },
   headerText: {
-    color: Colors.zonoWhite,
     letterSpacing: 0,
     textAlign: 'left',
     opacity: 1,

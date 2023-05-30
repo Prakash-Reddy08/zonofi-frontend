@@ -1,5 +1,5 @@
 import _ from 'lodash';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Tooltip, Treemap } from 'recharts';
@@ -16,6 +16,7 @@ import {
   getDateFilters,
   SelectedDateFilterType,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 const COLORS = [
   '#46917C',
@@ -48,6 +49,8 @@ export interface DueByRouteProps {
 }
 
 export const DueByRoute: React.FC<DueByRouteProps> = ({ workspaceID }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const navigation = useNavigation();
   const navigateViewAllCollection = () => {
     //@ts-ignore
@@ -286,9 +289,25 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({ workspaceID }) => {
   };
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: theme.feed.background,
+        },
+      ]}
+    >
       <View style={styles.titleContainer}>
-        <Text style={styles.titleText}>Due by routes</Text>
+        <Text
+          style={[
+            styles.titleText,
+            {
+              color: theme.text.primary,
+            },
+          ]}
+        >
+          Due by routes
+        </Text>
         {!_.isEmpty(response?.data?.records) && (
           <TouchableOpacity
             onPress={() => {

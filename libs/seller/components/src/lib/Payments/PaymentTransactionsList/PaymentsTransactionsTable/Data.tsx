@@ -12,14 +12,13 @@ import { Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { PaymentModeObj } from '../../constants';
 import _ from 'lodash';
-import { currencyFormat } from '@zonofi/seller-helpers';
 import { PaymentsTransactionsEntity } from '@zonofi/seller-rtk-store';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.
  * @information Header - For Column Header & Accessor renders the cells under that columns.
  * */
-export const Columns = [
+export const Columns = (theme) => [
   {
     id: 'transactionDate',
     Header: () => {
@@ -27,7 +26,14 @@ export const Columns = [
     },
     accessor: (data: PaymentsTransactionsEntity) => {
       return (
-        <Text style={styles.textAccessor}>
+        <Text
+          style={[
+            styles.textAccessor,
+            {
+              color: theme.text.primary,
+            },
+          ]}
+        >
           {moment(data.paymentDate).format('Do MMM, YYYY, hh:mm A')}
         </Text>
       );
@@ -39,7 +45,18 @@ export const Columns = [
       return <Text style={styles.thead}>{STRINGS.Payment_Id}</Text>;
     },
     accessor: (data: PaymentsTransactionsEntity) => {
-      return <Text style={styles.textAccessor}>{data.paymentRefCode}</Text>;
+      return (
+        <Text
+          style={[
+            styles.textAccessor,
+            {
+              color: theme.text.primary,
+            },
+          ]}
+        >
+          {data.paymentRefCode}
+        </Text>
+      );
     },
   },
   {
@@ -48,7 +65,18 @@ export const Columns = [
       return <Text style={styles.thead}>{STRINGS.Customer_Name}</Text>;
     },
     accessor: (data: PaymentsTransactionsEntity) => {
-      return <Text style={styles.textAccessor}>{data.customerName}</Text>;
+      return (
+        <Text
+          style={[
+            styles.textAccessor,
+            {
+              color: theme.text.primary,
+            },
+          ]}
+        >
+          {data.customerName}
+        </Text>
+      );
     },
     alignment: 'flex-start',
   },
@@ -59,7 +87,14 @@ export const Columns = [
     },
     accessor: (data: PaymentsTransactionsEntity) => {
       return (
-        <Text style={styles.textAccessor}>
+        <Text
+          style={[
+            styles.textAccessor,
+            {
+              color: theme.text.primary,
+            },
+          ]}
+        >
           {PaymentModeObj.find((p) => p.key === data.paymentType)?.value}
         </Text>
       );
@@ -76,7 +111,17 @@ export const Columns = [
     },
     accessor: (data: PaymentsTransactionsEntity) => {
       return (
-        <Text style={[styles.textAccessor, { marginRight: '19%' }]}>
+        <Text
+          style={[
+            [
+              styles.textAccessor,
+              {
+                color: theme.text.primary,
+              },
+            ],
+            { marginRight: '19%' },
+          ]}
+        >
           {data.amountPaid}
         </Text>
       );
@@ -100,7 +145,17 @@ export const Columns = [
                 )
               )
             : getPaymentsStatusAsset(getPaymentStatusFromCode(data.status))}
-          <Text style={[styles.textAccessor, { marginLeft: 4 }]}>
+          <Text
+            style={[
+              [
+                styles.textAccessor,
+                {
+                  color: theme.text.primary,
+                },
+              ],
+              { marginLeft: 4 },
+            ]}
+          >
             {!_.isEmpty(data.paymentSettleMent) &&
             (data.paymentSettleMent.settlementStatus === 'SS' ||
               data.paymentSettleMent.settlementStatus === 'SSI')
@@ -129,6 +184,5 @@ const styles = EStyleSheet.create({
     fontFamily: 'Fira Sans',
     justifyContent: 'center',
     alignItems: 'center',
-    color: Colors.zonoWhite,
   },
 });

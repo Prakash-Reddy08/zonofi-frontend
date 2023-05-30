@@ -9,10 +9,7 @@ export const InvoiceDetailsLayout = () => {
   const { theme } = currentTheme;
   return (
     <LinearGradient
-      colors={[
-        theme.table.linearGradient.primary,
-        theme.table.linearGradient.secondary,
-      ]}
+      colors={Object.values(theme.linearGradient)}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
       style={styles.linearGradient}

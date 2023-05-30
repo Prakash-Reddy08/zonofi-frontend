@@ -199,6 +199,7 @@ export interface Theme {
   };
   header: {
     primary: string;
+    secondary: string;
   };
   status: {
     success: string;
@@ -206,6 +207,13 @@ export interface Theme {
     default: string;
     neutral: string;
     accent: string;
+    background: {
+      success: string;
+      danger: string;
+      default: string;
+      neutral: string;
+      accent: string;
+    };
   };
   drawer: {
     background: string;
@@ -248,7 +256,7 @@ export interface Theme {
     background: string;
     foreground: string;
     border: string;
-    primaryButton: { text: string, background: string};
+    primaryButton: { text: string; background: string };
     sideListBackground: string;
     underline: string;
     accordionIcon: string;
@@ -270,18 +278,24 @@ export interface Theme {
   opacity: {
     primary: string;
   };
+  dateRangePicker: {
+    backdrop: string;
+    background: string;
+    heading: string;
+  };
+  details: { header: string; subheader: string };
   horizontalLine: {
     primary: string;
-  }
+  };
   active: {
     primary: string;
-  }
+  };
   input: {
     border: string;
     placeHolder: string;
     label: string;
-  }
-  
+  };
+
   // background: {
   //   primary: string;
   //   secondary: string;

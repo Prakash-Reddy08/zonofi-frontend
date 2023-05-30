@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { Animated, TouchableOpacity, View, Text } from 'react-native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -18,9 +18,13 @@ import {
 //todo
 import moment from 'moment-timezone';
 import TransactionHeader from '../Transaction/headerTransaction';
+import { ThemeContext } from '@zonofi/shared';
 
 const CustomerTabs = (props) => {
-  const theme = useTheme() as any;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const theme1 = useTheme() as any;
+  const { fonts, fontSize } = theme1;
   const {
     onNextPage,
     onPreviousPage,
@@ -42,7 +46,6 @@ const CustomerTabs = (props) => {
     endRecord,
     startRecord,
   } = props;
-  const { fonts, fontSize } = theme;
   const route = useRoute();
   const navigation = useNavigation();
 
@@ -91,7 +94,7 @@ const CustomerTabs = (props) => {
                   fonts.regular,
                   fontSize.p1,
                   fonts.bold,
-                  route.name === 'profile' ? styles.selectedTab : styles.tab,
+                  route.name === 'profile' ? [styles.selectedTab, {color: theme.text.primary}] : [styles.tab, {color: theme.header.secondary}],
                   styles.paddingLeftTwenty,
                 ]}
               >
@@ -117,7 +120,7 @@ const CustomerTabs = (props) => {
                   fonts.regular,
                   fontSize.p1,
                   fonts.bold,
-                  route.name === 'ledger' ? styles.selectedTab : styles.tab,
+                  route.name === 'ledger' ? [styles.selectedTab, {color: theme.text.primary}] : [styles.tab, {color: theme.header.secondary}],
                   styles.paddingLeftTwenty,
                 ]}
               >
@@ -143,7 +146,7 @@ const CustomerTabs = (props) => {
                   fonts.regular,
                   fontSize.p1,
                   fonts.bold,
-                  route.name === 'invoice' ? styles.selectedTab : styles.tab,
+                  route.name === 'invoice' ? [styles.selectedTab, {color: theme.text.primary}] : [styles.tab, {color: theme.header.secondary}],
                   styles.paddingLeftTwenty,
                 ]}
               >
@@ -183,8 +186,7 @@ const CustomerTabs = (props) => {
                   fontSize.p1,
                   fonts.bold,
                   route.name === 'transaction'
-                    ? styles.selectedTab
-                    : styles.tab,
+                    ? [styles.selectedTab, {color: theme.text.primary}] : [styles.tab, {color: theme.header.secondary}],
                   styles.paddingLeftTwenty,
                 ]}
               >
@@ -211,8 +213,7 @@ const CustomerTabs = (props) => {
                   fontSize.p1,
                   fonts.bold,
                   route.name === 'accountDetails'
-                    ? styles.selectedTab
-                    : styles.tab,
+                    ? [styles.selectedTab, {color: theme.text.primary}] : [styles.tab, {color: theme.header.secondary}],
                   styles.paddingLeftTwenty,
                 ]}
               >

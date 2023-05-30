@@ -1,5 +1,5 @@
 import moment from 'moment-timezone';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Text, View, ActivityIndicator, TextInput } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Colors } from '../colors';
@@ -25,6 +25,7 @@ import {
   useLazyGetRecievedPaymentDetailsQuery,
   useSubmitReceivedPaymentsMutation,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 interface PaymentNarration {
   paymentTransactionId: string;
@@ -32,6 +33,8 @@ interface PaymentNarration {
 }
 
 const RecordReceivingPaymentsScreen: React.FC = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const workspaceId = useAppSelector(getWorkspaceId);
   const [submitReceivedPayments, submitResponse] =
     useSubmitReceivedPaymentsMutation();
@@ -371,7 +374,7 @@ const RecordReceivingPaymentsScreen: React.FC = () => {
         <View style={styles.editableView}>
           <TextInput
             value={value}
-            style={styles.inputValueStyle}
+            style={[styles.inputValueStyle, { color: theme.text.primary }]}
             underlineColorAndroid="transparent"
             onChangeText={(val) => {
               updateEditedValue(inputBox, val);

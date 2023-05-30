@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { SVGS } from '../../../Assets';
-import { Colors } from '../../colors';
 import { DayFilterOption } from '../../types/enum';
+import { ThemeContext } from '@zonofi/shared';
 
 interface DateRangePickerPlaceholder {
   placeholder: string;
@@ -16,6 +16,8 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
   selectedId,
   getDateSelectedId,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <View
       style={{
@@ -25,8 +27,8 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
         height: 33,
         justifyContent: 'space-between',
         alignItems: 'center',
-        backgroundColor: Colors.zonoPrimaryDark,
-        borderColor: Colors.zonoDarkGrey,
+        backgroundColor: theme.datepicker.background,
+        borderColor: theme.datepicker.text,
         borderStyle: 'solid',
         borderWidth: 1,
         borderRadius: 6,
@@ -40,8 +42,8 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
         style={{
           color:
             selectedId === DayFilterOption.Select_Date
-              ? Colors.zonoDarkGrey
-              : Colors.zonoWhite,
+              ? theme.datepicker.text
+              : theme.text.primary,
           fontFamily: 'Fira Sans',
           fontSize:
             selectedId === DayFilterOption.Select_Date ? RFPercentage(1) : 15,

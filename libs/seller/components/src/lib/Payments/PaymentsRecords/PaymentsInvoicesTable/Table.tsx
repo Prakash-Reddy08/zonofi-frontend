@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { useTable } from 'react-table';
 import { Columns } from './Data';
 import { Colors } from '../../colors';
@@ -15,6 +15,7 @@ import {
   PaymentsInvoicesEntity,
   useLazyGetInvoiceListQuery,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 interface PaymentsInvoicesTableProps {
   id: string;
@@ -38,8 +39,10 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
   isChequeMode,
   invoicesWithDetail,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [getPaymentInvoiceRecords, response] = useLazyGetInvoiceListQuery();
-  const MemomizedColumns = useMemo(() => Columns(id), []);
+  const MemomizedColumns = useMemo(() => Columns(id, theme), [theme]);
   const [data, setData] = useState([]);
   const [recordRanges, setRecordRanges] = useState({
     startRecord: 0,
@@ -294,7 +297,14 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
             styles.mainHeaderLeftContent,
           ]}
         >
-          <Text style={styles.mainHeaderLeftContentLabel}>
+          <Text
+            style={[
+              styles.mainHeaderLeftContentLabel,
+              {
+                color: theme.text.primary,
+              },
+            ]}
+          >
             {id ? 'Paid Invoices' : 'Settle Invoices with this payment'}
           </Text>
           {!id && (
@@ -334,7 +344,14 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
         </View>
         {!id && (
           <View style={styles.mainHeaderPaginationView}>
-            <Text style={styles.mainHeaderPaginationText}>
+            <Text
+              style={[
+                styles.mainHeaderPaginationText,
+                {
+                  color: theme.text.primary,
+                },
+              ]}
+            >
               {recordRanges.startRecord} - {recordRanges.endRecord} of{' '}
               {recordRanges.totalRecords}
             </Text>
@@ -357,7 +374,7 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
         <Table
           {...getTableProps()}
           style={{
-            backgroundColor: Colors.zonoBlackishShade,
+            backgroundColor: theme.primary,
             display: 'flex',
             flexDirection: 'column',
             width: '100%',
@@ -366,13 +383,13 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
         >
           <th
             style={{
-              borderTopColor: Colors.zonoMidnightGrety,
+              borderTopColor: theme.table.secondRow,
               borderTopWidth: '2px',
               borderTopStyle: 'solid',
-              borderBottomColor: Colors.zonoMidnightGrety,
+              borderBottomColor: theme.table.secondRow,
               borderBottomWidth: '2px',
               borderBottomStyle: 'solid',
-              borderColor: Colors.zonoMidnightGrety,
+              borderColor: theme.table.secondRow,
               height: '3.5rem',
               display: 'flex',
               justifyContent: 'center',
@@ -437,7 +454,7 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
                     alignItems: 'center',
                     width: '98%',
                     display: 'flex',
-                    backgroundColor: i % 2 === 1 ? '#21222b' : '',
+                    backgroundColor: i % 2 === 1 ? theme.table.secondRow : '',
                     marginLeft: '1%',
                   }}
                 >
@@ -506,7 +523,6 @@ const styles = EStyleSheet.create({
     width: '55%',
   },
   mainHeaderLeftContentLabel: {
-    color: '#FFFFFF',
     opacity: 1,
     fontSize: 20,
     fontFamily: 'Fira Sans',
@@ -545,7 +561,6 @@ const styles = EStyleSheet.create({
   mainHeaderPaginationText: {
     fontFamily: 'Fira Sans',
     fontSize: 14,
-    color: Colors.zonoWhite,
     marginRight: '8rem',
     marginBottom: 2,
   },

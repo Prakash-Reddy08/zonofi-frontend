@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { SVGS } from '../../../Assets';
 import { Colors } from '../../colors';
 import _ from 'lodash';
 import { TouchableOpacity, Text, View, TextInput } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { ThemeContext } from '@zonofi/shared';
 
 export interface ColumnProps {
   filterValue: any;
@@ -30,6 +31,8 @@ const FilterInputTextField: React.FC<FilterInputTextFieldProps> = ({
   showClose,
   removeCloseIcon,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [inputTextValue, setInputTextValue] = useState('');
   const handleKeySearch = ({ nativeEvent: { key: keyValue } }) => {
     if (keyValue === 'Enter') {
@@ -82,7 +85,14 @@ const FilterInputTextField: React.FC<FilterInputTextFieldProps> = ({
   };
 
   return (
-    <View style={styles.filterContainer}>
+    <View
+      style={[
+        styles.filterContainer,
+        {
+          backgroundColor: theme.linearGradient.primary,
+        },
+      ]}
+    >
       {getComp()}
       {!showClose ? (
         <TouchableOpacity
@@ -113,7 +123,6 @@ const styles = EStyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.zonoBlackishShade,
     borderColor: Colors.zonoDarkGrey,
     borderWidth: '1px',
     borderStyle: 'solid',

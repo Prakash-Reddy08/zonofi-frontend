@@ -1,5 +1,5 @@
 import moment from 'moment';
-import React, { useEffect } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { Text, TouchableOpacity, View, ActivityIndicator } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import CollectionBarChart from './ CollectionBarChart';
@@ -14,11 +14,14 @@ import {
   SelectedDateFilterType,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 export interface CollectionProps {
   workSpaceId: string;
 }
 export const Collection: React.FC<CollectionProps> = ({ workSpaceId }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date =
     selectedDateFilters[SelectedDateFilterType.TEAM_MEMBER_COLLECTION];
@@ -61,9 +64,18 @@ export const Collection: React.FC<CollectionProps> = ({ workSpaceId }) => {
   };
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: theme.feed.background,
+        },
+      ]}
+    >
       <View style={styles.titleContainer}>
-        <Text style={styles.titleText}>Collection by team members</Text>
+        <Text style={[styles.titleText, { color: theme.text.primary }]}>
+          Collection by team members
+        </Text>
         {!_.isNull(response?.data) && !_.isEmpty(response?.data?.records) && (
           <TouchableOpacity onPress={() => navigateViewAllCollection()}>
             <Text style={styles.viewAllText}>View All</Text>
@@ -103,7 +115,6 @@ const styles = EStyleSheet.create({
   container: {
     height: '100%',
     width: '49.5%',
-    backgroundColor: '#21222B',
     borderRadius: 6,
   },
   titleContainer: {
@@ -121,7 +132,6 @@ const styles = EStyleSheet.create({
     height: '84%',
   },
   titleText: {
-    color: '#FFFFFF',
     fontSize: '16rem',
     lineHeight: '21rem',
     fontWeight: 'bold',

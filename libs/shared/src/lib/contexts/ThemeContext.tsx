@@ -85,13 +85,21 @@ const appTheme: AppTheme = {
     },
     header: {
       primary: colors.gunMetal.teritiary,
+      secondary: colors.philippineGrey.color,
     },
     status: {
       success: colors.munsellGreen.primary,
       danger: colors.venetianRed.color,
       default: colors.white.color,
       neutral: colors.persianOrange.color,
-      accent: colors.crayolaGreen.color,
+      accent: colors.maximumBlue.color,
+      background: {
+        success: colors.mediumJungleGreen.color,
+        danger: colors.blackCoffee.color,
+        default: colors.transparent.color,
+        neutral: colors.transparent.color,
+        accent: colors.japaneseIndigo.primary,
+      },
     },
     drawer: {
       background: colors.darkGunmetal.color,
@@ -145,6 +153,15 @@ const appTheme: AppTheme = {
     },
     menu: {
       background: colors.quartz.color,
+    },
+    dateRangePicker: {
+      backdrop: colors.blackCoffee.primary,
+      background: colors.darkGunmetal.color,
+      heading: colors.white.color,
+    },
+    details: {
+      header: colors.platinum.color,
+      subheader: colors.metallicSilver.primaryShade,
     },
     communication: {
       background: colors.eerieBlack.color,
@@ -296,13 +313,21 @@ const appTheme: AppTheme = {
     },
     header: {
       primary: colors.white.color,
+      secondary: colors.philippineGrey.color,
     },
     status: {
       success: colors.apple.secondary,
       danger: colors.venetianRed.color,
       default: colors.eerieBlack.teritiary,
       neutral: colors.mariGold.primary,
-      accent: colors.apple.secondary,
+      accent: colors.maximumBlue.color,
+      background: {
+        success: colors.mediumJungleGreen.color,
+        danger: colors.blackCoffee.color,
+        default: colors.transparent.color,
+        neutral: colors.transparent.color,
+        accent: colors.japaneseIndigo.primary,
+      },
     },
     drawer: {
       background: colors.white.color,
@@ -362,10 +387,19 @@ const appTheme: AppTheme = {
     menu: {
       background: colors.white.color,
     },
+    dateRangePicker: {
+      backdrop: colors.zonoWhite.opacity80,
+      background: colors.ghostWhite.color,
+      heading: colors.eerieBlack.teritiary,
+    },
     enableEdit: false,
     addToCart: {
       input: colors.white.color,
       backGround: colors.grey.color,
+    },
+    details: {
+      header: colors.darkGunmetal.color,
+      subheader: colors.charlestonGrey.color,
     },
     horizontalLine: {
       primary: colors.lightGrey.secondColor,

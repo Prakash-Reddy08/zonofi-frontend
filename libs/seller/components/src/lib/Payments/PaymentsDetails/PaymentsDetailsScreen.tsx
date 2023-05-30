@@ -1,6 +1,5 @@
-//todo
 import moment from 'moment-timezone';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   View,
   ActivityIndicator,
@@ -8,7 +7,6 @@ import {
   TouchableOpacity,
   Modal,
 } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Colors } from '../colors';
 import PaymentDetailsHeader from './PaymentDetailsHeader';
@@ -18,7 +16,6 @@ import PaymentDetailsView from './PaymentDetailsView';
 import { getMapOfPaymentsMode } from '../helpers';
 import { PaymentModeCode } from '../types/enums';
 import _ from 'lodash';
-//todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { PendingPayment, PaymentFailed } from '../../Icons';
 import { AlertMessage } from '../../AlertMessage';
@@ -39,9 +36,11 @@ import {
   useLazySearchCustomerQuery,
   InvoicesEntity,
 } from '@zonofi/seller-rtk-store';
-import { downloadPdf } from '@zonofi/shared';
+import { ThemeContext, downloadPdf } from '@zonofi/shared';
 
 const PaymentsDetailsScreen = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getPaymentsTransactionsDataRecords] = useGetCustomerPaymentsMutation();
   const [getPaymentsTransactionsDataRecordById] =
@@ -199,7 +198,7 @@ const PaymentsDetailsScreen = () => {
       >
         <Text
           style={{
-            color: 'white',
+            color: theme.text.primary,
             fontSize: RFPercentage(1.23),
             opacity: 1,
             fontWeight: '600',
@@ -209,7 +208,7 @@ const PaymentsDetailsScreen = () => {
         </Text>
         <Text
           style={{
-            color: 'white',
+            color: theme.text.primary,
             fontSize: RFPercentage(0.6),
             marginTop: 3,
           }}
@@ -240,7 +239,7 @@ const PaymentsDetailsScreen = () => {
           <>
             <Text
               style={{
-                color: 'white',
+                color: theme.text.primary,
                 marginTop: '2%',
               }}
             >
@@ -256,7 +255,7 @@ const PaymentsDetailsScreen = () => {
             </Text>
             <Text
               style={{
-                color: 'white',
+                color: theme.text.primary,
                 marginTop: 3,
               }}
             >
@@ -272,7 +271,7 @@ const PaymentsDetailsScreen = () => {
             </Text>
             <Text
               style={{
-                color: 'white',
+                color: theme.text.primary,
                 marginTop: 3,
               }}
             >
@@ -425,11 +424,14 @@ const PaymentsDetailsScreen = () => {
           />
         )}
         <View
-          style={
+          style={[
             recordDetails.id && !recordDetails.narration
               ? styles.tableView
-              : styles.table
-          }
+              : styles.table,
+            {
+              backgroundColor: theme.table.firstRow,
+            },
+          ]}
         >
           {recordDetails.status === 'C' || recordDetails.status === 'F' ? (
             <>
@@ -468,7 +470,6 @@ const styles = EStyleSheet.create({
     height: '88%',
   },
   tableView: {
-    backgroundColor: Colors.zonoBlackishShade,
     height: '88%',
   },
   modalBackground: {

@@ -179,7 +179,7 @@ export const colors = {
     secondYellowColor: '#E67F26',
   },
   oceanGreen: { color: '#49ce8b' },
-  platinum: { color: '#DEE6E9' },
+  platinum: { color: '#DEE6E9', primary: '#E4E4E4' },
   starCommandBlue: { color: '#127BB0' },
   paleCyan: { color: '#86D1FA' },
   cultured: { color: '#F6F6F6', primary: '#F2F5FA' },
