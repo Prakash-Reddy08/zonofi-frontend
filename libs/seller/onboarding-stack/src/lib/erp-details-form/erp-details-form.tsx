@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
   right: { paddingLeft: wp(1), width: wp(25) },
   button: {
     paddingVertical: hp(2),
-    marginHorizontal: wp(20),
+    marginHorizontal: wp(25),
   },
   buttonText: {
     ...fontConfig.default.segoeBold,
