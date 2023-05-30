@@ -6,7 +6,7 @@ import {
   useCreateCustomerChannelMutation,
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import {
   Image,
   ScrollView,
@@ -24,10 +24,13 @@ import Header from './header';
 import LinearGradient from 'react-native-linear-gradient';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import { useCreateChannelMutation } from '@zonofi/seller-rtk-store';
-import { isWeb } from '@zonofi/shared';
+import { isWeb, ThemeContext } from '@zonofi/shared';
 
 const AddChannel = (props) => {
-  const theme = useTheme();
+  const themeOld = useTheme();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   const { route, goBackOnModal } = props;
   const navigation = useNavigation();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -35,7 +38,7 @@ const AddChannel = (props) => {
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
   //TO-DO
   //@ts-ignore
-  const { colors, fonts, fontSize } = theme;
+  const { colors, fonts, fontSize } = themeOld;
 
   const [channelName, setChannelName] = useState('');
   const [description, setDescription] = useState('');
@@ -106,7 +109,7 @@ const AddChannel = (props) => {
   };
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, backgroundColor: theme.communication.foreground }}>
       {!isWeb() ? (
         <Header
           goBack={() =>
@@ -133,7 +136,7 @@ const AddChannel = (props) => {
             <Icon
               type="ionicon"
               name="chevron-back-outline"
-              style={styles.cameraIconStyle}
+              style={[ { color: theme.text.primary } ,styles.cameraIconStyle]}
             />
           </Pressable>
           <View
@@ -150,7 +153,7 @@ const AddChannel = (props) => {
                 fonts.regular,
                 fontSize.h1,
                 {
-                  color: 'white',
+                  color: theme.text.primary,
                   // flexWrap: 'wrap',
                   // position: 'relative',
                   // left: '41%',
@@ -165,7 +168,7 @@ const AddChannel = (props) => {
               onPress={() => props.setOpenChannelModal(false)}
               style={{
                 position: 'relative',
-                backgroundColor: 'rgb(52, 53, 62)',
+                backgroundColor: theme.communication.foreground,
                 width: 32,
                 height: 32,
                 // left: '81%',
@@ -176,7 +179,7 @@ const AddChannel = (props) => {
             >
               <Text
                 style={{
-                  color: 'rgb(74, 76, 87)',
+                  color: theme.text.primary,
                   fontWeight: '500',
                   fontSize: 18,
                 }}
@@ -197,7 +200,7 @@ const AddChannel = (props) => {
             fonts.regular,
             fontSize.p2,
             {
-              color: '#dee6e9',
+              color: theme.text.primary,
               textAlign: 'center',
               width: '70%',
               alignSelf: 'center',
@@ -240,7 +243,7 @@ const AddChannel = (props) => {
           </TouchableOpacity>
         )}
         <View style={{ marginBottom: 25 }}>
-          <Text style={styles.textStyle}>Choose channel picture</Text>
+          <Text style={[ { color: theme.text.primary} ,styles.textStyle]}>Choose channel picture</Text>
         </View>
 
         {/* <FloatingTextInput 
@@ -262,7 +265,7 @@ const AddChannel = (props) => {
             fontSize.p1,
             fonts.regular,
             {
-              color: 'white',
+              color: theme.text.primary,
               borderColor: '#34353e',
               borderWidth: 1,
               borderRadius: 5,
@@ -279,7 +282,7 @@ const AddChannel = (props) => {
           <View>
             <Text
               style={{
-                color: '#dee6e9',
+                color: theme.text.primary,
                 fontFamily: 'Fira Sans, sans-serif',
                 fontWeight: '500',
                 fontSize: 16,
@@ -346,7 +349,7 @@ const AddChannel = (props) => {
             style={[
               fontSize.p1,
               fonts.regular,
-              { color: 'white', paddingLeft: 12 },
+              { color: theme.text.primary, paddingLeft: 12 },
             ]}
             placeholder="Enter channel description"
             placeholderTextColor="#9295a5"
@@ -475,7 +478,6 @@ const styles = StyleSheet.create({
   },
   textStyle: {
     alignSelf: 'center',
-    color: '#dee6e9',
     fontFamily: 'Fira Sans, sans-serif',
     fontWeight: '500',
     fontSize: 16,
@@ -494,7 +496,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     fontSize: 35,
-    color: '#fff',
   },
   addImageStyle: {
     position: 'absolute',

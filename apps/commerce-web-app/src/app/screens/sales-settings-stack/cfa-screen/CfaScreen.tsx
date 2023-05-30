@@ -84,12 +84,12 @@ export const CfaScreen: React.FC = () => {
       let filterResult: any;
       console.log(selectedFilters, 'selectedFilters');
       const findStatus = selectedFilters.find((x) => x[0] === 'CFA_Status');
-      const findState = selectedFilters.find((x) => x[0] === 'states');
+      const findState = selectedFilters.find((x) => x[0] === 'States');
       selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
       selectedStates = !_.isUndefined(findState) ? findState[1] : [];
       let final = selectedStates.filter((x) => x.selected).map((x) => x.id);
       selectedFilters
-        .filter((x) => x[0] !== 'CFA_Status' && 'states')
+        .filter((x) => x[0] !== 'CFA_Status' && 'States')
         ?.map((x) => (temp = [...temp, ...x[1]]));
       console.log(
         selectedStatus

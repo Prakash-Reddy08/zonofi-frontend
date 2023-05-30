@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import {
   Text,
   View,
@@ -29,7 +29,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import ChannelMemberItem from './channelMemberItem';
 import MobileActionModal from '../MobileActionModal';
-import { fontConfig, imageTitle, isWeb } from '@zonofi/shared';
+import { fontConfig, imageTitle, isWeb, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 import { useDispatch } from 'react-redux';
 import RenderWebAction from './RenderWebActions';
@@ -66,11 +66,13 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
   channelType,
 }) => {
   // const navigation = useNavigation();
-  const theme = useTheme();
-  const { fonts } = theme;
+  const themeOld = useTheme();
+  const { fonts } = themeOld;
   const workspaceData = useAppSelector(getWorkspace);
   const user = useAppSelector(getUserData);
   const dispatch = useDispatch();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   const [fetchWorkspace] = useLazyGetWorkspaceQuery();
   const [fetchChannelMembers] = useLazyGetChannelMembersQuery();
@@ -176,7 +178,8 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
     return (
       <View>
         {isWeb() && (
-          <View>
+
+          <TouchableOpacity >
             <View>
               <Avatar.Text
                 size={36}
@@ -191,6 +194,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
                   style={[
                     {
                       flexDirection: 'row',
+                      backgroundColor: theme.communication.sideListBackground
                     },
                   ]}
                 >
@@ -198,7 +202,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
                     style={[
                       fonts.regular,
                       styles.channelNameTextStyle,
-                      { fontSize: 20 },
+                      { fontSize: 20, color: theme.text.primary },
                     ]}
                   >
                     {name}
@@ -210,7 +214,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
                           type="material"
                           name="lock"
                           size={12}
-                          color="#fff"
+                          color={theme.text.primary}
                         />
                         <Text style={[styles.channelPrivateText]}>PRIVATE</Text>
                       </View>
@@ -267,7 +271,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
                 )}
               </Text>
             </View>
-          </View>
+          </TouchableOpacity>
         )}
         <View style={{ marginTop: 5 }}>
           <View
@@ -296,7 +300,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
           <View>
             {channelDetails?.description ? (
               <Text
-                style={[fonts.regular, styles.textStyle, { color: 'white' }]}
+                style={[fonts.regular, styles.textStyle, { color: theme.text.primary }]}
               >
                 {_.startCase(_.camelCase(channelDetails?.description))}
               </Text>
@@ -308,7 +312,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
                   marginVertical: 10,
                 }}
               >
-                <Text style={[fonts.regular, { color: '#9295a5' }]}>
+                <Text style={[fonts.regular, { color: theme.text.primary }]}>
                   There is no group description.
                 </Text>
                 <TouchableOpacity
@@ -352,7 +356,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
                 style={{
                   width: '100%',
                   height: 1,
-                  backgroundColor: '#292933',
+                  backgroundColor: theme.communication.background,
                   marginVertical: 10,
                 }}
               />
@@ -427,13 +431,15 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
 
   const renderContent = () => {
     return (
-      <View
+      <TouchableOpacity
         style={{
           marginBottom:
             channelDetails?.members && channelDetails?.members?.length > 2
               ? 400
               : 0,
           padding: 20,
+          backgroundColor: theme.communication.sideListBackground,
+
         }}
       >
         {renderHeader()}
@@ -449,7 +455,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
               userRole={role}
             />
           ))}
-      </View>
+      </TouchableOpacity>
     );
   };
 
@@ -526,7 +532,8 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
   };
 
   return (
-    <View style={{ flex: 1 }}>
+    <TouchableOpacity style={{ flex: 1, backgroundColor: theme.communication.sideListBackground }}>
+      
       <Header
         channelType={channelType}
         title={_.startCase(
@@ -560,6 +567,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
         onCloseChannelDetails={() => onCloseChannelDetails()}
       />
       <ScrollView>{renderContent()}</ScrollView>
+      
       {selectedItem?.user?.id !== workspaceData.userId &&
         role === 'admin' &&
         showModal && (
@@ -603,7 +611,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
           onDeleteChannel={onDeleteChannel}
         />
       )}
-    </View>
+    </TouchableOpacity>
   );
 };
 
@@ -656,7 +664,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     borderColor: '#21222b',
     borderWidth: 4,
-    backgroundColor: '#9295a5',
   },
   navContainer: {
     height: HEADER_HEIGHT,

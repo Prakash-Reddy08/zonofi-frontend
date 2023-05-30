@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   Text,
   Pressable,
@@ -9,9 +9,10 @@ import {
 } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
-import { colors, imageTitle, isWeb, titleTruncate } from '@zonofi/shared';
+import { colors, imageTitle, isWeb, titleTruncate, ThemeContext } from '@zonofi/shared';
 import { ChannelType } from '@zonofi/seller-rtk-store';
 import { CustomAvatar } from '@zonofi/seller-chats-stack';
+import { ThreadChannelMemberItem } from '@zonofi/seller-components';
 
 export interface HeaderProps {
   goBack: () => void;
@@ -43,8 +44,11 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   // Style definition
 
-  const theme = useTheme() as any;
-  const { colors, fonts, fontSize } = theme;
+  const themeOld = useTheme() as any;
+  const { colors, fonts, fontSize } = themeOld;
+
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const { h3 } = fontSize;
   console.log('role', role);
 
@@ -53,7 +57,7 @@ export const Header: React.FC<HeaderProps> = ({
       {!isWeb() ? (
         <View
           style={{
-            backgroundColor: isWeb() ? '#21222b' : '#020203',
+            backgroundColor: isWeb() ? theme.communication.background : theme.communication.background,
             height: 80,
             flexDirection: 'row',
             alignItems: 'center',
@@ -165,14 +169,14 @@ export const Header: React.FC<HeaderProps> = ({
             alignItems: 'center',
             paddingHorizontal: 20,
             height: 65,
-            backgroundColor: '#21222b',
+            backgroundColor: theme.communication.sideListBackground,
           }}
         >
           <Text
             style={[
               fonts.semiBold,
               fontSize.p1,
-              { color: '#9295a5', letterSpacing: 2.1 },
+              { color: theme.text.primary , letterSpacing: 2.1 },
             ]}
           >
             {channelType === ChannelType.Thread

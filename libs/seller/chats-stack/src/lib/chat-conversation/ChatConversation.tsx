@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   View,
   InteractionManager,
@@ -42,11 +42,13 @@ import {
   usePubNubService,
   getSignedUrl,
 } from '@zonofi/seller-utilities';
-import { ResizeImages, isWeb, shareFile } from '@zonofi/shared';
+import { ResizeImages, isWeb, shareFile, ThemeContext } from '@zonofi/shared';
 import { ForwardChatBottomSheetModal } from '../../lib';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-
+ 
 export const Conversation = (props) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const { addChannelMessages, deleteChannelMessages, getHistoryMessages } =
     usePubNubService();
   const MESSAGE_COUNT = 20;
@@ -558,9 +560,11 @@ export const Conversation = (props) => {
       className="tooltipBoundary"
       style={{
         flex: 1,
+        backgroundColor: theme.communication.sideListBackground
       }}
     >
-      <GiftedChat
+      
+      <GiftedChat      
         messages={
           messages?.length > 0
             ? messages.filter((m) => m !== undefined && m?.sSts !== 'DEL2')
