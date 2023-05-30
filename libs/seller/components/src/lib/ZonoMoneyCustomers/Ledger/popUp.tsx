@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 //todo
 import Popup from 'reactjs-popup';
 import FilterIcon from '../../Icons/FilterIcon';
@@ -10,12 +10,15 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { useAppSelector, getCustomerState } from '@zonofi/seller-rtk-store';
 import { getTransactionTypeEnum } from './DatePicker';
+import { ThemeContext } from '@zonofi/shared';
 
 export const PopUp = (props) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const { setSelectedFilter, setPagination, pagination } = props;
-  const theme = useTheme();
+  const theme1 = useTheme();
   //@ts-ignore
-  const { colors, fonts, fontSize } = theme;
+  const { colors, fonts, fontSize } = theme1;
   const [filterOpen, setIsFilterOpen] = useState(false);
   const [selectedValue, setSelectedValue] = useState('All');
   const options = ['All', 'Payment', 'Invoice', 'Credit Note', 'Debit Note'];
@@ -38,6 +41,7 @@ export const PopUp = (props) => {
               style={[
                 styles.filterIconView,
                 {
+                  backgroundColor: theme.table.secondRow,
                   marginTop:
                     customerState.ledgerSearchFilterInputs.type === 'Date Range'
                       ? '0.1%'

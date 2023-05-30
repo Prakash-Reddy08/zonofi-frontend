@@ -30,7 +30,7 @@ const CustomersItem = (props) => {
     <TouchableOpacity
       style={[
         styles.customerStyle,
-        { backgroundColor: customerObj?.id === selectedId ? theme.header.secondary : '' },
+        { backgroundColor: customerObj?.id === selectedId ? theme.table.secondRow : '' },
       ]}
       onPress={() => {
         if (customerObj?.id) {
@@ -99,7 +99,7 @@ const styles = EStyleSheet.create({
     width: '78%',
     flexDirection: 'column',
     justifyContent: 'center',
-    marginLeft: 5,
+    marginLeft: 8,
   },
   customerAvtarStyles: {
     width: '20%',

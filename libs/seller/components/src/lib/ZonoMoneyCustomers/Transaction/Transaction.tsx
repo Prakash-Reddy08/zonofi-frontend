@@ -159,7 +159,7 @@ const styles = EStyleSheet.create({
     backgroundColor: '#292933',
   },
   header: {
-    height: '11.75%',
+    height: '8.75%',
     flexDirection: 'row',
     zIndex: 9999,
   },

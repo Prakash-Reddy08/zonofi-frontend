@@ -100,6 +100,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'column',
     justifyContent: 'space-between',
     padding: '1.5%',
+    marginBottom: '1%',
     borderRadius: 6,
   },
   profileContainer: {

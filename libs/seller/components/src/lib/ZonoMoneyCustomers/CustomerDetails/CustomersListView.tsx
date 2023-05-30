@@ -172,9 +172,9 @@ const CustomersList = () => {
   };
   const headerSearchForWeb = () => {
     return (
-      <View style={styles.inputView}>
+      <View style={[styles.inputView, {borderColor: theme.header.secondary}]}>
         <TextInput
-          style={styles.textINputWithCustomer}
+          style={[styles.textINputWithCustomer, {color: theme.text.primary}]}
           onChangeText={setCustomerSearch}
           value={customerSearch}
           placeholder={'Search Customer'}
@@ -247,8 +247,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     top: 20,
-    borderWidth: 2,
-    borderColor: '#34353E',
+    borderWidth: 1,
     borderRadius: 6,
     width: '92%',
   },
@@ -272,7 +271,6 @@ const styles = EStyleSheet.create({
   },
   textINputWithCustomer: {
     fontSize: '12rem',
-    color: Colors.zonoWhite,
     justifyContent: 'center',
     height: '35px',
     width: '100%',
