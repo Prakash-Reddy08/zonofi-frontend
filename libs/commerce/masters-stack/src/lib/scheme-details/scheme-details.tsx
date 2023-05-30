@@ -37,15 +37,19 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
         <View>
           <SchemeDetailsItem heading={'Title'} value={schemeDetails?.name} />
           <View style={styles.offerbox}>
-            <p style={styles.text}>
+            <Text
+              style={[
+                styles.text,
+                {fontFamily: 'Segoe-UI-Bold', minWidth: '100%'},
+              ]}
+            >
               {schemeDetails?.promotionType ===
                 'products_percentage_discount' ||
               schemeDetails?.promotionType === 'product_discount'
                 ? `For every ${schemeDetails?.minimumQty} you will get
               ${schemeDetails?.discountPercentage}% discount`
-                : `For every ${schemeDetails?.minimumQty} Pcs you will get
-              ${schemeDetails?.freeQty} Pcs free`}
-            </p>
+                : `For every ${schemeDetails?.minimumQty} Pcs you will get ${schemeDetails?.freeQty} Pcs free`}
+            </Text>
           </View>
           <View style={[styles.container2]}>
             <Text
@@ -53,7 +57,8 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
                 styles.heading,
                 {
                   fontFamily: theme.fontConfig.bold.fontFamily,
-                  color: '#1D1D2266',
+                  color: theme.text.primary,
+                  opacity: 0.5,
                 },
               ]}
             >
@@ -98,7 +103,8 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
                 styles.heading,
                 {
                   fontFamily: theme.fontConfig.bold.fontFamily,
-                  color: '#1D1D2266',
+                  color: theme.text.primary,
+                  opacity: 0.5,
                 },
               ]}
             >
@@ -162,7 +168,11 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
               <SchemeDetailsItem
                 heading={'Free Qty'}
                 value={schemeDetails?.freeQty?.toString() + ' PCS'}
-                textStyles={{ color: '#F08943', fontStyle: 'italic' }}
+                textStyles={{
+                  color: '#F08943',
+                  fontStyle: 'italic',
+                  fontFamily: 'Segoe-UI-Bold',
+                }}
               />
             </View>
           </View>
@@ -285,7 +295,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginLeft: '20px',
+    marginLeft: 20,
   },
   margin: { marginVertical: 25 },
   row: {
@@ -322,7 +332,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontSize: 12,
-    paddingBottom: 12,
+    paddingBottom: 6,
   },
   value: {
     fontSize: 16,

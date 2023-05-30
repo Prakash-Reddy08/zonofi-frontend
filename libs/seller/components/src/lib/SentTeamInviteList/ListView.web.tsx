@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   TouchableOpacity,
   Text,
@@ -15,6 +15,7 @@ import { CustomAvatar } from '../Threads/Web';
 import { imageTitle, isWeb } from '@zonofi/seller-helpers';
 import { GroupOperations } from '../GroupOperations';
 import { BlurView } from '../BlurView';
+import { ThemeContext, Avatar } from '@zonofi/shared';
 
 const ACCEPTED = 'A';
 const PENDING = 'P';
@@ -35,10 +36,12 @@ export default (props) => {
     onNavigationToGroup,
     onAddTeamClickWeb,
   } = props;
-  const theme = useTheme() as any;
+  const theme2 = useTheme() as any;
   const [snackBarMessage, setSnackBarMessage] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [data, setData] = useState();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   // const teamCount = invitesList.length;
   // No Invites
@@ -54,7 +57,7 @@ export default (props) => {
       invite.inviteStatus === PENDING || invite.inviteStatus === NON_INVITED
     );
   });
-  const { fonts, fontSize } = theme;
+  const { fonts, fontSize } = theme2;
   const getStatus = (status) => {
     switch (status) {
       case 'N':
@@ -96,7 +99,13 @@ export default (props) => {
   const renderCustomerGroup = (customerGroup, index) => {
     return (
       <View style={[styles.customerGroupViewStyle]}>
-        <Text style={[fonts.semiBold, styles.customerGroupNameStyle]}>
+        <Text
+          style={[
+            fonts.semiBold,
+            styles.customerGroupNameStyle,
+            { color: theme.text.primary },
+          ]}
+        >
           {customerGroup?.customerGroupName.toUpperCase()}
         </Text>
       </View>
@@ -122,7 +131,7 @@ export default (props) => {
               fontSize.p1,
               ,
               {
-                color: '#fff',
+                color: theme.text.primary,
               },
             ]}
           >
@@ -147,7 +156,11 @@ export default (props) => {
             style={styles.iconViewStyle}
             onPress={() => setShowModal(false)}
           >
-            <Icon type="ionicon" name="close-sharp" style={styles.iconStyles} />
+            <Icon
+              type="ionicon"
+              name="close-sharp"
+              style={[styles.iconStyles, { color: theme.text.primary }]}
+            />
           </TouchableOpacity>
 
           <View style={{ flex: 1, width: '100%', paddingHorizontal: 25 }}>
@@ -169,13 +182,29 @@ export default (props) => {
     return (
       <View>
         <Popup
-          trigger={<Text style={styles.action}> &#8942; </Text>}
+          trigger={
+            <Text style={[styles.action, { color: theme.text.primary }]}>
+              {' '}
+              &#8942;{' '}
+            </Text>
+          }
           position={['top center', 'bottom right', 'bottom left']}
           on={['hover', 'focus']}
           closeOnDocumentClick
         >
-          <View style={styles.popOverView}>
-            <Text style={[fonts.regular, styles.popOverTitle]}>
+          <View
+            style={[
+              styles.popOverView,
+              { backgroundColor: theme.graphs.header },
+            ]}
+          >
+            <Text
+              style={[
+                fonts.regular,
+                styles.popOverTitle,
+                { color: theme.text.primary },
+              ]}
+            >
               MORE OPTIONS
             </Text>
             <TouchableOpacity>
@@ -197,7 +226,7 @@ export default (props) => {
                         fontSize.p1,
                         ,
                         {
-                          color: '#fff',
+                          color: theme.text.primary,
                         },
                       ]}
                     >
@@ -314,7 +343,7 @@ export default (props) => {
                         fonts.semiBold,
                         fontSize.p1,
                         {
-                          color: '#fff',
+                          color: theme.text.primary,
                         },
                       ]}
                     >
@@ -367,24 +396,39 @@ export default (props) => {
               marginTop: 1,
             }}
           >
-            <View
-            // style={
-            //   {
-            //     //  textAlign: 'left',
-            //   }
-            // }
-            >
+            <View>
               <View
                 style={{
                   flexDirection: 'row',
                 }}
               >
-                <Text style={[styles.name, { marginLeft: 1, fontSize: 14 }]}>
+                <Text
+                  style={[
+                    styles.name,
+                    {
+                      color: theme.text.primary,
+                      marginLeft: 1,
+                      fontSize: 14,
+                      marginRight: 2,
+                    },
+                  ]}
+                >
                   {name}
                 </Text>
 
                 {!!userType && (
-                  <Text style={styles.userType}> {userType} </Text>
+                  <Text
+                    style={[
+                      styles.userType,
+                      {
+                        backgroundColor: theme.active.primary,
+                        color: theme.enableEdit ? '#000' : '#00C17F',
+                      },
+                    ]}
+                  >
+                    {' '}
+                    {userType}{' '}
+                  </Text>
                 )}
               </View>
 
@@ -416,6 +460,7 @@ export default (props) => {
     const userType = member.userType || '';
     const customerGroups = member?.customerGroups;
     const isTeamOwner = member.inviteType === 'teamowner' ? true : false;
+    const activeColor = theme.enableEdit ? '#000' : '#00C17F';
 
     return (
       <View key={id} style={styles.singleRowWrapper}>
@@ -450,23 +495,57 @@ export default (props) => {
                   flexDirection: 'row',
                 }}
               >
-                <Text style={styles.name}>{name}</Text>
+                <Text
+                  style={[
+                    styles.name,
+                    { color: theme.text.primary, marginRight: 2 },
+                  ]}
+                >
+                  {name}
+                </Text>
                 {member?.userRole === 'admin' && (
                   <Text
-                    style={[fontSize.p10, fonts.semiBold, styles.textStyle]}
+                    style={[
+                      fontSize.p10,
+                      fonts.semiBold,
+                      styles.textStyle,
+                      {
+                        backgroundColor: theme.active.primary,
+                        color: activeColor,
+                      },
+                    ]}
                   >
                     ADMIN
                   </Text>
                 )}
                 {member?.inviteType === 'teamowner' && (
                   <Text
-                    style={[fontSize.p10, fonts.semiBold, styles.textStyle]}
+                    style={[
+                      fontSize.p10,
+                      fonts.semiBold,
+                      styles.textStyle,
+                      {
+                        backgroundColor: theme.active.primary,
+                        color: activeColor,
+                      },
+                    ]}
                   >
                     TEAM-OWNER
                   </Text>
                 )}
                 {!!userType && (
-                  <Text style={styles.userType}> {userType} </Text>
+                  <Text
+                    style={[
+                      styles.userType,
+                      {
+                        backgroundColor: theme.active.primary,
+                        color: activeColor,
+                      },
+                    ]}
+                  >
+                    {' '}
+                    {userType}{' '}
+                  </Text>
                 )}
               </View>
 
@@ -498,20 +577,22 @@ export default (props) => {
     const mobile = member.mobile ? `+91 ${member.mobile.slice(3)}` : '';
 
     const firstName = member.name ? `${member.name}` : '';
-    console.log('isAdmin', isAdmin);
 
-    const userType = member.userType ?  `${member.userType}` : '';
+    const userType = member.userType ? `${member.userType}` : '';
 
     return (
       <View key={id} style={styles.singleRowWrapper}>
-        <View style={styles.imageStyle}>
-          <Icon
+        <Avatar
+          title={member.name.toUpperCase() ?? 'UN'}
+          cfa={true}
+          size={40}
+        />
+        {/* <Icon
             type="font-awesome5"
             name="user-alt"
             size={30}
             color="#21222b"
-          />
-        </View>
+          /> */}
         <View
           style={{
             flex: 1,
@@ -530,9 +611,28 @@ export default (props) => {
                 width: '50%',
               }}
             >
-              <View style={{flexDirection: 'row'}}>
-                <Text style={styles.name}>{firstName}</Text>
-                {userType !== '' && <Text style={styles.userType}>{userType}</Text>}                
+              <View style={{ flexDirection: 'row' }}>
+                <Text
+                  style={[
+                    styles.name,
+                    { color: theme.text.primary, marginRight: 2 },
+                  ]}
+                >
+                  {firstName}
+                </Text>
+                {userType !== '' && (
+                  <Text
+                    style={[
+                      styles.userType,
+                      {
+                        backgroundColor: theme.active.primary,
+                        color: theme.enableEdit ? '#000' : '#00C17F',
+                      },
+                    ]}
+                  >
+                    {userType}
+                  </Text>
+                )}
               </View>
               <Text style={styles.pendingPhonePending}> {mobile} </Text>
             </View>
@@ -559,7 +659,9 @@ export default (props) => {
               )}
             </Text>
           </View>
-          <View style={styles.hr} />
+          <View
+            style={[styles.hr, { backgroundColor: theme.horizontalLine }]}
+          />
         </View>
         {teamMembers.map(renderSingleTeamMember)}
       </View>
@@ -576,7 +678,9 @@ export default (props) => {
               {applyLetterSpacing('INVITE PENDING')}{' '}
             </Text>
           </View>
-          <View style={styles.hr} />
+          <View
+            style={[styles.hr, { backgroundColor: theme.horizontalLine }]}
+          />
         </View>
         {pendingTeamMembers.map(renderSinglePendingTeamMember)}
       </View>
@@ -643,8 +747,6 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
-    borderColor: '#21222b',
-    borderWidth: 4,
     backgroundColor: '#9295a5',
   },
   titleWrapper: {
@@ -653,7 +755,7 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
   },
   iconStyles: {
-    color: '#4a4c57',
+    // color: '#4a4c57',
     fontSize: '25rem',
     alignItems: 'center',
     justifyContent: 'center',
@@ -661,7 +763,7 @@ const styles = EStyleSheet.create({
   hr: {
     marginTop: 30,
     marginLeft: 20,
-    backgroundColor: '#292933',
+    // backgroundColor: '#C9CCD680',
     height: 1,
     flex: 1,
   },
@@ -688,7 +790,7 @@ const styles = EStyleSheet.create({
   },
   action: {
     marginLeft: 'auto',
-    color: '#9295a5',
+    // color: '#9295a5',
     fontSize: 24,
   },
   wrapper: {
@@ -698,7 +800,6 @@ const styles = EStyleSheet.create({
   name: {
     marginLeft: 12,
     fontSize: 18,
-    color: '#ffffff',
   },
   phone: {
     fontSize: 14,
@@ -761,7 +862,7 @@ const styles = EStyleSheet.create({
     fontSize: '36rem',
   },
   popOverView: {
-    backgroundColor: '#34353e',
+    // backgroundColor: '#34353e',
     paddingLeft: 15,
     paddingRight: 15,
     paddingBottom: 15,
@@ -770,7 +871,7 @@ const styles = EStyleSheet.create({
     right: -5,
   },
   popOverTitle: {
-    color: '#9295a5',
+    // color: '#9295a5',
     marginTop: 15,
     marginBottom: 10,
     letterSpacing: 1,
@@ -815,14 +916,11 @@ const styles = EStyleSheet.create({
     marginLeft: 16,
   },
   customerGroupNameStyle: {
-    color: 'white',
     fontSize: 10,
     textAlign: 'center',
   },
   customerGroupViewStyle: {
     height: 20,
-    borderRadius: 4,
-    borderColor: '#86d1fa',
     borderWidth: 1,
     padding: 4,
     backgroundColor: '#252d38',

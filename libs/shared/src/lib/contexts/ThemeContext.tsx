@@ -156,6 +156,17 @@ const appTheme: AppTheme = {
       accordionIcon: '#9295a5',
       containerBg: '#21222B',
     },
+    horizontalLine: {
+      primary: colors.charlestonGreen.secondary,
+    },
+    active: {
+      primary: colors.charlestonGreen.primaryColor,
+    },
+    input: {
+      border: colors.grey.primary,
+      placeHolder: colors.white.secondary,
+      label: colors.white.secondary,
+    },
     fontConfig: {
       bold: {
         fontFamily: 'FiraSans-Bold',
@@ -355,6 +366,17 @@ const appTheme: AppTheme = {
     addToCart: {
       input: colors.white.color,
       backGround: colors.grey.color,
+    },
+    horizontalLine: {
+      primary: colors.lightGrey.secondColor,
+    },
+    active: {
+      primary: colors.mediumSeaGreen.secondColor,
+    },
+    input: {
+      border: colors.manatee.secondary,
+      placeHolder: colors.grey.secondary,
+      label: colors.grey.tertiary,
     },
     fontConfig: {
       bold: {

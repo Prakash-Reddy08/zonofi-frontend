@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { TouchableOpacity, Text, ScrollView, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme, Snackbar } from 'react-native-paper';
@@ -6,18 +6,19 @@ import Icon from 'react-native-easy-icon';
 import CustomAvatar from '../CustomAvatar';
 import MobileActionModal from '../MobileActionModal';
 import { imageTitle } from '@zonofi/seller-utilities';
+import { ThemeContext } from '@zonofi/shared';
 
 const ACCEPTED = 'A';
 const PENDING = 'P';
 const NON_INVITED = 'N';
-let acceptedTeamInviteActions = { title: 'Revoke Access', type: 'revoke' };
+const acceptedTeamInviteActions = { title: 'Revoke Access', type: 'revoke' };
 
-let showingGroups = { title: 'Add to a Group', type: 'groupAssignment' };
+const showingGroups = { title: 'Add to a Group', type: 'groupAssignment' };
 
-let pendingTeamInviteActions = { title: 'Re-Invite', type: 'reinvite' };
-let NoTInvitedInviteActions = { title: 'Invite', type: 'invite' };
+const pendingTeamInviteActions = { title: 'Re-Invite', type: 'reinvite' };
+const NotInvitedInviteActions = { title: 'Invite', type: 'invite' };
 
-let teamInvite = { title: 'Promote as Admin', type: 'onPromoteAsAdmin' };
+const teamInvite = { title: 'Promote as Admin', type: 'onPromoteAsAdmin' };
 
 const applyLetterSpacing = (string, count = 1) =>
   string.split('').join('\u200A'.repeat(count));
@@ -33,12 +34,15 @@ export default (props) => {
     inviteTeam,
     user,
   } = props;
-  const theme = useTheme() as any;
+  const theme2 = useTheme() as any;
   const [showModal, setShowModal] = useState(false);
   const [selectedMember, setSelectedMember] = useState(null);
   const [snackBarMessage, setSnackBarMessage] = useState('');
   const teamCount = invitesList.length;
-  const { fonts, fontSize, colors } = theme;
+  const { fonts, fontSize, colors } = theme2;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
 
   // No Invites
   // if(!teamCount) {
@@ -221,7 +225,7 @@ export default (props) => {
           >
             <Text
               style={{
-                color: 'white',
+                color: theme.text.primary,
                 marginLeft: 16,
                 fontSize: 16,
                 marginTop: 6,
@@ -334,7 +338,7 @@ export default (props) => {
                 : selectedMember?.inviteStatus === 'P'
                 ? pendingTeamInviteActions
                 : selectedMember?.inviteStatus === 'N'
-                ? NoTInvitedInviteActions
+                ? NotInvitedInviteActions
                 : null,
               { title: 'Cancel', type: 'cancel' },
             ]}
@@ -363,8 +367,6 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
-    borderColor: '#21222b',
-    borderWidth: 4,
     backgroundColor: '#9295a5',
   },
   titleWrapper: {

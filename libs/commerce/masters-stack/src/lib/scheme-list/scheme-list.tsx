@@ -123,8 +123,8 @@ export const schemeStatus = (
                 color: moment(startAt).isAfter(moment())
                   ? '#4481B4'
                   : moment(endAt).isBefore(moment())
-                  ? '#C93532'
-                  : '#00C17F',
+                  ? '#F2c9c7'
+                  : '#4f9e52',
               }}
             >
               {moment(startAt).isAfter(moment())

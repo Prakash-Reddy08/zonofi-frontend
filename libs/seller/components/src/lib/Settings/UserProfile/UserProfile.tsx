@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React from 'react';
+import React, { useContext } from 'react';
 import { Text, View } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
@@ -8,13 +8,16 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { isWeb } from '@zonofi/seller-helpers';
 import { FloatingTextInput } from '../../FloatingTextInput';
 import RenderImage from '../renderProfileImage';
-
+import { fontConfig, ThemeContext, LinearGradientCard } from '@zonofi/shared';
 const isWebPlatform = isWeb();
 const TEXT_INPUT_SIZE = 20;
 
 export default (props) => {
-  const theme = useTheme() as any;
-  const { colors, fontSize, fonts } = theme;
+  const theme2 = useTheme() as any;
+  const { colors, fontSize, fonts } = theme2;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   const {
     username,
     emailId,
@@ -44,7 +47,7 @@ export default (props) => {
 
   const renderButton = () => {
     const gradientColor = isSaveActive
-      ? ['#50c9ff', '#007ab2']
+      ? ['#4481B4', '#22415A']
       : ['#999', '#999'];
     const saveViewStyles = isWebPlatform ? styles.saveViewWeb : styles.saveView;
     const gradientStyle = isWebPlatform
@@ -80,8 +83,9 @@ export default (props) => {
   };
 
   return (
-    <>
-      <View style={styles.modalContent}>
+    <LinearGradientCard
+      cardStyle={styles.modalContent}
+    >
         {isWebPlatform && (
           <RenderImage
             userData={userData}
@@ -92,34 +96,44 @@ export default (props) => {
         )}
         <View style={{ flexDirection }}>
           <FloatingTextInput
-            containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
+            containerStyle={[
+              styles.inputContainerStyle,
+              theme2.fonts.regular,
+              { borderColor: theme.input.border },
+            ]}
             placeholderTextstyle={[
-              theme.fonts.regular,
+              theme2.fonts.regular,
               styles.placeholderTextstyle,
+              { color: theme.input.placeHolder },
             ]}
             titleActiveColor="#9295a5"
             titleInactiveColor="#9295a5"
             textInputStyles={[
               styles.textInputStyle,
-              theme.fonts.regular,
-              { color: theme.colors.white },
+              fontConfig.default.segoeRegular,
+              { color: theme.text.primary },
             ]}
             title="Full Name"
             value={username}
             onChangeText={(v) => onChangeText(v, setUsername)}
           />
           <FloatingTextInput
-            containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
+            containerStyle={[
+              styles.inputContainerStyle,
+              theme2.fonts.regular,
+              { borderColor: theme.input.border },
+            ]}
             placeholderTextstyle={[
-              theme.fonts.regular,
+              theme2.fonts.regular,
               styles.placeholderTextstyle,
+              { color: theme.input.placeHolder },
             ]}
             titleActiveColor="#9295a5"
             titleInactiveColor="#9295a5"
             textInputStyles={[
               styles.textInputStyle,
-              theme.fonts.regular,
-              { color: theme.colors.white },
+              fontConfig.default.segoeRegular,
+              { color: theme.text.primary },
             ]}
             title="Email ID"
             value={emailId}
@@ -128,17 +142,22 @@ export default (props) => {
         </View>
         <View style={{ flexDirection }}>
           <FloatingTextInput
-            containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
+            containerStyle={[
+              styles.inputContainerStyle,
+              theme2.fonts.regular,
+              { borderColor: theme.input.border },
+            ]}
             placeholderTextstyle={[
-              theme.fonts.regular,
+              theme2.fonts.regular,
               styles.placeholderTextstyle,
+              { color: theme.input.placeHolder },
             ]}
             titleActiveColor="#9295a5"
             titleInactiveColor="#9295a5"
             textInputStyles={[
               styles.textInputStyle,
-              theme.fonts.regular,
-              { color: theme.colors.white, paddingTop: isWeb() ? 8 : 3 },
+              fontConfig.default.segoeRegular,
+              { color: theme.text.primary, paddingTop: isWeb() ? 8 : 3 },
             ]}
             title="Phone Number"
             isMobileNumber
@@ -153,18 +172,24 @@ export default (props) => {
         {isWebPlatform && (
           <View style={{ flexDirection }}>{renderButton()}</View>
         )}
-      </View>
       {!isWebPlatform && renderButton()}
-    </>
+    </LinearGradientCard>
   );
 };
 
 const styles = EStyleSheet.create({
   modalContent: {
-    marginLeft: 24,
+    marginLeft: 10,
     marginRight: 'auto',
     borderRadius: 5,
-    marginTop: isWebPlatform ? 15 : 30,
+    marginTop: isWebPlatform ? 20 : 30,
+    padding: 20,
+    width: '99%',
+    height: '94%',
+    borderRadius: 4,
+    marginHorizontal: 10,
+    position: 'relative',
+    zIndex: 0,
   },
   inputContainerStyle: {
     borderColor: '#34353e',

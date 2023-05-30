@@ -1,5 +1,5 @@
 //@ts-nocheck
-import React from 'react';
+import React, { useContext } from 'react';
 import { Text, View, Linking, TouchableOpacity } from 'react-native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -8,14 +8,15 @@ import { useTheme, Button } from 'react-native-paper';
 import { FloatingTextInput } from '../../FloatingTextInput';
 import { isWeb, envConfig } from '@zonofi/seller-helpers';
 import { CheckBox, CheckBoxGreen } from '../../Icons';
+import { fontConfig, ThemeContext, LinearGradientCard } from '@zonofi/shared';
 
 const isWebPlatform = isWeb();
 const TEXT_INPUT_SIZE = 20;
 const env = envConfig.getConfigValue('ENV');
 
 export default (props) => {
-  const theme = useTheme() as any;
-  const { colors, fontSize, fonts } = theme;
+  const theme2 = useTheme() as any;
+  const { colors, fontSize, fonts } = theme2;
   const {
     gstUsername,
     setGSTUsername,
@@ -33,6 +34,9 @@ export default (props) => {
     callBack(v);
   };
 
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   const descriptionViewStyles = isWebPlatform
     ? {
         width: '75vw',
@@ -43,7 +47,7 @@ export default (props) => {
 
   const renderButton = () => {
     const gradientColor = isSaveActive
-      ? ['#50c9ff', '#007ab2']
+      ? ['#4481B4', '#22415A']
       : ['#999', '#999'];
     const saveViewStyles = isWebPlatform ? styles.saveViewWeb : styles.saveView;
     const gradientStyle = isWebPlatform
@@ -80,9 +84,15 @@ export default (props) => {
 
   return (
     <>
-      <View style={styles.modalContent}>
+      <LinearGradientCard cardStyle={styles.modalContent}>
         <View style={descriptionViewStyles as any}>
-          <Text style={[styles.description, theme.fonts.condensedRegular]}>
+          <Text
+            style={[
+              styles.description,
+              theme2.fonts.condensedRegular,
+              { color: theme.text.primary },
+            ]}
+          >
             Invoicing module is integrated with GST network eInvoicing system to
             automatically upload invoices and generate IRNs and QR codes. To
             upload the invoice data, the network requires your firm to register
@@ -91,7 +101,15 @@ export default (props) => {
             used for registration here
           </Text>
           <Text
-            style={[styles.descriptionLink, theme.fonts.condensedRegular]}
+            style={[
+              styles.descriptionLink,
+              theme2.fonts.condensedRegular,
+              {
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                color: theme.table.underline,
+                textDecoration: 'underline',
+              },
+            ]}
             onPress={() =>
               Linking.openURL(
                 'https://einvoice1.gst.gov.in/Home/UserRegistration'
@@ -102,34 +120,44 @@ export default (props) => {
           </Text>
         </View>
         <FloatingTextInput
-          containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
+          containerStyle={[
+            styles.inputContainerStyle,
+            theme2.fonts.regular,
+            { borderColor: theme.input.border },
+          ]}
           placeholderTextstyle={[
-            theme.fonts.regular,
+            theme2.fonts.regular,
             styles.placeholderTextstyle,
+            { color: theme.input.placeHolder },
           ]}
           titleActiveColor="#9295a5"
           titleInactiveColor="#9295a5"
           textInputStyles={[
             styles.textInputStyle,
-            theme.fonts.regular,
-            { color: theme.colors.white },
+            fontConfig.default.segoeRegular,
+            { color: theme.text.primary },
           ]}
           title="GST Username"
           value={gstUsername}
           onChangeText={(v) => onChangeText(v, setGSTUsername)}
         />
         <FloatingTextInput
-          containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
+          containerStyle={[
+            styles.inputContainerStyle,
+            theme2.fonts.regular,
+            { borderColor: theme.input.border },
+          ]}
           placeholderTextstyle={[
-            theme.fonts.regular,
+            theme2.fonts.regular,
             styles.placeholderTextstyle,
+            { color: theme.input.placeHolder },
           ]}
           titleActiveColor="#9295a5"
           titleInactiveColor="#9295a5"
           textInputStyles={[
             styles.textInputStyle,
-            theme.fonts.regular,
-            { color: theme.colors.white },
+            fontConfig.default.segoeRegular,
+            { color: theme.text.primary },
           ]}
           title="GST Password"
           value={gstPassword}
@@ -146,11 +174,11 @@ export default (props) => {
             >
               {isSandBox ? <CheckBoxGreen /> : <CheckBox />}
             </TouchableOpacity>
-            <Text style={styles.checkBoxText}>isSandBox</Text>
+            <Text style={[styles.checkBoxText,{color: theme.text.primary}]}>isSandBox</Text>
           </View>
         )}
         {isWebPlatform && <View>{renderButton()}</View>}
-      </View>
+      </LinearGradientCard>
       {!isWebPlatform && renderButton()}
     </>
   );
@@ -158,10 +186,17 @@ export default (props) => {
 
 const styles = EStyleSheet.create({
   modalContent: {
-    marginLeft: 24,
+    marginLeft: 10,
     marginRight: 'auto',
     borderRadius: 5,
-    marginTop: 30,
+    marginTop: isWebPlatform ? 20 : 30,
+    padding: 20,
+    width: '99%',
+    height: '94%',
+    borderRadius: 4,
+    marginHorizontal: 10,
+    position: 'relative',
+    zIndex: 0,
   },
   inputContainerStyle: {
     borderColor: '#34353e',

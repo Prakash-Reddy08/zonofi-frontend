@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useContext } from 'react';
 import {
   View,
   Text,
@@ -27,7 +27,7 @@ import {
   useAppSelector,
   useLazyGetBatchesListQuery,
 } from '@zonofi/seller-rtk-store';
-
+import { LinearGradientCard, ThemeContext, fontConfig } from '@zonofi/shared';
 const width = Dimensions.get('window').width;
 const taskStatus = {
   P: 'Pending',
@@ -38,9 +38,9 @@ const taskStatus = {
 };
 const Imports = (props: { uploadFile: any }) => {
   const { uploadFile } = props;
-  const theme = useTheme();
+  const theme2 = useTheme();
   //@ts-ignore
-  const { colors, fonts, fontSize } = theme;
+  const { colors, fonts, fontSize } = theme2;
   const [startDate, setStartDate] = useState();
   const [endDate, setEndDate] = useState();
   const [sortBy, setSortBy] = useState('');
@@ -62,6 +62,8 @@ const Imports = (props: { uploadFile: any }) => {
   const [getBatchesList, getBatchesListResponse] = useLazyGetBatchesListQuery();
   const user = useAppSelector(getUserData);
   const workspaceData = useAppSelector(getWorkspace);
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const isGSTCredentialProvided = !_isEmpty(
     workspaceData?.businessDetails?.gstPortalUserName
   );
@@ -391,8 +393,8 @@ const Imports = (props: { uploadFile: any }) => {
               style={[
                 fonts.regular,
                 fontSize.p0,
-                //@ts-ignore
-                { color: colors.textColor2, textAlign: 'center' },
+                { color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily, textAlign: 'center' },
               ]}
             >
               Sr.No
@@ -417,8 +419,8 @@ const Imports = (props: { uploadFile: any }) => {
                 fonts.regular,
                 fontSize.p1,
                 {
-                  //@ts-ignore
-                  color: colors.white,
+                  color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                   textAlign: 'center',
                   flexWrap: 'wrap',
                 },
@@ -448,8 +450,8 @@ const Imports = (props: { uploadFile: any }) => {
                 fonts.regular,
                 fontSize.p0,
                 {
-                  //@ts-ignore
-                  color: colors.textColor2,
+                  color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                   textAlign: 'center',
                 },
               ]}
@@ -460,7 +462,7 @@ const Imports = (props: { uploadFile: any }) => {
         );
       },
       Cell: ({ row }) => {
-        let taskType = row?.original?.taskType;
+        const taskType = row?.original?.taskType;
         return (
           <View
             style={[
@@ -476,8 +478,8 @@ const Imports = (props: { uploadFile: any }) => {
                 fonts.regular,
                 fontSize.p1,
                 {
-                  //@ts-ignore
-                  color: colors.white,
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                   textAlign: 'center',
                   flexWrap: 'wrap',
                   // marginLeft: -15,
@@ -520,8 +522,8 @@ const Imports = (props: { uploadFile: any }) => {
                 style={[
                   fonts.regular,
                   fontSize.p0,
-                  //@ts-ignore
-                  { color: colors.textColor2, textAlign: 'left' },
+                  { color: theme.text.primary,
+                    fontFamily: theme.fontConfig.regular.fontFamily, textAlign: 'left' },
                 ]}
               >
                 Time of Upload
@@ -532,8 +534,7 @@ const Imports = (props: { uploadFile: any }) => {
                   name="sort-amount-up"
                   size={15}
                   style={{ marginLeft: 5 }}
-                  //@ts-ignore
-                  color={colors.textColor2}
+                  color={theme.text.primary}
                 />
               ) : (
                 <Icon
@@ -541,8 +542,7 @@ const Imports = (props: { uploadFile: any }) => {
                   name="sort-amount-down-alt"
                   size={15}
                   style={{ marginLeft: 5 }}
-                  //@ts-ignore
-                  color={colors.textColor2}
+                  color={theme.text.primary}
                 />
               )}
             </TouchableOpacity>
@@ -567,8 +567,8 @@ const Imports = (props: { uploadFile: any }) => {
                 fonts.regular,
                 fontSize.p1,
                 {
-                  //@ts-ignore
-                  color: colors.white,
+                  color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                   textAlign: 'justify',
                   flexWrap: 'wrap',
                 },
@@ -599,8 +599,8 @@ const Imports = (props: { uploadFile: any }) => {
                 fonts.regular,
                 fontSize.p0,
                 {
-                  //@ts-ignore
-                  color: colors.textColor2,
+                  color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                   textAlign: 'center',
                 },
               ]}
@@ -627,8 +627,8 @@ const Imports = (props: { uploadFile: any }) => {
                 fonts.regular,
                 fontSize.p1,
                 {
-                  //@ts-ignore
-                  color: colors.white,
+                  color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                   textAlign: 'center',
                   flexWrap: 'wrap',
                   marginLeft: -15,
@@ -650,8 +650,8 @@ const Imports = (props: { uploadFile: any }) => {
               style={[
                 fonts.regular,
                 fontSize.p0,
-                //@ts-ignore
-                { color: colors.textColor2, textAlign: 'center' },
+                { color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily, textAlign: 'center' },
               ]}
             >
               No.of Records
@@ -660,7 +660,7 @@ const Imports = (props: { uploadFile: any }) => {
         );
       },
       Cell: ({ row }) => {
-        let totalRecords = row?.original?.totalRecords ?? 0;
+        const totalRecords = row?.original?.totalRecords ?? 0;
         return (
           <View
             style={[
@@ -676,8 +676,8 @@ const Imports = (props: { uploadFile: any }) => {
                 fonts.regular,
                 fontSize.p1,
                 {
-                  //@ts-ignore
-                  color: colors.white,
+                  color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                   alignItems: 'center',
                   flexWrap: 'wrap',
                   marginLeft: -15,
@@ -699,8 +699,8 @@ const Imports = (props: { uploadFile: any }) => {
               style={[
                 fonts.regular,
                 fontSize.p0,
-                //@ts-ignore
-                { color: colors.textColor2, textAlign: 'center' },
+                { color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily, textAlign: 'center' },
               ]}
             >
               Processed
@@ -709,7 +709,7 @@ const Imports = (props: { uploadFile: any }) => {
         );
       },
       Cell: ({ row }) => {
-        let processedRecords = row?.original?.processedRecords ?? 0;
+        const processedRecords = row?.original?.processedRecords ?? 0;
         return (
           <View
             style={[
@@ -725,8 +725,8 @@ const Imports = (props: { uploadFile: any }) => {
                 fonts.regular,
                 fontSize.p1,
                 {
-                  //@ts-ignore
-                  color: colors.white,
+                  color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                   alignItems: 'center',
                   flexWrap: 'wrap',
                   marginLeft: -15,
@@ -748,8 +748,8 @@ const Imports = (props: { uploadFile: any }) => {
               style={[
                 fonts.regular,
                 fontSize.p0,
-                //@ts-ignore
-                { color: colors.textColor2, textAlign: 'center' },
+                { color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily, textAlign: 'center' },
               ]}
             >
               Uploaded
@@ -758,7 +758,7 @@ const Imports = (props: { uploadFile: any }) => {
         );
       },
       Cell: ({ row }) => {
-        let Uploaded = row?.original?.successfulRecords ?? 0;
+        const Uploaded = row?.original?.successfulRecords ?? 0;
         return (
           <View
             style={[
@@ -774,8 +774,8 @@ const Imports = (props: { uploadFile: any }) => {
                 fonts.regular,
                 fontSize.p1,
                 {
-                  //@ts-ignore
-                  color: colors.white,
+                  color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                   textAlign: 'center',
                   flexWrap: 'wrap',
                   marginLeft: -15,
@@ -797,8 +797,8 @@ const Imports = (props: { uploadFile: any }) => {
               style={[
                 fonts.regular,
                 fontSize.p0,
-                //@ts-ignore
-                { color: colors.textColor2, textAlign: 'center' },
+                { color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily, textAlign: 'center' },
               ]}
             >
               Failed
@@ -807,7 +807,7 @@ const Imports = (props: { uploadFile: any }) => {
         );
       },
       Cell: ({ row }) => {
-        let failedRecords = row?.original?.failedRecords ?? 0;
+        const failedRecords = row?.original?.failedRecords ?? 0;
         return (
           <View
             style={[
@@ -823,8 +823,8 @@ const Imports = (props: { uploadFile: any }) => {
                 fonts.regular,
                 fontSize.p1,
                 {
-                  //@ts-ignore
-                  color: colors.white,
+                  color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                   textAlign: 'center',
                   flexWrap: 'wrap',
                   marginLeft: -15,
@@ -853,8 +853,8 @@ const Imports = (props: { uploadFile: any }) => {
               style={[
                 fonts.regular,
                 fontSize.p0,
-                //@ts-ignore
-                { color: colors.textColor2, textAlign: 'center' },
+                { color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily, textAlign: 'center' },
               ]}
             >
               Task Status
@@ -863,7 +863,7 @@ const Imports = (props: { uploadFile: any }) => {
         );
       },
       Cell: ({ row }) => {
-        let status = row?.original?.status ?? taskStatus.P;
+        const status = row?.original?.status ?? taskStatus.P;
         return (
           <View
             style={[
@@ -881,7 +881,7 @@ const Imports = (props: { uploadFile: any }) => {
                   width: 22,
                   height: 22,
                   borderRadius: 11,
-                  backgroundColor: '#1ec17f',
+                  backgroundColor: theme.enableEdit ? '#e85b49' : theme.linearGradient.primary,
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
@@ -890,8 +890,7 @@ const Imports = (props: { uploadFile: any }) => {
                   type="ionicon"
                   name="checkmark"
                   size={15}
-                  //@ts-ignore
-                  color={colors.white}
+                  color={theme.text.primary}
                 />
               </View>
             )}
@@ -901,7 +900,7 @@ const Imports = (props: { uploadFile: any }) => {
                   width: 22,
                   height: 22,
                   borderRadius: 11,
-                  backgroundColor: '#e85b49',
+                  backgroundColor:  theme.enableEdit ? '#e85b49' : theme.linearGradient.primary,
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
@@ -910,8 +909,7 @@ const Imports = (props: { uploadFile: any }) => {
                   type="ionicon"
                   name="close-outline"
                   size={15}
-                  //@ts-ignore
-                  color={colors.white}
+                  color={theme.text.primary}
                 />
               </View>
             )}
@@ -923,7 +921,7 @@ const Imports = (props: { uploadFile: any }) => {
                   borderRadius: 11,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: '#e85b49',
+                  backgroundColor:  theme.enableEdit ? '#e85b49' : theme.linearGradient.primary,
                 }}
               >
                 <Icon
@@ -931,12 +929,12 @@ const Imports = (props: { uploadFile: any }) => {
                   name="alert"
                   size={15}
                   //@ts-ignore
-                  color={colors.white}
+                  color={theme.text.primary}
                 />
               </View>
             )}
             {status === taskStatus.CR && (
-              <ActivityIndicator size={25} color="#fff" />
+              <ActivityIndicator size={25} color={theme.text.primary} />
             )}
           </View>
         );
@@ -977,68 +975,82 @@ const Imports = (props: { uploadFile: any }) => {
         text={'Imports'}
         haveBackButton={taskType?.length > 0}
       />
-      <View style={{ paddingHorizontal: 25, flex: 1 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <DateInput
-            startDate={startDate}
-            endDate={endDate}
-            onStartDateChange={onStartDateChange}
-            onEndDateChange={onEndDateChange}
-            path={'imports'}
-            setEndDate={setEndDate}
-            setStartDate={setStartDate}
-          />
-          {recordRanges.startRecord && (
-            <View style={styles.paginationView}>
-              <Text style={styles.paginationText}>
-                {recordRanges.startRecord} - {recordRanges.endRecord} of{' '}
-                {recordRanges.totalRecords}
-              </Text>
+      <LinearGradientCard
+        cardStyle={{
+          width: '99%',
+          height: '91%',
+          borderRadius: 4,
+          marginHorizontal: 10,
+          position: 'relative',
+          zIndex: 0,
+          marginTop: 10,
+        }}
+      >
+        <View style={{ paddingHorizontal: 25, flex: 1 }}>
+          <View
+            style={{ flexDirection: 'row', justifyContent: 'space-between' }}
+          >
+            <DateInput
+              startDate={startDate}
+              endDate={endDate}
+              onStartDateChange={onStartDateChange}
+              onEndDateChange={onEndDateChange}
+              path={'imports'}
+              setEndDate={setEndDate}
+              setStartDate={setStartDate}
+            />
+            {recordRanges.startRecord && (
+              <View style={styles.paginationView}>
+                <Text style={[styles.paginationText,{color: theme.text.primary}]}>
+                  {recordRanges.startRecord} - {recordRanges.endRecord} of{' '}
+                  {recordRanges.totalRecords}
+                </Text>
 
-              <TouchableOpacity
-                style={styles.marginRightOneHalf}
-                onPress={previosPage}
-              >
-                <img
-                  src={
-                    pageNo > 1
-                      ? SVGS.LeftArrowCircleIconActive
-                      : SVGS.LeftArrowCircleIcon
-                  }
-                  style={{ marginRight: '0.3rem', width: '90%' }}
-                />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={nextPage}>
-                <img
-                  src={
-                    pageNo < recordRanges.totalRecords / pageLimit
-                      ? SVGS.RightArrowCircleIconActive
-                      : SVGS.RightArrowCircleIcon
-                  }
-                  style={{ marginRight: '0.3rem', width: '90%' }}
-                />
-              </TouchableOpacity>
-            </View>
-          )}
+                <TouchableOpacity
+                  style={styles.marginRightOneHalf}
+                  onPress={previosPage}
+                >
+                  <img
+                    src={
+                      pageNo > 1
+                        ? SVGS.LeftArrowCircleIconActive
+                        : SVGS.LeftArrowCircleIcon
+                    }
+                    style={{ marginRight: '0.3rem', width: '90%' }}
+                  />
+                </TouchableOpacity>
+                <TouchableOpacity onPress={nextPage}>
+                  <img
+                    src={
+                      pageNo < recordRanges.totalRecords / pageLimit
+                        ? SVGS.RightArrowCircleIconActive
+                        : SVGS.RightArrowCircleIcon
+                    }
+                    style={{ marginRight: '0.3rem', width: '90%' }}
+                  />
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
+          <RenderTableList
+            user={user}
+            screen={'Imports'}
+            onRefresh={onRefresh}
+            columns={
+              taskType ? columns.filter((c) => c.id !== 'Task Type') : columns
+            }
+            data={data}
+            loadNextPage={loadNextPage}
+            hasNextPage={hasNextPage}
+            isNextPageLoading={isNextPageLoading}
+            loading={loading}
+            isGSTCredentialProvided={isGSTCredentialProvided}
+            handleUpload={handleUpload}
+            tableBodyRef={tableBodyRef}
+          />
         </View>
-        <RenderTableList
-          user={user}
-          screen={'Imports'}
-          onRefresh={onRefresh}
-          columns={
-            taskType ? columns.filter((c) => c.id !== 'Task Type') : columns
-          }
-          data={data}
-          loadNextPage={loadNextPage}
-          hasNextPage={hasNextPage}
-          isNextPageLoading={isNextPageLoading}
-          loading={loading}
-          isGSTCredentialProvided={isGSTCredentialProvided}
-          handleUpload={handleUpload}
-          tableBodyRef={tableBodyRef}
-        />
-      </View>
-      <RenderActions handleUpload={handleUpload} />
+        <RenderActions handleUpload={handleUpload} />
+      </LinearGradientCard>
     </View>
   );
 };
