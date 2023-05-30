@@ -95,7 +95,7 @@ export const PrincipalCard = (props: principalCardProps) => {
   };
 
   return (
-    <View
+    <TouchableOpacity 
       style={[
         styles.container,
         {
@@ -103,8 +103,13 @@ export const PrincipalCard = (props: principalCardProps) => {
           borderColor: theme.principalSelection.border,
         },
       ]}
+      onPress={() => {
+        updateSelectedPrincipalData();
+        //@ts-ignore
+        navigateTo();
+      }}
     >
-      <TouchableOpacity
+    <View
         style={[
           styles.headerContainer,
           {
@@ -113,11 +118,6 @@ export const PrincipalCard = (props: principalCardProps) => {
             borderBottomWidth: 1,
           },
         ]}
-        onPress={() => {
-          updateSelectedPrincipalData();
-          //@ts-ignore
-          navigateTo();
-        }}
       >
         <View style={styles.rowCenter}>
           <View style={{ marginRight: 8 }}>
@@ -164,14 +164,13 @@ export const PrincipalCard = (props: principalCardProps) => {
               -
             </Text>
           </View>
-        </View>
-      </TouchableOpacity>
+        </View></View>
       <View style={styles.infoContainer}>
         {renderInfo('Total Orders In 30 Days', summary?.totalOrders ?? 0)}
         {renderInfo(
           'Orders To Be Delivered',
           summary?.pendingDeliveryOrders ?? 0
-        )}
+          )}
         {renderInfo('Current Outstanding', summary?.outstandingAmt ?? 0)}
       </View>
       <View style={styles.midContainer}>
@@ -180,7 +179,7 @@ export const PrincipalCard = (props: principalCardProps) => {
             styles.divider,
             { backgroundColor: theme.principalSelection.divider },
           ]}
-        />
+          />
         <Text
           style={[
             styles.mediumTxt,
@@ -189,7 +188,7 @@ export const PrincipalCard = (props: principalCardProps) => {
               fontFamily: theme.fontConfig.bold.fontFamily,
             },
           ]}
-        >
+          >
           {`Company Credit Limit ${currencyFormat.format(1326)}`}
         </Text>
         <Divider
@@ -197,7 +196,7 @@ export const PrincipalCard = (props: principalCardProps) => {
             styles.divider,
             { backgroundColor: theme.principalSelection.divider },
           ]}
-        />
+          />
       </View>
       <View
         style={[
@@ -221,7 +220,8 @@ export const PrincipalCard = (props: principalCardProps) => {
           {renderCard('Claims')}
         </View>
       </View>
-    </View>
+    
+</TouchableOpacity>
   );
 };
 
@@ -229,6 +229,11 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: 6,
     borderWidth: 1,
+    cursor: 'pointer',
+      shadowColor: '#171717',
+      shadowOffset: {width: 0, height: 2},
+      shadowOpacity: 0.3,
+      shadowRadius: 2,
   },
   headerContainer: {
     borderTopLeftRadius: 6,
@@ -243,6 +248,7 @@ const styles = StyleSheet.create({
   headerText: {
     fontSize: 18,
     lineHeight: 21,
+    textDecorationLine: 'underline',
   },
   tagContainer: {
     paddingVertical: 6,
