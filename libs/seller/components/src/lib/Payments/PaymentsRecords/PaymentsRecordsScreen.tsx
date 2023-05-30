@@ -1,5 +1,5 @@
 import moment from 'moment-timezone';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   Text,
   View,
@@ -37,9 +37,11 @@ import {
   PaymentsInvoicesEntity,
   useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
-import { downloadPdf } from '@zonofi/shared';
+import { ThemeContext, downloadPdf } from '@zonofi/shared';
 
 const PaymentsRecordsScreen: React.FC = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getTeamInvite, teamInvitesList] =
     useLazyGetChannelMembersSentInviteQuery();
@@ -338,7 +340,7 @@ const PaymentsRecordsScreen: React.FC = () => {
     />
   ) : (
     <>
-      <View style={styles.header}>
+      <View style={{ backgroundColor: theme.linearGradient.primary }}>
         <PaymentRecordsHeader
           onSubmit={() => onSubmit()}
           customerName={customerName}
@@ -354,7 +356,14 @@ const PaymentsRecordsScreen: React.FC = () => {
           setShowRecordConfrimationModal={setShowRecordConfrimationModal}
         />
       </View>
-      <View style={styles.details}>
+      <View
+        style={[
+          styles.details,
+          {
+            backgroundColor: theme.primary,
+          },
+        ]}
+      >
         {/* {!recordDetails.id ? ( */}
         <PaymentRecordsDetails
           recordDetails={recordDetails}
@@ -372,11 +381,12 @@ const PaymentsRecordsScreen: React.FC = () => {
         )} */}
       </View>
       <View
-        style={
-          recordDetails.id && !recordDetails.narration
-            ? styles.tableView
-            : styles.table
-        }
+        style={[
+          styles.table,
+          {
+            backgroundColor: theme.primary,
+          },
+        ]}
       >
         <PaymentsInvoicesTable
           workspaceId={workspaceId}
@@ -395,19 +405,13 @@ const PaymentsRecordsScreen: React.FC = () => {
 };
 
 const styles = EStyleSheet.create({
-  header: {
-    backgroundColor: Colors.zonoPrimaryDark,
-  },
   details: {
-    backgroundColor: Colors.zonoBlackishShade,
     zIndex: 1,
   },
   table: {
-    backgroundColor: Colors.zonoBlackishShade,
     height: '88%',
   },
   tableView: {
-    backgroundColor: Colors.zonoBlackishShade,
     height: '88%',
   },
   modalBackground: {

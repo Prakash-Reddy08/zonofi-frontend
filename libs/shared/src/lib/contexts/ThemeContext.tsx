@@ -92,6 +92,13 @@ const appTheme: AppTheme = {
       default: colors.white.color,
       neutral: colors.persianOrange.color,
       accent: colors.crayolaGreen.color,
+      background: {
+        success: colors.munsellGreen.primary,
+        danger: colors.venetianRed.color,
+        default: colors.white.color,
+        neutral: colors.persianOrange.color,
+        accent: colors.crayolaGreen.color,
+      },
     },
     drawer: {
       background: colors.darkGunmetal.color,
@@ -291,6 +298,13 @@ const appTheme: AppTheme = {
       default: colors.eerieBlack.teritiary,
       neutral: colors.mariGold.primary,
       accent: colors.apple.secondary,
+      background: {
+        success: colors.transparent.color,
+        danger: colors.transparent.color,
+        default: colors.transparent.color,
+        neutral: colors.transparent.color,
+        accent: colors.transparent.color,
+      },
     },
     drawer: {
       background: colors.ghostWhite.color,

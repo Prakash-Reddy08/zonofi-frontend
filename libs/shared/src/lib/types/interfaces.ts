@@ -206,6 +206,13 @@ export interface Theme {
     default: string;
     neutral: string;
     accent: string;
+    background: {
+      success: string;
+      danger: string;
+      default: string;
+      neutral: string;
+      accent: string;
+    };
   };
   drawer: {
     background: string;
