@@ -79,7 +79,7 @@ const ProgressiveDocuments = (props) => {
           flexDirection: 'row',
           justifyContent: 'space-between',
           alignItems: 'center',
-          backgroundColor: 'rgb(33, 34, 43)',
+          // backgroundColor: 'rgb(33, 34, 43)',
           borderRadius: 6,
           //@ts-ignore
           border: '2px rgba(162, 167, 172, 0.11) solid',
@@ -132,7 +132,7 @@ const ProgressiveDocuments = (props) => {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        backgroundColor: 'rgb(33, 34, 43)',
+        // backgroundColor: 'rgb(33, 34, 43)',
         borderRadius: 6,
         //@ts-ignore
         border: '2px rgba(162, 167, 172, 0.11) solid',

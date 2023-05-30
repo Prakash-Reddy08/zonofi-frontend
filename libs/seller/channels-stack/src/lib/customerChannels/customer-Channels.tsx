@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { Text, View, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTheme } from 'react-native-paper';
 //todo
@@ -8,13 +8,19 @@ import Icon from 'react-native-easy-icon';
 import moment from 'moment';
 //todo
 import { ChannelList } from '../channel-list/channel-list';
-import { titleTruncate } from '@zonofi/shared';
+import { titleTruncate, ThemeContext } from '@zonofi/shared';
 import { getCustomerChannelItemById } from '@zonofi/seller-rtk-store';
 import { ForwardChatChannelItem } from '@zonofi/seller-chats-stack';
 
 const CustomerChannels = (props) => {
-  const theme: any = useTheme();
-  const { fonts, fontSize, colors } = theme;
+  const currentTheme = useContext(ThemeContext);
+
+  const { theme } = currentTheme;
+
+  const theme1: any = useTheme();
+
+  const { fonts, fontSize, colors } = theme1;
+  console.log(theme1, theme, 'theme is here')
   const {
     item,
     index,
@@ -60,7 +66,7 @@ const CustomerChannels = (props) => {
           <View
             style={[
               styles.dividerLine,
-              { backgroundColor: colors.borderColorsList[index % 7] },
+              { backgroundColor: theme.enableEdit ? colors.borderColorsList[index % 7] : theme.communication.border },
             ]}
           />
           {orderedChannels.map((channel, index) => {
@@ -100,7 +106,7 @@ const CustomerChannels = (props) => {
     return (
       <TouchableOpacity
         key={index}
-        style={[styles.subItemStyle, { backgroundColor: innerViewBgColor }]}
+        style={[styles.subItemStyle, {   backgroundColor: theme.enableEdit ? innerViewBgColor : 'white', borderColor: theme.enableEdit ? colors.borderColorsList[index % 7] : 'DFE0E0' , borderWidth: 1, borderRadius: 6 }]}
         onPress={() => {
           setOnSelectId(group.customerGroupId);
           const headerData = new Map(header);
@@ -112,12 +118,13 @@ const CustomerChannels = (props) => {
           setHeader(headerData);
         }}
       >
-        <View style={styles.unreadCountMainView}>
+        <View style={[styles.unreadCountMainView, {color: theme.text.primary}]}>
           <Text
             style={[
               fontSize.p1,
               fonts.regular,
               styles.customerChannelParentName,
+              { color: theme.text.primary }
             ]}
           >
             {group?.customerGroupName}
@@ -129,6 +136,7 @@ const CustomerChannels = (props) => {
                   theme.fonts.bold,
                   theme.fontSize.p0,
                   styles.unreadmsgCountText,
+                  {color: theme.text.primary}
                 ]}
               >
                 {group?.unreadMessageCount}
@@ -136,18 +144,20 @@ const CustomerChannels = (props) => {
             </View>
           )}
         </View>
-        <Icon type="entypo" name="chevron-right" size={24} color="#fff" />
+        <Icon type="entypo" name="chevron-right" size={24} color={theme.text.primary} />
       </TouchableOpacity>
     );
   };
+
+  console.log(theme)
 
   return (
     <View
       style={[
         styles.itemStyle,
         {
-          backgroundColor: colors.bgColorsList[index % 7],
-          borderColor: colors.borderColorsList[index % 7],
+          backgroundColor:  theme.enableEdit ?  colors.bgColorsList[index % 7] : 'white',
+          borderColor: theme.enableEdit ?  colors.borderColorsList[index % 7] : '#DFE0E0' ,
         },
       ]}
     >
@@ -198,7 +208,7 @@ const CustomerChannels = (props) => {
                 setHeader(headerData);
               }}
             >
-              <Icon type="feather" name="chevron-left" size={28} color="#fff" />
+              <Icon type="feather" name="chevron-left" size={28} color={theme.text.primary} />
             </TouchableOpacity>
             {Array.from(header.values()).map((t, index) => {
               return (
@@ -226,7 +236,8 @@ const CustomerChannels = (props) => {
                           justifyContent: 'center',
                           color:
                             onSelectId === t?.customerGroupId
-                              ? colors.white
+                           
+                              ? theme.text.primary
                               : '#9295a5',
                           paddingRight: 5,
                         },
@@ -255,6 +266,7 @@ const CustomerChannels = (props) => {
                 fontSize.p1,
                 fonts.semiBold,
                 styles.customerChannelParentName,
+                {color: theme.text.primary}
               ]}
             >
               {titleTruncate(channelName, 43)}
@@ -280,7 +292,7 @@ const CustomerChannels = (props) => {
             type="feather"
             name="minus"
             size={28}
-            color="#9295a5"
+            color={theme.text.primary}
             style={{ marginRight: 8 }}
           />
         ) : (
@@ -288,7 +300,7 @@ const CustomerChannels = (props) => {
             type="ionicon"
             name="add-outline"
             size={30}
-            color="#fff"
+            color={theme.text.primary}
             style={{ marginRight: 5 }}
           />
         )}

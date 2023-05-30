@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import {
   AddMember,
   ChannelDetails,
   EditChannel,
 } from '@zonofi/seller-channels-stack';
 import { useNavigate } from 'react-router-dom';
-import { View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import {
   ChannelType,
   getChannelById,
@@ -13,6 +13,8 @@ import {
   getThreadById,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
+
 
 interface ChannelDetailsScreenProps {
   setOpenDetails: (state: boolean) => void;
@@ -21,6 +23,8 @@ interface ChannelDetailsScreenProps {
 export const ChannelDetailsScreen: React.FC<ChannelDetailsScreenProps> = ({
   setOpenDetails,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const channelInfo = useAppSelector(getSelectedChannel);
   const channelId = channelInfo.id;
 
@@ -40,10 +44,10 @@ export const ChannelDetailsScreen: React.FC<ChannelDetailsScreenProps> = ({
     setOpenDetails(false);
   };
   return (
-    <View
+    <TouchableOpacity
       style={{
         flex: 1,
-        backgroundColor: 'rgb(27, 28, 35)',
+        backgroundColor: theme.communication.sideListBackground,
       }}
     >
       {showMembers && (
@@ -53,6 +57,7 @@ export const ChannelDetailsScreen: React.FC<ChannelDetailsScreenProps> = ({
       {showEdit && (
         <EditChannel route={channelId} onClose={() => setShowEdit(false)} />
       )}
+      
       {!showMembers && !showEdit && (
         <ChannelDetails
           channelDetails={channelDetails}
@@ -63,6 +68,7 @@ export const ChannelDetailsScreen: React.FC<ChannelDetailsScreenProps> = ({
           channelType={channelInfo.type}
         />
       )}
-    </View>
+      
+    </TouchableOpacity>
   );
 };

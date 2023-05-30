@@ -1,14 +1,18 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
 import Popup from 'reactjs-popup';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import { ThreadTypesEnum } from '@zonofi/shared';
+import { ThreadTypesEnum, ThemeContext } from '@zonofi/shared';
+import { toPlainObject } from 'lodash';
 export const WebAction = (props) => {
-  const theme = useTheme();
+  const themeOld = useTheme();
   //@ts-ignore
-  const { colors, fonts, fontSize } = theme;
+  const { colors, fonts, fontSize } = themeOld;
+
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const renderReply = props.renderReply || true;
   let canDelete =
     props.currentMessage?.user?.workspaceId === props.user?.workspaceId;
@@ -41,7 +45,7 @@ export const WebAction = (props) => {
             type="material"
             name="reply"
             style={styles.editIcon}
-            color="#fff"
+            color={theme.text.primary}
           />
         )}
         {actionType === 'forward' && (
@@ -49,7 +53,7 @@ export const WebAction = (props) => {
             type="entypo"
             name="forward"
             style={styles.editIcon}
-            color="#fff"
+            color={theme.text.primary}
           />
         )}
         {/* {actionType === 'share' && (
@@ -64,7 +68,7 @@ export const WebAction = (props) => {
             fontSize.p1,
             {
               //@ts-ignore
-              color: actionType === 'delete' ? '#e85b49' : colors.white,
+              color: actionType === 'delete' ? '#e85b49' : theme.text.primary,
               paddingLeft: 8,
               alignItems: 'center',
             },
@@ -111,8 +115,9 @@ export const WebAction = (props) => {
         on={['hover', 'focus']}
         closeOnDocumentClick
       >
-        <View style={styles.popOverView}>
-          <Text style={[styles.popOverTitle, fonts.regular, fontSize.p10]}>
+        
+        <View style={[ { backgroundColor: theme.enableEdit ? '#34353e' : theme.communication.foreground    }, styles.popOverView]}>
+          <Text style={[ { color: theme.text.primary } ,styles.popOverTitle, fonts.regular, fontSize.p10]}>
             MORE OPTIONS
           </Text>
           {!viewThread && renderReply && renderItem('Reply', 'reply')}
@@ -126,7 +131,6 @@ export const WebAction = (props) => {
 };
 const styles = EStyleSheet.create({
   popOverView: {
-    backgroundColor: '#34353e',
     // marginRight: 40,
     paddingLeft: 15,
     paddingVertical: 15,
@@ -134,7 +138,6 @@ const styles = EStyleSheet.create({
     width: 188,
   },
   popOverTitle: {
-    color: '#9295a5',
     letterSpacing: 1,
     marginBottom: 5,
   },

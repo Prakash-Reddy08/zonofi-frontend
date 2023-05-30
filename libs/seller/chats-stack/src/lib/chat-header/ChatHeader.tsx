@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Text, Pressable, View, Platform } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
@@ -6,6 +6,7 @@ import { CustomAvatar } from '../../lib';
 import { colors, imageTitle, isWeb, titleTruncate } from '@zonofi/shared';
 import Svg, { Path } from 'react-native-svg';
 import _ from 'lodash';
+import { ThemeContext } from '@zonofi/shared';
 import { Channel, Thread } from '@zonofi/seller-rtk-store';
 
 interface ChatHeaderProps {
@@ -27,6 +28,9 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
     _.camelCase(channel?.channelName ?? 'unknown')
   );
 
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   //TODO : MOVE TO ASSETS
   function OrderIcon() {
     return (
@@ -44,18 +48,18 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[ { backgroundColor: theme.communication.foreground }, styles.container]}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <Pressable onPress={goBack}>
           <Icon
             type="ionicon"
             name="chevron-back"
-            color={colors.white.color}
+            color={theme.text.primary}
             size={35}
             style={{
               alignItems: 'center',
               justifyContent: 'center',
-              color: 'white',
+              color: theme.text.primary,
             }}
           />
         </Pressable>
@@ -75,7 +79,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             <Text
               style={[
                 styles.marginLeftStyles,
-                { color: colors.white.color, fontSize: 20 },
+                { color: theme.text.primary, fontSize: 20, fontWeight: 600 },
               ]}
             >
               {isWeb()
@@ -87,7 +91,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 type="material"
                 name="lock"
                 size={18}
-                color="#fff"
+                color={theme.text.primary}
                 style={styles.iconstyle}
               />
             )}
@@ -97,7 +101,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               style={[
                 styles.subTitleTextStyle,
                 {
-                  color: '#9295a5',
+                  color: theme.text.primary,
                   letterSpacing: 1.2,
                   fontSize: 10,
                 },
@@ -174,7 +178,7 @@ const styles = EStyleSheet.create({
     alignSelf: 'center',
   },
   container: {
-    backgroundColor: 'rgb(32, 33, 42)',
+    // backgroundColor: 'rgb(32, 33, 42)',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
