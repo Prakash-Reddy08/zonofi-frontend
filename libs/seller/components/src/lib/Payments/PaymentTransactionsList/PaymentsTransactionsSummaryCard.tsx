@@ -26,8 +26,6 @@ const PaymentsTransactionsSummaryCard: React.FC<
         alignItems: 'flex-start',
         justifyContent: 'center',
         width: '13.78vw',
-        height: '5rem',
-        minHeight: '3.5rem',
         backgroundColor: theme.table.linearGradient.primary,
         borderRadius: 6,
         paddingLeft: 15,
