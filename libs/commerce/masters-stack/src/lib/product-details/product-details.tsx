@@ -124,7 +124,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
             </View>
             <ProductDetailsItem
               heading={'PTR'}
-              value={`₹${productDetails?.price?.toString()}`}
+              value={`₹${productDetails?.PTR?.toString()??'-'}`}
             />
           </View>
           <View style={styles.row}>

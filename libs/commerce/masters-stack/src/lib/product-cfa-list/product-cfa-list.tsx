@@ -161,8 +161,8 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
         <LoadingSpinner size={'large'} />
       ) : (
         <>
-          {!_.isEmpty(cfaDetails) ? (
-            <>
+          {/* {!_.isEmpty(cfaDetails) ? (
+            <> */}
               <View
                 style={{
                   width: wp(33),
@@ -215,7 +215,7 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
                 navigation={() => {}}
                 padding={6}
               />
-            </>
+            {/* </>
           ) : (
             <View
               style={{
@@ -228,9 +228,10 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
                 image={SVGS.NoCFA}
                 header={'No CFAs are linked to the Product'}
                 subHeader={''}
+                clearSearch={true}
               />
             </View>
-          )}
+          )} */}
         </>
       )}
     </View>
