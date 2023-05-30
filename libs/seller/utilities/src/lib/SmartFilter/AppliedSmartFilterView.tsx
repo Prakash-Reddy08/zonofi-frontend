@@ -93,7 +93,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                     style={[
                       styles.circle,
                       {
-                        backgroundColor: colors.white,
+                        backgroundColor: colors.manatee,
                       },
                     ]}
                   >
@@ -104,7 +104,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                         handleItemsCancellation(key, value);
                       }}
                       size={15}
-                      color={hover === key ? colors.pictonBlue : colors.onyx}
+                      color={hover === key ? colors.pictonBlue : colors.white}
                     />
                   </TouchableOpacity>
                 </div>
@@ -125,7 +125,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                 <Text
                   style={[
                     styles.regularText,
-                    { color: theme.text.primary },
+                    { color:colors.gunmetal},
                   ]}
                 >
                   {value}
@@ -138,7 +138,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                     style={[
                       styles.circle,
                       {
-                        backgroundColor: colors.manatee,
+                        backgroundColor: colors.white,
                       },
                     ]}
                   >
@@ -151,7 +151,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                       size={15}
                       color={
                         hover === value
-                          ? colors.white
+                          ? colors.onyx
                           : colors.mayaBlue
                       }
                     />
@@ -338,7 +338,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
   };
   return canDisplayView() ? (
     <View style={[styles.container, { backgroundColor: theme?.secondary }]}>
-      <Text style={[styles.regularText, { color: colors.white }]}>
+      <Text style={[styles.regularText, { color:theme.filter.input, fontFamily: theme.fontConfig.bold.fontFamily, }]}>
         Applied Filters
       </Text>
       {filterInputs &&
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
     paddingLeft: 25,
     flexDirection: 'row',
     alignItems: 'center',
-    marginHorizontal: 10,
+    marginLeft: 10,
     borderRadius: 4,
   },
   regularText: {

@@ -46,6 +46,7 @@ export const DivisionScreen: React.FC = () => {
   const pagination = useAppSelector(getPaginationKey);
   const [pageDetails, setPageSize] = useState(pagination);
   const [searchTerm, setSearchTerm] = useState('');
+  const [filtersApplied,setFiltersApplied] = useState(false)
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const currentTheme = useContext(ThemeContext);
@@ -84,16 +85,17 @@ export const DivisionScreen: React.FC = () => {
     const selectedFilters =
       appliedFilters?.listInputItem &&
       Object.entries(appliedFilters?.listInputItem);
+      setFiltersApplied(Object.keys(appliedFilters)?.length > 0)
     if (selectedFilters) {
       let temp: any[] = [];
       let selectedStates: any;
       let filterResult: any;
       console.log(selectedFilters, 'selectedFilters');
-      const findState = selectedFilters.find((x) => x[0] === 'states');
+      const findState = selectedFilters.find((x) => x[0] === 'States');
       selectedStates = !_.isUndefined(findState) ? findState[1] : [];
       let final = selectedStates.filter((x) => x.selected).map((x) => x.id);
       selectedFilters
-        .filter((x) => x[0] != 'states')
+        .filter((x) => x[0] != 'States')
         ?.map((x) => (temp = [...temp, ...x[1]]));
 
       filterResult = {
@@ -120,9 +122,8 @@ export const DivisionScreen: React.FC = () => {
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1 }}
+      style={{ flex: 1,marginTop:20 }}
     >
-      <AppliedSmartFilterView />
 
       {/* <View style={{ zIndex: 99999, marginTop: hp(1) }}>
         <CustomHeader
@@ -152,7 +153,7 @@ export const DivisionScreen: React.FC = () => {
           borderRadius: 10,
           marginHorizontal: 10,
           marginBottom: 10,
-          marginTop: 20,
+          marginTop: 5,
         }}
       >
         {/* <DivisionList onOpenDrawer={onOpenDrawer} data={data} /> */}
@@ -176,6 +177,7 @@ export const DivisionScreen: React.FC = () => {
             pageDetails={pageDetails}
           />
         </View>
+        <AppliedSmartFilterView />
         {response?.isLoading ? (
           <View style={{ height: '100vh' }}>
             <View
@@ -191,7 +193,7 @@ export const DivisionScreen: React.FC = () => {
             <LoadingSpinner size={'large'} />
           </View>
         ) : (
-          <View style={{ height: '95%' }}>
+          <View style={{ height: filtersApplied ? '85%' : '95%'}}>
             {response?.data?.totalRecords > 0 ? (
               <DivisionList data={data} />
             ) : (

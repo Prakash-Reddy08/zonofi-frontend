@@ -41,6 +41,7 @@ export interface ProductsListProps {
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
+  filterApply:boolean;
 }
 
 interface ProductQnty {
@@ -61,6 +62,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   setSortBy,
   sortDirection,
   setSortDirection,
+  filterApply,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -938,7 +940,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   return (
     <View
       style={{
-        height: '85vh',
+        height: filterApply ? '74vh': '82vh',
       }}
     >
       <ReactTable

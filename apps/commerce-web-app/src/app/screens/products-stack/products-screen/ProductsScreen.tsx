@@ -50,7 +50,7 @@ import {
   ProductDetailsDrawer,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
-interface ProductsScreenProps {}
+interface ProductsScreenProps { }
 
 export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [post, submitResponse] = useGetProductsListMutation();
@@ -93,44 +93,44 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   }) => {
     editIcon
       ? post({
-          workspaceId: selectedPrincipal?.sellerId,
-          params: {
-            pageNo: pageNo,
-            pageSize: pageDetails,
-          },
-          body: {
-            // searchKey: searchKey,
-            includeFacets: true,
-            includeDivisions: true,
-            // includeCFAs: true,
-            // includeCollections: true,
-            skuCode: skuCode,
-            sortDirection: sortDirection,
-            sortBy: sortBy,
-            // statusFilter: status,
-            ...filter,
-          },
-        })
+        workspaceId: selectedPrincipal?.sellerId,
+        params: {
+          pageNo: pageNo,
+          pageSize: pageDetails,
+        },
+        body: {
+          // searchKey: searchKey,
+          includeFacets: true,
+          includeDivisions: true,
+          // includeCFAs: true,
+          // includeCollections: true,
+          skuCode: skuCode,
+          sortDirection: sortDirection,
+          sortBy: sortBy,
+          // statusFilter: status,
+          ...filter,
+        },
+      })
       : post({
-          workspaceId: selectedPrincipal?.sellerId,
-          params: {
-            pageNo: pageNo,
-            pageSize: pageDetails,
-            customerWorksapceId: selectedPrincipal?.customerId,
-          },
-          body: {
-            // searchKey: searchKey,
-            includeFacets: true,
-            includeDivisions: true,
-            // includeCFAs: true,
-            // includeCollections: true,
-            skuCode: skuCode,
-            sortDirection: sortDirection,
-            sortBy: sortBy,
-            // statusFilter: status,
-            ...filter,
-          },
-        });
+        workspaceId: selectedPrincipal?.sellerId,
+        params: {
+          pageNo: pageNo,
+          pageSize: pageDetails,
+          customerWorksapceId: selectedPrincipal?.customerId,
+        },
+        body: {
+          // searchKey: searchKey,
+          includeFacets: true,
+          includeDivisions: true,
+          // includeCFAs: true,
+          // includeCollections: true,
+          skuCode: skuCode,
+          sortDirection: sortDirection,
+          sortBy: sortBy,
+          // statusFilter: status,
+          ...filter,
+        },
+      });
   };
 
   useEffect(() => {
@@ -218,34 +218,34 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   useEffect(() => {
     editIcon
       ? productSearch({
-          workspaceId: selectedPrincipal?.sellerId,
-          params: {
-            pageNo: pageNo,
-            pageSize: pageDetails,
-          },
-          body: {
-            searchKey: searchTerm,
-            includeFacets: true,
-            includeDivisions: true,
-            includeCollections: true,
-            includeCFAs: true,
-          },
-        })
+        workspaceId: selectedPrincipal?.sellerId,
+        params: {
+          pageNo: pageNo,
+          pageSize: pageDetails,
+        },
+        body: {
+          searchKey: searchTerm,
+          includeFacets: true,
+          includeDivisions: true,
+          includeCollections: true,
+          includeCFAs: true,
+        },
+      })
       : productSearch({
-          workspaceId: selectedPrincipal?.sellerId,
-          params: {
-            pageNo: pageNo,
-            pageSize: pageDetails,
-            customerWorksapceId: selectedPrincipal?.customerId,
-          },
-          body: {
-            searchKey: searchTerm,
-            includeFacets: true,
-            includeDivisions: true,
-            includeCollections: true,
-            includeCFAs: true,
-          },
-        });
+        workspaceId: selectedPrincipal?.sellerId,
+        params: {
+          pageNo: pageNo,
+          pageSize: pageDetails,
+          customerWorksapceId: selectedPrincipal?.customerId,
+        },
+        body: {
+          searchKey: searchTerm,
+          includeFacets: true,
+          includeDivisions: true,
+          includeCollections: true,
+          includeCFAs: true,
+        },
+      });
   }, [searchTerm]);
 
   useEffect(() => {
@@ -270,26 +270,26 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         const facet1 = item?.facets.find((x) => x.id === facets[0]?.id);
         return !_.isUndefined(facet1)
           ? {
-              ...item,
-              facet1: facet1.values
-                .map((x: { facetValue: any }) => {
-                  return x.facetValue;
-                })
-                .join(', '),
-            }
+            ...item,
+            facet1: facet1.values
+              .map((x: { facetValue: any }) => {
+                return x.facetValue;
+              })
+              .join(', '),
+          }
           : { ...item, facet1: '-' };
       });
       const molecule = resp?.map((item) => {
         const facet2 = item?.facets.find((x) => x.id === facets[1]?.id);
         return !_.isUndefined(facet2)
           ? {
-              ...item,
-              facet2: facet2.values
-                .map((x: { facetValue: any }) => {
-                  return x.facetValue;
-                })
-                .join(','),
-            }
+            ...item,
+            facet2: facet2.values
+              .map((x: { facetValue: any }) => {
+                return x.facetValue;
+              })
+              .join(','),
+          }
           : { ...item, facet2: '-' };
       });
       setMolecule(molecule);
@@ -325,13 +325,14 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       setFilterEmpty(true);
     }
   }, [submitResponse, appliedFilters]);
+  console.log("appliedFilters", appliedFilters)
   return (
     <>
       <LinearGradient
         colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
         style={{
           flex: 1,
-          // marginTop: 20,
+          marginTop: 20,
           // paddingBottom: '2%',
         }}
       >
@@ -373,7 +374,6 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             />
           </View>
         </View> */}
-        <AppliedSmartFilterView />
 
         {/* <View
           style={{
@@ -426,7 +426,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
               position: 'relative',
               zIndex: 0,
               // marginTop: editIcon ? hp(2) : hp(1),
-              marginTop: editIcon ? 20 : 10,
+              marginTop: editIcon ? 5 : 5,
             }}
           >
             {/* <View
@@ -463,6 +463,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
               pageDetails={pageDetails}
             />
             {/* </View> */}
+            <AppliedSmartFilterView />
             {submitResponse?.isLoading ? (
               <View style={{ height: '100vh' }}>
                 <View
@@ -535,6 +536,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                       setSortBy={setSortBy}
                       sortDirection={sortDirection}
                       setSortDirection={setSortDirection}
+                      filterApply={Object.keys(appliedFilters)?.length > 0}
                     />
                   ) : (
                     <>
@@ -597,7 +599,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                 <Button
                   variant={'gradient'}
                   text={'Add to Cart'}
-                  onPress={() => {}}
+                  onPress={() => { }}
                   gradientColors={Object.values(theme.gradientButton)}
                   textStyle={[
                     styles.buttonText,

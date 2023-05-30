@@ -7,9 +7,9 @@ import {
 import React, { useState, useEffect, useContext } from 'react';
 import _ from 'lodash';
 import // CfaList,
-// CfaDetailsDrawer,
-// UpdateProps,
-'@zonofi/commerce-sales-settings-stack';
+  // CfaDetailsDrawer,
+  // UpdateProps,
+  '@zonofi/commerce-sales-settings-stack';
 import {
   CustomHeader,
   EmptyView,
@@ -49,6 +49,7 @@ export const CfaScreen: React.FC = () => {
   const pagination = useAppSelector(getPaginationKey);
   const [pageDetails, setPageSize] = useState(pagination);
   const [searchTerm, setSearchTerm] = useState('');
+  const [filtersApplied,setFiltersApplied] = useState(false)
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const onSelectPage = (pageSize: number) => {
@@ -77,6 +78,7 @@ export const CfaScreen: React.FC = () => {
     const selectedFilters =
       appliedFilters?.listInputItem &&
       Object.entries(appliedFilters?.listInputItem);
+      setFiltersApplied(Object.keys(appliedFilters)?.length > 0)
     if (selectedFilters) {
       let temp: any[] = [];
       let selectedStatus: any;
@@ -84,12 +86,12 @@ export const CfaScreen: React.FC = () => {
       let filterResult: any;
       console.log(selectedFilters, 'selectedFilters');
       const findStatus = selectedFilters.find((x) => x[0] === 'CFA_Status');
-      const findState = selectedFilters.find((x) => x[0] === 'states');
+      const findState = selectedFilters.find((x) => x[0] === 'States');
       selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
       selectedStates = !_.isUndefined(findState) ? findState[1] : [];
       let final = selectedStates.filter((x) => x.selected).map((x) => x.id);
       selectedFilters
-        .filter((x) => x[0] !== 'CFA_Status' && 'states')
+        .filter((x) => x[0] !== 'CFA_Status' && 'States')
         ?.map((x) => (temp = [...temp, ...x[1]]));
       console.log(
         selectedStatus
@@ -146,13 +148,11 @@ export const CfaScreen: React.FC = () => {
     setOpen(false);
     setSelectedId('');
   };
-
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1 }}
+      style={{ flex: 1, marginTop: 20 }}
     >
-      <AppliedSmartFilterView />
 
       {/* <View style={{ zIndex: 99999, marginTop: hp(1) }}>
         <CustomHeader
@@ -186,7 +186,7 @@ export const CfaScreen: React.FC = () => {
           borderRadius: 10,
           marginHorizontal: 10,
           marginBottom: 10,
-          marginTop: 20,
+          marginTop: 5,
         }}
       >
         <View
@@ -232,6 +232,7 @@ export const CfaScreen: React.FC = () => {
             onOpenDrawer({id: '', cfaCode: ''});
           }}
         /> */}
+        <AppliedSmartFilterView />
         {response?.isLoading ? (
           <View style={{ height: '100vh' }}>
             <View
@@ -247,7 +248,7 @@ export const CfaScreen: React.FC = () => {
             <LoadingSpinner size={'large'} />
           </View>
         ) : (
-          <View style={{ height: '95%' }}>
+          <View style={{ height: filtersApplied ? '85%' : '95%' }}>
             {response?.data?.totalRecords > 0 ? (
               <CfaList
                 onOpenDrawer={onOpenDrawer}

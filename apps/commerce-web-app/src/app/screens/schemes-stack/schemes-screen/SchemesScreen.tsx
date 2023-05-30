@@ -197,15 +197,15 @@ export const SchemesScreen: React.FC = () => {
             return scheme.promotionType === 'products_percentage_discount' ||
               scheme.promotionType === 'product_discount'
               ? {
-                  productVariantId: Number(
-                    JSON.parse(scheme.productVariantIds)[0]
-                  ),
-                  quantity: scheme.minimumQty ?? 1,
-                }
+                productVariantId: Number(
+                  JSON.parse(scheme.productVariantIds)[0]
+                ),
+                quantity: scheme.minimumQty ?? 1,
+              }
               : {
-                  productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]),
-                  quantity: scheme.qtyXFrom ?? 1,
-                };
+                productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]),
+                quantity: scheme.qtyXFrom ?? 1,
+              };
           }),
         },
       });
@@ -247,6 +247,7 @@ export const SchemesScreen: React.FC = () => {
       style={{
         flex: 1,
         // paddingBottom: '2vh',
+        marginTop: 20
       }}
     >
       <>
@@ -259,7 +260,7 @@ export const SchemesScreen: React.FC = () => {
             // marginTop: appliedFilters ? 0 : 10,
             position: 'relative',
             zIndex: 0,
-            marginTop: editIcon ? 20 : 10,
+            marginTop: editIcon ? 5 : 5,
           }}
         >
           <CustomHeader
@@ -308,7 +309,7 @@ export const SchemesScreen: React.FC = () => {
             <View
               style={{
                 height:
-                  pricipalWorkspaceDetails[0]?.type === 'S' ? '90%' : '100%',
+                  pricipalWorkspaceDetails[0]?.type === 'S' ? '90%' : isFilterSelected ? '85%' : '95%',
                 zIndex: -1,
               }}
             >

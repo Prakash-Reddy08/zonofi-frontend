@@ -1,3 +1,4 @@
+import { getQueryParams } from '@zonofi/shared';
 import { Api } from '../api';
 import {
   AssignDivisionRequest,
@@ -21,9 +22,10 @@ export const divisionApi = Api.injectEndpoints({
       }
     >({
       query(arg) {
+        const { workspaceId, ...params } = arg;
+        const queryParams = getQueryParams(params); 
         return {
-          url: `division`,
-          params: arg,
+          url: `division?workspaceId=${workspaceId}&${queryParams}`,
           method: 'GET',
         };
       },
