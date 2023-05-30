@@ -252,6 +252,16 @@ export interface Theme {
     tag: string;
     text: string;
   };
+  communication: {
+    background: string;
+    foreground: string;
+    border: string;
+    primaryButton: { text: string; background: string };
+    sideListBackground: string;
+    underline: string;
+    accordionIcon: string;
+    containerBg: string;
+  };
   addToCart: {
     input: string;
     backGround: string;
@@ -274,6 +284,18 @@ export interface Theme {
     heading: string;
   };
   details: { header: string; subheader: string };
+  horizontalLine: {
+    primary: string;
+  };
+  active: {
+    primary: string;
+  };
+  input: {
+    border: string;
+    placeHolder: string;
+    label: string;
+  };
+
   // background: {
   //   primary: string;
   //   secondary: string;

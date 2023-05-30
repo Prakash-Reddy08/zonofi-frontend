@@ -1,11 +1,14 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { ThemeContext } from '@zonofi/shared';
 
 const Card = (props) => {
-  const { title, color = Colors.zonoNeonGreen, amount } = props;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const { title, color = theme.status.success, amount } = props;
 
   const titles = [
     'Team Members',
@@ -19,8 +22,18 @@ const Card = (props) => {
   ].includes(title);
 
   return (
-    <View style={styles.summaryCardContainer}>
-      <Text style={styles.summaryTitle}>{title}</Text>
+    <View
+      style={[
+        styles.summaryCardContainer,
+        {
+          backgroundColor: theme.table.card,
+          borderColor: theme.table.highlight,
+        },
+      ]}
+    >
+      <Text style={[styles.summaryTitle, { color: theme.text.primary }]}>
+        {title}
+      </Text>
       {titles ? (
         <Text style={[styles.summaryAmount, { color: color }]}>
           {amount ?? 0}
@@ -50,8 +63,6 @@ const styles = EStyleSheet.create({
     width: '15.78vw',
     height: '100%',
     minHeight: 60,
-    backgroundColor: Colors.zonoPrimaryDark,
-    borderColor: Colors.zonoMidnightGrety,
     borderRadius: 6,
     paddingLeft: 15,
     borderStyle: 'solid',

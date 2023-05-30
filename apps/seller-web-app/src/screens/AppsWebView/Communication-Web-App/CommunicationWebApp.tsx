@@ -9,9 +9,9 @@ import {
   getChannelNavigation,
   getLinkedWorkspaces,
 } from '@zonofi/seller-rtk-store';
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState, useContext } from 'react';
 import { View } from 'react-native';
-import { LoadingSpinner } from '@zonofi/shared';
+import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import { useNavigation } from '@react-navigation/native';
 
 const CommunicationWebApp = React.lazy(
@@ -23,6 +23,9 @@ const CommerceWebApp = React.lazy(
 );
 
 export const CommunicationWebAppScreen: React.FC = () => {
+
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const tokens = useAppSelector(getToken);
   const [getTimelineEvents] = useLazyGetEventsQuery();
   const workspace = useAppSelector(getWorkspace);
@@ -47,12 +50,25 @@ export const CommunicationWebAppScreen: React.FC = () => {
   }, [channelsNav]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#21222B' }}>
+
+
+    <View style={{ flex: 1, backgroundColor: theme.communication.containerBg }}>
       <Suspense
         fallback={
+
           <View style={{ height: '100vh' }}>
+            <View
+              style={{
+                borderWidth: 1,
+                borderColor: theme?.table?.highlight,
+                backgroundColor: theme.table.highlight,
+                marginHorizontal: 10,
+
+              }}
+            ></View>
             <LoadingSpinner size={'large'} />
           </View>
+
         }
       >
         <View style={{ flexDirection: 'row', height: '100vh' }}>
@@ -68,30 +84,11 @@ export const CommunicationWebAppScreen: React.FC = () => {
                 principalWorkspaceId={linkedWorkspace?.principalWorkspaceId}
               />
             ) : (
+
               <CommunicationWebApp workspaceId={workspace.id} tokens={tokens} />
             )}
           </View>
-          {showTimeLine && (
-            <View>
-               <View
-                style={{
-                  width: '33%',
-                  height: '100%',
-                  marginHorizontal: '1%',
-                  position: 'absolute',
-                  right: '0.5%',
-                }}
-              >
-                <TimeLine
-                  getEvents={getTimelineEvents}
-                  workSpaceId={workspace.id}
-                  events={events}
-                  workspaceObject={workspace}
-                />
-              </View>
-            <CommunicationWebApp workspaceId={workspace.id} tokens={tokens} />
-            </View>
-          )}
+
           {showTimeLine && (
             <View
               style={{

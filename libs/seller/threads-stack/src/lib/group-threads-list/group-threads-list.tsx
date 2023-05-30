@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { CustomAvatar } from '@zonofi/seller-threads-stack';
@@ -11,6 +11,8 @@ import {
   ChannelType,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
+import {  ThemeContext } from '@zonofi/shared';
+
 
 interface GroupThreadListProps {
   searchedThreadData: SearchedThreadResponse;
@@ -21,12 +23,14 @@ const GroupThreadList: React.FC<GroupThreadListProps> = ({
   setThreadSearch,
 }) => {
   const [, setSearchParams] = useSearchParams();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const renderThreadChannelName = (el) => {
     return (
       <Text
         numberOfLines={1}
         ellipsizeMode="tail"
-        style={styles.titleTextStyle}
+        style={[ {  color: theme.text.primary } ,styles.titleTextStyle]}
       >
         {el.channelName ? el?.channelName : 'Unknown'}
       </Text>
@@ -55,7 +59,7 @@ const GroupThreadList: React.FC<GroupThreadListProps> = ({
             marginTop: 3,
           }}
         >
-          <Text style={styles.groupHeaderTextWeb}>Group threads</Text>
+          <Text style={[styles.groupHeaderTextWeb,  {  color: theme.text.primary } ]}>Group threads</Text>
 
           <Text style={styles.groupHeaderLineWeb}></Text>
         </View>

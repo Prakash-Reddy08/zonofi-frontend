@@ -92,13 +92,13 @@ const appTheme: AppTheme = {
       danger: colors.venetianRed.color,
       default: colors.white.color,
       neutral: colors.persianOrange.color,
-      accent: colors.crayolaGreen.color,
+      accent: colors.maximumBlue.color,
       background: {
-        success: colors.munsellGreen.primary,
-        danger: colors.venetianRed.color,
-        default: colors.white.color,
-        neutral: colors.persianOrange.color,
-        accent: colors.crayolaGreen.color,
+        success: colors.mediumJungleGreen.color,
+        danger: colors.blackCoffee.color,
+        default: colors.transparent.color,
+        neutral: colors.transparent.color,
+        accent: colors.japaneseIndigo.primary,
       },
     },
     drawer: {
@@ -162,6 +162,27 @@ const appTheme: AppTheme = {
     details: {
       header: colors.platinum.color,
       subheader: colors.metallicSilver.primaryShade,
+    },
+    communication: {
+      background: colors.eerieBlack.color,
+      foreground: colors.gunMetal.color,
+      border: colors.charlestonGreen.tertiary,
+      sideListBackground: colors.eerieBlack.color,
+      primaryButton: { text: colors.white.color, background: '#34353e' },
+      underline: '#e85b49',
+      accordionIcon: '#9295a5',
+      containerBg: '#21222B',
+    },
+    horizontalLine: {
+      primary: colors.charlestonGreen.secondary,
+    },
+    active: {
+      primary: colors.charlestonGreen.primaryColor,
+    },
+    input: {
+      border: colors.grey.primary,
+      placeHolder: colors.white.secondary,
+      label: colors.white.secondary,
     },
     fontConfig: {
       bold: {
@@ -299,17 +320,17 @@ const appTheme: AppTheme = {
       danger: colors.venetianRed.color,
       default: colors.eerieBlack.teritiary,
       neutral: colors.mariGold.primary,
-      accent: colors.apple.secondary,
+      accent: colors.maximumBlue.color,
       background: {
-        success: colors.transparent.color,
-        danger: colors.transparent.color,
+        success: colors.mediumJungleGreen.color,
+        danger: colors.blackCoffee.color,
         default: colors.transparent.color,
         neutral: colors.transparent.color,
-        accent: colors.transparent.color,
+        accent: colors.japaneseIndigo.primary,
       },
     },
     drawer: {
-      background: colors.ghostWhite.color,
+      background: colors.white.color,
       header: colors.antiFlashWhite.color,
       border: colors.gainsBoro.primary,
       foreground: colors.white.color,
@@ -345,6 +366,16 @@ const appTheme: AppTheme = {
       tag: colors.apple.opacity10,
       text: colors.apple.secondary,
     },
+    communication: {
+      border: colors.brightGray.secondary,
+      background: 'transparent',
+      foreground: '#ECF0F5',
+      primaryButton: { text: colors.white.color, background: '#4481B4' },
+      sideListBackground: colors.white.color,
+      underline: '#F39C26',
+      accordionIcon: '#4481B4',
+      containerBg: '#ECF0F5',
+    },
     gradientButton: colors.darkBlueLinearGradient,
     button: {
       primary: colors.gainsBoro.primary,
@@ -369,6 +400,17 @@ const appTheme: AppTheme = {
     details: {
       header: colors.darkGunmetal.color,
       subheader: colors.charlestonGrey.color,
+    },
+    horizontalLine: {
+      primary: colors.lightGrey.secondColor,
+    },
+    active: {
+      primary: colors.mediumSeaGreen.secondColor,
+    },
+    input: {
+      border: colors.manatee.secondary,
+      placeHolder: colors.grey.secondary,
+      label: colors.grey.tertiary,
     },
     fontConfig: {
       bold: {

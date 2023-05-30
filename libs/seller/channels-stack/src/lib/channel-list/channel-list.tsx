@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   dispatch,
   selectChannelInfo,
@@ -10,6 +10,7 @@ import {
   fontConfig,
   titleTruncate,
   useAppNavigation,
+  ThemeContext
 } from '@zonofi/shared';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import { Platform, StyleSheet } from 'react-native';
@@ -20,6 +21,8 @@ import { useSearchParams } from 'react-router-dom';
 
 export const ChannelList = (props: any) => {
   const theme = useTheme();
+  const currentTheme = useContext(ThemeContext);
+  const  newTheme  = currentTheme?.theme;
   // const navigation = useNavigation();
   const { appNavigation } = useAppNavigation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -97,7 +100,7 @@ export const ChannelList = (props: any) => {
           <Text
             style={[
               {
-                color: unreadMessageCountFontColor,
+                color: newTheme.enableEdit ? unreadMessageCountFontColor : newTheme.text.primary ,
                 alignItems: 'center',
                 textTransform: 'capitalize',
                 ...fontConfig.default.medium,

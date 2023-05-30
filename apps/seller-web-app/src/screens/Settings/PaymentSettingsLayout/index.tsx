@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Dimensions, Text, TouchableOpacity } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { PaymentSettings } from '@zonofi/seller-components';
@@ -11,7 +11,10 @@ import { PaymentSettings } from '@zonofi/seller-components';
 //   userPreferenceOperations,
 // } from '@zonofi/seller-store';
 import { connect } from 'react-redux';
+import { ThemeContext } from '@zonofi/shared';
 const PaymentSettingsLayout = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const { width, height } = Dimensions.get('window');
   console.log('dim', width, height);
   let isIpad = false;
@@ -20,14 +23,12 @@ const PaymentSettingsLayout = () => {
   }
   return (
     <LinearGradient
-      colors={['#21222b', '#000000']}
-      start={{ y: 0.0, x: 0.0 }}
-      end={{ y: 1.0, x: 0.0 }}
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{
         flex: 1,
       }}
     >
-      <PaymentSettings />
+    <PaymentSettings />
     </LinearGradient>
   );
 };

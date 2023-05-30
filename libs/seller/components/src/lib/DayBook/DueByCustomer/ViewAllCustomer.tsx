@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { Colors } from '../colors';
 import _isUndefined from 'lodash/isUndefined';
@@ -22,10 +22,12 @@ import {
 import Card from '../ViewAll/Card';
 import { SVGS } from '../../Assets';
 import { Pressable } from 'react-native';
-import { downloadText } from '@zonofi/shared';
+import { ThemeContext, downloadText } from '@zonofi/shared';
 import { useNavigation } from '@react-navigation/native';
 
 const ViewAllCustomer = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const navigation = useNavigation();
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date = selectedDateFilters[SelectedDateFilterType.DUE_BY_CUSTOMER];
@@ -215,7 +217,7 @@ const ViewAllCustomer = () => {
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   textAlign: 'center',
                 }}
               >
@@ -267,7 +269,7 @@ const ViewAllCustomer = () => {
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                 }}
                 onClick={() => {
                   handleClickCustomer(data.inviteId);
@@ -326,7 +328,7 @@ const ViewAllCustomer = () => {
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   textAlign: 'center',
                 }}
               >
@@ -390,7 +392,7 @@ const ViewAllCustomer = () => {
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                 }}
               >
                 <div
@@ -398,7 +400,7 @@ const ViewAllCustomer = () => {
                     fontFamily: 'Fira Sans',
                     fontSize: 14,
                     fontWeight: 500,
-                    color: Colors.zonoWhite,
+                    color: theme.text.primary,
                     textAlign: 'center',
                   }}
                 >

@@ -31,17 +31,35 @@ const InvoiceMainDetails: React.FC<InvoiceMainDetailsProps> = ({
   const getStatusStyle = (paymentStatus) => {
     switch (paymentStatus) {
       case 'P':
-        return { color: '#ffffff', backgroundColor: '#cc9241' };
+        return {
+          color: theme.status.default,
+          backgroundColor: theme.status.background.default,
+        };
       case 'PD':
-        return { color: '#00c17f', backgroundColor: '#1e3334' };
+        return {
+          color: theme.status.success,
+          backgroundColor: theme.status.background.success,
+        };
       case 'PP':
-        return { color: '#00c17f', backgroundColor: '#1e3334' };
+        return {
+          color: theme.status.success,
+          backgroundColor: theme.status.background.success,
+        };
       case 'OD':
-        return { color: '#e85b49', backgroundColor: '#36282e' };
+        return {
+          color: theme.status.danger,
+          backgroundColor: theme.status.background.danger,
+        };
       case 'C':
-        return { color: '#e85b49', backgroundColor: '#36282e' };
+        return {
+          color: theme.status.danger,
+          backgroundColor: theme.status.background.danger,
+        };
       default:
-        return { color: 'ffffff', backgroundColor: '#383941' };
+        return {
+          color: theme.status.default,
+          backgroundColor: theme.status.background.default,
+        };
     }
   };
   const getInvoicePaymentStatusAsset = (paymentStatus) => {

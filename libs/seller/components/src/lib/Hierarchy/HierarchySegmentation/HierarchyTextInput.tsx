@@ -1,19 +1,23 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { Text, View, TextInput, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
+import { ThemeContext, fontConfig, colors } from '@zonofi/shared';
 
 const HierarchyTextInput = (props) => {
   const { text, onEnter, setText, data, level, isModify, onModifyText } = props;
-  const theme: any = useTheme();
-  const { colors, fonts, fontSize } = theme;
+  const theme2: any = useTheme();
+  const { fonts, fontSize } = theme2;
   const [title, setTitle] = useState(text ?? '');
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <View
       style={[
         styles.textInputView,
         {
+          borderColor: theme.input.border,
           justifyContent: 'center',
         },
       ]}
@@ -25,7 +29,7 @@ const HierarchyTextInput = (props) => {
           setText(name);
           setTitle(name);
         }}
-        placeholderTextColor={'#9295a5'}
+        placeholderTextColor={theme.input.placeHolder}
         onSubmitEditing={() => {
           if (isModify) {
             onModifyText(data);
@@ -36,8 +40,8 @@ const HierarchyTextInput = (props) => {
         placeholder={`Enter a name for Level ${level}`}
         style={[
           fonts.regular,
-          fontSize.p2,
-          { color: colors.white, width: '100%' },
+          fontConfig.default.segoeRegular,
+          { color: theme.text.primary, width: '100%', fontSize: 14 },
         ]}
       />
       {title.trim().length > 3 ? (
@@ -47,13 +51,13 @@ const HierarchyTextInput = (props) => {
               setText('');
               setTitle('');
             }}
-            style={styles.crossIcon}
+            style={[styles.crossIcon]}
           >
             <Icon
-              type="evilicon"
-              name="close"
+              type={'antdesign'}
+              name={'close'}
+              color={colors.manatee.color}
               size={25}
-              color="#9295a5"
               style={{ alignItems: 'center', justifyContent: 'center' }}
             />
           </TouchableOpacity>
@@ -82,7 +86,7 @@ const HierarchyTextInput = (props) => {
 };
 const styles = EStyleSheet.create({
   textInputView: {
-    backgroundColor: '#17171e',
+    // backgroundColor: '#17171e',
     // width: '302rem',
     height: '65rem',
     borderRadius: '6rem',

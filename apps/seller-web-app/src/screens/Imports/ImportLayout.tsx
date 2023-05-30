@@ -1,14 +1,15 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Imports } from '@zonofi/seller-components';
+import { ThemeContext } from '@zonofi/shared';
 
 export const ImportLayout = (props) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <LinearGradient
-      colors={['#21222b', '#000000']}
-      start={{ y: 0.0, x: 0.0 }}
-      end={{ y: 1.0, x: 0.0 }}
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{
         flex: 1,
       }}

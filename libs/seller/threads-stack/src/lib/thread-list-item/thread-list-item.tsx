@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useContext} from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import CustomAvatar from '../thread-item-avatar/thread-item-avatar';
 import moment from 'moment-timezone';
-import { colors, imageTitle } from '@zonofi/shared';
+import { colors, imageTitle, ThemeContext } from '@zonofi/shared';
 import {
   ChannelType,
   dispatch,
@@ -19,6 +19,8 @@ interface ThreadListItemProps {
 
 const ThreadListItem: React.FC<ThreadListItemProps> = ({ thread }) => {
   const [, setSearchParams] = useSearchParams();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const renderThreadName = () => {
     return (
       <Text
@@ -27,7 +29,7 @@ const ThreadListItem: React.FC<ThreadListItemProps> = ({ thread }) => {
         style={[
           styles.threadNameTextStyle,
           {
-            color: colors.white.color,
+            color: theme.text.primary,
           },
         ]}
       >
