@@ -131,7 +131,7 @@ export const InputField: React.FC<InputFieldProps> = ({
         }
         underlineColor={colors.transparent.color}
         onFocus={() => setFocus(true)}
-        // onBlur={() => setFocus(false)}
+        onBlur={() => setFocus(false)}
         disabled={editable && disabled}
         onKeyPress={(event) => {
           if (pasteDisabled) {

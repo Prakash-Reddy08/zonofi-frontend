@@ -22,10 +22,11 @@ export const DrawerTab: React.FC<DrawerTabProps> = ({
         // backgroundColor: colors.charlestonGreen.secondary,
         // backgroundColor: theme.drawer.tab,
         // borderRadius: 6,
-        borderBottomWidth: 1,
-        borderBottomColor: focused
-          ? theme.status.success
-          : colors.transparent.color,
+        borderBottomWidth: 2,
+        // borderBottomColor: focused
+        //   ? theme.status.success
+        //   : colors.transparent.color,
+        borderBottomColor: focused ? '#6BBE4D' : colors.transparent.color,
         paddingVertical: 15,
         paddingHorizontal: 10,
         flexDirection: 'row',

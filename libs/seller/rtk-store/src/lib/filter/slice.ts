@@ -16,6 +16,7 @@ export interface FiltersState {
   error: string | null;
   searchKey?: string;
   searchActive?: boolean;
+  pagination?: number;
 }
 
 const initialState: FiltersState = {
@@ -33,6 +34,7 @@ const initialState: FiltersState = {
   error: null,
   searchKey: '',
   searchActive: false,
+  pagination: 20,
 };
 
 export const filtersSlice = createSlice({
@@ -56,12 +58,14 @@ export const filtersSlice = createSlice({
               value: x.value,
               selected: false,
               parentId: x?.parentId,
+              eitherOr: x?.eitherOr ?? false,
             };
           } else {
             return {
               id: x.id,
               value: x.value,
               selected: false,
+              eitherOr: x?.eitherOr ?? false,
             };
           }
         });
@@ -131,7 +135,7 @@ export const filtersSlice = createSlice({
         state.filters.listInputItem = Object.fromEntries(
           Object.entries(state.filters.listInputItem).map(([key, value]) => [
             key,
-            value.map((x: any) => {
+            value?.map((x: any) => {
               return { ...x, selected: false };
             }),
           ])
@@ -180,6 +184,9 @@ export const filtersSlice = createSlice({
     },
     updateSearchActive(state, action: PayloadAction<boolean>) {
       state.searchActive = action.payload;
+    },
+    updatePaginationKey(state, action: PayloadAction<number>) {
+      state.pagination = action.payload;
     },
     addOperationInputItem(
       state,
@@ -377,6 +384,7 @@ export const {
   clearAppliedFilter,
   addOperationInputItem,
   updateOperationInputItem,
+  updatePaginationKey,
 } = filtersSlice.actions;
 
 export const getFiltersSliceState = (rootState: RootState): FiltersState =>
@@ -399,4 +407,9 @@ export const getSearchKey = createSelector(
 export const getSearchActive = createSelector(
   getFiltersSliceState,
   (state) => state?.searchActive
+);
+
+export const getPaginationKey = createSelector(
+  getFiltersSliceState,
+  (state) => state?.pagination
 );

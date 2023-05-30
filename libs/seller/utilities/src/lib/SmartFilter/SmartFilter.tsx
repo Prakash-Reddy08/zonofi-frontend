@@ -77,13 +77,43 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   const [customersList] = useLazyFilterCustomerListQuery();
   const [divisionsList] = useLazyFilterDivisionListQuery();
   const [hierarchyRoutesList] = useLazyFilterHierarchyListQuery();
-  const [productsList] = useLazyFilterProductsListQuery();
+  const [productsList, productListResponse] = useLazyFilterProductsListQuery();
   const [teamMemberList] = useLazyFilterTeamMembersListQuery();
   const [statesList] = useLazyFilterAllStatesQuery();
   const [collectionList] = useLazyFilterCollectionListQuery();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [requiredKeys, setRequiredKeys] = useState<string[]>([]);
+  const [listKey, setListKey] = useState(1);
+  const optionOnlyKeyList = ['Scheme Status', 'Scheme Type'];
+  // console.log('Composition', productListResponse);
+  // const getPrdocutFacetData = () => {
+  //   selectedPrincipal &&
+  //     (salesPage
+  //       ? productsList({
+  //           sellerWorkspaceId: selectedPrincipal?.sellerId,
+  //         })
+  //       : productsList({
+  //           sellerWorkspaceId: selectedPrincipal?.sellerId,
+  //           customerWorksapceId: selectedPrincipal?.customerId,
+  //         }));
+  //   const facets = productListResponse?.data?.facets;
+  //   if (!_.isEmpty(facets)) {
+  //     dispatch(
+  //       addListInputItems({
+  //         key: ListInputItemOptions.composition,
+  //         inputItems:
+  //           facets?.map((facet) => {
+  //             return {
+  //               id: facet.id,
+  //               value: facet.facetCode,
+  //               selected: false,
+  //             };
+  //           }) ?? [],
+  //       })
+  //     );
+  //   }
+  // };
 
   useEffect(() => {
     setRequiredKeys([
@@ -193,9 +223,9 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.schemeActiveStatus,
                 inputItems: [
-                  { id: 'Activate', value: 'Activate', selected: false },
-                  { id: 'Deactivate', value: 'Deactivate', selected: false },
-                  { id: 'COMINGSOON', value: 'Coming Soon', selected: false },
+                  { id: 'active', value: 'Active', selected: false },
+                  { id: 'expired', value: 'Expired', selected: false },
+                  { id: 'comingSoon', value: 'Coming Soon', selected: false },
                 ],
               })
             );
@@ -209,11 +239,20 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     id: 'buy_x_get_y_free',
                     value: 'Free Product',
                     selected: false,
+                    eitherOr: true,
                   },
-                  { id: 'product_discount', value: 'Offer', selected: false },
+                  {
+                    id: 'product_discount',
+                    value: 'Offer',
+                    selected: false,
+                    eitherOr: true,
+                  },
                 ],
               })
             );
+            break;
+            // case ListInputItemOptions.divisionStates:
+            //   statesList();
             break;
           default:
             break;
@@ -292,31 +331,33 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       ?.map((key) => {
         return {
           title: key?.includes('_') ? key.split('_')[1] : key,
-          type: key,
+          type: 'listinput',
           contents: (
             <>
-              <SmartFilterSearchBar
-                placeholder={`Search ${key} Name`}
-                defaultValue={
-                  storeFilterInputs.searchInputItem.listInputItem[key]
-                    ? storeFilterInputs?.searchInputItem.searchTerm
-                    : ''
-                }
-                setSearchTerm={(value) => {
-                  dispatch(
-                    updateListSearchInputItem({
-                      searchTerm: value,
-                      value: storeFilterInputs?.listInputItem[key]?.filter(
-                        (x) =>
-                          x?.value
-                            ?.toLowerCase()
-                            ?.includes(value?.toLowerCase())
-                      ),
-                      key: key,
-                    })
-                  );
-                }}
-              />
+              {!optionOnlyKeyList.includes(key) && (
+                <SmartFilterSearchBar
+                  placeholder={`Search ${key} Name`}
+                  defaultValue={
+                    storeFilterInputs.searchInputItem.listInputItem[key]
+                      ? storeFilterInputs?.searchInputItem.searchTerm
+                      : ''
+                  }
+                  setSearchTerm={(value) => {
+                    dispatch(
+                      updateListSearchInputItem({
+                        searchTerm: value,
+                        value: storeFilterInputs?.listInputItem[key]?.filter(
+                          (x) =>
+                            x?.value
+                              ?.toLowerCase()
+                              ?.includes(value?.toLowerCase())
+                        ),
+                        key: key,
+                      })
+                    );
+                  }}
+                />
+              )}
               <FlatList
                 data={
                   storeFilterInputs.searchInputItem.searchTerm !== ''
@@ -326,16 +367,26 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 extraData={storeFilterInputs?.listInputItem[key]}
                 renderItem={({ item }) => (
                   <SmartFilterCheckListItem
+                    key={listKey}
                     setSelectedValue={(id, value, isSelected) => {
                       const newValue = storeFilterInputs.listInputItem[key].map(
                         (item) => {
-                          return {
-                            ...item,
-                            selected:
-                              item.id === id ? isSelected : item.selected,
-                          };
+                          return item?.eitherOr
+                            ? {
+                                ...item,
+                                selected:
+                                  item.id === id ? !item.selected : false,
+                              }
+                            : {
+                                ...item,
+                                selected:
+                                  item.id === id ? isSelected : item.selected,
+                              };
                         }
                       );
+                      if (item.eitherOr) {
+                        setListKey(Math.random());
+                      }
                       dispatch(
                         updateListInputItem({
                           value: newValue,
@@ -369,7 +420,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       ?.map((key) => {
         return {
           title: key,
-          type: key,
+          type: 'stringinput',
           contents: (
             <View
               style={[styles.inputBox, { backgroundColor: theme.filter.input }]}
@@ -411,7 +462,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       ?.map((key) => {
         return {
           title: key,
-          type: key,
+          type: 'arithmaticinput',
           contents: (
             <>
               <Picker
@@ -487,10 +538,6 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
 
   const ref = useRef() as any;
 
-  useEffect(() => {
-    console.log(accordionList(), 'accordionList');
-  });
-
   return (
     <Popup
       ref={ref}
@@ -526,8 +573,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       position={'bottom left'}
       closeOnDocumentClick
       arrowStyle={{ color: theme.filter.header }}
-      onOpen={() => setHighlight(true)}
-      onClose={() => setHighlight(false)}
+      onOpen={() => !_.isUndefined(setHighlight) && setHighlight(true)}
+      onClose={() => !_.isUndefined(setHighlight) && setHighlight(false)}
       contentStyle={{
         zIndex: 1500,
         boxShadow: '0px 2px 4px #00000014',
@@ -606,7 +653,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     paddingHorizontal: 10,
     paddingVertical: 15,
-    width: 250,
+    width: 217,
   },
   semiBoldText: {
     fontSize: 10,

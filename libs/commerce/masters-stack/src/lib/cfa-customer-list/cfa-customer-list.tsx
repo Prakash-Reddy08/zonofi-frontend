@@ -1,10 +1,14 @@
 import { TouchableOpacity, View, Text, StyleSheet } from 'react-native';
-import React, { useContext, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   CfaCustomerData,
   RemoveRequest,
   useRemoveCustomerFromCfaAndDivisionMutation,
 } from '@zonofi/seller-rtk-store';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 import {
   colors,
   fontConfig,
@@ -15,6 +19,8 @@ import {
   titleTruncate,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
+import { TextInput } from 'react-native-paper';
+import { white } from 'react-native-paper/lib/typescript/styles/colors';
 /* eslint-disable-next-line */
 export interface CfaCustomerListProps {
   data: CfaCustomerData[];
@@ -29,18 +35,47 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [selectDivisionId, setSelectDivisionId] = useState('');
+  const [value, setValue] = useState('');
+  const [cfaDetails, setCfaDetails] = useState<CfaCustomerData[]>(data);
+  useEffect(() => {
+    if (value !== '') {
+      let result = data?.filter(
+        (x) =>
+          x?.customerName.toLowerCase().includes(value.toLowerCase()) ||
+          x?.customerCode.toLowerCase().includes(value.toLowerCase())
+      );
+      setCfaDetails(result);
+    } else {
+      setCfaDetails(data);
+    }
+  }, [value]);
+
+  useEffect(() => {
+    setCfaDetails(data);
+  },[data])
   const backGrounds = [
-    colors.colorVarient.varientA,
-    colors.colorVarient.varientC,
-    colors.colorVarient.varientD,
-    colors.colorVarient.varientE,
-    colors.colorVarient.varientF,
-    colors.colorVarient.varientG,
-    colors.colorVarient.varientH,
-    colors.colorVarient.varientI,
-    colors.colorVarient.varientJ,
-    colors.colorVarient.varientK,
-    colors.colorVarient.varientB,
+    { background: '#DBD1F5', color: '#24118A' },
+    { background: '#EFFBDA', color: '#7AA049' },
+    { background: '#F6DDD4', color: '#A38E4E' },
+    { background: '#DEF0FC', color: '#862E29' },
+    { background: '#FDF6D6', color: '#5E9A75' },
+    { background: '#F9E9D4', color: '#8D532F' },
+    { background: '#F1D5D6', color: '#862E29' },
+    { background: '#F1EFE6', color: '#A38E4E' },
+    { background: '#DFFBEF', color: '#5E9A75' },
+
+    // // '#EED3E9',
+    // colors.colorVarient.varientA,
+    // colors.colorVarient.varientC,
+    // colors.colorVarient.varientD,
+    // colors.colorVarient.varientE,
+    // colors.colorVarient.varientF,
+    // colors.colorVarient.varientG,
+    // colors.colorVarient.varientH,
+    // colors.colorVarient.varientI,
+    // colors.colorVarient.varientJ,
+    // colors.colorVarient.varientK,
+    // colors.colorVarient.varientB,
   ];
   const getTag = (mainText: string, truncate: number, styleType: number) => {
     const bgColor = backGrounds[hash(mainText, backGrounds.length)];
@@ -49,12 +84,14 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
     return (
       <View
         style={[
-          { backgroundColor: bgColor, borderColor: bgColor },
+          { backgroundColor: bgColor?.background },
           styles.tagContainer,
           { width },
         ]}
       >
-        <Text style={styles.tagText}>{titleTruncate(mainText, truncate)}</Text>
+        <Text style={[styles.tagText, { color: bgColor?.color }]}>
+          {titleTruncate(mainText, truncate)}
+        </Text>
       </View>
     );
   };
@@ -72,10 +109,8 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
           return '5vw';
       }
     };
-    let marginLeft = headerText === 'Divisions' ? -106 : 0;
-    if (headerText === 'Mobile Number') {
-      marginLeft = -25;
-    }
+    let paddingLeft = headerText === 'Customers Name & ID' ? 8 : 0;
+
     return (
       <div
         style={{
@@ -83,17 +118,18 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
           flexDirection: 'row',
           justifyContent: 'flex-start',
           width: renderWidth(),
+          paddingLeft: paddingLeft,
         }}
       >
-        <div
+        <p
           style={{
-            fontSize: 12,
+            fontSize: 14,
             color: colors.manatee.color,
-            ...fontConfig.default.regular,
+            fontFamily: theme.fontConfig.bold.fontFamily,
           }}
         >
           {headerText}
-        </div>
+        </p>
       </div>
     );
   };
@@ -105,27 +141,38 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
       accessor: (data: CfaCustomerData) => {
         return (
           <div
-            style={{ width: '13vw', flexDirection: 'column', zIndex: 9999999 }}
+            style={{
+              width: '13vw',
+              flexDirection: 'column',
+              zIndex: 9999999,
+              paddingLeft: 8,
+            }}
           >
-            <div
+            <p
               style={{
-                ...fontConfig.default.condensedRegular,
-                fontSize: 14,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+                fontSize: 16,
                 color: theme.text.primary,
                 width: '9vw',
+                margin: 0,
+                padding: 0,
+                marginBottom: 3,
               }}
             >
               {data?.customerName}
-            </div>
-            <div
+            </p>
+            <p
               style={{
                 ...fontConfig.default.regular,
-                fontSize: 14,
+                fontSize: 16,
                 color: colors.manatee.color,
+                margin: 0,
+                padding: 0,
+                marginBottom: 3,
               }}
             >
               {`#${data?.customerCode}`}
-            </div>
+            </p>
           </div>
         );
       },
@@ -145,8 +192,9 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
                 style={[
                   styles.detailsContainer,
                   {
-                    height:
-                      maxLimit % 2 === 0 ? maxLimit * 20 : maxLimit * 20 + 20,
+                    // height:
+                    //   maxLimit % 2 === 0 ? maxLimit * 20 : maxLimit * 20 + 20,
+                    height: '100%',
                   },
                 ]}
               />
@@ -155,7 +203,7 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
               style={{
                 width: '8vw',
                 flexDirection: 'row',
-                alignItems: 'flex-start',
+                // alignItems: 'flex-start',
               }}
             >
               {data?.divisions && (
@@ -202,7 +250,7 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
                               position: 'absolute',
                               right: 10,
                               // top: 5,
-                              left: 90,
+                              //left: 90,
                               bottom: 14,
                             }}
                           />
@@ -210,17 +258,22 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
                           <View
                             style={[
                               {
-                                borderColor: colors.manatee.color,
-                                borderStyle: 'solid',
-                                borderWidth: 1,
+                                // borderColor: colors.manatee.color,
+                                // borderStyle: 'solid',
+                                // borderWidth: 1,
                                 borderRadius: 4,
+                                backgroundColor: '#DCE2E9',
+                                padding: 2,
                               },
                             ]}
                           >
                             <Text
                               style={[
                                 styles.extraValue,
-                                { color: theme.text.primary },
+                                {
+                                  // color: theme.text.primary
+                                  color: '#5D5E60',
+                                },
                               ]}
                             >
                               {`+ ${data?.divisions.length - maxLimit}`}
@@ -240,18 +293,63 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
     },
   ];
   return (
-    <View style={{ flex: 1, maxHeight: '85%' }}>
+    <View style={{ flex: 1, maxHeight: '86%' }}>
       {isLoading ? (
         <LoadingSpinner size={'large'} />
       ) : (
-        <ReactTable
-          columns={columns}
-          data={data ?? []}
-          isCustomer={false}
-          rowBorder={false}
-          navigation={() => {}}
-          padding={5}
-        />
+        <>
+          <View
+            style={{
+              width: wp(33),
+              borderWidth: 1,
+              height: 35,
+              borderColor: '#5281B080',
+              flexDirection: 'row',
+              borderRadius: 6,
+              // paddingVertical: 8,
+              paddingHorizontal: 10,
+              marginVertical: 14,
+              // justifyContent: 'space-between',
+              alignItems: 'center',
+              marginLeft: 15,
+            }}
+          >
+            <Icon
+              type={'feather'}
+              name={'search'}
+              size={20}
+              style={{ marginRight: 10 }}
+              color={colors.gray.primary}
+            />
+            <TextInput
+              style={{ width: '90%' }}
+              theme={{
+                colors: {
+                  primary: colors.transparent.color,
+                  text: theme.text.primary,
+                  accent: colors.transparent.color,
+                  background: colors.transparent.color,
+                },
+                fonts: {
+                  regular: { fontFamily: theme.fontConfig.semiBold.fontFamily },
+                },
+              }}
+              underlineColor={colors.transparent.color}
+              value={value}
+              onChangeText={(txt) => {
+                setValue(txt);
+              }}
+            />
+          </View>
+          <ReactTable
+            columns={columns}
+            data={cfaDetails ?? []}
+            isCustomer={false}
+            rowBorder={false}
+            navigation={() => {}}
+            padding={5}
+          />
+        </>
       )}
     </View>
   );
@@ -259,7 +357,7 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
 
 const styles = StyleSheet.create({
   tagContainer: {
-    borderWidth: 0.5,
+    // borderWidth: 0.5,
     borderRadius: 3,
     paddingHorizontal: 4,
     paddingVertical: 2,
@@ -277,7 +375,7 @@ const styles = StyleSheet.create({
   tagText: {
     ...fontConfig.default.regular,
     fontSize: 12,
-    color: colors.white.color,
+    // color: colors.white.color,
     lineHeight: 25,
   },
   extraValue: {
@@ -288,7 +386,7 @@ const styles = StyleSheet.create({
   },
   tagContainer2: {
     minWidth: 25,
-    marginLeft: -7,
+    // marginLeft: -7,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -298,11 +396,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderStyle: 'solid',
     borderRadius: 6,
-    height: 70,
-    paddingVertical: 15,
+    // height: 70,
+    // paddingVertical: 15,
+    top: 0,
     left: 0,
-    width: '96%',
-    marginHorizontal: 15,
+    width: '99%',
+    // marginHorizontal: 15,
   },
 });
 export default CfaCustomerList;

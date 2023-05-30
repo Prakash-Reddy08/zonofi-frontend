@@ -22,6 +22,7 @@ import { ThemeContext } from '@zonofi/shared';
 import { OrderCartIcon } from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { CheckCircleIcon, CircleIcon } from '../../Icons';
+import _ from 'lodash';
 
 interface DropdownHeaderProps {
   linkedWorkSpaces?: any[];
@@ -183,9 +184,8 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
             })}
           </ScrollView>
         </View>
-      )
-      }
-    </View >
+      )}
+    </View>
   );
 };
 
@@ -225,8 +225,8 @@ const styles = EStyleSheet.create({
     backgroundColor: '#2D2F39',
     maxHeight: '200rem',
     position: 'absolute',
-    width:'20%',
-    borderRadius:10, 
+    width: '20%',
+    borderRadius: 10,
   },
   dropDownListStyle: {
     paddingHorizontal: '15rem',

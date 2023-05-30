@@ -1,34 +1,44 @@
 /* eslint-disable-next-line */
 import { colors, fontConfig, Strings, ThemeContext } from '@zonofi/shared';
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import {schemeStatus} from '../scheme-list/scheme-list';
+import { schemeStatus } from '../scheme-list/scheme-list';
+import { SVGS } from '@zonofi/commerce-design-system';
 export interface SchemeDrawerHeaderProps {
   closeDrawer: () => void;
-  schemeId: number;
+  schemeName: string;
   startsAt: Date | string | undefined;
   endsAt: Date | string | undefined;
 }
 
 export const SchemeDrawerHeader: React.FC<SchemeDrawerHeaderProps> = ({
   closeDrawer,
-  schemeId,
+  schemeName,
   startsAt,
-  endsAt
+  endsAt,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [isHovered, setIsHovered] = useState(false);
+
+  const handlePressIn = () => {
+    setIsHovered(true);
+  };
+
+  const handlePressOut = () => {
+    setIsHovered(false);
+  };
 
   return (
-    <View style={styles.header}>
-      <View 
-      style={{
-        display: 'flex',
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center'
-      }}
+    <View style={[styles.header, { backgroundColor: theme.drawer.header }]}>
+      <View
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
       >
         <Text
           style={[
@@ -39,30 +49,35 @@ export const SchemeDrawerHeader: React.FC<SchemeDrawerHeaderProps> = ({
             },
           ]}
         >
-          {schemeId}
+          {schemeName}
         </Text>
         {startsAt && endsAt && schemeStatus(startsAt, endsAt, true)}
-
       </View>
-      <Icon
-        type={'antdesign'}
-        name={'close'}
-        color={colors.manatee.color}
-        size={20}
-        onPress={closeDrawer}
-      />
+      {isHovered ? (
+        <img
+          src={SVGS.HoverActive}
+          onMouseLeave={handlePressOut}
+          onClick={() => closeDrawer()}
+        />
+      ) : (
+        <img
+          src={SVGS.Default}
+          onMouseEnter={handlePressIn}
+          onClick={() => closeDrawer()}
+        />
+      )}
     </View>
-
   );
-}
+};
 
 const styles = StyleSheet.create({
   header: {
     justifyContent: 'space-between',
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: '4%',
+    paddingVertical: '4%',
     width: '100%',
+    paddingHorizontal: '20px',
   },
   title: {
     fontSize: 22,
@@ -84,7 +99,7 @@ const styles = StyleSheet.create({
   tagContainer: {
     borderRadius: 1,
     paddingHorizontal: '3%',
-    paddingVertical:'2%',
+    paddingVertical: '2%',
     marginLeft: '4%',
     justifyContent: 'center',
     alignItems: 'center',

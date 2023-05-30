@@ -42,12 +42,14 @@ table.flex-widths.flex-table-aligned thead > tr {
 
 /* Track */
 ::-webkit-scrollbar-track {
-  box-shadow: inset 0 0 5px #1b1c24;
+  /* box-shadow: inset 0 0 5px #1b1c24; */
+  box-shadow: inset 0 0 5px transparent;
 }
 
 /* Handle */
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.18);
+  /* background: rgba(255, 255, 255, 0.18); */
+  background-color: #dfe0e0;
   border-radius: 5px;
 }
 
@@ -92,19 +94,27 @@ table.flex-widths.flex-table-aligned thead > tr {
   color: red;
 }
 
-.rdrDayNumber span {
-  color: #fff;
+.rdrDayNumber .light span {
+  color: #000;
 }
-.rdrCalendarWrapper {
+
+.rdrDayNumber .dark span {
+  color: white
+}
+/* .rdrCalendarWrapper {
+  background-color: #fff;
+}
+.rdrCalendarWrapper2 {
   background-color: #21222b;
-}
+} */
 .custom-calendar {
   box-shadow: 0 1em 3em rgba(156, 136, 255, 0.2);
   margin-left: 20px;
 }
-.rdrMonthAndYearPickers {
-  color: #fff;
-}
+/* .rdrMonthAndYearPickers {
+  color: #000!important;
+} */
+
 .calenderModal {
   height: 1050px;
 }
@@ -126,4 +136,8 @@ table.flex-widths.flex-table-aligned thead > tr {
 .editInputBoxFailed:focus {
   border: 2px solid #fff;
   border-radius: 8px;
+}
+.rdrMonthName {
+  text-align: center;
+  font-weight: 600;
 }

@@ -227,7 +227,11 @@ export const fonts = `
     font-family: 'Segoe-UI';
     src: url(${require('./assets/fonts/Segoe-UI.ttf')}) format('truetype');
   }
-  @font-face {
-      font-family: 'Barlow-Bold';
-      src: url(${require('./assets/fonts/Barlow-Bold.ttf')}) format('truetype');
+  @font-face {
+    font-family: 'Barlow-Bold';
+    src: url(${require('./assets/fonts/Barlow-Bold.ttf')}) format('truetype');
+  }
+  @font-face {
+    font-family: 'Barlow-SemiBold';
+    src: url(${require('./assets/fonts/Barlow-SemiBold.ttf')}) format('truetype');
   }`;

@@ -1,8 +1,5 @@
 import {
-  getWorkspaceId,
   useAddErpDetailsMutation,
-  useAppSelector,
-  useLazyGetWorkspaceQuery,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -15,7 +12,7 @@ import {
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, Text } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -40,7 +37,14 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
 }) => {
   const [post, response] = useAddErpDetailsMutation();
   const [upload] = useUploadWorkspaceDocumentsMutation();
-
+  const [valid, setValid] = useState(false);
+  const [error, setError] = useState(false);
+  const [fileUploaded, setFileUploaded] = useState({
+    [DocumentSubType.SAMPLE_ORDER]: false,
+    [DocumentSubType.SAMPLE_PRODUCT_MAPPING]: false,
+    [DocumentSubType.SAMPLE_RETURN_ORDER]: false,
+    [DocumentSubType.SAMPLE_STOCK_INVENTORY]: false,
+  });
   const [data, setData] = useState<{
     erpName: string;
     erpVersion: string;
@@ -50,7 +54,11 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
   });
 
   const onSubmit = () => {
-    post({ workspaceId: workspaceId, ...data });
+    if (valid) {
+      post({ workspaceId: workspaceId, ...data });
+    } else {
+      navigate();
+    }
   };
 
   useEffect(() => {
@@ -58,6 +66,22 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
       navigate();
     }
   }, [response]);
+
+  useEffect(() => {
+    if (Object.values(data).filter((x) => _.isEmpty(x)).length === 0) {
+      setValid(true);
+    } else {
+      setValid(false);
+    }
+  }, [data]);
+
+  useEffect(() => {
+    if (Object.values(fileUploaded).some((x) => x) && !valid) {
+      setError(true);
+    } else {
+      setError(false);
+    }
+  }, [valid, fileUploaded]);
 
   const onUpload = async (
     type: DocumentSubType,
@@ -88,6 +112,10 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
               }
             }}
           />
+          {error && _.isEmpty(data.erpName) && (
+            <Text style={styles.error}>{'ERP Name cannot be empty'}</Text>
+          )}
+
           <UploadOption
             label={Strings.SAMPLE_ORDER_FILE}
             getPresignedUrl={(mimeType: string) =>
@@ -96,6 +124,12 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
                 `${DocumentSubType.SAMPLE_ORDER}-${workspaceId}`,
                 mimeType
               )
+            }
+            checkUpload={(value) =>
+              setFileUploaded({
+                ...fileUploaded,
+                [DocumentSubType.SAMPLE_ORDER]: value,
+              })
             }
           />
           <UploadOption
@@ -106,6 +140,12 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
                 `${DocumentSubType.SAMPLE_PRODUCT_MAPPING}-${workspaceId}`,
                 mimeType
               )
+            }
+            checkUpload={(value) =>
+              setFileUploaded({
+                ...fileUploaded,
+                [DocumentSubType.SAMPLE_PRODUCT_MAPPING]: value,
+              })
             }
           />
         </View>
@@ -119,6 +159,9 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
               }
             }}
           />
+          {error && _.isEmpty(data.erpVersion) && (
+            <Text style={styles.error}>{'ERP Version cannot be empty'}</Text>
+          )}
           <UploadOption
             label={Strings.SAMPLE_RETURN_ORDER_FILE}
             getPresignedUrl={(mimeType: string) =>
@@ -127,6 +170,12 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
                 `${DocumentSubType.SAMPLE_RETURN_ORDER}-${workspaceId}`,
                 mimeType
               )
+            }
+            checkUpload={(value) =>
+              setFileUploaded({
+                ...fileUploaded,
+                [DocumentSubType.SAMPLE_RETURN_ORDER]: value,
+              })
             }
           />
           <UploadOption
@@ -138,12 +187,20 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
                 mimeType
               )
             }
+            checkUpload={(value) =>
+              setFileUploaded({
+                ...fileUploaded,
+                [DocumentSubType.SAMPLE_STOCK_INVENTORY]: value,
+              })
+            }
           />
         </View>
       </View>
       <Button
-        variant={'gradient'}
+        variant={valid ? 'gradient' : 'plain'}
+        disabled={!valid}
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        plainColor={colors.chineseWhite.primary}
         text="Save & Continue"
         outerStyle={styles.button}
         onPress={onSubmit}
@@ -160,18 +217,24 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     justifyContent: 'center',
+    marginHorizontal: wp(5),
   },
-  left: { paddingRight: wp(1) },
-  right: { paddingLeft: wp(1) },
+  left: { paddingRight: wp(1), width: wp(25) },
+  right: { paddingLeft: wp(1), width: wp(25) },
   button: {
     paddingVertical: hp(2),
-    marginHorizontal: wp(12),
+    marginHorizontal: wp(20),
   },
   buttonText: {
     ...fontConfig.default.segoeBold,
     fontSize: 16,
     textAlign: 'center',
     color: colors.white.color,
+  },
+  error: {
+    fontSize: 12,
+    color: colors.venetianRed.color,
+    ...fontConfig.default.segoeRegular,
   },
 });
 

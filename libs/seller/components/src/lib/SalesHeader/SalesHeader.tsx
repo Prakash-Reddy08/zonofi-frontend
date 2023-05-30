@@ -34,6 +34,7 @@ import {
   clearAppliedFilter,
   updateSearchActive,
   getSearchActive,
+  updatePaginationKey,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 const SalesHeader = ({ disable = false }) => {
@@ -70,6 +71,7 @@ const SalesHeader = ({ disable = false }) => {
     dispatch(updateSearchKey(''));
     dispatch(clearAppliedFilter());
     dispatch(updateSearchActive(false));
+    dispatch(updatePaginationKey(20));
   };
 
   console.log(getSearch, 'getSearch');
@@ -219,12 +221,12 @@ const SalesHeader = ({ disable = false }) => {
               )}
               {disable ? (
                 <View style={[styles.tabView, { width: '50rem' }]}>
-                  {tab('Customers', customers, () => {}, disable)}
-                  {tab('Ledgers', ledger, () => {}, disable)}
-                  {tab('Orders', ordersApp, () => {}, disable)}
-                  {tab('Invoices', invoices, () => {}, disable)}
-                  {tab('Products', products, () => {}, disable)}
-                  {tab('Schemes', schemesApp, () => {}, disable)}
+                  {tab('Customers', customers, () => { }, disable)}
+                  {tab('Ledgers', ledger, () => { }, disable)}
+                  {tab('Orders', ordersApp, () => { }, disable)}
+                  {tab('Invoices', invoices, () => { }, disable)}
+                  {tab('Products', products, () => { }, disable)}
+                  {tab('Schemes', schemesApp, () => { }, disable)}
                 </View>
               ) : (
                 <View style={styles.tabView}>
@@ -381,7 +383,7 @@ const styles = EStyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 0,
     width: '100%',
-    height: '6vh',
+    height: '5vh',
   },
   tabView: {
     flexDirection: 'row',

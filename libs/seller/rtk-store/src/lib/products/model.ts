@@ -89,7 +89,7 @@ export interface ProductVariants {
   volume: number;
   ZINS?: boolean;
   division?: Divisions[];
-  MRP?: number;
+  MRP: number;
   PTR?: string;
   cfa?: Cfa[];
   collections?: string[];
@@ -97,6 +97,7 @@ export interface ProductVariants {
   stock?: number;
   sales?: number;
   promotions?: Promotion[];
+  packingInfo?: any;
 }
 
 export interface Promotion {
@@ -180,6 +181,7 @@ export interface ProductVariantList {
   warrentyInformation: string;
   condition: string;
   facets: FacetListObj[];
+  MRP?: number;
 }
 
 export interface FacetListObj {
@@ -276,6 +278,7 @@ export interface VariantAttributes {
   grossWeight: number;
   netWeight: number;
   volume: number;
+  MRP?: number;
 }
 
 export interface TaxCategoryResponse {
@@ -307,6 +310,7 @@ export interface TaxRate {
 }
 
 export interface ProductDetailsInputData {
+  PTR?: number;
   title: string;
   shortTitle: string;
   description: string;
@@ -336,6 +340,7 @@ export interface ProductDetailsInputData {
   collections?: string[];
   stock?: number;
   sales?: number;
+  packingInfo?: any;
 }
 
 export interface facetDataObj {

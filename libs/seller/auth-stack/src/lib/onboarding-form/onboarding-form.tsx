@@ -33,7 +33,6 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
   const inviteData = useAppSelector(getCustomerInvite);
   const [checked, setChecked] = useState(false);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
-  const [isValid, setIsValid] = useState(true);
   const [mobileNumber, setMobileNumber] = useState('');
   const [email, setEmail] = useState('');
   const [isMobile, setIsMobile] = useState(inviteData?.isMobile);
@@ -51,9 +50,6 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
         if (inviteData?.buyer.email) {
           setEmail(inviteData?.buyer.email);
         }
-        setIsValid(true);
-      } else {
-        setIsValid(false);
       }
     }
   }, [inviteData, mobileLogin]);
@@ -91,7 +87,7 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
     }
   }, [isOnline, response]);
 
-  const enable = checked && isValid;
+  const enable = checked && !locked;
 
   return (
     <View style={styles.outerContainer}>
@@ -124,7 +120,12 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
             {isMobile ? Strings.MOBILE_NUMBER : Strings.EMAIL}
           </Text>
           <Text style={styles.regular24}>
-            {isMobile ? `${Strings.MOBILE_PREFIX} ${mobileNumber}` : email}
+            {isMobile
+              ? `${Strings.MOBILE_PREFIX} ${mobileNumber.slice(
+                  0,
+                  5
+                )} ${mobileNumber.slice(5)}`
+              : email}
           </Text>
           <Text style={styles.regular12}>
             {isMobile ? Strings.OTP_STATEMENT : Strings.OTP_STATEMENT_EMAIL}
@@ -142,8 +143,11 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
             )}
           </TouchableOpacity>
           <Text style={styles.regular14}>{`${Strings.I_ACCEPT} `}</Text>
-          <Text style={[styles.regular14, styles.termsAndConditions]}>
-            {Strings.TERMS_CONDITION}
+          <Text
+            style={[styles.regular14, styles.termsAndConditions]}
+            onPress={() => {}}
+          >
+            {Strings.TERMS_AND_CONDITION}
           </Text>
           <Text style={styles.regular14}>{` ${Strings.OF_PHARMARACK}`}</Text>
         </View>
@@ -163,30 +167,27 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
         ]}
         onPress={onSubmit}
       />
-      <View style={[styles.center, { width: wp(20) }]}>
-        {locked ? (
-          <OtpLockMessage
-            error={error}
-            timeLeft={response.data?.timeLeft}
-            uom={response.data?.uom}
-            setError={setError}
-            setLocked={setLocked}
-          />
-        ) : (
-          <Text style={styles.error}>{error}</Text>
-        )}
-      </View>
-      {isMobile ? (
+      {!_.isEmpty(error) && (
         <View style={styles.center}>
-          <Text style={styles.regular14}>
-            {Strings.ALTERNATIVELY_USE_EMAIL}
-          </Text>
+          {locked ? (
+            <OtpLockMessage
+              error={error}
+              timeLeft={response.data?.timeLeft}
+              uom={response.data?.uom}
+              setError={setError}
+              setLocked={setLocked}
+            />
+          ) : (
+            <Text style={styles.error}>{error}</Text>
+          )}
+        </View>
+      )}
+      {isMobile && !_.isEmpty(email) && !locked && (
+        <View style={styles.center}>
           <Text style={styles.bold16Green} onPress={() => setIsMobile(false)}>
             {Strings.SIGN_UP_WITH_EMAIL}
           </Text>
         </View>
-      ) : (
-        <View style={{ height: hp(1.5) }} />
       )}
     </View>
   );

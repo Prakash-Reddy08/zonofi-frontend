@@ -880,11 +880,11 @@ function Routes() {
     AnalyticsService.setUser(user);
   };
 
-  useEffect(() => {
-    sendLoginInfo();
-    setupBugsnag();
-    setUpAnalytics();
-  }, [user]);
+  // useEffect(() => {
+  //   sendLoginInfo();
+  //   setupBugsnag();
+  //   setUpAnalytics();
+  // }, [user]);
 
   const isUserDetailsVisible = !isPharma && !user?.firstName;
   const isTeamInviteScreenVisible = !isPharma && user?.teamInviteId;

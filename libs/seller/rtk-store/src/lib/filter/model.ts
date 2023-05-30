@@ -4,12 +4,12 @@ export enum ListInputItemOptions {
   routes = 'routes',
   products = 'products',
   teamMembers = 'teamMembers',
-  schemeActiveStatus = 'status',
+  schemeActiveStatus = 'Status ',
   schemeType = 'Scheme Type',
   divisions = 'Divisions',
   activeStatus = 'Active Status',
   cfaStatus = 'CFA_Status',
-  states = 'states',
+  states = 'States',
   groups = 'routes',
   customerStatus = 'Status',
   onboardingStatus = 'Onboarding Status',
@@ -58,6 +58,7 @@ export interface InputItem {
   selected: boolean;
   icon?: string;
   parentId?: string | number;
+  eitherOr?: boolean;
 }
 export interface ArithmeticOperator {
   operator: Operator;

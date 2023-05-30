@@ -3,13 +3,7 @@ import Geolocation from '@react-native-community/geolocation';
 import { View, StyleSheet } from 'react-native';
 import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
 import axios from 'axios';
-import {
-  Button,
-  areNil,
-  colors,
-  fontConfig,
-  getConfigValue,
-} from '@zonofi/shared';
+import { Button, colors, fontConfig, getConfigValue } from '@zonofi/shared';
 import _ from 'lodash';
 import {
   heightPercentageToDP as hp,
@@ -42,7 +36,7 @@ export const FirmLocationMap: React.FC<FirmLocationMapProps> = ({
   });
 
   let address = '';
-  if (firmData.address) {
+  if (firmData && firmData.address) {
     const firmAddress = firmData.address;
     if (firmAddress.postcode && !_.isEmpty(firmAddress.postcode)) {
       address = firmAddress.postcode;
@@ -146,6 +140,7 @@ export const FirmLocationMap: React.FC<FirmLocationMapProps> = ({
           text={'Confirm Location'}
           outerStyle={styles.button}
           onPress={onSubmit}
+          textStyle={styles.buttonText}
         />
       </View>
     </>
@@ -165,7 +160,6 @@ const styles = StyleSheet.create({
   },
   button: {
     paddingVertical: hp(2),
-    marginHorizontal: wp(20),
   },
   boldText: {
     ...fontConfig.default.segoeBold,
@@ -183,7 +177,14 @@ const styles = StyleSheet.create({
   },
   footer: {
     marginTop: hp(48),
+    marginHorizontal: wp(20),
     justifyContent: 'center',
+  },
+  buttonText: {
+    ...fontConfig.default.segoeBold,
+    fontSize: 16,
+    textAlign: 'center',
+    color: colors.white.color,
   },
 });
 

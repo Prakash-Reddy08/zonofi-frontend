@@ -14,13 +14,13 @@ const data = [
     stepDescription: 'Browse Products',
   },
   {
-    stepHeader: 'Add products to cart',
+    stepTitle: 'Add products to cart',
   },
   {
-    stepHeader: 'Review cart',
+    stepTitle: 'Review cart',
   },
   {
-    stepHeader: 'Checkout',
+    stepTitle: 'Checkout',
   },
 ];
 
@@ -46,31 +46,6 @@ const customStyles = {
   labelColor: '#666666',
   labelSize: 12,
   currentStepLabelColor: '#4285F4',
-
-  customStepIndicator: {
-    position: 'absolute',
-    top: 286, // set top position for first step
-    left: 108,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: '#1D1D22', // use background color for first step
-    opacity: 1,
-    display: 'flex',
-    justifyContent: 'flex-start',
-  },
-  customStepIndicatorUnfinished: {
-    position: 'absolute',
-    top: 396, // set top position for rest of the steps
-    left: 108,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: '#BFC0C2', // use background color for rest of the steps
-    opacity: 1,
-    display: 'flex',
-    justifyContent: 'flex-start',
-  },
 };
 
 const StepIndicatorComponent = () => {
@@ -84,25 +59,14 @@ const StepIndicatorComponent = () => {
         <Text
           style={[
             {
-              color: theme.text.primary,
+              color: data[position]?.stepText ? theme.text.primary : '#808285',
               fontFamily: theme.fontConfig.semiBold.fontFamily,
-              marginBottom: data[position]?.stepTitle ? -15 : 0,
+              marginTop: data[position]?.stepText ? 50 : 0,
             },
             styles.textHeader,
           ]}
         >
           {data[position]?.stepTitle}
-        </Text>
-        <Text
-          style={[
-            {
-              color: '#808285',
-              fontFamily: theme.fontConfig.regular.fontFamily,
-            },
-            styles.textHeader,
-          ]}
-        >
-          {data[position]?.stepHeader}
         </Text>
         {data[position]?.stepText && (
           <Text
@@ -126,7 +90,6 @@ const StepIndicatorComponent = () => {
             <View style={{ display: 'flex', flexDirection: 'row' }}>
               <Text
                 style={{
-                  marginTop: 8,
                   fontSize: 16,
                   color: '#4481B4',
                   fontFamily: theme.fontConfig.bold.fontFamily,
@@ -138,7 +101,7 @@ const StepIndicatorComponent = () => {
                 <Icon
                   type="feather"
                   name="arrow-right-circle"
-                  style={{ paddingLeft: 5, marginTop: 12 }}
+                  style={{ paddingLeft: 5, paddingTop: 5 }}
                   color="#4481B4"
                 />
               )}
@@ -165,7 +128,6 @@ const StepIndicatorComponent = () => {
 
 const styles = StyleSheet.create({
   text: {
-    marginTop: 15,
     fontSize: 12,
     color: '#808285',
   },
@@ -175,9 +137,11 @@ const styles = StyleSheet.create({
   },
   container: {
     display: 'flex',
-    justifyContent: 'flex-start',
-    paddingVertical: 25,
+    justifyContent: 'center',
+    alignItems: 'flex-start',
     width: 450,
+    height: 80,
+    paddingLeft: 5,
   },
 });
 

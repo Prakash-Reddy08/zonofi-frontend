@@ -1,4 +1,9 @@
-import { LinearGradientCard, Pagination, ThemeContext } from '@zonofi/shared';
+import {
+  LinearGradientCard,
+  LoadingSpinner,
+  Pagination,
+  ThemeContext,
+} from '@zonofi/shared';
 import React, { useState, useEffect, useContext } from 'react';
 import _ from 'lodash';
 import // CfaList,
@@ -12,10 +17,13 @@ import {
   SVGS,
 } from '@zonofi/commerce-design-system';
 import {
+  dispatch,
   getAppliedFilters,
+  getPaginationKey,
   getPrincipalWorkspaceDetails,
   ListInputItemOptions,
   Location,
+  updatePaginationKey,
   UpdateProps,
   useAppSelector,
   useLazyGetAllLocationsQuery,
@@ -27,6 +35,7 @@ import {
 } from 'react-native-responsive-screen';
 import LinearGradient from 'react-native-linear-gradient';
 import { CfaDetailsDrawer, CfaList } from '@zonofi/commerce-masters-stack';
+import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 
 export const CfaScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
@@ -37,21 +46,19 @@ export const CfaScreen: React.FC = () => {
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
   const [data, setData] = useState<Location[]>([]);
   const [pageNo, setPageNo] = useState(1);
-  const [pageDetails, setPageSize] = useState(20);
+  const pagination = useAppSelector(getPaginationKey);
+  const [pageDetails, setPageSize] = useState(pagination);
   const [searchTerm, setSearchTerm] = useState('');
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const onSelectPage = (pageSize: number) => {
+    dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
-    setPageNo(1);
+    // setPageNo(1);
   };
 
-  useEffect(() => {
-    setPageNo(1);
-  }, [appliedFilters]);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
-  const [isActive, setIsActive] = useState('');
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -116,6 +123,10 @@ export const CfaScreen: React.FC = () => {
   }, [workspaceId, pageDetails, pageNo, sortDirection, sortBy, appliedFilters]);
 
   useEffect(() => {
+    setPageNo(1);
+  }, [appliedFilters, pageDetails]);
+
+  useEffect(() => {
     search({ workspaceId: workspaceId, searchKey: searchTerm });
   }, [searchTerm, workspaceId]);
 
@@ -123,7 +134,7 @@ export const CfaScreen: React.FC = () => {
     if (response?.isSuccess) {
       setData(response.data?.cfas);
     }
-  }, [response, pageDetails, pageNo]);
+  }, [response]);
 
   const onOpenDrawer = (obj: UpdateProps) => {
     setOpen(true);
@@ -134,7 +145,6 @@ export const CfaScreen: React.FC = () => {
   const onCloseDrawer = () => {
     setOpen(false);
     setSelectedId('');
-    fetch({ workspaceId: workspaceId });
   };
 
   return (
@@ -142,6 +152,8 @@ export const CfaScreen: React.FC = () => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{ flex: 1 }}
     >
+      <AppliedSmartFilterView />
+
       {/* <View style={{ zIndex: 99999, marginTop: hp(1) }}>
         <CustomHeader
           heading={'CFA'}
@@ -184,9 +196,9 @@ export const CfaScreen: React.FC = () => {
         >
           <CustomHeader
             heading={'CFA'}
-            includeFilter={response?.data?.totalRecords > 0}
-            includePagination={response?.data?.totalRecords > 0}
-            includeSearch={response?.data?.totalRecords > 0}
+            includeFilter={true}
+            includePagination={true}
+            includeSearch={true}
             startRecord={response.data?.startRecord ?? 0}
             endRecord={response?.data?.endRecord ?? 0}
             totalRecords={response?.data?.totalRecords ?? 0}
@@ -202,6 +214,7 @@ export const CfaScreen: React.FC = () => {
             searchText={searchTerm}
             setSearchText={setSearchTerm}
             onOpenDrawer={onOpenDrawer}
+            pageDetails={pageDetails}
           />
         </View>
         {/* <View style={{ alignItems: 'flex-end' }}>
@@ -219,23 +232,40 @@ export const CfaScreen: React.FC = () => {
             onOpenDrawer({id: '', cfaCode: ''});
           }}
         /> */}
-        <View style={{ height: '86%' }}>
-          {response?.data?.totalRecords > 0 ? (
-            <CfaList
-              onOpenDrawer={onOpenDrawer}
-              data={data}
-              setSortBy={setSortBy}
-              sortDirection={sortDirection}
-              setSortDirection={setSortDirection}
-            />
-          ) : (
-            <EmptyView
-              image={SVGS.NoCFA}
-              header={'No CFAs Invited.'}
-              subHeader={''}
-            />
-          )}
-        </View>
+        {response?.isLoading ? (
+          <View style={{ height: '100vh' }}>
+            <View
+              style={{
+                borderWidth: 1,
+                borderColor: theme.table.highlight,
+                backgroundColor: theme.table.highlight,
+                marginHorizontal: 10,
+                // marginLeft: 10,
+                // marginRight: 10,
+              }}
+            ></View>
+            <LoadingSpinner size={'large'} />
+          </View>
+        ) : (
+          <View style={{ height: '95%' }}>
+            {response?.data?.totalRecords > 0 ? (
+              <CfaList
+                onOpenDrawer={onOpenDrawer}
+                data={data}
+                setSortBy={setSortBy}
+                sortDirection={sortDirection}
+                setSortDirection={setSortDirection}
+                sortBy={sortBy}
+              />
+            ) : (
+              <EmptyView
+                image={SVGS.NoCFA}
+                header={'No CFAs Invited.'}
+                subHeader={''}
+              />
+            )}
+          </View>
+        )}
       </LinearGradientCard>
       {/* <CfaDetailsDrawer
         open={open}

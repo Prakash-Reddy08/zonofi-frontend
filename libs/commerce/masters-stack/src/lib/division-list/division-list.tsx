@@ -28,7 +28,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
           return '9vw';
         case 'State':
           return '9vw';
-        case 'No. of Head Divisions':
+        case 'No. of Sub Divisions':
           return '9vw';
         case 'No. of Customers':
           return '9vw';
@@ -43,12 +43,14 @@ export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
       'No. of Head Divisions',
       'No. of Customers',
     ];
+    const numberList = ['No. of Head Divisions', 'No. of Customers'];
+    let justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
     return (
       <div
         style={{
           display: 'flex',
           flexDirection: 'row',
-          justifyContent: 'flex-start',
+          justifyContent: justifyContent,
           width: renderWidth(),
           paddingLeft,
         }}
@@ -155,14 +157,14 @@ export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
     },
     {
       id: 'subDivisions',
-      Header: () => tableHeader('No. of Head Divisions'),
+      Header: () => tableHeader('No. of Sub Divisions'),
       accessor: (data: Division) => {
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-start',
+              justifyContent: 'flex-end',
               width: '9vw',
             }}
           >
@@ -188,7 +190,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-start',
+              justifyContent: 'flex-end',
               width: '9vw',
             }}
           >
@@ -215,7 +217,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
         isCustomer={false}
         navigation={() => {}}
         padding={5}
-        // rowBorder={true}
+        rowBorder={true}
       />
     </View>
   );

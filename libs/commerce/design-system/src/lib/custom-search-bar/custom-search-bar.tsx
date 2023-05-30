@@ -12,6 +12,7 @@ import {
   CfaSearchCard,
   DivisionSearchCard,
   ProductSearchCard,
+  CustomerSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import {
   dispatch,
@@ -22,6 +23,8 @@ import {
   updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import EmptyView from '../empty-view/empty-view';
+import { SVGS } from '../assets';
 /* eslint-disable-next-line */
 export interface CustomSearchBarProps {
   heading: string;
@@ -117,6 +120,16 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             state={item?.state?.name ?? '-'}
           />
         );
+      case 'Customers':
+        return (
+          <CustomerSearchCard 
+            companyName={item?.companyName ?? '-'}
+            customerCode={item?.distributorCode}
+            mobile={item?.phone ?? '-'}
+            status={item?.status ?? '-'}
+            cityName={item?.cityName ?? '-'}
+          />
+        )  
       default:
         return null;
     }
@@ -211,6 +224,14 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             backgroundColor: 'white',
             marginTop: 50,
             borderRadius: 6,
+            shadowColor: '#000000',
+            shadowOffset: {
+              width: 0,
+              height: 3,
+            },
+            shadowOpacity: 0.29,
+            shadowRadius: 10,
+            elevation: 3,
           }}
         >
           <FlatList
@@ -221,6 +242,32 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             contentContainerStyle={{
               maxHeight: hp(30),
             }}
+          />
+        </View>
+      )}
+      {_.isEmpty(data) && !_.isEmpty(text) && (
+        <View
+          style={{
+            position: 'absolute',
+            backgroundColor: 'white',
+            marginTop: 50,
+            borderRadius: 6,
+            width: wp(90),
+            height: hp(55),
+            shadowColor: '#000000',
+            shadowOffset: {
+              width: 0,
+              height: 3,
+            },
+            shadowOpacity: 0.29,
+            shadowRadius: 10,
+            elevation: 3,
+          }}
+        >
+          <EmptyView
+            image={SVGS.NoSearchResults}
+            header={'No Search Results Found.'}
+            subHeader={' '}
           />
         </View>
       )}

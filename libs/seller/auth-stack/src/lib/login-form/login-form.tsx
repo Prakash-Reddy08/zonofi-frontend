@@ -77,7 +77,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           <Text style={styles.regular16}>{Strings.GET_REAL_TIME_INFO}</Text>
         </View>
         <View style={styles.center}>
-          <Text style={styles.bold20}>{Strings.LOG_IN}</Text>
+          <Text style={styles.bold20}>{Strings.LETS_GET_STARTED}</Text>
         </View>
         <View style={styles.center}>
           <InputField
@@ -88,10 +88,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               isMobile ? mobileNumberValidate : emailValidate,
             ]}
             onChangeText={(text) => {
+              setIsMobile(!_.isNaN(Number(text[0])));
               setValue(text);
-              _.isEmpty(text)
-                ? setIsMobile(true)
-                : setIsMobile(!_.isNaN(Number(text[0])));
               setLocked(false);
               setError('');
             }}
@@ -103,19 +101,21 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           />
           <Text style={styles.regular12}>{Strings.FOUR_DIGIT_CODE_SENT}</Text>
         </View>
-        <View style={[styles.center, { width: wp(20) }]}>
-          {locked ? (
-            <OtpLockMessage
-              error={error}
-              timeLeft={response.data?.timeLeft}
-              uom={response.data?.uom}
-              setError={setError}
-              setLocked={setLocked}
-            />
-          ) : (
-            <Text style={styles.error}>{error}</Text>
-          )}
-        </View>
+        {!_.isEmpty(error) && (
+          <View style={[styles.center, { width: wp(20) }]}>
+            {locked ? (
+              <OtpLockMessage
+                error={error}
+                timeLeft={response.data?.timeLeft}
+                uom={response.data?.uom}
+                setError={setError}
+                setLocked={setLocked}
+              />
+            ) : (
+              <Text style={styles.error}>{error}</Text>
+            )}
+          </View>
+        )}
       </View>
       <Button
         disabled={!isValid && locked}
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
   },
   container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },
-  center: { alignItems: 'center', paddingVertical: hp(2) },
+  center: { alignItems: 'center', paddingVertical: hp(1.5) },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
   digitBackgroundStyle: {
     backgroundColor: 'transparent',

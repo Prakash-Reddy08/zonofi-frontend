@@ -11,8 +11,9 @@ export interface CustomPopUpProps {
   width?: number;
   arrow?: boolean;
   color?: string;
+  arrowColor?: string;
   padding?: string;
-  border: {
+  border?: {
     borderWidth?: number;
     borderColor?: string;
     borderRadius?: number;
@@ -27,6 +28,7 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
   height,
   width,
   arrow,
+  arrowColor,
   color,
   padding,
   border,
@@ -42,27 +44,37 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
         closeOnDocumentClick
         contentStyle={{
           zIndex: 1500,
-          boxShadow: '0px 2px 4px #00000014',
+          boxShadow: '0px 3px 10px #00000029',
           // border: '1px solid #000',
         }}
         arrowStyle={{
-          color: color,
-          // border: '1px solid #000',
+          // color: color,
+          color: arrowColor,
+          // boxShadow: '0px 3px 10px #00000029',
+          // border: 'solid #000',
+          // width: 0,
+          // height: 0,
+          // borderLeft: '3px solid transparent',
+          // borderRight: '3px solid transparent',
+          // borderBottom: '3px solid black',
+
+          // borderLeft: 'transparent',
+          // borderRight: 'transparent',
         }}
         arrow={arrow}
       >
         <div
           style={{
             backgroundColor: color,
-            borderRadius: border.borderRadius,
-            borderColor: border.borderColor,
+            borderRadius: border?.borderRadius,
+            borderColor: border?.borderColor,
             padding: padding,
             borderWidth: border?.borderWidth,
             justifyContent: 'center',
             alignItems: 'center',
             height: height,
             width: width,
-            borderStyle: border.borderStyle,
+            borderStyle: border?.borderStyle,
           }}
         >
           {content}

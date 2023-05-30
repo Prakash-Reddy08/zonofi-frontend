@@ -197,12 +197,13 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       <View
         style={{
           paddingHorizontal: 5,
+          paddingVertical: 8,
         }}
       >
         <Text
           style={{
             color: theme.text.primary,
-            fontSize: 10,
+            fontSize: 12,
             fontFamily: theme.fontConfig.bold.fontFamily,
           }}
         >
@@ -211,7 +212,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         <Text
           style={{
             color: theme.text.primary,
-            fontSize: 10,
+            fontSize: 14,
             fontFamily: theme.fontConfig.regular.fontFamily,
           }}
         >
@@ -234,10 +235,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       <View>
         <Text
           style={{
-            paddingVertical: 15,
+            paddingVertical: 8,
             paddingHorizontal: 5,
             color: '#808285',
-            fontSize: 10,
+            fontSize: 12,
             fontFamily: theme.fontConfig.bold.fontFamily,
           }}
         >
@@ -248,7 +249,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             paddingVertical: 15,
             paddingHorizontal: 5,
             color: theme.text.primary,
-            fontSize: 12,
+            fontSize: 14,
             fontFamily: theme.fontConfig.bold.fontFamily,
           }}
         >
@@ -289,36 +290,38 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         case 'Status':
           return '10vw';
         case 'Product Title':
-          return '20vw';
+          return editIcon ? '21vw' : '18vw';
         case 'PTS':
-          return '12vw';
+          return editIcon ? '8vw' : '3.5vw';
         case 'Tax Category':
           return '12vw';
         case 'Category':
           return '12vw';
         case 'MOQ':
-          return '12vw';
+          return editIcon ? '10vw' : '5vw';
         case 'Current Stock':
-          return '10vw';
+          return '7vw';
         case 'CFA Inventory':
-          return '10vw';
+          return '6vw';
         case 'Action':
-          return '10vw';
+          return '8vw';
         case '':
           return '3vw';
         default:
           return '6vw';
       }
     };
-    const paddingLeft = headerText === 'SKU Code' ? (editIcon ? 60 : 30) : 0;
+    const paddingLeft = headerText === 'SKU Code' ? (editIcon ? 30 : 30) : 0;
     const sortByList = ['Tax Category', 'PTS'];
     const selectAll = headerText === 'SKU Code';
+    const numberList = ['PTS', 'Current Stock', 'MOQ', 'Tax Category'];
+    let justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
     return (
       <div
         style={{
           display: 'flex',
           flexDirection: 'row',
-          justifyContent: 'flex-start',
+          justifyContent: justifyContent,
           width: renderWidth(),
           paddingLeft,
         }}
@@ -403,7 +406,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               flexDirection: 'row',
               justifyContent: 'flex-start',
               width: '12vw',
-              paddingLeft: editIcon ? 60 : 30,
+              paddingLeft: editIcon ? 30 : 30,
             }}
           >
             {!editIcon && (
@@ -474,7 +477,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         let promotionType: any = [];
         let promotionData: any = [];
         let Ids: any = [];
-        let promotions = data?.promotions?.map((x: any) => {
+        data?.promotions?.map((x: any) => {
           if (x?.promotionType === 'buy_x_get_y_free') {
             promotionType.push('Free Product');
             promotionData.push({ type: 'Free Product', ...x });
@@ -497,13 +500,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         let finalOffers = [...promotionType, ...data?.collections];
         let additionalOffers: any = [];
         additionalOffers = finalOffers.slice(2);
+
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: '20vw',
+              width: editIcon ? '21vw' : '18vw',
               alignItems: 'center',
             }}
           >
@@ -519,7 +523,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       fontSize: 16,
                       color: theme.text.primary,
                       fontFamily: theme.fontConfig.regular.fontFamily,
-                      marginTop: !_.isEmpty(finalOffers) ? -3 : 0,
+                      padding: 0,
+                      margin: 0,
+                      marginBottom: 3,
                     }}
                   >
                     {titleTruncate(data?.name ?? '-', 30)}
@@ -527,6 +533,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 }
                 arrow={true}
                 color={'#9399B0'}
+                arrowColor={'#9399B0'}
                 event={'hover'}
                 content={
                   <span
@@ -548,74 +555,65 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 style={{
                   flexDirection: 'row',
                   display: 'flex',
-                  // alignItems: 'center',
-                  marginTop: -12,
                 }}
               >
                 {data?.isSpecial && getTag('Special Product', SVGS.Special)}
 
-                {finalOffers?.map((collection: any, index: any) => {
-                  return (
-                    <div style={{ flexDirection: 'row', display: 'flex' }}>
-                      {index <= 1 ? (
-                        collection === 'Free Product' ||
-                        collection === 'Offer' ? (
-                          <CustomPopUp
-                            icon={
-                              <>
-                                {getTag(
-                                  collection,
-                                  collection === 'Free Product'
-                                    ? SVGS.Free
-                                    : SVGS.offer
-                                )}
-                              </>
-                            }
-                            arrow={true}
-                            event={'click'}
-                            color={theme.tag}
-                            border={{
-                              borderRadius: 4,
-                              borderColor: '#C9CCD6',
-                              borderWidth: 1,
-                              borderStyle: 'solid',
-                            }}
-                            padding={'15px'}
-                            content={
-                              <>
-                                {finalResult &&
-                                  finalResult.map((x: any) =>
-                                    x?.type === collection ? (
-                                      getContent(
-                                        x?.type,
-                                        x?.name,
-                                        x?.promotionCode,
-                                        x?.skusX[0],
-                                        x?.pts,
-                                        x?.discountPercentage,
-                                        x?.minimumQty,
-                                        '-'
-                                      )
-                                    ) : (
-                                      <></>
-                                    )
+                {finalOffers &&
+                  finalOffers?.map((collection: any, index: any) => {
+                    return (
+                      <div style={{ flexDirection: 'row', display: 'flex' }}>
+                        {index <= 1 ? (
+                          collection === 'Free Product' ||
+                          collection === 'Offer' ? (
+                            <CustomPopUp
+                              icon={
+                                <>
+                                  {getTag(
+                                    finalResult[index]?.type,
+                                    finalResult[index]?.type === 'Free Product'
+                                      ? SVGS.Free
+                                      : SVGS.offer
                                   )}
-                              </>
-                            }
-                          />
+                                </>
+                              }
+                              arrow={true}
+                              event={'click'}
+                              color={theme.tag}
+                              arrowColor={'#00000029'}
+                              border={{
+                                borderRadius: 4,
+                              }}
+                              padding={'15px'}
+                              content={
+                                <>
+                                  {getContent(
+                                    finalResult[index]?.type ?? '-',
+                                    finalResult[index]?.name ?? '-',
+                                    finalResult[index]?.promotionCode ?? '-',
+                                    finalResult[index]?.skusX[0] ?? '-',
+                                    finalResult[index]?.pts ?? '-',
+                                    finalResult[index]?.discountPercentage ??
+                                      '-',
+                                    finalResult[index]?.minimumQty ?? '-',
+                                    '-'
+                                  )}
+                                </>
+                              }
+                            />
+                          ) : (
+                            <>
+                              {collection === 'New'
+                                ? getTag(collection, SVGS.New)
+                                : getTag(collection, SVGS.Folder)}
+                            </>
+                          )
                         ) : (
-                          <>
-                            {collection === 'New'
-                              ? getTag(collection, SVGS.New)
-                              : getTag(collection, SVGS.Folder)}
-                          </>
-                        )
-                      ) : (
-                        <></>
-                      )}
-                    </div>
-                  );
-                })}
+                          <></>
+                        )}
+                      </div>
+                    );
+                  })}
                 <CustomPopUp
                   icon={
                     <span
@@ -678,8 +676,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '12vw',
+              justifyContent: 'flex-end',
+              width: editIcon ? '8vw' : '3.5vw',
             }}
           >
             <p
@@ -704,8 +702,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '10vw',
+              justifyContent: 'flex-end',
+              width: '7vw',
             }}
           >
             <p
@@ -730,7 +728,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-start',
+              justifyContent: 'flex-end',
               width: '12vw',
             }}
           >
@@ -741,7 +739,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.taxCategory?.name}
+              {`${data?.taxCategory?.name?.split('_').slice(1)}%`}
             </p>
           </div>
         );
@@ -757,7 +755,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: '10vw',
+              width: '6vw',
             }}
           >
             <p
@@ -808,8 +806,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '4vw',
+              justifyContent: 'flex-end',
+              width: editIcon ? '10vw' : '5vw',
             }}
           >
             <p
@@ -842,7 +840,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: '10vw',
+              width: '8vw',
             }}
           >
             <AddToCart selectedOrder={data} />
@@ -940,7 +938,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   return (
     <View
       style={{
-        height: '76vh',
+        height: '85vh',
       }}
     >
       <ReactTable
@@ -950,6 +948,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         isCustomer={false}
         navigation={() => {}}
         excludeColumnIds={['addToCart']}
+        rowBorder={true}
       />
     </View>
   );

@@ -469,11 +469,12 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
         onClose={closeDrawer}
         direction="right"
         style={{
-          backgroundColor: theme.drawer.background,
+          // backgroundColor: theme.drawer.background,
+          backgroundColor: 'white',
           width: '35%',
           zIndex: 999999,
         }}
-        overlayOpacity={0.9}
+        overlayOpacity={0.2}
       >
         <View style={{ backgroundColor: theme.drawer.header }}>
           <DrawerHeader
@@ -487,7 +488,10 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
         <View
           style={[
             styles.container,
-            { backgroundColor: theme.drawer.background },
+            {
+              // backgroundColor: theme.drawer.background
+              backgroundColor: 'white',
+            },
           ]}
         >
           <View>
