@@ -158,8 +158,8 @@ export const SchemeCfaList: React.FC<SchemeCfaListProps> = ({
         <LoadingSpinner size={'large'} />
       ) : (
         <>
-          {!_.isEmpty(cfaDetails) ? (
-            <>
+          {/* {!_.isEmpty(cfaDetails) ? (
+            <> */}
               <View
                 style={{
                   width: wp(33),
@@ -210,22 +210,22 @@ export const SchemeCfaList: React.FC<SchemeCfaListProps> = ({
                 padding={5}
               />
             </>
-          ) : (
-            <View
-              style={{
-                justifyContent: 'center',
-                alignItems: 'center',
-                marginTop: '50%',
-              }}
-            >
-              <EmptyView
-                image={SVGS.NoCFA}
-                header={'No CFAs linked for the Product'}
-                subHeader={''}
-              />
-            </View>
-          )}
-        </>
+        //   ) : (
+        //     <View
+        //       style={{
+        //         justifyContent: 'center',
+        //         alignItems: 'center',
+        //         marginTop: '50%',
+        //       }}
+        //     >
+        //       <EmptyView
+        //         image={SVGS.NoCFA}
+        //         header={'No CFAs linked for the Product'}
+        //         subHeader={''}
+        //       />
+        //     </View>
+        //   )}
+        // </>
       )}
     </View>
   );

@@ -41,8 +41,7 @@ export const CfaSearchCard: React.FC<CfaSearchCardProps> = ({
           alignItems: 'center',
           justifyContent: 'center',
           borderRadius: 4,
-          maxWidth: '30%',
-          marginRight: 15,
+          width:80,
           backgroundColor: type ? '#EFFBDA' : '#C935321A',
           flexDirection: 'row',
         }}

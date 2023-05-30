@@ -335,7 +335,7 @@ export interface ProductDetailsInputData {
   taxCategoryName: string | undefined;
   ZINS?: boolean;
   division?: Divisions[];
-  MRP?: number;
+  MRP?: string;
   cfa?: Cfa[];
   collections?: string[];
   stock?: number;
