@@ -1,15 +1,12 @@
-import { SVGS } from '@zonofi/commerce-design-system';
 import { Division } from '@zonofi/seller-rtk-store';
 import {
   colors,
-  fontConfig,
   ReactTable,
   ThemeContext,
   titleTruncate,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View } from 'react-native';
-import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
 export interface DivisionListProps {
@@ -37,12 +34,6 @@ export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
       }
     };
     const paddingLeft = headerText === 'Division Name' ? 10 : 0;
-    const sortByList = [
-      'Division Name',
-      'State',
-      'No. of Head Divisions',
-      'No. of Customers',
-    ];
     const numberList = ['No. of Head Divisions', 'No. of Customers'];
     let justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
     return (
@@ -62,14 +53,6 @@ export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
             fontFamily: theme.fontConfig.bold.fontFamily,
           }}
         >
-          {/* {sortByList.includes(headerText) ? (
-            <>
-              {headerText}
-              <img src={SVGS.SortIcon} style={{ marginLeft: 10 }} />
-            </>
-          ) : (
-            <>{headerText}</>
-          )} */}
           {headerText}
         </p>
       </div>

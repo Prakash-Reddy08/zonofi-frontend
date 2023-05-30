@@ -1,63 +1,41 @@
 /* eslint-disable-next-line */
 import React, { useContext, useEffect, useState } from 'react';
-import { TouchableOpacity, View, Text } from 'react-native';
+import { View, Text } from 'react-native';
 import {
   colors,
-  fontConfig,
   ReactTable,
   ThemeContext,
   titleTruncate,
 } from '@zonofi/shared';
 import {
-  Facets,
   getPrincipalWorkspaceDetails,
   useAppSelector,
-  getActiveOrder,
-  useUpdateActiveOrderItemMutation,
-  OrderLine,
-  showToast,
-  dispatch,
-  ErrorVariants,
   getActiveOrderLines,
   useLazyGetAllSchemesQuery,
   Scheme,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import Popup from 'reactjs-popup';
-import Icon from 'react-native-easy-icon';
-import { ActivityIndicator } from 'react-native-paper';
 import { CustomPopUp, SVGS } from '@zonofi/commerce-design-system';
 import AddToCart from '../add-to-cart/add-to-cart';
-import { widthPercentageToDP } from 'react-native-responsive-screen';
 
 export interface ProductsListProps {
-  facets: Facets[];
   data: any;
   setIsOpen: (state: boolean) => void;
   setSelectedId: (id: number) => void;
   selectedIds: number[];
   setSelectedIds: (ids: number[]) => void;
-  // setCheckId: (id: number) => void;
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
-}
-
-interface ProductQnty {
-  id: number;
-  quantity: number;
-  update: boolean;
-  addLoading?: boolean;
+  filterApply: boolean;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
-  facets,
   data,
   setIsOpen,
   setSelectedId,
   selectedIds,
   setSelectedIds,
-  // setCheckId,
   setSortBy,
   sortDirection,
   setSortDirection,
@@ -67,26 +45,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
   const editIcon = useAppSelector(getPrincipalWorkspaceDetails)?.type === 'S';
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const orderLines = useAppSelector(getActiveOrderLines);
-  const [post, response] = useUpdateActiveOrderItemMutation();
-  const [focusedInputId, setFocusedInputId] = useState<string>();
-  const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
   const [getSchemes, SchemesResponse] = useLazyGetAllSchemesQuery();
   const [schemesData, setSchemesData] = useState<Scheme[]>([]);
-  const updateQuantity = (productId: string, value: string) => {
-    setProductQnty(
-      productQnty?.map((x) => {
-        return x.id === parseInt(productId)
-          ? {
-              ...x,
-              quantity: parseInt(value.length === 0 ? '0' : value),
-              update: x.quantity !== parseInt(value.length === 0 ? '0' : value),
-            }
-          : x;
-      })
-    );
-  };
 
   useEffect(() => {
     getSchemes({
@@ -99,65 +59,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       setSchemesData(SchemesResponse?.data?.promotions);
     }
   }, [SchemesResponse]);
-
-  const changeQuantityToCart = (id: number) => {
-    // setUpdateQuantityLoading(id);
-    // setEditedId(id);
-    !response.isLoading &&
-      post({
-        sellerWorkspaceId: selectedPrincipal?.sellerId,
-        body: {
-          customerId: selectedPrincipal?.inviteId,
-          sellerWorkspaceId: selectedPrincipal?.sellerId,
-          lines: [
-            {
-              productVariantId: id,
-              quantity:
-                productQnty?.find((x) => x.id === id)?.quantity === 0
-                  ? 1
-                  : productQnty?.find((x) => x.id === id)?.quantity ?? 1,
-            },
-          ],
-        },
-      });
-  };
-
-  useEffect(() => {
-    const productQuantity = data?.map((product: any) => {
-      const newObject = {
-        id: parseInt(product?.id),
-        quantity:
-          orderLines?.find((x: OrderLine) => x?.productVariantId === product.id)
-            ?.quantity || 0,
-        update: false,
-      };
-      return newObject;
-    });
-    setProductQnty(productQuantity);
-  }, [orderLines, data]);
-
-  useEffect(() => {
-    //TODO: Error handing and dispatch better do it in API
-    if (response?.isSuccess && !_.isEmpty(response?.data?.errors)) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: `${response?.data?.errors[0]?.msg}${response?.data?.errors[0]?.productVariantId}`,
-          responseStatus: 'WARNING',
-          type: ErrorVariants.WARNING,
-        })
-      );
-    } else if (response?.isError) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: `${(response?.error as any)?.data?.message}`,
-          responseStatus: 'WARNING',
-          type: ErrorVariants.WARNING,
-        })
-      );
-    }
-  }, [response]);
 
   const getTag = (tag: any, icon?: string) => {
     return (
@@ -827,13 +728,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       id: 'addToCart',
       Header: () => tableHeader('Action'),
       accessor: (data: any) => {
-        const prductInACart =
-          orderLines?.find((x: OrderLine) => x?.productVariantId === data.id)
-            ?.quantity || 0;
-
-        const selectedOrder = productQnty?.find(
-          (x) => x.id === parseInt(data.id)
-        );
         return (
           <div
             style={{
@@ -938,7 +832,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   return (
     <View
       style={{
-        height: '85vh',
+        height: filterApply ? '74vh' : '82vh',
       }}
     >
       <ReactTable
