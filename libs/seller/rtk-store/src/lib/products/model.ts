@@ -98,6 +98,7 @@ export interface ProductVariants {
   sales?: number;
   promotions?: Promotion[];
   packingInfo?: any;
+  upcCode?: null | string;
 }
 
 export interface Promotion {
@@ -182,6 +183,7 @@ export interface ProductVariantList {
   condition: string;
   facets: FacetListObj[];
   MRP?: number;
+  upcCode?: null | string;
 }
 
 export interface FacetListObj {
@@ -279,6 +281,7 @@ export interface VariantAttributes {
   netWeight: number;
   volume: number;
   MRP?: number;
+  upcCode?: null | string;
 }
 
 export interface TaxCategoryResponse {

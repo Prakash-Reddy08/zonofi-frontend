@@ -131,7 +131,7 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
     <>
       <ScrollView
         style={styles.container}
-        contentContainerStyle={{ height: '77vh' }}
+        // contentContainerStyle={{ height: '77vh' }}
       >
         {finalData.map((item) => (
           <ProductDetailsSection
@@ -161,7 +161,9 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginHorizontal: 25,
+    // marginHorizontal: 25,
+    paddingHorizontal: 20,
+    height: '77vh',
   },
   margin: { marginVertical: 25 },
   row: {
