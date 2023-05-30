@@ -61,6 +61,7 @@ export const emptyState = {
   taxCategory: 0,
   facets: [],
   taxCategoryName: '',
+  MRP: '',
 };
 export interface ProductDetailsDrawerProps {
   open: boolean;
@@ -137,19 +138,19 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         parentSku: productData?.sku,
         name: productData?.title,
         productVariants: [
-          {
-            ...productData,
-            name: productData?.title,
-            sku: productData?.sku,
-            shortName: productData?.shortTitle,
-            shortDescription: productData?.description,
-            listPrice: Number(productData?.price) * 100,
-            taxCategoryId: productData?.taxCategory,
-            ean: productData?.upc,
-            hsnCode: productData?.hsn,
-            warrentyInformation: productData?.warranty,
-            facets: facets,
-          },
+          // {
+          //   ...productData,
+          //   name: productData?.title,
+          //   sku: productData?.sku,
+          //   shortName: productData?.shortTitle,
+          //   shortDescription: productData?.description,
+          //   listPrice: Number(productData?.price) * 100,
+          //   taxCategoryId: productData?.taxCategory,
+          //   ean: productData?.upc,
+          //   hsnCode: productData?.hsn,
+          //   warrentyInformation: productData?.warranty,
+          //   facets: facets,
+          // },
         ],
         customFields: {},
         productAttributes: [
@@ -305,6 +306,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         upc: data?.ean ?? '-',
         hsn: data?.hsnCode ?? '-',
         price: (data?.price / 100).toFixed(2) ?? '-',
+        MRP: (data?.MRP / 100).toFixed(2) ?? '-',
         // msrp: 0,
         sortOrder: data?.sortOrder ?? 0,
         minOrderQty: data?.minOrderQty ?? 0,
