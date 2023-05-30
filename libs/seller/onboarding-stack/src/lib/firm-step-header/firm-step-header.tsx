@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
   headingContainer: {
     paddingHorizontal: wp(10),
     alignItems: 'center',
-    marginTop: hp(-10),
+    marginTop: hp(-12),
   },
   header: {
     ...fontConfig.default.segoeBold,
