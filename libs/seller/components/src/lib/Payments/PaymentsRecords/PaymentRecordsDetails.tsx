@@ -1,9 +1,7 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, Text } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import { Colors } from '../colors';
 import { FloatingTextInput } from '../../FloatingTextInput';
 import { isWeb } from '@zonofi/seller-helpers';
 import { getMapOfPaymentsMode, getMapOfPaymentsModeCode } from '../helpers';
@@ -16,6 +14,7 @@ import SelectDropDown from './selectDropDown';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { RecordDetails } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 interface PaymentRecordsDetailsProps {
   recordDetails: RecordDetails;
@@ -33,7 +32,9 @@ const PaymentRecordsDetails: React.FC<PaymentRecordsDetailsProps> = ({
   teamInvitesList,
   getTeamMemberName,
 }) => {
-  const theme = useTheme() as any;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const themeDefault = useTheme() as any;
   const modeOfPayments = [
     PaymentMode.OfflineCash,
     PaymentMode.OfflineCheque,
@@ -57,8 +58,20 @@ const PaymentRecordsDetails: React.FC<PaymentRecordsDetailsProps> = ({
   };
 
   return (
-    <View style={styles.details}>
-      <View style={[styles.detailFieldGroup, { zIndex: 9999 }]}>
+    <View
+      style={[
+        styles.details,
+        {
+          backgroundColor: theme.primary,
+        },
+      ]}
+    >
+      <View
+        style={[
+          styles.detailFieldGroup,
+          { zIndex: 9999, backgroundColor: theme.primary },
+        ]}
+      >
         {/* <View style={styles.inputContainer}>
             {fieldTitle(Strings.DATE_TEXT)}
             <FloatingTextInput
@@ -108,7 +121,11 @@ const PaymentRecordsDetails: React.FC<PaymentRecordsDetailsProps> = ({
             /> */}
 
             <DatePicker
-              className="date-picker-input"
+              className={
+                theme.enableEdit
+                  ? 'date-picker-input-dark'
+                  : 'date-picker-input-light'
+              }
               selected={moment(
                 recordDetails.paymentDate,
                 'YYYY-MM-DD HH:mm:ss'
@@ -156,17 +173,20 @@ const PaymentRecordsDetails: React.FC<PaymentRecordsDetailsProps> = ({
           {fieldTitle(Strings.AMOUNT_TEXT)}
           <FloatingTextInput
             //@ts-ignore
-            containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
+            containerStyle={[
+              styles.inputContainerStyle,
+              themeDefault.fonts.regular,
+            ]}
             placeholderTextstyle={[
-              theme.fonts.regular,
+              themeDefault.fonts.regular,
               styles.placeholderTextstyle,
             ]}
             titleActiveColor="#9295a5"
             titleInactiveColor="#9295a5"
             textInputStyles={[
               styles.textInputStyle,
-              theme.fonts.regular,
-              { color: theme.colors.white },
+              themeDefault.fonts.regular,
+              { color: theme.text.primary },
             ]}
             title={Strings.AMOUNT_TEXT}
             value={`₹ ${recordDetails.amountPaid}`}
@@ -182,22 +202,32 @@ const PaymentRecordsDetails: React.FC<PaymentRecordsDetailsProps> = ({
         </View>
       </View>
       {recordDetails.paymentMode === PaymentModeCode.OfflineCheque && (
-        <View style={styles.detailFieldGroup}>
+        <View
+          style={[
+            styles.detailFieldGroup,
+            {
+              backgroundColor: theme.primary,
+            },
+          ]}
+        >
           <View style={styles.inputContainer}>
             {fieldTitle(Strings.CHEQUE_NUMBER_TEXT)}
             <FloatingTextInput
               //@ts-ignore
-              containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
+              containerStyle={[
+                styles.inputContainerStyle,
+                themeDefault.fonts.regular,
+              ]}
               placeholderTextstyle={[
-                theme.fonts.regular,
+                themeDefault.fonts.regular,
                 styles.placeholderTextstyle,
               ]}
               titleActiveColor="#9295a5"
               titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
-                theme.fonts.regular,
-                { color: theme.colors.white },
+                themeDefault.fonts.regular,
+                { color: theme.text.primary },
               ]}
               title={Strings.CHEQUE_NUMBER_TEXT}
               value={recordDetails.instrumentNumber}
@@ -250,17 +280,20 @@ const PaymentRecordsDetails: React.FC<PaymentRecordsDetailsProps> = ({
             {fieldTitle(Strings.BANK_NAME)}
             <FloatingTextInput
               //@ts-ignore
-              containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
+              containerStyle={[
+                styles.inputContainerStyle,
+                themeDefault.fonts.regular,
+              ]}
               placeholderTextstyle={[
-                theme.fonts.regular,
+                themeDefault.fonts.regular,
                 styles.placeholderTextstyle,
               ]}
               titleActiveColor="#9295a5"
               titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
-                theme.fonts.regular,
-                { color: theme.colors.white },
+                themeDefault.fonts.regular,
+                { color: theme.text.primary },
               ]}
               title={Strings.BANK_NAME}
               value={recordDetails.bankName}
@@ -275,23 +308,33 @@ const PaymentRecordsDetails: React.FC<PaymentRecordsDetailsProps> = ({
           </View>
         </View>
       )}
-      <View style={styles.detailFieldGroupLeft}>
+      <View
+        style={[
+          styles.detailFieldGroupLeft,
+          {
+            backgroundColor: theme.primary,
+          },
+        ]}
+      >
         {recordDetails.paymentMode === PaymentModeCode.Online && (
           <View style={styles.inputContainer}>
             {fieldTitle(Strings.TRANSACTION_ID_TEXT)}
             <FloatingTextInput
               //@ts-ignore
-              containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
+              containerStyle={[
+                styles.inputContainerStyle,
+                themeDefault.fonts.regular,
+              ]}
               placeholderTextstyle={[
-                theme.fonts.regular,
+                themeDefault.fonts.regular,
                 styles.placeholderTextstyle,
               ]}
               titleActiveColor="#9295a5"
               titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
-                theme.fonts.regular,
-                { color: theme.colors.white },
+                themeDefault.fonts.regular,
+                { color: theme.text.primary },
               ]}
               title={Strings.TRANSACTION_ID_TEXT}
               value={
@@ -334,18 +377,18 @@ const PaymentRecordsDetails: React.FC<PaymentRecordsDetailsProps> = ({
             //@ts-ignore
             containerStyle={[
               styles.inputContainerStyleNotes,
-              theme.fonts.regular,
+              themeDefault.fonts.regular,
             ]}
             placeholderTextstyle={[
-              theme.fonts.regular,
+              themeDefault.fonts.regular,
               styles.placeholderTextstyle,
             ]}
             titleActiveColor="#9295a5"
             titleInactiveColor="#9295a5"
             textInputStyles={[
               styles.textInputStyle,
-              theme.fonts.regular,
-              { color: theme.colors.white },
+              themeDefault.fonts.regular,
+              { color: theme.text.primary },
             ]}
             title={Strings.NOTES_TEXT}
             value={recordDetails.narration ? recordDetails.narration + '' : ''}
@@ -368,7 +411,6 @@ const styles = EStyleSheet.create({
     flex: 1,
     justifyContent: 'space-evenly',
     alignItems: 'center',
-    backgroundColor: Colors.zonoBlackishShade,
     borderRadius: 6,
     marginLeft: '-6%',
     marginBottom: '0.5%',
@@ -378,7 +420,6 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flext-start',
     alignItems: 'center',
-    backgroundColor: Colors.zonoBlackishShade,
     borderRadius: 6,
     width: '85%',
     marginTop: '0.5%',
@@ -389,7 +430,6 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flext-start',
     alignItems: 'center',
-    backgroundColor: Colors.zonoBlackishShade,
     borderRadius: 6,
     width: '85%',
     marginTop: '0.5%',

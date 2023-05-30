@@ -26,8 +26,8 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
         height: 33,
         justifyContent: 'space-between',
         alignItems: 'center',
-        backgroundColor: theme.calendar.background,
-        borderColor: theme.calendar.border,
+        backgroundColor: theme.datepicker.background,
+        borderColor: theme.datepicker.text,
         borderStyle: 'solid',
         borderWidth: 1,
         borderRadius: 6,
@@ -42,7 +42,7 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
           color:
             selectedId === InvoicesDateFilterOption.Date_Range
               ? theme.datepicker.text
-              : theme.datepicker.text,
+              : theme.text.primary,
           fontFamily: 'Fira Sans',
           fontSize:
             selectedId === InvoicesDateFilterOption.Date_Range

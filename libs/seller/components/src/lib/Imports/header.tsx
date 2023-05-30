@@ -1,17 +1,19 @@
-import React, { useEffect, useState } from 'react';
-import { View, StatusBar, Pressable, TouchableOpacity } from 'react-native';
+import React, { useContext, useEffect, useState } from 'react';
+import { View, StatusBar, Pressable, TouchableOpacity, StyleSheet } from 'react-native';
 import { ActivityIndicator, Appbar, useTheme } from 'react-native-paper';
 import IonIcon from 'react-native-vector-icons/Ionicons';
 import { useJsonToCsv } from 'react-json-csv';
 import moment from 'moment-timezone';
 import { FileDownload } from '../Icons';
 import { AlertMessage } from '../AlertMessage';
+import LinearGradient from 'react-native-linear-gradient';
 import _ from 'lodash';
 import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetBulkBatchLogsQuery,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 const headers = {
   recordNumber: 'Record Number',
@@ -25,12 +27,14 @@ const Header = (props) => {
   const { saveAsCsv } = useJsonToCsv();
   const headers: any = {};
   const { goBack = () => {}, batchId, pageNo } = props;
-  const theme: any = useTheme();
-  const { colors } = theme;
+  const theme2: any = useTheme();
+  const { colors } = theme2;
   const [loader, setLoader] = useState(false);
   const [getBatchLogsForCsvDownload, csvResponse] =
     useLazyGetBulkBatchLogsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   async function getDate() {
     setLoader(true);
@@ -97,8 +101,15 @@ const Header = (props) => {
   };
 
   return (
-    <View>
-      <StatusBar backgroundColor={'#21222b'} />
+    <LinearGradient
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 0.0, x: 0.0 }}
+    >
+      <View
+        style={[styles.mainView, { backgroundColor: theme.header.primary }]}
+      >
+        <StatusBar backgroundColor={theme.header.primary} />
       <Appbar.Header
         statusBarHeight={0}
         style={{ backgroundColor: '#21222b', height: 70 }}
@@ -106,7 +117,7 @@ const Header = (props) => {
         <Pressable onPress={goBack}>
           <IonIcon
             name="chevron-back"
-            color={colors.white}
+            color={theme.text.secondary}
             size={32}
             style={{ alignItems: 'center', justifyContent: 'center' }}
           />
@@ -114,9 +125,9 @@ const Header = (props) => {
         <Appbar.Content
           title={props.text}
           titleStyle={[
-            theme.fonts.regular,
-            theme.fontSize.h4,
-            { color: colors.white, marginLeft: -9 },
+            theme2.fonts.regular,
+            theme2.fontSize.h4,
+            { color: theme.text.secondary, marginLeft: -9 },
           ]}
         />
 
@@ -135,14 +146,26 @@ const Header = (props) => {
           }}
         >
           {loader ? (
-            <ActivityIndicator size="small" color="#fff" {...props} />
+            <ActivityIndicator size="small" color={theme.text.primary} {...props} />
           ) : (
-            <FileDownload color={'#FFFFFF'} />
+            <FileDownload color={theme.text.primary} />
           )}
         </TouchableOpacity>
       </Appbar.Header>
-    </View>
+      </View>
+    </LinearGradient>
   );
 };
 
 export default Header;
+
+const styles = StyleSheet.create({
+  mainView: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '99%',
+    height: '100%',
+    margin: 10,
+    borderRadius: 10,
+  },
+})

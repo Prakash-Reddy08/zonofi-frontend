@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, Text, Pressable, TouchableOpacity } from 'react-native';
 import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -7,6 +7,7 @@ import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Button } from 'react-native-paper';
 import { SVGS } from '../../Assets';
+import { ThemeContext } from '@zonofi/shared';
 
 interface RecordReceivingPaymentsHeaderProps {
   title: string;
@@ -17,6 +18,8 @@ interface RecordReceivingPaymentsHeaderProps {
 const RecordReceivingPaymentsHeader: React.FC<
   RecordReceivingPaymentsHeaderProps
 > = ({ title, onSubmit, canSubmit }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const navigation = useNavigation();
   const [hovered, setHovered] = useState(false);
 
@@ -39,19 +42,21 @@ const RecordReceivingPaymentsHeader: React.FC<
     navigation.navigate('payments', { screen: 'receivingPayments' });
   };
   return (
-    <View style={styles.headerMain}>
+    <View
+      style={[styles.headerMain, { backgroundColor: theme.header.primary }]}
+    >
       <View style={styles.arrowView}>
         <TouchableOpacity
           style={{
             alignItems: 'center',
             borderRadius: 47,
             padding: 10,
-            backgroundColor: hovered && '#2D2F39',
+            backgroundColor: hovered && theme.button.primary,
           }}
         >
           <Pressable onPress={goBack}>
             <img
-              src={SVGS.BackArrow}
+              src={theme.enableEdit ? SVGS.BackArrowDT : SVGS.BackArrowLT}
               style={{
                 width: 10,
               }}
@@ -64,7 +69,7 @@ const RecordReceivingPaymentsHeader: React.FC<
             />
           </Pressable>
         </TouchableOpacity>
-        <Text style={styles.headerText}>
+        <Text style={[styles.headerText, { color: theme.text.primary }]}>
           Receive Payment {title?.length > 0 && `From ${title}`}
         </Text>
       </View>

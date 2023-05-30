@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
 import { Colors } from '../../colors';
 import DateSelectionOptionGroup from './DateSelectionOptionGroup';
 import { STRINGS } from '../../strings';
+import { ThemeContext } from '@zonofi/shared';
 
 interface DateFilterPickerModalProps {
   getDateSelectedId: (dateSelectedId: string) => void;
@@ -13,13 +14,15 @@ const DateFilterPickerModal: React.FC<DateFilterPickerModalProps> = ({
   getDateSelectedId,
   selectedId,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <View
       style={{
         flex: 1,
         flexDirection: 'column',
         width: 203,
-        backgroundColor: Colors.zonoMidnightSkyBackground,
+        backgroundColor: theme.datepicker.background,
         padding: 12,
         borderRadius: 10,
       }}

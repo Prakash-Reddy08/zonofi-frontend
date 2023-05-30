@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
 import { Colors } from '../../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -7,8 +7,11 @@ import {
   getInviteId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 const CompanyDetails = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const customerState = useAppSelector(getCustomerState);
   const selectedId = useAppSelector(getInviteId) ?? customerState?.inviteId;
   const customer = customerState?.customers[selectedId];
@@ -18,14 +21,14 @@ const CompanyDetails = () => {
   const displayDetails = (title, value) => {
     return (
       <View style={styles.dataContainer}>
-        <Text style={styles.titleStyle}>{title}</Text>
-        <Text style={styles.valueStyle}>{value}</Text>
+        <Text style={[styles.titleStyle, {color: theme.header.secondary}]}>{title}</Text>
+        <Text style={[styles.valueStyle, {color: theme.text.primary}]}>{value}</Text>
       </View>
     );
   };
   return (
     <View style={styles.companyDetails}>
-      <Text style={styles.title}>Company Details</Text>
+      <Text style={[styles.title, {color: theme.text.primary}]}>Company Details</Text>
       <View style={styles.highLight} />
       <View style={styles.detailsContainer}>
         <View style={styles.section}>
@@ -65,7 +68,6 @@ const styles = EStyleSheet.create({
   title: {
     fontSize: '16rem',
     lineHeight: '19rem',
-    color: Colors.zonoWhite,
     fontFamily: 'Fira Sans',
     fontWeight: 'bold',
   },
@@ -97,7 +99,6 @@ const styles = EStyleSheet.create({
   },
   valueStyle: {
     fontSize: '14rem',
-    color: Colors.zonoWhite,
     fontFamily: 'Fira Sans',
   },
   highLight: {

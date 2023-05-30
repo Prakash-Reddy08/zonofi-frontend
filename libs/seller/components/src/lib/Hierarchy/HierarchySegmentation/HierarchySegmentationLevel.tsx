@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text, TouchableOpacity, TextInput } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import HierarchyTextInput from './HierarchyTextInput';
+import { ThemeContext } from '@zonofi/shared';
 const HierarchySegmentationLevel = ({
   node,
   onAddSubLevel,
@@ -18,9 +19,11 @@ const HierarchySegmentationLevel = ({
   onSelectLevel,
   entities,
 }) => {
-  const theme = useTheme();
+  const theme2 = useTheme();
   //@ts-ignore
-  const { colors, fonts, fontSize } = theme;
+  const { colors, fonts, fontSize } = theme2;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   let bgColor =
     node.level === 1 ? '#1f1b2a' : node.level === 2 ? '#281f3a' : '#30244a';
   const renderInput = (data) => {
@@ -43,7 +46,9 @@ const HierarchySegmentationLevel = ({
           style={{
             width: '100%',
             paddingTop: 18,
-            backgroundColor: bgColor,
+            backgroundColor: theme.enableEdit
+              ? bgColor
+              : theme.linearGradient.secondary,
             borderRadius: 6,
             paddingBottom: entities.size === 7 ? 18 : 0,
           }}
@@ -70,7 +75,7 @@ const HierarchySegmentationLevel = ({
                         fontSize.p1,
                         fonts.regular,
                         {
-                          color: '#fff',
+                          color: theme.text.primary,
                           // paddingVertical: 18,
                         },
                       ]}
@@ -81,7 +86,7 @@ const HierarchySegmentationLevel = ({
                       node.entitiesClub.length - 1 !== index && (
                         <Text
                           style={{
-                            color: '#9295a5',
+                            color: theme.text.primary,
                             paddingLeft: 5,
                           }}
                         >
@@ -100,7 +105,7 @@ const HierarchySegmentationLevel = ({
                     type="evilicon"
                     name="pencil"
                     size={20}
-                    color="#9295a5"
+                    color={theme.text.primary}
                     style={{ alignItems: 'center', justifyContent: 'center' }}
                   />
                 </TouchableOpacity>
@@ -108,7 +113,18 @@ const HierarchySegmentationLevel = ({
             </TouchableOpacity>
           )}
           {showTextInput ? (
-            <View style={entities.size < 3 && styles.innerView}>
+            <View
+              style={
+                entities.size < 3 && [
+                  styles.innerView,
+                  {
+                    backgroundColor: theme.enableEdit
+                      ? '#2f2248'
+                      : theme.linearGradient.secondary,
+                  },
+                ]
+              }
+            >
               <HierarchyTextInput
                 text={text}
                 setText={setText}
@@ -143,7 +159,7 @@ const HierarchySegmentationLevel = ({
                   fonts.semiBold,
                   fontSize.p0,
                   {
-                    color: '#6c46a8',
+                    color: theme.text.primary,
                     textTransform: 'uppercase',
                     letterSpacing: 1.2,
                   },
@@ -189,7 +205,7 @@ const HierarchySegmentationLevel = ({
                           fontSize.p1,
                           fonts.regular,
                           {
-                            color: '#9295a5',
+                            color: theme.text.primary,
                             paddingVertical: 18,
                           },
                         ]}
@@ -200,7 +216,7 @@ const HierarchySegmentationLevel = ({
                         node.entitiesClub.length - 1 !== index && (
                           <Text
                             style={{
-                              color: '#9295a5',
+                              color: theme.text.primary,
                               paddingLeft: 5,
                             }}
                           >
@@ -229,7 +245,7 @@ const HierarchySegmentationLevel = ({
                     type="evilicon"
                     name="pencil"
                     size={20}
-                    color="#9295a5"
+                    color={theme.text.primary}
                     style={{ alignItems: 'center', justifyContent: 'center' }}
                   />
                 </TouchableOpacity>
@@ -271,7 +287,7 @@ const styles = EStyleSheet.create({
   innerView: {
     // width: '330rem',
     // height: '150rem',
-    backgroundColor: '#2f2248',
+    // backgroundColor: '#2f2248',
     borderRadius: '6rem',
     // alignSelf: 'center',
     margin: '15rem',

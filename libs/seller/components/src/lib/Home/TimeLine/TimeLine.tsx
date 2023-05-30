@@ -1,14 +1,12 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
-import { Colors } from '../colors';
 import { TimelineItem } from './TimelineItem';
 import moment from 'moment';
 import { useLazyGetEventsQuery, EntityType } from '@zonofi/seller-rtk-store';
-
 import _ from 'lodash';
 import { ThemeContext } from '@zonofi/shared';
-import { PNGS, SVGS } from '../../Assets';
+import { SVGS } from '../../Assets';
 
 export interface TimeLineProps {
   getEvents?: any;

@@ -32,7 +32,6 @@ export const SchemeCfaList: React.FC<SchemeCfaListProps> = ({
   const [value, setValue] = useState('');
   const [cfaDetails, setCfaDetails] = useState(data);
 
-  console.log('data47', data)
 
   useEffect(() => {
     if (value !== '') {

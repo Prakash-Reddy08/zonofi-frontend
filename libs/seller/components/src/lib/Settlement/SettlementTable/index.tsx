@@ -1,5 +1,5 @@
 import moment from 'moment-timezone';
-import React, { useMemo } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _ from 'lodash';
@@ -8,8 +8,11 @@ import { PaymentSettleMentStatusEnum } from '../../Payments';
 import ReactTable from '../../ReactTable';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../../Assets';
+import { ThemeContext } from '@zonofi/shared';
 
 const SettlementTable = (props) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const navigation = useNavigation();
   const getPaymentStatusByEnumValue = (enumValue) => {
     let keys = Object.keys(PaymentSettleMentStatusEnum).filter(
@@ -104,6 +107,7 @@ const SettlementTable = (props) => {
                 fontFamily: 'Fira Sans',
                 paddingLeft: '1%',
                 height: 44,
+                color: theme.text.primary,
               }}
             >
               {settlementDate}
@@ -123,7 +127,7 @@ const SettlementTable = (props) => {
                 textAlign: 'left',
                 marginLeft: 10,
                 width: 120,
-                color: 'white',
+                color: '#9295A5',
                 font: 'normal normal normal 12px/15px Fira Sans',
               }}
             >
@@ -146,6 +150,7 @@ const SettlementTable = (props) => {
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
+                color: theme.text.primary,
               }}
             >
               {settlementAmount}
@@ -162,11 +167,10 @@ const SettlementTable = (props) => {
                 borderBottomWidth: 0.1,
                 borderBottomColor: '#292933',
                 justifyContent: 'center',
-                color: 'white',
+                color: '#9295A5',
                 fontSize: 12,
                 width: '60%',
                 height: 14,
-
                 font: 'normal normal normal 12px/15px Fira Sans',
                 textAlign: 'start',
               }}
@@ -190,7 +194,7 @@ const SettlementTable = (props) => {
                 fontSize: 14,
                 marginLeft: '4%',
                 fontFamily: 'Fira Sans',
-                color: 'white',
+                color: theme.text.primary,
               }}
               onClick={() => navigateDetailPage(data?.id, data?.inviteId)}
             >
@@ -198,7 +202,7 @@ const SettlementTable = (props) => {
                 style={{
                   borderBottomWidth: 0.3,
                   borderBottomColor: 'white',
-                  color: 'white',
+                  color: '#9295A5',
                 }}
               >
                 {paymentRefCode}
@@ -216,9 +220,8 @@ const SettlementTable = (props) => {
                 display: 'flex',
                 flexDirection: 'row',
                 width: 100,
-                color: 'white',
+                color: '#9295A5',
                 textAlign: 'start',
-
                 font: 'normal normal normal 12px/15px Fira Sans',
               }}
             >
@@ -242,6 +245,7 @@ const SettlementTable = (props) => {
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
                 textAlign: 'start',
+                color: theme.text.primary,
               }}
             >
               {toTitleCase(customerName)}
@@ -261,8 +265,7 @@ const SettlementTable = (props) => {
                 textAlign: 'left',
                 marginLeft: 10,
                 width: 120,
-                color: 'white',
-
+                color: '#9295A5',
                 font: 'normal normal normal 12px/15px Fira Sans',
               }}
             >
@@ -285,6 +288,7 @@ const SettlementTable = (props) => {
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
+                color: theme.text.primary,
               }}
             >
               {amountPaid}
@@ -304,7 +308,7 @@ const SettlementTable = (props) => {
 
                 marginLeft: 8,
                 width: 100,
-                color: 'white',
+                color: '#9295A5',
                 textAlign: 'start',
                 font: 'normal normal normal 12px/15px Fira Sans',
               }}
@@ -320,7 +324,6 @@ const SettlementTable = (props) => {
               style={{
                 alignItems: 'center',
                 width: '130px',
-
                 display: 'flex',
                 // justifyContent: 'flex-end',
                 marginLeft: '17%',
@@ -328,6 +331,7 @@ const SettlementTable = (props) => {
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
                 textAlign: 'start',
+                color: theme.text.primary,
               }}
             >
               {settlementUtr}
@@ -347,8 +351,7 @@ const SettlementTable = (props) => {
                 textAlign: 'right',
                 marginLeft: 2,
                 width: 100,
-                color: 'white',
-
+                color: '#9295A5',
                 font: 'normal normal normal 12px/15px Fira Sans',
               }}
             >
@@ -382,7 +385,7 @@ const SettlementTable = (props) => {
                   marginLeft: 4,
                   fontSize: 14,
                   fontFamily: 'Fira Sans',
-                  color: '#FFFFFF',
+                  color: theme.text.primary,
                   textAlign: 'left',
                 }}
               >{`${status}`}</Text>

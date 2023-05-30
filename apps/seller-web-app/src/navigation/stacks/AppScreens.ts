@@ -73,6 +73,13 @@ export const screens =
           layout: '/admin',
         },
         {
+          path: 'payments',
+          name: 'Payments',
+          icon: 'clipboard-pencil',
+          component: PaymentsNavigator,
+          layout: '/admin',
+        },
+        {
           path: 'invites',
           name: 'Invites',
           icon: 'pe-7s-upload',

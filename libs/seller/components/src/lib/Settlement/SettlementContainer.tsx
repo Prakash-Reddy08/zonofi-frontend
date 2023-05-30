@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -18,8 +18,11 @@ import {
   useAppSelector,
   useLazyGetPaymentSettlementsQuery,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 const SettlementContainer = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getSettlementListData, response] = useLazyGetPaymentSettlementsQuery();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -128,7 +131,7 @@ const SettlementContainer = () => {
   }, [pagination.pageNo, date, searchText]);
   return (
     <LinearGradient
-      colors={['#21222B', '#000000']}
+      colors={Object.values(theme.linearGradient)}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
       style={{

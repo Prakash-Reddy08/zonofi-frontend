@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -8,13 +8,16 @@ import { isWeb } from '@zonofi/seller-helpers';
 import { CheckBox } from '../../Icons';
 import { CheckBoxGreen } from '../../Icons';
 import { Email } from '../../Icons';
+import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
 
 const isWebPlatform = isWeb();
 const TEXT_INPUT_SIZE = 20;
 
 export default (props) => {
-  const theme = useTheme() as any;
-  const { colors, fonts, fontSize } = theme;
+  const theme2 = useTheme() as any;
+  const { colors, fonts, fontSize } = theme2;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   const {
     isSaveActive,
@@ -32,7 +35,7 @@ export default (props) => {
     : { marginTop: '3%' };
   const renderButton = () => {
     const gradientColor = isSaveActive
-      ? ['#50c9ff', '#007ab2']
+      ? ['#4481B4', '#22415A']
       : ['#999', '#999'];
     const saveViewStyles = isWebPlatform ? styles.saveViewWeb : styles.saveView;
     const gradientStyle = isWebPlatform
@@ -68,7 +71,7 @@ export default (props) => {
   };
   return (
     <>
-      <View style={styles.modalContent}>
+     <LinearGradientCard cardStyle={styles.modalContent}>
         <View style={styles.labelView}>
           <Text style={[fonts.reglar, styles.label]}>
             <Email height="29" width="29" />
@@ -77,14 +80,20 @@ export default (props) => {
             style={[
               fonts.reglar,
               styles.label,
-              { marginLeft: isWeb() ? '0.8%' : '2%' },
+              { marginLeft: isWeb() ? '0.8%' : '2%', color: theme.text.primary },
             ]}
           >
             Communication Preferences
           </Text>
         </View>
         <View style={descriptionViewStyles as any}>
-          <Text style={[styles.description, theme.fonts.condensedRegular]}>
+          <Text
+            style={[
+              styles.description,
+              theme2.fonts.condensedRegular,
+              { color: theme.input.label },
+            ]}
+          >
             Configure communication settings for your firm
           </Text>
         </View>
@@ -99,14 +108,20 @@ export default (props) => {
           >
             {isSandBox ? <CheckBoxGreen /> : <CheckBox />}
           </TouchableOpacity>
-          <Text style={styles.checkBoxText}>
+          <Text
+            style={[
+              styles.checkBoxText,
+              theme2.fonts.condensedRegular,
+              { color: theme.text.primary },
+            ]}
+          >
             Send automatic outward communications like payment links and
             reminders on new invoices
           </Text>
         </View>
 
         {isWebPlatform && <View>{renderButton()}</View>}
-      </View>
+      </LinearGradientCard>
       {!isWebPlatform && renderButton()}
     </>
   );
@@ -117,11 +132,16 @@ const styles = EStyleSheet.create({
     marginTop: 13,
   },
   modalContent: {
-    marginLeft: 24,
+    marginLeft: 10,
     marginRight: 'auto',
+    marginTop: isWebPlatform ? 20 : 30,
+    padding: 20,
+    width: '120%',
+    height: '94%',
     borderRadius: 5,
-    marginTop: isWeb() ? 30 : 10,
-    height: '74%',
+    marginHorizontal: 10,
+    position: 'relative',
+    zIndex: 0,
   },
   inputContainerStyle: {
     borderColor: '#34353e',

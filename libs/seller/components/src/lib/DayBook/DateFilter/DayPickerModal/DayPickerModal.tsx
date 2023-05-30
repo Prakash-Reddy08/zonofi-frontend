@@ -1,5 +1,5 @@
 import moment from 'moment-timezone';
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, Text, TouchableOpacity, Modal, Pressable } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Colors } from '../../colors';
@@ -7,6 +7,7 @@ import { Calendar } from 'react-date-range';
 import { SVGS } from '../../../Assets';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { BlurView } from '../../../BlurView';
+import { ThemeContext } from '@zonofi/shared';
 
 interface DayPickerModalProps {
   getDate: (selectedDate: string) => void;
@@ -19,10 +20,12 @@ const DayPickerModal: React.FC<DayPickerModalProps> = ({
   openDialog,
   closeDialog,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [selectedDate, setSelectedDate] = useState(
     new Date(moment().format('YYYY-MM-DD'))
   );
-
+  console.log('theme', theme, 'theme');
   const convertToDDMMYYYFormat = (date: Date | string) => {
     return moment(date).format('DD/MM/YYYY');
   };
@@ -40,7 +43,7 @@ const DayPickerModal: React.FC<DayPickerModalProps> = ({
       >
         <View
           style={{
-            backgroundColor: Colors.zonoPrimaryDark,
+            backgroundColor: theme.dateRangePicker.background,
             width: '32%',
             height: 515,
             alignItems: 'center',
@@ -63,7 +66,7 @@ const DayPickerModal: React.FC<DayPickerModalProps> = ({
             >
               <Text
                 style={{
-                  color: Colors.zonoWhite,
+                  color: theme.dateRangePicker.heading,
                   fontFamily: 'Fira Sans',
                   fontSize: RFPercentage(1.8),
                   flex: 1,
@@ -84,7 +87,7 @@ const DayPickerModal: React.FC<DayPickerModalProps> = ({
             <Text
               style={{
                 alignSelf: 'center',
-                color: Colors.zonoWhite,
+                color: theme.dateRangePicker.heading,
                 fontFamily: 'Fira Sans',
                 fontSize: RFPercentage(0.9),
                 paddingBottom: 10,
@@ -95,6 +98,11 @@ const DayPickerModal: React.FC<DayPickerModalProps> = ({
 
             <View>
               <Calendar
+                className={
+                  theme.enableEdit
+                    ? 'darkModeCalenderWrapper'
+                    : 'lightModeCalenderWrapper'
+                }
                 onChange={(date) => {
                   setSelectedDate(date);
                 }}
@@ -116,7 +124,7 @@ const DayPickerModal: React.FC<DayPickerModalProps> = ({
               }}
             >
               <LinearGradient
-                colors={['#50c9ff', '#007ab2']}
+                colors={Object.values(theme.gradientFilter)}
                 start={{ y: 0.0, x: 0.0 }}
                 end={{ y: 0.0, x: 1.0 }}
                 style={{

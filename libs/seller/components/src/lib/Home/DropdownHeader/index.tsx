@@ -114,7 +114,9 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
             nestedScrollEnabled={true}
             style={[
               styles.dropDown,
-              { backgroundColor: theme.dropDown.background },
+              {
+                backgroundColor: theme.dropDown.background,
+              },
             ]}
           >
             {linkedWorkSpaces?.map((item, index) => {
@@ -226,7 +228,12 @@ const styles = EStyleSheet.create({
     maxHeight: '200rem',
     position: 'absolute',
     width: '20%',
-    borderRadius: 10,
+    borderBottomLeftRadius: 6,
+    borderBottomRightRadius: 6,
+    shadowColor: '#000000',
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    shadowOffset: { height: 5, width: 5 },
   },
   dropDownListStyle: {
     paddingHorizontal: '15rem',

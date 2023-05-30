@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Colors } from '../colors';
@@ -30,7 +30,7 @@ import useDaybookPage from '../DateFilter/custom-hooks/getDaybookScreen';
 import DateRangePickerModal from '../DateFilter/DateRangePickerModal/DateRangePickerModal';
 import ReactTable from '../../ReactTable';
 import { getMapOfPaymentsModeCode, PaymentModeObj } from '../../Payments';
-import { downloadText } from '@zonofi/shared';
+import { ThemeContext, downloadText } from '@zonofi/shared';
 
 const borderColors = [
   Colors.zonoMellowYellow,
@@ -45,6 +45,8 @@ const borderColors = [
 ];
 
 const CollectionSummary = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const route = useRoute();
   const navigation = useNavigation();
   const selectedDateFilters = useAppSelector(getDateFilters);
@@ -202,6 +204,7 @@ const CollectionSummary = () => {
               marginLeft: 10,
               fontSize: 14,
               fontFamily: 'Fira Sans',
+              color: theme.text.primary,
             }}
           >
             {moment(data.paymentDate).format('Do MMM, YYYY, hh:mm A')}
@@ -239,6 +242,7 @@ const CollectionSummary = () => {
               marginLeft: 10,
               fontSize: 14,
               fontFamily: 'Fira Sans',
+              color: theme.text.primary,
             }}
           >
             <span style={{ borderBottom: '1px solid white' }}>
@@ -284,11 +288,16 @@ const CollectionSummary = () => {
                 fontFamily: 'Fira Sans',
                 fontSize: 14,
                 fontWeight: 500,
-                color: Colors.zonoWhite,
+                color: theme.text.primary,
                 textAlign: 'left',
               }}
             >
-              <span style={{ borderBottom: '1px solid white' }}>
+              <span
+                style={{
+                  borderBottom: '1px solid',
+                  borderColor: theme.text.primary,
+                }}
+              >
                 {_.trim(data?.customerName) ?? '-'}
               </span>
             </div>
@@ -325,6 +334,7 @@ const CollectionSummary = () => {
               marginLeft: '12%',
               fontSize: 14,
               fontFamily: 'Fira Sans',
+              color: theme.text.primary,
             }}
           >
             {PaymentModeObj.find((p) => p.key === data.paymentType)?.value}
@@ -373,8 +383,8 @@ const CollectionSummary = () => {
                 fontFamily: 'Fira Sans',
                 fontSize: 14,
                 fontWeight: 500,
-                color: Colors.zonoWhite,
                 textAlign: 'center',
+                color: theme.text.primary,
               }}
             >
               <sup>₹</sup>
@@ -411,7 +421,7 @@ const CollectionSummary = () => {
 
   return (
     <LinearGradient
-      colors={[Colors.zonoPrimaryDark, Colors.zonoBlack]}
+      colors={Object.values(theme.linearGradient)}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
       style={{

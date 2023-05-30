@@ -1,7 +1,6 @@
 import _ from 'lodash';
-import { getToday } from '../../Events';
 import moment from 'moment';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { Colors } from '../colors';
@@ -14,6 +13,7 @@ import {
   getEvents,
   EntityType,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 export interface TimeLineProps {
   workSpaceId: string;
@@ -26,6 +26,8 @@ export const TimeLine: React.FC<TimeLineProps> = ({
   entityTypes,
   headerText,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [data, setData] = useState([]);
   const [pageNo, setPageNo] = useState(1);
   const [stopFetching, setStopFetching] = useState(false);
@@ -76,8 +78,17 @@ export const TimeLine: React.FC<TimeLineProps> = ({
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.headingText}>{headerText}</Text>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: theme.dropDown.background,
+        },
+      ]}
+    >
+      <Text style={[styles.headingText, { color: theme.text.primary }]}>
+        {headerText}
+      </Text>
       <Divider style={styles.divider} />
       <OnHoverScrollContainer
         className={undefined}

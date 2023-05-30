@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../../../Assets';
 import LinearGradient from 'react-native-linear-gradient';
@@ -33,9 +33,8 @@ import _isUndefined from 'lodash/isUndefined';
 import _ from 'lodash';
 import Card from '../../../DayBook/ViewAll/Card';
 import { SendTemplateModal } from '../../../ZonoMoneyCustomers/Reminders';
-import { downloadText } from '@zonofi/shared';
+import { ThemeContext, downloadText } from '@zonofi/shared';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
-
 
 interface SelectState {
   value: string;
@@ -43,6 +42,8 @@ interface SelectState {
 }
 
 const ViewAllTableData = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [downloadCollection, collectionDownloadResponse] =
     useLazyDownloadTeamMemberCollectionQuery();
   const [downloadOutstanding, outstandingDownloadResponse] =
@@ -88,8 +89,8 @@ const ViewAllTableData = () => {
     route.name === 'collection'
       ? CollectionColumns()
       : route.name === 'due'
-        ? DueColumns(setSort, sortBy)
-        : DepositedColumns();
+      ? DueColumns(setSort, sortBy)
+      : DepositedColumns();
   const [title, setTitle] = useState('');
   const [data, setData] = useState([]);
   const [summary, setSummary] = useState({
@@ -137,8 +138,8 @@ const ViewAllTableData = () => {
     route.name === 'collection'
       ? getPaymentsData()
       : route.name === 'due'
-        ? getInvoicesData()
-        : getChequeDepositedData();
+      ? getInvoicesData()
+      : getChequeDepositedData();
   }, [route, date, pageNo, sortBy]);
 
   const getPaymentsData = async () => {
@@ -373,15 +374,15 @@ const ViewAllTableData = () => {
     SetSelectAllCheckBoxState(
       newTableData.length > 0
         ? newTableData
-          .map((x) => {
-            const filteredValue = selectState.find((y) => y.value === x.id);
-            if (filteredValue && filteredValue.selected) {
-              return true;
-            } else {
-              return false;
-            }
-          })
-          .every((x) => x)
+            .map((x) => {
+              const filteredValue = selectState.find((y) => y.value === x.id);
+              if (filteredValue && filteredValue.selected) {
+                return true;
+              } else {
+                return false;
+              }
+            })
+            .every((x) => x)
         : false
     );
     setData(newTableData);
@@ -401,9 +402,9 @@ const ViewAllTableData = () => {
       )} 00:00:00`,
       customerCode:
         filters?.stringInputItem &&
-          !_.isEmpty(
-            filters?.stringInputItem[StringInputItemOptions.customerCode]
-          )
+        !_.isEmpty(
+          filters?.stringInputItem[StringInputItemOptions.customerCode]
+        )
           ? [filters?.stringInputItem[StringInputItemOptions.customerCode]]
           : [],
       customerIds:
@@ -418,32 +419,32 @@ const ViewAllTableData = () => {
           .map((x) => x.id),
       pendingAmount:
         filters?.arithmeticOperatorInputItem &&
-          filters?.arithmeticOperatorInputItem[
-            ArithmeticOperatorInputOptions.pendingPayment
-          ].value === 0 &&
-          filters?.arithmeticOperatorInputItem[
-            ArithmeticOperatorInputOptions.pendingPayment
-          ].operator === 'lt'
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.pendingPayment
+        ].value === 0 &&
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.pendingPayment
+        ].operator === 'lt'
           ? ''
           : filters?.arithmeticOperatorInputItem
-            ? filters?.arithmeticOperatorInputItem[
+          ? filters?.arithmeticOperatorInputItem[
               ArithmeticOperatorInputOptions.pendingPayment
             ].value.toString()
-            : '',
+          : '',
       pendingAmountOperation:
         filters?.arithmeticOperatorInputItem &&
-          filters?.arithmeticOperatorInputItem[
-            ArithmeticOperatorInputOptions.pendingPayment
-          ].value === 0 &&
-          filters?.arithmeticOperatorInputItem[
-            ArithmeticOperatorInputOptions.pendingPayment
-          ].operator === 'lt'
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.pendingPayment
+        ].value === 0 &&
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.pendingPayment
+        ].operator === 'lt'
           ? ''
           : filters?.arithmeticOperatorInputItem
-            ? filters?.arithmeticOperatorInputItem[
+          ? filters?.arithmeticOperatorInputItem[
               ArithmeticOperatorInputOptions.pendingPayment
             ].operator
-            : '',
+          : '',
     };
     await smartFilter(payload);
   };
@@ -507,20 +508,20 @@ const ViewAllTableData = () => {
     const payloadObj =
       route.name === 'collection'
         ? {
-          sellerWorkspaceId: workspaceId,
-          startDate: fromDate,
-          endDate: toDate,
-          format: type,
-        }
+            sellerWorkspaceId: workspaceId,
+            startDate: fromDate,
+            endDate: toDate,
+            format: type,
+          }
         : {
-          sellerWorkspaceId: workspaceId,
-          startDate: fromDate,
-          endDate: toDate,
-          format: type,
-          paymentMode: 'CHQ',
-          onlyCheques: true,
-          reportType: 'CHEQUE_REPORT',
-        };
+            sellerWorkspaceId: workspaceId,
+            startDate: fromDate,
+            endDate: toDate,
+            format: type,
+            paymentMode: 'CHQ',
+            onlyCheques: true,
+            reportType: 'CHEQUE_REPORT',
+          };
     downloadCollection(payloadObj);
   };
 
@@ -566,7 +567,8 @@ const ViewAllTableData = () => {
     ) {
       downloadText(
         outstandingDownloadResponse?.data,
-        `outstanding_summary.${outstandingDownloadType === 'CSV' ? 'csv' : 'pdf'
+        `outstanding_summary.${
+          outstandingDownloadType === 'CSV' ? 'csv' : 'pdf'
         }`
       );
       setIsDownload(true);
@@ -587,7 +589,7 @@ const ViewAllTableData = () => {
 
   return (
     <LinearGradient
-      colors={[DashboardColors.zonoPrimaryDark, DashboardColors.zonoBlack]}
+      colors={Object.values(theme.linearGradient)}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
       style={{
@@ -635,27 +637,27 @@ const ViewAllTableData = () => {
             <Card
               title={'Customers'}
               amount={summary.customerCount ?? 0}
-              color={DashboardColors.ZonoNeoBlue}
+              color={theme.status.neutral}
             />
             <Card
               title={'Invoices Due'}
               amount={summary.totalInvoices ?? 0}
-              color={DashboardColors.zonoBrightRed}
+              color={theme.status.danger}
             />
             <Card
               title={'Total Amount'}
               amount={summary.totalInvoicesAmount ?? 0}
-              color={DashboardColors.zonoNeonGreen}
+              color={theme.status.success}
             />
             <Card
               title={'Paid'}
               amount={summary.totalPaidInvoiceAmount ?? 0}
-              color={DashboardColors.zonoMellowYellow}
+              color={theme.status.neutral}
             />
             <Card
               title={'Unpaid'}
               amount={summary.totalUnpaidInvoiceAmount ?? 0}
-              color={DashboardColors.zonoBrightRed}
+              color={theme.status.danger}
             />
           </View>
         )}
@@ -669,7 +671,7 @@ const ViewAllTableData = () => {
             style={{
               fontFamily: 'Fira Sans',
               fontSize: 14,
-              color: DashboardColors.zonoWhite,
+              color: theme.text.primary,
               marginRight: 10,
               marginBottom: 2,
             }}

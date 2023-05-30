@@ -938,7 +938,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   return (
     <View
       style={{
-        height: '85vh',
+        height: '82vh',
       }}
     >
       <ReactTable

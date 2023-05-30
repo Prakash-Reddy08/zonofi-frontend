@@ -1,10 +1,11 @@
 import _ from 'lodash';
-import React from 'react';
+import React, { useContext } from 'react';
 import { Text, View, StyleSheet } from 'react-native';
 import { Switch } from 'react-native-paper';
+import { ThemeContext } from '@zonofi/shared';
 
 interface PreferenceSelectionCardProps {
-  iconName: string;
+  icon: JSX.Element;
   paymentType: string;
   isSelected: boolean;
   onChange: (type: string, selected: boolean) => void;
@@ -13,37 +14,47 @@ interface PreferenceSelectionCardProps {
 
 export const PreferenceSelectionCard: React.FC<
   PreferenceSelectionCardProps
-> = ({ iconName, paymentType, isSelected, onChange, text }) => {
+> = ({ icon, paymentType, isSelected, onChange, text }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: theme.enableEdit
+            ? '#21222B'
+            : theme.linearGradient.secondary,
+        },
+      ]}
+    >
       <View style={styles.subContainer}>
-        <img
-          src={iconName}
-          height={20}
-          width={20}
-          style={{ marginRight: 15 }}
-        />
-
-        <Text style={styles.paymentType}>{paymentType}</Text>
+        <View style={{ marginRight: 11 }}>
+         {icon}
+        </View>
+        <Text style={[styles.paymentType, { color: theme.text.primary, width: 'auto' }]}>
+          {paymentType}
+        </Text>
         <Switch
           value={isSelected}
           onValueChange={() => onChange(paymentType, !isSelected)}
           style={styles.switch}
         />
       </View>
-      <Text style={styles.text}>{text}</Text>
+      <Text style={[styles.text, { color:  theme.input.label }]}>{text}</Text>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#21222B',
+    // backgroundColor: '#21222B',
     width: '19%',
     height: '100%',
     borderRadius: 8,
     marginRight: '1%',
     paddingHorizontal: 15,
+    paddingBottom: 10,
   },
   switch: { marginLeft: 15, marginTop: 4 },
   text: {
@@ -59,7 +70,8 @@ const styles = StyleSheet.create({
   },
   subContainer: {
     flexDirection: 'row',
+    alignItems: 'center',
     paddingTop: 20,
-    paddingBottom: 22,
+    paddingBottom: 14,
   },
 });

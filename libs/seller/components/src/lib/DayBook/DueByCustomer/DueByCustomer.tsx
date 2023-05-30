@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { Text, TouchableOpacity, View, ActivityIndicator } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import moment from 'moment';
@@ -15,6 +15,7 @@ import {
   useAppSelector,
   DueTodayByCustomersResponse,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 export interface DueByCustomerProps {
   workspaceID: string;
@@ -22,6 +23,8 @@ export interface DueByCustomerProps {
 export const DueByCustomer: React.FC<DueByCustomerProps> = ({
   workspaceID,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date = selectedDateFilters[SelectedDateFilterType.DAYBOOK];
 
@@ -86,9 +89,25 @@ export const DueByCustomer: React.FC<DueByCustomerProps> = ({
   };
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: theme.feed.background,
+        },
+      ]}
+    >
       <View style={styles.titleContainer}>
-        <Text style={styles.titleText}>Due by customers</Text>
+        <Text
+          style={[
+            styles.titleText,
+            {
+              color: theme.text.primary,
+            },
+          ]}
+        >
+          Due by customers
+        </Text>
         {!_.isEmpty(response?.data) && (
           <TouchableOpacity onPress={() => navigateViewAllCustomer()}>
             <Text style={styles.viewAllText}>View All</Text>
@@ -126,7 +145,6 @@ const styles = EStyleSheet.create({
   container: {
     height: '100%',
     width: '49.5%',
-    backgroundColor: '#21222B',
     borderRadius: 6,
   },
   titleContainer: {
@@ -138,7 +156,6 @@ const styles = EStyleSheet.create({
     padding: 10,
   },
   titleText: {
-    color: '#FFFFFF',
     fontSize: '16rem',
     lineHeight: '21rem',
     fontWeight: 'bold',

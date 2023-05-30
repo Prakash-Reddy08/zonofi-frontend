@@ -247,6 +247,8 @@ const styles = EStyleSheet.create({
     width: '22%',
     height: '100%',
     display: 'flex',
+    padding: 20,
+    paddingRight: 0,
   },
   detailsStyle: {
     width: '78%',

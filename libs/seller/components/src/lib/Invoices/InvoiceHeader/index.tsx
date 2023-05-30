@@ -1,19 +1,19 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import DateRangePicker from '../DateRangePicker';
-import { Colors } from '../colors';
 import DateFilterPickerModal from '../DateFilterPickerModal';
 import Popup from 'reactjs-popup';
 import { InvoicesDateFilterOption } from '../types/enum';
 import UploadProgressBar from '../UploadProgressBar';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { SmartFilter } from '@zonofi/seller-utilities';
-
 import {
   ArithmeticOperatorInputOptions,
   ListInputItemOptions,
   StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
+import { FilterIcon } from '../../Icons';
 
 interface InvoiceHeaderProps {
   getDateSelectedId: (dateSelectedId: string) => void;
@@ -34,12 +34,14 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
   smsState,
   setShowTemplateModal,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <View
       style={{
         flex: 1,
         flexDirection: 'row',
-        backgroundColor: Colors.zonoPrimaryDark,
+        backgroundColor: theme.header.primary,
         justifyContent: 'space-between',
         alignItems: 'center',
         zIndex: -1,
@@ -96,7 +98,12 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
             disabled={smsState.disabled}
             style={
               smsState.disabled
-                ? styles.buttonDisabledStyle
+                ? [
+                    styles.buttonDisabledStyle,
+                    {
+                      backgroundColor: theme.button.primary,
+                    },
+                  ]
                 : styles.buttonStyle
             }
           >
@@ -120,6 +127,7 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
               arithmeticInputItemOptions={[
                 ArithmeticOperatorInputOptions.pendingPayment,
               ]}
+              icon={<FilterIcon />}
             />
           </View>
           <Popup
@@ -255,7 +263,6 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#383941',
     marginRight: '4rem',
   },
 });

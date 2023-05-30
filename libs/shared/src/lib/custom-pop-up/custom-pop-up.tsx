@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import Popup from 'reactjs-popup';
-import React, { useContext } from 'react';
-import { ThemeContext } from '@zonofi/shared';
+import React from 'react';
+
 /* eslint-disable-next-line */
 export interface CustomPopUpProps {
   icon: JSX.Element;
@@ -31,8 +31,6 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
   padding,
   border,
 }) => {
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
   return (
     <View>
       <Popup

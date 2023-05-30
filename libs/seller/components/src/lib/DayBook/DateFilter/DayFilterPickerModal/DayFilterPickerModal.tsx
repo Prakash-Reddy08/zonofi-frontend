@@ -1,7 +1,8 @@
-import React from 'react';
-import { View, Text, ScrollView } from 'react-native';
+import React, { useContext } from 'react';
+import { Text, ScrollView } from 'react-native';
 import { Colors } from '../../colors';
 import DaySelectionOptionGroup from '../DaySelectionOptionGroup/DaySelectionOptionGroup';
+import { ThemeContext } from '@zonofi/shared';
 
 interface DayFilterPickerModalProps {
   getDateSelectedId: (dateSelectedId: string) => void;
@@ -14,13 +15,15 @@ const DayFilterPickerModal: React.FC<DayFilterPickerModalProps> = ({
   selectedId,
   isDateRangeRequired,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <ScrollView
       style={{
         flex: 1,
         flexDirection: 'column',
         width: '11vw',
-        backgroundColor: Colors.zonoMidnightSkyBackground,
+        backgroundColor: theme.datepicker.background,
         padding: 12,
         borderRadius: 10,
       }}
@@ -29,7 +32,7 @@ const DayFilterPickerModal: React.FC<DayFilterPickerModalProps> = ({
         style={{
           fontFamily: 'Fira Sans',
           fontSize: 10,
-          color: Colors.zonoDarkGrey,
+          color: theme.datepicker.text,
         }}
       >
         Filters

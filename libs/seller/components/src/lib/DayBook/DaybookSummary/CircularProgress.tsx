@@ -1,8 +1,9 @@
 // source: https://medium.com/@0saurabhgour/react-native-percentage-based-progress-circle-no-external-library-e25b43e83888
 
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import { Colors } from '../colors';
+import { ThemeContext } from '@zonofi/shared';
 /**
  * Override styles that get passed from props
  **/
@@ -36,15 +37,43 @@ export const CircularProgress = ({ percent }) => {
     firstProgressLayerStyle = propStyle(percent, -135);
   }
 
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   return (
     <View style={styles.container}>
       <View style={[styles.firstProgressLayer, firstProgressLayerStyle]} />
       {renderThirdLayer(percent)}
-      <Text style={styles.display}>
+      <Text
+        style={[
+          styles.display,
+          {
+            color: theme.text.primary,
+          },
+        ]}
+      >
         {percent}
-        <Text style={styles.percent}>%</Text>
+        <Text
+          style={[
+            styles.percent,
+            {
+              color: theme.text.primary,
+            },
+          ]}
+        >
+          %
+        </Text>
       </Text>
-      <Text style={styles.completed}>Completed</Text>
+      <Text
+        style={[
+          styles.completed,
+          {
+            color: theme.text.primary,
+          },
+        ]}
+      >
+        Completed
+      </Text>
     </View>
   );
 };
@@ -99,19 +128,16 @@ const styles = StyleSheet.create({
     fontSize: 43,
     fontFamily: 'Fira Sans',
     fontWeight: '600',
-    color: Colors.zonoWhite,
   },
   percent: {
     fontSize: 28,
     fontFamily: 'Fira Sans',
     fontWeight: '600',
-    color: Colors.zonoWhite,
   },
   completed: {
     fontSize: 17,
     fontFamily: 'Fira Sans',
     fontWeight: '400',
-    color: Colors.zonoWhite,
   },
 });
 

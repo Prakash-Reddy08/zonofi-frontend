@@ -182,7 +182,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             inviteViaEmail({
               inviteId,
               senderWorkspaceId,
-              reInviteType: 'Email',
+              reInviteType: 'EMAIL',
             })
           }
           style={{

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { Text, View, TouchableOpacity, Image } from 'react-native';
 import { useTheme } from 'react-native-paper';
 //todo
@@ -8,19 +8,22 @@ import { isWeb, imageTitle, mediaService } from '@zonofi/seller-helpers';
 import CustomAvatar from '../CustomAvatar';
 import _isEmpty from 'lodash/isEmpty';
 import { ActionSheetForMobile } from '../Chats';
+import { ThemeContext } from '@zonofi/shared';
 // import ImagePicker from 'react-native-image-crop-picker';
 
 export default (props) => {
   const { username, setIsSaveActive, setContentType, userData, throwError } =
     props;
-  const theme = useTheme() as any;
-  const { fonts } = theme;
+  const theme2 = useTheme() as any;
+  const { fonts } = theme2;
   const [images, setImages] = useState([]);
   const [isActionSheet, setIsActionSheet] = useState(false);
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const pickImage = async () => {
     console.log('in pick image', 1);
 
-   // removed seller store
+    // removed seller store
 
     // const media = await mediaService.pickImagesWeb();
     // if (setContentType) {
@@ -39,9 +42,9 @@ export default (props) => {
       localPath: media[0]?.path,
       destination: 'users',
     };
-    const isUploaded = isWeb()
-      // ? await mediaService.uploadMediaWeb(mediaItem)
-      // : await mediaService.uploadMedia(mediaItem);
+    const isUploaded = isWeb();
+    // ? await mediaService.uploadMediaWeb(mediaItem)
+    // : await mediaService.uploadMedia(mediaItem);
 
     console.log('isUploaded', isUploaded);
     if (setIsSaveActive) {
@@ -79,7 +82,14 @@ export default (props) => {
           }}
         >
           <Image
-            style={styles.imageView}
+            style={[
+              styles.imageView,
+              {
+                backgroundColor: theme.enableEdit
+                  ? '#34353e'
+                  : theme.linearGradient.secondary,
+              },
+            ]}
             source={{
               uri: images[0]?.path ?? images[0]?.uri,
             }}
@@ -89,7 +99,10 @@ export default (props) => {
             <Icon
               type="material"
               name="camera-alt"
-              style={styles.editIconStyle}
+              style={[
+                styles.editIconStyle,
+                { color: theme.enableEdit ? '#000' : '#00C17F' },
+              ]}
             />
           </View>
         </TouchableOpacity>
@@ -106,7 +119,16 @@ export default (props) => {
                 }
               }}
             >
-              <View style={styles.imageView}>
+              <View
+                style={[
+                  styles.imageView,
+                  {
+                    backgroundColor: theme.enableEdit
+                      ? '#34353e'
+                      : theme.linearGradient.secondary,
+                  },
+                ]}
+              >
                 <Text
                   style={[fonts.regular, { color: '#1ec17f', fontSize: 51 }]}
                 >
@@ -117,7 +139,10 @@ export default (props) => {
                 <Icon
                   type="material"
                   name="camera-alt"
-                  style={styles.editIconStyle}
+                  style={[
+                    styles.editIconStyle,
+                    { color: theme.enableEdit ? '#000' : '#00C17F' },
+                  ]}
                 />
               </View>
             </TouchableOpacity>
@@ -133,7 +158,14 @@ export default (props) => {
               }}
             >
               <CustomAvatar
-                style={styles.imageView}
+                style={[
+                  styles.imageView,
+                  {
+                    backgroundColor: theme.enableEdit
+                      ? '#34353e'
+                      : theme.linearGradient.secondary,
+                  },
+                ]}
                 userName={username}
                 source={userData?.avatar}
                 title={imageTitle(username)}
@@ -142,7 +174,10 @@ export default (props) => {
                 <Icon
                   type="material"
                   name="camera-alt"
-                  style={styles.editIconStyle}
+                  style={[
+                    styles.editIconStyle,
+                    { color: theme.enableEdit ? '#000' : '#00C17F' },
+                  ]}
                 />
               </View>
             </TouchableOpacity>
@@ -189,8 +224,6 @@ const styles = EStyleSheet.create({
     width: '102rem',
     height: '102rem',
     borderRadius: '51rem',
-    borderColor: '#21222b',
-    borderWidth: '4rem',
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
@@ -221,7 +254,7 @@ const styles = EStyleSheet.create({
     justifyContent: 'center',
   },
   editIconStyle: {
-    color: '#34353e',
+    // color: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
     fontSize: '16rem',
