@@ -80,7 +80,6 @@ export const ChannelsScreen = () => {
   };
 
   const renderToggleHeader = () => {
-    console.log(theme, 'whats the theme 456');
     return (
       <View
         style={[
@@ -274,8 +273,8 @@ const styles = StyleSheet.create({
   },
   mainContainerView: {
     height: '100vh',
-    marginHorizontal: 10,
-    marginTop: 10,
+    // marginHorizontal: 10,
+    // marginTop: 10,
   },
   subMainContainer: {
     height: '100%',

@@ -21,9 +21,9 @@ export const LoadEarlier: React.FC<LoadEarlierProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const theme1 = useTheme();
+  const themeOld = useTheme();
   //@ts-ignore
-  const { colors, fonts, fontSize } = theme1;
+  const { colors, fonts, fontSize } = themeOld;
 
   let title = channel?.channelName ?? 'Unknown';
   return (
@@ -43,7 +43,7 @@ export const LoadEarlier: React.FC<LoadEarlierProps> = ({
             //@ts-ignore
             {
               
-              color: 'white', paddingTop: 10, paddingBottom: 5 },
+              color: theme.text.primary, paddingTop: 10, paddingBottom: 5 },
           ]}
         >
           {title}
@@ -52,7 +52,7 @@ export const LoadEarlier: React.FC<LoadEarlierProps> = ({
           style={[
             fonts.regular,
             fontSize.p1,
-            { color: '#9295a5', lineHeight: 17 },
+            { color: theme.text.primary, lineHeight: 17 },
           ]}
         >
           {channel?.description}

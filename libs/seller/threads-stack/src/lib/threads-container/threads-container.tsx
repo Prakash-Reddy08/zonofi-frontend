@@ -244,7 +244,6 @@ const styles = StyleSheet.create({
     marginTop: 7,
   },
   threadHeaderWeb: {
-    color: 'red',
     fontWeight: 400,
     position: 'relative',
     height: 24,

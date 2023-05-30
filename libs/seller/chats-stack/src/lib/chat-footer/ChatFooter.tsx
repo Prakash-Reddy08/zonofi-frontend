@@ -148,7 +148,7 @@ export const ChatFooter: React.FC<ChatFooterProps> = ({
 
 const styles = StyleSheet.create({
   footerContainer: {
-    backgroundColor: 'red',
+    // backgroundColor: 'red',
     borderTopLeftRadius: 25,
     borderTopRightRadius: 25,
     padding: 5,

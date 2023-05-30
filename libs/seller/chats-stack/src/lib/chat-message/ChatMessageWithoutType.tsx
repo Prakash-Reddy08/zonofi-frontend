@@ -35,9 +35,9 @@ export const ChatMessage = (props) => {
     selectedMsgId,
     renderReply,
   } = props;
-  const theme1 = useTheme();
+  const themeOld = useTheme();
   //@ts-ignore
-  const { colors, fonts, fontSize } = theme1;
+  const { colors, fonts, fontSize } = themeOld;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
