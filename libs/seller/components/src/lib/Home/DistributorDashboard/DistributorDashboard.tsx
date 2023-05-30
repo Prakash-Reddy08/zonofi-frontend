@@ -108,6 +108,7 @@ const DistributorDashboard = ({}) => {
               backgroundColor: theme.dropDown.background,
               borderBottomLeftRadius: 8,
               borderBottomRightRadius: 8,
+              alignItems: 'center',
             },
             styles.StepIndicatorView,
           ]}
@@ -115,9 +116,8 @@ const DistributorDashboard = ({}) => {
           <StepIndicatorComponent />
           <img
             src={PNGS.SearchDirectory}
-            height={120}
-            width={120}
-            style={{ paddingRight: '12vw', paddingTop: '4vh' }}
+            height={200}
+            style={{ marginRight: 100 }}
           />
         </View>
       </View>
@@ -127,7 +127,6 @@ const DistributorDashboard = ({}) => {
           {
             backgroundColor: theme.dropDown.background,
             borderRadius: 8,
-            marginTop: -5,
             paddingTop: 0,
           },
         ]}
@@ -153,10 +152,21 @@ const DistributorDashboard = ({}) => {
               return (
                 <TouchableOpacity onPress={() => onPress(item.item)}>
                   <View style={{ alignItems: 'center' }}>
-                    <img
-                      src={item.item.imageName}
-                      style={{ height: 30, width: 30 }}
-                    />
+                    <View
+                      style={{
+                        height: 50,
+                        width: 50,
+                        borderRadius: 25,
+                        backgroundColor: '#4481B426',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <img
+                        src={item.item.imageName}
+                        style={{ height: 30, width: 30 }}
+                      />
+                    </View>
                     <Text
                       style={{
                         fontSize: 14,
@@ -192,10 +202,9 @@ const styles = StyleSheet.create({
   },
   header: {
     display: 'flex',
-    marginTop: '20px',
     paddingTop: '15px',
     // marginBottom: '0.25vh',
-    paddingBottom: '15px',
+    paddingBottom: '5px',
     paddingHorizontal: '10px',
   },
   textView: {
@@ -222,7 +231,8 @@ const styles = StyleSheet.create({
     width: '100%',
     display: 'flex',
     flexDirection: 'row',
-    paddingHorizontal: '1vw',
+    paddingHorizontal: 10,
+    paddingBottom: 10,
   },
   PlaceOrderText: { fontSize: 12, paddingLeft: '10px', paddingTop: '10px' },
   placeOrderHeader: {
