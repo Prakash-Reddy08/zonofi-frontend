@@ -75,10 +75,7 @@ export const CfaDetails: React.FC<CfaDetailsProps> = ({
     },
   ];
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={{ height: '80vh' }}
-    >
+    <ScrollView style={styles.container}>
       {data.map((item) => (
         <ProductDetailsSection
           heading={item.heading}
@@ -92,7 +89,8 @@ export const CfaDetails: React.FC<CfaDetailsProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginHorizontal: 25,
+    paddingHorizontal: 20,
+    height: '80vh',
   },
   margin: { marginVertical: 25 },
   row: {

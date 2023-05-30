@@ -1,21 +1,11 @@
 import {
   LinearGradientCard,
   LoadingSpinner,
-  Pagination,
   ThemeContext,
 } from '@zonofi/shared';
 import React, { useState, useEffect, useContext } from 'react';
 import _ from 'lodash';
-import // CfaList,
-  // CfaDetailsDrawer,
-  // UpdateProps,
-  '@zonofi/commerce-sales-settings-stack';
-import {
-  CustomHeader,
-  EmptyView,
-  FloatingNav,
-  SVGS,
-} from '@zonofi/commerce-design-system';
+import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
   getAppliedFilters,
@@ -29,10 +19,6 @@ import {
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
 import { View } from 'react-native';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
 import LinearGradient from 'react-native-linear-gradient';
 import { CfaDetailsDrawer, CfaList } from '@zonofi/commerce-masters-stack';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
@@ -49,13 +35,12 @@ export const CfaScreen: React.FC = () => {
   const pagination = useAppSelector(getPaginationKey);
   const [pageDetails, setPageSize] = useState(pagination);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filtersApplied,setFiltersApplied] = useState(false)
+  const [filtersApplied, setFiltersApplied] = useState(false);
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
-    // setPageNo(1);
   };
 
   const [sortDirection, setSortDirection] = useState('ASC');
@@ -63,7 +48,6 @@ export const CfaScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  console.log(appliedFilters, 'appliedFilters');
   const getData = (filter?: { isActive?: boolean; stateId: any }) => {
     fetch({
       workspaceId: workspaceId,
@@ -78,13 +62,12 @@ export const CfaScreen: React.FC = () => {
     const selectedFilters =
       appliedFilters?.listInputItem &&
       Object.entries(appliedFilters?.listInputItem);
-      setFiltersApplied(Object.keys(appliedFilters)?.length > 0)
+    setFiltersApplied(Object.keys(appliedFilters)?.length > 0);
     if (selectedFilters) {
       let temp: any[] = [];
       let selectedStatus: any;
       let selectedStates: any;
       let filterResult: any;
-      console.log(selectedFilters, 'selectedFilters');
       const findStatus = selectedFilters.find((x) => x[0] === 'CFA_Status');
       const findState = selectedFilters.find((x) => x[0] === 'States');
       selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
@@ -153,34 +136,9 @@ export const CfaScreen: React.FC = () => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{ flex: 1, marginTop: 20 }}
     >
-
-      {/* <View style={{ zIndex: 99999, marginTop: hp(1) }}>
-        <CustomHeader
-          heading={'CFA'}
-          includeFilter={response?.data?.totalRecords > 0}
-          includePagination={response?.data?.totalRecords > 0}
-          includeSearch={response?.data?.totalRecords > 0}
-          startRecord={response.data?.startRecord ?? 0}
-          endRecord={response?.data?.endRecord ?? 0}
-          totalRecords={response?.data?.totalRecords ?? 0}
-          setPageNo={setPageNo}
-          pageNo={pageNo}
-          lastPage={Math.ceil(response?.data?.totalRecords / pageDetails)}
-          listInputItemOptions={[
-            ListInputItemOptions.cfaStatus,
-            ListInputItemOptions.states,
-          ]}
-          onSelect={onSelectPage}
-          data={SearchResponse?.data?.cfas}
-          searchText={searchTerm}
-          setSearchText={setSearchTerm}
-          onOpenDrawer={onOpenDrawer}
-        />
-      </View> */}
       <LinearGradientCard
         cardStyle={{
           flex: 1,
-          // justifyContent: 'space-between',
           width: '99%',
           height: '97%',
           borderRadius: 10,
@@ -217,21 +175,6 @@ export const CfaScreen: React.FC = () => {
             pageDetails={pageDetails}
           />
         </View>
-        {/* <View style={{ alignItems: 'flex-end' }}>
-          <Pagination
-            startRecord={response.data?.startRecord}
-            endRecord={response.data?.endRecord}
-            totalRecords={response.data?.totalRecords}
-            pageNo={pageNo}
-            lastPage={Math.ceil(response.data?.totalRecords / pageSize)}
-          />
-        </View> */}
-        {/* <CfaList onOpenDrawer={onOpenDrawer} data={data} /> */}
-        {/* <FloatingNav
-          onPress={() => {
-            onOpenDrawer({id: '', cfaCode: ''});
-          }}
-        /> */}
         <AppliedSmartFilterView />
         {response?.isLoading ? (
           <View style={{ height: '100vh' }}>
@@ -241,8 +184,6 @@ export const CfaScreen: React.FC = () => {
                 borderColor: theme.table.highlight,
                 backgroundColor: theme.table.highlight,
                 marginHorizontal: 10,
-                // marginLeft: 10,
-                // marginRight: 10,
               }}
             ></View>
             <LoadingSpinner size={'large'} />
@@ -268,12 +209,6 @@ export const CfaScreen: React.FC = () => {
           </View>
         )}
       </LinearGradientCard>
-      {/* <CfaDetailsDrawer
-        open={open}
-        cfaCode={cfaCode}
-        onClose={onCloseDrawer}
-        locationId={selectedId}
-      /> */}
       <CfaDetailsDrawer
         open={open}
         cfaCode={cfaCode}

@@ -1,8 +1,7 @@
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { Cfa, CustomerData } from '@zonofi/seller-rtk-store';
+import { Cfa } from '@zonofi/seller-rtk-store';
 import {
   colors,
-  fontConfig,
   LoadingSpinner,
   ReactTable,
   ThemeContext,
@@ -69,7 +68,6 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
           style={{
             fontSize: 14,
             color: colors.manatee.color,
-            // ...fontConfig.default.regular,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
           }}
         >
@@ -163,59 +161,58 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
         <>
           {/* {!_.isEmpty(cfaDetails) ? (
             <> */}
-              <View
-                style={{
-                  width: wp(33),
-                  borderWidth: 1,
-                  height: 35,
-                  borderColor: '#5281B080',
-                  flexDirection: 'row',
-                  borderRadius: 6,
-                  // paddingVertical: 8,
-                  paddingHorizontal: 10,
-                  marginVertical: 14,
-                  // justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}
-              >
-                <Icon
-                  type={'feather'}
-                  name={'search'}
-                  size={20}
-                  style={{ marginRight: 10 }}
-                  color={colors.gray.primary}
-                />
-                <TextInput
-                  style={{ width: '90%' }}
-                  theme={{
-                    colors: {
-                      primary: colors.transparent.color,
-                      text: theme.text.primary,
-                      accent: colors.transparent.color,
-                      background: colors.transparent.color,
-                    },
-                    fonts: {
-                      regular: {
-                        fontFamily: theme.fontConfig.semiBold.fontFamily,
-                      },
-                    },
-                  }}
-                  underlineColor={colors.transparent.color}
-                  value={value}
-                  onChangeText={(txt) => {
-                    setValue(txt);
-                  }}
-                />
-              </View>
-              <ReactTable
-                columns={columns}
-                data={cfaDetails ?? []}
-                isCustomer={false}
-                // rowBorder={false}
-                navigation={() => {}}
-                padding={6}
-              />
-            {/* </>
+          <View
+            style={{
+              width: wp(33),
+              borderWidth: 1,
+              height: 35,
+              borderColor: '#5281B080',
+              flexDirection: 'row',
+              borderRadius: 6,
+              paddingHorizontal: 10,
+              marginVertical: 14,
+              alignItems: 'center',
+            }}
+          >
+            <Icon
+              type={'feather'}
+              name={'search'}
+              size={20}
+              style={{ marginRight: 10 }}
+              color={colors.gray.primary}
+            />
+            <TextInput
+              style={{ width: '90%' }}
+              theme={{
+                colors: {
+                  primary: colors.transparent.color,
+                  text: theme.text.primary,
+                  accent: colors.transparent.color,
+                  background: colors.transparent.color,
+                  placeholder: '#1D1D2240',
+                },
+                fonts: {
+                  regular: {
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  },
+                },
+              }}
+              underlineColor={colors.transparent.color}
+              value={value}
+              onChangeText={(txt) => {
+                setValue(txt);
+              }}
+              placeholder={'Search by CFA name or Id'}
+            />
+          </View>
+          <ReactTable
+            columns={columns}
+            data={cfaDetails ?? []}
+            isCustomer={false}
+            navigation={() => {}}
+            padding={6}
+          />
+          {/* </>
           ) : (
             <View
               style={{
