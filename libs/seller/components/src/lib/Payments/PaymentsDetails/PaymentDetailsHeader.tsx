@@ -87,7 +87,7 @@ const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
             paddingTop: 10,
             paddingBottom: 10,
             paddingRight: 1,
-            backgroundColor: hovered && '#2D2F39',
+            backgroundColor: hovered && theme.button.primary,
           }}
         >
           <Pressable
@@ -97,7 +97,7 @@ const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
             }}
           >
             <img
-              src={SVGS.BackArrow}
+              src={theme.enableEdit ? SVGS.BackArrowDT : SVGS.BackArrowLT}
               onMouseEnter={() => {
                 setHovered(true);
               }}

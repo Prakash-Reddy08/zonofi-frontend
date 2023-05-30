@@ -73,12 +73,12 @@ const PaymentRecordsHeader: React.FC<PaymentRecordsHeaderProps> = ({
             alignItems: 'center',
             borderRadius: 47,
             padding: 10,
-            backgroundColor: hovered && '#2D2F39',
+            backgroundColor: hovered && theme.button.primary,
           }}
         >
           <Pressable onPress={goBack}>
             <img
-              src={SVGS.BackArrow}
+              src={theme.enableEdit ? SVGS.BackArrowDT : SVGS.BackArrowLT}
               style={{
                 width: 10,
               }}

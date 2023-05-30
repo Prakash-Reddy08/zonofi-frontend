@@ -17,7 +17,14 @@ const ReceivingPaymentsSummary: React.FC<ReceivingPaymentsSummaryProps> = ({
 
   const SummaryCard = (label, value, isAmount = true) => {
     return (
-      <View style={styles.summaryCardView}>
+      <View
+        style={[
+          styles.summaryCardView,
+          {
+            backgroundColor: theme.table.linearGradient.primary,
+          },
+        ]}
+      >
         <Text style={styles.labelStyles}>{label}</Text>
         <Text
           style={[
@@ -33,35 +40,28 @@ const ReceivingPaymentsSummary: React.FC<ReceivingPaymentsSummaryProps> = ({
     );
   };
   return (
-    <View
-      style={[
-        styles.summarView,
-        {
-          backgroundColor: theme.linearGradient.primary,
-        },
-      ]}
-    >
+    <View style={styles.summarView}>
       {SummaryCard(
         'Total Amount Received',
         summaryData?.totalAmountReceived ?? 0
       )}
-      <View style={styles.summaryCardLine} />
+      {/* <View style={styles.summaryCardLine} /> */}
       {SummaryCard(
         'Total No Of Payments',
         summaryData?.totalNoOfPayments ?? 0,
         false
       )}
-      <View style={styles.summaryCardLine} />
+      {/* <View style={styles.summaryCardLine} /> */}
       {SummaryCard(
         'Amount Received By Cash',
         summaryData?.totalAmountByCash ?? 0
       )}
-      <View style={styles.summaryCardLine} />
+      {/* <View style={styles.summaryCardLine} /> */}
       {SummaryCard(
         'Amount Received By Cheque',
         summaryData?.totalAmountByCheque ?? 0
       )}
-      <View style={styles.summaryCardLine} />
+      {/* <View style={styles.summaryCardLine} /> */}
       {SummaryCard(
         'Amount Received By Others',
         summaryData?.totalAmountByOthers ?? 0
@@ -84,8 +84,18 @@ const styles = EStyleSheet.create({
     backgroundColor: Colors.zonoDarkGrey,
   },
   summaryCardView: {
+    flex: 1,
+    display: 'flex',
     flexDirection: 'column',
-    alignItems: 'center',
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+    width: '10vw',
+    // height: '5rem',
+    // minHeight: '3.5rem',
+    borderRadius: 6,
+    paddingLeft: 15,
+    paddingVertical: 15,
+    marginRight: 20,
   },
   labelStyles: {
     color: Colors.zonoDarkGrey,
@@ -95,6 +105,7 @@ const styles = EStyleSheet.create({
   amountStyles: {
     fontFamily: 'Fira Sans',
     fontSize: 20,
+    fontWeight: 'bold',
   },
 });
 export default ReceivingPaymentsSummary;

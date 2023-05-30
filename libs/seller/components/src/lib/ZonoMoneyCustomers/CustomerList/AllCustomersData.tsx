@@ -136,7 +136,10 @@ const AllCustomersList = (props: any) => {
                     marginTop: 4,
                   }}
                 >
-                  <img src={SVGS.UserAddIcon} alt="" />
+                  <img
+                    src={theme.enableEdit ? SVGS.UserAddIcon : SVGS.UserAdd}
+                    alt=""
+                  />
                   <span
                     style={{
                       fontSize: 12,
@@ -380,7 +383,7 @@ const AllCustomersList = (props: any) => {
               onClick={(event) => viewProfile(event, id)}
               style={{ marginRight: '15%' }}
             >
-              <img src={SVGS.User} alt="" />
+              <img src={theme.enableEdit ? SVGS.User : SVGS.UserDark} alt="" />
             </a>
             {renderPopOver(data)}
           </div>

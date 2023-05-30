@@ -68,7 +68,7 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
             paddingTop: 10,
             paddingBottom: 10,
             paddingRight: 1,
-            backgroundColor: hovered && theme.header.primary,
+            backgroundColor: hovered && theme.button.primary,
           }}
         >
           <Pressable
@@ -78,7 +78,7 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
             }}
           >
             <img
-              src={SVGS.BackArrow}
+              src={theme.enableEdit ? SVGS.BackArrowDT : SVGS.BackArrowLT}
               onMouseEnter={() => {
                 setHovered(true);
               }}

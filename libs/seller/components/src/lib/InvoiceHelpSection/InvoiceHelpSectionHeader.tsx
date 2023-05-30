@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Pressable, View } from 'react-native';
 import { SVGS } from '../Assets';
 import { STRINGS } from './strings';
@@ -7,8 +7,11 @@ import { Text } from 'react-native-paper';
 import { Colors } from './colors';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { useNavigation } from '@react-navigation/native';
+import { ThemeContext } from '@zonofi/shared';
 
 const InvoiceHelpSectionHeader: React.FC<{}> = ({}) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const navigation = useNavigation();
 
   const goBack = () => {
@@ -23,7 +26,7 @@ const InvoiceHelpSectionHeader: React.FC<{}> = ({}) => {
     <View style={styles.mainView}>
       <View style={styles.leftView}>
         <Pressable onPress={goBack} style={{ marginRight: '2%' }}>
-          <img src={SVGS.BackArrow} />
+          <img src={theme.enableEdit ? SVGS.BackArrowDT : SVGS.BackArrowLT} />
         </Pressable>
         <Text style={styles.headerLeftText}>{STRINGS.HELP_INFORMATION}</Text>
         <img src={SVGS.HelpInformation} />

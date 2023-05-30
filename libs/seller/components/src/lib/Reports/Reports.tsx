@@ -1,27 +1,38 @@
 import { useLinkTo } from '@react-navigation/native';
 import moment from 'moment';
-import React from 'react';
+import React, { useContext } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Header } from './Header';
 import Icon from 'react-native-easy-icon';
+import { ThemeContext } from '@zonofi/shared';
 
 const Reports = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const linkTo = useLinkTo();
   const renderButton = (text: string, onPress: () => void, posMid = false) => {
     return (
       <TouchableOpacity
-        style={[styles.button, posMid && { marginHorizontal: '2%' }]}
+        style={[
+          styles.button,
+          posMid && { marginHorizontal: '2%' },
+          {
+            backgroundColor: theme.secondary,
+          },
+        ]}
         onPress={onPress}
       >
-        <Text style={styles.buttonText}>{text}</Text>
+        <Text style={[styles.buttonText, { color: theme.text.primary }]}>
+          {text}
+        </Text>
         <Icon name="chevron-right" type={'entypo'} color="#9395A4" size={20} />
       </TouchableOpacity>
     );
   };
   return (
     <LinearGradient
-      colors={['#21222B', '#000000']}
+      colors={Object.values(theme.linearGradient)}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
       style={styles.gradientContainer}
@@ -31,7 +42,16 @@ const Reports = () => {
       </View>
       <View style={styles.container}>
         <View style={styles.section}>
-          <Text style={styles.heading}>Collection Reports</Text>
+          <Text
+            style={[
+              styles.heading,
+              {
+                color: theme.text.primary,
+              },
+            ]}
+          >
+            Collection Reports
+          </Text>
           <View style={styles.buttonContainer}>
             {renderButton('Collection by team members', () => {
               linkTo('/admin/payments/daybook/teamCollection?isDaybook=false');
@@ -58,7 +78,16 @@ const Reports = () => {
           </View>
         </View>
         <View style={styles.section}>
-          <Text style={styles.heading}>Outstanding Reports</Text>
+          <Text
+            style={[
+              styles.heading,
+              {
+                color: theme.text.primary,
+              },
+            ]}
+          >
+            Outstanding Reports
+          </Text>
           <View style={styles.buttonContainer}>
             {renderButton('Due by routes', () =>
               linkTo('/admin/payments/daybook/dueByRoute?isDaybook=false')
@@ -124,7 +153,6 @@ const styles = StyleSheet.create({
   },
   button: {
     width: '32%',
-    backgroundColor: '#21222B',
     borderRadius: 6,
     justifyContent: 'space-between',
     alignItems: 'center',
