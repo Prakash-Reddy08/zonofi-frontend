@@ -50,13 +50,13 @@ export const screens =
           component: HomeLayout,
           layout: '/admin',
         },
-        {
-          path: 'communication',
-          name: 'Communication',
-          icon: 'pe-7s-upload',
-          component: CommunicationWebAppScreen,
-          layout: '/admin',
-        },
+        // {
+        //   path: 'communication',
+        //   name: 'Communication',
+        //   icon: 'pe-7s-upload',
+        //   component: CommunicationWebAppScreen,
+        //   layout: '/admin',
+        // },
         {
           path: 'principal',
           name: 'Principal',
