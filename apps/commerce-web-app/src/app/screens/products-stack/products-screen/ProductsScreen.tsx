@@ -144,7 +144,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       let selectedStatus: any;
       let selectedCollections: any;
       const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
-      const findStatus = selectedFilters.find((x) => x[0] === 'Active Status');
+      const findStatus = selectedFilters.find((x) => x[0] === 'Active_Status');
       const findCollections = selectedFilters.find((x) => x[0] === 'Category');
       selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
       selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
@@ -153,7 +153,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         : [];
 
       selectedFilters
-        .filter((x) => x[0] !== 'Divisions' && 'Active Status' && 'Category')
+        .filter((x) => x[0] !== 'Divisions' && 'Active_Status' && 'Category')
         ?.map((x) => (temp = [...temp, ...x[1]]));
       const tempArr = temp?.map((x) => {
         if (x?.selected) {
