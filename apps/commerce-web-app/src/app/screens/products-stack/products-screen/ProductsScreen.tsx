@@ -99,11 +99,15 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           pageSize: pageDetails,
         },
         body: {
+          // searchKey: searchKey,
           includeFacets: true,
           includeDivisions: true,
+          // includeCFAs: true,
+          // includeCollections: true,
           skuCode: skuCode,
           sortDirection: sortDirection,
           sortBy: sortBy,
+          // statusFilter: status,
           ...filter,
         },
       })
@@ -115,11 +119,15 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           customerWorksapceId: selectedPrincipal?.customerId,
         },
         body: {
+          // searchKey: searchKey,
           includeFacets: true,
           includeDivisions: true,
+          // includeCFAs: true,
+          // includeCollections: true,
           skuCode: skuCode,
           sortDirection: sortDirection,
           sortBy: sortBy,
+          // statusFilter: status,
           ...filter,
         },
       });
