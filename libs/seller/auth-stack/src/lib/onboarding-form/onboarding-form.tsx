@@ -102,23 +102,35 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
           </View>
           <View style={styles.rowCenter}>
             <Text style={styles.regular14}>
-              {Strings.WELCOME_MESSAGE.slice(
+              {Strings.WELCOME_MESSAGE_1.slice(
                 0,
-                Strings.WELCOME_MESSAGE.indexOf('X')
+                Strings.WELCOME_MESSAGE_1.indexOf('X')
               )}
             </Text>
             <Text style={styles.bold14}>{Strings.PHARMCONNECT}</Text>
             <Text style={styles.regular14}>
-              {Strings.WELCOME_MESSAGE.slice(
-                Strings.WELCOME_MESSAGE.indexOf('X') + 1
+              {Strings.WELCOME_MESSAGE_1.slice(
+                Strings.WELCOME_MESSAGE_1.indexOf('X') + 1
               )}
             </Text>
           </View>
+          <Text style={styles.regular14}>{Strings.WELCOME_MESSAGE_2}</Text>
         </View>
         <View style={styles.center}>
-          <Text style={styles.bold14Gray}>
-            {isMobile ? Strings.MOBILE_NUMBER : Strings.EMAIL}
-          </Text>
+          <View style={styles.rowCenter}>
+            <Text style={styles.regular14Gray}>
+              {Strings.REGISTRATION_MESSAGE.slice(
+                0,
+                Strings.REGISTRATION_MESSAGE.indexOf('X')
+              )}
+            </Text>
+            <Text style={styles.bold14}>{inviteData?.seller.shortName}</Text>
+            <Text style={styles.regular14Gray}>
+              {`${Strings.REGISTRATION_MESSAGE.slice(
+                Strings.REGISTRATION_MESSAGE.indexOf('X') + 1
+              )}${isMobile ? 'mobile no.' : 'email id.'}`}
+            </Text>
+          </View>
           <Text style={styles.regular24}>
             {isMobile
               ? `${Strings.MOBILE_PREFIX} ${mobileNumber.slice(
@@ -228,10 +240,10 @@ const styles = StyleSheet.create({
     ...fontConfig.default.segoeBold,
     color: colors.eerieBlack.teritiary,
   },
-  bold14Gray: {
+  regular14Gray: {
     fontSize: 14,
     lineHeight: 20,
-    ...fontConfig.default.segoeBold,
+    ...fontConfig.default.segoeRegular,
     color: colors.gray.primary,
   },
   regular24: {

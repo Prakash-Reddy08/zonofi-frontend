@@ -137,9 +137,7 @@ export const SchemesScreen: React.FC = () => {
       let selectedStatus: string[] = [];
       let schemeType = '';
       const findDiv = selectedFilters.find((x) => x[0] === 'divisions');
-      const findSchemeStatus = selectedFilters.find(
-        (x) => x[0] === 'Scheme Status'
-      );
+      const findSchemeStatus = selectedFilters.find((x) => x[0] === 'Status ');
 
       const findSchemeType = selectedFilters.find(
         (x) => x[0] === 'Scheme Type'

@@ -77,7 +77,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   const [customersList] = useLazyFilterCustomerListQuery();
   const [divisionsList] = useLazyFilterDivisionListQuery();
   const [hierarchyRoutesList] = useLazyFilterHierarchyListQuery();
-  const [productsList] = useLazyFilterProductsListQuery();
+  const [productsList, productListResponse] = useLazyFilterProductsListQuery();
   const [teamMemberList] = useLazyFilterTeamMembersListQuery();
   const [statesList] = useLazyFilterAllStatesQuery();
   const [collectionList] = useLazyFilterCollectionListQuery();
@@ -86,6 +86,34 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   const [requiredKeys, setRequiredKeys] = useState<string[]>([]);
   const [listKey, setListKey] = useState(1);
   const optionOnlyKeyList = ['Scheme Status', 'Scheme Type'];
+  // console.log('Composition', productListResponse);
+  // const getPrdocutFacetData = () => {
+  //   selectedPrincipal &&
+  //     (salesPage
+  //       ? productsList({
+  //           sellerWorkspaceId: selectedPrincipal?.sellerId,
+  //         })
+  //       : productsList({
+  //           sellerWorkspaceId: selectedPrincipal?.sellerId,
+  //           customerWorksapceId: selectedPrincipal?.customerId,
+  //         }));
+  //   const facets = productListResponse?.data?.facets;
+  //   if (!_.isEmpty(facets)) {
+  //     dispatch(
+  //       addListInputItems({
+  //         key: ListInputItemOptions.composition,
+  //         inputItems:
+  //           facets?.map((facet) => {
+  //             return {
+  //               id: facet.id,
+  //               value: facet.facetCode,
+  //               selected: false,
+  //             };
+  //           }) ?? [],
+  //       })
+  //     );
+  //   }
+  // };
 
   useEffect(() => {
     setRequiredKeys([
@@ -509,10 +537,6 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   };
 
   const ref = useRef() as any;
-
-  useEffect(() => {
-    console.log(accordionList(), 'accordionList');
-  });
 
   return (
     <Popup

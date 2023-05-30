@@ -200,13 +200,15 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     const sortByList = ['Min Qty', 'Discount', 'Free Qty', 'PTS'];
     const selectAll = headerText === 'Scheme Code';
     const numberList = ['PTS', 'Free Qty', 'Min Qty', 'Discount'];
-    let justifyContent = numberList.includes(headerText) ? 'flex-end' : 'flex-start';
+    let justifyContent = numberList.includes(headerText)
+      ? 'flex-end'
+      : 'flex-start';
     return (
       <div
         style={{
           display: 'flex',
           flexDirection: 'row',
-          justifyContent:justifyContent,
+          justifyContent: justifyContent,
           width: renderWidth(),
           paddingLeft: paddingLeft,
           marginLeft: marginLeft(),
@@ -644,7 +646,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       );
 
   return (
-    <View style={{ flex: 1, maxHeight: '85vh' }}>
+    <View style={{ flex: 1, height: '85vh' }}>
       <ReactTable
         columns={requiredColumns}
         data={schemes?.filter((x) => x?.promotionType !== null) ?? []}

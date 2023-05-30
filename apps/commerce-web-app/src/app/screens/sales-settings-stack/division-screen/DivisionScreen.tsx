@@ -97,7 +97,9 @@ export const DivisionScreen: React.FC = () => {
         ?.map((x) => (temp = [...temp, ...x[1]]));
 
       filterResult = {
-        stateId: selectedStates.filter((x) => x.selected).map((x) => x.id),
+        stateId: selectedStates
+          .filter((x) => x.selected)
+          .map((x) => x.id ?? ['']),
       };
       getData(filterResult);
     } else {
