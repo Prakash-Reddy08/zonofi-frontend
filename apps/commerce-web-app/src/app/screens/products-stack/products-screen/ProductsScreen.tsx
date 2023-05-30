@@ -99,15 +99,11 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           pageSize: pageDetails,
         },
         body: {
-          // searchKey: searchKey,
           includeFacets: true,
           includeDivisions: true,
-          // includeCFAs: true,
-          // includeCollections: true,
           skuCode: skuCode,
           sortDirection: sortDirection,
           sortBy: sortBy,
-          // statusFilter: status,
           ...filter,
         },
       })
@@ -119,15 +115,11 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           customerWorksapceId: selectedPrincipal?.customerId,
         },
         body: {
-          // searchKey: searchKey,
           includeFacets: true,
           includeDivisions: true,
-          // includeCFAs: true,
-          // includeCollections: true,
           skuCode: skuCode,
           sortDirection: sortDirection,
           sortBy: sortBy,
-          // statusFilter: status,
           ...filter,
         },
       });
@@ -320,11 +312,9 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
 
   useEffect(() => {
     if (submitResponse?.data?.total !== 0) {
-      console.log("filter empty", submitResponse?.data?.total !== 0)
       setFilterEmpty(false);
     } else {
       setFilterEmpty(true);
-      console.log("filter empty...", submitResponse?.data?.total !== 0)
     }
   }, [submitResponse, appliedFilters]);
   console.log("appliedFilters", appliedFilters)
