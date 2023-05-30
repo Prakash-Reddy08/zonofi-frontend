@@ -1,13 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { View, Keyboard, Text, Platform, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import _isEmpty from 'lodash/isEmpty';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Send } from 'react-native-gifted-chat';
 import { Composer, CustomSendButton } from '../../lib';
-import { isWeb } from '@zonofi/shared';
+import { isWeb, ThemeContext } from '@zonofi/shared';
 
 export const InputToolbar = (props) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [position, setPosioton] = useState('absolute');
   const [textFieldLabel, setTextFieldLabel] = useState(false);
   const [keyboardState, setKeyboardState] = useState(false);
@@ -94,7 +96,7 @@ export const InputToolbar = (props) => {
         />
       );
     }
-    return <Send {...props} />;
+    return <Send  {...props} />;
   };
 
   const handleSearchBarActive = () => {
@@ -139,9 +141,9 @@ export const InputToolbar = (props) => {
     return (
       <Composer
         textFieldLabel={'Type a message...'}
-        textInputStyle={[styles.composer, styles.smallFont]}
+        textInputStyle={[ {  backgroundColor: theme.communication.foreground, color: theme.text.primary }, styles.composer, styles.smallFont]}
         textInputProps={{
-          placeholderTextColor: '#9295a5',
+          placeholderTextColor:  theme.text.primary ,
           onKeyPress: keyPress,
         }}
         handleSearchBarActive={handleSearchBarActive}
@@ -187,7 +189,7 @@ export const InputToolbar = (props) => {
       {!hideInput ? (
         <View style={[styles.primary, props.primaryStyle]}>
           {renderCustomActions()}
-          <View style={[styles.inputContainer, isReply]}>
+          <View style={[ { backgroundColor: theme.communication.foreground} ,styles.inputContainer, isReply]}>
             {renderChatFooter()}
             {renderComposer()}
             {renderSend()}
@@ -384,7 +386,6 @@ const styles = EStyleSheet.create({
   },
   inputContainer: {
     flexDirection: 'row',
-    backgroundColor: '#34353e',
     alignItems: 'center',
     justifyContent: 'center',
     flex: 0.98,

@@ -157,8 +157,9 @@ export const ChannelsScreen = () => {
   };
 
   return (
-    <View style={styles.mainContainerView}>
-      <View style={styles.subMainContainer}>
+    <View style={[
+      { backgroundColor: theme.communication.sideListBackground }, styles.mainContainerView]}>
+      <View style={[ {backgroundColor: theme.communication.sideListBackground }, styles.subMainContainer]}>
         <View style={styles.headerPrimaryView}>{renderToggleHeader()}</View>
         {toggleUi === ScreenType.channel && (
           <ChannelsContainer
@@ -232,6 +233,7 @@ export const ChannelsScreen = () => {
         style={styles.drawer}
         overlayOpacity={0.2}
       >
+        
         <ChannelDetailsScreen setOpenDetails={setOpenDetailsDrawer} />
       </Drawer>
     </View>
@@ -276,7 +278,6 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   subMainContainer: {
-    backgroundColor: '#21222b',
     height: '100%',
   },
   headerPrimaryView: {
@@ -304,7 +305,6 @@ const styles = StyleSheet.create({
   },
   drawer: {
     width: '32.5vw',
-    backgroundColor: 'rgb(27, 28, 35)',
     overflow: 'scroll',
   },
 });

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import {
   getCustomerGroupItems,
   getWorkspaceId,
@@ -19,13 +19,15 @@ import LinearGradient from 'react-native-linear-gradient';
 import { Button, useTheme } from 'react-native-paper';
 import { HeaderCreateChannel } from '.';
 import CustomerGroupItem from './customerGroupItem';
-import { isWeb } from '@zonofi/shared';
+import { isWeb, ThemeContext } from '@zonofi/shared';
 
 export const CreateChannelMain = (props) => {
   const { navigation } = props;
-  const theme = useTheme() as any;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const oldTheme = useTheme() as any;
   // const navigation = useNavigation();
-  const { colors, fonts, fontSize } = theme;
+  const { colors, fonts, fontSize } = oldTheme;
   const [showList, setShowList] = useState(false);
   const [id, setId] = useState('');
   const [header, setHeader] = useState(new Map());
@@ -50,32 +52,33 @@ export const CreateChannelMain = (props) => {
   const buttonText = header.get(`${onselectGroupId}`);
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, backgroundColor: theme.communication.foreground }}>
       {!isWeb() ? (
         <HeaderCreateChannel />
       ) : (
         <View
           style={{ alignSelf: 'center', marginTop: 25, flexDirection: 'row' }}
         >
-          <Text style={[fonts.regular, fontSize.h1, { color: colors.white }]}>
+          <Text style={[fonts.regular, fontSize.h1, { color: theme.text.primary }]}>
             Create new channel
           </Text>
           <TouchableOpacity
             onPress={() => props.setOpenChannelModal(false)}
             style={{
               position: 'relative',
-              backgroundColor: 'rgb(52, 53, 62)',
+              backgroundColor: theme.communication.foreground,
               width: 32,
               height: 32,
               left: '42%',
               borderRadius: 20,
               justifyContent: 'center',
               alignItems: 'center',
+              borderColor: theme.text.primary,
             }}
           >
             <Text
               style={{
-                color: 'rgb(74, 76, 87)',
+                color: theme.text.primary,
                 fontWeight: '500',
                 fontSize: 18,
               }}
@@ -100,7 +103,7 @@ export const CreateChannelMain = (props) => {
             style={[
               fonts.regular,
               fontSize.p2,
-              { color: '#dee6e9', textAlign: 'center' },
+              { color: theme.text.primary, textAlign: 'center' },
             ]}
           >
             You can add channels and invite team members to participate in the
@@ -112,7 +115,7 @@ export const CreateChannelMain = (props) => {
             fonts.regular,
             styles.textStyle,
             fontSize.p2,
-            { color: '#dee6e9', textAlign: 'center' },
+            { color: theme.text.primary, textAlign: 'center' },
           ]}
         >
           Choose which group you want to add the channel
@@ -128,7 +131,7 @@ export const CreateChannelMain = (props) => {
             style={[
               fonts.regular,
               fontSize.p2,
-              { color: colors.white, alignItems: 'center' },
+              { color: theme.text.primary , alignItems: 'center' },
             ]}
           >
             My Channels
@@ -164,7 +167,7 @@ export const CreateChannelMain = (props) => {
               style={[
                 fonts.regular,
                 fontSize.p2,
-                { color: colors.white, justifyContent: 'center' },
+                { color: theme.text.primary, justifyContent: 'center' },
               ]}
             >
               Customer Channels

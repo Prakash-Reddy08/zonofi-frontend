@@ -54,7 +54,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           <Icon
             type="ionicon"
             name="chevron-back"
-            color={colors.white.color}
+            color={theme.text.primary}
             size={35}
             style={{
               alignItems: 'center',
@@ -91,7 +91,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 type="material"
                 name="lock"
                 size={18}
-                color="#fff"
+                color={theme.text.primary}
                 style={styles.iconstyle}
               />
             )}

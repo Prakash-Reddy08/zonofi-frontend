@@ -89,7 +89,9 @@ export const RenderWebAction = (props) => {
                 renderActions('Promote As Admin', 'admin')}
               {renderActions('Remove Member', 'remove')}
             </View>
+            
           </Popup>
+          
         </TouchableOpacity>
       )}
       <Text></Text>

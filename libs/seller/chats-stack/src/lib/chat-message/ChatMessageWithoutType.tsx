@@ -160,7 +160,7 @@ export const ChatMessage = (props) => {
         }}
         renderTime={renderTime}
         //@ts-ignore
-        usernameStyle={[fonts.semiBold, { color: colors.white }]}
+        usernameStyle={[fonts.semiBold, { color: theme.text.primary }]}
       />
     );
   };
