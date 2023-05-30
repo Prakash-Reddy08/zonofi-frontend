@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontSize: 12,
-    paddingBottom: 12,
+    paddingBottom: 6,
   },
   value: {
     fontSize: 16,

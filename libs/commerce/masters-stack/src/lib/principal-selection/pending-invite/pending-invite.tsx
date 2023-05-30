@@ -3,7 +3,7 @@ import { StyleSheet, Text, View, TouchableOpacity, Image } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import { PNGS } from '@zonofi/commerce-design-system';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext,  Avatar  } from '@zonofi/shared';
 import {
   getPrincipalInvite,
   useAcceptPrincipalInviteMutation,
@@ -15,17 +15,19 @@ import _ from 'lodash';
 interface InviteProps {
   setModalVisible: (id: string) => void;
   principalName?: string;
-  selectedId?: string;
+  selectedId: string;
+  inviteSuccess: (id: string) => void
 }
 
 export const PendingInvite: React.FC<InviteProps> = ({
   setModalVisible,
   principalName,
   selectedId,
+  inviteSuccess
 }) => {
   const invite = useAppSelector(getPrincipalInvite);
   const currentTheme = useContext(ThemeContext);
-  const [acceptPrincipalTeamInvite] = useAcceptPrincipalInviteMutation();
+  const [acceptPrincipalTeamInvite, response] = useAcceptPrincipalInviteMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   //@ts-ignore
   const { theme } = currentTheme;
@@ -37,6 +39,12 @@ export const PendingInvite: React.FC<InviteProps> = ({
       });
     }
   };
+  React.useEffect(() => {
+    if(response.isSuccess && response.data) {
+      inviteSuccess(selectedId)
+    }
+  },[response])
+
   return (
     <View
       style={[
@@ -46,13 +54,11 @@ export const PendingInvite: React.FC<InviteProps> = ({
           borderColor: theme.principalSelection.border,
         },
       ]}
-    >
-      <Image
-        style={styles.image}
-        source={{
-          uri: PNGS.ManKind,
-        }}
-      />
+    > 
+    <Avatar
+        title={principalName ? principalName : 'NA'}
+        size={62}
+    />
       <View style={styles.section}>
         <Text
           style={[
@@ -75,7 +81,7 @@ export const PendingInvite: React.FC<InviteProps> = ({
           ]}
         >
           Be part of their distribution network. Accept the invite to access the
-          Mankind’s network..
+          {principalName}’s network..
         </Text>
       </View>
       <TouchableOpacity onPress={onAcceptInvite}>

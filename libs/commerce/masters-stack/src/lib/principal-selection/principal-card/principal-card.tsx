@@ -165,12 +165,6 @@ export const PrincipalCard = (props: principalCardProps) => {
             </Text>
           </View>
         </View>
-        <Icon
-          type={'entypo'}
-          name={'dots-three-vertical'}
-          color={colors.manatee.color}
-          size={18}
-        />
       </TouchableOpacity>
       <View style={styles.infoContainer}>
         {renderInfo('Total Orders In 30 Days', summary?.totalOrders ?? 0)}
