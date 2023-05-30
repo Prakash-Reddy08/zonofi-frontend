@@ -304,7 +304,7 @@ const Header = (props) => {
               customerNavigation();
             }}
           >
-            <ArrowBack color={Colors.zonoWhite} />
+            <ArrowBack color={theme.text.primary} />
           </TouchableOpacity>
           <Text style={[styles.headerText, { color: theme.text.primary }]}>
             Customer Details
