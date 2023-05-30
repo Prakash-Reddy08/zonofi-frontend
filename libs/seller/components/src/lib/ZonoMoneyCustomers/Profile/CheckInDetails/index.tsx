@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { View, Text } from 'react-native';
 import { Colors } from '../../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -12,8 +12,11 @@ import _ from 'lodash';
 import { EmptyStateView } from '../../EmptyStateView';
 import { SVGS } from '../../../Assets';
 import moment from 'moment-timezone';
+import { ThemeContext } from '@zonofi/shared';
 
 const CheckInDetails = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const customerState = useAppSelector(getCustomerState);
   const selectedId = useAppSelector(getInviteId) ?? customerState?.inviteId;
   const customer = customerState?.customers[selectedId];
@@ -59,7 +62,7 @@ const CheckInDetails = () => {
     <View style={styles.companyDetails}>
       <View style={{ width: '62%' }}>
         <View style={styles.cardTitle}>
-          <Text style={styles.title}>Check-In Details</Text>
+          <Text style={[styles.title, {color: theme.text.primary}]}>Check-In Details</Text>
           <View style={styles.highLight} />
         </View>
 
@@ -128,7 +131,7 @@ const CheckInDetails = () => {
 
 const styles = EStyleSheet.create({
   companyDetails: {
-    height: '45%',
+    height: '50%',
     width: '100%',
     display: 'flex',
     flexDirection: 'row',
@@ -137,7 +140,6 @@ const styles = EStyleSheet.create({
   title: {
     fontSize: '16rem',
     lineHeight: '19rem',
-    color: Colors.zonoWhite,
     fontFamily: 'Fira Sans',
     fontWeight: 'bold',
   },
@@ -174,7 +176,6 @@ const styles = EStyleSheet.create({
   cardTitle: {
     display: 'flex',
     flexDirection: 'column',
-    marginTop: '10%',
   },
   viewDetails: {
     display: 'flex',

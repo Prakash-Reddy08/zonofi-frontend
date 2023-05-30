@@ -199,6 +199,7 @@ export interface Theme {
   };
   header: {
     primary: string;
+    secondary: string;
   };
   status: {
     success: string;

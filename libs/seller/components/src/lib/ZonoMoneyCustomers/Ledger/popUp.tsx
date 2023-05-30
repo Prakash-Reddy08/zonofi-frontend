@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
+//todo
 import Popup from 'reactjs-popup';
 import FilterIcon from '../../Icons/FilterIcon';
 import { Text, View, TouchableOpacity } from 'react-native';
@@ -7,8 +8,11 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { useAppSelector, getCustomerState } from '@zonofi/seller-rtk-store';
 import { getTransactionTypeEnum } from './DatePicker';
+import { ThemeContext } from '@zonofi/shared';
 
 export const PopUp = (props) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const { setSelectedFilter, setPagination, pagination } = props;
   const themeDefault = useTheme();
   //@ts-ignore
@@ -35,6 +39,7 @@ export const PopUp = (props) => {
             style={[
               styles.filterIconView,
               {
+                backgroundColor: theme.table.secondRow,
                 marginTop:
                   customerState.ledgerSearchFilterInputs.type === 'Date Range'
                     ? '0.1%'
@@ -52,6 +57,47 @@ export const PopUp = (props) => {
         on={['click']}
         closeOnDocumentClick
       >
+        <View style={styles.popOver}>
+          <Text style={[fonts.regular, fontSize.p10, styles.filterLabel]}>
+            FILTERS
+          </Text>
+          <View style={styles.scrollViewBackground}>
+            {options?.map((item, index) => {
+              const isSelected = selectedValue;
+              return (
+                <TouchableOpacity
+                  style={styles.item}
+                  key={index}
+                  onPress={() => selectedFilter(item)}
+                >
+                  <Text style={[fonts.regular, styles.itemNameText]}>
+                    {item}
+                  </Text>
+
+                  <View
+                    style={[
+                      styles.circleStyle,
+                      isSelected === item
+                        ? styles.selectedBackground
+                        : styles.unSelectedBackground,
+                    ]}
+                  >
+                    {isSelected === item && (
+                      <Icon
+                        type="ionicon"
+                        name="checkmark"
+                        //@ts-ignore
+                        color={colors.white}
+                        style={styles.iconStyle}
+                      />
+                    )}
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </View>
+
         <View style={styles.popOver}>
           <Text style={[fonts.regular, fontSize.p10, styles.filterLabel]}>
             FILTERS

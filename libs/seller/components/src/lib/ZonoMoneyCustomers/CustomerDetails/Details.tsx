@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useContext} from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -10,8 +10,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useLinkTo } from '@react-navigation/native';
 import { currencyFormat } from '@zonofi/seller-helpers';
+import { ThemeContext } from '@zonofi/shared';
 
 const Details = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const linkTo = useLinkTo();
   const customerState = useAppSelector(getCustomerState);
   const selectedId = useAppSelector(getInviteId) ?? customerState?.inviteId;
@@ -27,17 +30,17 @@ const Details = () => {
   const details = (title, value) => {
     return (
       <View style={styles.detailsText}>
-        <Text style={styles.titleText}>{title}</Text>
-        <Text style={styles.valueText}>{value}</Text>
+        <Text style={[styles.titleText, {color: theme.header.secondary}]}>{title}</Text>
+        <Text style={[styles.valueText, {color: theme.text.primary}]}>{value}</Text>
       </View>
     );
   };
   return (
-    <View style={styles.customerDetails}>
+    <View style={[styles.customerDetails, {backgroundColor: theme.dropDown.background}]}>
       <View style={styles.profileContainer}>
         <View style={styles.titleContainer}>
           <View style={styles.address}>
-            <Text style={styles.name}>{customer?.companyName ?? ''}</Text>
+            <Text style={[styles.name, {color: theme.text.primary}]}>{customer?.companyName ?? ''}</Text>
             <View style={styles.locationDetails}>
               <Text style={styles.location}>
                 {address?.address1 ? `${address?.address1}, ` : ''}
@@ -49,15 +52,15 @@ const Details = () => {
           </View>
         </View>
         <TouchableOpacity onPress={() => editProfile()} style={styles.button}>
-          <Text style={styles.buttonText}>Edit</Text>
+          <Text style={[styles.buttonText, {color: theme.text.primary}]}>Edit</Text>
         </TouchableOpacity>
       </View>
       <View style={styles.detailsContainer}>
         {details('Customer Code', customer?.distributorCode ?? '-')}
         <View style={styles.detailsText}>
-          <Text style={styles.titleText}>Conatct Number</Text>
+          <Text style={[styles.titleText, {color: theme.header.secondary}]}>Conatct Number</Text>
           <View style={styles.phoneNumber}>
-            <Text style={styles.valueText}>
+            <Text style={[styles.valueText, {color: theme.text.primary}]}>
               {customer?.phone?.slice(3) ?? '-'}
             </Text>
           </View>
@@ -92,13 +95,12 @@ const Details = () => {
 const styles = EStyleSheet.create({
   customerDetails: {
     width: '100%',
-    height: '18%',
-    minHeight: '120rem',
+    minHeight: '130rem',
     display: 'flex',
     flexDirection: 'column',
     justifyContent: 'space-between',
     padding: '1.5%',
-    backgroundColor: '#21222B',
+    marginBottom: '1%',
     borderRadius: 6,
   },
   profileContainer: {
@@ -131,14 +133,12 @@ const styles = EStyleSheet.create({
   titleText: {
     fontSize: '12rem',
     lineHeight: '25rem',
-    color: '#909195',
     fontFamily: 'Fira Sans',
   },
   valueText: {
     fontSize: '14rem',
     lineHeight: '17rem',
     fontFamily: 'Fira Sans',
-    color: Colors.zonoWhite,
     opacity: 1,
     marginRight: 5,
   },
@@ -150,7 +150,6 @@ const styles = EStyleSheet.create({
   },
   name: {
     fontSize: '20rem',
-    color: Colors.zonoWhite,
     fontFamily: 'Fira Sans',
     fontWeight: 600,
     marginBottom: '4rem',
@@ -195,7 +194,6 @@ const styles = EStyleSheet.create({
     fontFamily: 'Fira Sans',
     fontWeight: '600',
     letterSpacing: 0,
-    color: Colors.zonoWhite,
     textTransform: 'capitalize',
   },
   status: {

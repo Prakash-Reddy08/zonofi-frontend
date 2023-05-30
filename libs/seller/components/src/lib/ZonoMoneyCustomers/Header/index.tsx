@@ -45,10 +45,10 @@ const Header = (props) => {
   const [isCustomerListPage, setIsCustomerListPage] = useState(
     screenName === 'list'
   );
-  const themedefault = useTheme() as any;
-  const { fontSize } = themedefault;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const theme1 = useTheme() as any;
+  const { fontSize } = theme1;
 
   const customerNavigation = () => {
     // dispatch(updateInviteId(null));
@@ -306,7 +306,9 @@ const Header = (props) => {
           >
             <ArrowBack color={Colors.zonoWhite} />
           </TouchableOpacity>
-          <Text style={styles.headerText}>Customer Details</Text>
+          <Text style={[styles.headerText, { color: theme.text.primary }]}>
+            Customer Details
+          </Text>
         </View>
       )}
     </View>
@@ -333,7 +335,6 @@ const styles = EStyleSheet.create({
     marginLeft: 20,
   },
   headerText: {
-    color: Colors.zonoWhite,
     letterSpacing: 0,
     textAlign: 'left',
     opacity: 1,

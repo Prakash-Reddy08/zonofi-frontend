@@ -231,7 +231,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           />
         </View>
       )}
-    </>
+    </ScrollView>
   );
 };
 
