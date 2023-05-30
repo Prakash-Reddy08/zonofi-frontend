@@ -1,6 +1,6 @@
 import React, { createContext, ReactNode } from 'react';
 import { colors } from '../colors/colors';
-import { AppTheme, CurrentTheme, Environment, Theme } from '../types';
+import { AppTheme, Environment, Theme } from '../types';
 import { getConfigValue } from '../helpers';
 
 const appTheme: AppTheme = {
@@ -183,6 +183,20 @@ const appTheme: AppTheme = {
       border: colors.grey.primary,
       placeHolder: colors.white.secondary,
       label: colors.white.secondary,
+    },
+
+    listItems: {
+      listItemColor1: '#ff7069',
+      listItemColor2: '#cc9308',
+      listItemColor3: '#87ced9',
+      listItemColor4: '#b0cb1f',
+      listItemColor5: '#ebf10d',
+      listItemColor6: '#0df1c1',
+      listItemColor7: '#d20df1',
+      listItemColor8: '#0d5cf1',
+      listItemColor9: '#f1e70d',
+      listItemColor10: '#a72ea4',
+      listItemColor11: '#5b6997',
     },
     fontConfig: {
       bold: {
@@ -375,6 +389,19 @@ const appTheme: AppTheme = {
       underline: '#F39C26',
       accordionIcon: '#4481B4',
       containerBg: '#ECF0F5',
+    },
+    listItems: {
+      listItemColor1: '#244091',
+      listItemColor2: '#492999',
+      listItemColor3: '#9C8743',
+      listItemColor4: '#853071',
+      listItemColor5: '#862E29',
+      listItemColor6: '#244091',
+      listItemColor7: '#492999',
+      listItemColor8: '#9C8743',
+      listItemColor9: '#853071',
+      listItemColor10: '#862E29',
+      listItemColor11: '#244091',
     },
     gradientButton: colors.darkBlueLinearGradient,
     button: {

@@ -1,12 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import { Text, View } from 'react-native';
+import { ThemeContext } from '@zonofi/shared';
 import { FastImage, hash, mediaService } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
 import _isEmpty from 'lodash/isEmpty';
 //todo
 import Icon from 'react-native-easy-icon';
 const CustomAvatar = (props) => {
-  const theme = useTheme();
+  const themeOld = useTheme();
+  
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const { colors, fonts, fontSize } = themeOld
   const { userName, style, source, title, titleStyle } = props;
   useEffect(() => {
     if (!_isEmpty(source)) {
@@ -14,30 +19,32 @@ const CustomAvatar = (props) => {
     }
   }, [source]);
   const [uri, setUri] = useState('');
-  const colors = [
+  const colorsList = [
     //@ts-ignore
-    theme.colors.listItemColor1,
+    theme.listItems.listItemColor1,
     //@ts-ignore
-    theme.colors.listItemColor2,
+    theme.listItems.listItemColor2,
     //@ts-ignore
-    theme.colors.listItemColor3,
+    theme.listItems.listItemColor3,
+    //@ts-listItems
+    theme.listItems.listItemColor4,
     //@ts-ignore
-    theme.colors.listItemColor4,
+    theme.listItems.listItemColor5,
     //@ts-ignore
-    theme.colors.listItemColor5,
+    theme.listItems.listItemColor6,
     //@ts-ignore
-    theme.colors.listItemColor6,
+    theme.listItems.listItemColor7,
     //@ts-ignore
-    theme.colors.listItemColor7,
+    theme.listItems.listItemColor8,
     //@ts-ignore
-    theme.colors.listItemColor8,
+    theme.listItems.listItemColor9,
     //@ts-ignore
-    theme.colors.listItemColor9,
+    theme.listItems.listItemColor10,
     //@ts-ignore
-    theme.colors.listItemColor10,
-    //@ts-ignore
-    theme.colors.listItemColor11,
+    theme.listItems.listItemColor11,
   ];
+
+  
   const downloadMedia = async () => {
     const mediaItem = { ...source };
     if (source.userID) {
@@ -56,7 +63,7 @@ const CustomAvatar = (props) => {
     console.log('error');
   };
 
-  const bgColor = colors[hash(userName)];
+  const bgColor = colorsList[hash(userName)];
   const renderImage = () => {
     if (!_isEmpty(source)) {
       return (
@@ -79,19 +86,19 @@ const CustomAvatar = (props) => {
             style,
             {
               //@ts-ignore
-              backgroundColor: title ? bgColor : theme.colors.listItemColor7,
+              backgroundColor: title ? bgColor : colors.listItemColor7,
             },
           ]}
         >
           <Text
             style={[
-              theme.fonts.medium,
+              fonts.medium,
               //@ts-ignore
-              theme.fontSize.h3,
+              fontSize.h3,
               titleStyle,
               {
                 //@ts-ignore
-                color: title ? theme.colors.white : bgColor,
+                color: title ? colors.white : bgColor,
                 alignItems: 'center',
                 justifyContent: 'center',
               },

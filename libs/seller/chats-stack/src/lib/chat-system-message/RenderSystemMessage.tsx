@@ -1,11 +1,15 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text, Platform, StyleSheet } from 'react-native';
 import { SystemMessage, OrderCard, ClaimCard } from '../../lib';
 import _ from 'lodash';
+import { ThemeContext } from '@zonofi/shared';
 import moment from 'moment';
 import { isWeb } from '@zonofi/shared';
 
 export const RenderSystemMessage = (props) => {
+  const currentTheme = useContext(ThemeContext);
+
+  const { theme } = currentTheme;
   console.log(props, 'propspropsprops');
   // const { user, modeType } = props;
   // console.log('in render system message', props);
@@ -116,7 +120,7 @@ export const RenderSystemMessage = (props) => {
       return (
         <View
           style={{
-            backgroundColor: '#34353e',
+            backgroundColor: theme.enableEdit ? '#34353e' : '#DFE0E0',
             marginHorizontal: 25,
             alignSelf: 'center',
             minHeight: 22,
@@ -126,7 +130,7 @@ export const RenderSystemMessage = (props) => {
             marginBottom: isWeb() ? '1%' : '2%',
           }}
         >
-          <Text style={styles.textStyle}>{currentMessage.text}</Text>
+          <Text style={[  styles.textStyle, { color: ( theme.enableEdit? '#fff' : '#808285' )}]}>{currentMessage.text}</Text>
         </View>
       );
     } else if (
@@ -173,7 +177,6 @@ const styles = StyleSheet.create({
   },
   textStyle: {
     fontSize: 12,
-    color: '#fff',
     textAlign: 'center',
     fontFamily: Platform.select({
       ios: 'FiraSans-Regular',

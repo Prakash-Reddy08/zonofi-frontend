@@ -97,7 +97,7 @@ export const CreateChannelMain = (props) => {
           <Icon
             type="font-awesome5"
             name="broadcast-tower"
-            style={styles.iconStyle}
+            style={[ {color: theme.text.primary}, styles.iconStyle]}
           />
           <Text
             style={[
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
     marginVertical: 40,
   },
   iconStyle: {
-    color: '#fff',
+    
     fontSize: 50,
     alignSelf: 'center',
     marginBottom: 25,

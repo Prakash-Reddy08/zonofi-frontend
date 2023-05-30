@@ -400,7 +400,7 @@ const AddChannel = (props) => {
             </Text>
           </Button>
           <View style={{ position: 'absolute', right: 60, top: 5 }}>
-            {isLoading && <ActivityIndicator size="large" color="#fff" />}
+            {isLoading && <ActivityIndicator size="large" color={theme.text.primary} />}
           </View>
         </LinearGradient>
       ) : (
