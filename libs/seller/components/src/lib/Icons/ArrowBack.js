@@ -14,7 +14,7 @@ function ArrowBack(props) {
         data-name="Group 84084"
         transform="rotate(-135 9.805 7.824)"
         fill="none"
-        stroke="#fff"
+        stroke={props?.color ?? '#fff'}
         strokeLinecap="round"
         strokeWidth={3}
       >

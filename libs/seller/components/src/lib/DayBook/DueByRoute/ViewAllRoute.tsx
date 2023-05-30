@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Colors } from '../colors';
 import _isUndefined from 'lodash/isUndefined';
 import _ from 'lodash';
@@ -14,9 +14,11 @@ import {
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
-import { downloadText } from '@zonofi/shared';
+import { ThemeContext, downloadText } from '@zonofi/shared';
 
 const ViewAllRoute = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date = selectedDateFilters[SelectedDateFilterType.DUE_BY_ROUTE];
 
@@ -147,12 +149,17 @@ const ViewAllRoute = () => {
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   textAlign: 'center',
                   padding: '16px',
                 }}
               >
-                <span style={{ borderBottom: '1px solid white' }}>
+                <span
+                  style={{
+                    borderBottom: '1px solid',
+                    borderColor: theme.text.primary,
+                  }}
+                >
                   {data?.routeName ?? '-'}
                 </span>
               </div>
@@ -204,7 +211,7 @@ const ViewAllRoute = () => {
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   textAlign: 'center',
                   padding: '16px',
                 }}
@@ -259,7 +266,7 @@ const ViewAllRoute = () => {
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   textAlign: 'right',
                   padding: '16px',
                 }}
@@ -314,7 +321,7 @@ const ViewAllRoute = () => {
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   textAlign: 'right',
                   padding: '16px',
                 }}
@@ -370,7 +377,7 @@ const ViewAllRoute = () => {
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   textAlign: 'center',
                 }}
               >
@@ -379,7 +386,7 @@ const ViewAllRoute = () => {
                     fontFamily: 'Fira Sans',
                     fontSize: 14,
                     fontWeight: 500,
-                    color: Colors.zonoWhite,
+                    color: theme.text.primary,
                     textAlign: 'center',
                   }}
                 >

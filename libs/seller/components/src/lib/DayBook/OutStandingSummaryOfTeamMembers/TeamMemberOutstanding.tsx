@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Colors } from '../colors';
 import _ from 'lodash';
 import { CardName, ViewAll } from '../ViewAll';
@@ -26,9 +26,11 @@ import {
 } from '../../Invoices';
 import Card from '../ViewAll/Card';
 import { SVGS } from '../../Assets';
-import { downloadText } from '@zonofi/shared';
+import { ThemeContext, downloadText } from '@zonofi/shared';
 
 const TeamMemberOutstanding = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const route = useRoute();
   const navigation = useNavigation();
   // const customerState = useAppSelector(getCustomerState);
@@ -249,7 +251,7 @@ const TeamMemberOutstanding = () => {
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   textAlign: 'center',
                   paddingLeft: 16,
                 }}
@@ -314,12 +316,17 @@ const TeamMemberOutstanding = () => {
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   textAlign: 'center',
                   padding: '16px',
                 }}
               >
-                <span style={{ borderBottom: '1px solid white' }}>
+                <span
+                  style={{
+                    borderBottom: '1px solid',
+                    borderColor: theme.text.primary,
+                  }}
+                >
                   {data?.docNumber ?? '-'}
                 </span>
               </div>
@@ -370,12 +377,17 @@ const TeamMemberOutstanding = () => {
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   // textAlign: 'center',
                   padding: '16px',
                 }}
               >
-                <span style={{ borderBottom: '1px solid white' }}>
+                <span
+                  style={{
+                    borderBottom: '1px solid',
+                    borderColor: theme.text.primary,
+                  }}
+                >
                   {_.trim(data?.customerName) ?? '-'}
                 </span>
               </div>
@@ -434,7 +446,7 @@ const TeamMemberOutstanding = () => {
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   textAlign: 'center',
                   paddingTop: 20,
                   paddingBottom: 20,
@@ -499,7 +511,7 @@ const TeamMemberOutstanding = () => {
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   textAlign: 'center',
                   marginRight: '22%',
                 }}
@@ -509,7 +521,7 @@ const TeamMemberOutstanding = () => {
                     fontFamily: 'Fira Sans',
                     fontSize: 14,
                     fontWeight: 500,
-                    color: Colors.zonoWhite,
+                    color: theme.text.primary,
                     textAlign: 'center',
                   }}
                 >
@@ -573,7 +585,7 @@ const TeamMemberOutstanding = () => {
                 style={{
                   fontFamily: 'Fira Sans',
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                 }}
               >
                 <Text style={{ textAlignVertical: 'center' }}>
@@ -593,7 +605,7 @@ const TeamMemberOutstanding = () => {
                     marginLeft: 4,
                     textAlignVertical: 'center',
                     lineHeight: 15,
-                    color: Colors.zonoWhite,
+                    color: theme.text.primary,
                   }}
                 >
                   {data?.invoiceStatus === 'PP' && isOverDue

@@ -43,7 +43,7 @@ export const PaymentSyles = (theme: Theme) =>
       fontWeight: 'bold',
     },
     FiraSansPendingRed20: {
-      color: theme.status.accent,
+      color: theme.status.neutral,
       fontFamily: 'Fira Sans',
       fontSize: 20,
       fontWeight: 'bold',

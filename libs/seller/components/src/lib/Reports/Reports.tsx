@@ -18,7 +18,7 @@ const Reports = () => {
           styles.button,
           posMid && { marginHorizontal: '2%' },
           {
-            backgroundColor: theme.secondary,
+            backgroundColor: theme.button.primary,
           },
         ]}
         onPress={onPress}

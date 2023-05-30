@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Colors } from '../colors';
 import _isUndefined from 'lodash/isUndefined';
 import _ from 'lodash';
@@ -14,9 +14,11 @@ import {
   getWorkspaceId,
   useLazyDownloadCollectionByTeamMembersQuery,
 } from '@zonofi/seller-rtk-store';
-import { downloadText } from '@zonofi/shared';
+import { ThemeContext, downloadText } from '@zonofi/shared';
 
 const ViewAllCollection = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const navigation = useNavigation();
   const [data, setData] = useState([]);
   const selectedDateFilters = useAppSelector(getDateFilters);
@@ -149,7 +151,7 @@ const ViewAllCollection = () => {
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   textAlign: 'center',
                   paddingLeft: 17,
                   paddingTop: 8,
@@ -214,7 +216,7 @@ const ViewAllCollection = () => {
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   textAlign: 'left',
                 }}
               >
@@ -223,7 +225,7 @@ const ViewAllCollection = () => {
                     fontFamily: 'Fira Sans',
                     fontSize: 14,
                     fontWeight: 500,
-                    color: Colors.zonoWhite,
+                    color: theme.text.primary,
                     textAlign: 'center',
                   }}
                 >
@@ -284,7 +286,7 @@ const ViewAllCollection = () => {
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   textAlign: 'center',
                 }}
               >
@@ -338,7 +340,7 @@ const ViewAllCollection = () => {
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   fontWeight: 500,
-                  color: Colors.zonoWhite,
+                  color: theme.text.primary,
                   textAlign: 'center',
                 }}
               >

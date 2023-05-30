@@ -35,38 +35,38 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
       case 'P':
         return {
           text: 'SUCCESSFUL',
-          color: '#4CA6D0',
-          backgroundColor: '#1E4253',
+          color: theme.status.accent,
+          backgroundColor: theme.status.background.accent,
         };
       case 'C':
         return {
           text: 'PENDING',
-          color: '#e85b49',
-          backgroundColor: '#452F32',
+          color: theme.status.neutral,
+          backgroundColor: theme.status.background.neutral,
         };
       case 'F':
         return {
           text: 'UNSUCCESSFUL',
-          color: '#e85b49',
-          backgroundColor: '#452F32',
+          color: theme.status.danger,
+          backgroundColor: theme.status.background.danger,
         };
       case 'N':
         return {
           text: 'CANCELLED',
-          color: '#e85b49',
-          backgroundColor: '#452F32',
+          color: theme.status.danger,
+          backgroundColor: theme.status.background.danger,
         };
       case 'SS':
         return {
           text: 'SETTLED',
-          color: '#00C17F',
-          backgroundColor: '#2F4445',
+          color: theme.status.success,
+          backgroundColor: theme.status.background.success,
         };
       case 'SSI':
         return {
           text: 'SETTLMENT INITIATED',
-          color: '#00C17F',
-          backgroundColor: '#2F4445',
+          color: theme.status.success,
+          backgroundColor: theme.status.background.success,
         };
       default:
         return { text: '', color: '', backgroundColor: '' };
