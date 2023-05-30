@@ -252,6 +252,16 @@ export interface Theme {
     tag: string;
     text: string;
   };
+  communication: {
+    background: string;
+    foreground: string;
+    border: string;
+    primaryButton: { text: string, background: string};
+    sideListBackground: string;
+    underline: string;
+    accordionIcon: string;
+    containerBg: string;
+  };
   addToCart: {
     input: string;
     backGround: string;

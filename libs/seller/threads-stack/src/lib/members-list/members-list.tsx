@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { CustomAvatar } from '@zonofi/seller-threads-stack';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -13,6 +13,8 @@ import {
   selectChannelInfo,
   ChannelType,
 } from '@zonofi/seller-rtk-store';
+import {  ThemeContext } from '@zonofi/shared';
+
 import { useSearchParams } from 'react-router-dom';
 
 interface MembersListProps {
@@ -24,6 +26,8 @@ const MembersList: React.FC<MembersListProps> = ({
   searchedThreadData,
   setThreadSearch,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const threadsList = useAppSelector(getAllThreads);
   const [createSingleThread, response] = useCreateSingleThreadMutation();
   const workspaceData = useAppSelector(getWorkspace);
@@ -63,9 +67,9 @@ const MembersList: React.FC<MembersListProps> = ({
         >
           <Text
             style={
-              !(threadsList.length > 0)
+             [ !(threadsList.length > 0)
                 ? styles.memberHeaderWebWithNoThreadPresent
-                : styles.memberHeaderWebWithThreadPresent
+                : styles.memberHeaderWebWithThreadPresent, {  color: theme.text.primary }]
             }
           >
             member
@@ -79,9 +83,9 @@ const MembersList: React.FC<MembersListProps> = ({
             searchedThreadData?.members.map((el) => (
               <TouchableOpacity
                 style={
-                  !(threadsList.length > 0)
+                 [ !(threadsList.length > 0)
                     ? styles.ThreadAvtarViewWebWithNoThreadPresent
-                    : styles.ThreadAvtarViewWebWithThreadPresent
+                    : styles.ThreadAvtarViewWebWithThreadPresent ,  {  color: theme.text.primary }]
                 }
                 onPress={() => handleMemberRedirect(el.channelId, el.userId)}
               >
@@ -93,7 +97,7 @@ const MembersList: React.FC<MembersListProps> = ({
                   />
                 </View>
 
-                <Text style={styles.threadMemberNameWeb}>{el.channelName}</Text>
+                <Text style={[styles.threadMemberNameWeb,   {  color: theme.text.primary } ]}>{el.channelName}</Text>
               </TouchableOpacity>
             ))}
         </View>

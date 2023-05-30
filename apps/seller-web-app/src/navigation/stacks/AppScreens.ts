@@ -51,10 +51,10 @@ export const screens =
           layout: '/admin',
         },
         {
-          path: 'payments',
-          name: 'Payments',
-          icon: 'clipboard-pencil',
-          component: PaymentsNavigator,
+          path: 'communication',
+          name: 'Communication',
+          icon: 'pe-7s-upload',
+          component: CommunicationWebAppScreen,
           layout: '/admin',
         },
         {
@@ -70,6 +70,13 @@ export const screens =
           name: 'Sales',
           icon: 'stream',
           component: SalesNavigator,
+          layout: '/admin',
+        },
+        {
+          path: 'payments',
+          name: 'Payments',
+          icon: 'clipboard-pencil',
+          component: PaymentsNavigator,
           layout: '/admin',
         },
         {

@@ -1,7 +1,9 @@
 // import { Z_SVGS } from '@zonofi/seller-design-system';
-import React from 'react';
+import React, { useContext } from 'react';
+import { ThemeConsumer } from 'react-bootstrap/esm/ThemeProvider';
 import { View, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { ThemeContext } from '@zonofi/shared';
 
 export const CustomSendButton = ({
   props,
@@ -10,6 +12,8 @@ export const CustomSendButton = ({
   margin,
   keyboardState,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const messageBody = text.trim();
   const msgEntered = messageBody.length > 0;
   var marginTop = margin || keyboardState ? 0 : 0;
@@ -25,7 +29,7 @@ export const CustomSendButton = ({
         // width: '9%',
         justifyContent: 'flex-end',
         marginTop: marginTop,
-        // backgroundColor: '#3686c1',
+        backgroundColor: theme.communication.foreground ,
         marginRight: 15,
         borderRadius: 5,
       }}
