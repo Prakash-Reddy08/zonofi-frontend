@@ -24,6 +24,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
   const filterInputs = useAppSelector(getAppliedFilters);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  console.log("theme",theme)
 
   const handleItemsCancellation = (key: string, value: string) => {
     dispatch(
@@ -335,7 +336,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
       >
         <Text
           style={{
-            color: theme.filter.tick,
+            color: theme.filter.input,
             fontSize: 12,
             fontFamily: theme.fontConfig.bold.fontFamily,
           }}
