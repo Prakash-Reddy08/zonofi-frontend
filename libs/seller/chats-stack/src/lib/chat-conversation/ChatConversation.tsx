@@ -42,10 +42,10 @@ import {
   usePubNubService,
   getSignedUrl,
 } from '@zonofi/seller-utilities';
-import { ResizeImages, isWeb, shareFile, ThemeContext } from '@zonofi/shared';
+import { ResizeImages, isWeb, shareFile, ThemeContext, LoadingSpinner } from '@zonofi/shared';
 import { ForwardChatBottomSheetModal } from '../../lib';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
- 
+
 export const Conversation = (props) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -299,10 +299,9 @@ export const Conversation = (props) => {
       const fileExt =
         image?.contentUrl?.substr(lastIndex + 1) ||
         image?.path?.substr(lastIndex + 1);
-      let contentUrl = `${
-        image?.contentUrl?.substr(0, lastIndex) ||
+      let contentUrl = `${image?.contentUrl?.substr(0, lastIndex) ||
         image?.path?.substr(0, lastIndex)
-      }.${fileExt}`;
+        }.${fileExt}`;
       if (image?.mime?.startsWith('image')) {
         const imageIndex = convertIntTo2DigitStr(index + 1);
         contentUrl = `${imageIndex}.${fileExt}`;
@@ -538,13 +537,13 @@ export const Conversation = (props) => {
     // viewThread && { title: 'Reply Message', type: 'reply' },
     { title: 'Forward Message', type: 'forward' },
     ...(!isWeb() &&
-    (selectedMessage?.type === 'text' || selectedMessage?.media?.length < 2)
+      (selectedMessage?.type === 'text' || selectedMessage?.media?.length < 2)
       ? [
-          {
-            title: 'Share',
-            type: 'share',
-          },
-        ]
+        {
+          title: 'Share',
+          type: 'share',
+        },
+      ]
       : []),
     ,
     selectedMessage?.user?.mbl === user?.mobile && {
@@ -563,8 +562,8 @@ export const Conversation = (props) => {
         backgroundColor: theme.communication.sideListBackground
       }}
     >
-      
-      <GiftedChat      
+
+      <GiftedChat
         messages={
           messages?.length > 0
             ? messages.filter((m) => m !== undefined && m?.sSts !== 'DEL2')
@@ -773,23 +772,23 @@ export const Conversation = (props) => {
         <ForwardChatBottomSheetModal
           ref={bottomSheetModalRef}
           selectedMessage={selectedMessage}
-          navigate={() => {}}
+          navigate={() => { }}
           handleCloseModal={handleCloseModal}
         />
       )}
     </View>
   ) : (
-    <View
-      style={[
-        {
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderColor: '#9295a5',
-          flex: 1,
-        },
-      ]}
-    >
-      <ActivityIndicator size={50} color="#9295A5" />
+    <View style={{ height: '100vh' }}>
+      <View
+        style={{
+          borderWidth: 1,
+          borderColor: theme?.table?.highlight,
+          backgroundColor: theme.table.highlight,
+          marginHorizontal: 10,
+
+        }}
+      ></View>
+      <LoadingSpinner size={'large'} />
     </View>
   );
 };

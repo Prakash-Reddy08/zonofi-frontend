@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   getUserData,
   useAppSelector,
@@ -6,7 +6,7 @@ import {
   useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
 import { usePubNubService } from '@zonofi/seller-utilities';
-import { GradientView, LoadingSpinner } from '@zonofi/shared';
+import { GradientView, LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import { StyleSheet, Text, View } from 'react-native';
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
@@ -18,6 +18,9 @@ export const LoadingScreen: React.FC = () => {
   const { addListenersAndSubscribers } = usePubNubService();
   const [loading, setLoading] = React.useState(true);
   const user = useAppSelector(getUserData);
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
 
   const fetchUserAndWorkspace = async () => {
     // const user = await fetchUser().unwrap();
@@ -59,7 +62,16 @@ export const LoadingScreen: React.FC = () => {
   return (
     <GradientView>
       {loading ? (
-        <View style={styles.loading}>
+        <View style={{ height: '100vh' }}>
+          <View
+            style={{
+              borderWidth: 1,
+              borderColor: theme?.table?.highlight,
+              backgroundColor: theme.table.highlight,
+              marginHorizontal: 10,
+
+            }}
+          ></View>
           <LoadingSpinner size={'large'} />
         </View>
       ) : (
@@ -71,6 +83,3 @@ export const LoadingScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-});
