@@ -142,7 +142,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                   })
                 : productsList({
                     sellerWorkspaceId: selectedPrincipal?.sellerId,
-                    customerWorksapceId: selectedPrincipal?.customerId,
+                    customerWorkspaceId: selectedPrincipal?.customerId,
                   }));
             break;
           case ListInputItemOptions.divisions:

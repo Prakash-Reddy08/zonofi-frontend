@@ -92,7 +92,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           params: {
             pageNo: pageNo,
             pageSize: pageDetails,
-            customerWorksapceId: selectedPrincipal?.customerId,
+            customerWorkspaceId: selectedPrincipal?.customerId,
           },
           body: {
             includeFacets: true,
@@ -205,7 +205,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           params: {
             pageNo: pageNo,
             pageSize: pageDetails,
-            customerWorksapceId: selectedPrincipal?.customerId,
+            customerWorkspaceId: selectedPrincipal?.customerId,
           },
           body: {
             searchKey: searchTerm,
