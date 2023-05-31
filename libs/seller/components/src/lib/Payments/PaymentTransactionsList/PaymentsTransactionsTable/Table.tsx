@@ -78,13 +78,13 @@ const PaymentsTransactionsTable: React.FC<PaymentsTransactionsTableProps> = ({
     >
       <thead
         style={{
-          borderTopColor: theme.table.highlight,
-          borderTopWidth: '2px',
+          borderTopColor: 'transparent',
+          // borderTopWidth: '2px',
           borderTopStyle: 'solid',
           borderBottomColor: theme.table.highlight,
           borderBottomWidth: '2px',
           borderBottomStyle: 'solid',
-          borderColor: theme.table.highlight,
+          // borderColor: theme.table.highlight,
           height: '3rem',
           display: 'flex',
           justifyContent: 'center',
@@ -157,8 +157,8 @@ const PaymentsTransactionsTable: React.FC<PaymentsTransactionsTableProps> = ({
                   hoveredItemId === row.original.id
                     ? theme.table.firstRow
                     : index % 2 === 1
-                    ? theme.table.secondRow
-                    : '',
+                      ? theme.table.secondRow
+                      : '',
                 borderRadius: '6px',
                 marginLeft: '1%',
               }}
