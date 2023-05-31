@@ -559,7 +559,11 @@ export const Conversation = (props) => {
       className="tooltipBoundary"
       style={{
         flex: 1,
-        backgroundColor: theme.communication.sideListBackground
+        backgroundColor: theme.communication.sideListBackground,
+        width: '42vw',
+        // position: 'fixed',
+        // top: 74,
+        // backgroundColor: 'cyan'
       }}
     >
 
