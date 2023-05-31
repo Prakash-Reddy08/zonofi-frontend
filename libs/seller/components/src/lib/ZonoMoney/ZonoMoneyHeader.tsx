@@ -291,7 +291,7 @@ const styles = EStyleSheet.create({
   },
   selectedTabHighlighter: {
     height: 3,
-    backgroundColor: '#E85B49',
+    backgroundColor: '#F39C26',
     borderRadius: 3,
   },
   mainView: {
@@ -301,7 +301,7 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     //height: '8.75%',
     width: '45%',
-    borderRadius:"4px",
+    borderRadius: "4px",
   },
   leftView: { flexDirection: 'row', padding: 20, alignItems: 'center' },
   headerLeftText: {

@@ -49,6 +49,7 @@ import {
   downloadFile,
   getConfigValue,
   getCSVDocumentAsync,
+  LinearGradientCard,
   ThemeContext,
 } from '@zonofi/shared';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
@@ -573,24 +574,38 @@ const Customers = () => {
             { height: isFilterApplied ? '87%' : '92%' },
           ]}
         >
-          <CustomerList
-            customersList={
-              showSearchedCustomers
-                ? isAllCustomersTab
-                  ? customerSearchListRes.data?.customers ?? []
-                  : outStandingCustomers ?? []
-                : isAllCustomersTab
-                  ? customerListRes.data?.customers ?? []
-                  : outstandingCustomerListRes.data?.customers ?? []
-            }
-            pageNo={pageNo}
-            getCustomer={getCustomerData}
-            isAllCustomersTab={isAllCustomersTab}
-            isSendReminder={isSendReminder}
-            isManageReminders={isManageReminders}
-            setIsManageReminders={setIsManageReminders}
-            setShowReminderMethod={setShowReminderMethod}
-          />
+          <LinearGradientCard
+            cardStyle={{
+              width: '99%',
+              height: '100%',
+              borderRadius: 4,
+              marginHorizontal: 10,
+              // marginTop: appliedFilters ? 0 : 10,
+              position: 'relative',
+              zIndex: 0,
+              marginTop: 5,
+            }}
+          >
+            <CustomerList
+              customersList={
+                showSearchedCustomers
+                  ? isAllCustomersTab
+                    ? customerSearchListRes.data?.customers ?? []
+                    : outStandingCustomers ?? []
+                  : isAllCustomersTab
+                    ? customerListRes.data?.customers ?? []
+                    : outstandingCustomerListRes.data?.customers ?? []
+              }
+              pageNo={pageNo}
+              getCustomer={getCustomerData}
+              isAllCustomersTab={isAllCustomersTab}
+              isSendReminder={isSendReminder}
+              isManageReminders={isManageReminders}
+              setIsManageReminders={setIsManageReminders}
+              setShowReminderMethod={setShowReminderMethod}
+            />
+          </LinearGradientCard>
+
         </View>
         <View>
           {customerList?.length > 0 && !isManageReminders && (
@@ -669,7 +684,7 @@ const styles = EStyleSheet.create({
     width: '98.5%',
     marginTop: 10,
     marginLeft: 10,
-    borderRadius:'4px',
+    borderRadius: '4px',
   },
   detailsContainer: {
     display: 'flex',
