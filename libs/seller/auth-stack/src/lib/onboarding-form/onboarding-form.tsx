@@ -180,7 +180,7 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
         onPress={onSubmit}
       />
       {!_.isEmpty(error) && (
-        <View style={styles.center}>
+        <View style={[styles.center, { width: wp(20) }]}>
           {locked ? (
             <OtpLockMessage
               error={error}

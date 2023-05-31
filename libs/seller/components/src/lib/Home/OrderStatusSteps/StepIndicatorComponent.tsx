@@ -93,6 +93,10 @@ const StepIndicatorComponent = () => {
                   })
                 : ''
             }
+            style={{
+              //@ts-ignore
+              cursor: position === 0 ? 'pointer' : '',
+            }}
           >
             <View style={{ display: 'flex', flexDirection: 'row' }}>
               <Text
