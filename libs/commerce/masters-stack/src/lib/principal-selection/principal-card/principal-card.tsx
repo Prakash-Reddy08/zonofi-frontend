@@ -46,18 +46,17 @@ export const PrincipalCard = (props: principalCardProps) => {
       <View
         style={[
           styles.infoCard,
-          { backgroundColor: theme.principalSelection.foreground },
+          { backgroundColor: theme.principalSelection.foreground, marginBottom: 2 },
         ]}
       >
         <Text
           style={[
-            styles.infoTextBold,
             {
               color: theme.text.primary,
-              fontFamily: theme.fontConfig.bold.fontFamily,
-            },
+            }
           ]}
         >
+         <sup>{text === 'Current Outstanding' ? '₹' : ''}</sup>
           {isAmount ? currencyFormat.format(value) : value}
         </Text>
         <Text
@@ -72,8 +71,7 @@ export const PrincipalCard = (props: principalCardProps) => {
     );
   };
 
-  const renderCard = (text: string, isActive?: boolean) => {
-    const active = isActive ?? true;
+  const renderCard = (text: string, isActive?: boolean,) => {;
     return (
       <View
         style={[
@@ -84,7 +82,7 @@ export const PrincipalCard = (props: principalCardProps) => {
         <Text
           style={[
             {
-              color: active ? theme.text.primary : colors.manatee.color,
+              color: isActive ? theme.secondary : colors.manatee.color,
               fontFamily: theme.fontConfig.bold.fontFamily,
             },
             styles.cardText,
@@ -189,7 +187,7 @@ export const PrincipalCard = (props: principalCardProps) => {
             },
           ]}
           >
-          {`Company Credit Limit ${currencyFormat.format(1326)}`}
+          {`Credit Limit ${currencyFormat.format(1326)}`}
         </Text>
         <Divider
           style={[
@@ -208,15 +206,15 @@ export const PrincipalCard = (props: principalCardProps) => {
         ]}
       >
         <View style={{ width: '32%' }}>
-          {renderCard('Orders')}
+          {renderCard('Orders', true)}
           {renderCard('Promotions')}
         </View>
         <View style={{ width: '32%' }}>
-          {renderCard('Ledgers')}
+          {renderCard('Ledgers', true)}
           {renderCard('Tickets')}
         </View>
         <View style={{ width: '32%' }}>
-          {renderCard('Products')}
+          {renderCard('Products', true)}
           {renderCard('Claims')}
         </View>
       </View>

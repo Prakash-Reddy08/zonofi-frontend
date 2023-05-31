@@ -39,6 +39,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   setSortBy,
   sortDirection,
   setSortDirection,
+  filterApply,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
