@@ -277,7 +277,6 @@ const styles = StyleSheet.create({
     position: 'relative',
     justifyContent: 'center',
     backgroundColor: 'red',
-    height: '100%',
   },
   forwardChatView: {
     width: 547,
@@ -306,7 +305,7 @@ const styles = StyleSheet.create({
   },
   headerPrimaryView: {
     width: '30%',
-    height: '8%',
+    height: '8vh',
     marginLeft: '12px',
     borderBottomWidth: 1,
     borderStyle: 'solid',
@@ -316,7 +315,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     justifyContent: 'space-around',
     width: '100%',
-    height: '100%',
+    height: '8vh',
     backgroundColor: 'white',
     flexDirection: 'row',
     alignItems: 'center',
