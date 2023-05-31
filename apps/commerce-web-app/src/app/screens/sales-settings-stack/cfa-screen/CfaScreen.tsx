@@ -69,12 +69,12 @@ export const CfaScreen: React.FC = () => {
       let selectedStates: any;
       let filterResult: any;
       const findStatus = selectedFilters.find((x) => x[0] === 'CFA_Status');
-      const findState = selectedFilters.find((x) => x[0] === 'states');
+      const findState = selectedFilters.find((x) => x[0] === 'States');
       selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
       selectedStates = !_.isUndefined(findState) ? findState[1] : [];
       let final = selectedStates.filter((x) => x.selected).map((x) => x.id);
       selectedFilters
-        .filter((x) => x[0] !== 'CFA_Status' && 'states')
+        .filter((x) => x[0] !== 'CFA_Status' && 'States')
         ?.map((x) => (temp = [...temp, ...x[1]]));
       console.log(
         selectedStatus
@@ -131,11 +131,10 @@ export const CfaScreen: React.FC = () => {
     setOpen(false);
     setSelectedId('');
   };
-
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1 }}
+      style={{ flex: 1, marginTop: 20 }}
     >
       <LinearGradientCard
         cardStyle={{
@@ -145,7 +144,7 @@ export const CfaScreen: React.FC = () => {
           borderRadius: 10,
           marginHorizontal: 10,
           marginBottom: 10,
-          marginTop: 20,
+          marginTop: 5,
         }}
       >
         <View
@@ -190,7 +189,7 @@ export const CfaScreen: React.FC = () => {
             <LoadingSpinner size={'large'} />
           </View>
         ) : (
-          <View style={{ height: '95%' }}>
+          <View style={{ height: filtersApplied ? '85%' : '95%' }}>
             {response?.data?.totalRecords > 0 ? (
               <CfaList
                 onOpenDrawer={onOpenDrawer}

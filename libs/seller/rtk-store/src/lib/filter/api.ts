@@ -40,7 +40,7 @@ export const filtersApi = Api.injectEndpoints({
       },
       {
         sellerWorkspaceId: string;
-        customerWorksapceId?: string;
+        customerWorkspaceId?: string;
       }
     >({
       query(arg) {
@@ -48,7 +48,7 @@ export const filtersApi = Api.injectEndpoints({
           url: `commerce-v2/products/search/${arg.sellerWorkspaceId}`,
           method: 'POST',
           params: {
-            customerWorksapceId: arg.customerWorksapceId,
+            customerWorkspaceId: arg.customerWorkspaceId,
           },
           body: {
             includeFacets: true,

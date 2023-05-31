@@ -20,7 +20,7 @@ import {
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
-interface CustomersScreenProps {}
+interface CustomersScreenProps { }
 
 const Customers: React.FC<CustomersScreenProps> = () => {
   const currentTheme = useContext(ThemeContext);
@@ -201,7 +201,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1, zIndex: 0 }}
+      style={{ flex: 1, zIndex: 0, marginTop: 20 }}
     >
       <LinearGradientCard
         cardStyle={{
@@ -212,7 +212,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
           // marginTop: appliedFilters ? 0 : 10,
           position: 'relative',
           zIndex: 0,
-          marginTop: 20,
+          marginTop: 5,
         }}
       >
         <CustomHeader
@@ -264,8 +264,8 @@ const Customers: React.FC<CustomersScreenProps> = () => {
             style={{
               display: 'flex',
               width: '100%',
-              maxHeight: '94%',
-              minHeight: '95%',
+              maxHeight: Object.keys(appliedFilters)?.length ? '85%' :'95%',
+              // minHeight: '95%',
               zIndex: -1,
             }}
           >

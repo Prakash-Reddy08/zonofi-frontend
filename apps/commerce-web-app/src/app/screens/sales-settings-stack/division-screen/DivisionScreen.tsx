@@ -73,11 +73,11 @@ export const DivisionScreen: React.FC = () => {
       let selectedStates: any;
       let filterResult: any;
       console.log(selectedFilters, 'selectedFilters');
-      const findState = selectedFilters.find((x) => x[0] === 'states');
+      const findState = selectedFilters.find((x) => x[0] === 'States');
       selectedStates = !_.isUndefined(findState) ? findState[1] : [];
       let final = selectedStates.filter((x) => x.selected).map((x) => x.id);
       selectedFilters
-        .filter((x) => x[0] != 'states')
+        .filter((x) => x[0] != 'States')
         ?.map((x) => (temp = [...temp, ...x[1]]));
 
       filterResult = {
@@ -104,7 +104,7 @@ export const DivisionScreen: React.FC = () => {
           borderRadius: 10,
           marginHorizontal: 10,
           marginBottom: 10,
-          marginTop: 20,
+          marginTop: 5,
         }}
       >
         <View style={{ zIndex: 99999 }}>
@@ -127,6 +127,7 @@ export const DivisionScreen: React.FC = () => {
             pageDetails={pageDetails}
           />
         </View>
+        <AppliedSmartFilterView />
         {response?.isLoading ? (
           <View style={{ height: '100vh' }}>
             <View
