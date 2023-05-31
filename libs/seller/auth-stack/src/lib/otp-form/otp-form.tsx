@@ -217,7 +217,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           <Text style={styles.regular14Light}>{Strings.WE_SENT_CODE_ON}</Text>
           <View style={styles.rowCenter}>
             <Text style={[styles.regular24, { paddingVertical: 10 }]}>
-              {isMobile
+              {isMobile === true
                 ? `${Strings.MOBILE_PREFIX} ${value.slice(0, 5)} ${value.slice(
                     5
                   )}`
