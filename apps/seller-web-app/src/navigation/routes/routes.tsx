@@ -367,17 +367,17 @@ const linking = {
         // path: '',
         screens: isPharma
           ? {
-              onboarding: 'onboarding',
-              login: 'login',
-              otp: 'otp',
-              firmDetails: 'firmDetails',
-              addMobile: 'addMobile',
-              workspaceSuccess: 'workspaceSuccess',
-            }
+            onboarding: 'onboarding',
+            login: 'login',
+            otp: 'otp',
+            firmDetails: 'firmDetails',
+            addMobile: 'addMobile',
+            workspaceSuccess: 'workspaceSuccess',
+          }
           : {
-              Login: { path: '/login' },
-              TermsAndConditions: { path: '/termsAndConditions' },
-            },
+            Login: { path: '/login' },
+            TermsAndConditions: { path: '/termsAndConditions' },
+          },
       },
       CreateWorkspace: !isPharma && {
         path: 'workspace/create',
@@ -1069,6 +1069,7 @@ const RenderAppSidebar = (
         <TouchableOpacity
           key={key}
           style={{ marginTop: 8 }}
+          disabled={`${prop.path}` === 'communication' && env === Environment.PHARMAQA}
           onPress={() => {
             navigation.reset({
               routes: [{ name: 'channels' }],
@@ -1077,7 +1078,8 @@ const RenderAppSidebar = (
               navigation.navigate('invites', { screen: 'customers' });
             } else if (`${prop.path}` === 'payments') {
               linkTo('/admin/payments/daybook/details');
-            } else {
+            }
+            else {
               navigation.navigate('App', { screen: `${prop.path}` });
             }
             dispatch(clearAppliedFilter());
@@ -1268,7 +1270,7 @@ const RenderAppSidebar = (
                     // numberOfLines={path.includes('admin/communication') ? 2 : 1}
                     numberOfLines={2}
                   >
-                    Communication
+                    Channels
                   </Text>
                 </View>
               </View>
