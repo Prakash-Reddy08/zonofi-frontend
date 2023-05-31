@@ -64,7 +64,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     setIsLoading(true);
     let payloadObj: any = {
       workspaceId: workspaceId,
-      ncludeCustomerGroupAssignments: 1,
+      includeCustomerGroupAssignments: 1,
       includeWorkspaceMembers: 1,
     };
 
