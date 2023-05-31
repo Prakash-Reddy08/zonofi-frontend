@@ -84,13 +84,26 @@ export const ChannelsScreen = () => {
       <View
         style={[
           styles.renderToggleView,
-          { backgroundColor: theme?.communication?.background },
+          //@ts-ignore
+          {
+            backgroundColor: theme?.communication?.background,
+            borderRightColor: theme.communication.border,
+            borderRightWidth: '4px',
+            borderBottomColor: theme.communication.border,
+            borderBottomWidth: '1px', 
+            borderStyle: 'solid',
+            // marginLeft: '1vw',
+            marginTop: '1vh',
+            borderRadius: '4px'
+          },
         ]}
       >
         <View
           style={[
             styles.viewSwitcher,
-            { backgroundColor: theme?.communication?.foreground },
+            //@ts-ignore
+            {     
+              borderStyle: 'solid', backgroundColor: theme?.communication?.sideListBackground },
           ]}
         >
           <TouchableOpacity
@@ -127,7 +140,7 @@ export const ChannelsScreen = () => {
               toggleSwitch(ScreenType.thread);
             }}
           >
-               <Text
+            <Text
               style={[
                 styles.channelText,
                 toggleUi === ScreenType.thread
@@ -142,12 +155,14 @@ export const ChannelsScreen = () => {
             >
               Threads
             </Text>
-            
+
             {toggleUi === ScreenType.thread && (
-              <View  style={[
-                { backgroundColor: theme.communication.underline },
-                styles.channelUnderLineUi,
-              ]} />
+              <View
+                style={[
+                  { backgroundColor: theme.communication.underline },
+                  styles.channelUnderLineUi,
+                ]}
+              />
             )}
           </TouchableOpacity>
         </View>
@@ -155,11 +170,21 @@ export const ChannelsScreen = () => {
     );
   };
 
+
   return (
-    <View style={[
-      { backgroundColor: theme.communication.sideListBackground }, styles.mainContainerView]}>
-      <View style={[ {backgroundColor: theme.communication.sideListBackground }, styles.subMainContainer]}>
-        <View style={styles.headerPrimaryView}>{renderToggleHeader()}</View>
+    <View
+      style={[
+        { backgroundColor: theme.communication.sideListBackground },
+        styles.mainContainerView,
+      ]}
+    >
+      <View
+        style={[
+          { backgroundColor: theme.communication.containerBg },
+          styles.subMainContainer,
+        ]}
+      >
+        <View style={[ { borderBottomColor: theme.communication.border}, styles.headerPrimaryView]}>{renderToggleHeader()}</View>
         {toggleUi === ScreenType.channel && (
           <ChannelsContainer
             selectedChannelWorkspaceId={selectedChannelWorkspaceId}
@@ -232,7 +257,6 @@ export const ChannelsScreen = () => {
         style={styles.drawer}
         overlayOpacity={0.2}
       >
-        
         <ChannelDetailsScreen setOpenDetails={setOpenDetailsDrawer} />
       </Drawer>
     </View>
@@ -252,8 +276,7 @@ const styles = StyleSheet.create({
   renderToggleView: {
     position: 'relative',
     justifyContent: 'center',
-    // backgroundColor: '',
-    height: '100%',
+    backgroundColor: 'red',
   },
   forwardChatView: {
     width: 547,
@@ -273,6 +296,7 @@ const styles = StyleSheet.create({
   },
   mainContainerView: {
     height: '100vh',
+
     // marginHorizontal: 10,
     // marginTop: 10,
   },
@@ -281,13 +305,17 @@ const styles = StyleSheet.create({
   },
   headerPrimaryView: {
     width: '30%',
-    height: '8%',
+    height: '8vh',
+    marginLeft: '12px',
+    borderBottomWidth: 1,
+    borderStyle: 'solid',
+    
   },
   viewSwitcher: {
     display: 'flex',
     justifyContent: 'space-around',
     width: '100%',
-    height: '100%',
+    height: '8vh',
     backgroundColor: 'white',
     flexDirection: 'row',
     alignItems: 'center',

@@ -318,11 +318,18 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
 
   return (
     // <></>
-    <View style={[{ backgroundColor: theme.communication.sideListBackground, }, styles.mainView]}>
+    <View style={[{ backgroundColor: theme.communication.containerBg, }, styles.mainView]}>
       {!customerGroupResponse.isFetching ? (
-        <View style={{ width: '30%' }}>
+        <View
+        //@ts-ignore
+        style={{ width: '30%',
+        borderTopColor: theme.communication.border, borderTopWidth: '4px',
+         borderRightColor: theme.communication.border, borderRightWidth: '4px', borderStyle: 'solid' ,
+         borderLeftWidth: '0px', marginLeft: '12px',
+         backgroundColor: theme.communication.sideListBackground
+          }}>
           {isWeb && renderAddChannelForWeb()}
-          {!isWeb && <ChannelHeader user={workspaceData?.spaceName} />}
+          {!isWeb && <ChannelHeader  user={workspaceData?.spaceName} />}
           <ScrollView
             showsVerticalScrollIndicator={false}
             showsHorizontalScrollIndicator={false}
@@ -489,13 +496,13 @@ const styles = StyleSheet.create({
   mainView: {
     flexDirection: 'row',
     height: '100%',
-    borderRightColor: 'red',
     borderRightWidth: 1,
+
   },
   linearGradStyle: {
-    width: '73%',
-    marginTop: '-6.5%',
-    height: '101%',
+    // width: '73%',
+    // marginTop: '12px',
+    height: '95%',
     // backgroundColor: 'black',
   },
   principalDividerLine: {
