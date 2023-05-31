@@ -245,7 +245,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
     switch (columnId) {
       case 'createdDate':
         return (
-          <View style={styles.flexAlignCenter}>
+          <View style={[styles.flexAlignCenter]}>
             <Pressable
               disabled={invoiceTableD?.length === 0}
               onPress={() => {
@@ -409,8 +409,8 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                       row.original['id'] && hoveredItemId === row.original['id']
                         ? theme.table.firstRow
                         : i % 2 === 1
-                        ? theme.table.secondRow
-                        : '',
+                          ? theme.table.secondRow
+                          : '',
                     cursor: 'pointer',
                     marginLeft: '1%',
                   }}
@@ -446,7 +446,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                     ) : cell.column.id === 'search' ? (
                       <td
                         {...cell.getCellProps()}
-                        onClick={() => {}}
+                        onClick={() => { }}
                         style={{
                           borderBottom: 'none',
                           padding: '16px',
@@ -564,12 +564,14 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
           flexDirection: 'column',
           width: '100%',
           height: '100%',
+          marginLeft: 10
+
         }}
       >
         <thead
           style={{
             borderTopColor: theme.table.highlight,
-            borderTopWidth: '2px',
+            borderTopWidth: '0px',
             borderTopStyle: 'solid',
             borderBottomColor: theme.table.highlight,
             borderBottomWidth: '2px',
@@ -577,6 +579,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
             height: '3.5rem',
             width: '98%',
             marginLeft: '1%',
+
           }}
         >
           {headerGroups.map((headerGroup) => (
@@ -711,7 +714,7 @@ const styles = EStyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'center'
   },
 });
 
