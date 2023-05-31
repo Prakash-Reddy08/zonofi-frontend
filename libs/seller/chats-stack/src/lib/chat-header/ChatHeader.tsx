@@ -182,7 +182,7 @@
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      height: 64,
+      height: '8vh',
       position: 'fixed',
       top: '10px',
       zIndex: '999',
