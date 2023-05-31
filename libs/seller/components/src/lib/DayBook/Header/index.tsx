@@ -19,6 +19,7 @@ const Header = ({ getDateSelectedId, selectedId, selectedDay }) => {
         justifyContent: 'flex-end',
         alignItems: 'center',
         width: '55%',
+        borderRadius:4,
       }}
     >
       <Popup
