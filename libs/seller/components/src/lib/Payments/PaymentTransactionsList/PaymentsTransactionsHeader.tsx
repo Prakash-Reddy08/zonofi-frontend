@@ -434,6 +434,7 @@ const styles = EStyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: '5%',
+    borderRadius:'4px',
   },
   searchBarActionView: {
     flexDirection: 'row',

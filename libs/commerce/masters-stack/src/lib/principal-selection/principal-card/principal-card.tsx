@@ -11,6 +11,7 @@ import { ThemeContext, Avatar } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { colors, currencyFormat, fontConfig } from '@zonofi/shared';
 import { Divider } from 'react-native-paper';
+import { useLinkTo } from '@react-navigation/native';
 
 interface principalCardProps {
   navigateTo: (screen: string, params: any) => void;
@@ -21,6 +22,8 @@ interface principalCardProps {
 
 export const PrincipalCard = (props: principalCardProps) => {
   const { navigateTo, principal, summary } = props;
+  const linkTo = useLinkTo();
+
   const imageChar = (name: string) => {
     return name.replace(/[^a-zA-Z]/g, '').substring(0, 1);
   };
@@ -56,7 +59,7 @@ export const PrincipalCard = (props: principalCardProps) => {
             }
           ]}
         >
-         <sup>{text === 'Current Outstanding' ? '₹' : ''}</sup>
+          <sup>{text === 'Current Outstanding' ? '₹' : ''}</sup>
           {isAmount ? currencyFormat.format(value) : value}
         </Text>
         <Text
@@ -71,9 +74,31 @@ export const PrincipalCard = (props: principalCardProps) => {
     );
   };
 
-  const renderCard = (text: string, isActive?: boolean,) => {;
+  const navigateToPrincipalScreen = (screen: string) => {
+    switch (screen) {
+      case 'Orders':
+        linkTo('/admin/principal/orders')
+        break;
+      case 'Schemes':
+        linkTo('/admin/principal/schemes')
+        break;
+      case 'Ledgers':
+        linkTo('/admin/principal/ledger')
+        break;
+      case 'Products':
+        linkTo('/admin/principal/products')
+        break;
+
+      default:
+        break;
+    }
+  }
+
+  const renderCard = (screen: string, isActive?: boolean) => {
+    ;
     return (
-      <View
+      <TouchableOpacity
+        onPress={() => navigateToPrincipalScreen(screen)}
         style={[
           styles.card,
           { backgroundColor: theme.principalSelection.foreground },
@@ -87,13 +112,13 @@ export const PrincipalCard = (props: principalCardProps) => {
             },
             styles.cardText,
           ]}
-        >{`# ${text}`}</Text>
-      </View>
+        >{`# ${screen}`}</Text>
+      </TouchableOpacity>
     );
   };
 
   return (
-    <TouchableOpacity 
+    <TouchableOpacity
       style={[
         styles.container,
         {
@@ -107,7 +132,7 @@ export const PrincipalCard = (props: principalCardProps) => {
         navigateTo();
       }}
     >
-    <View
+      <View
         style={[
           styles.headerContainer,
           {
@@ -168,7 +193,7 @@ export const PrincipalCard = (props: principalCardProps) => {
         {renderInfo(
           'Orders To Be Delivered',
           summary?.pendingDeliveryOrders ?? 0
-          )}
+        )}
         {renderInfo('Current Outstanding', summary?.outstandingAmt ?? 0)}
       </View>
       <View style={styles.midContainer}>
@@ -177,7 +202,7 @@ export const PrincipalCard = (props: principalCardProps) => {
             styles.divider,
             { backgroundColor: theme.principalSelection.divider },
           ]}
-          />
+        />
         <Text
           style={[
             styles.mediumTxt,
@@ -186,7 +211,7 @@ export const PrincipalCard = (props: principalCardProps) => {
               fontFamily: theme.fontConfig.bold.fontFamily,
             },
           ]}
-          >
+        >
           {`Credit Limit ${currencyFormat.format(1326)}`}
         </Text>
         <Divider
@@ -194,7 +219,7 @@ export const PrincipalCard = (props: principalCardProps) => {
             styles.divider,
             { backgroundColor: theme.principalSelection.divider },
           ]}
-          />
+        />
       </View>
       <View
         style={[
@@ -207,19 +232,21 @@ export const PrincipalCard = (props: principalCardProps) => {
       >
         <View style={{ width: '32%' }}>
           {renderCard('Orders', true)}
-          {renderCard('Promotions')}
-        </View>
-        <View style={{ width: '32%' }}>
           {renderCard('Ledgers', true)}
-          {renderCard('Tickets')}
         </View>
         <View style={{ width: '32%' }}>
           {renderCard('Products', true)}
-          {renderCard('Claims')}
+          {renderCard('Schemes', true)}
+
         </View>
+        <View style={{ width: '32%' }}>
+          {renderCard('Claims')}
+          {renderCard('Campaigns')}
+        </View>
+
       </View>
-    
-</TouchableOpacity>
+
+    </TouchableOpacity>
   );
 };
 
@@ -227,11 +254,10 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: 6,
     borderWidth: 1,
-    cursor: 'pointer',
-      shadowColor: '#171717',
-      shadowOffset: {width: 0, height: 2},
-      shadowOpacity: 0.3,
-      shadowRadius: 2,
+    shadowColor: '#171717',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 2,
   },
   headerContainer: {
     borderTopLeftRadius: 6,
@@ -247,6 +273,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     lineHeight: 21,
     textDecorationLine: 'underline',
+    cursor: 'pointer',
   },
   tagContainer: {
     paddingVertical: 6,
@@ -284,6 +311,7 @@ const styles = StyleSheet.create({
     paddingVertical: '1%',
     marginVertical: '3%',
     height: '5%',
+    cursor: 'pointer'
   },
   cardText: {
     fontSize: 13,

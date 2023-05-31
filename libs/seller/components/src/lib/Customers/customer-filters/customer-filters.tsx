@@ -52,8 +52,8 @@ export const CustomerFilters: React.FC<CustomerFiltersProps> = ({
           <img
             src={
               startRecord === 1
-                ? SVGS.LeftArrowCircleIcon
-                : SVGS.LeftArrowCircleIconActive
+                ? SVGS.LeftArrowCircleIconActive
+                : SVGS.LeftArrowCircleIcon
             }
             alt="←"
           />
@@ -68,8 +68,8 @@ export const CustomerFilters: React.FC<CustomerFiltersProps> = ({
           <img
             src={
               endRecord === totalRecords
-                ? SVGS.RightArrowCircleIcon
-                : SVGS.RightArrowCircleIconActive
+                ? SVGS.RightArrowCircleIconActive
+                : SVGS.RightArrowCircleIcon
             }
             alt="→"
           />

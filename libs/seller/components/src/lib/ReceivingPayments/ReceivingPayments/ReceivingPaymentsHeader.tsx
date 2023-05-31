@@ -105,6 +105,7 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     width: '55%',
     zIndex: -1,
+    borderRadius:'4px',
   },
 });
 

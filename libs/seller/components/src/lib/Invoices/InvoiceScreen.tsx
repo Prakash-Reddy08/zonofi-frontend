@@ -1038,8 +1038,12 @@ const styles = EStyleSheet.create({
     backgroundColor: '#21222b',
   },
   invoiceHeader: {
-    height: '8.75%',
+    height: '7.75%',
     flexDirection: 'row',
+    width: '98.5%',
+    marginTop: 10,
+    marginLeft: 10,
+    borderRadius:'4px',
   },
   summaryCard: {
     maxHeight: '12.25vh',

@@ -56,7 +56,7 @@ const PaymentsTransactionsSummary: React.FC<PaymentsSummaryProps> = ({
 const styles = EStyleSheet.create({
   summarView: {
     flexDirection: 'row',
-    justifyContent: 'space-evenly',
+    justifyContent: 'flex-start',
     alignItems: 'center',
     borderRadius: 6,
     width: '82%',

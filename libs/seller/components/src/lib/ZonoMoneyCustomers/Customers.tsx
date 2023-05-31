@@ -49,6 +49,7 @@ import {
   downloadFile,
   getConfigValue,
   getCSVDocumentAsync,
+  LinearGradientCard,
   ThemeContext,
 } from '@zonofi/shared';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
@@ -361,32 +362,32 @@ const Customers = () => {
           ?.map((x) => x.id);
       const outstandingAmount =
         appliedFilters?.arithmeticOperatorInputItem &&
-        appliedFilters?.arithmeticOperatorInputItem[
-          ArithmeticOperatorInputOptions.outstandingPayment
-        ]?.value === 0 &&
-        appliedFilters?.arithmeticOperatorInputItem[
-          ArithmeticOperatorInputOptions.outstandingPayment
-        ]?.operator === 'lt'
+          appliedFilters?.arithmeticOperatorInputItem[
+            ArithmeticOperatorInputOptions.outstandingPayment
+          ]?.value === 0 &&
+          appliedFilters?.arithmeticOperatorInputItem[
+            ArithmeticOperatorInputOptions.outstandingPayment
+          ]?.operator === 'lt'
           ? ''
           : appliedFilters?.arithmeticOperatorInputItem
-          ? appliedFilters?.arithmeticOperatorInputItem[
+            ? appliedFilters?.arithmeticOperatorInputItem[
               ArithmeticOperatorInputOptions.outstandingPayment
             ]?.value.toString()
-          : '';
+            : '';
       const outstandingAmountOperator =
         appliedFilters?.arithmeticOperatorInputItem &&
-        appliedFilters?.arithmeticOperatorInputItem[
-          ArithmeticOperatorInputOptions.outstandingPayment
-        ]?.value === 0 &&
-        appliedFilters?.arithmeticOperatorInputItem[
-          ArithmeticOperatorInputOptions.outstandingPayment
-        ]?.operator === 'lt'
+          appliedFilters?.arithmeticOperatorInputItem[
+            ArithmeticOperatorInputOptions.outstandingPayment
+          ]?.value === 0 &&
+          appliedFilters?.arithmeticOperatorInputItem[
+            ArithmeticOperatorInputOptions.outstandingPayment
+          ]?.operator === 'lt'
           ? ''
           : appliedFilters?.arithmeticOperatorInputItem
-          ? appliedFilters?.arithmeticOperatorInputItem[
+            ? appliedFilters?.arithmeticOperatorInputItem[
               ArithmeticOperatorInputOptions.outstandingPayment
             ]?.operator
-          : '';
+            : '';
       setIsLoading(true);
       setPageNo(1);
       setCustomerGroupId(customerGroupId);
@@ -397,16 +398,16 @@ const Customers = () => {
       setOutstandingAmountOperator(outstandingAmountOperator);
       setShowSearchedCustomers(
         customerGroupId?.length > 0 ||
-          customerIds?.length > 0 ||
-          mobileNumber?.length > 0 ||
-          customerCode?.length > 0
+        customerIds?.length > 0 ||
+        mobileNumber?.length > 0 ||
+        customerCode?.length > 0
       );
       setIsFilterApplied(
         customerCode?.length > 0 ||
-          mobileNumber?.length > 0 ||
-          customerIds?.length > 0 ||
-          customerGroupId?.length > 0 ||
-          outstandingAmount?.length > 0
+        mobileNumber?.length > 0 ||
+        customerIds?.length > 0 ||
+        customerGroupId?.length > 0 ||
+        outstandingAmount?.length > 0
       );
     }
   }, [appliedFilters]);
@@ -573,24 +574,38 @@ const Customers = () => {
             { height: isFilterApplied ? '87%' : '92%' },
           ]}
         >
-          <CustomerList
-            customersList={
-              showSearchedCustomers
-                ? isAllCustomersTab
-                  ? customerSearchListRes.data?.customers ?? []
-                  : outStandingCustomers ?? []
-                : isAllCustomersTab
-                ? customerListRes.data?.customers ?? []
-                : outstandingCustomerListRes.data?.customers ?? []
-            }
-            pageNo={pageNo}
-            getCustomer={getCustomerData}
-            isAllCustomersTab={isAllCustomersTab}
-            isSendReminder={isSendReminder}
-            isManageReminders={isManageReminders}
-            setIsManageReminders={setIsManageReminders}
-            setShowReminderMethod={setShowReminderMethod}
-          />
+          <LinearGradientCard
+            cardStyle={{
+              width: '99%',
+              height: '100%',
+              borderRadius: 4,
+              marginHorizontal: 10,
+              // marginTop: appliedFilters ? 0 : 10,
+              position: 'relative',
+              zIndex: 0,
+              marginTop: 5,
+            }}
+          >
+            <CustomerList
+              customersList={
+                showSearchedCustomers
+                  ? isAllCustomersTab
+                    ? customerSearchListRes.data?.customers ?? []
+                    : outStandingCustomers ?? []
+                  : isAllCustomersTab
+                    ? customerListRes.data?.customers ?? []
+                    : outstandingCustomerListRes.data?.customers ?? []
+              }
+              pageNo={pageNo}
+              getCustomer={getCustomerData}
+              isAllCustomersTab={isAllCustomersTab}
+              isSendReminder={isSendReminder}
+              isManageReminders={isManageReminders}
+              setIsManageReminders={setIsManageReminders}
+              setShowReminderMethod={setShowReminderMethod}
+            />
+          </LinearGradientCard>
+
         </View>
         <View>
           {customerList?.length > 0 && !isManageReminders && (
@@ -663,9 +678,13 @@ const Customers = () => {
 
 const styles = EStyleSheet.create({
   header: {
-    height: '8.75%',
+    height: '7.75%',
     flexDirection: 'row',
     zIndex: 9999,
+    width: '98.5%',
+    marginTop: 10,
+    marginLeft: 10,
+    borderRadius: '4px',
   },
   detailsContainer: {
     display: 'flex',

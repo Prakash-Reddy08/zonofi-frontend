@@ -47,6 +47,7 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
         zIndex: -1,
         //height: '8.75%',
         width: '55%',
+        borderRadius:4,
       }}
     >
       {/* <View style={{ flexDirection: 'row', padding: 20, alignItems: 'center' }}>
