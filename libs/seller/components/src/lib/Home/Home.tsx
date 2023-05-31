@@ -161,10 +161,10 @@ const Home = () => {
   const date = userPreferencesData?.selectedDateFilters
     ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
     : {
-        endDate: moment().format('DD/MM/YYYY'),
-        startDate: moment().format('DD/MM/YYYY'),
-        type: 'Today',
-      };
+      endDate: moment().format('DD/MM/YYYY'),
+      startDate: moment().format('DD/MM/YYYY'),
+      type: 'Today',
+    };
 
   const updateHomeFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
@@ -225,6 +225,7 @@ const Home = () => {
                   ? theme.principalCard.background
                   : theme.feed.background,
                 width: '60vw',
+                height: '100%'
               },
             ]}
             contentContainerStyle={{
@@ -270,7 +271,7 @@ const Home = () => {
               </View>
 
               {!_.isEmpty(linkedWorkSpaces) &&
-              !response?.data?.erpOrderNumber ? (
+                !response?.data?.erpOrderNumber ? (
                 <View>
                   <DistributorDashboard />
                 </View>
@@ -420,8 +421,8 @@ const styles = EStyleSheet.create({
       window.innerHeight <= 700
         ? '96.5%'
         : window.innerHeight <= 900
-        ? '98%'
-        : '99.5%',
+          ? '98%'
+          : '99.5%',
   },
   flexRow: {
     display: 'flex',
