@@ -129,8 +129,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             workspaceId && customersList(workspaceId);
             break;
           case ListInputItemOptions.groups:
-              workspaceId && hierarchyRoutesList(workspaceId);
-            break;  
+            workspaceId && hierarchyRoutesList(workspaceId);
+            break;
           case ListInputItemOptions.routes:
             workspaceId && hierarchyRoutesList(workspaceId);
             break;
@@ -146,7 +146,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                   }));
             break;
           case ListInputItemOptions.divisions:
-            workspaceId && divisionsList(workspaceId);
+            selectedPrincipal?.sellerId &&
+              divisionsList(selectedPrincipal?.sellerId);
             break;
           case ListInputItemOptions.teamMembers:
             workspaceId && teamMemberList(workspaceId);
