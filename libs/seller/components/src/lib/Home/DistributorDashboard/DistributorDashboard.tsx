@@ -15,7 +15,7 @@ import { useNavigation } from '@react-navigation/native';
 import StepIndicatorComponent from '../OrderStatusSteps/StepIndicatorComponent';
 import { Divider } from 'react-native-paper';
 
-const DistributorDashboard = ({}) => {
+const DistributorDashboard = ({ }) => {
   const currentTheme = useContext(ThemeContext);
 
   const { theme } = currentTheme;
@@ -196,9 +196,10 @@ const styles = StyleSheet.create({
       window.innerHeight <= 700
         ? '96.5%'
         : window.innerHeight <= 900
-        ? '98%'
-        : '99.5%',
+          ? '98%'
+          : '99.5%',
     paddingTop: 5,
+    marginTop: '45px'
   },
   header: {
     display: 'flex',
