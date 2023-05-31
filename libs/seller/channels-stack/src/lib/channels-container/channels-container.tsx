@@ -502,7 +502,7 @@ const styles = StyleSheet.create({
   linearGradStyle: {
     // width: '73%',
     // marginTop: '12px',
-    height: '101%',
+    height: '95%',
     // backgroundColor: 'black',
   },
   principalDividerLine: {
