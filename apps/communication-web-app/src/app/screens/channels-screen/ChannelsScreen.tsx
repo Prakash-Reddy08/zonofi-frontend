@@ -88,9 +88,11 @@ export const ChannelsScreen = () => {
           {
             backgroundColor: theme?.communication?.background,
             borderRightColor: theme.communication.border,
-            borderRightWidth: '1px',
+            borderRightWidth: '4px',
+            borderBottomColor: theme.communication.border,
+            borderBottomWidth: '1px', 
             borderStyle: 'solid',
-            marginLeft: '1vw',
+            // marginLeft: '1vw',
             marginTop: '1vh',
             borderRadius: '4px'
           },
@@ -99,7 +101,9 @@ export const ChannelsScreen = () => {
         <View
           style={[
             styles.viewSwitcher,
-            { backgroundColor: theme?.communication?.foreground },
+            //@ts-ignore
+            {     
+              borderStyle: 'solid', backgroundColor: theme?.communication?.sideListBackground },
           ]}
         >
           <TouchableOpacity
@@ -166,6 +170,7 @@ export const ChannelsScreen = () => {
     );
   };
 
+
   return (
     <View
       style={[
@@ -175,11 +180,11 @@ export const ChannelsScreen = () => {
     >
       <View
         style={[
-          { backgroundColor: theme.communication.sideListBackground },
+          { backgroundColor: theme.communication.containerBg },
           styles.subMainContainer,
         ]}
       >
-        <View style={styles.headerPrimaryView}>{renderToggleHeader()}</View>
+        <View style={[ { borderBottomColor: theme.communication.border}, styles.headerPrimaryView]}>{renderToggleHeader()}</View>
         {toggleUi === ScreenType.channel && (
           <ChannelsContainer
             selectedChannelWorkspaceId={selectedChannelWorkspaceId}
@@ -271,7 +276,7 @@ const styles = StyleSheet.create({
   renderToggleView: {
     position: 'relative',
     justifyContent: 'center',
-    // backgroundColor: '',
+    backgroundColor: 'red',
     height: '100%',
   },
   forwardChatView: {
@@ -292,6 +297,7 @@ const styles = StyleSheet.create({
   },
   mainContainerView: {
     height: '100vh',
+
     // marginHorizontal: 10,
     // marginTop: 10,
   },
@@ -301,6 +307,10 @@ const styles = StyleSheet.create({
   headerPrimaryView: {
     width: '30%',
     height: '8%',
+    marginLeft: '12px',
+    borderBottomWidth: 1,
+    borderStyle: 'solid',
+    
   },
   viewSwitcher: {
     display: 'flex',
