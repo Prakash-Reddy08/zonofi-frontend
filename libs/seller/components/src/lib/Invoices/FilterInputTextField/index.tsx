@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { SVGS } from '../../Assets';
 import { Colors } from '../colors';
 import { TouchableOpacity, Text, View, TextInput } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { ThemeContext } from '@zonofi/shared';
+
 
 export interface ColumnProps {
   filterValue: any;
@@ -30,6 +32,8 @@ const FilterInputTextField: React.FC<FilterInputTextFieldProps> = ({
 }) => {
   const [inputTextValue, setInputTextValue] = useState(filterInput);
   const [showCloseIcon, setShowCloseIcon] = useState(false);
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   const searchClose = () => {
     setInputTextValue('');
@@ -63,22 +67,22 @@ const FilterInputTextField: React.FC<FilterInputTextFieldProps> = ({
     if (type === 'date') {
       return (
         <TouchableOpacity
-          style={styles.inputContainer}
+          style={[styles.inputContainer, { backgroundColor: theme.primary }]}
           onPress={handleDateSearch}
         >
-          <Text style={styles.inputText}>{placeholder}</Text>
+          <Text style={[styles.inputText, { color: theme.input.placeHolder }]}>{placeholder}</Text>
         </TouchableOpacity>
       );
     } else {
       return (
-        <View style={styles.inputContainer}>
+        <View style={[styles.inputContainer, { backgroundColor: theme.primary }]}>
           <TextInput
             placeholder={placeholder}
             value={inputTextValue}
             onChangeText={(text) => {
               setInputTextValue(text);
             }}
-            style={[styles.inputText]}
+            style={[styles.inputText, { color: theme.text.primary }]}
             onKeyPress={handleKeySearch}
           />
         </View>
