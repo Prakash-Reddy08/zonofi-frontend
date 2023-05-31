@@ -34,6 +34,7 @@ export interface SchemesRequest {
   status?: string[];
   divisionIds?: string[];
   schemeCode?: string;
+  searchKey?: string;
 }
 
 export interface Schemes {

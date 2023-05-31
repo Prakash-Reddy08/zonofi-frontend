@@ -40,6 +40,7 @@ export interface CustomSearchBarProps {
   onOpenDrawer?: (obj: UpdateProps) => void;
   handleKeyEnter?: () => void;
   setIsSearched?: (value: boolean) => void;
+  isSearched?: boolean;
 }
 
 export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
@@ -56,6 +57,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   onOpenDrawer,
   handleKeyEnter,
   setIsSearched,
+  isSearched,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -64,6 +66,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   const onCancel = () => {
     setSearch(!search);
     setText('');
+    setIsSearched && setIsSearched(!isSearched);
     setSearchText && setSearchText('');
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
@@ -191,13 +194,11 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             onChangeText={(txt) => {
               setText(txt);
               onSubmit(txt);
-              //@ts-ignore
-              heading === 'Scheme' && txt === '' && setIsSearched(false);
             }}
             onSubmitEditing={() =>
-              heading === 'Scheme' &&
+              heading === 'Schemes' &&
               //@ts-ignore
-              (text === '' ? setIsSearched(false) : setIsSearched(true))
+              setIsSearched(!isSearched)
             }
             ref={inputRef}
             // onKeyPress={(event) => {
@@ -219,7 +220,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
           />
         </TouchableOpacity>
       </View>
-      {!_.isEmpty(text) && (
+      {heading !== 'Schemes' && !_.isEmpty(text) && (
         <View
           style={{
             position: 'absolute',
@@ -249,7 +250,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
           )}
         </View>
       )}
-      {_.isEmpty(data) && !_.isEmpty(text) && (
+      {heading !== 'Schemes' && _.isEmpty(data) && !_.isEmpty(text) && (
         <View
           style={{
             position: 'absolute',

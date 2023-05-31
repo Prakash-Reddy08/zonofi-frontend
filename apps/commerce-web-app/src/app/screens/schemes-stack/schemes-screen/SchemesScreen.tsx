@@ -75,6 +75,7 @@ export const SchemesScreen: React.FC = () => {
 
   // Custom Hooks
   const [fetch, response] = useLazyGetAllSchemesQuery();
+
   const [postActiveOrder, postActiveOrderResponse] =
     useUpdateActiveOrderItemMutation();
   const searchKey = useAppSelector(getSearchKey);
@@ -113,7 +114,6 @@ export const SchemesScreen: React.FC = () => {
       params: {
         pageNo: pageNo,
         pageSize: pageDetails,
-        schemeCode: searchTerm,
         skuCode: skuCode,
         sortDirection: sortBy ? sortDirection : '',
         sortBy: sortBy,
@@ -172,7 +172,6 @@ export const SchemesScreen: React.FC = () => {
     pricipalWorkspaceDetails,
     pageNo,
     appliedFilters,
-    isSearched,
     pageDetails,
     skuCode,
     sortBy,
@@ -182,6 +181,16 @@ export const SchemesScreen: React.FC = () => {
     dateSelectionRange,
   ]);
 
+  useEffect(() => {
+    fetch({
+      principalWorkspaceId: sellerWorkspaceId,
+      params: {
+        pageNo: pageNo,
+        pageSize: pageDetails,
+        searchKey: searchTerm,
+      },
+    });
+  }, [isSearched]);
   const addItemsToCart = () => {
     !postActiveOrderResponse.isLoading &&
       selectedIds.length > 0 &&
@@ -197,15 +206,15 @@ export const SchemesScreen: React.FC = () => {
             return scheme.promotionType === 'products_percentage_discount' ||
               scheme.promotionType === 'product_discount'
               ? {
-                productVariantId: Number(
-                  JSON.parse(scheme.productVariantIds)[0]
-                ),
-                quantity: scheme.minimumQty ?? 1,
-              }
+                  productVariantId: Number(
+                    JSON.parse(scheme.productVariantIds)[0]
+                  ),
+                  quantity: scheme.minimumQty ?? 1,
+                }
               : {
-                productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]),
-                quantity: scheme.qtyXFrom ?? 1,
-              };
+                  productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]),
+                  quantity: scheme.qtyXFrom ?? 1,
+                };
           }),
         },
       });
@@ -247,7 +256,7 @@ export const SchemesScreen: React.FC = () => {
       style={{
         flex: 1,
         // paddingBottom: '2vh',
-        marginTop: 20
+        marginTop: 20,
       }}
     >
       <>
@@ -289,6 +298,7 @@ export const SchemesScreen: React.FC = () => {
             isOpen={openCalender}
             setIsOpen={setOpenCalender}
             pageDetails={pageDetails}
+            isSearched={isSearched}
           />
           {isFilterSelected && <AppliedSmartFilterView />}
           {response?.isFetching ? (
@@ -309,7 +319,11 @@ export const SchemesScreen: React.FC = () => {
             <View
               style={{
                 height:
-                  pricipalWorkspaceDetails[0]?.type === 'S' ? '90%' : isFilterSelected ? '85%' : '95%',
+                  pricipalWorkspaceDetails[0]?.type === 'S'
+                    ? '90%'
+                    : isFilterSelected
+                    ? '85%'
+                    : '95%',
                 zIndex: -1,
               }}
             >
