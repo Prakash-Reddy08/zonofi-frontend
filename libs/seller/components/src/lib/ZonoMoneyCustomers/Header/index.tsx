@@ -117,6 +117,7 @@ const Header = (props) => {
         justifyContent: isCustomerListPage ? 'flex-end' : 'flex-start',
         alignItems: 'center',
         width: isCustomerListPage ? '35%' : '100%',
+        borderRadius:4,
       }}
     >
       {isCustomerListPage ? (
