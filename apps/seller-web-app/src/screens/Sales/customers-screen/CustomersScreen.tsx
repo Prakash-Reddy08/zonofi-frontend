@@ -178,6 +178,10 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     setIsLoading(false);
   }, [searchText]);
 
+  useEffect(() => {
+    setPageNo(1);
+  }, [search,appliedFilters]);
+
   const handleKeyEnter = () => {
     buildData();
   };
