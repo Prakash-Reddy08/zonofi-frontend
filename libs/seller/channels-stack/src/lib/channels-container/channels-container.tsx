@@ -500,8 +500,8 @@ const styles = StyleSheet.create({
 
   },
   linearGradStyle: {
-    width: '73%',
-    marginTop: '-6.5%',
+    // width: '73%',
+    // marginTop: '12px',
     height: '101%',
     // backgroundColor: 'black',
   },
