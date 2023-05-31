@@ -4,7 +4,7 @@ import { SearchCard } from '@zonofi/commerce-design-system';
 import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text } from 'react-native';
-import Icon from 'react-native-easy-icon';
+import Parser from 'html-react-parser';
 
 export interface DivisionSearchCardProps {
   name?: string;
@@ -28,13 +28,21 @@ export const DivisionSearchCard: React.FC<DivisionSearchCardProps> = ({
     <SearchCard
       left={
         <View>
-          <Text style={{ fontSize: 16, paddingBottom: 8 }}>{name}</Text>
+          <Text style={{ fontSize: 16, paddingBottom: 8 }}>
+            {Parser(name ?? '')}
+          </Text>
           <Text
             style={{
               fontSize: 12,
               fontFamily: theme.fontConfig.regular.fontFamily,
             }}
-          >{`Division Code: ${code} | State: ${state} | No. Of Sub-divisions: ${'-'} | No. Of customers: ${customers}`}</Text>
+          >
+            {Parser(
+              `Division Code: ${
+                code ?? ''
+              } | State: ${state} | No. Of Sub-divisions: ${'-'} | No. Of customers: ${customers}`
+            )}
+          </Text>
         </View>
       }
       right={<></>}
