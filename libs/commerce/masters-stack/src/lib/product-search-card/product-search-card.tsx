@@ -8,6 +8,7 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import Parser from 'html-react-parser';
 
 /* eslint-disable-next-line */
 export interface ProductSearchCardProps {
@@ -72,7 +73,9 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
     <SearchCard
       left={
         <View>
-          <Text style={{ fontSize: 16, paddingBottom: 8 }}>{name}</Text>
+          <Text style={{ fontSize: 16, paddingBottom: 8 }}>
+            {Parser(name ?? '')}
+          </Text>
           <View style={{ flexDirection: 'row', marginVertical: 5 }}>
             {collections?.map((x) => getTag(x))}
           </View>
@@ -81,7 +84,11 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
               fontSize: 12,
               fontFamily: theme.fontConfig.regular.fontFamily,
             }}
-          >{`SKU Code: ${sku} | PTS: ₹${pts} | Current Stock: ${currentStock} | MOQ: ${moq}`}</Text>
+          >
+            {Parser(
+              `SKU Code: ${sku} | PTS: ₹${pts} | Current Stock: ${currentStock} | MOQ: ${moq}`
+            )}
+          </Text>
         </View>
       }
       right={

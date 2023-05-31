@@ -6,6 +6,8 @@ import { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { UpdateProps } from '@zonofi/seller-rtk-store';
+import Parser from 'html-react-parser';
+
 export interface CfaSearchCardProps {
   name?: string;
   code?: string;
@@ -41,7 +43,7 @@ export const CfaSearchCard: React.FC<CfaSearchCardProps> = ({
           alignItems: 'center',
           justifyContent: 'center',
           borderRadius: 4,
-          width:80,
+          width: 80,
           backgroundColor: type ? '#EFFBDA' : '#C935321A',
           flexDirection: 'row',
         }}
@@ -64,9 +66,9 @@ export const CfaSearchCard: React.FC<CfaSearchCardProps> = ({
     <SearchCard
       left={
         <View>
-          <Text
-            style={{ fontSize: 16, paddingBottom: 8 }}
-          >{`${code}-${name}`}</Text>
+          <Text style={{ fontSize: 16, paddingBottom: 8 }}>
+            {Parser(`${code ?? ''}-${name ?? ''}`)}
+          </Text>
           <View style={{ marginVertical: 5 }}>
             {status
               ? getTag(

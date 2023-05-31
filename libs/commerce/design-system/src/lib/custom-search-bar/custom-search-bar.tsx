@@ -1,4 +1,4 @@
-import { colors, ThemeContext } from '@zonofi/shared';
+import { colors, highlight, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { FlatList, TouchableOpacity, View, Text } from 'react-native';
@@ -92,8 +92,8 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       case 'Products':
         return (
           <ProductSearchCard
-            name={item?.productVariants[0]?.name}
-            sku={item?.productVariants[0]?.sku}
+            name={highlight(item?.productVariants[0]?.name, text ?? '')}
+            sku={highlight(item?.productVariants[0]?.sku ?? '', text ?? '')}
             pts={item?.productVariants[0]?.price}
             moq={item?.productVariants[0]?.minOrderQty}
             currentStock={500}
@@ -106,8 +106,8 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       case 'CFA':
         return (
           <CfaSearchCard
-            name={item?.supplierName ?? '-'}
-            code={item?.fulfillmentLocationCode ?? '-'}
+            name={highlight(item?.supplierName ?? '-', text ?? '')}
+            code={highlight(item?.fulfillmentLocationCode ?? '-', text ?? '-')}
             mobile={item?.phone ?? '-'}
             city={item?.city ?? '-'}
             state={item?.state ?? '-'}
@@ -119,8 +119,8 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       case 'Divisions':
         return (
           <DivisionSearchCard
-            name={item?.name ?? '-'}
-            code={item?.code ?? '-'}
+            name={highlight(item?.name ?? '-', text ?? '')}
+            code={highlight(item?.code ?? '-', text ?? '')}
             customers={item?.numberOfCustomer ?? '-'}
             state={item?.state?.name ?? '-'}
           />
