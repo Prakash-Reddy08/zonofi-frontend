@@ -182,8 +182,7 @@ export const PrincipalSelectionScreen = () => {
             return (
               <View
                 style={{
-                  width: '32%',
-                  maxWidth: 374,
+                  width: '29%',
                   height: 330,
                   padding: '1%',
                 }}

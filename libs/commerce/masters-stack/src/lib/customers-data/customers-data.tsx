@@ -17,9 +17,10 @@ import {
   useInviteViaEmailMutation,
   useInActiveCustomerMutation,
 } from '@zonofi/seller-rtk-store';
+import { SVGS } from 'libs/commerce/design-system/src/lib/assets';
 interface CustomerListProps {
   customersList?: CustomerData[];
-  buildData: () => void;
+  buildData: () => Promise<void>;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -554,6 +555,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         return '';
     }
   };
+  const sortByDivision = () => {};
 
   const renderContext = (color: string, status: string, icon: any[]) => (
     <div style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -905,11 +907,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             style={{
               width: '6rem',
               display: 'flex',
+              flexDirection: 'row',
               alignItems: 'center',
-              justifyContent: 'center',
               height: 45,
-              minWidth: 110,
-              marginLeft: 20,
             }}
           >
             <span
@@ -918,10 +918,21 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 color: colors.manatee.color,
                 fontFamily: theme.fontConfig.bold.fontFamily,
                 fontWeight: 500,
+                minWidth: 108,
               }}
             >
               No. of Divisions
             </span>
+            <TouchableOpacity>
+              <img
+                alt=""
+                src={SVGS.SortIcon}
+                style={{ marginLeft: 5 }}
+                onClick={() => {
+                  sortByDivision();
+                }}
+              />
+            </TouchableOpacity>
           </div>
         );
       },
@@ -931,9 +942,10 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             style={{
               width: '6rem',
               display: 'flex',
+              flexDirection: 'row',
               alignItems: 'center',
-              justifyContent: 'center',
-              marginLeft: -25,
+              justifyContent: 'flex-end',
+              marginLeft: 16,
             }}
           >
             <span

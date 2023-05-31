@@ -128,10 +128,10 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           case ListInputItemOptions.customers:
             workspaceId && customersList(workspaceId);
             break;
-          case ListInputItemOptions.routes:
-            workspaceId && hierarchyRoutesList(workspaceId);
-            break;
           case ListInputItemOptions.groups:
+              workspaceId && hierarchyRoutesList(workspaceId);
+            break;  
+          case ListInputItemOptions.routes:
             workspaceId && hierarchyRoutesList(workspaceId);
             break;
           case ListInputItemOptions.products:
@@ -224,8 +224,14 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     id: 'Unlocked',
                     value: 'Unlocked',
                     selected: false,
+                    eitherOr: true,
                   },
-                  { id: 'Locked', value: 'Locked', selected: false },
+                  {
+                    id: 'Locked',
+                    value: 'Locked',
+                    selected: false,
+                    eitherOr: true,
+                  },
                 ],
               })
             );
@@ -235,9 +241,24 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.onboardingStatus,
                 inputItems: [
-                  { id: 'NotInvited', value: 'Not Invited', selected: false },
-                  { id: 'Invited', value: 'Invited', selected: false },
-                  { id: 'Acepted', value: 'Acepted', selected: false },
+                  {
+                    id: 'NotInvited',
+                    value: 'Not Invited',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'Invited',
+                    value: 'Invited',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'Accepted',
+                    value: 'Accepted',
+                    selected: false,
+                    eitherOr: true,
+                  },
                 ],
               })
             );
