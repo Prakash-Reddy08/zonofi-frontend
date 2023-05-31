@@ -75,11 +75,13 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     // Focus on the input field when the component mounts
     inputRef.current.focus();
   }, []);
-  const onSubmit = () => {
+  const onSubmit = (searchText: string) => {
     // setSearchText && setSearchText(text.toLowerCase().replace(' ', ''));
-    setSearchText && setSearchText(text);
-    dispatch(updateSearchKey(text));
-    dispatch(updateSearchActive(true));
+    if (searchText.length > 2) {
+      setSearchText && setSearchText(searchText);
+      dispatch(updateSearchKey(searchText));
+      dispatch(updateSearchActive(true));
+    }
     console.log(getSearchText, 'getSearch');
   };
   const getCard = (item: any, index: any) => {
@@ -122,14 +124,14 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         );
       case 'Customers':
         return (
-          <CustomerSearchCard 
+          <CustomerSearchCard
             companyName={item?.companyName ?? '-'}
             customerCode={item?.distributorCode}
             mobile={item?.phone ?? '-'}
             status={item?.status ?? '-'}
             cityName={item?.cityName ?? '-'}
           />
-        )  
+        );
       default:
         return null;
     }
@@ -188,7 +190,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             onKeyPress={handleKeyDown}
             onChangeText={(txt) => {
               setText(txt);
-              onSubmit();
+              onSubmit(txt);
               //@ts-ignore
               heading === 'Scheme' && txt === '' && setIsSearched(false);
             }}
@@ -234,15 +236,17 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             elevation: 3,
           }}
         >
-          <FlatList
-            data={data}
-            renderItem={({ item, index }) => getCard(item, index)}
-            scrollEnabled={true}
-            nestedScrollEnabled={true}
-            contentContainerStyle={{
-              maxHeight: hp(30),
-            }}
-          />
+          {!_.isUndefined(text) && text?.length > 2 && (
+            <FlatList
+              data={data}
+              renderItem={({ item, index }) => getCard(item, index)}
+              scrollEnabled={true}
+              nestedScrollEnabled={true}
+              contentContainerStyle={{
+                maxHeight: hp(30),
+              }}
+            />
+          )}
         </View>
       )}
       {_.isEmpty(data) && !_.isEmpty(text) && (

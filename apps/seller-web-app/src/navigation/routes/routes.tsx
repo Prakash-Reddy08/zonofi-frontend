@@ -217,7 +217,9 @@ const WithLayout = (WrappedComponent) => (props) => {
             >
               <Tooltip />
               <WorkspaceList {...props} />
-              {env !== Environment.SELLERPROD && renderAddWorkSpaceIcon()}
+              {env !== Environment.SELLERPROD &&
+                !isPharma &&
+                renderAddWorkSpaceIcon()}
             </View>
           </View>
 
