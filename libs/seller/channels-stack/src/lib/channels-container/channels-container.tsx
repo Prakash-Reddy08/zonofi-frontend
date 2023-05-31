@@ -320,9 +320,13 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
     // <></>
     <View style={[{ backgroundColor: theme.communication.sideListBackground, }, styles.mainView]}>
       {!customerGroupResponse.isFetching ? (
-        <View style={{ width: '30%' }}>
+        <View
+        //@ts-ignore
+        style={{ width: '30%',
+         borderRightColor: theme.communication.border, borderRightWidth: '1px', borderStyle: 'solid' 
+          }}>
           {isWeb && renderAddChannelForWeb()}
-          {!isWeb && <ChannelHeader user={workspaceData?.spaceName} />}
+          {!isWeb && <ChannelHeader  user={workspaceData?.spaceName} />}
           <ScrollView
             showsVerticalScrollIndicator={false}
             showsHorizontalScrollIndicator={false}

@@ -84,7 +84,16 @@ export const ChannelsScreen = () => {
       <View
         style={[
           styles.renderToggleView,
-          { backgroundColor: theme?.communication?.background },
+          //@ts-ignore
+          {
+            backgroundColor: theme?.communication?.background,
+            borderRightColor: theme.communication.border,
+            borderRightWidth: '1px',
+            borderStyle: 'solid',
+            marginLeft: '1vw',
+            marginTop: '1vh',
+            borderRadius: '4px'
+          },
         ]}
       >
         <View
@@ -127,7 +136,7 @@ export const ChannelsScreen = () => {
               toggleSwitch(ScreenType.thread);
             }}
           >
-               <Text
+            <Text
               style={[
                 styles.channelText,
                 toggleUi === ScreenType.thread
@@ -142,12 +151,14 @@ export const ChannelsScreen = () => {
             >
               Threads
             </Text>
-            
+
             {toggleUi === ScreenType.thread && (
-              <View  style={[
-                { backgroundColor: theme.communication.underline },
-                styles.channelUnderLineUi,
-              ]} />
+              <View
+                style={[
+                  { backgroundColor: theme.communication.underline },
+                  styles.channelUnderLineUi,
+                ]}
+              />
             )}
           </TouchableOpacity>
         </View>
@@ -156,9 +167,18 @@ export const ChannelsScreen = () => {
   };
 
   return (
-    <View style={[
-      { backgroundColor: theme.communication.sideListBackground }, styles.mainContainerView]}>
-      <View style={[ {backgroundColor: theme.communication.sideListBackground }, styles.subMainContainer]}>
+    <View
+      style={[
+        { backgroundColor: theme.communication.sideListBackground },
+        styles.mainContainerView,
+      ]}
+    >
+      <View
+        style={[
+          { backgroundColor: theme.communication.sideListBackground },
+          styles.subMainContainer,
+        ]}
+      >
         <View style={styles.headerPrimaryView}>{renderToggleHeader()}</View>
         {toggleUi === ScreenType.channel && (
           <ChannelsContainer
@@ -232,7 +252,6 @@ export const ChannelsScreen = () => {
         style={styles.drawer}
         overlayOpacity={0.2}
       >
-        
         <ChannelDetailsScreen setOpenDetails={setOpenDetailsDrawer} />
       </Drawer>
     </View>
