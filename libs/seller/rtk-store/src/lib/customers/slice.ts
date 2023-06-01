@@ -52,6 +52,7 @@ export interface CustomersState {
   inviteId: string | null;
   filterCustomerData: Customers;
   filterSearchedCustomer: Customers;
+  divsionSortDirection: string;
 }
 
 export const initialCustomerState: CustomersState = {
@@ -84,6 +85,7 @@ export const initialCustomerState: CustomersState = {
   },
   invoiceFilterInputs: defaultFilterInfo,
   paymentFilterInputs: defaultFilterInfo,
+  divsionSortDirection: 'DESC',
 };
 
 export const customersSlice = createSlice({
@@ -327,6 +329,9 @@ export const customersSlice = createSlice({
         state.filterSearchedCustomer[customer.id] = customer;
       });
     },
+    setDivisionSortDirection(state, action: PayloadAction<string>) {
+      state.divsionSortDirection = action.payload
+    }
   },
 });
 
@@ -358,6 +363,7 @@ export const {
   addFilterCustomerList,
   clearReminderPayload,
   clearSession,
+  setDivisionSortDirection,
 } = customersSlice.actions;
 
 export const getCustomersSliceState = (rootState: RootState): CustomersState =>
@@ -381,4 +387,9 @@ export const getInviteId = createSelector(
 export const getOutStandingCustomers = createSelector(
   getCustomersSliceState,
   (state) => state.outStandingCustomers
+);
+
+export const getDivisionSortDirection =  createSelector(
+  getCustomersSliceState,
+  (state) => state.divsionSortDirection
 );
