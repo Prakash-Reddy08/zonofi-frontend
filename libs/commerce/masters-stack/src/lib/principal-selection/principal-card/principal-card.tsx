@@ -46,17 +46,20 @@ export const PrincipalCard = (props: principalCardProps) => {
       <View
         style={[
           styles.infoCard,
-          { backgroundColor: theme.principalSelection.foreground, marginBottom: 2 },
+          {
+            backgroundColor: theme.principalSelection.foreground,
+            marginBottom: 2,
+          },
         ]}
       >
         <Text
           style={[
             {
               color: theme.text.primary,
-            }
+            },
           ]}
         >
-         <sup>{text === 'Current Outstanding' ? '₹' : ''}</sup>
+          <sup>{text === 'Current Outstanding' ? '₹' : ''}</sup>
           {isAmount ? currencyFormat.format(value) : value}
         </Text>
         <Text
@@ -71,7 +74,7 @@ export const PrincipalCard = (props: principalCardProps) => {
     );
   };
 
-  const renderCard = (text: string, isActive?: boolean,) => {;
+  const renderCard = (text: string, isActive?: boolean) => {
     return (
       <View
         style={[
@@ -93,7 +96,7 @@ export const PrincipalCard = (props: principalCardProps) => {
   };
 
   return (
-    <TouchableOpacity 
+    <TouchableOpacity
       style={[
         styles.container,
         {
@@ -107,7 +110,7 @@ export const PrincipalCard = (props: principalCardProps) => {
         navigateTo();
       }}
     >
-    <View
+      <View
         style={[
           styles.headerContainer,
           {
@@ -162,13 +165,14 @@ export const PrincipalCard = (props: principalCardProps) => {
               -
             </Text>
           </View>
-        </View></View>
+        </View>
+      </View>
       <View style={styles.infoContainer}>
         {renderInfo('Total Orders In 30 Days', summary?.totalOrders ?? 0)}
         {renderInfo(
           'Orders To Be Delivered',
           summary?.pendingDeliveryOrders ?? 0
-          )}
+        )}
         {renderInfo('Current Outstanding', summary?.outstandingAmt ?? 0)}
       </View>
       <View style={styles.midContainer}>
@@ -177,7 +181,7 @@ export const PrincipalCard = (props: principalCardProps) => {
             styles.divider,
             { backgroundColor: theme.principalSelection.divider },
           ]}
-          />
+        />
         <Text
           style={[
             styles.mediumTxt,
@@ -186,7 +190,7 @@ export const PrincipalCard = (props: principalCardProps) => {
               fontFamily: theme.fontConfig.bold.fontFamily,
             },
           ]}
-          >
+        >
           {`Credit Limit ${currencyFormat.format(1326)}`}
         </Text>
         <Divider
@@ -194,7 +198,7 @@ export const PrincipalCard = (props: principalCardProps) => {
             styles.divider,
             { backgroundColor: theme.principalSelection.divider },
           ]}
-          />
+        />
       </View>
       <View
         style={[
@@ -218,8 +222,7 @@ export const PrincipalCard = (props: principalCardProps) => {
           {renderCard('Claims')}
         </View>
       </View>
-    
-</TouchableOpacity>
+    </TouchableOpacity>
   );
 };
 
@@ -227,11 +230,10 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: 6,
     borderWidth: 1,
-    cursor: 'pointer',
-      shadowColor: '#171717',
-      shadowOffset: {width: 0, height: 2},
-      shadowOpacity: 0.3,
-      shadowRadius: 2,
+    shadowColor: '#171717',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 2,
   },
   headerContainer: {
     borderTopLeftRadius: 6,
@@ -241,6 +243,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    cursor: 'pointer',
   },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
   headerText: {

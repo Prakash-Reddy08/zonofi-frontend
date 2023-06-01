@@ -823,10 +823,13 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
           <AppliedSmartFilterView />
         </View>
         <View
-          style={{
-            height: isFilter ? '76%' : '81%',
-            backgroundColor: theme.table.linearGradient.primary,
-          }}
+          style={[
+            styles.transactionsTable,
+            {
+              height: isFilter ? '76%' : '81%',
+              backgroundColor: theme.table.linearGradient.primary,
+            },
+          ]}
         >
           <PaymentsTransactionsTable
             loadingStatus={{
@@ -869,6 +872,12 @@ const styles = EStyleSheet.create({
   },
   table: {
     marginTop: '1%',
+  },
+  transactionsTable: {
+    margin: '10px',
+    marginTop: 0,
+    borderRadius: 6,
+    overflowX: 'scroll',
   },
   customerModalUploadHistory: {
     width: '560rem',
@@ -952,7 +961,7 @@ const styles = EStyleSheet.create({
   subHeaderView: {
     display: 'flex',
     flexDirection: 'row',
-    marginHorizontal: 15,
+    marginHorizontal: 10,
     marginVertical: 10,
     // height: '8%',
     width: '100%',
