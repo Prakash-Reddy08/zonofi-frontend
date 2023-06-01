@@ -315,7 +315,7 @@ const SalesHeader = ({ disable = false }) => {
               style={{
                 flexDirection: 'row',
                 width: '25%',
-                justifyContent: 'space-between',
+                justifyContent: 'flex-end',
               }}
             >
               <SmartFilter

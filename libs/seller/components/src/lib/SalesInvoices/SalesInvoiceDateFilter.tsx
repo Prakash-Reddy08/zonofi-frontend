@@ -152,9 +152,9 @@ const SalesInvoiceDateFilter = () => {
           <View
             style={{
               height: 40,
-              marginRight: 20,
+              marginRight: '1%',
               position: 'relative',
-              width: '100%',
+              width: 228,
             }}
           >
             {date?.type === FilterType.SELECT_DATE_RANGE ? (

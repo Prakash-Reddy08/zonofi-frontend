@@ -149,13 +149,7 @@ const HeaderMain = (props) => {
               <View
                 style={{
                   height: '56%',
-                  width:
-                    date?.type === PaymentsDateFilterOption.Date_Range
-                      ? '37%'
-                      : '25%',
-                  borderWidth: 1,
-                  borderColor: '#25262E',
-                  borderRadius: 6,
+                  width: 228,
                   opacity: 1,
                   marginTop: '0.5%',
                 }}

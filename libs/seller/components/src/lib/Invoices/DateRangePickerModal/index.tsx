@@ -7,7 +7,7 @@ import { STRINGS } from '../strings';
 import { DateRangePicker } from 'react-date-range';
 import { SVGS } from '../../Assets';
 import { RFPercentage } from 'react-native-responsive-fontsize';
-import { BlurView } from '../../BlurView';
+import Icon from 'react-native-easy-icon';
 import { ThemeContext } from '@zonofi/shared';
 
 interface DateRangePickerModalProps {
@@ -38,7 +38,17 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
 
   return (
     <Modal transparent visible={openDialog}>
-      <BlurView />
+      <div
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          bottom: 0,
+          right: 0,
+          background: 'rgba(0, 0, 0, 0.6)',
+          backdropFilter: 'blur(10px)',
+        }}
+      />
       <View
         style={{
           width: '100%',
@@ -88,7 +98,12 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
                 }}
                 onPress={closeDialog}
               >
-                <img src={SVGS.CloseIconSVG} alt="close-icon" />
+                <Icon
+                  color={theme.text.primary}
+                  size={22}
+                  name="close"
+                  type="antdesign"
+                />
               </TouchableOpacity>
             </View>
             <Text

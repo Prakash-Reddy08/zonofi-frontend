@@ -4,6 +4,7 @@ import { RFPercentage } from 'react-native-responsive-fontsize';
 import { SVGS } from '../../../Assets';
 import { DayFilterOption } from '../../types/enum';
 import { ThemeContext } from '@zonofi/shared';
+import Icon from 'react-native-easy-icon';
 
 interface DateRangePickerPlaceholder {
   placeholder: string;
@@ -23,12 +24,13 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
       style={{
         flex: 1,
         flexDirection: 'row',
-        width: '100%',
-        height: 33,
+        width: 228,
+        height: 38,
+        minWidth: 228,
         justifyContent: 'space-between',
         alignItems: 'center',
-        backgroundColor: theme.datepicker.background,
-        borderColor: theme.datepicker.text,
+        backgroundColor: theme.enableEdit ? 'rgb(33, 34, 43)' : '#4481B41A',
+        borderColor: theme.enableEdit ? '#474747' : '#4381B366',
         borderStyle: 'solid',
         borderWidth: 1,
         borderRadius: 6,
@@ -36,14 +38,21 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
       }}
     >
       {selectedId === DayFilterOption.Select_Date && (
-        <img src={SVGS.CalendarIcon} />
+        <Icon
+          type="antdesign"
+          name="calendar"
+          size={20}
+          color={theme?.enableEdit ? '#9295a5' : theme.secondary}
+        />
       )}
       <Text
         style={{
           color:
             selectedId === DayFilterOption.Select_Date
               ? theme.datepicker.text
-              : theme.text.primary,
+              : theme.enableEdit
+              ? 'rgb(146, 149, 165)'
+              : theme.secondary,
           fontFamily: 'Fira Sans',
           fontSize:
             selectedId === DayFilterOption.Select_Date ? RFPercentage(1) : 15,
@@ -61,7 +70,12 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
           <img src={SVGS.CreateIcon} />
         </TouchableOpacity>
       ) : (
-        <img src={SVGS.CalendarIcon} />
+        <Icon
+          type="antdesign"
+          name="calendar"
+          size={20}
+          color={theme?.enableEdit ? '#9295a5' : theme.secondary}
+        />
       )}
     </View>
   );

@@ -669,7 +669,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   textOverflow: 'ellipsis',
                 }}
               >
-                {titleTruncate(companyName ?? '-', 18)}
+                {titleTruncate(companyName ?? '-', 14)}
               </span>
               {['P', 'N', 'A'].includes(data?.status) && (
                 <div
