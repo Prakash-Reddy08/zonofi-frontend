@@ -146,6 +146,9 @@ const appTheme: AppTheme = {
     opacity: {
       primary: colors.zonoWhite.opacity80,
     },
+    opacity1:{
+      primary:colors.gunMetal.opacity50,
+    },
     enableEdit: true,
     addToCart: {
       input: colors.onyx.color,
@@ -197,6 +200,12 @@ const appTheme: AppTheme = {
       border: colors.grey.primary,
       placeHolder: colors.white.secondary,
       label: colors.white.secondary,
+    },
+    teamList: {
+      icon: '#E85B49',
+      button: { primary: '#E85B49', secondary: '#9295a5', background: '#34353e' },
+      text: '#ffffff',
+      backGround: { primary: '#373A46',secondary: '#4a4c58', bg03: '#24252F' }
     },
     fontConfig: {
       bold: {
@@ -390,7 +399,12 @@ const appTheme: AppTheme = {
       accordionIcon: '#4481B4',
       containerBg: '#ECF0F5',
     },
-    
+    teamList: {
+      icon: '#E85B49',
+      button: { primary: '#E85B49', secondary: '#24252F', background:'#ffffff' },
+      text: '#000000',
+      backGround: { primary: colors.ghostWhite.color, secondary: '#FAF9F6', bg03: '#FAF9F6' }
+    },
     listItems: {
       listItemColor1: '#244091',
       listItemColor2: '#492999',
@@ -410,6 +424,9 @@ const appTheme: AppTheme = {
     },
     opacity: {
       primary: colors.zonoWhite.opacity80,
+    },
+    opacity1:{
+      primary:colors.gunMetal.opacity50,
     },
     gradientFilter: colors.darkBlueLinearGradient,
     menu: {
