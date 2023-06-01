@@ -16,6 +16,7 @@ import {
   getWorkspaceId,
   useAddGroupsToCustomersMutation,
   useAppSelector,
+  useAssignCustomerGroupsMutation,
   useLazyGetCustomerListQuery,
   useLazyGetHierarchyGroupsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -39,6 +40,7 @@ const AddCustomerGroups = (props) => {
   const [getHierarchyCustomerSubGroups, customerSubGroups] =
     useLazyGetHierarchyGroupsQuery();
   const [addGroupsToCustomers] = useAddGroupsToCustomersMutation();
+  const [assignGroupsToTeamMembers] = useAssignCustomerGroupsMutation();
   const [getCustomersList] = useLazyGetCustomerListQuery();
 
   const [isLoading, setLoading] = useState(false);
@@ -144,10 +146,14 @@ const AddCustomerGroups = (props) => {
         customerGroups: [id],
         inviteId: route?.params?.id,
       };
-      await props.addGroupToTeams({
+      // await props.addGroupToTeams({
+      //   workspaceId: workspaceId,
+      //   body: body,
+      // });
+      await assignGroupsToTeamMembers({
         workspaceId: workspaceId,
         body: body,
-      });
+      }).unwrap();
       setLoading(false);
 
       if (isWeb()) {
