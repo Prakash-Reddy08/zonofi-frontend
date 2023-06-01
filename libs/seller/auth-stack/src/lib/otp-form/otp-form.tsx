@@ -186,6 +186,18 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     }
   }, [workspaces]);
 
+  useEffect(() => {
+    document.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key === 'Enter') {
+          onSubmit();
+        }
+      },
+      false
+    );
+  }, []);
+
   const onSubmit = () => {
     isMobile
       ? verifyUser({
