@@ -57,8 +57,8 @@ export interface CustomHeaderProps {
   sales?: boolean;
   onOpenDrawer?: (obj: UpdateProps) => void;
   includeCalendar?: boolean;
-  dateSelectionRange?: Dates;
-  setDateSelectionRange?: (value: DateSelect) => void;
+  dateSelectionRange?: { startDate: Date; endDate: Date };
+  setDateSelectionRange?: (val: { startDate: Date; endDate: Date }) => void;
   setIsSearched?: (value: boolean) => void;
   setIsOpen?: (state: boolean) => void;
   isOpen?: boolean;
@@ -212,12 +212,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     closeDialog={() => {
                       setIsOpen && setIsOpen(false);
                     }}
-                    getRangeDates={(fromDate, toDate) => {
-                      const startDate = fromDate;
-                      const endDate = toDate;
-                      setDateSelectionRange &&
-                        setDateSelectionRange({ startDate, endDate });
-                    }}
+                    startDate={dateSelectionRange?.startDate ?? new Date()}
+                    endDate={dateSelectionRange?.endDate ?? new Date()}
+                    setDateSelectionRange={setDateSelectionRange}
                   />
                 )}
               </View>
@@ -277,6 +274,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               <View style={styles.margin}>
                 <SmartFilter
                   listInputItemOptions={listInputItemOptions}
+                  stringInputItemOptions={stringInputItemOptions}
                   salesPage={sales}
                   icon={
                     highlight ? (

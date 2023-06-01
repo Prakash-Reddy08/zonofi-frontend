@@ -643,7 +643,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           >
             FILTERS
           </Text>
-          <TouchableOpacity onPress={() => dispatch(clearAppliedFilter())}>
+          <TouchableOpacity
+            onPress={() => {
+              dispatch(clearAppliedFilter());
+              ref?.current?.close();
+            }}
+          >
             <Text
               style={{
                 fontSize: 10,
