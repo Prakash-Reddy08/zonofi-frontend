@@ -79,9 +79,13 @@ table.flex-widths.flex-table-aligned thead > tr {
 .rdrDateDisplayItem {
   background-color: transparent;
 }
-.rdrDateDisplayItemActive input {
-  color: #849095;
+.darkModeCalenderWrapper .rdrDateDisplayItemActive input {
+  color: #fff;
 }
+.lightModeCalenderWrapper .rdrDateDisplayItemActive input {
+  color: #000;
+}
+
 .rdrMonthAndYearPickers select {
   color: #fff;
 }
@@ -160,4 +164,12 @@ table.flex-widths.flex-table-aligned thead > tr {
 .rdrDayInPreview .rdrDayEndPreview{
   border-color:  #4481B4 !important;
   color:  #4481B4 !important;
+}
+
+.darkModeCalenderWrapper .rdrSelected span{
+  color: #4481B4 !important;
+}
+
+.lightModeCalenderWrapper .rdrSelected span {
+  color: #4481B4 !important;
 }

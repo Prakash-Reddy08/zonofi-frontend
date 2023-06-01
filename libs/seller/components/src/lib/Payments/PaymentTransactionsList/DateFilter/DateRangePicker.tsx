@@ -51,7 +51,7 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
               : Colors.zonoWhite,
           fontFamily: 'Fira Sans',
           fontSize:
-            selectedId === PaymentsDateFilterOption.Date_Range ? 12 : 15,
+            selectedId === PaymentsDateFilterOption.Date_Range ? 14 : 15,
           marginRight:
             selectedId === PaymentsDateFilterOption.Date_Range ? 60 : 0,
         }}

@@ -18,9 +18,14 @@ import {
   useInActiveCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from 'libs/commerce/design-system/src/lib/assets';
+interface SortBy {
+  sortBy: string;
+  sortDirection: string;
+}
+
 interface CustomerListProps {
   customersList?: CustomerData[];
-  buildData: () => Promise<void>;
+  buildData: (data?: SortBy) => Promise<void>;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -30,6 +35,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const linkTo = useLinkTo();
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
+  const [isAsc, setIsAsc] = useState(false);
   const [fetchCustomerStatus, customerStatusRes] =
     useInActiveCustomerMutation();
   React.useEffect(() => {
@@ -555,7 +561,16 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         return '';
     }
   };
-  const sortByDivision = () => {};
+  const sortByDivision = () => {
+    let sortBy = {sortBy: 'divisionCount', sortDirection : ''}
+    if (isAsc) {
+      sortBy = {...sortBy, sortDirection : 'ASC'}
+    } else {
+      sortBy = {...sortBy, sortDirection : 'DESC'}
+    }
+    setIsAsc(!isAsc)
+    buildData(sortBy)
+  };
 
   const renderContext = (color: string, status: string, icon: any[]) => (
     <div style={{ flexDirection: 'row', alignItems: 'center' }}>

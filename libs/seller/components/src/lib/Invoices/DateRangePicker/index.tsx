@@ -55,7 +55,7 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
           fontFamily: 'Fira Sans',
           fontSize:
             selectedId === InvoicesDateFilterOption.Date_Range
-              ? RFPercentage(1)
+              ? 14
               : 15,
           marginRight: 0,
         }}

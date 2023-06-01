@@ -57,8 +57,7 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
           fontFamily: 'Fira Sans',
           fontSize:
             selectedId === DaybookDateFilterOption.Date_Range
-              ? RFPercentage(1)
-              : 15,
+              ? 14 : 15,
           marginRight:
             selectedId === DaybookDateFilterOption.Date_Range ? '15%' : 0,
         }}

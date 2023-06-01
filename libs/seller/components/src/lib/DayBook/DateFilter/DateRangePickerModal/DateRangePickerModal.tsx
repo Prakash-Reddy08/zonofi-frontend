@@ -1,12 +1,11 @@
 import moment from 'moment-timezone';
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { View, Text, TouchableOpacity, Modal, Pressable } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Colors } from '../../colors';
 import { DateRangePicker } from 'react-date-range';
-import { SVGS } from '../../../Assets';
-import { RFPercentage } from 'react-native-responsive-fontsize';
-import { BlurView } from '../../../BlurView';
+import Icon from 'react-native-easy-icon';
+import { ThemeContext } from '@zonofi/shared';
 
 interface DateRangePickerModalProps {
   getRangeDates: (fromDate: string, toDate: string) => void;
@@ -19,6 +18,8 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
   openDialog,
   closeDialog,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [selectionRange, setSelectionRange] = useState({
     startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
     endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
@@ -30,136 +31,160 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
   };
   return (
     <Modal transparent visible={openDialog}>
-      <BlurView />
+      <div
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          bottom: 0,
+          right: 0,
+          background: 'rgba(0, 0, 0, 0.6)',
+          backdropFilter: 'blur(8px)',
+        }}
+      />
       <View
         style={{
-          backgroundColor: Colors.zonoPrimaryDark,
-          width: '32%',
-          height: 515,
-          borderRadius: 22,
-          alignSelf: 'center',
-          margin: 'auto',
+          width: '100%',
+          height: '100%',
+
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
         }}
       >
         <View
           style={{
-            flexDirection: 'column',
+            backgroundColor: theme.drawer.background,
+            width: 490,
+            height: 535,
             alignItems: 'center',
-            width: '100%',
+            borderRadius: 22,
           }}
         >
           <View
             style={{
-              flexDirection: 'row',
+              flexDirection: 'column',
+              alignItems: 'center',
               width: '100%',
-              paddingTop: 15,
             }}
           >
+            <TouchableOpacity
+              style={{
+                marginLeft: 'auto',
+                alignSelf: 'flex-end',
+                paddingRight: '2%',
+                marginTop: 15,
+              }}
+              onPress={closeDialog}
+            >
+              <Icon
+                color={theme.text.primary}
+                size={22}
+                name="close"
+                type="antdesign"
+              />
+            </TouchableOpacity>
             <Text
               style={{
-                color: Colors.zonoWhite,
+                color: theme.dateRangePicker.heading,
                 fontFamily: 'Fira Sans',
-                fontSize: RFPercentage(1.95),
-                flex: 1,
-                paddingLeft: '26%',
+                fontSize: 20,
+                paddingBottom: 5,
               }}
             >
               Select Date Range
             </Text>
-            <TouchableOpacity
+            <Text
               style={{
-                paddingRight: '2%',
+                alignSelf: 'center',
+                color: theme.dateRangePicker.heading,
+                fontFamily: 'Fira Sans',
+                fontSize: 14,
+                paddingBottom: 4,
               }}
-              onPress={closeDialog}
             >
-              <img src={SVGS.CloseIconSVG} alt="close-icon" />
-            </TouchableOpacity>
-          </View>
-          <Text
-            style={{
-              alignSelf: 'center',
-              color: Colors.zonoWhite,
-              fontFamily: 'Fira Sans',
-              fontSize: RFPercentage(0.9),
-              paddingBottom: 10,
-            }}
-          >
-            {`${convertToDDMMYYYFormat(
-              selectionRange.startDate
-            )} to ${convertToDDMMYYYFormat(selectionRange.endDate)}`}
-          </Text>
+              {`${convertToDDMMYYYFormat(
+                selectionRange.startDate
+              )} to ${convertToDDMMYYYFormat(selectionRange.endDate)}`}
+            </Text>
 
-          <View>
-            <DateRangePicker
-              ranges={[selectionRange]}
-              onChange={(date) => {
-                setSelectionRange({
-                  startDate: date.selection.startDate,
-                  endDate: date.selection.endDate,
-                  key: 'selection',
-                });
-              }}
-              showMonthAndYearPickers={false}
-              rangeColors={['#e85b49']}
-            />
-          </View>
-          <Pressable
-            style={{
-              width: '80%',
-              height: 40,
-              justifyContent: 'center',
-              alignSelf: 'center',
-              borderRadius: 6,
-            }}
-            onPress={() => {
-              getRangeDates(
-                convertToDDMMYYYFormat(selectionRange.startDate),
-                convertToDDMMYYYFormat(selectionRange.endDate)
-              );
-              closeDialog();
-            }}
-          >
-            <LinearGradient
-              colors={['#50c9ff', '#007ab2']}
-              start={{ y: 0.0, x: 0.0 }}
-              end={{ y: 0.0, x: 1.0 }}
+            <View>
+              <DateRangePicker
+                className={
+                  theme.enableEdit
+                    ? 'darkModeCalenderWrapper'
+                    : 'lightModeCalenderWrapper'
+                }
+                ranges={[selectionRange]}
+                onChange={(date) => {
+                  setSelectionRange({
+                    startDate: date.selection.startDate,
+                    endDate: date.selection.endDate,
+                    key: 'selection',
+                  });
+                }}
+                showMonthAndYearPickers={false}
+                rangeColors={['#e85b49']}
+              />
+            </View>
+            <Pressable
               style={{
-                width: 330,
+                width: '80%',
                 height: 40,
                 justifyContent: 'center',
                 alignSelf: 'center',
                 borderRadius: 6,
               }}
+              onPress={() => {
+                getRangeDates(
+                  convertToDDMMYYYFormat(selectionRange.startDate),
+                  convertToDDMMYYYFormat(selectionRange.endDate)
+                );
+                closeDialog();
+              }}
             >
-              <TouchableOpacity
+              <LinearGradient
+                colors={Object.values(theme.gradientFilter)}
+                start={{ y: 0.0, x: 0.0 }}
+                end={{ y: 0.0, x: 1.0 }}
                 style={{
-                  alignSelf: 'center',
-                  width: '100%',
-                  height: '100%',
-                  borderRadius: 6,
+                  width: 330,
+                  height: 40,
                   justifyContent: 'center',
-                }}
-                onPress={() => {
-                  getRangeDates(
-                    convertToDDMMYYYFormat(selectionRange.startDate),
-                    convertToDDMMYYYFormat(selectionRange.endDate)
-                  );
-                  closeDialog();
+                  alignSelf: 'center',
+                  borderRadius: 6,
                 }}
               >
-                <Text
+                <TouchableOpacity
                   style={{
-                    color: Colors.zonoWhite,
-                    fontFamily: 'Fira Sans',
-                    fontSize: 17,
-                    textAlign: 'center',
+                    alignSelf: 'center',
+                    width: '100%',
+                    height: '100%',
+                    borderRadius: 6,
+                    justifyContent: 'center',
+                  }}
+                  onPress={() => {
+                    getRangeDates(
+                      convertToDDMMYYYFormat(selectionRange.startDate),
+                      convertToDDMMYYYFormat(selectionRange.endDate)
+                    );
+                    closeDialog();
                   }}
                 >
-                  Apply
-                </Text>
-              </TouchableOpacity>
-            </LinearGradient>
-          </Pressable>
+                  <Text
+                    style={{
+                      color: Colors.zonoWhite,
+                      fontFamily: 'Fira Sans',
+                      fontSize: 17,
+                      textAlign: 'center',
+                    }}
+                  >
+                    Apply
+                  </Text>
+                </TouchableOpacity>
+              </LinearGradient>
+            </Pressable>
+          </View>
         </View>
       </View>
     </Modal>
