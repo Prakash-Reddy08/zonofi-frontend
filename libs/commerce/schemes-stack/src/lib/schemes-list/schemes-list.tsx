@@ -139,14 +139,14 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           ? sameYear
             ? sameMonth
               ? `${moment(data?.startsAt).format('Do')}-${moment(
-                  data?.endsAt
-                ).format('Do MMM[,] YYYY')}`
-              : `${moment(data?.startsAt).format('Do MMM')}-${moment(
-                  data?.endsAt
-                ).format('Do MMM[,] YYYY')}`
-            : `${moment(data?.startsAt).format('Do MMM, YYYY')}-${moment(
                 data?.endsAt
-              ).format('Do MMM, YYYY')}`
+              ).format('Do MMM[,] YYYY')}`
+              : `${moment(data?.startsAt).format('Do MMM')}-${moment(
+                data?.endsAt
+              ).format('Do MMM[,] YYYY')}`
+            : `${moment(data?.startsAt).format('Do MMM, YYYY')}-${moment(
+              data?.endsAt
+            ).format('Do MMM, YYYY')}`
           : '-';
 
         return (
@@ -180,10 +180,10 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               }}
             >
               {data.promotionType === SchemeTypes.BUYXGETY
-                ? data?.skusX.join(', ')
+                ? data?.skusX
                 : data.promotionType === SchemeTypes.PRODUCTDISCOUNT
-                ? data?.sku.join(', ')
-                : '-'}
+                  ? data?.sku
+                  : '-'}
             </p>
           </div>
         );
@@ -241,8 +241,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             {data.promotionType === SchemeTypes.BUYXGETY
               ? getSvgComponent(SVGS.CopyLink)
               : data.promotionType === SchemeTypes.PRODUCTDISCOUNT
-              ? getSvgComponent(SVGS.PercentageIcon)
-              : null}
+                ? getSvgComponent(SVGS.PercentageIcon)
+                : null}
           </div>
         );
       },
@@ -290,8 +290,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               {data.promotionType === SchemeTypes.BUYXGETY
                 ? '-'
                 : data?.discountPercentage
-                ? `${data?.discountPercentage}%`
-                : '-'}
+                  ? `${data?.discountPercentage}%`
+                  : '-'}
             </p>
           </div>
         );
