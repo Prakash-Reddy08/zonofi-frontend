@@ -29,7 +29,7 @@ export const ChatFooter: React.FC<ChatFooterProps> = ({
   const { colors, fonts, fontSize } = themeOld;
   if (!_.isEmpty(replyingFor)) {
     return (
-      <View style={styles.footerContainer}>
+      <View style={[ {backgroundColor: theme.communication.userChatBubbleBg}, styles.footerContainer]}>
         <View style={styles.footerContainer1}>
           <Icon
             type="material"
@@ -57,7 +57,7 @@ export const ChatFooter: React.FC<ChatFooterProps> = ({
                 fontSize.p1,
                 styles.footerText,
                 {
-                  color: 'white',
+                  color: theme.text.primary,
                 },
               ]}
             >
@@ -149,7 +149,6 @@ export const ChatFooter: React.FC<ChatFooterProps> = ({
 
 const styles = StyleSheet.create({
   footerContainer: {
-    // backgroundColor: 'red',
     borderTopLeftRadius: 25,
     borderTopRightRadius: 25,
     padding: 5,
@@ -164,6 +163,7 @@ const styles = StyleSheet.create({
       web: 60,
     }),
     marginTop: 15,
+    width: '90%'
   },
 
   footerContainer1: {
