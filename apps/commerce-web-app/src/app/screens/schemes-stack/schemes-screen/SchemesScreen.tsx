@@ -32,6 +32,7 @@ import {
   useUpdateActiveOrderItemMutation,
   getSearchKey,
   getAppliedFilters,
+  getFiltersActive,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
@@ -72,6 +73,7 @@ export const SchemesScreen: React.FC = () => {
   const tokenValue = useAppSelector(getToken);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
+  const isFiltersActive = useAppSelector(getFiltersActive)
 
   // Custom Hooks
   const [fetch, response] = useLazyGetAllSchemesQuery();
@@ -321,7 +323,7 @@ export const SchemesScreen: React.FC = () => {
                 height:
                   pricipalWorkspaceDetails[0]?.type === 'S'
                     ? '90%'
-                    : isFilterSelected
+                    : isFiltersActive
                     ? '85%'
                     : '95%',
                 zIndex: -1,
