@@ -49,7 +49,7 @@ const LinkedWorkspaceChannelList = (props) => {
           <View
             style={[
               styles.dividerLine,
-              { backgroundColor: colors.borderColorsList[index % 7] },
+              { backgroundColor: theme.enableEdit ? colors.borderColorsList[index % 7] : theme.communication.border },
             ]}
           />
           {channels?.map((channel, index) => {
