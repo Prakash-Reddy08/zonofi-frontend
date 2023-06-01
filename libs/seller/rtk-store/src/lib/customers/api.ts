@@ -17,7 +17,6 @@ import {
   CustomerSMSTemplateRequest,
   InvoicesTableListResponse,
   InvoicesTableListRequest,
-  UpdateMobileNumberResponse,
   UpdateMobileNumberRequest,
   CustomerByIdResponse,
   CustomerByIdRequest,
@@ -27,8 +26,8 @@ import {
   CustomerSearchResponse,
   CustomerSummaryResponse,
   CustomerSummaryRequest,
-  InActiveCustomerResponse, 
-  InActiveCustomerRequest
+  InActiveCustomerResponse,
+  InActiveCustomerRequest,
 } from './model';
 import { Api, dispatch } from '../../lib';
 import _ from 'lodash';
@@ -333,12 +332,28 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
-    getCustomerSummary: builder.query<CustomerSummaryResponse[], CustomerSummaryRequest>({
+    getCustomerSummary: builder.query<
+      CustomerSummaryResponse[],
+      CustomerSummaryRequest
+    >({
       query(arg) {
         return {
           url: `commerce-v2/customer/summary/${arg.principalWorkspaceId}`,
           method: 'GET',
           params: arg,
+        };
+      },
+    }),
+    assignCustomerGroups: builder.mutation<
+      any,
+      { workspaceId: string; body: any }
+    >({
+      query(arg) {
+        const { workspaceId, body } = arg;
+        return {
+          url: `teams/assign-customergroups/${workspaceId}`,
+          method: 'POST',
+          body: body,
         };
       },
     }),
@@ -352,9 +367,12 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
-    inActiveCustomer: builder.mutation<InActiveCustomerResponse, InActiveCustomerRequest>({
+    inActiveCustomer: builder.mutation<
+      InActiveCustomerResponse,
+      InActiveCustomerRequest
+    >({
       query(arg) {
-        const { workspaceId, ...otherParams} = arg;
+        const { workspaceId, ...otherParams } = arg;
         return {
           url: `customer/${workspaceId}`,
           method: 'PATCH',
@@ -394,4 +412,5 @@ export const {
   useLazyGetCustomerSummaryQuery,
   useAddGroupsToCustomersMutation,
   useInActiveCustomerMutation,
+  useAssignCustomerGroupsMutation,
 } = customersApi;
