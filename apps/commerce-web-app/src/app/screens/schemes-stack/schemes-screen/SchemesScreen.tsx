@@ -182,14 +182,16 @@ export const SchemesScreen: React.FC = () => {
   ]);
 
   useEffect(() => {
-    fetch({
-      principalWorkspaceId: sellerWorkspaceId,
-      params: {
-        pageNo: pageNo,
-        pageSize: pageDetails,
-        searchKey: searchTerm,
-      },
-    });
+    if (!response.isFetching) {
+      fetch({
+        principalWorkspaceId: sellerWorkspaceId,
+        params: {
+          pageNo: pageNo,
+          pageSize: pageDetails,
+          searchKey: searchTerm,
+        },
+      });
+    }
   }, [isSearched]);
   const addItemsToCart = () => {
     !postActiveOrderResponse.isLoading &&
@@ -206,15 +208,15 @@ export const SchemesScreen: React.FC = () => {
             return scheme.promotionType === 'products_percentage_discount' ||
               scheme.promotionType === 'product_discount'
               ? {
-                  productVariantId: Number(
-                    JSON.parse(scheme.productVariantIds)[0]
-                  ),
-                  quantity: scheme.minimumQty ?? 1,
-                }
+                productVariantId: Number(
+                  JSON.parse(scheme.productVariantIds)[0]
+                ),
+                quantity: scheme.minimumQty ?? 1,
+              }
               : {
-                  productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]),
-                  quantity: scheme.qtyXFrom ?? 1,
-                };
+                productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]),
+                quantity: scheme.qtyXFrom ?? 1,
+              };
           }),
         },
       });
@@ -325,8 +327,8 @@ export const SchemesScreen: React.FC = () => {
                   pricipalWorkspaceDetails[0]?.type === 'S'
                     ? '90%'
                     : isFilterSelected
-                    ? '85%'
-                    : '95%',
+                      ? '85%'
+                      : '95%',
                 zIndex: -1,
               }}
             >
