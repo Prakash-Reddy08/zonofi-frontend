@@ -86,6 +86,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             alignSelf: 'center',
             padding: 4,
             color: theme.text.primary,
+            whiteSpace: 'nowrap'
           }}
         >
           {titleTruncate(tag ?? '-', 18)}

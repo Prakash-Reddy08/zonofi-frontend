@@ -53,7 +53,7 @@ export const SchemesScreen: React.FC = () => {
   // State Hooks
   const [pageNo, setPageNo] = useState(1);
   const [isFilterSelected, setIsFilterSelected] = useState(false);
-  const [dateSelectionRange, setDateSelectionRange] = useState<DateSelect>({
+  const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
@@ -250,6 +250,8 @@ export const SchemesScreen: React.FC = () => {
     }
   }, [postActiveOrderResponse]);
 
+  console.log("dateSelectionRange: ", dateSelectionRange);
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -294,6 +296,7 @@ export const SchemesScreen: React.FC = () => {
             setSearchText={setSearchTerm}
             includeCalendar={true}
             setIsSearched={setIsSearched}
+            dateSelectionRange={dateSelectionRange}
             setDateSelectionRange={setDateSelectionRange}
             isOpen={openCalender}
             setIsOpen={setOpenCalender}
