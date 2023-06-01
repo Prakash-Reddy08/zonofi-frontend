@@ -46,23 +46,24 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
           bottom: 0,
           right: 0,
           background: 'rgba(0, 0, 0, 0.6)',
-          backdropFilter: 'blur(10px)',
+          backdropFilter: 'blur(8px)',
         }}
       />
       <View
         style={{
           width: '100%',
           height: '100%',
-          backgroundColor: '#24252ee3',
-          justifyContent: 'center',
+
+          flexDirection: 'row',
           alignItems: 'center',
+          justifyContent: 'center',
         }}
       >
         <View
           style={{
-            backgroundColor: theme.dateRangePicker.background,
-            width: '32%',
-            height: 515,
+            backgroundColor: theme.drawer.background,
+            width: 490,
+            height: 535,
             alignItems: 'center',
             borderRadius: 22,
           }}
@@ -74,45 +75,39 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
               width: '100%',
             }}
           >
-            <View
+            <TouchableOpacity
               style={{
-                flexDirection: 'row',
-                width: '100%',
-                paddingTop: 15,
+                marginLeft: 'auto',
+                alignSelf: 'flex-end',
+                paddingRight: '2%',
+                marginTop: 15,
+              }}
+              onPress={closeDialog}
+            >
+              <Icon
+                color={theme.text.primary}
+                size={22}
+                name="close"
+                type="antdesign"
+              />
+            </TouchableOpacity>
+            <Text
+              style={{
+                color: theme.dateRangePicker.heading,
+                fontFamily: 'Fira Sans',
+                fontSize: 20,
+                paddingBottom: 5,
               }}
             >
-              <Text
-                style={{
-                  color: theme.dateRangePicker.heading,
-                  fontFamily: 'Fira Sans',
-                  fontSize: RFPercentage(1.95),
-                  flex: 1,
-                  paddingLeft: '26%',
-                }}
-              >
-                {STRINGS.SEL_DATE_RANGE}
-              </Text>
-              <TouchableOpacity
-                style={{
-                  paddingRight: '2%',
-                }}
-                onPress={closeDialog}
-              >
-                <Icon
-                  color={theme.text.primary}
-                  size={22}
-                  name="close"
-                  type="antdesign"
-                />
-              </TouchableOpacity>
-            </View>
+              {STRINGS.SEL_DATE_RANGE}
+            </Text>
             <Text
               style={{
                 alignSelf: 'center',
                 color: theme.dateRangePicker.heading,
                 fontFamily: 'Fira Sans',
-                fontSize: RFPercentage(0.9),
-                paddingBottom: 10,
+                fontSize: 14,
+                paddingBottom: 4,
               }}
             >
               {`${convertToDDMMYYYFormat(

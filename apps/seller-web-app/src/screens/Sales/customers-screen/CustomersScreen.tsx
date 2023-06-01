@@ -83,6 +83,17 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
         (x) => x.selected
       );
+      const customerCode =
+      appliedFilters?.stringInputItem &&
+      appliedFilters?.stringInputItem[StringInputItemOptions.customerCode];
+    if (customerCode?.length > 0) {
+      payloadObj = { ...payloadObj, customerCode: customerCode };
+    }
+    const mobileNumber =
+      appliedFilters?.stringInputItem &&
+      appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber];
+
+
     const statusCode: InputItem[] =
       appliedFilters?.listInputItem &&
       appliedFilters?.listInputItem[
@@ -118,7 +129,9 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       selectedRoutes?.length > 0 ||
       selectedDivisions?.length > 0 ||
       statusCode?.length > 0 ||
-      onBoardingStatus?.length > 0)
+      onBoardingStatus?.length > 0 ||
+      customerCode?.length > 0 ||
+      mobileNumber?.length > 0)
     ) {
       payloadObj = {
         ...payloadObj,
@@ -150,15 +163,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
         divisionIds: selectedDivisions.map((x) => x.id),
       };
     }
-    const customerCode =
-      appliedFilters?.stringInputItem &&
-      appliedFilters?.stringInputItem[StringInputItemOptions.customerCode];
-    if (customerCode?.length > 0) {
-      payloadObj = { ...payloadObj, customerCode: customerCode };
-    }
-    const mobileNumber =
-      appliedFilters?.stringInputItem &&
-      appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber];
+
     if (mobileNumber?.length > 0) {
       payloadObj = { ...payloadObj, searchKey: mobileNumber };
     }
