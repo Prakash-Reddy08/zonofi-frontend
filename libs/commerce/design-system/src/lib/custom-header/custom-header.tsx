@@ -66,6 +66,7 @@ export interface CustomHeaderProps {
   handleSearch?: (value: boolean) => void;
   pageDetails?: number;
   isSearched?: boolean;
+  renderSearchCard?: (item: any, search: string) => JSX.Element;
 }
 
 interface Dates {
@@ -106,6 +107,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   handleSearch,
   pageDetails,
   isSearched,
+  renderSearchCard,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -267,9 +269,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               setIsOpen={setIsOpen}
               handleKeyEnter={handleKeyEnter ? handleKeyEnter : () => {}}
               isSearched={isSearched}
-              // left={left}
-              // left={left}
-              // right={right}
+              renderSearchCard={renderSearchCard}
             />
           </View>
           <View style={styles.right}>
