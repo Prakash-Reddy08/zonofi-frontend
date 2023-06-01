@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Text, View, ScrollView, ActivityIndicator } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -15,6 +15,7 @@ import {
   useRemoveGroupAssignmentMutation,
 } from '@zonofi/seller-rtk-store';
 import { isWeb } from '@zonofi/seller-utilities';
+import { ThemeContext } from '@zonofi/shared';
 
 const GroupOperations = (props) => {
   const {
@@ -35,9 +36,11 @@ const GroupOperations = (props) => {
   const userData = useAppSelector(getUserData);
   const workspaceData = useAppSelector(getWorkspace);
 
-  const theme = useTheme();
+  const oldTheme = useTheme();
+  const newTheme = useContext(ThemeContext)
+  const { theme } = newTheme
   //@ts-ignore
-  const { colors, fonts, fontSize } = theme;
+  const { colors, fonts, fontSize } = oldTheme;
   const [info, setInfo] = useState();
   const [loading, setLoading] = useState(false);
   const [groupData, setGroupData] = useState([]);
@@ -82,7 +85,7 @@ const GroupOperations = (props) => {
       <View
         style={{
           flex: 1,
-          backgroundColor: '#21222b',
+          backgroundColor: theme.primary,
         }}
       >
         {!isWeb() ? (
@@ -93,7 +96,7 @@ const GroupOperations = (props) => {
               style={[
                 fonts.regular,
                 //@ts-ignore
-                { fontSize: 26, color: colors.white, marginLeft: '5%' },
+                { fontSize: 26, color: theme.text.primary, marginLeft: '5%' },
               ]}
             >
               Remove Group Assignments
@@ -102,7 +105,7 @@ const GroupOperations = (props) => {
             <Text
               style={{
                 top: 165,
-                color: '#dee6e9',
+                color: theme.text.primary,
                 fontSize: 16,
                 marginTop: 6,
               }}
