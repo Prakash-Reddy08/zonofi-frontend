@@ -259,18 +259,7 @@ const SalesHeader = ({ disable = false }) => {
                 alignItems: 'center',
               }}
             >
-              {/* <SmartFilter
-                listInputItemOptions={[
-                  ListInputItemOptions.customers,
-                  ListInputItemOptions.routes,
-                  ListInputItemOptions.divisions,
-                ]}
-                stringInputItemOptions={[
-                  StringInputItemOptions.customerCode,
-                  StringInputItemOptions.mobileNumber,
-                ]}
-                salesPage={true}
-              /> */}
+
             </View>
           ) : products ? (
             <View
@@ -279,36 +268,7 @@ const SalesHeader = ({ disable = false }) => {
                 alignItems: 'center',
               }}
             >
-              {/* {!isSearchActive ? (
-                <>
-                  <TouchableOpacity
-                    onPress={() => {
-                      setIsSearchActive(true);
-                    }}
-                    style={styles.searchButton}
-                  >
-                    <img src={SVGS.SearchIcon} />
-                  </TouchableOpacity>
-                  <SmartFilter
-                    listInputItemOptions={[ListInputItemOptions.products]}
-                    salesPage={true}
-                  />
-                  <TouchableOpacity
-                    onPress={() => dispatch(updateCreateProduct(true))}
-                  >
-                    <LinearGradient
-                      colors={['#49CCA0', '#00AA70']}
-                      start={{ x: 0, y: 0.5 }}
-                      end={{ x: 1, y: 1 }}
-                      style={styles.container}
-                    >
-                      <Text style={styles.text}>Create</Text>
-                    </LinearGradient>
-                  </TouchableOpacity>
-                </>
-              ) : (
-                renderSearch()
-              )} */}
+
             </View>
           ) : invoices ? (
             <View

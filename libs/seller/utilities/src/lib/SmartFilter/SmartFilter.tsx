@@ -46,9 +46,11 @@ import {
   clearAppliedFilter,
   useLazyFilterAllStatesQuery,
   useLazyFilterCollectionListQuery,
+  ListInputItem,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
 import { ThemeContext } from '@zonofi/shared';
+import { isListInputItem } from './AppliedSmartFilterView';
 
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -71,13 +73,10 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   highlight,
   setHighlight,
 }) => {
-  const [showFilter, setShowFilter] = useState(true);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [customersList] = useLazyFilterCustomerListQuery();
-  const [divisionsList] = useLazyFilterDivisionListQuery();
   const [hierarchyRoutesList] = useLazyFilterHierarchyListQuery();
-  const [productsList, productListResponse] = useLazyFilterProductsListQuery();
   const [teamMemberList] = useLazyFilterTeamMembersListQuery();
   const [statesList] = useLazyFilterAllStatesQuery();
   const [collectionList] = useLazyFilterCollectionListQuery();
@@ -86,34 +85,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   const [requiredKeys, setRequiredKeys] = useState<string[]>([]);
   const [listKey, setListKey] = useState(1);
   const optionOnlyKeyList = ['Scheme Status', 'Scheme Type'];
-  // console.log('Composition', productListResponse);
-  // const getPrdocutFacetData = () => {
-  //   selectedPrincipal &&
-  //     (salesPage
-  //       ? productsList({
-  //           sellerWorkspaceId: selectedPrincipal?.sellerId,
-  //         })
-  //       : productsList({
-  //           sellerWorkspaceId: selectedPrincipal?.sellerId,
-  //           customerWorksapceId: selectedPrincipal?.customerId,
-  //         }));
-  //   const facets = productListResponse?.data?.facets;
-  //   if (!_.isEmpty(facets)) {
-  //     dispatch(
-  //       addListInputItems({
-  //         key: ListInputItemOptions.composition,
-  //         inputItems:
-  //           facets?.map((facet) => {
-  //             return {
-  //               id: facet.id,
-  //               value: facet.facetCode,
-  //               selected: false,
-  //             };
-  //           }) ?? [],
-  //       })
-  //     );
-  //   }
-  // };
+
 
   useEffect(() => {
     setRequiredKeys([
@@ -133,21 +105,6 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             break;
           case ListInputItemOptions.routes:
             workspaceId && hierarchyRoutesList(workspaceId);
-            break;
-          case ListInputItemOptions.products:
-            selectedPrincipal &&
-              (salesPage
-                ? productsList({
-                    sellerWorkspaceId: selectedPrincipal?.sellerId,
-                  })
-                : productsList({
-                    sellerWorkspaceId: selectedPrincipal?.sellerId,
-                    customerWorkspaceId: selectedPrincipal?.customerId,
-                  }));
-            break;
-          case ListInputItemOptions.divisions:
-            selectedPrincipal?.sellerId &&
-              divisionsList(selectedPrincipal?.sellerId);
             break;
           case ListInputItemOptions.teamMembers:
             workspaceId && teamMemberList(workspaceId);
@@ -297,9 +254,6 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
-            // case ListInputItemOptions.divisionStates:
-            //   statesList();
-            break;
           default:
             break;
         }
@@ -420,15 +374,15 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                         (item) => {
                           return item?.eitherOr
                             ? {
-                                ...item,
-                                selected:
-                                  item.id === id ? !item.selected : false,
-                              }
+                              ...item,
+                              selected:
+                                item.id === id ? !item.selected : false,
+                            }
                             : {
-                                ...item,
-                                selected:
-                                  item.id === id ? isSelected : item.selected,
-                              };
+                              ...item,
+                              selected:
+                                item.id === id ? isSelected : item.selected,
+                            };
                         }
                       );
                       if (item.eitherOr) {
