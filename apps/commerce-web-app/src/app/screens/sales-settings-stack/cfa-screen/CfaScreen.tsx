@@ -10,6 +10,7 @@ import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
   getAppliedFilters,
+  getFiltersActive,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
   ListInputItemOptions,
@@ -42,6 +43,7 @@ export const CfaScreen: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filtersApplied, setFiltersApplied] = useState(false);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const isFiltersActive = useAppSelector(getFiltersActive)
 
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
@@ -211,7 +213,7 @@ export const CfaScreen: React.FC = () => {
             <LoadingSpinner size={'large'} />
           </View>
         ) : (
-          <View style={{ height: filtersApplied ? '85%' : '95%' }}>
+          <View style={{ height: isFiltersActive ? '85%' : '95%' }}>
             {response?.data?.totalRecords > 0 ? (
               <CfaList
                 onOpenDrawer={onOpenDrawer}

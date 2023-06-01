@@ -13,6 +13,7 @@ import { useRoute } from '@react-navigation/native';
 import {
   CustomerData,
   getAppliedFilters,
+  getFiltersActive,
   getPrincipalWorkspaceDetails,
   getWorkspaceId,
   InputItem,
@@ -23,7 +24,7 @@ import {
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
-interface CustomersScreenProps {}
+interface CustomersScreenProps { }
 
 interface SortBy {
   sortBy: string;
@@ -54,6 +55,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
   };
+  const isFiltersActive = useAppSelector(getFiltersActive)
 
   React.useEffect(() => {
     if (!search) {
@@ -297,7 +299,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
             style={{
               display: 'flex',
               width: '100%',
-              maxHeight: Object.keys(appliedFilters)?.length ? '85%' : '95%',
+              maxHeight: isFiltersActive ? '85%' : '95%',
               // minHeight: '95%',
               zIndex: -1,
             }}

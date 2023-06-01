@@ -21,6 +21,7 @@ import {
   StringInputItemOptions,
   getPaginationKey,
   updatePaginationKey,
+  getFiltersActive,
 } from '@zonofi/seller-rtk-store';
 import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, StyleSheet } from 'react-native';
@@ -61,6 +62,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
   const [filterEmpty, setFilterEmpty] = useState(false);
+  const isFiltersActive = useAppSelector(getFiltersActive)
 
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));

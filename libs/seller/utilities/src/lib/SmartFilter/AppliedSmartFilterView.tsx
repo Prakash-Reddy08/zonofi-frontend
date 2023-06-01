@@ -7,6 +7,7 @@ import {
   ListInputItem,
   StringInputItem,
   updateAppliedFilters,
+  updateFiltersActive,
   updateListInputItem,
   updateStringInputItems,
   useAppSelector,
@@ -24,7 +25,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
   const filterInputs = useAppSelector(getAppliedFilters);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  console.log("theme",theme)
+  console.log("theme", theme)
 
   const handleItemsCancellation = (key: string, value: string) => {
     dispatch(
@@ -305,9 +306,9 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
         appliedStringInputItems = getSelectedStringInputFilters();
       }
     });
-    return (
-      appliedListInputItems?.length > 0 || appliedStringInputItems.length > 0
-    );
+    const showFilters = (appliedListInputItems?.length > 0 || appliedStringInputItems.length > 0);
+    dispatch(updateFiltersActive(showFilters))
+    return showFilters
   };
   const FilterOptions = (
     filterInputs:
