@@ -54,10 +54,10 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
   React.useEffect(() => {
     //TODO : Clean up needed
     if (response?.isSuccess) {
-      !_.isEmpty(response?.data?.skusX) &&
+      response?.data?.skusX &&
         fetchXSKUs({
           body: {
-            skuCodes: response?.data?.skusX,
+            skuCodes: [response?.data?.skusX],
           },
           workspaceId: principalWorkspaceDetails?.sellerId,
         });
