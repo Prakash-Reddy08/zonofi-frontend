@@ -1,4 +1,4 @@
-import { Api } from '..';
+import { Api, InputItem, ListInputItemOptions, addListInputItems } from '..';
 import _ from 'lodash';
 import {
   CreateProductRequest,
@@ -21,6 +21,7 @@ export const productsApi = Api.injectEndpoints({
         params: ProductsRequestParams;
         workspaceId: string;
         body: ProductsRequestBody;
+        dispatchDivisionFilter?: boolean;
       }
     >({
       query: (args) => ({
@@ -29,6 +30,25 @@ export const productsApi = Api.injectEndpoints({
         body: args.body,
         params: args.params,
       }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          if (request?.dispatchDivisionFilter) {
+            const inputItems = response?.data?.divisionSummary?.map((x) => {
+              return {
+                id: x.id,
+                value: x.name,
+                selected: false,
+              };
+            });
+            dispatch(
+              addListInputItems({
+                inputItems: inputItems,
+                key: ListInputItemOptions.divisions,
+              })
+            );
+          }
+        });
+      },
     }),
     getProductsBySKUIds: builder.mutation<
       Product[],

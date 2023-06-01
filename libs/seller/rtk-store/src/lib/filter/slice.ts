@@ -130,6 +130,7 @@ export const filtersSlice = createSlice({
       state.appliedFilters = state.filters;
     },
     clearAppliedFilter(state) {
+      //TODO: why did we add this?????
       state.appliedFilters = {};
       if (state.filters.listInputItem) {
         state.filters.listInputItem = Object.fromEntries(
