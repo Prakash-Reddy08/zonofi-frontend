@@ -1,6 +1,7 @@
 import {
   Button,
   colors,
+  highlight,
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
@@ -32,6 +33,7 @@ import {
 import {
   ProductsList,
   ProductDetailsDrawer,
+  ProductSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
 interface ProductsScreenProps {}
@@ -249,6 +251,23 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       setFilterEmpty(true);
     }
   }, [submitResponse, appliedFilters]);
+
+  const renderSearchCard = (item: any, searchKey: string) => {
+    return (
+      <ProductSearchCard
+        name={highlight(item?.productVariants[0]?.name, searchKey)}
+        sku={highlight(item?.productVariants[0]?.sku, searchKey)}
+        pts={item?.productVariants[0]?.price}
+        moq={item?.productVariants[0]?.minOrderQty}
+        currentStock={500}
+        collections={item?.collections}
+        setSelectedId={setSelectedId}
+        selectedId={item?.productVariants[0]?.id}
+        setIsOpen={setIsOpen}
+      />
+    );
+  };
+
   return (
     <>
       <LinearGradient
@@ -296,6 +315,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
               sales={editIcon}
               setIsOpen={setIsOpen}
               pageDetails={pageDetails}
+              renderSearchCard={renderSearchCard}
             />
             <AppliedSmartFilterView />
             {submitResponse?.isLoading ? (

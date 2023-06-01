@@ -2,6 +2,7 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
+  highlight,
 } from '@zonofi/shared';
 import React, { useState, useEffect, useContext } from 'react';
 import _ from 'lodash';
@@ -18,7 +19,10 @@ import {
   useLazyGetDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 import LinearGradient from 'react-native-linear-gradient';
-import { DivisionList } from '@zonofi/commerce-masters-stack';
+import {
+  DivisionList,
+  DivisionSearchCard,
+} from '@zonofi/commerce-masters-stack';
 import { View } from 'react-native';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 
@@ -91,6 +95,17 @@ export const DivisionScreen: React.FC = () => {
     }
   }, [workspaceId, pageDetails, pageNo, appliedFilters]);
 
+  const renderSearchCard = (item: any, searchKey: string) => {
+    return (
+      <DivisionSearchCard
+        name={highlight(item?.name ?? '-', searchKey)}
+        code={highlight(item?.code ?? '-', searchKey)}
+        customers={item?.numberOfCustomer ?? '-'}
+        state={item?.state?.name ?? '-'}
+      />
+    );
+  };
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -125,6 +140,7 @@ export const DivisionScreen: React.FC = () => {
             searchText={searchTerm}
             setSearchText={setSearchTerm}
             pageDetails={pageDetails}
+            renderSearchCard={renderSearchCard}
           />
         </View>
         <AppliedSmartFilterView />

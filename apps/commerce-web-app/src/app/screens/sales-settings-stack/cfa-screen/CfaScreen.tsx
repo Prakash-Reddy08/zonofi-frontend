@@ -2,6 +2,7 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
+  highlight,
 } from '@zonofi/shared';
 import React, { useState, useEffect, useContext } from 'react';
 import _ from 'lodash';
@@ -20,7 +21,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { CfaDetailsDrawer, CfaList } from '@zonofi/commerce-masters-stack';
+import {
+  CfaDetailsDrawer,
+  CfaList,
+  CfaSearchCard,
+} from '@zonofi/commerce-masters-stack';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 
 export const CfaScreen: React.FC = () => {
@@ -131,6 +136,22 @@ export const CfaScreen: React.FC = () => {
     setOpen(false);
     setSelectedId('');
   };
+
+  const renderSearchCard = (item: any, searchKey: string) => {
+    return (
+      <CfaSearchCard
+        name={highlight(item?.supplierName, searchKey)}
+        code={highlight(item?.fulfillmentLocationCode, searchKey)}
+        mobile={item?.phone ?? '-'}
+        city={item?.city ?? '-'}
+        state={item?.state ?? '-'}
+        status={item?.isActive ?? '-'}
+        onOpenDrawer={onOpenDrawer}
+        id={item?.id}
+      />
+    );
+  };
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -173,6 +194,7 @@ export const CfaScreen: React.FC = () => {
             setSearchText={setSearchTerm}
             onOpenDrawer={onOpenDrawer}
             pageDetails={pageDetails}
+            renderSearchCard={renderSearchCard}
           />
         </View>
         <AppliedSmartFilterView />

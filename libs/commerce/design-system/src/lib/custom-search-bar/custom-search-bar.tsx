@@ -1,4 +1,4 @@
-import { colors, highlight, ThemeContext } from '@zonofi/shared';
+import { colors, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { FlatList, TouchableOpacity, View, Text } from 'react-native';
@@ -8,12 +8,6 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import {
-  CfaSearchCard,
-  DivisionSearchCard,
-  ProductSearchCard,
-  CustomerSearchCard,
-} from '@zonofi/commerce-masters-stack';
 import {
   dispatch,
   getSearchActive,
@@ -25,6 +19,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import EmptyView from '../empty-view/empty-view';
 import { SVGS } from '../assets';
+
 /* eslint-disable-next-line */
 export interface CustomSearchBarProps {
   heading: string;
@@ -41,6 +36,7 @@ export interface CustomSearchBarProps {
   handleKeyEnter?: () => void;
   setIsSearched?: (value: boolean) => void;
   isSearched?: boolean;
+  renderSearchCard?: (item: any, search: string) => JSX.Element;
 }
 
 export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
@@ -58,6 +54,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   handleKeyEnter,
   setIsSearched,
   isSearched,
+  renderSearchCard,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -87,58 +84,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     }
     console.log(getSearchText, 'getSearch');
   };
-  const getCard = (item: any, index: any) => {
-    switch (heading) {
-      case 'Products':
-        return (
-          <ProductSearchCard
-            name={highlight(item?.productVariants[0]?.name, text ?? '')}
-            sku={highlight(item?.productVariants[0]?.sku ?? '', text ?? '')}
-            pts={item?.productVariants[0]?.price}
-            moq={item?.productVariants[0]?.minOrderQty}
-            currentStock={500}
-            collections={item?.collections}
-            setSelectedId={setSelectedId}
-            selectedId={item?.productVariants[0]?.id}
-            setIsOpen={setIsOpen}
-          />
-        );
-      case 'CFA':
-        return (
-          <CfaSearchCard
-            name={highlight(item?.supplierName ?? '-', text ?? '')}
-            code={highlight(item?.fulfillmentLocationCode ?? '-', text ?? '-')}
-            mobile={item?.phone ?? '-'}
-            city={item?.city ?? '-'}
-            state={item?.state ?? '-'}
-            status={item?.isActive ?? '-'}
-            onOpenDrawer={onOpenDrawer}
-            id={item?.id}
-          />
-        );
-      case 'Divisions':
-        return (
-          <DivisionSearchCard
-            name={highlight(item?.name ?? '-', text ?? '')}
-            code={highlight(item?.code ?? '-', text ?? '')}
-            customers={item?.numberOfCustomer ?? '-'}
-            state={item?.state?.name ?? '-'}
-          />
-        );
-      case 'Customers':
-        return (
-          <CustomerSearchCard
-            companyName={item?.companyName ?? '-'}
-            customerCode={item?.distributorCode}
-            mobile={item?.phone ?? '-'}
-            status={item?.status ?? '-'}
-            cityName={item?.cityName ?? '-'}
-          />
-        );
-      default:
-        return null;
-    }
-  };
+
   const handleKeyDown = (e: any) => {
     if (e.nativeEvent.key === 'Enter') {
       handleKeyEnter && handleKeyEnter();
@@ -237,10 +183,10 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             elevation: 3,
           }}
         >
-          {!_.isUndefined(text) && text?.length > 2 && (
+          {!_.isUndefined(text) && text?.length > 2 && renderSearchCard && (
             <FlatList
               data={data}
-              renderItem={({ item, index }) => getCard(item, index)}
+              renderItem={({ item }) => renderSearchCard(item, text)}
               scrollEnabled={true}
               nestedScrollEnabled={true}
               contentContainerStyle={{

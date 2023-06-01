@@ -1,7 +1,10 @@
 import React, { useContext, useEffect, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { EmptyCustomerView } from '@zonofi/seller-components';
-import { CustomersData } from '@zonofi/commerce-masters-stack';
+import {
+  CustomerSearchCard,
+  CustomersData,
+} from '@zonofi/commerce-masters-stack';
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
@@ -20,7 +23,7 @@ import {
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
-interface CustomersScreenProps { }
+interface CustomersScreenProps {}
 
 const Customers: React.FC<CustomersScreenProps> = () => {
   const currentTheme = useContext(ThemeContext);
@@ -54,11 +57,9 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     }
   }, [search]);
 
-
   React.useEffect(() => {
     buildData();
   }, [pageNo, pageSize, appliedFilters]);
-
 
   const buildData = async () => {
     setIsLoading(true);
@@ -114,11 +115,13 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     });
 
     if (
-      !(selectedCustomers?.length > 0 ||
-      selectedRoutes?.length > 0 ||
-      selectedDivisions?.length > 0 ||
-      statusCode?.length > 0 ||
-      onBoardingStatus?.length > 0)
+      !(
+        selectedCustomers?.length > 0 ||
+        selectedRoutes?.length > 0 ||
+        selectedDivisions?.length > 0 ||
+        statusCode?.length > 0 ||
+        onBoardingStatus?.length > 0
+      )
     ) {
       payloadObj = {
         ...payloadObj,
@@ -198,6 +201,18 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     buildData();
   };
 
+  const renderSearchCard = (item: any, searchKey: string) => {
+    return (
+      <CustomerSearchCard
+        companyName={item?.companyName ?? '-'}
+        customerCode={item?.distributorCode}
+        mobile={item?.phone ?? '-'}
+        status={item?.status ?? '-'}
+        cityName={item?.cityName ?? '-'}
+      />
+    );
+  };
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -244,6 +259,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
           data={customerSearchListRes?.data?.customers ?? []}
           pageDetails={pageSize}
           sales={editIcon}
+          renderSearchCard={renderSearchCard}
         />
         <AppliedSmartFilterView />
         {isLoading ? (
@@ -264,7 +280,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
             style={{
               display: 'flex',
               width: '100%',
-              maxHeight: Object.keys(appliedFilters)?.length ? '85%' :'95%',
+              maxHeight: Object.keys(appliedFilters)?.length ? '85%' : '95%',
               // minHeight: '95%',
               zIndex: -1,
             }}
