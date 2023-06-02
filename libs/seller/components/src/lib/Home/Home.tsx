@@ -258,6 +258,9 @@ const Home = () => {
                     );
                   })}
               </View>
+              <View style={styles.textView}>
+                <Text style={styles.text}>Principal Ledger</Text>
+              </View>
               <View style={styles.ledger}>
                 <LedgerSummaryCard
                   linkedWorkspaceID={selectedLinkedWorkSpace?.id}
@@ -481,6 +484,10 @@ const styles = EStyleSheet.create({
     paddingLeft: '15px',
     height: '91vh',
     paddingRight: '20px',
+  },
+  textView: {
+    display: 'flex',
+    marginTop: '2%',
   },
   highLight: {
     height: '100vh',
