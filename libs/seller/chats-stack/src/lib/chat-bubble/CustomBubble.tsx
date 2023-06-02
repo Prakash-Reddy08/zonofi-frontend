@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   Text,
   TouchableWithoutFeedback,
@@ -15,10 +15,13 @@ import {
   getLinkedWorkspaceByPrincipalId,
   MessageContentType,
 } from '@zonofi/seller-rtk-store';
-import { isWeb, imageTitle } from '@zonofi/shared';
+import { isWeb, imageTitle, ThemeContext } from '@zonofi/shared';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 
 export const Bubble = (props) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   const renderMessageText = () => {
     if (props.currentMessage.text) {
       const { containerStyle, wrapperStyle, ...messageTextProps } = props;
@@ -76,12 +79,15 @@ export const Bubble = (props) => {
     const { currentMessage } = props;
     const userName = currentMessage.user?.fName ?? 'Unknown';
     return (
-      <View style={{ flexDirection: 'row', marginHorizontal: 10 }}>
+      <View style={{   flexDirection: 'row', marginHorizontal: 10 }}>
         <Text style={[styles.left.username, props.usernameStyle]}>
           {userName}
           <Text style={styles.left.dotStyle}>{`    •`}</Text>
         </Text>
+        <Text  style={[styles.left.time ]}>
         {renderTime()}
+
+        </Text>
       </View>
     );
   };
@@ -182,15 +188,15 @@ export const Bubble = (props) => {
           source={profilePic}
           title={imageTitle(userName, 1)}
         />
-        <View
+        {/* <View
           style={[
             styles.left.line,
             { backgroundColor: isExistingUser ? '#1ec17f' : '#9395a4' },
           ]}
-        />
-        <View style={{ justifyContent: 'center', width: wp(75) }}>
+        /> */}
+        <View style={{ justifyContent: 'center', maxWidth: '32vw', marginLeft: 12, backgroundColor: isExistingUser ? theme.communication.myChatBubbleBg : theme.communication.userChatBubbleBg  }}>
           {renderUsername()}
-          {renderFirmName()}
+          {/* {renderFirmName()} */}
           {renderMessageText()}
           {renderThreadDetails()}
           <TouchableWithoutFeedback onPress={props.onImagePress}>
@@ -260,7 +266,22 @@ const styles = {
       justifyContent: 'center',
     },
     username: {
+      display: 'flex',
       marginLeft: -5,
+      marginTop: Platform.select({
+        ios: -4,
+        android: -4,
+        web: 2,
+      }),
+      fontSize: Platform.select({
+        ios: 14,
+        android: 14,
+        web: 12,
+      }),
+    },
+    time: {
+      display: 'flex',
+      marginLeft: 2,
       marginTop: Platform.select({
         ios: -4,
         android: -4,
@@ -314,8 +335,9 @@ const styles = {
     },
     dotView: {
       position: 'absolute',
-      top: 15,
-      right: 5,
+     
+      // top: 150,
+      // right:s 5,
       zIndex: 999,
     },
   }),
@@ -326,7 +348,7 @@ const styles = {
     },
     dotView: {
       justifyContent: 'flex-end',
-      alignSelf: 'center',
+      alignSelf: 'flex-start',
     },
     wrapper: {
       borderRadius: 5,

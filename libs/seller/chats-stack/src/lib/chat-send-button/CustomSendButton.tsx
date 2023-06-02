@@ -29,7 +29,7 @@ export const CustomSendButton = ({
         // width: '9%',
         justifyContent: 'flex-end',
         marginTop: marginTop,
-        backgroundColor: theme.communication.foreground ,
+        backgroundColor: theme.communication.userChatBubbleBg ,
         marginRight: 15,
         borderRadius: 5,
       }}

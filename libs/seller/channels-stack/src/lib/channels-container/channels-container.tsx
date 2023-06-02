@@ -372,7 +372,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
                   }
                   left={({ color }) => (
                     <View>
-                      <Text style={styles.accordionTitle}>
+                      <Text style={[{ color: theme.text.primary }, styles.accordionTitle]}>
                         Principal Channels
                       </Text>
                     </View>

@@ -265,6 +265,8 @@ export interface Theme {
     underline: string;
     accordionIcon: string;
     containerBg: string;
+    myChatBubbleBg: string;
+    userChatBubbleBg: string;
   };
   teamList:{
     icon:string,
