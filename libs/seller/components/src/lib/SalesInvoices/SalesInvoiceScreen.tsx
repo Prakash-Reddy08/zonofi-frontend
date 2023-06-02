@@ -567,8 +567,8 @@ const SalesInvoiceScreen: React.FC = () => {
             <img
               src={
                 pageNo > 1
-                  ? SVGS.LeftArrowCircleIconActive
-                  : SVGS.LeftArrowCircleIcon
+                  ? SVGS.LeftArrowCircleIcon
+                  : SVGS.LeftArrowCircleIconActive
               }
               style={{ marginRight: '0.3rem', width: '90%' }}
               alt=""
@@ -578,8 +578,8 @@ const SalesInvoiceScreen: React.FC = () => {
             <img
               src={
                 pageNo < recordRanges.totalRecords / pageLimit
-                  ? SVGS.RightArrowCircleIconActive
-                  : SVGS.RightArrowCircleIcon
+                  ? SVGS.RightArrowCircleIcon
+                  : SVGS.RightArrowCircleIconActive
               }
               style={{ marginRight: '0.3rem', width: '90%' }}
               alt=""
