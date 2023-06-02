@@ -259,7 +259,7 @@ const Home = () => {
                   })}
               </View>
               <View style={styles.textView}>
-                <Text style={styles.text}>Principal Ledger</Text>
+                <Text style={[styles.text, {color: theme.text.primary}]}>Principal Ledger</Text>
               </View>
               <View style={styles.ledger}>
                 <LedgerSummaryCard
