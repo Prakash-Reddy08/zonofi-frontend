@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { Text, View, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import _orderBy from 'lodash/orderBy';
@@ -7,13 +7,16 @@ import {
   getChannelsById,
   unreadMessegeCountMyChannels,
 } from '@zonofi/seller-rtk-store';
-import { Avatar, imageTitle, titleTruncate } from '@zonofi/shared';
+import { Avatar, imageTitle, titleTruncate, ThemeContext } from '@zonofi/shared';
 import ChannelList from '../channel-list/channel-list';
 import Icon from 'react-native-easy-icon';
 
 const LinkedWorkspaceChannelList = (props) => {
-  const theme: any = useTheme();
-  const { fonts, fontSize, colors } = theme;
+  const currentTheme = useContext(ThemeContext);
+
+  const { theme } = currentTheme;
+  const themeOld: any = useTheme();
+  const { fonts, fontSize, colors } = themeOld;
   const { item, index, forward } = props;
   const [channelId, setChannelId] = useState(props?.defaultId);
   const channelName = item?.spaceName;
@@ -46,7 +49,7 @@ const LinkedWorkspaceChannelList = (props) => {
           <View
             style={[
               styles.dividerLine,
-              { backgroundColor: colors.borderColorsList[index % 7] },
+              { backgroundColor: theme.enableEdit ? colors.borderColorsList[index % 7] : theme.communication.border },
             ]}
           />
           {channels?.map((channel, index) => {
@@ -91,8 +94,8 @@ const LinkedWorkspaceChannelList = (props) => {
       style={[
         styles.itemStyle,
         {
-          backgroundColor: colors.bgColorsList[index % 7],
-          borderColor: colors.borderColorsList[index % 7],
+          backgroundColor:  theme.enableEdit ?  colors.bgColorsList[index % 7] : 'white',
+          borderColor: theme.enableEdit ?  colors.borderColorsList[index % 7] : '#DFE0E0' ,
         },
       ]}
     >
@@ -114,6 +117,7 @@ const LinkedWorkspaceChannelList = (props) => {
               style={[
                 fontSize.p1,
                 fonts.semiBold,
+                {  color: theme.text.primary }, 
                 styles.customerChannelParentName,
               ]}
             >
@@ -124,8 +128,8 @@ const LinkedWorkspaceChannelList = (props) => {
             <View style={styles.unreadmsgCountView}>
               <Text
                 style={[
-                  theme.fonts.bold,
-                  theme.fontSize.p0,
+                  fonts.bold,
+                  fontSize.p0,
                   styles.unreadmsgCountText,
                 ]}
               >
@@ -139,7 +143,7 @@ const LinkedWorkspaceChannelList = (props) => {
             type="feather"
             name="minus"
             size={28}
-            color="#9295a5"
+            color={theme?.text?.primary}
             style={{ marginRight: 8 }}
           />
         ) : (
@@ -147,7 +151,7 @@ const LinkedWorkspaceChannelList = (props) => {
             type="ionicon"
             name="add-outline"
             size={30}
-            color="#fff"
+            color={theme?.text?.primary}
             style={{ marginRight: 5 }}
           />
         )}
@@ -204,7 +208,6 @@ const styles = StyleSheet.create({
   customerChannelParentName: {
     alignItems: 'center',
     justifyContent: 'center',
-    color: 'white',
   },
   touchableOpacityStyles: {
     flexDirection: 'row',

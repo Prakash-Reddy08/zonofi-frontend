@@ -1,4 +1,4 @@
-import React, { createContext, ReactNode } from 'react';
+ import React, { createContext, ReactNode } from 'react';
 import { colors } from '../colors/colors';
 import { AppTheme, CurrentTheme, Environment, Theme } from '../types';
 import { getConfigValue } from '../helpers';
@@ -175,6 +175,8 @@ const appTheme: AppTheme = {
       underline: '#e85b49',
       accordionIcon: '#9295a5',
       containerBg: '#21222B',
+      myChatBubbleBg: '#4481B415',
+      userChatBubbleBg: '#DFE0E025',
     },
     listItems: {
       listItemColor1: '#ff7069',
@@ -398,6 +400,8 @@ const appTheme: AppTheme = {
       underline: '#F39C26',
       accordionIcon: '#4481B4',
       containerBg: '#ECF0F5',
+      myChatBubbleBg: '#4481B415',
+      userChatBubbleBg: '#DFE0E040',
     },
     teamList: {
       icon: '#E85B49',
