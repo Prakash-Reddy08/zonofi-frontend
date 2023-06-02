@@ -48,6 +48,7 @@ import {
 import {
   downloadText,
   getCSVDocumentAsync,
+  LinearGradientCard,
   ThemeContext,
 } from '@zonofi/shared';
 import useSalesInvoicePage from './custom-hooks/getSalesInvoiceScreen';
@@ -163,32 +164,32 @@ const SalesInvoiceScreen: React.FC = () => {
         .map((x) => x.id);
     const pendingAmount =
       filters?.arithmeticOperatorInputItem &&
-      filters?.arithmeticOperatorInputItem[
-        ArithmeticOperatorInputOptions.pendingPayment
-      ]?.value === 0 &&
-      filters?.arithmeticOperatorInputItem[
-        ArithmeticOperatorInputOptions.pendingPayment
-      ]?.operator === 'lt'
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.pendingPayment
+        ]?.value === 0 &&
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.pendingPayment
+        ]?.operator === 'lt'
         ? ''
         : filters?.arithmeticOperatorInputItem
-        ? filters?.arithmeticOperatorInputItem[
+          ? filters?.arithmeticOperatorInputItem[
             ArithmeticOperatorInputOptions.pendingPayment
           ]?.value.toString()
-        : '';
+          : '';
     const pendingAmountOperation =
       filters?.arithmeticOperatorInputItem &&
-      filters?.arithmeticOperatorInputItem[
-        ArithmeticOperatorInputOptions.pendingPayment
-      ]?.value === 0 &&
-      filters?.arithmeticOperatorInputItem[
-        ArithmeticOperatorInputOptions.pendingPayment
-      ]?.operator === 'lt'
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.pendingPayment
+        ]?.value === 0 &&
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.pendingPayment
+        ]?.operator === 'lt'
         ? ''
         : filters?.arithmeticOperatorInputItem
-        ? filters?.arithmeticOperatorInputItem[
+          ? filters?.arithmeticOperatorInputItem[
             ArithmeticOperatorInputOptions.pendingPayment
           ]?.operator
-        : '';
+          : '';
     setPageNo(1);
     setCustomerCode(customerCode);
     setCustomerIds(customerIds);
@@ -526,12 +527,10 @@ const SalesInvoiceScreen: React.FC = () => {
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
       style={{
-        width: '99%',
+        width: '100%',
         overflow: 'hidden',
         height: '100%',
-        marginHorizontal: 10,
-        marginTop: 20,
-        borderRadius: 10,
+
       }}
     >
       <View style={styles.summaryCard}>
@@ -598,22 +597,35 @@ const SalesInvoiceScreen: React.FC = () => {
         ]}
       >
         {tableData?.length > 0 ? (
-          <ReactTable
-            columns={SalesInvoiceTableColumns(
-              moreOptionsEventHandler,
-              setSortValue,
-              sortInvoiceDateTableHeader,
-              setSortInvoiceDateTableHeader,
-              sortInvoiceAmountTableHeader,
-              setSortInvoiceAmountTableHeader,
-              sortCreatedDateTableHeader,
-              setSortCreatedDateTableHeader
-            )}
-            data={tableData ?? []}
-            isCustomer={false}
-            navigation={navigateDetailPage}
-            padding={15}
-          />
+          <LinearGradientCard
+            cardStyle={{
+              width: '100%',
+              height: '97%',
+              borderRadius: 4,
+              marginHorizontal: 10,
+              position: 'relative',
+              zIndex: 0,
+              marginLeft: 10
+            }}
+          >
+            <ReactTable
+              columns={SalesInvoiceTableColumns(
+                moreOptionsEventHandler,
+                setSortValue,
+                sortInvoiceDateTableHeader,
+                setSortInvoiceDateTableHeader,
+                sortInvoiceAmountTableHeader,
+                setSortInvoiceAmountTableHeader,
+                sortCreatedDateTableHeader,
+                setSortCreatedDateTableHeader
+              )}
+              data={tableData ?? []}
+              isCustomer={false}
+              navigation={navigateDetailPage}
+              padding={15}
+            />
+          </LinearGradientCard>
+
         ) : (
           <View style={{ marginTop: '10%' }}>
             <EmptyStateView
@@ -778,10 +790,12 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
   },
   summaryCard: {
-    maxHeight: '14.25vh',
-    padding: 20,
+    maxHeight: '12.25vh',
+    padding: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
+    marginHorizontal: 10,
+    borderRadius: 20,
   },
   invoiceTable: {
     // backgroundColor: Colors.zonoBlackishShade,

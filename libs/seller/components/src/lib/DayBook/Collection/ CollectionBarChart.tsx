@@ -1,5 +1,6 @@
 import { currencyFormat } from '@zonofi/seller-helpers';
-import React from 'react';
+import { ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import {
   BarChart,
@@ -15,6 +16,8 @@ import {
 } from 'recharts';
 
 const CollectionBarChart = ({ data }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const renderCustomizedLabel = (props) => {
     const { x, y, width, height, value } = props;
     return (
@@ -22,8 +25,8 @@ const CollectionBarChart = ({ data }) => {
         x={x + width}
         y={y + height}
         fontSize={RFPercentage(0.6)}
-        fontFamily="Fira Sans"
-        fill="#ffffff"
+        fontFamily={theme.fontConfig.regular.fontFamily}
+        fill={theme.text.primary}
         textAnchor="outside"
         dx={4}
       >
@@ -41,13 +44,13 @@ const CollectionBarChart = ({ data }) => {
             borderWidth: 1,
             padding: 6,
             backgroundColor: '#697ed6',
-            borderColor: '#ffffff',
+            borderColor: theme.text.primary,
           }}
         >
           <text
             style={{
-              color: '#ffffff',
-              fontFamily: 'Fira Sans',
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
               fontSize: RFPercentage(0.7),
             }}
           >
@@ -56,8 +59,8 @@ const CollectionBarChart = ({ data }) => {
           <br />
           <text
             style={{
-              color: '#ffffff',
-              fontFamily: 'Fira Sans',
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
               fontSize: RFPercentage(0.7),
             }}
           >
@@ -73,9 +76,9 @@ const CollectionBarChart = ({ data }) => {
     return (
       <span
         style={{
-          color: '#ffffff',
+          color: theme.text.primary,
           fontSize: RFPercentage(0.7),
-          fontFamily: 'Fira Sans',
+          fontFamily: theme.fontConfig.regular.fontFamily,
         }}
       >
         {value}
@@ -103,8 +106,8 @@ const CollectionBarChart = ({ data }) => {
           type="number"
           axisLine={false}
           tickLine={false}
-          fontFamily="Fira Sans"
-          stroke="#ffffff"
+          fontFamily={theme.fontConfig.regular.fontFamily}
+          stroke={theme.text.primary}
           interval={0}
           tick={{ width: 75 }}
         />
@@ -117,8 +120,8 @@ const CollectionBarChart = ({ data }) => {
           padding={{ bottom: 20 }}
           axisLine={false}
           tickLine={false}
-          fontFamily="Fira Sans"
-          stroke="#ffffff"
+          fontFamily={theme.fontConfig.regular.fontFamily}
+          stroke={theme.text.primary}
           interval={0}
           tick={{ width: 100 }}
           tickFormatter={(value: string) => {
