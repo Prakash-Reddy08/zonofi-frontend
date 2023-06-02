@@ -6,8 +6,9 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { Send } from 'react-native-gifted-chat';
 import { Composer, CustomSendButton } from '../../lib';
 import { isWeb, ThemeContext } from '@zonofi/shared';
+import { transparent } from 'react-native-paper/lib/typescript/styles/colors';
 
-export const InputToolbar = (props) => {
+export const  InputToolbar = (props) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [position, setPosioton] = useState('absolute');
@@ -187,10 +188,16 @@ export const InputToolbar = (props) => {
       }
     >
       {!hideInput ? (
-        <View style={[styles.primary, props.primaryStyle]}>
+        <View style={[styles.primary,
+        //  props.primaryStyle
+         ]}>
           {renderCustomActions()}
-          <View style={[ { backgroundColor: theme.communication.foreground} ,styles.inputContainer, isReply]}>
-            {renderChatFooter()}
+          <View style={[ { backgroundColor:  theme.communication.foreground,
+          //  'cyan',
+          // width: '37vw'
+            // theme.communication.foreground
+            } ,styles.inputContainer, isReply]}>
+            {/* {renderChatFooter()} */}
             {renderComposer()}
             {renderSend()}
           </View>
@@ -352,7 +359,7 @@ const styles = EStyleSheet.create({
     marginBottom: 35,
   },
   container: {
-    bottom: 0,
+    bottom: 30,
     left: 0,
     right: 0,
     zIndex: 111,
@@ -360,10 +367,15 @@ const styles = EStyleSheet.create({
     justifyContent: 'center',
     flex: 1,
     paddingBottom: '10rem',
+    backgroundColor: 'transparent',
+    position: 'fixed',
+    marginTop: 0,
+    paddingTop: 0,
   },
   primary: {
     flexDirection: 'row',
     alignItems: 'center',
+   
   },
   footerBgColor: {
     backgroundColor: Platform.select({
