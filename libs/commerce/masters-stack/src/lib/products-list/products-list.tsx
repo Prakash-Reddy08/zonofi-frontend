@@ -192,7 +192,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         case 'Current Stock':
           return '7vw';
         case 'CFA Inventory':
-          return '6vw';
+          return '9vw';
         case 'Action':
           return '8vw';
         case '':
