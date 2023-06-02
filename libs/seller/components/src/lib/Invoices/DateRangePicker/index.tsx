@@ -29,7 +29,7 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
         justifyContent: 'space-between',
         alignItems: 'center',
         backgroundColor: theme.enableEdit ? 'rgb(33, 34, 43)' : '#4481B41A',
-        borderColor: theme.enableEdit ? '' : '#4381B366',
+        borderColor: theme.enableEdit ? '#474747' : '#4381B366',
         borderStyle: 'solid',
         borderWidth: 1,
         borderRadius: 6,

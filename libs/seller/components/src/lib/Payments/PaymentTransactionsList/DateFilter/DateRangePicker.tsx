@@ -36,12 +36,12 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
       }}
     >
       {selectedId === PaymentsDateFilterOption.Date_Range && (
-       <Icon
-       type="antdesign"
-       name="calendar"
-       size={20}
-       color={theme?.enableEdit ? '#9295a5' : theme.secondary}
-     />
+        <Icon
+          type="antdesign"
+          name="calendar"
+          size={20}
+          color={theme?.enableEdit ? '#9295a5' : theme.secondary}
+        />
       )}
       <Text
         style={{
