@@ -122,6 +122,7 @@ const ChatMessage = (props) => {
             right: styles.time,
           }}
         />
+      
       );
     }
     return null;

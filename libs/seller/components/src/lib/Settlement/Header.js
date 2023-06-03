@@ -122,12 +122,13 @@ const HeaderMain = (props) => {
         width: '93%',
         backgroundColor: theme.header.primary,
         paddingHorizontal: '1%',
+        zIndex: -1,
       }}
     >
       {isSearchOpen && renderSearchBar()}
       {!isSearchOpen && (
         <>
-          <TouchableOpacity
+          {/* <TouchableOpacity
             style={styles.searchIconTouchable}
             onPress={() => {
               setIsSearchOpen(true);
@@ -143,19 +144,13 @@ const HeaderMain = (props) => {
             >
               <img src={SVGS.SearchIcon} alt="" height="16px" />
             </View>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
           <Popup
             trigger={
               <View
                 style={{
                   height: '56%',
-                  width:
-                    date?.type === PaymentsDateFilterOption.Date_Range
-                      ? '37%'
-                      : '25%',
-                  borderWidth: 1,
-                  borderColor: '#25262E',
-                  borderRadius: 6,
+                  width: 228,
                   opacity: 1,
                   marginTop: '0.5%',
                 }}

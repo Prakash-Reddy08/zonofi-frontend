@@ -42,12 +42,10 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
         flex: 1,
         flexDirection: 'row',
         backgroundColor: theme.header.primary,
-        justifyContent: 'space-between',
+        justifyContent: 'flex-end',
         alignItems: 'center',
         zIndex: -1,
-        //height: '8.75%',
         width: '55%',
-        borderRadius:4,
       }}
     >
       {/* <View style={{ flexDirection: 'row', padding: 20, alignItems: 'center' }}>
@@ -111,7 +109,7 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
             {!smsState.loading ? (
               <Text style={styles.buttonText}>Send SMS</Text>
             ) : (
-              <ActivityIndicator size="small" color="#fff" />
+              <ActivityIndicator size="small" color={theme.text.primary} />
             )}
           </TouchableOpacity>
           <View
@@ -136,10 +134,7 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
               <View
                 style={{
                   height: '56%',
-                  width:
-                    selectedId === InvoicesDateFilterOption.Date_Range
-                      ? '40%'
-                      : '25%',
+                  width: 228,
                   marginRight: '2%',
                 }}
               >

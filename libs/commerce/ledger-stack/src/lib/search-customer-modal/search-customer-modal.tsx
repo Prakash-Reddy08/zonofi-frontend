@@ -92,6 +92,7 @@ export const SearchCustomerModal: React.FC<SearchCustomerModalProps> = ({
                   fontFamily: theme.fontConfig.regular.fontFamily,
                   color: theme.text.secondary,
                   fontSize: 26,
+                  fontWeight: '600',
                 }}
               >
                 Select Customer
@@ -176,7 +177,7 @@ export const SearchCustomerModal: React.FC<SearchCustomerModalProps> = ({
                     selectedIds={selectedIds}
                   />
                 )}
-                style={{ height: 400 }}
+                style={{ height: 320 }}
               />
             </View>
             <LinearGradient
@@ -226,8 +227,7 @@ const styles = StyleSheet.create({
   container: {
     width: '40%',
     minWidth: 380,
-    height: '70%',
-    minHeight: 580,
+    height: 560,
     borderRadius: 22,
     paddingVertical: 30,
     paddingHorizontal: 40,

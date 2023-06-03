@@ -4,12 +4,10 @@ import React, { useContext, useState } from 'react';
 import { View, Text, TouchableOpacity, Modal, Pressable } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { DateRangePicker } from 'react-date-range';
-import { SVGS } from '../../../Assets';
-import { RFPercentage } from 'react-native-responsive-fontsize';
 import { Colors } from '../../colors';
 import { STRINGS } from '../../strings';
-import { BlurView } from '../../../BlurView';
-import { ThemeContext } from '@zonofi/shared';
+import Icon from 'react-native-easy-icon';
+import { ThemeContext, colors } from '@zonofi/shared';
 
 interface DateRangePickerModalProps {
   getRangeDates: (fromDate: string, toDate: string) => void;
@@ -36,21 +34,32 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
 
   return (
     <Modal transparent visible={openDialog}>
-      <BlurView />
+      <div
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          bottom: 0,
+          right: 0,
+          background: 'rgba(0, 0, 0, 0.6)',
+          backdropFilter: 'blur(8px)',
+        }}
+      />
       <View
         style={{
           width: '100%',
           height: '100%',
-          backgroundColor: '#24252ee3',
-          justifyContent: 'center',
+
+          flexDirection: 'row',
           alignItems: 'center',
+          justifyContent: 'center',
         }}
       >
         <View
           style={{
-            backgroundColor: theme.dateRangePicker.background,
-            width: '32%',
-            height: 515,
+            backgroundColor: theme.drawer.background,
+            width: 490,
+            height: 535,
             alignItems: 'center',
             borderRadius: 22,
           }}
@@ -62,40 +71,39 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
               width: '100%',
             }}
           >
-            <View
+            <TouchableOpacity
               style={{
-                flexDirection: 'row',
-                // justifyContent: 'center',
-                // alignItems: 'center',
-                width: '100%',
-                paddingTop: 15,
+                marginLeft: 'auto',
+                alignSelf: 'flex-end',
+                paddingRight: '2%',
+                marginTop: 15,
+              }}
+              onPress={closeDialog}
+            >
+              <Icon
+                color={theme.text.primary}
+                size={22}
+                name="close"
+                type="antdesign"
+              />
+            </TouchableOpacity>
+            <Text
+              style={{
+                color: theme.dateRangePicker.heading,
+                fontFamily: 'Fira Sans',
+                fontSize: 20,
+                paddingBottom: 5,
               }}
             >
-              <Text
-                style={{
-                  color: theme.dateRangePicker.heading,
-                  fontFamily: 'Fira Sans',
-                  fontSize: RFPercentage(1.95),
-                  flex: 1,
-                  paddingLeft: '26%',
-                }}
-              >
-                {STRINGS.SEL_DATE_RANGE}
-              </Text>
-              <img
-                src={SVGS.CloseIconSVG}
-                style={{ fontSize: '4vh', paddingRight: '2%' }}
-                onClick={closeDialog}
-                alt="close-icon"
-              />
-            </View>
+              {STRINGS.SEL_DATE_RANGE}
+            </Text>
             <Text
               style={{
                 alignSelf: 'center',
                 color: theme.dateRangePicker.heading,
                 fontFamily: 'Fira Sans',
-                fontSize: RFPercentage(0.9),
-                paddingBottom: 10,
+                fontSize: 14,
+                paddingBottom: 4,
               }}
             >
               {`${convertToDDMMYYYFormat(
@@ -119,7 +127,11 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
                   });
                 }}
                 showMonthAndYearPickers={false}
-                rangeColors={['#e85b49']}
+                rangeColors={[
+                  theme.enableEdit
+                    ? colors.venetianRed.color
+                    : colors.steelBlue.color,
+                ]}
               />
             </View>
             <Pressable

@@ -1,4 +1,4 @@
-import React, { createContext, ReactNode } from 'react';
+ import React, { createContext, ReactNode } from 'react';
 import { colors } from '../colors/colors';
 import { AppTheme, CurrentTheme, Environment, Theme } from '../types';
 import { getConfigValue } from '../helpers';
@@ -146,6 +146,9 @@ const appTheme: AppTheme = {
     opacity: {
       primary: colors.zonoWhite.opacity80,
     },
+    opacity1:{
+      primary:colors.gunMetal.opacity50,
+    },
     enableEdit: true,
     addToCart: {
       input: colors.onyx.color,
@@ -172,6 +175,8 @@ const appTheme: AppTheme = {
       underline: '#e85b49',
       accordionIcon: '#9295a5',
       containerBg: '#21222B',
+      myChatBubbleBg: '#4481B415',
+      userChatBubbleBg: '#DFE0E025',
     },
     listItems: {
       listItemColor1: '#ff7069',
@@ -197,6 +202,12 @@ const appTheme: AppTheme = {
       border: colors.grey.primary,
       placeHolder: colors.white.secondary,
       label: colors.white.secondary,
+    },
+    teamList: {
+      icon: '#E85B49',
+      button: { primary: '#E85B49', secondary: '#9295a5', background: '#34353e' },
+      text: '#ffffff',
+      backGround: { primary: '#373A46',secondary: '#4a4c58', bg03: '#24252F' }
     },
     fontConfig: {
       bold: {
@@ -389,8 +400,15 @@ const appTheme: AppTheme = {
       underline: '#F39C26',
       accordionIcon: '#4481B4',
       containerBg: '#ECF0F5',
+      myChatBubbleBg: '#4481B415',
+      userChatBubbleBg: '#DFE0E040',
     },
-    
+    teamList: {
+      icon: '#E85B49',
+      button: { primary: '#E85B49', secondary: '#24252F', background:'#ffffff' },
+      text: '#000000',
+      backGround: { primary: colors.ghostWhite.color, secondary: '#FAF9F6', bg03: '#FAF9F6' }
+    },
     listItems: {
       listItemColor1: '#244091',
       listItemColor2: '#492999',
@@ -410,6 +428,9 @@ const appTheme: AppTheme = {
     },
     opacity: {
       primary: colors.zonoWhite.opacity80,
+    },
+    opacity1:{
+      primary:colors.gunMetal.opacity50,
     },
     gradientFilter: colors.darkBlueLinearGradient,
     menu: {

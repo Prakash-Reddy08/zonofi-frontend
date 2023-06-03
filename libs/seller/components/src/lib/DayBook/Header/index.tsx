@@ -27,8 +27,8 @@ const Header = ({ getDateSelectedId, selectedId, selectedDay }) => {
           <View
             style={{
               height: '56%',
-              width: '25%',
-              marginRight: 20,
+              width: 228,
+              marginRight: '1%',
             }}
           >
             {selectedId === DayFilterOption.Select_Date ? (

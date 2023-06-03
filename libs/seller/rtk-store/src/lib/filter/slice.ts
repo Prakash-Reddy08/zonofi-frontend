@@ -133,34 +133,6 @@ export const filtersSlice = createSlice({
     },
     clearAppliedFilter(state) {
       state.appliedFilters = {};
-      if (state.filters.listInputItem) {
-        state.filters.listInputItem = Object.fromEntries(
-          Object.entries(state.filters.listInputItem).map(([key, value]) => [
-            key,
-            value?.map((x: any) => {
-              return { ...x, selected: false };
-            }),
-          ])
-        );
-      }
-      if (state.filters.stringInputItem) {
-        state.filters.stringInputItem = Object.fromEntries(
-          Object.keys(state.filters.stringInputItem).map((key) => [key, ''])
-        );
-      }
-      if (state.filters.booleanInputItem) {
-        state.filters.booleanInputItem = Object.fromEntries(
-          Object.keys(state.filters.booleanInputItem).map((key) => [key, false])
-        );
-      }
-      if (state.filters.arithmeticOperatorInputItem) {
-        state.filters.arithmeticOperatorInputItem = Object.fromEntries(
-          Object.keys(state.filters.arithmeticOperatorInputItem).map((key) => [
-            key,
-            { operator: 'lt', value: 0 },
-          ])
-        );
-      }
     },
     addBooleanInputItem(
       state,

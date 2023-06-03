@@ -26,6 +26,11 @@ import {
 import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
 interface CustomersScreenProps { }
 
+interface SortBy {
+  sortBy: string;
+  sortDirection: string;
+}
+
 const Customers: React.FC<CustomersScreenProps> = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -63,7 +68,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     buildData();
   }, [pageNo, pageSize, appliedFilters]);
 
-  const buildData = async () => {
+  const buildData = async (sortBy?: SortBy) => {
     setIsLoading(true);
     let payloadObj: any = {
       workspaceId: workspaceId,
@@ -86,6 +91,16 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
         (x) => x.selected
       );
+    const customerCode =
+      appliedFilters?.stringInputItem &&
+      appliedFilters?.stringInputItem[StringInputItemOptions.customerCode];
+    if (customerCode?.length > 0) {
+      payloadObj = { ...payloadObj, customerCode: customerCode };
+    }
+    const mobileNumber =
+      appliedFilters?.stringInputItem &&
+      appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber];
+
     const statusCode: InputItem[] =
       appliedFilters?.listInputItem &&
       appliedFilters?.listInputItem[
@@ -122,7 +137,9 @@ const Customers: React.FC<CustomersScreenProps> = () => {
         selectedRoutes?.length > 0 ||
         selectedDivisions?.length > 0 ||
         statusCode?.length > 0 ||
-        onBoardingStatus?.length > 0
+        onBoardingStatus?.length > 0 ||
+        customerCode?.length > 0 ||
+        mobileNumber?.length > 0
       )
     ) {
       payloadObj = {
@@ -155,15 +172,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
         divisionIds: selectedDivisions.map((x) => x.id),
       };
     }
-    const customerCode =
-      appliedFilters?.stringInputItem &&
-      appliedFilters?.stringInputItem[StringInputItemOptions.customerCode];
-    if (customerCode?.length > 0) {
-      payloadObj = { ...payloadObj, customerCode: customerCode };
-    }
-    const mobileNumber =
-      appliedFilters?.stringInputItem &&
-      appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber];
+
     if (mobileNumber?.length > 0) {
       payloadObj = { ...payloadObj, searchKey: mobileNumber };
     }
@@ -176,6 +185,14 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     if (onboardingStatus) {
       payloadObj = { ...payloadObj, onboardingStatus };
     }
+    if (sortBy) {
+      payloadObj = {
+        ...payloadObj,
+        sortBy: sortBy?.sortBy,
+        sortDirection: sortBy?.sortDirection,
+      };
+    }
+
     const response = await getCustomerList(payloadObj);
 
     if (response) {
@@ -218,7 +235,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1, zIndex: 0, marginTop: 20 }}
+      style={{ flex: 1, zIndex: 0, paddingTop: 20 }}
     >
       <LinearGradientCard
         cardStyle={{

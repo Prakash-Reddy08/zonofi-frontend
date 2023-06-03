@@ -52,3 +52,12 @@
 }
 
 
+.darkModeCalenderWrapper .rdrSelected span{
+  color: #4481B4 !important;
+  background-color: #4481B4 !important;
+}
+
+.lightModeCalenderWrapper .rdrSelected span {
+  color: #4481B4 !important;
+  background-color:#4481B4 !important;
+}

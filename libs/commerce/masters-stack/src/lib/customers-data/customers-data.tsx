@@ -16,11 +16,20 @@ import {
   CustomerGroups,
   useInviteViaEmailMutation,
   useInActiveCustomerMutation,
+  getDivisionSortDirection,
+  useAppSelector,
+  setDivisionSortDirection,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from 'libs/commerce/design-system/src/lib/assets';
+interface SortBy {
+  sortBy: string;
+  sortDirection: string;
+}
+
 interface CustomerListProps {
   customersList?: CustomerData[];
-  buildData: () => Promise<void>;
+  buildData: (data?: SortBy) => Promise<void>;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -30,6 +39,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const linkTo = useLinkTo();
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
+  const sortDirection = useAppSelector(getDivisionSortDirection)
   const [fetchCustomerStatus, customerStatusRes] =
     useInActiveCustomerMutation();
   React.useEffect(() => {
@@ -555,7 +565,12 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         return '';
     }
   };
-  const sortByDivision = () => {};
+  const sortByDivision = () => {
+    let sortBy = {sortBy: 'divisionCount', sortDirection : sortDirection }
+    const value = sortDirection === 'DESC' ? 'ASC' : 'DESC'
+    dispatch(setDivisionSortDirection(value))
+    buildData(sortBy)
+  };
 
   const renderContext = (color: string, status: string, icon: any[]) => (
     <div style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -669,7 +684,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   textOverflow: 'ellipsis',
                 }}
               >
-                {titleTruncate(companyName ?? '-', 18)}
+                {titleTruncate(companyName ?? '-', 14)}
               </span>
               {['P', 'N', 'A'].includes(data?.status) && (
                 <div

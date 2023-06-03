@@ -1043,7 +1043,7 @@ const styles = EStyleSheet.create({
     width: '98.5%',
     marginTop: 10,
     marginLeft: 10,
-    borderRadius:'4px',
+    borderRadius: '4px',
   },
   summaryCard: {
     maxHeight: '12.25vh',

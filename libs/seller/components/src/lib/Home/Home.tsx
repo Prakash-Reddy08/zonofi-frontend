@@ -41,12 +41,8 @@ import {
 import InviteModal from './InviteModal';
 import PendingInvite from './PendingInvite';
 import { getFiscalDates } from './helpers';
-import { Environment, ThemeContext, getConfigValue } from '@zonofi/shared';
-import { Button } from 'react-native-paper';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+import { ThemeContext, getConfigValue } from '@zonofi/shared';
+
 import DistributorDashboard from './DistributorDashboard/DistributorDashboard';
 import ReactPlayer from 'react-player';
 
@@ -262,6 +258,9 @@ const Home = () => {
                     );
                   })}
               </View>
+              <View style={styles.textView}>
+                <Text style={[styles.text, {color: theme.text.primary}]}>Principal Ledger</Text>
+              </View>
               <View style={styles.ledger}>
                 <LedgerSummaryCard
                   linkedWorkspaceID={selectedLinkedWorkSpace?.id}
@@ -288,70 +287,70 @@ const Home = () => {
                   />
                 </View>
               )}
-              {env !== Environment.PHARMAQA &&
-                (workspace?.isInZonoMoney ? (
-                  <>
-                    <View style={styles.DateSelector}>
-                      <View style={styles.zonoView}>
-                        <Text
-                          style={[
-                            styles.zonoMoneyText,
-                            {
-                              color: theme.text.primary,
-                              fontFamily: theme.fontConfig.semiBold.fontFamily,
-                            },
-                          ]}
-                        >
-                          Dashboard
-                        </Text>
-                      </View>
-                      <Header
-                        getDateSelectedId={(dateSelectedId) => {
-                          getSelectedDate(
-                            dateSelectedId,
-                            setOpenDatePickerModal,
-                            updateHomeFilterInfo,
-                            openDatePickerModal,
-                            getFiscalDates
-                          );
-                        }}
-                        selectedId={date?.type}
-                        selectedDay={getDateRangeString()}
+
+              {(workspace?.isInZonoMoney ? (
+                <>
+                  <View style={styles.DateSelector}>
+                    <View style={styles.zonoView}>
+                      <Text
+                        style={[
+                          styles.zonoMoneyText,
+                          {
+                            color: theme.text.primary,
+                            fontFamily: theme.fontConfig.semiBold.fontFamily,
+                          },
+                        ]}
+                      >
+                        Dashboard
+                      </Text>
+                    </View>
+                    <Header
+                      getDateSelectedId={(dateSelectedId) => {
+                        getSelectedDate(
+                          dateSelectedId,
+                          setOpenDatePickerModal,
+                          updateHomeFilterInfo,
+                          openDatePickerModal,
+                          getFiscalDates
+                        );
+                      }}
+                      selectedId={date?.type}
+                      selectedDay={getDateRangeString()}
+                    />
+                  </View>
+                  <View
+                    style={[
+                      styles.highLight,
+                      { backgroundColor: theme.principalCard.background },
+                    ]}
+                  >
+                    <View style={styles.graphViewOne}>
+                      <InvoicesGraph
+                        workspaceID={workspace?.id}
+                        date={date}
+                      />
+                      <PaymentsGraph
+                        workspaceID={workspace?.id}
+                        date={date}
                       />
                     </View>
-                    <View
-                      style={[
-                        styles.highLight,
-                        { backgroundColor: theme.principalCard.background },
-                      ]}
-                    >
-                      <View style={styles.graphViewOne}>
-                        <InvoicesGraph
-                          workspaceID={workspace?.id}
-                          date={date}
-                        />
-                        <PaymentsGraph
-                          workspaceID={workspace?.id}
-                          date={date}
-                        />
-                      </View>
-                      <View style={styles.graphViewTwo}>
-                        <HomeInvoiceAging
-                          workspaceID={workspace?.id}
-                          date={date}
-                        />
-                        <PaymentsModeGraph
-                          workspaceID={workspace?.id}
-                          date={date}
-                        />
-                      </View>
+                    <View style={styles.graphViewTwo}>
+                      <HomeInvoiceAging
+                        workspaceID={workspace?.id}
+                        date={date}
+                      />
+                      <PaymentsModeGraph
+                        workspaceID={workspace?.id}
+                        date={date}
+                      />
                     </View>
-                  </>
-                ) : (
-                  <View style={styles.download}>
-                    <ZonoMoneyDownLoad />
                   </View>
-                ))}
+                </>
+              ) : (
+                <View style={styles.download}>
+                  <ZonoMoneyDownLoad />
+                </View>
+              ))}
             </View>
 
             {/* </OnHoverScrollContainer> */}
@@ -485,6 +484,10 @@ const styles = EStyleSheet.create({
     paddingLeft: '15px',
     height: '91vh',
     paddingRight: '20px',
+  },
+  textView: {
+    display: 'flex',
+    marginTop: '2%',
   },
   highLight: {
     height: '100vh',

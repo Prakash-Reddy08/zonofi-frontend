@@ -54,7 +54,7 @@ export const SchemesScreen: React.FC = () => {
   // State Hooks
   const [pageNo, setPageNo] = useState(1);
   const [isFilterSelected, setIsFilterSelected] = useState(false);
-  const [dateSelectionRange, setDateSelectionRange] = useState<DateSelect>({
+  const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
@@ -184,14 +184,16 @@ export const SchemesScreen: React.FC = () => {
   ]);
 
   useEffect(() => {
-    fetch({
-      principalWorkspaceId: sellerWorkspaceId,
-      params: {
-        pageNo: pageNo,
-        pageSize: pageDetails,
-        searchKey: searchTerm,
-      },
-    });
+    if (!response.isFetching) {
+      fetch({
+        principalWorkspaceId: sellerWorkspaceId,
+        params: {
+          pageNo: pageNo,
+          pageSize: pageDetails,
+          searchKey: searchTerm,
+        },
+      });
+    }
   }, [isSearched]);
   const addItemsToCart = () => {
     !postActiveOrderResponse.isLoading &&
@@ -208,15 +210,15 @@ export const SchemesScreen: React.FC = () => {
             return scheme.promotionType === 'products_percentage_discount' ||
               scheme.promotionType === 'product_discount'
               ? {
-                  productVariantId: Number(
-                    JSON.parse(scheme.productVariantIds)[0]
-                  ),
-                  quantity: scheme.minimumQty ?? 1,
-                }
+                productVariantId: Number(
+                  JSON.parse(scheme.productVariantIds)[0]
+                ),
+                quantity: scheme.minimumQty ?? 1,
+              }
               : {
-                  productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]),
-                  quantity: scheme.qtyXFrom ?? 1,
-                };
+                productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]),
+                quantity: scheme.qtyXFrom ?? 1,
+              };
           }),
         },
       });
@@ -251,6 +253,8 @@ export const SchemesScreen: React.FC = () => {
       );
     }
   }, [postActiveOrderResponse]);
+
+  console.log("dateSelectionRange: ", dateSelectionRange);
 
   return (
     <LinearGradient
@@ -296,6 +300,7 @@ export const SchemesScreen: React.FC = () => {
             setSearchText={setSearchTerm}
             includeCalendar={true}
             setIsSearched={setIsSearched}
+            dateSelectionRange={dateSelectionRange}
             setDateSelectionRange={setDateSelectionRange}
             isOpen={openCalender}
             setIsOpen={setOpenCalender}

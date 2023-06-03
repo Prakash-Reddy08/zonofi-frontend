@@ -1,18 +1,21 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { View, Image, Platform, Text, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
 import { isWeb } from '@zonofi/seller-helpers';
+import {  ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 
 const ChatFooter = (props) => {
   const { replyingFor, resetReplyingFor } = props;
-  const theme = useTheme();
+  const themeOld = useTheme();
   //@ts-ignore
-  const { colors, fonts, fontSize } = theme;
+  const { colors, fonts, fontSize } = themeOld;
 
   console.log('replyingFor', replyingFor);
+   const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   if (!_.isEmpty(replyingFor)) {
     return (
       <View style={styles.footerContainer}>
@@ -43,7 +46,7 @@ const ChatFooter = (props) => {
                 fontSize.p1,
                 styles.footerText,
                 {
-                  color: '#fff',
+                  color:  theme.text.primary ,
                 },
               ]}
             >

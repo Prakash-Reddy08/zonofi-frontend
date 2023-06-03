@@ -157,7 +157,7 @@ export const CfaScreen: React.FC = () => {
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1, marginTop: 20 }}
+      style={{ flex: 1, paddingTop: 20 }}
     >
       <LinearGradientCard
         cardStyle={{

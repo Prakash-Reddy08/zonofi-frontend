@@ -16,6 +16,7 @@ import {
   getWorkspaceId,
   useAddGroupsToCustomersMutation,
   useAppSelector,
+  useAssignCustomerGroupsMutation,
   useLazyGetCustomerListQuery,
   useLazyGetHierarchyGroupsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -32,13 +33,14 @@ const AddCustomerGroups = (props) => {
       (x) =>
         x.clientWorkspaceId === route?.params?.clientWorkspaceId &&
         x.principalWorkspaceId === route?.params?.senderWorkspaceId
-    )?.id ?? linkedWorkspaces[0].id;
+    )?.id ?? (linkedWorkspaces && linkedWorkspaces[0].id);
   const [customerGroupData, setCustomerGroupData] = useState<any[]>([]);
   const [getHierarchySubGroups, hiearachySubGroups] =
     useLazyGetHierarchyGroupsQuery();
   const [getHierarchyCustomerSubGroups, customerSubGroups] =
     useLazyGetHierarchyGroupsQuery();
   const [addGroupsToCustomers] = useAddGroupsToCustomersMutation();
+  const [assignGroupsToTeamMembers] = useAssignCustomerGroupsMutation();
   const [getCustomersList] = useLazyGetCustomerListQuery();
 
   const [isLoading, setLoading] = useState(false);
@@ -144,10 +146,14 @@ const AddCustomerGroups = (props) => {
         customerGroups: [id],
         inviteId: route?.params?.id,
       };
-      await props.addGroupToTeams({
+      // await props.addGroupToTeams({
+      //   workspaceId: workspaceId,
+      //   body: body,
+      // });
+      await assignGroupsToTeamMembers({
         workspaceId: workspaceId,
         body: body,
-      });
+      }).unwrap();
       setLoading(false);
 
       if (isWeb()) {
@@ -199,25 +205,25 @@ const AddCustomerGroups = (props) => {
           {customerGroupData &&
             //@ts-ignore
             customerGroupData.map((group, index) => {
-              if (group?.isParent) {
-                return (
-                  <CustomerGroupItem
-                    item={group}
-                    index={index}
-                    key={index}
-                    id={id}
-                    setId={setId}
-                    onSelectSubGroup={onSelectSubGroup}
-                    onselectGroupId={onselectGroupId}
-                    setOnSelectGroupId={setOnSelectGroupId}
-                    header={header}
-                    oldHeader={oldHeader}
-                    setHeader={setHeader}
-                    setOldHeader={setOldHeader}
-                    workspaceId={workspaceId}
-                  />
-                );
-              }
+              // if (group?.isParent) {
+              return (
+                <CustomerGroupItem
+                  item={group}
+                  index={index}
+                  key={index}
+                  id={id}
+                  setId={setId}
+                  onSelectSubGroup={onSelectSubGroup}
+                  onselectGroupId={onselectGroupId}
+                  setOnSelectGroupId={setOnSelectGroupId}
+                  header={header}
+                  oldHeader={oldHeader}
+                  setHeader={setHeader}
+                  setOldHeader={setOldHeader}
+                  workspaceId={workspaceId}
+                />
+              );
+              //}
             })}
         </View>
       </ScrollView>

@@ -37,6 +37,7 @@ import DiscountPopUp from '../discount-pop-up/discount-pop-up';
 import SchemesDrawerHeader from '../schemes-drawer-header/schemes-drawer-header';
 
 /* eslint-disable-next-line */
+//TODO: LOT OF REVAMP
 export interface SchemesDetailsDrawerProps {
   open: boolean;
   onClose: () => void;
@@ -78,27 +79,14 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
   React.useEffect(() => {
     //TODO : Clean up needed
     if (response?.isSuccess) {
-      !_.isEmpty(response?.data?.skusX) &&
+      response?.data?.skusX &&
         fetchXSKUs({
           body: {
-            skuCodes: response?.data?.skusX,
+            skuCodes: [response?.data?.skusX],
           },
           workspaceId: principalWorkspaceDetails?.sellerId,
         });
-      !_.isEmpty(response?.data?.skusY) &&
-        fetchYSKUs({
-          body: {
-            skuCodes: response?.data?.skusY,
-          },
-          workspaceId: principalWorkspaceDetails?.sellerId,
-        });
-      !_.isEmpty(response?.data?.sku) &&
-        fetchSKUs({
-          body: {
-            skuCodes: response?.data?.sku,
-          },
-          workspaceId: principalWorkspaceDetails?.sellerId,
-        });
+
     }
   }, [response]);
 
@@ -224,9 +212,9 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
                 optionList={SCHEMES_LIST_DISPLAY}
                 initialValue={[
                   SCHEMES_LIST_DISPLAY[
-                    SCHEMES_LIST.findIndex(
-                      (x) => x === response.data?.promotionType
-                    )
+                  SCHEMES_LIST.findIndex(
+                    (x) => x === response.data?.promotionType
+                  )
                   ],
                 ]}
                 disabled={true}
@@ -365,9 +353,8 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
                   <View style={styles.borderStyle}>
                     <View style={styles.padding}>
                       <Text style={styles.text}>
-                        {`Discount Order By ${
-                          response.data?.discountPercentage ?? 0
-                        }%`}
+                        {`Discount Order By ${response.data?.discountPercentage ?? 0
+                          }%`}
                       </Text>
                     </View>
                     <Divider style={styles.divider} />

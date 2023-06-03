@@ -65,7 +65,6 @@ export interface ProductDetailsDrawerProps {
 export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   open,
   closeDrawer,
-  editableView,
   selectedId,
   enableIcon,
   // createProduct,
@@ -120,23 +119,9 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   };
 
   useEffect(() => {
-    fetchDivisions({ workspaceId: selectedPrincipal.sellerId });
-  }, []);
-
-  // useEffect(() => {
-  //   if (submitPostProduct?.isSuccess && submitPostProduct?.data) {
-  //     selectedDivisions?.length > 0 &&
-  //       postDivisionsToProduct({
-  //         body: {
-  //           divisionIds: selectedDivisions,
-  //           productVariantIds:
-  //             submitPostProduct?.data?.product?.variants?.map((x) => x?.id) ??
-  //             [],
-  //         },
-  //         workspaceId: selectedPrincipal.sellerId,
-  //       });
-  //   }
-  // }, [submitPostProduct?.isSuccess]);
+    if (open)
+      fetchDivisions({ workspaceId: selectedPrincipal.sellerId });
+  }, [open]);
 
   useEffect(() => {
     setIsValid(

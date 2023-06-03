@@ -265,7 +265,15 @@ export interface Theme {
     underline: string;
     accordionIcon: string;
     containerBg: string;
+    myChatBubbleBg: string;
+    userChatBubbleBg: string;
   };
+  teamList:{
+    icon:string,
+    button:{primary:string,secondary:string,background:string},
+    text:string,
+    backGround:{primary:string,secondary:string,bg03:string},
+  },
   listItems: {
     listItemColor1: string,
     listItemColor2: string,
@@ -293,6 +301,9 @@ export interface Theme {
   };
   enableEdit: boolean;
   opacity: {
+    primary: string;
+  };
+  opacity1: {
     primary: string;
   };
   dateRangePicker: {

@@ -53,8 +53,8 @@ export interface Scheme {
   enabled: boolean;
   promotionCode: string | null;
   promotionType: string;
-  skusX: string[];
-  skusY: string[];
+  skusX: string;
+  skusY: string;
   pts: number;
   upc: string;
   discountPercentage: number;

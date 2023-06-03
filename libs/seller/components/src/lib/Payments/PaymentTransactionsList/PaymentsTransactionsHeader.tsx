@@ -179,10 +179,7 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
                 <View
                   style={{
                     height: '56%',
-                    width:
-                      selectedId === PaymentsDateFilterOption.Date_Range
-                        ? '38%'
-                        : '25%',
+                    width: 228,
                     marginRight: '1%',
                   }}
                 >
