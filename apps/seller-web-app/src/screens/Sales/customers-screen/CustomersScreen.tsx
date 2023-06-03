@@ -233,7 +233,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1, zIndex: 0, marginTop: 20 }}
+      style={{ flex: 1, zIndex: 0, marginTop: 20 ,backgroundColor:'#000000'}}
     >
       <LinearGradientCard
         cardStyle={{
