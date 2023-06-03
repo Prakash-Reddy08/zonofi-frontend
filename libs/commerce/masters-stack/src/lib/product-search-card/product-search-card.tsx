@@ -53,7 +53,11 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
           borderRadius: 4,
           maxWidth: '30%',
           marginRight: 15,
-          backgroundColor: type ? '#EFFBDA' : 'transparent',
+          backgroundColor: theme.enableEdit
+            ? theme.input.placeHolder
+            : type
+            ? '#EFFBDA'
+            : 'transparent',
         }}
       >
         <Text
@@ -73,7 +77,14 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
     <SearchCard
       left={
         <View>
-          <Text style={{ fontSize: 16, paddingBottom: 8 }}>
+          <Text
+            style={{
+              fontSize: 16,
+              paddingBottom: 8,
+              fontWeight: '600',
+              color: theme.text.primary,
+            }}
+          >
             {Parser(name ?? '')}
           </Text>
           <View style={{ flexDirection: 'row', marginVertical: 5 }}>
@@ -83,6 +94,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
             style={{
               fontSize: 12,
               fontFamily: theme.fontConfig.regular.fontFamily,
+              color: theme.text.primary,
             }}
           >
             {Parser(
@@ -93,7 +105,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
       }
       right={
         <TouchableOpacity
-          style={{ flexDirection: 'row' }}
+          style={{ flexDirection: 'row', height: 20, alignItems: 'center' }}
           onPress={() => {
             selectedId && setSelectedId && setSelectedId(selectedId);
             setIsOpen && setIsOpen(true);
@@ -101,7 +113,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
         >
           <Text
             style={{
-              color: theme.secondary,
+              color: '#4481B4',
               fontFamily: theme.fontConfig.semiBold.fontFamily,
               fontSize: 12,
             }}
@@ -111,7 +123,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
           <Icon
             type={'font-awesome'}
             name={'arrow-circle-right'}
-            color={theme.secondary}
+            color={'#4481B4'}
             size={12}
             style={{ marginLeft: 8, marginTop: 3 }}
           />

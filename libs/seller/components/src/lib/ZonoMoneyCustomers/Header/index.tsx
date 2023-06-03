@@ -134,7 +134,7 @@ const Header = (props) => {
             >
               {!isAllCustomersTab && (
                 <View style={{ flexDirection: 'row' }}>
-                  <SmartFilter
+                  {/* <SmartFilter
                     listInputItemOptions={[
                       ListInputItemOptions.customers,
                       ListInputItemOptions.routes,
@@ -147,7 +147,7 @@ const Header = (props) => {
                       ArithmeticOperatorInputOptions.outstandingPayment,
                     ]}
                     icon={<FilterIcon />}
-                  />
+                  /> */}
                   <TouchableOpacity
                     style={[
                       styles.setReminderStyle,

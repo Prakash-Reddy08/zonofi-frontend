@@ -528,7 +528,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               </p>
             </TouchableOpacity>
 
-            {/* <TouchableOpacity
+            <TouchableOpacity
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -546,7 +546,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               >
                 Assign to a Group
               </p>
-            </TouchableOpacity> */}
+            </TouchableOpacity>
           </div>
         </Popup>
       </div>

@@ -1,7 +1,4 @@
-import {
-  View,
-  StyleSheet,
-} from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import React, { useContext, useState } from 'react';
 import {
   widthPercentageToDP as wp,
@@ -47,7 +44,11 @@ export const SearchCard: React.FC<SearchCardProps> = ({
           style={[
             styles.container,
             {
-              backgroundColor: isHovered ? '#53799F0D' : 'white',
+              backgroundColor: theme?.enableEdit
+                ? isHovered ? theme.header.primary : theme.table.card 
+                : isHovered
+                ? '#53799F0D'
+                : 'white',
             },
           ]}
         >
@@ -58,7 +59,9 @@ export const SearchCard: React.FC<SearchCardProps> = ({
       {enableDivider && (
         <Divider
           style={{
-            backgroundColor: colors.gray.primary,
+            backgroundColor: theme?.enableEdit
+              ? theme.input.border
+              : colors.gray.primary,
             height: 1,
             marginVertical: 10,
             marginHorizontal: 20,

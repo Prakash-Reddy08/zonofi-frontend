@@ -845,7 +845,8 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
             marginHorizontal: 10,
             position: 'relative',
             zIndex: 0,
-            marginLeft: 10
+            marginLeft: 10,
+            marginTop: 5
           }}
         >
           <TabledInvoice
@@ -1047,11 +1048,11 @@ const styles = EStyleSheet.create({
   },
   summaryCard: {
     maxHeight: '12.25vh',
-    padding: 10,
+    paddingVertical: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginHorizontal: 10,
     borderRadius: 20,
+    marginLeft: 10
   },
   invoiceTable: {
     overflow: 'scroll',

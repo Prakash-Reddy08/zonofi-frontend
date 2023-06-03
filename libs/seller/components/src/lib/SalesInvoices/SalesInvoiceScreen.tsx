@@ -521,8 +521,8 @@ const SalesInvoiceScreen: React.FC = () => {
   return (
     <LinearGradient
       colors={[
-        theme.table.linearGradient.primary,
-        theme.table.linearGradient.secondary,
+        theme.linearGradient.primary,
+        theme.linearGradient.secondary,
       ]}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
@@ -530,7 +530,6 @@ const SalesInvoiceScreen: React.FC = () => {
         width: '100%',
         overflow: 'hidden',
         height: '100%',
-
       }}
     >
       <View style={styles.summaryCard}>
@@ -601,11 +600,11 @@ const SalesInvoiceScreen: React.FC = () => {
             cardStyle={{
               width: '100%',
               height: '97%',
-              borderRadius: 4,
+              borderRadius: 8,
               marginHorizontal: 10,
               position: 'relative',
               zIndex: 0,
-              marginLeft: 10
+              marginLeft: 10,
             }}
           >
             <ReactTable
@@ -790,11 +789,11 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
   },
   summaryCard: {
+    marginTop: -6,
     maxHeight: '12.25vh',
-    padding: 10,
+    paddingVertical: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginHorizontal: 10,
     borderRadius: 20,
   },
   invoiceTable: {

@@ -286,7 +286,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             marginHorizontal: 10,
             position: 'relative',
             zIndex: 0,
-            marginTop: editIcon ? 5 : 5,
+            marginTop: 10,
           }}
         >
           <CustomHeader

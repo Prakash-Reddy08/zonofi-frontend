@@ -57,19 +57,29 @@ export const CustomerSearchCard: React.FC<CustomerSearchCardProps> = ({
   };
   return (
     <SearchCard
-    left={
-      <View style={{height: 40}}>
-        <Text style={{ fontSize: 16, paddingBottom: 8 }}>{companyName}</Text>
+      left={
+      <View style={{ height: 40 }}>
+        <Text
+          style={{
+            fontSize: 16,
+            paddingBottom: 8,
+            color: theme.text.primary,
+            fontWeight: '600'
+          }}
+        >
+          {companyName}
+        </Text>
         <Text
           style={{
             fontSize: 12,
             fontFamily: theme.fontConfig.regular.fontFamily,
+            color: theme.text.primary,
           }}
         >{`${customerCode} | Mobile: ${mobile} | City: ${cityName}`}</Text>
       </View>
     }
-      enableDivider={enableDivider}
-    />
+    enableDivider={enableDivider}
+  />
   );
 };
 

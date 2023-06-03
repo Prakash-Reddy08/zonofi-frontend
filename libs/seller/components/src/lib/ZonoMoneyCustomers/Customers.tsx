@@ -143,6 +143,7 @@ const Customers = () => {
     customerCode,
     outstandingAmountOperator,
     outstandingAmount,
+    appliedFilters,
   ]);
 
   useEffect(() => {
@@ -164,26 +165,26 @@ const Customers = () => {
     buildData();
   };
 
-  const buildData = async () => {
-    setIsLoading(true);
-    const payloadObj = {
-      workspaceId: workspaceId,
-      pageNo: pageNo,
-      pageSize: pageSize,
-      includeWorkspaceMembers: 1,
-      includeCustomerGroupAssignments: 1,
-    };
-    await fetchCustomerList(payloadObj);
-    setIsLoading(false);
-  };
+  // const buildData = async () => {
+  //   setIsLoading(true);
+  //   const payloadObj = {
+  //     workspaceId: workspaceId,
+  //     pageNo: pageNo,
+  //     pageSize: pageSize,
+  //     includeWorkspaceMembers: 1,
+  //     includeCustomerGroupAssignments: 1,
+  //   };
+  //   await fetchCustomerList(payloadObj);
+  //   setIsLoading(false);
+  // };
 
-  React.useEffect(() => {
-    if (customerListRes?.data) {
-      setStartRecord(customerListRes?.data?.startRecord);
-      setEndRecord(customerListRes?.data?.endRecord);
-      setTotalCount(customerListRes?.data?.totalCount);
-    }
-  }, [customerListRes?.data]);
+  // React.useEffect(() => {
+  //   if (customerListRes?.data) {
+  //     setStartRecord(customerListRes?.data?.startRecord);
+  //     setEndRecord(customerListRes?.data?.endRecord);
+  //     setTotalCount(customerListRes?.data?.totalCount);
+  //   }
+  // }, [customerListRes?.data]);
 
   React.useEffect(() => {
     if (outstandingCustomerListRes?.data) {
@@ -361,22 +362,82 @@ const Customers = () => {
     fetchCustomerPartyAccount(payloadObj);
   };
 
+  const buildData = async () => {
+    setIsLoading(true);
+    let payloadObj: any = {
+      workspaceId: workspaceId,
+      includeCustomerGroupAssignments: 1,
+      includeWorkspaceMembers: 1,
+    };
+
+    const selectedRoutes: InputItem[] =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[ListInputItemOptions.routes]?.filter(
+        (x) => x.selected
+      );
+    const selectedDivisions: InputItem[] =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
+        (x) => x.selected
+      );
+    const customerCode =
+      appliedFilters?.stringInputItem &&
+      appliedFilters?.stringInputItem[StringInputItemOptions.customerCode];
+    if (customerCode?.length > 0) {
+      payloadObj = { ...payloadObj, customerCode: customerCode };
+    }
+    const mobileNumber =
+      appliedFilters?.stringInputItem &&
+      appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber];
+
+    if (
+      !(
+        selectedRoutes?.length > 0 ||
+        selectedDivisions?.length > 0 ||
+        customerCode?.length > 0 ||
+        mobileNumber?.length > 0
+      )
+    ) {
+      payloadObj = {
+        ...payloadObj,
+        pageNo: pageNo,
+        pageSize: pageSize,
+      };
+    }
+    if (selectedRoutes?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        customerGroupIds: selectedRoutes.map((x) => x.id),
+      };
+    }
+    if (selectedDivisions?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        divisionIds: selectedDivisions.map((x) => x.id),
+      };
+    }
+
+    if (mobileNumber?.length > 0) {
+      payloadObj = { ...payloadObj, searchKey: mobileNumber };
+    }
+    if (searchText?.length > 0) {
+      payloadObj = { ...payloadObj, searchKey: searchText };
+    }
+    const response = await fetchCustomerList(payloadObj);
+
+    if (response) {
+      setIsLoading(false);
+      setStartRecord(response.data?.startRecord);
+      setEndRecord(response.data?.endRecord);
+      setTotalCount(response.data?.totalCount);
+    }
+  };
+
   useEffect(() => {
     if (appliedFilters) {
-      const customerCode = appliedFilters?.stringInputItem
-        ? appliedFilters?.stringInputItem[StringInputItemOptions.customerCode]
-        : '';
-      const mobileNumber = appliedFilters?.stringInputItem
-        ? appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber]
-        : '';
       const customerIds: InputItem[] =
         appliedFilters?.listInputItem &&
         appliedFilters?.listInputItem[ListInputItemOptions.customers]
-          ?.filter((x) => x.selected)
-          ?.map((x) => x.id);
-      const customerGroupId: InputItem[] =
-        appliedFilters?.listInputItem &&
-        appliedFilters?.listInputItem[ListInputItemOptions.routes]
           ?.filter((x) => x.selected)
           ?.map((x) => x.id);
       const outstandingAmount =
@@ -409,10 +470,7 @@ const Customers = () => {
           : '';
       setIsLoading(true);
       setPageNo(1);
-      setCustomerGroupId(customerGroupId);
       setCustomerIds(customerIds);
-      setCustomerCode(customerCode);
-      setMobileNumber(mobileNumber);
       setOutstandingAmount(outstandingAmount);
       setOutstandingAmountOperator(outstandingAmountOperator);
       setShowSearchedCustomers(
@@ -562,24 +620,8 @@ const Customers = () => {
           deleteReminder={deleteReminder}
         />
       )}
-      {(customerListRes.isFetching || outstandingCustomerListRes.isLoading) && (
-        <ActivityIndicator
-          color={Colors.zonoDarkGrey}
-          size={'large'}
-          style={{
-            height: '9.25vh',
-            flex: 1,
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-        />
-      )}
       <View
         style={{
-          display:
-            customerListRes.isFetching || outstandingCustomerListRes.isLoading
-              ? 'none'
-              : 'flex',
           height: '90%',
           width: '100%',
           marginTop: 13,
@@ -626,28 +668,40 @@ const Customers = () => {
               sales={false}
               renderSearchCard={renderSearchCard}
             />
-            <View style={styles.filterView}>
-              <AppliedSmartFilterView />
-            </View>
-
-            <CustomerList
-              customersList={
-                showSearchedCustomers
-                  ? isAllCustomersTab
-                    ? customerSearchListRes.data?.customers ?? []
-                    : outStandingCustomers ?? []
-                  : isAllCustomersTab
-                  ? customerListRes.data?.customers ?? []
-                  : outstandingCustomerListRes.data?.customers ?? []
-              }
-              pageNo={pageNo}
-              getCustomer={getCustomerData}
-              isAllCustomersTab={isAllCustomersTab}
-              isSendReminder={isSendReminder}
-              isManageReminders={isManageReminders}
-              setIsManageReminders={setIsManageReminders}
-              setShowReminderMethod={setShowReminderMethod}
-            />
+            <AppliedSmartFilterView />
+            {isLoading ? (
+              <View style={{ flex: 1, height: '100vh' }}>
+                <ActivityIndicator
+                  color={'#9295A5'}
+                  animating
+                  size={'large'}
+                  style={{
+                    flex: 1,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}
+                />
+              </View>
+            ) : (
+              <CustomerList
+                customersList={
+                  showSearchedCustomers
+                    ? isAllCustomersTab
+                      ? customerSearchListRes.data?.customers ?? []
+                      : outStandingCustomers ?? []
+                    : isAllCustomersTab
+                    ? customerListRes.data?.customers ?? []
+                    : outstandingCustomerListRes.data?.customers ?? []
+                }
+                pageNo={pageNo}
+                getCustomer={getCustomerData}
+                isAllCustomersTab={isAllCustomersTab}
+                isSendReminder={isSendReminder}
+                isManageReminders={isManageReminders}
+                setIsManageReminders={setIsManageReminders}
+                setShowReminderMethod={setShowReminderMethod}
+              />
+            )}
           </View>
         </LinearGradientCard>
 

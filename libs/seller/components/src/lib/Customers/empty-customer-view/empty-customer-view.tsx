@@ -32,7 +32,7 @@ export const EmptyCustomerView: React.FC = () => {
 
 const styles = StyleSheet.create({
   container: {
-    minHeight: '100%',
+    minHeight: '92vh',
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
