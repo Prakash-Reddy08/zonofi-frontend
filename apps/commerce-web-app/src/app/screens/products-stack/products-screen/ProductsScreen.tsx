@@ -275,7 +275,6 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         marginTop: 15,
       }}
     >
-      <>
         <LinearGradientCard
           cardStyle={{
             width: '99%',
@@ -430,7 +429,6 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             </View>
           )}
         </LinearGradientCard>
-      </>
       <ProductDetailsDrawer
         open={isOpen}
         closeDrawer={() => {
