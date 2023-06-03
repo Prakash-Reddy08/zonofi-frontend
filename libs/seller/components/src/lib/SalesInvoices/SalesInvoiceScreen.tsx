@@ -788,7 +788,9 @@ const styles = EStyleSheet.create({
   },
   summaryCard: {
     maxHeight: '12.25vh',
-    padding: 10,
+    paddingLeft: 10,
+    paddingRight: 10,
+    paddingBottom: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginHorizontal: 10,
