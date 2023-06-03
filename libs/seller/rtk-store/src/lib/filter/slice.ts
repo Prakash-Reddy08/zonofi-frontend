@@ -17,6 +17,7 @@ export interface FiltersState {
   searchKey?: string;
   searchActive?: boolean;
   pagination?: number;
+  filtersActive?:boolean;
 }
 
 const initialState: FiltersState = {
@@ -35,6 +36,7 @@ const initialState: FiltersState = {
   searchKey: '',
   searchActive: false,
   pagination: 20,
+  filtersActive:false,
 };
 
 export const filtersSlice = createSlice({
@@ -156,6 +158,9 @@ export const filtersSlice = createSlice({
     },
     updateSearchActive(state, action: PayloadAction<boolean>) {
       state.searchActive = action.payload;
+    },
+    updateFiltersActive(state,action:PayloadAction<boolean>){
+      state.filtersActive = action.payload;
     },
     updatePaginationKey(state, action: PayloadAction<number>) {
       state.pagination = action.payload;
@@ -352,6 +357,7 @@ export const {
   addBooleanInputItem,
   updateBooleanInputItem,
   updateSearchKey,
+  updateFiltersActive,
   updateSearchActive,
   clearAppliedFilter,
   addOperationInputItem,
@@ -380,6 +386,11 @@ export const getSearchActive = createSelector(
   getFiltersSliceState,
   (state) => state?.searchActive
 );
+
+export const getFiltersActive = createSelector(
+  getFiltersSliceState,
+  (state) => state?.filtersActive
+)
 
 export const getPaginationKey = createSelector(
   getFiltersSliceState,
