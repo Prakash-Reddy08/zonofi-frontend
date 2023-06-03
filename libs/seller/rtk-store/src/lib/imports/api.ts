@@ -69,7 +69,7 @@ export const importsApi = Api.injectEndpoints({
         return {
           url: `${getConfigValue(
             'API_ENDPOINT_INTEGRATION'
-          )}upload/${uploadType}`,
+          )}api/upload/${uploadType}`,
           method: 'POST',
           headers: {
             workspaceId: params.workspaceId,
