@@ -1,8 +1,6 @@
 import {
   View,
   StyleSheet,
-  TouchableWithoutFeedback,
-  Pressable,
 } from 'react-native';
 import React, { useContext, useState } from 'react';
 import {
@@ -10,8 +8,9 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { Divider } from 'react-native-paper';
-import { colors, ThemeContext } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 /* eslint-disable-next-line */
+
 export interface SearchCardProps {
   left: JSX.Element;
   right?: JSX.Element;
