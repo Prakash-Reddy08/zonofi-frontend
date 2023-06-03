@@ -60,7 +60,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           flexDirection: 'row',
           display: 'flex',
           maxHeight: 20,
-          backgroundColor: 'white',
+          backgroundColor: theme.primary,
           padding: '0px 4px',
         }}
       >
