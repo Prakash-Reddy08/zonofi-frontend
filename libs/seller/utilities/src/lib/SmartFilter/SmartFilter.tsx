@@ -58,7 +58,7 @@ interface SmartFilterProps {
   booleanInputItemOptions?: BooleanInputItemOptions[];
   arithmeticInputItemOptions?: ArithmeticOperatorInputOptions[];
   salesPage?: boolean;
-  icon?: JSX.Element;
+  icon?: JSX.Element | undefined;
   highlight?: boolean;
   setHighlight?: (state: boolean) => void;
 }
@@ -85,7 +85,6 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   const [requiredKeys, setRequiredKeys] = useState<string[]>([]);
   const [listKey, setListKey] = useState(1);
   const optionOnlyKeyList = ['Scheme Status', 'Scheme Type'];
-
 
   useEffect(() => {
     setRequiredKeys([
@@ -374,15 +373,15 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                         (item) => {
                           return item?.eitherOr
                             ? {
-                              ...item,
-                              selected:
-                                item.id === id ? !item.selected : false,
-                            }
+                                ...item,
+                                selected:
+                                  item.id === id ? !item.selected : false,
+                              }
                             : {
-                              ...item,
-                              selected:
-                                item.id === id ? isSelected : item.selected,
-                            };
+                                ...item,
+                                selected:
+                                  item.id === id ? isSelected : item.selected,
+                              };
                         }
                       );
                       if (item.eitherOr) {
@@ -548,8 +547,16 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             styles.filterButton,
             {
               // backgroundColor: highlight ? '#D0DFEC' : theme.filter.header,
-              backgroundColor: highlight ? '#D0DFEC' : '',
-              borderColor: highlight ? '#5281B040' : '',
+              backgroundColor: highlight
+                ? theme.enableEdit
+                  ? 'rgb(33, 34, 43)'
+                  : '#D0DFEC'
+                : '',
+              borderColor: highlight
+                ? theme.enableEdit
+                  ? 'rgb(33, 34, 43)'
+                  : '#5281B040'
+                : '',
               borderWidth: highlight ? 1 : 0,
             },
           ]}

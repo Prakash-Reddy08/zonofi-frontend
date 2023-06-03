@@ -42,7 +42,7 @@ const DaySelectionOptionGroup: React.FC<DaySelectionOptionGroupProps> = ({
                 onPress={() => {
                   getSelectedId(value.label);
                 }}
-                style={{ marginTop: 16 }}
+                style={{ marginTop: 6 }}
               >
                 <DateSelectionOption
                   label={value.label}

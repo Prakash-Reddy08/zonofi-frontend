@@ -272,7 +272,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{
         flex: 1,
-        marginTop: 15,
+        paddingTop: 15,
       }}
     >
       <>

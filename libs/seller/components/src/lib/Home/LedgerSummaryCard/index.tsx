@@ -1,6 +1,6 @@
 import { currencyFormat } from '@zonofi/seller-helpers';
 import { useLazyGetPrincipalLedgerBalanceQuery } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext, useEffect, useState } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
@@ -93,7 +93,7 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
         styles.container,
         {
           backgroundColor: isLandingPage
-            ? theme.dropDown.background
+            ? theme.enableEdit ? 'rgb(33, 34, 43)' : colors.white.color
             : theme.principalCard.background,
           display: 'flex',
         },
@@ -117,7 +117,7 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
             styles.flex,
             {
               backgroundColor: isLandingPage
-                ? theme.dropDown.background
+                ? theme.enableEdit ? 'rgb(33, 34, 43)' : colors.white.color
                 : theme.principalCard.background,
             },
           ]}
@@ -159,7 +159,7 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
           <View
             style={[
               styles.verticleLine,
-              { backgroundColor: theme.principalCard.divider },
+              { backgroundColor: theme.enableEdit ? 'rgb(161, 163, 180)' : theme.principalCard.divider },
             ]}
           />
           <View style={styles.alignment}>
@@ -270,7 +270,7 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
 
 const styles = EStyleSheet.create({
   verticleLine: {
-    height: '40%',
+    height: '60%',
     width: 2,
   },
   heading: {

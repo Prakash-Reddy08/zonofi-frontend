@@ -6,7 +6,7 @@ import { Colors } from '../colors';
 import { STRINGS } from '../strings';
 import { DateRangePicker } from 'react-date-range';
 import Icon from 'react-native-easy-icon';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 
 interface DateRangePickerModalProps {
   getRangeDates: (fromDate: string, toDate: string) => void;
@@ -129,7 +129,11 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
                   });
                 }}
                 showMonthAndYearPickers={false}
-                rangeColors={['#4481B4']}
+                rangeColors={[
+                  theme.enableEdit
+                    ? colors.venetianRed.color
+                    : colors.steelBlue.color,
+                ]}
               />
             </View>
             <Pressable
