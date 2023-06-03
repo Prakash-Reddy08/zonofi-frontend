@@ -104,7 +104,13 @@ export const Pagination: React.FC<PaginationProps> = ({
               type="entypo"
               name="chevron-thin-left"
               color={
-                pageNo === 1 ? colors.gray.primary : colors.eerieBlack.teritiary
+                pageNo === 1
+                  ? theme.enableEdit
+                    ? theme.input.placeHolder
+                    : colors.gray.primary
+                  : theme.enableEdit
+                  ? colors.white.color
+                  : colors.eerieBlack.teritiary
               }
               size={16}
             />
@@ -118,7 +124,11 @@ export const Pagination: React.FC<PaginationProps> = ({
               name="chevron-thin-right"
               color={
                 pageNo === lastPage
-                  ? colors.gray.primary
+                  ? theme.enableEdit
+                    ? theme.input.placeHolder
+                    : colors.gray.primary
+                  : theme.enableEdit
+                  ? colors.white.color
                   : colors.eerieBlack.teritiary
               }
               size={16}

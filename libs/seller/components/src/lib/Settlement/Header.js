@@ -122,12 +122,13 @@ const HeaderMain = (props) => {
         width: '93%',
         backgroundColor: theme.header.primary,
         paddingHorizontal: '1%',
+        zIndex: -1,
       }}
     >
       {isSearchOpen && renderSearchBar()}
       {!isSearchOpen && (
         <>
-          <TouchableOpacity
+          {/* <TouchableOpacity
             style={styles.searchIconTouchable}
             onPress={() => {
               setIsSearchOpen(true);
@@ -143,7 +144,7 @@ const HeaderMain = (props) => {
             >
               <img src={SVGS.SearchIcon} alt="" height="16px" />
             </View>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
           <Popup
             trigger={
               <View
