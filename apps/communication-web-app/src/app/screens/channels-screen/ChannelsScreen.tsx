@@ -258,7 +258,7 @@ export const ChannelsScreen = () => {
         open={openDetailsDrawer}
         onClose={() => setOpenDetailsDrawer(false)}
         direction="right"
-        style={styles.drawer}
+        style={{...styles.drawer, backgroundColor: theme.communication.sideListBackground}}
         overlayOpacity={0.2}
       >
         <ChannelDetailsScreen setOpenDetails={setOpenDetailsDrawer} />
