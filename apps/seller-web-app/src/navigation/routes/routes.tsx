@@ -1069,7 +1069,7 @@ const RenderAppSidebar = (
         <TouchableOpacity
           key={key}
           style={{ marginTop: 8 }}
-          disabled={`${prop.path}` === 'communication' && env === Environment.PHARMAQA}
+          //disabled={`${prop.path}` === 'communication' && env === Environment.PHARMAQA}
           onPress={() => {
             navigation.reset({
               routes: [{ name: 'channels' }],
