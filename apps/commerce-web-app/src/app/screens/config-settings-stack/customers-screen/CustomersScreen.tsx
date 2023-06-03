@@ -1,6 +1,11 @@
-import { Text, View } from 'react-native';
-import React, { useState } from 'react';
-import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
+import { Text, View, StyleSheet } from 'react-native';
+import React, { useContext, useState } from 'react';
+import {
+  LoadingSpinner,
+  ThemeContext,
+  LinearGradientCard,
+} from '@zonofi/shared';
+import LinearGradient from 'react-native-linear-gradient';
 
 import {
   CustomersList,
@@ -35,6 +40,8 @@ interface Selected {
 }
 
 export const CustomersScreen: React.FC = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -66,8 +73,8 @@ export const CustomersScreen: React.FC = () => {
       onFilterSelection: setSelectedFilter,
       selectedFilter: selectedFilter,
       filterData: filterData,
-    })
-  },[isSearchOpen, isFilterOpen])
+    });
+  }, [isSearchOpen, isFilterOpen]);
 
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
@@ -192,11 +199,9 @@ export const CustomersScreen: React.FC = () => {
     getConfigSummary(customerListRes?.data);
   };
   return (
-    <LinearGradientCard
-      cardStyle={{
-        width: '100%',
-        height: '100%',
-      }}
+    <LinearGradient
+      style={{ flex: 1 }}
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
     >
       {isLoading ? (
         <View style={{ height: '100vh' }}>
@@ -221,10 +226,11 @@ export const CustomersScreen: React.FC = () => {
               totalRecords={totalCount}
             />
           </View>
-          <View style={{ height: '87%' }}>
-            <CustomersList data={data} onOpenDrawer={onOpenDrawer} />
-          </View>
-
+          <LinearGradientCard cardStyle={styles.cardStyle}>
+            <View style={{ height: '87%' }}>
+              <CustomersList data={data} onOpenDrawer={onOpenDrawer} />
+            </View>
+          </LinearGradientCard>
           <ConfigSettingsDrawer
             open={open}
             onClose={onCloseDrawer}
@@ -234,8 +240,21 @@ export const CustomersScreen: React.FC = () => {
           />
         </>
       )}
-    </LinearGradientCard>
+    </LinearGradient>
   );
 };
 
 export default CustomersScreen;
+
+const styles = StyleSheet.create({
+  cardStyle: {
+    flex: 1,
+    justifyContent: 'space-between',
+    width: '99%',
+    height: '98%',
+    borderRadius: 10,
+    marginHorizontal: 10,
+    marginBottom: 10,
+    marginTop: 20,
+  },
+});
