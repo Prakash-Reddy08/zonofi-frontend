@@ -239,6 +239,13 @@ export const screens =
           layout: '/admin',
           hide: true,
         },
+        {
+          path: 'reports',
+          name: 'Reports',
+          icon: 'stream',
+          component: ReportsLayout,
+          layout: '/admin',
+        },
       ]
     : [
         {
