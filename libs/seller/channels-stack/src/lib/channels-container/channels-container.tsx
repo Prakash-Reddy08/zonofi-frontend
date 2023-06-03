@@ -321,15 +321,16 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
     <View style={[{ backgroundColor: theme.communication.containerBg, }, styles.mainView]}>
       {!customerGroupResponse.isFetching ? (
         <View
-        //@ts-ignore
-        style={{ width: '30%',
-        borderTopColor: theme.communication.border, borderTopWidth: '4px',
-         borderRightColor: theme.communication.border, borderRightWidth: '4px', borderStyle: 'solid' ,
-         borderLeftWidth: '0px', marginLeft: '12px',
-         backgroundColor: theme.communication.sideListBackground
+          //@ts-ignore
+          style={{
+            width: '30%',
+            borderTopColor: theme.communication.border, borderTopWidth: '4px',
+            borderRightColor: theme.communication.border, borderRightWidth: '4px', borderStyle: 'solid',
+            borderLeftWidth: '0px', marginLeft: '12px',
+            backgroundColor: theme.communication.sideListBackground
           }}>
           {isWeb && renderAddChannelForWeb()}
-          {!isWeb && <ChannelHeader  user={workspaceData?.spaceName} />}
+          {!isWeb && <ChannelHeader user={workspaceData?.spaceName} />}
           <ScrollView
             showsVerticalScrollIndicator={false}
             showsHorizontalScrollIndicator={false}
@@ -427,15 +428,15 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
                     }}
                   >
                     {customerGroupChannels?.map((group, index) => {
-                      if (!_.isEmpty(group?.channels))
-                        return (
-                          <CustomerChannels
-                            key={index}
-                            index={index}
-                            item={group}
-                            forward={true}
-                          />
-                        );
+
+                      return (
+                        <CustomerChannels
+                          key={index}
+                          index={index}
+                          item={group}
+                          forward={true}
+                        />
+                      );
                     })}
                   </View>
                   <View style={styles.dividerLine} />
