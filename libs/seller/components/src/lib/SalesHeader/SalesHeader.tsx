@@ -230,23 +230,26 @@ const SalesHeader = ({ disable = false }) => {
                 </View>
               ) : (
                 <View style={styles.tabView}>
+
                   {tab('Customers', customers, () => {
                     navigateTo('customers');
                   })}
                   {tab('Ledgers', ledger, () => {
                     navigateTo('ledgers');
                   })}
-                  {tab('Orders', ordersApp, () => {
-                    navigateTo('orders');
-                  })}
-                  {tab('Invoices', invoices, () => {
-                    navigateTo('invoices');
-                  })}
                   {tab('Products', products, () => {
                     navigateTo('products');
                   })}
+
                   {tab('Schemes', schemesApp, () => {
                     navigateTo('schemes');
+                  })}
+                  {tab('Orders', ordersApp, () => {
+                    navigateTo('orders');
+                  })}
+
+                  {tab('Invoices', invoices, () => {
+                    navigateTo('invoices');
                   })}
                 </View>
               )}

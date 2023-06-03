@@ -193,6 +193,40 @@ const PrincipalHeader = ({ disable = false }) => {
             )}
 
             <View style={styles.tabView}>
+
+              <PrincipalTab
+                onPress={() => navigateTo('products')}
+                selected={products}
+                text="Products"
+                disabled={disable}
+              />
+
+              <PrincipalTab
+                onPress={() => navigateTo('schemes')}
+                selected={schemesApp}
+                text="Schemes"
+                disabled={disable}
+              />
+
+              <PrincipalTab
+                onPress={() =>
+                  !NewAppPrincipalIds?.includes(selectedPrincipal?.sellerId)
+                    ? navigateTo('orders')
+                    : navigateTo('order')
+                }
+                selected={ordersApp}
+                text="Orders"
+                disabled={disable}
+              />
+
+              <PrincipalTab
+                onPress={() => navigateTo('claims')}
+                selected={route.name === 'claims'}
+                disabled={env === Environment.PHARMAQA || disable}
+                text="Claims"
+              />
+
+
               <PrincipalTab
                 onPress={() => navigateTo('ledger', '')}
                 selected={route.name === 'ledger'}
@@ -206,34 +240,9 @@ const PrincipalHeader = ({ disable = false }) => {
                 disabled={env === Environment.PHARMAQA || disable}
                 text="Cheque Book"
               />
-              <PrincipalTab
-                onPress={() =>
-                  !NewAppPrincipalIds?.includes(selectedPrincipal?.sellerId)
-                    ? navigateTo('orders')
-                    : navigateTo('order')
-                }
-                selected={ordersApp}
-                text="Orders"
-                disabled={disable}
-              />
-              <PrincipalTab
-                onPress={() => navigateTo('claims')}
-                selected={route.name === 'claims'}
-                disabled={env === Environment.PHARMAQA || disable}
-                text="Claims"
-              />
-              <PrincipalTab
-                onPress={() => navigateTo('products')}
-                selected={products}
-                text="Products"
-                disabled={disable}
-              />
-              <PrincipalTab
-                onPress={() => navigateTo('schemes')}
-                selected={schemesApp}
-                text="Schemes"
-                disabled={disable}
-              />
+
+
+
             </View>
           </View>
         </Animated.View>
