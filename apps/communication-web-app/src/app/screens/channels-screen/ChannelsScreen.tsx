@@ -93,8 +93,9 @@ export const ChannelsScreen = () => {
             borderBottomWidth: '1px', 
             borderStyle: 'solid',
             // marginLeft: '1vw',
-            marginTop: '1vh',
-            borderRadius: '4px'
+            marginTop: '8px',
+            borderRadius: '4px',
+            height: '8vh'
           },
         ]}
       >
@@ -103,7 +104,10 @@ export const ChannelsScreen = () => {
             styles.viewSwitcher,
             //@ts-ignore
             {     
-              borderStyle: 'solid', backgroundColor: theme?.communication?.sideListBackground },
+              borderStyle: 'solid', backgroundColor: 
+               theme?.communication?.sideListBackground 
+              },
+
           ]}
         >
           <TouchableOpacity
@@ -254,7 +258,7 @@ export const ChannelsScreen = () => {
         open={openDetailsDrawer}
         onClose={() => setOpenDetailsDrawer(false)}
         direction="right"
-        style={styles.drawer}
+        style={{...styles.drawer, backgroundColor: theme.communication.sideListBackground}}
         overlayOpacity={0.2}
       >
         <ChannelDetailsScreen setOpenDetails={setOpenDetailsDrawer} />
@@ -276,7 +280,7 @@ const styles = StyleSheet.create({
   renderToggleView: {
     position: 'relative',
     justifyContent: 'center',
-    backgroundColor: 'red',
+    // backgroundColor: 'red',
   },
   forwardChatView: {
     width: 547,
@@ -307,8 +311,7 @@ const styles = StyleSheet.create({
     width: '30%',
     height: '8vh',
     marginLeft: '12px',
-    borderBottomWidth: 1,
-    borderStyle: 'solid',
+  
     
   },
   viewSwitcher: {

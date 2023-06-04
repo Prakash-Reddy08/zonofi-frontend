@@ -334,7 +334,7 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
           <ScrollView
             showsVerticalScrollIndicator={false}
             showsHorizontalScrollIndicator={false}
-            style={{ maxHeight: '100vh' }}
+            style={{ maxHeight: '80vh' }}
           >
             <List.AccordionGroup
               expandedId={expandedId}
@@ -497,7 +497,7 @@ const styles = StyleSheet.create({
   mainView: {
     flexDirection: 'row',
     height: '100%',
-    borderRightWidth: 1,
+    borderRightWidth: 0,
 
   },
   linearGradStyle: {

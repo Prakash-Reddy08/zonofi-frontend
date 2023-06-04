@@ -267,6 +267,7 @@ export interface Theme {
     containerBg: string;
     myChatBubbleBg: string;
     userChatBubbleBg: string;
+    sendIcon: string
   };
   teamList:{
     icon:string,

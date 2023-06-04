@@ -184,7 +184,7 @@
       alignItems: 'center',
       height: '8vh',
       position: 'fixed',
-      top: '10px',
+      top: '8px',
       zIndex: '999',
       width: '42vw',
       borderBottomWidth: '4px',
