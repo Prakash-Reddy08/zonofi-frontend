@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { SearchCard } from '@zonofi/commerce-design-system';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -53,17 +53,13 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
           borderRadius: 4,
           maxWidth: '30%',
           marginRight: 15,
-          backgroundColor: theme.enableEdit
-            ? theme.input.placeHolder
-            : type
-            ? '#EFFBDA'
-            : 'transparent',
+          backgroundColor: type ? 'rgba(100, 230, 186, 0.1)' : 'transparent',
         }}
       >
         <Text
           style={{
             fontSize: 10,
-            color: type ? '#7AA049' : theme.text.primary,
+            color: type ? '#00C17F' : theme.text.primary,
           }}
           numberOfLines={2}
           ellipsizeMode="tail"
@@ -113,7 +109,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
         >
           <Text
             style={{
-              color: '#4481B4',
+              color: colors.steelBlue.color,
               fontFamily: theme.fontConfig.semiBold.fontFamily,
               fontSize: 12,
             }}
@@ -123,7 +119,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
           <Icon
             type={'font-awesome'}
             name={'arrow-circle-right'}
-            color={'#4481B4'}
+            color={colors.steelBlue.color}
             size={12}
             style={{ marginLeft: 8, marginTop: 3 }}
           />

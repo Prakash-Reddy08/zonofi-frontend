@@ -228,6 +228,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
         mobile={item?.phone ?? '-'}
         status={item?.status ?? '-'}
         cityName={item?.cityName ?? '-'}
+        isActive={item?.isActive === 1 ? true : false}
       />
     );
   };
@@ -308,6 +309,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
               <CustomersData
                 customersList={customerList}
                 buildData={buildData}
+                pageNo={pageNo}
               />
             ) : (
               <>{response?.isSuccess && <EmptyCustomerView />}</>

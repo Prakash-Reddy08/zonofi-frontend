@@ -338,6 +338,7 @@ const Customers = () => {
         mobile={item?.phone ?? '-'}
         status={item?.status ?? '-'}
         cityName={item?.cityName ?? '-'}
+        isActive={item?.isActive === 1 ? true : false}
       />
     );
   };
@@ -700,6 +701,7 @@ const Customers = () => {
                 isManageReminders={isManageReminders}
                 setIsManageReminders={setIsManageReminders}
                 setShowReminderMethod={setShowReminderMethod}
+                build={buildData}
               />
             )}
           </View>

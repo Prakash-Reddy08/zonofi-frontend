@@ -78,6 +78,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     width: wp(90),
+    height: '100%',
     paddingHorizontal: wp(2),
     paddingVertical: hp(2),
     borderRadius: 6,

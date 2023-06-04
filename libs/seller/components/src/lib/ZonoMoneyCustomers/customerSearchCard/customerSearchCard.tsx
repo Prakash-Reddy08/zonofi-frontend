@@ -13,6 +13,7 @@ export interface CustomerSearchCardProps {
   status?: boolean;
   enableDivider?:boolean;
   cityName?: string;
+  isActive: boolean;
 }
 
 export const CustomerSearchCard: React.FC<CustomerSearchCardProps> = ({
@@ -22,30 +23,31 @@ export const CustomerSearchCard: React.FC<CustomerSearchCardProps> = ({
   status,
   cityName,
   enableDivider,
+  isActive
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const text = isActive ? 'UNLOCKED' : 'LOCKED';
+  const iconName = isActive ? 'unlock' : 'lock';
+  const color = isActive ? '#00C17F' : '#C93532';
   const getTag = (text: any, Icon?: JSX.Element, type?: boolean) => {
     return (
       <View
         style={{
-          borderColor: type ? 'transparent' : '#DFE0E0',
-          borderWidth: 1,
-          padding: 4,
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderRadius: 4,
-          maxWidth: '30%',
-          marginRight: 15,
-          backgroundColor: type ? '#EFFBDA' : '#C935321A',
+          borderRadius: 2,
           flexDirection: 'row',
+          justifyContent: 'space-around',
+          alignItems: 'center',
+          backgroundColor: type ? 'rgba(100, 230, 186, 0.1)' : 'rgba(232, 91, 73, 0.1)',
+          width: 75,
+          height: 18,
         }}
       >
         {Icon}
         <Text
           style={{
             fontSize: 10,
-            color: type ? '#7AA049' : '#C93532',
+            color: color,
           }}
           numberOfLines={2}
           ellipsizeMode="tail"
@@ -58,28 +60,42 @@ export const CustomerSearchCard: React.FC<CustomerSearchCardProps> = ({
   return (
     <SearchCard
       left={
-      <View style={{ height: 40 }}>
-        <Text
-          style={{
-            fontSize: 16,
-            paddingBottom: 8,
-            color: theme.text.primary,
-            fontWeight: '600'
-          }}
-        >
-          {companyName}
-        </Text>
-        <Text
-          style={{
-            fontSize: 12,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            color: theme.text.primary,
-          }}
-        >{`${customerCode} | Mobile: ${mobile} | City: ${cityName}`}</Text>
-      </View>
-    }
-    enableDivider={enableDivider}
-  />
+        <View style={{ height: 51 }}>
+          <Text
+            style={{
+              fontSize: 16,
+              paddingBottom: 8,
+              color: theme.text.primary,
+              fontWeight: '600',
+              height: 20,
+              marginTop: -4
+            }}
+          >
+            {companyName}
+          </Text>
+          <View style={{ flexDirection: 'row', marginVertical: 5 }}>
+            {getTag(
+              text,
+              <Icon
+                type={'evilicon'}
+                name={iconName}
+                size={14}
+                color={color}
+              />,
+              isActive
+            )}
+          </View>
+          <Text
+            style={{
+              fontSize: 12,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              color: theme.text.primary,
+            }}
+          >{`${customerCode} | Mobile: ${mobile} | City: ${cityName}`}</Text>
+        </View>
+      }
+      enableDivider={enableDivider}
+    />
   );
 };
 

@@ -28,13 +28,14 @@ export const DivisionSearchCard: React.FC<DivisionSearchCardProps> = ({
     <SearchCard
       left={
         <View>
-          <Text style={{ fontSize: 16, paddingBottom: 8 }}>
+          <Text style={{ fontSize: 16, paddingBottom: 8, color: theme.text.primary }}>
             {Parser(name ?? '')}
           </Text>
           <Text
             style={{
               fontSize: 12,
               fontFamily: theme.fontConfig.regular.fontFamily,
+              color: theme.text.primary
             }}
           >
             {Parser(
