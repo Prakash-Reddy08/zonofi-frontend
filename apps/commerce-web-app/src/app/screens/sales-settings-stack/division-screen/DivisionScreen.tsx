@@ -11,6 +11,7 @@ import {
   dispatch,
   Division,
   getAppliedFilters,
+  getFiltersActive,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
   ListInputItemOptions,
@@ -37,6 +38,7 @@ export const DivisionScreen: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filtersApplied, setFiltersApplied] = useState(false);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const isFiltersActive = useAppSelector(getFiltersActive)
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -109,7 +111,7 @@ export const DivisionScreen: React.FC = () => {
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1, marginTop: 20 }}
+      style={{ flex: 1, paddingTop: 20, height: '100vh' }}
     >
       <LinearGradientCard
         cardStyle={{
@@ -157,7 +159,7 @@ export const DivisionScreen: React.FC = () => {
             <LoadingSpinner size={'large'} />
           </View>
         ) : (
-          <View style={{ height: filtersApplied ? '85%' : '95%' }}>
+          <View style={{ height: isFiltersActive ? '85%' : '95%' }}>
             {response?.data?.totalRecords > 0 ? (
               <DivisionList data={data} />
             ) : (

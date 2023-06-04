@@ -29,7 +29,7 @@ const DayFilterPickerModal: React.FC<DayFilterPickerModalProps> = ({
         padding: 12,
         borderWidth: 1,
         marginLeft: -5,
-        borderColor: theme.enableEdit ? 'none' : '#C9CCD680',
+        borderColor: theme.enableEdit ? 'transperent' : '#C9CCD680',
         borderStyle: 'solid',
         shadowColor: '#0000000A',
         shadowOffset: {width: 0, height: 0},

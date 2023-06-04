@@ -4,7 +4,7 @@ import { View, Text, TouchableOpacity, Modal, Pressable } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Colors } from '../../colors';
 import { Calendar } from 'react-date-range';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import './styles.css'
 
@@ -115,7 +115,11 @@ const DayPickerModal: React.FC<DayPickerModalProps> = ({
                 onChange={(date) => {
                   setSelectedDate(date);
                 }}
-                color="#4481B4"
+                color={
+                  theme.enableEdit
+                    ? colors.venetianRed.color
+                    : colors.steelBlue.color
+                }
                 date={selectedDate}
               />
             </View>

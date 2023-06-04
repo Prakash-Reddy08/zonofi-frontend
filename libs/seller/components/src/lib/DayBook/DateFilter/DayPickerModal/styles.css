@@ -79,9 +79,7 @@ table.flex-widths.flex-table-aligned thead > tr {
 .rdrDateDisplayItem {
   background-color: transparent;
 }
-.rdrDateDisplayItemActive input {
-  color: #849095;
-}
+
 .rdrMonthAndYearPickers select {
   color: #fff;
 }
@@ -157,10 +155,6 @@ table.flex-widths.flex-table-aligned thead > tr {
   text-align: center;
   font-weight: 600;
 }
-.rdrDayInPreview .rdrDayEndPreview {
-  border-color: #4481b4 !important;
-  color: #4481b4 !important;
-}
 
 .darkModeCalenderWrapper .rdrSelected span {
   color: #4481b4 !important;
@@ -188,4 +182,53 @@ table.flex-widths.flex-table-aligned thead > tr {
     border: 1px solid #C9CCD680;
     box-shadow: 0px 0px 20px;
     border-radius: 3px;
+}
+
+.darkModeCalenderWrapper .rdrDateDisplayItemActive input {
+  color: #fff !important;
+}
+
+.lightModeCalenderWrapper .rdrDateDisplayItemActive input {
+  color: #000 !important;
+}
+
+.darkModeCalenderWrapper .rdrStartEdge {
+  color: rgb(232, 91, 73) !important;
+}
+
+.lightModeCalenderWrapper .rdrStartEdge {
+  color: #4481B4 !important;
+}
+
+.darkModeCalenderWrapper  .rdrEndEdge {
+  color: rgb(232, 91, 73) !important;
+}
+
+.lightModeCalenderWrapper .rdrEndEdge {
+  color: #4481B4 !important;
+}
+
+
+.darkModeCalenderWrapper .rdrInRange  {
+  color: rgb(232, 91, 73) !important;
+}
+
+.lightModeCalenderWrapper .rdrInRange {
+  color: #4481B4 !important;
+}
+
+.lightModeCalenderWrapper .rdrDayInPreview .rdrDayEndPreview {
+  color: #4481b4 !important;
+}
+
+.darkModeCalenderWrapper .rdrDayInPreview .rdrDayEndPreview {
+  color: rgb(232, 91, 73) !important;
+}
+
+.lightModeCalenderWrapper .rdrDayToday .rdrDayNumber span:after {
+  background: #4481b4 !important;
+}
+
+.darkModeCalenderWrapper .rdrDayToday .rdrDayNumber span:after {
+  background: rgb(232, 91, 73) !important;
 }

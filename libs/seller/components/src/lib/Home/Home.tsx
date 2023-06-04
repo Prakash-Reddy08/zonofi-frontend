@@ -41,7 +41,7 @@ import {
 import InviteModal from './InviteModal';
 import PendingInvite from './PendingInvite';
 import { getFiscalDates } from './helpers';
-import { ThemeContext, getConfigValue } from '@zonofi/shared';
+import { ThemeContext, fontConfig, getConfigValue } from '@zonofi/shared';
 
 import DistributorDashboard from './DistributorDashboard/DistributorDashboard';
 import ReactPlayer from 'react-player';
@@ -259,7 +259,10 @@ const Home = () => {
                   })}
               </View>
               <View style={styles.textView}>
-                <Text style={styles.text}>Principal Ledger</Text>
+                <Text style={{
+                    color: theme.text.primary,
+                    fontFamily:theme.fontConfig.semiBold.fontFamily
+                  }}>Principal Ledger</Text>
               </View>
               <View style={styles.ledger}>
                 <LedgerSummaryCard
@@ -490,6 +493,7 @@ const styles = EStyleSheet.create({
     marginTop: '2%',
   },
   highLight: {
+    height: 'auto',
     // backgroundColor: '#292933',
     width: '100%',
     marginBottom: '10px',

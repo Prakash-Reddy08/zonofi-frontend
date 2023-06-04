@@ -20,8 +20,7 @@ const Header = ({ getDateSelectedId, selectedId, selectedDay }) => {
       <Pressable
         style={{
           height: 40,
-          width: selectedId === HomeDateFilterOption.Date_Range ? '35%' : '25%',
-          marginRight: 20,
+          width: 228,
           position: 'relative',
         }}
         onPress={() => {

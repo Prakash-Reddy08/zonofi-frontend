@@ -146,6 +146,7 @@ const SettlementContainer = () => {
           style={{
             width: '59%',
             justifyContent: 'center',
+            zIndex: -1,
           }}
         >
           <HeaderMain

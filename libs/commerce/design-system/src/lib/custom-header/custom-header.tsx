@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pagination, ThemeContext } from '@zonofi/shared';
+import { colors, Pagination, ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
 import {
   View,
@@ -166,14 +166,17 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     dispatch(updateSearchActive(true));
                   }}
                 /> */}
-                <TouchableOpacity>
-                  <img
-                    src={SVGS.Search}
-                    onClick={() => {
-                      setSearch(!search);
-                      dispatch(updateSearchActive(true));
-                    }}
-                    alt="search"
+                <TouchableOpacity
+                  onPress={() => {
+                    setSearch(!search);
+                    dispatch(updateSearchActive(true));
+                  }}
+                >
+                  <Icon
+                    name="search"
+                    type="feather"
+                    size={20}
+                    color={theme.input.placeHolder}
                   />
                 </TouchableOpacity>
               </View>
@@ -186,7 +189,14 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   highlight={highlight}
                   setHighlight={setHighlight}
                   icon={
-                    highlight ? (
+                    theme.enableEdit ? (
+                      <View style={{marginTop: 3, marginLeft: 3}}>
+                        {highlight
+                          ? SVGS.FilterIcon({ color: colors.manatee.color })
+                          : SVGS.FilterIcon()
+                        }
+                      </View>
+                    ) : highlight ? (
                       <img src={SVGS.FilterBlue} alt="" />
                     ) : (
                       <img src={SVGS.Filters} alt="" />
@@ -277,7 +287,14 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   stringInputItemOptions={stringInputItemOptions}
                   salesPage={sales}
                   icon={
-                    highlight ? (
+                    theme.enableEdit ? (
+                      <View style={{marginTop: 3, marginLeft: 3}}>
+                        {highlight
+                          ? SVGS.FilterIcon({ color: colors.manatee.color })
+                          : SVGS.FilterIcon()
+                        }
+                      </View>
+                    ) : highlight ? (
                       <img src={SVGS.FilterBlue} alt="" />
                     ) : (
                       <img src={SVGS.Filters} alt="" />
