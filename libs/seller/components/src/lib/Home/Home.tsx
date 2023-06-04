@@ -490,7 +490,6 @@ const styles = EStyleSheet.create({
     marginTop: '2%',
   },
   highLight: {
-    height: '100vh',
     // backgroundColor: '#292933',
     width: '100%',
     marginBottom: '10px',
