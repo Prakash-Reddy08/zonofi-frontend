@@ -58,8 +58,9 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-start',
     alignItems: 'center',
-    borderRadius: 6,
-    width: '82%',
+    borderRadius: 20,
+    gap: '10px',
+    marginHorizontal: 10,
   },
   marginTopThree: { marginTop: 3 },
   summaryCardView: {

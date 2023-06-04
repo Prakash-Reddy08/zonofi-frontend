@@ -8,7 +8,7 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet} from 'react-native';
 import OrderSummaryItem from '../order-summary-item/order-summary-item';
 
 interface Dates {
@@ -67,15 +67,9 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
     },
   ];
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: theme.table.card} ]}>
       <View style={styles.rowContainer}>
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            width: '50%',
-          }}
-        >
+        <View style={styles.orderSummary}>
           {data.map((x) => (
             <OrderSummaryItem
               text={x?.text}
@@ -121,15 +115,20 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: 'transparent',
-    paddingHorizontal: '1%',
-    paddingVertical: '1%',
+    paddingHorizontal: '2%',
     zIndex: 99,
   },
   rowContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+  },
+  orderSummary: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '50%',
+    marginBottom: 10,
+    columnGap: 10,
   },
   row: {
     flexDirection: 'row',

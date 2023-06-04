@@ -26,17 +26,17 @@ const PaymentsTransactionsSummaryCard: React.FC<
         flexDirection: 'column',
         alignItems: 'flex-start',
         justifyContent: 'center',
-        maxWidth: 188,
         height: '5rem',
         minHeight: '3.5rem',
         backgroundColor: theme.table.linearGradient.primary,
         borderRadius: 6,
         paddingLeft: 15,
         paddingVertical: 15,
-        marginRight: 10
+        marginRight: 10,
+        width: '15.78vw',
       }}
     >
-      <Text style={[PaymentSyles(theme).FiraSansDarkGrey12]}>{label}</Text>
+      <Text style={[PaymentSyles(theme).FiraSansWhite12]}>{label}</Text>
       <Text style={amountTextStyle}>{currencyFormat.format(amount)}</Text>
     </View>
   );

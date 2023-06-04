@@ -520,10 +520,7 @@ const SalesInvoiceScreen: React.FC = () => {
 
   return (
     <LinearGradient
-      colors={[
-        theme.table.linearGradient.primary,
-        theme.table.linearGradient.secondary,
-      ]}
+      colors={Object.values(theme.linearGradient)}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
       style={{
@@ -791,7 +788,9 @@ const styles = EStyleSheet.create({
   },
   summaryCard: {
     maxHeight: '12.25vh',
-    padding: 10,
+    paddingLeft: 10,
+    paddingRight: 10,
+    paddingBottom: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginHorizontal: 10,
