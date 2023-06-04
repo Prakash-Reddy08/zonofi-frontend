@@ -4,6 +4,7 @@ import { Text, View, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import CustomAvatar from '../../CustomAvatar';
+import { Avatar } from '@zonofi/shared';
 import { ThemeContext } from '@zonofi/shared';
 
 const CustomersItem = (props) => {
@@ -16,7 +17,11 @@ const CustomersItem = (props) => {
 
   const renderCustomerName = () => {
     return (
-      <Text numberOfLines={1} ellipsizeMode="tail" style={[styles.nameStyle, {color: theme.text.primary}]}>
+      <Text
+        numberOfLines={1}
+        ellipsizeMode="tail"
+        style={[styles.nameStyle, { color: theme.text.primary }]}
+      >
         {customerObj?.companyName ?? 'Unknown'}
       </Text>
     );
@@ -30,7 +35,10 @@ const CustomersItem = (props) => {
     <TouchableOpacity
       style={[
         styles.customerStyle,
-        { backgroundColor: customerObj?.id === selectedId ? theme.table.secondRow : '' },
+        {
+          backgroundColor:
+            customerObj?.id === selectedId ? theme.table.secondRow : '',
+        },
       ]}
       onPress={() => {
         if (customerObj?.id) {
@@ -41,8 +49,8 @@ const CustomersItem = (props) => {
         }
       }}
     >
-      <View style={styles.customerAvtarStyles}>
-        <CustomAvatar
+      <View style={[styles.customerAvtarStyles]}>
+        {/* <CustomAvatar
           style={{
             width: 48,
             height: 48,
@@ -53,8 +61,14 @@ const CustomersItem = (props) => {
             justifyContent: 'center',
           }}
           userName={customerObj?.companyName ?? 'Unknown'}
-          source={customerObj?.profilePic}
+          source={}
           title={imageChar(customerObj?.companyName)}
+        /> */}
+        <Avatar
+          profileUrl={customerObj?.profilePic}
+          title={customerObj?.companyName ?? 'NA'}
+          cfa={true}
+          size={40}
         />
       </View>
       {customerObj && (
@@ -88,11 +102,12 @@ const CustomersItem = (props) => {
 const styles = EStyleSheet.create({
   customerStyle: {
     height: '100%',
-    width: '98%',
+    width: '96%',
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 10,
+    marginLeft: 8,
   },
   mainContainerView: {
     display: 'flex',
@@ -102,7 +117,7 @@ const styles = EStyleSheet.create({
     marginLeft: 8,
   },
   customerAvtarStyles: {
-    width: '20%',
+    width: '18%',
     marginLeft: '3%',
   },
   nameStyle: {

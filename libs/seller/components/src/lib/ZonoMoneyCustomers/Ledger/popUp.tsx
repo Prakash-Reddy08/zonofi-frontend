@@ -9,6 +9,7 @@ import { useTheme } from 'react-native-paper';
 import { useAppSelector, getCustomerState } from '@zonofi/seller-rtk-store';
 import { getTransactionTypeEnum } from './DatePicker';
 import { ThemeContext } from '@zonofi/shared';
+import { CheckCircleIcon, CircleIcon } from '../../Icons';
 
 export const PopUp = (props) => {
   const currentTheme = useContext(ThemeContext);
@@ -40,10 +41,6 @@ export const PopUp = (props) => {
               styles.filterIconView,
               {
                 backgroundColor: theme.table.secondRow,
-                marginTop:
-                  customerState.ledgerSearchFilterInputs.type === 'Date Range'
-                    ? '0.1%'
-                    : '-1%',
               },
             ]}
           >
@@ -57,82 +54,72 @@ export const PopUp = (props) => {
         on={['click']}
         closeOnDocumentClick
       >
-        <View style={styles.popOver}>
-          <Text style={[fonts.regular, fontSize.p10, styles.filterLabel]}>
+        <View
+          style={[
+            styles.popOver,
+            {
+              backgroundColor: theme.enableEdit
+                ? 'rgb(52, 53, 62)'
+                : theme.primary,
+              borderColor: theme.enableEdit ? 'transperent' : '#C9CCD680',
+              borderStyle: 'solid',
+              shadowColor: '#0000000A',
+              shadowOffset: { width: 0, height: 0 },
+              shadowRadius: 20,
+              borderRadius: 10,
+              borderWidth: 1,
+            },
+          ]}
+        >
+          <Text
+            style={[
+              fonts.regular,
+              fontSize.p10,
+              styles.filterLabel,
+              { color: theme.text.primary },
+            ]}
+          >
             FILTERS
           </Text>
-          <View style={styles.scrollViewBackground}>
+          <View
+            style={[
+              styles.scrollViewBackground,
+              {
+                backgroundColor: theme.enableEdit
+                  ? 'rgb(52, 53, 62)'
+                  : theme.primary,
+              },
+            ]}
+          >
             {options?.map((item, index) => {
               const isSelected = selectedValue;
               return (
                 <TouchableOpacity
-                  style={styles.item}
+                  style={{
+                    flexDirection: 'row',
+                    flex: 1,
+                    justifyContent: 'flex-start',
+                    alignItems: 'center',
+                    marginBottom: 10,
+                  }}
                   key={index}
                   onPress={() => selectedFilter(item)}
                 >
-                  <Text style={[fonts.regular, styles.itemNameText]}>
+                  {isSelected === item ? (
+                    <CheckCircleIcon height="16" width="16" />
+                  ) : (
+                    <CircleIcon height="16" width="16" />
+                  )}
+                  <Text
+                    style={{
+                      fontFamily: 'Fira Sans',
+                      fontSize: 14,
+                      color: theme.text.primary,
+                      marginLeft: 10,
+                    }}
+                  >
                     {item}
                   </Text>
-
-                  <View
-                    style={[
-                      styles.circleStyle,
-                      isSelected === item
-                        ? styles.selectedBackground
-                        : styles.unSelectedBackground,
-                    ]}
-                  >
-                    {isSelected === item && (
-                      <Icon
-                        type="ionicon"
-                        name="checkmark"
-                        //@ts-ignore
-                        color={colors.white}
-                        style={styles.iconStyle}
-                      />
-                    )}
-                  </View>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </View>
-
-        <View style={styles.popOver}>
-          <Text style={[fonts.regular, fontSize.p10, styles.filterLabel]}>
-            FILTERS
-          </Text>
-          <View style={styles.scrollViewBackground}>
-            {options?.map((item, index) => {
-              const isSelected = selectedValue;
-              return (
-                <TouchableOpacity
-                  style={styles.item}
-                  key={index}
-                  onPress={() => selectedFilter(item)}
-                >
-                  <Text style={[fonts.regular, styles.itemNameText]}>
-                    {item}
-                  </Text>
-
-                  <View
-                    style={[
-                      styles.circleStyle,
-                      isSelected === item
-                        ? styles.selectedBackground
-                        : styles.unSelectedBackground,
-                    ]}
-                  >
-                    {isSelected === item && (
-                      <Icon
-                        type="ionicon"
-                        name="checkmark"
-                        //@ts-ignore
-                        color={colors.white}
-                        style={styles.iconStyle}
-                      />
-                    )}
-                  </View>
                 </TouchableOpacity>
               );
             })}
@@ -183,13 +170,13 @@ const styles = EStyleSheet.create({
     justifyContent: 'center',
   },
   popOver: {
-    backgroundColor: '#34353e',
+    // backgroundColor: '#34353e',
     paddingLeft: 15,
     paddingRight: 15,
     paddingBottom: 15,
     borderRadius: 4,
-    height: '212rem',
-    width: '250rem',
+    height: '192rem',
+    width: '205rem',
   },
   iconStyle: {
     paddingHorizontal: '10rem',

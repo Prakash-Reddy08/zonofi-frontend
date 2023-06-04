@@ -29,6 +29,7 @@ export default (props) => {
           <Appbar.Header
             style={{
               backgroundColor: '#020203',
+              height: 45,
             }}
           >
             {!isWeb() && (

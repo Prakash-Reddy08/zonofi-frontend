@@ -182,7 +182,7 @@ const WithLayout = (WrappedComponent) => (props) => {
             style={{
               flex: 0.07,
               minWidth: 70,
-              backgroundColor: theme.secondary,
+              backgroundColor: theme.enableEdit ? theme.header.primary : theme.secondary,
               justifyContent: 'space-between',
               paddingTop: 20,
               alignItems: 'center',
