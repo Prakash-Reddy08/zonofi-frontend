@@ -29,6 +29,7 @@ import {
   useTriggerShareEventMutation,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
+import LinearGradient from 'react-native-linear-gradient';
 
 interface InvoiceTableProps {
   loadingStatus: {
@@ -341,27 +342,30 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
             />
             <Text style={styles.errorText}>{loadingStatus.error}</Text>
             <TouchableOpacity
-              style={[
-                styles.uploadButton,
-                {
-                  backgroundColor: theme.button.primary,
-                },
-              ]}
               onPress={uploadInvoice}
             >
-              <View style={styles.fileUpload}>
-                <img src={SVGS.FileUploadSVG} />
-              </View>
-              <Text
+              <LinearGradient
+                colors={Object.values(theme.gradientFilter)}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 1 }}
                 style={[
-                  styles.uploadText,
-                  {
-                    color: theme.text.primary,
-                  },
+                  styles.uploadButton,
                 ]}
               >
-                {'Upload Invoices'}
-              </Text>
+                <View style={styles.fileUpload}>
+                  <img src={SVGS.FileUploadSVG} />
+                </View>
+                <Text
+                  style={[
+                    styles.uploadText,
+                    {
+                      color:'#ffffff',
+                    },
+                  ]}
+                >
+                  {'Upload Invoices'}
+                </Text>
+              </LinearGradient>
             </TouchableOpacity>
           </View>
         );
