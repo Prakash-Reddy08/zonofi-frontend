@@ -817,7 +817,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
         <LinearGradientCard
           cardStyle={{
             width: '99%',
-            height: '97%',
+            height: '78%',
             borderRadius: 4,
             marginHorizontal: 12,
             position: 'relative',
@@ -962,7 +962,7 @@ const styles = EStyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginHorizontal: 15,
+    marginHorizontal: 10,
     marginVertical: 8,
     // height: '8%',
     width: '100%',
