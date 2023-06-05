@@ -221,7 +221,7 @@ const Home = () => {
                   ? theme.principalCard.background
                   : theme.feed.background,
                 width: '60vw',
-                height: '100%'
+                height: '99%'
               },
             ]}
             contentContainerStyle={{
@@ -388,7 +388,7 @@ const Home = () => {
               lastRefreshedDateTime={lastRefreshedDateTime}
               selectedPrincipal={selectedLinkedWorkSpace?.spaceName}
               workspaceObject={workspaceObject}
-              height={'86.5vh'}
+              height={'56vh'}
             />
           </View>
         </View>
@@ -485,7 +485,7 @@ const styles = EStyleSheet.create({
     // right: '0.5%',
     // zIndex: 9999,
     paddingLeft: '15px',
-    height: '91vh',
+    height: '75vh',
     paddingRight: '20px',
   },
   textView: {
