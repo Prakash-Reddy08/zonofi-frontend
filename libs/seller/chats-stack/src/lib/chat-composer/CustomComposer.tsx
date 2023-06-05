@@ -1,3 +1,4 @@
+//@ts-nocheck
 import React, { useContext } from 'react';
 import { Platform, TextInput } from 'react-native';
 import { useTheme } from 'react-native-paper';

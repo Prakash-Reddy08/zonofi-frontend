@@ -1,5 +1,3 @@
-import { Cfa } from '../products';
-
 export interface CreateBuyXGetYRequest {
   name: string;
   enabled: boolean;
@@ -31,17 +29,55 @@ export interface SchemesRequest {
   startDate?: string;
   endDate?: string;
   skuCode?: string;
-  status?: string[];
-  divisionIds?: string[];
+  status?: string;
   schemeCode?: string;
   searchKey?: string;
+  dispatchFilters?: boolean;
+  body?: {
+    cfaFilter?: string[];
+    divisionFilter?: string[];
+  };
 }
 
 export interface Schemes {
   promotions: Scheme[];
+  division: SchemeDivision[];
+  cfa: SchemeCfa[];
   totalRecords: number;
   startRecord: number;
   endRecord: number;
+}
+
+export interface SchemeCfa {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  fulfillmentLocationCode: string;
+  physicalAddress: any;
+  supplierName: string;
+  fulfillmentAddress?: string;
+  GSTNumber: string;
+  businessPan: string;
+  postalCode?: string;
+  isActive: boolean;
+  workspaceId: string;
+  stateId?: string;
+  country?: string;
+  cityId: any;
+  phone: any;
+  //state?: State;
+}
+export interface SchemeDivision {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  name: string;
+  code: string;
+  workspaceId: string;
+  isDefault: boolean;
+  isActive: boolean;
+  headDivisionId?: string;
+  stateId?: string;
 }
 
 export interface Scheme {
@@ -70,7 +106,7 @@ export interface Scheme {
   title: string;
   qtyXFrom?: string;
   qtyXTo?: string;
-  cfaDetails?: Cfa[];
+  cfaDetails?: SchemeCfa[];
 }
 export interface Schemes {
   promotions: Scheme[];
@@ -130,5 +166,5 @@ export interface GetScheme {
   upc: string;
   maximumQty: number | string;
   freeQty?: string;
-  cfa: Cfa[];
+  cfaDetails: SchemeCfa[];
 }

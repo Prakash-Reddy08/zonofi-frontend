@@ -138,8 +138,8 @@ export const LedgerScreen: React.FC = () => {
           marginHorizontal: 10,
           marginTop:
             checkRouteType(principalWorkspaceDetails?.type) === 'sales'
-              ? 20
-              : 10,
+              ? 25
+              : 13,
         }}
       >
         {customersResponse.isFetching ? (

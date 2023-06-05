@@ -21,14 +21,28 @@ const CompanyDetails = () => {
   const displayDetails = (title, value) => {
     return (
       <View style={styles.dataContainer}>
-        <Text style={[styles.titleStyle, {color: theme.header.secondary}]}>{title}</Text>
-        <Text style={[styles.valueStyle, {color: theme.text.primary}]}>{value}</Text>
+        <Text style={[styles.titleStyle, { color: theme.header.secondary }]}>
+          {title}
+        </Text>
+        <Text style={[styles.valueStyle, { color: theme.text.primary }]}>
+          {value}
+        </Text>
       </View>
     );
   };
   return (
     <View style={styles.companyDetails}>
-      <Text style={[styles.title, {color: theme.text.primary}]}>Company Details</Text>
+      <Text
+        style={[
+          styles.title,
+          {
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+          },
+        ]}
+      >
+        Company Details
+      </Text>
       <View style={styles.highLight} />
       <View style={styles.detailsContainer}>
         <View style={styles.section}>

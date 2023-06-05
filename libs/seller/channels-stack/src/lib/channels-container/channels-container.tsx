@@ -498,6 +498,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     height: '100%',
     borderRightWidth: 0,
+    zIndex: 1,
+    marginTop: '5px'
+    // flex: 1
+    
 
   },
   linearGradStyle: {

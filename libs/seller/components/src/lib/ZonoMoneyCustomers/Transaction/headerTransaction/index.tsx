@@ -17,6 +17,7 @@ import {
 import moment from 'moment-timezone';
 import { SVGS } from '../../../Assets';
 import { ThemeContext } from '@zonofi/shared';
+import Icon from 'react-native-easy-icon';
 
 const TransactionHeader = (props) => {
   const {
@@ -93,13 +94,13 @@ const TransactionHeader = (props) => {
             }}
             style={styles.closeButton}
           >
-            <img src={SVGS.CloseIconSVG} alt="" />
+           <Icon type="antdesign" name="close" size={16} color={theme.text.primary} /> 
           </TouchableOpacity>
         </View>
         <Text
           style={{
             fontSize: 12,
-            color: '#a1a3b4',
+            color: theme.input.placeHolder,
             letterSpacing: 1.2,
             opacity: 1,
             alignSelf: 'center',
@@ -124,12 +125,9 @@ const TransactionHeader = (props) => {
           PaymentsDateFilterOption.Date_Range
             ? 40
             : 30,
-        width:
-          data?.paymentFilterInputs?.type ===
-          PaymentsDateFilterOption.Date_Range
-            ? '50%'
-            : '40%',
+        width: '55%',
         flexDirection: 'row',
+        alignItems: 'center',
         justifyContent: 'flex-end',
       }}
     >
@@ -161,13 +159,9 @@ const TransactionHeader = (props) => {
           trigger={
             <View
               style={{
-                height: '94%',
-                width:
-                  data?.paymentFilterInputs?.type ===
-                  PaymentsDateFilterOption.Date_Range
-                    ? '48%'
-                    : '29%',
-                marginRight: '5%',
+                height: 40,
+                width: 228,
+                marginRight: 10
               }}
             >
               {data?.paymentFilterInputs?.type ===
@@ -262,6 +256,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'end',
+    width: 105,
   },
   totalRecordText: {
     textAlign: 'right',

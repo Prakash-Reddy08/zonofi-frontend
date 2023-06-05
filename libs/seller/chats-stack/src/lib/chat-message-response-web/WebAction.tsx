@@ -14,8 +14,9 @@ export const WebAction = (props) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const renderReply = props.renderReply || true;
-  let canDelete =
-    props.currentMessage?.user?.workspaceId === props.user?.workspaceId;
+  console.log(props, ' my props debug')
+  const canDelete =
+    props.currentMessage?.user?.id === props.user?.id;
   let viewThread;
 
   if (props.currentMessage?.data?.channelType === ThreadTypesEnum.Thread) {

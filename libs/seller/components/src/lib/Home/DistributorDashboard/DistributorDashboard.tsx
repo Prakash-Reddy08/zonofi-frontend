@@ -1,62 +1,60 @@
-import { Strings, ThemeContext, colors, fontConfig } from '@zonofi/shared';
-import React, { useContext, useEffect, useState } from 'react';
+import { Strings, ThemeContext } from "@zonofi/shared";
+import React, { useContext } from "react";
 import {
   Text,
-  Modal,
   TouchableOpacity,
   View,
-  Platform,
-  ScrollView,
   StyleSheet,
   FlatList,
-} from 'react-native';
-import { PNGS, SVGS } from '../../Assets';
-import { useNavigation } from '@react-navigation/native';
-import StepIndicatorComponent from '../OrderStatusSteps/StepIndicatorComponent';
-import { Divider } from 'react-native-paper';
+} from "react-native";
+import { PNGS, SVGS } from "../../Assets";
+import { useLinkTo } from "@react-navigation/native";
+import StepIndicatorComponent from "../OrderStatusSteps/StepIndicatorComponent";
+import { Divider } from "react-native-paper";
 
-const DistributorDashboard = ({ }) => {
+const DistributorDashboard = ({}) => {
   const currentTheme = useContext(ThemeContext);
-
   const { theme } = currentTheme;
-  const navigation = useNavigation();
+
+  const linkTo = useLinkTo();
+
   const data = [
     {
-      imageName: SVGS.SaleIcon,
-      imageTag: 'Schemes',
-      navigation: 'schemes',
-    },
-    {
-      imageName: SVGS.InvoiceIcon,
-      imageTag: 'Payments',
-      navigation: 'checkBook',
-    },
-    {
-      imageName: SVGS.CheckList,
-      imageTag: 'Claims',
-      navigation: 'claims',
+      imageName: SVGS.Directory,
+      imageTag: "Ledger",
+      navigation: "ledger",
     },
     {
       imageName: SVGS.InventoryIcon,
-      imageTag: 'Products',
-      navigation: 'products',
+      imageTag: "Products",
+      navigation: "products",
     },
     {
-      imageName: SVGS.Directory,
-      imageTag: 'Ledger',
-      navigation: 'ledger',
+      imageName: SVGS.SaleIcon,
+      imageTag: "Schemes",
+      navigation: "schemes",
+    },
+    {
+      imageName: SVGS.InvoiceIcon,
+      imageTag: "Payments",
+      navigation: "checkBook",
     },
     {
       imageName: SVGS.BillIcon,
-      imageTag: 'Orders',
-      navigation: 'orders',
+      imageTag: "Orders",
+      navigation: "orders",
+    },
+    {
+      imageName: SVGS.CheckList,
+      imageTag: "Claims",
+      navigation: "claims",
     },
   ];
-  const onPress = (item) =>
-    //@ts-ignore
-    navigation.navigate('principal', {
-      screen: item.navigation,
-    });
+
+  const onPress = (item) => {
+    linkTo(`/admin/principal/${item.navigation}`);
+  };
+
   return (
     <View style={styles.container}>
       <View
@@ -108,7 +106,7 @@ const DistributorDashboard = ({ }) => {
               backgroundColor: theme.dropDown.background,
               borderBottomLeftRadius: 8,
               borderBottomRightRadius: 8,
-              alignItems: 'center',
+              alignItems: "center",
             },
             styles.StepIndicatorView,
           ]}
@@ -148,22 +146,22 @@ const DistributorDashboard = ({ }) => {
             data={data}
             horizontal={true}
             contentContainerStyle={styles.quickLinks}
-            renderItem={(item) => {
+            renderItem={({ item }) => {
               return (
-                <TouchableOpacity onPress={() => onPress(item.item)}>
-                  <View style={{ alignItems: 'center' }}>
+                <TouchableOpacity onPress={() => onPress(item)}>
+                  <View style={{ alignItems: "center" }}>
                     <View
                       style={{
                         height: 50,
                         width: 50,
                         borderRadius: 25,
-                        backgroundColor: '#4481B426',
-                        alignItems: 'center',
-                        justifyContent: 'center',
+                        backgroundColor: "#4481B426",
+                        alignItems: "center",
+                        justifyContent: "center",
                       }}
                     >
                       <img
-                        src={item.item.imageName}
+                        src={item.imageName}
                         style={{ height: 30, width: 30 }}
                       />
                     </View>
@@ -175,7 +173,7 @@ const DistributorDashboard = ({ }) => {
                         color: theme.text.primary,
                       }}
                     >
-                      {item.item.imageTag}
+                      {item.imageTag}
                     </Text>
                   </View>
                 </TouchableOpacity>
@@ -190,60 +188,60 @@ const DistributorDashboard = ({ }) => {
 
 const styles = StyleSheet.create({
   container: {
-    display: 'flex',
-    width: '100%',
+    display: "flex",
+    width: "100%",
     height:
       window.innerHeight <= 700
-        ? '96.5%'
+        ? "96.5%"
         : window.innerHeight <= 900
-          ? '98%'
-          : '99.5%',
+        ? "98%"
+        : "99.5%",
     paddingTop: 5,
-    marginTop: '45px'
+    marginTop: "45px",
   },
   header: {
-    display: 'flex',
-    paddingTop: '15px',
+    display: "flex",
+    paddingTop: "15px",
     // marginBottom: '0.25vh',
-    paddingBottom: '5px',
-    paddingHorizontal: '10px',
+    paddingBottom: "5px",
+    paddingHorizontal: "10px",
   },
   textView: {
-    display: 'flex',
-    alignContent: 'center',
+    display: "flex",
+    alignContent: "center",
   },
   quickLinks: {
-    display: 'flex',
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    width: '100%',
-    paddingVertical: '20px',
+    display: "flex",
+    flexDirection: "row",
+    justifyContent: "space-around",
+    width: "100%",
+    paddingVertical: "20px",
   },
   orderSteps: {
-    display: 'flex',
-    paddingBottom: '15px',
-    flexDirection: 'row',
+    display: "flex",
+    paddingBottom: "15px",
+    flexDirection: "row",
   },
   linkHeaderText: {
-    fontWeight: 'bold',
-    paddingTop: '20px',
+    fontWeight: "bold",
+    paddingTop: "20px",
   },
   StepIndicatorView: {
-    width: '100%',
-    display: 'flex',
-    flexDirection: 'row',
+    width: "100%",
+    display: "flex",
+    flexDirection: "row",
     paddingHorizontal: 10,
     paddingBottom: 10,
   },
-  PlaceOrderText: { fontSize: 12, paddingLeft: '10px', paddingTop: '10px' },
+  PlaceOrderText: { fontSize: 12, paddingLeft: "10px", paddingTop: "10px" },
   placeOrderHeader: {
-    textAlignVertical: 'center',
+    textAlignVertical: "center",
     fontSize: 14,
-    paddingLeft: '10px',
+    paddingLeft: "10px",
   },
   divider: {
-    width: '100%',
-    height: '1.5px',
+    width: "100%",
+    height: "1.5px",
   },
 });
 

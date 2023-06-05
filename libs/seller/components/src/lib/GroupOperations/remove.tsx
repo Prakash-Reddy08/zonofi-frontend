@@ -8,12 +8,11 @@ import {
   View,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { AlertMessage } from '../AlertMessage';
 import _ from 'lodash';
 import { useLazyGetCustomerListQuery } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, AlertMessage  } from '@zonofi/shared';
 
-export default function CollapsibleHeader(props) {
+export default function CollapsibleHeader(props: any) {
   const newTheme = useContext(ThemeContext)
   const { theme } = newTheme
 
@@ -29,10 +28,14 @@ export default function CollapsibleHeader(props) {
     customerPageNo,
   } = props;
   const [fetchCustomerList] = useLazyGetCustomerListQuery()
+
+
+
+
   return (
     <ScrollView
       style={{ marginTop: 25 }}
-      contentContainerStyle={styles.container}
+      contentContainerStyle={[styles.container]}
     >
       {arr?.map((x) => {
         return (
@@ -58,22 +61,23 @@ export default function CollapsibleHeader(props) {
   );
 }
 
-function Item({
-  arr,
-  name,
-  teamMemberId,
-  removeGroupAssignment,
-  workspaceId,
-  setShowModal,
-  getTeamInvite,
-  hierachyId,
-  toggle,
-  updateData,
-  removeCustomersGroupAssignment,
-  customerPage,
-  getCustomerList,
-  customerPageNo,
-}) {
+const Item = (props: any)  => {
+  const {  
+    arr,
+    name,
+    teamMemberId,
+    removeGroupAssignment,
+    workspaceId,
+    setShowModal,
+    getTeamInvite,
+    hierachyId,
+    toggle,
+    updateData,
+    removeCustomersGroupAssignment,
+    customerPage,
+    getCustomerList,
+    customerPageNo
+  } = props
   const getBody = (arr) => {
     let breadcrum = [];
     let childItem = [];
@@ -145,7 +149,7 @@ function Item({
       <View
         style={{
           backgroundColor: theme?.teamList?.backGround?.primary,
-          width: '94.2%',
+          width: '100%',
           height: 41,
           flexDirection: 'row',
           justifyContent: 'space-between',
@@ -154,7 +158,7 @@ function Item({
           marginTop: validation && '3%',
         }}
       >
-        <Text key={'x'} style={[styles.subItem, { color: theme.teamList.text }]}>
+        <Text key={'x'} style={[styles.subItem, { color: theme.text.primary }]}>
           {childItem?.name}
         </Text>
         <TouchableOpacity
@@ -197,7 +201,7 @@ function Item({
     return (
       <Text
         style={{
-          color: 'white',
+          color: theme.input.placeHolder,
           fontSize: 14,
           alignSelf: 'center',
           paddingRight: '1%',
@@ -207,7 +211,7 @@ function Item({
         {'  '}
 
         {i > -1 && i < limit && (
-          <Icon type="antdesign" name="arrowright" size={12} color="white" />
+          <Icon type="antdesign" name="arrowright" size={12} color={theme.text.primary} />
         )}
       </Text>
     );
@@ -223,6 +227,10 @@ function Item({
             borderTopLeftRadius: 4,
             borderTopRightRadius: 4,
             marginBottom: '3%',
+            height: 41,
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexDirection: 'row',
             backgroundColor:theme?.teamList?.backGround?.primary
           },
         ]}
@@ -259,7 +267,7 @@ function Item({
               type="ionicon"
               name="add-outline"
               size={28}
-              color="#fff"
+              color={theme.text.primary}
               style={{ marginRight: 5 }}
             />
           )}
@@ -273,7 +281,11 @@ function Item({
     <View
       style={{
         marginBottom: toggle ? '6%' : '1%',
-        backgroundColor: toggle ? theme?.primary : theme?.primary,
+        backgroundColor: toggle ? theme.enableEdit 
+        ? theme.drawer.background
+        : theme.primary :  theme.enableEdit 
+        ? theme.drawer.background
+        : theme.primary,
         paddingBottom: '10px',
       }}
     >
@@ -289,7 +301,7 @@ function Item({
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                backgroundColor: theme?.teamList?.backGround?.bg03,
+                backgroundColor: 'transperent',
                 marginBottom: '2%',
               }}
               //@ts-ignore
@@ -301,14 +313,13 @@ function Item({
                     style={
                       (styles.row2,
                       {
-                        backgroundColor: theme?.teamList?.backGround?.secondary,
                         width: '94%',
                         borderTopRightRadius: 4,
                         borderTopLeftRadius: 4,
-                        height: 41,
+                        height: 31,
                         display: 'flex',
                         flexDirection: 'row',
-                        paddingLeft: '2.8%',
+                        marginLeft: -22,
                       })
                     }
                   >
@@ -369,7 +380,7 @@ const styles = StyleSheet.create({
   row2: {
     flexDirection: 'row',
     // backgroundColor: 'yellow',
-    backgroundColor: '#373A46',
+    // backgroundColor: '#373A46',
     color: 'white',
 
     height: 41,

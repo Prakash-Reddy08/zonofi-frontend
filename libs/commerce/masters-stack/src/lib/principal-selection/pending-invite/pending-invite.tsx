@@ -52,12 +52,13 @@ export const PendingInvite: React.FC<InviteProps> = ({
         {
           backgroundColor: theme.principalSelection.background,
           borderColor: theme.principalSelection.border,
+          margin: 6,
         },
       ]}
     > 
     <Avatar
         title={principalName ? principalName : 'NA'}
-        size={62}
+        size={40}
     />
       <View style={styles.section}>
         <Text

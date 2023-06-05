@@ -9,7 +9,6 @@ import CustomerList from './CustomerList';
 import CustomersFloatingNav from './CustomersFloatingNav';
 import { useNavigation, useLinkTo } from '@react-navigation/native';
 import { AlertMessage } from '../AlertMessage';
-import { CustomerFilters } from '../Customers';
 import {
   dispatch,
   useAppSelector,
@@ -53,6 +52,8 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
+import { CustomHeader } from '@zonofi/shared';
+import CustomerSearchCard from './customerSearchCard/customerSearchCard';
 
 const Customers = () => {
   const currentTheme = useContext(ThemeContext);
@@ -116,7 +117,14 @@ const Customers = () => {
     useLazyRemoveCustomerReminderQuery();
   const [fetchCustomerSMSTemplate, customerSMSTemplateRes] =
     useLazyGetCustomerSMSTemplateQuery();
+  const [pageSize, setPageSize] = useState(20);
+  const [search, setSearch] = useState(false);
+  const [searchText, setSearchText] = useState('');
   const [fetchReminders] = useLazyGetRemindersQuery();
+
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+  };
 
   useEffect(() => {
     isAllCustomersTab
@@ -126,6 +134,7 @@ const Customers = () => {
       : buildOutstandingCustomerData();
   }, [
     pageNo,
+    pageSize,
     isAllCustomersTab,
     workspaceId,
     customerGroupId,
@@ -134,6 +143,7 @@ const Customers = () => {
     customerCode,
     outstandingAmountOperator,
     outstandingAmount,
+    appliedFilters,
   ]);
 
   useEffect(() => {
@@ -151,26 +161,30 @@ const Customers = () => {
     }
   }, [customerFilterInfo]);
 
-  const buildData = async () => {
-    setIsLoading(true);
-    const payloadObj = {
-      workspaceId: workspaceId,
-      pageNo: pageNo,
-      pageSize: 20,
-      includeWorkspaceMembers: 1,
-      includeCustomerGroupAssignments: 1,
-    };
-    await fetchCustomerList(payloadObj);
-    setIsLoading(false);
+  const handleKeyEnter = () => {
+    buildData();
   };
 
-  React.useEffect(() => {
-    if (customerListRes?.data) {
-      setStartRecord(customerListRes?.data?.startRecord);
-      setEndRecord(customerListRes?.data?.endRecord);
-      setTotalCount(customerListRes?.data?.totalCount);
-    }
-  }, [customerListRes?.data]);
+  // const buildData = async () => {
+  //   setIsLoading(true);
+  //   const payloadObj = {
+  //     workspaceId: workspaceId,
+  //     pageNo: pageNo,
+  //     pageSize: pageSize,
+  //     includeWorkspaceMembers: 1,
+  //     includeCustomerGroupAssignments: 1,
+  //   };
+  //   await fetchCustomerList(payloadObj);
+  //   setIsLoading(false);
+  // };
+
+  // React.useEffect(() => {
+  //   if (customerListRes?.data) {
+  //     setStartRecord(customerListRes?.data?.startRecord);
+  //     setEndRecord(customerListRes?.data?.endRecord);
+  //     setTotalCount(customerListRes?.data?.totalCount);
+  //   }
+  // }, [customerListRes?.data]);
 
   React.useEffect(() => {
     if (outstandingCustomerListRes?.data) {
@@ -219,25 +233,19 @@ const Customers = () => {
 
   const buildSearchData = async () => {
     setIsLoading(true);
-    let payloadObj: any = {
+    const payloadObj = {
       workspaceId: workspaceId,
       includeCustomerGroupAssignments: 1,
       includeWorkspaceMembers: 1,
+      searchKey: searchText,
     };
-    if (customerGroupId?.length > 0) {
-      payloadObj = { ...payloadObj, customerGroupIds: customerGroupId };
-    }
-    if (customerIds?.length > 0) {
-      payloadObj = { ...payloadObj, inviteIds: customerIds };
-    }
-    if (customerCode?.length > 0) {
-      payloadObj = { ...payloadObj, customerCode: customerCode };
-    }
-    if (mobileNumber?.length > 0) {
-      payloadObj = { ...payloadObj, searchKey: mobileNumber };
-    }
-    await fetchCustomerSearchList(payloadObj);
+    fetchCustomerSearchList(payloadObj);
+    setIsLoading(false);
   };
+
+  React.useEffect(() => {
+    buildSearchData();
+  }, [searchText]);
 
   React.useEffect(() => {
     if (customerSearchListRes?.data) {
@@ -322,6 +330,19 @@ const Customers = () => {
     );
   };
 
+  const renderSearchCard = (item: any, searchKey: string) => {
+    return (
+      <CustomerSearchCard
+        companyName={item?.companyName ?? '-'}
+        customerCode={item?.distributorCode}
+        mobile={item?.phone ?? '-'}
+        status={item?.status ?? '-'}
+        cityName={item?.cityName ?? '-'}
+        isActive={item?.isActive === 1 ? true : false}
+      />
+    );
+  };
+
   const getCustomerData = async (id: string) => {
     const ledgerDate = {
       startDate: customerState?.ledgerSearchFilterInputs.startDate,
@@ -342,72 +363,129 @@ const Customers = () => {
     fetchCustomerPartyAccount(payloadObj);
   };
 
+  const buildData = async () => {
+    setIsLoading(true);
+    let payloadObj: any = {
+      workspaceId: workspaceId,
+      includeCustomerGroupAssignments: 1,
+      includeWorkspaceMembers: 1,
+    };
+
+    const selectedRoutes: InputItem[] =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[ListInputItemOptions.routes]?.filter(
+        (x) => x.selected
+      );
+    const selectedDivisions: InputItem[] =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
+        (x) => x.selected
+      );
+    const customerCode =
+      appliedFilters?.stringInputItem &&
+      appliedFilters?.stringInputItem[StringInputItemOptions.customerCode];
+    if (customerCode?.length > 0) {
+      payloadObj = { ...payloadObj, customerCode: customerCode };
+    }
+    const mobileNumber =
+      appliedFilters?.stringInputItem &&
+      appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber];
+
+    if (
+      !(
+        selectedRoutes?.length > 0 ||
+        selectedDivisions?.length > 0 ||
+        customerCode?.length > 0 ||
+        mobileNumber?.length > 0
+      )
+    ) {
+      payloadObj = {
+        ...payloadObj,
+        pageNo: pageNo,
+        pageSize: pageSize,
+      };
+    }
+    if (selectedRoutes?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        customerGroupIds: selectedRoutes.map((x) => x.id),
+      };
+    }
+    if (selectedDivisions?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        divisionIds: selectedDivisions.map((x) => x.id),
+      };
+    }
+
+    if (mobileNumber?.length > 0) {
+      payloadObj = { ...payloadObj, searchKey: mobileNumber };
+    }
+    if (searchText?.length > 0) {
+      payloadObj = { ...payloadObj, searchKey: searchText };
+    }
+    const response = await fetchCustomerList(payloadObj);
+
+    if (response) {
+      setIsLoading(false);
+      setStartRecord(response.data?.startRecord);
+      setEndRecord(response.data?.endRecord);
+      setTotalCount(response.data?.totalCount);
+    }
+  };
+
   useEffect(() => {
     if (appliedFilters) {
-      const customerCode = appliedFilters?.stringInputItem
-        ? appliedFilters?.stringInputItem[StringInputItemOptions.customerCode]
-        : '';
-      const mobileNumber = appliedFilters?.stringInputItem
-        ? appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber]
-        : '';
       const customerIds: InputItem[] =
         appliedFilters?.listInputItem &&
         appliedFilters?.listInputItem[ListInputItemOptions.customers]
           ?.filter((x) => x.selected)
           ?.map((x) => x.id);
-      const customerGroupId: InputItem[] =
-        appliedFilters?.listInputItem &&
-        appliedFilters?.listInputItem[ListInputItemOptions.routes]
-          ?.filter((x) => x.selected)
-          ?.map((x) => x.id);
       const outstandingAmount =
         appliedFilters?.arithmeticOperatorInputItem &&
-          appliedFilters?.arithmeticOperatorInputItem[
-            ArithmeticOperatorInputOptions.outstandingPayment
-          ]?.value === 0 &&
-          appliedFilters?.arithmeticOperatorInputItem[
-            ArithmeticOperatorInputOptions.outstandingPayment
-          ]?.operator === 'lt'
+        appliedFilters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.outstandingPayment
+        ]?.value === 0 &&
+        appliedFilters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.outstandingPayment
+        ]?.operator === 'lt'
           ? ''
           : appliedFilters?.arithmeticOperatorInputItem
-            ? appliedFilters?.arithmeticOperatorInputItem[
+          ? appliedFilters?.arithmeticOperatorInputItem[
               ArithmeticOperatorInputOptions.outstandingPayment
             ]?.value.toString()
-            : '';
+          : '';
       const outstandingAmountOperator =
         appliedFilters?.arithmeticOperatorInputItem &&
-          appliedFilters?.arithmeticOperatorInputItem[
-            ArithmeticOperatorInputOptions.outstandingPayment
-          ]?.value === 0 &&
-          appliedFilters?.arithmeticOperatorInputItem[
-            ArithmeticOperatorInputOptions.outstandingPayment
-          ]?.operator === 'lt'
+        appliedFilters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.outstandingPayment
+        ]?.value === 0 &&
+        appliedFilters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.outstandingPayment
+        ]?.operator === 'lt'
           ? ''
           : appliedFilters?.arithmeticOperatorInputItem
-            ? appliedFilters?.arithmeticOperatorInputItem[
+          ? appliedFilters?.arithmeticOperatorInputItem[
               ArithmeticOperatorInputOptions.outstandingPayment
             ]?.operator
-            : '';
+          : '';
       setIsLoading(true);
       setPageNo(1);
-      setCustomerGroupId(customerGroupId);
       setCustomerIds(customerIds);
-      setCustomerCode(customerCode);
-      setMobileNumber(mobileNumber);
       setOutstandingAmount(outstandingAmount);
       setOutstandingAmountOperator(outstandingAmountOperator);
       setShowSearchedCustomers(
         customerGroupId?.length > 0 ||
-        customerIds?.length > 0 ||
-        mobileNumber?.length > 0 ||
-        customerCode?.length > 0
+          customerIds?.length > 0 ||
+          mobileNumber?.length > 0 ||
+          customerCode?.length > 0
       );
       setIsFilterApplied(
         customerCode?.length > 0 ||
-        mobileNumber?.length > 0 ||
-        customerIds?.length > 0 ||
-        customerGroupId?.length > 0 ||
-        outstandingAmount?.length > 0
+          mobileNumber?.length > 0 ||
+          customerIds?.length > 0 ||
+          customerGroupId?.length > 0 ||
+          outstandingAmount?.length > 0
       );
     }
   }, [appliedFilters]);
@@ -520,7 +598,7 @@ const Customers = () => {
               }
             />
           </View>
-          <View
+          {/* <View
             style={{
               marginLeft: 'auto',
               marginRight: -90,
@@ -534,7 +612,7 @@ const Customers = () => {
               endRecord={endRecord}
               totalRecords={totalCount}
             />
-          </View>
+          </View> */}
         </>
       ) : (
         <ReminderHeader
@@ -543,70 +621,92 @@ const Customers = () => {
           deleteReminder={deleteReminder}
         />
       )}
-      {(customerListRes.isFetching || outstandingCustomerListRes.isLoading) && (
-        <ActivityIndicator
-          color={Colors.zonoDarkGrey}
-          size={'large'}
-          style={{
-            height: '9.25vh',
-            flex: 1,
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-        />
-      )}
       <View
         style={{
-          display:
-            customerListRes.isFetching || outstandingCustomerListRes.isLoading
-              ? 'none'
-              : 'flex',
-          height: '91%',
+          height: '90%',
           width: '100%',
+          marginTop: 13,
         }}
       >
-        <View style={styles.filterView}>
-          <AppliedSmartFilterView />
-        </View>
-        <View
-          style={[
-            styles.detailsContainer,
-            { height: isFilterApplied ? '87%' : '92%' },
-          ]}
+        <LinearGradientCard
+          cardStyle={{
+            width: '99%',
+            height: '97.5%',
+            borderRadius: 4,
+            marginHorizontal: 10,
+            // marginTop: appliedFilters ? 0 : 10,
+            position: 'relative',
+            zIndex: 0,
+          }}
         >
-          <LinearGradientCard
-            cardStyle={{
-              width: '99%',
-              height: '100%',
-              borderRadius: 4,
-              marginHorizontal: 10,
-              // marginTop: appliedFilters ? 0 : 10,
-              position: 'relative',
-              zIndex: 0,
-              marginTop: 5,
-            }}
-          >
-            <CustomerList
-              customersList={
-                showSearchedCustomers
-                  ? isAllCustomersTab
-                    ? customerSearchListRes.data?.customers ?? []
-                    : outStandingCustomers ?? []
-                  : isAllCustomersTab
+          <View style={[styles.detailsContainer, { height: '95%' }]}>
+            <CustomHeader
+              heading={'Customers'}
+              includeFilter={true}
+              includePagination={true}
+              includeSearch={true}
+              startRecord={startRecord}
+              endRecord={endRecord}
+              totalRecords={totalCount}
+              setPageNo={setPageNo}
+              pageNo={pageNo}
+              lastPage={Math.ceil(totalCount / pageSize)}
+              listInputItemOptions={[
+                ListInputItemOptions.divisions,
+                ListInputItemOptions.groups,
+              ]}
+              stringInputItemOptions={[
+                StringInputItemOptions.customerCode,
+                StringInputItemOptions.mobileNumber,
+              ]}
+              onSelect={onSelectPage}
+              searchText={searchText}
+              setSearchText={setSearchText}
+              handleKeyEnter={handleKeyEnter}
+              handleSearch={setSearch}
+              data={customerSearchListRes?.data?.customers ?? []}
+              pageDetails={pageSize}
+              sales={false}
+              renderSearchCard={renderSearchCard}
+            />
+            <AppliedSmartFilterView />
+            {isLoading ? (
+              <View style={{ flex: 1, height: '100vh' }}>
+                <ActivityIndicator
+                  color={'#9295A5'}
+                  animating
+                  size={'large'}
+                  style={{
+                    flex: 1,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}
+                />
+              </View>
+            ) : (
+              <CustomerList
+                customersList={
+                  showSearchedCustomers
+                    ? isAllCustomersTab
+                      ? customerSearchListRes.data?.customers ?? []
+                      : outStandingCustomers ?? []
+                    : isAllCustomersTab
                     ? customerListRes.data?.customers ?? []
                     : outstandingCustomerListRes.data?.customers ?? []
-              }
-              pageNo={pageNo}
-              getCustomer={getCustomerData}
-              isAllCustomersTab={isAllCustomersTab}
-              isSendReminder={isSendReminder}
-              isManageReminders={isManageReminders}
-              setIsManageReminders={setIsManageReminders}
-              setShowReminderMethod={setShowReminderMethod}
-            />
-          </LinearGradientCard>
+                }
+                pageNo={pageNo}
+                getCustomer={getCustomerData}
+                isAllCustomersTab={isAllCustomersTab}
+                isSendReminder={isSendReminder}
+                isManageReminders={isManageReminders}
+                setIsManageReminders={setIsManageReminders}
+                setShowReminderMethod={setShowReminderMethod}
+                build={buildData}
+              />
+            )}
+          </View>
+        </LinearGradientCard>
 
-        </View>
         <View>
           {customerList?.length > 0 && !isManageReminders && (
             <CustomersFloatingNav

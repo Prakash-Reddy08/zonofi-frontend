@@ -323,7 +323,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
     return null;
   };
   return canDisplayView() ? (
-    <View style={[styles.container, { backgroundColor: theme?.secondary }]}>
+    <View style={[styles.container, { backgroundColor: theme.enableEdit ? theme.header.primary  : theme?.secondary }]}>
       <Text style={[styles.regularText, { color: colors.white }]}>
         Applied Filters
       </Text>
@@ -337,7 +337,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
       >
         <Text
           style={{
-            color: theme.filter.input,
+            color: colors.white,
             fontSize: 12,
             fontFamily: theme.fontConfig.bold.fontFamily,
           }}

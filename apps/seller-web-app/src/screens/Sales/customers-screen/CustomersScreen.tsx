@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { EmptyCustomerView } from '@zonofi/seller-components';
+import { EmptyCustomerView, SVGS } from '@zonofi/seller-components';
 import {
   CustomerSearchCard,
   CustomersData,
@@ -23,7 +23,9 @@ import {
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
+
+import { ThemeContext, LinearGradientCard, EmptyView } from '@zonofi/shared';
+
 interface CustomersScreenProps { }
 
 interface SortBy {
@@ -51,6 +53,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
+  const [isEmptyView, setIsEmptyView] = useState(false)  
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -67,6 +70,13 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   React.useEffect(() => {
     buildData();
   }, [pageNo, pageSize, appliedFilters]);
+
+  React.useEffect(() => {
+    if (response.data?.customers?.length > 0) {
+      setIsEmptyView(false)
+    }
+  },[response])
+
 
   const buildData = async (sortBy?: SortBy) => {
     setIsLoading(true);
@@ -202,7 +212,24 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       setTotalCount(response.data?.totalCount);
       setCustomerList(response.data?.customers ?? []);
     }
+    if (
+      (
+        selectedCustomers?.length > 0 ||
+        selectedRoutes?.length > 0 ||
+        selectedDivisions?.length > 0 ||
+        statusCode?.length > 0 ||
+        onBoardingStatus?.length > 0 ||
+        customerCode?.length > 0 ||
+        mobileNumber?.length > 0
+      ) && 
+        response.data.customers.length === 0
+    ) {
+      setIsEmptyView(true)
+    } 
+
   };
+
+
 
   React.useEffect(() => {
     setIsLoading(true);
@@ -228,6 +255,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
         mobile={item?.phone ?? '-'}
         status={item?.status ?? '-'}
         cityName={item?.cityName ?? '-'}
+        isActive={item?.isActive === 1 ? true : false}
       />
     );
   };
@@ -304,13 +332,26 @@ const Customers: React.FC<CustomersScreenProps> = () => {
               zIndex: -1,
             }}
           >
-            {customerList?.length > 0 ? (
-              <CustomersData
-                customersList={customerList}
-                buildData={buildData}
-              />
+            {!(customerList?.length > 0) && !isLoading && !isEmptyView ? (
+              setTimeout(() => {
+                <>{response?.isSuccess && <EmptyCustomerView />}</>
+              },1000)
             ) : (
-              <>{response?.isSuccess && <EmptyCustomerView />}</>
+              <>
+                {isEmptyView ? (
+                  <EmptyView
+                    image={SVGS.NoSearchResults}
+                    header={'No Search Results Found.'}
+                    subHeader={' '}
+                  />
+                ) : (
+                  <CustomersData
+                    customersList={customerList}
+                    buildData={buildData}
+                    pageNo={pageNo}
+                  />
+                )}
+                </>
             )}
           </View>
         )}

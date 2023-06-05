@@ -1,19 +1,22 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Pressable, View, StatusBar } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Appbar, useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { isWeb } from '@zonofi/seller-helpers';
+import { ThemeContext } from '@zonofi/shared';
+import LinearGradient from 'react-native-linear-gradient';
 
 export default (props) => {
   const { goBack = () => {} } = props;
 
   // Style definition
-  const theme = useTheme() as any;
-  const { colors, fonts, fontSize } = theme;
-  const { bgColor1, white } = colors;
-  const { bold } = fonts;
+  const theme2 = useTheme() as any;
+  const { colors, fonts, fontSize } = theme2;
   const { h1 } = fontSize;
+
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   // const renderSteps = () => {
   //   return (
@@ -28,31 +31,51 @@ export default (props) => {
   // }
 
   return (
-    <View>
-      <StatusBar backgroundColor="#020203" />
-      <Appbar.Header
-        style={{ backgroundColor: isWeb() ? '#21222b' : '#020203' }}
+    <LinearGradient
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 0.0, x: 0.0 }}
+    >
+      <View
+        style={[
+          styles.mainView,
+          {
+            backgroundColor: theme.header.primary,
+            width: '100%',
+          },
+        ]}
       >
-        <Pressable onPress={goBack}>
-          <Icon
-            type="ionicon"
-            name="chevron-back"
-            color={colors.white}
-            size={32}
-            style={{ alignItems: 'center', justifyContent: 'center' }}
+        <StatusBar backgroundColor={theme.header.primary} />
+        <View
+          style={{
+            backgroundColor: isWeb() ? theme.header.primary : '#020203',
+            height: 45,
+            width: '100%',
+            flexDirection: 'row',
+            alignItems: 'center',
+          }}
+        >
+          <Pressable onPress={goBack}>
+            <Icon
+              type="ionicon"
+              name="chevron-back"
+              color={theme.text.secondary}
+              size={32}
+              style={{ alignItems: 'center', justifyContent: 'center' }}
+            />
+          </Pressable>
+          <Appbar.Content
+            title={'Add Customer'}
+            titleStyle={[
+              fonts.regular,
+              h1,
+              styles.marginLeftStyles,
+              { color: theme.text.primary },
+            ]}
           />
-        </Pressable>
-        <Appbar.Content
-          title={'Add Customer'}
-          titleStyle={[
-            fonts.regular,
-            h1,
-            styles.marginLeftStyles,
-            { color: colors.white },
-          ]}
-        />
-      </Appbar.Header>
-    </View>
+        </View>
+      </View>
+    </LinearGradient>
   );
 };
 
@@ -68,5 +91,15 @@ const styles = EStyleSheet.create({
   },
   marginLeftStyles: {
     marginLeft: '-10rem',
+  },
+  mainView: {
+    flexDirection: 'row',
+    // backgroundColor: '#2D2F39',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    width: '99%',
+    height: '100%',
+    margin: 10,
+    borderRadius: 10,
   },
 });

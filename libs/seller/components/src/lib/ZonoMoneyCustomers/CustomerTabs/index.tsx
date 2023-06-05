@@ -84,7 +84,7 @@ const CustomerTabs = (props) => {
         <View style={styles.animatedMainView}>
           <View style={styles.tabView}>
             <TouchableOpacity
-              style={{ marginLeft: '6%' }}
+              style={{ marginLeft: '1%' }}
               onPress={() => {
                 navigateTo('profile');
               }}

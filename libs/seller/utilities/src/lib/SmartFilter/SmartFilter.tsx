@@ -423,7 +423,13 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           type: 'stringinput',
           contents: (
             <View
-              style={[styles.inputBox, { backgroundColor: theme.filter.input }]}
+              style={[
+                styles.inputBox,
+                {
+                  backgroundColor: theme.header.primary,
+                  borderColor: theme.enableEdit ? '#3e414a' : '#cdd7fa',
+                },
+              ]}
             >
               <TextInput
                 value={
@@ -439,7 +445,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     })
                   );
                 }}
-                style={styles.lightText}
+                style={[styles.lightText, { color: theme.text.primary }]}
               />
             </View>
           ),
@@ -688,6 +694,7 @@ const styles = StyleSheet.create({
     // backgroundColor: '#373941',
     borderColor: '#ECF2F7',
     borderRadius: 4,
+    borderWidth: 0.5,
     padding: 10,
     marginBottom: 10,
     flexDirection: 'row',

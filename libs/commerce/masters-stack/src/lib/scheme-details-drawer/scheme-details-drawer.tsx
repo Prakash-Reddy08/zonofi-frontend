@@ -92,7 +92,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
         ptr: responseXSKUs?.data[0]?.productVariants[0]?.PTR ?? '-',
         mrp: responseXSKUs?.data[0]?.productVariants[0]?.MRP ?? '-',
         upc: response?.data?.upc ?? '-',
-        cfa: response?.data?.cfaDetails ?? [],
+        cfaDetails: response?.data?.cfaDetails ?? [],
       });
     }
   }, [response, responseXSKUs]);
@@ -139,7 +139,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
       tabView: (
         <View style={{ marginHorizontal: '2%' }}>
           <SchemeCfaList
-            data={data && data?.cfa ? data.cfa : []}
+            data={data && data?.cfaDetails ? data.cfaDetails : []}
             isLoading={false}
           />
         </View>

@@ -321,14 +321,14 @@ const CustomerList = (props: any) => {
               &#8942;{' '}
             </span>
           }
-          position={['top center', 'bottom right', 'bottom left']}
+          position={['bottom right', 'bottom left', 'bottom center']}
           on={['hover', 'focus']}
           closeOnDocumentClick
           nested
         >
           <div
             style={{
-              backgroundColor: theme.highlight.secondary,
+              backgroundColor: theme.graphs.header,
               paddingLeft: 15,
               paddingRight: 15,
               paddingBottom: 15,
@@ -575,13 +575,41 @@ const CustomerList = (props: any) => {
         animationType="fade"
         transparent={true}
       >
-        <BlurView />
-        <View style={styles.Modal}>
+        <div
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            bottom: 0,
+            right: 0,
+            background: 'rgba(0, 0, 0, 0.6)',
+            backdropFilter: 'blur(8px)',
+          }}
+        />
+        <View
+          style={{
+            width: 586,
+            height: 669,
+            margin: 'auto',
+            borderRadius: 22,
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            backgroundColor: theme.enableEdit
+              ? theme.drawer.background
+              : theme.primary,
+          }}
+        >
           <TouchableOpacity
-            style={styles.iconViewStyle}
             onPress={() => setShowModal(false)}
+            style={{ alignSelf: 'flex-end', marginTop: 12, marginRight: 12 }}
           >
-            <Icon type="ionicon" name="close-sharp" style={styles.iconStyles} />
+            <Icon
+              type="antdesign"
+              name="close"
+              color={theme.text.primary}
+              size={20}
+            />
           </TouchableOpacity>
 
           <View style={{ flex: 1, width: '100%', paddingHorizontal: 25 }}>
@@ -591,6 +619,7 @@ const CustomerList = (props: any) => {
               customerPage={true}
               setShowModal={setShowModal}
               pageNo={props.pageNo}
+              build={props.buildData}
             />
           </View>
         </View>
