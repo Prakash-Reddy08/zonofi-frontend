@@ -88,7 +88,7 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
         styles.list,
         {
           // backgroundColor: theme.linearGradient.primary,
-          backgroundColor: 'white',
+          backgroundColor: theme.dropDown.background,
           top: dropdown.top,
           left: dropdown.left,
           width: dropdown.width,
@@ -124,8 +124,16 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
             // borderColor: theme.filter.divider,
             // borderColor: '#DFE0E0',
             // borderWidth: 1,
-            backgroundColor: focus ? '#D0DFEC' : 'transparent',
-            borderColor: focus ? '#5281B040' : '',
+            backgroundColor: focus 
+              ? theme.enableEdit
+                ? 'rgb(33, 34, 43)'
+                : '#D0DFEC'
+              : '',
+            borderColor: focus
+              ? theme.enableEdit
+                ? 'rgb(33, 34, 43)'
+                : '#5281B040'
+              : '',
             borderWidth: focus ? 1 : 0,
             borderRadius: focus ? 4 : 0,
           },
@@ -152,7 +160,11 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
           style={{
             // width: '80%',
             paddingRight: 10,
-            backgroundColor: focus ? '#D0DFEC' : 'transparent',
+            backgroundColor: focus  
+              ? theme.enableEdit
+                ? 'rgb(33, 34, 43)'
+                : '#D0DFEC'
+              : '',
             // borderColor: focus ? '#5281B040' : '',
           }}
         >
