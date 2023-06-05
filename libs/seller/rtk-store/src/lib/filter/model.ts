@@ -14,6 +14,7 @@ export enum ListInputItemOptions {
   customerStatus = 'Status',
   onboardingStatus = 'Onboarding Status',
   collections = 'Category',
+  cfa = 'CFAs',
 }
 
 export enum StringInputItemOptions {

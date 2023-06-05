@@ -1,5 +1,5 @@
 /* eslint-disable-next-line */
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
 import {
   colors,
@@ -10,8 +10,6 @@ import {
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
-  useLazyGetAllSchemesQuery,
-  Scheme,
   useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
