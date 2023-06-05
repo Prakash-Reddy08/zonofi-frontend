@@ -1074,6 +1074,10 @@ const RenderAppSidebar = (
             navigation.reset({
               routes: [{ name: 'channels' }],
             });
+            navigation.reset({
+              routes: [{ name: 'principal' }],
+            });
+
             if (`${prop.path}` === 'invites') {
               navigation.navigate('invites', { screen: 'customers' });
             } else if (`${prop.path}` === 'payments') {
