@@ -45,48 +45,101 @@ export const OrderList: React.FC<OrderListProps> = ({
   );
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  console.log(orderList, 'orderList');
+  
   const tableHeader = (headerText: string) => {
+    const sortByList = ['Order Date', 'Order Value'];
+    const renderHeaderStyle = () => {
+      switch (headerText) {
+        case 'Order Id.':
+          return {
+            justifyContent: 'flex-start',
+            paddingLeft: '2.5rem'
+          }
+        case 'Po No.': 
+          return {
+            justifyContent: 'flex-start',
+            paddingLeft: '1rem'
+          };
+        case 'Total Items': 
+          return {
+            justifyContent: 'center',
+            paddingLeft: '2.5rem'
+          }
+        case 'Order Value': 
+          return {
+            justifyContent: 'flex-end',
+          }
+        case 'Status': 
+          return {
+            justifyContent: 'center',
+            paddingLeft: '1.5rem'
+          }
+        default:
+          return {
+            justifyContent: 'center'
+          };
+      }
+    };
+   
     return (
       <div
         style={{
           display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          marginLeft: '-10px',
+          flexDirection: 'row',
+          ...renderHeaderStyle()
         }}
       >
-        <span
+        <p
           style={{
-            textAlign: 'center',
-            fontSize: '12px',
+            fontSize: 14,
             color: colors.manatee.color,
-            fontFamily: theme.fontConfig.regular.fontFamily,
+            fontFamily: theme.fontConfig.bold.fontFamily,
           }}
         >
-          {headerText}
-        </span>
-      </div>
-    );
-  };
+          {sortByList.includes(headerText) 
+          ? (
+              <>
+                {headerText}
+                <img
+                  src={SVGS.SortIcon}
+                  style={{ marginLeft: 10 }}
+                  onClick={() => {
+                    switch (headerText) {
+                      case 'Order Date': {
+                          if (sortByOrderDate === 'ASC') {
+                            handleSortBy('DESC', 'orderPlacedAt');
+                            setSortByOrderDate('DESC');
+                          } else {
+                            handleSortBy('ASC', 'orderPlacedAt');
+                            setSortByOrderDate('ASC');
+                          }
+                          break;
+                      }
 
-  const getSvgComponent = (flip: boolean) => {
-    return flip ? (
-      <img
-        alt=""
-        src={SVGS.Sort}
-        style={{
-          transform: 'rotate(180deg)',
-          marginLeft: '5px',
-          marginTop: '2px',
-        }}
-      />
-    ) : (
-      <img
-        alt=""
-        src={SVGS.Sort}
-        style={{ marginLeft: '5px', marginTop: '2px' }}
-      />
+                      case 'Order Value': {
+                          if (sortByOrderValue === 'ASC') {
+                            handleSortBy('DESC', 'totalWithTax');
+                            setSortByOrderValue('DESC');
+                          } else {
+                            handleSortBy('ASC', 'totalWithTax');
+                            setSortByOrderValue('ASC');
+                          }
+                          break;
+                      }
+
+                      default : break;
+                    }
+                    
+                  }}
+                  alt=''
+                />
+              </>
+            )
+          :
+             headerText
+          }
+        </p>
+      </div>
     );
   };
 
@@ -121,28 +174,17 @@ export const OrderList: React.FC<OrderListProps> = ({
   const columnData = [
     {
       id: 'OrderId.',
-      Header: () => {
-        return (
-          <div
-            style={{
-              textAlign: 'left',
-              fontSize: '12px',
-              color: colors.manatee.color,
-              display: 'flex',
-              fontFamily: theme.fontConfig.regular.fontFamily,
-            }}
-          >
-            Order Id.
-          </div>
-        );
-      },
+      Header: () => tableHeader('Order Id.'),
       accessor: (data: OrderData) => {
         return (
           <div>
             <text
               style={{
+                display: 'flex',
+                justifyContent: 'center',
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
+                width: '6vw',
               }}
             >
               {data.id}
@@ -153,21 +195,7 @@ export const OrderList: React.FC<OrderListProps> = ({
     },
     {
       id: 'Po No.',
-      Header: () => {
-        return (
-          <div
-            style={{
-              textAlign: 'left',
-              fontSize: '12px',
-              color: colors.manatee.color,
-              display: 'flex',
-              fontFamily: theme.fontConfig.regular.fontFamily,
-            }}
-          >
-            Po No.
-          </div>
-        );
-      },
+      Header: () => tableHeader('Po No.'),
       accessor: (data: OrderData) => {
         return (
           <div>
@@ -175,6 +203,7 @@ export const OrderList: React.FC<OrderListProps> = ({
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
+                paddingLeft: '1.5rem'
               }}
             >
               {data.orderMetaData.erpOrderNumber ??
@@ -186,51 +215,14 @@ export const OrderList: React.FC<OrderListProps> = ({
     },
     {
       id: 'Order date',
-      Header: () => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'center',
-              alignItems: 'center',
-              cursor: 'pointer',
-              fontFamily: theme.fontConfig.regular.fontFamily,
-            }}
-            onClick={() => {
-              if (sortByOrderDate === 'ASC') {
-                handleSortBy('DESC', 'orderPlacedAt');
-                setSortByOrderDate('DESC');
-              } else {
-                handleSortBy('ASC', 'orderPlacedAt');
-                setSortByOrderDate('ASC');
-              }
-            }}
-          >
-            <span
-              style={{
-                textAlign: 'center',
-                fontSize: '12px',
-                color: colors.manatee.color,
-                marginRight: '2px',
-              }}
-            >
-              {'Order Date'}
-            </span>
-
-            {getSvgComponent(sortByOrderDate === 'ASC')}
-          </div>
-        );
-      },
+      Header: () => tableHeader('Order Date'),
       accessor: (data: OrderData) => {
         return renderRow(moment(data?.documentDate).format('DD MMM, YYYY'));
       },
     },
     {
       id: 'Total items',
-      Header: () => {
-        return tableHeader('Total Items');
-      },
+      Header: () => tableHeader('Total Items'),
       accessor: (data: { orderLine: any }) => {
         return (
           <div
@@ -247,41 +239,7 @@ export const OrderList: React.FC<OrderListProps> = ({
     },
     {
       id: 'Order value',
-      Header: () => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'center',
-              alignItems: 'center',
-              cursor: 'pointer',
-            }}
-            onClick={() => {
-              if (sortByOrderValue === 'ASC') {
-                handleSortBy('DESC', 'totalWithTax');
-                setSortByOrderValue('DESC');
-              } else {
-                handleSortBy('ASC', 'totalWithTax');
-                setSortByOrderValue('ASC');
-              }
-            }}
-          >
-            <span
-              style={{
-                textAlign: 'center',
-                fontSize: '12px',
-                color: colors.manatee.color,
-                marginRight: '2px',
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {'Order Value'}
-            </span>
-            {getSvgComponent(sortByOrderValue === 'ASC')}
-          </div>
-        );
-      },
+      Header: () => tableHeader('Order Value'),
       accessor: (data: OrderData) => {
         return (
           <div
@@ -299,9 +257,7 @@ export const OrderList: React.FC<OrderListProps> = ({
     },
     {
       id: 'Status',
-      Header: () => {
-        return tableHeader('Status');
-      },
+      Header: () => tableHeader('Status'),
       accessor: (data: OrderData) => {
         return (
           <div
@@ -388,7 +344,7 @@ export const OrderList: React.FC<OrderListProps> = ({
                   color: colors.manatee.color,
                 }}
                 src={SVGS.rightArrowCircleIconActive}
-                alt="<"
+                alt=""
               />
             </div>
           </div>

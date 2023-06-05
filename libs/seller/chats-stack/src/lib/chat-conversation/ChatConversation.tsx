@@ -576,6 +576,7 @@ export const Conversation = (props) => {
         renderMessage={(props) => {
           return renderMessage(props);
         }}
+        listViewProps={{ style: {  marginBottom: 25}}}
         renderAvatar={null}
         //TO-DO
         //@ts-ignore

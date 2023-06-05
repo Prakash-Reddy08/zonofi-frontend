@@ -177,6 +177,7 @@ const appTheme: AppTheme = {
       containerBg: '#21222B',
       myChatBubbleBg: '#4481B415',
       userChatBubbleBg: '#DFE0E025',
+      sendIcon: '#87E2BD',
     },
     listItems: {
       listItemColor1: '#ff7069',
@@ -402,6 +403,7 @@ const appTheme: AppTheme = {
       containerBg: '#ECF0F5',
       myChatBubbleBg: '#4481B415',
       userChatBubbleBg: '#DFE0E040',
+      sendIcon: '#4481B4',
     },
     teamList: {
       icon: '#E85B49',

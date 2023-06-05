@@ -822,7 +822,6 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
             marginHorizontal: 12,
             position: 'relative',
             zIndex: 0,
-            marginTop: 5,
           }}
         >
           <View style={styles.filterView}>
@@ -962,16 +961,18 @@ const styles = EStyleSheet.create({
   subHeaderView: {
     display: 'flex',
     flexDirection: 'row',
+    justifyContent: 'space-between',
     marginHorizontal: 15,
-    marginVertical: 10,
+    marginVertical: 8,
     // height: '8%',
     width: '100%',
+    borderRadius: 20,
   },
   paginationView: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'flex-end',
-    marginLeft: '-2%',
+    marginRight: '2%',
     width: '18%',
   },
   paginationText: {

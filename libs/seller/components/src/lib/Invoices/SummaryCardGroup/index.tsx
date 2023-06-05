@@ -1,7 +1,6 @@
 //@ts-nocheck
 
-import { ThemeContext } from '@zonofi/shared';
-import React, { useContext } from 'react';
+import React from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Colors } from '../colors';
 import SummaryCard from '../SummaryCard';

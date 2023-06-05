@@ -23,7 +23,9 @@ import {
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
+
 import { ThemeContext, LinearGradientCard, EmptyView } from '@zonofi/shared';
+
 interface CustomersScreenProps { }
 
 interface SortBy {

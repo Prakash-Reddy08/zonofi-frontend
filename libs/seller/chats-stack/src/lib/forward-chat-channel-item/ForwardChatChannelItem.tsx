@@ -1,6 +1,6 @@
 import { Channel } from '@zonofi/seller-rtk-store';
-import { imageTitle, isWeb, titleTruncate } from '@zonofi/shared';
-import React from 'react';
+import { ThemeContext, imageTitle, isWeb, titleTruncate } from '@zonofi/shared';
+import React, { useContext } from 'react';
 
 import { View, Text, Platform, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -20,25 +20,30 @@ export const ForwardChatChannelItem: React.FC<ForwardChatChannelItemProps> = ({
   selectedChannels,
   channel,
 }) => {
-  const theme = useTheme();
+  const themeOld = useTheme();
+  const  { fonts , colors} = themeOld;
+
+  const currentTheme = useContext(ThemeContext);
+  const { theme} = currentTheme
+
 
   const [isOpenModal, setIsOpenModal] = React.useState(false);
   let channelName = channel?.channelName;
   let title = imageTitle(channelName, 1);
   //@ts-ignore
-  let titleFontstyle = theme.fontSize.h4;
+  // let titleFontstyle = fontSize.h4;
   //@ts-ignore
 
-  let fontSize = isWeb() ? theme.fontSize.p0 : theme.fontSize.p1;
+  // let fontSize = isWeb() ? fontSize.p0 : fontSize.p1;
   let unreadMessageCountFontStyle = channel?.unreadMessageCount
     ? //@ts-ignore
 
-      theme.fonts.bold
-    : theme.fonts.regular;
+    fonts.bold
+    : fonts.regular;
   let unreadMessageCountFontColor = channel?.unreadMessageCount
     ? //@ts-ignore
 
-      theme.colors.white
+      colors.white
     : '#9295a5';
 
   const isSelected = selectedChannels.get(channel.id);
@@ -64,7 +69,7 @@ export const ForwardChatChannelItem: React.FC<ForwardChatChannelItemProps> = ({
             title={title}
             source={''}
             //@ts-ignore
-            titleStyle={[titleFontstyle, theme.fonts.semiBold]}
+            titleStyle={[ fonts.semiBold]}
           />
           <Text
             style={[
@@ -97,7 +102,7 @@ export const ForwardChatChannelItem: React.FC<ForwardChatChannelItemProps> = ({
                 styles.radioIconStyle,
                 isSelected
                   ? { backgroundColor: '#00c17f' }
-                  : { borderWidth: 1.5, borderColor: '#34353e' },
+                  : { borderWidth: 1.5,  backgroundColor: theme.communication.foreground, borderColor: '#34353e' },
               ]}
             >
               {

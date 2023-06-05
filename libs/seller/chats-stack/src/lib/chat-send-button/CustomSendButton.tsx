@@ -57,7 +57,7 @@ export const CustomSendButton = ({
         ) : (
           <Z_SVGS.Microphone />
         )} */}
-        <Icon type="ionicon" name="md-send" size={20} color="#87E2BD" />
+        <Icon type="ionicon" name="md-send" size={20} color={theme.communication.sendIcon} />
       </View>
     </TouchableOpacity>
   );
