@@ -1,6 +1,7 @@
 import React, { useContext, useState } from 'react';
 import Popup from 'reactjs-popup';
 import { TouchableOpacity, View, Text, Modal } from 'react-native';
+import { GroupOperations } from '../GroupOperations';
 import {
   ThemeContext,
   ReactTable,
@@ -30,16 +31,20 @@ interface SortBy {
 interface CustomerListProps {
   customersList?: CustomerData[];
   buildData: (data?: SortBy) => Promise<void>;
+  pageNo: number;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
   customersList,
   buildData,
+  pageNo,
 }) => {
   const linkTo = useLinkTo();
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
-  const sortDirection = useAppSelector(getDivisionSortDirection)
+  const sortDirection = useAppSelector(getDivisionSortDirection);
+  const [data, setData] = useState<CustomerData>();
+  const [editGroupModal, setEditGroupModal] = useState(false);
   const [fetchCustomerStatus, customerStatusRes] =
     useInActiveCustomerMutation();
   React.useEffect(() => {
@@ -51,11 +56,150 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     }
   }, [inviteResponse?.data]);
 
+  const showPopupUser = (item: CustomerData) => {
+    const id = item?.id;
+    const invitedUser = item?.id;
+    if (!id || !invitedUser) {
+      return null;
+    }
+
+    const profilePic = item.profilePic || '';
+    const mobile = item.mobile
+      ? `+91 ${item?.mobile?.slice(3)}`
+      : `+91 ${item?.phone?.slice(3)}`;
+    const name = `${item.companyName || ''}`;
+
+    return (
+      <View
+        key={id}
+        style={{
+          marginTop: 10,
+          marginLeft: '28%',
+          flex: 1,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <View style={{ marginRight: 9 }}>
+          <Avatar title={name} profileUrl={profilePic} cfa={true} size={32} />
+        </View>
+        <View
+          style={{
+            flex: 1,
+            flexDirection: 'column',
+          }}
+        >
+          <View
+            style={{
+              flexDirection: 'row',
+              marginTop: 1,
+            }}
+          >
+            <View
+              style={{
+                alignItems: 'flex-start',
+              }}
+            >
+              <View
+                style={{
+                  flexDirection: 'row',
+                }}
+              >
+                <Text
+                  style={{
+                    marginLeft: 2,
+                    fontSize: 14,
+                    color: theme.text.primary,
+                  }}
+                >
+                  {name}
+                </Text>
+                {/* {!!userType && (
+                  <Text style={styles.userType}> {userType} </Text>
+                )} */}
+              </View>
+              <Text
+                style={{
+                  fontSize: 14,
+                  marginTop: 1,
+                  color: theme.text.primary,
+                }}
+              >
+                {mobile}{' '}
+              </Text>
+            </View>
+          </View>
+        </View>
+      </View>
+    );
+  };
+
   React.useEffect(() => {
     if (customerStatusRes?.data?.success) {
       buildData();
     }
   }, [customerStatusRes]);
+
+  const renderAddTeamModal = () => {
+    return (
+      <Modal
+        visible={editGroupModal}
+        onDismiss={() => setEditGroupModal(false)}
+        animationType="fade"
+        transparent={true}
+      >
+        <div
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            bottom: 0,
+            right: 0,
+            background: 'rgba(0, 0, 0, 0.6)',
+            backdropFilter: 'blur(8px)',
+          }}
+        />
+        <View
+          style={{
+            width: 586,
+            height: 669,
+            margin: 'auto',
+            borderRadius: 22,
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            backgroundColor: theme.enableEdit
+              ? theme.drawer.background
+              : theme.primary,
+          }}
+        >
+          <TouchableOpacity
+            onPress={() => setEditGroupModal(false)}
+            style={{ alignSelf: 'flex-end', marginTop: 12, marginRight: 12 }}
+          >
+            <Icon
+              type="antdesign"
+              name="close"
+              color={theme.text.primary}
+              size={20}
+            />
+          </TouchableOpacity>
+
+          <View style={{ flex: 1, width: '100%', paddingHorizontal: 25 }}>
+            <GroupOperations
+              data={data}
+              showPopupUser={showPopupUser}
+              customerPage={true}
+              setShowModal={setEditGroupModal}
+              pageNo={pageNo}
+              build={buildData}
+            />
+          </View>
+        </View>
+      </Modal>
+    );
+  };
 
   const renderModal = () => {
     return (
@@ -87,7 +231,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'space-between',
-            backgroundColor: theme.primary,
+            backgroundColor: theme.enableEdit
+              ? theme.drawer.background
+              : theme.primary,
           }}
         >
           <View
@@ -528,7 +674,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               </p>
             </TouchableOpacity>
 
-            {/* <TouchableOpacity
+            <TouchableOpacity
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -546,7 +692,30 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               >
                 Assign to a Group
               </p>
-            </TouchableOpacity> */}
+            </TouchableOpacity>
+            {item?.customerGroups && item?.customerGroups?.length > 0 && (
+              <TouchableOpacity
+                onPress={() => {
+                  setEditGroupModal(true);
+                  setData(item);
+                }}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                }}
+              >
+                <p
+                  style={{
+                    fontSize: 14,
+                    color: theme.text.primary,
+                    fontFamily: 'Fira Sans',
+                    fontWeight: 'bolder',
+                  }}
+                >
+                  Edit Assigned Groups
+                </p>
+              </TouchableOpacity>
+            )}
           </div>
         </Popup>
       </div>
@@ -566,10 +735,10 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     }
   };
   const sortByDivision = () => {
-    let sortBy = {sortBy: 'divisionCount', sortDirection : sortDirection }
-    const value = sortDirection === 'DESC' ? 'ASC' : 'DESC'
-    dispatch(setDivisionSortDirection(value))
-    buildData(sortBy)
+    let sortBy = { sortBy: 'divisionCount', sortDirection: sortDirection };
+    const value = sortDirection === 'DESC' ? 'ASC' : 'DESC';
+    dispatch(setDivisionSortDirection(value));
+    buildData(sortBy);
   };
 
   const renderContext = (color: string, status: string, icon: any[]) => (
@@ -1177,6 +1346,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         padding={6}
       />
       {inviteSuccessModal && renderModal()}
+      {editGroupModal && renderAddTeamModal()}
     </>
   );
 };

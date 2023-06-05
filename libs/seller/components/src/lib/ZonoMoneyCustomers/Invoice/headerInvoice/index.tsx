@@ -21,6 +21,7 @@ import {
 import moment from 'moment-timezone';
 import { SVGS } from '../../../Assets';
 import { ThemeContext } from '@zonofi/shared';
+import Icon from 'react-native-easy-icon';
 
 const InvoiceHeader = (props) => {
   const {
@@ -91,13 +92,13 @@ const InvoiceHeader = (props) => {
             }}
             style={styles.closeButton}
           >
-            <img src={SVGS.CloseIconSVG} alt="" />
+            <Icon name={'close'} type='antdesign' size={16} color={theme.text.primary}  />
           </TouchableOpacity>
         </View>
         <Text
           style={{
             fontSize: 12,
-            color: '#a1a3b4',
+            color: theme.input.placeHolder,
             letterSpacing: 1.2,
             opacity: 1,
             alignSelf: 'center',
@@ -121,12 +122,9 @@ const InvoiceHeader = (props) => {
           InvoicesDateFilterOption.Date_Range
             ? 40
             : 30,
-        width:
-          data?.invoiceFilterInputs?.type ===
-          InvoicesDateFilterOption.Date_Range
-            ? '50%'
-            : '40%',
+        width: '54%',
         flexDirection: 'row',
+        alignItems: 'center',
         justifyContent: 'flex-end',
       }}
     >
@@ -158,13 +156,8 @@ const InvoiceHeader = (props) => {
           trigger={
             <View
               style={{
-                height: '94%',
-                width:
-                  data?.invoiceFilterInputs?.type ===
-                  InvoicesDateFilterOption.Date_Range
-                    ? '48%'
-                    : '29%',
-                marginRight: '5%',
+                height: 35,
+                width: 228,
               }}
             >
               {data?.invoiceFilterInputs?.type ===
@@ -259,6 +252,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'end',
+    marginLeft: 15,
   },
   totalRecordText: {
     textAlign: 'right',

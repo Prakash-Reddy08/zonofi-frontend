@@ -54,9 +54,7 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
           fontSize:
             selectedId === HomeDateFilterOption.Date_Range
               ? 14
-              : 15,
-          marginRight:
-            selectedId === HomeDateFilterOption.Date_Range ? '15%' : 0,
+              : 15
         }}
       >
         {placeholder}

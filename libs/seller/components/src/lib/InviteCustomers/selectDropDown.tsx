@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useContext} from 'react';
 import {
   Text,
   View,
@@ -11,12 +11,17 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { isWeb } from '@zonofi/seller-helpers';
 import { CircleIcon, CheckCircleIcon } from '../Icons';
+import { ThemeContext, fontConfig } from '@zonofi/shared';
+
 
 const LABEL_FONT_SIZE = isWeb() ? 18 : 16;
 
 const SelectDropDown = (props) => {
-  const theme = useTheme() as any;
-  const { colors, fonts } = theme;
+  const theme2 = useTheme() as any;
+  const { colors, fonts } = theme2;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   const {
     data,
     title,
@@ -29,21 +34,21 @@ const SelectDropDown = (props) => {
   return (
     <View style={styles.container}>
       <Pressable
-        style={styles.dropDownContainer}
+        style={[styles.dropDownContainer,{borderColor: theme.input.border}]}
         onPress={() => {
           setShowDropdown(!showDropdown);
           onOpen();
         }}
       >
         <View>
-          <Text style={[styles.dropDownTextInputStyle, fonts.regular]}>
+          <Text style={[styles.dropDownTextInputStyle, fonts.regular, { color: theme.input.placeHolder }]}>
             {title}
           </Text>
           <Text
             style={[
-              fonts.regular,
               styles.selectedStyle,
-              { color: colors.white },
+              fontConfig.default.segoeRegular,
+              { color: theme.text.primary },
             ]}
           >
             {selectedValue}
@@ -56,35 +61,28 @@ const SelectDropDown = (props) => {
           showsHorizontalScrollIndicator={false}
           keyboardShouldPersistTaps="always"
           nestedScrollEnabled={true}
-          style={styles.dropDown}
+          style={[styles.dropDown,{borderColor: theme.input.border}]}
         >
           {data.map((label, index) => {
             return (
               <TouchableOpacity
                 key={index}
-                style={[styles.dropDownListStyle]}
+                style={[styles.dropDownListStyle ]}
                 onPress={() => {
                   changeSelected(label.name);
                 }}
               >
                 <Text
                   style={[
-                    fonts.regular,
                     styles.textStyle,
-                    { color: colors.white },
+                    fontConfig.default.segoeRegular,
+                    { color: theme.text.primary },
                   ]}
                 >
                   {label.name}
                 </Text>
                 {selectedValue === label.name ? (
-                  <View
-                    style={{
-                      backgroundColor: colors.zonoWhite,
-                      borderRadius: 100,
-                    }}
-                  >
                     <CheckCircleIcon />
-                  </View>
                 ) : (
                   <CircleIcon />
                 )}
@@ -103,7 +101,7 @@ const styles = EStyleSheet.create({
     marginTop: '-10rem',
   },
   dropDownContainer: {
-    borderColor: '#34353e',
+    // borderColor: '#34353e',
     borderWidth: 1,
     height: '65rem',
     borderRadius: '6rem',
