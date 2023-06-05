@@ -1,25 +1,23 @@
-import { Strings, ThemeContext, colors, fontConfig } from '@zonofi/shared';
-import React, { useContext, useEffect, useState } from 'react';
+import { Strings, ThemeContext } from '@zonofi/shared';
+import { useContext } from 'react';
 import {
   Text,
-  Modal,
   TouchableOpacity,
   View,
-  Platform,
-  ScrollView,
   StyleSheet,
   FlatList,
 } from 'react-native';
 import { PNGS, SVGS } from '../../Assets';
-import { useNavigation } from '@react-navigation/native';
+import { useLinkTo } from '@react-navigation/native';
 import StepIndicatorComponent from '../OrderStatusSteps/StepIndicatorComponent';
 import { Divider } from 'react-native-paper';
 
 const DistributorDashboard = ({}) => {
   const currentTheme = useContext(ThemeContext);
-
   const { theme } = currentTheme;
-  const navigation = useNavigation();
+
+  const linkTo = useLinkTo();
+
   const data = [
     {
       imageName: SVGS.Directory,
@@ -52,11 +50,11 @@ const DistributorDashboard = ({}) => {
       navigation: 'claims',
     },
   ];
-  const onPress = (item) =>
-    //@ts-ignore
-    navigation.navigate('principal', {
-      screen: item.navigation,
-    });
+
+  const onPress = (item) => {
+    linkTo(`/admin/principal/${item.navigation}`);
+  };
+
   return (
     <View style={styles.container}>
       <View
@@ -148,9 +146,9 @@ const DistributorDashboard = ({}) => {
             data={data}
             horizontal={true}
             contentContainerStyle={styles.quickLinks}
-            renderItem={(item) => {
+            renderItem={({ item }) => {
               return (
-                <TouchableOpacity onPress={() => onPress(item.item)}>
+                <TouchableOpacity onPress={() => onPress(item)}>
                   <View style={{ alignItems: 'center' }}>
                     <View
                       style={{
@@ -163,7 +161,7 @@ const DistributorDashboard = ({}) => {
                       }}
                     >
                       <img
-                        src={item.item.imageName}
+                        src={item.imageName}
                         style={{ height: 30, width: 30 }}
                       />
                     </View>
@@ -175,7 +173,7 @@ const DistributorDashboard = ({}) => {
                         color: theme.text.primary,
                       }}
                     >
-                      {item.item.imageTag}
+                      {item.imageTag}
                     </Text>
                   </View>
                 </TouchableOpacity>
