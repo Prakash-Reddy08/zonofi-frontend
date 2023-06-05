@@ -2,7 +2,6 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { AppParams, Miscellaneous, ChannelType } from './model';
 import { EventType, Notification } from '@notifee/react-native';
-import { FilterInputs } from '../filter';
 import moment from 'moment';
 
 export const SLICE_FEATURE_KEY = 'miscellaneous';

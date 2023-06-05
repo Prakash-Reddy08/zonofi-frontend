@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
 
-import DrawerHeader from './drawer-header';
+import CartSummary from './cart-summary';
 
-describe('DrawerHeader', () => {
+describe('CartSummary', () => {
   it('should render successfully', () => {
-    const { baseElement } = render(<DrawerHeader />);
+    const { baseElement } = render(<CartSummary />);
     expect(baseElement).toBeTruthy();
   });
 });

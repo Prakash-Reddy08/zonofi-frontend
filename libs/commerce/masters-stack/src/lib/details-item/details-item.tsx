@@ -1,17 +1,24 @@
 import { View, Text, StyleSheet } from 'react-native';
 import React, { useContext } from 'react';
-import { ThemeContext } from '@zonofi/shared';
+import { Font, ThemeContext } from '@zonofi/shared';
+
 /* eslint-disable-next-line */
-export interface ProductDetailsItemProps {
+export interface DetailsItemProps {
   heading: string;
   value?: string;
   list?: JSX.Element;
+  font?: Font;
+  textColor?: string;
+  fontSize?: number;
 }
 
-export const ProductDetailsItem: React.FC<ProductDetailsItemProps> = ({
+export const DetailsItem: React.FC<DetailsItemProps> = ({
   heading,
   value,
   list,
+  font,
+  textColor,
+  fontSize,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -22,8 +29,8 @@ export const ProductDetailsItem: React.FC<ProductDetailsItemProps> = ({
           styles.heading,
           {
             fontFamily: theme.fontConfig.bold.fontFamily,
-            // color: theme.text.primary,
-            color: '#1D1D2266',
+            color: theme.text.primary,
+            opacity: 0.4,
           },
         ]}
       >
@@ -32,10 +39,10 @@ export const ProductDetailsItem: React.FC<ProductDetailsItemProps> = ({
       {value && (
         <Text
           style={[
-            styles.value,
+            font ?? theme.fontConfig.regular,
             {
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              color: theme.text.primary,
+              color: textColor ?? theme.text.primary,
+              fontSize: fontSize ?? 16,
             },
           ]}
         >
@@ -57,8 +64,5 @@ const styles = StyleSheet.create({
     fontSize: 12,
     paddingBottom: 6,
   },
-  value: {
-    fontSize: 16,
-  },
 });
-export default ProductDetailsItem;
+export default DetailsItem;

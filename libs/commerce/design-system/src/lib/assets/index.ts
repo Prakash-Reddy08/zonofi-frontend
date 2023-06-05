@@ -68,6 +68,8 @@ import Ascending from './svgs/Assending.svg';
 import Descending from './svgs/Decending.svg';
 import Search from './svgs/search.svg';
 import NoSearchResults from './svgs/NoSearchResults.svg';
+import DownArrow from './svgs/downArrow.svg';
+import ThreeDotsHorizontal from './svgs/three-dot-horizontal.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -137,6 +139,8 @@ export const SVGS = {
   Descending: Descending,
   Search: Search,
   NoSearchResults: NoSearchResults,
+  DownArrow: DownArrow,
+  ThreeDotsHorizontal: ThreeDotsHorizontal,
 };
 
 export const PNGS = {
