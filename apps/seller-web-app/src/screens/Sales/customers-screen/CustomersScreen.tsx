@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { EmptyCustomerView, SVGS } from '@zonofi/seller-components';
+import { EmptyCustomerView, SVGS, EmptyView } from '@zonofi/seller-components';
 import {
   CustomerSearchCard,
   CustomersData,
@@ -24,7 +24,7 @@ import {
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
 
-import { ThemeContext, LinearGradientCard, EmptyView } from '@zonofi/shared';
+import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
 
 interface CustomersScreenProps { }
 
