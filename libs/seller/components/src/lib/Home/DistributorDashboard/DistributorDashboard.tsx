@@ -15,12 +15,22 @@ import { useNavigation } from '@react-navigation/native';
 import StepIndicatorComponent from '../OrderStatusSteps/StepIndicatorComponent';
 import { Divider } from 'react-native-paper';
 
-const DistributorDashboard = ({ }) => {
+const DistributorDashboard = ({}) => {
   const currentTheme = useContext(ThemeContext);
 
   const { theme } = currentTheme;
   const navigation = useNavigation();
   const data = [
+    {
+      imageName: SVGS.Directory,
+      imageTag: 'Ledger',
+      navigation: 'ledger',
+    },
+    {
+      imageName: SVGS.InventoryIcon,
+      imageTag: 'Products',
+      navigation: 'products',
+    },
     {
       imageName: SVGS.SaleIcon,
       imageTag: 'Schemes',
@@ -32,24 +42,14 @@ const DistributorDashboard = ({ }) => {
       navigation: 'checkBook',
     },
     {
-      imageName: SVGS.CheckList,
-      imageTag: 'Claims',
-      navigation: 'claims',
-    },
-    {
-      imageName: SVGS.InventoryIcon,
-      imageTag: 'Products',
-      navigation: 'products',
-    },
-    {
-      imageName: SVGS.Directory,
-      imageTag: 'Ledger',
-      navigation: 'ledger',
-    },
-    {
       imageName: SVGS.BillIcon,
       imageTag: 'Orders',
       navigation: 'orders',
+    },
+    {
+      imageName: SVGS.CheckList,
+      imageTag: 'Claims',
+      navigation: 'claims',
     },
   ];
   const onPress = (item) =>
@@ -196,10 +196,10 @@ const styles = StyleSheet.create({
       window.innerHeight <= 700
         ? '96.5%'
         : window.innerHeight <= 900
-          ? '98%'
-          : '99.5%',
+        ? '98%'
+        : '99.5%',
     paddingTop: 5,
-    marginTop: '45px'
+    marginTop: '45px',
   },
   header: {
     display: 'flex',
