@@ -199,7 +199,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   }, []);
 
   const onSubmit = () => {
-    isMobile
+    isMobile === true
       ? verifyUser({
           authChannel: 'mobile',
           mobile: `091${value}`,
