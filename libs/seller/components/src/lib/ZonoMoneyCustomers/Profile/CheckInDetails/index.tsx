@@ -62,7 +62,17 @@ const CheckInDetails = () => {
     <View style={styles.companyDetails}>
       <View style={{ width: '62%' }}>
         <View style={styles.cardTitle}>
-          <Text style={[styles.title, {color: theme.text.primary}]}>Check-In Details</Text>
+          <Text
+            style={[
+              styles.title,
+              {
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              },
+            ]}
+          >
+            Check-In Details
+          </Text>
           <View style={styles.highLight} />
         </View>
 

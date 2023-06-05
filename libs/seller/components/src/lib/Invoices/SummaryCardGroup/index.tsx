@@ -77,8 +77,6 @@ const SummaryCardGroup: React.FC<SummaryCardGroupProps> = ({
         flexDirection: 'row',
         borderRadius: 10,
         // marginTop: 20,
-        marginTop: '2px',
-        marginHorizontal: 10,
       }}
     >
       {getSummaryCards(SummaryCards, LoadingStatus)}

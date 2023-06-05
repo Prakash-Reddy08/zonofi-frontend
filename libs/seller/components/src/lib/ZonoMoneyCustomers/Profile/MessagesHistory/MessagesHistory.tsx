@@ -44,7 +44,17 @@ const MessagesHistory = () => {
   return (
     <View style={styles.companyDetails}>
       <View style={styles.cardTitle}>
-        <Text style={[styles.title, {color: theme.text.primary}]}>Messages History</Text>
+        <Text
+          style={[
+            styles.title,
+            {
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+          ]}
+        >
+          Messages History
+        </Text>
         <View style={styles.highLight} />
       </View>
       {!data ? (

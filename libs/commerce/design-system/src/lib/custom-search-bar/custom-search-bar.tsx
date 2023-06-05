@@ -170,7 +170,9 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         <View
           style={{
             position: 'absolute',
-            backgroundColor: 'white',
+            backgroundColor: theme.enableEdit
+              ? theme.table.card
+              : colors.white.color,
             marginTop: 50,
             borderRadius: 6,
             shadowColor: '#000000',
@@ -200,7 +202,9 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         <View
           style={{
             position: 'absolute',
-            backgroundColor: 'white',
+            backgroundColor: theme.enableEdit
+              ? theme.table.card
+              : colors.white.color,
             marginTop: 50,
             borderRadius: 6,
             width: wp(90),
@@ -213,6 +217,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             shadowOpacity: 0.29,
             shadowRadius: 10,
             elevation: 3,
+            zIndex: 42000,
           }}
         >
           <EmptyView

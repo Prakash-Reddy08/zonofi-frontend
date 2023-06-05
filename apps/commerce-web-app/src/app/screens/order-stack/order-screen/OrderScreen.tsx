@@ -116,7 +116,7 @@ export const OrderScreen: React.FC = () => {
       <LinearGradientCard
         cardStyle={{
           flex: 1,
-          marginTop: checkSales ? 20 : 10,
+          marginTop: checkSales ? 25 : 13,
           borderRadius: 10,
           marginHorizontal: 10,
         }}

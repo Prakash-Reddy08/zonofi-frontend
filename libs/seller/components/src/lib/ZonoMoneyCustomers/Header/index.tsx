@@ -2,7 +2,6 @@ import React, { useContext, useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Colors } from '../colors';
-import { useTheme } from 'react-native-paper';
 import { SVGS } from '../../Assets';
 import { ArrowBack, FilterIcon } from '../../Icons';
 import { useNavigation } from '@react-navigation/native';
@@ -37,18 +36,15 @@ const Header = (props) => {
   );
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const theme1 = useTheme() as any;
-  const { fontSize } = theme1;
-
   const customerNavigation = () => {
     // dispatch(updateInviteId(null));
-    navigation.goBack();
-    // navigation.reset({
-    //   //@ts-ignore
-    //   routes: [{ name: 'customers' }],
-    // });
-    // //@ts-ignore
-    // navigation.navigate('list');
+    // navigation.goBack();
+    navigation.reset({
+      //@ts-ignore
+      routes: [{ name: 'customers' }],
+    });
+    //@ts-ignore
+    navigation.navigate('list');
   };
 
   const updateSelectedListTab = (value) => {
@@ -136,9 +132,9 @@ const Header = (props) => {
                 padding: 10,
               }}
             >
-              {!isAllCustomersTab ? (
+              {!isAllCustomersTab && (
                 <View style={{ flexDirection: 'row' }}>
-                  <SmartFilter
+                  {/* <SmartFilter
                     listInputItemOptions={[
                       ListInputItemOptions.customers,
                       ListInputItemOptions.routes,
@@ -151,7 +147,7 @@ const Header = (props) => {
                       ArithmeticOperatorInputOptions.outstandingPayment,
                     ]}
                     icon={<FilterIcon />}
-                  />
+                  /> */}
                   <TouchableOpacity
                     style={[
                       styles.setReminderStyle,
@@ -182,8 +178,8 @@ const Header = (props) => {
                     </TouchableOpacity>
                   </LinearGradient>
                 </View>
-              ) : (
-                <SmartFilter
+              )}
+                {/* <SmartFilter
                   listInputItemOptions={[
                     ListInputItemOptions.customers,
                     ListInputItemOptions.routes,
@@ -193,8 +189,7 @@ const Header = (props) => {
                     StringInputItemOptions.mobileNumber,
                   ]}
                   icon={<FilterIcon />}
-                />
-              )}
+                /> */} 
             </View>
           </>
         ) : (

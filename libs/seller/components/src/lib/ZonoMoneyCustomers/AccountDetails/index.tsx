@@ -8,7 +8,7 @@ import Details from '../CustomerDetails/Details';
 import CustomersListView from '../CustomerDetails/CustomersListView';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../../Assets';
-import { 
+import {
   useAppSelector,
   getInviteId,
   getCustomerState,
@@ -32,13 +32,13 @@ const AccountDetails = () => {
   const [fetchAccountDetails] = useGetAccountDetailsMutation()
   useEffect(() => {
     if (inviteId) {
-      fetchAccountDetails({inviteId});
+      fetchAccountDetails({ inviteId });
     }
   }, [inviteId]);
 
   return (
     <View style={styles.accountContainer}>
-      <View style={styles.header}>
+      <View style={[styles.header, { borderRadius: 8, margin: 10 }]}>
         <Header screenName={'account'} />
       </View>
       <View style={styles.customerDetails}>
@@ -57,7 +57,7 @@ const AccountDetails = () => {
             <View style={styles.header}>
               <CustomerTabs />
             </View>
-            <View style={styles.horizontalLine} />
+            <View style={[styles.horizontalLine, { backgroundColor: theme.input.border }]} />
             {accountDetails ? (
               <View
                 style={[
@@ -80,7 +80,7 @@ const AccountDetails = () => {
                       },
                     ]}
                   >
-                    <Text style={[styles.HeadingStyle , {color: theme.text.primary }]}>
+                    <Text style={[styles.HeadingStyle, { color: theme.text.primary }]}>
                       {`${accountDetails?.virtualVpaId ?? ''}  `}
                     </Text>
                     {accountDetails?.virtualVpaId && (
@@ -99,7 +99,7 @@ const AccountDetails = () => {
                 <View style={styles.verticleLine} />
                 <View>
                   <View>
-                    <Text style={[[styles.underlinecolorStyle, fonts.medium], {color: theme.text.primary}]}>
+                    <Text style={[[styles.underlinecolorStyle, fonts.medium], { color: theme.text.primary }]}>
                       Bank Details
                     </Text>
                     <View style={styles.highLight} />
@@ -115,7 +115,7 @@ const AccountDetails = () => {
                         >
                           Account Name
                         </Text>
-                        <Text style={[styles.subcolorStyle, {color: theme.text.primary }]}>
+                        <Text style={[styles.subcolorStyle, { color: theme.text.primary }]}>
                           {accountDetails?.virtualVpaId ?? ''}
                         </Text>
                       </View>
@@ -146,7 +146,7 @@ const AccountDetails = () => {
                     <View style={styles.elementContainer}>
                       <View>
                         <Text style={styles.subColorStyle}>Bank Name</Text>
-                        <Text style={[styles.subcolorStyle, {color: theme.text.primary}]}>
+                        <Text style={[styles.subcolorStyle, { color: theme.text.primary }]}>
                           State Bank of India
                         </Text>
                       </View>
@@ -197,26 +197,28 @@ const styles = EStyleSheet.create({
   },
   customerDetails: {
     width: '100%',
-    height: '91%',
+    height: '90%',
     display: 'flex',
     flexDirection: 'row',
   },
   customerListStyle: {
     width: '22%',
-    height: '100%',
+    height: '98%',
     display: 'flex',
-    padding: 20,
-    paddingRight: 0,
+    paddingLeft: 10,
+    marginTop: 3,
   },
   detailsStyle: {
     width: '78%',
     height: '100%',
-    padding: 20,
+    paddingTop: 3,
+    paddingLeft: 20,
+    paddingRight: 10,
     display: 'flex',
     flexDirection: 'column',
   },
   horizontalLine: {
-    height: 2,
+    height: 1,
     backgroundColor: '#292933',
     marginBottom: 20,
   },
@@ -228,7 +230,7 @@ const styles = EStyleSheet.create({
     marginRight: '3%',
   },
   header: {
-    height: '8.75%',
+    height: '7.75%',
     flexDirection: 'row',
     zIndex: 9999,
   },

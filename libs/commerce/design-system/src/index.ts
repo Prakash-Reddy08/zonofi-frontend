@@ -21,3 +21,4 @@ export * from './lib/select-drop-down/select-drop-down';
 export * from './lib/drawer-header/drawer-header';
 export * from './lib/date-flters';
 export * from './lib/types';
+export * from './lib/date-range-calendar/date-range-calendar';

@@ -112,7 +112,7 @@ const Header = (props) => {
         <StatusBar backgroundColor={theme.header.primary} />
       <Appbar.Header
         statusBarHeight={0}
-        style={{ backgroundColor: '#21222b', height: 70 }}
+        style={{ backgroundColor: '#21222b', height: 45 }}
       >
         <Pressable onPress={goBack}>
           <IonIcon

@@ -16,7 +16,7 @@ export interface DateRangeCalenderProps {
   closeDialog?: () => void;
 }
 
-const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
+export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
   startDate,
   endDate,
   setDateSelectionRange,

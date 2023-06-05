@@ -3,9 +3,16 @@ import { Colors } from '../colors';
 import CustomAvatar from '../../CustomAvatar';
 import Popup from 'reactjs-popup';
 import { SVGS } from '../../Assets';
+import Icon from 'react-native-easy-icon';
 
-import ReactTable from '../../ReactTable';
-import { ThemeContext } from '@zonofi/shared';
+import {
+  ThemeContext,
+  ReactTable,
+  colors,
+  titleTruncate,
+  Avatar,
+} from '@zonofi/shared';
+
 
 const AllCustomersList = (props: any) => {
   const {
@@ -33,6 +40,40 @@ const AllCustomersList = (props: any) => {
         return '';
     }
   };
+
+  const renderContext = (color: string, status: string, icon: any[]) => (
+    <div style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <span
+        style={{
+          fontSize: 12,
+          fontFamily: theme.fontConfig.regular.fontFamily,
+          color: color,
+          marginRight: 5,
+        }}
+      >
+        {status}
+      </span>
+      {icon?.length > 0 && (
+        <Icon type={icon[0]} name={icon[1]} size={10} color={color} />
+      )}
+    </div>
+  );
+  
+  const renderStatus = (value: string) => {
+    const status = getStatus(value);
+    switch (value) {
+      case 'P':
+        return renderContext('#F39C26', status, ['entypo', 'back-in-time']);
+      case 'N':
+        return renderContext(theme.text.primary, status, []);
+      case 'A':
+        return renderContext('#4F9E52', status, ['antdesign', 'checkcircle']);
+      default:
+        return '';
+    }
+  };
+
+
   const columns = [
     {
       id: 'companyName',
@@ -40,10 +81,10 @@ const AllCustomersList = (props: any) => {
         return (
           <div
             style={{
-              height: 30,
+              height: 45,
               borderBottomWidth: 2,
               borderBottomColor: '#292933',
-              width: '20rem',
+              width: '16rem',
               display: 'flex',
               justifyContent: 'flex-start',
               alignItems: 'center',
@@ -51,10 +92,10 @@ const AllCustomersList = (props: any) => {
           >
             <span
               style={{
-                fontFamily: 'Fira Sans',
                 fontWeight: 500,
-                fontSize: 12,
-                color: '#9295a5',
+                fontSize: 14,
+                color: colors.manatee.color,
+                fontFamily: theme.fontConfig.bold.fontFamily,
                 textAlign: 'left',
                 paddingLeft: '25px',
               }}
@@ -74,33 +115,24 @@ const AllCustomersList = (props: any) => {
       }) => {
         const profilePic = data.profilePic ?? '';
         const companyName = data.companyName ?? 'Unknown';
-        const status = getStatus(data.status);
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
-              width: '20rem',
+              width: '16rem',
               alignItems: 'center',
               paddingBottom: 5,
               paddingTop: 5,
-              marginLeft: 17,
+              marginLeft: 20,
             }}
           >
-            <span style={{ textDecoration: 'none' }}>
-              <CustomAvatar
-                style={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: 24,
-                  marginLeft: 10,
-                  marginRight: 15,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-                userName={companyName}
-                source={profilePic}
-                title={imageChar(companyName)}
+            <span style={{ textDecoration: 'none',marginRight: 12 }}>
+              <Avatar
+                title={companyName}
+                cfa={true}
+                profileUrl={profilePic}
+                size={32}
               />
             </span>
             <div
@@ -114,18 +146,18 @@ const AllCustomersList = (props: any) => {
               <span
                 style={{
                   textDecoration: 'none',
-                  fontFamily: 'Fira Sans',
                   fontWeight: 600,
                   fontSize: 16,
                   color: theme.text.primary,
-                  width: '15rem',
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  width: '12rem',
                   maxWidth: '85%',
                   overflow: 'hidden',
                   whiteSpace: 'nowrap',
                   textOverflow: 'ellipsis',
                 }}
               >
-                {companyName}
+                {titleTruncate(companyName ?? '-', 18)}
               </span>
               {['P', 'N'].includes(data?.status) && (
                 <div
@@ -136,20 +168,7 @@ const AllCustomersList = (props: any) => {
                     marginTop: 4,
                   }}
                 >
-                  <img
-                    src={theme.enableEdit ? SVGS.UserAddIcon : SVGS.UserAdd}
-                    alt=""
-                  />
-                  <span
-                    style={{
-                      fontSize: 12,
-                      fontFamily: 'Fira Sans',
-                      color: '#aaa',
-                      marginLeft: 5,
-                    }}
-                  >
-                    {status}
-                  </span>
+                 {renderStatus(data.status)}
                 </div>
               )}
             </div>
@@ -163,19 +182,22 @@ const AllCustomersList = (props: any) => {
         return (
           <div
             style={{
-              height: 30,
+              height: 45,
               borderBottomWidth: 2,
               borderBottomColor: '#292933',
               width: '10rem',
+              display: 'flex',
+              flexDirection: 'row',
               justifyContent: 'center',
+              alignItems: 'center',
             }}
           >
             <span
               style={{
-                fontFamily: 'Fira Sans',
                 fontWeight: 500,
-                fontSize: 12,
-                color: '#9295a5',
+                fontSize: 14,
+                color: colors.manatee.color,
+                fontFamily: theme.fontConfig.bold.fontFamily,
               }}
             >
               Customer Code
@@ -192,6 +214,7 @@ const AllCustomersList = (props: any) => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              marginLeft: -20,
             }}
           >
             {customerCode.length < 13 ? (
@@ -262,19 +285,23 @@ const AllCustomersList = (props: any) => {
         return (
           <div
             style={{
-              height: 30,
+              height: 45,
               borderBottomWidth: 2,
               borderBottomColor: '#292933',
               width: '6rem',
-              justifyContent: 'center',
+              minWidth: 109,
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'flex-start',
             }}
           >
             <span
               style={{
-                fontFamily: 'Fira Sans',
                 fontWeight: 500,
-                fontSize: 12,
-                color: '#9295a5',
+                fontSize: 14,
+                color: colors.manatee.color,
+                fontFamily: theme.fontConfig.bold.fontFamily,
               }}
             >
               Mobile Number
@@ -289,9 +316,10 @@ const AllCustomersList = (props: any) => {
             style={{
               width: '6rem',
               display: 'flex',
+              flexDirection: 'row',
               alignItems: 'center',
-              justifyContent: 'center',
-              marginLeft: 20,
+              marginLeft: 3,
+              justifyContent: 'flex-start',
             }}
           >
             <span
@@ -315,19 +343,21 @@ const AllCustomersList = (props: any) => {
         return (
           <div
             style={{
-              height: 30,
+              height: 45,
               borderBottomWidth: 0.1,
               borderBottomColor: '#292933',
               display: 'flex',
               width: '13rem',
+              flexDirection: 'row',
+              alignItems: 'center',
             }}
           >
             <span
               style={{
-                fontFamily: 'Fira Sans',
-                fontSize: 12,
                 fontWeight: 500,
-                color: '#9295a5',
+                fontSize: 14,
+                color: colors.manatee.color,
+                fontFamily: theme.fontConfig.bold.fontFamily,
                 paddingLeft: '10px',
               }}
             >
@@ -339,7 +369,7 @@ const AllCustomersList = (props: any) => {
       accessor: (data: { customerGroups: any }) => {
         const routeGroups = data?.customerGroups ?? [];
         return (
-          <div style={{ width: '13rem', marginLeft: 25 }}>
+          <div style={{ width: '13rem', marginLeft: 5 }}>
             {renderGroups(routeGroups)}
           </div>
         );
@@ -351,11 +381,12 @@ const AllCustomersList = (props: any) => {
         return (
           <div
             style={{
-              height: 30,
+              height: 45,
               borderBottomWidth: 0.1,
               borderBottomColor: '#292933',
               justifyContent: 'center',
               width: '5rem',
+              alignItems: 'center',
             }}
           ></div>
         );
@@ -396,8 +427,9 @@ const AllCustomersList = (props: any) => {
     <>
       <ReactTable
         columns={columns}
-        data={customersList}
+        data={customersList ?? []}
         navigation={() => {}}
+        padding={6}
       />
       {inviteSuccessModal && renderModal()}
       {renderAddTeamModal()}

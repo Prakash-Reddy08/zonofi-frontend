@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import CustomerTabs from '../CustomerTabs';
@@ -19,6 +19,7 @@ import {
 import moment from 'moment-timezone';
 import _ from 'lodash';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
+import { ThemeContext } from '@zonofi/shared';
 
 const Ledger = () => {
   const customerState = useAppSelector(getCustomerState);
@@ -39,6 +40,8 @@ const Ledger = () => {
     endRecord: 0,
     totalCount: 0,
   });
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   const lastPage = Math.ceil(pagination.totalCount / 10);
   const filterKey =
@@ -183,7 +186,7 @@ const Ledger = () => {
 
   return (
     <View style={styles.ledgerContainer}>
-      <View style={styles.header}>
+      <View style={[styles.header, { borderRadius: 8, margin: 10 }]}>
         <Header screenName={'ledger'} />
       </View>
       <View style={styles.customerDetails}>
@@ -211,7 +214,12 @@ const Ledger = () => {
                 setPagination={setPagination}
               />
             </View>
-            <View style={styles.horizontalLine} />
+            <View
+              style={[
+                styles.horizontalLine,
+                { backgroundColor: theme.input.border },
+              ]}
+            />
             {!summaryLoader ? (
               <LedgerDetails
                 selectedFilter={selectedFilter}
@@ -239,31 +247,33 @@ const styles = EStyleSheet.create({
   },
   customerDetails: {
     width: '100%',
-    height: '91%',
+    height: '90%',
     display: 'flex',
     flexDirection: 'row',
   },
   customerListStyle: {
     width: '22%',
-    height: '100%',
+    height: '98%',
     display: 'flex',
-    padding: 20,
-    paddingRight: 0,
+    paddingLeft: 10,
+    marginTop: 3,
   },
   detailsStyle: {
     width: '78%',
     height: '100%',
-    padding: 20,
+    paddingTop: 3,
+    paddingLeft: 20,
+    paddingRight: 10,
     display: 'flex',
     flexDirection: 'column',
   },
   horizontalLine: {
-    height: 2,
+    height: 1,
     backgroundColor: '#292933',
     marginBottom: 20,
   },
   header: {
-    height: '8.75%',
+    height: '7.75%',
     flexDirection: 'row',
     zIndex: 9999,
   },

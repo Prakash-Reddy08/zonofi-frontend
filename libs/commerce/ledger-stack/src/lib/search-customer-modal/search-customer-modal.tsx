@@ -227,6 +227,7 @@ const styles = StyleSheet.create({
   container: {
     width: '40%',
     minWidth: 380,
+    maxWidth: 550,
     height: 560,
     borderRadius: 22,
     paddingVertical: 30,

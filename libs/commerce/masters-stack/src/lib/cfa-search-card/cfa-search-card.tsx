@@ -1,7 +1,7 @@
 /* eslint-disable-next-line */
 import React from 'react';
 import { SearchCard } from '@zonofi/commerce-design-system';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -37,14 +37,12 @@ export const CfaSearchCard: React.FC<CfaSearchCardProps> = ({
     return (
       <View
         style={{
-          borderColor: type ? 'transparent' : '#DFE0E0',
-          borderWidth: 1,
           padding: 4,
           alignItems: 'center',
           justifyContent: 'center',
           borderRadius: 4,
           width: 80,
-          backgroundColor: type ? '#EFFBDA' : '#C935321A',
+          backgroundColor: type ? 'rgba(100, 230, 186, 0.1)' : 'rgba(232, 91, 73, 0.1)',
           flexDirection: 'row',
         }}
       >
@@ -52,7 +50,7 @@ export const CfaSearchCard: React.FC<CfaSearchCardProps> = ({
         <Text
           style={{
             fontSize: 10,
-            color: type ? '#7AA049' : '#C93532',
+            color: type ? '#00C17F' : '#C93532',
           }}
           numberOfLines={2}
           ellipsizeMode="tail"
@@ -66,7 +64,7 @@ export const CfaSearchCard: React.FC<CfaSearchCardProps> = ({
     <SearchCard
       left={
         <View>
-          <Text style={{ fontSize: 16, paddingBottom: 8 }}>
+          <Text style={{ fontSize: 16, paddingBottom: 8, color: theme.text.primary }}>
             {Parser(`${code ?? ''}-${name ?? ''}`)}
           </Text>
           <View style={{ marginVertical: 5 }}>
@@ -96,13 +94,14 @@ export const CfaSearchCard: React.FC<CfaSearchCardProps> = ({
             style={{
               fontSize: 12,
               fontFamily: theme.fontConfig.regular.fontFamily,
+              color: theme.text.primary,
             }}
           >{`Mobile Number: ${mobile} | City: ${city} | State: ${state}`}</Text>
         </View>
       }
       right={
         <TouchableOpacity
-          style={{ flexDirection: 'row' }}
+          style={{ flexDirection: 'row',  height: 20, alignItems: 'center' }}
           onPress={() => {
             //@ts-ignore
             onOpenDrawer({
@@ -113,7 +112,7 @@ export const CfaSearchCard: React.FC<CfaSearchCardProps> = ({
         >
           <Text
             style={{
-              color: theme.secondary,
+              color: colors.steelBlue.color,
               fontFamily: theme.fontConfig.semiBold.fontFamily,
               fontSize: 12,
             }}
@@ -123,7 +122,7 @@ export const CfaSearchCard: React.FC<CfaSearchCardProps> = ({
           <Icon
             type={'font-awesome'}
             name={'arrow-circle-right'}
-            color={theme.secondary}
+            color={colors.steelBlue.color}
             size={12}
             style={{ marginLeft: 8, marginTop: 3 }}
           />

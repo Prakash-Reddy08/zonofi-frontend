@@ -242,6 +242,7 @@ const styles = StyleSheet.create({
   mainView: {
     flexDirection: 'row',
     height: '100%',
+    marginTop: '5px'
   },
   loader: {
     width: 50,

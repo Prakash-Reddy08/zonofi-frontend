@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { Text, View, ScrollView, ActivityIndicator } from 'react-native';
 import { Snackbar, Button, useTheme } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
@@ -27,14 +27,16 @@ import {
   useUpdateMobileNumberMutation,
 } from '@zonofi/seller-rtk-store';
 import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
-
+import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
 const Container = (props) => {
   const totalSteps = 3;
   const navigation = useNavigation();
   const linkTo = useLinkTo();
   const route = useRoute() as any;
-  const theme = useTheme() as any;
-  const { colors, fonts, fontSize } = theme;
+  const theme2 = useTheme() as any;
+  const { colors, fonts, fontSize } = theme2;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const inviteId = route?.params?.id ?? '';
   const customerData = useAppSelector(getCustomerList);
   const inviteList = useAppSelector(getSentPrincipalInvites) ?? [];
@@ -61,7 +63,7 @@ const Container = (props) => {
   // Step 2
   const [customerName, setCustomerName] = useState(customerDetails?.name ?? '');
   const [customerMobile, setCustomerMobile] = useState(
-    customerDetails?.phone?.slice(3) ?? ''
+    customerDetails?.phone ?? ''
   );
   const [customerEmail, setCustomerEmail] = useState(
     customerDetails?.email ?? ''
@@ -333,79 +335,83 @@ const Container = (props) => {
       }}
     >
       <Header goBack={goBack} />
-      <ScrollView
-        showsHorizontalScrollIndicator={false}
-        keyboardShouldPersistTaps="always"
-        contentContainerStyle={[styles.container, props.containerStyle]}
-      >
-        <AddCustomer {...addCustomersProps} />
-        <ContactPerson {...contactPersonProps} isEditable={!inviteId} />
-        <FirmDetails {...firmDetailsProps} onSelectCluster={onSelectCluster} />
-        <AddressDetails {...addressDetailsProps} />
-        {true ? (
-          <LinearGradient
-            colors={['#50c9ff', '#007ab2']}
-            start={{ y: 0.0, x: 0.0 }}
-            end={{ y: 0.0, x: 1.0 }}
-            style={styles.linearGradient}
-          >
-            <Button
-              uppercase={false}
-              style={[styles.loginButton]}
-              // disabled={isButtonEnable}
-              onPress={() => {
-                if (inviteId) {
-                  editCustomer();
-                } else {
-                  onAddCustomer();
-                }
-                AnalyticsService.logEvent({
-                  category: 'Principal Invite',
-                  action: 'create_firm_submitted',
-                });
-              }}
+      <LinearGradientCard cardStyle={styles.modalContent}>
+        <ScrollView
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="always"
+          contentContainerStyle={[styles.container, props.containerStyle]}
+        >
+          <AddCustomer {...addCustomersProps} />
+          <ContactPerson {...contactPersonProps} isEditable={!inviteId} />
+          <FirmDetails
+            {...firmDetailsProps}
+            onSelectCluster={onSelectCluster}
+          />
+          <AddressDetails {...addressDetailsProps} />
+          {true ? (
+            <LinearGradient
+              colors={['#4481B4', '#22415A']}
+              start={{ y: 0.0, x: 0.0 }}
+              end={{ y: 0.0, x: 1.0 }}
+              style={styles.linearGradient}
             >
-              <Text
-                style={[
-                  fonts.semiBold,
-                  fontSize.p2,
-                  { color: colors.white, letterSpacing: 0 },
-                ]}
+              <Button
+                uppercase={false}
+                style={[styles.loginButton]}
+                // disabled={isButtonEnable}
+                onPress={() => {
+                  if (inviteId) {
+                    editCustomer();
+                  } else {
+                    onAddCustomer();
+                  }
+                  AnalyticsService.logEvent({
+                    category: 'Principal Invite',
+                    action: 'create_firm_submitted',
+                  });
+                }}
               >
-                {inviteId ? 'Save Customer' : 'Add Customer'}
-              </Text>
-            </Button>
-            <View style={{ position: 'absolute', right: 60, top: 5 }}>
-              {(addCustomerResponse?.isLoading ||
-                editCustomerResponse?.isLoading) && (
-                <ActivityIndicator size="large" color="#fff" />
-              )}
+                <Text
+                  style={[
+                    fonts.semiBold,
+                    fontSize.p2,
+                    { color: colors.white, letterSpacing: 0 },
+                  ]}
+                >
+                  {inviteId ? 'Save Customer' : 'Add Customer'}
+                </Text>
+              </Button>
+              <View style={{ position: 'absolute', right: 60, top: 5 }}>
+                {(addCustomerResponse?.isLoading ||
+                  editCustomerResponse?.isLoading) && (
+                  <ActivityIndicator size="large" color="#fff" />
+                )}
+              </View>
+            </LinearGradient>
+          ) : (
+            <View style={styles.linearGradient}>
+              <Button
+                uppercase={false}
+                disabled
+                style={[styles.loginButton, { backgroundColor: 'grey' }]}
+              >
+                <Text
+                  style={[
+                    fonts.semiBold,
+                    fontSize.p2,
+                    { color: colors.white, letterSpacing: 0 },
+                  ]}
+                >
+                  Add Customer
+                </Text>
+              </Button>
             </View>
-          </LinearGradient>
-        ) : (
-          <View style={styles.linearGradient}>
-            <Button
-              uppercase={false}
-              disabled
-              style={[styles.loginButton, { backgroundColor: 'grey' }]}
-            >
-              <Text
-                style={[
-                  fonts.semiBold,
-                  fontSize.p2,
-                  { color: colors.white, letterSpacing: 0 },
-                ]}
-              >
-                Add Customer
-              </Text>
-            </Button>
-          </View>
-        )}
-      </ScrollView>
-      {error && renderError()}
-      {(addCustomerResponse?.isLoading || editCustomerResponse?.isLoading) && (
-        <LoadingOverlay />
-      )}
+          )}
+        </ScrollView>
+        {error && renderError()}
+        {(addCustomerResponse?.isLoading ||
+          editCustomerResponse?.isLoading) && <LoadingOverlay />}
+      </LinearGradientCard>
     </View>
   );
 };
@@ -427,6 +433,15 @@ const styles = EStyleSheet.create({
     marginVertical: '30rem',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  modalContent: {
+    width: '99%',
+    height: '89%',
+    borderRadius: 4,
+    marginHorizontal: 10,
+    position: 'relative',
+    zIndex: 0,
+    marginTop: 25,
   },
 });
 

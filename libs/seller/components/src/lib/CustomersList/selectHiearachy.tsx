@@ -279,7 +279,7 @@ const SelectHiearachy = () => {
           marginHorizontal: 10,
           position: 'relative',
           zIndex: 0,
-          marginTop: 20,
+          marginTop: 25,
         }}
       >
         {renderHiearachyGroupSelect(hierarchyList)}

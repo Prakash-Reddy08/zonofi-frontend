@@ -1,6 +1,6 @@
 /* eslint-disable-next-line */
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { Cfa, CustomerData } from '@zonofi/seller-rtk-store';
+import { Cfa, CustomerData, SchemeCfa } from '@zonofi/seller-rtk-store';
 import {
   colors,
   fontConfig,
@@ -19,7 +19,7 @@ import {
 } from 'react-native-responsive-screen';
 
 export interface SchemeCfaListProps {
-  data: Cfa[];
+  data: SchemeCfa[];
   isLoading: boolean;
 }
 
@@ -160,56 +160,56 @@ export const SchemeCfaList: React.FC<SchemeCfaListProps> = ({
         <>
           {/* {!_.isEmpty(cfaDetails) ? (
             <> */}
-              <View
-                style={{
-                  width: wp(33),
-                  borderWidth: 1,
-                  height: 35,
-                  borderColor: '#5281B080',
-                  flexDirection: 'row',
-                  borderRadius: 6,
-                  paddingHorizontal: 10,
-                  marginTop: 20,
-                  alignItems: 'center',
-                }}
-              >
-                <Icon
-                  type={'feather'}
-                  name={'search'}
-                  size={20}
-                  style={{ marginRight: 10 }}
-                  color={colors.gray.primary}
-                />
-                <TextInput
-                  style={{ width: '100%' }}
-                  theme={{
-                    colors: {
-                      primary: colors.transparent.color,
-                      text: theme.text.primary,
-                      accent: colors.transparent.color,
-                      background: colors.transparent.color,
-                    },
-                    fonts: {
-                      regular: { fontFamily: theme.fontConfig.semiBold.fontFamily },
-                    },
-                  }}
-                  underlineColor={colors.transparent.color}
-                  value={value}
-                  onChangeText={(txt) => {
-                    setValue(txt);
-                  }}
-                />
-              </View>
+          <View
+            style={{
+              width: wp(33),
+              borderWidth: 1,
+              height: 35,
+              borderColor: '#5281B080',
+              flexDirection: 'row',
+              borderRadius: 6,
+              paddingHorizontal: 10,
+              marginTop: 20,
+              alignItems: 'center',
+            }}
+          >
+            <Icon
+              type={'feather'}
+              name={'search'}
+              size={20}
+              style={{ marginRight: 10 }}
+              color={colors.gray.primary}
+            />
+            <TextInput
+              style={{ width: '100%' }}
+              theme={{
+                colors: {
+                  primary: colors.transparent.color,
+                  text: theme.text.primary,
+                  accent: colors.transparent.color,
+                  background: colors.transparent.color,
+                },
+                fonts: {
+                  regular: { fontFamily: theme.fontConfig.semiBold.fontFamily },
+                },
+              }}
+              underlineColor={colors.transparent.color}
+              value={value}
+              onChangeText={(txt) => {
+                setValue(txt);
+              }}
+            />
+          </View>
 
-              <ReactTable
-                columns={columns}
-                data={cfaDetails ?? []}
-                isCustomer={false}
-                // rowBorder={false}
-                navigation={() => { }}
-                padding={5}
-              />
-            </>
+          <ReactTable
+            columns={columns}
+            data={cfaDetails ?? []}
+            isCustomer={false}
+            // rowBorder={false}
+            navigation={() => { }}
+            padding={5}
+          />
+        </>
         //   ) : (
         //     <View
         //       style={{

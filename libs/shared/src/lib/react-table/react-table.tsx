@@ -23,6 +23,7 @@ export const ReactTable = (props: any) => {
         // marginTop: props.margin ? 20 : 0,
         marginLeft: '0%',
         marginRight: '0%',
+        zIndex: -1,
       }}
       borderless
       {...getTableProps()}

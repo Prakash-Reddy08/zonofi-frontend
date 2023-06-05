@@ -31,7 +31,7 @@ export const CustomersListHeaderWeb = (props) => {
         <View
           style={{
             backgroundColor: isWeb() ? theme.header.primary : '#020203',
-            height: 60,
+            height: 42,
             flexDirection: 'row',
             width: '100%',
             alignItems: 'center',

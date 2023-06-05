@@ -56,6 +56,8 @@ export const PrincipalCard = (props: principalCardProps) => {
           style={[
             {
               color: theme.text.primary,
+              fontWeight: '600',
+              fontSize: 16,
             }
           ]}
         >
@@ -136,7 +138,7 @@ export const PrincipalCard = (props: principalCardProps) => {
         style={[
           styles.headerContainer,
           {
-            backgroundColor: theme.principalSelection.header,
+            backgroundColor: theme.enableEdit ? theme.linearGradient.primary : theme.principalSelection.header,
             borderBottomColor: theme.principalSelection.border,
             borderBottomWidth: 1,
           },

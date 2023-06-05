@@ -16,9 +16,10 @@ const Profile = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const customerData = useAppSelector(getCustomerState);
+
   return (
     <View style={styles.profileContainer}>
-      <View style={styles.header}>
+      <View style={[styles.header, { borderRadius: 8, margin: 10 }]}>
         <Header screenName={'profile'} />
       </View>
       <View style={styles.customerDetails}>
@@ -49,7 +50,12 @@ const Profile = () => {
               <View style={styles.header}>
                 <CustomerTabs />
               </View>
-              <View style={styles.horizontalLine} />
+              <View
+                style={[
+                  styles.horizontalLine,
+                  { backgroundColor: theme.input.border },
+                ]}
+              />
               <View
                 style={[
                   styles.detailsContainer,
@@ -67,7 +73,7 @@ const Profile = () => {
                   ]}
                 >
                   <CheckInDetails />
-                  <View style={styles.lineBreak} />
+                  <View style={[styles.lineBreak,{backgroundColor: theme.input.border}]} />
                   <MessagesHistory />
                 </View>
               </View>
@@ -87,27 +93,28 @@ const styles = EStyleSheet.create({
   },
   customerDetails: {
     width: '100%',
-    height: '91.25%',
+    height: '90%',
     display: 'flex',
     flexDirection: 'row',
-    alignItems: 'center',
   },
   customerListStyle: {
     width: '22%',
-    height: '100%',
+    height: '98%',
     display: 'flex',
-    padding: 20,
-    paddingRight: 0,
+    paddingLeft: 10,
+    marginTop: 3,
   },
   detailsStyle: {
     width: '78%',
     height: '100%',
-    padding: 20,
+    paddingTop: 3,
+    paddingLeft: 20,
+    paddingRight: 10,
     display: 'flex',
     flexDirection: 'column',
   },
   header: {
-    height: '8.75%',
+    height: '7.75%',
     flexDirection: 'row',
     zIndex: 9999,
   },
@@ -157,12 +164,12 @@ const styles = EStyleSheet.create({
     opacity: 1,
   },
   horizontalLine: {
-    height: 2,
-    backgroundColor: '#292933',
+    height: 1,
+    // backgroundColor: '#292933',
     marginBottom: 20,
   },
   lineBreak: {
-    height: 2,
+    height: 1,
     width: '100%',
     backgroundColor: '#292933',
   },
