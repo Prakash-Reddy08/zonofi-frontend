@@ -138,6 +138,7 @@ const styles = EStyleSheet.create({
     width: '100%',
     height: '91%',
     padding: 10,
+    marginTop: 4,
   },
   details: {
     display: 'flex',

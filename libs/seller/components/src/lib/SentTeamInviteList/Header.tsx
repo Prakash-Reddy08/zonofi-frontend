@@ -22,14 +22,14 @@ export default (props) => {
       end={{ y: 0.0, x: 0.0 }}
     >
       <View
-        style={[styles.mainView, { backgroundColor: theme.header.primary }]}
+        style={[styles.mainView, { backgroundColor: theme.header.primary, minHeight: 45 }]}
       >
         <StatusBar backgroundColor={theme.header.primary} />
         {!isWebPlatform ? (
           <Appbar.Header
             style={{
               backgroundColor: '#020203',
-              height: 45,
+              minHeight: 45,
             }}
           >
             {!isWeb() && (
