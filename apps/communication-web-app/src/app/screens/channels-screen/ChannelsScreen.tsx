@@ -103,11 +103,10 @@ export const ChannelsScreen = () => {
           style={[
             styles.viewSwitcher,
             //@ts-ignore
-            {     
-              borderStyle: 'solid', backgroundColor: 
-               theme?.communication?.sideListBackground 
-              },
-
+            {
+              borderStyle: 'solid',
+              backgroundColor: theme?.communication?.sideListBackground,
+            },
           ]}
         >
           <TouchableOpacity
@@ -174,7 +173,6 @@ export const ChannelsScreen = () => {
     );
   };
 
-
   return (
     <View
       style={[
@@ -188,7 +186,18 @@ export const ChannelsScreen = () => {
           styles.subMainContainer,
         ]}
       >
-        <View style={[ { borderBottomColor: theme.communication.border}, styles.headerPrimaryView]}>{renderToggleHeader()}</View>
+        <TouchableOpacity
+          style={[
+            //@ts-ignore
+            {
+              borderStyle: 'solid',
+              borderBottomWidth: '4px',
+            },
+            styles.headerPrimaryView,
+          ]}
+        >
+          {renderToggleHeader()}
+        </TouchableOpacity>
         {toggleUi === ScreenType.channel && (
           <ChannelsContainer
             selectedChannelWorkspaceId={selectedChannelWorkspaceId}
@@ -258,7 +267,10 @@ export const ChannelsScreen = () => {
         open={openDetailsDrawer}
         onClose={() => setOpenDetailsDrawer(false)}
         direction="right"
-        style={{...styles.drawer, backgroundColor: theme.communication.sideListBackground}}
+        style={{
+          ...styles.drawer,
+          backgroundColor: theme.communication.sideListBackground,
+        }}
         overlayOpacity={0.2}
       >
         <ChannelDetailsScreen setOpenDetails={setOpenDetailsDrawer} />
@@ -306,13 +318,15 @@ const styles = StyleSheet.create({
   },
   subMainContainer: {
     height: '100%',
+    // display: 'flex',
+    // flexDirection: 'column',
   },
   headerPrimaryView: {
     width: '30%',
     height: '8vh',
     marginLeft: '12px',
-  
-    
+    //@ts-ignore
+    // flex: 1,
   },
   viewSwitcher: {
     display: 'flex',

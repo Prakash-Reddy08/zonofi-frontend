@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: 6,
     width: '100%',
-    marginTop: '12px',
+    marginTop: '8px',
     marginBottom: '1%',
     marginLeft: '1%',
     marginRight: '1%',
