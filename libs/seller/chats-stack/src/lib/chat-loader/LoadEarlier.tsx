@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { View, TouchableOpacity, Text, ActivityIndicator } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { CustomAvatar } from '../../lib';
@@ -19,6 +19,7 @@ export const LoadEarlier: React.FC<LoadEarlierProps> = ({
   isLoading,
   loadEarlierMessages,
 }) => {
+  const [ loaderBooleanFor1Sec, setLoaderBooleanFor1Sec] = useState(true);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const themeOld = useTheme();
@@ -26,6 +27,16 @@ export const LoadEarlier: React.FC<LoadEarlierProps> = ({
   const { colors, fonts, fontSize } = themeOld;
 
   let title = channel?.channelName ?? 'Unknown';
+
+
+  useEffect(() => {
+    if(isLoading === true){
+      setLoaderBooleanFor1Sec(true);
+      setTimeout(() => { setLoaderBooleanFor1Sec(false) }, 1000)
+    }
+  }, [isLoading])
+
+
   return (
     <View style={styles.headerView}>
       <View>
@@ -74,24 +85,35 @@ export const LoadEarlier: React.FC<LoadEarlierProps> = ({
                 justifyContent: 'center',
                 alignItems: 'center',
                 paddingRight: 5,
+                // width: 200,
+                // textAlign: 'center'
               },
             ]}
           >
-            {isLoading ? 'Loading' : 'Load earlier messages'}
+            {(isLoading || loaderBooleanFor1Sec) ? 'Loading' : 'Load earlier messages'}
           </Text>
 
-          {isLoading && <View style={{ height: '100vh' }}>
-            <View
-              style={{
-                borderWidth: 1,
-                borderColor: theme?.table?.highlight,
-                backgroundColor: theme.table.highlight,
-                marginHorizontal: 10,
+          {true && <TouchableOpacity
+            //@ts-ignore
+            style={{
+              // borderWidth: 1,
+              // borderColor: theme?.table?.highlight,
+              // backgroundColor: theme.table.highlight,
+              // marginHorizontal: 10,
+              // display: isLoading ? 'block' : 'hidden'
 
-              }}
+            }}
+          //  style={{ height: '100vh' }}
+           >
+            <View
+              //@ts-ignore
+             
             ></View>
-            <LoadingSpinner size={'small'} />
-          </View>}
+         {(isLoading || loaderBooleanFor1Sec) &&             <LoadingSpinner size={'small'} />
+ }
+
+          
+          </TouchableOpacity>}
         </TouchableOpacity>
       )}
     </View>
@@ -123,5 +145,6 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     paddingVertical: '4rem',
+    height: '40px'
   },
 });
