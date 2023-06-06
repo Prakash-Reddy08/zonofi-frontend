@@ -16,7 +16,7 @@ export const schemesApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `http://localhost:3005/commerce-v2/scheme/${arg.principalWorkspaceId}`,
+          url: `commerce-v2/scheme/${arg.principalWorkspaceId}`,
           method: 'POST',
           params: arg.params,
           body: arg.params?.body,
@@ -62,7 +62,7 @@ export const schemesApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `http://localhost:3005/commerce-v2/scheme/${arg.principalWorkspaceId}/${arg.id}`,
+          url: `commerce-v2/scheme/${arg.principalWorkspaceId}/${arg.id}`,
           method: 'GET',
         };
       },
@@ -73,7 +73,7 @@ export const schemesApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `http://localhost:3005/commerce-v2/scheme/buyXgetYfree/${arg.principalWorkspaceId}`,
+          url: `commerce-v2/scheme/buyXgetYfree/${arg.principalWorkspaceId}`,
           method: 'POST',
           body: arg.params,
         };
@@ -85,7 +85,7 @@ export const schemesApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `http://localhost:3005/commerce-v2/scheme/productdiscount/${arg.principalWorkspaceId}`,
+          url: `commerce-v2/scheme/productdiscount/${arg.principalWorkspaceId}`,
           method: 'POST',
           body: arg.params,
         };
