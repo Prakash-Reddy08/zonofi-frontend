@@ -57,7 +57,7 @@ export const PrincipalCard = (props: principalCardProps) => {
             {
               color: theme.text.primary,
               fontWeight: '600',
-              fontSize: 16,
+              fontSize: 19,
             }
           ]}
         >
