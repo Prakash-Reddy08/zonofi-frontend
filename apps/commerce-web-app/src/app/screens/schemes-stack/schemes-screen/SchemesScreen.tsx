@@ -115,25 +115,23 @@ export const SchemesScreen: React.FC = () => {
     } else if (sortBy === 'discount') {
       filter.promotionType = 'product_discount';
     }
-    !response.isFetching && (
-      fetch({
-        principalWorkspaceId: sellerWorkspaceId,
-        params: {
-          pageNo: pageNo,
-          pageSize: pageDetails,
-          skuCode: skuCode,
-          sortDirection: sortBy ? sortDirection : '',
-          sortBy: sortBy,
-          ...filter,
-          startDate: moment(dateSelectionRange.startDate, 'DD/MM/YYYY').format(
-            'YYYY-MM-DD'
-          ),
-          endDate: moment(dateSelectionRange.endDate, 'DD/MM/YYYY').format(
-            'YYYY-MM-DD'
-          ),
-        },
-      })
-    )
+    fetch({
+      principalWorkspaceId: sellerWorkspaceId,
+      params: {
+        pageNo: pageNo,
+        pageSize: pageDetails,
+        skuCode: skuCode,
+        sortDirection: sortBy ? sortDirection : '',
+        sortBy: sortBy,
+        ...filter,
+        startDate: moment(dateSelectionRange.startDate, 'DD/MM/YYYY').format(
+          'YYYY-MM-DD'
+        ),
+        endDate: moment(dateSelectionRange.endDate, 'DD/MM/YYYY').format(
+          'YYYY-MM-DD'
+        ),
+      },
+    })
   };
 
   const convertToUpperAndAddUnderscore = (str: string) => {

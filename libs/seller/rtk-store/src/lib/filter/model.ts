@@ -14,12 +14,9 @@ export enum ListInputItemOptions {
   customerStatus = 'Status',
   onboardingStatus = 'Onboarding Status',
   collections = 'Category',
-<<<<<<< HEAD
   cfaInventory = 'CFA Inventory',
-  stockLevel = 'Stock Level'
-=======
+  stockLevel = 'Stock Level',
   cfa = 'CFAs',
->>>>>>> e8b3f8ca6a693016d26f4e90171621e9cd5f5aff
 }
 
 export enum StringInputItemOptions {
