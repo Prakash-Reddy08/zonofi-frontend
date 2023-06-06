@@ -42,6 +42,7 @@ const SalesSettingsHeader = () => {
 
   const goBack = () => {
     const isStackEmpty = navigation.canGoBack();
+    dispatch(clearAppliedFilter());
     if (!isStackEmpty) {
       navigation.replace('sales');
     } else {

@@ -77,3 +77,4 @@ export * from './lib/helpers';
 export * from './lib/Customers';
 export * from './lib/SalesSettingsHeader';
 export * from './lib/ConfigSettingsHeader';
+export * from './lib/EmptyVew/emptyView';

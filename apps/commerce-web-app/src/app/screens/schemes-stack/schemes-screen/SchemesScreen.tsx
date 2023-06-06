@@ -28,7 +28,7 @@ import {
   getToken,
   showToast,
   useAppSelector,
-  useLazyGetAllSchemesQuery,
+  useGetAllSchemesMutation,
   useUpdateActiveOrderItemMutation,
   getSearchKey,
   getAppliedFilters,
@@ -73,10 +73,10 @@ export const SchemesScreen: React.FC = () => {
   const tokenValue = useAppSelector(getToken);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
-  const isFiltersActive = useAppSelector(getFiltersActive)
+  const isFiltersActive = useAppSelector(getFiltersActive);
 
   // Custom Hooks
-  const [fetch, response] = useLazyGetAllSchemesQuery();
+  const [fetch, response] = useGetAllSchemesMutation();
 
   const [postActiveOrder, postActiveOrderResponse] =
     useUpdateActiveOrderItemMutation();
@@ -101,11 +101,15 @@ export const SchemesScreen: React.FC = () => {
     setPageSize(pageSize);
   };
 
-  const getData = (filter: {
-    promotionType: string;
-    divisionIds: string[];
-    status: string[];
-  }) => {
+  const getData = (
+    filter: {
+      promotionType: string;
+      status: string;
+    },
+    divisionFilter: string[],
+    cfaFilter: string[],
+    dispatchFilters?: boolean
+  ) => {
     if (sortBy === 'freeQty') {
       filter.promotionType = 'buy_x_get_y_free';
     } else if (sortBy === 'discount') {
@@ -132,39 +136,38 @@ export const SchemesScreen: React.FC = () => {
     )
   };
 
+  const convertToUpperAndAddUnderscore = (str: string) => {
+    return str?.toUpperCase()?.replace(/ /g, "_");
+  }
+
   useEffect(() => {
     const selectedFilters =
       appliedFilters?.listInputItem &&
       Object.entries(appliedFilters?.listInputItem);
     if (selectedFilters) {
-      let selectedDivisions: any[] = [];
-      let selectedStatus: string[] = [];
-      let schemeType = '';
-      const findDiv = selectedFilters.find((x) => x[0] === 'divisions');
-      const findSchemeStatus = selectedFilters.find((x) => x[0] === 'Status ');
-
-      const findSchemeType = selectedFilters.find(
-        (x) => x[0] === 'Scheme Type'
-      );
-      selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
-      selectedStatus = !_.isUndefined(findSchemeStatus)
-        ? findSchemeStatus[1]?.filter((x) => x.selected)
-        : [''];
-      schemeType = !_.isUndefined(findSchemeType)
-        ? findSchemeType[1].find((x) => x.selected === true)?.id
-        : '';
-      const selectedSchemeStatusId = _.flatMap(selectedStatus, 'id');
+      const selectedDivisions =
+        appliedFilters?.listInputItem[ListInputItemOptions.divisions];
+      const selectedCFAs =
+        appliedFilters?.listInputItem[ListInputItemOptions.cfa];
+      const selectedStatus =
+        appliedFilters?.listInputItem[ListInputItemOptions.schemeActiveStatus];
+      const selectedSchemeType = appliedFilters?.listInputItem[
+        ListInputItemOptions.schemeType
+      ]?.find((x) => x?.selected === true)?.id;
       const filterResult = {
-        status: selectedSchemeStatusId ?? [''],
-        promotionType: schemeType ?? '',
-        divisionIds:
-          selectedDivisions.filter((x) => x.selected).map((x) => x.id) ?? [],
+        status: convertToUpperAndAddUnderscore(selectedStatus?.find((x) => x?.selected === true)?.value),
+        promotionType: selectedSchemeType,
       };
-      getData(filterResult);
 
+      getData(
+        filterResult,
+        selectedDivisions?.filter((x) => x?.selected)?.map((x) => x?.id) ?? [],
+        selectedCFAs?.filter((x) => x?.selected).map((x) => x?.id) ?? [],
+        false
+      );
       setIsFilterSelected(true);
     } else {
-      getData({ status: [''], promotionType: '', divisionIds: [] });
+      getData({ status: '', promotionType: '' }, [], [], true);
     }
     if (appliedFilters) {
       const skuCode = appliedFilters?.stringInputItem
@@ -186,7 +189,7 @@ export const SchemesScreen: React.FC = () => {
   ]);
 
   useEffect(() => {
-    if (!response.isFetching) {
+    if (!response.isLoading) {
       fetch({
         principalWorkspaceId: sellerWorkspaceId,
         params: {
@@ -256,7 +259,7 @@ export const SchemesScreen: React.FC = () => {
     }
   }, [postActiveOrderResponse]);
 
-  console.log("dateSelectionRange: ", dateSelectionRange);
+  console.log('dateSelectionRange: ', dateSelectionRange);
 
   return (
     <LinearGradient
@@ -295,6 +298,7 @@ export const SchemesScreen: React.FC = () => {
               ListInputItemOptions.schemeActiveStatus,
               ListInputItemOptions.schemeType,
               ListInputItemOptions.divisions,
+              ListInputItemOptions.cfa,
             ]}
             stringInputItemOptions={[StringInputItemOptions.skuCode]}
             onSelect={onSelectPage}
@@ -310,7 +314,7 @@ export const SchemesScreen: React.FC = () => {
             isSearched={isSearched}
           />
           {isFilterSelected && <AppliedSmartFilterView />}
-          {response?.isFetching ? (
+          {response?.isLoading ? (
             <View style={{ height: '100vh' }}>
               <View
                 style={{
