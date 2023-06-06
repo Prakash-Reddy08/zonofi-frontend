@@ -29,6 +29,7 @@ import {
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
+import { useIsFocused } from '@react-navigation/native';
 
 /* eslint-disable-next-line */
 export interface OtpFormProps {
@@ -49,6 +50,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   navigateToLogin,
   navigateToAddMobile,
 }) => {
+  const isFocused = useIsFocused();
   const [otp, setOtp] = useState('');
   const ref = useBlurOnFulfill({ value: otp, cellCount: CELL_COUNT });
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
@@ -67,11 +69,11 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
 
   useEffect(() => {
-    if (isMobile && !customerMobile) {
+    if ((isMobile && !customerMobile) || isFocused) {
       setResendCodeEnabled(false);
       setKey(key + 1);
     }
-  }, [isMobile, customerMobile]);
+  }, [isMobile, customerMobile, isFocused]);
 
   useEffect(() => {
     if (otpFromStore) {
