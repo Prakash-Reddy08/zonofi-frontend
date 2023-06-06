@@ -95,7 +95,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                       handleItemsCancellation(key, value);
                     }}
                     size={15}
-                    color={hover === key ? theme.header.primary : colors.onyx}
+                    color={hover === key ? theme.secondary: colors.onyx}
                   />
                 </TouchableOpacity>
               </div>
