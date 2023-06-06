@@ -1,3 +1,4 @@
+export * from './lib/tab/tab';
 // export * from './lib/empty-view/empty-view';
 export * from './lib/custom-pop-up/custom-pop-up';
 export * from './lib/empty-view/empty-view';

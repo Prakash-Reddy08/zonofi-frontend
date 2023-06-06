@@ -27,6 +27,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '../assets';
+import Tab from '../tab/tab';
 /* eslint-disable-next-line */
 
 interface DateSelect {
@@ -67,6 +68,10 @@ export interface CustomHeaderProps {
   pageDetails?: number;
   isSearched?: boolean;
   renderSearchCard?: (item: any, search: string) => JSX.Element;
+  includeTabs?: boolean;
+  tabContent?: any;
+  setSelectedTab?: (id: number) => void;
+  selectedTab?: number;
 }
 
 interface Dates {
@@ -108,6 +113,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   pageDetails,
   isSearched,
   renderSearchCard,
+  includeTabs = false,
+  tabContent,
+  setSelectedTab,
+  selectedTab,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -120,30 +129,64 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   }, [search]);
 
   return (
-    // <View>
-    <View
-      style={[
-        styles.container,
-        {
-          // minHeight: totalRecords > 0 ? '' : hp(6),
-          // backgroundColor: 'white',
-        },
-      ]}
-    >
+    <View style={[styles.container]}>
       {!getSearch ? (
         <>
           <View style={styles.left}>
-            <Text
-              style={[
-                styles.heading,
-                {
-                  fontFamily: theme.fontConfig.bold.fontFamily,
-                  color: theme.text.primary,
-                },
-              ]}
-            >
-              {heading}
-            </Text>
+            {includeTabs ? (
+              <>
+                <TouchableOpacity
+                  onPress={() => setSelectedTab && setSelectedTab(0)}
+                  style={{
+                    height: 35,
+                    width: 128,
+                    justifyContent: 'center',
+                    borderTopLeftRadius: 4,
+                    borderBottomLeftRadius: 4,
+                    borderWidth: 1,
+                    borderColor: selectedTab === 0 ? '#5281B0' : '#DFE0E0',
+                    alignItems: 'center',
+                  }}
+                >
+                  <Tab
+                    value={'Orders'}
+                    style={{}}
+                    selected={selectedTab === 0}
+                  />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => setSelectedTab && setSelectedTab(1)}
+                  style={{}}
+                >
+                  <Tab
+                    value={'Track PO'}
+                    style={{
+                      borderTopRightRadius: 4,
+                      borderBottomRightRadius: 4,
+                      borderWidth: 1,
+                      height: 35,
+                      width: 128,
+                      justifyContent: 'center',
+                      borderColor: selectedTab === 1 ? '#5281B0' : '#DFE0E0',
+                      alignItems: 'center',
+                    }}
+                    selected={selectedTab === 1}
+                  />
+                </TouchableOpacity>
+              </>
+            ) : (
+              <Text
+                style={[
+                  styles.heading,
+                  {
+                    fontFamily: theme.fontConfig.bold.fontFamily,
+                    color: theme.text.primary,
+                  },
+                ]}
+              >
+                {heading}
+              </Text>
+            )}
           </View>
           <View style={styles.right}>
             {includeSearch && (
@@ -190,11 +233,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   setHighlight={setHighlight}
                   icon={
                     theme.enableEdit ? (
-                      <View style={{marginTop: 3, marginLeft: 3}}>
+                      <View style={{ marginTop: 3, marginLeft: 3 }}>
                         {highlight
                           ? SVGS.FilterIcon({ color: colors.manatee.color })
-                          : SVGS.FilterIcon()
-                        }
+                          : SVGS.FilterIcon()}
                       </View>
                     ) : highlight ? (
                       <img src={SVGS.FilterBlue} alt="" />
@@ -241,9 +283,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               ></View>
             )}
             {includePagination && (
-              <View
-              // style={styles.margin}
-              >
+              <View>
                 <Pagination
                   startRecord={startRecord}
                   endRecord={endRecord}
@@ -288,11 +328,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   salesPage={sales}
                   icon={
                     theme.enableEdit ? (
-                      <View style={{marginTop: 3, marginLeft: 3}}>
+                      <View style={{ marginTop: 3, marginLeft: 3 }}>
                         {highlight
                           ? SVGS.FilterIcon({ color: colors.manatee.color })
-                          : SVGS.FilterIcon()
-                        }
+                          : SVGS.FilterIcon()}
                       </View>
                     ) : highlight ? (
                       <img src={SVGS.FilterBlue} alt="" />
@@ -334,43 +373,12 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         </>
       )}
     </View>
-    // <View
-    //   style={{
-    //     borderWidth: 1,
-    //     borderColor: theme.table.highlight,
-    //     backgroundColor: theme.table.highlight,
-    //     marginHorizontal: 10,
-    //     // marginLeft: 10,
-    //     // marginRight: 10,
-    //   }}
-    // ></View>
-    // </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    // flexDirection: 'row',
-    // justifyContent: 'space-between',
-    // alignItems: 'center',
-    // paddingLeft: 18,
-    // borderTopLeftRadius: 4,
-    // borderTopRightRadius: 4,
     height: 50,
-    // flexDirection: 'row',
-    // justifyContent: 'space-between',
-    // alignItems: 'center',
-    // paddingLeft: 18,
-    // borderTopLeftRadius: 4,
-    // borderTopRightRadius: 4,
-
-    // width: wp(98),
-    // width: wp(98.5),
-    // width: '94vw',
-    // marginHorizontal: wp(1),
-    // marginHorizontal: 10,
-
-    // marginTop: hp(0.8),
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -387,19 +395,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
   },
   left: {
-    // width: wp(20),
     justifyContent: 'flex-start',
     flexDirection: 'row',
   },
   right: {
     flexDirection: 'row',
     alignItems: 'center',
-    // width: wp(70),
-    // marginRight: wp(7.5),
     justifyContent: 'flex-end',
   },
   margin: {
-    // marginHorizontal: wp(0.3),
     marginHorizontal: 7,
   },
 });

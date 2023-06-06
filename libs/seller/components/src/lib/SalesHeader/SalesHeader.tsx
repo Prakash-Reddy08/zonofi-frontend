@@ -189,6 +189,10 @@ const SalesHeader = ({ disable = false }) => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 0.0, x: 0.0 }}
+      style={{
+        height: 58,
+        marginTop: 10,
+      }}
     >
       <View
         style={[styles.mainView, { backgroundColor: theme.header.primary }]}
@@ -221,12 +225,12 @@ const SalesHeader = ({ disable = false }) => {
               )}
               {disable ? (
                 <View style={[styles.tabView, { width: '50rem' }]}>
-                  {tab('Customers', customers, () => { }, disable)}
-                  {tab('Ledgers', ledger, () => { }, disable)}
-                  {tab('Orders', ordersApp, () => { }, disable)}
-                  {tab('Invoices', invoices, () => { }, disable)}
-                  {tab('Products', products, () => { }, disable)}
-                  {tab('Schemes', schemesApp, () => { }, disable)}
+                  {tab('Customers', customers, () => {}, disable)}
+                  {tab('Ledgers', ledger, () => {}, disable)}
+                  {tab('Orders', ordersApp, () => {}, disable)}
+                  {tab('Invoices', invoices, () => {}, disable)}
+                  {tab('Products', products, () => {}, disable)}
+                  {tab('Schemes', schemesApp, () => {}, disable)}
                 </View>
               ) : (
                 <View style={styles.tabView}>
@@ -346,7 +350,6 @@ const styles = EStyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 0,
     width: '100%',
-    height: '5vh',
   },
   tabView: {
     flexDirection: 'row',
@@ -378,7 +381,7 @@ const styles = EStyleSheet.create({
     height: '100%',
     // borderRadius: 10,
     borderRadius: 4,
-    margin: 10,
+    marginHorizontal: 10,
   },
   text: {
     fontSize: 12,
