@@ -140,6 +140,10 @@ export const SchemesScreen: React.FC = () => {
     });
   };
 
+  const convertToUpperAndAddUnderscore = (str: string) => {
+    return str?.toUpperCase()?.replace(/ /g, "_");
+  }
+
   useEffect(() => {
     const selectedFilters =
       appliedFilters?.listInputItem &&
@@ -150,12 +154,12 @@ export const SchemesScreen: React.FC = () => {
       const selectedCFAs =
         appliedFilters?.listInputItem[ListInputItemOptions.cfa];
       const selectedStatus =
-        appliedFilters?.listInputItem[ListInputItemOptions.status];
+        appliedFilters?.listInputItem[ListInputItemOptions.schemeActiveStatus];
       const selectedSchemeType = appliedFilters?.listInputItem[
         ListInputItemOptions.schemeType
       ]?.find((x) => x?.selected === true)?.id;
       const filterResult = {
-        status: selectedStatus?.find((x) => x?.selected === true)?.value,
+        status: convertToUpperAndAddUnderscore(selectedStatus?.find((x) => x?.selected === true)?.value),
         promotionType: selectedSchemeType,
       };
 
