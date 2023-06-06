@@ -14,6 +14,8 @@ export enum ListInputItemOptions {
   customerStatus = 'Status',
   onboardingStatus = 'Onboarding Status',
   collections = 'Category',
+  cfaInventory = 'CFA Inventory',
+  stockLevel = 'Stock Level'
 }
 
 export enum StringInputItemOptions {
@@ -21,6 +23,7 @@ export enum StringInputItemOptions {
   skuCode = 'SKU Code',
   customerCode = 'Customer Code',
   mobileNumber = 'Mobile Number',
+  composition= 'Composition',
 }
 
 export enum BooleanInputItemOptions {

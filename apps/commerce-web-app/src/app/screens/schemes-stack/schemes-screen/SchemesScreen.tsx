@@ -111,23 +111,25 @@ export const SchemesScreen: React.FC = () => {
     } else if (sortBy === 'discount') {
       filter.promotionType = 'product_discount';
     }
-    fetch({
-      principalWorkspaceId: sellerWorkspaceId,
-      params: {
-        pageNo: pageNo,
-        pageSize: pageDetails,
-        skuCode: skuCode,
-        sortDirection: sortBy ? sortDirection : '',
-        sortBy: sortBy,
-        ...filter,
-        startDate: moment(dateSelectionRange.startDate, 'DD/MM/YYYY').format(
-          'YYYY-MM-DD'
-        ),
-        endDate: moment(dateSelectionRange.endDate, 'DD/MM/YYYY').format(
-          'YYYY-MM-DD'
-        ),
-      },
-    });
+    !response.isFetching && (
+      fetch({
+        principalWorkspaceId: sellerWorkspaceId,
+        params: {
+          pageNo: pageNo,
+          pageSize: pageDetails,
+          skuCode: skuCode,
+          sortDirection: sortBy ? sortDirection : '',
+          sortBy: sortBy,
+          ...filter,
+          startDate: moment(dateSelectionRange.startDate, 'DD/MM/YYYY').format(
+            'YYYY-MM-DD'
+          ),
+          endDate: moment(dateSelectionRange.endDate, 'DD/MM/YYYY').format(
+            'YYYY-MM-DD'
+          ),
+        },
+      })
+    )
   };
 
   useEffect(() => {
@@ -329,8 +331,8 @@ export const SchemesScreen: React.FC = () => {
                   pricipalWorkspaceDetails[0]?.type === 'S'
                     ? '90%'
                     : isFiltersActive
-                    ? '85%'
-                    : '95%',
+                      ? '85%'
+                      : '95%',
                 zIndex: -1,
               }}
             >

@@ -95,6 +95,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
     ]);
     listInputItemOptions &&
       listInputItemOptions?.forEach((x) => {
+        console.log("x", x)
         switch (x) {
           case ListInputItemOptions.customers:
             workspaceId && customersList(workspaceId);
@@ -253,6 +254,60 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
+          case ListInputItemOptions.cfaInventory:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.cfaInventory,
+                inputItems: [
+                  {
+                    id: 'Low',
+                    value: 'Low',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'Medium',
+                    value: 'Medium',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'High',
+                    value: 'High',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.stockLevel:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.stockLevel,
+                inputItems: [
+                  {
+                    id: 'UnderStock',
+                    value: 'Under Stock',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'OverStock',
+                    value: 'Over Stock',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'Available',
+                    value: 'Available',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;
           default:
             break;
         }
@@ -373,15 +428,15 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                         (item) => {
                           return item?.eitherOr
                             ? {
-                                ...item,
-                                selected:
-                                  item.id === id ? !item.selected : false,
-                              }
+                              ...item,
+                              selected:
+                                item.id === id ? !item.selected : false,
+                            }
                             : {
-                                ...item,
-                                selected:
-                                  item.id === id ? isSelected : item.selected,
-                              };
+                              ...item,
+                              selected:
+                                item.id === id ? isSelected : item.selected,
+                            };
                         }
                       );
                       if (item.eitherOr) {
