@@ -225,9 +225,9 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.schemeActiveStatus,
                 inputItems: [
-                  { id: 'active', value: 'Active', selected: false },
-                  { id: 'expired', value: 'Expired', selected: false },
-                  { id: 'comingSoon', value: 'Coming Soon', selected: false },
+                  { id: 'ACTIVE', value: 'Active', selected: false },
+                  { id: 'EXPIRED', value: 'Expired', selected: false },
+                  { id: 'COMING_SOON', value: 'Coming Soon', selected: false },
                 ],
               })
             );
@@ -373,15 +373,15 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                         (item) => {
                           return item?.eitherOr
                             ? {
-                                ...item,
-                                selected:
-                                  item.id === id ? !item.selected : false,
-                              }
+                              ...item,
+                              selected:
+                                item.id === id ? !item.selected : false,
+                            }
                             : {
-                                ...item,
-                                selected:
-                                  item.id === id ? isSelected : item.selected,
-                              };
+                              ...item,
+                              selected:
+                                item.id === id ? isSelected : item.selected,
+                            };
                         }
                       );
                       if (item.eitherOr) {

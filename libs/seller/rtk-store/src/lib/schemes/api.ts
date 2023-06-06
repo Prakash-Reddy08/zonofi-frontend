@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import { Api } from '../api';
 import { ListInputItemOptions, addListInputItems } from '../filter';
 import {
@@ -15,11 +16,13 @@ export const schemesApi = Api.injectEndpoints({
       { principalWorkspaceId: string; params?: SchemesRequest }
     >({
       query(arg) {
+        const { params } = arg;
+        const { body, ...restParams } = params || {};
         return {
           url: `commerce-v2/scheme/${arg.principalWorkspaceId}`,
           method: 'POST',
-          params: arg.params,
-          body: arg.params?.body,
+          params: restParams,
+          body: body,
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
