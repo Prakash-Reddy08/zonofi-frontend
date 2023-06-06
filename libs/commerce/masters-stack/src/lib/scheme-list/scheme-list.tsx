@@ -471,7 +471,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 textAlign: 'right',
               }}
             >
-              {Boolean(data.pts) ? `₹${(Number(data?.pts) / 100 ?? 0).toFixed(2)}`: ''}
+              {Boolean(data.pts) ? `₹${(Number(data?.pts) / 100 ?? 0).toFixed(2)}`: '-'}
             </p>
           </div>
         );
