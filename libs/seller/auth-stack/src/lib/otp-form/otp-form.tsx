@@ -369,7 +369,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
                 : colors.gray.primary,
           },
         ]}
-        // onPress={onSubmit}
+        onPress={onSubmit}
       />
       {allowEmailLogin ? (
         <View style={[styles.rowCenter, { justifyContent: 'center' }]}>
