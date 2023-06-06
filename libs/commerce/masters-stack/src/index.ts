@@ -1,3 +1,4 @@
+export * from './lib/order-type-tag/order-type-tag';
 export * from './lib/cart-accordian/cart-accordian';
 export * from './lib/cart-summary/cart-summary';
 export * from './lib/orders-cart/orders-cart';

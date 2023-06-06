@@ -348,6 +348,10 @@ export interface Theme {
     background: string;
     text: string;
   };
+  accordian: {
+    openTitleBackground: string;
+    closeTitleBackground: string;
+  };
   fontConfig: {
     bold: Font;
     semiBold: Font;

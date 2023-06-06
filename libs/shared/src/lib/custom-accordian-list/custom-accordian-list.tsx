@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
+import { colors } from '../colors/colors';
 
 /* eslint-disable-next-line */
 export interface CustomAccordianListProps {
@@ -27,7 +28,23 @@ export const CustomAccordianList: React.FC<CustomAccordianListProps> = ({
   return (
     <View>
       {data.map((item, index) => (
-        <View key={index} style={{ marginVertical: spacing }}>
+        <View
+          key={index}
+          style={[
+            {
+              marginVertical: spacing,
+            },
+            index === activeItem && {
+              borderColor: colors.grey.color,
+              borderWidth: 1,
+              borderRadius: 8,
+              shadowColor: colors.black.color,
+              shadowOpacity: 0.08,
+              shadowRadius: 12,
+              shadowOffset: { height: 4, width: 0 },
+            },
+          ]}
+        >
           <TouchableOpacity onPress={() => toggleAccordion(index)}>
             {item.title}
           </TouchableOpacity>

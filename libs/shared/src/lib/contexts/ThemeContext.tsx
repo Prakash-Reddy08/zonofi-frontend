@@ -267,6 +267,10 @@ const appTheme: AppTheme = {
       },
     },
     disabledButton: { background: colors.gray.color, text: colors.white.color },
+    accordian: {
+      openTitleBackground: colors.chineseBlack.color,
+      closeTitleBackground: colors.darkGunmetal.color,
+    },
     fontConfig: {
       bold: {
         fontFamily: 'FiraSans-Bold',
@@ -584,6 +588,10 @@ const appTheme: AppTheme = {
     disabledButton: {
       background: colors.chineseWhite.primary,
       text: colors.gray.primary,
+    },
+    accordian: {
+      openTitleBackground: colors.chineseWhite.opacity40,
+      closeTitleBackground: colors.white.color,
     },
     fontConfig: {
       bold: {

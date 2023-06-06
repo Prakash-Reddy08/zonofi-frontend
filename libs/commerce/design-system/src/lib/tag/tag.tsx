@@ -5,8 +5,8 @@ import { StyleSheet, Text, View } from 'react-native';
 /* eslint-disable-next-line */
 export interface TagProps {
   label: string;
-  iconLeft?: JSX.Element;
-  iconRight?: JSX.Element;
+  iconLeft?: JSX.Element | JSX.Element[] | string;
+  iconRight?: JSX.Element | JSX.Element[] | string;
   style: TagStyle;
   letterSpacing?: boolean;
 }
@@ -29,6 +29,13 @@ export const Tag: React.FC<TagProps> = ({
           { color: text, ...theme.fontConfig.semiBold },
           styles.text,
           letterSpacing && { letterSpacing: 1.2 },
+          iconLeft && iconRight
+            ? { marginHorizontal: 4 }
+            : iconLeft
+            ? { marginLeft: 4 }
+            : iconRight
+            ? { marginRight: 4 }
+            : { marginHorizontal: 0 },
         ]}
       >
         {label}
@@ -39,7 +46,14 @@ export const Tag: React.FC<TagProps> = ({
 };
 
 const styles = StyleSheet.create({
-  container: { flexDirection: 'row', paddingVertical: 2, paddingHorizontal: 8 },
+  container: {
+    flexDirection: 'row',
+    paddingVertical: 2,
+    paddingHorizontal: 8,
+    borderWidth: 1,
+    marginHorizontal: 4,
+    alignItems: 'center',
+  },
   text: { fontSize: 12, lineHeight: 18 },
 });
 

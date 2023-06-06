@@ -213,7 +213,11 @@ export const colors = {
   },
   iguanaGreen: { color: '#68c37f', primary: '#68C379' },
   fireOpal: { color: '#E85B48' },
-  chineseWhite: { color: '#E1E1E1', primary: '#DFE0E0' },
+  chineseWhite: {
+    color: '#E1E1E1',
+    primary: '#DFE0E0',
+    opacity40: '#DFE0E066',
+  },
   steelBlue: { color: '#4481B4', opacity10: '#4481B41A' },
   blueGray: { color: '#5995C7' },
   winterGreenDream: { color: '#49917c', primary: '#46917C' },
@@ -294,4 +298,5 @@ export const colors = {
   royalOrange: { color: '#F08943', opacity10: '#F089431A' },
   middleGreen: { color: '#4F9E52' },
   cyanAzure: { color: '#5281B0' },
+  americanSilver: { color: '#C9CCD6', opacity50: '#C9CCD680' },
 };

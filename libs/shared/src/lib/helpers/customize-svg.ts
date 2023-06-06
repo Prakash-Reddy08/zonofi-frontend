@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import Parser from 'html-react-parser';
 
-export function customizeSvg(svg: string, fill: string) {
+export function customizeSvg(
+  svg: string,
+  colors: { fill?: string; stroke?: string }
+) {
   const [svgContent, setSvgContent] = useState('');
 
   useEffect(() => {
@@ -18,10 +21,23 @@ export function customizeSvg(svg: string, fill: string) {
     fetchSvgFile();
   }, []);
 
-  const changeIconColor = (color: string) => {
-    const modifiedSvg = svgContent.replace(/fill="[^"]+"/g, `fill="${color}"`);
+  const changeIconColor = (value: 'fill' | 'stroke', color: string) => {
+    let modifiedSvg = svgContent;
+    if (value === 'fill')
+      modifiedSvg = modifiedSvg.replace(/fill="[^"]+"/g, `fill="${color}"`);
+    else if (value === 'stroke')
+      modifiedSvg = modifiedSvg.replace(/stroke="[^"]+"/g, `stroke="${color}"`);
     return modifiedSvg;
   };
 
-  return Parser(changeIconColor(fill));
+  let finalSvg = '';
+
+  if (colors.fill) {
+    finalSvg = changeIconColor('fill', colors.fill);
+  }
+  if (colors.stroke) {
+    finalSvg = changeIconColor('stroke', colors.stroke);
+  }
+
+  return Parser(finalSvg);
 }

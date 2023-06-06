@@ -70,6 +70,10 @@ import Search from './svgs/search.svg';
 import NoSearchResults from './svgs/NoSearchResults.svg';
 import DownArrow from './svgs/downArrow.svg';
 import ThreeDotsHorizontal from './svgs/three-dot-horizontal.svg';
+import Bot from './svgs/bot.svg';
+import Info from './svgs/info.svg';
+import SearchProperty from './svgs/search_property.svg';
+import UploadFile from './svgs/upload_file.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -141,6 +145,10 @@ export const SVGS = {
   NoSearchResults: NoSearchResults,
   DownArrow: DownArrow,
   ThreeDotsHorizontal: ThreeDotsHorizontal,
+  Bot: Bot,
+  Info: Info,
+  SearchProperty: SearchProperty,
+  UploadFile: UploadFile,
 };
 
 export const PNGS = {

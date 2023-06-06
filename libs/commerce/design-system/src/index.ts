@@ -1,5 +1,5 @@
+export * from './lib/custom-footer/custom-footer';
 export * from './lib/tag/tag';
-// export * from './lib/empty-view/empty-view';
 export * from './lib/custom-pop-up/custom-pop-up';
 export * from './lib/empty-view/empty-view';
 export * from './lib/custom-search-bar/custom-search-bar';

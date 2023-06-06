@@ -116,7 +116,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   };
   useEffect(() => {
     //TODO: Error handing and dispatch better do it in API
-    if (response?.isSuccess && !_.isEmpty(response?.data?.errors)) {
+    if (
+      response?.isSuccess &&
+      response?.data?.errors &&
+      !_.isEmpty(response?.data?.errors)
+    ) {
       dispatch(
         showToast({
           canDisplay: true,
