@@ -695,5 +695,10 @@
   "POWERED_BY": "Powered by",
   "TERMS_AND_CONDITION": "Terms and Conditions",
   "VERIFIED": "Verified",
-  "REGISTRATION_MESSAGE": "To register for X verify your "
+  "REGISTRATION_MESSAGE": "To register for X verify your ",
+  "UPLOAD_ORDER": "Upload Order",
+  "UPLOAD_ORDER_DESC": "To create an order, please upload the order file that you downloaded from the ERP system",
+  "UPLOAD_ORDER_FILE_TYPES": "xls, xlsx, csv, txt, xlsb & pdf file of maximum 5 mb size is supported.",
+  "PRODUCTS_MAPPING": "Products Mapping",
+  "PRODUCTS_MAPPING_DESC": "We are matching the products to be ordered"
 }

@@ -4,7 +4,7 @@ import { Table } from 'react-bootstrap';
 import { ThemeContext } from '../contexts/ThemeContext';
 
 export const ReactTable = (props: any) => {
-  const { columns, data, padding } = props;
+  const { columns, data, padding, bordered = false, tableStyle = {}, headerStyle = {}, bodyStyle = {} } = props;
   const [hoveredItemId, setHoveredItemId] = useState('');
   const [hoveredBorderItemId, setHoveredBorderItemId] = useState('');
   const currentTheme = useContext(ThemeContext);
@@ -23,8 +23,10 @@ export const ReactTable = (props: any) => {
         // marginTop: props.margin ? 20 : 0,
         marginLeft: '0%',
         marginRight: '0%',
+        ...tableStyle
       }}
-      borderless
+      bordered = {bordered ? bordered : false}
+      borderless = {!bordered}
       {...getTableProps()}
     >
       <thead
@@ -33,6 +35,7 @@ export const ReactTable = (props: any) => {
           width: '100%',
           paddingRight: 10,
           paddingLeft: 10,
+          ...headerStyle
         }}
       >
         <div
@@ -74,6 +77,7 @@ export const ReactTable = (props: any) => {
           paddingRight: 10,
           paddingLeft: 10,
           marginBottom: 20,
+          ...bodyStyle
         }}
         {...getTableBodyProps()}
       >
