@@ -309,7 +309,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
           renderSearchCard={renderSearchCard}
         />
         <AppliedSmartFilterView />
-        {isLoading ? (
+        {response?.isFetching ? (
           <View style={{ flex: 1, height: '100vh' }}>
             <ActivityIndicator
               color={'#9295A5'}
