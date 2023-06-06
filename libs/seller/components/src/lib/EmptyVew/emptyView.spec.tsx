@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
 
-import CustomHeader from './custom-header';
+import EmptyView from './emptyView';
 
-describe('CustomHeader', () => {
+describe('EmptyView', () => {
   it('should render successfully', () => {
-    const { baseElement } = render(<CustomHeader />);
+    const { baseElement } = render(<EmptyView />);
     expect(baseElement).toBeTruthy();
   });
 });

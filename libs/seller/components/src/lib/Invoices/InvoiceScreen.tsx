@@ -833,7 +833,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
         style={[
           styles.invoiceTable,
           {
-            height: isFilter ? '72.173%' : '79.173%',
+            height: isFilter ? '72.173%' : '82.173%',
           },
         ]}
       >

@@ -539,7 +539,7 @@ const styles = EStyleSheet.create({
   subHeaderView: {
     display: 'flex',
     flexDirection: 'row',
-    marginHorizontal: 15,
+    marginHorizontal: 10,
     marginVertical: 10,
     height: '8%',
     width: '100%',

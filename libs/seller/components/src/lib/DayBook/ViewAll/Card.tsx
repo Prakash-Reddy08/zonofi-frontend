@@ -4,6 +4,7 @@ import { RFPercentage } from 'react-native-responsive-fontsize';
 import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { ThemeContext } from '@zonofi/shared';
+import {currencyFormat} from '@zonofi/seller-helpers';
 
 const Card = (props) => {
   const currentTheme = useContext(ThemeContext);
@@ -20,13 +21,13 @@ const Card = (props) => {
     'Total Customers',
     'Total Invoices',
   ].includes(title);
-
+  
   return (
     <View
       style={[
         styles.summaryCardContainer,
         {
-          backgroundColor: theme.table.card,
+          backgroundColor: theme.table.linearGradient.primary,
           borderColor: theme.table.highlight,
         },
       ]}
@@ -40,13 +41,7 @@ const Card = (props) => {
         </Text>
       ) : (
         <Text style={[styles.summaryAmount, { color: color }]}>
-          <sup>₹</sup>
-          {props.amount
-            ? (+props.amount)
-                .toFixed(2)
-                .toString()
-                .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
-            : '0.00'}
+          {currencyFormat.format(Number(amount) ?? 0)}
         </Text>
       )}
     </View>
@@ -60,25 +55,25 @@ const styles = EStyleSheet.create({
     flexDirection: 'column',
     alignItems: 'flex-start',
     justifyContent: 'center',
-    width: '15.78vw',
-    height: '100%',
-    minHeight: 60,
     borderRadius: 6,
     paddingLeft: 15,
     borderStyle: 'solid',
     borderWidth: 1,
     paddingVertical: 15,
     marginRight: 20,
+    width: '15.78vw',
+    height: '100%',
+    minHeight: '3.5rem',
   },
   summaryTitle: {
-    color: Colors.zonoWhite,
     fontFamily: 'Fira Sans',
-    fontSize: RFPercentage(1.5),
+    fontSize: 12,
   },
   summaryAmount: {
     fontFamily: 'Fira Sans',
-    fontSize: RFPercentage(1),
     paddingTop: 3,
+    fontSize: 20,
+    fontWeight: 'bold', 
   },
 });
 export default Card;

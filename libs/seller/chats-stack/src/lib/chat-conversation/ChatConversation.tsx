@@ -497,10 +497,11 @@ export const Conversation = (props) => {
     if (channelItem?.channelType === 'TH') {
       return <ThreadAvtar {...props} />;
     } else {
+      console.log(isLoadingEarlier, 'test debug')
       return (
         <LoadEarlier
           channel={channelItem}
-          isLoading={isLoadingEarlier[channelItem?.id]}
+          isLoading={isLoadingEarlier[channelItem?.id] ? isLoadingEarlier[channelItem?.id] : false  }
           loadEarlierMessages={getHistoryMessagesFromPubNub}
           showLoadEalier={showLoadEarlier[channelItem?.id]}
         />
@@ -553,7 +554,9 @@ export const Conversation = (props) => {
     { title: 'Cancel', type: 'cancel' },
   ];
 
-  return !isLoadingEarlier[channelItem?.id] ? (
+  // return 
+  // !isLoadingEarlier[channelItem?.id] ?
+  return  (
     <View
       //@ts-ignore
       className="tooltipBoundary"
@@ -576,7 +579,7 @@ export const Conversation = (props) => {
         renderMessage={(props) => {
           return renderMessage(props);
         }}
-        listViewProps={{ style: {  marginBottom: 25}}}
+        listViewProps={{ style: {  marginBottom: 40}}}
         renderAvatar={null}
         //TO-DO
         //@ts-ignore
@@ -782,18 +785,19 @@ export const Conversation = (props) => {
         />
       )}
     </View>
-  ) : (
-    <View style={{ height: '100vh' }}>
-      <View
-        style={{
-          borderWidth: 1,
-          borderColor: theme?.table?.highlight,
-          backgroundColor: theme.table.highlight,
-          marginHorizontal: 10,
+  ) 
+  // : (
+  //   <View style={{ height: '100vh' }}>
+  //     <View
+  //       style={{
+  //         borderWidth: 1,
+  //         borderColor: 'red',
+  //         backgroundColor:  'red',
+  //         marginHorizontal: 10,
 
-        }}
-      ></View>
-      <LoadingSpinner size={'large'} />
-    </View>
-  );
+  //       }}
+  //     ></View>
+  //     {/* <LoadingSpinner size={'large'} /> */}
+  //   </View>
+  // );
 };

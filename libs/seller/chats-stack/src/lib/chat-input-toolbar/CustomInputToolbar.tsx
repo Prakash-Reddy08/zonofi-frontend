@@ -398,6 +398,7 @@ const styles = EStyleSheet.create({
   primary: {
     flexDirection: 'row',
     alignItems: 'center',
+    marginTop: 60,
   },
   footerBgColor: {
     backgroundColor: Platform.select({
