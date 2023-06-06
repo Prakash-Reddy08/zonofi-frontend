@@ -157,7 +157,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           >
             {getData('PTS', pts)}
           </View>
-          {getData('Discount', discount)}
+          {type === 'buy_x_get_y_free'
+            ? getData('FreeQty', discount)
+            : getData('Discount', discount)}
         </View>
         <View style={{ flexDirection: 'row' }}>
           <View
@@ -442,7 +444,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       <div style={{ flexDirection: 'row', display: 'flex' }}>
                         {index <= 1 ? (
                           collection?.promotionType === 'buy_x_get_y_free' ||
-                          collection?.promotionType === 'contains_products' ? (
+                          collection?.promotionType === 'product_discount' ? (
                             <CustomPopUp
                               icon={
                                 <>
@@ -450,7 +452,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                                     collection?.promotionType ===
                                       'buy_x_get_y_free'
                                       ? 'Free Product'
-                                      : 'Product Discount',
+                                      : 'Offer',
                                     collection?.promotionType ===
                                       'buy_x_get_y_free'
                                       ? SVGS.Free
@@ -477,8 +479,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                                     schemeResponse?.data?.promotionCode ?? '-',
                                     schemeResponse?.data?.skusX ?? '-',
                                     schemeResponse?.data?.pts ?? '-',
-                                    schemeResponse?.data?.discountPercentage ??
-                                      '-',
+                                    schemeResponse?.data?.promotionType ===
+                                      'buy_x_get_y_free'
+                                      ? schemeResponse?.data?.qtyY ?? '-'
+                                      : schemeResponse?.data
+                                          ?.discountPercentage ?? '-',
                                     schemeResponse?.data?.minimumQty ?? '-',
                                     '-'
                                   )}
@@ -625,7 +630,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {`${data?.taxCategory?.name?.split('_').slice(1)}%`}
+              {data?.taxCategory?.name?.includes('_')
+                ? `${data?.taxCategory?.name?.split('_').slice(1)}%`
+                : data?.taxCategory?.name}
             </p>
           </div>
         );
