@@ -153,7 +153,7 @@ export const Calendar: React.FC<CalendarProps> = ({
               border: theme.enableEdit ? 'none' : '1px solid #C9CCD680',
               boxShadow: '0px 0px 20px #0000000A',
               borderRadius: 10,  
-              height: 400,
+              height: 424,
               minWidth: '21.5rem',
               flexDirection: 'column',
               paddingLeft: 6,
