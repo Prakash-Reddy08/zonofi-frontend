@@ -7,7 +7,6 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  Image,
   View,
 } from 'react-native';
 import Popup from 'reactjs-popup';
@@ -19,10 +18,8 @@ import _ from 'lodash';
 import { SmartFilterCheckListItem } from './CheckListItem';
 import {
   getWorkspaceId,
-  useLazyFilterDivisionListQuery,
   useLazyFilterHierarchyListQuery,
   useLazyFilterCustomerListQuery,
-  useLazyFilterProductsListQuery,
   ListInputItemOptions,
   StringInputItemOptions,
   BooleanInputItemOptions,
@@ -46,11 +43,10 @@ import {
   clearAppliedFilter,
   useLazyFilterAllStatesQuery,
   useLazyFilterCollectionListQuery,
-  ListInputItem,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
-import { ThemeContext } from '@zonofi/shared';
-import { isListInputItem } from './AppliedSmartFilterView';
+import { ThemeContext, customizeSvg } from '@zonofi/shared';
+import FilterIcon from './filter.svg';
 
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -61,6 +57,7 @@ interface SmartFilterProps {
   icon?: JSX.Element | undefined;
   highlight?: boolean;
   setHighlight?: (state: boolean) => void;
+  baseColor?: string;
 }
 
 export const SmartFilter: React.FC<SmartFilterProps> = ({
@@ -72,6 +69,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   icon,
   highlight,
   setHighlight,
+  baseColor,
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -551,35 +549,17 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
         <View
           style={[
             styles.filterButton,
-            {
-              // backgroundColor: highlight ? '#D0DFEC' : theme.filter.header,
-              backgroundColor: highlight
-                ? theme.enableEdit
-                  ? 'rgb(33, 34, 43)'
-                  : '#D0DFEC'
-                : '',
-              borderColor: highlight
-                ? theme.enableEdit
-                  ? 'rgb(33, 34, 43)'
-                  : '#5281B040'
-                : '',
-              borderWidth: highlight ? 1 : 0,
-            },
+            highlight
+              ? theme.filterButton.selected
+              : baseColor
+              ? { backgroundColor: baseColor, borderColor: baseColor }
+              : theme.filterButton.unselected,
           ]}
         >
-          <View style={{ paddingRight: 6 }}>
-            {/* <FilterIcon /> */}
-            {icon}
-          </View>
-          {/* <Text
-            style={{
-              color: highlight ? '#4481B4' : theme.filter.text,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              fontSize: 16,
-            }}
-          >
-            Filter
-          </Text> */}
+          {icon ??
+            customizeSvg(FilterIcon, {
+              fill: highlight ? theme.filter.highlight : theme.filter.text,
+            })}
         </View>
       }
       on={['click']}
@@ -645,16 +625,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
 
 const styles = StyleSheet.create({
   filterButton: {
-    // backgroundColor: colors.onyx,
+    paddingVertical: 9,
     borderRadius: 6,
-    padding: 10,
-    // paddingVertical: 10,
-    // paddingHorizontal: 20,
-    // flexDirection: 'row',
-    // justifyContent: 'space-between',
-    height: 42,
-    // width: 99,
-    alignItems: 'center',
+    marginVertical: 10,
+    paddingHorizontal: 15,
+    marginHorizontal: 7,
+    borderWidth: 1,
   },
   lightText: {
     fontSize: 12,

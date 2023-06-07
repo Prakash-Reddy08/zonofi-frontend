@@ -76,15 +76,10 @@ export const CartAccordian: React.FC<CartAccordianProps> = () => {
           </View>
         }
         event="click"
-        border={{
-          borderWidth: undefined,
-          borderColor: undefined,
-          borderRadius: undefined,
-          borderStyle: undefined,
-        }}
         onOpen={() => setOpen(true)}
         onClose={() => setOpen(false)}
         arrow={false}
+        content={<Text>DeleteOptionPrompt</Text>}
       />
     );
   };

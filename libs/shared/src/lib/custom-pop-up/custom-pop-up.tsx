@@ -12,7 +12,7 @@ export interface CustomPopUpProps {
   arrow?: boolean;
   color?: string;
   padding?: string | number;
-  border: {
+  border?: {
     borderWidth?: number;
     borderColor?: string;
     borderRadius?: number;
@@ -20,6 +20,7 @@ export interface CustomPopUpProps {
   };
   onOpen?: () => void;
   onClose?: () => void;
+  ref?: any;
 }
 
 export const CustomPopUp: React.FC<CustomPopUpProps> = ({
@@ -34,10 +35,12 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
   border,
   onOpen,
   onClose,
+  ref,
 }) => {
   return (
     <View>
       <Popup
+        ref={ref}
         trigger={<View>{icon}</View>}
         on={[event]}
         position={['bottom center']}

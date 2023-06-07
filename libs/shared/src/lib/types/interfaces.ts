@@ -352,6 +352,16 @@ export interface Theme {
     openTitleBackground: string;
     closeTitleBackground: string;
   };
+  filterButton: {
+    selected: {
+      backgroundColor: string;
+      borderColor: string;
+    };
+    unselected: {
+      backgroundColor: string;
+      borderColor: string;
+    };
+  };
   fontConfig: {
     bold: Font;
     semiBold: Font;

@@ -1,8 +1,4 @@
-import {
-  CustomSearchBar,
-  DateRangeCalendar,
-  SVGS,
-} from '@zonofi/commerce-design-system';
+import { SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
   getCartModalState,
@@ -15,21 +11,20 @@ import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import CartSummary from '../cart-summary/cart-summary';
 import CartAccordian from '../cart-accordian/cart-accordian';
-import { SmartFilter } from '@zonofi/seller-utilities';
-import Icon from 'react-native-easy-icon';
 import moment from 'moment';
 import _ from 'lodash';
+import CartFilters from '../cart-filters/cart-filters';
+import CartTabs from '../cart-tabs/cart-tabs';
+import { Divider } from 'react-native-paper';
 
 /* eslint-disable-next-line */
-export interface OrdersCartProps {}
+export interface ExtendedOrdersCartProps {}
 
-export const OrdersCart: React.FC<OrdersCartProps> = () => {
+export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const showModal = useAppSelector(getCartModalState);
-  const [highlight, setHighlight] = useState(false);
-  const [openCalendar, setOpenCalendar] = useState(false);
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -74,54 +69,26 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
         <View style={styles.paddingV16}>
           <CartSummary />
         </View>
-        <View style={{ flexDirection: 'row' }}>
-          <CustomSearchBar
-            heading={''}
-            search={false}
-            setSearch={function (value: boolean): void {}}
-            searchText={''}
+        {/* <CartTabs variant="continuous" />
+        <CartTabs variant="separated" /> */}
+        <View
+          style={[
+            { backgroundColor: theme.primary },
+            { borderRadius: 4, width: '100%' },
+          ]}
+        >
+          <CartFilters
+            dateSelectionRange={dateSelectionRange}
+            setDateSelectionRange={setDateSelectionRange}
+            searchData={[]}
+            onSearch={function (searchKey: string): void {}}
           />
-          <SmartFilter
-            highlight={highlight}
-            setHighlight={setHighlight}
-            icon={
-              theme.enableEdit ? (
-                <View style={{ marginTop: 3, marginLeft: 3 }}>
-                  {highlight
-                    ? SVGS.FilterIcon({ color: colors.manatee.color })
-                    : SVGS.FilterIcon()}
-                </View>
-              ) : highlight ? (
-                <img src={SVGS.FilterBlue} alt="" />
-              ) : (
-                <img src={SVGS.Filters} alt="" />
-              )
-            }
+          <Divider
+            style={{ backgroundColor: colors.chineseWhite.color, height: 1 }}
           />
-          <View style={styles.icon}>
-            <Icon
-              type={'antdesign'}
-              name={'calendar'}
-              size={16}
-              color={theme.filter.text}
-              onPress={() => {
-                setOpenCalendar && setOpenCalendar(!openCalendar);
-              }}
-            />
-            {openCalendar && (
-              <DateRangeCalendar
-                closeDialog={() => {
-                  setOpenCalendar && setOpenCalendar(false);
-                }}
-                startDate={dateSelectionRange?.startDate ?? new Date()}
-                endDate={dateSelectionRange?.endDate ?? new Date()}
-                setDateSelectionRange={setDateSelectionRange}
-              />
-            )}
+          <View style={styles.paddingV16}>
+            <CartAccordian />
           </View>
-        </View>
-        <View style={styles.paddingV16}>
-          <CartAccordian />
         </View>
       </View>
     </Modal>
@@ -146,7 +113,8 @@ const styles = StyleSheet.create({
     marginVertical: 10,
     paddingHorizontal: 15,
     marginHorizontal: 7,
+    borderWidth: 1,
   },
 });
 
-export default OrdersCart;
+export default ExtendedOrdersCart;
