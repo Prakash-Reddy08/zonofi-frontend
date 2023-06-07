@@ -1,4 +1,4 @@
-import { TouchableOpacity, View, Text, StyleSheet } from 'react-native';
+import { TouchableOpacity, View, Text, StyleSheet, useWindowDimensions } from 'react-native';
 import React, { useContext, useEffect, useState } from 'react';
 import { CfaCustomerData } from '@zonofi/seller-rtk-store';
 import {
@@ -27,6 +27,7 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
   data,
   isLoading,
 }) => {
+  const { height: windowHeight } = useWindowDimensions();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [selectDivisionId, setSelectDivisionId] = useState('');
@@ -320,6 +321,12 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
               placeholder={'Search by customer or Id'}
             />
           </View>
+          <View style={[
+                windowHeight < 1200 && {
+                    maxHeight: windowHeight * 0.75
+                }
+              ]
+            }>
           <ReactTable
             columns={columns}
             data={cfaDetails ?? []}
@@ -328,6 +335,7 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
             navigation={() => {}}
             padding={5}
           />
+          </View>
         </>
       )}
     </View>
