@@ -130,7 +130,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       let selectedInventories: any[] = [];
       let selectedStocks: any[] = []
       const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
-      const findStatus = selectedFilters.find((x) => x[0] === 'Active_Status');
+      const findStatus = selectedFilters.find((x) => x[0] === 'Status');
       const findCollections = selectedFilters.find((x) => x[0] === 'Category');
       const findInventories = selectedFilters.find((x) => x[0] === 'CFA Inventory');
       const findStocks = selectedFilters.find((x) => x[0] === 'Stock Level')
@@ -143,7 +143,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       selectedStocks = !_.isUndefined(findStocks) ? findStocks[1] : []
 
       selectedFilters
-        .filter((x) => x[0] !== 'Divisions' && 'Active_Status' && 'Category' && 'CFA Inventory' && 'Stock Level')
+        .filter((x) => x[0] !== 'Divisions' && 'Status' && 'Category' && 'CFA Inventory' && 'Stock Level')
         ?.map((x) => (temp = [...temp, ...x[1]]));
       const tempArr = temp?.map((x) => {
         if (x?.selected) {
@@ -178,7 +178,6 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           .map((x) => x.id),
         collectionIds: finalCollections,
       };
-      console.log("filterResult", filterResult,editableView)
       if (!editableView) {
         getData(filterResult);
       }
