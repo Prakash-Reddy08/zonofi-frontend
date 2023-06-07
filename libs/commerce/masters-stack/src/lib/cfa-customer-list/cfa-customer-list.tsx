@@ -321,7 +321,7 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
               placeholder={'Search by customer or Id'}
             />
           </View>
-          <View style={[ windowHeight < 1200 && { maxHeight: windowHeight * 0.75 } ]}>
+          <View style={{ maxHeight: windowHeight * 0.75 }}>
           <ReactTable
             columns={columns}
             data={cfaDetails ?? []}
