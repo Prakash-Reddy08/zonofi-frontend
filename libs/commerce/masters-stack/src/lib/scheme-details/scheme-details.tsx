@@ -196,7 +196,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
                 heading={'PTS'}
                 value={
                   schemeDetails?.pts.toString()
-                    ? `₹ ${schemeDetails?.pts.toString()}`
+                    ? `₹ ${(Number(schemeDetails?.pts) / 100 ?? 0).toFixed(2)}`
                     : `-`
                 }
               />
