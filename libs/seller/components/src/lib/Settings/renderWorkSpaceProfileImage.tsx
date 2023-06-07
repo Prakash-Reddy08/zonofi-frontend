@@ -3,10 +3,11 @@ import { Text, View, TouchableOpacity, Image } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
-import { isWeb, imageTitle, mediaService } from '@zonofi/seller-helpers';
+import { isWeb, imageTitle } from '@zonofi/seller-helpers';
 import CustomAvatar from '../CustomAvatar';
 import _isEmpty from 'lodash/isEmpty';
 import { ThemeContext } from '@zonofi/shared';
+import { pickImagesWeb } from '@zonofi/seller-utilities'; 
 
 export default (props) => {
   const { workspaceData, updateWorkspaceDetails } = props;
@@ -16,10 +17,9 @@ export default (props) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const pickImage = async () => {
-    // removed seller store
-    // const media = await mediaService.pickImagesWeb();
-    // setImages(media);
-    // onUpload(media);
+    const media = await pickImagesWeb();
+    setImages(media);
+    onUpload(media);
   };
 
   const onUpload = async (media) => {

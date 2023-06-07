@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import { Api } from '../api';
 import { ListInputItemOptions, addListInputItems } from '../filter';
 import {
@@ -15,11 +16,13 @@ export const schemesApi = Api.injectEndpoints({
       { principalWorkspaceId: string; params?: SchemesRequest }
     >({
       query(arg) {
+        const { params } = arg;
+        const { body, ...restParams } = params || {};
         return {
-          url: `http://localhost:3005/commerce-v2/scheme/${arg.principalWorkspaceId}`,
+          url: `commerce-v2/scheme/${arg.principalWorkspaceId}`,
           method: 'POST',
-          params: arg.params,
-          body: arg.params?.body,
+          params: restParams,
+          body: body,
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
@@ -62,7 +65,7 @@ export const schemesApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `http://localhost:3005/commerce-v2/scheme/${arg.principalWorkspaceId}/${arg.id}`,
+          url: `commerce-v2/scheme/${arg.principalWorkspaceId}/${arg.id}`,
           method: 'GET',
         };
       },
@@ -73,7 +76,7 @@ export const schemesApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `http://localhost:3005/commerce-v2/scheme/buyXgetYfree/${arg.principalWorkspaceId}`,
+          url: `commerce-v2/scheme/buyXgetYfree/${arg.principalWorkspaceId}`,
           method: 'POST',
           body: arg.params,
         };
@@ -85,7 +88,7 @@ export const schemesApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `http://localhost:3005/commerce-v2/scheme/productdiscount/${arg.principalWorkspaceId}`,
+          url: `commerce-v2/scheme/productdiscount/${arg.principalWorkspaceId}`,
           method: 'POST',
           body: arg.params,
         };

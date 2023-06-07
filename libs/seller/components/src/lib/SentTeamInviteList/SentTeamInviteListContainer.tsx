@@ -268,7 +268,7 @@ const SentTeamInviteListContainer = () => {
         <LinearGradientCard
           cardStyle={{
             width: '99%',
-            height: '94%',
+            height: '92%',
             borderRadius: 4,
             marginHorizontal: 10,
             position: 'relative',

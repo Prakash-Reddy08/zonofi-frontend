@@ -27,6 +27,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
       return '';
     }
   };
+  console.log('promotionType', schemeDetails?.promotionType )
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -38,16 +39,12 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
           <SchemeDetailsItem heading={'Title'} value={schemeDetails?.name} />
           <View style={styles.offerbox}>
             <Text
-              style={[
-                styles.text,
-                {fontFamily: 'Segoe-UI-Bold', minWidth: '100%'},
-              ]}
+              style={[styles.text, { fontFamily: 'Segoe-UI-Bold', width: 250 }]}
             >
               {schemeDetails?.promotionType ===
                 'products_percentage_discount' ||
               schemeDetails?.promotionType === 'product_discount'
-                ? `For every ${schemeDetails?.minimumQty} you will get
-              ${schemeDetails?.discountPercentage}% discount`
+                ? `For every ${schemeDetails?.minimumQty} you will get ${schemeDetails?.discountPercentage}% discount`
                 : `For every ${schemeDetails?.minimumQty} Pcs you will get ${schemeDetails?.freeQty} Pcs free`}
             </Text>
           </View>
@@ -166,8 +163,20 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
             </View>
             <View style={styles.container3}>
               <SchemeDetailsItem
-                heading={'Free Qty'}
-                value={schemeDetails?.freeQty?.toString() + ' PCS'}
+                heading={
+                  schemeDetails?.promotionType ===
+                  'product_discount' || schemeDetails?.promotionType ===
+                  'products_percentage_discount'
+                    ? 'Discount'
+                    : 'Free Qty'
+                }
+                value={
+                  schemeDetails?.promotionType ===
+                  'product_discount' || schemeDetails?.promotionType ===
+                  'products_percentage_discount'
+                    ? `${schemeDetails?.discountPercentage}%`
+                    : schemeDetails?.freeQty?.toString() + ' PCS'
+                }
                 textStyles={{
                   color: '#F08943',
                   fontStyle: 'italic',
