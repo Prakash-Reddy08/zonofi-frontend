@@ -311,7 +311,7 @@ const getValidPath = (path: string) => {
   const sessionData = getAllSessionData();
   const isUserDetailsVisible = !user?.firstName;
   const isTeamInviteScreenVisible = user?.teamInviteId;
-  const isLoginScreenVisible = !user?.id;
+  const isLoginScreenVisible = !user?.id || path.startsWith('/onboarding');
   const isSuccess = sessionData?.isSuccess ?? false;
   const isWorkspaceCreationFlowInApp =
     sessionData?.isWorkspaceCreationFlowInApp ?? false;

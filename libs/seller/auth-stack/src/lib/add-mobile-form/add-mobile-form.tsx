@@ -48,7 +48,7 @@ export const AddMobileForm: React.FC<AddMobileFormProps> = ({
 
   useEffect(() => {
     if (response.isSuccess && response.data) {
-      if (response.data.otp) {
+      if (response.data.sendOtp) {
         setError('');
         navigateToOtpScreen(mobileNumber, true);
       } else if (response.data?.message) {
