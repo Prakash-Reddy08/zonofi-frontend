@@ -14,6 +14,7 @@ export interface CustomerSearchCardProps {
   enableDivider?: boolean;
   cityName?: string;
   isActive?: boolean;
+  highlightedText?: string;
 }
 
 export const CustomerSearchCard: React.FC<CustomerSearchCardProps> = ({
@@ -24,6 +25,7 @@ export const CustomerSearchCard: React.FC<CustomerSearchCardProps> = ({
   cityName,
   enableDivider,
   isActive,
+  highlightedText,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -38,7 +40,9 @@ export const CustomerSearchCard: React.FC<CustomerSearchCardProps> = ({
           flexDirection: 'row',
           justifyContent: 'space-around',
           alignItems: 'center',
-          backgroundColor: type ? 'rgba(100, 230, 186, 0.1)' : 'rgba(232, 91, 73, 0.1)',
+          backgroundColor: type
+            ? 'rgba(100, 230, 186, 0.1)'
+            : 'rgba(232, 91, 73, 0.1)',
           width: 75,
           height: 18,
         }}
@@ -61,7 +65,32 @@ export const CustomerSearchCard: React.FC<CustomerSearchCardProps> = ({
     <SearchCard
       left={
         <View style={{ height: 51 }}>
-          <Text
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            {companyName?.split('').map((x) => {
+              const fontWeight =
+                highlightedText?.toLowerCase().includes(x.toLowerCase()) &&
+                companyName
+                  ?.toLowerCase()
+                  .includes(highlightedText?.toLowerCase())
+                  ? '600'
+                  : '500';
+              return (
+                <Text
+                  style={{
+                    fontWeight,
+                    fontSize: 16,
+                    paddingBottom: 8,
+                    color: theme.text.primary,
+                    height: 20,
+                    marginTop: -4,
+                  }}
+                >
+                  {x}
+                </Text>
+              );
+            })}
+          </View>
+          {/* <Text
             style={{
               fontSize: 16,
               paddingBottom: 8,
@@ -71,8 +100,9 @@ export const CustomerSearchCard: React.FC<CustomerSearchCardProps> = ({
               marginTop: -4
             }}
           >
-            {companyName}
-          </Text>
+            
+            
+          </Text> */}
           <View style={{ flexDirection: 'row', marginVertical: 5 }}>
             {getTag(
               text,

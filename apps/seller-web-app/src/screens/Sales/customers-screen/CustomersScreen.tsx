@@ -256,6 +256,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
         status={item?.status ?? '-'}
         cityName={item?.cityName ?? '-'}
         isActive={item?.isActive === 1 ? true : false}
+        highlightedText={searchText}
       />
     );
   };
