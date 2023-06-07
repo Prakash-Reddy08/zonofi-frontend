@@ -39,9 +39,23 @@ export const UploadOrderScreen: React.FC = () => {
           <Text style={textStyle}>Create Order</Text>
         </View>
         <View style={styles.headerProgress}>
-          <Text style={[textStyle, {fontFamily: theme.fontConfig.medium.fontFamily}]}>Upload Order</Text>
-          <View style={[styles.headerProgressLine, { borderColor: theme.text.primary}]}></View>
-          <Text style={[textStyle, {fontFamily: theme.fontConfig.medium.fontFamily}]}>Products Mapping</Text>
+          <Text
+            style={[
+              textStyle,
+              { fontFamily: theme.fontConfig.medium.fontFamily },
+            ]}
+          >
+            Upload Order
+          </Text>
+          <View style={[styles.headerProgressLine]}></View>
+          <Text
+            style={[
+              styles.nextStep,
+              { fontFamily: theme.fontConfig.light.fontFamily },
+            ]}
+          >
+            Products Mapping
+          </Text>
         </View>
       </View>
       <View
@@ -54,47 +68,76 @@ export const UploadOrderScreen: React.FC = () => {
       >
         <View style={styles.contentMain}>
           <View style={styles.contentSectionOne}>
-            <Text style={[textStyle,
-              styles.title,
-              {
-                fontFamily: theme.fontConfig.bold.fontFamily,
-              }
-            ]}>{Strings.UPLOAD_ORDER}</Text>
-            <Text style={[textStyle,{ 
-                fontFamily: theme.fontConfig.light.fontFamily 
-              }
-            ]}>{Strings.UPLOAD_ORDER_DESC}</Text>
+            <Text
+              style={[
+                textStyle,
+                styles.title,
+                {
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                },
+              ]}
+            >
+              {Strings.UPLOAD_ORDER}
+            </Text>
+            <Text
+              style={[
+                textStyle,
+                {
+                  fontFamily: theme.fontConfig.light.fontFamily,
+                },
+              ]}
+            >
+              {Strings.UPLOAD_ORDER_DESC}
+            </Text>
           </View>
           <View style={styles.contentSectionTwo}>
-            <Text style={[textStyle, styles.orderFile, {
-              fontFamily: theme.fontConfig.semiBold.fontFamily
-            }]}>
-              Order File
-            </Text>
-            <View style={[styles.fileBox]}>
-              <Text style={[textStyle, {
-              fontFamily: theme.fontConfig.semiBold.fontFamily
-            }]}>
-              Upload
-            </Text>
-            <Text style={[textStyle, {
-              fontFamily: theme.fontConfig.italic.fontFamily
-            }]}>
-              {Strings.UPLOAD_ORDER_FILE_TYPES}
-            </Text>
+            <View
+              style={[
+                styles.fileBox,
+                { backgroundColor: theme.dropDown.primary },
+              ]}
+            >
+              {' '}
+              <Icon
+                type="feather"
+                name="upload"
+                color={textStyle.color}
+                size={24}
+                style={styles.uploadIcon}
+              />
+              <Text
+                style={[
+                  textStyle,
+                  {
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
+                Upload Order File
+              </Text>
+              <Text
+                style={[
+                  styles.fileTypes,
+                  {
+                    fontFamily: theme.fontConfig.italic.fontFamily,
+                  },
+                ]}
+              >
+                {Strings.UPLOAD_ORDER_FILE_TYPES}
+              </Text>
             </View>
           </View>
-          <TouchableOpacity style={[styles.button,
-          {
-            backgroundColor: theme.header.secondary
-          }
-          ]} onPress={null}>
-            <Text style={[ 
-              {
-                fontFamily: theme.fontConfig.bold.fontFamily,
-                color: theme.button.primary
-              }
-            ]}>Continue</Text>
+          <TouchableOpacity style={[styles.button]} onPress={null}>
+            <Text
+              style={[
+                styles.buttonText,
+                {
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                },
+              ]}
+            >
+              Continue
+            </Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -115,20 +158,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   headerNavigation: {
-    width: '10%',
+    width: '15%',
     flexDirection: 'row',
     alignItems: 'center',
   },
   headerProgress: {
     flexDirection: 'row',
-    width: '80%',
+    width: '70%',
     alignItems: 'center',
     justifyContent: 'center',
   },
   headerProgressLine: {
-    width: '8%',
-    border: '1px solid black',
-    marginHorizontal: '2%',
+    width: '5%',
+    border: '1px solid #9295A5',
+    marginHorizontal: '1%',
   },
   contentContainer: {
     margin: 10,
@@ -141,7 +184,7 @@ const styles = StyleSheet.create({
   contentMain: {
     width: '40%',
     height: '100%',
-    alignSelf: 'center'
+    alignSelf: 'center',
   },
   contentSectionOne: {
     // flex: 1,
@@ -149,23 +192,38 @@ const styles = StyleSheet.create({
   },
   title: {
     fontWeight: '800',
-    fontSize: 30
+    fontSize: 30,
   },
   contentSectionTwo: {
     flex: 1,
-    textAlign: 'left'
-  },
-  orderFile: {
-    marginBottom: '1%'
+    textAlign: 'left',
   },
   fileBox: {
     width: '100%',
-    border: '2px dashed #010101',
+    height: '50%',
+    border: '2px dashed #D5DBE8',
     padding: '5%',
-    textAlign: 'center'
+    textAlign: 'center',
+    justifyContent: 'center',
+    cursor: 'pointer'
   },
   button: {
     padding: 10,
     borderRadius: 6,
+    backgroundColor: '#DFE0E0',
   },
+  nextStep: {
+    color: '#9295A5',
+  },
+  fileTypes: {
+    color: '#9295A5',
+  },
+  buttonText: {
+    color: '#808285',
+  },
+  uploadIcon: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: '1%'
+  }
 });

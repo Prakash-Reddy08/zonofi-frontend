@@ -10,40 +10,58 @@ import {
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
-import { CustomHeader } from '@zonofi/commerce-design-system';
+import {
+  CustomHeader,
+  CustomSearchBar,
+  SearchBarPopUp,
+} from '@zonofi/commerce-design-system';
 import { SearchModal } from '@zonofi/commerce-sales-settings-stack';
 
 const data = [
   {
-    coNo: 'one',
     skuCode: 'one',
     productTitle: 'one',
+    dtProductTitle: 'one',
     pts: 'one',
     currentStock: 'one',
     orderedQty: 'one',
     moq: 'one',
-    status: 'Find a Product',
+    offer_free: '-',
+    status: 'Find Product',
   },
   {
-    coNo: 'two',
     skuCode: 'two',
     productTitle: 'two',
+    dtProductTitle: 'two',
     pts: 'two',
     currentStock: 'two',
     orderedQty: 'two',
     moq: 'two',
+    offer_free: '1',
     status: 'Mapped',
+  },
+  {
+    skuCode: 'three',
+    productTitle: 'three',
+    dtProductTitle: 'three',
+    pts: 'three',
+    currentStock: 'three',
+    orderedQty: 'three',
+    moq: 'three',
+    offer_free: '-',
+    status: 'Find Product',
   },
 ];
 
 export interface Data {
-  coNo: string;
   skuCode: string;
   productTitle: string;
+  dtProductTitle: string;
   pts: string;
   currentStock: string;
   orderedQty: string;
   moq: string;
+  offer_free: string;
   status: string;
 }
 
@@ -53,9 +71,11 @@ export const ProductsMappingScreen: React.FC = () => {
   const textStyle = {
     color: theme.text.primary,
   };
+  const [search, setSearch] = useState(false);
+  const [activeRowId, setActiveRowId] = useState(null);
   const [mapping, setMapping] = useState(true);
   const [mappingErrorMsg, setMappingErrorMsg] = useState(
-    '6 items did not match'
+    '6 products could not be matched from the uploaded file. Please find these products and manually map them.'
   );
   useEffect(() => {
     setTimeout(() => setMapping(false), 3000);
@@ -68,18 +88,6 @@ export const ProductsMappingScreen: React.FC = () => {
       default:
         return '100%';
     }
-  };
-
-  const renderSearchBarModal = () => {
-    return (
-      <SearchModal
-        openModal={false}
-        onClose={() => {}}
-        multiSelect={false}
-        variant="product"
-        onSubmit={() => {}}
-      />
-    );
   };
 
   const tableHeader = (headerText: string) => {
@@ -100,7 +108,7 @@ export const ProductsMappingScreen: React.FC = () => {
     );
   };
 
-  const renderCellData = (value, type) => {
+  const renderCellData = (value, type, index = 0) => {
     const setStyle = () => {
       if (type === 'skuCode') {
         return {
@@ -112,12 +120,15 @@ export const ProductsMappingScreen: React.FC = () => {
         if (value === 'Mapped') {
           return {
             color: theme.status.success,
+            fontFamily: theme.fontConfig.medium.fontFamily,
+            fontSize: 13,
           };
-        } else if (value === 'Find a Product') {
+        } else if (value === 'Find Product') {
           return {
-            color: theme.status.accent,
+            color: colors.steelBlue.color,
             cursor: 'pointer',
-            textDecoration: 'underline',
+            fontFamily: theme.fontConfig.medium.fontFamily,
+            fontSize: 13,
           };
         } else {
           return {};
@@ -129,12 +140,34 @@ export const ProductsMappingScreen: React.FC = () => {
         };
       }
     };
-    if (type === 'status') {
+    if (type === 'status' && value === 'Find Product') {
       return (
         <div style={styles.tableCellContainer}>
-          <TouchableOpacity onPress={()=>renderSearchBarModal()}>
-            <Text style={[{}, setStyle()]}>{value}</Text>
-          </TouchableOpacity>
+          <Text onPress={() => setActiveRowId(index)} style={[setStyle()]}>
+            {value}
+          </Text>
+          <Icon
+            type="font-awesome5"
+            name="arrow-circle-right"
+            size={14}
+            style={[styles.findProductIcon, { color: colors.steelBlue.color }]}
+            onPress={() => setActiveRowId(index)}
+          />
+          {activeRowId == index && (
+            <View
+              style={[
+                styles.searchProductCard,
+                { backgroundColor: theme.dropDown.background },
+              ]}
+            >
+              <View style={styles.searchProductCardHeader}>
+                <SearchBarPopUp
+                  onClickCancel={() => setActiveRowId(null)}
+                  renderSearchCard={(item, search)=>{return<View></View>}}
+                />
+              </View>
+            </View>
+          )}
         </div>
       );
     } else {
@@ -148,13 +181,6 @@ export const ProductsMappingScreen: React.FC = () => {
 
   const columns = [
     {
-      id: 'coNo',
-      Header: () => tableHeader('CO No.'),
-      accessor: (data: Data) => {
-        return renderCellData(data.coNo, 'coNo');
-      },
-    },
-    {
       id: 'skuCode',
       Header: () => tableHeader('SKU Code'),
       accessor: (data: Data) => {
@@ -166,6 +192,13 @@ export const ProductsMappingScreen: React.FC = () => {
       Header: () => tableHeader('Product Title'),
       accessor: (data: Data) => {
         return renderCellData(data.productTitle, 'productTitle');
+      },
+    },
+    {
+      id: 'dtProductTitle',
+      Header: () => tableHeader('DT Product Title'),
+      accessor: (data: Data) => {
+        return renderCellData(data.dtProductTitle, 'dtProductTitle');
       },
     },
     {
@@ -197,27 +230,42 @@ export const ProductsMappingScreen: React.FC = () => {
       },
     },
     {
+      id: 'offer_free',
+      Header: () => tableHeader('Offer / Free'),
+      accessor: (data: Data) => {
+        return renderCellData(data.offer_free, 'offer_free');
+      },
+    },
+    {
       id: 'status',
       Header: () => tableHeader(''),
-      accessor: (data: Data) => {
-        return renderCellData(data.status, 'status');
+      accessor: (data: Data, index: number) => {
+        return renderCellData(data.status, 'status', index);
       },
     },
   ];
 
   const mappingInProgress = () => {
     return (
-      <Text
-        style={[
-          textStyle,
-          styles.mappingProgress,
-          {
-            fontFamily: theme.fontConfig.semiBold.fontFamily,
-          },
-        ]}
-      >
-        Mapping Products ...
-      </Text>
+      <>
+        <Icon
+          type="ionicon"
+          name="sync-circle-outline"
+          size={36}
+          style={styles.mappingIcon}
+        />
+        <Text
+          style={[
+            textStyle,
+            styles.mappingProgress,
+            {
+              fontFamily: theme.fontConfig.italic.fontFamily,
+            },
+          ]}
+        >
+          Mapping Products ...
+        </Text>
+      </>
     );
   };
   const renderTable = () => {
@@ -329,23 +377,23 @@ export const ProductsMappingScreen: React.FC = () => {
           <Text style={textStyle}>Create Order</Text>
         </View>
         <View style={styles.headerProgress}>
+          <Icon
+            type="antdesign"
+            name="checkcircle"
+            size={20}
+            style={styles.uploadOrderIcon}
+          />
           <Text
             style={[
-              textStyle,
+              styles.uploadOrderText,
               {
-                fontFamily: theme.fontConfig.medium.fontFamily,
-                color: theme.status.success,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               },
             ]}
           >
             Upload Order
           </Text>
-          <View
-            style={[
-              styles.headerProgressLine,
-              { borderColor: theme.text.primary },
-            ]}
-          ></View>
+          <View style={[styles.headerProgressLine]}></View>
           <Text
             style={[
               textStyle,
@@ -388,9 +436,20 @@ export const ProductsMappingScreen: React.FC = () => {
               {mapping ? (
                 Strings.PRODUCTS_MAPPING_DESC
               ) : mappingErrorMsg ? (
-                <Text style={[{ color: theme.status.danger }]}>
-                  {mappingErrorMsg}
-                </Text>
+                <>
+                  <Icon
+                    type="antdesign"
+                    name="warning"
+                    size={10}
+                    style={[
+                      styles.errorMsgWarningIcon,
+                      { color: theme.status.danger },
+                    ]}
+                  />
+                  <Text style={[{ color: theme.status.danger }]}>
+                    {mappingErrorMsg}
+                  </Text>
+                </>
               ) : null}
             </Text>
           </View>
@@ -415,20 +474,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   headerNavigation: {
-    width: '10%',
+    width: '15%',
     flexDirection: 'row',
     alignItems: 'center',
   },
   headerProgress: {
     flexDirection: 'row',
-    width: '80%',
+    width: '70%',
     alignItems: 'center',
     justifyContent: 'center',
   },
   headerProgressLine: {
-    width: '8%',
-    border: '1px solid black',
-    marginHorizontal: '2%',
+    width: '5%',
+    border: '1px solid #6BBE4D',
+    marginHorizontal: '1%',
   },
   contentContainer: {
     margin: 10,
@@ -450,7 +509,8 @@ const styles = StyleSheet.create({
   },
   title: {
     fontWeight: '800',
-    fontSize: 30,
+    fontSize: 25,
+    marginBottom: '1%',
   },
   contentSectionTwo: {
     flex: 1,
@@ -498,5 +558,43 @@ const styles = StyleSheet.create({
   tableCellContainer: {
     padding: '5%',
     textAlign: 'left',
+    position: 'relative',
+  },
+  searchProductCard: {
+    zIndex: 999,
+    position: 'absolute',
+    top: '100%',
+    right: 0,
+    width: '500%',
+    border: '1px solid #C9CCD680',
+    borderRadius: 4,
+    flexDirection: 'row',
+    // paddingHorizontal: '6%',
+    // paddingVertical: '5%',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  searchProductCardHeader: {
+    flexDirection: 'row',
+    width: '100%',
+    alignItems: 'center',
+  },
+  searchCardContent: {},
+  uploadOrderText: {
+    color: '#6BBE4D',
+    fontWeight: '600',
+  },
+  uploadOrderIcon: {
+    color: '#6BBE4D',
+    marginRight: '5px',
+  },
+  mappingIcon: {
+    color: '#BFC0C2',
+  },
+  findProductIcon: {
+    marginLeft: 6,
+  },
+  errorMsgWarningIcon: {
+    marginRight: 5,
   },
 });
