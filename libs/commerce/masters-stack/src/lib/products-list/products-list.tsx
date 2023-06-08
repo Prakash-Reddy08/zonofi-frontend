@@ -542,10 +542,25 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                               margin: 5,
                             }}
                           >
-                                {_.isString(collection) &&
+                            {collection?.promotionType === 'buy_x_get_y_free' ||
+                             collection?.promotionType === 'product_discount' 
+                              ?
+                                getTag(
+                                  collection?.promotionType ===
+                                    'buy_x_get_y_free'
+                                    ? 'Free Product'
+                                    : 'Offer',
+                                  collection?.promotionType ===
+                                    'buy_x_get_y_free'
+                                    ? SVGS.Free
+                                    : SVGS.offer
+                                )
+                              :
+                                _.isString(collection) &&
                                   (collection === 'New'
                                     ? getTag(collection, SVGS.New)
-                                    : getTag(collection, SVGS.Folder))}
+                                    : getTag(collection, SVGS.Folder))
+                            }
                           </div>
                         );
                       })}
