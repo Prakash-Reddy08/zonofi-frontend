@@ -514,7 +514,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         textAlign: 'center',
                       }}
                     >
-                      {additionalOffers.length > 2
+                      {additionalOffers.length >= 1
                         ? data.isSpecial
                           ? `+${additionalOffers.length + 1}`
                           : `+${additionalOffers.length}`
@@ -542,10 +542,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                               margin: 5,
                             }}
                           >
-                            {_.isString(collection) &&
-                              (collection === 'New'
-                                ? getTag(collection, SVGS.New)
-                                : getTag(collection, SVGS.Folder))}
+                                {_.isString(collection) &&
+                                  (collection === 'New'
+                                    ? getTag(collection, SVGS.New)
+                                    : getTag(collection, SVGS.Folder))}
                           </div>
                         );
                       })}
