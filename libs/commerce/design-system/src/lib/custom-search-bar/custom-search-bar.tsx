@@ -173,7 +173,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             backgroundColor: theme.enableEdit
               ? theme.table.card
               : colors.white.color,
-            marginTop: 50,
+            marginTop: 40,
             borderRadius: 6,
             shadowColor: '#000000',
             shadowOffset: {
