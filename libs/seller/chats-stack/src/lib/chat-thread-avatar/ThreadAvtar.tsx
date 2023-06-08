@@ -33,9 +33,9 @@ export const ThreadAvtar = (props) => {
           >
             {props.isLoadingEarlier ? 'Loading' : 'Load earlier messages'}
           </Text>
-          {props.isLoadingEarlier && (
+          {/* {props.isLoadingEarlier && (
             <ActivityIndicator size="small" color="#fff" />
-          )}
+          )} */}
         </TouchableOpacity>
       )}
     </View>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext} from 'react';
 import { useLinkTo } from '@react-navigation/native';
 import { View, Text, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -9,6 +9,8 @@ import {
   ChannelType,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
+import {  ThemeContext } from '@zonofi/shared';
+
 
 interface IssueThreadListProps {
   searchedThreadData: SearchedThreadResponse;
@@ -20,6 +22,8 @@ const IssueThreadList: React.FC<IssueThreadListProps> = ({
   setThreadSearch,
 }) => {
   const [, setSearchParams] = useSearchParams();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const handleIssueThread = (channelId: string) => {
     if (channelId) {
       setThreadSearch('');
@@ -40,7 +44,7 @@ const IssueThreadList: React.FC<IssueThreadListProps> = ({
             height: 18,
           }}
         >
-          <Text style={styles.issueHeaderTextWeb}>issue threads</Text>
+          <Text style={[styles.issueHeaderTextWeb,  {  color: theme.text.primary }]}>issue threads</Text>
 
           <Text style={styles.issueHeaderLineWeb}></Text>
         </View>
@@ -53,11 +57,11 @@ const IssueThreadList: React.FC<IssueThreadListProps> = ({
             }}
             onPress={() => handleIssueThread(el.channelId)}
           >
-            <Text style={styles.issueThreadChannelNameWeb}>
+            <Text style={[styles.issueThreadChannelNameWeb,  {  color: theme.text.primary }]}>
               {el.channelName}
             </Text>
 
-            <Text style={styles.issueThreadDescriptionWeb}>
+            <Text style={[styles.issueThreadDescriptionWeb,  {  color: theme.text.primary }]}>
               {el.description}
             </Text>
           </TouchableOpacity>

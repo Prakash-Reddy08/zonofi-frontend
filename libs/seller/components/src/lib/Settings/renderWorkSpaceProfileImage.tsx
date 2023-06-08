@@ -1,24 +1,25 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { Text, View, TouchableOpacity, Image } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
-import { isWeb, imageTitle, mediaService } from '@zonofi/seller-helpers';
+import { isWeb, imageTitle } from '@zonofi/seller-helpers';
 import CustomAvatar from '../CustomAvatar';
 import _isEmpty from 'lodash/isEmpty';
+import { ThemeContext } from '@zonofi/shared';
+import { pickImagesWeb } from '@zonofi/seller-utilities'; 
 
 export default (props) => {
-  const { workspaceData, updateWorkspaceDetails } =  props;
-  const theme = useTheme();
-  const { fonts } = theme;
+  const { workspaceData, updateWorkspaceDetails } = props;
+  const theme2 = useTheme();
+  const { fonts } = theme2;
   const [images, setImages] = useState([]);
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const pickImage = async () => {
-
-    // removed seller store
-
-    // const media = await mediaService.pickImagesWeb();
-    // setImages(media);
-    // onUpload(media);
+    const media = await pickImagesWeb();
+    setImages(media);
+    onUpload(media);
   };
 
   const onUpload = async (media) => {
@@ -66,7 +67,16 @@ export default (props) => {
               style={[isWeb() ? styles.imageStyle : styles.imageMobileStyle]}
               onPress={pickImage}
             >
-              <View style={styles.imageView}>
+              <View
+                style={[
+                  styles.imageView,
+                  {
+                    backgroundColor: theme.enableEdit
+                      ? '#34353e'
+                      : theme.linearGradient.secondary,
+                  },
+                ]}
+              >
                 <Text
                   style={[fonts.regular, { color: '#1ec17f', fontSize: 51 }]}
                 >
@@ -77,7 +87,10 @@ export default (props) => {
                 <Icon
                   type="material"
                   name="camera-alt"
-                  style={styles.editIconStyle}
+                  style={[
+                    styles.editIconStyle,
+                    { color: theme.enableEdit ? '#000' : '#00C17F' },
+                  ]}
                 />
               </View>
             </TouchableOpacity>
@@ -87,7 +100,14 @@ export default (props) => {
               onPress={pickImage}
             >
               <CustomAvatar
-                style={styles.imageView}
+                style={[
+                  styles.imageView,
+                  {
+                    backgroundColor: theme.enableEdit
+                      ? '#34353e'
+                      : theme.linearGradient.secondary,
+                  },
+                ]}
                 userName={workspaceData?.spaceName}
                 source={workspaceData?.profilePic}
                 title={imageTitle(workspaceData?.spaceName)}
@@ -97,7 +117,10 @@ export default (props) => {
                 <Icon
                   type="material"
                   name="camera-alt"
-                  style={styles.editIconStyle}
+                  style={[
+                    styles.editIconStyle,
+                    { color: theme.enableEdit ? '#000' : '#00C17F' },
+                  ]}
                 />
               </View>
             </TouchableOpacity>
@@ -113,8 +136,6 @@ const styles = EStyleSheet.create({
     width: '102rem',
     height: '102rem',
     borderRadius: '51rem',
-    borderColor: '#21222b',
-    borderWidth: '4rem',
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',

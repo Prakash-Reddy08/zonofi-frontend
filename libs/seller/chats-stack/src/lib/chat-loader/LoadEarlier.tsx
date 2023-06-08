@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { View, TouchableOpacity, Text, ActivityIndicator } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { CustomAvatar } from '../../lib';
-import { imageTitle } from '@zonofi/shared';
+import { imageTitle, LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import { useTheme } from 'react-native-paper';
+import { white } from 'react-native-paper/lib/typescript/styles/colors';
 
 interface LoadEarlierProps {
   channel: any;
@@ -18,11 +19,24 @@ export const LoadEarlier: React.FC<LoadEarlierProps> = ({
   isLoading,
   loadEarlierMessages,
 }) => {
-  const theme = useTheme();
+  const [ loaderBooleanFor1Sec, setLoaderBooleanFor1Sec] = useState(true);
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const themeOld = useTheme();
   //@ts-ignore
-  const { colors, fonts, fontSize } = theme;
+  const { colors, fonts, fontSize } = themeOld;
 
   let title = channel?.channelName ?? 'Unknown';
+
+
+  useEffect(() => {
+    if(isLoading === true){
+      setLoaderBooleanFor1Sec(true);
+      setTimeout(() => { setLoaderBooleanFor1Sec(false) }, 1000)
+    }
+  }, [isLoading])
+
+
   return (
     <View style={styles.headerView}>
       <View>
@@ -38,7 +52,10 @@ export const LoadEarlier: React.FC<LoadEarlierProps> = ({
             fonts.regular,
             fontSize.h2,
             //@ts-ignore
-            { color: colors.white, paddingTop: 10, paddingBottom: 5 },
+            {
+
+              color: theme.text.primary, paddingTop: 10, paddingBottom: 5
+            },
           ]}
         >
           {title}
@@ -47,7 +64,7 @@ export const LoadEarlier: React.FC<LoadEarlierProps> = ({
           style={[
             fonts.regular,
             fontSize.p1,
-            { color: '#9295a5', lineHeight: 17 },
+            { color: theme?.text?.primary, lineHeight: 17 },
           ]}
         >
           {channel?.description}
@@ -56,7 +73,7 @@ export const LoadEarlier: React.FC<LoadEarlierProps> = ({
       {showLoadEalier && (
         <TouchableOpacity
           onPress={() => loadEarlierMessages()}
-          style={styles.loadView}
+          style={[{ backgroundColor: theme?.communication?.primaryButton?.background }, styles.loadView]}
         >
           <Text
             style={[
@@ -64,16 +81,39 @@ export const LoadEarlier: React.FC<LoadEarlierProps> = ({
               fontSize.p1,
               {
                 //@ts-ignore
-                color: colors.white,
+                color: theme?.communication?.primaryButton?.text,
                 justifyContent: 'center',
                 alignItems: 'center',
                 paddingRight: 5,
+                // width: 200,
+                // textAlign: 'center'
               },
             ]}
           >
-            {isLoading ? 'Loading' : 'Load earlier messages'}
+            {(isLoading || loaderBooleanFor1Sec) ? 'Loading' : 'Load earlier messages'}
           </Text>
-          {isLoading && <ActivityIndicator size="small" color="#fff" />}
+
+          {true && <TouchableOpacity
+            //@ts-ignore
+            style={{
+              // borderWidth: 1,
+              // borderColor: theme?.table?.highlight,
+              // backgroundColor: theme.table.highlight,
+              // marginHorizontal: 10,
+              // display: isLoading ? 'block' : 'hidden'
+
+            }}
+          //  style={{ height: '100vh' }}
+           >
+            <View
+              //@ts-ignore
+             
+            ></View>
+         {(isLoading || loaderBooleanFor1Sec) &&             <LoadingSpinner size={'small'} />
+ }
+
+          
+          </TouchableOpacity>}
         </TouchableOpacity>
       )}
     </View>
@@ -96,7 +136,7 @@ const styles = EStyleSheet.create({
     fontSize: '30rem',
   },
   loadView: {
-    backgroundColor: '#21222b',
+
     alignSelf: 'center',
     borderRadius: '20rem',
     marginVertical: '15rem',
@@ -105,5 +145,6 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     paddingVertical: '4rem',
+    height: '40px'
   },
 });

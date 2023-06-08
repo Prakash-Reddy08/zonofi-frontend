@@ -1,12 +1,12 @@
-import { SVGS } from '@zonofi/commerce-design-system';
-import { Cfa, CustomerData } from '@zonofi/seller-rtk-store';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { Cfa } from '@zonofi/seller-rtk-store';
 import {
   colors,
-  fontConfig,
   LoadingSpinner,
   ReactTable,
   ThemeContext,
 } from '@zonofi/shared';
+import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -29,7 +29,6 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
   const { theme } = currentTheme;
   const [value, setValue] = useState('');
   const [cfaDetails, setCfaDetails] = useState(data);
-  console.log(data, 'product-cfa-list');
   useEffect(() => {
     if (value !== '') {
       let result = cfaDetails?.filter(
@@ -54,7 +53,7 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
       }
     };
     const sortByList = ['Current Stock'];
-
+    let paddingLeft = headerText === 'CFA Name & ID' ? 8 : 0;
     return (
       <div
         style={{
@@ -62,13 +61,13 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
           flexDirection: 'row',
           justifyContent: 'flex-start',
           width: renderWidth(),
+          paddingLeft: paddingLeft,
         }}
       >
-        <div
+        <p
           style={{
             fontSize: 14,
             color: colors.manatee.color,
-            // ...fontConfig.default.regular,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
           }}
         >
@@ -80,7 +79,7 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
           ) : (
             <>{headerText}</>
           )}
-        </div>
+        </p>
       </div>
     );
   };
@@ -96,26 +95,33 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
               width: '10vw',
               flexDirection: 'column',
               alignItems: 'flex-start',
+              paddingLeft: 8,
             }}
           >
-            <div
+            <p
               style={{
                 fontFamily: theme.fontConfig.bold.fontFamily,
                 fontSize: 14,
                 color: theme.text.primary,
+                margin: 0,
+                padding: 0,
+                marginBottom: 3,
               }}
             >
               {data?.supplierName}
-            </div>
-            <div
+            </p>
+            <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
                 color: colors.metallicSilver.primaryShade,
+                margin: 0,
+                padding: 0,
+                marginBottom: 3,
               }}
             >
               {`#${data?.fulfillmentLocationCode}`}
-            </div>
+            </p>
           </div>
         );
       },
@@ -132,7 +138,7 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
               flexDirection: 'row',
             }}
           >
-            <div
+            <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
@@ -140,7 +146,7 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
               }}
             >
               {/* {`${data?.mobile.slice(3)}`} */}
-            </div>
+            </p>
           </div>
         );
       },
@@ -153,6 +159,8 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
         <LoadingSpinner size={'large'} />
       ) : (
         <>
+          {/* {!_.isEmpty(cfaDetails) ? (
+            <> */}
           <View
             style={{
               width: wp(33),
@@ -161,10 +169,8 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
               borderColor: '#5281B080',
               flexDirection: 'row',
               borderRadius: 6,
-              // paddingVertical: 8,
               paddingHorizontal: 10,
-              marginTop: 20,
-              // justifyContent: 'space-between',
+              marginVertical: 14,
               alignItems: 'center',
             }}
           >
@@ -183,9 +189,12 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
                   text: theme.text.primary,
                   accent: colors.transparent.color,
                   background: colors.transparent.color,
+                  placeholder: '#1D1D2240',
                 },
                 fonts: {
-                  regular: { fontFamily: theme.fontConfig.semiBold.fontFamily },
+                  regular: {
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  },
                 },
               }}
               underlineColor={colors.transparent.color}
@@ -193,16 +202,33 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
               onChangeText={(txt) => {
                 setValue(txt);
               }}
+              placeholder={'Search by CFA name or Id'}
             />
           </View>
           <ReactTable
             columns={columns}
             data={cfaDetails ?? []}
             isCustomer={false}
-            // rowBorder={false}
             navigation={() => {}}
-            padding={5}
+            padding={6}
           />
+          {/* </>
+          ) : (
+            <View
+              style={{
+                justifyContent: 'center',
+                alignItems: 'center',
+                marginTop: '50%',
+              }}
+            >
+              <EmptyView
+                image={SVGS.NoCFA}
+                header={'No CFAs are linked to the Product'}
+                subHeader={''}
+                clearSearch={true}
+              />
+            </View>
+          )} */}
         </>
       )}
     </View>

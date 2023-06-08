@@ -1,16 +1,29 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
 import { RFPercentage } from 'react-native-responsive-fontsize';
-import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { currencyFormat } from '@zonofi/seller-helpers';
+import { ThemeContext } from '@zonofi/shared';
 
 const CardName = (props) => {
-  const { title, color = Colors.zonoNeonGreen, subTitle } = props;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const { title, color, subTitle } = props;
   return (
-    <View style={styles.summaryCardContainer}>
-      <Text style={styles.summaryTitle}>{title}</Text>
-      <Text style={styles.summarySubTitle}>{subTitle}</Text>
+    <View
+      style={[
+        styles.summaryCardContainer,
+        {
+          backgroundColor: theme.table.card,
+          borderColor: theme.table.highlight,
+        },
+      ]}
+    >
+      <Text style={[styles.summaryTitle, { color: theme.text.primary }]}>
+        {title}
+      </Text>
+      <Text style={[styles.summarySubTitle, { color: theme.text.primary }]}>
+        {subTitle}
+      </Text>
       {/* <Text style={[styles.summaryAmount, { color: color }]}>
         {props.address}
       </Text> */}
@@ -28,8 +41,6 @@ const styles = EStyleSheet.create({
     width: '15.78vw',
     height: '100%',
     minHeight: 60,
-    backgroundColor: Colors.zonoPrimaryDark,
-    borderColor: Colors.zonoMidnightGrety,
     borderRadius: 6,
     paddingLeft: 15,
     borderStyle: 'solid',
@@ -38,12 +49,10 @@ const styles = EStyleSheet.create({
     marginRight: 20,
   },
   summaryTitle: {
-    color: Colors.zonoWhite,
     fontFamily: 'Fira Sans',
     fontSize: RFPercentage(1.5),
   },
   summarySubTitle: {
-    color: Colors.zonoWhite,
     fontFamily: 'Fira Sans',
     fontSize: RFPercentage(0.8),
   },

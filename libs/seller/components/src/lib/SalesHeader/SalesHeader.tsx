@@ -14,7 +14,8 @@ import { useNavigation, useRoute, useLinkTo } from '@react-navigation/native';
 import { SVGS } from '../Assets';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import SmartFilter from '../SmartFilter/SmartFilter';
+import { SmartFilter } from '@zonofi/seller-utilities';
+
 import LinearGradient from 'react-native-linear-gradient';
 import { SalesInvoiceDateFilter } from '@zonofi/seller-components';
 import Popup from 'reactjs-popup';
@@ -31,6 +32,9 @@ import {
   updateSelectedPrincipal,
   useAppSelector,
   clearAppliedFilter,
+  updateSearchActive,
+  getSearchActive,
+  updatePaginationKey,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 const SalesHeader = ({ disable = false }) => {
@@ -55,6 +59,7 @@ const SalesHeader = ({ disable = false }) => {
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const getSearch = useAppSelector(getSearchActive);
 
   const navigateTo = (screen, params) => {
     navigation.reset({
@@ -65,7 +70,11 @@ const SalesHeader = ({ disable = false }) => {
     setText('');
     dispatch(updateSearchKey(''));
     dispatch(clearAppliedFilter());
+    dispatch(updateSearchActive(false));
+    dispatch(updatePaginationKey(20));
   };
+
+  console.log(getSearch, 'getSearch');
 
   React.useEffect(() => {
     if (!selectedPrincipal?.id && !_.isEmpty(linkedWorkSpaces)) {
@@ -113,7 +122,9 @@ const SalesHeader = ({ disable = false }) => {
             fonts.regular,
             fontSize.p1,
             fonts.bold,
-            selected ? styles.selectedTab : styles.tab,
+            selected
+              ? [styles.selectedTab, { color: theme.highlight.text }]
+              : styles.tab,
           ]}
         >
           {title}
@@ -210,32 +221,35 @@ const SalesHeader = ({ disable = false }) => {
               )}
               {disable ? (
                 <View style={[styles.tabView, { width: '50rem' }]}>
-                  {tab('Customers', customers, () => {}, disable)}
-                  {tab('Ledgers', ledger, () => {}, disable)}
-                  {tab('Orders', ordersApp, () => {}, disable)}
-                  {tab('Invoices', invoices, () => {}, disable)}
-                  {tab('Products', products, () => {}, disable)}
-                  {tab('Schemes', schemesApp, () => {}, disable)}
+                  {tab('Customers', customers, () => { }, disable)}
+                  {tab('Ledgers', ledger, () => { }, disable)}
+                  {tab('Orders', ordersApp, () => { }, disable)}
+                  {tab('Invoices', invoices, () => { }, disable)}
+                  {tab('Products', products, () => { }, disable)}
+                  {tab('Schemes', schemesApp, () => { }, disable)}
                 </View>
               ) : (
                 <View style={styles.tabView}>
+
                   {tab('Customers', customers, () => {
                     navigateTo('customers');
                   })}
                   {tab('Ledgers', ledger, () => {
                     navigateTo('ledgers');
                   })}
-                  {tab('Orders', ordersApp, () => {
-                    navigateTo('orders');
-                  })}
-                  {tab('Invoices', invoices, () => {
-                    navigateTo('invoices');
-                  })}
                   {tab('Products', products, () => {
                     navigateTo('products');
                   })}
+
                   {tab('Schemes', schemesApp, () => {
                     navigateTo('schemes');
+                  })}
+                  {tab('Orders', ordersApp, () => {
+                    navigateTo('orders');
+                  })}
+
+                  {tab('Invoices', invoices, () => {
+                    navigateTo('invoices');
                   })}
                 </View>
               )}
@@ -248,18 +262,7 @@ const SalesHeader = ({ disable = false }) => {
                 alignItems: 'center',
               }}
             >
-              {/* <SmartFilter
-                listInputItemOptions={[
-                  ListInputItemOptions.customers,
-                  ListInputItemOptions.routes,
-                  ListInputItemOptions.divisions,
-                ]}
-                stringInputItemOptions={[
-                  StringInputItemOptions.customerCode,
-                  StringInputItemOptions.mobileNumber,
-                ]}
-                salesPage={true}
-              /> */}
+
             </View>
           ) : products ? (
             <View
@@ -268,43 +271,14 @@ const SalesHeader = ({ disable = false }) => {
                 alignItems: 'center',
               }}
             >
-              {/* {!isSearchActive ? (
-                <>
-                  <TouchableOpacity
-                    onPress={() => {
-                      setIsSearchActive(true);
-                    }}
-                    style={styles.searchButton}
-                  >
-                    <img src={SVGS.SearchIcon} />
-                  </TouchableOpacity>
-                  <SmartFilter
-                    listInputItemOptions={[ListInputItemOptions.products]}
-                    salesPage={true}
-                  />
-                  <TouchableOpacity
-                    onPress={() => dispatch(updateCreateProduct(true))}
-                  >
-                    <LinearGradient
-                      colors={['#49CCA0', '#00AA70']}
-                      start={{ x: 0, y: 0.5 }}
-                      end={{ x: 1, y: 1 }}
-                      style={styles.container}
-                    >
-                      <Text style={styles.text}>Create</Text>
-                    </LinearGradient>
-                  </TouchableOpacity>
-                </>
-              ) : (
-                renderSearch()
-              )} */}
+
             </View>
           ) : invoices ? (
             <View
               style={{
                 flexDirection: 'row',
                 width: '25%',
-                justifyContent: 'space-between',
+                justifyContent: 'flex-end',
               }}
             >
               <SmartFilter
@@ -372,7 +346,7 @@ const styles = EStyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 0,
     width: '100%',
-    height: '6vh',
+    height: '5vh',
   },
   tabView: {
     flexDirection: 'row',
@@ -386,7 +360,7 @@ const styles = EStyleSheet.create({
   },
   selectedTab: {
     // color: '#E85B49',
-    color: '#909195',
+    // color: '#909195',
     textTransform: 'capitalize',
     paddingBottom: 6,
   },
@@ -402,7 +376,8 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     width: '99%',
     height: '100%',
-    borderRadius: 10,
+    // borderRadius: 10,
+    borderRadius: 4,
     margin: 10,
   },
   text: {

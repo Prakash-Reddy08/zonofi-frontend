@@ -1,21 +1,25 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View } from 'react-native';
-import { Colors } from '../colors';
 import Popup from 'reactjs-popup';
 import DayPicker from '../DateFilter/DayPicker/DayPicker';
 import DayFilterPickerModal from '../DateFilter/DayFilterPickerModal/DayFilterPickerModal';
 import { DayFilterOption } from '../types/enum';
+import { ThemeContext } from '@zonofi/shared';
+
 const Header = ({ getDateSelectedId, selectedId, selectedDay }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <View
       style={{
         flex: 1,
         flexDirection: 'row',
-        backgroundColor: Colors.zonoPrimaryDark,
+        backgroundColor: theme.header.primary,
         zIndex: -1,
         justifyContent: 'flex-end',
         alignItems: 'center',
         width: '55%',
+        borderRadius:4,
       }}
     >
       <Popup
@@ -23,8 +27,8 @@ const Header = ({ getDateSelectedId, selectedId, selectedDay }) => {
           <View
             style={{
               height: '56%',
-              width: '25%',
-              marginRight: 20,
+              width: 228,
+              marginRight: '1%',
             }}
           >
             {selectedId === DayFilterOption.Select_Date ? (

@@ -1,6 +1,7 @@
-import React, { createContext, ReactNode } from 'react';
+ import React, { createContext, ReactNode } from 'react';
 import { colors } from '../colors/colors';
-import { AppTheme, Theme } from '../types';
+import { AppTheme, CurrentTheme, Environment, Theme } from '../types';
+import { getConfigValue } from '../helpers';
 
 const appTheme: AppTheme = {
   dark: {
@@ -54,6 +55,7 @@ const appTheme: AppTheme = {
         primary: colors.onyx.primary,
       },
       underline: colors.mariGold.primary,
+      text: colors.white.color,
     },
     datepicker: {
       text: colors.manatee.color,
@@ -83,13 +85,21 @@ const appTheme: AppTheme = {
     },
     header: {
       primary: colors.gunMetal.teritiary,
+      secondary: colors.philippineGrey.color,
     },
     status: {
       success: colors.munsellGreen.primary,
       danger: colors.venetianRed.color,
       default: colors.white.color,
       neutral: colors.persianOrange.color,
-      accent: colors.crayolaGreen.color,
+      accent: colors.maximumBlue.color,
+      background: {
+        success: colors.mediumJungleGreen.color,
+        danger: colors.blackCoffee.color,
+        default: colors.transparent.color,
+        neutral: colors.transparent.color,
+        accent: colors.japaneseIndigo.primary,
+      },
     },
     drawer: {
       background: colors.darkGunmetal.color,
@@ -140,7 +150,70 @@ const appTheme: AppTheme = {
     opacity: {
       primary: colors.zonoWhite.opacity80,
     },
+    opacity1:{
+      primary:colors.gunMetal.opacity50,
+    },
     enableEdit: true,
+    addToCart: {
+      input: colors.onyx.color,
+      backGround: colors.onyx.primary,
+    },
+    menu: {
+      background: colors.quartz.color,
+    },
+    dateRangePicker: {
+      backdrop: colors.blackCoffee.primary,
+      background: colors.darkGunmetal.color,
+      heading: colors.white.color,
+    },
+    details: {
+      header: colors.platinum.color,
+      subheader: colors.metallicSilver.primaryShade,
+    },
+    communication: {
+      background: colors.eerieBlack.color,
+      foreground: colors.gunMetal.color,
+      border: colors.charlestonGreen.tertiary,
+      sideListBackground: colors.eerieBlack.color,
+      primaryButton: { text: colors.white.color, background: '#34353e' },
+      underline: '#e85b49',
+      accordionIcon: '#9295a5',
+      containerBg: '#21222B',
+      myChatBubbleBg: '#4481B415',
+      userChatBubbleBg: '#DFE0E025',
+      sendIcon: '#87E2BD',
+    },
+    listItems: {
+      listItemColor1: '#ff7069',
+      listItemColor2: '#cc9308',
+      listItemColor3: '#87ced9',
+      listItemColor4: '#b0cb1f',
+      listItemColor5: '#ebf10d',
+      listItemColor6: '#0df1c1',
+      listItemColor7: '#d20df1',
+      listItemColor8: '#0d5cf1',
+      listItemColor9: '#f1e70d',
+      listItemColor10: '#a72ea4',
+      listItemColor11: '#5b6997',
+    },
+
+    horizontalLine: {
+      primary: colors.charlestonGreen.secondary,
+    },
+    active: {
+      primary: colors.charlestonGreen.primaryColor,
+    },
+    input: {
+      border: colors.grey.primary,
+      placeHolder: colors.white.secondary,
+      label: colors.white.secondary,
+    },
+    teamList: {
+      icon: '#E85B49',
+      button: { primary: '#E85B49', secondary: '#9295a5', background: '#34353e' },
+      text: '#ffffff',
+      backGround: { primary: '#373A46',secondary: '#4a4c58', bg03: '#24252F' }
+    },
     fontConfig: {
       bold: {
         fontFamily: 'FiraSans-Bold',
@@ -182,9 +255,13 @@ const appTheme: AppTheme = {
         fontFamily: 'FiraSansCondensed-SemiBold',
         fontWeight: '600' as const,
       },
+      firaSansRegular: {
+        fontFamily: 'Fira Sans, Regular',
+        fontWeight: '500' as const,
+      },
     },
   },
-  
+
   light: {
     primary: colors.white.color,
     secondary: colors.steelBlue.color,
@@ -236,6 +313,7 @@ const appTheme: AppTheme = {
         primary: colors.onyx.primary,
       },
       underline: colors.mariGold.primary,
+      text: colors.black.color,
     },
     datepicker: {
       background: colors.cultured.primary,
@@ -265,16 +343,24 @@ const appTheme: AppTheme = {
     },
     header: {
       primary: colors.white.color,
+      secondary: colors.philippineGrey.color,
     },
     status: {
       success: colors.apple.secondary,
       danger: colors.venetianRed.color,
       default: colors.eerieBlack.teritiary,
       neutral: colors.mariGold.primary,
-      accent: colors.apple.secondary,
+      accent: colors.maximumBlue.color,
+      background: {
+        success: colors.mediumJungleGreen.color,
+        danger: colors.venetianRed.opacity10,
+        default: colors.transparent.color,
+        neutral: colors.transparent.color,
+        accent: colors.babyBlueEyes.opacity20,
+      },
     },
     drawer: {
-      background: colors.ghostWhite.color,
+      background: colors.white.color,
       header: colors.antiFlashWhite.color,
       border: colors.gainsBoro.primary,
       foreground: colors.white.color,
@@ -314,6 +400,38 @@ const appTheme: AppTheme = {
       tag: colors.apple.opacity10,
       text: colors.apple.secondary,
     },
+    communication: {
+      border: colors.brightGray.secondary,
+      background: 'transparent',
+      foreground: '#ECF0F5',
+      primaryButton: { text: colors.white.color, background: '#4481B4' },
+      sideListBackground: colors.white.color,
+      underline: '#F39C26',
+      accordionIcon: '#4481B4',
+      containerBg: '#ECF0F5',
+      myChatBubbleBg: '#4481B415',
+      userChatBubbleBg: '#DFE0E040',
+      sendIcon: '#4481B4',
+    },
+    teamList: {
+      icon: '#E85B49',
+      button: { primary: '#E85B49', secondary: '#24252F', background:'#ffffff' },
+      text: '#000000',
+      backGround: { primary: colors.ghostWhite.color, secondary: '#FAF9F6', bg03: '#FAF9F6' }
+    },
+    listItems: {
+      listItemColor1: '#244091',
+      listItemColor2: '#492999',
+      listItemColor3: '#9C8743',
+      listItemColor4: '#853071',
+      listItemColor5: '#862E29',
+      listItemColor6: '#244091',
+      listItemColor7: '#492999',
+      listItemColor8: '#9C8743',
+      listItemColor9: '#853071',
+      listItemColor10: '#862E29',
+      listItemColor11: '#244091',
+    },
     gradientButton: colors.darkBlueLinearGradient,
     button: {
       primary: colors.gainsBoro.primary,
@@ -321,8 +439,38 @@ const appTheme: AppTheme = {
     opacity: {
       primary: colors.zonoWhite.opacity80,
     },
+    opacity1:{
+      primary:colors.gunMetal.opacity50,
+    },
     gradientFilter: colors.darkBlueLinearGradient,
+    menu: {
+      background: colors.white.color,
+    },
+    dateRangePicker: {
+      backdrop: colors.zonoWhite.opacity80,
+      background: colors.ghostWhite.color,
+      heading: colors.eerieBlack.teritiary,
+    },
     enableEdit: false,
+    addToCart: {
+      input: colors.white.color,
+      backGround: colors.grey.color,
+    },
+    details: {
+      header: colors.darkGunmetal.color,
+      subheader: colors.charlestonGrey.color,
+    },
+    horizontalLine: {
+      primary: colors.lightGrey.secondColor,
+    },
+    active: {
+      primary: colors.mediumSeaGreen.secondColor,
+    },
+    input: {
+      border: colors.manatee.secondary,
+      placeHolder: colors.grey.secondary,
+      label: colors.grey.tertiary,
+    },
     fontConfig: {
       bold: {
         fontFamily: 'Segoe-UI-Bold',
@@ -364,6 +512,10 @@ const appTheme: AppTheme = {
         fontFamily: '',
         fontWeight: '600' as const,
       },
+      firaSansRegular: {
+        fontFamily: 'Fira Sans, Regular',
+        fontWeight: '500' as const,
+      },
     },
   },
 };
@@ -383,15 +535,21 @@ interface ProviderProps {
 
 export const ThemeContextProvider = (props: ProviderProps): JSX.Element => {
   const { children } = props;
+  const env = getConfigValue('ENV');
 
-  const [currentTheme, setCurrentTheme] = React.useState<Theme>(appTheme.dark);
+  const [currentTheme, setCurrentTheme] = React.useState<Theme>(
+    env === Environment.PHARMAQA ? appTheme.light : appTheme.dark
+  );
 
   // Retrieve the data from localStorage on initial load
   React.useEffect(() => {
     const currentThemeString = localStorage.getItem('currentTheme');
     if (currentThemeString !== null) {
-      const currentTheme = JSON.parse(currentThemeString) as Theme;
-      if (currentTheme) setCurrentTheme(currentTheme);
+      setCurrentTheme(
+        currentThemeString === CurrentTheme.dark
+          ? appTheme.dark
+          : appTheme.light
+      );
     }
   }, []);
 
@@ -399,7 +557,10 @@ export const ThemeContextProvider = (props: ProviderProps): JSX.Element => {
     const newTheme =
       currentTheme === appTheme.dark ? appTheme.light : appTheme.dark;
     setCurrentTheme(newTheme);
-    localStorage.setItem('currentTheme', JSON.stringify(newTheme));
+    localStorage.setItem(
+      'currentTheme',
+      currentTheme === appTheme.dark ? CurrentTheme.light : CurrentTheme.dark
+    );
   };
 
   return (

@@ -18,12 +18,13 @@ import {
   getInvoicePaymentStatusAsset,
 } from '../../../Invoices';
 import { currencyFormat } from '@zonofi/seller-helpers';
+import { Theme } from '@zonofi/shared';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.
  * @information Header - For Column Header & Accessor renders the cells under that columns.
  * */
-export const Columns = (paymentId: string) => [
+export const Columns = (paymentId: string, theme: Theme) => [
   {
     id: 'invoiceDate',
     Header: () => {
@@ -43,13 +44,25 @@ export const Columns = (paymentId: string) => [
                 )}
               </View>
               <View style={styles.flextNinetyStart}>
-                <Text style={[styles.accessor, { marginLeft: '1%' }]}>
+                <Text
+                  style={[
+                    styles.accessor,
+                    { color: theme.text.primary, marginLeft: '1%' },
+                  ]}
+                >
                   {moment(data.invoiceDate).format('Do MMM, YYYY')}
                 </Text>
               </View>
             </>
           ) : (
-            <Text style={styles.accessor}>
+            <Text
+              style={[
+                styles.accessor,
+                {
+                  color: theme.text.primary,
+                },
+              ]}
+            >
               {moment(data.invoiceDate).format('Do MMM, YYYY')}
             </Text>
           )}
@@ -65,7 +78,14 @@ export const Columns = (paymentId: string) => [
     },
     accessor: (data) => {
       return (
-        <Text style={paymentId ? styles.accessorView : styles.accessor}>
+        <Text
+          style={[
+            paymentId ? styles.accessorView : styles.accessor,
+            {
+              color: theme.text.primary,
+            },
+          ]}
+        >
           {moment(data.dueDate).format('Do MMM, YYYY')}
         </Text>
       );
@@ -123,7 +143,12 @@ export const Columns = (paymentId: string) => [
           }}
         >
           {getInvoicePaymentStatusAsset(getStatus(data.invoiceStatus))}
-          <Text style={[styles.accessor, { textDecorationLine: 'underline' }]}>
+          <Text
+            style={[
+              styles.accessor,
+              { color: theme.text.primary, textDecorationLine: 'underline' },
+            ]}
+          >
             {` ${data.docNumber} - ${statusInvoice}`}
           </Text>
         </Pressable>
@@ -138,7 +163,14 @@ export const Columns = (paymentId: string) => [
     },
     accessor: (data: { invoiceAmount: number }) => {
       return (
-        <Text style={paymentId ? styles.accessorView : styles.accessor}>
+        <Text
+          style={[
+            paymentId ? styles.accessorView : styles.accessor,
+            {
+              color: theme.text.primary,
+            },
+          ]}
+        >
           {currencyFormat.format(data?.invoiceAmount ?? 0)}
         </Text>
       );
@@ -152,7 +184,14 @@ export const Columns = (paymentId: string) => [
     },
     accessor: (data: { amountCleared: number }) => {
       return (
-        <Text style={paymentId ? styles.accessorView : styles.accessor}>
+        <Text
+          style={[
+            paymentId ? styles.accessorView : styles.accessor,
+            {
+              color: theme.text.primary,
+            },
+          ]}
+        >
           {currencyFormat.format(data?.amountCleared ?? 0)}
         </Text>
       );
@@ -166,7 +205,14 @@ export const Columns = (paymentId: string) => [
     },
     accessor: (data: { invoiceAmount: number; pendingAmount: number }) => {
       return (
-        <Text style={paymentId ? styles.accessorView : styles.accessor}>
+        <Text
+          style={[
+            paymentId ? styles.accessorView : styles.accessor,
+            {
+              color: theme.text.primary,
+            },
+          ]}
+        >
           {currencyFormat.format(data.invoiceAmount - data.pendingAmount ?? 0)}
         </Text>
       );
@@ -181,114 +227,19 @@ export const Columns = (paymentId: string) => [
     },
     accessor: (data: { pendingAmount: number }) => {
       return (
-        <Text style={paymentId ? styles.accessorView : styles.accessor}>
+        <Text
+          style={[
+            paymentId ? styles.accessorView : styles.accessor,
+            {
+              color: theme.text.primary,
+            },
+          ]}
+        >
           {currencyFormat.format(data?.pendingAmount ?? 0)}
         </Text>
       );
     },
     alignment: 'flex-end',
-  },
-];
-
-export let ActualPaymentsInvoicesTableData = [
-  {
-    id: '1',
-    invoiceNumber: '1',
-    dueDate: '2020-10-10',
-    amount: 20112,
-    amountSettled: 20112,
-    amountPending: 20112,
-    isSelected: false,
-  },
-  {
-    id: '2',
-    invoiceNumber: '1',
-    dueDate: '2020-10-10',
-    amount: 20112,
-    amountSettled: 20112,
-    amountPending: 20112,
-    isSelected: false,
-  },
-  {
-    id: '3',
-    invoiceNumber: '1',
-    dueDate: '2020-10-10',
-    amount: 20112,
-    amountSettled: 20112,
-    amountPending: 20112,
-    isSelected: false,
-  },
-  {
-    id: '4',
-    invoiceNumber: '1',
-    dueDate: '2020-10-10',
-    amount: 20112,
-    amountSettled: 20112,
-    amountPending: 20112,
-    isSelected: false,
-  },
-  {
-    id: '5',
-    invoiceNumber: '1',
-    dueDate: '2020-10-10',
-    amount: 20112,
-    amountSettled: 20112,
-    amountPending: 20112,
-    isSelected: false,
-  },
-  {
-    id: '6',
-    invoiceNumber: '1',
-    dueDate: '2020-10-10',
-    amount: 20112,
-    amountSettled: 20112,
-    amountPending: 20112,
-    isSelected: false,
-  },
-  {
-    id: '7',
-    invoiceNumber: '1',
-    dueDate: '2020-10-10',
-    amount: 20112,
-    amountSettled: 20112,
-    amountPending: 20112,
-    isSelected: false,
-  },
-  {
-    id: '8',
-    invoiceNumber: '1',
-    dueDate: '2020-10-10',
-    amount: 20112,
-    amountSettled: 20112,
-    amountPending: 20112,
-    isSelected: false,
-  },
-  {
-    id: '9',
-    invoiceNumber: '1',
-    dueDate: '2020-10-10',
-    amount: 20112,
-    amountSettled: 20112,
-    amountPending: 20112,
-    isSelected: false,
-  },
-  {
-    id: '10',
-    invoiceNumber: '1',
-    dueDate: '2020-10-10',
-    amount: 20112,
-    amountSettled: 20112,
-    amountPending: 20112,
-    isSelected: false,
-  },
-  {
-    id: '11',
-    invoiceNumber: '1',
-    dueDate: '2020-10-10',
-    amount: 20112,
-    amountSettled: 20112,
-    amountPending: 20112,
-    isSelected: false,
   },
 ];
 

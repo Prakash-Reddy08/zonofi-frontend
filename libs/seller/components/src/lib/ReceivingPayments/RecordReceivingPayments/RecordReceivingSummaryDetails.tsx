@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text, Pressable, TouchableOpacity } from 'react-native';
 import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { SVGS } from '../../Assets';
 import moment from 'moment-timezone';
 import { ReceivedPaymentsSummary } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 interface RecordReceivingSummaryDetailsProps {
   summaryData: ReceivedPaymentsSummary;
@@ -16,15 +17,44 @@ interface RecordReceivingSummaryDetailsProps {
 const RecordReceivingSummaryDetails: React.FC<
   RecordReceivingSummaryDetailsProps
 > = ({ summaryData, receivedDate, cashierName, resetEditedAmount }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const details = (title, value, showCopyIcon = false) => {
     return (
       <View style={styles.detailsView}>
-        <Text style={styles.titleStyle}>{title}</Text>
+        <Text
+          style={[
+            styles.titleStyle,
+            {
+              color: theme.details.subheader,
+            },
+          ]}
+        >
+          {title}
+        </Text>
         {!showCopyIcon ? (
-          <Text style={styles.valueStyle}>{value}</Text>
+          <Text
+            style={[
+              styles.valueStyle,
+              {
+                color: theme.text.primary,
+              },
+            ]}
+          >
+            {value}
+          </Text>
         ) : (
           <View style={styles.copyIconContainer}>
-            <Text style={styles.valueStyle}>{value}</Text>
+            <Text
+              style={[
+                styles.valueStyle,
+                {
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              {value}
+            </Text>
             <img
               onClick={() => {
                 resetEditedAmount(title);
@@ -40,7 +70,14 @@ const RecordReceivingSummaryDetails: React.FC<
     );
   };
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: theme.header.primary,
+        },
+      ]}
+    >
       <View style={styles.leftView}>
         <View style={styles.textView}>
           {details(
@@ -72,7 +109,14 @@ const RecordReceivingSummaryDetails: React.FC<
         </View>
       </View>
       <View style={styles.rightView}>
-        <Text style={styles.rightViewTitle}>
+        <Text
+          style={[
+            styles.rightViewTitle,
+            {
+              color: theme.details.header,
+            },
+          ]}
+        >
           ₹{summaryData?.totalAmountReceived ?? 0}
         </Text>
         <View style={styles.rightViewValueContainer}>
@@ -142,7 +186,7 @@ const styles = EStyleSheet.create({
     fontFamily: 'Fira Sans',
   },
   rightViewValueContainer: {
-    backgroundColor: '#2D2E38',
+    // backgroundColor: '#2D2E38',
     borderRadius: 4,
     marginTop: 4,
     padding: 6,

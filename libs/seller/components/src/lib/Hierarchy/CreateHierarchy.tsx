@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { Text, View, KeyboardAvoidingView } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -8,12 +8,15 @@ import { useLinkTo } from '@react-navigation/native';
 import Header from './header';
 import { Styles } from '../InviteCustomers/index.styles';
 import { FloatingTextInput } from '../FloatingTextInput';
+import { LinearGradientCard, ThemeContext, fontConfig } from '@zonofi/shared';
 
 const CreateHierarchy = (props) => {
-  const theme = useTheme() as any;
-  const { colors, fonts, fontSize } = theme;
+  const theme2 = useTheme() as any;
+  const { colors, fonts, fontSize } = theme2;
   const linkTo = useLinkTo();
   const [name, setName] = useState('');
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   React.useEffect(() => {
     setName('');
   }, []);
@@ -22,99 +25,125 @@ const CreateHierarchy = (props) => {
     <View style={{ flex: 1 }}>
       <Header
         title="Create new hierarchy"
-        goBack={() => props.navigation.goBack()}
+        goBack={() => props.navigation ? props.navigation.goBack() : window.history.back()}
       />
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior="position"
-        keyboardVerticalOffset={-260}
+      <LinearGradientCard
+        cardStyle={{
+          width: '99%',
+          height: '92%',
+          borderRadius: 4,
+          marginHorizontal: 10,
+          position: 'relative',
+          zIndex: 0,
+          marginTop: 20,
+        }}
       >
-        <View style={{ marginTop: '20%' }}>
-          <View
-            style={{
-              alignSelf: 'center',
-              marginHorizontal: 70,
-              alignItems: 'center',
-            }}
-          >
-            <Icon type="material" name="group" size={50} color="#fff" />
-            <Text
-              style={[
-                fonts.regular,
-                fontSize.p2,
-                {
-                  color: colors.white,
-                  textAlign: 'center',
-                  marginVertical: 10,
-                },
-              ]}
-            >
-              You can create hierarchy to segment customers into multiple
-              hierarchies as per your business needs
-            </Text>
-          </View>
-          <View style={{ marginHorizontal: 25, marginTop: 26 }}>
-            <FloatingTextInput
-              //@ts-ignore
-              maxLength={60}
-              containerStyle={[Styles.inputContainerStyle, fonts.regular]}
-              placeholderTextstyle={fonts.regular}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
-              textInputStyles={[
-                Styles.textInputStyle,
-                fonts.regular,
-                { color: colors.white },
-              ]}
-              title="Hierarchy name"
-              value={name}
-              onChangeText={setName}
-            />
-          </View>
-        </View>
-      </KeyboardAvoidingView>
-      {name.trim().length > 3 ? (
-        <LinearGradient
-          colors={['#50c9ff', '#007ab2']}
-          start={{ y: 0.0, x: 0.0 }}
-          end={{ y: 0.0, x: 1.0 }}
-          style={styles.linearGradient}
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior="position"
+          keyboardVerticalOffset={-260}
         >
-          <Button
-            uppercase={false}
-            style={[styles.loginButton]}
-            onPress={() => linkTo(`/admin/hierarchy/segmentation?name=${name}`)}
-          >
-            <Text
-              style={[
-                fonts.semiBold,
-                fontSize.p2,
-                { color: colors.white, letterSpacing: 0, paddingRight: 10 },
-              ]}
+          <View style={{ marginTop: '20%' }}>
+            <View
+              style={{
+                alignSelf: 'center',
+                marginHorizontal: 70,
+                alignItems: 'center',
+              }}
             >
-              Create and Continue
-            </Text>
-          </Button>
-        </LinearGradient>
-      ) : (
-        <View style={styles.linearGradient}>
-          <Button
-            uppercase={false}
-            disabled
-            style={[styles.loginButton, { backgroundColor: 'grey' }]}
+              <Icon
+                type="material"
+                name="group"
+                size={50}
+                color={theme.text.secondary}
+              />
+              <Text
+                style={[
+                  fonts.regular,
+                  fontSize.p2,
+                  {
+                    color: theme.enableEdit ? '#fff' : theme.input.label,
+                    textAlign: 'center',
+                    marginVertical: 10,
+                  },
+                ]}
+              >
+                You can create hierarchy to segment customers into multiple
+                hierarchies as per your business needs
+              </Text>
+            </View>
+            <View style={{ marginHorizontal: 25, marginTop: 26 }}>
+              <FloatingTextInput
+                //@ts-ignore
+                maxLength={60}
+                containerStyle={[
+                  Styles.inputContainerStyle,
+                  fonts.regular,
+                  { borderColor: theme.input.border },
+                ]}
+                placeholderTextstyle={[
+                  fonts.regular,
+                  { color: theme.input.placeHolder },
+                ]}
+                titleActiveColor="#9295a5"
+                titleInactiveColor="#9295a5"
+                textInputStyles={[
+                  Styles.textInputStyle,
+                  fontConfig.default.segoeRegular,
+                  { color: theme.text.primary },
+                ]}
+                title="Hierarchy name"
+                value={name}
+                onChangeText={setName}
+              />
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+        {name.trim().length > 3 ? (
+          <LinearGradient
+            colors={['#4481B4', '#22415A']}
+            start={{ y: 0.0, x: 0.0 }}
+            end={{ y: 0.0, x: 1.0 }}
+            style={styles.linearGradient}
           >
-            <Text
-              style={[
-                fonts.semiBold,
-                fontSize.p2,
-                { color: colors.white, letterSpacing: 0 },
-              ]}
+            <Button
+              uppercase={false}
+              style={[styles.loginButton]}
+              onPress={() =>
+                linkTo(`/admin/hierarchy/segmentation?name=${name}`)
+              }
             >
-              Create and Continue
-            </Text>
-          </Button>
-        </View>
-      )}
+              <Text
+                style={[
+                  fonts.semiBold,
+                  fontSize.p2,
+                  { color: colors.white, letterSpacing: 0, paddingRight: 10 },
+                ]}
+              >
+                Create and Continue
+              </Text>
+            </Button>
+          </LinearGradient>
+        ) : (
+          <View style={styles.linearGradient}>
+            <Button
+              uppercase={false}
+              disabled
+              style={[styles.loginButton, { backgroundColor: 'grey' }]}
+            >
+              <Text
+                style={[
+                  fonts.semiBold,
+                  fontSize.p2,
+                  { color: colors.white, letterSpacing: 0 },
+                ]}
+              >
+                Create and Continue
+              </Text>
+            </Button>
+          </View>
+        )}
+      </LinearGradientCard>
     </View>
   );
 };

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View } from 'react-native';
 import PaymentSummaryCard from './PaymentsTransactionsSummaryCard';
 import { STRINGS } from '../strings';
@@ -6,6 +6,7 @@ import { PaymentSyles } from '../style';
 import { Colors } from '../colors';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { ThemeContext } from '@zonofi/shared';
 
 interface PaymentsSummaryProps {
   successPayment: number;
@@ -18,29 +19,31 @@ const PaymentsTransactionsSummary: React.FC<PaymentsSummaryProps> = ({
   pendingPayment,
   failurePayment,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <View style={styles.summarView}>
       <PaymentSummaryCard
         amountTextStyle={[
-          PaymentSyles.FiraSansSuccessGreen20,
+          PaymentSyles(theme).FiraSansSuccessGreen20,
           styles.marginTopThree,
         ]}
         label={STRINGS.Total_Successfull_Payment}
         amount={successPayment}
       />
-      <View style={styles.summaryCardView} />
+      {/* <View style={styles.summaryCardView} /> */}
       <PaymentSummaryCard
         amountTextStyle={[
-          PaymentSyles.FiraSansFailRed20,
+          PaymentSyles(theme).FiraSansPendingRed20,
           styles.marginTopThree,
         ]}
         label={STRINGS.Total_Pending_Payment}
         amount={pendingPayment}
       />
-      <View style={styles.summaryCardView} />
+      {/* <View style={styles.summaryCardView} /> */}
       <PaymentSummaryCard
         amountTextStyle={[
-          PaymentSyles.FiraSansFailRed20,
+          PaymentSyles(theme).FiraSansFailRed20,
           styles.marginTopThree,
         ]}
         label={STRINGS.Total_Failed_Payment}
@@ -53,11 +56,11 @@ const PaymentsTransactionsSummary: React.FC<PaymentsSummaryProps> = ({
 const styles = EStyleSheet.create({
   summarView: {
     flexDirection: 'row',
-    justifyContent: 'space-evenly',
+    justifyContent: 'flex-start',
     alignItems: 'center',
-    backgroundColor: Colors.zonoPrimaryDark,
-    borderRadius: 6,
-    width: '82%',
+    borderRadius: 20,
+    gap: '10px',
+    // marginHorizontal: 10,
   },
   marginTopThree: { marginTop: 3 },
   summaryCardView: {

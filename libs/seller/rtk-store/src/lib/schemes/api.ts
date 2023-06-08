@@ -1,4 +1,6 @@
+import _ from 'lodash';
 import { Api } from '../api';
+import { ListInputItemOptions, addListInputItems } from '../filter';
 import {
   CreateBuyXGetYRequest,
   Scheme,
@@ -9,16 +11,52 @@ import {
 
 export const schemesApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    getAllSchemes: builder.query<
+    getAllSchemes: builder.mutation<
       Schemes,
       { principalWorkspaceId: string; params?: SchemesRequest }
     >({
       query(arg) {
+        const { params } = arg;
+        const { body, ...restParams } = params || {};
         return {
           url: `commerce-v2/scheme/${arg.principalWorkspaceId}`,
-          method: 'GET',
-          params: arg.params,
+          method: 'POST',
+          params: restParams,
+          body: body,
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          if (request?.params?.dispatchFilters) {
+            const cfaInputItems = response?.data?.cfa?.map((x) => {
+              return {
+                id: x.id,
+                value: x.supplierName,
+                selected: false,
+              };
+            });
+            dispatch(
+              addListInputItems({
+                inputItems: cfaInputItems,
+                key: ListInputItemOptions.cfa,
+              })
+            );
+
+            const divisionInputItems = response?.data?.division?.map((x) => {
+              return {
+                id: x.id,
+                value: x.name,
+                selected: false,
+              };
+            });
+            dispatch(
+              addListInputItems({
+                inputItems: divisionInputItems,
+                key: ListInputItemOptions.divisions,
+              })
+            );
+          }
+        });
       },
     }),
     getScheme: builder.query<
@@ -61,7 +99,7 @@ export const schemesApi = Api.injectEndpoints({
 
 export const {
   useCreateBuyXGetYMutation,
-  useLazyGetAllSchemesQuery,
   useCreateProductDiscountMutation,
   useLazyGetSchemeQuery,
+  useGetAllSchemesMutation,
 } = schemesApi;

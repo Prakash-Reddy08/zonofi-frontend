@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useState, useRef, useEffect } from 'react';
+import { View, Text, StyleSheet, NativeSyntheticEvent, TextInputChangeEventData } from 'react-native';
 import { TextInput } from 'react-native-paper';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { InputKeyboardType } from '../types';
@@ -25,12 +25,16 @@ export interface InputFieldProps {
   mask?: TextInputMaskOptionProp;
   maskType?: string;
   editable?: boolean;
+  autofocus?: boolean;
+  width?: number;
+  displayError?: boolean;
+  onSubmitEditing?: () => void;
 }
 
 export const InputField: React.FC<InputFieldProps> = ({
   label,
   initialValue = '',
-  prefix,
+  prefix = '',
   maxLength,
   keyboardType,
   pasteDisabled = false,
@@ -41,9 +45,13 @@ export const InputField: React.FC<InputFieldProps> = ({
   onValidate,
   disabled = false,
   editable = true,
+  autofocus = false,
+  width,
+  displayError = true,
+  onSubmitEditing
 }) => {
   const [text, setText] = useState(initialValue);
-  const [focus, setFocus] = useState(false);
+  const [focus, setFocus] = useState(!_.isEmpty(prefix));
   const { checkValue } = useInput();
   const [errors, setErrors] = useState('');
   const validate = (isValid: boolean, text: string) => {
@@ -52,9 +60,19 @@ export const InputField: React.FC<InputFieldProps> = ({
     }
   };
 
+  const ref = useRef<any>(null);
+
+  useEffect(() => {
+    if (autofocus) {
+      ref.current.focus();
+    }
+  }, [autofocus]);
+
   return (
     <View style={styles.paddingV1}>
       <TextInput
+        ref={ref}
+        onSubmitEditing={onSubmitEditing}
         label={
           <Text
             style={[
@@ -71,8 +89,8 @@ export const InputField: React.FC<InputFieldProps> = ({
               {
                 color:
                   editable && !disabled
-                    ? colors.indigo.color
-                    : colors.cadetBlue.primary,
+                    ? colors.eerieBlack.teritiary
+                    : colors.eerieBlack.opacity40,
               },
             ]}
           >
@@ -102,19 +120,18 @@ export const InputField: React.FC<InputFieldProps> = ({
             primary: colors.indigo.opacity50,
             accent: colors.indigo.opacity50,
             text: colors.eerieBlack.teritiary,
-            placeholder: colors.indigo.color,
+            placeholder: colors.eerieBlack.teritiary,
             background: colors.transparent.color,
             disabled: colors.indigo.opacity20,
           },
         }}
         left={
-          !_.isUndefined(prefix) && (
+          !_.isEmpty(prefix) && (
             <TextInput.Affix text={prefix} textStyle={styles.text} />
           )
         }
-        style={styles.text}
-        outlineColor={disabled ? colors.indigo.opacity20 : colors.indigo.color}
-        activeOutlineColor={
+        style={[styles.text, { width: width }]}
+        outlineColor={
           disabled ? colors.indigo.opacity20 : colors.indigo.opacity50
         }
         underlineColor={colors.transparent.color}
@@ -141,15 +158,17 @@ export const InputField: React.FC<InputFieldProps> = ({
         keyboardType={keyboardType}
         editable={editable}
       />
-      <View style={styles.errorsContainer}>
-        {errors.length > 0 && <Text style={styles.errors}>{errors}</Text>}
-      </View>
+      {displayError && (
+        <View style={[styles.errorsContainer, { width: width }]}>
+          {errors.length > 0 && <Text style={styles.errors}>{errors}</Text>}
+        </View>
+      )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  paddingV1: { paddingVertical: hp(1) },
+  paddingV1: { paddingVertical: hp(0.5) },
   errorsContainer: { paddingVertical: hp(0.5) },
   label: {
     paddingHorizontal: 4,

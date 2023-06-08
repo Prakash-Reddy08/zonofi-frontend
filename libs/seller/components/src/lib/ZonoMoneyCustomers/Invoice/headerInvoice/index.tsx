@@ -1,5 +1,5 @@
 import _ from 'lodash';
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, TouchableOpacity, Text, TextInput } from 'react-native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -20,6 +20,8 @@ import {
 //todo
 import moment from 'moment-timezone';
 import { SVGS } from '../../../Assets';
+import { ThemeContext } from '@zonofi/shared';
+import Icon from 'react-native-easy-icon';
 
 const InvoiceHeader = (props) => {
   const {
@@ -36,6 +38,8 @@ const InvoiceHeader = (props) => {
     endRecord,
     startRecord,
   } = props;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [date, setDate] = useState({});
   const [selectedId, setSelectedId] = useState('');
   const [openDateRangePickerModal, setOpenDateRangePickerModal] =
@@ -73,9 +77,9 @@ const InvoiceHeader = (props) => {
     setPageNo(1);
     return (
       <View style={{ flexDirection: 'row' }}>
-        <View style={styles.inputView}>
-          <TextInput
-            style={styles.textInputWithCustomer}
+      <View style={[styles.inputView, {borderColor: theme.header.secondary}]}>
+        <TextInput
+          style={[styles.textInputWithCustomer, {color: theme.text.primary}]}
             onChangeText={setSearchDocNumber}
             value={searchDocNumber}
             placeholder={'Search Invoice Number'}
@@ -88,13 +92,13 @@ const InvoiceHeader = (props) => {
             }}
             style={styles.closeButton}
           >
-            <img src={SVGS.CloseIconSVG} alt="" />
+            <Icon name={'close'} type='antdesign' size={16} color={theme.text.primary}  />
           </TouchableOpacity>
         </View>
         <Text
           style={{
             fontSize: 12,
-            color: '#a1a3b4',
+            color: theme.input.placeHolder,
             letterSpacing: 1.2,
             opacity: 1,
             alignSelf: 'center',
@@ -118,18 +122,17 @@ const InvoiceHeader = (props) => {
           InvoicesDateFilterOption.Date_Range
             ? 40
             : 30,
-        width:
-          data?.invoiceFilterInputs?.type ===
-          InvoicesDateFilterOption.Date_Range
-            ? '50%'
-            : '40%',
+        width: '54%',
         flexDirection: 'row',
+        alignItems: 'center',
         justifyContent: 'flex-end',
       }}
     >
       {!isSearchOpen ? (
         <TouchableOpacity
-          style={styles.searchIconTouchable}
+          style={[styles.searchIconTouchable, {
+            backgroundColor: theme.table.secondRow
+          }]}
           onPress={() => {
             setSearchDocNumber('');
             setIsSearchOpen(true);
@@ -153,13 +156,8 @@ const InvoiceHeader = (props) => {
           trigger={
             <View
               style={{
-                height: '94%',
-                width:
-                  data?.invoiceFilterInputs?.type ===
-                  InvoicesDateFilterOption.Date_Range
-                    ? '48%'
-                    : '29%',
-                marginRight: '5%',
+                height: 35,
+                width: 228,
               }}
             >
               {data?.invoiceFilterInputs?.type ===
@@ -208,7 +206,7 @@ const InvoiceHeader = (props) => {
         />
       )}
       <View style={styles.pagination}>
-        <Text style={styles.totalRecordText}>
+        <Text style={[styles.totalRecordText, {color: theme.text.primary}]}>
           {`${startRecord}-${endRecord} of ${totalCount}`}
         </Text>
         <TouchableOpacity
@@ -254,9 +252,9 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'end',
+    marginLeft: 15,
   },
   totalRecordText: {
-    color: 'white',
     textAlign: 'right',
   },
   leftArrowStyle: {
@@ -280,7 +278,6 @@ const styles = EStyleSheet.create({
     height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    background: '#34353E 0% 0% no-repeat padding-box',
     borderRadius: '4px',
     opacity: 1,
     backgroundColor: '#34353E',
@@ -291,8 +288,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     // top: 20,
-    borderWidth: 2,
-    borderColor: '#34353E',
+    borderWidth: 1,
     borderRadius: 6,
     width: 211,
     height: 34,
@@ -300,7 +296,6 @@ const styles = EStyleSheet.create({
   },
   textInputWithCustomer: {
     fontSize: '12rem',
-    color: 'white',
     justifyContent: 'center',
     height: 34,
     width: '100%',

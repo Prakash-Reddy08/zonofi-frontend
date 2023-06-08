@@ -1,9 +1,7 @@
-import { currencyFormat, Strings, ThemeContext } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, fontConfig } from '@zonofi/shared';
-
 interface OrderSummaryItemProps {
   text: string;
   value: string;
@@ -18,27 +16,21 @@ export const OrderSummaryItem: React.FC<OrderSummaryItemProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
-    <View style={[styles.mainContainer, { backgroundColor: theme.table.card }]}>
+    <View style={[styles.mainContainer, { backgroundColor: theme.table.linearGradient.primary }]}>
       <Text
         style={[
           styles.text,
           {
             color: theme.text.primary,
-            fontFamily: theme.fontConfig.medium.fontFamily,
+            fontFamily: 'Fira Sans',
+            fontSize: 12,
           },
         ]}
       >
         {text}
       </Text>
       <Text
-        style={[
-          styles.value,
-          {
-            color: color,
-            fontFamily: theme.fontConfig.bold.fontFamily,
-          },
-        ]}
-      >
+        style={[styles.value, { color: color }, ]} >
         {value}
       </Text>
     </View>
@@ -47,13 +39,16 @@ export const OrderSummaryItem: React.FC<OrderSummaryItemProps> = ({
 
 const styles = StyleSheet.create({
   mainContainer: {
-    paddingHorizontal: '1%',
-    paddingLeft: '2%',
-    paddingVertical: '3%',
-    // backgroundColor: colors.darkGunmetal.color,
-    justifyContent: 'space-between',
+    flex: 1,
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+    width: '15.78vw',
+    height: '5rem',
+    minHeight: '3.5rem',
     borderRadius: 6,
-    width: '32%',
+    paddingLeft: 15,
+    paddingVertical: 15,
   },
   text: {
     // color: colors.white.color,
@@ -62,7 +57,10 @@ const styles = StyleSheet.create({
   },
   value: {
     // ...fontConfig.default.bold,
-    fontSize: 15,
+    fontFamily: 'Fira Sans',
+    fontSize: 20,
+    paddingTop: 3,
+    fontWeight: 'bold',
   },
 });
 

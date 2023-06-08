@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { View, ScrollView } from 'react-native';
 import {
   useAppSelector,
@@ -11,6 +11,8 @@ import {
   IssueThreadList,
   MembersList,
 } from '@zonofi/seller-threads-stack';
+import {  ThemeContext } from '@zonofi/shared';
+import { ThemeConsumer } from 'react-bootstrap/esm/ThemeProvider';
 
 interface ThreadSearchListProps {
   threadSearch: string;
@@ -21,6 +23,9 @@ const ThreadSearchList: React.FC<ThreadSearchListProps> = ({
   threadSearch,
   setThreadSearch,
 }) => {
+
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   const workspaceData = useAppSelector(getWorkspace);
   const [fetch, response] = useLazyGetThreadSearchQuery();

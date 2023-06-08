@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { View, Text, TouchableOpacity, TextInput } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Popup from 'reactjs-popup';
@@ -7,10 +7,13 @@ import { DateRangePicker, DateRangePickerModal } from '../Invoices';
 import { DateFilterPickerModal } from '../Payments/PaymentTransactionsList/DateFilter';
 import { PaymentsDateFilterOption } from '../Payments';
 import { SVGS } from '../Assets';
+import { ThemeContext } from '@zonofi/shared';
 
 const HeaderMain = (props) => {
-  const theme = useTheme();
-  const { colors, fonts, fontSize } = theme;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const themedefault = useTheme();
+  const { colors, fonts, fontSize } = themedefault;
   const {
     getDateRangeString,
     getDateSelectedId,
@@ -40,7 +43,7 @@ const HeaderMain = (props) => {
               fontSize.p1,
               fonts.regular,
               {
-                color: colors.white,
+                color: theme.text.primary,
                 paddingVertical: 0,
                 width: '21rem',
               },
@@ -116,34 +119,38 @@ const HeaderMain = (props) => {
         flexDirection: 'row',
         justifyContent: 'flex-end',
         alignItems: 'center',
-        width: '91%',
+        width: '93%',
+        backgroundColor: theme.header.primary,
+        paddingHorizontal: '1%',
+        zIndex: -1,
       }}
     >
       {isSearchOpen && renderSearchBar()}
       {!isSearchOpen && (
         <>
-          <TouchableOpacity
+          {/* <TouchableOpacity
             style={styles.searchIconTouchable}
             onPress={() => {
               setIsSearchOpen(true);
             }}
           >
-            <View style={styles.searchIconView}>
+            <View
+              style={[
+                styles.searchIconView,
+                {
+                  backgroundColor: theme.highlight.primary,
+                },
+              ]}
+            >
               <img src={SVGS.SearchIcon} alt="" height="16px" />
             </View>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
           <Popup
             trigger={
               <View
                 style={{
                   height: '56%',
-                  width:
-                    date?.type === PaymentsDateFilterOption.Date_Range
-                      ? '37%'
-                      : '25%',
-                  borderWidth: 1,
-                  borderColor: '#25262E',
-                  borderRadius: 6,
+                  width: 228,
                   opacity: 1,
                   marginTop: '0.5%',
                 }}
@@ -205,7 +212,6 @@ const styles = EStyleSheet.create({
     width: '80%',
     height: '56%',
     borderRadius: 4,
-    backgroundColor: '#34353e',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -214,6 +220,7 @@ const styles = EStyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: '5%',
+    borderRadius:'4px',
   },
   searchBarActionView: {
     flexDirection: 'row',

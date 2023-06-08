@@ -1,16 +1,21 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text, StyleSheet, Platform } from 'react-native';
+import { ThemeContext } from '@zonofi/shared';
 
 export const SystemMessage = (props) => {
   const { currentMessage } = props;
+  const currentTheme = useContext(ThemeContext);
+
+  const { theme } = currentTheme;
 
   console.log('currentMessage4234234212142', currentMessage);
   return (
-    <View style={styles.systemMessageContainer}>
+    <View style={[styles.systemMessageContainer, { backgroundColor: theme.enableEdit ? '#34353e' : '#DFE0E0'  }]}>
       <View style={{ flexDirection: 'row' }}>
         <Text
           style={{
             ...styles.systemMessageText,
+            color: theme.enableEdit ? '#fff' : '#808285'
           }}
         >
           {currentMessage.text}
@@ -22,7 +27,6 @@ export const SystemMessage = (props) => {
 
 const styles = StyleSheet.create({
   systemMessageContainer: {
-    backgroundColor: '#34353e',
     marginHorizontal: 25,
     alignSelf: 'center',
     minHeight: 22,
@@ -38,7 +42,6 @@ const styles = StyleSheet.create({
   },
   systemMessageText: {
     fontSize: 12,
-    color: '#fff',
     textAlign: 'center',
     fontFamily: Platform.select({
       ios: 'FiraSans-Regular',

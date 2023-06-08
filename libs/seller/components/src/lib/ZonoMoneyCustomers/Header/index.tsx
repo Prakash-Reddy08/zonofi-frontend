@@ -1,10 +1,9 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Colors } from '../colors';
-import { useTheme } from 'react-native-paper';
 import { SVGS } from '../../Assets';
-import { ArrowBack } from '../../Icons';
+import { ArrowBack, FilterIcon } from '../../Icons';
 import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -14,21 +13,13 @@ import {
   StringInputItemOptions,
   updateCustomerSelectedTab,
 } from '@zonofi/seller-rtk-store';
-import { SmartFilter } from '../../SmartFilter';
+
+import { SmartFilter } from '@zonofi/seller-utilities';
+import { ThemeContext } from '@zonofi/shared';
 
 const Header = (props) => {
   const {
-    onNextPage,
-    onPreviousPage,
-    startRecord,
-    endRecord,
-    totalRecords,
-    lastPage,
-    pageNo,
     screenName,
-    setSelectedFilters,
-    workspaceId,
-    appliedFilters,
     isAllCustomersTab,
     setPageNo,
     isSendReminder,
@@ -43,82 +34,48 @@ const Header = (props) => {
   const [isCustomerListPage, setIsCustomerListPage] = useState(
     screenName === 'list'
   );
-  const theme = useTheme() as any;
-  const { fontSize } = theme;
-
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const customerNavigation = () => {
     // dispatch(updateInviteId(null));
-    navigation.goBack();
-    // navigation.reset({
-    //   //@ts-ignore
-    //   routes: [{ name: 'customers' }],
-    // });
-    // //@ts-ignore
-    // navigation.navigate('list');
+    // navigation.goBack();
+    navigation.reset({
+      //@ts-ignore
+      routes: [{ name: 'customers' }],
+    });
+    //@ts-ignore
+    navigation.navigate('list');
   };
 
   const updateSelectedListTab = (value) => {
     dispatch(updateCustomerSelectedTab(value));
   };
 
-  const getPagination = () => {
-    return (
-      <>
-        <Text style={[fontSize.p1, styles.totalRecordText]}>
-          {`${startRecord}-${endRecord} of ${totalRecords}`}
-        </Text>
-        <TouchableOpacity
-          disabled={startRecord === 1 ? true : false}
-          onPress={() => {
-            onPreviousPage();
-          }}
-          style={styles.leftArrowStyle}
-        >
-          <img
-            src={
-              startRecord === 1
-                ? SVGS.LeftArrowCircleIcon
-                : SVGS.LeftArrowCircleIconActive
-            }
-            alt=""
-          />
-        </TouchableOpacity>
-        <TouchableOpacity
-          disabled={endRecord === totalRecords ? true : false}
-          onPress={() => {
-            onNextPage();
-          }}
-          style={styles.rightArrowStyle}
-        >
-          <img
-            src={
-              endRecord === totalRecords
-                ? SVGS.RightArrowCircleIcon
-                : SVGS.RightArrowCircleIconActive
-            }
-            alt=""
-          />
-        </TouchableOpacity>
-      </>
-    );
-  };
 
   return (
     <View
       style={{
         flex: 1,
         flexDirection: 'row',
-        backgroundColor: Colors.zonoPrimaryDark,
+        backgroundColor: theme.header.primary,
         zIndex: -1,
         justifyContent: isCustomerListPage ? 'flex-end' : 'flex-start',
         alignItems: 'center',
         width: isCustomerListPage ? '35%' : '100%',
+        borderRadius: 4,
       }}
     >
       {isCustomerListPage ? (
         !isSendReminder ? (
           <>
-            <View style={styles.tabcontainer}>
+            <View
+              style={[
+                styles.tabcontainer,
+                {
+                  backgroundColor: theme.principalCard.background,
+                },
+              ]}
+            >
               <TouchableOpacity
                 onPress={() => {
                   updateSelectedListTab(true);
@@ -175,9 +132,9 @@ const Header = (props) => {
                 padding: 10,
               }}
             >
-              {!isAllCustomersTab ? (
+              {!isAllCustomersTab && (
                 <View style={{ flexDirection: 'row' }}>
-                  <SmartFilter
+                  {/* <SmartFilter
                     listInputItemOptions={[
                       ListInputItemOptions.customers,
                       ListInputItemOptions.routes,
@@ -186,12 +143,18 @@ const Header = (props) => {
                       StringInputItemOptions.customerCode,
                       StringInputItemOptions.mobileNumber,
                     ]}
-                    arithmaticInputItemOptions={[
+                    arithmeticInputItemOptions={[
                       ArithmeticOperatorInputOptions.outstandingPayment,
                     ]}
-                  />
+                    icon={<FilterIcon />}
+                  /> */}
                   <TouchableOpacity
-                    style={styles.setReminderStyle}
+                    style={[
+                      styles.setReminderStyle,
+                      {
+                        backgroundColor: theme.datepicker.background,
+                      },
+                    ]}
                     onPress={() => {
                       setIsSendReminder(true);
                     }}
@@ -199,7 +162,7 @@ const Header = (props) => {
                     <img src={SVGS.CalendarIcon} alt="" />
                   </TouchableOpacity>
                   <LinearGradient
-                    colors={['#50C9FF', '#007AB2']}
+                    colors={Object.values(theme.gradientFilter)}
                     start={{ x: 0, y: 1 }}
                     end={{ x: 1, y: 0 }}
                     style={styles.sendSMSStyle}
@@ -215,8 +178,8 @@ const Header = (props) => {
                     </TouchableOpacity>
                   </LinearGradient>
                 </View>
-              ) : (
-                <SmartFilter
+              )}
+                {/* <SmartFilter
                   listInputItemOptions={[
                     ListInputItemOptions.customers,
                     ListInputItemOptions.routes,
@@ -225,8 +188,8 @@ const Header = (props) => {
                     StringInputItemOptions.customerCode,
                     StringInputItemOptions.mobileNumber,
                   ]}
-                />
-              )}
+                  icon={<FilterIcon />}
+                /> */} 
             </View>
           </>
         ) : (
@@ -286,9 +249,11 @@ const Header = (props) => {
               customerNavigation();
             }}
           >
-            <ArrowBack color={Colors.zonoWhite} />
+            <ArrowBack color={theme.text.primary} />
           </TouchableOpacity>
-          <Text style={styles.headerText}>Customer Details</Text>
+          <Text style={[styles.headerText, { color: theme.text.primary }]}>
+            Customer Details
+          </Text>
         </View>
       )}
     </View>
@@ -315,7 +280,6 @@ const styles = EStyleSheet.create({
     marginLeft: 20,
   },
   headerText: {
-    color: Colors.zonoWhite,
     letterSpacing: 0,
     textAlign: 'left',
     opacity: 1,
@@ -362,7 +326,6 @@ const styles = EStyleSheet.create({
     height: '40rem',
     width: '200rem',
     padding: 5,
-    backgroundColor: '#1A1B23',
     marginRight: '5rem',
   },
   allTab: {
@@ -396,7 +359,6 @@ const styles = EStyleSheet.create({
     borderRadius: 6,
     marginRight: '10rem',
     marginLeft: '5rem',
-    backgroundColor: '#34353E',
   },
   sendSMSStyle: {
     display: 'flex',

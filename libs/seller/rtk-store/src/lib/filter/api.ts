@@ -6,6 +6,7 @@ import {
   ProductsFacets,
   Routes,
   TeamMember,
+  TranslationsResponseData,
 } from './model';
 
 export const filtersApi = Api.injectEndpoints({
@@ -36,7 +37,7 @@ export const filtersApi = Api.injectEndpoints({
       },
       {
         sellerWorkspaceId: string;
-        customerWorksapceId?: string;
+        customerWorkspaceId?: string;
       }
     >({
       query(arg) {
@@ -44,7 +45,7 @@ export const filtersApi = Api.injectEndpoints({
           url: `commerce-v2/products/search/${arg.sellerWorkspaceId}`,
           method: 'POST',
           params: {
-            customerWorksapceId: arg.customerWorksapceId,
+            customerWorkspaceId: arg.customerWorkspaceId,
           },
           body: {
             includeFacets: true,
@@ -82,6 +83,35 @@ export const filtersApi = Api.injectEndpoints({
         return { url: 'states', method: 'GET' };
       },
     }),
+    filterCollectionList: builder.query<
+      { collections: TranslationsResponseData[] },
+      { sellerWorkspaceId: string }
+    >({
+      query(arg) {
+        return {
+          url: `commerce-v2/collections/${arg.sellerWorkspaceId}`,
+          method: 'GET',
+        };
+      },
+      transformResponse: (res: any) => {
+        console.log(
+          res?.items?.map(
+            (x: any) =>
+              x?.translations?.map((y: any) => {
+                return { parentId: x?.id, ...y };
+              }),
+            'translations'
+          )
+        );
+        return {
+          collections: res?.items?.map((x: any) =>
+            x?.translations?.map((y: any) => {
+              return { parentId: x?.id, ...y };
+            })
+          ),
+        };
+      },
+    }),
   }),
 });
 
@@ -92,4 +122,5 @@ export const {
   useLazyFilterProductsListQuery,
   useLazyFilterTeamMembersListQuery,
   useLazyFilterAllStatesQuery,
+  useLazyFilterCollectionListQuery,
 } = filtersApi;

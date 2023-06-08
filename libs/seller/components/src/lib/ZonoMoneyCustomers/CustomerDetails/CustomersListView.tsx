@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import {
   View,
   Text,
@@ -28,8 +28,11 @@ import { useNavigation } from '@react-navigation/native';
 import CustomersItem from './CustomersItem';
 import moment from 'moment-timezone';
 import _ from 'lodash';
+import { ThemeContext } from '@zonofi/shared';
 
 const CustomersList = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [customerSearch, setCustomerSearch] = useState('');
   const [isloading, setIsloading] = useState(false);
   const [totalRecords, setTotalRecords] = useState(0);
@@ -169,9 +172,9 @@ const CustomersList = () => {
   };
   const headerSearchForWeb = () => {
     return (
-      <View style={styles.inputView}>
+      <View style={[styles.inputView, {borderColor: theme.header.secondary}]}>
         <TextInput
-          style={styles.textINputWithCustomer}
+          style={[styles.textINputWithCustomer, {color: theme.text.primary}]}
           onChangeText={setCustomerSearch}
           value={customerSearch}
           placeholder={'Search Customer'}
@@ -199,7 +202,7 @@ const CustomersList = () => {
     );
   };
   return (
-    <View style={styles.customersList}>
+    <View style={[styles.customersList, {backgroundColor: theme.dropDown.background}]}>
       {
         <>
           <View
@@ -228,7 +231,9 @@ const CustomersList = () => {
 const styles = EStyleSheet.create({
   customersList: {
     flex: 1,
-    backgroundColor: '#21222B',
+    padding: '1rem',
+    paddingLeft: 0,
+    borderRadius: 6,
   },
   customerHeaderWeb: {
     color: '#ffffff',
@@ -242,8 +247,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     top: 20,
-    borderWidth: 2,
-    borderColor: '#34353E',
+    borderWidth: 1,
     borderRadius: 6,
     width: '92%',
   },
@@ -267,7 +271,6 @@ const styles = EStyleSheet.create({
   },
   textINputWithCustomer: {
     fontSize: '12rem',
-    color: Colors.zonoWhite,
     justifyContent: 'center',
     height: '35px',
     width: '100%',

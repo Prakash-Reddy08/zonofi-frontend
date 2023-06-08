@@ -23,12 +23,14 @@ export interface PaginationDropDownProps {
   onSelect?: (value: string) => void;
   optionList: DropDownOptions[];
   initialValue?: DropDownOptions[];
+  totalRecords: number;
 }
 
 export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
   onSelect,
   optionList,
   initialValue,
+  totalRecords,
 }) => {
   const DropdownButton = useRef(undefined);
   const [focus, setFocus] = useState(false);
@@ -85,7 +87,8 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
       style={[
         styles.list,
         {
-          backgroundColor: theme.linearGradient.primary,
+          // backgroundColor: theme.linearGradient.primary,
+          backgroundColor: theme.dropDown.background,
           top: dropdown.top,
           left: dropdown.left,
           width: dropdown.width,
@@ -104,8 +107,10 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
             selectedIds={selectedItem}
           />
         )}
+        contentContainerStyle={{ paddingHorizontal: 10 }}
         scrollEnabled={true}
         nestedScrollEnabled={true}
+        showsVerticalScrollIndicator={false}
       />
     </View>
   );
@@ -117,8 +122,20 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
           styles.container,
           {
             // borderColor: theme.filter.divider,
-            borderColor: '#DFE0E0',
-            borderWidth: 1,
+            // borderColor: '#DFE0E0',
+            // borderWidth: 1,
+            backgroundColor: focus 
+              ? theme.enableEdit
+                ? 'rgb(33, 34, 43)'
+                : '#D0DFEC'
+              : '',
+            borderColor: focus
+              ? theme.enableEdit
+                ? 'rgb(33, 34, 43)'
+                : '#5281B040'
+              : '',
+            borderWidth: focus ? 1 : 0,
+            borderRadius: focus ? 4 : 0,
           },
         ]}
         onPress={toggleDropdown}
@@ -141,18 +158,39 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
         /> */}
         <View
           style={{
-            width: '80%',
-            backgroundColor: 'transparent',
+            // width: '80%',
+            paddingRight: 10,
+            backgroundColor: focus  
+              ? theme.enableEdit
+                ? 'rgb(33, 34, 43)'
+                : '#D0DFEC'
+              : '',
+            // borderColor: focus ? '#5281B040' : '',
           }}
         >
-          <Text
-            style={{
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-              color: theme.text.primary,
-            }}
-          >
-            {!_.isUndefined(value[0]) ? value[0].mainText : ''}
-          </Text>
+          {totalRecords !== 0 ? (
+            <Text
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                color: theme.text.primary,
+                fontSize: 16,
+                flexDirection: 'row',
+                alignItems: 'center',
+              }}
+            >
+              {!_.isUndefined(value[0]) ? value[0].mainText : ''}
+            </Text>
+          ) : (
+            <Text
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                color: theme.text.primary,
+                fontSize: 16,
+              }}
+            >
+              {'0 / page'}
+            </Text>
+          )}
         </View>
         {focus ? (
           <Icon
@@ -183,15 +221,17 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    height: 28,
+    // height: 28,
+    // height: 20,
     borderRadius: 5,
-    width: wp(6.5),
-    borderWidth: 1,
+    // width: wp(6.5),
+    // borderWidth: 1,
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginVertical: hp(0.8),
+    // justifyContent: 'space-between',
+    // marginVertical: hp(0.8),
     flexDirection: 'row',
     paddingHorizontal: 5,
+    // paddingLeft: 5,
   },
   list: {
     maxHeight: hp(30),
@@ -203,7 +243,7 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     shadowOffset: { height: 4, width: 0 },
     shadowOpacity: 0.5,
-    paddingHorizontal: wp(1),
+    // paddingHorizontal: wp(1),
   },
   overlay: {
     width: '100%',

@@ -22,9 +22,6 @@ export const EmptyCustomerView: React.FC = () => {
         <Text style={[styles.text, { color: theme.text.primary }]}>
           No customers added.
         </Text>
-        <Text style={[styles.subText, { color: theme.text.secondary }]}>
-          Need some content here.
-        </Text>
         <TouchableOpacity>
           <Text style={styles.buttonText}>Add Customer</Text>
         </TouchableOpacity>
@@ -35,7 +32,7 @@ export const EmptyCustomerView: React.FC = () => {
 
 const styles = StyleSheet.create({
   container: {
-    minHeight: '100%',
+    minHeight: '92vh',
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',

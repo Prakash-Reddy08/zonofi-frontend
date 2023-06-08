@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Colors } from '../colors';
@@ -21,9 +21,11 @@ import {
   useTriggerShareEventMutation,
   useUpdateInvoiceMutation,
 } from '@zonofi/seller-rtk-store';
-import { downloadPdf } from '@zonofi/shared';
+import { ThemeContext, downloadPdf } from '@zonofi/shared';
 
 const InvoiceDetailsScreen = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [getInviteDetails] = useLazyGetCustomerInviteDetailsQuery();
   const [getPaymentInvoiceById] = useLazyGetInvoiceDetailsQuery();
   const [getCommunicationTemplateData] = useLazyGetCommunicationTemplateQuery();

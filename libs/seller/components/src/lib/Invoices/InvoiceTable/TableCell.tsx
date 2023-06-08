@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Cell } from 'react-table';
 import FilterInputTextField from '../FilterInputTextField';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -7,6 +7,7 @@ import { InvoiceColumnTypes } from '../types/enum';
 import Popup from 'reactjs-popup';
 import { MoreOptionArray2 } from '../helpers';
 import { SVGS } from '../../Assets';
+import { ThemeContext } from '@zonofi/shared';
 
 interface TableCellModifiedProps {
   cell: Cell<any, any>;
@@ -39,6 +40,8 @@ const TableCellModified: React.FC<TableCellModifiedProps> = ({
   filterInputDoc,
   moreOptionsEventHandler,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const getTable = () => {
     if (index === 0) {
       switch (cell.column.id) {
@@ -53,7 +56,7 @@ const TableCellModified: React.FC<TableCellModifiedProps> = ({
         //         display: 'flex',
         //         justifyContent: 'center',
         //         flex: 1,
-        //         backgroundColor: Colors.zonoBlackishShade,
+        //         backgroundColor: theme.table.highlight,
         //       }}>
         //       <FilterInputTextField
         //         placeholder={searchDate ? searchDate : 'Search Invoice Date'}
@@ -79,7 +82,7 @@ const TableCellModified: React.FC<TableCellModifiedProps> = ({
                 display: 'flex',
                 justifyContent: 'center',
                 flex: 1,
-                backgroundColor: Colors.zonoBlackishShade,
+                backgroundColor: theme.table.highlight,
               }}
             >
               <FilterInputTextField
@@ -107,7 +110,7 @@ const TableCellModified: React.FC<TableCellModifiedProps> = ({
                 display: 'flex',
                 justifyContent: 'flex-start',
                 flex: 1,
-                backgroundColor: Colors.zonoBlackishShade,
+                backgroundColor: theme.table.highlight,
               }}
             >
               <FilterInputTextField
@@ -134,7 +137,7 @@ const TableCellModified: React.FC<TableCellModifiedProps> = ({
                 display: 'flex',
                 justifyContent: 'center',
                 flex: 1,
-                backgroundColor: Colors.zonoBlackishShade,
+                backgroundColor: theme.table.highlight,
               }}
             >
               <TouchableOpacity onPress={closeSearchView}>

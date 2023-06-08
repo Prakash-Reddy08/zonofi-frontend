@@ -1,7 +1,6 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Text, Modal, TouchableOpacity, View, Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { Colors } from './colors';
 import DateRangePickerModal from './DateRangePickerModal';
 import InvoiceHeader from './InvoiceHeader';
 import TabledInvoice from './InvoiceTable/Table';
@@ -51,14 +50,14 @@ import {
   getAppliedFilters,
   ArithmeticOperatorInputOptions,
 } from '@zonofi/seller-rtk-store';
-import { downloadText, ThemeContext } from '@zonofi/shared';
-import { AppliedSmartFilterView } from '../SmartFilter';
+import { downloadText, LinearGradientCard, ThemeContext } from '@zonofi/shared';
+import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 
 interface SelectState {
   value: string;
   selected: boolean;
 }
-interface InvoiceScreenProps {}
+interface InvoiceScreenProps { }
 
 const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -383,15 +382,15 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
       _.isEmpty(newTableData)
         ? false
         : newTableData
-            .map((x) => {
-              const filteredValue = selectState.find((y) => y.value === x.id);
-              if (filteredValue && filteredValue.selected) {
-                return true;
-              } else {
-                return false;
-              }
-            })
-            .every((x) => x)
+          .map((x) => {
+            const filteredValue = selectState.find((y) => y.value === x.id);
+            if (filteredValue && filteredValue.selected) {
+              return true;
+            } else {
+              return false;
+            }
+          })
+          .every((x) => x)
     );
     setData(newTableData);
   }, [selectState]);
@@ -507,32 +506,32 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
         .map((x) => x.id);
     const pendingAmount =
       filters?.arithmeticOperatorInputItem &&
-      filters?.arithmeticOperatorInputItem[
-        ArithmeticOperatorInputOptions.pendingPayment
-      ]?.value === 0 &&
-      filters?.arithmeticOperatorInputItem[
-        ArithmeticOperatorInputOptions.pendingPayment
-      ]?.operator === 'lt'
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.pendingPayment
+        ]?.value === 0 &&
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.pendingPayment
+        ]?.operator === 'lt'
         ? ''
         : filters?.arithmeticOperatorInputItem
-        ? filters?.arithmeticOperatorInputItem[
+          ? filters?.arithmeticOperatorInputItem[
             ArithmeticOperatorInputOptions.pendingPayment
           ]?.value.toString()
-        : '';
+          : '';
     const pendingAmountOperation =
       filters?.arithmeticOperatorInputItem &&
-      filters?.arithmeticOperatorInputItem[
-        ArithmeticOperatorInputOptions.pendingPayment
-      ]?.value === 0 &&
-      filters?.arithmeticOperatorInputItem[
-        ArithmeticOperatorInputOptions.pendingPayment
-      ]?.operator === 'lt'
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.pendingPayment
+        ]?.value === 0 &&
+        filters?.arithmeticOperatorInputItem[
+          ArithmeticOperatorInputOptions.pendingPayment
+        ]?.operator === 'lt'
         ? ''
         : filters?.arithmeticOperatorInputItem
-        ? filters?.arithmeticOperatorInputItem[
+          ? filters?.arithmeticOperatorInputItem[
             ArithmeticOperatorInputOptions.pendingPayment
           ]?.operator
-        : '';
+          : '';
     setPageNo(1);
     setCustomerCode(customerCode);
     setCustomerIds(customerIds);
@@ -745,16 +744,13 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
 
   return (
     <LinearGradient
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      colors={Object.values(theme.linearGradient)}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
       style={{
-        width: '99%',
+        width: '100%',
         overflow: 'hidden',
         height: '100%',
-        borderRadius: 10,
-        marginTop: 20,
-        marginHorizontal: 10,
       }}
     >
       <View style={styles.invoiceHeader}>
@@ -799,7 +795,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
             style={{
               fontFamily: 'Fira Sans',
               fontSize: 14,
-              color: Colors.zonoWhite,
+              color: theme.text.primary,
               marginRight: 10,
               marginBottom: 2,
             }}
@@ -812,8 +808,8 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
             <img
               src={
                 pageNo > 1
-                  ? SVGS.LeftArrowCircleIconActive
-                  : SVGS.LeftArrowCircleIcon
+                  ? SVGS.LeftArrowCircleIcon
+                  : SVGS.LeftArrowCircleIconActive
               }
               style={{ marginRight: '0.3rem', width: '90%' }}
             />
@@ -822,8 +818,8 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
             <img
               src={
                 pageNo < recordRanges.totalRecords / pageLimit
-                  ? SVGS.RightArrowCircleIconActive
-                  : SVGS.RightArrowCircleIcon
+                  ? SVGS.RightArrowCircleIcon
+                  : SVGS.RightArrowCircleIconActive
               }
               style={{ marginRight: '0.3rem', width: '90%' }}
             />
@@ -837,41 +833,54 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
         style={[
           styles.invoiceTable,
           {
-            height: isFilter ? '72.173%' : '79.173%',
+            height: isFilter ? '72.173%' : '82.173%',
           },
         ]}
       >
-        <TabledInvoice
-          tBodyRef={tBodyRef}
-          loadingStatus={fetchInvoiceRecordsLoading}
-          tableData={data}
-          refreshSearchText={refreshSearchText}
-          openCalendarSearch={() => setOpenCalendarSearch(!openCalendarSearch)}
-          getSortingDirection={(sortingDirection, columnId) =>
-            setSortValue({ sortDirection: sortingDirection, sortBy: columnId })
-          }
-          searchDate={searchDate}
-          setSearchDate={setSearchDate}
-          onSearchPress={(inputText, type) => {
-            if (type === InvoiceColumnTypes.InvoiceNumber) {
-              setSearchDocText({
-                text: inputText,
-                type: type,
-              });
-            } else if (type === InvoiceColumnTypes.CustomerName) {
-              setSearchCustomerText({
-                text: inputText,
-                type: type,
-              });
-            }
+        <LinearGradientCard
+          cardStyle={{
+            width: '100%',
+            height: '97%',
+            borderRadius: 4,
+            marginHorizontal: 10,
+            position: 'relative',
+            zIndex: 0,
+            marginLeft: 10,
+            marginTop: 5
           }}
-          uploadInvoice={handlePaymentInvoiceUpload}
-          selectAllCheckBoxState={selectAllCheckBoxState}
-          setSelectState={setSelectState}
-          getAllIds={getAllIds}
-          selected={allSelected}
-          setSelected={setAllSelected}
-        />
+        >
+          <TabledInvoice
+            tBodyRef={tBodyRef}
+            loadingStatus={fetchInvoiceRecordsLoading}
+            tableData={data}
+            refreshSearchText={refreshSearchText}
+            openCalendarSearch={() => setOpenCalendarSearch(!openCalendarSearch)}
+            getSortingDirection={(sortingDirection, columnId) =>
+              setSortValue({ sortDirection: sortingDirection, sortBy: columnId })
+            }
+            searchDate={searchDate}
+            setSearchDate={setSearchDate}
+            onSearchPress={(inputText, type) => {
+              if (type === InvoiceColumnTypes.InvoiceNumber) {
+                setSearchDocText({
+                  text: inputText,
+                  type: type,
+                });
+              } else if (type === InvoiceColumnTypes.CustomerName) {
+                setSearchCustomerText({
+                  text: inputText,
+                  type: type,
+                });
+              }
+            }}
+            uploadInvoice={handlePaymentInvoiceUpload}
+            selectAllCheckBoxState={selectAllCheckBoxState}
+            setSelectState={setSelectState}
+            getAllIds={getAllIds}
+            selected={allSelected}
+            setSelected={setAllSelected}
+          />
+        </LinearGradientCard>
       </View>
       <UploadInvoicesFloatingNav
         navigationToImports={navigateToInvoiceImports}
@@ -1030,21 +1039,22 @@ const styles = EStyleSheet.create({
     backgroundColor: '#21222b',
   },
   invoiceHeader: {
-    height: '8.75%',
+    height: '7.75%',
     flexDirection: 'row',
+    width: '98.5%',
+    marginTop: 10,
+    marginLeft: 10,
+    borderRadius: '4px',
   },
   summaryCard: {
-    maxHeight: '14.25vh',
-    padding: 20,
+    maxHeight: '12.25vh',
+    paddingVertical: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: 20,
-    marginHorizontal: 10,
     borderRadius: 20,
-    backgroundColor: 'blue',
+    marginLeft: 10
   },
   invoiceTable: {
-    backgroundColor: Colors.zonoBlackishShade,
     overflow: 'scroll',
   },
 });

@@ -128,17 +128,16 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
         )
       );
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={{ height: '80vh' }}
-    >
-      {finalData.map((item) => (
-        <ProductDetailsSection
-          heading={item.heading}
-          value={item.value}
-          divider={item.divider}
-        />
-      ))}
+    <>
+      <ScrollView style={styles.container}>
+        {finalData.map((item) => (
+          <ProductDetailsSection
+            heading={item.heading}
+            value={item.value}
+            divider={item.divider}
+          />
+        ))}
+      </ScrollView>
       {!enableIcon && (
         <View style={styles.button}>
           <Button
@@ -153,13 +152,15 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
           />
         </View>
       )}
-    </ScrollView>
+    </>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    marginHorizontal: 25,
+    // marginHorizontal: 25,
+    paddingHorizontal: 20,
+    height: '77vh',
   },
   margin: { marginVertical: 25 },
   row: {
@@ -173,7 +174,8 @@ const styles = StyleSheet.create({
   },
   button: {
     paddingHorizontal: '2%',
-    paddingVertical: '1%',
+    paddingTop: '1%',
+    paddingBottom: '2%',
   },
 });
 export default ProductOtherDetails;

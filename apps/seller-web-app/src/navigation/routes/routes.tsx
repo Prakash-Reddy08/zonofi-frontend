@@ -56,6 +56,7 @@ import {
   getCurrentWorkspaceId,
   getIsAuthenticated,
   getIsInZonoMoney,
+  getLinkedWorkspaces,
   getToken,
   getUser,
   getUserData,
@@ -76,7 +77,7 @@ import { getConfigValue, ThemeContext, Environment } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 
 const env = getConfigValue('ENV');
-
+const isPharma = env === Environment.PHARMAQA;
 const WorkspaceList = (props) => {
   const { workspaces, workspaceId } = props;
   return (
@@ -181,17 +182,18 @@ const WithLayout = (WrappedComponent) => (props) => {
             style={{
               flex: 0.07,
               minWidth: 70,
-              backgroundColor: theme.secondary,
+              backgroundColor: theme.enableEdit ? theme.header.primary : theme.secondary,
               justifyContent: 'space-between',
               paddingTop: 20,
               alignItems: 'center',
-              borderRadius: 10,
+              // borderRadius: 10,
+              borderRadius: 4,
               marginVertical: 8,
               marginLeft: 10,
             }}
           >
             <View>
-              {renderAppSidebar(
+              {RenderAppSidebar(
                 screens,
                 navigation,
                 threadCount,
@@ -215,7 +217,9 @@ const WithLayout = (WrappedComponent) => (props) => {
             >
               <Tooltip />
               <WorkspaceList {...props} />
-              {env !== Environment.SELLERPROD && renderAddWorkSpaceIcon()}
+              {env !== Environment.SELLERPROD &&
+                !isPharma &&
+                renderAddWorkSpaceIcon()}
             </View>
           </View>
 
@@ -307,7 +311,7 @@ const getValidPath = (path: string) => {
   const sessionData = getAllSessionData();
   const isUserDetailsVisible = !user?.firstName;
   const isTeamInviteScreenVisible = user?.teamInviteId;
-  const isLoginScreenVisible = !user?.id;
+  const isLoginScreenVisible = !user?.id || path.startsWith('/onboarding');
   const isSuccess = sessionData?.isSuccess ?? false;
   const isWorkspaceCreationFlowInApp =
     sessionData?.isWorkspaceCreationFlowInApp ?? false;
@@ -361,20 +365,55 @@ const linking = {
     screens: {
       AuthStack: {
         // path: '',
-        screens:
-          env === Environment.PHARMAQA
-            ? {
-                invite: 'invite/:inviteId',
-                login: 'login',
-                otp: 'otp',
-                firmDetails: 'firmDetails',
-                addMobile: 'addMobile',
-                workspaceSuccess: 'workspaceSuccess',
-              }
-            : {
-                Login: { path: '/login' },
-                TermsAndConditions: { path: '/termsAndConditions' },
-              },
+        screens: isPharma
+          ? {
+            onboarding: 'onboarding',
+            login: 'login',
+            otp: 'otp',
+            firmDetails: 'firmDetails',
+            addMobile: 'addMobile',
+            workspaceSuccess: 'workspaceSuccess',
+          }
+          : {
+            Login: { path: '/login' },
+            TermsAndConditions: { path: '/termsAndConditions' },
+          },
+      },
+      CreateWorkspace: !isPharma && {
+        path: 'workspace/create',
+        screens: {
+          Form: {
+            path: 'form',
+          },
+          Location: {
+            path: 'location',
+          },
+          FirmDetails: {
+            path: 'firm-details',
+          },
+          WorkspaceSuccess: {
+            path: 'workspace-success',
+          },
+          // Reports: 'reports',
+        },
+      },
+      OnBoarding: !isPharma && {
+        path: '/',
+        screens: {
+          OnBoarding: {
+            path: 'onboarding',
+          },
+          CreateFirm: {
+            path: '/onboarding/createfirm',
+          },
+          OTPForm: {
+            path: '/onboarding/otp',
+          },
+          SuccessScreen: {
+            path: '/onboarding/success',
+          },
+          TermsAndConditions: { path: '/onboarding/termsAndConditions' },
+        },
       },
       // Location: 'location',
       // FirmDetails: 'firm-details',
@@ -725,42 +764,6 @@ const linking = {
           },
         },
       },
-      CreateWorkspace: {
-        path: 'workspace/create',
-        screens: {
-          Form: {
-            path: 'form',
-          },
-          Location: {
-            path: 'location',
-          },
-          FirmDetails: {
-            path: 'firm-details',
-          },
-          WorkspaceSuccess: {
-            path: 'workspace-success',
-          },
-          // Reports: 'reports',
-        },
-      },
-      OnBoarding: {
-        path: '/',
-        screens: {
-          OnBoarding: {
-            path: 'onboarding',
-          },
-          CreateFirm: {
-            path: '/onboarding/createfirm',
-          },
-          OTPForm: {
-            path: '/onboarding/otp',
-          },
-          SuccessScreen: {
-            path: '/onboarding/success',
-          },
-          TermsAndConditions: { path: '/onboarding/termsAndConditions' },
-        },
-      },
     },
   },
   getStateFromPath(path, config) {
@@ -879,14 +882,14 @@ function Routes() {
     AnalyticsService.setUser(user);
   };
 
-  useEffect(() => {
-    sendLoginInfo();
-    setupBugsnag();
-    setUpAnalytics();
-  }, [user]);
+  // useEffect(() => {
+  //   sendLoginInfo();
+  //   setupBugsnag();
+  //   setUpAnalytics();
+  // }, [user]);
 
-  const isUserDetailsVisible = !user?.firstName;
-  const isTeamInviteScreenVisible = user?.teamInviteId;
+  const isUserDetailsVisible = !isPharma && !user?.firstName;
+  const isTeamInviteScreenVisible = !isPharma && user?.teamInviteId;
 
   return (
     <View
@@ -924,7 +927,7 @@ function Routes() {
             }}
           >
             {isLoginScreenVisible ? (
-              env === Environment.PHARMAQA ? (
+              isPharma ? (
                 <Stack.Screen
                   name="AuthStack"
                   component={OnboardingNavigator}
@@ -997,10 +1000,12 @@ function Routes() {
                     component={SuccessScreen}
                   />
                 )}
-                <Stack.Screen
-                  name="CreateWorkspace"
-                  component={CreateWorkspaceStackNavigator}
-                />
+                {!isPharma && (
+                  <Stack.Screen
+                    name="CreateWorkspace"
+                    component={CreateWorkspaceStackNavigator}
+                  />
+                )}
               </>
             )}
           </Stack.Navigator>
@@ -1026,7 +1031,7 @@ const getAppStackScreens = (screens) => {
   });
 };
 
-const renderAppSidebar = (
+const RenderAppSidebar = (
   screens,
   navigation,
   threadCount,
@@ -1056,9 +1061,7 @@ const renderAppSidebar = (
     ? screens.filter((s) => !hideFromLeftWhenIsInZonoMoney.includes(s.path))
     : screens;
 
-  const communicationAppV1WIds = getConfigValue(
-    'COMMUNICATION_APP_V1_WIDs'
-  ).split(',');
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
 
   return screens.map((prop, key) => {
     if (prop.layout === '/admin' && !prop.hide) {
@@ -1066,15 +1069,21 @@ const renderAppSidebar = (
         <TouchableOpacity
           key={key}
           style={{ marginTop: 8 }}
+          //disabled={`${prop.path}` === 'communication' && env === Environment.PHARMAQA}
           onPress={() => {
             navigation.reset({
               routes: [{ name: 'channels' }],
             });
+            navigation.reset({
+              routes: [{ name: 'principal' }],
+            });
+
             if (`${prop.path}` === 'invites') {
               navigation.navigate('invites', { screen: 'customers' });
             } else if (`${prop.path}` === 'payments') {
               linkTo('/admin/payments/daybook/details');
-            } else {
+            }
+            else {
               navigation.navigate('App', { screen: `${prop.path}` });
             }
             dispatch(clearAppliedFilter());
@@ -1092,7 +1101,7 @@ const renderAppSidebar = (
                 style={{
                   width: 60,
                   borderRadius: 10,
-                  backgroundColor: path.includes('admin/home')
+                  backgroundColor: currentPath.includes('home')
                     ? theme.sideBar.background
                     : 'transparent',
                   justifyContent: 'center',
@@ -1227,7 +1236,7 @@ const renderAppSidebar = (
                     justifyContent: 'center',
                     width: 60,
                     borderRadius: 10,
-                    backgroundColor: path.includes('admin/communication')
+                    backgroundColor: currentPath.includes('communication')
                       ? theme.sideBar.background
                       : 'transparent',
                     paddingVertical: 5,
@@ -1265,66 +1274,62 @@ const renderAppSidebar = (
                     // numberOfLines={path.includes('admin/communication') ? 2 : 1}
                     numberOfLines={2}
                   >
-                    Communication
+                    Channels
                   </Text>
                 </View>
               </View>
             )
           }
-          {
-            // !_isEmpty(salesWorkspaceIds) &&
-            // salesWorkspaceIds.includes(workspaceId) &&
-            prop.path === 'sales' && (
+          {_.isEmpty(linkedWorkSpaces) && prop.path === 'sales' && (
+            <View
+              style={{
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
               <View
                 style={{
                   alignItems: 'center',
                   justifyContent: 'center',
+                  width: 60,
+                  borderRadius: 10,
+                  backgroundColor: currentPath.includes('sales')
+                    ? theme.sideBar.background
+                    : 'transparent',
+                  paddingVertical: 6,
                 }}
               >
-                <View
-                  style={{
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: 60,
-                    borderRadius: 10,
-                    backgroundColor: path.includes('admin/sales')
-                      ? theme.sideBar.background
-                      : 'transparent',
-                    paddingVertical: 6,
-                  }}
-                >
-                  {/* <View
+                {/* <View
                     style={{
                       paddingBottom: 3,
                     }}
                   > */}
-                  <SalesIcon
-                    // color={
-                    //   currentPath.includes('sales') ? '#64e6ba' : '#a1a3b4'
-                    // }
-                    color={theme.opacity.primary}
-                    width={24}
-                    height={24}
-                  />
-                  {/* </View> */}
-                  <Text
-                    style={{
-                      color: theme.opacity.primary,
-                      // color: currentPath.includes('sales')
-                      //   ? '#64e6ba'
-                      //   : '#a1a3b4',
-                      textAlign: 'center',
-                      fontSize: 12,
-                      fontFamily: '"Fira Sans", sans-serif',
-                    }}
-                  >
-                    Sales
-                  </Text>
-                </View>
+                <SalesIcon
+                  // color={
+                  //   currentPath.includes('sales') ? '#64e6ba' : '#a1a3b4'
+                  // }
+                  color={theme.opacity.primary}
+                  width={24}
+                  height={24}
+                />
+                {/* </View> */}
+                <Text
+                  style={{
+                    color: theme.opacity.primary,
+                    // color: currentPath.includes('sales')
+                    //   ? '#64e6ba'
+                    //   : '#a1a3b4',
+                    textAlign: 'center',
+                    fontSize: 12,
+                    fontFamily: '"Fira Sans", sans-serif',
+                  }}
+                >
+                  Sales
+                </Text>
               </View>
-            )
-          }
-          {prop.path === 'principal' && (
+            </View>
+          )}
+          {!_.isEmpty(linkedWorkSpaces) && prop.path === 'principal' && (
             <View
               style={{
                 alignItems: 'center',
@@ -1338,7 +1343,7 @@ const renderAppSidebar = (
                   justifyContent: 'center',
                   width: 60,
                   borderRadius: 10,
-                  backgroundColor: path.includes('admin/principal')
+                  backgroundColor: currentPath.includes('principal')
                     ? theme.sideBar.background
                     : 'transparent',
                   paddingVertical: 5,
@@ -1413,7 +1418,7 @@ const renderAppSidebar = (
                   justifyContent: 'center',
                   width: 60,
                   borderRadius: 10,
-                  backgroundColor: path.includes('admin/payments')
+                  backgroundColor: currentPath.includes('payments')
                     ? theme.sideBar.background
                     : 'transparent',
                   paddingVertical: 5,

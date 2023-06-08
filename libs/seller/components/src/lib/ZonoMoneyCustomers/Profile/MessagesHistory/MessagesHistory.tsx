@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { View, Text } from 'react-native';
 import { Colors } from '../../colors';
 import {
@@ -11,8 +11,11 @@ import {
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { NoMessagesView } from './NoMessagesView';
 import moment from 'moment-timezone';
+import { ThemeContext } from '@zonofi/shared';
 
 const MessagesHistory = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const workspaceId = useAppSelector(getWorkspaceId);
   const customerState = useAppSelector(getCustomerState);
   const selectedId = useAppSelector(getInviteId) ?? customerState?.inviteId;
@@ -41,7 +44,17 @@ const MessagesHistory = () => {
   return (
     <View style={styles.companyDetails}>
       <View style={styles.cardTitle}>
-        <Text style={styles.title}>Messages History</Text>
+        <Text
+          style={[
+            styles.title,
+            {
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+          ]}
+        >
+          Messages History
+        </Text>
         <View style={styles.highLight} />
       </View>
       {!data ? (
@@ -79,15 +92,15 @@ const MessagesHistory = () => {
 
 const styles = EStyleSheet.create({
   companyDetails: {
-    height: '45%',
+    height: '50%',
     width: '100%',
     display: 'flex',
     flexDirection: 'column',
+    marginTop: '2%',
   },
   title: {
     fontSize: '16rem',
     lineHeight: '19rem',
-    color: Colors.zonoWhite,
     fontFamily: 'Fira Sans',
     fontWeight: 'bold',
   },

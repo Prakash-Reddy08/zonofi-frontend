@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import moment from 'moment-timezone';
@@ -22,8 +22,11 @@ import {
   dispatch,
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 const Daybook = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [openDatePickerModal, setOpenDatePickerModal] = useState(false);
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date = selectedDateFilters[SelectedDateFilterType.DAYBOOK];
@@ -71,7 +74,7 @@ const Daybook = () => {
 
   return (
     <LinearGradient
-      colors={['#21222B', '#000000']}
+      colors={Object.values(theme.linearGradient)}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
       style={{
@@ -121,10 +124,13 @@ const Daybook = () => {
 
 const styles = EStyleSheet.create({
   header: {
-    width: '100%',
-    height: '8.75%',
+    height: '7.75%',
     flexDirection: 'row',
     zIndex: 9999,
+    width: '98.5%',
+    marginTop: 10,
+    marginLeft: 10,
+    borderRadius:'4px',
   },
   detailsContainer: {
     display: 'flex',
@@ -132,6 +138,7 @@ const styles = EStyleSheet.create({
     width: '100%',
     height: '91%',
     padding: 10,
+    marginTop: 4,
   },
   details: {
     display: 'flex',

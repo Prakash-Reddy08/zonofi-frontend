@@ -19,9 +19,10 @@ import { SVGS } from '../../Assets';
 import CustomAvatar from '../../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
 import { ThemeContext } from '@zonofi/shared';
-import { OrderCartIcon } from '@zonofi/commerce-order-stack';
-import LinearGradient from 'react-native-linear-gradient';
+import { OrderCartIcon } from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
+import { CheckCircleIcon, CircleIcon } from '../../Icons';
+import _ from 'lodash';
 
 interface DropdownHeaderProps {
   linkedWorkSpaces?: any[];
@@ -55,13 +56,6 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
       ]}
     >
       <View style={styles.accordian}>
-        {/* <View
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-            }}
-          > */}
         <Pressable
           style={styles.dropDownContainer}
           disabled={disableDropDown}
@@ -99,50 +93,59 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
           </View>
         </Pressable>
 
-        {cartCount > 0 && (
-          <TouchableOpacity onPress={() => dispatch(toggleCartModal())}>
-            <View
-              style={{
-                height: '80%',
-                borderRadius: 20,
-              }}
-            >
-              <OrderCartIcon cartCount={cartCount} />
-            </View>
-          </TouchableOpacity>
-        )}
-        {/* </View> */}
+        <TouchableOpacity
+          onPress={() => cartCount > 0 && dispatch(toggleCartModal())}
+        >
+          <View
+            style={{
+              height: '80%',
+              borderRadius: 20,
+            }}
+          >
+            <OrderCartIcon cartCount={cartCount || 0} />
+          </View>
+        </TouchableOpacity>
+      </View>
+      {showDropdown && linkedWorkSpaces?.length > 0 && (
+        <View style={styles.dropDownList}>
+          <ScrollView
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="always"
+            nestedScrollEnabled={true}
+            style={[
+              styles.dropDown,
+              {
+                backgroundColor: theme.dropDown.background,
+              },
+            ]}
+          >
+            {linkedWorkSpaces?.map((item, index) => {
+              return (
+                <TouchableOpacity
+                  key={index}
+                  style={[styles.dropDownListStyle]}
+                  onPress={() => {
+                    dispatch(
+                      updateSelectedPrincipal({
+                        customerName: item.spaceName,
+                        id: item.id,
+                        inviteId: item.inviteId,
+                        principalWorkspaceId: item.principalWorkspaceId,
+                        spaceName: item.spaceName,
+                        workspaceId: item.clientWorkspaceId,
+                      })
+                    );
 
-        {showDropdown && linkedWorkSpaces?.length > 0 && (
-          <View style={styles.dropDownList}>
-            <ScrollView
-              showsHorizontalScrollIndicator={false}
-              keyboardShouldPersistTaps="always"
-              nestedScrollEnabled={true}
-              style={[
-                styles.dropDown,
-                { backgroundColor: theme.dropDown.background },
-              ]}
-            >
-              {linkedWorkSpaces?.map((item, index) => {
-                return (
-                  <TouchableOpacity
-                    key={index}
-                    style={[styles.dropDownListStyle]}
-                    onPress={() => {
-                      dispatch(
-                        updateSelectedPrincipal({
-                          customerName: item.spaceName,
-                          id: item.id,
-                          inviteId: item.inviteId,
-                          principalWorkspaceId: item.principalWorkspaceId,
-                          spaceName: item.spaceName,
-                          workspaceId: item.clientWorkspaceId,
-                        })
-                      );
-
-                      handlePress();
-                    }}
+                    handlePress();
+                  }}
+                >
+                  <View
+                    style={[
+                      {
+                        flexDirection: 'row',
+                        width: '89%',
+                      },
+                    ]}
                   >
                     <CustomAvatar
                       style={styles.avatar}
@@ -154,6 +157,10 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
                       style={[
                         styles.selectedText,
                         {
+                          width: '72%',
+                          fontSize: 12,
+                          marginTop: 2,
+                          marginRight: 2,
                           color: theme.text.secondary,
                           fontFamily: theme.fontConfig.bold.fontFamily,
                         },
@@ -161,13 +168,25 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
                     >
                       {item.spaceName}
                     </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-          </View>
-        )}
-      </View>
+                  </View>
+                  {selectedLinkedWorkSpace?.id === item.id ? (
+                    <View
+                      style={{
+                        backgroundColor: theme.text.primary,
+                        borderRadius: 100,
+                      }}
+                    >
+                      <CheckCircleIcon />
+                    </View>
+                  ) : (
+                    <CircleIcon />
+                  )}
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        </View>
+      )}
     </View>
   );
 };
@@ -177,7 +196,7 @@ const styles = EStyleSheet.create({
     // backgroundColor: '#2D2F39',
     width: '98.7%',
     height: '7%',
-    minHeight: '68rem',
+    minHeight: '55rem',
     zIndex: 9999,
     borderRadius: 10,
     marginVertical: 10,
@@ -189,7 +208,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    width: '92%',
+    width: '98%',
   },
   dropDownContainer: {
     height: '100%',
@@ -197,7 +216,6 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    width: '100%',
     paddingHorizontal: '15rem',
     paddingVertical: '8rem',
   },
@@ -206,10 +224,16 @@ const styles = EStyleSheet.create({
     zIndex: 99999,
   },
   dropDown: {
-    // backgroundColor: '#2D2F39',
+    backgroundColor: '#2D2F39',
     maxHeight: '200rem',
     position: 'absolute',
-    width: '100%',
+    width: '20%',
+    borderBottomLeftRadius: 6,
+    borderBottomRightRadius: 6,
+    shadowColor: '#000000',
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    shadowOffset: { height: 5, width: 5 },
   },
   dropDownListStyle: {
     paddingHorizontal: '15rem',

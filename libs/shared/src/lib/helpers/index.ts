@@ -19,3 +19,5 @@ export * from './check-route';
 export * from './file-picker';
 export * from './get-query-params';
 export * from './s3-upload';
+export * from './connectivity';
+export * from './text-highlight';

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useTheme, Button } from 'react-native-paper';
@@ -13,10 +13,11 @@ import {
   useAppSelector,
   useLazyGetHierarchyListQuery,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
 
 const SelectHiearachy = () => {
-  const theme = useTheme() as any;
-  const { colors, fonts, fontSize } = theme;
+  const theme2 = useTheme() as any;
+  const { colors, fonts, fontSize } = theme2;
   const linkTo = useLinkTo();
   const [hiearachyId, setHiearachyId] = useState();
   const [isLoading, setLoading] = useState(false);
@@ -29,6 +30,9 @@ const SelectHiearachy = () => {
   const [getHierarchyList] = useLazyGetHierarchyListQuery();
   const hierarchyList = getHierarchyItems();
   const navigation = useNavigation();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   useEffect(() => {
     buildData();
   }, []);
@@ -48,12 +52,12 @@ const SelectHiearachy = () => {
             alignItems: 'center',
           }}
         >
-          <Icon type="ionicon" name="layers-outline" size={50} color="#fff" />
+          <Icon type="ionicon" name="layers-outline" size={50} color={theme.text.secondary} />
           <Text
             style={[
               fonts.regular,
               fontSize.p2,
-              { color: '#dee6e9', textAlign: 'center', marginTop: 10 },
+              { color: theme.text.primary, textAlign: 'center', marginTop: 10 },
             ]}
           >
             {HeadText}
@@ -63,7 +67,7 @@ const SelectHiearachy = () => {
           style={[
             fonts.regular,
             fontSize.p2,
-            { color: '#dee6e9', textAlign: 'center', marginTop: 15 },
+            { color: theme.input.label, textAlign: 'center', marginTop: 15 },
           ]}
         >
           {subText}
@@ -130,7 +134,7 @@ const SelectHiearachy = () => {
       <View>
         {id ? (
           <LinearGradient
-            colors={['#50c9ff', '#007ab2']}
+            colors={['#4481B4', '#22415A']}
             start={{ y: 0.0, x: 0.0 }}
             end={{ y: 0.0, x: 1.0 }}
             style={styles.linearGradient}
@@ -191,8 +195,8 @@ const SelectHiearachy = () => {
                   styles.subScrollcontainer,
                   isWeb()
                     ? {
-                        backgroundColor: colors.bgColorsList[index % 7],
-                        borderColor: colors.borderColorsList[index % 7],
+                        backgroundColor: theme.enableEdit ? colors.bgColorsList[index % 7] : theme.linearGradient.secondary,
+                        borderColor: theme.enableEdit ? colors.borderColorsList[index % 7] : theme.input.border,
                         width: '54%',
                         margin: 'auto',
                         marginTop: '1%',
@@ -221,7 +225,7 @@ const SelectHiearachy = () => {
                       {
                         alignItems: 'center',
                         justifyContent: 'center',
-                        color: colors.white,
+                        color: theme.text.primary,
                       },
                     ]}
                   >
@@ -258,9 +262,7 @@ const SelectHiearachy = () => {
 
   return (
     <LinearGradient
-      colors={['#21222b', '#000000']}
-      start={{ y: 0.0, x: 0.0 }}
-      end={{ y: 1.0, x: 0.0 }}
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{
         flex: 1,
       }}
@@ -269,7 +271,19 @@ const SelectHiearachy = () => {
         title={'Select a hiearachy'}
         goBack={() => navigation.goBack()}
       />
-      {renderHiearachyGroupSelect(hierarchyList)}
+      <LinearGradientCard
+        cardStyle={{
+          width: '99%',
+          height: '89%',
+          borderRadius: 4,
+          marginHorizontal: 10,
+          position: 'relative',
+          zIndex: 0,
+          marginTop: 25,
+        }}
+      >
+        {renderHiearachyGroupSelect(hierarchyList)}
+      </LinearGradientCard>
     </LinearGradient>
   );
 };

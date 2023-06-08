@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { TouchableOpacity, Text, View, Modal } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import {
@@ -14,6 +14,7 @@ import ListView from './ListView';
 import ListViewWeb from './ListView.web';
 import { AddTeamInviteContainerWeb } from '../AddTeamInvite';
 import { BlurView } from '../BlurView';
+
 import {
   getUserData,
   getWorkspace,
@@ -24,7 +25,7 @@ import {
   useUpdateInviteStatusMutation,
   useUpdateTeamMemberRoleMutation,
 } from '@zonofi/seller-rtk-store';
-import { isWeb } from '@zonofi/shared';
+import { LinearGradientCard, ThemeContext, isWeb } from '@zonofi/shared';
 import { AnalyticsService } from '@zonofi/seller-utilities';
 
 const isWebPlatform = isWeb();
@@ -42,10 +43,13 @@ const SentTeamInviteListContainer = () => {
   const [reInviteTeamMember] = useReinviteTeamMemberMutation();
   const navigation = useNavigation();
   const userData = useAppSelector(getUserData);
-  const theme = useTheme() as any;
+  const theme2 = useTheme() as any;
   const isFocused = useIsFocused();
-  const { colors, fonts, fontSize } = theme;
+  const { colors, fonts, fontSize } = theme2;
   const linkTo = useLinkTo();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   useEffect(() => {
     getTeamInvite({ workspaceId: workspaceId });
   }, [isFocused, showModal]);
@@ -77,7 +81,17 @@ const SentTeamInviteListContainer = () => {
         animationType="fade"
         transparent={true}
       >
-        <BlurView />
+        <div
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            bottom: 0,
+            right: 0,
+            background: 'rgba(0, 0, 0, 0.6)',
+            backdropFilter: 'blur(8px)',
+          }}
+        />
         <View style={styles.Modal}>
           {isWebPlatform ? (
             <AddTeamInviteContainerWeb
@@ -172,14 +186,14 @@ const SentTeamInviteListContainer = () => {
             type="material-community"
             name="account-group"
             size={60}
-            color="#9295a5"
+            color={theme.text.primary}
           />
           <Text
             style={[
               fonts.regular,
               fontSize.p2,
               {
-                color: '#9295a5',
+                color: theme.text.primary,
                 marginVertical: 15,
                 textAlign: 'center',
                 lineHeight: 24,
@@ -189,37 +203,44 @@ const SentTeamInviteListContainer = () => {
             There is no one in your team. {'\n'} To get started, send an invite.
           </Text>
           {workspaceData?.role === 'admin' && (
-            <TouchableOpacity
+            <LinearGradient
+              colors={['#4481B4', '#22415A']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
               style={styles.button}
-              onPress={() => {
-                AnalyticsService.logEvent({
-                  category: 'Team Invite',
-                  action: 'invite_sent',
-                });
-                if (isWeb()) {
-                  onAddTeamClickWeb();
-                } else {
-                  onAddTeamClick();
-                }
-              }}
             >
-              <Icon
-                type="ionicon"
-                name="add-outline"
-                size={22}
-                color={colors.white}
-                style={{ paddingRight: 2, paddingTop: 3 }}
-              />
-              <Text
-                style={[
-                  fonts.semiBold,
-                  fontSize.p1,
-                  { color: colors.white, paddingTop: isWeb() ? 3 : 0 },
-                ]}
+              <TouchableOpacity
+                style={styles.buttonText}
+                onPress={() => {
+                  AnalyticsService.logEvent({
+                    category: 'Team Invite',
+                    action: 'invite_sent',
+                  });
+                  if (isWeb()) {
+                    onAddTeamClickWeb();
+                  } else {
+                    onAddTeamClick();
+                  }
+                }}
               >
-                {isWeb() ? 'Add Team Member' : 'Send Invite'}
-              </Text>
-            </TouchableOpacity>
+                <Icon
+                  type="ionicon"
+                  name="add-outline"
+                  size={22}
+                  color={'#ffffff'}
+                  style={{ paddingRight: 2, paddingTop: 3 }}
+                />
+                <Text
+                  style={[
+                    fonts.semiBold,
+                    fontSize.p1,
+                    { color: '#ffffff', paddingTop: isWeb() ? 3 : 0 },
+                  ]}
+                >
+                  {isWeb() ? 'Add Team Member' : 'Send Invite'}
+                </Text>
+              </TouchableOpacity>
+            </LinearGradient>
           )}
         </View>
       );
@@ -231,7 +252,7 @@ const SentTeamInviteListContainer = () => {
   return (
     <>
       <LinearGradient
-        colors={['#21222b', '#000000']}
+        colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
         start={{ y: 0.0, x: 0.0 }}
         end={{ y: 1.0, x: 0.0 }}
         style={{
@@ -244,37 +265,49 @@ const SentTeamInviteListContainer = () => {
           }}
           headerTitle={'Team'}
         />
-        {teamInvitesList?.length ? (
-          isWebPlatform ? (
-            <ListViewWeb
-              invitesList={teamInvitesList}
-              onAddTeamClick={onAddTeamClick}
-              onAddTeamClickWeb={onAddTeamClickWeb}
-              onReInvite={reInviteTeamMember}
-              isAdmin={workspaceData?.role === 'admin'}
-              onPromoteAsAdmin={onPromoteAsAdmin}
-              onRevokeAccess={onRevokeAccess}
-              onNavigationToGroup={onNavigationToGroup}
-              inviteTeam={inviteTeam}
-              user={userData}
-            />
+        <LinearGradientCard
+          cardStyle={{
+            width: '99%',
+            height: '92%',
+            borderRadius: 4,
+            marginHorizontal: 10,
+            position: 'relative',
+            zIndex: 0,
+            marginTop: 20,
+          }}
+        >
+          {teamInvitesList?.length ? (
+            isWebPlatform ? (
+              <ListViewWeb
+                invitesList={teamInvitesList}
+                onAddTeamClick={onAddTeamClick}
+                onAddTeamClickWeb={onAddTeamClickWeb}
+                onReInvite={reInviteTeamMember}
+                isAdmin={workspaceData?.role === 'admin'}
+                onPromoteAsAdmin={onPromoteAsAdmin}
+                onRevokeAccess={onRevokeAccess}
+                onNavigationToGroup={onNavigationToGroup}
+                inviteTeam={inviteTeam}
+                user={userData}
+              />
+            ) : (
+              <ListView
+                invitesList={teamInvitesList}
+                onAddTeamClick={onAddTeamClick}
+                onAddTeamClickWeb={onAddTeamClickWeb}
+                onReInvite={reInviteTeamMember}
+                isAdmin={workspaceData?.role === 'admin'}
+                onPromoteAsAdmin={onPromoteAsAdmin}
+                onRevokeAccess={onRevokeAccess}
+                onNavigationToGroup={onNavigationToGroup}
+                inviteTeam={inviteTeam}
+                user={userData}
+              />
+            )
           ) : (
-            <ListView
-              invitesList={teamInvitesList}
-              onAddTeamClick={onAddTeamClick}
-              onAddTeamClickWeb={onAddTeamClickWeb}
-              onReInvite={reInviteTeamMember}
-              isAdmin={workspaceData?.role === 'admin'}
-              onPromoteAsAdmin={onPromoteAsAdmin}
-              onRevokeAccess={onRevokeAccess}
-              onNavigationToGroup={onNavigationToGroup}
-              inviteTeam={inviteTeam}
-              user={userData}
-            />
-          )
-        ) : (
-          renderEmptyScreen()
-        )}
+            renderEmptyScreen()
+          )}
+        </LinearGradientCard>
       </LinearGradient>
 
       {renderAddTeamModal()}
@@ -293,16 +326,19 @@ const styles = EStyleSheet.create({
     margin: 'auto',
   },
   button: {
-    backgroundColor: '#34353e',
+    // backgroundColor: '#34353e',
     height: '44rem',
     width: '210rem',
     borderRadius: '4rem',
-    justifyContent: 'center',
-    alignItems: 'center',
     marginTop: '10rem',
-    flexDirection: 'row',
-    alignSelf: 'center',
   },
+  buttonText: {
+    height: 44,
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  }
 });
 
 export default SentTeamInviteListContainer;

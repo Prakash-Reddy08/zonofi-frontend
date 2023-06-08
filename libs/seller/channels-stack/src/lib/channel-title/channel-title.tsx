@@ -1,11 +1,15 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Text, View } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import {StyleSheet} from 'react-native';
+import { ThemeContext } from '@zonofi/shared';
 
 export const ChannelTitle = (props: any) => {
-  const theme = useTheme();
+  const themeOld = useTheme();
+  const currentTheme = useContext(ThemeContext)
+  const {  theme } = currentTheme
+  const { colors, fonts} = themeOld;
   const { title, isOpen, forward, unreadCountTotal } = props;
   return (
     <View style={styles.titleView}>
@@ -13,10 +17,10 @@ export const ChannelTitle = (props: any) => {
         <View style={styles.unreadCountMainView}>
           <Text
             style={[
-              theme.fonts.light,
-              theme.fonts.medium,
+              fonts.light,
+              fonts.medium,
               styles.titleTextStyle,
-              { color: "white" },
+              { color: theme.text.primary },
             ]}
           >
             {title}
@@ -26,8 +30,8 @@ export const ChannelTitle = (props: any) => {
               <Text
                 style={[
                 
-                  theme.fonts.regular,
-                  theme.fonts.medium,
+                  fonts.regular,
+                  fonts.medium,
                   styles.unreadmsgCountText,
                 ]}
               >
@@ -40,9 +44,9 @@ export const ChannelTitle = (props: any) => {
         <>
           <Text
             style={[
-              theme.fonts.medium,
+              fonts.medium,
               styles.titleTextStyle,
-              { color: theme.colors.primary, fontSize: 14 },
+              { color: theme.text.primary, fontSize: 14 },
             ]}
           >
             {title}
@@ -51,8 +55,8 @@ export const ChannelTitle = (props: any) => {
             <View style={styles.unreadmsgCountView}>
               <Text
                 style={[
-                  theme.fonts.regular,
-                  theme.fonts.thin,
+                  fonts.regular,
+                  fonts.thin,
                   styles.unreadmsgCountText,
                 ]}
               >
@@ -67,7 +71,7 @@ export const ChannelTitle = (props: any) => {
           type="feather"
           name="minus"
           size={28}
-          color="#9295a5"
+          color={theme.text.primary}
           style={{ marginRight: 8 }}
         />
       ) : (
@@ -75,7 +79,7 @@ export const ChannelTitle = (props: any) => {
           type="ionicon"
           name="add-outline"
           size={30}
-          color="#fff"
+          color={theme.text.primary}
           style={{ marginRight: 5 }}
         />
       )}

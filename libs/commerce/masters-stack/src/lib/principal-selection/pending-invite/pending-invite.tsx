@@ -3,7 +3,7 @@ import { StyleSheet, Text, View, TouchableOpacity, Image } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import { PNGS } from '@zonofi/commerce-design-system';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext,  Avatar  } from '@zonofi/shared';
 import {
   getPrincipalInvite,
   useAcceptPrincipalInviteMutation,
@@ -15,17 +15,19 @@ import _ from 'lodash';
 interface InviteProps {
   setModalVisible: (id: string) => void;
   principalName?: string;
-  selectedId?: string;
+  selectedId: string;
+  inviteSuccess: (id: string) => void
 }
 
 export const PendingInvite: React.FC<InviteProps> = ({
   setModalVisible,
   principalName,
   selectedId,
+  inviteSuccess
 }) => {
   const invite = useAppSelector(getPrincipalInvite);
   const currentTheme = useContext(ThemeContext);
-  const [acceptPrincipalTeamInvite] = useAcceptPrincipalInviteMutation();
+  const [acceptPrincipalTeamInvite, response] = useAcceptPrincipalInviteMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   //@ts-ignore
   const { theme } = currentTheme;
@@ -37,22 +39,29 @@ export const PendingInvite: React.FC<InviteProps> = ({
       });
     }
   };
+  React.useEffect(() => {
+    if(response.isSuccess && response.data) {
+      inviteSuccess(selectedId)
+    }
+  },[response])
+
   return (
     <View
       style={[
         styles.sectionWrapper,
         {
           backgroundColor: theme.principalSelection.background,
-          borderColor: theme.principalSelection.border,
+          borderWidth: 1,
+          borderStyle: 'solid',
+          borderColor: theme.enableEdit ? theme.principalSelection.border : '#6BBE4D',
+          margin: 12,
         },
       ]}
-    >
-      <Image
-        style={styles.image}
-        source={{
-          uri: PNGS.ManKind,
-        }}
-      />
+    > 
+    <Avatar
+        title={principalName ? principalName : 'NA'}
+        size={40}
+    />
       <View style={styles.section}>
         <Text
           style={[
@@ -63,19 +72,19 @@ export const PendingInvite: React.FC<InviteProps> = ({
             },
           ]}
         >
-          {principalName} has invited you
+          {principalName} wants to connect with you
         </Text>
         <Text
           style={[
             styles.infoTextLight,
             {
               color: theme.text.primary,
-              fontFamily: theme.fontConfig.bold.fontFamily,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 12,
             },
           ]}
         >
-          Be part of their distribution network. Accept the invite to access the
-          Mankind’s network..
+          Come be part of their distribution network.
         </Text>
       </View>
       <TouchableOpacity onPress={onAcceptInvite}>

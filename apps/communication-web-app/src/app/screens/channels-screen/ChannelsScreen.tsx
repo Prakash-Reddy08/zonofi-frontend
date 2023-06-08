@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   AddChannel,
@@ -7,7 +7,7 @@ import {
 } from '@zonofi/seller-channels-stack';
 import { ThreadsContainer } from '@zonofi/seller-threads-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { COMMUNICATION_WEB_APP_ROUTES } from '@zonofi/shared';
+import { COMMUNICATION_WEB_APP_ROUTES, ThemeContext } from '@zonofi/shared';
 import {
   dispatch,
   getSelectedChannel,
@@ -29,6 +29,8 @@ export const ChannelsScreen = () => {
   const navigation = useNavigate();
   const [query, setQuery] = useState({ id: '', name: '' });
   const [queryParameters] = useSearchParams();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const channelID =
     queryParameters.get('channelId') || queryParameters.get('threadChannelID');
   const [fetchThreadsList, response] = useLazyGetThreadsQuery();
@@ -57,7 +59,7 @@ export const ChannelsScreen = () => {
   useEffect(() => {
     if (response.isSuccess) {
       navigate(
-        `${COMMUNICATION_WEB_APP_ROUTES.THREADS_SCREEN}?threadChannelID=${response.currentData[0].id}`
+        `${COMMUNICATION_WEB_APP_ROUTES.THREADS_SCREEN}?threadChannelID=${response.currentData[0]?.id}`
       );
     }
   }, [response]);
@@ -79,8 +81,34 @@ export const ChannelsScreen = () => {
 
   const renderToggleHeader = () => {
     return (
-      <View style={styles.renderToggleView}>
-        <View style={styles.viewSwitcher}>
+      <View
+        style={[
+          styles.renderToggleView,
+          //@ts-ignore
+          {
+            backgroundColor: theme?.communication?.background,
+            borderRightColor: theme.communication.border,
+            borderRightWidth: '4px',
+            borderBottomColor: theme.communication.border,
+            borderBottomWidth: '1px', 
+            borderStyle: 'solid',
+            // marginLeft: '1vw',
+            marginTop: '8px',
+            borderRadius: '4px',
+            height: '8vh'
+          },
+        ]}
+      >
+        <View
+          style={[
+            styles.viewSwitcher,
+            //@ts-ignore
+            {
+              borderStyle: 'solid',
+              backgroundColor: theme?.communication?.sideListBackground,
+            },
+          ]}
+        >
           <TouchableOpacity
             onPress={() => {
               toggleSwitch(ScreenType.channel);
@@ -89,15 +117,25 @@ export const ChannelsScreen = () => {
             <Text
               style={[
                 styles.channelText,
-                {
-                  color: toggleUi === ScreenType.channel ? '#e85b49' : 'white',
-                },
+                toggleUi === ScreenType.channel
+                  ? {
+                      color: theme.text.primary,
+                      fontWeight: '800',
+                    }
+                  : {
+                      color: theme.text.primary,
+                    },
               ]}
             >
               Channels
             </Text>
             {toggleUi === ScreenType.channel && (
-              <View style={styles.channelUnderLineUi} />
+              <View
+                style={[
+                  { backgroundColor: theme.communication.underline },
+                  styles.channelUnderLineUi,
+                ]}
+              />
             )}
           </TouchableOpacity>
           <TouchableOpacity
@@ -107,16 +145,27 @@ export const ChannelsScreen = () => {
           >
             <Text
               style={[
-                {
-                  color: toggleUi === ScreenType.thread ? '#e85b49' : 'white',
-                  textTransform: 'capitalize',
-                },
+                styles.channelText,
+                toggleUi === ScreenType.thread
+                  ? {
+                      color: theme.text.primary,
+                      fontWeight: '800',
+                    }
+                  : {
+                      color: theme.text.primary,
+                    },
               ]}
             >
               Threads
             </Text>
+
             {toggleUi === ScreenType.thread && (
-              <View style={styles.channelUnderLineUi} />
+              <View
+                style={[
+                  { backgroundColor: theme.communication.underline },
+                  styles.channelUnderLineUi,
+                ]}
+              />
             )}
           </TouchableOpacity>
         </View>
@@ -125,9 +174,30 @@ export const ChannelsScreen = () => {
   };
 
   return (
-    <View style={styles.mainContainerView}>
-      <View style={styles.subMainContainer}>
-        <View style={styles.headerPrimaryView}>{renderToggleHeader()}</View>
+    <View
+      style={[
+        { backgroundColor: theme.communication.sideListBackground },
+        styles.mainContainerView,
+      ]}
+    >
+      <View
+        style={[
+          { backgroundColor: theme.communication.containerBg },
+          styles.subMainContainer,
+        ]}
+      >
+        <TouchableOpacity
+          style={[
+            //@ts-ignore
+            {
+              borderStyle: 'solid',
+              borderBottomWidth: '4px',
+            },
+            styles.headerPrimaryView,
+          ]}
+        >
+          {renderToggleHeader()}
+        </TouchableOpacity>
         {toggleUi === ScreenType.channel && (
           <ChannelsContainer
             selectedChannelWorkspaceId={selectedChannelWorkspaceId}
@@ -197,7 +267,10 @@ export const ChannelsScreen = () => {
         open={openDetailsDrawer}
         onClose={() => setOpenDetailsDrawer(false)}
         direction="right"
-        style={styles.drawer}
+        style={{
+          ...styles.drawer,
+          backgroundColor: theme.communication.sideListBackground,
+        }}
         overlayOpacity={0.2}
       >
         <ChannelDetailsScreen setOpenDetails={setOpenDetailsDrawer} />
@@ -214,14 +287,12 @@ const styles = StyleSheet.create({
   channelUnderLineUi: {
     width: '100%',
     height: 3,
-    backgroundColor: '#e85b49',
     borderRadius: 3,
   },
   renderToggleView: {
     position: 'relative',
     justifyContent: 'center',
-    backgroundColor: '#2D2F39',
-    height: '100%',
+    // backgroundColor: 'red',
   },
   forwardChatView: {
     width: 547,
@@ -241,22 +312,28 @@ const styles = StyleSheet.create({
   },
   mainContainerView: {
     height: '100vh',
+
+    // marginHorizontal: 10,
+    // marginTop: 10,
   },
   subMainContainer: {
-    backgroundColor: '#21222b',
     height: '100%',
+    // display: 'flex',
+    // flexDirection: 'column',
   },
   headerPrimaryView: {
     width: '30%',
-    height: '8%',
+    height: '8vh',
+    marginLeft: '12px',
+    //@ts-ignore
+    // flex: 1,
   },
   viewSwitcher: {
     display: 'flex',
     justifyContent: 'space-around',
     width: '100%',
-    height: '100%',
-
-    backgroundColor: '#2D2F39',
+    height: '8vh',
+    backgroundColor: 'white',
     flexDirection: 'row',
     alignItems: 'center',
     marginLeft: 'auto',
@@ -272,7 +349,6 @@ const styles = StyleSheet.create({
   },
   drawer: {
     width: '32.5vw',
-    backgroundColor: 'rgb(27, 28, 35)',
     overflow: 'scroll',
   },
 });

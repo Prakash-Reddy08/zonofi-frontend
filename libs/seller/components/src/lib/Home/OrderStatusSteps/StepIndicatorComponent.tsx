@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import StepIndicator from 'react-native-step-indicator';
 import { useNavigation } from '@react-navigation/native';
@@ -9,18 +9,24 @@ import Icon from 'react-native-easy-icon';
 const data = [
   {
     stepTitle: 'Search Products',
-    stepText:
-      'Explore our vast selection of high-quality products and find exactly what you need to purchase',
+    stepText: 'Search from our vast collection of products. ',
     stepDescription: 'Browse Products',
   },
   {
     stepTitle: 'Add products to cart',
+    stepText: 'Choose products from catalogue.',
+    stepDescription: 'Browse Products',
   },
   {
     stepTitle: 'Review cart',
+    stepText:
+      'Proceed to cart and review items added before proceeding further.',
+    stepDescription: 'Go to Cart',
   },
   {
     stepTitle: 'Checkout',
+    stepText: 'Confirm and proceed to checkout.',
+    stepDescription: `Checkout PO's`,
   },
 ];
 
@@ -46,31 +52,6 @@ const customStyles = {
   labelColor: '#666666',
   labelSize: 12,
   currentStepLabelColor: '#4285F4',
-
-  customStepIndicator: {
-    position: 'absolute',
-    top: 286, // set top position for first step
-    left: 108,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: '#1D1D22', // use background color for first step
-    opacity: 1,
-    display: 'flex',
-    justifyContent: 'flex-start',
-  },
-  customStepIndicatorUnfinished: {
-    position: 'absolute',
-    top: 396, // set top position for rest of the steps
-    left: 108,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: '#BFC0C2', // use background color for rest of the steps
-    opacity: 1,
-    display: 'flex',
-    justifyContent: 'flex-start',
-  },
 };
 
 const StepIndicatorComponent = () => {
@@ -80,31 +61,24 @@ const StepIndicatorComponent = () => {
   const navigation = useNavigation();
   const renderLabel = ({ position, stepStatus, label, currentPosition }) => {
     return (
-      <View
-        style={{
-          display: 'flex',
-          justifyContent: 'flex-start',
-          paddingVertical: 25,
-          width: 450,
-        }}
-      >
+      <View style={[styles.container, { marginTop: position === 0 ? 38 : 36 }]}>
         <Text
-          style={{
-            color: theme.text.primary,
-            fontFamily: theme.fontConfig.semiBold.fontFamily,
-            textAlignVertical: 'center',
-            fontSize: 16,
-          }}
+          style={[
+            {
+              color: position === 0 ? theme.text.primary : '#808285',
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+            },
+            styles.textHeader,
+          ]}
         >
-          {`${label}`}
+          {data[position]?.stepTitle}
         </Text>
         {data[position]?.stepText && (
           <Text
-            style={{
-              marginTop: 15,
-              fontSize: 10,
-              color: stepStatus === 'finished' ? '#4285F4' : '#C4C4C4',
-            }}
+            style={[
+              styles.text,
+              { fontFamily: theme.fontConfig.regular.fontFamily },
+            ]}
           >
             {data[position]?.stepText}
           </Text>
@@ -112,19 +86,24 @@ const StepIndicatorComponent = () => {
         {data[position]?.stepDescription && (
           <TouchableOpacity
             onPress={() =>
-              //@ts-ignore
-              navigation.navigate('principal', {
-                screen: 'products',
-              })
+              position === 0
+                ? //@ts-ignore
+                  navigation.navigate('principal', {
+                    screen: 'products',
+                  })
+                : ''
             }
+            style={{
+              //@ts-ignore
+              cursor: position === 0 ? 'pointer' : '',
+            }}
           >
-            <View style={{ display: 'flex', flexDirection: 'row' }}>
+            <View style={{ display: 'flex', flexDirection: 'row', alignItems: 'center'}}>
               <Text
                 style={{
-                  marginTop: 8,
-                  fontSize: 16,
-                  color: '#4481B4',
-                  fontFamily: theme.fontConfig.bold.fontFamily,
+                  fontSize: 12,
+                  color: position === 0 ? '#4481B4' : theme.enableEdit ? '#808285' : '#808285',
+                  fontFamily: theme.fontConfig.bold.fontFamily
                 }}
               >
                 {data[position]?.stepDescription}
@@ -133,7 +112,7 @@ const StepIndicatorComponent = () => {
                 <Icon
                   type="feather"
                   name="arrow-right-circle"
-                  style={{ paddingLeft: 5, marginTop: 12 }}
+                  style={{ paddingLeft: 5, paddingTop: 5 }}
                   color="#4481B4"
                 />
               )}
@@ -157,5 +136,24 @@ const StepIndicatorComponent = () => {
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  text: {
+    fontSize: 12,
+    color: '#808285',
+  },
+  textHeader: {
+    // textAlignVertical: 'center',
+    fontSize: 16,
+  },
+  container: {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'flex-start',
+    width: 450,
+    height: 62,
+    paddingLeft: 5,
+  },
+});
 
 export default StepIndicatorComponent;

@@ -63,7 +63,8 @@ const PrincipalDropDown = (props) => {
           style={{
             width: 197,
             marginLeft: '8%',
-            backgroundColor: theme.dropDown.primary,
+            // backgroundColor: theme.dropDown.primary,
+            backgroundColor: theme.header.primary,
             zIndex: 1000,
             borderRadius: 6,
             marginTop: show ? '8rem' : '0%',
@@ -107,6 +108,12 @@ const PrincipalDropDown = (props) => {
             <ScrollView
               style={{
                 height: 130,
+                borderBottomLeftRadius: 6,
+                borderBottomRightRadius: 6,
+                shadowColor: '#000000',
+                shadowOpacity: 0.2,
+                shadowRadius: 6,
+                shadowOffset: { height: 5, width: 5 },
               }}
             >
               {linkedWorkSpaces?.map((el) => {
@@ -167,15 +174,15 @@ const PrincipalDropDown = (props) => {
                         </Text>
                       </View>
                       {selectedLinkedWorkSpace?.id === el.id ? (
-                        <View
-                          style={{
-                            backgroundColor: theme.text.primary,
-                            borderRadius: 100,
-                          }}
-                        >
-                          <CheckCircleIcon />
-                        </View>
+                        // <View
+                        //   style={{
+                        //     backgroundColor: theme.text.primary,
+                        //     borderRadius: 100,
+                        //   }}
+                        // >
+                        <CheckCircleIcon />
                       ) : (
+                        // </View>
                         <CircleIcon />
                       )}
                     </TouchableOpacity>

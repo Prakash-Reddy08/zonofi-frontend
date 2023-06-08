@@ -1,23 +1,27 @@
 export enum ListInputItemOptions {
   customers = 'customers',
   status = 'status',
-  routes = 'routes',
+  routes = 'Routes',
   products = 'products',
   teamMembers = 'teamMembers',
+  schemeActiveStatus = 'Status ',
+  schemeType = 'Scheme Type',
   divisions = 'Divisions',
-  activeStatus = 'Active Status',
-  cfaStatus = 'cfaStatus',
-  states = 'states',
-  groups = 'routes',
+  activeStatus = 'Active_Status',
+  cfaStatus = 'CFA_Status',
+  states = 'States',
+  groups = 'Routes',
   customerStatus = 'Status',
   onboardingStatus = 'Onboarding Status',
+  collections = 'Category',
+  cfa = 'CFAs',
 }
 
 export enum StringInputItemOptions {
   paymentId = 'paymentId',
+  skuCode = 'SKU Code',
   customerCode = 'Customer Code',
   mobileNumber = 'Mobile Number',
-  skuCode = 'skuCode',
 }
 
 export enum BooleanInputItemOptions {
@@ -55,6 +59,7 @@ export interface InputItem {
   selected: boolean;
   icon?: string;
   parentId?: string | number;
+  eitherOr?: boolean;
 }
 export interface ArithmeticOperator {
   operator: Operator;
@@ -141,4 +146,117 @@ export interface FilterState {
   gstStatecode: string;
   createdDate?: string | null;
   updatedDate?: string;
+}
+
+export interface Collection {
+  items: TranslationItem[];
+  totalItems: number;
+}
+
+export interface TranslationItem {
+  createdAt: string;
+  updatedAt: string;
+  isRoot: boolean;
+  position: number;
+  isPrivate: boolean;
+  filters: Filter[];
+  inheritFilters?: boolean;
+  id: number;
+  channels: ChannelData[];
+  translations: TranslationData[];
+  featuredAsset?: FeaturedAsset;
+  parent?: Parent;
+  languageCode?: string;
+  name?: string;
+  slug?: string;
+  description?: string;
+}
+
+export interface Filter {
+  code: string;
+  args: Arg[];
+}
+
+export interface Arg {
+  name: string;
+  value: string;
+}
+
+export interface ChannelData {
+  token: string;
+  createdAt: string;
+  updatedAt: string;
+  code: string;
+  defaultLanguageCode: string;
+  currencyCode: string;
+  pricesIncludeTax: boolean;
+  applyTax: boolean;
+  id: number;
+  customFields: CustomFieldsData;
+}
+
+export interface CustomFieldsData {
+  workspaceName: string;
+}
+
+export interface TranslationData {
+  createdAt: string;
+  updatedAt: string;
+  languageCode: string;
+  name: string;
+  slug: string;
+  description: string;
+  id: number;
+}
+
+export interface FeaturedAsset {
+  createdAt: string;
+  updatedAt: string;
+  name: string;
+  type: string;
+  mimeType: string;
+  width: number;
+  height: number;
+  fileSize: number;
+  source: string;
+  preview: string;
+  focalPoint: any;
+  id: number;
+}
+
+export interface Parent {
+  createdAt: string;
+  updatedAt: string;
+  isRoot: boolean;
+  position: number;
+  isPrivate: boolean;
+  filters: any[];
+  inheritFilters: any;
+  id: number;
+  translations: TranslationsData[];
+  languageCode: string;
+  name: string;
+  slug: string;
+  description: string;
+}
+
+export interface TranslationsData {
+  createdAt: string;
+  updatedAt: string;
+  languageCode: string;
+  name: string;
+  slug: string;
+  description: string;
+  id: number;
+}
+
+export interface TranslationsResponseData {
+  createdAt: string;
+  updatedAt: string;
+  languageCode: string;
+  name: string;
+  slug: string;
+  description: string;
+  id: number;
+  parentId: number;
 }

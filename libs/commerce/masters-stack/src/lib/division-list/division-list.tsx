@@ -1,15 +1,12 @@
-import { SVGS } from '@zonofi/commerce-design-system';
 import { Division } from '@zonofi/seller-rtk-store';
 import {
   colors,
-  fontConfig,
   ReactTable,
   ThemeContext,
   titleTruncate,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View } from 'react-native';
-import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
 export interface DivisionListProps {
@@ -28,27 +25,23 @@ export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
           return '9vw';
         case 'State':
           return '9vw';
-        case 'No of Sub Divisions':
+        case 'No. of Sub Divisions':
           return '9vw';
-        case 'No of Customers':
+        case 'No. of Customers':
           return '9vw';
         default:
           return '6vw';
       }
     };
     const paddingLeft = headerText === 'Division Name' ? 10 : 0;
-    const sortByList = [
-      'Division Name',
-      'State',
-      'No of Sub Divisions',
-      'No of Customers',
-    ];
+    const numberList = ['No. of Head Divisions', 'No. of Customers'];
+    let justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
     return (
       <div
         style={{
           display: 'flex',
           flexDirection: 'row',
-          justifyContent: 'flex-start',
+          justifyContent: justifyContent,
           width: renderWidth(),
           paddingLeft,
         }}
@@ -60,14 +53,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
             fontFamily: theme.fontConfig.bold.fontFamily,
           }}
         >
-          {sortByList.includes(headerText) ? (
-            <>
-              {headerText}
-              <img src={SVGS.SortIcon} style={{ marginLeft: 10 }} />
-            </>
-          ) : (
-            <>{headerText}</>
-          )}
+          {headerText}
         </p>
       </div>
     );
@@ -154,14 +140,14 @@ export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
     },
     {
       id: 'subDivisions',
-      Header: () => tableHeader('No of Sub Divisions'),
+      Header: () => tableHeader('No. of Sub Divisions'),
       accessor: (data: Division) => {
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-start',
+              justifyContent: 'flex-end',
               width: '9vw',
             }}
           >
@@ -180,14 +166,14 @@ export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
     },
     {
       id: 'customers',
-      Header: () => tableHeader('No of Customers'),
+      Header: () => tableHeader('No. of Customers'),
       accessor: (data: Division) => {
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-start',
+              justifyContent: 'flex-end',
               width: '9vw',
             }}
           >
@@ -214,7 +200,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
         isCustomer={false}
         navigation={() => {}}
         padding={5}
-        // rowBorder={true}
+        rowBorder={true}
       />
     </View>
   );

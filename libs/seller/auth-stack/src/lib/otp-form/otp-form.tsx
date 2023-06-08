@@ -28,13 +28,15 @@ import {
   useUserSendOtpMutation,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
+import OtpLockMessage from '../otp-lock-message/otp-lock-message';
+import { useIsFocused } from '@react-navigation/native';
 
 /* eslint-disable-next-line */
 export interface OtpFormProps {
   value: string;
   isMobile?: boolean;
   navigate: () => void;
-  navigateToLogin?: (state: boolean) => void;
+  navigateToLogin?: (state?: boolean) => void;
   navigateToAddMobile?: (val: string) => void;
 }
 
@@ -48,11 +50,11 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   navigateToLogin,
   navigateToAddMobile,
 }) => {
+  const isFocused = useIsFocused();
   const [otp, setOtp] = useState('');
   const ref = useBlurOnFulfill({ value: otp, cellCount: CELL_COUNT });
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
   const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
-  const [isValid, setIsValid] = useState(true);
   const [verifyUser, verifyUserResponse] = useVerifyOTPMutation();
   const [sendOtp, sendOTPResponse] = useSendOTPMutation();
   const otpFromStore = useAppSelector(getOtp);
@@ -63,6 +65,15 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const customerMobile = invite?.isMobile ?? true;
   const [sendUserOtp, sendUserOTPResponse] = useUserSendOtpMutation();
   const userId = useAppSelector(getUser).id;
+  const [locked, setLocked] = useState(false);
+  const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
+
+  useEffect(() => {
+    if ((isMobile && !customerMobile) || isFocused) {
+      setResendCodeEnabled(false);
+      setKey(key + 1);
+    }
+  }, [isMobile, customerMobile, isFocused]);
 
   useEffect(() => {
     if (otpFromStore) {
@@ -92,12 +103,24 @@ export const OtpForm: React.FC<OtpFormProps> = ({
 
   useEffect(() => {
     if (verifyUserResponse.isSuccess && verifyUserResponse.data) {
-      if (
-        verifyUserResponse.data.alertMessage &&
-        verifyUserResponse.data.alertMessage === Strings.INVALID_OTP &&
-        verifyUserResponse.data.attemptsLeft
-      ) {
-        setError(Strings.INVALID_OTP);
+      const attemptsLeft = verifyUserResponse.data.attemptsLeft;
+      const message = verifyUserResponse.data.message;
+      const timeLeft = verifyUserResponse.data.timeLeft;
+      const alertMessage = verifyUserResponse.data.alertMessage;
+      const uom = verifyUserResponse.data.uom ?? 'minutes';
+      if (message) {
+        setError(
+          `${message}\n${verifyUserResponse.data.loginAttemptsLeftmessage}`
+        );
+        if (attemptsLeft === 0 && timeLeft) {
+          setOtp('');
+          setResendCodeEnabled(false);
+          setKey(key + 1);
+          setLocked(true);
+          setTimeLeft({ time: timeLeft, uom: uom });
+        }
+      } else if (alertMessage) {
+        setError(alertMessage);
       } else {
         if (!isMobile && !customerMobile) {
           navigateToAddMobile && navigateToAddMobile(value);
@@ -105,20 +128,9 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           fetchWorkspaces();
         }
       }
-    } else if (
-      verifyUserResponse.isError &&
-      //@ts-ignore
-      verifyUserResponse.error.status === 422 &&
-      //@ts-ignore
-      verifyUserResponse.error.data &&
-      //@ts-ignore
-      verifyUserResponse.error.data.message.message ===
-        Strings.ACCOUNT_LOCKED_RESPONSE
-    ) {
-      setIsValid(false);
-    } else if (verifyUserResponse.isError) {
-      //@ts-ignore
-      setError(verifyUserResponse.error.data.message.message);
+    } else if (verifyUserResponse.isError && verifyUserResponse.error) {
+      // @ts-ignore
+      setError(verifyUserResponse.error?.data?.message ?? '');
     }
   }, [verifyUserResponse]);
 
@@ -127,30 +139,43 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       ? customerMobile
         ? sendOtp({ authChannel: 'mobile', mobile: `091${value}` })
         : sendUserOtp({
-            authChannel: 'mobile',
-            mobile: `091${value}`,
-            userId: userId,
-          })
+          authChannel: 'mobile',
+          mobile: `091${value}`,
+          userId: userId,
+        })
       : sendOtp({ authChannel: 'email', email: value });
     setOtp('');
     setKey(key + 1);
   };
 
   useEffect(() => {
-    if (
-      sendOTPResponse?.isSuccess &&
-      sendOTPResponse?.data &&
-      sendOTPResponse?.data?.message === Strings.OTP_MAX_LIMIT_MSG
-    ) {
-      setError(sendOTPResponse?.data?.message ?? '');
-    }
-    if (
-      sendUserOTPResponse?.isSuccess &&
-      sendUserOTPResponse?.data &&
-      sendUserOTPResponse?.data?.message === Strings.OTP_MAX_LIMIT_MSG
-    ) {
-      setError(sendUserOTPResponse?.data?.message ?? '');
-    }
+    const handleOTPResponse = (response: any) => {
+      if (response.isSuccess && response.data) {
+        if (response.data.sendOtp) {
+          setError(response.data.message);
+        } else {
+          const resendAttemptsLeft = response.data.resendAttemptsLeft;
+          const message = response.data.message;
+          const timeLeft = response.data.timeLeft;
+          const uom = response.data.uom;
+          if (message) {
+            setError(message);
+            if (resendAttemptsLeft === 0 && timeLeft) {
+              setOtp('');
+              setResendCodeEnabled(false);
+              setKey(key + 1);
+              setLocked(true);
+              setTimeLeft({ time: timeLeft, uom: uom });
+            }
+          }
+        }
+      } else if (response.isError) {
+        setError(response.error.data.message);
+      }
+    };
+
+    handleOTPResponse(sendOTPResponse);
+    handleOTPResponse(sendUserOTPResponse);
   }, [sendOTPResponse, sendUserOTPResponse]);
 
   useEffect(() => {
@@ -163,15 +188,36 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     }
   }, [workspaces]);
 
+  useEffect(() => {
+    document.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key === 'Enter') {
+          onSubmit();
+        }
+      },
+      false
+    );
+  }, []);
+
   const onSubmit = () => {
-    isMobile
+    isMobile === true
       ? verifyUser({
-          authChannel: 'mobile',
-          mobile: `091${value}`,
-          otp: otp,
-        })
+        authChannel: 'mobile',
+        mobile: `091${value}`,
+        otp: otp,
+      })
       : verifyUser({ authChannel: 'email', email: value, otp: otp });
+    setOtp('');
   };
+
+  const allowEmailLogin =
+    invite &&
+    invite.buyer.email &&
+    customerMobile &&
+    isMobile &&
+    isOTPInputEmpty &&
+    !locked;
 
   return (
     <View style={styles.outerContainer}>
@@ -180,18 +226,33 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           <img src={Z_SVGS.PharmarackVertical} />
         </View>
         <View style={styles.center}>
-          <Text style={styles.regular16}>
-            {`Get Real Time Information On Orders`}
-          </Text>
+          <Text style={styles.regular16}>{Strings.GET_REAL_TIME_INFO} </Text>
         </View>
         <View style={styles.center}>
           <Text style={styles.regular14Light}>{Strings.WE_SENT_CODE_ON}</Text>
-          <Text style={styles.regular24}>
-            {isMobile ? `${Strings.MOBILE_PREFIX} ${value}` : value}
-          </Text>
-          <Text style={styles.regular14Light}>
-            {Strings.ENTER_4_DIGIT_CODE}
-          </Text>
+          <View style={styles.rowCenter}>
+            <Text style={[styles.regular24, { paddingVertical: 10 }]}>
+              {isMobile === true
+                ? `${Strings.MOBILE_PREFIX} ${value.slice(0, 5)} ${value.slice(
+                  5
+                )}`
+                : value}
+            </Text>
+            {isMobile && !customerMobile && (
+              <Button
+                variant="gradient"
+                text="EDIT"
+                gradientColors={Object.values(colors.darkBlueLinearGradient)}
+                onPress={() =>
+                  navigateToAddMobile &&
+                  navigateToAddMobile(invite?.buyer.email ?? '')
+                }
+                style={styles.editButton}
+                textStyle={styles.editbuttonText}
+              />
+            )}
+          </View>
+          <Text style={styles.regular14Light}>{Strings.FOUR_DIGIT_BELOW}</Text>
         </View>
         <CodeField
           {...props}
@@ -210,7 +271,9 @@ export const OtpForm: React.FC<OtpFormProps> = ({
               style={[
                 styles.cell,
                 isFocused && styles.focusCell,
-                !_.isEmpty(error) && { borderColor: colors.venetianRed.color },
+                !_.isEmpty(error) && {
+                  borderColor: colors.venetianRed.color,
+                },
                 { marginLeft: index === 0 ? 0 : 10 },
               ]}
               onLayout={getCellOnLayoutHandler(index)}
@@ -219,33 +282,45 @@ export const OtpForm: React.FC<OtpFormProps> = ({
             </Text>
           )}
         />
-        {!_.isEmpty(error) && (
-          <View style={styles.center}>
-            <Text style={styles.errorText}>{error}</Text>
-          </View>
-        )}
+        <View style={[styles.center, { width: wp(20) }]}>
+          {locked ? (
+            <OtpLockMessage
+              error={error}
+              timeLeft={timeLeft.time}
+              uom={timeLeft.uom}
+              setError={setError}
+              setLocked={setLocked}
+            />
+          ) : !_.isEmpty(error) ? (
+            <Text style={styles.error}>{error}</Text>
+          ) : null}
+        </View>
         <View
           style={[
             styles.rowCenter,
-            { justifyContent: 'space-between', width: wp(25) },
+            { justifyContent: 'space-between', width: wp(22) },
           ]}
         >
           <View style={styles.rowCenter}>
-            <Text style={styles.expireText}>{Strings.RESEND_OTP}</Text>
-            <CountDown
-              key={key}
-              until={TIMEOUT}
-              digitStyle={styles.digitBackgroundStyle}
-              digitTxtStyle={styles.digitTextStyle}
-              onFinish={() => {
-                setResendCodeEnabled(true);
-                setOtp('');
-              }}
-              separatorStyle={styles.seperatorStyle}
-              timeToShow={['M', 'S']}
-              showSeparator
-              timeLabels={{ m: '', s: '' }}
-            />
+            <Text style={styles.expireText}>
+              {`${Strings.RESEND_OTP_IN} `}
+              <CountDown
+                key={key}
+                until={locked ? 0 : TIMEOUT}
+                digitStyle={styles.digitBackgroundStyle}
+                digitTxtStyle={styles.digitTextStyle}
+                onFinish={() => {
+                  if (!locked) {
+                    setResendCodeEnabled(true);
+                  }
+                  setOtp('');
+                }}
+                separatorStyle={styles.seperatorStyle}
+                timeToShow={['M', 'S']}
+                showSeparator
+                timeLabels={{ m: '', s: '' }}
+              />
+            </Text>
           </View>
           <TouchableOpacity
             onPress={() => {
@@ -268,7 +343,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
                 },
               ]}
             >
-              {Strings.RESEND_CODE}
+              {Strings.RESEND_OTP}
             </Text>
             <Icon
               name="reload"
@@ -282,8 +357,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         </View>
       </View>
       <Button
-        disabled={isOTPInputEmpty && !(isValid && otp)}
-        variant={!isOTPInputEmpty && isValid ? 'gradient' : 'plain'}
+        disabled={isOTPInputEmpty || locked}
+        variant={!isOTPInputEmpty && !locked ? 'gradient' : 'plain'}
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
         text="Verify OTP"
         plainColor={colors.chineseWhite.primary}
@@ -292,14 +367,14 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           styles.buttonText,
           {
             color:
-              !isOTPInputEmpty && isValid
+              !isOTPInputEmpty && !locked
                 ? colors.white.color
                 : colors.gray.primary,
           },
         ]}
         onPress={onSubmit}
       />
-      {isMobile && isOTPInputEmpty && !(isValid && otp) ? (
+      {allowEmailLogin ? (
         <View style={[styles.rowCenter, { justifyContent: 'center' }]}>
           <Text style={styles.regular14}>
             {Strings.UNABLE_TO_RECEIVE_ON_PHONE}
@@ -320,15 +395,14 @@ export const OtpForm: React.FC<OtpFormProps> = ({
 
 const styles = StyleSheet.create({
   outerContainer: {
-    paddingVertical: hp(5),
+    paddingVertical: hp(3),
+    paddingHorizontal: wp(5),
     backgroundColor: colors.white.color,
-    height: hp(70),
-    width: wp(35),
     alignSelf: 'center',
     borderRadius: 22,
   },
   container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },
-  center: { alignItems: 'center' },
+  center: { alignItems: 'center', paddingVertical: hp(2) },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
   regular16: {
     fontSize: 16,
@@ -359,7 +433,7 @@ const styles = StyleSheet.create({
     borderColor: colors.lavenderGray.color,
     fontSize: 28,
     lineHeight: 68,
-    ...fontConfig.default.barlowBold,
+    ...fontConfig.default.barlowSemiBold,
   },
   focusCell: {
     borderColor: colors.indigo.color,
@@ -405,13 +479,27 @@ const styles = StyleSheet.create({
     fontSize: 16,
     textAlign: 'center',
   },
-  buttonContainer: { paddingVertical: hp(2), marginHorizontal: wp(5) },
-  errorText: {
+  buttonContainer: { paddingTop: hp(2) },
+  error: {
     ...fontConfig.default.segoeBold,
     fontSize: 14,
-    lineHeight: 36,
+    lineHeight: 16,
     color: colors.venetianRed.color,
     textAlign: 'center',
+    paddingVertical: hp(1),
+  },
+  editButton: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    marginHorizontal: 5,
+    borderRadius: 4,
+  },
+  editbuttonText: {
+    ...fontConfig.default.segoeBold,
+    fontSize: 12,
+    letterSpacing: 1.2,
+    lineHeight: 20,
+    color: colors.white.color,
   },
 });
 

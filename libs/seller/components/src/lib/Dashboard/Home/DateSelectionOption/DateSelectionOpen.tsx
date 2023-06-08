@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
-import { SVGS } from '../../../Assets';
-import { DashboardColors } from '../../colors';
+import { ThemeContext } from '@zonofi/shared';
+import { CheckCircleIcon, CircleIcon } from '../../../Icons';
 
 interface DateSelectionOptionProps {
   label: string;
@@ -12,36 +12,32 @@ const DateSelectionOption: React.FC<DateSelectionOptionProps> = ({
   label,
   selectedId,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <View
       style={{
         flexDirection: 'row',
         flex: 1,
-        justifyContent: 'space-between',
+        justifyContent: 'flex-start',
         alignItems: 'center',
       }}
     >
+      {selectedId === label ? (
+        <CheckCircleIcon height="16" width="16" />
+      ) : (
+        <CircleIcon height="16" width="16" />
+      )}
       <Text
         style={{
           fontFamily: 'Fira Sans',
           fontSize: 14,
-          color: DashboardColors.zonoWhite,
+          color: theme.text.primary,
+          marginLeft: 10,
         }}
       >
         {label}
       </Text>
-      {selectedId === label ? (
-        <View
-          style={{
-            backgroundColor: DashboardColors.zonoWhite,
-            borderRadius: 100,
-          }}
-        >
-          <img src={SVGS.CheckCircleIconSVG} />
-        </View>
-      ) : (
-        <img src={SVGS.CircleIconSVG} />
-      )}
     </View>
   );
 };

@@ -1,7 +1,7 @@
 import { currencyFormat } from '@zonofi/seller-helpers';
 import _ from 'lodash';
 import moment from 'moment';
-import React, { useEffect } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { Colors } from '../colors';
@@ -13,6 +13,7 @@ import {
   SelectedDateFilterType,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 interface DaybookSummaryProps {
   workspaceId: string;
@@ -21,6 +22,8 @@ interface DaybookSummaryProps {
 export const DaybookSummary: React.FC<DaybookSummaryProps> = ({
   workspaceId,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date = selectedDateFilters[SelectedDateFilterType.DAYBOOK];
   const [fetch, response] = useLazyGetDaybookSummaryQuery();
@@ -58,7 +61,7 @@ export const DaybookSummary: React.FC<DaybookSummaryProps> = ({
             fontFamily: 'Fira Sans',
             fontSize: RFPercentage(1.8),
             fontWeight: '400',
-            color: Colors.zonoWhite,
+            color: theme.text.primary,
           }}
         >
           {isAmount ? currencyFormat.format(value) : value}
@@ -68,7 +71,7 @@ export const DaybookSummary: React.FC<DaybookSummaryProps> = ({
             fontFamily: 'Fira Sans',
             fontSize: 12,
             fontWeight: '400',
-            color: Colors.zonoWhite,
+            color: theme.text.primary,
           }}
         >
           {title}
@@ -91,7 +94,14 @@ export const DaybookSummary: React.FC<DaybookSummaryProps> = ({
   };
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: theme.feed.background,
+        },
+      ]}
+    >
       <View
         style={{
           width: '70%',
@@ -104,12 +114,26 @@ export const DaybookSummary: React.FC<DaybookSummaryProps> = ({
           {display('Total Amount', response?.data?.total ?? 0, true, true)}
           {display('Total Invoices', response?.data?.invoiceCount ?? 0)}
         </View>
-        <View style={styles.verticalDivider} />
+        <View
+          style={[
+            styles.verticalDivider,
+            {
+              backgroundColor: theme.principalCard.divider,
+            },
+          ]}
+        />
         <View style={{ justifyContent: 'space-between' }}>
           {display('Paid', response?.data?.paid ?? 0, true)}
           {display('Unpaid Invoices', response?.data?.unpaidInvoiceCount ?? 0)}
         </View>
-        <View style={styles.verticalDivider} />
+        <View
+          style={[
+            styles.verticalDivider,
+            {
+              backgroundColor: theme.principalCard.divider,
+            },
+          ]}
+        />
         <View style={{ justifyContent: 'space-between' }}>
           {display('Unpaid', response?.data?.unpaid ?? 0, true)}
           {display('Due Customers', response?.data?.unpaidCustomerCount ?? 0)}
@@ -145,7 +169,6 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     height: '25%',
     width: '100%',
-    backgroundColor: Colors.zonoPrimaryDark,
     marginBottom: 10,
     flexDirection: 'row',
     paddingHorizontal: 30,
@@ -154,7 +177,6 @@ const styles = StyleSheet.create({
     minHeight: 160,
   },
   verticalDivider: {
-    backgroundColor: Colors.whiteOpacity10,
     width: 2,
     height: '75%',
     alignSelf: 'center',

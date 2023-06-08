@@ -1,6 +1,5 @@
 import React, { useContext } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Colors } from '../colors';
 import { SVGS } from '../../Assets';
 import moment from 'moment';
 import { useLinkTo, useNavigation } from '@react-navigation/native';

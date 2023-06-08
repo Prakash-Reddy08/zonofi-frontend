@@ -1,8 +1,7 @@
 import { ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
-import { SVGS } from '../../../Assets';
-import { Colors } from '../../colors';
+import { CheckCircleIcon, CircleIcon } from '../../../Icons';
 
 interface DateSelectionOptionProps {
   label: string;
@@ -20,27 +19,25 @@ const DateSelectionOption: React.FC<DateSelectionOptionProps> = ({
       style={{
         flexDirection: 'row',
         flex: 1,
-        justifyContent: 'space-between',
+        justifyContent: 'flex-start',
         alignItems: 'center',
       }}
     >
+      {selectedId === label ? (
+        <CheckCircleIcon height="16" width="16" />
+      ) : (
+        <CircleIcon height="16" width="16" />
+      )}
       <Text
         style={{
           fontFamily: 'Fira Sans',
           fontSize: 14,
-          // color: Colors.zonoWhite,
           color: theme.text.primary,
+          marginLeft: 10,
         }}
       >
         {label}
       </Text>
-      {selectedId === label ? (
-        <View style={{ backgroundColor: Colors.zonoWhite, borderRadius: 100 }}>
-          <img src={SVGS.CheckCircleIconSVG} />
-        </View>
-      ) : (
-        <img src={SVGS.CircleIcon} />
-      )}
     </View>
   );
 };

@@ -11,6 +11,7 @@ import { ThemeContext, Avatar } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { colors, currencyFormat, fontConfig } from '@zonofi/shared';
 import { Divider } from 'react-native-paper';
+import { useLinkTo } from '@react-navigation/native';
 
 interface principalCardProps {
   navigateTo: (screen: string, params: any) => void;
@@ -21,6 +22,8 @@ interface principalCardProps {
 
 export const PrincipalCard = (props: principalCardProps) => {
   const { navigateTo, principal, summary } = props;
+  const linkTo = useLinkTo();
+
   const imageChar = (name: string) => {
     return name.replace(/[^a-zA-Z]/g, '').substring(0, 1);
   };
@@ -46,18 +49,19 @@ export const PrincipalCard = (props: principalCardProps) => {
       <View
         style={[
           styles.infoCard,
-          { backgroundColor: theme.principalSelection.foreground },
+          { backgroundColor: theme.principalSelection.foreground, marginBottom: 2 },
         ]}
       >
         <Text
           style={[
-            styles.infoTextBold,
             {
               color: theme.text.primary,
-              fontFamily: theme.fontConfig.bold.fontFamily,
-            },
+              fontWeight: '600',
+              fontSize: 19,
+            }
           ]}
         >
+          <sup>{text === 'Current Outstanding' ? '₹' : ''}</sup>
           {isAmount ? currencyFormat.format(value) : value}
         </Text>
         <Text
@@ -72,10 +76,31 @@ export const PrincipalCard = (props: principalCardProps) => {
     );
   };
 
-  const renderCard = (text: string, isActive?: boolean) => {
-    const active = isActive ?? true;
+  const navigateToPrincipalScreen = (screen: string) => {
+    switch (screen) {
+      case 'Orders':
+        linkTo('/admin/principal/orders')
+        break;
+      case 'Schemes':
+        linkTo('/admin/principal/schemes')
+        break;
+      case 'Ledgers':
+        linkTo('/admin/principal/ledger')
+        break;
+      case 'Products':
+        linkTo('/admin/principal/products')
+        break;
+
+      default:
+        break;
+    }
+  }
+
+  const renderCard = (screen: string, isActive?: boolean) => {
+    ;
     return (
-      <View
+      <TouchableOpacity
+        onPress={() => navigateToPrincipalScreen(screen)}
         style={[
           styles.card,
           { backgroundColor: theme.principalSelection.foreground },
@@ -84,18 +109,18 @@ export const PrincipalCard = (props: principalCardProps) => {
         <Text
           style={[
             {
-              color: active ? theme.text.primary : colors.manatee.color,
+              color: isActive ? theme.secondary : colors.manatee.color,
               fontFamily: theme.fontConfig.bold.fontFamily,
             },
             styles.cardText,
           ]}
-        >{`# ${text}`}</Text>
-      </View>
+        >{`# ${screen}`}</Text>
+      </TouchableOpacity>
     );
   };
 
   return (
-    <View
+    <TouchableOpacity
       style={[
         styles.container,
         {
@@ -103,21 +128,21 @@ export const PrincipalCard = (props: principalCardProps) => {
           borderColor: theme.principalSelection.border,
         },
       ]}
+      onPress={() => {
+        updateSelectedPrincipalData();
+        //@ts-ignore
+        navigateTo();
+      }}
     >
-      <TouchableOpacity
+      <View
         style={[
           styles.headerContainer,
           {
-            backgroundColor: theme.principalSelection.header,
+            backgroundColor: theme.enableEdit ? theme.linearGradient.primary : theme.principalSelection.header,
             borderBottomColor: theme.principalSelection.border,
             borderBottomWidth: 1,
           },
         ]}
-        onPress={() => {
-          updateSelectedPrincipalData();
-          //@ts-ignore
-          navigateTo();
-        }}
       >
         <View style={styles.rowCenter}>
           <View style={{ marginRight: 8 }}>
@@ -164,14 +189,7 @@ export const PrincipalCard = (props: principalCardProps) => {
               -
             </Text>
           </View>
-        </View>
-        <Icon
-          type={'entypo'}
-          name={'dots-three-vertical'}
-          color={colors.manatee.color}
-          size={18}
-        />
-      </TouchableOpacity>
+        </View></View>
       <View style={styles.infoContainer}>
         {renderInfo('Total Orders In 30 Days', summary?.totalOrders ?? 0)}
         {renderInfo(
@@ -196,7 +214,7 @@ export const PrincipalCard = (props: principalCardProps) => {
             },
           ]}
         >
-          {`Company Credit Limit ${currencyFormat.format(1326)}`}
+          {`Credit Limit ${currencyFormat.format(1326)}`}
         </Text>
         <Divider
           style={[
@@ -215,19 +233,22 @@ export const PrincipalCard = (props: principalCardProps) => {
         ]}
       >
         <View style={{ width: '32%' }}>
-          {renderCard('Orders')}
-          {renderCard('Promotions')}
+          {renderCard('Orders', true)}
+          {renderCard('Ledgers', true)}
         </View>
         <View style={{ width: '32%' }}>
-          {renderCard('Ledgers')}
-          {renderCard('Tickets')}
+          {renderCard('Products', true)}
+          {renderCard('Schemes', true)}
+
         </View>
         <View style={{ width: '32%' }}>
-          {renderCard('Products')}
           {renderCard('Claims')}
+          {renderCard('Campaigns')}
         </View>
+
       </View>
-    </View>
+
+    </TouchableOpacity>
   );
 };
 
@@ -235,6 +256,10 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: 6,
     borderWidth: 1,
+    shadowColor: '#171717',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 2,
   },
   headerContainer: {
     borderTopLeftRadius: 6,
@@ -249,6 +274,8 @@ const styles = StyleSheet.create({
   headerText: {
     fontSize: 18,
     lineHeight: 21,
+    textDecorationLine: 'underline',
+    cursor: 'pointer',
   },
   tagContainer: {
     paddingVertical: 6,
@@ -286,6 +313,7 @@ const styles = StyleSheet.create({
     paddingVertical: '1%',
     marginVertical: '3%',
     height: '5%',
+    cursor: 'pointer'
   },
   cardText: {
     fontSize: 13,

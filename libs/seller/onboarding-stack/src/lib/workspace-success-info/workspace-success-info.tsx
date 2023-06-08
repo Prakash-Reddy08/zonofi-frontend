@@ -4,9 +4,11 @@ import {
   useAppSelector,
   dispatch,
   authenticate,
+  useAcceptPrincipalInviteMutation,
+  useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
 import { Button, colors, fontConfig, Strings } from '@zonofi/shared';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -14,33 +16,74 @@ import {
 } from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
-export interface WorkspaceSuccessInfoProps {}
+export interface WorkspaceSuccessInfoProps {
+  workspaceId: string;
+}
 
-export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = () => {
-  const companyName = useAppSelector(getCustomerInvite)?.seller.name;
+export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = ({
+  workspaceId,
+}) => {
+  const inviteDetails = useAppSelector(getCustomerInvite);
+  const companyName = inviteDetails?.seller.shortName;
+  const inviteId = inviteDetails?.inviteId ?? '';
+  const [acceptInvite, acceptInviteResponse] =
+    useAcceptPrincipalInviteMutation();
+  const [fetchWorkspace, workspace] = useLazyGetWorkspaceQuery();
+  const [submit, setSubmit] = useState(false);
+  const onAccept = () => {
+    if (inviteId) {
+      acceptInvite({ inviteId: inviteId, workspaceId: workspaceId });
+    } else {
+      setSubmit(true);
+    }
+  };
+
+  useEffect(() => {
+    if (
+      (acceptInviteResponse.isSuccess && acceptInviteResponse.data) ||
+      submit
+    ) {
+      fetchWorkspace();
+    }
+  }, [submit, acceptInviteResponse]);
+
+  useEffect(() => {
+    if (workspace.isSuccess && workspace.data) {
+      dispatch(authenticate());
+    }
+  }, [workspace]);
+
   return (
     <View style={styles.container}>
       <View style={{ alignItems: 'center', justifyContent: 'space-between' }}>
         <img
           src={Z_SVGS.SuccessTick}
-          style={{ height: 120, width: 120, paddingBottom: hp(3) }}
+          style={{
+            height: 120,
+            width: 120,
+            paddingBottom: hp(2),
+          }}
         />
-        <Text style={styles.bold22}>{Strings.CONGRATULATIONS}</Text>
-        <View style={{ paddingVertical: hp(1) }}>
-          <Text style={styles.regular16}>
-            {Strings.YOU_ARE_SUCCESSFULLY_CONNECTED}
-          </Text>
-          <Text style={styles.bold16}>{companyName}</Text>
-        </View>
-        <Text style={styles.regular14}>
-          {Strings.SEAMLESS_COMMERCE_JOURNEY}
+        <Text style={[styles.bold22, { paddingVertical: hp(1) }]}>
+          {Strings.CONGRATULATIONS}
         </Text>
+        <View style={{ paddingTop: hp(1), paddingBottom: hp(5) }}>
+          {companyName && (
+            <>
+              <Text style={styles.regular16}>
+                {Strings.YOU_ARE_SUCCESSFULLY_CONNECTED}
+              </Text>
+              <Text style={styles.bold16}>{companyName}</Text>
+            </>
+          )}
+        </View>
       </View>
       <Button
         variant="gradient"
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
         text={Strings.GO_TO_HOME}
-        onPress={() => dispatch(authenticate())}
+        onPress={onAccept}
+        textStyle={styles.buttonText}
       />
     </View>
   );
@@ -49,13 +92,11 @@ export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = () => {
 const styles = StyleSheet.create({
   container: {
     paddingVertical: hp(3),
+    paddingHorizontal: wp(5),
     backgroundColor: colors.white.color,
-    height: hp(50),
-    width: wp(35),
     alignSelf: 'center',
     borderRadius: 22,
-    justifyContent: 'space-evenly',
-    paddingHorizontal: wp(10),
+    justifyContent: 'space-between',
   },
   bold22: {
     ...fontConfig.default.segoeBold,
@@ -84,6 +125,12 @@ const styles = StyleSheet.create({
     lineHeight: 17,
     color: colors.eerieBlack.teritiary,
     textAlign: 'center',
+  },
+  buttonText: {
+    ...fontConfig.default.segoeBold,
+    fontSize: 16,
+    textAlign: 'center',
+    color: colors.white.color,
   },
 });
 

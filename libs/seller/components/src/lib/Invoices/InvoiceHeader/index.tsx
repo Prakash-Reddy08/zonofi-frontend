@@ -1,18 +1,19 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import DateRangePicker from '../DateRangePicker';
-import { Colors } from '../colors';
 import DateFilterPickerModal from '../DateFilterPickerModal';
 import Popup from 'reactjs-popup';
 import { InvoicesDateFilterOption } from '../types/enum';
 import UploadProgressBar from '../UploadProgressBar';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { SmartFilter } from '../../SmartFilter';
+import { SmartFilter } from '@zonofi/seller-utilities';
 import {
   ArithmeticOperatorInputOptions,
   ListInputItemOptions,
   StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
+import { FilterIcon } from '../../Icons';
 
 interface InvoiceHeaderProps {
   getDateSelectedId: (dateSelectedId: string) => void;
@@ -33,16 +34,17 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
   smsState,
   setShowTemplateModal,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <View
       style={{
         flex: 1,
         flexDirection: 'row',
-        backgroundColor: Colors.zonoPrimaryDark,
-        justifyContent: 'space-between',
+        backgroundColor: theme.header.primary,
+        justifyContent: 'flex-end',
         alignItems: 'center',
         zIndex: -1,
-        //height: '8.75%',
         width: '55%',
       }}
     >
@@ -95,14 +97,19 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
             disabled={smsState.disabled}
             style={
               smsState.disabled
-                ? styles.buttonDisabledStyle
+                ? [
+                    styles.buttonDisabledStyle,
+                    {
+                      backgroundColor: theme.button.primary,
+                    },
+                  ]
                 : styles.buttonStyle
             }
           >
             {!smsState.loading ? (
               <Text style={styles.buttonText}>Send SMS</Text>
             ) : (
-              <ActivityIndicator size="small" color="#fff" />
+              <ActivityIndicator size="small" color={theme.text.primary} />
             )}
           </TouchableOpacity>
           <View
@@ -116,9 +123,10 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
                 ListInputItemOptions.routes,
               ]}
               stringInputItemOptions={[StringInputItemOptions.customerCode]}
-              arithmaticInputItemOptions={[
+              arithmeticInputItemOptions={[
                 ArithmeticOperatorInputOptions.pendingPayment,
               ]}
+              icon={<FilterIcon />}
             />
           </View>
           <Popup
@@ -126,10 +134,7 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
               <View
                 style={{
                   height: '56%',
-                  width:
-                    selectedId === InvoicesDateFilterOption.Date_Range
-                      ? '40%'
-                      : '25%',
+                  width: 228,
                   marginRight: '2%',
                 }}
               >
@@ -254,7 +259,6 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#383941',
     marginRight: '4rem',
   },
 });

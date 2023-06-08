@@ -1,4 +1,3 @@
-
 import React, { useContext, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -21,6 +20,7 @@ export interface PaginationProps {
   enable?: boolean;
   onSelect?: (value: number) => void;
   setPageSize?: (value: number) => void;
+  pageDetails?: number;
 }
 
 export const Pagination: React.FC<PaginationProps> = ({
@@ -33,38 +33,41 @@ export const Pagination: React.FC<PaginationProps> = ({
   enable = false,
   onSelect,
   setPageSize,
+  pageDetails,
 }) => {
   const perPage = [
     {
       id: '10',
-      mainText: '10/page',
+      mainText: '10 / page',
     },
     {
       id: '15',
-      mainText: '15/page',
+      mainText: '15 / page',
     },
     {
       id: '20',
-      mainText: '20/page',
+      mainText: '20 / page',
     },
     {
       id: '25',
-      mainText: '25/page',
+      mainText: '25 / page',
     },
     {
       id: '30',
-      mainText: '30/page',
+      mainText: '30 / page',
     },
     {
       id: '35',
-      mainText: '35/page',
+      mainText: '35 / page',
     },
     {
       id: '40',
-      mainText: '40/page',
+      mainText: '40 / page',
     },
   ];
-  const [value, setValue] = useState(perPage[2]);
+  const result = perPage.find((x) => x.id === pageDetails?.toString());
+  const finalValue = perPage.indexOf(result);
+  const [value, setValue] = useState(perPage[finalValue]);
   const onSelectPage = (id: string) => {
     const value = perPage.find((x) => x?.id === id);
     console.log(value, 'onSelect');
@@ -78,89 +81,109 @@ export const Pagination: React.FC<PaginationProps> = ({
       style={
         enable
           ? [
-            styles.container,
-            styles.enable,
-            { backgroundColor: theme.dropDown.background },
-          ]
+              styles.container,
+              styles.enable,
+              // { backgroundColor: theme.dropDown.background },
+            ]
           : [styles.container]
       }
     >
-      {totalRecords !== 0 && (
-        <>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <TouchableOpacity
-              onPress={() => setPageNo && setPageNo(pageNo - 1)}
-              disabled={pageNo === 1}
+      {/* {totalRecords !== 0 && ( */}
+      <>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+          }}
+        >
+          <TouchableOpacity
+            onPress={() => setPageNo && setPageNo(pageNo - 1)}
+            disabled={pageNo === 1}
+          >
+            <Icon
+              type="entypo"
+              name="chevron-thin-left"
+              color={
+                pageNo === 1
+                  ? theme.enableEdit
+                    ? theme.input.placeHolder
+                    : colors.gray.primary
+                  : theme.enableEdit
+                  ? colors.white.color
+                  : colors.eerieBlack.teritiary
+              }
+              size={16}
+            />
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => setPageNo && setPageNo(pageNo + 1)}
+            disabled={pageNo === lastPage}
+          >
+            <Icon
+              type="entypo"
+              name="chevron-thin-right"
+              color={
+                pageNo === lastPage
+                  ? theme.enableEdit
+                    ? theme.input.placeHolder
+                    : colors.gray.primary
+                  : theme.enableEdit
+                  ? colors.white.color
+                  : colors.eerieBlack.teritiary
+              }
+              size={16}
+            />
+          </TouchableOpacity>
+          <View style={{ marginLeft: 15 }}>
+            <Text
+              style={[
+                styles.text,
+                {
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontSize: 16,
+                },
+              ]}
             >
-              <Icon
-                type="entypo"
-                name="chevron-left"
-                color={
-                  pageNo === 1 ? colors.quartz.color : colors.manatee.color
-                }
-                size={25}
-              />
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => setPageNo && setPageNo(pageNo + 1)}
-              disabled={pageNo === lastPage}
-            >
-              <Icon
-                type="entypo"
-                name="chevron-right"
-                color={
-                  pageNo === lastPage
-                    ? colors.quartz.color
-                    : colors.manatee.color
-                }
-                size={25}
-              />
-            </TouchableOpacity>
-            <View style={{ marginLeft: 5 }}>
-              <Text
-                style={[
-                  styles.text,
-                  {
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.semiBold.fontFamily,
-                  },
-                ]}
-              >
-                {`${startRecord} - ${endRecord} of ${totalRecords}`}
-              </Text>
-            </View>
+              {totalRecords !== 0
+                ? `${startRecord} - ${endRecord} of ${totalRecords}`
+                : `0 - 0 of 0`}
+            </Text>
           </View>
-          {enable && (
-            <>
-              <View
+        </View>
+        {enable && (
+          <>
+            {/* <View
                 style={{
                   width: 2,
                   height: hp(2.3),
                   backgroundColor: theme.filter.divider,
                 }}
-              ></View>
-              <View
-                style={{
-                  justifyContent: 'center',
-                }}
-              >
-                {/* <SelectDropDown
+              ></View> */}
+            <View
+              style={{
+                justifyContent: 'center',
+                marginLeft: 15,
+              }}
+            >
+              {/* <SelectDropDown
                   optionList={perPage}
                   height={hp(1)}
                   onSelect={onSelectPage}
                   initialValue={[value]}
                   multiSelect={false}
                 /> */}
-                <PaginationDropDown
-                  optionList={perPage}
-                  onSelect={onSelectPage}
-                  initialValue={[value]}
-                />
-              </View>
-            </>
-          )}
-        </>
-      )}
+              <PaginationDropDown
+                optionList={perPage}
+                onSelect={onSelectPage}
+                initialValue={[value]}
+                totalRecords={totalRecords}
+              />
+            </View>
+          </>
+        )}
+      </>
+      {/* )} */}
     </View>
   );
 };
@@ -173,10 +196,11 @@ const styles = StyleSheet.create({
   enable: {
     justifyContent: 'space-around',
     // height: hp(4.2),
-    width: wp(20),
+    // justifyContent: 'space-between',
+    // width: wp(20),
     borderRadius: 6,
     // paddingVertical: 2,
-    marginVertical: 10,
+    // marginVertical: 10,
   },
   text: {
     fontSize: 14,

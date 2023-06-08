@@ -47,7 +47,7 @@
   width: '100%';
 }
 
-.date-picker-input {
+.date-picker-input-dark {
   border-color: #9295a5;
   color: #ffffff;
   border-width: 1px;
@@ -62,6 +62,20 @@
   border-color: rgb(52, 53, 62);
 }
 
+.date-picker-input-light {
+  border-color: #9295a5;
+  color: #1d1d22;
+  border-width: 1px;
+  height: 45px;
+  border-radius: 0.5rem;
+  margin-right: 49px;
+  width: 100%;
+  background-color: #ffffff;
+  font-family: 'Fira Sans';
+  font-size: '12px';
+  border-style: solid;
+  border-color: rgb(52, 53, 62);
+}
 .react-datepicker {
   background-color: #131419 !important;
   color: #ffffff !important;

@@ -51,7 +51,7 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
             gradientColors={Object.values(colors.darkBlueLinearGradient)}
             onPress={() => setEditable && setEditable(true)}
             style={styles.editButton}
-            textStyle={styles.buttonText}
+            textStyle={styles.editbuttonText}
           />
         )}
       </View>
@@ -72,7 +72,7 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
           <InputField
             label={Strings.GST_NUMBER}
             editable={editable}
-            initialValue={firmData?.gstin}
+            initialValue={inviteData?.inviteDetails?.gstin}
             disabled={true}
           />
         </View>
@@ -80,7 +80,7 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
           <InputField
             label={Strings.EMAIL_ID}
             editable={editable}
-            initialValue={firmData.companyEmail}
+            initialValue={inviteData?.buyer.email}
             disabled={true}
           />
         </View>
@@ -199,11 +199,14 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
         </View>
       </View>
       <Button
-        variant="gradient"
+        variant={!_.isEmpty(firmData.companyName) ? 'gradient' : 'plain'}
+        disabled={_.isEmpty(firmData.companyName)}
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        plainColor={colors.chineseWhite.primary}
         text={editable ? 'Save & Continue' : 'Continue'}
         outerStyle={styles.button}
         onPress={onSubmit}
+        textStyle={styles.buttonText}
       />
     </View>
   );
@@ -242,9 +245,15 @@ const styles = StyleSheet.create({
   rightHalf: { width: '50%', paddingLeft: 5 },
   button: {
     paddingVertical: hp(2),
-    marginHorizontal: wp(20),
+    marginHorizontal: wp(25),
   },
   buttonText: {
+    ...fontConfig.default.segoeBold,
+    fontSize: 16,
+    textAlign: 'center',
+    color: colors.white.color,
+  },
+  editbuttonText: {
     ...fontConfig.default.segoeBold,
     fontSize: 12,
     letterSpacing: 1.2,

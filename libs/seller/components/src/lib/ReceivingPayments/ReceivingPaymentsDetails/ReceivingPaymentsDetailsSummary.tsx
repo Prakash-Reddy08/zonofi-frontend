@@ -1,26 +1,54 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text, Pressable, TouchableOpacity } from 'react-native';
 import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { currencyFormat } from '@zonofi/seller-helpers';
 import moment from 'moment-timezone';
 import { RecivedPayment } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 const ReceivingPaymentsDetailsSummary = ({
   summaryData,
 }: {
   summaryData: RecivedPayment;
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const details = (title, value) => {
     return (
       <View style={styles.detailsView}>
-        <Text style={styles.titleStyle}>{title}</Text>
-        <Text style={styles.valueStyle}>{value}</Text>
+        <Text
+          style={[
+            styles.titleStyle,
+            {
+              color: theme.details.subheader,
+            },
+          ]}
+        >
+          {title}
+        </Text>
+        <Text
+          style={[
+            styles.valueStyle,
+            {
+              color: theme.text.primary,
+            },
+          ]}
+        >
+          {value}
+        </Text>
       </View>
     );
   };
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: theme.header.primary,
+        },
+      ]}
+    >
       <View style={styles.leftView}>
         <View style={styles.textView}>
           {details(
@@ -49,7 +77,14 @@ const ReceivingPaymentsDetailsSummary = ({
         </View>
       </View>
       <View style={styles.rightView}>
-        <Text style={styles.rightViewTitle}>
+        <Text
+          style={[
+            styles.rightViewTitle,
+            {
+              color: theme.details.header,
+            },
+          ]}
+        >
           {currencyFormat.format(summaryData?.totalAmountReceived ?? 0)}
         </Text>
         <View style={styles.rightViewValueContainer}>
@@ -65,7 +100,6 @@ const styles = EStyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.zonoPrimaryDark,
     borderRadius: 6,
     width: '100%',
     height: '100%',
@@ -99,7 +133,6 @@ const styles = EStyleSheet.create({
   titleStyle: {
     fontSize: '12rem',
     lineHeight: '18rem',
-    color: '#A1A3B3',
     fontFamily: 'Fira Sans',
     textTransform: 'uppercase',
     fontWeight: 'bold',
@@ -108,18 +141,16 @@ const styles = EStyleSheet.create({
   valueStyle: {
     fontSize: '14rem',
     lineHeight: '18rem',
-    color: '#FFFFFF',
     fontFamily: 'Fira Sans',
   },
   rightViewTitle: {
     fontSize: '32rem',
     lineHeight: '38rem',
-    color: '#E4E4E4',
     fontWeight: 'bold',
     fontFamily: 'Fira Sans',
   },
   rightViewValueContainer: {
-    backgroundColor: '#2D2E38',
+    // backgroundColor: '#2D2E38',
     borderRadius: 4,
     marginTop: 4,
     padding: 6,

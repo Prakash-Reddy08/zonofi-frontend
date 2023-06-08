@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Text, View, StyleSheet, ScrollView } from 'react-native';
 import { isWeb } from '@zonofi/seller-helpers';
 import { SVGS } from '../../Assets';
 import { AddBankButton } from './AddBankButton';
 import { AccountDetailsCard, PreferenceSelectionCard } from '../../Settings';
 import _ from 'lodash';
+import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
+import { Payment, BankIcon, CreditCard, User, BhimUpi } from '../../Icons';
 import {
   getUserPreferencesState,
   useAppSelector,
@@ -13,6 +15,8 @@ import {
   useLazyGetPaymentPreferencesQuery,
   useUpdatePaymentPreferencesMutation,
 } from '@zonofi/seller-rtk-store';
+
+const isWebPlatform = isWeb();
 
 enum PaymentMode {
   UPI = 'UPI',
@@ -30,6 +34,9 @@ export const PaymentSettings: React.FC = () => {
   const [get, getResponse] = useLazyGetPaymentPreferencesQuery();
   const [update, updateResponse] = useUpdatePaymentPreferencesMutation();
   const [getBankDetails, bankDetails] = useLazyGetBankAccountsQuery();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   useEffect(() => {
     if (workspaceId) {
       getData();
@@ -75,101 +82,137 @@ export const PaymentSettings: React.FC = () => {
   }, [paymentPreferences]);
 
   return (
-    <ScrollView
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.container}
-    >
-      <View style={styles.flexRow}>
-        <img src={SVGS.PaymentsIcon} height={30} width={33} />
-        <Text style={styles.text}>Payment receiving preferences</Text>
-      </View>
-      <Text style={styles.subText}>
-        Configure Payment Receiving Methods For Your Firm
-      </Text>
-      <View style={styles.preferenceView}>
-        <PreferenceSelectionCard
-          iconName={SVGS.Upi}
-          paymentType={PaymentMode.UPI}
-          isSelected={settings?.upi}
-          onChange={setPaymentPreferences}
-          text={
-            'Payment mode Unified Payment Interface (UPI) enables your customer to pay through various UPI apps like GPay, PhonePay, AmazonPay as well as through QR codes'
-          }
-        />
-        <PreferenceSelectionCard
-          iconName={SVGS.BankIcon}
-          paymentType={PaymentMode.Net_Banking}
-          isSelected={settings?.netBanking}
-          onChange={setPaymentPreferences}
-          text={
-            "This payment mode enables your customer to pay through various banks integrated into ZONO's payment platform. Please be notified that transaction commission will be charged by the banks while settling money to you for this facility"
-          }
-        />
-        <PreferenceSelectionCard
-          iconName={SVGS.CreditCard}
-          paymentType={PaymentMode.Credit_Card}
-          isSelected={settings?.creditCard}
-          onChange={setPaymentPreferences}
-          text={
-            'Enable this payment mode if you are looking to provide the option of credit card payments to your customer. Please be notified that transaction commission will be charged by the credit card platforms while settling money to you for this facility'
-          }
-        />
-        <PreferenceSelectionCard
-          iconName={SVGS.CreditCard}
-          paymentType={PaymentMode.Debit_Card}
-          isSelected={settings?.debitCard}
-          onChange={setPaymentPreferences}
-          text={
-            'Enable this payment mode if you are looking to provide the option of debit card payments to your customer. Please be notified that transaction commission will be charged by the debit card platforms and banks while settling money to you for this facility'
-          }
-        />
-        <PreferenceSelectionCard
-          iconName={SVGS.UserLogo}
-          paymentType={PaymentMode.Wallet}
-          isSelected={settings?.wallet}
-          onChange={setPaymentPreferences}
-          text={
-            'The payment mode enables your customer to pay using their existing wallets created with our integrated wallet partners e.g. Paytm, Mobiquick and the bank wallets'
-          }
-        />
-      </View>
-      {!_.isEmpty(userData?.customerBankDetails) && (
-        <View style={styles.textView}>
-          <View>
-            <View style={styles.flexRow}>
-              <img src={SVGS.BankIcon} height={30} width={33} />
+    <LinearGradientCard cardStyle={styles.modalContent}>
+      <ScrollView
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.container}
+      >
+        <View style={styles.flexRow}>
+          <Payment height="30" width="33" />
+          <Text
+            style={[
+              styles.text,
+              {
+                color: theme.enableEdit ? '#fff' : theme.input.label,
+              },
+            ]}
+          >
+            Payment receiving preferences
+          </Text>
+        </View>
+        <Text style={[styles.subText, { color: theme.input.label, marginLeft: 7}]}>
+          Configure Payment Receiving Methods For Your Firm
+        </Text>
+        <View style={styles.preferenceView}>
+          <PreferenceSelectionCard
+            icon={<BhimUpi height="20" width="20" />}
+            paymentType={PaymentMode.UPI}
+            isSelected={settings?.upi}
+            onChange={setPaymentPreferences}
+            text={
+              'Payment mode Unified Payment Interface (UPI) enables your customer to pay through various UPI apps like GPay, PhonePay, AmazonPay as well as through QR codes'
+            }
+          />
+          <PreferenceSelectionCard
+            icon={<BankIcon height="20" width="20" />}
+            paymentType={PaymentMode.Net_Banking}
+            isSelected={settings?.netBanking}
+            onChange={setPaymentPreferences}
+            text={
+              "This payment mode enables your customer to pay through various banks integrated into ZONO's payment platform. Please be notified that transaction commission will be charged by the banks while settling money to you for this facility"
+            }
+          />
+          <PreferenceSelectionCard
+            icon={<CreditCard height="20" width="20" />}
+            paymentType={PaymentMode.Credit_Card}
+            isSelected={settings?.creditCard}
+            onChange={setPaymentPreferences}
+            text={
+              'Enable this payment mode if you are looking to provide the option of credit card payments to your customer. Please be notified that transaction commission will be charged by the credit card platforms while settling money to you for this facility'
+            }
+          />
+          <PreferenceSelectionCard
+            icon={<CreditCard height="20" width="20" />}
+            paymentType={PaymentMode.Debit_Card}
+            isSelected={settings?.debitCard}
+            onChange={setPaymentPreferences}
+            text={
+              'Enable this payment mode if you are looking to provide the option of debit card payments to your customer. Please be notified that transaction commission will be charged by the debit card platforms and banks while settling money to you for this facility'
+            }
+          />
+          <PreferenceSelectionCard
+            icon={<User height="20" width="20" />}
+            paymentType={PaymentMode.Wallet}
+            isSelected={settings?.wallet}
+            onChange={setPaymentPreferences}
+            text={
+              'The payment mode enables your customer to pay using their existing wallets created with our integrated wallet partners e.g. Paytm, Mobiquick and the bank wallets'
+            }
+          />
+        </View>
+        {!_.isEmpty(userData?.customerBankDetails) && (
+          <View style={styles.textView}>
+            <View>
+              <View style={styles.flexRow}>
+                <BankIcon height="33" width="33" />
+                {/* <img src={SVGS.BankIcon} height={30} width={33} /> */}
+                <Text
+                  style={[
+                    styles.text,
+                    {
+                      marginTop: '2%',
+                      paddingLeft: '1%',
+                      color: theme.enableEdit ? '#fff' : theme.input.label,
+                    },
+                  ]}
+                >
+                  Manage Bank Accounts
+                </Text>
+              </View>
               <Text
-                style={[styles.text, { marginTop: '2%', paddingLeft: '1%' }]}
+                style={[
+                  styles.subText,
+                  { paddingLeft: '6%', width: '72%', color: theme.input.label },
+                ]}
               >
-                Manage Bank Accounts
+                All Payments Received Through zono.money Collection Infra Will
+                Be Settled In Your Default Bank Account
               </Text>
             </View>
-            <Text style={[styles.subText, { paddingLeft: '6%', width: '72%' }]}>
-              All Payments Received Through zono.money Collection Infra Will Be
-              Settled In Your Default Bank Account
-            </Text>
+            <AddBankButton />
           </View>
-          <AddBankButton />
+        )}
+        <View style={styles.detailsView}>
+          {userData?.customerBankDetails.map((item) => {
+            return (
+              <AccountDetailsCard
+                accountHolderName={item?.accountHolderName}
+                bankName={item?.bankName}
+                accountNumber={item?.accountNumber}
+                ifsc={item?.IFSCCode}
+                alias={item?.bankName}
+                accountType={true}
+              />
+            );
+          })}
         </View>
-      )}
-      <View style={styles.detailsView}>
-        {userData?.customerBankDetails.map((item) => {
-          return (
-            <AccountDetailsCard
-              accountHolderName={item?.accountHolderName}
-              bankName={item?.bankName}
-              accountNumber={item?.accountNumber}
-              ifsc={item?.IFSCCode}
-              alias={item?.bankName}
-              accountType={true}
-            />
-          );
-        })}
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </LinearGradientCard>
   );
 };
 const styles = StyleSheet.create({
+  modalContent: {
+    marginLeft: 10,
+    marginRight: 'auto',
+    marginTop: isWebPlatform ? 20 : 30,
+    padding: 20,
+    width: '120%',
+    height: '94%',
+    borderRadius: 5,
+    marginHorizontal: 10,
+    position: 'relative',
+    zIndex: 0,
+  },
   text: {
     fontSize: 25,
     fontFamily: 'Fira Sans, Bold',

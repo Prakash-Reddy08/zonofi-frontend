@@ -14,7 +14,13 @@ import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { ThemeContext } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
-
+import {
+  updateSearchActive,
+  updateSearchKey,
+  updatePaginationKey,
+  dispatch,
+  clearAppliedFilter,
+} from '@zonofi/seller-rtk-store';
 const SalesSettingsHeader = () => {
   const theme1 = useTheme();
   const { fonts, fontSize } = theme1;
@@ -28,6 +34,20 @@ const SalesSettingsHeader = () => {
 
   const navigateTo = (screen, params = {}) => {
     navigation.navigate(screen, params);
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
+    dispatch(updatePaginationKey(20));
+    dispatch(clearAppliedFilter());
+  };
+
+  const goBack = () => {
+    const isStackEmpty = navigation.canGoBack();
+    dispatch(clearAppliedFilter());
+    if (!isStackEmpty) {
+      navigation.replace('sales');
+    } else {
+      navigation.goBack();
+    }
   };
 
   const tab = (title, selected, onPress, disabled = false) => {
@@ -69,7 +89,7 @@ const SalesSettingsHeader = () => {
         <Animated.View>
           <View style={[styles.animatedMainView]}>
             <Pressable
-              onPress={() => navigation.goBack()}
+              onPress={() => goBack()}
               style={{
                 justifyContent: 'center',
               }}
@@ -86,7 +106,7 @@ const SalesSettingsHeader = () => {
               {tab('CFA', cfa, () => {
                 navigateTo('cfa');
               })}
-              {tab('Division', division, () => {
+              {tab('Divisions', division, () => {
                 navigateTo('division');
               })}
               {tab('Config Settings', configSettings, () => {
@@ -106,7 +126,7 @@ const styles = EStyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 0,
     width: '100%',
-    height: '8vh',
+    height: '5.5vh',
   },
   tabView: {
     flexDirection: 'row',

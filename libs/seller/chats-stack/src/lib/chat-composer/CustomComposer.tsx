@@ -1,7 +1,9 @@
-import React from 'react';
+//@ts-nocheck
+import React, { useContext } from 'react';
 import { Platform, TextInput } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { ThemeContext } from '@zonofi/shared';
 
 const MIN_COMPOSER_HEIGHT = Platform.select({
   ios: 33,
@@ -10,7 +12,9 @@ const MIN_COMPOSER_HEIGHT = Platform.select({
 const DEFAULT_PLACEHOLDER = 'Type a message...';
 
 export const Composer = (props) => {
-  const theme = useTheme();
+  const themeOld = useTheme();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   // constructor(props) {
   //   super(props);
   //   this.state = {
@@ -46,7 +50,7 @@ export const Composer = (props) => {
   };
 
   //@ts-ignore
-  const { colors, fonts, fontSize } = theme;
+  const { colors, fonts, fontSize } = themeOld;
   // var actionsStyle =
   //   props.ActionsEnabled ||
   //   props.keyboardState ||
@@ -78,7 +82,7 @@ export const Composer = (props) => {
         {
           flexDirection: 'row',
           //@ts-ignore
-          color: colors.white,
+          color: theme.text.primary,
           paddingLeft: 15,
           alignSelf: 'center',
           // paddingTop: 10,

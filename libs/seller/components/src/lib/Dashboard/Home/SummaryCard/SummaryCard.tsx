@@ -55,9 +55,9 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
         ₹
         {amount
           ? (+amount)
-              .toFixed(2)
-              .toString()
-              .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
+            .toFixed(2)
+            .toString()
+            .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
           : '0.00'}
       </Text>
     </View>

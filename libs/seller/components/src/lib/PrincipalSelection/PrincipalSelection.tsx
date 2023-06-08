@@ -8,6 +8,7 @@ import {
   CustomerSummaryResponse,
   dispatch,
   getLinkedWorkspaces,
+  getPrincipalWorkspaceDetails,
   getSelectedPrincipal,
   getWorkspaceId,
   updateSelectedPrincipal,
@@ -20,18 +21,23 @@ const PrincipalSelectionScreen = () => {
   const route = useRoute();
   const navigation = useNavigation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const [principalData, setPrincipalData] =
     useState<CustomerSummaryResponse[]>();
   const [isLoading, setIsLoading] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const [getCustomerSummary, response] = useLazyGetCustomerSummaryQuery();
+  const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   React.useEffect(() => {
     const getPrincipal = async () => {
-      await getCustomerSummary({customerWorkspaceId: workspaceId});
+      await getCustomerSummary({
+        customerWorkspaceId: workspaceId,
+        principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+      });
       if (response.isSuccess && response.data) {
         setPrincipalData(response.data);
       }

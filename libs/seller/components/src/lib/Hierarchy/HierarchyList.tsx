@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Text, View, TouchableOpacity, FlatList } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
@@ -11,13 +11,16 @@ import {
   useAppSelector,
   useLazyGetHierarchyListQuery,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
 
 const HierarchyList = (props) => {
   const [getHierarchyList] = useLazyGetHierarchyListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const linkTo = useLinkTo();
-  const theme = useTheme() as any;
-  const { colors, fonts, fontSize } = theme;
+  const theme2 = useTheme() as any;
+  const { colors, fonts, fontSize } = theme2;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   useEffect(() => {
     buildData();
   }, []);
@@ -34,57 +37,81 @@ const HierarchyList = (props) => {
         title="Customer Segments"
         goBack={() => props.navigation.goBack()}
       />
-      <FlatList
-        style={{ marginTop: 10 }}
-        data={hierarchyList}
-        renderItem={({ item, index }) => {
-          return (
-            <TouchableOpacity
-              onPress={() => linkTo(`/admin/hierarchy/group?id=${item.id}`)}
-              style={[
-                styles.itemContainer,
-                {
-                  backgroundColor: colors.bgColorsList[index % 7],
-                  borderColor: colors.borderColorsList[index % 7],
-                },
-              ]}
-            >
-              <View>
-                <Text
-                  style={[
-                    fonts.semiBold,
-                    fontSize.p10,
-                    {
-                      color: '#929098',
-                      textTransform: 'uppercase',
-                      letterSpacing: 1,
-                    },
-                  ]}
-                >
-                  hierarchy name
-                </Text>
-                <Text
-                  style={[fonts.regular, fontSize.p3, { color: colors.white }]}
-                >
-                  {item.name}
-                </Text>
-              </View>
-              <Icon
-                type="entypo"
-                name="chevron-thin-right"
-                size={24}
-                color="#929098"
-              />
-            </TouchableOpacity>
-          );
+      <LinearGradientCard
+        cardStyle={{
+          width: '99%',
+          height: '94%',
+          borderRadius: 4,
+          marginHorizontal: 10,
+          position: 'relative',
+          zIndex: 0,
+          marginTop: 20,
         }}
-      />
-      <TouchableOpacity
-        style={styles.iconView}
-        onPress={() => linkTo('/admin/hierarchy/create')}
       >
-        <Icon type="ionicon" name="ios-add-outline" style={styles.iconStyle} />
-      </TouchableOpacity>
+        <FlatList
+          style={{ marginTop: 10 }}
+          data={hierarchyList}
+          renderItem={({ item, index }) => {
+            return (
+              <TouchableOpacity
+                onPress={() => linkTo(`/admin/hierarchy/group?id=${item.id}`)}
+                style={[
+                  styles.itemContainer,
+                  {
+                    backgroundColor: theme.enableEdit
+                      ? colors.bgColorsList[index % 7]
+                      : theme.linearGradient.secondary,
+                    borderColor: theme.enableEdit
+                      ? colors.borderColorsList[index % 7]
+                      : theme.input.border,
+                  },
+                ]}
+              >
+                <View>
+                  <Text
+                    style={[
+                      fonts.semiBold,
+                      fontSize.p10,
+                      {
+                        color: '#929098',
+                        textTransform: 'uppercase',
+                        letterSpacing: 1,
+                      },
+                    ]}
+                  >
+                    hierarchy name
+                  </Text>
+                  <Text
+                    style={[
+                      fonts.regular,
+                      fontSize.p3,
+                      { color: theme.text.primary },
+                    ]}
+                  >
+                    {item.name}
+                  </Text>
+                </View>
+                <Icon
+                  type="entypo"
+                  name="chevron-thin-right"
+                  size={24}
+                  color="#929098"
+                />
+              </TouchableOpacity>
+            );
+          }}
+        />
+        <TouchableOpacity
+          style={styles.iconView}
+          onPress={() => linkTo('/admin/hierarchy/create')}
+        >
+          <Icon
+            type="ionicon"
+            name="ios-add-outline"
+            style={[styles.iconStyle]}
+          />
+        </TouchableOpacity>
+      </LinearGradientCard>
     </View>
   );
 };

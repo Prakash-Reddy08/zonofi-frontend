@@ -7,7 +7,6 @@ export const ReactTable = (props: any) => {
   const { columns, data, padding } = props;
   const [hoveredItemId, setHoveredItemId] = useState('');
   const [hoveredBorderItemId, setHoveredBorderItemId] = useState('');
-
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
@@ -20,17 +19,33 @@ export const ReactTable = (props: any) => {
   return (
     <Table
       className="flex-table"
-      style={{ marginTop: 20, marginLeft: '0.9%' }}
+      style={{
+        // marginTop: props.margin ? 20 : 0,
+        marginLeft: '0%',
+        marginRight: '0%',
+        zIndex: -1,
+      }}
       borderless
       {...getTableProps()}
     >
       <thead
         style={{
-          width: '99%',
+          // width: '98.5%',
+          width: '100%',
           paddingRight: 10,
           paddingLeft: 10,
         }}
       >
+        <div
+          style={{
+            borderWidth: 0.2,
+            borderColor: theme.table.highlight,
+            // marginTop: 10,
+            backgroundColor: theme.table.highlight,
+            borderStyle: 'solid',
+          }}
+        />
+
         {headerGroups.map((headerGroup) => (
           <tr {...headerGroup.getHeaderGroupProps()}>
             {headerGroup.headers.map((column) => (
@@ -42,7 +57,7 @@ export const ReactTable = (props: any) => {
           style={{
             borderWidth: 0.2,
             borderColor: theme.table.highlight,
-            marginTop: 10,
+            // marginTop: props.margin ? 10 : 0,
             backgroundColor: theme.table.highlight,
             borderStyle: 'solid',
           }}
@@ -55,9 +70,11 @@ export const ReactTable = (props: any) => {
           alignItems: 'center',
           overflowY: 'scroll',
           overflowX: 'hidden',
-          width: '99%',
+          width: '100%',
+          // width: '99%',
           paddingRight: 10,
           paddingLeft: 10,
+          marginBottom: 20,
         }}
         {...getTableBodyProps()}
       >
@@ -81,6 +98,7 @@ export const ReactTable = (props: any) => {
                 cursor: 'pointer',
                 // width: '98%',
                 borderRadius: '6px',
+                position: 'relative',
                 border:
                   hoveredBorderItemId === rowId
                     ? '1px solid #00C17F'

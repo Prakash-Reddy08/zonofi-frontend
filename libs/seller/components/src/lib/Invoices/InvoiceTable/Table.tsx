@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState, useContext } from 'react';
+import React, { useEffect, useMemo, useState, useContext } from 'react';
 import { useTable, useSortBy, HeaderGroup } from 'react-table';
 import { Columns } from './Data';
 import { Colors } from '../colors';
@@ -10,11 +10,7 @@ import {
   Pressable,
 } from 'react-native';
 import TableCellModified from './TableCell';
-import {
-  InvoiceColumnTypes,
-  InvoiceSortDirection,
-  InvoicesMoreOptions,
-} from '../types/enum';
+import { InvoiceColumnTypes, InvoiceSortDirection } from '../types/enum';
 import Popup from 'reactjs-popup';
 import { MoreOptionArray2 } from '../helpers';
 import { STRINGS } from '../strings';
@@ -33,6 +29,7 @@ import {
   useTriggerShareEventMutation,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
+import LinearGradient from 'react-native-linear-gradient';
 
 interface InvoiceTableProps {
   loadingStatus: {
@@ -133,7 +130,10 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
     });
   };
 
-  const MemomizedColumns = useMemo(() => Columns(handleCheckBoxSelection), []);
+  const MemomizedColumns = useMemo(
+    () => Columns(handleCheckBoxSelection, theme),
+    [theme]
+  );
 
   const { getTableProps, headerGroups, rows, prepareRow } = useTable(
     {
@@ -246,7 +246,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
     switch (columnId) {
       case 'createdDate':
         return (
-          <View style={styles.flexAlignCenter}>
+          <View style={[styles.flexAlignCenter]}>
             <Pressable
               disabled={invoiceTableD?.length === 0}
               onPress={() => {
@@ -342,13 +342,30 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
             />
             <Text style={styles.errorText}>{loadingStatus.error}</Text>
             <TouchableOpacity
-              style={styles.uploadButton}
               onPress={uploadInvoice}
             >
-              <View style={styles.fileUpload}>
-                <img src={SVGS.FileUploadSVG} />
-              </View>
-              <Text style={styles.uploadText}>{'Upload Invoices'}</Text>
+              <LinearGradient
+                colors={Object.values(theme.gradientFilter)}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 1 }}
+                style={[
+                  styles.uploadButton,
+                ]}
+              >
+                <View style={styles.fileUpload}>
+                  <img src={SVGS.FileUploadSVG} />
+                </View>
+                <Text
+                  style={[
+                    styles.uploadText,
+                    {
+                      color:'#ffffff',
+                    },
+                  ]}
+                >
+                  {'Upload Invoices'}
+                </Text>
+              </LinearGradient>
             </TouchableOpacity>
           </View>
         );
@@ -396,8 +413,8 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                       row.original['id'] && hoveredItemId === row.original['id']
                         ? theme.table.firstRow
                         : i % 2 === 1
-                        ? theme.table.secondRow
-                        : '',
+                          ? theme.table.secondRow
+                          : '',
                     cursor: 'pointer',
                     marginLeft: '1%',
                   }}
@@ -433,7 +450,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                     ) : cell.column.id === 'search' ? (
                       <td
                         {...cell.getCellProps()}
-                        onClick={() => {}}
+                        onClick={() => { }}
                         style={{
                           borderBottom: 'none',
                           padding: '16px',
@@ -485,8 +502,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                                     flex: 1,
                                     height: 35,
                                     width: 150,
-                                    backgroundColor:
-                                      Colors.zonoMidnightSkyBackground,
+                                    backgroundColor: theme.button.primary,
                                     padding: 15,
                                     borderRadius: 5,
                                     justifyContent: 'flex-start',
@@ -497,7 +513,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                                     style={{
                                       fontFamily: 'Fira Sans',
                                       fontSize: 14,
-                                      color: Colors.zonoWhite,
+                                      color: theme.text.primary,
                                     }}
                                   >
                                     {value.text}
@@ -552,19 +568,22 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
           flexDirection: 'column',
           width: '100%',
           height: '100%',
+          marginLeft: 10
+
         }}
       >
         <thead
           style={{
-            borderTopColor: Colors.zonoMidnightGrety,
-            borderTopWidth: '2px',
+            borderTopColor: theme.table.highlight,
+            borderTopWidth: '0px',
             borderTopStyle: 'solid',
-            borderBottomColor: Colors.zonoMidnightGrety,
+            borderBottomColor: theme.table.highlight,
             borderBottomWidth: '2px',
             borderBottomStyle: 'solid',
             height: '3.5rem',
             width: '98%',
             marginLeft: '1%',
+
           }}
         >
           {headerGroups.map((headerGroup) => (
@@ -657,10 +676,8 @@ const styles = EStyleSheet.create({
     marginTop: 15,
     padding: 10,
     borderRadius: 4,
-    backgroundColor: Colors.zonoMidnightSkyBackground,
   },
   uploadText: {
-    color: Colors.zonoWhite,
     fontFamily: 'Fira Sans',
     fontSize: 12,
     paddingHorizontal: 10,
@@ -701,7 +718,7 @@ const styles = EStyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'center'
   },
 });
 

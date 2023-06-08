@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   dispatch,
   selectChannelInfo,
@@ -10,6 +10,7 @@ import {
   fontConfig,
   titleTruncate,
   useAppNavigation,
+  ThemeContext
 } from '@zonofi/shared';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import { Platform, StyleSheet } from 'react-native';
@@ -19,7 +20,9 @@ import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { useSearchParams } from 'react-router-dom';
 
 export const ChannelList = (props: any) => {
-  const theme = useTheme();
+  const themeOld = useTheme();
+  const currentTheme = useContext(ThemeContext);
+  const  theme  = currentTheme?.theme;
   // const navigation = useNavigation();
   const { appNavigation } = useAppNavigation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -28,21 +31,46 @@ export const ChannelList = (props: any) => {
   const channelName = channel?.channelName;
   const unreadMessageCountFontColor = channel?.unreadMessageCount
     ? //@ts-ignore
-    theme.colors.white
+    themeOld.colors.white
     : '#9295a5';
 
-  const backGrounds = [
-    colors.pastelRed.color,
-    colors.chineseGold.color,
-    colors.middleBlue.color,
-    colors.acidGreen.color,
-    colors.titaniumYellow.color,
-    colors.seaGreenCrayola.color,
-    colors.vividOrchid.color,
-    colors.blue.color,
-    colors.byzontine.color,
-    colors.uclaBlue.color,
-  ];
+    const backGrounds = [
+      //@ts-ignore
+      theme.listItems.listItemColor1,
+      //@ts-ignore
+      theme.listItems.listItemColor2,
+      //@ts-ignore
+      theme.listItems.listItemColor3,
+      //@ts-listItems
+      theme.listItems.listItemColor4,
+      //@ts-ignore
+      theme.listItems.listItemColor5,
+      //@ts-ignore
+      theme.listItems.listItemColor6,
+      //@ts-ignore
+      theme.listItems.listItemColor7,
+      //@ts-ignore
+      theme.listItems.listItemColor8,
+      //@ts-ignore
+      theme.listItems.listItemColor9,
+      //@ts-ignore
+      theme.listItems.listItemColor10,
+      //@ts-ignore
+      theme.listItems.listItemColor11,
+    ];
+
+  // const backGrounds = [
+  //   colors.pastelRed.color,
+  //   colors.chineseGold.color,
+  //   colors.middleBlue.color,
+  //   colors.acidGreen.color,
+  //   colors.titaniumYellow.color,
+  //   colors.seaGreenCrayola.color,
+  //   colors.vividOrchid.color,
+  //   colors.blue.color,
+  //   colors.byzontine.color,
+  //   colors.uclaBlue.color,
+  // ];
   const bgColor = backGrounds[hash(channelName, backGrounds.length)];
 
   React.useEffect(() => {
@@ -97,7 +125,7 @@ export const ChannelList = (props: any) => {
           <Text
             style={[
               {
-                color: unreadMessageCountFontColor,
+                color: theme.enableEdit ? unreadMessageCountFontColor : theme.text.primary ,
                 alignItems: 'center',
                 textTransform: 'capitalize',
                 ...fontConfig.default.medium,
@@ -111,10 +139,10 @@ export const ChannelList = (props: any) => {
           <View style={styles.unreadmsgCountView}>
             <Text
               style={[
-                theme.fonts.regular,
-                theme.fonts.thin,
+                themeOld.fonts.regular,
+                themeOld.fonts.thin,
                 {
-                  color: theme.colors.primary,
+                  color: theme?.text.primary,
                   alignItems: 'center',
                   justifyContent: 'center',
                   alignSelf: 'center',

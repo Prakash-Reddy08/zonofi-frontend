@@ -184,14 +184,17 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 20,
   },
-  headingContainer: { paddingHorizontal: wp(10), alignItems: 'center' },
+  headingContainer: {
+    paddingHorizontal: wp(10),
+    alignItems: 'center',
+    marginTop: hp(-12),
+  },
   header: {
     ...fontConfig.default.segoeBold,
     fontSize: 26,
     lineHeight: 36,
     color: colors.eerieBlack.teritiary,
     textAlign: 'center',
-    marginTop: wp(-8),
   },
   subHeader: {
     ...fontConfig.default.segoeItalic,

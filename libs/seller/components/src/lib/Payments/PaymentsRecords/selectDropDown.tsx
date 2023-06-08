@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   Text,
   View,
@@ -12,12 +12,15 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { isWeb } from '@zonofi/seller-helpers';
 import { CircleIcon, CheckCircleIcon } from '../../Icons';
+import { ThemeContext } from '@zonofi/shared';
 
 const LABEL_FONT_SIZE = isWeb() ? 18 : 16;
 
 const SelectDropDown = (props) => {
-  const theme = useTheme() as any;
-  const { colors, fonts } = theme;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const themeDefault = useTheme() as any;
+  const { colors, fonts } = themeDefault;
   const {
     data,
     showDropdown,
@@ -43,7 +46,7 @@ const SelectDropDown = (props) => {
             style={[
               fonts.regular,
               styles.selectedStyle,
-              { color: colors.white },
+              { color: theme.text.primary },
             ]}
           >
             {selectedValue}
@@ -57,7 +60,12 @@ const SelectDropDown = (props) => {
             showsHorizontalScrollIndicator={true}
             keyboardShouldPersistTaps="always"
             nestedScrollEnabled={true}
-            style={styles.dropDown}
+            style={[
+              styles.dropDown,
+              {
+                backgroundColor: theme.linearGradient.primary,
+              },
+            ]}
           >
             {data.map((label, index) => {
               return (
@@ -72,7 +80,7 @@ const SelectDropDown = (props) => {
                     style={[
                       fonts.regular,
                       styles.textStyle,
-                      { color: colors.white },
+                      { color: theme.text.primary },
                     ]}
                   >
                     {label}
@@ -129,7 +137,6 @@ const styles = EStyleSheet.create({
   },
   dropDown: {
     borderColor: '#34353e',
-    backgroundColor: '#131419',
     borderWidth: 1,
     maxHeight: '200rem',
     borderRadius: '6rem',

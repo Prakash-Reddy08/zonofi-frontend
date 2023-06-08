@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { DashboardColors } from '../../colors';
 import moment from 'moment-timezone';
@@ -22,6 +22,7 @@ import {
   useLazyGetCustomerListSearchQuery,
   useLazyGetCustomerPartyAccountQuery,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.
@@ -29,6 +30,8 @@ import {
  * */
 
 export const CollectionColumns = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const navigation = useNavigation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getCustomerPartyAccount] = useLazyGetCustomerPartyAccountQuery();
@@ -84,7 +87,7 @@ export const CollectionColumns = () => {
             onPress={() => {
               handleClickCustomer(data.inviteId);
             }}
-            style={styles.textAccessor}
+            style={[styles.textAccessor, { color: theme.text.primary }]}
           >
             {data?.customerCode ?? ''}
           </Pressable>
@@ -116,7 +119,7 @@ export const CollectionColumns = () => {
                 fontFamily: 'Fira Sans',
                 fontSize: 14,
                 fontWeight: 500,
-                color: 'white',
+                color: theme.text.primary,
                 textAlign: 'left',
               }}
             >
@@ -136,7 +139,7 @@ export const CollectionColumns = () => {
       },
       accessor: (data) => {
         return (
-          <Text style={styles.textAccessor}>
+          <Text style={[styles.textAccessor, { color: theme.text.primary }]}>
             {moment(data?.paymentDate).format('Do MMM, YYYY')}
           </Text>
         );
@@ -152,7 +155,7 @@ export const CollectionColumns = () => {
         return (
           <Pressable
             onPress={() => navigateDetailPage(data.id, data.inviteId)}
-            style={styles.textAccessor}
+            style={[styles.textAccessor, { color: theme.text.primary }]}
           >
             <span style={{ borderBottom: '1px solid white' }}>
               {data?.paymentRefCode ?? ''}
@@ -169,7 +172,7 @@ export const CollectionColumns = () => {
       },
       accessor: (data) => {
         return (
-          <Text style={styles.textAccessor}>
+          <Text style={[styles.textAccessor, { color: theme.text.primary }]}>
             {PaymentType.find((p) => p.key === data.paymentType)?.value ?? ''}
           </Text>
         );
@@ -183,7 +186,7 @@ export const CollectionColumns = () => {
       },
       accessor: (data) => {
         return (
-          <Text style={styles.textAccessor}>
+          <Text style={[styles.textAccessor, { color: theme.text.primary }]}>
             {getMapOfPaymentsModeCode(data?.paymentMode) ?? ''}
           </Text>
         );
@@ -205,7 +208,7 @@ export const CollectionColumns = () => {
                 fontFamily: 'Fira Sans',
                 fontSize: 14,
                 fontWeight: 500,
-                color: 'white',
+                color: theme.text.primary,
                 textAlign: 'center',
               }}
             >
@@ -229,7 +232,9 @@ export const CollectionColumns = () => {
       },
       accessor: (data) => {
         return (
-          <Text style={styles.textAccessor}>{data?.teamMemberName ?? ''}</Text>
+          <Text style={[styles.textAccessor, { color: theme.text.primary }]}>
+            {data?.teamMemberName ?? ''}
+          </Text>
         );
       },
       alignment: 'flex-start',
@@ -238,6 +243,8 @@ export const CollectionColumns = () => {
 };
 
 export const DueColumns = (setSort, sortBy) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const navigation = useNavigation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getCustomerPartyAccount] = useLazyGetCustomerPartyAccountQuery();
@@ -347,7 +354,12 @@ export const DueColumns = (setSort, sortBy) => {
               )}
             </View>
             <View style={styles.flextNinetyStart}>
-              <Text style={[styles.accessor, { marginLeft: '1%' }]}>
+              <Text
+                style={[
+                  styles.accessor,
+                  { marginLeft: '1%', color: theme.text.primary },
+                ]}
+              >
                 {moment(data?.dueDate).format('Do MMM, YYYY')}
               </Text>
             </View>
@@ -365,7 +377,7 @@ export const DueColumns = (setSort, sortBy) => {
         return (
           <Pressable
             onPress={() => navigateDetailPage(data.id, data.inviteId)}
-            style={styles.textAccessor}
+            style={[styles.textAccessor, { color: theme.text.primary }]}
           >
             <span style={{ borderBottom: '1px solid white' }}>
               {data?.docNumber ?? ''}
@@ -397,7 +409,7 @@ export const DueColumns = (setSort, sortBy) => {
       },
       accessor: (data) => {
         return (
-          <Text style={styles.textAccessor}>
+          <Text style={[styles.textAccessor, { color: theme.text.primary }]}>
             {moment(data?.invoiceDate).format('Do MMM, YYYY')}
           </Text>
         );
@@ -415,7 +427,7 @@ export const DueColumns = (setSort, sortBy) => {
             onPress={() => {
               handleClickCustomer(data.inviteId);
             }}
-            style={styles.textAccessor}
+            style={[styles.textAccessor, { color: theme.text.primary }]}
           >
             <span style={{ borderBottom: '1px solid white' }}>
               {_.trim(data?.customerName) ?? ''}
@@ -544,6 +556,8 @@ export const DueColumns = (setSort, sortBy) => {
   ];
 };
 export const DepositedColumns = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const navigation = useNavigation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getCustomerPartyAccount] = useLazyGetCustomerPartyAccountQuery();
@@ -595,7 +609,7 @@ export const DepositedColumns = () => {
       },
       accessor: (data) => {
         return (
-          <Text style={styles.textAccessor}>
+          <Text style={[styles.textAccessor, { color: theme.text.primary }]}>
             {moment(data?.paymentDate).format('Do MMM, YYYY')}
           </Text>
         );
@@ -609,7 +623,7 @@ export const DepositedColumns = () => {
       },
       accessor: (data) => {
         return (
-          <Text style={styles.textAccessor}>
+          <Text style={[styles.textAccessor, { color: theme.text.primary }]}>
             {data?.instrumentNumber?.length > 20
               ? `${data?.instrumentNumber?.substring(0, 20)}`
               : data?.instrumentNumber ?? ''}
@@ -625,7 +639,7 @@ export const DepositedColumns = () => {
       },
       accessor: (data) => {
         return (
-          <Text style={styles.textAccessor}>
+          <Text style={[styles.textAccessor, { color: theme.text.primary }]}>
             {moment(data?.instrumentDate).format('Do MMM, YYYY')}
           </Text>
         );
@@ -638,7 +652,11 @@ export const DepositedColumns = () => {
         return <Text style={styles.thead}>Bank Name</Text>;
       },
       accessor: (data) => {
-        return <Text style={styles.textAccessor}>{data?.bankName ?? ''}</Text>;
+        return (
+          <Text style={[styles.textAccessor, { color: theme.text.primary }]}>
+            {data?.bankName ?? ''}
+          </Text>
+        );
       },
       alignment: 'flex-start',
     },
@@ -653,7 +671,7 @@ export const DepositedColumns = () => {
             onPress={() => {
               handleClickCustomer(data.inviteId);
             }}
-            style={styles.textAccessor}
+            style={[styles.textAccessor, { color: theme.text.primary }]}
           >
             <span style={{ borderBottom: '1px solid white' }}>
               {_.trim(data?.customerName) ?? ''}
@@ -672,7 +690,7 @@ export const DepositedColumns = () => {
         return (
           <Pressable
             onPress={() => navigateDetailPage(data.id, data.inviteId)}
-            style={styles.textAccessor}
+            style={[styles.textAccessor, { color: theme.text.primary }]}
           >
             <span style={{ borderBottom: '1px solid white' }}>
               {data?.paymentRefCode ?? ''}

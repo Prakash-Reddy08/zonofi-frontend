@@ -1,12 +1,12 @@
 import moment from 'moment-timezone';
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, Text, TouchableOpacity, Modal, Pressable } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Colors } from '../../colors';
 import { Calendar } from 'react-date-range';
-import { SVGS } from '../../../Assets';
-import { RFPercentage } from 'react-native-responsive-fontsize';
-import { BlurView } from '../../../BlurView';
+import { ThemeContext, colors } from '@zonofi/shared';
+import Icon from 'react-native-easy-icon';
+import './styles.css'
 
 interface DayPickerModalProps {
   getDate: (selectedDate: string) => void;
@@ -19,30 +19,43 @@ const DayPickerModal: React.FC<DayPickerModalProps> = ({
   openDialog,
   closeDialog,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [selectedDate, setSelectedDate] = useState(
     new Date(moment().format('YYYY-MM-DD'))
   );
-
+  console.log('theme', theme, 'theme');
   const convertToDDMMYYYFormat = (date: Date | string) => {
     return moment(date).format('DD/MM/YYYY');
   };
   return (
     <Modal transparent visible={openDialog}>
-      <BlurView />
+      <div
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          bottom: 0,
+          right: 0,
+          background: 'rgba(0, 0, 0, 0.6)',
+          backdropFilter: 'blur(8px)',
+        }}
+      />
       <View
         style={{
           width: '100%',
           height: '100%',
-          backgroundColor: '#24252ee3',
-          justifyContent: 'center',
+
+          flexDirection: 'row',
           alignItems: 'center',
+          justifyContent: 'center',
         }}
       >
         <View
           style={{
-            backgroundColor: Colors.zonoPrimaryDark,
-            width: '32%',
-            height: 515,
+            backgroundColor: theme.drawer.background,
+            width: 490,
+            height: 505,
             alignItems: 'center',
             borderRadius: 22,
           }}
@@ -54,40 +67,39 @@ const DayPickerModal: React.FC<DayPickerModalProps> = ({
               width: '100%',
             }}
           >
-            <View
+            <TouchableOpacity
               style={{
-                flexDirection: 'row',
-                width: '100%',
-                paddingTop: 15,
+                marginLeft: 'auto',
+                alignSelf: 'flex-end',
+                paddingRight: '2%',
+                marginTop: 15,
+              }}
+              onPress={closeDialog}
+            >
+              <Icon
+                color={theme.text.primary}
+                size={22}
+                name="close"
+                type="antdesign"
+              />
+            </TouchableOpacity>
+            <Text
+              style={{
+                color: theme.dateRangePicker.heading,
+                fontFamily: 'Fira Sans',
+                fontSize: 20,
+                paddingBottom: 5,
               }}
             >
-              <Text
-                style={{
-                  color: Colors.zonoWhite,
-                  fontFamily: 'Fira Sans',
-                  fontSize: RFPercentage(1.8),
-                  flex: 1,
-                  paddingLeft: '35%',
-                }}
-              >
-                Select Date
-              </Text>
-              <TouchableOpacity
-                style={{
-                  paddingRight: '2%',
-                }}
-                onPress={closeDialog}
-              >
-                <img src={SVGS.CloseIconSVG} alt="close-icon" />
-              </TouchableOpacity>
-            </View>
+              Select Date Range
+            </Text>
             <Text
               style={{
                 alignSelf: 'center',
-                color: Colors.zonoWhite,
+                color: theme.dateRangePicker.heading,
                 fontFamily: 'Fira Sans',
-                fontSize: RFPercentage(0.9),
-                paddingBottom: 10,
+                fontSize: 14,
+                paddingBottom: 4,
               }}
             >
               {convertToDDMMYYYFormat(selectedDate)}
@@ -95,10 +107,19 @@ const DayPickerModal: React.FC<DayPickerModalProps> = ({
 
             <View>
               <Calendar
+                className={
+                  theme.enableEdit
+                    ? 'darkModeCalenderWrapper'
+                    : 'lightModeCalenderWrapper'
+                }
                 onChange={(date) => {
                   setSelectedDate(date);
                 }}
-                color="#e85b49"
+                color={
+                  theme.enableEdit
+                    ? colors.venetianRed.color
+                    : colors.steelBlue.color
+                }
                 date={selectedDate}
               />
             </View>
@@ -116,7 +137,7 @@ const DayPickerModal: React.FC<DayPickerModalProps> = ({
               }}
             >
               <LinearGradient
-                colors={['#50c9ff', '#007ab2']}
+                colors={Object.values(theme.gradientFilter)}
                 start={{ y: 0.0, x: 0.0 }}
                 end={{ y: 0.0, x: 1.0 }}
                 style={{

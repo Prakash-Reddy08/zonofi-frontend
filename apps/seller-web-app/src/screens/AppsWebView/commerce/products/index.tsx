@@ -12,7 +12,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useRoute } from '@react-navigation/native';
 import {
-  UploadSalesFloatingNav,
   AlertMessage,
   // AppliedSmartFilterView,
 } from '@zonofi/seller-components';

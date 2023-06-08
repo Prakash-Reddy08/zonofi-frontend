@@ -6,9 +6,11 @@ import {
   colors,
   fontConfig,
   SearchBar,
+  ThemeContext,
 } from '@zonofi/shared';
+import LinearGradient from 'react-native-linear-gradient';
 import _ from 'lodash';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import {
   Modal,
   StyleSheet,
@@ -40,6 +42,8 @@ export const SearchCustomerModal: React.FC<SearchCustomerModalProps> = ({
   setSearchKey,
 }) => {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   const onItemPress = (id: string) => {
     if (selectedIds.includes(id)) {
@@ -56,9 +60,28 @@ export const SearchCustomerModal: React.FC<SearchCustomerModalProps> = ({
       visible={openModal}
       onDismiss={onClose}
     >
-      <View style={styles.blur} />
+      <div
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          bottom: 0,
+          right: 0,
+          background: 'rgba(0, 0, 0, 0.6)',
+          backdropFilter: 'blur(8px)',
+        }}
+      />
       <View style={styles.modalContainer}>
-        <View style={styles.container}>
+        <View
+          style={[
+            styles.container,
+            {
+              backgroundColor: theme.enableEdit
+                ? colors.darkGunmetal.color
+                : theme.primary,
+            },
+          ]}
+        >
           <View
             style={{ flexDirection: 'row', justifyContent: 'space-between' }}
           >
@@ -66,8 +89,10 @@ export const SearchCustomerModal: React.FC<SearchCustomerModalProps> = ({
               <Text
                 style={{
                   ...fontConfig.default.regular,
-                  color: colors.white.color,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  color: theme.text.secondary,
                   fontSize: 26,
+                  fontWeight: '600',
                 }}
               >
                 Select Customer
@@ -79,25 +104,26 @@ export const SearchCustomerModal: React.FC<SearchCustomerModalProps> = ({
                 onClose();
               }}
             >
-              <Image
-                style={styles.image}
-                source={{
-                  uri: SVGS.CloseIcon,
-                }}
+              <Icon
+                type={'antdesign'}
+                name={'close'}
+                color={colors.manatee.color}
+                size={20}
               />
             </TouchableOpacity>
           </View>
           <View
             style={{
-              alignSelf: 'center',
-              width: '80%',
+              width: '88%',
+              flexDirection: 'column',
               justifyContent: 'space-between',
+              alignSelf: 'center',
               flex: 1,
             }}
           >
             <View
               style={{
-                borderColor: colors.onyx.color,
+                borderColor: theme.input.border,
                 borderWidth: 1,
                 borderRadius: 6,
                 paddingHorizontal: '5%',
@@ -108,19 +134,25 @@ export const SearchCustomerModal: React.FC<SearchCustomerModalProps> = ({
                 style={{
                   flexDirection: 'row',
                   justifyContent: 'space-between',
+                  borderWidth: 1,
+                  borderColor: theme.input.border,
+                  borderRadius: 6, 
+                  height: 35,
+                  padding: 6,
+                  marginBottom: 6,
                 }}
               >
                 <TextInput
                   defaultValue={''}
                   placeholder={''}
-                  placeholderTextColor={colors.manatee.color}
+                  placeholderTextColor={theme.input.placeHolder}
                   autoFocus
                   returnKeyType="search"
                   style={{
                     ...fontConfig.default.regular,
                     fontSize: 16,
-                    color: colors.white.color,
-                    width: '80%',
+                    color: theme.text.primary,
+                    width: '100%',
                   }}
                   onChangeText={(text) => {
                     setSearchKey(text);
@@ -145,28 +177,30 @@ export const SearchCustomerModal: React.FC<SearchCustomerModalProps> = ({
                     selectedIds={selectedIds}
                   />
                 )}
-                style={{ height: '65vh' }}
+                style={{ height: 320 }}
               />
             </View>
-            <Button
-              text="Continue"
-              variant="gradient"
-              gradientColors={Object.values(colors.blueGreenLinearGradient)}
+            <LinearGradient
+              colors={['#4481B4', '#22415A']}
               style={{
-                backgroundColor: colors.emerald.color,
-                borderRadius: 4,
-                alignItems: 'center',
+                width: '100%',
+                height: 56,
+                borderRadius: 6,
                 justifyContent: 'center',
-                paddingVertical: '4%',
-                marginVertical: '2%',
+                alignItems: 'center',
+                flexDirection: 'row',
               }}
-              textStyle={{
-                ...fontConfig.default.semiBold,
-                fontSize: 16,
-                color: colors.white.color,
-              }}
-              onPress={() => onSelectCustomer(selectedIds.join(''))}
-            />
+            >
+              <Text
+                style={{
+                  fontSize: 12,
+                  color: '#fff',
+                  textAlign: 'center',
+                }}
+              >
+                Continue
+              </Text>
+            </LinearGradient>
           </View>
         </View>
       </View>
@@ -191,13 +225,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   container: {
-    width: '30%',
-    height: '90%',
-    minHeight: 550,
+    width: '40%',
+    minWidth: 380,
+    maxWidth: 550,
+    height: 560,
     borderRadius: 22,
     paddingVertical: 30,
     paddingHorizontal: 40,
-    backgroundColor: colors.darkGunmetal.color,
+    // backgroundColor: colors.darkGunmetal.color,
   },
   iconView: {
     width: 32,

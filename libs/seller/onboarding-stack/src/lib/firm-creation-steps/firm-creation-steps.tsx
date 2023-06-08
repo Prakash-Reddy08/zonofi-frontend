@@ -12,14 +12,17 @@ import FirmLocationMap from '../firm-location-map/firm-location-map';
 import {
   WorkspacePostRequest,
   getCustomerInvite,
+  getRefreshToken,
+  getToken,
   useAppSelector,
   useCreateWorkspaceMutation,
+  useRegenerateTokenMutation,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface FirmCreationStepsProps {
-  navigateToSuccess: () => void;
+  navigateToSuccess: (id: string) => void;
 }
 
 export const FirmCreationSteps: React.FC<FirmCreationStepsProps> = ({
@@ -46,7 +49,13 @@ export const FirmCreationSteps: React.FC<FirmCreationStepsProps> = ({
       case 1:
         return <ErpDetailsForm navigate={onNext} workspaceId={workspaceId} />;
       case 2:
-        return <FirmLocationMap navigate={navigateToSuccess} />;
+        return (
+          <FirmLocationMap
+            navigate={navigateToSuccess}
+            firmData={data}
+            workspaceId={workspaceId}
+          />
+        );
       default:
         return null;
     }
@@ -55,6 +64,9 @@ export const FirmCreationSteps: React.FC<FirmCreationStepsProps> = ({
   const inviteData = useAppSelector(getCustomerInvite);
   const firmDetails = inviteData?.inviteDetails;
   const [post, response] = useCreateWorkspaceMutation();
+  const [regenerateToken] = useRegenerateTokenMutation();
+  const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
   const [workspaceId, setWorkspaceId] = useState('');
   const [data, setData] = useState<WorkspacePostRequest>({
     spaceName: firmDetails?.companyName ?? '',
@@ -93,18 +105,23 @@ export const FirmCreationSteps: React.FC<FirmCreationStepsProps> = ({
   useEffect(() => {
     if (response.isSuccess && response.data) {
       setWorkspaceId(response.data.id);
+      if (token && refreshToken) {
+        regenerateToken({ token: token, refreshToken: refreshToken });
+      }
       onNext();
     }
   }, [response]);
 
   return (
     <View style={styles.container}>
-      <View style={{ marginTop: hp(-10) }}>
+      <View style={{ marginTop: hp(-12) }}>
         <FirmStepHeader
           firmDetailsEdit={editable}
           currentStep={currentStep}
           onBack={onBack}
-          onNext={currentStep === 2 ? navigateToSuccess : onNext}
+          onNext={
+            currentStep === 2 ? () => navigateToSuccess(workspaceId) : onNext
+          }
         />
       </View>
       <ScrollView style={styles.scrollContainer}>
@@ -118,7 +135,6 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.white.color,
     width: wp(90),
-    height: hp(90),
     alignSelf: 'center',
     borderRadius: 22,
   },
@@ -126,7 +142,6 @@ const styles = StyleSheet.create({
     marginBottom: hp(3),
     marginHorizontal: wp(3),
     paddingHorizontal: wp(3),
-    marginTop: hp(-5),
   },
 });
 

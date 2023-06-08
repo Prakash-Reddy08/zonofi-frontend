@@ -89,7 +89,7 @@ export interface ProductVariants {
   volume: number;
   ZINS?: boolean;
   division?: Divisions[];
-  MRP?: number;
+  MRP: number;
   PTR?: string;
   cfa?: Cfa[];
   collections?: string[];
@@ -97,6 +97,8 @@ export interface ProductVariants {
   stock?: number;
   sales?: number;
   promotions?: Promotion[];
+  packingInfo?: any;
+  upcCode?: null | string;
 }
 
 export interface Promotion {
@@ -145,7 +147,7 @@ export interface ProductsRequestBody {
 export interface ProductsRequestParams {
   pageNo: number;
   pageSize: number;
-  customerWorksapceId?: string;
+  customerWorkspaceId?: string;
 }
 export interface FacetFilter {
   facetId: number;
@@ -180,6 +182,8 @@ export interface ProductVariantList {
   warrentyInformation: string;
   condition: string;
   facets: FacetListObj[];
+  MRP?: number;
+  upcCode?: null | string;
 }
 
 export interface FacetListObj {
@@ -276,6 +280,8 @@ export interface VariantAttributes {
   grossWeight: number;
   netWeight: number;
   volume: number;
+  MRP?: number;
+  upcCode?: null | string;
 }
 
 export interface TaxCategoryResponse {
@@ -307,6 +313,7 @@ export interface TaxRate {
 }
 
 export interface ProductDetailsInputData {
+  PTR?: number;
   title: string;
   shortTitle: string;
   description: string;
@@ -331,11 +338,12 @@ export interface ProductDetailsInputData {
   taxCategoryName: string | undefined;
   ZINS?: boolean;
   division?: Divisions[];
-  MRP?: number;
+  MRP?: string;
   cfa?: Cfa[];
   collections?: string[];
   stock?: number;
   sales?: number;
+  packingInfo?: any;
 }
 
 export interface facetDataObj {
@@ -384,6 +392,7 @@ export interface Divisions {
   isDefault: boolean;
   createdDate: string;
   updatedDate: string;
+  headDivisionId?: any;
 }
 
 export interface AddDivisionsToProductResponse {

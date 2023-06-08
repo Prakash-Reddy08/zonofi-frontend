@@ -1,4 +1,5 @@
-import React from 'react';
+
+import React, { useContext } from 'react';
 import {
   View,
   Image,
@@ -9,7 +10,7 @@ import {
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
-import { isWeb } from '@zonofi/shared';
+import { isWeb, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 
 interface ChatFooterProps {
@@ -21,12 +22,17 @@ export const ChatFooter: React.FC<ChatFooterProps> = ({
   replyingFor,
   resetReplyingFor,
 }) => {
-  const theme = useTheme();
+  const themeOld = useTheme();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   //@ts-ignore
-  const { colors, fonts, fontSize } = theme;
+  const { colors, fonts, fontSize } = themeOld;
+
+
   if (!_.isEmpty(replyingFor)) {
     return (
-      <View style={styles.footerContainer}>
+      <View style={styles.primary}>
+      <View style={[ {backgroundColor: theme.communication.userChatBubbleBg, flex: 0.98}, styles.footerContainer]}>
         <View style={styles.footerContainer1}>
           <Icon
             type="material"
@@ -54,7 +60,7 @@ export const ChatFooter: React.FC<ChatFooterProps> = ({
                 fontSize.p1,
                 styles.footerText,
                 {
-                  color: 'white',
+                  color: theme.text.primary,
                 },
               ]}
             >
@@ -68,7 +74,7 @@ export const ChatFooter: React.FC<ChatFooterProps> = ({
                 fontSize.p1,
                 styles.footerText,
                 {
-                  color: '#fff',
+                  color: theme.text.primary,
                 },
               ]}
             >
@@ -83,7 +89,7 @@ export const ChatFooter: React.FC<ChatFooterProps> = ({
                     style={{ color: '#3683c1' }}
                     name="location-pin"
                   />
-                </Text>
+                </Text> 
               )}
             <Text
               numberOfLines={2}
@@ -92,7 +98,7 @@ export const ChatFooter: React.FC<ChatFooterProps> = ({
                 fontSize.p1,
                 styles.footerText,
                 {
-                  color: '#9295a5',
+                  color: theme.text.primary,
                   marginTop: !isWeb() ? -5 : 0,
                   marginBottom: 10,
                   maxWidth: '98%',
@@ -139,14 +145,28 @@ export const ChatFooter: React.FC<ChatFooterProps> = ({
           </View>
         </View>
       </View>
+
+      </View>
+      
     );
   }
   return <View />;
 };
 
 const styles = StyleSheet.create({
+  primary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    display: 'flex',
+   
+  },
+
+  iconStyle: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    fontSize: '22rem',
+  },
   footerContainer: {
-    backgroundColor: '#34353e',
     borderTopLeftRadius: 25,
     borderTopRightRadius: 25,
     padding: 5,
@@ -161,11 +181,16 @@ const styles = StyleSheet.create({
       web: 60,
     }),
     marginTop: 15,
+    // backgroundColor: 'cyan',
+    // marginTop: -10,
+    bottom: 34,
+    zIndex: 999,
+    
   },
 
   footerContainer1: {
     flexDirection: 'row',
-    borderBottomWidth: 1.5,
+    borderBottomWidth: 0,
     borderColor: '#292933',
     marginHorizontal: 10,
     marginBottom: Platform.select({
@@ -184,7 +209,7 @@ const styles = StyleSheet.create({
   },
 
   footerText: {
-    color: 'gray',
+    // color: 'gray',
     paddingLeft: 10,
     paddingRight: 15,
     flexWrap: 'wrap',

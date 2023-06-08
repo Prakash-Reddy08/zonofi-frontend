@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View, ActivityIndicator } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Modal } from 'react-native-paper';
@@ -38,9 +38,12 @@ import {
   ListInputItemOptions,
   ArithmeticOperatorInputOptions,
 } from '@zonofi/seller-rtk-store';
-import { AppliedSmartFilterView } from '../../SmartFilter';
+import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
+import { ThemeContext } from '@zonofi/shared';
 
 const ReceivingPaymentsScreen: React.FC = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const workspaceId = useAppSelector(getWorkspaceId);
   const mobile = useAppSelector(getUserData)?.mobile;
   const [getReceivePaymentsList] = useLazyGetReceivedPaymentsQuery();
@@ -271,10 +274,26 @@ const ReceivingPaymentsScreen: React.FC = () => {
         }}
       >
         <View style={styles.customerModalBackground}>
-          <View style={styles.customerModalUploadHistory}>
+          <View
+            style={[
+              styles.customerModalUploadHistory,
+              {
+                backgroundColor: theme.linearGradient.primary,
+              },
+            ]}
+          >
             <View style={styles.customerModalTitle}>
               <View style={styles.recordPaymentHeader}>
-                <Text style={styles.modalTitleText}>Receive Payment</Text>
+                <Text
+                  style={[
+                    styles.modalTitleText,
+                    {
+                      color: theme.text.primary,
+                    },
+                  ]}
+                >
+                  Receive Payment
+                </Text>
               </View>
               <View style={styles.closeIconView}>
                 <img
@@ -298,8 +317,22 @@ const ReceivingPaymentsScreen: React.FC = () => {
                 setSelectedTeamMemberId={setSelectedTeamMemberId}
               />
             </View>
-            <View style={styles.datePickerContainer}>
-              <Text style={styles.dropDownTextInputStyle}>
+            <View
+              style={[
+                styles.datePickerContainer,
+                {
+                  borderColor: theme.datepicker.background,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.dropDownTextInputStyle,
+                  {
+                    color: theme.datepicker.text,
+                  },
+                ]}
+              >
                 Select Receiving Date
               </Text>
               <DatePicker
@@ -311,7 +344,7 @@ const ReceivingPaymentsScreen: React.FC = () => {
             </View>
             <View style={styles.modalButtonContainer}>
               <LinearGradient
-                colors={['#50C9FF', '#007AB2']}
+                colors={Object.values(theme.gradientFilter)}
                 start={{ x: 0, y: 1 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.buttonContainer}
@@ -355,7 +388,14 @@ const ReceivingPaymentsScreen: React.FC = () => {
       <View style={styles.subHeaderView}>
         <ReceivingPaymentsSummary summaryData={receivePaymentsData?.summary} />
         <View style={styles.paginationView}>
-          <Text style={styles.paginationText}>
+          <Text
+            style={[
+              styles.paginationText,
+              {
+                color: theme.text.primary,
+              },
+            ]}
+          >
             {startRecord} - {endRecord} of {totalRecords}
           </Text>
           <TouchableOpacity
@@ -391,10 +431,10 @@ const ReceivingPaymentsScreen: React.FC = () => {
         <AppliedSmartFilterView />
       </View>
       <View
-        style={[
-          styles.tranasactionTableView,
-          { height: isFilter ? '76%' : '81%' },
-        ]}
+        style={{
+          height: isFilter ? '76%' : '81%',
+          backgroundColor: theme.linearGradient.secondary,
+        }}
       >
         {isLoading ? (
           <ActivityIndicator
@@ -445,12 +485,6 @@ const ReceivingPaymentsScreen: React.FC = () => {
 };
 
 const styles = EStyleSheet.create({
-  header: {
-    backgroundColor: Colors.zonoPrimaryDark,
-  },
-  details: {
-    backgroundColor: Colors.zonoBlackishShade,
-  },
   table: {
     marginTop: '1%',
   },
@@ -458,7 +492,6 @@ const styles = EStyleSheet.create({
     width: '560rem',
     height: '422rem',
     borderRadius: 22,
-    backgroundColor: '#21222b',
   },
   customerModalTitle: {
     flexDirection: 'row',
@@ -467,44 +500,8 @@ const styles = EStyleSheet.create({
   modalTitleText: {
     fontSize: 26,
     fontFamily: 'Fira Sans',
-    color: '#FFFFFF',
     textTransform: 'capitalize',
     opacity: 1,
-  },
-  searchInputContainer: {
-    alignItems: 'center',
-    marginTop: '30rem',
-    flexDirection: 'row',
-    justifyContent: 'center',
-  },
-  searchInput: {
-    height: '56rem',
-    width: '370rem',
-    backgroundColor: '#21222B',
-  },
-  customerListContainer: {
-    position: 'relative',
-    zIndex: 9999,
-  },
-  customerList: {
-    alignSelf: 'center',
-    position: 'absolute',
-    width: '66%',
-    marginLeft: '3%',
-    backgroundColor: '#21222b',
-    maxHeight: '300rem',
-    borderRadius: 6,
-    borderColor: '#34353E',
-    borderWidth: '1rem',
-  },
-  customerListItem: {
-    fontSize: '16rem',
-    fontFamily: 'Fira Sans',
-    color: '#FFFFFF',
-    opacity: 1,
-    marginTop: '4rem',
-    marginBottom: '4rem',
-    marginLeft: '4rem',
   },
   modalButtonContainer: {
     width: '100%',
@@ -542,7 +539,7 @@ const styles = EStyleSheet.create({
   subHeaderView: {
     display: 'flex',
     flexDirection: 'row',
-    marginHorizontal: 15,
+    marginHorizontal: 10,
     marginVertical: 10,
     height: '8%',
     width: '100%',
@@ -557,15 +554,11 @@ const styles = EStyleSheet.create({
   paginationText: {
     fontFamily: 'Fira Sans',
     fontSize: 14,
-    color: Colors.zonoWhite,
     marginRight: 10,
     marginBottom: 2,
   },
   marginRightOneHalf: {
     marginRight: '1.5%',
-  },
-  tranasactionTableView: {
-    backgroundColor: Colors.zonoBlackishShade,
   },
   recordPaymentHeader: { width: '67%', alignItems: 'flex-end' },
   closeIconView: { width: '33%', alignItems: 'flex-end' },
@@ -586,16 +579,13 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  modalUploadHistory: {
-    width: '80%',
-    height: '90%',
-    borderRadius: 12,
-    backgroundColor: '#21222b',
-  },
   transactionHeader: {
-    height: '8.75%',
+    height: '7.75%',
     flexDirection: 'row',
-    width: '100%',
+    width: '98.5%',
+    marginTop: 10,
+    marginLeft: 10,
+    borderRadius:'4px',
   },
   datePickerContainer: {
     marginTop: 30,
@@ -607,11 +597,9 @@ const styles = EStyleSheet.create({
     borderRadius: '6rem',
     height: '65rem',
     borderWidth: 1,
-    borderColor: '#34353e',
   },
   dropDownTextInputStyle: {
     fontSize: `18rem`,
-    color: '#9295a5',
     paddingLeft: '15rem',
     fontFamily: 'Fira Sans',
     fontWeight: 500,

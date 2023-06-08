@@ -1,6 +1,6 @@
 import { colors, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { FlatList, TouchableOpacity, View, Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
@@ -8,12 +8,18 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import SearchCard from '../search-card/search-card';
 import {
-  CfaSearchCard,
-  DivisionSearchCard,
-  ProductSearchCard,
-} from '@zonofi/commerce-masters-stack';
+  dispatch,
+  getSearchActive,
+  getSearchKey,
+  UpdateProps,
+  updateSearchActive,
+  updateSearchKey,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import EmptyView from '../empty-view/empty-view';
+import { SVGS } from '../assets';
+
 /* eslint-disable-next-line */
 export interface CustomSearchBarProps {
   heading: string;
@@ -24,7 +30,13 @@ export interface CustomSearchBarProps {
   data?: any;
   left?: JSX.Element;
   right?: JSX.Element;
+  setSelectedId?: (id: number) => void;
+  setIsOpen?: (state: boolean) => void;
+  onOpenDrawer?: (obj: UpdateProps) => void;
   handleKeyEnter?: () => void;
+  setIsSearched?: (value: boolean) => void;
+  isSearched?: boolean;
+  renderSearchCard?: (item: any, search: string) => JSX.Element;
 }
 
 export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
@@ -36,63 +48,48 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   data,
   left,
   right,
+  setSelectedId,
+  setIsOpen,
+  onOpenDrawer,
   handleKeyEnter,
+  setIsSearched,
+  isSearched,
+  renderSearchCard,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [text, setText] = useState(searchText);
+  const getSearchText = useAppSelector(getSearchKey);
+  const [text, setText] = useState(getSearchText);
   const onCancel = () => {
     setSearch(!search);
     setText('');
+    setIsSearched && setIsSearched(!isSearched);
     setSearchText && setSearchText('');
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
+  };
+  const getSearch = useAppSelector(getSearchActive);
+  const inputRef = useRef(null);
+
+  useEffect(() => {
+    // Focus on the input field when the component mounts
+    inputRef.current.focus();
+  }, []);
+  const onSubmit = (searchText: string) => {
+    // setSearchText && setSearchText(text.toLowerCase().replace(' ', ''));
+    if (searchText.length > 2) {
+      setSearchText && setSearchText(searchText);
+      dispatch(updateSearchKey(searchText));
+      dispatch(updateSearchActive(true));
+    }
+    console.log(getSearchText, 'getSearch');
   };
 
-  const onSubmit = () => {
-    setSearchText && setSearchText(text.toLowerCase().replace(' ',''));
-  };
-  const getCard = (item: any, index: any) => {
-    switch (heading) {
-      case 'Products':
-        return (
-          <ProductSearchCard
-            name={item?.productVariants[0]?.name}
-            sku={item?.productVariants[0]?.sku}
-            pts={item?.productVariants[0]?.price}
-            moq={item?.productVariants[0]?.minOrderQty}
-            currentStock={500}
-            collections={item?.collections}
-          />
-        );
-      case 'CFA':
-        return (
-          <CfaSearchCard
-            name={item?.supplierName ?? '-'}
-            code={item?.fulfillmentLocationCode ?? '-'}
-            mobile={item?.phone ?? '-'}
-            city={item?.city ?? '-'}
-            state={item?.state ?? '-'}
-            status={item?.isActive ?? '-'}
-          />
-        );
-      case 'Divisions':
-        return (
-          <DivisionSearchCard
-            name={item?.name ?? '-'}
-            code={item?.code ?? '-'}
-            customers={item?.numberOfCustomer ?? '-'}
-            state={item?.state?.name ?? '-'}
-          />
-        );
-      default:
-        return null;
-    }
-  };
   const handleKeyDown = (e: any) => {
     if (e.nativeEvent.key === 'Enter') {
-      handleKeyEnter && handleKeyEnter()
+      handleKeyEnter && handleKeyEnter();
     }
   };
-
 
   return (
     <View style={{ position: 'relative' }}>
@@ -142,8 +139,14 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             onKeyPress={handleKeyDown}
             onChangeText={(txt) => {
               setText(txt);
-              onSubmit();
+              onSubmit(txt);
             }}
+            onSubmitEditing={() =>
+              heading === 'Schemes' &&
+              //@ts-ignore
+              setIsSearched(!isSearched)
+            }
+            ref={inputRef}
             // onKeyPress={(event) => {
             //   //@ts-ignore
             //   console.log(event.key);
@@ -155,24 +158,72 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
           />
         </View>
         <TouchableOpacity onPress={onCancel}>
-          <Icon type={'antdesign'} name={'close'} color={theme.text.primary} size={20} />
+          <Icon
+            type={'antdesign'}
+            name={'close'}
+            color={theme.text.primary}
+            size={20}
+          />
         </TouchableOpacity>
       </View>
-      {!_.isEmpty(text) && (
+      {heading !== 'Schemes' && !_.isEmpty(text) && (
         <View
           style={{
             position: 'absolute',
-            backgroundColor: 'white',
+            backgroundColor: theme.enableEdit
+              ? theme.table.card
+              : colors.white.color,
             marginTop: 50,
             borderRadius: 6,
+            shadowColor: '#000000',
+            shadowOffset: {
+              width: 0,
+              height: 3,
+            },
+            shadowOpacity: 0.29,
+            shadowRadius: 10,
+            elevation: 3,
           }}
         >
-          <FlatList
-            data={data}
-            renderItem={({ item, index }) => getCard(item, index)}
-            scrollEnabled={true}
-            nestedScrollEnabled={true}
-            contentContainerStyle={{ maxHeight: hp(30) }}
+          {!_.isUndefined(text) && text?.length > 2 && renderSearchCard && (
+            <FlatList
+              data={data}
+              renderItem={({ item }) => renderSearchCard(item, text)}
+              scrollEnabled={true}
+              nestedScrollEnabled={true}
+              contentContainerStyle={{
+                maxHeight: hp(30),
+              }}
+            />
+          )}
+        </View>
+      )}
+      {heading !== 'Schemes' && _.isEmpty(data) && !_.isEmpty(text) && (
+        <View
+          style={{
+            position: 'absolute',
+            backgroundColor: theme.enableEdit
+              ? theme.table.card
+              : colors.white.color,
+            marginTop: 50,
+            borderRadius: 6,
+            width: wp(90),
+            height: hp(55),
+            shadowColor: '#000000',
+            shadowOffset: {
+              width: 0,
+              height: 3,
+            },
+            shadowOpacity: 0.29,
+            shadowRadius: 10,
+            elevation: 3,
+            zIndex: 42000,
+          }}
+        >
+          <EmptyView
+            image={SVGS.NoSearchResults}
+            header={'No Search Results Found.'}
+            subHeader={' '}
           />
         </View>
       )}

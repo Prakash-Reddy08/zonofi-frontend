@@ -1,5 +1,5 @@
 import _ from 'lodash';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -22,6 +22,8 @@ import { SVGS } from '../../../Assets';
 import { PopUp } from '../popUp';
 import { FileDownload } from '../../../Icons';
 import { ActivityIndicator } from 'react-native-paper';
+import { ThemeContext } from '@zonofi/shared';
+import Icon from 'react-native-easy-icon';
 
 const LedgerHeader = (props) => {
   const {
@@ -35,6 +37,8 @@ const LedgerHeader = (props) => {
     setPagination,
   } = props;
 
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [date, setDate] = useState({});
   const [selectedId, setSelectedId] = useState('');
   const [openDateRangePickerModal, setOpenDateRangePickerModal] =
@@ -104,9 +108,14 @@ const LedgerHeader = (props) => {
   const headerSearchForWeb = () => {
     return (
       <View style={{ flexDirection: 'row' }}>
-        <View style={styles.inputView}>
+        <View
+          style={[styles.inputView, { borderColor: theme.header.secondary }]}
+        >
           <TextInput
-            style={styles.textINputWithCustomer}
+            style={[
+              styles.textInputWithCustomer,
+              { color: theme.text.primary },
+            ]}
             onChangeText={setCustomerSearch}
             value={customerSearch}
             placeholder={'Search with document no'}
@@ -120,14 +129,19 @@ const LedgerHeader = (props) => {
             }}
             style={styles.searchButton}
           >
-            <img src={SVGS.CloseIconSVG} alt="" />
+            <Icon
+              type="antdesign"
+              name="close"
+              size={16}
+              color={theme.text.primary}
+            />
           </TouchableOpacity>
         </View>
 
         <Text
           style={{
             fontSize: 12,
-            color: '#a1a3b4',
+            color: theme.input.placeHolder,
             letterSpacing: 1.2,
             opacity: 1,
             alignSelf: 'center',
@@ -148,12 +162,9 @@ const LedgerHeader = (props) => {
           PaymentsDateFilterOption.Date_Range
             ? 40
             : 30,
-        width:
-          data?.ledgerSearchFilterInputs?.type ===
-          PaymentsDateFilterOption.Date_Range
-            ? '50%'
-            : '40%',
+        width: '55%',
         flexDirection: 'row',
+        alignItems: 'center',
         justifyContent: 'flex-end',
       }}
     >
@@ -162,18 +173,23 @@ const LedgerHeader = (props) => {
           style={[
             styles.downloadIconTouchable,
             {
-              marginTop:
-                data.ledgerSearchFilterInputs.type === 'Date Range'
-                  ? '0.5%'
-                  : '-0.5%',
+              backgroundColor: theme.table.secondRow,
             },
           ]}
           onPress={downloadLedgerPdf}
         >
           {!pdfDownloading ? (
-            <FileDownload color="#9295A5" height="20px" width="20px" />
+            <FileDownload
+              color={theme.input.placeHolder}
+              height="20px"
+              width="20px"
+            />
           ) : (
-            <ActivityIndicator size="small" color="#fff" {...props} />
+            <ActivityIndicator
+              size="small"
+              color={theme.input.placeHolder}
+              {...props}
+            />
           )}
         </TouchableOpacity>
       )}
@@ -182,10 +198,7 @@ const LedgerHeader = (props) => {
           style={[
             styles.searchIconTouchable,
             {
-              marginTop:
-                data.ledgerSearchFilterInputs.type === 'Date Range'
-                  ? '0.5%'
-                  : '-0.5%',
+              backgroundColor: theme.table.secondRow,
             },
           ]}
           onPress={() => {
@@ -219,21 +232,9 @@ const LedgerHeader = (props) => {
           trigger={
             <View
               style={{
-                height: 35,
-                width:
-                  data?.ledgerSearchFilterInputs?.type ===
-                  PaymentsDateFilterOption.Date_Range
-                    ? '48%'
-                    : '33%',
-                borderWidth: 1,
-                borderColor: '#25262E',
-                borderRadius: 6,
-                opacity: 1,
-                marginTop:
-                  data?.ledgerSearchFilterInputs?.type ===
-                  PaymentsDateFilterOption.Date_Range
-                    ? '0.5%'
-                    : '-0.6%',
+                height: 40,
+                width: 228,
+                marginHorizontal: 10,
               }}
             >
               {data?.ledgerSearchFilterInputs?.type ===
@@ -282,22 +283,18 @@ const LedgerHeader = (props) => {
           }}
         />
       )}
-      (
       <View
         style={{
           height: 30,
           justifyContent: 'center',
           alignItems: 'flex-end',
-          padding: 15,
-          marginTop:
-            data.ledgerSearchFilterInputs.type === 'Date Range' ? '0.8%' : '0%',
         }}
       >
         <View style={{ flexDirection: 'row' }}>
-          <Text style={[styles.totalRecordText]}>
-            {`${pagination?.startRecord ?? 0}-${pagination?.endRecord ?? 0} of ${
-              pagination?.totalCount ?? 0
-            }`}
+          <Text style={[styles.totalRecordText, { color: theme.text.primary }]}>
+            {`${pagination?.startRecord ?? 0}-${
+              pagination?.endRecord ?? 0
+            } of ${pagination?.totalCount ?? 0}`}
           </Text>
           <TouchableOpacity
             disabled={pagination?.pageNo === 1 ? true : false}
@@ -307,7 +304,6 @@ const LedgerHeader = (props) => {
             style={styles.leftArrowStyle}
           >
             <img
-              style={{ height: '20px', width: '20px' }}
               src={
                 pagination?.pageNo === 1
                   ? SVGS.LeftArrowCircleIcon
@@ -326,7 +322,6 @@ const LedgerHeader = (props) => {
             style={styles.rightArrowStyle}
           >
             <img
-              style={{ height: '20px', width: '20px' }}
               src={
                 pagination?.endRecord === pagination?.totalCount
                   ? SVGS.RightArrowCircleIcon
@@ -337,7 +332,6 @@ const LedgerHeader = (props) => {
           </TouchableOpacity>
         </View>
       </View>
-      )
     </View>
   );
 };
@@ -366,7 +360,7 @@ const styles = EStyleSheet.create({
     height: 34,
     alignItems: 'center',
     justifyContent: 'center',
-    background: '#34353E 0% 0% no-repeat padding-box',
+    // background: '#34353E 0% 0% no-repeat padding-box',
     borderRadius: '4px',
     opacity: 1,
     backgroundColor: '#34353E',
@@ -377,18 +371,16 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     // top: 20,
-    borderWidth: 2,
-    borderColor: '#34353E',
+    borderWidth: 1,
     borderRadius: 6,
     width: 211,
     height: 34,
     marginRight: '8%',
   },
-  textINputWithCustomer: {
+  textInputWithCustomer: {
     fontSize: '12rem',
-    color: 'white',
     justifyContent: 'center',
-    height: '35px',
+    height: 34,
     width: '100%',
     padding: 10,
   },
@@ -398,17 +390,17 @@ const styles = EStyleSheet.create({
     marginRight: '10rem',
   },
   totalRecordText: {
-    color: 'white',
     textAlign: 'right',
   },
   leftArrowStyle: {
     marginLeft: 5,
     marginRight: 5,
-    height: 5,
+    height: 16,
+    width: 16,
   },
   rightArrowStyle: {
-    marginRight: 5,
-    height: 5,
+    height: 16,
+    width: 16,
   },
 });
 export default LedgerHeader;

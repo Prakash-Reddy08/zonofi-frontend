@@ -92,6 +92,7 @@
     "dpdm": "^3.10.0",
     "file-saver": "2.0.5",
     "ga-4-react": "^0.1.281",
+    "html-react-parser": "^4.0.0",
     "localforage": "^1.10.0",
     "lodash": "^4.17.21",
     "moment": "^2.29.4",

@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Animated, Text, TouchableOpacity, View } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
@@ -12,14 +13,17 @@ import {
   updateSelectedPreferences,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 export default (props: any) => {
-  const theme = useTheme() as any;
-  const { fonts, fontSize } = theme;
+  const theme2 = useTheme() as any;
+  const { fonts, fontSize } = theme2;
   const route = useRoute();
   const navigation = useNavigation();
   const { show } = props;
   const linkTo = useLinkTo();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const navigateTo = (screen: string) => {
     navigation.reset({
       //@ts-ignore
@@ -40,18 +44,32 @@ export default (props: any) => {
   };
 
   return (
-    <View style={styles.wrapper}>
-      <Icon
-        type="ionicon"
-        name="settings-sharp"
-        size={32}
-        color="#fff"
-        style={styles.headerIcon}
-      />
-      <Text style={[styles.headerTitle, fonts.regular]}>Preferences</Text>
-
-      {show && (
-        <View style={styles.mainView}>
+    <LinearGradient
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 0.0, x: 0.0 }}
+      style={styles.wrapper}
+    >
+      <View
+        style={[styles.mainView, { backgroundColor: theme.header.primary }]}
+      >
+        <Icon
+          type="ionicon"
+          name="settings-sharp"
+          size={32}
+          color={theme.text.secondary}
+          style={styles.headerIcon}
+        />
+        <Text
+          style={[
+            styles.headerTitle,
+            fonts.regular,
+            { color: theme.text.secondary },
+          ]}
+        >
+          Preferences
+        </Text>
+        {show && (
           <Animated.View>
             <View style={styles.animatedMainView}>
               <View style={styles.tabView}>
@@ -64,10 +82,10 @@ export default (props: any) => {
                   <Text
                     style={[
                       fonts.regular,
-                      fontSize.p3,
+                      fontSize.p1,
                       fonts.bold,
                       activeTab === COMMUNICATION
-                        ? styles.selectedTab
+                        ? [styles.selectedTab, { color: theme.highlight.text }]
                         : styles.tab,
                       styles.paddingLeftTwenty,
                     ]}
@@ -93,9 +111,11 @@ export default (props: any) => {
                   <Text
                     style={[
                       fonts.regular,
-                      fontSize.p3,
+                      fontSize.p1,
                       fonts.bold,
-                      activeTab === PAYMENTS ? styles.selectedTab : styles.tab,
+                      activeTab === PAYMENTS
+                        ? [styles.selectedTab, { color: theme.highlight.text }]
+                        : styles.tab,
                       styles.paddingLeftTwenty,
                     ]}
                   >
@@ -113,24 +133,26 @@ export default (props: any) => {
               </View>
             </View>
           </Animated.View>
-        </View>
-      )}
-    </View>
+        )}
+      </View>
+    </LinearGradient>
   );
 };
 
 const styles = EStyleSheet.create({
   wrapper: {
     height: 70,
-    backgroundColor: '#21222b',
+    // backgroundColor: '#21222b',
     // flex: 1,
     flexDirection: 'row',
   },
   mainView: {
     flexDirection: 'row',
-    backgroundColor: Colors.zonoPrimaryDark,
-    justifyContent: 'space-between',
     alignItems: 'center',
+    width: '99%',
+    height: '100%',
+    margin: 10,
+    borderRadius: 10,
   },
   headerIcon: {
     alignSelf: 'center',
@@ -141,6 +163,7 @@ const styles = EStyleSheet.create({
     alignSelf: 'center',
     marginLeft: 8,
     fontSize: 20,
+    fontWeight: 500,
   },
   headerCancelButton: {
     alignSelf: 'center',
@@ -179,6 +202,7 @@ const styles = EStyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 0,
     height: '8.75%',
+    marginTop: 9,
   },
   tabView: {
     flexDirection: 'row',
@@ -190,14 +214,13 @@ const styles = EStyleSheet.create({
     textTransform: 'capitalize',
     paddingBottom: 6,
   },
-  selectedTab: {
-    color: '#E85B49',
-    textTransform: 'capitalize',
-    paddingBottom: 6,
-  },
   selectedTabHighlighter: {
     height: 3,
-    backgroundColor: '#E85B49',
+    backgroundColor: '#F39C26',
     borderRadius: 3,
+  },
+  selectedTab: {
+    textTransform: 'capitalize',
+    paddingBottom: 6,
   },
 });

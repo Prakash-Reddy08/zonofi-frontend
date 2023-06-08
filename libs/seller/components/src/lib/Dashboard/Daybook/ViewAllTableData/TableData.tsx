@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { Text, ActivityIndicator, View } from 'react-native';
 import { DashboardColors } from '../../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -6,6 +6,7 @@ import { Table } from 'react-bootstrap';
 import { useTable, HeaderGroup } from 'react-table';
 import { SVGS } from '../../../Assets';
 import { useNavigation } from '@react-navigation/native';
+import { ThemeContext } from '@zonofi/shared';
 
 const TableData = ({
   Columns,
@@ -18,6 +19,8 @@ const TableData = ({
   selectAllCheckBoxState,
   routeName,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const MemomizedColumns = useMemo(() => Columns, []);
   const { getTableProps, headerGroups, rows, prepareRow } = useTable({
     columns: MemomizedColumns,
@@ -111,7 +114,7 @@ const TableData = ({
                 width: '98%',
                 padding: 3,
                 display: 'flex',
-                backgroundColor: i % 2 === 1 ? '#21222b' : '',
+                backgroundColor: i % 2 === 1 ? theme.table.secondRow : '',
                 marginLeft: '1%',
                 cursor: routeName === 'collection' ? 'pointer' : 'default',
               }}
@@ -159,10 +162,10 @@ const TableData = ({
     >
       <thead
         style={{
-          borderTopColor: DashboardColors.zonoMidnightGrety,
+          borderTopColor: theme.table.highlight,
           borderTopWidth: '2px',
           borderTopStyle: 'solid',
-          borderBottomColor: DashboardColors.zonoMidnightGrety,
+          borderBottomColor: theme.table.highlight,
           borderBottomWidth: '2px',
           borderBottomStyle: 'solid',
           height: '3.5rem',

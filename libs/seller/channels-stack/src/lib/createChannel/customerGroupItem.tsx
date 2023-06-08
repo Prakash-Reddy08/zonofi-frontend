@@ -1,13 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import _findIndex from 'lodash/findIndex';
 import Icon from 'react-native-easy-icon';
 import { getCustomerGroupsByParentId } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
+
 
 const CustomerGroupItem = (props) => {
-  const theme: any = useTheme();
-  const { fonts, fontSize, colors } = theme;
+  const themeOld: any = useTheme();
+  const { fonts, fontSize, colors } = themeOld;
+
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [selectedGroupId, setselectedGroupId] = useState();
   const [lastGroup, setLastGroup] = useState();
   const {
@@ -31,7 +36,7 @@ const CustomerGroupItem = (props) => {
     return (
       <TouchableOpacity
         key={index}
-        style={[styles.subItemStyle, { backgroundColor: innerViewBgColor }]}
+        style={[styles.subItemStyle, { backgroundColor: theme.enableEdit ? innerViewBgColor : 'white' }]}
         disabled={show}
         onPress={() => {
           // setOnSelectGroupId(groupItem.id);
@@ -59,7 +64,7 @@ const CustomerGroupItem = (props) => {
             {
               alignItems: 'center',
               justifyContent: 'center',
-              color: colors.white,
+              color: theme.text.primary,
             },
           ]}
         >
@@ -70,12 +75,12 @@ const CustomerGroupItem = (props) => {
             styles.radioIconStyle,
             styles.marginLeftStyle,
             groupItem.id === id
-              ? { backgroundColor: '#00c17f' }
+              ? { backgroundColor:  '#00c17f'  }
               : { borderWidth: 1.5, borderColor: '#34353e' },
           ]}
         >
           {groupItem.id === id && (
-            <Icon type="ionicon" name="checkmark" style={styles.ionIconStyle} />
+            <Icon type="ionicon" name="checkmark" style={[ { color: theme.text.primary }, styles.ionIconStyle]} />
           )}
         </View>
       </TouchableOpacity>
@@ -88,8 +93,9 @@ const CustomerGroupItem = (props) => {
         style={[
           styles.container,
           {
-            backgroundColor: colors.bgColorsList[index % 7],
-            borderColor: colors.borderColorsList[index % 7],
+            backgroundColor: (theme.enableEdit ? colors.bgColorsList[index % 7] : theme.communication.foreground) ,
+            borderColor: theme.enableEdit ? colors.borderColorsList[index % 7] : 'black',
+             borderWidth: 1, borderRadius: 6
           },
         ]}
       >
@@ -114,6 +120,8 @@ const CustomerGroupItem = (props) => {
             flexDirection: 'row',
             justifyContent: 'space-between',
             alignItems: 'center',
+            
+
           }}
         >
           {item?.id === onselectGroupId && selectedHeaderArray?.length > 1 ? (
@@ -142,7 +150,7 @@ const CustomerGroupItem = (props) => {
                   type="feather"
                   name="chevron-left"
                   size={28}
-                  color="#fff"
+                  color={theme.text.primary}
                 />
               </TouchableOpacity>
               {selectedHeaderArray.map((t: any, index) => {
@@ -175,7 +183,7 @@ const CustomerGroupItem = (props) => {
                           {
                             alignItems: 'center',
                             justifyContent: 'center',
-                            color: t?.id === id ? colors.white : '#9295a5',
+                            color: t?.id === id ? theme.text.primary  : '#9295a5',
                             paddingRight: 5,
                           },
                         ]}
@@ -189,7 +197,7 @@ const CustomerGroupItem = (props) => {
                           type="feather"
                           name="arrow-right"
                           size={14}
-                          color="#9295a5"
+                          color={theme.text.primary}
                           style={{ paddingRight: 5 }}
                         />
                       )}
@@ -198,7 +206,7 @@ const CustomerGroupItem = (props) => {
               })}
             </View>
           ) : (
-            <Text style={[fonts.regular, fontSize.p1, { color: colors.white }]}>
+            <Text style={[fonts.regular, fontSize.p1, { color: theme.text.primary }]}>
               {item?.name}
             </Text>
           )}
@@ -225,7 +233,7 @@ const CustomerGroupItem = (props) => {
             <View
               style={[
                 styles.dividerLine,
-                { backgroundColor: colors.borderColorsList[index % 7] },
+                { backgroundColor: theme.enableEdit ? colors.borderColorsList[index % 7] : theme.text.primary },
               ]}
             />
             {group.length > 0
@@ -257,7 +265,7 @@ const styles = StyleSheet.create({
   },
   marginLeftStyle: { marginLeft: -60 },
   ionIconStyle: {
-    color: '#fff',
+    
     fontSize: 26,
     alignItems: 'center',
     justifyContent: 'center',

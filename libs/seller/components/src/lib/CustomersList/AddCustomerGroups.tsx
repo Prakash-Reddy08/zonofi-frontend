@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useTheme, Button } from 'react-native-paper';
@@ -8,6 +8,7 @@ import { CustomerGroupItem } from '../CreateChannel';
 import { CustomersListHeaderWeb } from './CustomerListHeader.web';
 import { isWeb } from '@zonofi/seller-utilities';
 import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
+import { LinearGradientCard, ThemeContext,} from '@zonofi/shared';
 import {
   addCustomerGroups,
   clearAppliedFilter,
@@ -16,15 +17,18 @@ import {
   getWorkspaceId,
   useAddGroupsToCustomersMutation,
   useAppSelector,
+  useAssignCustomerGroupsMutation,
   useLazyGetCustomerListQuery,
   useLazyGetHierarchyGroupsQuery,
 } from '@zonofi/seller-rtk-store';
 
 const AddCustomerGroups = (props) => {
-  const theme = useTheme() as any;
+  const theme1 = useTheme() as any;
   const route = useRoute() as any;
   const navigation = useNavigation();
-  const { colors, fonts, fontSize } = theme;
+  const { colors, fonts, fontSize } = theme1;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const workspaceId = useAppSelector(getWorkspaceId);
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
   const linkedWorkspaceId =
@@ -32,13 +36,14 @@ const AddCustomerGroups = (props) => {
       (x) =>
         x.clientWorkspaceId === route?.params?.clientWorkspaceId &&
         x.principalWorkspaceId === route?.params?.senderWorkspaceId
-    )?.id ?? linkedWorkspaces[0].id;
+    )?.id ?? (linkedWorkspaces && linkedWorkspaces[0].id);
   const [customerGroupData, setCustomerGroupData] = useState<any[]>([]);
   const [getHierarchySubGroups, hiearachySubGroups] =
     useLazyGetHierarchyGroupsQuery();
   const [getHierarchyCustomerSubGroups, customerSubGroups] =
     useLazyGetHierarchyGroupsQuery();
   const [addGroupsToCustomers] = useAddGroupsToCustomersMutation();
+  const [assignGroupsToTeamMembers] = useAssignCustomerGroupsMutation();
   const [getCustomersList] = useLazyGetCustomerListQuery();
 
   const [isLoading, setLoading] = useState(false);
@@ -144,10 +149,14 @@ const AddCustomerGroups = (props) => {
         customerGroups: [id],
         inviteId: route?.params?.id,
       };
-      await props.addGroupToTeams({
+      // await props.addGroupToTeams({
+      //   workspaceId: workspaceId,
+      //   body: body,
+      // });
+      await assignGroupsToTeamMembers({
         workspaceId: workspaceId,
         body: body,
-      });
+      }).unwrap();
       setLoading(false);
 
       if (isWeb()) {
@@ -165,7 +174,18 @@ const AddCustomerGroups = (props) => {
         title={'Add to a Customer Group'}
         goBack={() => navigation.goBack()}
       />
-      <ScrollView style={styles.container}>
+      <LinearGradientCard
+        cardStyle={{
+          width: '99%',
+          height: '89%',
+          borderRadius: 4,
+          marginHorizontal: 10,
+          position: 'relative',
+          zIndex: 0,
+          marginTop: 25,
+        }}
+      >
+        <ScrollView style={styles.container}>
         <View
           style={{
             marginVertical: 30,
@@ -174,12 +194,12 @@ const AddCustomerGroups = (props) => {
             alignItems: 'center',
           }}
         >
-          <Icon type="ionicon" name="layers-outline" size={50} color="#fff" />
+          <Icon type="ionicon" name="layers-outline" size={50} color={theme.text.secondary} />
           <Text
             style={[
               fonts.regular,
               fontSize.p2,
-              { color: '#dee6e9', textAlign: 'center', marginTop: 10 },
+              { color: theme.text.primary, textAlign: 'center', marginTop: 10 },
             ]}
           >
             You can add {teamMemberPage} in a specific level of a hierarchy
@@ -190,7 +210,7 @@ const AddCustomerGroups = (props) => {
           style={[
             fonts.regular,
             fontSize.p2,
-            { color: '#dee6e9', textAlign: 'center', marginTop: 15 },
+            { color: theme.enableEdit ? colors.white : theme.input.placeHolder, textAlign: 'center', marginTop: 15 },
           ]}
         >
           Choose which customer group you want to add the {teamMemberPage}
@@ -199,25 +219,25 @@ const AddCustomerGroups = (props) => {
           {customerGroupData &&
             //@ts-ignore
             customerGroupData.map((group, index) => {
-              if (group?.isParent) {
-                return (
-                  <CustomerGroupItem
-                    item={group}
-                    index={index}
-                    key={index}
-                    id={id}
-                    setId={setId}
-                    onSelectSubGroup={onSelectSubGroup}
-                    onselectGroupId={onselectGroupId}
-                    setOnSelectGroupId={setOnSelectGroupId}
-                    header={header}
-                    oldHeader={oldHeader}
-                    setHeader={setHeader}
-                    setOldHeader={setOldHeader}
-                    workspaceId={workspaceId}
-                  />
-                );
-              }
+              // if (group?.isParent) {
+              return (
+                <CustomerGroupItem
+                  item={group}
+                  index={index}
+                  key={index}
+                  id={id}
+                  setId={setId}
+                  onSelectSubGroup={onSelectSubGroup}
+                  onselectGroupId={onselectGroupId}
+                  setOnSelectGroupId={setOnSelectGroupId}
+                  header={header}
+                  oldHeader={oldHeader}
+                  setHeader={setHeader}
+                  setOldHeader={setOldHeader}
+                  workspaceId={workspaceId}
+                />
+              );
+              //}
             })}
         </View>
       </ScrollView>
@@ -313,6 +333,7 @@ const AddCustomerGroups = (props) => {
           )}
         </View>
       )}
+      </LinearGradientCard>
     </View>
   );
 };

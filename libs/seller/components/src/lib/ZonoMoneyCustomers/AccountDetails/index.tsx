@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -8,7 +8,7 @@ import Details from '../CustomerDetails/Details';
 import CustomersListView from '../CustomerDetails/CustomersListView';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../../Assets';
-import { 
+import {
   useAppSelector,
   getInviteId,
   getCustomerState,
@@ -19,23 +19,26 @@ import QRCode from '../QRCode';
 //todo
 import { useTheme } from 'react-native-paper';
 import { EmptyStateView } from '../EmptyStateView';
+import { ThemeContext } from '@zonofi/shared';
 
 const AccountDetails = () => {
-  const theme: any = useTheme();
-  const { fonts } = theme;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const theme1: any = useTheme();
+  const { fonts } = theme1;
   const inviteId = useAppSelector(getInviteId);
   const customerState = useAppSelector(getCustomerState);
   const accountDetails = customerState?.customers[inviteId]?.accountDetails;
   const [fetchAccountDetails] = useGetAccountDetailsMutation()
   useEffect(() => {
     if (inviteId) {
-      fetchAccountDetails({inviteId});
+      fetchAccountDetails({ inviteId });
     }
   }, [inviteId]);
 
   return (
     <View style={styles.accountContainer}>
-      <View style={styles.header}>
+      <View style={[styles.header, { borderRadius: 8, margin: 10 }]}>
         <Header screenName={'account'} />
       </View>
       <View style={styles.customerDetails}>
@@ -54,13 +57,13 @@ const AccountDetails = () => {
             <View style={styles.header}>
               <CustomerTabs />
             </View>
-            <View style={styles.horizontalLine} />
+            <View style={[styles.horizontalLine, { backgroundColor: theme.input.border }]} />
             {accountDetails ? (
               <View
                 style={[
                   styles.row,
                   {
-                    backgroundColor: '#21222B',
+                    backgroundColor: theme.dropDown.background,
                     paddingVertical: 30,
                     borderRadius: 4,
                   },
@@ -77,7 +80,7 @@ const AccountDetails = () => {
                       },
                     ]}
                   >
-                    <Text style={[styles.HeadingStyle]}>
+                    <Text style={[styles.HeadingStyle, { color: theme.text.primary }]}>
                       {`${accountDetails?.virtualVpaId ?? ''}  `}
                     </Text>
                     {accountDetails?.virtualVpaId && (
@@ -96,7 +99,7 @@ const AccountDetails = () => {
                 <View style={styles.verticleLine} />
                 <View>
                   <View>
-                    <Text style={[styles.underlinecolorStyle, fonts.medium]}>
+                    <Text style={[[styles.underlinecolorStyle, fonts.medium], { color: theme.text.primary }]}>
                       Bank Details
                     </Text>
                     <View style={styles.highLight} />
@@ -112,7 +115,7 @@ const AccountDetails = () => {
                         >
                           Account Name
                         </Text>
-                        <Text style={styles.subcolorStyle}>
+                        <Text style={[styles.subcolorStyle, { color: theme.text.primary }]}>
                           {accountDetails?.virtualVpaId ?? ''}
                         </Text>
                       </View>
@@ -129,7 +132,7 @@ const AccountDetails = () => {
                           <Text
                             style={[
                               styles.subcolorStyle,
-                              { marginRight: '0.5rem' },
+                              { marginRight: '0.5rem', color: theme.text.primary },
                             ]}
                           >
                             {accountDetails?.accountNumber ?? ''}
@@ -143,7 +146,7 @@ const AccountDetails = () => {
                     <View style={styles.elementContainer}>
                       <View>
                         <Text style={styles.subColorStyle}>Bank Name</Text>
-                        <Text style={styles.subcolorStyle}>
+                        <Text style={[styles.subcolorStyle, { color: theme.text.primary }]}>
                           State Bank of India
                         </Text>
                       </View>
@@ -153,7 +156,7 @@ const AccountDetails = () => {
                           <Text
                             style={[
                               styles.subcolorStyle,
-                              { marginRight: '0.5rem' },
+                              { marginRight: '0.5rem', color: theme.text.primary },
                             ]}
                           >
                             {accountDetails?.ifsc ?? ''}
@@ -194,24 +197,28 @@ const styles = EStyleSheet.create({
   },
   customerDetails: {
     width: '100%',
-    height: '91%',
+    height: '90%',
     display: 'flex',
     flexDirection: 'row',
   },
   customerListStyle: {
     width: '22%',
-    height: '100%',
+    height: '98%',
     display: 'flex',
+    paddingLeft: 10,
+    marginTop: 3,
   },
   detailsStyle: {
     width: '78%',
     height: '100%',
-    padding: 20,
+    paddingTop: 3,
+    paddingLeft: 20,
+    paddingRight: 10,
     display: 'flex',
     flexDirection: 'column',
   },
   horizontalLine: {
-    height: 2,
+    height: 1,
     backgroundColor: '#292933',
     marginBottom: 20,
   },
@@ -223,7 +230,7 @@ const styles = EStyleSheet.create({
     marginRight: '3%',
   },
   header: {
-    height: '8.75%',
+    height: '7.75%',
     flexDirection: 'row',
     zIndex: 9999,
   },
@@ -246,7 +253,6 @@ const styles = EStyleSheet.create({
     marginBottom: '35rem',
   },
   underlinecolorStyle: {
-    color: Colors.zonoWhite,
     fontSize: 16,
     textAlign: 'left',
   },
@@ -264,7 +270,6 @@ const styles = EStyleSheet.create({
     justifyContent: 'center',
   },
   subcolorStyle: {
-    color: Colors.zonoWhite,
     fontFamily: 'Fira Sans',
     fontSize: 14,
     fontWeight: 'medium',
@@ -272,7 +277,6 @@ const styles = EStyleSheet.create({
     marginBottom: '35rem',
   },
   HeadingStyle: {
-    color: Colors.zonoWhite,
     fontFamily: 'Fira Sans',
     fontSize: 16,
     fontWeight: 'medium',

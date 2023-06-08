@@ -1,151 +1,56 @@
 /* eslint-disable-next-line */
-import React, { useContext, useEffect, useState } from 'react';
-import { TouchableOpacity, View, Text } from 'react-native';
+import React, { useContext } from 'react';
+import { View, Text } from 'react-native';
 import {
   colors,
-  fontConfig,
   ReactTable,
   ThemeContext,
   titleTruncate,
 } from '@zonofi/shared';
 import {
-  Facets,
   getPrincipalWorkspaceDetails,
   useAppSelector,
-  getActiveOrder,
-  useUpdateActiveOrderItemMutation,
-  OrderLine,
-  showToast,
-  dispatch,
-  ErrorVariants,
-  getActiveOrderLines,
-  useLazyGetAllSchemesQuery,
+  useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import Popup from 'reactjs-popup';
-import Icon from 'react-native-easy-icon';
-import { ActivityIndicator } from 'react-native-paper';
 import { CustomPopUp, SVGS } from '@zonofi/commerce-design-system';
+import AddToCart from '../add-to-cart/add-to-cart';
 
 export interface ProductsListProps {
-  facets: Facets[];
   data: any;
   setIsOpen: (state: boolean) => void;
   setSelectedId: (id: number) => void;
   selectedIds: number[];
   setSelectedIds: (ids: number[]) => void;
-  setCheckId: (id: number) => void;
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
-}
-
-interface ProductQnty {
-  id: number;
-  quantity: number;
-  update: boolean;
-  addLoading?: boolean;
+  filterApply: boolean;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
-  facets,
   data,
   setIsOpen,
   setSelectedId,
   selectedIds,
   setSelectedIds,
-  setCheckId,
   setSortBy,
   sortDirection,
   setSortDirection,
+  filterApply,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
+  const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
   const editIcon = useAppSelector(getPrincipalWorkspaceDetails)?.type === 'S';
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const orderLines = useAppSelector(getActiveOrderLines);
-  const [post, response] = useUpdateActiveOrderItemMutation();
-  const [focusedInputId, setFocusedInputId] = useState<string>();
-  const [productQnty, setProductQnty] = useState<ProductQnty[]>([]);
-  const [getSchemes, SchemesResponse] = useLazyGetAllSchemesQuery();
-  const updateQuantity = (productId: string, value: string) => {
-    setProductQnty(
-      productQnty?.map((x) => {
-        return x.id === parseInt(productId)
-          ? {
-              ...x,
-              quantity: parseInt(value.length === 0 ? '0' : value),
-              update: x.quantity !== parseInt(value.length === 0 ? '0' : value),
-            }
-          : x;
-      })
-    );
-  };
-
-  const changeQuantityToCart = (id: number) => {
-    // setUpdateQuantityLoading(id);
-    // setEditedId(id);
-    !response.isLoading &&
-      post({
-        sellerWorkspaceId: selectedPrincipal?.sellerId,
-        body: {
-          customerId: selectedPrincipal?.inviteId,
-          sellerWorkspaceId: selectedPrincipal?.sellerId,
-          lines: [
-            {
-              productVariantId: id,
-              quantity:
-                productQnty?.find((x) => x.id === id)?.quantity === 0
-                  ? 1
-                  : productQnty?.find((x) => x.id === id)?.quantity ?? 1,
-            },
-          ],
-        },
-      });
-  };
-
-  useEffect(() => {
-    const productQuantity = data?.map((product: any) => {
-      const newObject = {
-        id: parseInt(product?.id),
-        quantity:
-          orderLines?.find((x: OrderLine) => x?.productVariantId === product.id)
-            ?.quantity || 0,
-        update: false,
-      };
-      return newObject;
-    });
-    setProductQnty(productQuantity);
-  }, [orderLines, data]);
-
-  useEffect(() => {
-    //TODO: Error handing and dispatch better do it in API
-    if (response?.isSuccess && !_.isEmpty(response?.data?.errors)) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: `${response?.data?.errors[0]?.msg}${response?.data?.errors[0]?.productVariantId}`,
-          responseStatus: 'WARNING',
-          type: ErrorVariants.WARNING,
-        })
-      );
-    } else if (response?.isError) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: `${(response?.error as any)?.data?.message}`,
-          responseStatus: 'WARNING',
-          type: ErrorVariants.WARNING,
-        })
-      );
-    }
-  }, [response]);
+  const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
 
   const getTag = (tag: any, icon?: string) => {
     return (
       <div
         style={{
-          borderRadius: 2,
+          borderRadius: 4,
           borderColor: '#DFE0E0',
           borderWidth: 1,
           borderStyle: 'solid',
@@ -153,7 +58,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           flexDirection: 'row',
           display: 'flex',
           maxHeight: 20,
-          backgroundColor: 'white',
+          backgroundColor: theme.primary,
+          padding: '0px 4px',
         }}
       >
         {icon && <img src={icon} style={{ padding: 3 }} />}
@@ -165,6 +71,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             alignSelf: 'center',
             padding: 4,
             color: theme.text.primary,
+            whiteSpace: 'nowrap',
           }}
         >
           {titleTruncate(tag ?? '-', 18)}
@@ -178,12 +85,13 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       <View
         style={{
           paddingHorizontal: 5,
+          paddingVertical: 8,
         }}
       >
         <Text
           style={{
             color: theme.text.primary,
-            fontSize: 10,
+            fontSize: 12,
             fontFamily: theme.fontConfig.bold.fontFamily,
           }}
         >
@@ -192,7 +100,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         <Text
           style={{
             color: theme.text.primary,
-            fontSize: 10,
+            fontSize: 14,
             fontFamily: theme.fontConfig.regular.fontFamily,
           }}
         >
@@ -215,10 +123,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       <View>
         <Text
           style={{
-            paddingVertical: 15,
+            paddingVertical: 8,
             paddingHorizontal: 5,
             color: '#808285',
-            fontSize: 10,
+            fontSize: 12,
             fontFamily: theme.fontConfig.bold.fontFamily,
           }}
         >
@@ -229,7 +137,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             paddingVertical: 15,
             paddingHorizontal: 5,
             color: theme.text.primary,
-            fontSize: 12,
+            fontSize: 14,
             fontFamily: theme.fontConfig.bold.fontFamily,
           }}
         >
@@ -249,7 +157,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           >
             {getData('PTS', pts)}
           </View>
-          {getData('Discount', discount)}
+          {type === 'buy_x_get_y_free'
+            ? getData('FreeQty', discount)
+            : getData('Discount', discount)}
         </View>
         <View style={{ flexDirection: 'row' }}>
           <View
@@ -270,35 +180,41 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         case 'Status':
           return '10vw';
         case 'Product Title':
-          return '20vw';
+          return editIcon ? '21vw' : '18vw';
         case 'PTS':
-          return '12vw';
+          return editIcon ? '8vw' : '3.5vw';
         case 'Tax Category':
           return '12vw';
         case 'Category':
           return '12vw';
         case 'MOQ':
-          return '12vw';
+          return editIcon ? '10vw' : '5vw';
         case 'Current Stock':
-          return '10vw';
+          return '7vw';
         case 'CFA Inventory':
-          return '10vw';
+          return '9vw';
         case 'Action':
-          return '10vw';
+          return '8vw';
         case '':
           return '3vw';
         default:
           return '6vw';
       }
     };
-    const paddingLeft = headerText === 'SKU Code' ? (editIcon ? 60 : 50) : 0;
-    const sortByList = ['Tax Category', 'PTS', 'Current Stock'];
+    const paddingLeft = headerText === 'SKU Code' ? (editIcon ? 30 : 30) : 0;
+    const sortByList = ['Tax Category', 'PTS'];
+    const selectAll = headerText === 'SKU Code';
+    const numberList = ['PTS', 'Current Stock', 'MOQ', 'Tax Category'];
+    const justifyContent = numberList.includes(headerText)
+      ? 'end'
+      : 'flex-start';
+
     return (
       <div
         style={{
           display: 'flex',
           flexDirection: 'row',
-          justifyContent: 'flex-start',
+          justifyContent: justifyContent,
           width: renderWidth(),
           paddingLeft,
         }}
@@ -333,7 +249,39 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               />
             </>
           ) : (
-            <>{headerText}</>
+            <>
+              {!selectAll ? (
+                <>{headerText}</>
+              ) : (
+                <>
+                  {!editIcon ? (
+                    <>
+                      <img
+                        src={
+                          selectedIds?.length > 0
+                            ? selectedIds?.length === data?.length
+                              ? SVGS.Checked
+                              : SVGS.Neutral
+                            : SVGS.DefaultCheck
+                        }
+                        style={{ paddingRight: 20, paddingLeft: 5 }}
+                        onClick={() => {
+                          const temp = data?.map((x: any) => x?.id);
+                          if (selectedIds?.length !== 0) {
+                            setSelectedIds([]);
+                          } else {
+                            setSelectedIds(temp);
+                          }
+                        }}
+                      />
+                      {headerText}
+                    </>
+                  ) : (
+                    <>{headerText}</>
+                  )}
+                </>
+              )}
+            </>
           )}
         </p>
       </div>
@@ -351,7 +299,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               flexDirection: 'row',
               justifyContent: 'flex-start',
               width: '12vw',
-              paddingLeft: editIcon ? 120 : 40,
+              paddingLeft: editIcon ? 30 : 30,
             }}
           >
             {!editIcon && (
@@ -361,11 +309,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     ? SVGS.Checked
                     : SVGS.DefaultCheck
                 }
-                style={{ paddingRight: 20, paddingLeft: 10 }}
+                style={{ paddingRight: 20, paddingLeft: 5 }}
                 onClick={() => {
                   selectedIds?.includes(data?.id)
                     ? setSelectedIds(selectedIds.filter((x) => x !== data?.id))
-                    : setCheckId(data?.id);
+                    : setSelectedIds([...selectedIds, data?.id]);
                 }}
               />
             )}
@@ -419,31 +367,34 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       id: 'product-title',
       Header: () => tableHeader('Product Title'),
       accessor: (data: any) => {
-        let promotionType: any = [];
-        let promotionData: any = [];
-        let promotions = data?.promotions?.map((x: any) => {
-          if (x?.promotionType === 'buy_x_get_y_free') {
-            promotionType.push('Free Product');
-            promotionData.push({ type: 'Free Product', ...x });
-          } else {
-            promotionType.push('Offer');
-            promotionData.push({ type: 'Offer', ...x });
-          }
-        });
-        let finalOffers = [...promotionType, ...data?.collections];
+        const finalOffers = [
+          ...(data?.promotions ?? []),
+          ...(data?.collections ?? []),
+        ];
         let additionalOffers: any = [];
         additionalOffers = finalOffers.slice(2);
+        const handlePopupClick = (id: number) => {
+          fetchScheme({
+            principalWorkspaceId: sellerWorkspaceId,
+            id: id,
+          });
+        };
+
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: '20vw',
+              width: editIcon ? '21vw' : '18vw',
               alignItems: 'center',
             }}
           >
-            <div style={{ justifyContent: 'center' }}>
+            <div
+              style={{
+                justifyContent: 'space-between',
+              }}
+            >
               <CustomPopUp
                 icon={
                   <p
@@ -451,6 +402,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       fontSize: 16,
                       color: theme.text.primary,
                       fontFamily: theme.fontConfig.regular.fontFamily,
+                      padding: 0,
+                      margin: 0,
+                      marginBottom: 3,
                     }}
                   >
                     {titleTruncate(data?.name ?? '-', 30)}
@@ -458,9 +412,16 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 }
                 arrow={true}
                 color={'#9399B0'}
+                arrowColor={'#9399B0'}
                 event={'hover'}
                 content={
-                  <span style={{ color: colors.white.color }}>
+                  <span
+                    style={{
+                      color: colors.white.color,
+                      fontSize: 16,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                    }}
+                  >
                     {data?.name}
                   </span>
                 }
@@ -473,70 +434,76 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 style={{
                   flexDirection: 'row',
                   display: 'flex',
-                  alignItems: 'center',
-                  marginTop: -10,
                 }}
               >
                 {data?.isSpecial && getTag('Special Product', SVGS.Special)}
 
-                {finalOffers?.map((collection: any, index: any) => {
-                  return (
-                    <div style={{ flexDirection: 'row', display: 'flex' }}>
-                      {index <= 1 ? (
-                        collection === 'Free Product' ||
-                        collection === 'Offer' ? (
-                          <CustomPopUp
-                            icon={
-                              <>
-                                {getTag(
-                                  collection,
-                                  collection === 'Free Product'
-                                    ? SVGS.offer
-                                    : SVGS.Free
-                                )}
-                              </>
-                            }
-                            arrow={false}
-                            event={'hover'}
-                            color={theme.tag}
-                            border={{
-                              borderRadius: 4,
-                              borderColor: '#C9CCD6',
-                              borderWidth: 1,
-                              borderStyle: 'solid',
-                            }}
-                            padding={'15px'}
-                            content={
-                              <>
-                                {promotionData &&
-                                  promotionData.map((x: any) =>
-                                    x?.type === collection ? (
-                                      getContent(
-                                        x?.type,
-                                        x?.name,
-                                        x?.promotionCode,
-                                        '-',
-                                        '-',
-                                        '-',
-                                        '-',
-                                        '-'
-                                      )
-                                    ) : (
-                                      <></>
-                                    )
+                {finalOffers &&
+                  finalOffers?.map((collection: any, index: any) => {
+                    return (
+                      <div style={{ flexDirection: 'row', display: 'flex' }}>
+                        {index <= 1 ? (
+                          collection?.promotionType === 'buy_x_get_y_free' ||
+                          collection?.promotionType === 'product_discount' ? (
+                            <CustomPopUp
+                              icon={
+                                <>
+                                  {getTag(
+                                    collection?.promotionType ===
+                                      'buy_x_get_y_free'
+                                      ? 'Free Product'
+                                      : 'Offer',
+                                    collection?.promotionType ===
+                                      'buy_x_get_y_free'
+                                      ? SVGS.Free
+                                      : SVGS.offer
                                   )}
-                              </>
-                            }
-                          />
+                                </>
+                              }
+                              arrow={true}
+                              event={'click'}
+                              handlePopupClick={() => {
+                                handlePopupClick(collection?.id);
+                              }}
+                              color={theme.tag}
+                              arrowColor={'#00000029'}
+                              border={{
+                                borderRadius: 4,
+                              }}
+                              padding={'15px'}
+                              content={
+                                <>
+                                  {getContent(
+                                    schemeResponse?.data?.promotionType ?? '-',
+                                    schemeResponse?.data?.name ?? '-',
+                                    schemeResponse?.data?.promotionCode ?? '-',
+                                    schemeResponse?.data?.skusX ?? '-',
+                                    schemeResponse?.data?.pts ?? '-',
+                                    schemeResponse?.data?.promotionType ===
+                                      'buy_x_get_y_free'
+                                      ? schemeResponse?.data?.qtyY ?? '-'
+                                      : schemeResponse?.data
+                                          ?.discountPercentage ?? '-',
+                                    schemeResponse?.data?.minimumQty ?? '-',
+                                    '-'
+                                  )}
+                                </>
+                              }
+                            />
+                          ) : (
+                            <>
+                              {_.isString(collection) &&
+                                (collection === 'New'
+                                  ? getTag(collection, SVGS.New)
+                                  : getTag(collection, SVGS.Folder))}
+                            </>
+                          )
                         ) : (
-                          getTag(collection, SVGS.Folder)
-                        )
-                      ) : (
-                        <></>
-                      )}
-                    </div>
-                  );
-                })}
+                          <></>
+                        )}
+                      </div>
+                    );
+                  })}
                 <CustomPopUp
                   icon={
                     <span
@@ -575,7 +542,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                               margin: 5,
                             }}
                           >
-                            {getTag(collection, SVGS.Folder)}
+                            {_.isString(collection) &&
+                              (collection === 'New'
+                                ? getTag(collection, SVGS.New)
+                                : getTag(collection, SVGS.Folder))}
                           </div>
                         );
                       })}
@@ -597,8 +567,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '12vw',
+              justifyContent: 'flex-end',
+              width: editIcon ? '8vw' : '3.5vw',
             }}
           >
             <p
@@ -623,8 +593,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '10vw',
+              justifyContent: 'flex-end',
+              width: '7vw',
             }}
           >
             <p
@@ -649,7 +619,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-start',
+              justifyContent: 'flex-end',
               width: '12vw',
             }}
           >
@@ -660,7 +630,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.taxCategory?.name}
+              {data?.taxCategory?.name?.includes('_')
+                ? `${data?.taxCategory?.name?.split('_').slice(1)}%`
+                : data?.taxCategory?.name}
             </p>
           </div>
         );
@@ -676,7 +648,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: '10vw',
+              width: '6vw',
             }}
           >
             <p
@@ -692,32 +664,32 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         );
       },
     },
-    {
-      id: 'category',
-      Header: () => tableHeader('Category'),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '12vw',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {'-'}
-            </p>
-          </div>
-        );
-      },
-    },
+    // {
+    //   id: 'category',
+    //   Header: () => tableHeader('Category'),
+    //   accessor: (data: any) => {
+    //     return (
+    //       <div
+    //         style={{
+    //           display: 'flex',
+    //           flexDirection: 'row',
+    //           justifyContent: 'flex-start',
+    //           width: '12vw',
+    //         }}
+    //       >
+    //         <p
+    //           style={{
+    //             fontSize: 16,
+    //             color: theme.text.primary,
+    //             fontFamily: theme.fontConfig.regular.fontFamily,
+    //           }}
+    //         >
+    //           {'-'}
+    //         </p>
+    //       </div>
+    //     );
+    //   },
+    // },
     {
       id: 'moq',
       Header: () => tableHeader('MOQ'),
@@ -727,8 +699,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '12vw',
+              justifyContent: 'flex-end',
+              width: editIcon ? '10vw' : '5vw',
             }}
           >
             <p
@@ -748,235 +720,21 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       id: 'addToCart',
       Header: () => tableHeader('Action'),
       accessor: (data: any) => {
-        const prductInACart =
-          orderLines?.find((x: OrderLine) => x?.productVariantId === data.id)
-            ?.quantity || 0;
-
-        const selectedOrder = productQnty?.find(
-          (x) => x.id === parseInt(data.id)
-        );
-        const qnty = selectedOrder?.quantity ?? 0;
-        const updateQuantityLoading = response?.isLoading;
-        const changeQuantity = selectedOrder?.update ?? false;
-
-        const minOrderQty =
-          _.isUndefined(data?.minOrderQty) || data?.minOrderQty === 0
-            ? 1
-            : data?.minOrderQty ?? 1;
-
-        const maxOrderQty =
-          _.isUndefined(data?.maxOrderQty) || data?.maxOrderQty === 0
-            ? 1000
-            : data?.maxOrderQty ?? 1000;
-
-        const qtyMultiplier =
-          _.isUndefined(data?.qtyMultiplier) || data?.qtyMultiplier === 0
-            ? 1
-            : data?.qtyMultiplier ?? 1;
-
-        const baseUOM = data?.baseUom ?? 'PCS';
-
-        const isAllowedQnty =
-          minOrderQty <= qnty &&
-          qnty <= maxOrderQty &&
-          qnty % qtyMultiplier === 0;
-
-        const isAllowedMultiplier =
-          minOrderQty > qnty ||
-          qnty > maxOrderQty ||
-          qnty % qtyMultiplier !== 0;
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: '10vw',
+              width: '8vw',
             }}
           >
-            {prductInACart === 0 ? (
-              <div>
-                <TouchableOpacity
-                  onPress={async () => {
-                    await updateQuantity(data?.id, minOrderQty);
-                    changeQuantityToCart(data?.id);
-                  }}
-                >
-                  <div
-                    style={{
-                      ...fontConfig.default.medium,
-                      fontSize: 16,
-                      color: theme.table.underline,
-                    }}
-                  >
-                    Add to Cart
-                    <Icon
-                      type={'font-awesome'}
-                      name={'arrow-circle-right'}
-                      color={theme.table.underline}
-                      size={12}
-                      style={{ marginLeft: 8, marginTop: 1 }}
-                    />
-                  </div>
-                </TouchableOpacity>
-              </div>
-            ) : (
-              <div
-                style={{
-                  flexDirection: 'column',
-                  justifyContent: 'center',
-                  display: 'flex',
-                  alignItems: 'center',
-                  marginTop: 5,
-                  marginBottom: 5,
-                }}
-              >
-                <div
-                  style={{
-                    flexDirection: 'row',
-                    justifyContent: 'center',
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
-                >
-                  {isAllowedMultiplier && (
-                    <div style={{ marginLeft: -20 }}>
-                      <Popup
-                        trigger={
-                          <img
-                            src={SVGS.infoOutlineIcon}
-                            style={{
-                              cursor: 'pointer',
-                              zIndex: 9999,
-                            }}
-                          />
-                        }
-                        on={['click']}
-                        position={['bottom center', 'top center']}
-                        closeOnDocumentClick
-                        contentStyle={{ zIndex: 1500 }}
-                        arrowStyle={{ color: '#34353e' }}
-                      >
-                        <div
-                          style={{
-                            backgroundColor: '#34353e',
-                            padding: '15px',
-                            borderRadius: '4px',
-                          }}
-                        >
-                          <p
-                            style={{
-                              margin: 0,
-                              color: '#9295a5',
-                              fontSize: '10px',
-                              textTransform: 'uppercase',
-                              letterSpacing: '1px',
-                              fontFamily: theme.fontConfig.regular.fontFamily,
-                            }}
-                          >
-                            INCORRECT Quantity
-                          </p>
-                          <p
-                            style={{
-                              margin: 0,
-                              color: theme.text.primary,
-                              fontSize: '14px',
-                              paddingTop: '6px',
-                              fontFamily: theme.fontConfig.regular.fontFamily,
-                            }}
-                          >
-                            {prductInACart % qtyMultiplier !== 0
-                              ? `Please enter a quantity in multipliers of
-                        ${qtyMultiplier}`
-                              : `Please enter a quantity between the range ${minOrderQty}
-                        - ${maxOrderQty}`}
-                          </p>
-                        </div>
-                      </Popup>
-                    </div>
-                  )}
-                  {changeQuantity &&
-                    isAllowedQnty &&
-                    (!_.isUndefined(updateQuantityLoading)
-                      ? updateQuantityLoading && (
-                          <ActivityIndicator
-                            color={theme.text.primary}
-                            size={20}
-                            style={{ marginLeft: -20 }}
-                          />
-                        )
-                      : null)}
-                  {!changeQuantity && (
-                    <Icon
-                      type="material"
-                      name="check-circle"
-                      color={colors.munsellGreen.color}
-                      size={20}
-                      style={{ marginLeft: -20 }}
-                    />
-                  )}
-                  <input
-                    className={
-                      !changeQuantity ? 'editInputBox' : 'editInputBoxFailed'
-                    }
-                    onChange={(e) => {
-                      updateQuantity(data?.id, e.target.value);
-                    }}
-                    value={qnty}
-                    style={{
-                      width: 47,
-                      height: 30,
-                      display: 'inline-block',
-                      padding: 3,
-                      borderWidth: 2,
-                      borderRadius: 8,
-                      color: theme.text.primary,
-                      backgroundColor: theme.table.tag,
-                      borderStyle: 'solid',
-                      textAlign: 'center',
-                      alignSelf: 'center',
-                      marginLeft:
-                        isAllowedMultiplier || isAllowedQnty ? 10 : 15,
-                    }}
-                    onBlur={() =>
-                      isAllowedQnty && changeQuantityToCart(data?.id)
-                    }
-                    onFocus={() => {
-                      setFocusedInputId(data?.id);
-                    }}
-                  />
-                  <div
-                    style={{
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                      fontSize: 16,
-                      color: '#9295A5',
-                      marginLeft: 5,
-                    }}
-                  >
-                    {baseUOM}
-                  </div>
-                </div>
-                {focusedInputId === data?.id && (
-                  <div
-                    style={{
-                      fontSize: '12px',
-                      fontWeight: 'bold',
-                      color: colors.lightGrey.color,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                      marginTop: 6,
-                      marginLeft: -20,
-                      fontStyle: 'italic',
-                    }}
-                  >
-                    Limit • {minOrderQty} - {maxOrderQty}
-                  </div>
-                )}
-              </div>
-            )}
+            <AddToCart selectedOrder={data} />
           </div>
         );
       },
     },
+
     // {
     //   id: 'options',
     //   Header: () => tableHeader(''),
@@ -1066,7 +824,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   return (
     <View
       style={{
-        height: '100%',
+        height: filterApply ? '74vh' : '82vh',
       }}
     >
       <ReactTable
@@ -1076,6 +834,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         isCustomer={false}
         navigation={() => {}}
         excludeColumnIds={['addToCart']}
+        rowBorder={true}
       />
     </View>
   );

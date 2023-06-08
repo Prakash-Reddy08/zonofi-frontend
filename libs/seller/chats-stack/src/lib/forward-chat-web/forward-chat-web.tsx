@@ -1,5 +1,5 @@
 /* eslint-disable no-debugger */
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { v4 as uuidv4 } from 'uuid';
@@ -23,7 +23,7 @@ import moment from 'moment';
 import { ChannelTitle, CustomerChannels } from '@zonofi/seller-channels-stack';
 import { ForwardChatChannelItem } from '../forward-chat-channel-item/ForwardChatChannelItem';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
-import { isWeb, SELLER_NATIVE_APP_ROUTES } from '@zonofi/shared';
+import { isWeb, SELLER_NATIVE_APP_ROUTES, ThemeContext } from '@zonofi/shared';
 
 export interface ForwardChatPropsWeb {
   selectedMessage: any;
@@ -46,9 +46,11 @@ export const ForwardChatWeb: React.FC<ForwardChatPropsWeb> = ({
   navigation,
 }) => {
   const [selectedChannels, setSelectedChannels] = React.useState(new Map());
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
-  const theme = useTheme() as any;
-  const { colors, fonts, fontSize } = theme;
+  const themeOld = useTheme() as any;
+  const { colors, fonts, fontSize } = themeOld;
   const { addChannelMessages } = usePubNubService();
 
   const [selectedChannel, setSelectedChannel] = useState(
@@ -286,14 +288,14 @@ export const ForwardChatWeb: React.FC<ForwardChatPropsWeb> = ({
       <View
         style={{
           flex: 1,
-          backgroundColor: '#21222b',
-          borderRadius: 20,
+         backgroundColor:  theme.communication.foreground ,
+          borderRadius: 10,
         }}
       >
         <View
           style={{ alignSelf: 'center', marginTop: 25, flexDirection: 'row' }}
         >
-          <Text style={[fonts.regular, fontSize.h1, { color: colors.white }]}>
+          <Text style={[fonts.regular, fontSize.h1, { color: theme.text.primary }]}>
             Forward to...
           </Text>
           <TouchableOpacity
@@ -305,7 +307,7 @@ export const ForwardChatWeb: React.FC<ForwardChatPropsWeb> = ({
             }
             style={{
               position: 'relative',
-              backgroundColor: 'rgb(52, 53, 62)',
+              backgroundColor: theme.communication.foreground,
               width: 32,
               height: 32,
               left: '72%',
@@ -316,7 +318,7 @@ export const ForwardChatWeb: React.FC<ForwardChatPropsWeb> = ({
           >
             <Text
               style={{
-                color: 'rgb(74, 76, 87)',
+                color: theme.text.primary,
                 fontWeight: '500',
                 fontSize: 18,
               }}

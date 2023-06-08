@@ -1,13 +1,31 @@
-import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { SearchIcon } from '../../Icons';
+import React, { useContext } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { ThemeContext } from '@zonofi/shared';
 
 interface HeaderProps {}
 export const Header: React.FC<HeaderProps> = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: theme.header.primary,
+        },
+      ]}
+    >
       <View>
-        <Text style={styles.heading}>All Reports</Text>
+        <Text
+          style={[
+            styles.heading,
+            {
+              color: theme.text.primary,
+            },
+          ]}
+        >
+          All Reports
+        </Text>
       </View>
       <View>
         {/* <TouchableOpacity style={styles.searchButton}>

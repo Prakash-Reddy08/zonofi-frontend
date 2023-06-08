@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../../../Assets';
 import LinearGradient from 'react-native-linear-gradient';
@@ -33,8 +33,8 @@ import _isUndefined from 'lodash/isUndefined';
 import _ from 'lodash';
 import Card from '../../../DayBook/ViewAll/Card';
 import { SendTemplateModal } from '../../../ZonoMoneyCustomers/Reminders';
-import { downloadText } from '@zonofi/shared';
-import { AppliedSmartFilterView } from '../../../SmartFilter';
+import { ThemeContext, downloadText } from '@zonofi/shared';
+import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 
 interface SelectState {
   value: string;
@@ -42,6 +42,8 @@ interface SelectState {
 }
 
 const ViewAllTableData = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [downloadCollection, collectionDownloadResponse] =
     useLazyDownloadTeamMemberCollectionQuery();
   const [downloadOutstanding, outstandingDownloadResponse] =
@@ -587,7 +589,7 @@ const ViewAllTableData = () => {
 
   return (
     <LinearGradient
-      colors={[DashboardColors.zonoPrimaryDark, DashboardColors.zonoBlack]}
+      colors={Object.values(theme.linearGradient)}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
       style={{
@@ -635,27 +637,27 @@ const ViewAllTableData = () => {
             <Card
               title={'Customers'}
               amount={summary.customerCount ?? 0}
-              color={DashboardColors.ZonoNeoBlue}
+              color={theme.status.neutral}
             />
             <Card
               title={'Invoices Due'}
               amount={summary.totalInvoices ?? 0}
-              color={DashboardColors.zonoBrightRed}
+              color={theme.status.danger}
             />
             <Card
               title={'Total Amount'}
               amount={summary.totalInvoicesAmount ?? 0}
-              color={DashboardColors.zonoNeonGreen}
+              color={theme.status.success}
             />
             <Card
               title={'Paid'}
               amount={summary.totalPaidInvoiceAmount ?? 0}
-              color={DashboardColors.zonoMellowYellow}
+              color={theme.status.neutral}
             />
             <Card
               title={'Unpaid'}
               amount={summary.totalUnpaidInvoiceAmount ?? 0}
-              color={DashboardColors.zonoBrightRed}
+              color={theme.status.danger}
             />
           </View>
         )}
@@ -669,7 +671,7 @@ const ViewAllTableData = () => {
             style={{
               fontFamily: 'Fira Sans',
               fontSize: 14,
-              color: DashboardColors.zonoWhite,
+              color: theme.text.primary,
               marginRight: 10,
               marginBottom: 2,
             }}

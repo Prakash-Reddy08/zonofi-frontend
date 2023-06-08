@@ -15,6 +15,9 @@ export interface FiltersState {
   appliedFilters: FilterInputs | object;
   error: string | null;
   searchKey?: string;
+  searchActive?: boolean;
+  pagination?: number;
+  filtersActive?:boolean;
 }
 
 const initialState: FiltersState = {
@@ -30,6 +33,10 @@ const initialState: FiltersState = {
   },
   appliedFilters: {},
   error: null,
+  searchKey: '',
+  searchActive: false,
+  pagination: 20,
+  filtersActive:false,
 };
 
 export const filtersSlice = createSlice({
@@ -53,12 +60,14 @@ export const filtersSlice = createSlice({
               value: x.value,
               selected: false,
               parentId: x?.parentId,
+              eitherOr: x?.eitherOr ?? false,
             };
           } else {
             return {
               id: x.id,
               value: x.value,
               selected: false,
+              eitherOr: x?.eitherOr ?? false,
             };
           }
         });
@@ -124,6 +133,34 @@ export const filtersSlice = createSlice({
     },
     clearAppliedFilter(state) {
       state.appliedFilters = {};
+      if (state.filters.listInputItem) {
+        state.filters.listInputItem = Object.fromEntries(
+          Object.entries(state.filters.listInputItem).map(([key, value]) => [
+            key,
+            value?.map((x: any) => {
+              return { ...x, selected: false };
+            }),
+          ])
+        );
+      }
+      if (state.filters.stringInputItem) {
+        state.filters.stringInputItem = Object.fromEntries(
+          Object.keys(state.filters.stringInputItem).map((key) => [key, ''])
+        );
+      }
+      if (state.filters.booleanInputItem) {
+        state.filters.booleanInputItem = Object.fromEntries(
+          Object.keys(state.filters.booleanInputItem).map((key) => [key, false])
+        );
+      }
+      if (state.filters.arithmeticOperatorInputItem) {
+        state.filters.arithmeticOperatorInputItem = Object.fromEntries(
+          Object.keys(state.filters.arithmeticOperatorInputItem).map((key) => [
+            key,
+            { operator: 'lt', value: 0 },
+          ])
+        );
+      }
     },
     addBooleanInputItem(
       state,
@@ -146,6 +183,15 @@ export const filtersSlice = createSlice({
     },
     updateSearchKey(state, action: PayloadAction<string>) {
       state.searchKey = action.payload;
+    },
+    updateSearchActive(state, action: PayloadAction<boolean>) {
+      state.searchActive = action.payload;
+    },
+    updateFiltersActive(state,action:PayloadAction<boolean>){
+      state.filtersActive = action.payload;
+    },
+    updatePaginationKey(state, action: PayloadAction<number>) {
+      state.pagination = action.payload;
     },
     addOperationInputItem(
       state,
@@ -305,6 +351,27 @@ export const filtersSlice = createSlice({
         });
       }
     );
+    builder.addMatcher(
+      filtersApi.endpoints.filterCollectionList.matchFulfilled,
+      (state, action) => {
+        const inputItems: InputItem[] = action.payload?.collections?.map(
+          (x) => {
+            return {
+              id: x[0]?.parentId,
+              value: x[0]?.slug,
+              selected: false,
+            };
+          }
+        );
+        filtersSlice.caseReducers.addListInputItems(state, {
+          payload: {
+            key: ListInputItemOptions.collections,
+            inputItems: inputItems,
+          },
+          type: 'collections/all/fulfilled',
+        });
+      }
+    );
   },
 });
 
@@ -318,9 +385,12 @@ export const {
   addBooleanInputItem,
   updateBooleanInputItem,
   updateSearchKey,
+  updateFiltersActive,
+  updateSearchActive,
   clearAppliedFilter,
   addOperationInputItem,
   updateOperationInputItem,
+  updatePaginationKey,
 } = filtersSlice.actions;
 
 export const getFiltersSliceState = (rootState: RootState): FiltersState =>
@@ -338,4 +408,19 @@ export const getAppliedFilters = createSelector(
 export const getSearchKey = createSelector(
   getFiltersSliceState,
   (state) => state?.searchKey
+);
+
+export const getSearchActive = createSelector(
+  getFiltersSliceState,
+  (state) => state?.searchActive
+);
+
+export const getFiltersActive = createSelector(
+  getFiltersSliceState,
+  (state) => state?.filtersActive
+)
+
+export const getPaginationKey = createSelector(
+  getFiltersSliceState,
+  (state) => state?.pagination
 );

@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { RenameHierarchyModal } from './RenameHierarchyModal';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
+import { ThemeContext } from '@zonofi/shared';
 
 const GroupSegmentation = (props) => {
   const {
@@ -15,10 +16,12 @@ const GroupSegmentation = (props) => {
     hirarchyName,
     editGroupName,
   } = props;
-  const theme: any = useTheme();
-  const { fonts, fontSize } = theme;
+  const theme2: any = useTheme();
+  const { fonts, fontSize } = theme2;
   const [isOpen, setIsOpen] = useState(true);
   const [openEditModal, setOpenEditModal] = useState(false);
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   const getPath = (item) => {
     let arr = [];
@@ -46,7 +49,7 @@ const GroupSegmentation = (props) => {
           }}
           style={styles.editButton}
         >
-          <Text style={styles.editButtonText}>EDIT</Text>
+          <Text style={[styles.editButtonText, {color: theme.text.secondary}]}>EDIT</Text>
         </TouchableOpacity>
         {openEditModal && (
           <RenameHierarchyModal
@@ -74,7 +77,7 @@ const GroupSegmentation = (props) => {
             type="feather"
             name="minus"
             size={26}
-            color="#fff"
+            color={theme.text.primary}
             style={{ alignSelf: 'center' }}
           />
         </View>
@@ -85,7 +88,7 @@ const GroupSegmentation = (props) => {
           type="ionicon"
           name="add-outline"
           size={26}
-          color="#fff"
+          color={theme.text.primary}
           style={{ alignSelf: 'center' }}
         />
       );
@@ -104,7 +107,7 @@ const GroupSegmentation = (props) => {
           <Icon
             type="ionicon"
             name="add"
-            color="#6c46a8"
+            color={theme.text.primary}
             size={18}
             style={styles.addIcon}
           />
@@ -113,7 +116,7 @@ const GroupSegmentation = (props) => {
               fonts.semiBold,
               fontSize.p0,
               {
-                color: '#6c46a8',
+                color: theme.text.primary,  
                 textTransform: 'uppercase',
                 letterSpacing: 1.2,
               },
@@ -143,7 +146,7 @@ const GroupSegmentation = (props) => {
                 ) {
                   return (
                     <View key={index} style={styles.lastNodeContainer}>
-                      <Text style={[styles.textStyle, { color: '#fff' }]}>
+                      <Text style={[styles.textStyle, { color: theme.text.primary }]}>
                         {groupsData.get(`${item}`).name}
                       </Text>
                       {renderEditButton(item)}
@@ -195,7 +198,7 @@ const GroupSegmentation = (props) => {
                           {
                             color: groupsData.get(`${item}`).isOpen
                               ? '#9295a5'
-                              : '#fff',
+                              : theme.text.primary,
                           },
                         ]}
                       >
@@ -226,7 +229,7 @@ const GroupSegmentation = (props) => {
       >
         <Text
           style={{
-            color: isOpen ? '#9295a5' : '#fff',
+            color: isOpen ? '#9295a5' : theme.text.primary,
             paddingVertical: 18,
           }}
         >

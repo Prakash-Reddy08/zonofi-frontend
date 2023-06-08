@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { useTable } from 'react-table';
 import { Columns } from './Data';
 import { Colors } from '../../colors';
@@ -7,6 +7,7 @@ import _ from 'lodash';
 import { Table } from 'react-bootstrap';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
+import { ThemeContext } from '@zonofi/shared';
 
 interface PaymentsTableProps {
   data: any[];
@@ -14,7 +15,9 @@ interface PaymentsTableProps {
 }
 
 const PaymentsTable: React.FC<PaymentsTableProps> = ({ data, inviteId }) => {
-  const MemomizedColumns = useMemo(() => Columns(inviteId), []);
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const MemomizedColumns = useMemo(() => Columns(inviteId, theme), []);
 
   const { getTableProps, headerGroups, rows, prepareRow } = useTable({
     columns: MemomizedColumns,
@@ -24,12 +27,21 @@ const PaymentsTable: React.FC<PaymentsTableProps> = ({ data, inviteId }) => {
   return (
     <>
       <View style={styles.mainHeader}>
-        <Text style={styles.mainHeaderText}>Payment History</Text>
+        <Text
+          style={[
+            styles.mainHeaderText,
+            {
+              color: theme.text.primary,
+            },
+          ]}
+        >
+          Payment History
+        </Text>
       </View>
       <Table
         {...getTableProps()}
         style={{
-          backgroundColor: Colors.zonoBlackishShade,
+          backgroundColor: theme.table.firstRow,
           display: 'flex',
           flexDirection: 'column',
           width: '100%',
@@ -38,13 +50,13 @@ const PaymentsTable: React.FC<PaymentsTableProps> = ({ data, inviteId }) => {
       >
         <thead
           style={{
-            borderTopColor: Colors.zonoMidnightGrety,
+            borderTopColor: theme.table.highlight,
             borderTopWidth: '2px',
             borderTopStyle: 'solid',
-            borderBottomColor: Colors.zonoMidnightGrety,
+            borderBottomColor: theme.table.highlight,
             borderBottomWidth: '2px',
             borderBottomStyle: 'solid',
-            borderColor: Colors.zonoMidnightGrety,
+            borderColor: theme.table.highlight,
             height: '3rem',
             display: 'flex',
             justifyContent: 'center',
@@ -98,7 +110,7 @@ const PaymentsTable: React.FC<PaymentsTableProps> = ({ data, inviteId }) => {
                   alignItems: 'center',
                   width: '98%',
                   display: 'flex',
-                  backgroundColor: index % 2 === 1 ? '#21222b' : '',
+                  backgroundColor: index % 2 === 1 ? theme.table.secondRow : '',
                   borderRadius: '6px',
                   marginLeft: '1%',
                 }}
@@ -138,7 +150,6 @@ const styles = EStyleSheet.create({
     marginBottom: '1%',
   },
   mainHeaderText: {
-    color: '#FFFFFF',
     opacity: 1,
     fontSize: RFPercentage(1.55),
     fontFamily: 'Fira Sans',

@@ -15,7 +15,8 @@ import ZonoSettingsLogo from './pngs/ZonoSettingsLogo.png';
 import ZonoLogoSimple from './pngs/ZonoLogoSimple.png';
 import ZonoLogo from './pngs/ZonoLogo.png';
 import ArrowNavigate from './svgs/arrowNavigate.svg';
-import BackArrow from './svgs/backArrow.svg';
+import BackArrowLT from './svgs/backArrowlight.svg';
+import BackArrowDT from './svgs/backArrowdark.svg';
 import BankIcon from './svgs/bank.svg';
 import BhimUpi from './svgs/bhim_upi.svg';
 import CalendarIcon from './svgs/calendar.svg';
@@ -81,6 +82,7 @@ import UploadInvoice from './svgs/uploadInvoice.svg';
 import UploadInvoiceHistory from './svgs/uploadInvoiceHistory.svg';
 import UserLogo from './svgs/userLogo.svg';
 import User from './svgs/user.svg';
+import UserDark from './svgs/userDark.svg';
 import UserAddIcon from './svgs/userAddIcon.svg';
 import UserAdd from './svgs/userAddBlack.svg';
 import WarningSymbol from './svgs/warningSymbol.svg';
@@ -109,7 +111,9 @@ import EmptyFeedDarkTheme from './svgs/EmptyFeedsDarkTheme.svg';
 import EmptyFeedLightTheme from './svgs/EmptyFeedsLightTheme.svg';
 import LightTheme from './svgs/LightTheme.svg';
 import DarkTheme from './svgs/DarkTheme.svg';
-
+import NoSearchResults from './svgs/NoSearchResults.svg';
+import FreeItemIcon from './svgs/freeItemIcon.svg';
+import DiscountIcon from './svgs/discountIcon.svg';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -134,7 +138,8 @@ export const PNGS = {
 
 export const SVGS = {
   ArrowNavigate: ArrowNavigate,
-  BackArrow: BackArrow,
+  BackArrowLT: BackArrowLT,
+  BackArrowDT: BackArrowDT,
   BankIcon: BankIcon,
   BhimUpi: BhimUpi,
   CalendarIcon: CalendarIcon,
@@ -200,6 +205,7 @@ export const SVGS = {
   UploadInvoice: UploadInvoice,
   UploadInvoiceHistory: UploadInvoiceHistory,
   User: User,
+  UserDark: UserDark,
   UserLogo: UserLogo,
   UserAddIcon: UserAddIcon,
   UserAdd: UserAdd,
@@ -217,6 +223,8 @@ export const SVGS = {
   RadioActive: RadioActive,
   RadioInactive: RadioInactive,
   ReminderSuccess: ReminderSuccess,
+  FreeItemIcon: FreeItemIcon,
+  DiscountIcon: DiscountIcon,
   SaleIcon: SaleIcon,
   InvoiceIcon: InvoiceIcon,
   InventoryIcon: InventoryIcon,
@@ -227,4 +235,5 @@ export const SVGS = {
   EmptyFeedLightTheme: EmptyFeedLightTheme,
   DarkTheme: DarkTheme,
   LightTheme: LightTheme,
+  NoSearchResults: NoSearchResults,
 };

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Colors } from '../colors';
@@ -6,11 +6,14 @@ import Popup from 'reactjs-popup';
 import DateFilterPickerModal from '../../Payments/PaymentTransactionsList/DateFilter/DateFilterPickerModal';
 import { PaymentsDateFilterOption } from '../../Payments/types/enums';
 import { DateRangePicker } from '../../Invoices';
-import { SmartFilter } from '../../SmartFilter';
+import { SmartFilter } from '@zonofi/seller-utilities';
+
 import {
   ArithmeticOperatorInputOptions,
   ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
+import { FilterIcon } from '../../Icons';
 
 interface ReceivingPaymentsHeaderProps {
   getDateSelectedId: (dateSelectedId: string) => void;
@@ -23,8 +26,17 @@ const ReceivingPaymentsHeader: React.FC<ReceivingPaymentsHeaderProps> = ({
   selectedId,
   dateRange,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
-    <View style={styles.mainView}>
+    <View
+      style={[
+        styles.mainView,
+        {
+          backgroundColor: theme.header.primary,
+        },
+      ]}
+    >
       <View
         style={{
           flexDirection: 'row',
@@ -42,9 +54,10 @@ const ReceivingPaymentsHeader: React.FC<ReceivingPaymentsHeaderProps> = ({
         >
           <SmartFilter
             listInputItemOptions={[ListInputItemOptions.teamMembers]}
-            arithmaticInputItemOptions={[
+            arithmeticInputItemOptions={[
               ArithmeticOperatorInputOptions.receivedAmount,
             ]}
+            icon={<FilterIcon />}
           />
         </View>
         <Popup
@@ -52,10 +65,7 @@ const ReceivingPaymentsHeader: React.FC<ReceivingPaymentsHeaderProps> = ({
             <View
               style={{
                 height: '56%',
-                width:
-                  selectedId === PaymentsDateFilterOption.Date_Range
-                    ? '38%'
-                    : '25%',
+                width: 228,
                 marginRight: '1%',
               }}
             >
@@ -88,11 +98,11 @@ const ReceivingPaymentsHeader: React.FC<ReceivingPaymentsHeaderProps> = ({
 const styles = EStyleSheet.create({
   mainView: {
     flexDirection: 'row',
-    backgroundColor: Colors.zonoPrimaryDark,
     justifyContent: 'flex-end',
     alignItems: 'center',
     width: '55%',
     zIndex: -1,
+    borderRadius:'4px',
   },
 });
 

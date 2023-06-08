@@ -1,26 +1,50 @@
 import React, { useContext, useState } from 'react';
 import Popup from 'reactjs-popup';
 import { TouchableOpacity, View, Text, Modal } from 'react-native';
-import { ThemeContext, ReactTable, Avatar } from '@zonofi/shared';
+import { GroupOperations } from '../GroupOperations';
+import {
+  ThemeContext,
+  ReactTable,
+  Avatar,
+  titleTruncate,
+  colors,
+} from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
+import { useLinkTo } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   CustomerData,
   CustomerGroups,
   useInviteViaEmailMutation,
   useInActiveCustomerMutation,
+  getDivisionSortDirection,
+  useAppSelector,
+  setDivisionSortDirection,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
+import { SVGS } from 'libs/commerce/design-system/src/lib/assets';
+interface SortBy {
+  sortBy: string;
+  sortDirection: string;
+}
+
 interface CustomerListProps {
   customersList?: CustomerData[];
-  buildData: () => void;
+  buildData: (data?: SortBy) => Promise<void>;
+  pageNo: number;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
   customersList,
   buildData,
+  pageNo,
 }) => {
+  const linkTo = useLinkTo();
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
+  const sortDirection = useAppSelector(getDivisionSortDirection);
+  const [data, setData] = useState<CustomerData>();
+  const [editGroupModal, setEditGroupModal] = useState(false);
   const [fetchCustomerStatus, customerStatusRes] =
     useInActiveCustomerMutation();
   React.useEffect(() => {
@@ -32,11 +56,150 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     }
   }, [inviteResponse?.data]);
 
+  const showPopupUser = (item: CustomerData) => {
+    const id = item?.id;
+    const invitedUser = item?.id;
+    if (!id || !invitedUser) {
+      return null;
+    }
+
+    const profilePic = item.profilePic || '';
+    const mobile = item.mobile
+      ? `+91 ${item?.mobile?.slice(3)}`
+      : `+91 ${item?.phone?.slice(3)}`;
+    const name = `${item.companyName || ''}`;
+
+    return (
+      <View
+        key={id}
+        style={{
+          marginTop: 10,
+          marginLeft: '28%',
+          flex: 1,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <View style={{ marginRight: 9 }}>
+          <Avatar title={name} profileUrl={profilePic} cfa={true} size={32} />
+        </View>
+        <View
+          style={{
+            flex: 1,
+            flexDirection: 'column',
+          }}
+        >
+          <View
+            style={{
+              flexDirection: 'row',
+              marginTop: 1,
+            }}
+          >
+            <View
+              style={{
+                alignItems: 'flex-start',
+              }}
+            >
+              <View
+                style={{
+                  flexDirection: 'row',
+                }}
+              >
+                <Text
+                  style={{
+                    marginLeft: 2,
+                    fontSize: 14,
+                    color: theme.text.primary,
+                  }}
+                >
+                  {name}
+                </Text>
+                {/* {!!userType && (
+                  <Text style={styles.userType}> {userType} </Text>
+                )} */}
+              </View>
+              <Text
+                style={{
+                  fontSize: 14,
+                  marginTop: 1,
+                  color: theme.text.primary,
+                }}
+              >
+                {mobile}{' '}
+              </Text>
+            </View>
+          </View>
+        </View>
+      </View>
+    );
+  };
+
   React.useEffect(() => {
     if (customerStatusRes?.data?.success) {
       buildData();
     }
   }, [customerStatusRes]);
+
+  const renderAddTeamModal = () => {
+    return (
+      <Modal
+        visible={editGroupModal}
+        onDismiss={() => setEditGroupModal(false)}
+        animationType="fade"
+        transparent={true}
+      >
+        <div
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            bottom: 0,
+            right: 0,
+            background: 'rgba(0, 0, 0, 0.6)',
+            backdropFilter: 'blur(8px)',
+          }}
+        />
+        <View
+          style={{
+            width: 586,
+            height: 669,
+            margin: 'auto',
+            borderRadius: 22,
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            backgroundColor: theme.enableEdit
+              ? theme.drawer.background
+              : theme.primary,
+          }}
+        >
+          <TouchableOpacity
+            onPress={() => setEditGroupModal(false)}
+            style={{ alignSelf: 'flex-end', marginTop: 12, marginRight: 12 }}
+          >
+            <Icon
+              type="antdesign"
+              name="close"
+              color={theme.text.primary}
+              size={20}
+            />
+          </TouchableOpacity>
+
+          <View style={{ flex: 1, width: '100%', paddingHorizontal: 25 }}>
+            <GroupOperations
+              data={data}
+              showPopupUser={showPopupUser}
+              customerPage={true}
+              setShowModal={setEditGroupModal}
+              pageNo={pageNo}
+              build={buildData}
+            />
+          </View>
+        </View>
+      </Modal>
+    );
+  };
 
   const renderModal = () => {
     return (
@@ -68,7 +231,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'space-between',
-            backgroundColor: theme.primary,
+            backgroundColor: theme.enableEdit
+              ? theme.drawer.background
+              : theme.primary,
           }}
         >
           <View
@@ -145,8 +310,10 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     );
   };
 
-  const imageChar = (name: string) => {
-    return name.replace(/[^a-zA-Z]/g, '').substring(0, 2);
+  const onNavigationToGroup = (item: CustomerData) => {
+    linkTo(
+      `/admin/invites/selectionhiearachy?id=${item?.id}&senderWorkspaceId=${item.senderWorkspaceId}&clientWorkspaceId=${item?.senderUserId}&from=zonomoney`
+    );
   };
 
   const currentTheme = useContext(ThemeContext);
@@ -172,7 +339,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             inviteViaEmail({
               inviteId,
               senderWorkspaceId,
-              reInviteType: 'Email',
+              reInviteType: 'EMAIL',
             })
           }
           style={{
@@ -506,6 +673,49 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 {item?.isActive === 1 ? `De-active User` : `Active User`}
               </p>
             </TouchableOpacity>
+
+            <TouchableOpacity
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                height: '32px',
+              }}
+              onPress={() => onNavigationToGroup(item)}
+            >
+              <p
+                style={{
+                  fontSize: 14,
+                  color: theme.text.primary,
+                  fontFamily: 'Fira Sans',
+                  fontWeight: 'bolder',
+                }}
+              >
+                Assign to a Group
+              </p>
+            </TouchableOpacity>
+            {item?.customerGroups && item?.customerGroups?.length > 0 && (
+              <TouchableOpacity
+                onPress={() => {
+                  setEditGroupModal(true);
+                  setData(item);
+                }}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                }}
+              >
+                <p
+                  style={{
+                    fontSize: 14,
+                    color: theme.text.primary,
+                    fontFamily: 'Fira Sans',
+                    fontWeight: 'bolder',
+                  }}
+                >
+                  Edit Assigned Groups
+                </p>
+              </TouchableOpacity>
+            )}
           </div>
         </Popup>
       </div>
@@ -523,6 +733,12 @@ export const CustomersData: React.FC<CustomerListProps> = ({
       default:
         return '';
     }
+  };
+  const sortByDivision = () => {
+    let sortBy = { sortBy: 'divisionCount', sortDirection: sortDirection };
+    const value = sortDirection === 'DESC' ? 'ASC' : 'DESC';
+    dispatch(setDivisionSortDirection(value));
+    buildData(sortBy);
   };
 
   const renderContext = (color: string, status: string, icon: any[]) => (
@@ -558,15 +774,15 @@ export const CustomersData: React.FC<CustomerListProps> = ({
 
   const columns = [
     {
-      id: 'companyName',
+      id: 'customerName',
       Header: () => {
         return (
           <div
             style={{
-              height: 30,
+              height: 45,
               borderBottomWidth: 2,
               borderBottomColor: '#292933',
-              width: '20rem',
+              minWidth: '12rem',
               display: 'flex',
               justifyContent: 'flex-start',
               alignItems: 'center',
@@ -574,15 +790,15 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           >
             <span
               style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontWeight: 500,
-                fontSize: 12,
-                color: '#9295a5',
+                fontSize: 14,
+                color: colors.manatee.color,
+                fontFamily: theme.fontConfig.bold.fontFamily,
                 textAlign: 'left',
                 paddingLeft: '25px',
               }}
             >
-              Company Name
+              Customer Name
             </span>
           </div>
         );
@@ -603,11 +819,11 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'row',
-              width: '20rem',
+              width: '12rem',
               alignItems: 'center',
               paddingBottom: 5,
               paddingTop: 5,
-              marginLeft: 15,
+              marginLeft: 20,
             }}
           >
             <span style={{ textDecoration: 'none', marginRight: 12 }}>
@@ -622,24 +838,22 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               style={{
                 display: 'flex',
                 flexDirection: 'column',
-                width: '15rem',
+                width: '12rem',
                 maxWidth: '85%',
               }}
             >
               <span
                 style={{
-                  textDecoration: 'underline',
                   fontFamily: theme.fontConfig.regular.fontFamily,
                   fontSize: 16,
-                  color: theme.text.secondary,
-                  width: '15rem',
-                  maxWidth: '85%',
+                  color: theme.text.primary,
+                  width: '12rem',
                   overflow: 'hidden',
                   whiteSpace: 'nowrap',
                   textOverflow: 'ellipsis',
                 }}
               >
-                {companyName}
+                {titleTruncate(companyName ?? '-', 14)}
               </span>
               {['P', 'N', 'A'].includes(data?.status) && (
                 <div
@@ -664,19 +878,21 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         return (
           <div
             style={{
-              height: 30,
+              height: 45,
               borderBottomWidth: 2,
               borderBottomColor: '#292933',
               width: '6rem',
+              alignItems: 'center',
+              display: 'flex',
               justifyContent: 'center',
             }}
           >
             <span
               style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 14,
+                color: colors.manatee.color,
+                fontFamily: theme.fontConfig.bold.fontFamily,
                 fontWeight: 500,
-                fontSize: 12,
-                color: '#9295a5',
               }}
             >
               Status
@@ -692,6 +908,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               width: '6rem',
               display: 'flex',
               alignItems: 'center',
+              minWidth: 100,
               justifyContent: 'center',
             }}
           >
@@ -702,6 +919,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 fontWeight: 500,
                 color: theme.text.primary,
                 textAlign: 'center',
+                marginLeft: -15,
               }}
             >
               {getStatusTag(isActive)}
@@ -716,19 +934,21 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         return (
           <div
             style={{
-              height: 30,
+              height: 45,
               borderBottomWidth: 2,
               borderBottomColor: '#292933',
-              width: '10rem',
+              width: '8rem',
               justifyContent: 'center',
+              alignItems: 'center',
+              display: 'flex',
             }}
           >
             <span
               style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontWeight: 500,
-                fontSize: 12,
-                color: '#9295a5',
+                fontSize: 14,
+                color: colors.manatee.color,
+                fontFamily: theme.fontConfig.bold.fontFamily,
               }}
             >
               Customer Code
@@ -741,11 +961,11 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         return (
           <div
             style={{
-              width: '10rem',
+              width: '10%',
+              minWidth: 100,
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center',
-              marginLeft: -30,
+              marginLeft: -2,
             }}
           >
             {customerCode.length < 13 ? (
@@ -755,7 +975,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   fontSize: 14,
                   fontWeight: 500,
                   color: theme.text.primary,
-                  textAlign: 'center',
                 }}
               >
                 {customerCode && customerCode.length > 0 ? customerCode : '-'}
@@ -816,19 +1035,22 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         return (
           <div
             style={{
-              height: 30,
+              height: 45,
               borderBottomWidth: 2,
               borderBottomColor: '#292933',
               width: '6rem',
               justifyContent: 'center',
+              alignItems: 'center',
+              display: 'flex',
+              minWidth: 105,
             }}
           >
             <span
               style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontWeight: 500,
-                fontSize: 12,
-                color: '#9295a5',
+                fontSize: 14,
+                color: colors.manatee.color,
+                fontFamily: theme.fontConfig.bold.fontFamily,
               }}
             >
               Mobile Number
@@ -844,8 +1066,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               width: '6rem',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center',
-              marginLeft: -7,
+              marginLeft: -10,
             }}
           >
             <span
@@ -854,7 +1075,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 fontSize: 14,
                 fontWeight: 500,
                 color: theme.text.primary,
-                textAlign: 'center',
               }}
             >
               {mobileNumber}
@@ -871,20 +1091,32 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             style={{
               width: '6rem',
               display: 'flex',
+              flexDirection: 'row',
               alignItems: 'center',
-              justifyContent: 'center',
+              height: 45,
             }}
           >
             <span
               style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 12,
+                fontSize: 14,
+                color: colors.manatee.color,
+                fontFamily: theme.fontConfig.bold.fontFamily,
                 fontWeight: 500,
-                color: '#9295a5',
+                minWidth: 108,
               }}
             >
               No. of Divisions
             </span>
+            <TouchableOpacity>
+              <img
+                alt=""
+                src={SVGS.SortIcon}
+                style={{ marginLeft: 5 }}
+                onClick={() => {
+                  sortByDivision();
+                }}
+              />
+            </TouchableOpacity>
           </div>
         );
       },
@@ -894,9 +1126,10 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             style={{
               width: '6rem',
               display: 'flex',
+              flexDirection: 'row',
               alignItems: 'center',
-              justifyContent: 'center',
-              marginLeft: -2,
+              justifyContent: 'flex-end',
+              marginLeft: 16,
             }}
           >
             <span
@@ -905,7 +1138,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 fontSize: 14,
                 fontWeight: 500,
                 color: theme.text.primary,
-                textAlign: 'center',
               }}
             >
               {data?.divisionCount ?? 0}
@@ -924,14 +1156,16 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              marginLeft: -12,
+              height: 45,
             }}
           >
             <span
               style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 12,
                 fontWeight: 500,
-                color: '#9295a5',
+                fontSize: 14,
+                color: colors.manatee.color,
+                fontFamily: theme.fontConfig.bold.fontFamily,
                 paddingLeft: '10px',
               }}
             >
@@ -945,10 +1179,10 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           <div
             style={{
               width: '6rem',
+              marginLeft: 13,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              marginLeft: 10,
             }}
           >
             <span
@@ -957,7 +1191,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 fontSize: 14,
                 fontWeight: 500,
                 color: theme.text.primary,
-                textAlign: 'center',
+                minWidth: '8rem',
               }}
             >
               {data?.dlNumber ?? '-'}
@@ -976,15 +1210,15 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              height: 45,
             }}
           >
             <span
               style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 12,
                 fontWeight: 500,
-                color: '#9295a5',
-                paddingLeft: '10px',
+                fontSize: 14,
+                color: colors.manatee.color,
+                fontFamily: theme.fontConfig.bold.fontFamily,
               }}
             >
               GST Number
@@ -999,8 +1233,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               width: '6rem',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center',
-              marginLeft: 48,
+              marginLeft: 1,
             }}
           >
             <span
@@ -1009,10 +1242,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 fontSize: 14,
                 fontWeight: 500,
                 color: theme.text.primary,
-                textAlign: 'center',
               }}
             >
-              {data?.wgstin ?? '-'}
+              {data?.gstin ?? '-'}
             </span>
           </div>
         );
@@ -1028,14 +1260,15 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              height: 45,
             }}
           >
             <span
               style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 12,
                 fontWeight: 500,
-                color: '#9295a5',
+                fontSize: 14,
+                color: colors.manatee.color,
+                fontFamily: theme.fontConfig.bold.fontFamily,
               }}
             >
               Groups
@@ -1075,7 +1308,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         return (
           <div
             style={{
-              height: 30,
+              height: 45,
               borderBottomWidth: 0.1,
               borderBottomColor: '#292933',
               justifyContent: 'center',
@@ -1113,6 +1346,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         padding={6}
       />
       {inviteSuccessModal && renderModal()}
+      {editGroupModal && renderAddTeamModal()}
     </>
   );
 };

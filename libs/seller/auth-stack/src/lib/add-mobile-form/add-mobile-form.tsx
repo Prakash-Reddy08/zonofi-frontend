@@ -36,6 +36,7 @@ export const AddMobileForm: React.FC<AddMobileFormProps> = ({
   const [isValid, setIsValid] = useState(false);
   const [post, response] = useUserSendOtpMutation();
   const userId = useAppSelector(getUser).id;
+  const [error, setError] = useState('');
 
   const onSubmit = () => {
     post({
@@ -47,7 +48,12 @@ export const AddMobileForm: React.FC<AddMobileFormProps> = ({
 
   useEffect(() => {
     if (response.isSuccess && response.data) {
-      navigateToOtpScreen(mobileNumber, true);
+      if (response.data.sendOtp) {
+        setError('');
+        navigateToOtpScreen(mobileNumber, true);
+      } else if (response.data?.message) {
+        setError(response.data.message);
+      }
     }
   }, [response]);
 
@@ -57,14 +63,18 @@ export const AddMobileForm: React.FC<AddMobileFormProps> = ({
         <View style={styles.center}>
           <img src={Z_SVGS.PharmarackVertical} />
         </View>
-        <View style={[styles.center, { marginHorizontal: wp(5) }]}>
+        <View style={[styles.center, { width: wp(20) }]}>
           <Text style={styles.regular16}>
             {Strings.VERIFY_MOBILE_SEAMLESS_LOGIN}
           </Text>
         </View>
         <View style={[styles.center, { paddingVertical: hp(1) }]}>
           <Text style={styles.bold14}>{Strings.EMAIL}</Text>
-          <Text style={styles.regular24}>{email}</Text>
+          <Text style={styles.regular14}>{email}</Text>
+          <View style={styles.rowCenter}>
+            <img src={Z_SVGS.Verified} />
+            <Text style={styles.regular12}>{Strings.VERIFIED}</Text>
+          </View>
           <InputField
             label={Strings.MOBILE_NUMBER}
             prefix={Strings.MOBILE_PREFIX}
@@ -78,8 +88,13 @@ export const AddMobileForm: React.FC<AddMobileFormProps> = ({
               setMobileNumber(value);
             }}
             onValidate={(isValid) => setIsValid(isValid)}
+            autofocus={true}
+            width={wp(20)}
           />
           <Text style={styles.regular12}>{Strings.OTP_STATEMENT}</Text>
+        </View>
+        <View style={[styles.center, { width: wp(20) }]}>
+          <Text style={styles.error}>{error}</Text>
         </View>
       </View>
       <Button
@@ -103,15 +118,14 @@ export const AddMobileForm: React.FC<AddMobileFormProps> = ({
 
 const styles = StyleSheet.create({
   outerContainer: {
-    paddingVertical: hp(5),
+    paddingVertical: hp(3),
+    paddingHorizontal: wp(5),
     backgroundColor: colors.white.color,
-    height: hp(70),
-    width: wp(35),
     alignSelf: 'center',
     borderRadius: 22,
   },
   container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },
-  center: { alignItems: 'center' },
+  center: { alignItems: 'center', paddingVertical: hp(2) },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
   regular20: {
     fontSize: 20,
@@ -135,13 +149,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     ...fontConfig.default.segoeBold,
-    color: colors.eerieBlack.teritiary,
-  },
-  regular24: {
-    fontSize: 24,
-    lineHeight: 28,
-    ...fontConfig.default.segoeRegular,
-    color: colors.metallicSilver.primaryShade,
+    color: colors.gray.primary,
   },
   regular12: {
     fontSize: 12,
@@ -161,7 +169,15 @@ const styles = StyleSheet.create({
     fontSize: 16,
     textAlign: 'center',
   },
-  buttonContainer: { paddingVertical: hp(2), marginHorizontal: wp(5) },
+  buttonContainer: { paddingTop: hp(2) },
+  error: {
+    fontSize: 14,
+    color: colors.venetianRed.color,
+    ...fontConfig.default.segoeBold,
+    textAlign: 'center',
+    lineHeight: 16,
+    paddingVertical: hp(1),
+  },
 });
 
 export default AddMobileForm;

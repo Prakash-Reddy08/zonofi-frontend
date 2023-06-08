@@ -1,12 +1,12 @@
-import React, { useMemo, useState } from 'react';
+import React, { useContext, useMemo, useState } from 'react';
 //todo
 import { useTable } from 'react-table';
 import { Columns } from './Data';
-import { Colors } from '../../colors';
 //todo
 import { Table } from 'react-bootstrap';
 import { useNavigation } from '@react-navigation/native';
 import { PaymentsTransactionsEntity } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 interface PaymentsTransactionsTableProps {
   loadingStatus: {
@@ -22,7 +22,9 @@ const PaymentsTransactionsTable: React.FC<PaymentsTransactionsTableProps> = ({
   tableData,
   tBodyRef,
 }) => {
-  const MemomizedColumns = useMemo(() => Columns, []);
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const MemomizedColumns = useMemo(() => Columns(theme), [theme]);
 
   const { getTableProps, headerGroups, rows, prepareRow } = useTable({
     columns: MemomizedColumns,
@@ -67,7 +69,7 @@ const PaymentsTransactionsTable: React.FC<PaymentsTransactionsTableProps> = ({
     <Table
       {...getTableProps()}
       style={{
-        backgroundColor: Colors.zonoBlackishShade,
+        backgroundColor: theme.table.linearGradient.primary,
         display: 'flex',
         flexDirection: 'column',
         width: '100%',
@@ -76,13 +78,13 @@ const PaymentsTransactionsTable: React.FC<PaymentsTransactionsTableProps> = ({
     >
       <thead
         style={{
-          borderTopColor: Colors.zonoMidnightGrety,
-          borderTopWidth: '2px',
+          borderTopColor: 'transparent',
+          // borderTopWidth: '2px',
           borderTopStyle: 'solid',
-          borderBottomColor: Colors.zonoMidnightGrety,
+          borderBottomColor: theme.table.highlight,
           borderBottomWidth: '2px',
           borderBottomStyle: 'solid',
-          borderColor: Colors.zonoMidnightGrety,
+          // borderColor: theme.table.highlight,
           height: '3rem',
           display: 'flex',
           justifyContent: 'center',
@@ -153,10 +155,10 @@ const PaymentsTransactionsTable: React.FC<PaymentsTransactionsTableProps> = ({
                 cursor: 'pointer',
                 backgroundColor:
                   hoveredItemId === row.original.id
-                    ? '#2E2E34'
+                    ? theme.table.firstRow
                     : index % 2 === 1
-                    ? '#21222b'
-                    : '',
+                      ? theme.table.secondRow
+                      : '',
                 borderRadius: '6px',
                 marginLeft: '1%',
               }}

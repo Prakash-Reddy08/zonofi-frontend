@@ -1,7 +1,7 @@
 /* eslint-disable-next-line */
 import { View, StyleSheet, ScrollView, Text } from 'react-native';
 import React, { useContext } from 'react';
-import { Button, colors, ThemeContext } from '@zonofi/shared';
+import { Button, colors, ThemeContext, titleTruncate } from '@zonofi/shared';
 import ProductDetailsItem from '../product-details-item/product-details-item';
 import ProductDetailsSection from '../product-details-section/product-details-section';
 import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
@@ -10,6 +10,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { SVGS } from '@zonofi/commerce-design-system';
 export interface ProductDetailsProps {
   productDetails: ProductDetailsInputData;
   enableIcon: boolean;
@@ -21,7 +22,8 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const getTag = (text: any, Icon?: JSX.Element, type?: boolean) => {
+  console.log(productDetails?.MRP, 'productDetailsDivision');
+  const getTag = (text: any, icon?: string, type?: boolean) => {
     return (
       <View
         style={{
@@ -30,12 +32,15 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           padding: 4,
           alignItems: 'center',
           justifyContent: 'center',
+          flexDirection: 'row',
           borderRadius: 4,
           maxWidth: 80,
           marginRight: 15,
+          marginBottom: 8,
           backgroundColor: type ? '#EFFBDA' : 'transparent',
         }}
       >
+        {icon && <img src={icon} style={{ padding: 3 }} />}
         <Text
           style={{
             fontSize: 10,
@@ -44,14 +49,14 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           numberOfLines={2}
           ellipsizeMode="tail"
         >
-          {text}
+          {titleTruncate(text ?? '-', 10)}
         </Text>
       </View>
     );
   };
   const data = [
     {
-      heading: 'Product Identifiers',
+      heading: 'Product Details',
       value: (
         <View>
           <ProductDetailsItem
@@ -80,22 +85,24 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
                     list={
                       <View style={{ flexDirection: 'row' }}>
                         {productDetails?.division?.map((x) =>
-                          getTag(x, undefined, true)
+                          getTag(x?.name, undefined, true)
                         )}
                       </View>
                     }
                   />
                 </View>
-                <ProductDetailsItem heading={'Category'} value={''} />
+                {/* <ProductDetailsItem heading={'Category'} value={''} /> */}
               </View>
             </>
           )}
-          <View style={{ width: '70%' }}>
+          <View style={{ width: '100%' }}>
             <ProductDetailsItem
               heading={'Collections'}
               list={
-                <View style={{ flexDirection: 'row' }}>
-                  {productDetails?.collections?.map((x) => getTag(x))}
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+                  {productDetails?.collections?.map((x) =>
+                    x === 'New' ? getTag(x, SVGS.New) : getTag(x, SVGS.Folder)
+                  )}
                 </View>
               }
             />
@@ -117,14 +124,14 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
             </View>
             <ProductDetailsItem
               heading={'PTR'}
-              value={`₹${productDetails?.price?.toString()}`}
+              value={`₹${productDetails?.PTR?.toString() ?? '-'}`}
             />
           </View>
           <View style={styles.row}>
             <View style={styles.width}>
               <ProductDetailsItem
                 heading={'MRP'}
-                value={`₹${productDetails?.MRP?.toString()}`}
+                value={`₹${productDetails?.MRP?.toString() ?? '-'}`}
               />
             </View>
             <ProductDetailsItem
@@ -155,7 +162,10 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
               value={productDetails?.packSize.toString()}
             />
           </View>
-          <ProductDetailsItem heading={'Box Qty'} value={'-'} />
+          <ProductDetailsItem
+            heading={'Box Qty'}
+            value={productDetails?.packingInfo ?? '-'}
+          />
         </View>
       ),
       divider: true,
@@ -194,17 +204,16 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
     },
   ];
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={{ height: '80vh' }}
-    >
-      {data.map((item) => (
-        <ProductDetailsSection
-          heading={item.heading}
-          value={item.value}
-          divider={item.divider}
-        />
-      ))}
+    <>
+      <ScrollView style={styles.container}>
+        {data.map((item) => (
+          <ProductDetailsSection
+            heading={item.heading}
+            value={item.value}
+            divider={item.divider}
+          />
+        ))}
+      </ScrollView>
       {!enableIcon && (
         <View style={styles.button}>
           <Button
@@ -219,13 +228,14 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           />
         </View>
       )}
-    </ScrollView>
+    </>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    marginHorizontal: 25,
+    paddingHorizontal: 20,
+    height: '77vh',
   },
   margin: { marginVertical: 25 },
   row: {
@@ -241,7 +251,8 @@ const styles = StyleSheet.create({
   },
   button: {
     paddingHorizontal: '2%',
-    paddingVertical: '1%',
+    paddingTop: '1%',
+    paddingBottom: '2%',
   },
 });
 export default ProductDetails;

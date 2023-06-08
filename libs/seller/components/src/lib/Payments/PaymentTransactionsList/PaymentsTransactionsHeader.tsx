@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, TouchableOpacity, TextInput } from 'react-native';
 import { DateRangePicker } from '../../Invoices';
 import { useTheme } from 'react-native-paper';
@@ -11,14 +11,16 @@ import { Colors } from '../colors';
 import { Text } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
 import { RFPercentage } from 'react-native-responsive-fontsize';
-import { FileDownload } from '../../Icons';
-import { SmartFilter } from '../../SmartFilter';
+import { FileDownload, FilterIcon } from '../../Icons';
+import { SmartFilter } from '@zonofi/seller-utilities';
+
 import {
   ArithmeticOperatorInputOptions,
   BooleanInputItemOptions,
   ListInputItemOptions,
   StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 interface PaymentsHeaderProps {
   getDateSelectedId: (dateSelectedId: string) => void;
@@ -41,10 +43,12 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
   downloadPaymentCSVFile,
   setPageNo,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [text, setText] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const theme = useTheme() as any;
-  const { colors, fonts, fontSize } = theme;
+  const themeDefault = useTheme() as any;
+  const { colors, fonts, fontSize } = themeDefault;
 
   const filterData = [
     { name: 'Success', type: 'Success' },
@@ -133,7 +137,7 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
   };
 
   return (
-    <View style={styles.mainView}>
+    <View style={[styles.mainView, { backgroundColor: theme.header.primary }]}>
       <View
         style={{
           flexDirection: 'row',
@@ -164,9 +168,10 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
                   StringInputItemOptions.customerCode,
                   StringInputItemOptions.paymentId,
                 ]}
-                arithmaticInputItemOptions={[
+                arithmeticInputItemOptions={[
                   ArithmeticOperatorInputOptions.paidAmount,
                 ]}
+                icon={<FilterIcon />}
               />
             </View>
             <Popup
@@ -174,10 +179,7 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
                 <View
                   style={{
                     height: '56%',
-                    width:
-                      selectedId === PaymentsDateFilterOption.Date_Range
-                        ? '38%'
-                        : '25%',
+                    width: 228,
                     marginRight: '1%',
                   }}
                 >
@@ -273,7 +275,12 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
           style={styles.downloadIconTouchable}
           onPress={() => downloadPaymentCSVFile()}
         >
-          <View style={styles.searchIconView}>
+          <View
+            style={[
+              styles.searchIconView,
+              { backgroundColor: theme.highlight.secondary },
+            ]}
+          >
             <FileDownload color={'#9295A5'} height="23" width="23" />
           </View>
         </TouchableOpacity>
@@ -330,7 +337,6 @@ const styles = EStyleSheet.create({
     width: '80%',
     height: '56%',
     borderRadius: 4,
-    backgroundColor: '#34353e',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -425,6 +431,7 @@ const styles = EStyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: '5%',
+    borderRadius:'4px',
   },
   searchBarActionView: {
     flexDirection: 'row',

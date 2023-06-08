@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Animated, TouchableOpacity, View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
@@ -7,14 +7,17 @@ import { useTheme } from 'react-native-paper';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import DaybookIcon from '../Icons/DaybookIcon';
 import { clearAppliedFilter, dispatch } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
-interface ZonoMoneyHeaderProps {}
+interface ZonoMoneyHeaderProps { }
 
-const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
-  const theme = useTheme() as any;
-  const { fonts, fontSize } = theme;
+const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({ }) => {
+  const themeDefault = useTheme() as any;
+  const { fonts, fontSize } = themeDefault;
   const route = useRoute();
   const navigation = useNavigation();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   const navigateTo = (screen: string) => {
     navigation.reset({
@@ -26,12 +29,13 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
     dispatch(clearAppliedFilter());
   };
 
+  console.log("route name", route?.name)
   return (
-    <View style={styles.mainView}>
+    <View style={[styles.mainView, { backgroundColor: theme.header.primary }]}>
       <Animated.View>
         <View style={styles.animatedMainView}>
           <View style={styles.tabView}>
-            <TouchableOpacity
+            {/* <TouchableOpacity
               style={{ marginLeft: '4%' }}
               onPress={() => {
                 navigateTo('daybook');
@@ -42,7 +46,7 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                   ['details', 'collection', 'due', 'deposited'].includes(
                     route.name
                   )
-                    ? styles.selectedTab
+                    ? [styles.selectedTab, { color: theme.highlight.text }]
                     : styles.tab,
                   styles.paddingLeftTwenty,
                 ]}
@@ -56,6 +60,7 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                       : '#909195'
                   }
                 />
+
               </View>
               {['details', 'collection', 'due', 'deposited'].includes(
                 route.name
@@ -67,6 +72,37 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                   ]}
                 />
               )}
+            </TouchableOpacity> */}
+            <TouchableOpacity
+              style={{ marginLeft: '16%' }}
+              onPress={() => {
+                navigateTo('daybook');
+              }}
+            >
+              <Text
+                style={[
+                  fonts.regular,
+                  fontSize.p1,
+                  fonts.bold,
+                  ['details', 'collection', 'due', 'deposited'].includes(
+                    route.name
+                  )
+                    ? [styles.selectedTab, { color: theme.highlight.text }]
+                    : styles.tab,
+                  styles.paddingLeftTwenty,
+                ]}
+              >
+                Dashboard
+              </Text>
+              {
+                ['details', 'collection', 'due', 'deposited'].includes(route.name) && (
+                  <View
+                    style={[
+                      styles.selectedTabHighlighter,
+                      styles.marginLeftTwenty,
+                    ]}
+                  />
+                )}
             </TouchableOpacity>
             <TouchableOpacity
               style={{ marginLeft: '16%' }}
@@ -87,7 +123,7 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                     'transaction',
                     'accountDetails',
                   ].includes(route.name)
-                    ? styles.selectedTab
+                    ? [styles.selectedTab, { color: theme.highlight.text }]
                     : styles.tab,
                   styles.paddingLeftTwenty,
                 ]}
@@ -102,13 +138,13 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                 'transaction',
                 'accountDetails',
               ].includes(route.name) && (
-                <View
-                  style={[
-                    styles.selectedTabHighlighter,
-                    styles.marginLeftTwenty,
-                  ]}
-                />
-              )}
+                  <View
+                    style={[
+                      styles.selectedTabHighlighter,
+                      styles.marginLeftTwenty,
+                    ]}
+                  />
+                )}
             </TouchableOpacity>
             <TouchableOpacity
               style={{ marginLeft: '16%' }}
@@ -122,7 +158,7 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                   fontSize.p1,
                   fonts.bold,
                   ['all', 'paid', 'unPaid', 'overDue'].includes(route.name)
-                    ? styles.selectedTab
+                    ? [styles.selectedTab, { color: theme.highlight.text }]
                     : styles.tab,
                   styles.paddingLeftTwenty,
                 ]}
@@ -150,7 +186,7 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                   fontSize.p1,
                   fonts.bold,
                   route.name === 'transactions'
-                    ? styles.selectedTab
+                    ? [styles.selectedTab, { color: theme.highlight.text }]
                     : styles.tab,
                   styles.paddingLeftTwenty,
                 ]}
@@ -178,10 +214,10 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                   fontSize.p1,
                   fonts.bold,
                   ['settlements'].includes(route.name)
-                    ? styles.selectedTab
+                    ? [styles.selectedTab, { color: theme.highlight.text }]
                     : styles.tab,
                   styles.paddingLeftTwenty,
-                  {zIndex: 200}
+                  { zIndex: 200 },
                 ]}
               >
                 Settlements
@@ -207,10 +243,10 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                   fontSize.p1,
                   fonts.bold,
                   route.name === 'receivingPayments'
-                    ? styles.selectedTab
+                    ? [styles.selectedTab, { color: theme.highlight.text }]
                     : styles.tab,
                   styles.paddingLeftTwenty,
-                  {zIndex: 200}
+                  { zIndex: 200 },
                 ]}
               >
                 Received
@@ -255,7 +291,7 @@ const styles = EStyleSheet.create({
   },
   selectedTabHighlighter: {
     height: 3,
-    backgroundColor: '#E85B49',
+    backgroundColor: '#F39C26',
     borderRadius: 3,
   },
   mainView: {
@@ -265,6 +301,7 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     //height: '8.75%',
     width: '45%',
+    borderRadius: "4px",
   },
   leftView: { flexDirection: 'row', padding: 20, alignItems: 'center' },
   headerLeftText: {

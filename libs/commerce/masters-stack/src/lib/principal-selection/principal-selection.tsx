@@ -9,8 +9,10 @@ import { ThemeContext } from '@zonofi/shared';
 import {
   CustomerSummaryResponse,
   PrincipalInvite,
+  SelectedDateFilterType,
   dispatch,
   getLinkedWorkspaces,
+  getPrincipalWorkspaceDetails,
   getSelectedPrincipal,
   getWorkspaceId,
   updateSelectedPrincipal,
@@ -29,6 +31,8 @@ export const PrincipalSelectionScreen = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
   const [getCustomerSummary, response] = useLazyGetCustomerSummaryQuery();
+  const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
+  const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
 
   const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] =
     useLazyGetPrincipalInviteQuery();
@@ -55,7 +59,10 @@ export const PrincipalSelectionScreen = () => {
   const { theme } = currentTheme;
   React.useEffect(() => {
     const getPrincipal = async () => {
-      await getCustomerSummary({ customerWorkspaceId: workspaceId });
+      await getCustomerSummary({
+        customerWorkspaceId: workspaceId,
+        principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+      });
       if (response.isSuccess && response.data) {
         setPrincipalData(response.data);
       }
@@ -64,6 +71,11 @@ export const PrincipalSelectionScreen = () => {
     getPrincipal();
     setIsLoading(false);
   }, [workspaceId]);
+
+  const inviteSuccess = (id: string) => {
+    const newList = pendingInvites.filter((x) => x.id !== id);
+    setPendingInvites(newList);
+  };
 
   const navigateTo = (screen: string, params: any) => {
     navigation.reset({
@@ -155,13 +167,26 @@ export const PrincipalSelectionScreen = () => {
         {!_.isEmpty(pendingInvites) &&
           pendingInvites?.map((x) => {
             return (
-              <PendingInvite
-                principalName={x?.senderWorkspace?.spaceName}
-                setModalVisible={(id) => {
-                  setPendingInvites(pendingInvites.filter((x) => x.id !== id));
-                }}
-                selectedId={x.id}
-              />
+              <>
+                <PendingInvite
+                  principalName={x?.senderWorkspace?.spaceName}
+                  setModalVisible={(id) => {
+                    setPendingInvites(
+                      pendingInvites.filter((x) => x.id !== id)
+                    );
+                  }}
+                  selectedId={x.id}
+                  inviteSuccess={inviteSuccess}
+                />
+                <View
+                  style={{
+                    width: '98.5%',
+                    height: 1,
+                    backgroundColor: theme.filter.divider,
+                    marginHorizontal: 15,
+                  }}
+                />
+              </>
             );
           })}
         <View style={styles['scrollViewContainer']}>
@@ -169,8 +194,7 @@ export const PrincipalSelectionScreen = () => {
             return (
               <View
                 style={{
-                  width: '32%',
-                  maxWidth: 374,
+                  width: '29%',
                   height: 330,
                   padding: '1%',
                 }}

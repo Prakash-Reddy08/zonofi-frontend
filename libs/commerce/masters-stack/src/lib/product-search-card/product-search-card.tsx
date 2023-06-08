@@ -1,9 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { SearchCard } from '@zonofi/commerce-design-system';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import { useContext } from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import {
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import Parser from 'html-react-parser';
 
 /* eslint-disable-next-line */
 export interface ProductSearchCardProps {
@@ -14,6 +19,9 @@ export interface ProductSearchCardProps {
   moq?: number;
   enableDivider?: boolean;
   collections?: string[];
+  setSelectedId?: (id: number) => void;
+  selectedId?: number;
+  setIsOpen?: (state: boolean) => void;
 }
 
 export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
@@ -24,10 +32,15 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   moq,
   enableDivider,
   collections,
+  setSelectedId,
+  selectedId,
+  setIsOpen,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const dummy = ['1', '2', '3'];
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const cartIcon = selectedPrincipal?.type === 'S';
+
   const getTag = (text: any, Icon?: JSX.Element, type?: boolean) => {
     return (
       <View
@@ -40,13 +53,13 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
           borderRadius: 4,
           maxWidth: '30%',
           marginRight: 15,
-          backgroundColor: type ? '#EFFBDA' : 'transparent',
+          backgroundColor: type ? 'rgba(100, 230, 186, 0.1)' : 'transparent',
         }}
       >
         <Text
           style={{
             fontSize: 10,
-            color: type ? '#7AA049' : theme.text.primary,
+            color: type ? '#00C17F' : theme.text.primary,
           }}
           numberOfLines={2}
           ellipsizeMode="tail"
@@ -60,7 +73,16 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
     <SearchCard
       left={
         <View>
-          <Text style={{ fontSize: 16, paddingBottom: 8 }}>{name}</Text>
+          <Text
+            style={{
+              fontSize: 16,
+              paddingBottom: 8,
+              fontWeight: '600',
+              color: theme.text.primary,
+            }}
+          >
+            {Parser(name ?? '')}
+          </Text>
           <View style={{ flexDirection: 'row', marginVertical: 5 }}>
             {collections?.map((x) => getTag(x))}
           </View>
@@ -68,29 +90,40 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
             style={{
               fontSize: 12,
               fontFamily: theme.fontConfig.regular.fontFamily,
+              color: theme.text.primary,
             }}
-          >{`SKU Code: ${sku} | PTS: ₹${pts} | Current Stock: ${currentStock} | MOQ: ${moq}`}</Text>
+          >
+            {Parser(
+              `SKU Code: ${sku} | PTS: ₹${pts} | Current Stock: ${currentStock} | MOQ: ${moq}`
+            )}
+          </Text>
         </View>
       }
       right={
-        <View style={{ flexDirection: 'row' }}>
+        <TouchableOpacity
+          style={{ flexDirection: 'row', height: 20, alignItems: 'center' }}
+          onPress={() => {
+            selectedId && setSelectedId && setSelectedId(selectedId);
+            setIsOpen && setIsOpen(true);
+          }}
+        >
           <Text
             style={{
-              color: theme.secondary,
+              color: colors.steelBlue.color,
               fontFamily: theme.fontConfig.semiBold.fontFamily,
               fontSize: 12,
             }}
           >
-            View Details
+            {!cartIcon ? 'Add to Cart' : 'View Details'}
           </Text>
           <Icon
             type={'font-awesome'}
             name={'arrow-circle-right'}
-            color={theme.secondary}
+            color={colors.steelBlue.color}
             size={12}
             style={{ marginLeft: 8, marginTop: 3 }}
           />
-        </View>
+        </TouchableOpacity>
       }
       enableDivider={enableDivider}
     />

@@ -28,34 +28,91 @@ export interface SchemesRequest {
   promotionType?: string;
   startDate?: string;
   endDate?: string;
+  skuCode?: string;
+  status?: string;
+  schemeCode?: string;
+  searchKey?: string;
+  dispatchFilters?: boolean;
+  body?: {
+    cfaFilter?: string[];
+    divisionFilter?: string[];
+  };
 }
 
 export interface Schemes {
   promotions: Scheme[];
+  division: SchemeDivision[];
+  cfa: SchemeCfa[];
   totalRecords: number;
   startRecord: number;
   endRecord: number;
 }
 
+export interface SchemeCfa {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  fulfillmentLocationCode: string;
+  physicalAddress: any;
+  supplierName: string;
+  fulfillmentAddress?: string;
+  GSTNumber: string;
+  businessPan: string;
+  postalCode?: string;
+  isActive: boolean;
+  workspaceId: string;
+  stateId?: string;
+  country?: string;
+  cityId: any;
+  phone: any;
+  //state?: State;
+}
+export interface SchemeDivision {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  name: string;
+  code: string;
+  workspaceId: string;
+  isDefault: boolean;
+  isActive: boolean;
+  headDivisionId?: string;
+  stateId?: string;
+}
+
 export interface Scheme {
-  startsAt: Date;
-  endsAt: Date;
-  couponCode: null;
-  perCustomerUsageLimit: null;
+  startsAt: string | Date;
+  endsAt: string | Date;
+  couponCode: any;
+  perCustomerUsageLimit: any;
   name: string;
   enabled: boolean;
-  promotionType: null | string;
-  skusX: string[];
-  skusY: string[];
-  sku: string[];
-  variantIdsX?: Array<number | null>;
-  variantIdsY?: Array<number | null>;
-  qtyX?: number;
-  qtyY?: number;
-  id: number;
-  minimumQty?: number;
-  discountPercentage?: number;
   promotionCode: string | null;
+  promotionType: string;
+  skusX: string;
+  skusY: string;
+  pts: number;
+  upc: string;
+  discountPercentage: number;
+  sku: any[];
+  baseUom?: string;
+  variantIdsX: string;
+  variantIdsY: string;
+  id: number;
+  qtyX?: string;
+  qtyY?: string;
+  minimumQty: string;
+  productVariantIds?: string;
+  title: string;
+  qtyXFrom?: string;
+  qtyXTo?: string;
+  cfaDetails?: SchemeCfa[];
+}
+export interface Schemes {
+  promotions: Scheme[];
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
 }
 
 export interface CreateProductPercentageDiscount {
@@ -81,4 +138,33 @@ export interface CreateSchemeInputs {
   SkusX?: string[];
   SkusY?: string[];
   promotionCode: string;
+}
+
+export interface GetScheme {
+  startsAt: string | Date;
+  endsAt: string | Date;
+  couponCode: null;
+  perCustomerUsageLimit: string | null;
+  name: string;
+  enabled: boolean;
+  promotionType: null | string;
+  sku: string;
+  variantIdsX?: Array<number | null>;
+  variantIdsY?: Array<number | null>;
+  qtyX?: string;
+  qtyY?: string;
+  id: number;
+  minimumQty?: number | string;
+  discountPercentage?: number;
+  promotionCode: string | null;
+  packSize: number;
+  baseUom: string | null;
+  boxQty: string;
+  pts: number | string;
+  ptr: string;
+  mrp: number | string | null;
+  upc: string;
+  maximumQty: number | string;
+  freeQty?: string;
+  cfaDetails: SchemeCfa[];
 }

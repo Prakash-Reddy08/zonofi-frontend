@@ -1,5 +1,5 @@
 import _ from 'lodash';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { View, TouchableOpacity, Text, TextInput } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { DateRangePicker } from '../../../Invoices';
@@ -16,6 +16,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment-timezone';
 import { SVGS } from '../../../Assets';
+import { ThemeContext } from '@zonofi/shared';
+import Icon from 'react-native-easy-icon';
 
 const TransactionHeader = (props) => {
   const {
@@ -32,6 +34,8 @@ const TransactionHeader = (props) => {
     endRecord,
     startRecord,
   } = props;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [date, setDate] = useState({});
   const [selectedId, setSelectedId] = useState('');
   const [openDateRangePickerModal, setOpenDateRangePickerModal] =
@@ -74,9 +78,9 @@ const TransactionHeader = (props) => {
   const headerSearchForWeb = () => {
     return (
       <View style={{ flexDirection: 'row' }}>
-        <View style={styles.inputView}>
-          <TextInput
-            style={styles.textInputWithCustomer}
+      <View style={[styles.inputView, {borderColor: theme.header.secondary}]}>
+        <TextInput
+          style={[styles.textInputWithCustomer, {color: theme.text.primary}]}
             onChangeText={(text) => {
               changeText(text);
             }}
@@ -90,13 +94,13 @@ const TransactionHeader = (props) => {
             }}
             style={styles.closeButton}
           >
-            <img src={SVGS.CloseIconSVG} alt="" />
+           <Icon type="antdesign" name="close" size={16} color={theme.text.primary} /> 
           </TouchableOpacity>
         </View>
         <Text
           style={{
             fontSize: 12,
-            color: '#a1a3b4',
+            color: theme.input.placeHolder,
             letterSpacing: 1.2,
             opacity: 1,
             alignSelf: 'center',
@@ -121,18 +125,17 @@ const TransactionHeader = (props) => {
           PaymentsDateFilterOption.Date_Range
             ? 40
             : 30,
-        width:
-          data?.paymentFilterInputs?.type ===
-          PaymentsDateFilterOption.Date_Range
-            ? '50%'
-            : '40%',
+        width: '55%',
         flexDirection: 'row',
+        alignItems: 'center',
         justifyContent: 'flex-end',
       }}
     >
       {!isSearchOpen ? (
         <TouchableOpacity
-          style={styles.searchIconTouchable}
+          style={[styles.searchIconTouchable, {
+            backgroundColor: theme.table.secondRow
+          }]}
           onPress={() => {
             setSearchPaymentId('');
             setIsSearchOpen(true);
@@ -156,13 +159,9 @@ const TransactionHeader = (props) => {
           trigger={
             <View
               style={{
-                height: '94%',
-                width:
-                  data?.paymentFilterInputs?.type ===
-                  PaymentsDateFilterOption.Date_Range
-                    ? '48%'
-                    : '29%',
-                marginRight: '5%',
+                height: 40,
+                width: 228,
+                marginRight: 10
               }}
             >
               {data?.paymentFilterInputs?.type ===
@@ -211,7 +210,7 @@ const TransactionHeader = (props) => {
         />
       )}
       <View style={styles.pagination}>
-        <Text style={styles.totalRecordText}>
+        <Text style={[styles.totalRecordText, {color: theme.text.primary}]}>
           {`${startRecord}-${endRecord} of ${totalCount}`}
         </Text>
         <TouchableOpacity
@@ -257,9 +256,9 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'end',
+    width: 105,
   },
   totalRecordText: {
-    color: 'white',
     textAlign: 'right',
   },
   leftArrowStyle: {
@@ -283,7 +282,7 @@ const styles = EStyleSheet.create({
     height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    background: '#34353E 0% 0% no-repeat padding-box',
+    // background: '#34353E 0% 0% no-repeat padding-box',
     borderRadius: '4px',
     opacity: 1,
     backgroundColor: '#34353E',
@@ -294,8 +293,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     // top: 20,
-    borderWidth: 2,
-    borderColor: '#34353E',
+    borderWidth: 1,
     borderRadius: 6,
     width: 211,
     height: 34,
@@ -303,7 +301,6 @@ const styles = EStyleSheet.create({
   },
   textInputWithCustomer: {
     fontSize: '12rem',
-    color: 'white',
     justifyContent: 'center',
     height: 34,
     width: '100%',

@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { DashboardColors } from '../../colors';
-import { ArrowBack, FileDownload } from '../../../Icons';
+import { ArrowBack, FileDownload, FilterIcon } from '../../../Icons';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Popup from 'reactjs-popup';
 import DateRangePicker from '../../DateRangePicker';
@@ -14,7 +14,8 @@ import {
   ListInputItemOptions,
   StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
-import { SmartFilter } from '../../../SmartFilter';
+import { SmartFilter } from '@zonofi/seller-utilities';
+import { ThemeContext } from '@zonofi/shared';
 
 const Header = ({
   title,
@@ -31,14 +32,15 @@ const Header = ({
   isDownload,
   disableDownload,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const route = useRoute();
-  const navigation = useNavigation()
-  
-  const goBack = () => {
+  const navigation = useNavigation();
 
+  const goBack = () => {
     //@ts-ignore
     navigation?.navigate('App', { screen: 'reports' });
-  }
+  };
   const downloadButton = (text, download) => {
     return (
       <TouchableOpacity
@@ -51,7 +53,7 @@ const Header = ({
       >
         <Text
           style={{
-            color: '#fff',
+            color: theme.text.primary,
             fontSize: 14,
             fontWeight: 'bold',
             fontFamily: 'Fira Sans',
@@ -63,16 +65,25 @@ const Header = ({
     );
   };
   return (
-    <View style={styles.headerContainer}>
+    <View
+      style={[
+        styles.headerContainer,
+        {
+          backgroundColor: theme.linearGradient.primary,
+        },
+      ]}
+    >
       <View style={styles.titleContainer}>
         <TouchableOpacity
           onPress={() => {
             goBack();
           }}
         >
-          <ArrowBack color={DashboardColors.zonoWhite} />
+          <ArrowBack color={theme.text.primary} />
         </TouchableOpacity>
-        <Text style={styles.headerText}>{title}</Text>
+        <Text style={[styles.headerText, { color: theme.text.primary }]}>
+          {title}
+        </Text>
       </View>
       <View style={styles.dateContainer}>
         {route.name === 'due' && (
@@ -105,9 +116,10 @@ const Header = ({
                   ListInputItemOptions.routes,
                 ]}
                 stringInputItemOptions={[StringInputItemOptions.customerCode]}
-                arithmaticInputItemOptions={[
+                arithmeticInputItemOptions={[
                   ArithmeticOperatorInputOptions.pendingPayment,
                 ]}
+                icon={<FilterIcon />}
               />
             </View>
           </>
@@ -154,19 +166,30 @@ const Header = ({
             trigger={
               <View style={styles.downloadIconTouchable}>
                 {isDownload ? (
-                  <FileDownload color={'#9295A5'} height="20" width="20" />
+                  <FileDownload color={'#9295A5'} />
                 ) : (
                   <ActivityIndicator
                     size="small"
-                    color="#fff"
+                    color="#9295A5"
                     style={styles.loadingStyle}
                   />
                 )}
               </View>
             }
           >
-            <View style={styles.popOverView}>
-              <Text style={styles.popOverTitle}>MORE OPTIONS</Text>
+            <View
+              style={[
+                styles.popOverView,
+                {
+                  backgroundColor: theme.dropDown.background,
+                },
+              ]}
+            >
+              <Text
+                style={[styles.popOverTitle, { color: theme.text.primary }]}
+              >
+                MORE OPTIONS
+              </Text>
               {downloadButton('Download as PDF', handlePDF)}
               {downloadButton('Download as CSV', handleCSV)}
             </View>
@@ -181,7 +204,6 @@ const styles = EStyleSheet.create({
   headerContainer: {
     flex: 1,
     flexDirection: 'row',
-    backgroundColor: DashboardColors.zonoPrimaryDark,
     alignItems: 'center',
     width: '100%',
     paddingRight: 20,
@@ -243,7 +265,6 @@ const styles = EStyleSheet.create({
     marginRight: '4rem',
   },
   popOverView: {
-    backgroundColor: '#34353e',
     paddingLeft: 15,
     paddingRight: 15,
     paddingBottom: 15,

@@ -3,14 +3,17 @@ import { DrawerTab, SVGS, TabNavigator } from '@zonofi/commerce-design-system';
 import {
   getPrincipalWorkspaceDetails,
   ProductDetailsInputData,
-  useAddDivisionsToProductMutation,
   useAppSelector,
   useGetProductsBySKUIdsMutation,
   useLazyGetDivisionsQuery,
   useLazyGetTaxCategoryQuery,
-  usePostProductDetailsMutation,
 } from '@zonofi/seller-rtk-store';
-import { colors, DropDownOptions, ThemeContext } from '@zonofi/shared';
+import {
+  colors,
+  DropDownOptions,
+  LoadingSpinner,
+  ThemeContext,
+} from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
 import Drawer from 'react-modern-drawer';
@@ -46,6 +49,8 @@ export const emptyState = {
   division: [],
   cfa: [],
   collections: [],
+  MRP: '',
+  packingInfo: '',
 };
 
 export interface ProductDetailsDrawerProps {
@@ -54,16 +59,15 @@ export interface ProductDetailsDrawerProps {
   editableView: boolean;
   selectedId: number;
   enableIcon: boolean;
-  createProduct: boolean;
+  // createProduct: boolean;
 }
 
 export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   open,
   closeDrawer,
-  editableView,
   selectedId,
   enableIcon,
-  createProduct,
+  // createProduct,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -115,23 +119,9 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   };
 
   useEffect(() => {
-    fetchDivisions({ workspaceId: selectedPrincipal.sellerId });
-  }, []);
-
-  // useEffect(() => {
-  //   if (submitPostProduct?.isSuccess && submitPostProduct?.data) {
-  //     selectedDivisions?.length > 0 &&
-  //       postDivisionsToProduct({
-  //         body: {
-  //           divisionIds: selectedDivisions,
-  //           productVariantIds:
-  //             submitPostProduct?.data?.product?.variants?.map((x) => x?.id) ??
-  //             [],
-  //         },
-  //         workspaceId: selectedPrincipal.sellerId,
-  //       });
-  //   }
-  // }, [submitPostProduct?.isSuccess]);
+    if (open)
+      fetchDivisions({ workspaceId: selectedPrincipal.sellerId });
+  }, [open]);
 
   useEffect(() => {
     setIsValid(
@@ -156,7 +146,6 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         shortTitle: data?.shortName ?? '-',
         description: data?.shortDescription ?? '-',
         sku: data?.sku ?? '-',
-        upc: data?.ean ?? '-',
         hsn: data?.hsnCode ?? '-',
         price: (data?.price / 100).toFixed(2) ?? '-',
         // msrp: 0,
@@ -177,6 +166,9 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         division: data?.division ?? [],
         collections: data?.collections ?? [],
         cfa: data?.cfa ?? [],
+        MRP: (data?.MRP / 100).toFixed(2) ?? '-',
+        packingInfo: data?.packingInfo ?? '-',
+        upc: data?.upcCode ?? '-',
       });
       setProductData({
         title: data?.name ?? '-',
@@ -201,6 +193,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         taxCategoryName: data?.taxCategory?.name ?? '-',
         taxCategory: data?.taxCategory?.id ?? 0,
         facets: data?.facets ?? [],
+        packingInfo: data?.packingInfo ?? '-',
       });
       if (data?.division) {
         const division = data?.division ?? [];
@@ -311,122 +304,61 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           width: '35%',
           zIndex: 999999,
         }}
-        overlayOpacity={0.9}
+        overlayOpacity={0.2}
       >
-        <View style={{ flex: 2 }}></View>
-        <View style={[styles.flex, { backgroundColor: theme.drawer.header }]}>
-          {!enableIcon ? (
+        {submitResponse?.isLoading ? (
+          <View style={{ height: '100vh' }}>
+            <LoadingSpinner size={'large'} />
+          </View>
+        ) : (
+          <>
+            <View style={{ flex: 2 }}></View>
             <View
-              style={{
-                display: 'flex',
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                paddingHorizontal: '3%',
-              }}
+              style={[styles.flex, { backgroundColor: theme.drawer.header }]}
             >
-              <Text
-                style={[
-                  {
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.bold.fontFamily,
-                    fontSize: 22,
-                  },
-                ]}
+              <View
+                style={{
+                  display: 'flex',
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  paddingHorizontal: '3%',
+                  marginTop: '3%',
+                }}
               >
-                {`${productDetails?.sku} - SKU Code`}
-              </Text>
-              {isHovered ? (
-                <img
-                  src={SVGS.HoverActive}
-                  onMouseLeave={handlePressOut}
-                  onClick={() => closeDrawer()}
-                />
-              ) : (
-                <img
-                  src={SVGS.Default}
-                  onMouseEnter={handlePressIn}
-                  onClick={() => closeDrawer()}
-                />
-              )}
+                <Text
+                  style={[
+                    {
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.bold.fontFamily,
+                      fontSize: 22,
+                    },
+                  ]}
+                >
+                  {`${productDetails?.sku} - SKU Code`}
+                </Text>
+                {isHovered ? (
+                  <img
+                    src={SVGS.HoverActive}
+                    onMouseLeave={handlePressOut}
+                    onClick={() => closeDrawer()}
+                  />
+                ) : (
+                  <img
+                    src={SVGS.Default}
+                    onMouseEnter={handlePressIn}
+                    onClick={() => closeDrawer()}
+                  />
+                )}
+              </View>
             </View>
-          ) : (
-            <>
-              {!editableView ? (
-                <View
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    padding: '3%',
-                  }}
-                >
-                  <Text
-                    style={[
-                      {
-                        color: theme.text.primary,
-                        fontFamily: theme.fontConfig.bold.fontFamily,
-                        fontSize: 22,
-                      },
-                    ]}
-                  >
-                    {`${productDetails?.sku} - SKU Code`}
-                  </Text>
-                  {isHovered ? (
-                    <img
-                      src={SVGS.HoverActive}
-                      onMouseLeave={handlePressOut}
-                      onClick={() => closeDrawer()}
-                    />
-                  ) : (
-                    <img
-                      src={SVGS.Default}
-                      onMouseEnter={handlePressIn}
-                      onClick={() => closeDrawer()}
-                    />
-                  )}
-                </View>
-              ) : (
-                <View
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    padding: '3%',
-                  }}
-                >
-                  <Text
-                    style={[
-                      {
-                        color: theme.text.primary,
-                        fontFamily: theme.fontConfig.bold.fontFamily,
-                        fontSize: 22,
-                      },
-                    ]}
-                  >
-                    {`${productDetails?.sku} - SKU Code`}
-                  </Text>
-                  {isHovered ? (
-                    <img
-                      src={SVGS.HoverActive}
-                      onMouseLeave={handlePressOut}
-                      onClick={() => closeDrawer()}
-                    />
-                  ) : (
-                    <img
-                      src={SVGS.Default}
-                      onMouseEnter={handlePressIn}
-                      onClick={() => closeDrawer()}
-                    />
-                  )}
-                </View>
-              )}
-            </>
-          )}
-        </View>
+          </>
+        )}
         <View
           style={[
             styles.container,
-            { backgroundColor: theme.drawer.background },
+            {
+              backgroundColor: theme.drawer.background,
+            },
           ]}
         >
           <TabNavigator TabList={enableIcon ? tabs : tabs.slice(0, 2)} />

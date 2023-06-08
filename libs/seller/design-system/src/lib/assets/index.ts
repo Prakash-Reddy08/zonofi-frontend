@@ -99,6 +99,9 @@ import PharmarackLogo from './svgs/pharmarackLogo.svg';
 import PharmarackHorizontal from './svgs/pharmarackHorizontal.svg';
 import PharmarackVertical from './svgs/pharmarackVertical.svg';
 import SuccessTick from './svgs/tick.svg';
+import CheckUnselected from './svgs/checkbox.svg';
+import CheckSelected from './svgs/checkboxGreen.svg';
+import Verified from './svgs/verified.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -201,4 +204,7 @@ export const Z_SVGS = {
   PharmarackHorizontal: PharmarackHorizontal,
   PharmarackVertical: PharmarackVertical,
   SuccessTick: SuccessTick,
+  CheckUnselected: CheckUnselected,
+  CheckSelected: CheckSelected,
+  Verified: Verified,
 };

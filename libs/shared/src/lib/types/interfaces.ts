@@ -117,6 +117,10 @@ export interface AppTheme {
   dark: Theme;
   light: Theme;
 }
+export enum CurrentTheme {
+  light = 'light',
+  dark = 'dark',
+}
 
 export interface Theme {
   primary: string;
@@ -169,6 +173,7 @@ export interface Theme {
       primary: string;
     };
     underline: string;
+    text: string;
   };
   datepicker: {
     background: string;
@@ -198,6 +203,7 @@ export interface Theme {
   };
   header: {
     primary: string;
+    secondary: string;
   };
   status: {
     success: string;
@@ -205,6 +211,13 @@ export interface Theme {
     default: string;
     neutral: string;
     accent: string;
+    background: {
+      success: string;
+      danger: string;
+      default: string;
+      neutral: string;
+      accent: string;
+    };
   };
   drawer: {
     background: string;
@@ -247,15 +260,75 @@ export interface Theme {
     tag: string;
     text: string;
   };
+  communication: {
+    background: string;
+    foreground: string;
+    border: string;
+    primaryButton: { text: string; background: string };
+    sideListBackground: string;
+    underline: string;
+    accordionIcon: string;
+    containerBg: string;
+    myChatBubbleBg: string;
+    userChatBubbleBg: string;
+    sendIcon: string
+  };
+  teamList:{
+    icon:string,
+    button:{primary:string,secondary:string,background:string},
+    text:string,
+    backGround:{primary:string,secondary:string,bg03:string},
+  },
+  listItems: {
+    listItemColor1: string,
+    listItemColor2: string,
+    listItemColor3: string,
+    listItemColor4: string,
+    listItemColor5: string,
+    listItemColor6: string,
+    listItemColor7: string,
+    listItemColor8: string,
+    listItemColor9: string,
+    listItemColor10: string,
+    listItemColor11: string,
+  }
+  addToCart: {
+    input: string;
+    backGround: string;
+  };
   gradientButton: object;
   button: {
     primary: string;
   };
   gradientFilter: object;
+  menu: {
+    background: string;
+  };
   enableEdit: boolean;
   opacity: {
     primary: string;
   };
+  opacity1: {
+    primary: string;
+  };
+  dateRangePicker: {
+    backdrop: string;
+    background: string;
+    heading: string;
+  };
+  details: { header: string; subheader: string };
+  horizontalLine: {
+    primary: string;
+  };
+  active: {
+    primary: string;
+  };
+  input: {
+    border: string;
+    placeHolder: string;
+    label: string;
+  };
+
   // background: {
   //   primary: string;
   //   secondary: string;
@@ -316,6 +389,10 @@ export interface Theme {
       fontWeight: string;
     };
     condensedSemiBold: {
+      fontFamily: string;
+      fontWeight: string;
+    };
+    firaSansRegular: {
       fontFamily: string;
       fontWeight: string;
     };

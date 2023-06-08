@@ -55,7 +55,19 @@ import Folder from './svgs/folder.svg';
 import Free from './svgs/Free.svg';
 import FilterIcon from './svgs/FilterIcon';
 import CreateIcon from './svgs/createIcon.svg';
+import Expired from './svgs/expired.svg';
+import CommingSoon from './svgs/commingSoon.svg';
+import Active from './svgs/active.svg';
 import ManKind from './pngs/mankind.png';
+import Filters from './svgs/filter.svg';
+import NoProducts from './svgs/NoProducts.svg';
+import FilterBlue from './svgs/filterBlue.svg';
+import NoCFA from './svgs/NoCFA.svg';
+import NoSchemeIcon from './svgs/NoSchemeIcon.svg';
+import Ascending from './svgs/Assending.svg';
+import Descending from './svgs/Decending.svg';
+import Search from './svgs/search.svg';
+import NoSearchResults from './svgs/NoSearchResults.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -112,11 +124,23 @@ export const SVGS = {
   offer: offer,
   Special: Special,
   Folder: Folder,
+  Filters: Filters,
+  NoProducts: NoProducts,
+  FilterBlue: FilterBlue,
+  NoCFA: NoCFA,
   Free: Free,
+  Expired: Expired,
+  CommingSoon: CommingSoon,
+  Active: Active,
+  NoSchemeIcon: NoSchemeIcon,
+  Ascending: Ascending,
+  Descending: Descending,
+  Search: Search,
+  NoSearchResults: NoSearchResults,
 };
 
 export const PNGS = {
   ArrowDown: ArrowDown,
   ArrowUp: ArrowUp,
-  ManKind: ManKind, 
+  ManKind: ManKind,
 };

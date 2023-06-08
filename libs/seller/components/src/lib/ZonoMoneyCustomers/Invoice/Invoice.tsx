@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { Colors } from '../colors';
 //todo
@@ -16,8 +16,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 import InvoicesScreen from './InvoicesScreen';
+import { ThemeContext } from '@zonofi/shared';
 
 const Invoice = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [pageNo, setPageNo] = useState(1);
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(0);
@@ -89,7 +92,7 @@ const Invoice = () => {
 
   return (
     <View style={styles.invoiceContainer}>
-      <View style={styles.header}>
+      <View style={[styles.header, { borderRadius: 8, margin: 10 }]}>
         <Header screenName={'invoices'} />
       </View>
       <View style={styles.customerDetails}>
@@ -122,7 +125,12 @@ const Invoice = () => {
                 setIsSearchOpen={setIsSearchOpen}
               />
             </View>
-            <View style={styles.horizontalLine} />
+            <View
+              style={[
+                styles.horizontalLine,
+                { backgroundColor: theme.input.border },
+              ]}
+            />
             {invoicesTableListRes.isFetching ? (
               <ActivityIndicator
                 color={Colors.zonoDarkGrey}
@@ -173,28 +181,32 @@ const styles = EStyleSheet.create({
   },
   customerDetails: {
     width: '100%',
-    height: '91%',
+    height: '90%',
     display: 'flex',
     flexDirection: 'row',
   },
   customerListStyle: {
     width: '22%',
-    height: '100%',
+    height: '98%',
     display: 'flex',
+    paddingLeft: 10,
+    marginTop: 3,
   },
   detailsStyle: {
     width: '78%',
     height: '100%',
-    padding: 20,
+    paddingTop: 3,
+    paddingLeft: 20,
+    paddingRight: 10,
     display: 'flex',
     flexDirection: 'column',
   },
   horizontalLine: {
-    height: 2,
+    height: 1,
     backgroundColor: '#292933',
   },
   header: {
-    height: '8.75%',
+    height: '7.75%',
     flexDirection: 'row',
     zIndex: 9999,
   },

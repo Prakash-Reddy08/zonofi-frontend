@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
@@ -11,6 +11,7 @@ import { getFitlerSelectionOptionQueryParamCode } from '../helpers/helpers';
 import { PaymentInvoicesStatusParamCode } from '../types/enum';
 import { SVGS } from '../../Assets';
 import { BillDetail, Invoice } from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 
 interface InvoiceMainDetailsProps {
   data: Invoice;
@@ -22,22 +23,43 @@ const InvoiceMainDetails: React.FC<InvoiceMainDetailsProps> = ({
   data,
   billDetails,
 }) => {
-  const theme = useTheme() as any;
-  const { fonts, fontSize } = theme;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const themeDefault = useTheme() as any;
+  const { fonts, fontSize } = themeDefault;
+
   const getStatusStyle = (paymentStatus) => {
     switch (paymentStatus) {
       case 'P':
-        return { color: '#ffffff', backgroundColor: '#cc9241' };
+        return {
+          color: theme.status.default,
+          backgroundColor: theme.status.background.default,
+        };
       case 'PD':
-        return { color: '#00c17f', backgroundColor: '#1e3334' };
+        return {
+          color: theme.status.success,
+          backgroundColor: theme.status.background.success,
+        };
       case 'PP':
-        return { color: '#00c17f', backgroundColor: '#1e3334' };
+        return {
+          color: theme.status.success,
+          backgroundColor: theme.status.background.success,
+        };
       case 'OD':
-        return { color: '#e85b49', backgroundColor: '#36282e' };
+        return {
+          color: theme.status.danger,
+          backgroundColor: theme.status.background.danger,
+        };
       case 'C':
-        return { color: '#e85b49', backgroundColor: '#36282e' };
+        return {
+          color: theme.status.danger,
+          backgroundColor: theme.status.background.danger,
+        };
       default:
-        return { color: 'ffffff', backgroundColor: '#383941' };
+        return {
+          color: theme.status.default,
+          backgroundColor: theme.status.background.default,
+        };
     }
   };
   const getInvoicePaymentStatusAsset = (paymentStatus) => {
@@ -63,10 +85,31 @@ const InvoiceMainDetails: React.FC<InvoiceMainDetailsProps> = ({
     ].includes(data?.invoiceStatus) && moment().diff(data.dueDate, 'days') > 0;
 
   return (
-    <View style={styles.details}>
-      <View style={styles.detailsHeader}>
+    <View
+      style={[
+        styles.details,
+        {
+          backgroundColor: theme.linearGradient.secondary,
+        },
+      ]}
+    >
+      <View
+        style={[
+          styles.detailsHeader,
+          {
+            backgroundColor: theme.linearGradient.primary,
+          },
+        ]}
+      >
         <View style={styles.detailsHeaderLeftContent}>
-          <Text style={styles.detailsMainHeaderText}>
+          <Text
+            style={[
+              styles.detailsMainHeaderText,
+              {
+                color: theme.details.header,
+              },
+            ]}
+          >
             Invoice No • {data?.referenceInvoiceNumber}
           </Text>
           <View
@@ -117,20 +160,68 @@ const InvoiceMainDetails: React.FC<InvoiceMainDetailsProps> = ({
         <View style={styles.detailHeaderPartition} />
         <View style={styles.detailsOtherHeader}>
           <View>
-            <Text style={styles.detailsOtherHeaderText}>INVOICE AMOUNT</Text>
-            <Text style={styles.detailsOtherHeaderBelowText}>
+            <Text
+              style={[
+                styles.detailsOtherHeaderText,
+                {
+                  color: theme.details.subheader,
+                },
+              ]}
+            >
+              INVOICE AMOUNT
+            </Text>
+            <Text
+              style={[
+                styles.detailsOtherHeaderBelowText,
+                {
+                  color: theme.text.primary,
+                },
+              ]}
+            >
               {currencyFormat.format(data?.invoiceAmount ?? 0)}
             </Text>
           </View>
           <View>
-            <Text style={styles.detailsOtherHeaderText}>RECEIVED AMOUNT</Text>
-            <Text style={styles.detailsOtherHeaderBelowText}>
+            <Text
+              style={[
+                styles.detailsOtherHeaderText,
+                {
+                  color: theme.details.subheader,
+                },
+              ]}
+            >
+              RECEIVED AMOUNT
+            </Text>
+            <Text
+              style={[
+                styles.detailsOtherHeaderBelowText,
+                {
+                  color: theme.text.primary,
+                },
+              ]}
+            >
               {currencyFormat.format(Number(data?.paidAmount) ?? 0)}
             </Text>
           </View>
           <View>
-            <Text style={styles.detailsOtherHeaderText}>BALANCE AMOUNT</Text>
-            <Text style={styles.detailsOtherHeaderBelowText}>
+            <Text
+              style={[
+                styles.detailsOtherHeaderText,
+                {
+                  color: theme.details.subheader,
+                },
+              ]}
+            >
+              BALANCE AMOUNT
+            </Text>
+            <Text
+              style={[
+                styles.detailsOtherHeaderBelowText,
+                {
+                  color: theme.text.primary,
+                },
+              ]}
+            >
               {currencyFormat.format(
                 data?.invoiceAmount - Number(data?.paidAmount) ?? 0
               )}
@@ -144,7 +235,14 @@ const InvoiceMainDetails: React.FC<InvoiceMainDetailsProps> = ({
           <Text style={styles.detailsFromDetailText}>
             {billDetails?.seller?.name}
           </Text>
-          <Text style={styles.detailsFromPhoneNumberText}>
+          <Text
+            style={[
+              styles.detailsFromPhoneNumberText,
+              {
+                color: theme.details.subheader,
+              },
+            ]}
+          >
             PHONE NO • +91{' '}
             {billDetails?.seller?.phoneNumber?.length > 10
               ? billDetails?.seller?.phoneNumber.substring(3)
@@ -159,7 +257,14 @@ const InvoiceMainDetails: React.FC<InvoiceMainDetailsProps> = ({
           <Text style={styles.detailsFromDetailText}>
             {billDetails?.customer?.name}
           </Text>
-          <Text style={styles.detailsFromPhoneNumberText}>
+          <Text
+            style={[
+              styles.detailsFromPhoneNumberText,
+              {
+                color: theme.details.subheader,
+              },
+            ]}
+          >
             PHONE NO • +91{' '}
             {billDetails?.customer?.phoneNumber?.length > 10
               ? billDetails?.customer?.phoneNumber.substring(3)
@@ -170,14 +275,46 @@ const InvoiceMainDetails: React.FC<InvoiceMainDetailsProps> = ({
       <View style={styles.detailsDueDate}>
         <View style={styles.detailsDueDateDetails}>
           <View>
-            <Text style={styles.detailsDueDateDetailsHeader}>INVOICE DATE</Text>
-            <Text style={styles.detailsDueDateDetailsValue}>
+            <Text
+              style={[
+                styles.detailsDueDateDetailsHeader,
+                {
+                  color: theme.details.subheader,
+                },
+              ]}
+            >
+              INVOICE DATE
+            </Text>
+            <Text
+              style={[
+                styles.detailsDueDateDetailsValue,
+                {
+                  color: theme.details.header,
+                },
+              ]}
+            >
               {moment(data?.invoiceDate).format('Do MMM, YYYY')}
             </Text>
           </View>
           <View style={styles.marginLeftDueDate}>
-            <Text style={styles.detailsDueDateDetailsHeader}>DUE DATE</Text>
-            <Text style={styles.detailsDueDateDetailsValue}>
+            <Text
+              style={[
+                styles.detailsDueDateDetailsHeader,
+                {
+                  color: theme.details.subheader,
+                },
+              ]}
+            >
+              DUE DATE
+            </Text>
+            <Text
+              style={[
+                styles.detailsDueDateDetailsValue,
+                {
+                  color: theme.details.header,
+                },
+              ]}
+            >
               {moment(data?.dueDate).format('Do MMM, YYYY')}
             </Text>
           </View>
@@ -191,7 +328,6 @@ const styles = EStyleSheet.create({
   details: {
     justifyContent: 'flex-start',
     alignItems: 'flex-start',
-    backgroundColor: Colors.zonoBlack,
     borderRadius: 6,
     border: '1px solid #34353E',
     marginHorizontal: '1%',
@@ -202,7 +338,6 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-start',
     alignItems: 'center',
-    backgroundColor: Colors.zonoPrimaryDark,
     borderRadius: 6,
     marginVertical: '1%',
     marginLeft: '1%',
@@ -218,7 +353,6 @@ const styles = EStyleSheet.create({
     border: '1px solid #34353E',
   },
   detailsMainHeaderText: {
-    color: '#E4E4E4',
     fontFamily: 'Fira Sans',
     fontSize: RFPercentage(1.55),
   },
@@ -230,7 +364,6 @@ const styles = EStyleSheet.create({
   },
   detailsOtherHeaderText: {
     letterSpacing: '1.4px',
-    color: '#A1A3B3',
     textTransform: 'uppercase',
     fontFamily: 'Fira Sans',
     fontSize: RFPercentage(1.09),
@@ -238,7 +371,6 @@ const styles = EStyleSheet.create({
     opacity: 1,
   },
   detailsOtherHeaderBelowText: {
-    color: '#FFFFFF',
     fontFamily: 'Fira Sans',
     fontSize: RFPercentage(1.55),
     opacity: 1,
@@ -268,7 +400,6 @@ const styles = EStyleSheet.create({
     fontFamily: 'Fira Sans',
     fontSize: RFPercentage(1.09),
     letterSpacing: '1.4px',
-    color: '#A1A3B3',
     textTransform: 'uppercase',
     opacity: 1,
     marginTop: '2%',
@@ -294,14 +425,12 @@ const styles = EStyleSheet.create({
     letterSpacing: '1.4px',
     fontFamily: 'Fira Sans',
     fontSize: RFPercentage(1.09),
-    color: '#A1A3B3',
     textTransform: 'uppercase',
     opacity: 1,
   },
   detailsDueDateDetailsValue: {
     fontFamily: 'Fira Sans',
     fontSize: RFPercentage(1.24),
-    color: '#E4E4E4',
     opacity: 1,
     marginTop: '3%',
   },

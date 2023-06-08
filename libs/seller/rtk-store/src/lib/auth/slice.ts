@@ -3,12 +3,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import { CreateUserResponse, RootState } from '../../lib';
 import { userApi } from './api';
-import {
-  SendOTPResponse,
-  UserTokens,
-  User,
-  UserSendOtpResponse,
-} from './model';
+import { SendOTPResponse, UserTokens, User } from './model';
 
 export const USERAUTH_FEATURE_KEY = 'userAuth';
 
@@ -77,7 +72,7 @@ export const userSlice = createSlice({
     onSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
       state.otp = action?.payload?.otp?.toString();
     },
-    onUserSendOTPSuccess(state, action: PayloadAction<UserSendOtpResponse>) {
+    onUserSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
       state.otp = action?.payload?.otp?.toString();
     },
     authenticate(state) {
