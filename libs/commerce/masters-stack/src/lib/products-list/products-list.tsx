@@ -205,9 +205,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     const sortByList = ['Tax Category', 'PTS'];
     const selectAll = headerText === 'SKU Code';
     const numberList = ['PTS', 'Current Stock', 'MOQ', 'Tax Category'];
-    const justifyContent = numberList.includes(headerText)
-      ? 'end'
-      : 'flex-start';
+    const justifyContent = numberList.includes(headerText) ? 'flex-end' : 'flex-start';
+
 
     return (
       <div

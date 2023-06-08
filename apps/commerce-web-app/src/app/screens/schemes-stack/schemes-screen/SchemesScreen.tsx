@@ -130,14 +130,8 @@ export const SchemesScreen: React.FC = () => {
         endDate: moment(dateSelectionRange.endDate, 'DD/MM/YYYY').format(
           'YYYY-MM-DD'
         ),
-        dispatchFilters: dispatchFilters,
-        body: {
-          cfaFilter: cfaFilter,
-          divisionFilter: divisionFilter,
-        },
-        status: filter.status,
       },
-    });
+    })
   };
 
 

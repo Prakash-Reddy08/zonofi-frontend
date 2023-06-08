@@ -358,6 +358,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginHorizontal: 10,
     borderRadius: 4,
+    zIndex:-1,
   },
   regularText: {
     fontSize: 12,

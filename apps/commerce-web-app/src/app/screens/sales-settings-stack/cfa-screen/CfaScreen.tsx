@@ -226,7 +226,7 @@ export const CfaScreen: React.FC = () => {
             ) : (
               <EmptyView
                 image={SVGS.NoCFA}
-                header={'No CFAs Invited.'}
+                header={'No CFAs records found with the search criteria.'}
                 subHeader={''}
               />
             )}
