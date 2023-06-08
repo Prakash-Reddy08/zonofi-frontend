@@ -839,7 +839,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   return (
     <View
       style={{
-        height: filterApply ? '74vh' : '82vh',
+        height: '100%',
       }}
     >
       <ReactTable
@@ -850,6 +850,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         navigation={() => {}}
         excludeColumnIds={['addToCart']}
         rowBorder={true}
+        overrideStyles= {{
+          tbodyStyles: {
+            marginBottom: 0,
+          }
+        }}
       />
     </View>
   );
