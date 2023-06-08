@@ -16,6 +16,8 @@ import {
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import _ from 'lodash';
 /* eslint-disable-next-line */
 export interface CfaCustomerListProps {
   data: CfaCustomerData[];
@@ -320,14 +322,34 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
               placeholder={'Search by customer or Id'}
             />
           </View>
-          <ReactTable
-            columns={columns}
-            data={cfaDetails ?? []}
-            isCustomer={false}
-            rowBorder={false}
-            navigation={() => {}}
-            padding={5}
-          />
+          {!_.isEmpty(cfaDetails) ? (
+              <>
+                <ReactTable
+                  columns={columns}
+                  data={cfaDetails ?? []}
+                  isCustomer={false}
+                  rowBorder={false}
+                  navigation={() => { }}
+                  padding={5}
+                />
+              </>
+            )
+              :
+              <View
+                style={{
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  marginTop: '50%',
+                }}
+              >
+                <EmptyView
+                  image={SVGS.NoCFA}
+                  header={'No Customers records found with the search criteria. '}
+                  subHeader={''}
+                  clearSearch={true}
+                />
+              </View>
+          }
         </>
       )}
     </View>
