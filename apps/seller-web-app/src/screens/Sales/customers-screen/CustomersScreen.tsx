@@ -53,13 +53,17 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
-  const [isEmptyView, setIsEmptyView] = useState(false)  
+  const [isEmptyView, setIsEmptyView] = useState(false)
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
   };
   const isFiltersActive = useAppSelector(getFiltersActive)
 
+  React.useEffect(() => {
+    setPageNo(1)
+  }, [searchText])
+  
   React.useEffect(() => {
     if (!search) {
       setSearchText('');
@@ -75,7 +79,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     if (response.data?.customers?.length > 0) {
       setIsEmptyView(false)
     }
-  },[response])
+  }, [response])
 
 
   const buildData = async (sortBy?: SortBy) => {
@@ -221,11 +225,11 @@ const Customers: React.FC<CustomersScreenProps> = () => {
         onBoardingStatus?.length > 0 ||
         customerCode?.length > 0 ||
         mobileNumber?.length > 0
-      ) && 
-        response.data.customers.length === 0
+      ) &&
+      response.data.customers.length === 0
     ) {
       setIsEmptyView(true)
-    } 
+    }
 
   };
 
@@ -336,7 +340,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
             {!(customerList?.length > 0) && !isLoading && !isEmptyView ? (
               setTimeout(() => {
                 <>{response?.isSuccess && <EmptyCustomerView />}</>
-              },1000)
+              }, 1000)
             ) : (
               <>
                 {isEmptyView ? (
@@ -352,7 +356,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
                     pageNo={pageNo}
                   />
                 )}
-                </>
+              </>
             )}
           </View>
         )}

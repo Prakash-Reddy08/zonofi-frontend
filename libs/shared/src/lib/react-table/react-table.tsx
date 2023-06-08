@@ -4,10 +4,11 @@ import { Table } from 'react-bootstrap';
 import { ThemeContext } from '../contexts/ThemeContext';
 
 export const ReactTable = (props: any) => {
-  const { columns, data, padding } = props;
+  const { columns, data, padding, overrideStyles = {} } = props;
   const [hoveredItemId, setHoveredItemId] = useState('');
   const [hoveredBorderItemId, setHoveredBorderItemId] = useState('');
   const currentTheme = useContext(ThemeContext);
+  const {tbodyStyles = {} } = overrideStyles;
   const { theme } = currentTheme;
   const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
     useTable({
@@ -75,6 +76,7 @@ export const ReactTable = (props: any) => {
           paddingRight: 10,
           paddingLeft: 10,
           marginBottom: 20,
+          ...tbodyStyles
         }}
         {...getTableBodyProps()}
       >

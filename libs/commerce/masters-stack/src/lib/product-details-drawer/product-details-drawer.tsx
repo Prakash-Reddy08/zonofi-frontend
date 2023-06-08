@@ -141,6 +141,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
       submitResponse?.data[0]?.productVariants[0]
     ) {
       const data = submitResponse?.data[0]?.productVariants[0];
+      console.log("ptr",data?.PTR,typeof(data?.PTR))
       setProductDetails({
         title: data?.name ?? '-',
         shortTitle: data?.shortName ?? '-',
@@ -169,6 +170,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         MRP: (data?.MRP / 100).toFixed(2) ?? '-',
         packingInfo: data?.packingInfo ?? '-',
         upc: data?.upcCode ?? '-',
+        PTR: data?.PTR ?? "-"
       });
       setProductData({
         title: data?.name ?? '-',
@@ -194,6 +196,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         taxCategory: data?.taxCategory?.id ?? 0,
         facets: data?.facets ?? [],
         packingInfo: data?.packingInfo ?? '-',
+        PTR: data?.PTR ?? "-"
       });
       if (data?.division) {
         const division = data?.division ?? [];

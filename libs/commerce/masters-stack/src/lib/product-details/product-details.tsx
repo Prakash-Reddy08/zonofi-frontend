@@ -20,6 +20,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
   productDetails,
   enableIcon,
 }) => {
+  console.log("productDetails",productDetails)
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   console.log(productDetails?.MRP, 'productDetailsDivision');
