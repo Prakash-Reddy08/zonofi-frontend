@@ -95,7 +95,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                       handleItemsCancellation(key, value);
                     }}
                     size={15}
-                    color={hover === key ? theme.header.primary : colors.onyx}
+                    color={hover === key ? theme.secondary: colors.onyx}
                   />
                 </TouchableOpacity>
               </div>
@@ -109,7 +109,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
           <View
             style={[
               styles.filterContainer,
-              { backgroundColor: theme.header.primary },
+              { backgroundColor: theme.secondary  },
             ]}
           >
             <Text style={[styles.regularText, { color: colors.white }]}>
@@ -123,7 +123,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                 style={[
                   styles.circle,
                   {
-                    backgroundColor: colors.manatee,
+                    backgroundColor: colors.white,
                   },
                 ]}
               >
@@ -134,7 +134,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                     handleItemsCancellation(key, value);
                   }}
                   size={15}
-                  color={hover === value ? colors.white : colors.mayaBlue}
+                  color={hover === value ? theme.secondary : colors.onyx}
                 />
               </TouchableOpacity>
             </div>
