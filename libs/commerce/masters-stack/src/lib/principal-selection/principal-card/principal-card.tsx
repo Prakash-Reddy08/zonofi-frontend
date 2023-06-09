@@ -93,7 +93,9 @@ export const PrincipalCard = (props: principalCardProps) => {
       case 'Products':
         linkTo('/admin/principal/products');
         break;
-
+      case 'Claims':
+        linkTo('/admin/principal/claims')  
+        break;
       default:
         break;
     }
@@ -254,7 +256,7 @@ export const PrincipalCard = (props: principalCardProps) => {
           {renderCard('Schemes', true)}
         </View>
         <View style={{ width: '32%' }}>
-          {renderCard('Claims')}
+          {renderCard('Claims', true)}
           {renderCard('Campaigns')}
         </View>
       </View>
