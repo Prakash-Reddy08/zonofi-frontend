@@ -6,7 +6,7 @@ import {
   useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
 import { usePubNubService } from '@zonofi/seller-utilities';
-import { GradientView, LoadingSpinner, ThemeContext } from '@zonofi/shared';
+import { GradientView, LinearGradientCard, LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import { StyleSheet, Text, View } from 'react-native';
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
@@ -60,7 +60,7 @@ export const LoadingScreen: React.FC = () => {
   }, []);
 
   return (
-    <GradientView>
+    <LinearGradientCard>
       {loading ? (
         <View style={{ height: '100vh' }}>
           <View
@@ -79,7 +79,7 @@ export const LoadingScreen: React.FC = () => {
           <Text>There's seems to be some problem.</Text>
         </View>
       )}
-    </GradientView>
+    </LinearGradientCard>
   );
 };
 

@@ -1,6 +1,5 @@
 import React, { useContext } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { OrderData } from '@zonofi/seller-rtk-store';
 import {
   colors,
   ReactTable,
@@ -12,30 +11,213 @@ import { View } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface PoOrderDetailsListProps {
-  handleSortBy: (value: string, type: string) => void;
-  sortByOrderValue: string;
-  setSortByOrderValue: (value: string) => void;
-  sortByOrderDate: string;
-  setSortByOrderDate: (value: string) => void;
-  transactionType?: string;
-  orderList?: OrderData[];
+  // handleSortBy: (value: string, type: string) => void;
+  // sortByOrderValue: string;
+  // setSortByOrderValue: (value: string) => void;
+  // sortByOrderDate: string;
+  // setSortByOrderDate: (value: string) => void;
+  // transactionType?: string;
+  // orderList?: any[];
   navigate: (path?: string) => void;
-  inviteId: string;
+  // inviteId: string;
 }
 
 export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
-  handleSortBy,
-  sortByOrderValue,
-  setSortByOrderValue,
-  sortByOrderDate,
-  setSortByOrderDate,
-  transactionType,
-  orderList,
+  // handleSortBy,
+  // sortByOrderValue,
+  // setSortByOrderValue,
+  // sortByOrderDate,
+  // setSortByOrderDate,
+  // transactionType,
+  // orderList,
   navigate,
-  inviteId,
+  // inviteId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const orderList: any = [
+    {
+      id: 1,
+      skuCode: 'TNQ9Y6M2NK',
+      orderQty: 25,
+      title: 'Syringes',
+      orderAmt: '₹ 20,854.00',
+      tax: '₹ 56.34',
+      pts: '₹ 275.00',
+      orderNo: '4IXIYFH',
+      coNo: '05LQ7RR2LO',
+      status: 'SUBMITTED',
+      orderSaving: '₹ 56.34',
+    },
+    {
+      id: 2,
+      skuCode: 'WHW2WE6HD8',
+      orderQty: 25,
+      title: 'Syringes',
+      orderAmt: '₹ 20,854.00',
+      tax: '₹ 56.34',
+      pts: '₹ 275.00',
+      orderNo: '4IXIYFH',
+      coNo: '05LQ7RR2LO',
+      status: 'Product Not Found',
+      orderSaving: '₹ 56.34',
+    },
+    {
+      id: 3,
+      skuCode: 'TNQ9Y6M2NA',
+      orderQty: 25,
+      title: 'Syringes',
+      orderAmt: '₹ 20,854.00',
+      tax: '₹ 56.34',
+      pts: '₹ 275.00',
+      orderNo: '4IXIYFH',
+      coNo: '05LQ7RR2LO',
+      status: 'ACKNOWLEDGED…',
+      orderSaving: '₹ 56.34',
+    },
+    {
+      id: 4,
+      skuCode: 'TNQ9Y6M2NB',
+      orderQty: 25,
+      title: 'Syringes',
+      orderAmt: '₹ 20,854.00',
+      tax: '₹ 56.34',
+      pts: '₹ 275.00',
+      orderNo: '4IXIYFH',
+      coNo: '05LQ7RR2LO',
+      status: 'REJECTED BY CFA',
+      orderSaving: '₹ 56.34',
+    },
+    {
+      id: 5,
+      skuCode: 'TNQ9Y6M2NC',
+      orderQty: 25,
+      title: 'Syringes',
+      orderAmt: '₹ 20,854.00',
+      tax: '₹ 56.34',
+      pts: '₹ 275.00',
+      orderNo: '4IXIYFH',
+      coNo: '05LQ7RR2LO',
+      status: 'WAITING FOR CONFIRMATION',
+      orderSaving: '₹ 56.34',
+    },
+    {
+      id: 6,
+      skuCode: 'TNQ9Y6M2NR',
+      orderQty: 25,
+      title: 'Syringes',
+      orderAmt: '₹ 20,854.00',
+      tax: '₹ 56.34',
+      pts: '₹ 275.00',
+      orderNo: '4IXIYFH',
+      coNo: '05LQ7RR2LO',
+      status: 'CONFIRMED',
+      orderSaving: '₹ 56.34',
+    },
+    {
+      id: 7,
+      skuCode: 'TNQ9Y6M2NJ',
+      orderQty: 25,
+      title: 'Syringes',
+      orderAmt: '₹ 20,854.00',
+      tax: '₹ 56.34',
+      pts: '₹ 275.00',
+      orderNo: '4IXIYFH',
+      coNo: '05LQ7RR2LO',
+      status: 'BILLED',
+      orderSaving: '₹ 56.34',
+    },
+    {
+      id: 8,
+      skuCode: 'TNQ9Y6M2NM',
+      orderQty: 25,
+      title: 'Syringes',
+      orderAmt: '₹ 20,854.00',
+      tax: '₹ 56.34',
+      pts: '₹ 275.00',
+      orderNo: '4IXIYFH',
+      coNo: '05LQ7RR2LO',
+      status: 'CONFIRMED',
+      orderSaving: '₹ 56.34',
+    },
+    {
+      id: 9,
+      skuCode: 'TNQ9Y6M2ND',
+      orderQty: 25,
+      title: 'Syringes',
+      orderAmt: '₹ 20,854.00',
+      tax: '₹ 56.34',
+      pts: '₹ 275.00',
+      orderNo: '4IXIYFH',
+      coNo: '05LQ7RR2LO',
+      status: 'CONFIRMED',
+      orderSaving: '₹ 56.34',
+    },
+    {
+      id: 10,
+      skuCode: 'TNQ9Y6M2NM',
+      orderQty: 25,
+      title: 'Syringes',
+      orderAmt: '₹ 20,854.00',
+      tax: '₹ 56.34',
+      pts: '₹ 275.00',
+      orderNo: '4IXIYFH',
+      coNo: '05LQ7RR2LO',
+      status: 'CONFIRMED',
+      orderSaving: '₹ 56.34',
+    },
+  ];
+  const getStatus = (val: string) => {
+    switch (val) {
+      case 'SUBMITTED':
+        return theme.orderStatusTags.submitted;
+      case 'SUBMITTED BY CFA':
+        return theme.orderStatusTags.submitted;
+      case 'ACKNOWLEDGED…':
+        return theme.orderStatusTags.submitted;
+      case 'REJECTED BY CFA':
+        return theme.orderStatusTags.cancelled;
+      case 'WAITING FOR CONFIRMATION':
+        return theme.orderStatusTags.waiting;
+      case 'CONFIRMED':
+        return theme.orderStatusTags.submitted;
+      case 'BILLED':
+        return theme.orderStatusTags.billed;
+      case 'DISPATCHED':
+        return theme.orderStatusTags.billed;
+      case 'Product Not Found':
+        return theme.orderStatusTags.cancelled;
+      default:
+        return null;
+    }
+  };
+  const getTag = (val: string) => {
+    const style = getStatus(val);
+    return (
+      <div
+        style={{
+          backgroundColor: style?.backgroundColor,
+          padding: '4px 8px',
+          borderRadius: '4px',
+          textAlign: 'center',
+        }}
+      >
+        <p
+          style={{
+            color: style?.text,
+            margin: 0,
+            textTransform: 'uppercase',
+            fontSize: 12,
+            letterSpacing: 1,
+            // paddingTop: val === 'WaitingForCNF' ? 2 : 0,
+            fontFamily: theme.fontConfig.semiBold.fontFamily,
+          }}
+        >
+          {titleTruncate(val, 12)}
+        </p>
+      </div>
+    );
+  };
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
@@ -112,7 +294,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
     {
       id: 'sku',
       Header: () => tableHeader('SKU Code'),
-      accessor: (data: OrderData) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -120,18 +302,21 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
               flexDirection: 'row',
               justifyContent: 'flex-start',
               width: '9vw',
+              paddingLeft: 10,
             }}
           >
             <p
               style={{
                 fontSize: 16,
-                color: theme.text.primary,
+                color: theme.table.underline,
+                textDecoration: 'underline',
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data.orderMetaData.erpOrderNumber ??
-                data.orderMetaData.refOrderNumber}
+              {/* {data.orderMetaData.erpOrderNumber ??
+                data.orderMetaData.refOrderNumber} */}
               {/* {titleTruncate(data.fulfillmentAddress, 25)} */}
+              {data?.skuCode}
             </p>
           </div>
         );
@@ -140,13 +325,13 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
     {
       id: 'coNo',
       Header: () => tableHeader('Co No.'),
-      accessor: (data: OrderData) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'end',
+              justifyContent: 'flex-start',
               width: '6vw',
               alignItems: 'center',
             }}
@@ -159,6 +344,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
               }}
             >
               {/* View Details */}
+              {data?.coNo}
             </p>
           </div>
         );
@@ -167,7 +353,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
     {
       id: 'title',
       Header: () => tableHeader('Product Title'),
-      accessor: (data: OrderData) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -184,8 +370,9 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {moment(data?.documentDate).format('DD MMM, YYYY')}
+              {/* {moment(data?.documentDate).format('DD MMM, YYYY')} */}
               {/* {data.GSTNumber} */}
+              {data?.title}
             </p>
           </div>
         );
@@ -194,25 +381,27 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
     {
       id: 'orderNo',
       Header: () => tableHeader('Order No.'),
-      accessor: (data: OrderData) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'end',
+              justifyContent: 'flex-start',
               width: '6vw',
             }}
           >
             <p
               style={{
                 fontSize: 16,
-                color: theme.text.primary,
+                color: theme.table.underline,
+                textDecoration: 'underline',
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               {/* {data.postalCode} */}
-              {data?.orderLine?.length}
+              {/* {data?.orderLine?.length} */}
+              {data?.orderNo}
             </p>
           </div>
         );
@@ -221,7 +410,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
     {
       id: 'status',
       Header: () => tableHeader('Status'),
-      accessor: (data: OrderData) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -239,7 +428,8 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
               }}
             >
               {/* {data.postalCode} */}
-              {data?.orderLine?.length}
+              {/* {data?.orderLine?.length} */}
+              {getTag(data?.status)}
             </p>
           </div>
         );
@@ -248,7 +438,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
     {
       id: 'pts',
       Header: () => tableHeader('PTS'),
-      accessor: (data: OrderData) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -267,6 +457,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
               }}
             >
               {/* View Details */}
+              {data?.pts}
             </p>
           </div>
         );
@@ -275,7 +466,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
     {
       id: 'orderedQty',
       Header: () => tableHeader('Ordered Qty'),
-      accessor: (data: OrderData) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -294,6 +485,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
               }}
             >
               {/* View Details */}
+              {data?.orderQty}
             </p>
           </div>
         );
@@ -302,7 +494,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
     {
       id: 'orderedAmt',
       Header: () => tableHeader('Ordered Amt'),
-      accessor: (data: OrderData) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -319,7 +511,9 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 color: theme.text.primary,
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
-            ></p>
+            >
+              {data?.orderAmt}
+            </p>
           </div>
         );
       },
@@ -327,14 +521,14 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
     {
       id: 'tax',
       Header: () => tableHeader('Tax'),
-      accessor: (data: OrderData) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'end',
-              width: '9vw',
+              width: '6vw',
               alignItems: 'center',
             }}
           >
@@ -344,7 +538,9 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 color: theme.text.primary,
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
-            ></p>
+            >
+              {data?.tax}
+            </p>
           </div>
         );
       },
@@ -352,14 +548,14 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
     {
       id: 'orderSaving',
       Header: () => tableHeader('Order Saving'),
-      accessor: (data: OrderData) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'end',
-              width: '9vw',
+              width: '6vw',
               alignItems: 'center',
             }}
           >
@@ -369,7 +565,9 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 color: theme.text.primary,
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
-            ></p>
+            >
+              {data?.orderSaving}
+            </p>
           </div>
         );
       },

@@ -60,7 +60,7 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     borderRadius: 20,
     gap: '10px',
-    marginHorizontal: 10,
+    // marginHorizontal: 10,
   },
   marginTopThree: { marginTop: 3 },
   summaryCardView: {

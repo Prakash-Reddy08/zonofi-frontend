@@ -1,7 +1,13 @@
 import React, { useContext } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { OrderData } from '@zonofi/seller-rtk-store';
 import {
+  dispatch,
+  getPrincipalWorkspaceDetails,
+  updateHeaderVisible,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import {
+  checkRouteType,
   colors,
   ReactTable,
   ThemeContext,
@@ -13,30 +19,143 @@ import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
 export interface PoOrdersListProps {
-  handleSortBy: (value: string, type: string) => void;
-  sortByOrderValue: string;
-  setSortByOrderValue: (value: string) => void;
-  sortByOrderDate: string;
-  setSortByOrderDate: (value: string) => void;
-  transactionType?: string;
-  orderList?: OrderData[];
+  // handleSortBy: (value: string, type: string) => void;
+  // sortByOrderValue: string;
+  // setSortByOrderValue: (value: string) => void;
+  // sortByOrderDate: string;
+  // setSortByOrderDate: (value: string) => void;
+  // transactionType?: string;
+  // orderList?: any[];
   navigate: (path?: string) => void;
-  inviteId: string;
+  // inviteId: string;
 }
 
 export const PoOrdersList: React.FC<PoOrdersListProps> = ({
-  handleSortBy,
-  sortByOrderValue,
-  setSortByOrderValue,
-  sortByOrderDate,
-  setSortByOrderDate,
-  transactionType,
-  orderList,
+  // handleSortBy,
+  // sortByOrderValue,
+  // setSortByOrderValue,
+  // sortByOrderDate,
+  // setSortByOrderDate,
+  // transactionType,
+  // orderList,
   navigate,
-  inviteId,
+  // inviteId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const orderList: any = [
+    {
+      id: 1,
+      poNo: 'TNQ9Y6M2NK',
+      orderDate: '27/04/2023',
+      skuCount: 50,
+      orderValue: '₹ 20,854.00',
+      orderSaving: '₹ 2,758.00',
+      invAmt: '₹ 86,631.00',
+      invQty: 13,
+    },
+    {
+      id: 2,
+      poNo: 'WHW2WE6HD8',
+      orderDate: '27/04/2023',
+      skuCount: 50,
+      orderValue: '₹ 20,854.00',
+      orderSaving: '₹ 2,758.00',
+      invAmt: '₹ 86,631.00',
+      invQty: 13,
+    },
+    {
+      id: 3,
+      poNo: 'TNQ9Y6M2NA',
+      orderDate: '27/04/2023',
+      skuCount: 50,
+      orderValue: '₹ 20,854.00',
+      orderSaving: '₹ 2,758.00',
+      invAmt: '₹ 86,631.00',
+      invQty: 13,
+    },
+    {
+      id: 4,
+      poNo: 'TNQ9Y6M2NB',
+      orderDate: '27/04/2023',
+      skuCount: 50,
+      orderValue: '₹ 20,854.00',
+      orderSaving: '₹ 2,758.00',
+      invAmt: '₹ 86,631.00',
+      invQty: 13,
+    },
+    {
+      id: 5,
+      poNo: 'TNQ9Y6M2NC',
+      orderDate: '27/04/2023',
+      skuCount: 50,
+      orderValue: '₹ 20,854.00',
+      orderSaving: '₹ 2,758.00',
+      invAmt: '₹ 86,631.00',
+      invQty: 13,
+    },
+    {
+      id: 6,
+      poNo: 'TNQ9Y6M2NR',
+      orderDate: '27/04/2023',
+      skuCount: 50,
+      orderValue: '₹ 20,854.00',
+      orderSaving: '₹ 2,758.00',
+      invAmt: '₹ 86,631.00',
+      invQty: 13,
+    },
+    {
+      id: 7,
+      poNo: 'TNQ9Y6M2NJ',
+      orderDate: '27/04/2023',
+      skuCount: 50,
+      orderValue: '₹ 20,854.00',
+      orderSaving: '₹ 2,758.00',
+      invAmt: '₹ 86,631.00',
+      invQty: 13,
+    },
+    {
+      id: 8,
+      poNo: 'TNQ9Y6M2NM',
+      orderDate: '27/04/2023',
+      skuCount: 50,
+      orderValue: '₹ 20,854.00',
+      orderSaving: '₹ 2,758.00',
+      invAmt: '₹ 86,631.00',
+      invQty: 13,
+    },
+    {
+      id: 9,
+      poNo: 'TNQ9Y6M2ND',
+      orderDate: '27/04/2023',
+      skuCount: 50,
+      orderValue: '₹ 20,854.00',
+      orderSaving: '₹ 2,758.00',
+      invAmt: '₹ 86,631.00',
+      invQty: 13,
+    },
+    {
+      id: 10,
+      poNo: 'TNQ9Y6M2NM',
+      orderDate: '27/04/2023',
+      skuCount: 50,
+      orderValue: '₹ 20,854.00',
+      orderSaving: '₹ 2,758.00',
+      invAmt: '₹ 86,631.00',
+      invQty: 13,
+    },
+  ];
+  const principalWorkspaceDetails = useAppSelector(
+    getPrincipalWorkspaceDetails
+  );
+  const handleNavigate = (id: number) => {
+    navigate(
+      `/admin/${checkRouteType(
+        principalWorkspaceDetails?.type ?? ''
+      )}/poOrderDetails?oid=${id}`
+    );
+    dispatch(updateHeaderVisible(false));
+  };
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
@@ -73,6 +192,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
       'Order Saving',
       'Invoice Qty',
       'Invoice Amt',
+      '',
     ];
     let justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
     return (
@@ -104,11 +224,12 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
       </div>
     );
   };
+
   const columns = [
     {
       id: 'poNo',
       Header: () => tableHeader('PO Number'),
-      accessor: (data: OrderData) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -116,18 +237,24 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
               flexDirection: 'row',
               justifyContent: 'flex-start',
               width: '9vw',
+              paddingLeft: 10,
+            }}
+            onClick={() => {
+              handleNavigate(data?.id);
             }}
           >
             <p
               style={{
                 fontSize: 16,
-                color: theme.text.primary,
+                color: theme.table.underline,
                 fontFamily: theme.fontConfig.regular.fontFamily,
+                textDecoration: 'underline',
               }}
             >
-              {data.orderMetaData.erpOrderNumber ??
-                data.orderMetaData.refOrderNumber}
+              {/* {data.orderMetaData.erpOrderNumber ??
+                data.orderMetaData.refOrderNumber} */}
               {/* {titleTruncate(data.fulfillmentAddress, 25)} */}
+              {data?.poNo}
             </p>
           </div>
         );
@@ -136,7 +263,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     {
       id: 'date',
       Header: () => tableHeader('Order Date'),
-      accessor: (data: OrderData) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -153,8 +280,9 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {moment(data?.documentDate).format('DD MMM, YYYY')}
+              {/* {moment(data?.documentDate).format('DD MMM, YYYY')} */}
               {/* {data.GSTNumber} */}
+              {data?.orderDate}
             </p>
           </div>
         );
@@ -163,7 +291,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     {
       id: 'skuCount',
       Header: () => tableHeader('SKU Count'),
-      accessor: (data: OrderData) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -181,7 +309,8 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
               }}
             >
               {/* {data.postalCode} */}
-              {data?.orderLine?.length}
+              {/* {data?.orderLine?.length} */}
+              {data?.skuCount}
             </p>
           </div>
         );
@@ -190,7 +319,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     {
       id: 'orderedValue',
       Header: () => tableHeader('Order Value'),
-      accessor: (data: OrderData) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -209,6 +338,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
               }}
             >
               {/* View Details */}
+              {data?.orderValue}
             </p>
           </div>
         );
@@ -217,7 +347,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     {
       id: 'orderSaving',
       Header: () => tableHeader('Order Saving'),
-      accessor: (data: OrderData) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -231,10 +361,12 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
             <p
               style={{
                 fontSize: 16,
-                color: theme.text.primary,
+                color: '#4F9E52',
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
-            ></p>
+            >
+              {data?.orderSaving}
+            </p>
           </div>
         );
       },
@@ -242,7 +374,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     {
       id: 'invoiceQty',
       Header: () => tableHeader('Invoice Qty'),
-      accessor: (data: OrderData) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -259,7 +391,9 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
                 color: theme.text.primary,
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
-            ></p>
+            >
+              {data?.invQty}
+            </p>
           </div>
         );
       },
@@ -267,7 +401,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     {
       id: 'invoiceAmt',
       Header: () => tableHeader('Invoice Amt'),
-      accessor: (data: OrderData) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -284,7 +418,9 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
                 color: theme.text.primary,
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
-            ></p>
+            >
+              {data?.invAmt}
+            </p>
           </div>
         );
       },
@@ -292,13 +428,13 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     {
       id: 'download',
       Header: () => tableHeader(''),
-      accessor: (data: OrderData) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-start',
+              justifyContent: 'end',
               width: '3vw',
               alignItems: 'center',
             }}

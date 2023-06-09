@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
 
-import EmptyView from './empty-view';
+import DetailsHeader from './details-header';
 
-describe('EmptyView', () => {
+describe('DetailsHeader', () => {
   it('should render successfully', () => {
-    const { baseElement } = render(<EmptyView />);
+    const { baseElement } = render(<DetailsHeader />);
     expect(baseElement).toBeTruthy();
   });
 });

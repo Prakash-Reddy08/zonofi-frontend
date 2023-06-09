@@ -8,6 +8,8 @@ export interface SummaryCardHeaderProps {
   totalOrders?: string;
   totalOrderValue?: string;
   totalAmountSaved?: string;
+  totalInvoiceValue?: string;
+  totalInvoiceQty?: string;
 }
 
 export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
@@ -15,6 +17,8 @@ export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
   totalOrders,
   totalOrderValue,
   totalAmountSaved,
+  totalInvoiceValue,
+  totalInvoiceQty,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -36,12 +40,12 @@ export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
     },
     {
       heading: 'Total Invoice Value',
-      value: '',
+      value: totalInvoiceValue,
       color: theme.text.primary,
     },
     {
       heading: 'Total Invoiced Qty',
-      value: '',
+      value: totalInvoiceQty,
       color: theme.text.primary,
     },
   ];
@@ -61,7 +65,7 @@ export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         {cards.map((x, index) => (
           <View style={{ marginRight: index === cards.length - 1 ? 10 : 15 }}>
-            <SummaryCard heading={x.heading} value={x.value} color={x.color} />
+            <SummaryCard heading={x.heading} value={x?.value} color={x.color} />
           </View>
         ))}
       </View>

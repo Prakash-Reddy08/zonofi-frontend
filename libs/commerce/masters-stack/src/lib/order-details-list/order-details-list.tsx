@@ -1,42 +1,139 @@
 import React, { useContext } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { OrderData } from '@zonofi/seller-rtk-store';
-import {
-  colors,
-  ReactTable,
-  ThemeContext,
-  titleTruncate,
-} from '@zonofi/shared';
+import { colors, ReactTable, ThemeContext } from '@zonofi/shared';
 import moment from 'moment';
 import { View } from 'react-native';
-import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsListProps {
-  handleSortBy: (value: string, type: string) => void;
-  sortByOrderValue: string;
-  setSortByOrderValue: (value: string) => void;
-  sortByOrderDate: string;
-  setSortByOrderDate: (value: string) => void;
-  transactionType?: string;
-  orderList?: OrderData[];
-  navigate: (path?: string) => void;
-  inviteId: string;
+  // orderStatus: string;
+  // orderLineData: any[];
+  // workspaceId: string;
+  // orderId: number;
 }
 
-export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
-  handleSortBy,
-  sortByOrderValue,
-  setSortByOrderValue,
-  sortByOrderDate,
-  setSortByOrderDate,
-  transactionType,
-  orderList,
-  navigate,
-  inviteId,
-}) => {
+export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
+  {
+    // orderStatus,
+    // orderLineData,
+    // workspaceId,
+    // orderId,
+  }
+) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const orderList: any = [
+    {
+      id: 1,
+      skuCode: 'TNQ9Y6M2NK',
+      orderQty: 25,
+      title: 'Syringes',
+      orderAmt: '₹ 20,854.00',
+      offer: '10%',
+      pts: '₹ 275.00',
+      invAmt: '₹ 86,631.00',
+      invItems: 13,
+    },
+    {
+      id: 2,
+      skuCode: 'WHW2WE6HD8',
+      orderQty: 25,
+      title: 'Syringes',
+      orderAmt: '₹ 20,854.00',
+      offer: '10%',
+      pts: '₹ 275.00',
+      invAmt: '₹ 86,631.00',
+      invItems: 13,
+    },
+    {
+      id: 3,
+      skuCode: 'TNQ9Y6M2NA',
+      orderQty: 25,
+      title: 'Syringes',
+      orderAmt: '₹ 20,854.00',
+      offer: '10%',
+      pts: '₹ 275.00',
+      invAmt: '₹ 86,631.00',
+      invItems: 13,
+    },
+    {
+      id: 4,
+      skuCode: 'TNQ9Y6M2NB',
+      orderQty: 25,
+      title: 'Syringes',
+      orderAmt: '₹ 20,854.00',
+      offer: '10%',
+      pts: '₹ 275.00',
+      invAmt: '₹ 86,631.00',
+      invItems: 13,
+    },
+    {
+      id: 5,
+      skuCode: 'TNQ9Y6M2NC',
+      orderQty: 25,
+      title: 'Syringes',
+      orderAmt: '₹ 20,854.00',
+      offer: '10%',
+      pts: '₹ 275.00',
+      invAmt: '₹ 86,631.00',
+      invItems: 13,
+    },
+    {
+      id: 6,
+      skuCode: 'TNQ9Y6M2NR',
+      orderQty: 25,
+      title: 'Syringes',
+      orderAmt: '₹ 20,854.00',
+      offer: '10%',
+      pts: '₹ 275.00',
+      invAmt: '₹ 86,631.00',
+      invItems: 13,
+    },
+    {
+      id: 7,
+      skuCode: 'TNQ9Y6M2NJ',
+      orderQty: 25,
+      title: 'Syringes',
+      orderAmt: '₹ 20,854.00',
+      offer: '10%',
+      pts: '₹ 275.00',
+      invAmt: '₹ 86,631.00',
+      invItems: 13,
+    },
+    {
+      id: 8,
+      skuCode: 'TNQ9Y6M2NM',
+      orderQty: 25,
+      title: 'Syringes',
+      orderAmt: '₹ 20,854.00',
+      offer: '10%',
+      pts: '₹ 275.00',
+      invAmt: '₹ 86,631.00',
+      invItems: 13,
+    },
+    {
+      id: 9,
+      skuCode: 'TNQ9Y6M2ND',
+      orderQty: 25,
+      title: 'Syringes',
+      orderAmt: '₹ 20,854.00',
+      offer: '10%',
+      pts: '₹ 275.00',
+      invAmt: '₹ 86,631.00',
+      invItems: 13,
+    },
+    {
+      id: 10,
+      skuCode: 'TNQ9Y6M2NM',
+      orderQty: 25,
+      title: 'Syringes',
+      orderAmt: '₹ 20,854.00',
+      offer: '10%',
+      pts: '₹ 275.00',
+      invAmt: '₹ 86,631.00',
+      invItems: 13,
+    },
+  ];
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
@@ -52,13 +149,31 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           return '9vw';
         case 'Ordered Amt':
           return '6vw';
+        case 'Invoiced Amt':
+          return '6vw';
+        case 'Offer/Free':
+          return '6vw';
         default:
           return '3vw';
       }
     };
     const paddingLeft = headerText === 'SKU Code' ? 10 : 0;
-    const sortByList = ['PTS', 'Ordered Qty', 'Invoiced Items', 'Ordered Amt'];
-    const numberList = ['PTS', 'Ordered Qty', 'Invoiced Items', 'Ordered Amt'];
+    const sortByList = [
+      'PTS',
+      'Ordered Qty',
+      'Invoiced Items',
+      'Ordered Amt',
+      'Invoiced Amt',
+      'Offer/Free',
+    ];
+    const numberList = [
+      'PTS',
+      'Ordered Qty',
+      'Invoiced Items',
+      'Ordered Amt',
+      'Invoiced Amt',
+      'Offer/Free',
+    ];
     let justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
     return (
       <div
@@ -93,7 +208,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     {
       id: 'sku',
       Header: () => tableHeader('SKU Code'),
-      accessor: (data: OrderData) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -103,15 +218,20 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               width: '9vw',
             }}
           >
+            <img
+              src={SVGS.DefaultCheck}
+              style={{ paddingRight: 20, paddingLeft: 5 }}
+            />
             <p
               style={{
                 fontSize: 16,
-                color: theme.text.primary,
                 fontFamily: theme.fontConfig.regular.fontFamily,
+                color: theme.table.underline,
+                textDecoration: 'underline',
               }}
             >
-              {data.orderMetaData.erpOrderNumber ??
-                data.orderMetaData.refOrderNumber}
+              {data?.skuCode ?? '-'}
+
               {/* {titleTruncate(data.fulfillmentAddress, 25)} */}
             </p>
           </div>
@@ -121,7 +241,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     {
       id: 'title',
       Header: () => tableHeader('Product Title'),
-      accessor: (data: OrderData) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -138,7 +258,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {moment(data?.documentDate).format('DD MMM, YYYY')}
+              {data?.title ?? '-'}
               {/* {data.GSTNumber} */}
             </p>
           </div>
@@ -148,7 +268,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     {
       id: 'pts',
       Header: () => tableHeader('PTS'),
-      accessor: (data: OrderData) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -165,8 +285,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {/* {data.postalCode} */}
-              {data?.orderLine?.length}
+              {data?.pts}
             </p>
           </div>
         );
@@ -175,7 +294,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     {
       id: 'orderedQty',
       Header: () => tableHeader('Ordered Qty'),
-      accessor: (data: OrderData) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -193,7 +312,61 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {/* View Details */}
+              {data?.orderQty}
+            </p>
+          </div>
+        );
+      },
+    },
+    {
+      id: 'orderedAmt',
+      Header: () => tableHeader('Ordered Amt'),
+      accessor: (data: any) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'end',
+              width: '6vw',
+              alignItems: 'center',
+            }}
+          >
+            <p
+              style={{
+                fontSize: 16,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              {data?.orderAmt}
+            </p>
+          </div>
+        );
+      },
+    },
+    {
+      id: 'offer',
+      Header: () => tableHeader('Offer/Free'),
+      accessor: (data: any) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'end',
+              width: '6vw',
+              alignItems: 'center',
+            }}
+          >
+            <p
+              style={{
+                fontSize: 16,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              {data?.offer}
             </p>
           </div>
         );
@@ -202,7 +375,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     {
       id: 'invoicedItems',
       Header: () => tableHeader('Invoiced Items'),
-      accessor: (data: OrderData) => {
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -219,15 +392,17 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 color: theme.text.primary,
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
-            ></p>
+            >
+              {data?.invItems}
+            </p>
           </div>
         );
       },
     },
     {
-      id: 'orderedAmt',
-      Header: () => tableHeader('Ordered Amt'),
-      accessor: (data: OrderData) => {
+      id: 'invoiceAmt',
+      Header: () => tableHeader('Invoiced Amt'),
+      accessor: (data: any) => {
         return (
           <div
             style={{
@@ -244,7 +419,9 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 color: theme.text.primary,
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
-            ></p>
+            >
+              {data?.invAmt}
+            </p>
           </div>
         );
       },

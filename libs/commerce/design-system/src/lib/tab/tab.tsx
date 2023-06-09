@@ -20,7 +20,7 @@ export const Tab: React.FC<TabProps> = ({ value, style, selected }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
-    <TouchableOpacity
+    <View
       style={
         style
           ? style
@@ -40,7 +40,7 @@ export const Tab: React.FC<TabProps> = ({ value, style, selected }) => {
       >
         {value}
       </Text>
-    </TouchableOpacity>
+    </View>
   );
 };
 

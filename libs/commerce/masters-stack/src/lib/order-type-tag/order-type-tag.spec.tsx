@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
 
-import CustomHeader from './custom-header';
+import OrderTypeTag from './order-type-tag';
 
-describe('CustomHeader', () => {
+describe('OrderTypeTag', () => {
   it('should render successfully', () => {
-    const { baseElement } = render(<CustomHeader />);
+    const { baseElement } = render(<OrderTypeTag />);
     expect(baseElement).toBeTruthy();
   });
 });

@@ -52,7 +52,8 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
-import { CustomHeader } from '@zonofi/shared';
+import { CustomHeader } from '../CustomHeader/customHeader';
+ 
 import CustomerSearchCard from './customerSearchCard/customerSearchCard';
 
 const Customers = () => {

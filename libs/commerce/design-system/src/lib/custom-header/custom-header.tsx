@@ -28,6 +28,8 @@ import {
 import _ from 'lodash';
 import { SVGS } from '../assets';
 import Tab from '../tab/tab';
+import { TabContent, Tabs } from 'react-bootstrap';
+import SwitchTabs from '../switch-tabs/switch-tabs';
 /* eslint-disable-next-line */
 
 interface DateSelect {
@@ -135,44 +137,11 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           <View style={styles.left}>
             {includeTabs ? (
               <>
-                <TouchableOpacity
-                  onPress={() => setSelectedTab && setSelectedTab(0)}
-                  style={{
-                    height: 35,
-                    width: 128,
-                    justifyContent: 'center',
-                    borderTopLeftRadius: 4,
-                    borderBottomLeftRadius: 4,
-                    borderWidth: 1,
-                    borderColor: selectedTab === 0 ? '#5281B0' : '#DFE0E0',
-                    alignItems: 'center',
-                  }}
-                >
-                  <Tab
-                    value={'Orders'}
-                    style={{}}
-                    selected={selectedTab === 0}
-                  />
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => setSelectedTab && setSelectedTab(1)}
-                  style={{}}
-                >
-                  <Tab
-                    value={'Track PO'}
-                    style={{
-                      borderTopRightRadius: 4,
-                      borderBottomRightRadius: 4,
-                      borderWidth: 1,
-                      height: 35,
-                      width: 128,
-                      justifyContent: 'center',
-                      borderColor: selectedTab === 1 ? '#5281B0' : '#DFE0E0',
-                      alignItems: 'center',
-                    }}
-                    selected={selectedTab === 1}
-                  />
-                </TouchableOpacity>
+                <SwitchTabs
+                  tabs={tabContent}
+                  selectedTab={selectedTab}
+                  setSelectedTab={setSelectedTab}
+                />
               </>
             ) : (
               <Text
@@ -199,16 +168,6 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   },
                 ]}
               >
-                {/* <Icon
-                  name={'search'}
-                  type={'feather'}
-                  size={16}
-                  color={theme.filter.text}
-                  onPress={() => {
-                    setSearch(!search);
-                    dispatch(updateSearchActive(true));
-                  }}
-                /> */}
                 <TouchableOpacity
                   onPress={() => {
                     setSearch(!search);
