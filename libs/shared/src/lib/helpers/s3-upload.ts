@@ -19,7 +19,7 @@ export const UploadToS3 = (
     file.uri.replace(/^data:application\/pdf;base64,/, ''),
     'base64'
   );
-  if (file.file.type.startsWith('image')) {
+  if (file.type.startsWith('image')) {
     bufferValue = Buffer.from(
       file.uri.replace(/^data:image\/\w+;base64,/, ''),
       'base64'

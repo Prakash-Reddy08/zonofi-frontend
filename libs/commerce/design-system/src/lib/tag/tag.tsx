@@ -1,4 +1,4 @@
-import { TagStyle, ThemeContext } from '@zonofi/shared';
+import { TagStyle, ThemeContext, titleTruncate } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -38,7 +38,7 @@ export const Tag: React.FC<TagProps> = ({
             : { marginHorizontal: 0 },
         ]}
       >
-        {label}
+        {titleTruncate(label, 15)}
       </Text>
       {iconRight}
     </View>

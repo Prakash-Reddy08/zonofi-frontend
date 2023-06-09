@@ -108,7 +108,7 @@ export const SchemesScreen: React.FC = () => {
     },
     divisionFilter: string[],
     cfaFilter: string[],
-    dispatchFilters?: boolean
+    dispatchFilters?: boolean,
   ) => {
     if (sortBy === 'freeQty') {
       filter.promotionType = 'buy_x_get_y_free';
@@ -130,53 +130,56 @@ export const SchemesScreen: React.FC = () => {
         endDate: moment(dateSelectionRange.endDate, 'DD/MM/YYYY').format(
           'YYYY-MM-DD'
         ),
-        dispatchFilters: dispatchFilters,
-        body: {
-          cfaFilter: cfaFilter,
-          divisionFilter: divisionFilter,
-        },
-        status: filter.status,
       },
-    });
+    })
   };
 
-  useEffect(() => {
-    const selectedFilters =
-      appliedFilters?.listInputItem &&
-      Object.entries(appliedFilters?.listInputItem);
-    if (selectedFilters) {
-      const selectedDivisions =
-        appliedFilters?.listInputItem[ListInputItemOptions.divisions];
-      const selectedCFAs =
-        appliedFilters?.listInputItem[ListInputItemOptions.cfa];
-      const selectedStatus =
-        appliedFilters?.listInputItem[ListInputItemOptions.status];
-      const selectedSchemeType = appliedFilters?.listInputItem[
-        ListInputItemOptions.schemeType
-      ]?.find((x) => x?.selected === true)?.id;
-      const filterResult = {
-        status: selectedStatus?.find((x) => x?.selected === true)?.value,
-        promotionType: selectedSchemeType,
-      };
 
-      getData(
-        filterResult,
-        selectedDivisions?.filter((x) => x?.selected)?.map((x) => x?.id) ?? [],
-        selectedCFAs?.filter((x) => x?.selected).map((x) => x?.id) ?? [],
-        false
-      );
-      setIsFilterSelected(true);
-    } else {
-      getData({ status: '', promotionType: '' }, [], [], true);
+  useEffect(() => {
+    if (_.isEmpty(searchTerm)) {
+      const selectedFilters =
+        appliedFilters?.listInputItem &&
+        Object.entries(appliedFilters?.listInputItem);
+      if (selectedFilters) {
+        const selectedDivisions =
+          appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
+            (x) => x.selected
+          );
+        const selectedCFAs =
+          appliedFilters?.listInputItem[ListInputItemOptions.cfa];
+        const selectedStatus =
+          appliedFilters?.listInputItem[ListInputItemOptions.schemeActiveStatus];
+        const selectedSchemeType = appliedFilters?.listInputItem[
+          ListInputItemOptions.schemeType
+        ]?.find((x) => x?.selected === true)?.id;
+        const filterResult = {
+          status: selectedStatus?.find((x) => x?.selected === true)?.id,
+          promotionType: selectedSchemeType,
+        };
+
+        getData(
+          filterResult,
+          selectedDivisions?.filter((x) => x?.selected)?.map((x) => x?.id) ?? [],
+          selectedCFAs?.filter((x) => x?.selected).map((x) => x?.id) ?? [],
+          false
+        );
+        setIsFilterSelected(true);
+      } else {
+        getData({ status: '', promotionType: '' }, [], [], true);
+      }
+      if (appliedFilters) {
+        const skuCode = appliedFilters?.stringInputItem
+          ? appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
+          : '';
+        setSkuCode(skuCode);
+      }
     }
-    if (appliedFilters) {
-      const skuCode = appliedFilters?.stringInputItem
-        ? appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
-        : '';
-      setSkuCode(skuCode);
+    else {
+      handleKeyDown();
     }
   }, [
     pricipalWorkspaceDetails,
+    isSearched,
     pageNo,
     appliedFilters,
     pageDetails,
@@ -188,18 +191,20 @@ export const SchemesScreen: React.FC = () => {
     dateSelectionRange,
   ]);
 
-  useEffect(() => {
+  const handleKeyDown = () => {
     if (!response.isLoading) {
       fetch({
         principalWorkspaceId: sellerWorkspaceId,
         params: {
-          pageNo: pageNo,
+          pageNo: 1,
           pageSize: pageDetails,
           searchKey: searchTerm,
         },
       });
     }
-  }, [isSearched]);
+  }
+
+
   const addItemsToCart = () => {
     !postActiveOrderResponse.isLoading &&
       selectedIds.length > 0 &&

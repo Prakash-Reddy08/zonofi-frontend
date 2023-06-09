@@ -53,12 +53,17 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
-  const [isEmptyView, setIsEmptyView] = useState(false)  
+  const [isEmptyView, setIsEmptyView] = useState(false)
+  const [showSearchCard,setShowSearchCard] = useState(true)
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
   };
   const isFiltersActive = useAppSelector(getFiltersActive)
+
+  React.useEffect(() => {
+    setPageNo(1)
+  }, [searchText])
 
   React.useEffect(() => {
     if (!search) {
@@ -75,7 +80,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     if (response.data?.customers?.length > 0) {
       setIsEmptyView(false)
     }
-  },[response])
+  }, [response])
 
 
   const buildData = async (sortBy?: SortBy) => {
@@ -93,7 +98,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       );
     const selectedRoutes: InputItem[] =
       appliedFilters?.listInputItem &&
-      appliedFilters?.listInputItem[ListInputItemOptions.routes]?.filter(
+      appliedFilters?.listInputItem[ListInputItemOptions.groups]?.filter(
         (x) => x.selected
       );
     const selectedDivisions: InputItem[] =
@@ -221,17 +226,17 @@ const Customers: React.FC<CustomersScreenProps> = () => {
         onBoardingStatus?.length > 0 ||
         customerCode?.length > 0 ||
         mobileNumber?.length > 0
-      ) && 
-        response.data.customers.length === 0
+      ) &&
+      response.data.customers.length === 0
     ) {
       setIsEmptyView(true)
-    } 
+    }
 
   };
 
 
-
-  React.useEffect(() => {
+  const getCustomerSearchList = () => {
+    setShowSearchCard(true)
     setIsLoading(true);
     const payloadObj = {
       workspaceId: workspaceId,
@@ -241,11 +246,22 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     };
     fetchCustomerSearchList(payloadObj);
     setIsLoading(false);
-  }, [searchText]);
+  }
 
   const handleKeyEnter = () => {
-    buildData();
+    getCustomerSearchList();
+    setShowSearchCard(false)
   };
+
+  React.useEffect(() => {
+    getCustomerSearchList()
+  }, [searchText]);
+
+  React.useEffect(() => {
+    if(customerSearchListRes?.data?.customers){
+      setCustomerList(customerSearchListRes?.data?.customers)
+    }
+  },[customerSearchListRes])
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -306,7 +322,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
           data={customerSearchListRes?.data?.customers ?? []}
           pageDetails={pageSize}
           sales={editIcon}
-          renderSearchCard={renderSearchCard}
+          renderSearchCard={showSearchCard && renderSearchCard}
         />
         <AppliedSmartFilterView />
         {response?.isFetching ? (
@@ -335,7 +351,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
             {!(customerList?.length > 0) && !isLoading && !isEmptyView ? (
               setTimeout(() => {
                 <>{response?.isSuccess && <EmptyCustomerView />}</>
-              },1000)
+              }, 1000)
             ) : (
               <>
                 {isEmptyView ? (
@@ -351,7 +367,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
                     pageNo={pageNo}
                   />
                 )}
-                </>
+              </>
             )}
           </View>
         )}

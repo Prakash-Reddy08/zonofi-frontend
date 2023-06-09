@@ -51,8 +51,10 @@ export const PendingInvite: React.FC<InviteProps> = ({
         styles.sectionWrapper,
         {
           backgroundColor: theme.principalSelection.background,
-          borderColor: theme.principalSelection.border,
-          margin: 6,
+          borderWidth: 1,
+          borderStyle: 'solid',
+          borderColor: theme.enableEdit ? theme.principalSelection.border : '#6BBE4D',
+          margin: 12,
         },
       ]}
     > 
@@ -70,19 +72,19 @@ export const PendingInvite: React.FC<InviteProps> = ({
             },
           ]}
         >
-          {principalName} has invited you
+          {principalName} wants to connect with you
         </Text>
         <Text
           style={[
             styles.infoTextLight,
             {
               color: theme.text.primary,
-              fontFamily: theme.fontConfig.bold.fontFamily,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 12,
             },
           ]}
         >
-          Be part of their distribution network. Accept the invite to access the
-          {principalName}’s network..
+          Come be part of their distribution network.
         </Text>
       </View>
       <TouchableOpacity onPress={onAcceptInvite}>

@@ -8,6 +8,7 @@ import {
 } from '@zonofi/shared';
 import moment from 'moment';
 import { View } from 'react-native';
+import OrderStatusTags from '../order-status-tags/order-status-tags';
 
 /* eslint-disable-next-line */
 export interface PoOrderDetailsListProps {
@@ -167,57 +168,6 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
       orderSaving: '₹ 56.34',
     },
   ];
-  const getStatus = (val: string) => {
-    switch (val) {
-      case 'SUBMITTED':
-        return theme.orderStatusTags.submitted;
-      case 'SUBMITTED BY CFA':
-        return theme.orderStatusTags.submitted;
-      case 'ACKNOWLEDGED…':
-        return theme.orderStatusTags.submitted;
-      case 'REJECTED BY CFA':
-        return theme.orderStatusTags.cancelled;
-      case 'WAITING FOR CONFIRMATION':
-        return theme.orderStatusTags.waiting;
-      case 'CONFIRMED':
-        return theme.orderStatusTags.submitted;
-      case 'BILLED':
-        return theme.orderStatusTags.billed;
-      case 'DISPATCHED':
-        return theme.orderStatusTags.billed;
-      case 'Product Not Found':
-        return theme.orderStatusTags.cancelled;
-      default:
-        return null;
-    }
-  };
-  const getTag = (val: string) => {
-    const style = getStatus(val);
-    return (
-      <div
-        style={{
-          backgroundColor: style?.backgroundColor,
-          padding: '4px 8px',
-          borderRadius: '4px',
-          textAlign: 'center',
-        }}
-      >
-        <p
-          style={{
-            color: style?.text,
-            margin: 0,
-            textTransform: 'uppercase',
-            fontSize: 12,
-            letterSpacing: 1,
-            // paddingTop: val === 'WaitingForCNF' ? 2 : 0,
-            fontFamily: theme.fontConfig.semiBold.fontFamily,
-          }}
-        >
-          {titleTruncate(val, 12)}
-        </p>
-      </div>
-    );
-  };
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
@@ -313,9 +263,6 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {/* {data.orderMetaData.erpOrderNumber ??
-                data.orderMetaData.refOrderNumber} */}
-              {/* {titleTruncate(data.fulfillmentAddress, 25)} */}
               {data?.skuCode}
             </p>
           </div>
@@ -343,7 +290,6 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {/* View Details */}
               {data?.coNo}
             </p>
           </div>
@@ -370,8 +316,6 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {/* {moment(data?.documentDate).format('DD MMM, YYYY')} */}
-              {/* {data.GSTNumber} */}
               {data?.title}
             </p>
           </div>
@@ -399,8 +343,6 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {/* {data.postalCode} */}
-              {/* {data?.orderLine?.length} */}
               {data?.orderNo}
             </p>
           </div>
@@ -427,9 +369,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {/* {data.postalCode} */}
-              {/* {data?.orderLine?.length} */}
-              {getTag(data?.status)}
+              <OrderStatusTags orderStatus={data?.status} />
             </p>
           </div>
         );
@@ -456,7 +396,6 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {/* View Details */}
               {data?.pts}
             </p>
           </div>
@@ -484,7 +423,6 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {/* View Details */}
               {data?.orderQty}
             </p>
           </div>

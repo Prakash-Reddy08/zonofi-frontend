@@ -9,6 +9,7 @@ import CustomAvatar from '../CustomAvatar';
 import _isEmpty from 'lodash/isEmpty';
 import { ActionSheetForMobile } from '../Chats';
 import { ThemeContext } from '@zonofi/shared';
+import { pickImagesWeb } from '@zonofi/seller-utilities';
 // import ImagePicker from 'react-native-image-crop-picker';
 
 export default (props) => {
@@ -25,12 +26,12 @@ export default (props) => {
 
     // removed seller store
 
-    // const media = await mediaService.pickImagesWeb();
-    // if (setContentType) {
-    //   setContentType(`${media[0]?.mime}`);
-    // }
-    // setImages(media);
-    // onUpload(media);
+    const media = await pickImagesWeb();
+    if (setContentType) {
+      setContentType(`${media[0]?.mime}`);
+    }
+    setImages(media);
+    onUpload(media);
   };
 
   const onUpload = async (media) => {

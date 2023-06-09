@@ -26,6 +26,7 @@ import {
   useAppSelector,
   getUser,
   getLinkedWorkspaces,
+  getToken,
   Api,
 } from '@zonofi/seller-rtk-store';
 import { AlertMessage } from '@zonofi/seller-components';
@@ -47,7 +48,7 @@ const ClaimsAppWebView = (props) => {
   const tokens = getAllTokens(store.getState());
 
   let linkedWorkspaceId = linkedWorkspace?.id;
-  let claimId = props?.route?.params?.id;
+  let claimId = props?.route?.params?.claimId;
   let workspaceId = useAppSelector(getWorkspaceId);
 
   let inviteId = selectedPrincipal?.inviteId;
@@ -55,7 +56,7 @@ const ClaimsAppWebView = (props) => {
   let channel = getAllChannels()?.find(
     (x) => x.linkedWorkspaceId === linkedWorkspaceId && x.appId === 'CLMAPP01'
   );
-
+  const accessToken = getToken(store.getState());
   let channelType = channel?.linkedWorkspaceId === '' ? 'C' : 'P';
   const [show, setShow] = useState(true);
   const navigation = useNavigation();

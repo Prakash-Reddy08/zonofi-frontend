@@ -123,8 +123,8 @@ export const schemeStatus = (
                 color: moment(startAt).isAfter(moment())
                   ? '#4481B4'
                   : moment(endAt).isBefore(moment())
-                    ?  '#e6564c'
-                    :  '#4f9e52',
+                    ? '#e6564c'
+                    : '#4f9e52',
               }}
             >
               {moment(startAt).isAfter(moment())
@@ -237,7 +237,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                   style={{ marginLeft: 7 }}
                   onClick={() => {
                     if (headerText === 'PTS') {
-                      setSortBy('price');
+                      setSortBy('ProductPrice');
                     } else if (headerText === 'Min Qty') {
                       setSortBy('minimumQty');
                     } else if (headerText === 'Free Qty') {
@@ -471,7 +471,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 textAlign: 'right',
               }}
             >
-              {data?.pts}
+              {Boolean(data.pts) ? `₹${(Number(data?.pts) / 100 ?? 0).toFixed(2)}` : '-'}
             </p>
           </div>
         );

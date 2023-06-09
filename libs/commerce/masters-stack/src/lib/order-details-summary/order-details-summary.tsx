@@ -97,7 +97,6 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({}) => {
             <DetailsItem
               heading={'Total Order Value'}
               value={'₹ 3,50,000'}
-              textColor={'#4481B4'}
               padding={true}
               valueFont={theme.fontConfig.bold}
               headingFont={theme.fontConfig.regular}

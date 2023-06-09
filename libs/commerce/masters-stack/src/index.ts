@@ -1,3 +1,4 @@
+export * from './lib/order-status-tags/order-status-tags';
 export * from './lib/details-header/details-header';
 export * from './lib/po-order-details-summary/po-order-details-summary';
 export * from './lib/order-details-summary/order-details-summary';

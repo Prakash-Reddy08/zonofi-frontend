@@ -113,6 +113,8 @@ export const OrderScreen: React.FC = () => {
           flex: 1,
           borderRadius: 4,
           marginHorizontal: 10,
+          position: 'relative',
+          zIndex: 0,
         }}
       >
         <CustomHeader
@@ -147,9 +149,13 @@ export const OrderScreen: React.FC = () => {
         ) : (
           <>
             {selectedTab === 0 ? (
-              <OrdersList navigate={navigate} />
+              <View style={{ zIndex: -1 }}>
+                <OrdersList navigate={navigate} />
+              </View>
             ) : (
-              <PoOrdersList navigate={navigate} />
+              <View style={{ zIndex: -1 }}>
+                <PoOrdersList navigate={navigate} />
+              </View>
             )}
           </>
         )}

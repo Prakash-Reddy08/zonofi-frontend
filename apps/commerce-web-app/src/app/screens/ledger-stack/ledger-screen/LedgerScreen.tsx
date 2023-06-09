@@ -177,14 +177,16 @@ export const LedgerScreen: React.FC = () => {
             )}
           </>
         )}
+       {selectedCustomer?.id && 
         <SearchCustomerModal
-          openModal={openModal}
-          onClose={() => setOpenModal(false)}
-          customerList={customersResponse.data?.customers}
-          onSelectCustomer={onSelectCustomer}
-          searchKey={searchKey}
-          setSearchKey={setSearchKey}
-        />
+            openModal={openModal}
+            onClose={() => setOpenModal(false)}
+            initialSelectedCustomerId={selectedCustomer.id}
+            customerList={customersResponse.data?.customers}
+            onSelectCustomer={onSelectCustomer}
+            searchKey={searchKey}
+            setSearchKey={setSearchKey}
+          />}
       </LinearGradientCard>
     </LinearGradient>
   );

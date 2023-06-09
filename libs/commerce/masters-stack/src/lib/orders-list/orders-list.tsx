@@ -15,6 +15,7 @@ import {
 import React, { useContext } from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import OrderStatusTags from '../order-status-tags/order-status-tags';
 
 /* eslint-disable-next-line */
 export interface OrdersListProps {
@@ -157,54 +158,6 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
       invQty: 13,
     },
   ];
-  const getStatus = (val: string) => {
-    switch (val) {
-      case 'SUBMITTED':
-        return theme.orderStatusTags.submitted;
-      case 'SUBMITTED BY CFA':
-        return theme.orderStatusTags.submitted;
-      case 'ACKNOWLEDGED…':
-        return theme.orderStatusTags.submitted;
-      case 'REJECTED BY CFA':
-        return theme.orderStatusTags.cancelled;
-      case 'WAITING FOR CONFIRMATION':
-        return theme.orderStatusTags.waiting;
-      case 'CONFIRMED':
-        return theme.orderStatusTags.submitted;
-      case 'BILLED':
-        return theme.orderStatusTags.billed;
-      case 'DISPATCHED':
-        return theme.orderStatusTags.billed;
-      default:
-        return null;
-    }
-  };
-  const getTag = (val: string) => {
-    const style = getStatus(val);
-    return (
-      <div
-        style={{
-          backgroundColor: style?.backgroundColor,
-          padding: '4px 8px',
-          borderRadius: '4px',
-          textAlign: 'center',
-        }}
-      >
-        <p
-          style={{
-            color: style?.text,
-            margin: 0,
-            textTransform: 'uppercase',
-            fontSize: 12,
-            letterSpacing: 1,
-            fontFamily: theme.fontConfig.semiBold.fontFamily,
-          }}
-        >
-          {titleTruncate(val, 12)}
-        </p>
-      </div>
-    );
-  };
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
@@ -388,7 +341,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
               width: '9vw',
             }}
           >
-            {getTag(data?.status)}
+            <OrderStatusTags orderStatus={data?.status} />
           </div>
         );
       },
