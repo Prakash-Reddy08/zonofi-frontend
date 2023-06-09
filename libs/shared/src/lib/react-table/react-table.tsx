@@ -75,7 +75,7 @@ export const ReactTable = (props: any) => {
           // width: '99%',
           paddingRight: 10,
           paddingLeft: 10,
-          marginBottom: 20,
+          marginBottom: 10,
           ...tbodyStyles
         }}
         {...getTableBodyProps()}

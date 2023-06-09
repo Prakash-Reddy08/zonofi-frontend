@@ -344,9 +344,7 @@ const styles = EStyleSheet.create({
   animatedMainView: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 0,
     width: '100%',
-    height: '5vh',
   },
   tabView: {
     flexDirection: 'row',
@@ -374,11 +372,9 @@ const styles = EStyleSheet.create({
     // backgroundColor: '#2D2F39',
     justifyContent: 'space-between',
     alignItems: 'center',
-    width: '99%',
-    height: '100%',
-    // borderRadius: 10,
     borderRadius: 4,
-    margin: 10,
+    margin: 8,
+    padding: 15
   },
   text: {
     fontSize: 12,
