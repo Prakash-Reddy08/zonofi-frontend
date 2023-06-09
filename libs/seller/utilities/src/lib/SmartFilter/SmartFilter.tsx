@@ -684,10 +684,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             </Text>
           </TouchableOpacity>
         </View>
-        <ScrollView>
-          <SmartFilterAccordion list={accordionList()} />
-        </ScrollView>
-        <View style={{paddingRight:10}}>
+        <SmartFilterAccordion list={accordionList()} />
+        <View style={{ paddingRight: 10 }}>
           <SmartFilterGradiantButton
             colors={Object.values(theme.gradientFilter)}
             text={'Apply Filter'}
@@ -729,10 +727,9 @@ const styles = StyleSheet.create({
     // backgroundColor: colors.onyx,
     borderRadius: 6,
     paddingLeft: 10,
-    paddingRight:5,
+    paddingRight: 5,
     paddingVertical: 15,
     width: 217,
-    maxHeight: '80vh',
   },
   semiBoldText: {
     fontSize: 10,

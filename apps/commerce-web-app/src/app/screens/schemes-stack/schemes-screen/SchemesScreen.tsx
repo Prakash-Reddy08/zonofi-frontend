@@ -123,6 +123,11 @@ export const SchemesScreen: React.FC = () => {
         skuCode: skuCode,
         sortDirection: sortBy ? sortDirection : '',
         sortBy: sortBy,
+        dispatchFilters:dispatchFilters,
+        body:{
+          cfaFilter:cfaFilter,
+          divisionFilter:divisionFilter,
+        },
         ...filter,
         startDate: moment(dateSelectionRange.startDate, 'DD/MM/YYYY').format(
           'YYYY-MM-DD'
@@ -161,7 +166,7 @@ export const SchemesScreen: React.FC = () => {
           filterResult,
           selectedDivisions?.filter((x) => x?.selected)?.map((x) => x?.id) ?? [],
           selectedCFAs?.filter((x) => x?.selected).map((x) => x?.id) ?? [],
-          false
+          true
         );
         setIsFilterSelected(true);
       } else {
