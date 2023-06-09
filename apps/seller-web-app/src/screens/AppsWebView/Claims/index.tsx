@@ -48,7 +48,7 @@ const ClaimsAppWebView = (props) => {
   const tokens = getAllTokens(store.getState());
 
   let linkedWorkspaceId = linkedWorkspace?.id;
-  let claimId = props?.route?.params?.id;
+  let claimId = props?.route?.params?.claimId;
   let workspaceId = useAppSelector(getWorkspaceId);
 
   let inviteId = selectedPrincipal?.inviteId;
