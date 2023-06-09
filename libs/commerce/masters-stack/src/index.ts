@@ -1,3 +1,4 @@
+export * from './lib/product-mapping-list/product-mapping-list';
 export * from './lib/add-to-cart/add-to-cart';
 export * from './lib/scheme-list/scheme-list';
 export * from './lib/division-search-card/division-search-card';

@@ -6,52 +6,26 @@ import {
   ReactTable,
   Button,
   colors,
+  Modal,
 } from '@zonofi/shared';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
 import {
   CustomHeader,
-  CustomSearchBar,
+  SVGS,
   SearchBarPopUp,
 } from '@zonofi/commerce-design-system';
-import { SearchModal } from '@zonofi/commerce-sales-settings-stack';
+import { data } from './dummyData';
 
-const data = [
-  {
-    skuCode: 'one',
-    productTitle: 'one',
-    dtProductTitle: 'one',
-    pts: 'one',
-    currentStock: 'one',
-    orderedQty: 'one',
-    moq: 'one',
-    offer_free: '-',
-    status: 'Find Product',
-  },
-  {
-    skuCode: 'two',
-    productTitle: 'two',
-    dtProductTitle: 'two',
-    pts: 'two',
-    currentStock: 'two',
-    orderedQty: 'two',
-    moq: 'two',
-    offer_free: '1',
-    status: 'Mapped',
-  },
-  {
-    skuCode: 'three',
-    productTitle: 'three',
-    dtProductTitle: 'three',
-    pts: 'three',
-    currentStock: 'three',
-    orderedQty: 'three',
-    moq: 'three',
-    offer_free: '-',
-    status: 'Find Product',
-  },
-];
+const statusValues = {
+  MAPPED: 'Mapped',
+  FIND_PRODUCT: 'Find Product',
+  PRODUCT_NOT_FOUND: 'Product not found',
+  CFA_NOT_FOUND: 'CFA not found',
+  PRODUCT_LOCKED: 'Product locked',
+  DIVISION_NOT_LINKED: 'Division is not linked',
+};
 
 export interface Data {
   skuCode: string;
@@ -71,7 +45,10 @@ export const ProductsMappingScreen: React.FC = () => {
   const textStyle = {
     color: theme.text.primary,
   };
-  const [search, setSearch] = useState(false);
+  const [modal, setModal] = useState(false);
+  const [ticketModal, setTicketModal] = useState(false);
+  const [proceedToCartWarningModal, setProceedToCartWarningModal] =
+    useState(false);
   const [activeRowId, setActiveRowId] = useState(null);
   const [mapping, setMapping] = useState(true);
   const [mappingErrorMsg, setMappingErrorMsg] = useState(
@@ -81,13 +58,158 @@ export const ProductsMappingScreen: React.FC = () => {
     setTimeout(() => setMapping(false), 3000);
   }, []);
 
-  const getWidth = (headerText: string) => {
-    switch (headerText) {
-      case 'PTS' || 'Current Stock' || 'Ordered Qty' || 'MOQ':
-        return '20%';
-      default:
-        return '100%';
-    }
+  const renderTicketModal = () => {
+    return (
+      <View>
+        <View style={styles.ticketModalContentSectionOne}>
+          <View style={styles.ticketModalIconContainer}>
+            <Image
+              source={{ uri: SVGS.Ticket }}
+              style={{
+                height: 100,
+                width: 100,
+              }}
+            />
+          </View>
+          <View style={[styles.ticketModalTitleContainer]}>
+            <Text
+              style={[
+                styles.ticketModalTitle,
+                { fontFamily: theme.fontConfig.semiBold.fontFamily, color: theme.text.primary },
+              ]}
+            >
+              Ticket Created!
+            </Text>
+          </View>
+          <View style={[styles.ticketModalDescriptionContainer, {}]}>
+            <Text
+              style={[
+                styles.ticketModalDescription,
+                { fontFamily: theme.fontConfig.regular.fontFamily, color: theme.text.primary },
+              ]}
+            >
+              We have created a ticket for{' '}
+              <Text
+                style={[
+                  styles.ticketUnmappedNumber,
+                  { fontFamily: theme.fontConfig.semiBold.fontFamily, color: theme.text.primary },
+                ]}
+              >
+                6 Uunmapped Products
+              </Text>{' '}
+              for Ojaswini Kurubar. We will be in touch within 48 hours to
+              resolve this.
+            </Text>
+            <Text
+              style={[
+                styles.ticketModalDescription,
+                { fontFamily: theme.fontConfig.regular.fontFamily, color: theme.text.primary },
+              ]}
+            >
+              Ticket Id:{' '}
+              <Text
+                style={[
+                  styles.ticketId,
+                  {
+                    color: theme.table.underline,
+                  },
+                ]}
+              >
+                #34859762
+              </Text>
+            </Text>
+          </View>
+        </View>
+        <View style={styles.ticketModalButtonContainer}>
+          <Button
+            variant={'gradient'}
+            text={'Proceed to Cart with Mapped Products'}
+            onPress={() => {}}
+            gradientColors={Object.values(theme.gradientButton)}
+            textStyle={[
+              {
+                fontFamily: theme.fontConfig.medium.fontFamily,
+                color: colors.white.color,
+              },
+              { ...styles.ticketModalButton },
+            ]}
+            // outerStyle={styles.addToCartOuterStyle}
+          />
+        </View>
+      </View>
+    );
+  };
+  const renderAddToCartModal = () => {
+    return (
+      <View>
+        <View style={styles.warningModalContentSectionOne}>
+          <View style={styles.warningModalIconContainer}>
+            <Image
+              source={{ uri: SVGS.WarningSymbol }}
+              style={{
+                height: 100,
+                width: 100,
+              }}
+            />
+          </View>
+          <View style={[styles.warningModalTitleContainer]}>
+            <Text
+              style={[
+                styles.warningModalTitle,
+                { fontFamily: theme.fontConfig.semiBold.fontFamily, color: theme.text.primary },
+              ]}
+            >
+              Warning!
+            </Text>
+          </View>
+          <View style={[styles.warningModalDescriptionContainer, {}]}>
+            <Text
+              style={[
+                styles.warningModalDescription,
+                { fontFamily: theme.fontConfig.regular.fontFamily, color: theme.text.primary },
+              ]}
+            >
+              6 products are unmapped. Do you still want to proceed to cart?
+            </Text>
+          </View>
+        </View>
+        <View style={styles.warningModalButtonContainer}>
+          <TouchableOpacity
+            style={[styles.warningModalReturnButton]}
+            onPress={() => {
+              setProceedToCartWarningModal(!proceedToCartWarningModal);
+            }}
+          >
+            <Text
+              style={[
+                styles.ticketButtonText,
+                { fontFamily: theme.fontConfig.semiBold.fontFamily, color: theme.text.primary },
+              ]}
+            >
+              Map Products
+            </Text>
+          </TouchableOpacity>
+          <Button
+            variant={'gradient'}
+            text={'Proceed to Cart'}
+            onPress={() => {}}
+            gradientColors={Object.values(theme.gradientButton)}
+            textStyle={[
+              {
+                fontFamily: theme.fontConfig.medium.fontFamily,
+                color: colors.white.color,
+              },
+              { ...styles.warningModalButton },
+            ]}
+            outerStyle={styles.warningModalButtonOuterStyle}
+          />
+        </View>
+      </View>
+    );
+  };
+
+  const submitSearch = (searchedText) => {
+    console.log(searchedText);
   };
 
   const tableHeader = (headerText: string) => {
@@ -109,7 +231,7 @@ export const ProductsMappingScreen: React.FC = () => {
   };
 
   const renderCellData = (value, type, index = 0) => {
-    const setStyle = () => {
+    const setTextStyle = () => {
       if (type === 'skuCode') {
         return {
           fontFamily: theme.fontConfig.regular.fontFamily,
@@ -117,16 +239,27 @@ export const ProductsMappingScreen: React.FC = () => {
           textDecoration: 'underline',
         };
       } else if (type === 'status') {
-        if (value === 'Mapped') {
+        if (value === statusValues.MAPPED) {
           return {
             color: theme.status.success,
             fontFamily: theme.fontConfig.medium.fontFamily,
             fontSize: 13,
           };
-        } else if (value === 'Find Product') {
+        } else if (value === statusValues.FIND_PRODUCT) {
           return {
             color: colors.steelBlue.color,
             cursor: 'pointer',
+            fontFamily: theme.fontConfig.medium.fontFamily,
+            fontSize: 13,
+          };
+        } else if (
+          value == statusValues.PRODUCT_NOT_FOUND ||
+          value == statusValues.PRODUCT_LOCKED ||
+          value == statusValues.DIVISION_NOT_LINKED ||
+          value == statusValues.CFA_NOT_FOUND
+        ) {
+          return {
+            color: 'red',
             fontFamily: theme.fontConfig.medium.fontFamily,
             fontSize: 13,
           };
@@ -140,40 +273,129 @@ export const ProductsMappingScreen: React.FC = () => {
         };
       }
     };
-    if (type === 'status' && value === 'Find Product') {
-      return (
-        <div style={styles.tableCellContainer}>
-          <Text onPress={() => setActiveRowId(index)} style={[setStyle()]}>
-            {value}
-          </Text>
-          <Icon
-            type="font-awesome5"
-            name="arrow-circle-right"
-            size={14}
-            style={[styles.findProductIcon, { color: colors.steelBlue.color }]}
-            onPress={() => setActiveRowId(index)}
-          />
-          {activeRowId == index && (
-            <View
-              style={[
-                styles.searchProductCard,
-                { backgroundColor: theme.dropDown.background },
-              ]}
+    if (type === 'status') {
+      if (value === statusValues.FIND_PRODUCT) {
+        return (
+          <div style={styles.tableCellContainerStatus}>
+            <Text
+              onPress={() => setActiveRowId(index)}
+              style={[setTextStyle()]}
             >
-              <View style={styles.searchProductCardHeader}>
-                <SearchBarPopUp
-                  onClickCancel={() => setActiveRowId(null)}
-                  renderSearchCard={(item, search)=>{return<View></View>}}
-                />
+              {value}
+            </Text>
+            <Icon
+              type="font-awesome5"
+              name="arrow-circle-right"
+              size={14}
+              style={[
+                styles.findProductIcon,
+                { color: colors.steelBlue.color },
+              ]}
+              onPress={() => setActiveRowId(index)}
+            />
+            {activeRowId == index && (
+              <View
+                style={[
+                  styles.searchProductCard,
+                  { backgroundColor: theme.dropDown.background },
+                ]}
+              >
+                <View style={styles.searchProductCardHeader}>
+                  <SearchBarPopUp
+                    onSearchSubmit={(value) => submitSearch(value)}
+                    handleKeyEnter={(value) => submitSearch(value)}
+                    onClickCancel={() => setActiveRowId(null)}
+                    renderSearchCard={(item, search) => {
+                      return <View></View>;
+                    }}
+                  />
+                </View>
               </View>
-            </View>
-          )}
+            )}
+          </div>
+        );
+      }
+      if (value == statusValues.MAPPED) {
+        return (
+          <div style={styles.tableCellContainerStatus}>
+            <Text style={[{}, setTextStyle()]}>{value}</Text>
+            <Icon
+              type="antdesign"
+              name="checkcircle"
+              size={14}
+              style={styles.mappedIcon}
+            />
+          </div>
+        );
+      }
+      if (value == statusValues.CFA_NOT_FOUND) {
+        return (
+          <div style={styles.tableCellContainerStatus}>
+            <Text style={[{}, setTextStyle()]}>{value}</Text>
+            <Icon
+              type="feather"
+              name="user-x"
+              size={15}
+              style={styles.cfaIcon}
+            />
+          </div>
+        );
+      }
+      if (value == statusValues.PRODUCT_NOT_FOUND) {
+        return (
+          <div style={styles.tableCellContainerStatus}>
+            <Text style={[{}, setTextStyle()]}>{value}</Text>
+            <Icon
+              type="material-community"
+              name="file-cancel-outline"
+              size={15}
+              style={styles.cfaIcon}
+            />
+          </div>
+        );
+      }
+      if (value == statusValues.PRODUCT_LOCKED) {
+        return (
+          <div style={styles.tableCellContainerStatus}>
+            <Text style={[{}, setTextStyle()]}>{value}</Text>
+            <Icon
+              type="material-community"
+              name="file-lock-outline"
+              size={15}
+              style={styles.cfaIcon}
+            />
+          </div>
+        );
+      }
+      if (value == statusValues.DIVISION_NOT_LINKED) {
+        return (
+          <div style={styles.tableCellContainerStatus}>
+            <Text style={[{}, setTextStyle()]}>{value}</Text>
+            <Icon
+              type="font-awesome"
+              name="unlink"
+              size={15}
+              style={styles.cfaIcon}
+            />
+          </div>
+        );
+      }
+      return (
+        <div style={styles.tableCellContainerStatus}>
+          <Text style={[{}, setTextStyle()]}>{value}</Text>
+        </div>
+      );
+    }
+    if (type == 'offer_free') {
+      return (
+        <div style={styles.tableCellContainerOffer}>
+          <Text style={[{}, setTextStyle()]}>{value}</Text>
         </div>
       );
     } else {
       return (
         <div style={styles.tableCellContainer}>
-          <Text style={[{}, setStyle()]}>{value}</Text>
+          <Text style={[{}, setTextStyle()]}>{value}</Text>
         </div>
       );
     }
@@ -186,6 +408,7 @@ export const ProductsMappingScreen: React.FC = () => {
       accessor: (data: Data) => {
         return renderCellData(data.skuCode, 'skuCode');
       },
+      maxWidth: '100%',
     },
     {
       id: 'productTitle',
@@ -193,6 +416,7 @@ export const ProductsMappingScreen: React.FC = () => {
       accessor: (data: Data) => {
         return renderCellData(data.productTitle, 'productTitle');
       },
+      maxWidth: '100%',
     },
     {
       id: 'dtProductTitle',
@@ -200,6 +424,7 @@ export const ProductsMappingScreen: React.FC = () => {
       accessor: (data: Data) => {
         return renderCellData(data.dtProductTitle, 'dtProductTitle');
       },
+      maxWidth: '100%',
     },
     {
       id: 'pts',
@@ -207,6 +432,7 @@ export const ProductsMappingScreen: React.FC = () => {
       accessor: (data: Data) => {
         return renderCellData(data.pts, 'pts');
       },
+      maxWidth: '100%',
     },
     {
       id: 'currentStock',
@@ -214,6 +440,7 @@ export const ProductsMappingScreen: React.FC = () => {
       accessor: (data: Data) => {
         return renderCellData(data.currentStock, 'currentStock');
       },
+      maxWidth: '10%',
     },
     {
       id: 'orderedQty',
@@ -221,6 +448,7 @@ export const ProductsMappingScreen: React.FC = () => {
       accessor: (data: Data) => {
         return renderCellData(data.orderedQty, 'orderedQty');
       },
+      maxWidth: '8%',
     },
     {
       id: 'moq',
@@ -228,6 +456,7 @@ export const ProductsMappingScreen: React.FC = () => {
       accessor: (data: Data) => {
         return renderCellData(data.moq, 'moq');
       },
+      maxWidth: '5%',
     },
     {
       id: 'offer_free',
@@ -235,6 +464,7 @@ export const ProductsMappingScreen: React.FC = () => {
       accessor: (data: Data) => {
         return renderCellData(data.offer_free, 'offer_free');
       },
+      maxWidth: '8%',
     },
     {
       id: 'status',
@@ -242,6 +472,7 @@ export const ProductsMappingScreen: React.FC = () => {
       accessor: (data: Data, index: number) => {
         return renderCellData(data.status, 'status', index);
       },
+      maxWidth: '100%',
     },
   ];
 
@@ -272,7 +503,7 @@ export const ProductsMappingScreen: React.FC = () => {
     return (
       <>
         <View style={[styles.filters]}>
-          <View>All, Unmapped</View>
+          <Text>All, Unmapped</Text>
           <View>
             <CustomHeader
               heading={''}
@@ -313,7 +544,15 @@ export const ProductsMappingScreen: React.FC = () => {
             columns={columns}
             bordered={true}
             tableStyle={{ width: '100%' }}
-            headerStyle={{ padding: 0 }}
+            headerStyle={{
+              padding: 0,
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+            headerRowStyle={{
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
             bodyStyle={{ padding: 0, margin: 0 }}
             padding={0}
             isCustomer={false}
@@ -321,8 +560,29 @@ export const ProductsMappingScreen: React.FC = () => {
             rowBorder={true}
           />
         </View>
+        <Modal
+          open={ticketModal || proceedToCartWarningModal}
+          onClickClose={() =>
+            ticketModal
+              ? setTicketModal(!ticketModal)
+              : setProceedToCartWarningModal(!proceedToCartWarningModal)
+          }
+          modalContent={
+            ticketModal ? renderTicketModal() : renderAddToCartModal()
+          }
+          customModalStyle={{
+            width: '30%',
+            padding: '2%',
+          }}
+          customModalCloseButtonStyle={{
+            color: '#9295A5',
+          }}
+        />
         <View style={[styles.buttons]}>
-          <TouchableOpacity style={[styles.ticketButton]}>
+          <TouchableOpacity
+            style={[styles.ticketButton]}
+            onPress={() => setTicketModal(!ticketModal)}
+          >
             <Text
               style={[
                 styles.ticketButtonText,
@@ -335,7 +595,9 @@ export const ProductsMappingScreen: React.FC = () => {
           <Button
             variant={'gradient'}
             text={'Add to Cart'}
-            onPress={() => {}}
+            onPress={() =>
+              setProceedToCartWarningModal(!proceedToCartWarningModal)
+            }
             gradientColors={Object.values(theme.gradientButton)}
             textStyle={[
               {
@@ -556,7 +818,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   tableCellContainer: {
-    padding: '5%',
+    paddingLeft: '5%',
+    paddingRight: '5%',
+    paddingTop: '7%',
+    paddingBottom: '7%',
     textAlign: 'left',
     position: 'relative',
   },
@@ -564,8 +829,8 @@ const styles = StyleSheet.create({
     zIndex: 999,
     position: 'absolute',
     top: '100%',
-    right: 0,
-    width: '500%',
+    right: 2,
+    width: '40%',
     border: '1px solid #C9CCD680',
     borderRadius: 4,
     flexDirection: 'row',
@@ -591,10 +856,110 @@ const styles = StyleSheet.create({
   mappingIcon: {
     color: '#BFC0C2',
   },
+  errorMsgWarningIcon: {
+    marginRight: 5,
+  },
+  tableCellContainerStatus: {
+    paddingLeft: '5%',
+    paddingRight: '5%',
+    paddingTop: '7%',
+    paddingBottom: '7%',
+    textAlign: 'right',
+  },
+  tableCellContainerOffer: {
+    paddingLeft: '5%',
+    paddingRight: '5%',
+    paddingTop: '7%',
+    paddingBottom: '7%',
+    textAlign: 'center',
+  },
   findProductIcon: {
     marginLeft: 6,
   },
-  errorMsgWarningIcon: {
-    marginRight: 5,
+  mappedIcon: {
+    color: '#6BBE4D',
+    marginLeft: 6,
+  },
+  cfaIcon: {
+    color: 'red',
+    marginLeft: 6,
+  },
+  ticketModalContentSectionOne: {
+    width: '80%',
+    marginHorizontal: 'auto',
+    alignItems: 'center',
+  },
+  ticketModalIconContainer: {
+    marginVertical: '5%',
+  },
+  ticketModalTitleContainer: {
+    marginVertical: '3%',
+  },
+  ticketModalTitle: {
+    fontSize: 26,
+  },
+  ticketModalDescriptionContainer: {
+    marginVertical: '8%',
+    textAlign: 'center',
+    justifyContent: 'center',
+  },
+  ticketModalDescription: {
+    fontSize: 15,
+    marginVertical: '3%',
+  },
+  ticketModalButtonContainer: {
+    marginVertical: '2%',
+    fontSize: 15,
+    padding: '2%',
+  },
+  ticketModalButton: {
+    fontSize: 15,
+  },
+  ticketUnmappedNumber: {},
+  ticketId: {
+    textDecorationLine: 'underline',
+  },
+  warningModalContentSectionOne: {
+    width: '80%',
+    marginHorizontal: 'auto',
+    alignItems: 'center',
+  },
+  warningModalIconContainer: {
+    marginVertical: '5%',
+  },
+  warningModalTitleContainer: {
+    marginVertical: '3%',
+  },
+  warningModalTitle: {
+    fontSize: 26,
+  },
+  warningModalDescriptionContainer: {
+    marginVertical: '8%',
+    textAlign: 'center',
+    justifyContent: 'center',
+  },
+  warningModalDescription: {
+    fontSize: 15,
+    marginBottom: '2%',
+  },
+  warningModalButtonContainer: {
+    marginVertical: '2%',
+    fontSize: 15,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  warningModalReturnButton: {
+    width: '45%',
+    marginRight: '1%',
+    paddingVertical: '1%',
+    border: '1px solid #5281B0',
+    borderRadius: 10,
+    justifyContent: 'center',
+  },
+  warningModalButton: {
+    fontSize: 15,
+  },
+  warningModalButtonOuterStyle: {
+    width: '45%',
   },
 });

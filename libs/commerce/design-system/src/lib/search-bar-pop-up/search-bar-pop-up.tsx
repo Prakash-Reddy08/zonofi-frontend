@@ -27,66 +27,41 @@ import { SVGS } from '../assets';
 
 /* eslint-disable-next-line */
 export interface SearchBarPopUpProps {
-  heading?: string;
-  search?: boolean;
-  setSearch?: (value: boolean) => void;
-  searchText?: string;
-  setSearchText?: (value: string) => void;
   data?: any;
-  left?: JSX.Element;
-  right?: JSX.Element;
-  setSelectedId?: (id: number) => void;
-  setIsOpen?: (state: boolean) => void;
-  handleKeyEnter?: () => void;
-  
+  handleKeyEnter: (text: string) => void;
   renderSearchCard?: (item: any, search: string) => JSX.Element;
   onClickCancel: (value: any) => void;
+  onSearchSubmit: (text: string) => void;
 }
 
 export const SearchBarPopUp: React.FC<SearchBarPopUpProps> = ({
-  heading,
-  search,
-  setSearch,
-  searchText,
-  setSearchText,
   data,
-  left,
-  right,
-  setSelectedId,
-  setIsOpen,
   handleKeyEnter,
-  
   renderSearchCard,
-  onClickCancel
+  onClickCancel,
+  onSearchSubmit,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  //   const getSearchText = useAppSelector(getSearchKey);
   const [text, setText] = useState('');
   const onCancel = () => {
     setText('');
-    setSearchText && setSearchText('');
-    // dispatch(updateSearchKey(''));
-    // dispatch(updateSearchActive(false));
   };
-  //   const getSearch = useAppSelector(getSearchActive);
   const inputRef = useRef(null);
 
   useEffect(() => {
     // Focus on the input field when the component mounts
     inputRef.current.focus();
   }, []);
-  const onSubmit = (searchText: string) => {
-    if (searchText.length > 2) {
-      setSearchText && setSearchText(searchText);
-      //   dispatch(updateSearchKey(searchText));
-      //   dispatch(updateSearchActive(true));
+  const onSubmit = (text: string) => {
+    if (text.length > 1) {
+      onSearchSubmit(text);
     }
   };
 
   const handleKeyDown = (e: any) => {
     if (e.nativeEvent.key === 'Enter') {
-      handleKeyEnter && handleKeyEnter();
+      handleKeyEnter && handleKeyEnter(text);
     }
   };
 
@@ -121,7 +96,7 @@ export const SearchBarPopUp: React.FC<SearchBarPopUpProps> = ({
               setText(txt);
               onSubmit(txt);
             }}
-            onSubmitEditing={() =>{}}
+            onSubmitEditing={() => {}}
             ref={inputRef}
           />
           <TouchableOpacity onPress={onCancel}>
@@ -142,7 +117,7 @@ export const SearchBarPopUp: React.FC<SearchBarPopUpProps> = ({
                 fontFamily: theme.fontConfig.medium.fontFamily,
               },
             ]}
-            onPress={() => onClickCancel(null)}
+            onPress={onClickCancel}
           >
             Cancel
           </Text>
@@ -199,7 +174,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     width: '100%',
-    padding: '1%'
+    padding: '1%',
   },
   container: {
     width: '90%',
