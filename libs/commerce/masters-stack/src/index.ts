@@ -1,3 +1,4 @@
+export * from './lib/order-cart-table/order-cart-table';
 export * from './lib/cart-order-title/cart-order-title';
 export * from './lib/cart-tabs/cart-tabs';
 export * from './lib/cart-filters/cart-filters';

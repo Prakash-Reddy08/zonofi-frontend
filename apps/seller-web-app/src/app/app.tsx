@@ -46,7 +46,7 @@ export default () => {
               <ThemeContextProvider>
                 <PaperProvider theme={ZonoDarkTheme}>
                   <Routes />
-                  <OrderCartModal />
+                  {/* <OrderCartModal /> */}
                 </PaperProvider>
               </ThemeContextProvider>
               <ToastComponent />

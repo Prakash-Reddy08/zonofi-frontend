@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { colors } from '../colors/colors';
 
 /* eslint-disable-next-line */
@@ -7,7 +7,8 @@ export interface CustomAccordianListProps {
   activeItem: number | null;
   setActiveItem: (val: number | null) => void;
   data: AccordionItem[];
-  spacing?: number;
+  verticalSpacing?: number;
+  horizontalSpacing?: number;
 }
 
 interface AccordionItem {
@@ -19,7 +20,8 @@ export const CustomAccordianList: React.FC<CustomAccordianListProps> = ({
   activeItem,
   setActiveItem,
   data,
-  spacing = 0,
+  verticalSpacing = 0,
+  horizontalSpacing = 0,
 }) => {
   const toggleAccordion = (index: number) => {
     setActiveItem(activeItem === index ? null : index);
@@ -32,17 +34,11 @@ export const CustomAccordianList: React.FC<CustomAccordianListProps> = ({
           key={index}
           style={[
             {
-              marginVertical: spacing,
+              marginVertical: verticalSpacing,
+              marginHorizontal: horizontalSpacing,
             },
-            index === activeItem && {
-              borderColor: colors.grey.color,
-              borderWidth: 1,
-              borderRadius: 8,
-              shadowColor: colors.black.color,
-              shadowOpacity: 0.08,
-              shadowRadius: 12,
-              shadowOffset: { height: 4, width: 0 },
-            },
+            styles.item,
+            activeItem === index ? styles.activeItem : styles.inActiveItem,
           ]}
         >
           <TouchableOpacity onPress={() => toggleAccordion(index)}>
@@ -54,5 +50,22 @@ export const CustomAccordianList: React.FC<CustomAccordianListProps> = ({
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  item: {
+    borderWidth: 1,
+    borderRadius: 8,
+  },
+  activeItem: {
+    borderColor: colors.grey.color,
+    shadowColor: colors.black.color,
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    shadowOffset: { height: 4, width: 0 },
+  },
+  inActiveItem: {
+    borderColor: colors.chineseWhite.primary,
+  },
+});
 
 export default CustomAccordianList;

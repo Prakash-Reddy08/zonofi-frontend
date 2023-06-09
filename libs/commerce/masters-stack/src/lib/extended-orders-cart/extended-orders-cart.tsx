@@ -6,8 +6,8 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors, customizeSvg } from '@zonofi/shared';
-import React, { useContext, useState } from 'react';
-import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useContext, useEffect, useState } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import CartSummary from '../cart-summary/cart-summary';
 import CartAccordian from '../cart-accordian/cart-accordian';
@@ -16,9 +16,45 @@ import _ from 'lodash';
 import CartFilters from '../cart-filters/cart-filters';
 import CartTabs from '../cart-tabs/cart-tabs';
 import { Divider } from 'react-native-paper';
+import { Modal } from 'react-bootstrap';
+import 'bootstrap/dist/css/bootstrap.min.css';
 
 /* eslint-disable-next-line */
 export interface ExtendedOrdersCartProps {}
+
+export interface CartOrder {
+  title: string;
+  createdDate: string;
+  orderType: string;
+  skuCount?: number;
+  quantity?: number;
+  orderlines: Orderline[];
+  totalProducts?: number;
+  mappedProducts?: number;
+}
+
+export interface Orderline {
+  skuCode: string;
+  product: Product;
+  division: string;
+  price: number;
+  tax: number;
+  moq: number;
+  orderedQty: number;
+}
+
+export interface Product {
+  name: string;
+  promotion?: Promotion;
+  collection?: string;
+  mapped?: boolean;
+  isSpecial?: boolean;
+}
+
+export interface Promotion {
+  offer?: number;
+  freeProduct?: number;
+}
 
 export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = () => {
   const currentTheme = useContext(ThemeContext);
@@ -29,9 +65,426 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = () => {
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
+  const [selectedTab, setSelectedTab] = useState(0);
+  const [sort, setSort] = useState<{ by: string; direction: string }>({
+    by: '',
+    direction: 'ASC',
+  });
+
+  const data: CartOrder[] = [
+    {
+      title: 'Manual Order',
+      createdDate: moment().toISOString(),
+      orderType: 'manual',
+      skuCount: 142,
+      quantity: 42459,
+      orderlines: [
+        {
+          skuCode: 'TNQ9Y6M2NK',
+          product: {
+            name: 'Syringes',
+            promotion: { offer: 10 },
+            collection: 'New',
+          },
+          division: 'Medicine',
+          price: 5634,
+          tax: 18,
+          moq: 50,
+          orderedQty: 50,
+        },
+        {
+          skuCode: 'WHW2WE6HD8',
+          product: {
+            name: 'Sun Screen Lotion SPF 50',
+            promotion: { offer: 10 },
+          },
+          division: 'Skin Care',
+          price: 6230,
+          tax: 18,
+          moq: 11,
+          orderedQty: 11,
+        },
+        {
+          skuCode: 'C0ZNNKH0DO',
+          product: {
+            name: 'Johnson Baby Oil',
+          },
+          division: 'Surgical',
+          price: 6230,
+          tax: 18,
+          moq: 29,
+          orderedQty: 29,
+        },
+        {
+          skuCode: '0HURVS0J0J',
+          product: {
+            name: 'Ensure Diabetes Care Vanilla …',
+            promotion: { freeProduct: 10 },
+            collection: 'New',
+          },
+          division: 'Covid',
+          price: 9220,
+          tax: 18,
+          moq: 36,
+          orderedQty: 36,
+        },
+        {
+          skuCode: 'YU8QM9HR4S',
+          product: {
+            name: 'Pure Whey Protein Powder',
+          },
+          division: 'Mom & Baby',
+          price: 6230,
+          tax: 18,
+          moq: 16,
+          orderedQty: 16,
+        },
+      ],
+    },
+    {
+      title: 'PO #XJTDSZTPD3P5VHO3',
+      createdDate: moment().toISOString(),
+      orderType: 'upload',
+      skuCount: 9,
+      quantity: 832,
+      totalProducts: 9,
+      mappedProducts: 8,
+      orderlines: [
+        {
+          skuCode: 'TNQ9Y6M2NK',
+          product: {
+            name: 'Syringes',
+            promotion: { offer: 10 },
+            collection: 'New',
+            mapped: true,
+          },
+          division: 'Medicine',
+          price: 5634,
+          tax: 18,
+          moq: 50,
+          orderedQty: 50,
+        },
+        {
+          skuCode: 'WHW2WE6HD8',
+          product: {
+            name: 'Sun Screen Lotion SPF 50',
+            promotion: { offer: 10 },
+            mapped: true,
+          },
+          division: 'Skin Care',
+          price: 6230,
+          tax: 18,
+          moq: 11,
+          orderedQty: 11,
+        },
+        {
+          skuCode: 'C0ZNNKH0DO',
+          product: {
+            name: 'Johnson Baby Oil',
+            mapped: false,
+          },
+          division: 'Surgical',
+          price: 6230,
+          tax: 18,
+          moq: 29,
+          orderedQty: 29,
+        },
+        {
+          skuCode: '0HURVS0J0J',
+          product: {
+            name: 'Ensure Diabetes Care Vanilla …',
+            promotion: { freeProduct: 10 },
+            collection: 'New',
+            mapped: true,
+          },
+          division: 'Covid',
+          price: 9220,
+          tax: 18,
+          moq: 36,
+          orderedQty: 36,
+        },
+        {
+          skuCode: 'YU8QM9HR4S',
+          product: {
+            name: 'Pure Whey Protein Powder',
+            mapped: true,
+          },
+          division: 'Mom & Baby',
+          price: 6230,
+          tax: 18,
+          moq: 16,
+          orderedQty: 16,
+        },
+      ],
+    },
+    {
+      title: 'PO #38D8F4238D8F4249',
+      createdDate: moment().toISOString(),
+      orderType: 'upload',
+      skuCount: 50,
+      quantity: 7538,
+      totalProducts: 50,
+      mappedProducts: 48,
+      orderlines: [
+        {
+          skuCode: 'TNQ9Y6M2NK',
+          product: {
+            name: 'Syringes',
+            promotion: { offer: 10 },
+            collection: 'New',
+            mapped: true,
+          },
+          division: 'Medicine',
+          price: 5634,
+          tax: 18,
+          moq: 50,
+          orderedQty: 50,
+        },
+        {
+          skuCode: 'WHW2WE6HD8',
+          product: {
+            name: 'Sun Screen Lotion SPF 50',
+            promotion: { offer: 10 },
+            mapped: true,
+          },
+          division: 'Skin Care',
+          price: 6230,
+          tax: 18,
+          moq: 11,
+          orderedQty: 11,
+        },
+        {
+          skuCode: 'C0ZNNKH0DO',
+          product: {
+            name: 'Johnson Baby Oil',
+            mapped: false,
+          },
+          division: 'Surgical',
+          price: 6230,
+          tax: 18,
+          moq: 29,
+          orderedQty: 29,
+        },
+        {
+          skuCode: '0HURVS0J0J',
+          product: {
+            name: 'Ensure Diabetes Care Vanilla …',
+            promotion: { freeProduct: 10 },
+            collection: 'New',
+            mapped: true,
+          },
+          division: 'Covid',
+          price: 9220,
+          tax: 18,
+          moq: 36,
+          orderedQty: 36,
+        },
+        {
+          skuCode: 'YU8QM9HR4S',
+          product: {
+            name: 'Pure Whey Protein Powder',
+            mapped: true,
+          },
+          division: 'Mom & Baby',
+          price: 6230,
+          tax: 18,
+          moq: 16,
+          orderedQty: 16,
+        },
+        {
+          skuCode: 'TNQ9Y6M2NK',
+          product: {
+            name: 'Syringes',
+            promotion: { offer: 10 },
+            collection: 'New',
+            mapped: true,
+          },
+          division: 'Medicine',
+          price: 5634,
+          tax: 18,
+          moq: 50,
+          orderedQty: 50,
+        },
+        {
+          skuCode: 'WHW2WE6HD8',
+          product: {
+            name: 'Sun Screen Lotion SPF 50',
+            promotion: { offer: 10 },
+            mapped: true,
+          },
+          division: 'Skin Care',
+          price: 6230,
+          tax: 18,
+          moq: 11,
+          orderedQty: 11,
+        },
+        {
+          skuCode: 'C0ZNNKH0DO',
+          product: {
+            name: 'Johnson Baby Oil',
+            mapped: false,
+          },
+          division: 'Surgical',
+          price: 6230,
+          tax: 18,
+          moq: 29,
+          orderedQty: 29,
+        },
+        {
+          skuCode: '0HURVS0J0J',
+          product: {
+            name: 'Ensure Diabetes Care Vanilla …',
+            promotion: { freeProduct: 10 },
+            collection: 'New',
+            mapped: true,
+          },
+          division: 'Covid',
+          price: 9220,
+          tax: 18,
+          moq: 36,
+          orderedQty: 36,
+        },
+        {
+          skuCode: 'YU8QM9HR4S',
+          product: {
+            name: 'Pure Whey Protein Powder',
+            mapped: true,
+          },
+          division: 'Mom & Baby',
+          price: 6230,
+          tax: 18,
+          moq: 16,
+          orderedQty: 16,
+        },
+      ],
+    },
+    {
+      title: 'PO #38D8F4238D8F4249',
+      createdDate: moment().toISOString(),
+      orderType: 'upload',
+      totalProducts: 0,
+      mappedProducts: 0,
+      orderlines: [],
+    },
+    {
+      title: 'PO #9QTFJPWJFW7X1EKO',
+      createdDate: moment().toISOString(),
+      orderType: 'email',
+      skuCount: 19,
+      quantity: 213,
+      totalProducts: 19,
+      mappedProducts: 19,
+      orderlines: [
+        {
+          skuCode: 'TNQ9Y6M2NK',
+          product: {
+            name: 'Syringes',
+            promotion: { offer: 10 },
+            collection: 'New',
+            mapped: true,
+          },
+          division: 'Medicine',
+          price: 5634,
+          tax: 18,
+          moq: 50,
+          orderedQty: 50,
+        },
+        {
+          skuCode: 'WHW2WE6HD8',
+          product: {
+            name: 'Sun Screen Lotion SPF 50',
+            promotion: { offer: 10 },
+            mapped: true,
+          },
+          division: 'Skin Care',
+          price: 6230,
+          tax: 18,
+          moq: 11,
+          orderedQty: 11,
+        },
+        {
+          skuCode: 'C0ZNNKH0DO',
+          product: {
+            name: 'Johnson Baby Oil',
+            mapped: false,
+          },
+          division: 'Surgical',
+          price: 6230,
+          tax: 18,
+          moq: 29,
+          orderedQty: 29,
+        },
+        {
+          skuCode: '0HURVS0J0J',
+          product: {
+            name: 'Ensure Diabetes Care Vanilla …',
+            promotion: { freeProduct: 10 },
+            collection: 'New',
+            mapped: true,
+          },
+          division: 'Covid',
+          price: 9220,
+          tax: 18,
+          moq: 36,
+          orderedQty: 36,
+        },
+        {
+          skuCode: 'YU8QM9HR4S',
+          product: {
+            name: 'Pure Whey Protein Powder',
+            mapped: true,
+          },
+          division: 'Mom & Baby',
+          price: 6230,
+          tax: 18,
+          moq: 16,
+          orderedQty: 16,
+        },
+      ],
+    },
+  ];
+
+  const manualOrders = data.filter((x) => x.orderType === 'manual');
+  const uploadOrders = data.filter((x) => x.orderType === 'upload');
+  const emailOrders = data.filter((x) => x.orderType === 'email');
+  const [reqOrderData, setReqOrderData] = useState<CartOrder[]>([]);
+
+  useEffect(() => {
+    setReqOrderData(
+      selectedTab === 0
+        ? manualOrders
+        : selectedTab === 1
+        ? uploadOrders
+        : emailOrders
+    );
+  }, [selectedTab]);
+
+  const [searchData, setSearchData] = useState<
+    { title: CartOrder; data: Orderline[] }[]
+  >([]);
+
+  const onSearch = (searchKey: string) => {
+    console.log(searchKey, 'searchKey onSearch');
+    if (searchKey.length > 2) {
+      const res = data?.map((x) => {
+        return {
+          title: x,
+          data: x.orderlines.filter((y) => y.product.name.includes(searchKey)),
+        };
+      });
+      setSearchData(res?.filter((x) => !_.isEmpty(x.data)) ?? []);
+    } else {
+      setSearchData([]);
+    }
+  };
 
   return (
-    <Modal visible={showModal} transparent>
+    <Modal
+      show={showModal}
+      onHide={() => dispatch(toggleCartModal())}
+      fullscreen
+      centered
+    >
       <View
         style={[
           styles.container,
@@ -69,25 +522,38 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = () => {
         <View style={styles.paddingV16}>
           <CartSummary />
         </View>
-        {/* <CartTabs variant="continuous" />
-        <CartTabs variant="separated" /> */}
+        <CartFilters
+          dateSelectionRange={dateSelectionRange}
+          setDateSelectionRange={setDateSelectionRange}
+          searchData={searchData}
+          onSearch={onSearch}
+        />
+        <View>
+          <CartTabs
+            variant="separated"
+            uploadOrders={uploadOrders.length}
+            emailOrders={emailOrders.length}
+            selected={selectedTab}
+            setSelected={setSelectedTab}
+          />
+        </View>
         <View
           style={[
             { backgroundColor: theme.primary },
-            { borderRadius: 4, width: '100%' },
+            {
+              borderTopRightRadius: 8,
+              borderBottomLeftRadius: 8,
+              borderBottomRightRadius: 8,
+              width: '100%',
+            },
           ]}
         >
-          <CartFilters
-            dateSelectionRange={dateSelectionRange}
-            setDateSelectionRange={setDateSelectionRange}
-            searchData={[]}
-            onSearch={function (searchKey: string): void {}}
-          />
-          <Divider
-            style={{ backgroundColor: colors.chineseWhite.color, height: 1 }}
-          />
-          <View style={styles.paddingV16}>
-            <CartAccordian />
+          <View style={[styles.paddingV16, { zIndex: -1 }]}>
+            <CartAccordian
+              orderData={reqOrderData}
+              sort={sort}
+              setSort={setSort}
+            />
           </View>
         </View>
       </View>
