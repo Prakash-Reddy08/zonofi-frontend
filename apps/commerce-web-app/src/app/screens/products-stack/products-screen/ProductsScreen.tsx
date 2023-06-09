@@ -349,6 +349,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       <ProductSearchCard
         name={highlight(item?.productVariants[0]?.name, searchKey)}
         sku={highlight(item?.productVariants[0]?.sku, searchKey)}
+        item={item?.productVariants[0]}
         pts={item?.productVariants[0]?.price}
         moq={item?.productVariants[0]?.minOrderQty}
         currentStock={500}

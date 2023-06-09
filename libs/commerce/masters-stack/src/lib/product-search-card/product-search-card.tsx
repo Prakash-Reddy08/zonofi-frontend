@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { CustomPopUp, SearchCard, SVGS } from '@zonofi/commerce-design-system';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext, colors, titleTruncate } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
+  useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
 import Parser from 'html-react-parser';
 import _ from 'lodash';
@@ -16,6 +17,7 @@ export interface ProductSearchCardProps {
   name?: string;
   sku?: string;
   pts?: number;
+  item: any;
   currentStock?: number;
   moq?: number;
   enableDivider?: boolean;
@@ -36,12 +38,25 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   setSelectedId,
   selectedId,
   setIsOpen,
+  item,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const sellerWorkspaceId = selectedPrincipal?.sellerId;
+  const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
   const cartIcon = selectedPrincipal?.type === 'S';
   console.log(collections, 'in search card');
+  let additionalOffers: any = [];
+  additionalOffers = collections?.slice(2);
+
+  const handlePopupClick = (id: number) => {
+    fetchScheme({
+      principalWorkspaceId: sellerWorkspaceId,
+      id: id,
+    });
+  };
+
   const getTag = (text: any, icon?: string, type?: boolean) => {
     return (
       <View
@@ -73,6 +88,100 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
       </View>
     );
   };
+
+  const getData = (heading: string, value: any) => {
+    return (
+      <View
+        style={{
+          paddingHorizontal: 5,
+          paddingVertical: 8,
+        }}
+      >
+        <Text
+          style={{
+            color: theme.text.primary,
+            fontSize: 12,
+            fontFamily: theme.fontConfig.bold.fontFamily,
+          }}
+        >
+          {heading}
+        </Text>
+        <Text
+          style={{
+            color: theme.text.primary,
+            fontSize: 14,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+          }}
+        >
+          {value}
+        </Text>
+      </View>
+    );
+  };
+
+  const getContent = (
+    type: string,
+    heading: string,
+    code: any,
+    sku: any,
+    pts: any,
+    discount: any,
+    minQty: any,
+    maxQty: any
+  ) => {
+    return (
+      <View>
+        <Text
+          style={{
+            paddingVertical: 8,
+            paddingHorizontal: 5,
+            color: '#808285',
+            fontSize: 12,
+            fontFamily: theme.fontConfig.bold.fontFamily,
+          }}
+        >
+          {`SCHEME - ${type}`.toUpperCase()}
+        </Text>
+        <Text
+          style={{
+            paddingVertical: 15,
+            paddingHorizontal: 5,
+            color: theme.text.primary,
+            fontSize: 14,
+            fontFamily: theme.fontConfig.bold.fontFamily,
+          }}
+        >
+          {heading}
+        </Text>
+        <View style={{ flexDirection: 'row' }}>
+          <View
+            style={{ flexDirection: 'row', width: '52%', paddingRight: 15 }}
+          >
+            {getData('Scheme Code', code)}
+          </View>
+          {getData('SKU Code', sku)}
+        </View>
+        <View style={{ flexDirection: 'row' }}>
+          <View
+            style={{ flexDirection: 'row', width: '52%', paddingRight: 15 }}
+          >
+            {getData('PTS', pts)}
+          </View>
+          {type === 'buy_x_get_y_free'
+            ? getData('FreeQty', discount)
+            : getData('Discount', discount)}
+        </View>
+        <View style={{ flexDirection: 'row' }}>
+          <View
+            style={{ flexDirection: 'row', width: '52%', paddingRight: 15 }}
+          >
+            {getData('min Qty', minQty)}
+          </View>
+          {getData('max Qty', maxQty)}
+        </View>
+      </View>
+    );
+  };
   return (
     <SearchCard
       left={
@@ -88,28 +197,72 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
             {Parser(name ?? '')}
           </Text>
           <View style={{ flexDirection: 'row', marginVertical: 5 }}>
-            {collections?.map((x, index) =>
-              index <= 1 ? (
-                _.isString(x) ? (
-                  x.toLowerCase() === 'new' ? (
-                    getTag(x, SVGS.New)
-                  ) : (
-                    getTag(x, SVGS.Folder)
-                  )
-                ) : (
-                  getTag(
-                    x?.promotionType === 'buy_x_get_y_free'
-                      ? 'Free Product'
-                      : 'Offer',
-                    x?.promotionType === 'buy_x_get_y_free'
-                      ? SVGS.Free
-                      : SVGS.offer
-                  )
-                )
-              ) : (
-                <></>
-              )
-            )}
+            {item?.isSpecial && getTag('Special Product', SVGS.Special)}
+            {collections &&
+              collections?.map((collection: any, index: any) => {
+                return (
+                  <div style={{ flexDirection: 'row', display: 'flex' }}>
+                    {index <= 1 ? (
+                      collection?.promotionType === 'buy_x_get_y_free' ||
+                      collection?.promotionType === 'product_discount' ? (
+                        <CustomPopUp
+                          icon={
+                            <>
+                              {getTag(
+                                collection?.promotionType === 'buy_x_get_y_free'
+                                  ? 'Free Product'
+                                  : 'Offer',
+                                collection?.promotionType === 'buy_x_get_y_free'
+                                  ? SVGS.Free
+                                  : SVGS.offer
+                              )}
+                            </>
+                          }
+                          arrow={true}
+                          event={'click'}
+                          handlePopupClick={() => {
+                            handlePopupClick(collection?.id);
+                          }}
+                          color={theme.tag}
+                          arrowColor={'#00000029'}
+                          border={{
+                            borderRadius: 4,
+                          }}
+                          padding={'15px'}
+                          content={
+                            <>
+                              {getContent(
+                                schemeResponse?.data?.promotionType ?? '-',
+                                schemeResponse?.data?.name ?? '-',
+                                schemeResponse?.data?.promotionCode ?? '-',
+                                schemeResponse?.data?.skusX ?? '-',
+                                schemeResponse?.data?.pts ?? '-',
+                                schemeResponse?.data?.promotionType ===
+                                  'buy_x_get_y_free'
+                                  ? schemeResponse?.data?.qtyY ?? '-'
+                                  : schemeResponse?.data?.discountPercentage ??
+                                      '-',
+                                schemeResponse?.data?.minimumQty ?? '-',
+                                '-'
+                              )}
+                            </>
+                          }
+                        />
+                      ) : (
+                        <>
+                          {_.isString(collection) &&
+                            (collection === 'New'
+                              ? getTag(collection, SVGS.New)
+                              : getTag(collection, SVGS.Folder))}
+                        </>
+                      )
+                    ) : (
+                      <></>
+                    )}
+                  </div>
+                );
+              })}
+
             <CustomPopUp
               icon={
                 <span
@@ -138,7 +291,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
               content={
                 <View style={{ flexDirection: 'row' }}>
                   {collections &&
-                    collections?.slice(2)?.map((collection: any) => {
+                    collections?.slice(2)?.map((collection: any, index) => {
                       return (
                         <div
                           style={{
@@ -146,11 +299,22 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
                             display: 'flex',
                             margin: 5,
                           }}
+                          key={index}
                         >
-                          {_.isString(collection) &&
-                            (collection === 'New'
-                              ? getTag(collection, SVGS.New)
-                              : getTag(collection, SVGS.Folder))}
+                          {collection?.promotionType === 'buy_x_get_y_free' ||
+                          collection?.promotionType === 'product_discount'
+                            ? getTag(
+                                collection?.promotionType === 'buy_x_get_y_free'
+                                  ? 'Free Product'
+                                  : 'Offer',
+                                collection?.promotionType === 'buy_x_get_y_free'
+                                  ? SVGS.Free
+                                  : SVGS.offer
+                              )
+                            : _.isString(collection) &&
+                              (collection === 'New'
+                                ? getTag(collection, SVGS.New)
+                                : getTag(collection, SVGS.Folder))}
                         </div>
                       );
                     })}
