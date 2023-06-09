@@ -121,6 +121,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         }
       } else if (alertMessage) {
         setError(alertMessage);
+        setOtp('')
       } else {
         if (!isMobile && !customerMobile) {
           navigateToAddMobile && navigateToAddMobile(value);
@@ -208,7 +209,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         otp: otp,
       })
       : verifyUser({ authChannel: 'email', email: value, otp: otp });
-    setOtp('');
+    
   };
 
   const allowEmailLogin =
