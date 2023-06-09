@@ -49,7 +49,10 @@ export const PrincipalCard = (props: principalCardProps) => {
       <View
         style={[
           styles.infoCard,
-          { backgroundColor: theme.principalSelection.foreground, marginBottom: 2 },
+          {
+            backgroundColor: theme.principalSelection.foreground,
+            marginBottom: 2,
+          },
         ]}
       >
         <Text
@@ -58,7 +61,7 @@ export const PrincipalCard = (props: principalCardProps) => {
               color: theme.text.primary,
               fontWeight: '600',
               fontSize: 19,
-            }
+            },
           ]}
         >
           <sup>{text === 'Current Outstanding' ? '₹' : ''}</sup>
@@ -79,25 +82,24 @@ export const PrincipalCard = (props: principalCardProps) => {
   const navigateToPrincipalScreen = (screen: string) => {
     switch (screen) {
       case 'Orders':
-        linkTo('/admin/principal/orders')
+        linkTo('/admin/principal/orders');
         break;
       case 'Schemes':
-        linkTo('/admin/principal/schemes')
+        linkTo('/admin/principal/schemes');
         break;
       case 'Ledgers':
-        linkTo('/admin/principal/ledger')
+        linkTo('/admin/principal/ledger');
         break;
       case 'Products':
-        linkTo('/admin/principal/products')
+        linkTo('/admin/principal/products');
         break;
 
       default:
         break;
     }
-  }
+  };
 
   const renderCard = (screen: string, isActive?: boolean) => {
-    ;
     return (
       <TouchableOpacity
         onPress={() => navigateToPrincipalScreen(screen)}
@@ -111,6 +113,10 @@ export const PrincipalCard = (props: principalCardProps) => {
             {
               color: isActive ? theme.secondary : colors.manatee.color,
               fontFamily: theme.fontConfig.bold.fontFamily,
+              textDecorationLine: 'underline',
+              textDecorationColor: isActive
+                ? theme.secondary
+                : colors.manatee.color,
             },
             styles.cardText,
           ]}
@@ -128,23 +134,27 @@ export const PrincipalCard = (props: principalCardProps) => {
           borderColor: theme.principalSelection.border,
         },
       ]}
-      onPress={() => {
-        updateSelectedPrincipalData();
-        //@ts-ignore
-        navigateTo();
-      }}
     >
       <View
         style={[
           styles.headerContainer,
           {
-            backgroundColor: theme.enableEdit ? theme.linearGradient.primary : theme.principalSelection.header,
+            backgroundColor: theme.enableEdit
+              ? theme.linearGradient.primary
+              : theme.principalSelection.header,
             borderBottomColor: theme.principalSelection.border,
             borderBottomWidth: 1,
           },
         ]}
       >
-        <View style={styles.rowCenter}>
+        <TouchableOpacity
+          style={styles.rowCenter}
+          onPress={() => {
+            updateSelectedPrincipalData();
+            //@ts-ignore
+            navigateTo();
+          }}
+        >
           <View style={{ marginRight: 8 }}>
             {principal?.profilePic?.length > 0 ? (
               <Image
@@ -181,15 +191,18 @@ export const PrincipalCard = (props: principalCardProps) => {
               style={[
                 styles.tagText,
                 {
-                  color: theme.principalSelection.text,
+                  color: theme.enableEdit
+                    ? theme.principalSelection.text
+                    : '#808285',
                   fontFamily: theme.fontConfig.bold.fontFamily,
                 },
               ]}
             >
-              -
+              {summary?.code ?? '-'}
             </Text>
           </View>
-        </View></View>
+        </TouchableOpacity>
+      </View>
       <View style={styles.infoContainer}>
         {renderInfo('Total Orders In 30 Days', summary?.totalOrders ?? 0)}
         {renderInfo(
@@ -239,15 +252,12 @@ export const PrincipalCard = (props: principalCardProps) => {
         <View style={{ width: '32%' }}>
           {renderCard('Products', true)}
           {renderCard('Schemes', true)}
-
         </View>
         <View style={{ width: '32%' }}>
           {renderCard('Claims')}
           {renderCard('Campaigns')}
         </View>
-
       </View>
-
     </TouchableOpacity>
   );
 };
@@ -313,7 +323,7 @@ const styles = StyleSheet.create({
     paddingVertical: '1%',
     marginVertical: '3%',
     height: '5%',
-    cursor: 'pointer'
+    cursor: 'pointer',
   },
   cardText: {
     fontSize: 13,

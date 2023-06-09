@@ -20,7 +20,7 @@ export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
-    <>
+    <View  style={{ maxHeight: 380 }} >
       {list?.map((item, index) => (
         <>
           {
@@ -149,7 +149,7 @@ export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
           }
         </>
       ))}
-    </>
+    </View>
   );
 };
 
