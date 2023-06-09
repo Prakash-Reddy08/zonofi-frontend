@@ -20,7 +20,6 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
   productDetails,
   enableIcon,
 }) => {
-  console.log("productDetails",productDetails)
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   console.log(productDetails?.MRP, 'productDetailsDivision');
@@ -233,7 +232,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 20,
-    height: '77vh',
+    height: '85vh',
   },
   margin: { marginVertical: 25 },
   row: {

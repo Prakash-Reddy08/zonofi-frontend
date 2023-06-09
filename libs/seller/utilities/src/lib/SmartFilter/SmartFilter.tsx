@@ -8,6 +8,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  ScrollView,
 } from 'react-native';
 import Popup from 'reactjs-popup';
 import { SmartFilterAccordion } from './Accordion';
@@ -93,7 +94,6 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
     ]);
     listInputItemOptions &&
       listInputItemOptions?.forEach((x) => {
-        console.log("x",x)
         switch (x) {
           case ListInputItemOptions.customers:
             workspaceId && customersList(workspaceId);
@@ -341,7 +341,6 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   }, [salesPage, selectedPrincipal, workspaceId]);
 
   const storeFilterInputs = useAppSelector(getFilters);
-  console.log("storeFIlterInputs",storeFilterInputs)
   const getBooleanInputItem = () => {
     return Object.keys(storeFilterInputs.booleanInputItem)
       ?.filter((x) => requiredKeys.includes(x))
@@ -634,7 +633,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       >
         {!_.isEmpty(storeFilterInputs?.booleanInputItem) &&
           getBooleanInputItem()}
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingRight: 10 }}>
           <Text
             style={[
               styles.semiBoldText,
@@ -665,15 +664,19 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             </Text>
           </TouchableOpacity>
         </View>
-        <SmartFilterAccordion list={accordionList()} />
-        <SmartFilterGradiantButton
-          colors={Object.values(theme.gradientFilter)}
-          text={'Apply Filter'}
-          onPress={() => {
-            dispatch(updateAppliedFilters());
-            ref?.current?.close();
-          }}
-        />
+        <ScrollView>
+          <SmartFilterAccordion list={accordionList()} />
+        </ScrollView>
+        <View style={{paddingRight:10}}>
+          <SmartFilterGradiantButton
+            colors={Object.values(theme.gradientFilter)}
+            text={'Apply Filter'}
+            onPress={() => {
+              dispatch(updateAppliedFilters());
+              ref?.current?.close();
+            }}
+          />
+        </View>
       </View>
     </Popup>
   );
@@ -701,9 +704,11 @@ const styles = StyleSheet.create({
   container: {
     // backgroundColor: colors.onyx,
     borderRadius: 6,
-    paddingHorizontal: 10,
+    paddingLeft: 10,
+    paddingRight:5,
     paddingVertical: 15,
     width: 217,
+    maxHeight: '80vh',
   },
   semiBoldText: {
     fontSize: 10,

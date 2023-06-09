@@ -140,7 +140,7 @@ export const PrincipalSelectionScreen = () => {
             styles['topTitle'],
             {
               color: theme.text.primary,
-              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontFamily: theme.fontConfig.bold.fontFamily,
             },
           ]}
         >
@@ -255,11 +255,11 @@ const styles = EStyleSheet.create({
   },
   subTitle: {
     color: '#9295A5',
-    fontSize: '14rem',
+    fontSize: '12rem',
     lineHeight: '17rem',
     // fontFamily: 'Fira Sans',
     opacity: 1,
-    textTransform: 'capitalize',
+    // textTransform: 'capitalize',
   },
   scrollViewContainer: {
     height: '92%',

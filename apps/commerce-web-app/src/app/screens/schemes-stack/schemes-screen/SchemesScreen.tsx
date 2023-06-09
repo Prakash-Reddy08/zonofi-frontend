@@ -142,7 +142,9 @@ export const SchemesScreen: React.FC = () => {
         Object.entries(appliedFilters?.listInputItem);
       if (selectedFilters) {
         const selectedDivisions =
-          appliedFilters?.listInputItem[ListInputItemOptions.divisions];
+          appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
+            (x) => x.selected
+          );
         const selectedCFAs =
           appliedFilters?.listInputItem[ListInputItemOptions.cfa];
         const selectedStatus =

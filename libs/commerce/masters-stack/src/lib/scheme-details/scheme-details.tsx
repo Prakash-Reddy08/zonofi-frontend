@@ -215,7 +215,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
             <View style={styles.width}>
               <SchemeDetailsItem
                 heading={'PTR'}
-                value={schemeDetails?.ptr ? `₹ ${schemeDetails?.ptr}` : '-'}
+                value={schemeDetails?.ptr ? `₹ ${(Number(schemeDetails?.ptr) / 100 ?? 0).toFixed(2)}` : '-'}
               />
             </View>
             <View style={styles.width}>
@@ -223,7 +223,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
                 heading={'MRP'}
                 value={
                   schemeDetails?.mrp
-                    ? `₹ ${schemeDetails?.mrp?.toString()}`
+                    ? `₹ ${(Number(schemeDetails?.mrp) / 100 ?? 0).toFixed(2)}`
                     : `-`
                 }
               />

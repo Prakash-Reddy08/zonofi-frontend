@@ -54,6 +54,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
   const [isEmptyView, setIsEmptyView] = useState(false)
+  const [showSearchCard,setShowSearchCard] = useState(true)
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -63,7 +64,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   React.useEffect(() => {
     setPageNo(1)
   }, [searchText])
-  
+
   React.useEffect(() => {
     if (!search) {
       setSearchText('');
@@ -97,7 +98,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       );
     const selectedRoutes: InputItem[] =
       appliedFilters?.listInputItem &&
-      appliedFilters?.listInputItem[ListInputItemOptions.routes]?.filter(
+      appliedFilters?.listInputItem[ListInputItemOptions.groups]?.filter(
         (x) => x.selected
       );
     const selectedDivisions: InputItem[] =
@@ -234,8 +235,8 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   };
 
 
-
-  React.useEffect(() => {
+  const getCustomerSearchList = () => {
+    setShowSearchCard(true)
     setIsLoading(true);
     const payloadObj = {
       workspaceId: workspaceId,
@@ -245,11 +246,22 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     };
     fetchCustomerSearchList(payloadObj);
     setIsLoading(false);
-  }, [searchText]);
+  }
 
   const handleKeyEnter = () => {
-    buildData();
+    getCustomerSearchList();
+    setShowSearchCard(false)
   };
+
+  React.useEffect(() => {
+    getCustomerSearchList()
+  }, [searchText]);
+
+  React.useEffect(() => {
+    if(customerSearchListRes?.data?.customers){
+      setCustomerList(customerSearchListRes?.data?.customers)
+    }
+  },[customerSearchListRes])
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -310,7 +322,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
           data={customerSearchListRes?.data?.customers ?? []}
           pageDetails={pageSize}
           sales={editIcon}
-          renderSearchCard={renderSearchCard}
+          renderSearchCard={showSearchCard && renderSearchCard}
         />
         <AppliedSmartFilterView />
         {response?.isFetching ? (

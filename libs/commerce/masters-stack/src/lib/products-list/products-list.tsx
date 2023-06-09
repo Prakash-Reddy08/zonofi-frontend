@@ -513,7 +513,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         textAlign: 'center',
                       }}
                     >
-                      {additionalOffers.length > 2
+                      {additionalOffers.length >= 1
                         ? data.isSpecial
                           ? `+${additionalOffers.length + 1}`
                           : `+${additionalOffers.length}`
@@ -541,10 +541,25 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                               margin: 5,
                             }}
                           >
-                            {_.isString(collection) &&
-                              (collection === 'New'
-                                ? getTag(collection, SVGS.New)
-                                : getTag(collection, SVGS.Folder))}
+                            {collection?.promotionType === 'buy_x_get_y_free' ||
+                             collection?.promotionType === 'product_discount' 
+                              ?
+                                getTag(
+                                  collection?.promotionType ===
+                                    'buy_x_get_y_free'
+                                    ? 'Free Product'
+                                    : 'Offer',
+                                  collection?.promotionType ===
+                                    'buy_x_get_y_free'
+                                    ? SVGS.Free
+                                    : SVGS.offer
+                                )
+                              :
+                                _.isString(collection) &&
+                                  (collection === 'New'
+                                    ? getTag(collection, SVGS.New)
+                                    : getTag(collection, SVGS.Folder))
+                            }
                           </div>
                         );
                       })}
@@ -823,7 +838,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   return (
     <View
       style={{
-        height: filterApply ? '74vh' : '82vh',
+        height: '100%',
       }}
     >
       <ReactTable
@@ -834,6 +849,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         navigation={() => {}}
         excludeColumnIds={['addToCart']}
         rowBorder={true}
+        overrideStyles= {{
+          tbodyStyles: {
+            marginBottom: 0,
+          }
+        }}
       />
     </View>
   );
