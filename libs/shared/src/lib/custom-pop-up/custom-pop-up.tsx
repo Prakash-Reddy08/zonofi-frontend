@@ -16,8 +16,10 @@ export interface CustomPopUpProps {
     borderWidth?: number;
     borderColor?: string;
     borderRadius?: number;
-    borderStyle?: string;
+    borderStyle?: 'dashed' | 'dotted' | 'solid';
   };
+  onOpen?: () => void;
+  onClose?: () => void;
 }
 
 export const CustomPopUp: React.FC<CustomPopUpProps> = ({
@@ -30,6 +32,8 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
   color,
   padding,
   border,
+  onOpen,
+  onClose,
 }) => {
   return (
     <View>
@@ -46,23 +50,24 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
           color: color,
         }}
         arrow={arrow}
+        onOpen={onOpen}
+        onClose={onClose}
       >
-        <div
-          style={{
-            backgroundColor: color,
-            borderRadius: border.borderRadius,
-            borderColor: border.borderColor,
-            padding: padding,
-            borderWidth: border?.borderWidth,
-            justifyContent: 'center',
-            alignItems: 'center',
-            height: height,
-            width: width,
-            borderStyle: border.borderStyle,
-          }}
+        <View
+          style={[
+            border,
+            {
+              backgroundColor: color,
+              padding: padding,
+              justifyContent: 'center',
+              alignItems: 'center',
+              height: height,
+              width: width,
+            },
+          ]}
         >
           {content}
-        </div>
+        </View>
       </Popup>
     </View>
   );

@@ -1,7 +1,7 @@
 import { ScrollView, View, StyleSheet } from 'react-native';
 import React from 'react';
 import ProductDetailsSection from '../product-details-section/product-details-section';
-import ProductDetailsItem from '../product-details-item/product-details-item';
+import DetailsItem from '../details-item/details-item';
 import { CfaUpdateRequest } from '@zonofi/seller-rtk-store';
 /* eslint-disable-next-line */
 export interface CfaDetailsProps {
@@ -18,38 +18,32 @@ export const CfaDetails: React.FC<CfaDetailsProps> = ({
       heading: 'CFA Details',
       value: (
         <View>
-          <ProductDetailsItem
+          <DetailsItem
             heading={'Location Name'}
             value={details?.supplierName}
           />
-          <ProductDetailsItem
+          <DetailsItem
             heading={'Cfa Code'}
             value={details?.fulfillmentLocationCode}
           />
-          <ProductDetailsItem heading={'Phone Number'} value={details?.phone} />
-          <ProductDetailsItem heading={'Email'} value={'-'} />
+          <DetailsItem heading={'Phone Number'} value={details?.phone} />
+          <DetailsItem heading={'Email'} value={'-'} />
 
-          <ProductDetailsItem
+          <DetailsItem
             heading={'Address'}
             value={details?.fulfillmentAddress}
           />
           <View style={styles.row}>
             <View style={{ width: '50%' }}>
-              <ProductDetailsItem
-                heading={'Pin Code'}
-                value={details?.postalCode}
-              />
+              <DetailsItem heading={'Pin Code'} value={details?.postalCode} />
             </View>
-            <ProductDetailsItem heading={'City'} value={details?.city?.name} />
+            <DetailsItem heading={'City'} value={details?.city?.name} />
           </View>
           <View style={styles.row}>
             <View style={{ width: '50%' }}>
-              <ProductDetailsItem
-                heading={'State'}
-                value={details?.state?.name}
-              />
+              <DetailsItem heading={'State'} value={details?.state?.name} />
             </View>
-            <ProductDetailsItem heading={'Country'} value={details?.country} />
+            <DetailsItem heading={'Country'} value={details?.country} />
           </View>
         </View>
       ),
@@ -60,12 +54,12 @@ export const CfaDetails: React.FC<CfaDetailsProps> = ({
       value: (
         <View style={styles.row}>
           <View style={{ width: '50%' }}>
-            <ProductDetailsItem
+            <DetailsItem
               heading={'No. Of Divisions'}
               value={details?.numberOfDivisions?.toString()}
             />
           </View>
-          <ProductDetailsItem
+          <DetailsItem
             heading={'No. Of Customers'}
             value={details?.numberOfCustomers?.toString()}
           />

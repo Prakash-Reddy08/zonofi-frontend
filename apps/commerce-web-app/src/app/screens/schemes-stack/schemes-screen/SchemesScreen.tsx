@@ -220,15 +220,15 @@ export const SchemesScreen: React.FC = () => {
             return scheme.promotionType === 'products_percentage_discount' ||
               scheme.promotionType === 'product_discount'
               ? {
-                productVariantId: Number(
-                  JSON.parse(scheme.productVariantIds)[0]
-                ),
-                quantity: scheme.minimumQty ?? 1,
-              }
+                  productVariantId: Number(
+                    JSON.parse(scheme.productVariantIds)[0]
+                  ),
+                  quantity: scheme.minimumQty ?? 1,
+                }
               : {
-                productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]),
-                quantity: scheme.qtyXFrom ?? 1,
-              };
+                  productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]),
+                  quantity: scheme.qtyXFrom ?? 1,
+                };
           }),
         },
       });
@@ -400,7 +400,7 @@ export const SchemesScreen: React.FC = () => {
                   borderRadius: 10,
                   paddingHorizontal: 15,
                 }}
-                Icon={
+                icon={
                   <Icon
                     type={'font-awesome'}
                     name={'arrow-circle-right'}
