@@ -7,30 +7,46 @@ export interface DetailsItemProps {
   heading: string;
   value?: string;
   list?: JSX.Element;
-  font?: Font;
+  headingFont?: Font;
+  valueFont?: Font;
   textColor?: string;
   fontSize?: number;
+  padding?: boolean;
+  headingColor?: string;
+  textDecoration?: boolean;
 }
 
 export const DetailsItem: React.FC<DetailsItemProps> = ({
   heading,
   value,
   list,
-  font,
+  headingFont,
+  valueFont,
   textColor,
   fontSize,
+  padding,
+  headingColor,
+  textDecoration = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        {
+          marginVertical: padding ? 8 : 16,
+        },
+      ]}
+    >
       <Text
         style={[
           styles.heading,
+          headingFont ?? theme.fontConfig.bold,
           {
-            fontFamily: theme.fontConfig.bold.fontFamily,
-            color: theme.text.primary,
+            color: headingColor ? headingColor : theme.text.primary,
             opacity: 0.4,
+            paddingBottom: padding ? 0 : 6,
           },
         ]}
       >
@@ -39,10 +55,11 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
       {value && (
         <Text
           style={[
-            font ?? theme.fontConfig.regular,
+            valueFont ?? theme.fontConfig.regular,
             {
               color: textColor ?? theme.text.primary,
               fontSize: fontSize ?? 16,
+              textDecorationLine: textDecoration ? 'underline' : 'none',
             },
           ]}
         >
@@ -58,11 +75,9 @@ const styles = StyleSheet.create({
   container: {
     justifyContent: 'center',
     marginHorizontal: 10,
-    marginVertical: 16,
   },
   heading: {
     fontSize: 12,
-    paddingBottom: 6,
   },
 });
 export default DetailsItem;

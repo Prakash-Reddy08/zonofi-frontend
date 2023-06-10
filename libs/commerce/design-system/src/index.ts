@@ -1,3 +1,5 @@
+export * from './lib/switch-tabs/switch-tabs';
+export * from './lib/tab/tab';
 export * from './lib/custom-footer/custom-footer';
 export * from './lib/tag/tag';
 export * from './lib/custom-pop-up/custom-pop-up';

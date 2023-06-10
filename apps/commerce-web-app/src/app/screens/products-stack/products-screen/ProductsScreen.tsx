@@ -338,6 +338,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   }, [submitResponse, appliedFilters]);
 
   const renderSearchCard = (item: any, searchKey: string) => {
+    console.log(item?.collections, 'item?.collections');
     return (
       <ProductSearchCard
         name={highlight(item?.productVariants[0]?.name, searchKey)}

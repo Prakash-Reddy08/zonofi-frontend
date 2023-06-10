@@ -39,6 +39,7 @@ export interface Miscellaneous {
     };
   };
   navigateFromChannel: string;
+  headerVisible?: boolean;
 }
 
 export interface AppParams {

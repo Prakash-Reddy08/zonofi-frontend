@@ -47,7 +47,7 @@ export const CartSummary: React.FC<CartSummaryProps> = () => {
         heading={Strings.SCHEME_SAVINGS}
         value={Strings.AMOUNT_RUPPES.replace('X', (50000).toLocaleString())}
         fontSize={20}
-        font={theme.fontConfig.bold}
+        valueFont={theme.fontConfig.bold}
         textColor={colors.middleGreen.color}
       />
       <DetailsItem
@@ -64,7 +64,7 @@ export const CartSummary: React.FC<CartSummaryProps> = () => {
         heading={Strings.NET_ORDER_VALUE_EQUALS}
         value={Strings.AMOUNT_RUPPES.replace('X', (75000).toLocaleString())}
         fontSize={20}
-        font={theme.fontConfig.bold}
+        valueFont={theme.fontConfig.bold}
         textColor={colors.mariGold.primary}
       />
       <Button

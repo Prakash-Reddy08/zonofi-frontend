@@ -35,6 +35,8 @@ export interface CartOrder {
   orderlines?: Orderline[];
   totalProducts?: number;
   mappedProducts?: number;
+  ticketCreated?: boolean;
+  templateFound?: boolean;
 }
 
 export interface Orderline {
@@ -229,6 +231,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = () => {
       quantity: 7538,
       totalProducts: 50,
       mappedProducts: 48,
+      ticketCreated: true,
       orderlines: [
         {
           skuCode: 'TNQ9Y6M2NK',
@@ -368,6 +371,8 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = () => {
       orderType: 'upload',
       totalProducts: 0,
       mappedProducts: 0,
+      ticketCreated: true,
+      templateFound: false,
       orderlines: [],
     },
     {

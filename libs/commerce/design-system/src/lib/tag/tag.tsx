@@ -1,4 +1,4 @@
-import { TagStyle, ThemeContext } from '@zonofi/shared';
+import { TagStyle, ThemeContext, titleTruncate } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -12,6 +12,7 @@ export interface TagProps {
   variant?: 'small' | 'default';
   fontSize?: number;
   borderless?: boolean;
+  truncate?: number;
 }
 
 export const Tag: React.FC<TagProps> = ({
@@ -23,6 +24,7 @@ export const Tag: React.FC<TagProps> = ({
   variant = 'default',
   fontSize = 12,
   borderless = false,
+  truncate,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -52,7 +54,7 @@ export const Tag: React.FC<TagProps> = ({
             : { marginHorizontal: 0 },
         ]}
       >
-        {label}
+        {truncate ? titleTruncate(label, truncate) : label}
       </Text>
       {iconRight}
     </View>

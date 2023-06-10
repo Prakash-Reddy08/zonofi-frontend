@@ -11,6 +11,7 @@ import DetailsItem from '../details-item/details-item';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { CartOrder } from '../extended-orders-cart/extended-orders-cart';
 import _ from 'lodash';
+import OrderStatusTags from '../order-status-tags/order-status-tags';
 
 /* eslint-disable-next-line */
 export interface CartOrderTitleProps {
@@ -137,6 +138,15 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
                 'DD/MM/YYYY, hh:mm A'
               )}`}
             </Text>
+            {item?.templateFound === false && (
+              <OrderStatusTags
+                orderStatus={'TEMPLATE NOT FOUND'}
+                inList={false}
+              />
+            )}
+            {item?.ticketCreated === true && (
+              <OrderStatusTags orderStatus={'TICKET CREATED'} inList={false} />
+            )}
           </View>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
