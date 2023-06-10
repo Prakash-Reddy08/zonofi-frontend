@@ -366,7 +366,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'flex-start',
-    width: '18vw',
+    // width: '18vw',
   },
   addToCartIcon: {
     marginLeft: 8,

@@ -11,6 +11,7 @@ export interface TagProps {
   letterSpacing?: boolean;
   variant?: 'small' | 'default';
   fontSize?: number;
+  borderless?: boolean;
 }
 
 export const Tag: React.FC<TagProps> = ({
@@ -21,6 +22,7 @@ export const Tag: React.FC<TagProps> = ({
   letterSpacing = false,
   variant = 'default',
   fontSize = 12,
+  borderless = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -32,7 +34,7 @@ export const Tag: React.FC<TagProps> = ({
         styles.container,
         {
           paddingHorizontal: variant === 'small' ? 4 : 8,
-          borderWidth: variant === 'small' ? 0.5 : 1,
+          borderWidth: borderless ? 0 : variant === 'small' ? 0.5 : 1,
         },
       ]}
     >

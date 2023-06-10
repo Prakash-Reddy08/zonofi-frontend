@@ -5,7 +5,6 @@ import {
   ReactTable,
   ThemeContext,
   colors,
-  customizeSvg,
   hash,
   titleTruncate,
 } from '@zonofi/shared';
@@ -14,7 +13,6 @@ import React, { useContext, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import AddToCart from '../add-to-cart/add-to-cart';
 import { Orderline } from '../extended-orders-cart/extended-orders-cart';
-import { number } from 'prop-types';
 
 /* eslint-disable-next-line */
 export interface OrderCartTableProps {
@@ -99,7 +97,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
         case 'Product Title':
           return '18vw';
         case 'Division':
-          return '18vw';
+          return '8vw';
         case 'PTS':
           return '3.5vw';
         case 'Offer / Free':
@@ -119,7 +117,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     const paddingLeft = headerText === 'SKU Code' ? 30 : 0;
     const sortByList = ['PTS', 'Total'];
     const selectAll = headerText === 'SKU Code';
-    const numberList = ['MOQ'];
+    const numberList = ['MOQ', 'Tax (GST)', 'PTS', 'Offer / Free', 'Total'];
     const justifyContent = numberList.includes(headerText)
       ? 'flex-end'
       : 'flex-start';
@@ -330,7 +328,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
             display: 'flex',
             flexDirection: 'row',
             justifyContent: 'flex-start',
-            width: '18vw',
+            width: '8vw',
             alignItems: 'center',
           }}
         >
@@ -374,7 +372,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-end',
-              width: '12vw',
+              width: '5vw',
             }}
           >
             <p
@@ -481,11 +479,13 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-end',
+              // justifyContent: 'flex-end',
               width: '12vw',
             }}
           >
-            <AddToCart selectedOrder={data} />
+            {data.product.mapped !== false && (
+              <AddToCart selectedOrder={data} />
+            )}
           </div>
         );
       },
@@ -506,7 +506,14 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
         <CustomFooter
           left={`${selectedIds.length} Products selected`}
           right={
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                paddingVertical: 12,
+                paddingHorizontal: 16,
+              }}
+            >
               <Button
                 variant="plain"
                 text="Cancel"
@@ -521,7 +528,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                 }}
                 textStyle={[
                   theme.fontConfig.bold,
-                  { fontSize: 16, color: theme.text.primary },
+                  { fontSize: 16, color: colors.steelBlue.color },
                 ]}
                 plainColor={colors.white.color}
               />
@@ -537,7 +544,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                 }}
                 textStyle={[
                   theme.fontConfig.bold,
-                  { fontSize: 16, color: theme.text.primary },
+                  { fontSize: 16, color: colors.white.color },
                 ]}
                 gradientColors={Object.values(theme.gradientFilter)}
                 icon={<img src={SVGS.DeleteWhite} />}

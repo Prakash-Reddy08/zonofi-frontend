@@ -5,9 +5,15 @@ import {
   toggleCartModal,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, colors, customizeSvg } from '@zonofi/shared';
+import { ThemeContext, customizeSvg } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+  ScrollView,
+} from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import CartSummary from '../cart-summary/cart-summary';
 import CartAccordian from '../cart-accordian/cart-accordian';
@@ -15,9 +21,7 @@ import moment from 'moment';
 import _ from 'lodash';
 import CartFilters from '../cart-filters/cart-filters';
 import CartTabs from '../cart-tabs/cart-tabs';
-import { Divider } from 'react-native-paper';
 import { Modal } from 'react-bootstrap';
-import 'bootstrap/dist/css/bootstrap.min.css';
 
 /* eslint-disable-next-line */
 export interface ExtendedOrdersCartProps {}
@@ -28,7 +32,7 @@ export interface CartOrder {
   orderType: string;
   skuCount?: number;
   quantity?: number;
-  orderlines: Orderline[];
+  orderlines?: Orderline[];
   totalProducts?: number;
   mappedProducts?: number;
 }
@@ -464,15 +468,22 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = () => {
   >([]);
 
   const onSearch = (searchKey: string) => {
-    console.log(searchKey, 'searchKey onSearch');
     if (searchKey.length > 2) {
       const res = data?.map((x) => {
+        const { orderlines, ...order } = x;
         return {
-          title: x,
-          data: x.orderlines.filter((y) => y.product.name.includes(searchKey)),
+          title: order,
+          data: orderlines
+            ? orderlines?.filter((y) =>
+                y.product.name.toLowerCase().includes(searchKey.toLowerCase())
+              )
+            : [],
         };
       });
-      setSearchData(res?.filter((x) => !_.isEmpty(x.data)) ?? []);
+      console.log(searchKey, res, 'searchKey onSearch');
+      setSearchData(
+        res?.filter((x) => !_.isUndefined(x.data) && !_.isEmpty(x.data)) ?? []
+      );
     } else {
       setSearchData([]);
     }
@@ -484,8 +495,16 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = () => {
       onHide={() => dispatch(toggleCartModal())}
       fullscreen
       centered
+      style={{
+        position: 'fixed',
+        top: 0,
+        bottom: 0,
+        left: 0,
+        right: 0,
+        zIndex: 1055,
+      }}
     >
-      <View
+      <ScrollView
         style={[
           styles.container,
           { backgroundColor: theme.linearGradient.secondary },
@@ -528,7 +547,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = () => {
           searchData={searchData}
           onSearch={onSearch}
         />
-        <View>
+        <View style={{ zIndex: -1 }}>
           <CartTabs
             variant="separated"
             uploadOrders={uploadOrders.length}
@@ -545,24 +564,32 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = () => {
               borderBottomLeftRadius: 8,
               borderBottomRightRadius: 8,
               width: '100%',
+              zIndex: -1,
+              paddingVertical: 16,
             },
           ]}
         >
-          <View style={[styles.paddingV16, { zIndex: -1 }]}>
-            <CartAccordian
-              orderData={reqOrderData}
-              sort={sort}
-              setSort={setSort}
-            />
-          </View>
+          <CartAccordian
+            orderData={reqOrderData}
+            sort={sort}
+            setSort={setSort}
+          />
         </View>
-      </View>
+      </ScrollView>
     </Modal>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: wp(2) },
+  container: {
+    flex: 1,
+    padding: wp(2),
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

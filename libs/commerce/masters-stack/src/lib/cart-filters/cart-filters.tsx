@@ -9,16 +9,9 @@ import {
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useRef, useState } from 'react';
-import {
-  TouchableOpacity,
-  View,
-  StyleSheet,
-  Text,
-  SectionList,
-} from 'react-native';
+import { View, StyleSheet, Text, SectionList } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
-import { widthPercentageToDP } from 'react-native-responsive-screen';
 import ProductSearchCard from '../product-search-card/product-search-card';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import {
@@ -51,7 +44,7 @@ export const CartFilters: React.FC<CartFiltersProps> = ({
 
   return (
     <View style={[styles.row, { justifyContent: 'space-between' }]}>
-      <View style={{ width: '88%' }}>
+      <View style={{ width: '85%' }}>
         <View
           style={[
             styles.row,
@@ -123,6 +116,7 @@ export const CartFilters: React.FC<CartFiltersProps> = ({
                   sku={item.skuCode}
                   pts={item.price}
                   moq={item.moq}
+                  enableDivider={true}
                 />
               )}
               renderSectionHeader={({ section: { title } }) => (

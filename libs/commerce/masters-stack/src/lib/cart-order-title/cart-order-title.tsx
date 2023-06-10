@@ -10,6 +10,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import DetailsItem from '../details-item/details-item';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { CartOrder } from '../extended-orders-cart/extended-orders-cart';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface CartOrderTitleProps {
@@ -142,7 +143,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
           <View style={{ marginHorizontal: 6, minWidth: 111 }}>
             <DetailsItem
               heading="SKU Count"
-              value={item?.skuCount?.toLocaleString()}
+              value={item?.skuCount?.toLocaleString() ?? '-'}
               textColor="#893227"
               fontSize={20}
             />
@@ -150,7 +151,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
           <View style={{ marginHorizontal: 6, minWidth: 111 }}>
             <DetailsItem
               heading="Quantity"
-              value={item?.quantity?.toLocaleString()}
+              value={item?.quantity?.toLocaleString() ?? '-'}
               textColor="#689C49"
               fontSize={20}
             />
@@ -159,14 +160,18 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             <View style={{ marginHorizontal: 6, minWidth: 111 }}>
               <DetailsItem
                 heading="Mapped Products"
-                value={`${item?.mappedProducts}/${item?.totalProducts}`}
+                value={`${item?.totalProducts}/${item?.totalProducts}`}
                 textColor="#4481B4"
                 fontSize={20}
               />
             </View>
           )}
           {deletePopup()}
-          {item?.orderType !== 'manual' && renderArrow(id, false)}
+          {item?.orderType !== 'manual' &&
+            renderArrow(
+              id,
+              !_.isUndefined(item?.totalProducts) && item?.totalProducts === 0
+            )}
         </View>
       </View>
     </View>

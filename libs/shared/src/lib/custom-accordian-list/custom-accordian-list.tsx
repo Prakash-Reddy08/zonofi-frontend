@@ -11,9 +11,10 @@ export interface CustomAccordianListProps {
   horizontalSpacing?: number;
 }
 
-interface AccordionItem {
+export interface AccordionItem {
   title: JSX.Element;
   content: JSX.Element;
+  disabled?: boolean;
 }
 
 export const CustomAccordianList: React.FC<CustomAccordianListProps> = ({
@@ -41,7 +42,10 @@ export const CustomAccordianList: React.FC<CustomAccordianListProps> = ({
             activeItem === index ? styles.activeItem : styles.inActiveItem,
           ]}
         >
-          <TouchableOpacity onPress={() => toggleAccordion(index)}>
+          <TouchableOpacity
+            onPress={() => toggleAccordion(index)}
+            disabled={item.disabled}
+          >
             {item.title}
           </TouchableOpacity>
           {activeItem === index && item.content}
