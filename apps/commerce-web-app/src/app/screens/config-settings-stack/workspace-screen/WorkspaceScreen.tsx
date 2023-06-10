@@ -1,6 +1,10 @@
-import { Text, View } from 'react-native';
-import React, { useEffect, useState } from 'react';
-import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
+import { Text, View, StyleSheet } from 'react-native';
+import React, { useContext, useEffect, useState } from 'react';
+import {
+  LoadingSpinner,
+  ThemeContext,
+  LinearGradientCard,
+} from '@zonofi/shared';
 import { v4 } from 'uuid';
 
 import {
@@ -20,6 +24,7 @@ import {
 } from '@zonofi/commerce-sales-settings-stack';
 import moment from 'moment';
 import _ from 'lodash';
+import LinearGradient from 'react-native-linear-gradient';
 interface workspaceData {
   id: string;
   moduleName: string;
@@ -33,6 +38,8 @@ interface Selected {
 }
 
 export const WorkspaceScreen: React.FC = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -85,9 +92,9 @@ export const WorkspaceScreen: React.FC = () => {
 
   React.useEffect(() => {
     const filteredData = data.filter((x) =>
-        x.moduleName.toLowerCase().replace(' ', '').includes(searchText)
-      );
-      
+      x.moduleName.toLowerCase().replace(' ', '').includes(searchText)
+    );
+
     const newData = filteredData?.length === 0 ? data : filteredData;
     setFilteredData(newData);
   }, [searchText]);
@@ -99,7 +106,7 @@ export const WorkspaceScreen: React.FC = () => {
       activeSettings: `${activeSettings ?? 0} settings`,
       lastUpdated: '-',
     };
-   const configDetailsRes = getConigDetails({
+    const configDetailsRes = getConigDetails({
       workspaceId: workspaceId,
       module: module as ConfigModule,
       rollback: false,
@@ -126,15 +133,15 @@ export const WorkspaceScreen: React.FC = () => {
       });
       setData(workspaceData);
       setIsLoading(false);
+    } else {
+      setIsLoading(false);
     }
   }, [schemaResonse]);
 
   return (
-    <LinearGradientCard
-      cardStyle={{
-        width: '100%',
-        height: '100%',
-      }}
+    <LinearGradient
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      style={{ flex: 1 }}
     >
       {isLoading ? (
         <View style={{ height: '100vh' }}>
@@ -143,10 +150,12 @@ export const WorkspaceScreen: React.FC = () => {
       ) : (
         <>
           <ConfigSettingsHeader {...filters} />
-          <WorkspaceList
-            data={filteredData?.length > 0 ? filteredData : data}
-            onOpenDrawer={onOpenDrawer}
-          />
+          <LinearGradientCard cardStyle={styles.cardStyle}>
+            <WorkspaceList
+              data={filteredData?.length > 0 ? filteredData : data}
+              onOpenDrawer={onOpenDrawer}
+            />
+          </LinearGradientCard>
           <ConfigSettingsDrawer
             open={open}
             onClose={onCloseDrawer}
@@ -156,8 +165,21 @@ export const WorkspaceScreen: React.FC = () => {
           />
         </>
       )}
-    </LinearGradientCard>
+    </LinearGradient>
   );
 };
 
 export default WorkspaceScreen;
+
+const styles = StyleSheet.create({
+  cardStyle: {
+    flex: 1,
+    justifyContent: 'space-between',
+    width: '99%',
+    height: '100%',
+    borderRadius: 10,
+    marginHorizontal: 10,
+    marginBottom: 10,
+    paddingTop: 20,
+  },
+});
