@@ -9,7 +9,6 @@ import LinearGradient from 'react-native-linear-gradient';
 
 import {
   CustomersList,
-  ConfigSettingsHeader,
   ConfigSettingsDrawer,
   ConfigSettingsHeaderProps,
 } from '@zonofi/commerce-sales-settings-stack';
@@ -25,6 +24,11 @@ import {
 import { CustomerFilters } from '@zonofi/seller-components';
 import moment from 'moment';
 import _ from 'lodash';
+import {
+  CustomHeader,
+  CustomHeaderProps,
+} from '@zonofi/commerce-design-system';
+import { CustomerSearchCard } from '@zonofi/commerce-masters-stack';
 
 interface Data {
   id: string;
@@ -45,12 +49,10 @@ export const CustomersScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [search, setSearch] = useState(false);
   const [searchText, setSearchText] = useState('');
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [selectedFilter, setSelectedFilter] = useState('');
-  const filterData = [];
   const [data, setData] = useState<Data[]>([]);
+  const [pageSize, setPageSize] = useState(20);
   const [selectedData, setSelectedData] = useState<Selected>();
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(0);
@@ -59,22 +61,42 @@ export const CustomersScreen: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchCustomerList, customerListRes] = useLazyGetCustomerListQuery();
   const [fetchConfigSummary, configSummaryRes] = useConfigSummaryMutation();
-  const [filters, setFilters] = useState<ConfigSettingsHeaderProps>();
+  const [filters, setFilters] = useState<CustomHeaderProps>();
+  const [showSearchCard, setShowSearchCard] = useState(true);
+
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+  };
+
+  React.useEffect(() => {
+    if (!search) {
+      setSearchText('');
+      buildData();
+    }
+  }, [search]);
 
   React.useEffect(() => {
     setFilters({
-      title: Hierarchy.CUSTOMER,
-      setSearchText: setSearchText,
+      heading: Hierarchy.CUSTOMER,
+      includeFilter: false,
+      includePagination: true,
+      includeSearch: true,
+      startRecord: startRecord,
+      endRecord: endRecord,
+      totalRecords: totalCount,
+      setPageNo: setPageNo,
+      pageNo: pageNo,
+      lastPage: Math.ceil(totalCount / pageSize),
+      onSelect: onSelectPage,
       searchText: searchText,
-      isSearchOpen: isSearchOpen,
-      setIsSearchOpen: setIsSearchOpen,
-      isFilterOpen: isFilterOpen,
-      setIsFilterOpen: setIsFilterOpen,
-      onFilterSelection: setSelectedFilter,
-      selectedFilter: selectedFilter,
-      filterData: filterData,
+      setSearchText: setSearchText,
+      handleKeyEnter: handleKeyEnter,
+      handleSearch: setSearch,
+      data: customerSearchListRes?.data?.customers ?? [],
+      pageDetails: pageSize,
+      renderSearchCard: showSearchCard && renderSearchCard,
     });
-  }, [isSearchOpen, isFilterOpen]);
+  }, []);
 
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
@@ -86,6 +108,19 @@ export const CustomersScreen: React.FC = () => {
     } else {
       return '';
     }
+  };
+
+  const buildData = () => {
+    setIsLoading(true);
+    const payloadObj = {
+      workspaceId: workspaceId,
+      pageNo: pageNo,
+      pageSize: pageSize,
+      includeWorkspaceMembers: 1,
+      includeCustomerGroupAssignments: 1,
+    };
+    fetchCustomerList(payloadObj);
+    setIsLoading(false);
   };
 
   React.useEffect(() => {
@@ -133,7 +168,8 @@ export const CustomersScreen: React.FC = () => {
     }
   }, [configSummaryRes]);
 
-  React.useEffect(() => {
+  const getCustomerSearchList = () => {
+    setShowSearchCard(true);
     setIsLoading(true);
     const payloadObj = {
       workspaceId: workspaceId,
@@ -143,6 +179,9 @@ export const CustomersScreen: React.FC = () => {
     };
     fetchCustomerSearchList(payloadObj);
     setIsLoading(false);
+  };
+  React.useEffect(() => {
+    getCustomerSearchList();
   }, [searchText]);
 
   React.useEffect(() => {
@@ -154,31 +193,26 @@ export const CustomersScreen: React.FC = () => {
         activeSettings: '0 settings',
         lastUpdated: '-',
       }));
-      setData(data);
       getConfigSummary(customerSearchListRes?.data);
     }
   }, [customerSearchListRes]);
 
-  const onNextPage = () => {
-    setPageNo(pageNo + 1);
-  };
-
-  const onPreviousPage = () => {
-    setPageNo(pageNo - 1);
+  const renderSearchCard = (item: any, searchKey: string) => {
+    return (
+      <CustomerSearchCard
+        companyName={item?.companyName ?? '-'}
+        customerCode={item?.distributorCode}
+        mobile={item?.phone ?? '-'}
+        status={item?.status ?? '-'}
+        cityName={item?.cityName ?? '-'}
+        isActive={item?.isActive === 1 ? true : false}
+      />
+    );
   };
 
   React.useEffect(() => {
-    setIsLoading(true);
-    const payloadObj = {
-      workspaceId: workspaceId,
-      pageNo: pageNo,
-      pageSize: 20,
-      includeWorkspaceMembers: 1,
-      includeCustomerGroupAssignments: 1,
-    };
-    fetchCustomerList(payloadObj);
-    setIsLoading(false);
-  }, [pageNo]);
+    buildData();
+  }, [pageNo, pageSize]);
 
   React.useEffect(() => {
     if (customerListRes?.data) {
@@ -198,6 +232,12 @@ export const CustomersScreen: React.FC = () => {
     setOpen(false);
     getConfigSummary(customerListRes?.data);
   };
+
+  const handleKeyEnter = () => {
+    getCustomerSearchList();
+    setShowSearchCard(false);
+  };
+
   return (
     <LinearGradient
       style={{ flex: 1 }}
@@ -209,25 +249,28 @@ export const CustomersScreen: React.FC = () => {
         </View>
       ) : (
         <>
-          <ConfigSettingsHeader {...filters} />
-          <View
-            style={{
-              marginLeft: 'auto',
-              marginRight: -90,
-              height: 10,
-              paddingTop: 20,
-            }}
-          >
-            <CustomerFilters
-              onNextPage={onNextPage}
-              onPreviousPage={onPreviousPage}
-              startRecord={startRecord}
-              endRecord={endRecord}
-              totalRecords={totalCount}
-            />
-          </View>
           <LinearGradientCard cardStyle={styles.cardStyle}>
-            <View style={{ height: '87%' }}>
+            <View style={{ height: '93%' }}>
+              <CustomHeader
+                heading={`${Hierarchy.CUSTOMER}s`}
+                includeFilter={false}
+                includePagination={true}
+                includeSearch={true}
+                startRecord={startRecord}
+                endRecord={endRecord}
+                totalRecords={totalCount}
+                setPageNo={setPageNo}
+                pageNo={pageNo}
+                lastPage={Math.ceil(totalCount / pageSize)}
+                onSelect={onSelectPage}
+                searchText={searchText}
+                setSearchText={setSearchText}
+                handleKeyEnter={handleKeyEnter}
+                handleSearch={setSearch}
+                data={customerSearchListRes?.data?.customers ?? []}
+                pageDetails={pageSize}
+                renderSearchCard={showSearchCard && renderSearchCard}
+              />
               <CustomersList data={data} onOpenDrawer={onOpenDrawer} />
             </View>
           </LinearGradientCard>
@@ -255,6 +298,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginHorizontal: 10,
     marginBottom: 10,
-    marginTop: 20,
+    marginTop: 10,
   },
 });

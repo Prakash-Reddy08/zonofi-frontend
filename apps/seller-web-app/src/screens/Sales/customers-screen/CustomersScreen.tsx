@@ -54,7 +54,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
   const [isEmptyView, setIsEmptyView] = useState(false)
-  const [showSearchCard,setShowSearchCard] = useState(true)
+  const [showSearchCard, setShowSearchCard] = useState(true)
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -82,7 +82,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     }
   }, [response])
 
-
+  
   const buildData = async (sortBy?: SortBy) => {
     setIsLoading(true);
     let payloadObj: any = {
@@ -211,6 +211,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     const response = await getCustomerList(payloadObj);
 
     if (response) {
+      setSearchText('')
       setIsLoading(false);
       setStartRecord(response.data?.startRecord);
       setEndRecord(response.data?.endRecord);
@@ -258,10 +259,9 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   }, [searchText]);
 
   React.useEffect(() => {
-    if(customerSearchListRes?.data?.customers){
-      setCustomerList(customerSearchListRes?.data?.customers)
-    }
-  },[customerSearchListRes])
+      setSearchText('') 
+  },[route.path])
+
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -319,10 +319,9 @@ const Customers: React.FC<CustomersScreenProps> = () => {
           sales={editIcon}
           renderSearchCard={showSearchCard && renderSearchCard}
         />
-        <AppliedSmartFilterView />
         </View>
-        <View style={{height: "92%"}}>
-          
+        <View style={{height: "92%",  zIndex: -1}}>
+        <AppliedSmartFilterView />
         {response?.isFetching ? (
           <View style={{ flex: 1, height: '100vh' }}>
             <ActivityIndicator
@@ -344,7 +343,6 @@ const Customers: React.FC<CustomersScreenProps> = () => {
               height: '100%',
               // maxHeight: isFiltersActive ? '85%' : '95%',
               // minHeight: '95%',
-              // zIndex: -1,
             }}
           >
             {!(customerList?.length > 0) && !isLoading && !isEmptyView ? (

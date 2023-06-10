@@ -166,7 +166,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
           />
         </TouchableOpacity>
       </View>
-      {heading !== 'Schemes' && !_.isEmpty(text) && (
+      {heading !== 'Schemes' && heading !== 'Customer Groups' && !_.isEmpty(text) && (
         <View
           style={{
             position: 'absolute',
@@ -198,7 +198,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
           )}
         </View>
       )}
-      {heading !== 'Schemes' && _.isEmpty(data) && !_.isEmpty(text) && (
+      {heading !== 'Schemes' && heading !== 'Customer Groups' && _.isEmpty(data) && !_.isEmpty(text) && (
         <View
           style={{
             position: 'absolute',

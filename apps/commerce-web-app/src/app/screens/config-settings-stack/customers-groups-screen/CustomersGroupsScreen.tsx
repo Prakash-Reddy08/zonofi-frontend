@@ -48,7 +48,6 @@ export const CustomersGroupsScreen: React.FC = () => {
   const [searchText, setSearchText] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [selectedFilter, setSelectedFilter] = useState('');
   const [search, setSearch] = useState(false);
   const [startRecord, setStartRecord] = useState(0);
   const [pageNo, setPageNo] = useState(1);
@@ -76,9 +75,9 @@ export const CustomersGroupsScreen: React.FC = () => {
 
   React.useEffect(() => {
     setFilters({
-      heading: Hierarchy.CUSTOMER_GROUPS,
+      heading: 'Customer Groups',
       includeFilter: false,
-      includePagination: true,
+      includePagination: false,
       includeSearch: true,
       startRecord:startRecord,
       endRecord:endRecord,
@@ -93,18 +92,8 @@ export const CustomersGroupsScreen: React.FC = () => {
       handleSearch: setSearch,
       // data: customerSearchListRes?.data?.customers ?? [],
       pageDetails: pageSize,
-      // renderSearchCard: renderSearchCard,
-      // setSearchText: setSearchText,
-      // searchText: searchText,
-      // isSearchOpen: isSearchOpen,
-      // setIsSearchOpen: setIsSearchOpen,
-      // isFilterOpen: isFilterOpen,
-      // setIsFilterOpen: setIsFilterOpen,
-      // onFilterSelection: setSelectedFilter,
-      // selectedFilter: selectedFilter,
-      // filterData: filterData,
     });
-  }, [isSearchOpen, isFilterOpen]);
+  }, []);
 
   const getSelectedDay = (date: string) => {
     const DATE = date?.split('T')[0];
@@ -128,10 +117,10 @@ export const CustomersGroupsScreen: React.FC = () => {
   };
 
   React.useEffect(() => {
-    const filteredData = data?.filter((x) =>
+    const filteredData = data?.filter((x) => 
       x.customersGroups.toLowerCase().replace(' ', '').includes(searchText)
     );
-    const newData = filterData?.length === 0 ? data : filteredData;
+    const newData = filteredData?.length === 0 ? data : filteredData;
     setSearchData(newData);
   }, [searchText]);
 
@@ -208,8 +197,6 @@ export const CustomersGroupsScreen: React.FC = () => {
         </View>
       ) : (
         <>
-         
-          {/* <ConfigSettingsHeader {...filters} /> */}
           <LinearGradientCard cardStyle={styles.cardStyle}>
             <View style={{ height: '93%' }}>
               <CustomHeader {...filters} />
@@ -217,7 +204,6 @@ export const CustomersGroupsScreen: React.FC = () => {
             </View>
           </LinearGradientCard>
           <ConfigSettingsDrawer
-
             open={open}
             onClose={onCloseDrawer}
             selectedId={selectedId}
