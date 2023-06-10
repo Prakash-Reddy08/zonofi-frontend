@@ -17,7 +17,7 @@ export interface ProductSearchCardProps {
   name?: string;
   sku?: string;
   pts?: number;
-  item: any;
+  item?: any;
   currentStock?: number;
   moq?: number;
   enableDivider?: boolean;

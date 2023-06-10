@@ -341,7 +341,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
               width: '9vw',
             }}
           >
-            <OrderStatusTags orderStatus={data?.status} />
+            <OrderStatusTags orderStatus={data?.status} inList={true} />
           </div>
         );
       },

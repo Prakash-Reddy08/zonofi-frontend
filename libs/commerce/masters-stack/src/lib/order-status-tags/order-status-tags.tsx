@@ -5,62 +5,46 @@ import React, { useContext } from 'react';
 /* eslint-disable-next-line */
 export interface OrderStatusTagsProps {
   orderStatus: string;
+  inList: boolean;
 }
 
 export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
   orderStatus,
+  inList,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  switch (orderStatus) {
-    case 'SUBMITTED':
-      return (
-        <Tag label={'SUBMITTED'} style={theme.orderStatusTags.submitted} />
-      );
-    case 'SUBMITTED BY CFA':
-      return (
-        <Tag
-          label={'SUBMITTED BY CFA'}
-          style={theme.orderStatusTags.submitted}
-        />
-      );
+  const tagStyle = () => {
+    switch (orderStatus) {
+      case 'SUBMITTED':
+      case 'SUBMITTED BY CFA':
+      case 'ACKNOWLEDGED…':
+      case 'CONFIRMED':
+        return theme.orderStatusTags.submitted;
+      case 'REJECTED BY CFA':
+      case 'Product Not Found':
+      case 'TEMPLATE NOT FOUND':
+        return theme.orderStatusTags.cancelled;
+      case 'WAITING FOR CONFIRMATION':
+      case 'TICKET CREATED':
+        return theme.orderStatusTags.waiting;
+      case 'BILLED':
+      case 'DISPATCHED':
+        return theme.orderStatusTags.billed;
+      default:
+        return theme.orderStatusTags.waiting;
+    }
+  };
 
-    case 'ACKNOWLEDGED…':
-      return (
-        <Tag label={'ACKNOWLEDGED…'} style={theme.orderStatusTags.submitted} />
-      );
-    case 'REJECTED BY CFA':
-      return (
-        <Tag
-          label={'REJECTED BY CFA'}
-          style={theme.orderStatusTags.cancelled}
-        />
-      );
-    case 'WAITING FOR CONFIRMATION':
-      return (
-        <Tag
-          label={'WAITING FOR CONFIRMATION'}
-          style={theme.orderStatusTags.waiting}
-        />
-      );
-    case 'CONFIRMED':
-      return (
-        <Tag label={'CONFIRMED'} style={theme.orderStatusTags.submitted} />
-      );
-    case 'BILLED':
-      return <Tag label={'BILLED'} style={theme.orderStatusTags.billed} />;
-    case 'DISPATCHED':
-      return <Tag label={'DISPATCHED'} style={theme.orderStatusTags.billed} />;
-    case 'Product Not Found':
-      return (
-        <Tag
-          label={'Product Not Found'}
-          style={theme.orderStatusTags.cancelled}
-        />
-      );
-    default:
-      return null;
-  }
+  return (
+    <Tag
+      style={tagStyle()}
+      label={orderStatus}
+      borderless={true}
+      letterSpacing={true}
+      truncate={inList ? 15 : undefined}
+    />
+  );
 };
 
 export default OrderStatusTags;

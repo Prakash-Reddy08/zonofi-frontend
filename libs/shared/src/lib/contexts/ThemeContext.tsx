@@ -128,6 +128,16 @@ const appTheme: AppTheme = {
       divider: colors.manatee.color,
       tick: colors.jade.secondary,
     },
+    filterButton: {
+      selected: {
+        backgroundColor: colors.gunMetal.primary,
+        borderColor: colors.chineseBlack.color,
+      },
+      unselected: {
+        backgroundColor: colors.darkGunmetal.color,
+        borderColor: colors.darkGunmetal.color,
+      },
+    },
     principalSelection: {
       border: colors.charlestonGreen.tertiary,
       background: colors.eerieBlack.color,
@@ -442,6 +452,16 @@ const appTheme: AppTheme = {
       header: colors.white.color,
       divider: colors.chineseWhite.primary,
       tick: colors.apple.secondary,
+    },
+    filterButton: {
+      selected: {
+        backgroundColor: colors.azureishWhite.primary,
+        borderColor: colors.cyanAzure.opacity25,
+      },
+      unselected: {
+        backgroundColor: colors.white.color,
+        borderColor: colors.white.color,
+      },
     },
     principalSelection: {
       border: colors.brightGray.secondary,

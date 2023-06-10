@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
 
-import OrdersCart from './orders-cart';
+import CartTabs from './cart-tabs';
 
-describe('OrdersCart', () => {
+describe('CartTabs', () => {
   it('should render successfully', () => {
-    const { baseElement } = render(<OrdersCart />);
+    const { baseElement } = render(<CartTabs />);
     expect(baseElement).toBeTruthy();
   });
 });

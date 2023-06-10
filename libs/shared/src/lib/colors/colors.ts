@@ -149,6 +149,7 @@ export const colors = {
     primary: '#1A1A21',
     secondary: '#181920',
     teritiary: '#1D1D22',
+    opacity25: '#1D1D2240',
     opacity40: '#1D1D2266',
   },
   chineseBlack: {
@@ -294,9 +295,9 @@ export const colors = {
     opacity20: '#8D532F33',
   },
   darkCornflowerBlue: { color: '#244091', opacity20: '#24409133' },
-  azureishWhite: { color: '#D4DEF6' },
+  azureishWhite: { color: '#D4DEF6', primary: '#D0DFEC' },
   royalOrange: { color: '#F08943', opacity10: '#F089431A' },
   middleGreen: { color: '#4F9E52' },
-  cyanAzure: { color: '#5281B0' },
+  cyanAzure: { color: '#5281B0', opacity25: '#5281B040' },
   americanSilver: { color: '#C9CCD6', opacity50: '#C9CCD680' },
 };

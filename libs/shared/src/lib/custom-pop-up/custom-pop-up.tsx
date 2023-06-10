@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import Popup from 'reactjs-popup';
 import React from 'react';
+import { PopupPosition } from 'reactjs-popup/dist/types';
 
 /* eslint-disable-next-line */
 export interface CustomPopUpProps {
@@ -12,7 +13,7 @@ export interface CustomPopUpProps {
   arrow?: boolean;
   color?: string;
   padding?: string | number;
-  border: {
+  border?: {
     borderWidth?: number;
     borderColor?: string;
     borderRadius?: number;
@@ -20,6 +21,8 @@ export interface CustomPopUpProps {
   };
   onOpen?: () => void;
   onClose?: () => void;
+  ref?: any;
+  position?: PopupPosition | PopupPosition[];
 }
 
 export const CustomPopUp: React.FC<CustomPopUpProps> = ({
@@ -34,13 +37,16 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
   border,
   onOpen,
   onClose,
+  ref,
+  position,
 }) => {
   return (
     <View>
       <Popup
+        ref={ref}
         trigger={<View>{icon}</View>}
         on={[event]}
-        position={['bottom center']}
+        position={position ?? ['bottom center', 'bottom right', 'bottom left']}
         closeOnDocumentClick
         contentStyle={{
           zIndex: 1500,
