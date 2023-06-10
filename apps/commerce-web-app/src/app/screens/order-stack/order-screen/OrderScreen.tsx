@@ -110,8 +110,10 @@ export const OrderScreen: React.FC = () => {
       />
       <LinearGradientCard
         cardStyle={{
-          flex: 1,
+          margin: 8,
+          marginTop: 0,
           borderRadius: 4,
+          flex: 1,
           marginHorizontal: 10,
           position: 'relative',
           zIndex: 0,

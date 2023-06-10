@@ -124,22 +124,12 @@ export const LedgerScreen: React.FC = () => {
   }, [summaryResponse]);
 
   return (
-    <LinearGradient
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{
-        flex: 1,
-        paddingBottom: '0.5%',
-      }}
-    >
       <LinearGradientCard
         cardStyle={{
+          margin: 8,
+          marginTop: 0,
+          borderRadius: 4,
           flex: 1,
-          borderRadius: 10,
-          marginHorizontal: 10,
-          marginTop:
-            checkRouteType(principalWorkspaceDetails?.type) === 'sales'
-              ? 25
-              : 13,
         }}
       >
         {customersResponse.isFetching ? (
@@ -188,6 +178,5 @@ export const LedgerScreen: React.FC = () => {
             setSearchKey={setSearchKey}
           />}
       </LinearGradientCard>
-    </LinearGradient>
   );
 };
