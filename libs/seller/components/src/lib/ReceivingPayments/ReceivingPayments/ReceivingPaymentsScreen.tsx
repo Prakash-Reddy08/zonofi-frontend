@@ -539,7 +539,7 @@ const styles = EStyleSheet.create({
   subHeaderView: {
     display: 'flex',
     flexDirection: 'row',
-    marginHorizontal: 15,
+    marginHorizontal: 10,
     marginVertical: 10,
     height: '8%',
     width: '100%',
@@ -580,9 +580,12 @@ const styles = EStyleSheet.create({
     justifyContent: 'center',
   },
   transactionHeader: {
-    height: '8.75%',
+    height: '7.75%',
     flexDirection: 'row',
-    width: '100%',
+    width: '98.5%',
+    marginTop: 10,
+    marginLeft: 10,
+    borderRadius:'4px',
   },
   datePickerContainer: {
     marginTop: 30,

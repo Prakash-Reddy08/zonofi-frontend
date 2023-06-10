@@ -98,7 +98,7 @@ export default (props) => {
 
   const renderCustomerGroup = (customerGroup, index) => {
     return (
-      <View style={[styles.customerGroupViewStyle]}>
+      <View style={[styles.customerGroupViewStyle,{backgroundColor:theme.primary}]}>
         <Text
           style={[
             fonts.semiBold,
@@ -151,15 +151,15 @@ export default (props) => {
         transparent={true}
       >
         <BlurView />
-        <View style={styles.Modal}>
+        <View style={[styles.Modal,{backgroundColor:theme.primary}]}>
           <TouchableOpacity
-            style={styles.iconViewStyle}
+            style={[styles.iconViewStyle,{backgroundColor:theme?.teamList?.button?.secondary}]}
             onPress={() => setShowModal(false)}
           >
             <Icon
               type="ionicon"
               name="close-sharp"
-              style={[styles.iconStyles, { color: theme.text.primary }]}
+              style={[styles.iconStyles, { color: theme?.primary }]}
             />
           </TouchableOpacity>
 
@@ -732,7 +732,7 @@ const styles = EStyleSheet.create({
     height: 669,
     margin: 'auto',
     borderRadius: 22,
-    backgroundColor: '#21222b',
+    // backgroundColor: '#21222b',
   },
   ModalBackground: {
     width: '100%',
@@ -923,7 +923,7 @@ const styles = EStyleSheet.create({
     height: 20,
     borderWidth: 1,
     padding: 4,
-    backgroundColor: '#252d38',
+    // backgroundColor: '#ffffff',
     paddingTop: 4,
     marginRight: 4,
     marginTop: 4,

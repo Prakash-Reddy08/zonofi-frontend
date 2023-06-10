@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -8,11 +8,14 @@ import {
   View,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { AlertMessage } from '../AlertMessage';
 import _ from 'lodash';
 import { useLazyGetCustomerListQuery } from '@zonofi/seller-rtk-store';
+import { ThemeContext, AlertMessage  } from '@zonofi/shared';
 
-export default function CollapsibleHeader(props) {
+export default function CollapsibleHeader(props: any) {
+  const newTheme = useContext(ThemeContext)
+  const { theme } = newTheme
+
   const {
     arr,
     allData,
@@ -25,10 +28,14 @@ export default function CollapsibleHeader(props) {
     customerPageNo,
   } = props;
   const [fetchCustomerList] = useLazyGetCustomerListQuery()
+
+
+
+
   return (
     <ScrollView
       style={{ marginTop: 25 }}
-      contentContainerStyle={styles.container}
+      contentContainerStyle={[styles.container]}
     >
       {arr?.map((x) => {
         return (
@@ -54,22 +61,23 @@ export default function CollapsibleHeader(props) {
   );
 }
 
-function Item({
-  arr,
-  name,
-  teamMemberId,
-  removeGroupAssignment,
-  workspaceId,
-  setShowModal,
-  getTeamInvite,
-  hierachyId,
-  toggle,
-  updateData,
-  removeCustomersGroupAssignment,
-  customerPage,
-  getCustomerList,
-  customerPageNo,
-}) {
+const Item = (props: any)  => {
+  const {  
+    arr,
+    name,
+    teamMemberId,
+    removeGroupAssignment,
+    workspaceId,
+    setShowModal,
+    getTeamInvite,
+    hierachyId,
+    toggle,
+    updateData,
+    removeCustomersGroupAssignment,
+    customerPage,
+    getCustomerList,
+    customerPageNo
+  } = props
   const getBody = (arr) => {
     let breadcrum = [];
     let childItem = [];
@@ -93,19 +101,20 @@ function Item({
     arr && recersive(arr);
     return Items;
   };
-
+  const newTheme = useContext(ThemeContext)
+  const { theme } = newTheme
   const handleRemove = async (groupId, groupName) => {
     let obj = customerPage
       ? {
-          workspaceId: workspaceId,
-          customerId: teamMemberId,
-          customerGroupId: groupId,
-        }
+        workspaceId: workspaceId,
+        customerId: teamMemberId,
+        customerGroupId: groupId,
+      }
       : {
-          teamMemberId: teamMemberId,
-          teamGroupId: groupId,
-          workspaceId: workspaceId,
-        };
+        teamMemberId: teamMemberId,
+        teamGroupId: groupId,
+        workspaceId: workspaceId,
+      };
 
     let result = customerPage
       ? await removeCustomersGroupAssignment(obj)
@@ -114,10 +123,10 @@ function Item({
     if (result.status === 200) {
       customerPage
         ? getCustomerList({
-            workspaceId: workspaceId,
-            pageNo: customerPageNo,
-            pageSize: 10,
-          })
+          workspaceId: workspaceId,
+          pageNo: customerPageNo,
+          pageSize: 10,
+        })
         : getTeamInvite({ workspaceId: workspaceId });
       AlertMessage(
         'SUCCESS',
@@ -139,8 +148,8 @@ function Item({
     return (
       <View
         style={{
-          backgroundColor: '#373A46',
-          width: '94.2%',
+          backgroundColor: theme?.teamList?.backGround?.primary,
+          width: '100%',
           height: 41,
           flexDirection: 'row',
           justifyContent: 'space-between',
@@ -149,7 +158,7 @@ function Item({
           marginTop: validation && '3%',
         }}
       >
-        <Text key={'x'} style={styles.subItem}>
+        <Text key={'x'} style={[styles.subItem, { color: theme.text.primary }]}>
           {childItem?.name}
         </Text>
         <TouchableOpacity
@@ -159,21 +168,21 @@ function Item({
             marginRight: '4%',
             width: 78,
             height: 26,
-            backgroundColor: '#34353e',
+            backgroundColor: theme?.teamList?.button?.background,
             alignItems: 'center',
             justifyContent: 'space-around',
           }}
         >
           <Text
             style={{
-              color: '#E85B49',
+              color: theme?.teamList?.icon
             }}
           >
-            <Icon type="antdesign" name="delete" size={12} color="#E85B49" />
+            <Icon type="antdesign" name="delete" size={12} color={theme?.teamList?.icon} />
           </Text>
           <Text
             style={{
-              color: '#E85B49',
+              color: theme?.teamList?.button?.primary,
               fontSize: 12,
               marginRight: '6%',
             }}
@@ -192,7 +201,7 @@ function Item({
     return (
       <Text
         style={{
-          color: 'white',
+          color: theme.input.placeHolder,
           fontSize: 14,
           alignSelf: 'center',
           paddingRight: '1%',
@@ -202,7 +211,7 @@ function Item({
         {'  '}
 
         {i > -1 && i < limit && (
-          <Icon type="antdesign" name="arrowright" size={12} color="white" />
+          <Icon type="antdesign" name="arrowright" size={12} color={theme.text.primary} />
         )}
       </Text>
     );
@@ -218,12 +227,17 @@ function Item({
             borderTopLeftRadius: 4,
             borderTopRightRadius: 4,
             marginBottom: '3%',
+            height: 41,
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexDirection: 'row',
+            backgroundColor:theme?.teamList?.backGround?.primary
           },
         ]}
       >
         <Text
           style={{
-            color: 'white',
+            color: theme?.teamList?.text,
             fontSize: 14,
             alignSelf: 'center',
             marginLeft: '3%',
@@ -253,7 +267,7 @@ function Item({
               type="ionicon"
               name="add-outline"
               size={28}
-              color="#fff"
+              color={theme.text.primary}
               style={{ marginRight: 5 }}
             />
           )}
@@ -267,7 +281,11 @@ function Item({
     <View
       style={{
         marginBottom: toggle ? '6%' : '1%',
-        backgroundColor: toggle ? '#24252F' : '',
+        backgroundColor: toggle ? theme.enableEdit 
+        ? theme.drawer.background
+        : theme.primary :  theme.enableEdit 
+        ? theme.drawer.background
+        : theme.primary,
         paddingBottom: '10px',
       }}
     >
@@ -283,7 +301,7 @@ function Item({
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                backgroundColor: '#24252F',
+                backgroundColor: 'transperent',
                 marginBottom: '2%',
               }}
               //@ts-ignore
@@ -295,14 +313,13 @@ function Item({
                     style={
                       (styles.row2,
                       {
-                        backgroundColor: '#4a4c58',
                         width: '94%',
                         borderTopRightRadius: 4,
                         borderTopLeftRadius: 4,
-                        height: 41,
+                        height: 31,
                         display: 'flex',
                         flexDirection: 'row',
-                        paddingLeft: '2.8%',
+                        marginLeft: -22,
                       })
                     }
                   >
@@ -345,7 +362,7 @@ const styles = StyleSheet.create({
   },
   subItem: {
     padding: 5,
-    color: 'white',
+    // color: 'white',
     alignSelf: 'center',
     marginLeft: '2.4%',
     fontSize: 12,
@@ -355,7 +372,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     // backgroundColor: 'yellow',
     justifyContent: 'space-between',
-    backgroundColor: '#373A46',
+    // backgroundColor: '#373A46',
     color: 'white',
     width: '99%',
     height: 41,
@@ -363,7 +380,7 @@ const styles = StyleSheet.create({
   row2: {
     flexDirection: 'row',
     // backgroundColor: 'yellow',
-    backgroundColor: '#373A46',
+    // backgroundColor: '#373A46',
     color: 'white',
 
     height: 41,

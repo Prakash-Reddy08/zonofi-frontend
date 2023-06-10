@@ -2,7 +2,6 @@ import React, { useContext, useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Colors } from '../colors';
-import { useTheme } from 'react-native-paper';
 import { SVGS } from '../../Assets';
 import { ArrowBack, FilterIcon } from '../../Icons';
 import { useNavigation } from '@react-navigation/native';
@@ -20,17 +19,7 @@ import { ThemeContext } from '@zonofi/shared';
 
 const Header = (props) => {
   const {
-    onNextPage,
-    onPreviousPage,
-    startRecord,
-    endRecord,
-    totalRecords,
-    lastPage,
-    pageNo,
     screenName,
-    setSelectedFilters,
-    workspaceId,
-    appliedFilters,
     isAllCustomersTab,
     setPageNo,
     isSendReminder,
@@ -47,65 +36,21 @@ const Header = (props) => {
   );
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const theme1 = useTheme() as any;
-  const { fontSize } = theme1;
-
   const customerNavigation = () => {
     // dispatch(updateInviteId(null));
-    navigation.goBack();
-    // navigation.reset({
-    //   //@ts-ignore
-    //   routes: [{ name: 'customers' }],
-    // });
-    // //@ts-ignore
-    // navigation.navigate('list');
+    // navigation.goBack();
+    navigation.reset({
+      //@ts-ignore
+      routes: [{ name: 'customers' }],
+    });
+    //@ts-ignore
+    navigation.navigate('list');
   };
 
   const updateSelectedListTab = (value) => {
     dispatch(updateCustomerSelectedTab(value));
   };
 
-  const getPagination = () => {
-    return (
-      <>
-        <Text style={[fontSize.p1, styles.totalRecordText]}>
-          {`${startRecord}-${endRecord} of ${totalRecords}`}
-        </Text>
-        <TouchableOpacity
-          disabled={startRecord === 1 ? true : false}
-          onPress={() => {
-            onPreviousPage();
-          }}
-          style={styles.leftArrowStyle}
-        >
-          <img
-            src={
-              startRecord === 1
-                ? SVGS.LeftArrowCircleIcon
-                : SVGS.LeftArrowCircleIconActive
-            }
-            alt=""
-          />
-        </TouchableOpacity>
-        <TouchableOpacity
-          disabled={endRecord === totalRecords ? true : false}
-          onPress={() => {
-            onNextPage();
-          }}
-          style={styles.rightArrowStyle}
-        >
-          <img
-            src={
-              endRecord === totalRecords
-                ? SVGS.RightArrowCircleIcon
-                : SVGS.RightArrowCircleIconActive
-            }
-            alt=""
-          />
-        </TouchableOpacity>
-      </>
-    );
-  };
 
   return (
     <View
@@ -117,6 +62,7 @@ const Header = (props) => {
         justifyContent: isCustomerListPage ? 'flex-end' : 'flex-start',
         alignItems: 'center',
         width: isCustomerListPage ? '35%' : '100%',
+        borderRadius: 4,
       }}
     >
       {isCustomerListPage ? (
@@ -186,9 +132,9 @@ const Header = (props) => {
                 padding: 10,
               }}
             >
-              {!isAllCustomersTab ? (
+              {!isAllCustomersTab && (
                 <View style={{ flexDirection: 'row' }}>
-                  <SmartFilter
+                  {/* <SmartFilter
                     listInputItemOptions={[
                       ListInputItemOptions.customers,
                       ListInputItemOptions.routes,
@@ -201,7 +147,7 @@ const Header = (props) => {
                       ArithmeticOperatorInputOptions.outstandingPayment,
                     ]}
                     icon={<FilterIcon />}
-                  />
+                  /> */}
                   <TouchableOpacity
                     style={[
                       styles.setReminderStyle,
@@ -232,8 +178,8 @@ const Header = (props) => {
                     </TouchableOpacity>
                   </LinearGradient>
                 </View>
-              ) : (
-                <SmartFilter
+              )}
+                {/* <SmartFilter
                   listInputItemOptions={[
                     ListInputItemOptions.customers,
                     ListInputItemOptions.routes,
@@ -243,8 +189,7 @@ const Header = (props) => {
                     StringInputItemOptions.mobileNumber,
                   ]}
                   icon={<FilterIcon />}
-                />
-              )}
+                /> */} 
             </View>
           </>
         ) : (

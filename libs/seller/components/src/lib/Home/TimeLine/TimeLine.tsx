@@ -118,9 +118,6 @@ export const TimeLine: React.FC<TimeLineProps> = ({
       {_.isEmpty(data) && (
         <View
           style={[
-            {
-              backgroundColor: theme.dropDown.background,
-            },
             styles.noFeedContainer,
           ]}
         >
@@ -155,7 +152,10 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: 6,
     width: '100%',
-    margin: '1%',
+    marginTop: '8px',
+    marginBottom: '1%',
+    marginLeft: '1%',
+    marginRight: '1%',
     padding: '1%',
     paddingBottom: '1%',
     paddingTop: '3%',

@@ -20,8 +20,7 @@ const Header = ({ getDateSelectedId, selectedId, selectedDay }) => {
       <Pressable
         style={{
           height: 40,
-          width: selectedId === HomeDateFilterOption.Date_Range ? '35%' : '25%',
-          marginRight: 20,
+          width: 228,
           position: 'relative',
         }}
         onPress={() => {
@@ -47,12 +46,19 @@ const Header = ({ getDateSelectedId, selectedId, selectedDay }) => {
         )}
       </Pressable>
       {showDropdown && (
-        <DateFilterPickerModal
-          getDateSelectedId={(dateSelectedId) => {
-            getDateSelectedId(dateSelectedId);
-          }}
-          selectedId={selectedId}
-        />
+        <View style={{
+          position: 'absolute',
+          top:'95%',
+          zIndex: 9999,
+        }}>
+          <DateFilterPickerModal
+            getDateSelectedId={(dateSelectedId) => {
+              setShowDropdown(!showDropdown);
+              getDateSelectedId(dateSelectedId);
+            }}
+            selectedId={selectedId}
+          />
+        </View>
       )}
     </View>
   );

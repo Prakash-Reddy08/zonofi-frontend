@@ -29,6 +29,7 @@ import {
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
+import { useIsFocused } from '@react-navigation/native';
 
 /* eslint-disable-next-line */
 export interface OtpFormProps {
@@ -49,6 +50,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   navigateToLogin,
   navigateToAddMobile,
 }) => {
+  const isFocused = useIsFocused();
   const [otp, setOtp] = useState('');
   const ref = useBlurOnFulfill({ value: otp, cellCount: CELL_COUNT });
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
@@ -67,11 +69,11 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
 
   useEffect(() => {
-    if (isMobile && !customerMobile) {
+    if ((isMobile && !customerMobile) || isFocused) {
       setResendCodeEnabled(false);
       setKey(key + 1);
     }
-  }, [isMobile, customerMobile]);
+  }, [isMobile, customerMobile, isFocused]);
 
   useEffect(() => {
     if (otpFromStore) {
@@ -119,6 +121,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         }
       } else if (alertMessage) {
         setError(alertMessage);
+        setOtp('')
       } else {
         if (!isMobile && !customerMobile) {
           navigateToAddMobile && navigateToAddMobile(value);
@@ -137,10 +140,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       ? customerMobile
         ? sendOtp({ authChannel: 'mobile', mobile: `091${value}` })
         : sendUserOtp({
-            authChannel: 'mobile',
-            mobile: `091${value}`,
-            userId: userId,
-          })
+          authChannel: 'mobile',
+          mobile: `091${value}`,
+          userId: userId,
+        })
       : sendOtp({ authChannel: 'email', email: value });
     setOtp('');
     setKey(key + 1);
@@ -186,14 +189,27 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     }
   }, [workspaces]);
 
+  useEffect(() => {
+    const submitOnEnter = (event: any) => {
+      if (event.key === 'Enter') {
+        onSubmit();
+      }
+    }
+    if (!isOTPInputEmpty) {
+      document.addEventListener('keydown',(event)=>submitOnEnter(event));
+      document.removeEventListener('keydown',(event)=>submitOnEnter(event));
+    }
+  }, [isOTPInputEmpty]);
+
   const onSubmit = () => {
-    isMobile
+    isMobile === true
       ? verifyUser({
-          authChannel: 'mobile',
-          mobile: `091${value}`,
-          otp: otp,
-        })
+        authChannel: 'mobile',
+        mobile: `091${value}`,
+        otp: otp,
+      })
       : verifyUser({ authChannel: 'email', email: value, otp: otp });
+    
   };
 
   const allowEmailLogin =
@@ -219,8 +235,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
             <Text style={[styles.regular24, { paddingVertical: 10 }]}>
               {isMobile === true
                 ? `${Strings.MOBILE_PREFIX} ${value.slice(0, 5)} ${value.slice(
-                    5
-                  )}`
+                  5
+                )}`
                 : value}
             </Text>
             {isMobile && !customerMobile && (

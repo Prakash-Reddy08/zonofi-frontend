@@ -4,25 +4,29 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import 'react-date-range/dist/styles.css'; // main style file
 import 'react-date-range/dist/theme/default.css'; // theme css file
-import { DateRangePicker } from 'react-date-range';
+import { DateRangePicker, RangeKeyDict } from 'react-date-range';
 import './style.css';
 import { colors, ThemeContext } from '@zonofi/shared';
 
 export interface DateRangeCalenderProps {
-  getRangeDates?: (fromDate: string | Date, toDate: string | Date) => void;
+  startDate: Date;
+  endDate: Date;
+  setDateSelectionRange: (value: { startDate: Date; endDate: Date }) => void;
   openDialog?: boolean;
   closeDialog?: () => void;
 }
 
-const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
-  getRangeDates,
+export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
+  startDate,
+  endDate,
+  setDateSelectionRange,
   closeDialog,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [selectionRange, setSelectionRange] = useState({
-    startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
-    endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
+    startDate: startDate,
+    endDate: endDate,
     key: 'selection',
   });
   const dateDifference =
@@ -34,9 +38,21 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
   const convertToDDMMYYYFormat = (date: Date | string) => {
     return moment(date).format('DD/MM/YYYY');
   };
-  const handleOnChange = (ranges) => {
-    const { selection } = ranges;
-    setSelectionRange(selection);
+  const handleOnChange = (date: RangeKeyDict) => {
+    setSelectionRange({
+      startDate: date['selection'].startDate ?? startDate,
+      endDate: date['selection'].endDate ?? endDate,
+      key: 'selection',
+    });
+  };
+
+  const onConfirm = () => {
+    setDateSelectionRange &&
+      setDateSelectionRange({
+        startDate: selectionRange.startDate,
+        endDate: selectionRange.endDate,
+      });
+    closeDialog && closeDialog();
   };
 
   return (
@@ -193,9 +209,38 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
                 fontSize: 14,
                 textAlign: 'center',
                 fontWeight: '600',
+                textDecorationLine: 'underline',
               }}
             >
               Today
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={{
+              width: '85px',
+              height: '32px',
+            }}
+            onPress={() => {
+              setSelectionRange(
+                {
+                  startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+                  endDate: new Date(moment().format('YYYY-MM-DD')),
+                  key: 'selection',
+                });
+            }}
+          >
+            <Text
+              style={{
+                paddingLeft: 25,
+                color: '#4481B4',
+                fontFamily: 'Segoe UI, Bold',
+                fontSize: 14,
+                textAlign: 'center',
+                fontWeight: '600',
+                textDecorationLine: 'underline',
+              }}
+            >
+              Clear
             </Text>
           </TouchableOpacity>
           <View
@@ -227,17 +272,7 @@ const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
                 Cancel
               </Text>
             </TouchableOpacity>
-            <TouchableOpacity
-              style={{ marginTop: -9 }}
-              onPress={() => {
-                getRangeDates &&
-                  getRangeDates(
-                    convertToDDMMYYYFormat(selectionRange.startDate),
-                    convertToDDMMYYYFormat(selectionRange.endDate)
-                  );
-                closeDialog && closeDialog();
-              }}
-            >
+            <TouchableOpacity style={{ marginTop: -9 }} onPress={onConfirm}>
               <LinearGradient
                 colors={['#4481B4', '#22415A']}
                 start={{ x: 0, y: 0 }}

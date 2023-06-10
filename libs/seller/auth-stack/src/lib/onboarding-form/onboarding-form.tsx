@@ -170,7 +170,12 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
         plainColor={colors.chineseWhite.primary}
         text={Strings.GENERATE_OTP}
-        outerStyle={styles.buttonContainer}
+        outerStyle={[
+          styles.buttonContainer,
+          !isMobile && {
+            paddingBottom: hp(2),
+          },
+        ]}
         textStyle={[
           styles.buttonText,
           {
@@ -180,7 +185,7 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
         onPress={onSubmit}
       />
       {!_.isEmpty(error) && (
-        <View style={styles.center}>
+        <View style={[styles.center, { width: wp(20) }]}>
           {locked ? (
             <OtpLockMessage
               error={error}

@@ -54,10 +54,10 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
   React.useEffect(() => {
     //TODO : Clean up needed
     if (response?.isSuccess) {
-      !_.isEmpty(response?.data?.skusX) &&
+      response?.data?.skusX &&
         fetchXSKUs({
           body: {
-            skuCodes: response?.data?.skusX,
+            skuCodes: [response?.data?.skusX],
           },
           workspaceId: principalWorkspaceDetails?.sellerId,
         });
@@ -87,12 +87,12 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
         id: response?.data?.id,
         packSize: responseXSKUs?.data[0]?.productVariants[0]?.packSize ?? 0,
         baseUom: responseXSKUs?.data[0]?.productVariants[0]?.baseUom ?? '-',
-        boxQty: '-',
+        boxQty: responseXSKUs?.data[0]?.productVariants[0]?.packingInfo ?? '-',
         pts: response?.data?.pts ?? '-',
         ptr: responseXSKUs?.data[0]?.productVariants[0]?.PTR ?? '-',
         mrp: responseXSKUs?.data[0]?.productVariants[0]?.MRP ?? '-',
-        upc: response?.data?.upc ?? '-',
-        cfa: response?.data?.cfaDetails ?? [],
+        upc: responseXSKUs?.data[0]?.productVariants[0].upcCode ?? '-',
+        cfaDetails: response?.data?.cfaDetails ?? [],
       });
     }
   }, [response, responseXSKUs]);
@@ -139,7 +139,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
       tabView: (
         <View style={{ marginHorizontal: '2%' }}>
           <SchemeCfaList
-            data={data && data?.cfa ? data.cfa : []}
+            data={data && data?.cfaDetails ? data.cfaDetails : []}
             isLoading={false}
           />
         </View>

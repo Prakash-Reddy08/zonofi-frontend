@@ -6,6 +6,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { Send } from 'react-native-gifted-chat';
 import { Composer, CustomSendButton } from '../../lib';
 import { isWeb, ThemeContext } from '@zonofi/shared';
+import { transparent } from 'react-native-paper/lib/typescript/styles/colors';
 
 export const InputToolbar = (props) => {
   const currentTheme = useContext(ThemeContext);
@@ -96,7 +97,7 @@ export const InputToolbar = (props) => {
         />
       );
     }
-    return <Send  {...props} />;
+    return <Send {...props} />;
   };
 
   const handleSearchBarActive = () => {
@@ -141,9 +142,16 @@ export const InputToolbar = (props) => {
     return (
       <Composer
         textFieldLabel={'Type a message...'}
-        textInputStyle={[ {  backgroundColor: theme.communication.foreground, color: theme.text.primary }, styles.composer, styles.smallFont]}
+        textInputStyle={[
+          {
+            backgroundColor: theme.communication.foreground,
+            color: theme.text.primary,
+          },
+          styles.composer,
+          styles.smallFont,
+        ]}
         textInputProps={{
-          placeholderTextColor:  theme.text.primary ,
+          placeholderTextColor: theme.text.primary,
           onKeyPress: keyPress,
         }}
         handleSearchBarActive={handleSearchBarActive}
@@ -161,7 +169,7 @@ export const InputToolbar = (props) => {
     ? styles.borderRadiusBottomInputContainer
     : styles.borderRadiusTopInputContainer;
 
-  const footerColor =  !_isEmpty(props.replyingFor)
+  const footerColor = !_isEmpty(props.replyingFor)
     ? styles.footerBgColor
     : styles.footerReplyBgColor;
 
@@ -187,19 +195,41 @@ export const InputToolbar = (props) => {
       }
     >
       {!hideInput ? (
-        <View style={[styles.primary, props.primaryStyle]}>
+        <View
+          style={[
+            styles.primary,
+            //  props.primaryStyle
+          ]}
+        >
           {renderCustomActions()}
-          <View style={[ { backgroundColor: theme.communication.foreground} ,styles.inputContainer, isReply]}>
-            {renderChatFooter()}
+          <View
+            style={[
+              {
+                backgroundColor: theme.communication.foreground,
+                //  'cyan',
+                // width: '37vw'
+                // theme.communication.foreground
+              },
+              styles.inputContainer,
+              isReply,
+            ]}
+          >
+            {/* {renderChatFooter()} */}
             {renderComposer()}
             {renderSend()}
           </View>
         </View>
       ) : (
         <View
-          style={isWeb() ? styles.disabledChatWeb : styles.disabledChatMobile}
+          style={
+            isWeb()
+              ?[ {
+                 backgroundColor: theme.communication.containerBg
+                 }, styles.disabledChatWeb]
+              : styles.disabledChatMobile
+          }
         >
-          <Text style={styles.blockedText}>
+          <Text style={[styles.blockedText, { color: theme.text.primary}]}>
             You can't send messages as you are no longer member of this chat.
           </Text>
         </View>
@@ -352,7 +382,7 @@ const styles = EStyleSheet.create({
     marginBottom: 35,
   },
   container: {
-    bottom: 0,
+    bottom: 30,
     left: 0,
     right: 0,
     zIndex: 111,
@@ -360,10 +390,15 @@ const styles = EStyleSheet.create({
     justifyContent: 'center',
     flex: 1,
     paddingBottom: '10rem',
+    backgroundColor: 'transparent',
+    position: 'fixed',
+    marginTop: 0,
+    paddingTop: 0,
   },
   primary: {
     flexDirection: 'row',
     alignItems: 'center',
+    marginTop: 60,
   },
   footerBgColor: {
     backgroundColor: Platform.select({
@@ -456,7 +491,6 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#242a2e',
     borderRadius: 6,
     paddingVertical: 10,
     paddingHorizontal: 8,
@@ -475,7 +509,6 @@ const styles = EStyleSheet.create({
     alignSelf: 'center',
   },
   blockedText: {
-    color: '#4e555a',
     fontSize: 15,
     margin: 'auto',
     textAlign: 'center',

@@ -9,12 +9,6 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import {
-  CfaSearchCard,
-  DivisionSearchCard,
-  ProductSearchCard,
-  CustomerSearchCard,
-} from '@zonofi/commerce-masters-stack';
-import {
   dispatch,
   getSearchActive,
   getSearchKey,
@@ -25,6 +19,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import EmptyView from '../empty-view/empty-view';
 import { SVGS } from '../assets';
+
 /* eslint-disable-next-line */
 export interface CustomSearchBarProps {
   heading: string;
@@ -41,6 +36,7 @@ export interface CustomSearchBarProps {
   handleKeyEnter?: () => void;
   setIsSearched?: (value: boolean) => void;
   isSearched?: boolean;
+  renderSearchCard?: (item: any, search: string) => JSX.Element;
 }
 
 export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
@@ -58,6 +54,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   handleKeyEnter,
   setIsSearched,
   isSearched,
+  renderSearchCard,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -87,58 +84,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     }
     console.log(getSearchText, 'getSearch');
   };
-  const getCard = (item: any, index: any) => {
-    switch (heading) {
-      case 'Products':
-        return (
-          <ProductSearchCard
-            name={item?.productVariants[0]?.name}
-            sku={item?.productVariants[0]?.sku}
-            pts={item?.productVariants[0]?.price}
-            moq={item?.productVariants[0]?.minOrderQty}
-            currentStock={500}
-            collections={item?.collections}
-            setSelectedId={setSelectedId}
-            selectedId={item?.productVariants[0]?.id}
-            setIsOpen={setIsOpen}
-          />
-        );
-      case 'CFA':
-        return (
-          <CfaSearchCard
-            name={item?.supplierName ?? '-'}
-            code={item?.fulfillmentLocationCode ?? '-'}
-            mobile={item?.phone ?? '-'}
-            city={item?.city ?? '-'}
-            state={item?.state ?? '-'}
-            status={item?.isActive ?? '-'}
-            onOpenDrawer={onOpenDrawer}
-            id={item?.id}
-          />
-        );
-      case 'Divisions':
-        return (
-          <DivisionSearchCard
-            name={item?.name ?? '-'}
-            code={item?.code ?? '-'}
-            customers={item?.numberOfCustomer ?? '-'}
-            state={item?.state?.name ?? '-'}
-          />
-        );
-      case 'Customers':
-        return (
-          <CustomerSearchCard
-            companyName={item?.companyName ?? '-'}
-            customerCode={item?.distributorCode}
-            mobile={item?.phone ?? '-'}
-            status={item?.status ?? '-'}
-            cityName={item?.cityName ?? '-'}
-          />
-        );
-      default:
-        return null;
-    }
-  };
+
   const handleKeyDown = (e: any) => {
     if (e.nativeEvent.key === 'Enter') {
       handleKeyEnter && handleKeyEnter();
@@ -224,8 +170,10 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         <View
           style={{
             position: 'absolute',
-            backgroundColor: 'white',
-            marginTop: 50,
+            backgroundColor: theme.enableEdit
+              ? theme.table.card
+              : colors.white.color,
+            marginTop: 40,
             borderRadius: 6,
             shadowColor: '#000000',
             shadowOffset: {
@@ -237,10 +185,10 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             elevation: 3,
           }}
         >
-          {!_.isUndefined(text) && text?.length > 2 && (
+          {!_.isUndefined(text) && text?.length > 2 && renderSearchCard && (
             <FlatList
               data={data}
-              renderItem={({ item, index }) => getCard(item, index)}
+              renderItem={({ item }) => renderSearchCard(item, text)}
               scrollEnabled={true}
               nestedScrollEnabled={true}
               contentContainerStyle={{
@@ -254,7 +202,9 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         <View
           style={{
             position: 'absolute',
-            backgroundColor: 'white',
+            backgroundColor: theme.enableEdit
+              ? theme.table.card
+              : colors.white.color,
             marginTop: 50,
             borderRadius: 6,
             width: wp(90),
@@ -267,6 +217,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             shadowOpacity: 0.29,
             shadowRadius: 10,
             elevation: 3,
+            zIndex: 42000,
           }}
         >
           <EmptyView

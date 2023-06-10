@@ -5,6 +5,7 @@ import { StyleProp, Text, TextStyle, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { PaymentSyles } from '../style';
 import { Theme, ThemeContext } from '@zonofi/shared';
+import { DashboardColors } from '../../Dashboard/colors';
 
 interface PaymentsTransactionsSummaryCardProps {
   amountTextStyle: StyleProp<TextStyle>;
@@ -25,15 +26,17 @@ const PaymentsTransactionsSummaryCard: React.FC<
         flexDirection: 'column',
         alignItems: 'flex-start',
         justifyContent: 'center',
-        width: '13.78vw',
+        height: '5rem',
+        minHeight: '3.5rem',
         backgroundColor: theme.table.linearGradient.primary,
         borderRadius: 6,
         paddingLeft: 15,
         paddingVertical: 15,
-        marginRight: 20,
+        marginRight: 10,
+        width: '15.78vw',
       }}
     >
-      <Text style={[PaymentSyles(theme).FiraSansDarkGrey12]}>{label}</Text>
+      <Text style={[PaymentSyles(theme).FiraSansWhite12]}>{label}</Text>
       <Text style={amountTextStyle}>{currencyFormat.format(amount)}</Text>
     </View>
   );

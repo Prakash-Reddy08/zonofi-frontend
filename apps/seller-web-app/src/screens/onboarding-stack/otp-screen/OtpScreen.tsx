@@ -22,6 +22,29 @@ export const OtpScreen: React.FC = () => {
     navigation.navigate('addMobile', { email: email });
   };
 
+  React.useEffect(() => {
+    const handleBeforeUnload = (e) => {
+      e.preventDefault();
+      // Set a flag in localStorage to indicate that a refresh is happening
+      localStorage.setItem('refreshing', 'true');
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, []);
+
+  React.useEffect(() => {
+    // Check if a refresh has occurred
+    const refreshing = localStorage.getItem('refreshing');
+    if (refreshing) {
+      // Remove the flag from localStorage
+      localStorage.removeItem('refreshing');
+      // Redirect to the login screen
+      navigateToLogin();
+    }
+  }, [navigation]);
+
   return (
     <PatternedBackdrop showFooter={true}>
       <OtpForm

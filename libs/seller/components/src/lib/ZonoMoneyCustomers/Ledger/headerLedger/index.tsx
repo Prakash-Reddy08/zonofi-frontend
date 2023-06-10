@@ -23,6 +23,7 @@ import { PopUp } from '../popUp';
 import { FileDownload } from '../../../Icons';
 import { ActivityIndicator } from 'react-native-paper';
 import { ThemeContext } from '@zonofi/shared';
+import Icon from 'react-native-easy-icon';
 
 const LedgerHeader = (props) => {
   const {
@@ -107,9 +108,14 @@ const LedgerHeader = (props) => {
   const headerSearchForWeb = () => {
     return (
       <View style={{ flexDirection: 'row' }}>
-        <View style={[styles.inputView, {borderColor: theme.header.secondary}]}>
+        <View
+          style={[styles.inputView, { borderColor: theme.header.secondary }]}
+        >
           <TextInput
-            style={[styles.textInputWithCustomer, {color: theme.text.primary}]}
+            style={[
+              styles.textInputWithCustomer,
+              { color: theme.text.primary },
+            ]}
             onChangeText={setCustomerSearch}
             value={customerSearch}
             placeholder={'Search with document no'}
@@ -123,14 +129,19 @@ const LedgerHeader = (props) => {
             }}
             style={styles.searchButton}
           >
-            <img src={SVGS.CloseIconSVG} alt="" />
+            <Icon
+              type="antdesign"
+              name="close"
+              size={16}
+              color={theme.text.primary}
+            />
           </TouchableOpacity>
         </View>
 
         <Text
           style={{
             fontSize: 12,
-            color: '#a1a3b4',
+            color: theme.input.placeHolder,
             letterSpacing: 1.2,
             opacity: 1,
             alignSelf: 'center',
@@ -151,12 +162,9 @@ const LedgerHeader = (props) => {
           PaymentsDateFilterOption.Date_Range
             ? 40
             : 30,
-        width:
-          data?.ledgerSearchFilterInputs?.type ===
-          PaymentsDateFilterOption.Date_Range
-            ? '50%'
-            : '40%',
+        width: '55%',
         flexDirection: 'row',
+        alignItems: 'center',
         justifyContent: 'flex-end',
       }}
     >
@@ -166,18 +174,22 @@ const LedgerHeader = (props) => {
             styles.downloadIconTouchable,
             {
               backgroundColor: theme.table.secondRow,
-              marginTop:
-                data.ledgerSearchFilterInputs.type === 'Date Range'
-                  ? '0.5%'
-                  : '-0.5%',
             },
           ]}
           onPress={downloadLedgerPdf}
         >
           {!pdfDownloading ? (
-            <FileDownload color="#9295A5" height="20px" width="20px" />
+            <FileDownload
+              color={theme.input.placeHolder}
+              height="20px"
+              width="20px"
+            />
           ) : (
-            <ActivityIndicator size="small" color="#fff" {...props} />
+            <ActivityIndicator
+              size="small"
+              color={theme.input.placeHolder}
+              {...props}
+            />
           )}
         </TouchableOpacity>
       )}
@@ -187,10 +199,6 @@ const LedgerHeader = (props) => {
             styles.searchIconTouchable,
             {
               backgroundColor: theme.table.secondRow,
-              marginTop:
-                data.ledgerSearchFilterInputs.type === 'Date Range'
-                  ? '0.5%'
-                  : '-0.5%',
             },
           ]}
           onPress={() => {
@@ -224,18 +232,9 @@ const LedgerHeader = (props) => {
           trigger={
             <View
               style={{
-                height: '94%',
-                width:
-                  data?.ledgerSearchFilterInputs?.type ===
-                  PaymentsDateFilterOption.Date_Range
-                    ? '48%'
-                    : '29%',
-                marginRight: '5%',
-                marginTop:
-                  data?.ledgerSearchFilterInputs?.type ===
-                  PaymentsDateFilterOption.Date_Range
-                    ? '0.5%'
-                    : '-0.6%',
+                height: 40,
+                width: 228,
+                marginHorizontal: 10,
               }}
             >
               {data?.ledgerSearchFilterInputs?.type ===
@@ -289,15 +288,13 @@ const LedgerHeader = (props) => {
           height: 30,
           justifyContent: 'center',
           alignItems: 'flex-end',
-          marginTop:
-            data.ledgerSearchFilterInputs.type === 'Date Range' ? '0.8%' : '0%',
         }}
       >
         <View style={{ flexDirection: 'row' }}>
-          <Text style={[styles.totalRecordText, {color: theme.text.primary}]}>
-            {`${pagination?.startRecord ?? 0}-${pagination?.endRecord ?? 0} of ${
-              pagination?.totalCount ?? 0
-            }`}
+          <Text style={[styles.totalRecordText, { color: theme.text.primary }]}>
+            {`${pagination?.startRecord ?? 0}-${
+              pagination?.endRecord ?? 0
+            } of ${pagination?.totalCount ?? 0}`}
           </Text>
           <TouchableOpacity
             disabled={pagination?.pageNo === 1 ? true : false}

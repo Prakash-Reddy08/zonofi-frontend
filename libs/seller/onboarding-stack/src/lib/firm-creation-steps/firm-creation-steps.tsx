@@ -12,8 +12,11 @@ import FirmLocationMap from '../firm-location-map/firm-location-map';
 import {
   WorkspacePostRequest,
   getCustomerInvite,
+  getRefreshToken,
+  getToken,
   useAppSelector,
   useCreateWorkspaceMutation,
+  useRegenerateTokenMutation,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 
@@ -61,6 +64,9 @@ export const FirmCreationSteps: React.FC<FirmCreationStepsProps> = ({
   const inviteData = useAppSelector(getCustomerInvite);
   const firmDetails = inviteData?.inviteDetails;
   const [post, response] = useCreateWorkspaceMutation();
+  const [regenerateToken] = useRegenerateTokenMutation();
+  const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
   const [workspaceId, setWorkspaceId] = useState('');
   const [data, setData] = useState<WorkspacePostRequest>({
     spaceName: firmDetails?.companyName ?? '',
@@ -99,6 +105,9 @@ export const FirmCreationSteps: React.FC<FirmCreationStepsProps> = ({
   useEffect(() => {
     if (response.isSuccess && response.data) {
       setWorkspaceId(response.data.id);
+      if (token && refreshToken) {
+        regenerateToken({ token: token, refreshToken: refreshToken });
+      }
       onNext();
     }
   }, [response]);

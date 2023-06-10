@@ -1,11 +1,9 @@
 import { ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { ThemeConsumer } from 'react-bootstrap/esm/ThemeProvider';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { RFPercentage } from 'react-native-responsive-fontsize';
 import { SVGS } from '../../../Assets';
-import { Colors } from '../../colors';
 import { HomeDateFilterOption } from '../../types/enum';
+import Icon from 'react-native-easy-icon';
 
 interface DateRangePickerPlaceholder {
   placeholder: string;
@@ -25,12 +23,13 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
       style={{
         flex: 1,
         flexDirection: 'row',
-        width: '100%',
-        height: 33,
+        width: 228,
+        height: 38,
+        minWidth: 228,
         justifyContent: 'space-between',
         alignItems: 'center',
-        // backgroundColor: Colors.zonoPrimaryDark,
-        borderColor: Colors.zonoDarkGrey,
+        backgroundColor: theme.enableEdit ? 'rgb(33, 34, 43)' : '#4481B41A',
+        borderColor: theme.enableEdit ? '#474747' : '#4381B366',
         borderStyle: 'solid',
         borderWidth: 1,
         borderRadius: 6,
@@ -38,7 +37,12 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
       }}
     >
       {selectedId === HomeDateFilterOption.Date_Range && (
-        <img src={SVGS.CalendarIcon} />
+        <Icon
+        type="antdesign"
+        name="calendar"
+        size={20}
+        color={theme?.enableEdit ? '#9295a5' : theme.secondary}
+      />
       )}
       <Text
         style={{
@@ -49,10 +53,8 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
           fontFamily: 'Fira Sans',
           fontSize:
             selectedId === HomeDateFilterOption.Date_Range
-              ? RFPercentage(1)
-              : 15,
-          marginRight:
-            selectedId === HomeDateFilterOption.Date_Range ? '15%' : 0,
+              ? 14
+              : 15
         }}
       >
         {placeholder}
@@ -66,7 +68,12 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
           <img src={SVGS.CreateIcon} />
         </TouchableOpacity>
       ) : (
-        <img src={SVGS.CalendarIcon} />
+        <Icon
+          type="antdesign"
+          name="calendar"
+          size={20}
+          color={theme?.enableEdit ? '#9295a5' : theme.secondary}
+        />
       )}
     </View>
   );

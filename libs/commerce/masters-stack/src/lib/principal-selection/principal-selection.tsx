@@ -72,10 +72,10 @@ export const PrincipalSelectionScreen = () => {
     setIsLoading(false);
   }, [workspaceId]);
 
-  const inviteSuccess = (id : string) => {
-    const newList = pendingInvites.filter((x) => x.id !== id)
-    setPendingInvites(newList)
-  }
+  const inviteSuccess = (id: string) => {
+    const newList = pendingInvites.filter((x) => x.id !== id);
+    setPendingInvites(newList);
+  };
 
   const navigateTo = (screen: string, params: any) => {
     navigation.reset({
@@ -140,7 +140,7 @@ export const PrincipalSelectionScreen = () => {
             styles['topTitle'],
             {
               color: theme.text.primary,
-              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontFamily: theme.fontConfig.bold.fontFamily,
             },
           ]}
         >
@@ -167,14 +167,26 @@ export const PrincipalSelectionScreen = () => {
         {!_.isEmpty(pendingInvites) &&
           pendingInvites?.map((x) => {
             return (
-              <PendingInvite
-                principalName={x?.senderWorkspace?.spaceName}
-                setModalVisible={(id) => {
-                  setPendingInvites(pendingInvites.filter((x) => x.id !== id));
-                }}
-                selectedId={x.id}
-                inviteSuccess={inviteSuccess}
-              />
+              <>
+                <PendingInvite
+                  principalName={x?.senderWorkspace?.spaceName}
+                  setModalVisible={(id) => {
+                    setPendingInvites(
+                      pendingInvites.filter((x) => x.id !== id)
+                    );
+                  }}
+                  selectedId={x.id}
+                  inviteSuccess={inviteSuccess}
+                />
+                <View
+                  style={{
+                    width: '98.5%',
+                    height: 1,
+                    backgroundColor: theme.filter.divider,
+                    marginHorizontal: 15,
+                  }}
+                />
+              </>
             );
           })}
         <View style={styles['scrollViewContainer']}>
@@ -243,11 +255,11 @@ const styles = EStyleSheet.create({
   },
   subTitle: {
     color: '#9295A5',
-    fontSize: '14rem',
+    fontSize: '12rem',
     lineHeight: '17rem',
     // fontFamily: 'Fira Sans',
     opacity: 1,
-    textTransform: 'capitalize',
+    // textTransform: 'capitalize',
   },
   scrollViewContainer: {
     height: '92%',

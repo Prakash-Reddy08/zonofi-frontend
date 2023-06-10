@@ -29,6 +29,7 @@ import {
   useTriggerShareEventMutation,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
+import LinearGradient from 'react-native-linear-gradient';
 
 interface InvoiceTableProps {
   loadingStatus: {
@@ -245,7 +246,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
     switch (columnId) {
       case 'createdDate':
         return (
-          <View style={styles.flexAlignCenter}>
+          <View style={[styles.flexAlignCenter]}>
             <Pressable
               disabled={invoiceTableD?.length === 0}
               onPress={() => {
@@ -341,27 +342,30 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
             />
             <Text style={styles.errorText}>{loadingStatus.error}</Text>
             <TouchableOpacity
-              style={[
-                styles.uploadButton,
-                {
-                  backgroundColor: theme.button.primary,
-                },
-              ]}
               onPress={uploadInvoice}
             >
-              <View style={styles.fileUpload}>
-                <img src={SVGS.FileUploadSVG} />
-              </View>
-              <Text
+              <LinearGradient
+                colors={Object.values(theme.gradientFilter)}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 1 }}
                 style={[
-                  styles.uploadText,
-                  {
-                    color: theme.text.primary,
-                  },
+                  styles.uploadButton,
                 ]}
               >
-                {'Upload Invoices'}
-              </Text>
+                <View style={styles.fileUpload}>
+                  <img src={SVGS.FileUploadSVG} />
+                </View>
+                <Text
+                  style={[
+                    styles.uploadText,
+                    {
+                      color:'#ffffff',
+                    },
+                  ]}
+                >
+                  {'Upload Invoices'}
+                </Text>
+              </LinearGradient>
             </TouchableOpacity>
           </View>
         );
@@ -409,8 +413,8 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                       row.original['id'] && hoveredItemId === row.original['id']
                         ? theme.table.firstRow
                         : i % 2 === 1
-                        ? theme.table.secondRow
-                        : '',
+                          ? theme.table.secondRow
+                          : '',
                     cursor: 'pointer',
                     marginLeft: '1%',
                   }}
@@ -446,7 +450,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                     ) : cell.column.id === 'search' ? (
                       <td
                         {...cell.getCellProps()}
-                        onClick={() => {}}
+                        onClick={() => { }}
                         style={{
                           borderBottom: 'none',
                           padding: '16px',
@@ -564,12 +568,14 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
           flexDirection: 'column',
           width: '100%',
           height: '100%',
+          marginLeft: 10
+
         }}
       >
         <thead
           style={{
             borderTopColor: theme.table.highlight,
-            borderTopWidth: '2px',
+            borderTopWidth: '0px',
             borderTopStyle: 'solid',
             borderBottomColor: theme.table.highlight,
             borderBottomWidth: '2px',
@@ -577,6 +583,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
             height: '3.5rem',
             width: '98%',
             marginLeft: '1%',
+
           }}
         >
           {headerGroups.map((headerGroup) => (
@@ -711,7 +718,7 @@ const styles = EStyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'center'
   },
 });
 

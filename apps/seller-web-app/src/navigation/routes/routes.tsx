@@ -182,7 +182,7 @@ const WithLayout = (WrappedComponent) => (props) => {
             style={{
               flex: 0.07,
               minWidth: 70,
-              backgroundColor: theme.secondary,
+              backgroundColor: theme.enableEdit ? theme.header.primary : theme.secondary,
               justifyContent: 'space-between',
               paddingTop: 20,
               alignItems: 'center',
@@ -311,7 +311,7 @@ const getValidPath = (path: string) => {
   const sessionData = getAllSessionData();
   const isUserDetailsVisible = !user?.firstName;
   const isTeamInviteScreenVisible = user?.teamInviteId;
-  const isLoginScreenVisible = !user?.id;
+  const isLoginScreenVisible = !user?.id || path.startsWith('/onboarding');
   const isSuccess = sessionData?.isSuccess ?? false;
   const isWorkspaceCreationFlowInApp =
     sessionData?.isWorkspaceCreationFlowInApp ?? false;
@@ -367,17 +367,17 @@ const linking = {
         // path: '',
         screens: isPharma
           ? {
-              onboarding: 'onboarding',
-              login: 'login',
-              otp: 'otp',
-              firmDetails: 'firmDetails',
-              addMobile: 'addMobile',
-              workspaceSuccess: 'workspaceSuccess',
-            }
+            onboarding: 'onboarding',
+            login: 'login',
+            otp: 'otp',
+            firmDetails: 'firmDetails',
+            addMobile: 'addMobile',
+            workspaceSuccess: 'workspaceSuccess',
+          }
           : {
-              Login: { path: '/login' },
-              TermsAndConditions: { path: '/termsAndConditions' },
-            },
+            Login: { path: '/login' },
+            TermsAndConditions: { path: '/termsAndConditions' },
+          },
       },
       CreateWorkspace: !isPharma && {
         path: 'workspace/create',
@@ -1069,15 +1069,21 @@ const RenderAppSidebar = (
         <TouchableOpacity
           key={key}
           style={{ marginTop: 8 }}
+          //disabled={`${prop.path}` === 'communication' && env === Environment.PHARMAQA}
           onPress={() => {
             navigation.reset({
               routes: [{ name: 'channels' }],
             });
+            navigation.reset({
+              routes: [{ name: 'principal' }],
+            });
+
             if (`${prop.path}` === 'invites') {
               navigation.navigate('invites', { screen: 'customers' });
             } else if (`${prop.path}` === 'payments') {
               linkTo('/admin/payments/daybook/details');
-            } else {
+            }
+            else {
               navigation.navigate('App', { screen: `${prop.path}` });
             }
             dispatch(clearAppliedFilter());
@@ -1268,7 +1274,7 @@ const RenderAppSidebar = (
                     // numberOfLines={path.includes('admin/communication') ? 2 : 1}
                     numberOfLines={2}
                   >
-                    Communication
+                    Channels
                   </Text>
                 </View>
               </View>

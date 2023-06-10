@@ -19,6 +19,7 @@ export interface CustomPopUpProps {
     borderRadius?: number;
     borderStyle?: string;
   };
+  handlePopupClick?: (id?: string) => void;
 }
 
 export const CustomPopUp: React.FC<CustomPopUpProps> = ({
@@ -32,14 +33,17 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
   color,
   padding,
   border,
+  handlePopupClick
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
   return (
     <View>
       <Popup
         trigger={<View>{icon}</View>}
         on={[event]}
+        onOpen={() => handlePopupClick && handlePopupClick()}
         position={['bottom right', 'top right']}
         closeOnDocumentClick
         contentStyle={{

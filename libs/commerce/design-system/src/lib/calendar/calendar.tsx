@@ -70,18 +70,21 @@ export const Calendar: React.FC<CalendarProps> = ({
       }}
     >
       <div
-        className={theme.enableEdit && "dateRangeInput"}
+        className={'dateRangeInput'}
         style={{
-          width: '20.5rem',
-          backgroundColor: theme.calendar.background,
-          borderWidth: 1,
-          borderColor: theme.calendar.border,
-          borderRadius: '6px',
-          display: 'flex',
+          width: '21.5rem',
+          flex: 1,
+          flexDirection: 'row',
+          height: 40,
           justifyContent: 'space-between',
           alignItems: 'center',
-          padding: '5px 10px 15px',
-          flexWrap: 'wrap',
+          backgroundColor: theme.enableEdit ? '#21222b ' : '#4481B41A',
+          borderColor: theme.enableEdit ? '#474747' : '#4381B366',
+          borderStyle: 'solid',
+          borderWidth: 1,
+          borderRadius: 6,
+          paddingLeft: 6,
+          paddingRight: 6,
         }}
         onClick={() => setOpenModal(!openModal)}
       >
@@ -90,18 +93,17 @@ export const Calendar: React.FC<CalendarProps> = ({
             flexDirection: 'row',
             display: 'flex',
             alignItems: 'center',
+            height: '100%',
           }}
         >
-          <div>
-            <Icon
-              type="font-awesome"
-              name="calendar"
-              size={24}
-              color={colors.manatee.color}
-            />
-          </div>
+          <Icon
+            type="antdesign"
+            name="calendar"
+            size={20}
+            color={theme?.enableEdit ? '#9295a5' : theme.secondary}
+          />
           <div
-            className={theme.enableEdit && "dateRangeInputContent"}
+            className={'dateRangeInputContent'}
             style={{
               // color: colors.manatee.color,
               color: theme.text.primary,
@@ -121,7 +123,6 @@ export const Calendar: React.FC<CalendarProps> = ({
           size={24}
           color={colors.manatee.color}
         />
-
       </div>
       {openModal && (
         <>
@@ -143,29 +144,46 @@ export const Calendar: React.FC<CalendarProps> = ({
               left: 0,
               right: 0,
               bottom: 0,
-              top: '40px',
-              zIndex: 200,
-              borderRadius: '4px',
+              top: '42px',
+
+              zIndex: 2200,
+              backgroundColor: theme.enableEdit
+              ? '#21222b'
+              : theme.primary,
+              border: theme.enableEdit ? 'none' : '1px solid #C9CCD680',
+              boxShadow: '0px 0px 20px #0000000A',
+              borderRadius: 10,  
+              height: 424,
+              minWidth: '21.5rem',
               flexDirection: 'column',
+              paddingLeft: 6,
+              paddingRight: 6,
             }}
           >
             <DateRangePicker
               ranges={[selectionRange]}
               onChange={handleSelect}
               showMonthAndYearPickers={false}
-              rangeColors={[colors.venetianRed.color]}
+              rangeColors={[
+                theme.enableEdit
+                  ? colors.venetianRed.color
+                  : colors.steelBlue.color,
+              ]}
               maxDate={fiscalEnd}
+              className={theme.enableEdit
+                ? 'darkModeCalenderWrapper'
+                : 'lightModeCalenderWrapper'}
             />
             <span
               style={{
-                backgroundColor: colors.darkGunmetal.color,
+                backgroundColor: 'transparent',
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
               }}
             >
               <LinearGradient
-                colors={Object.values(colors.blueGreenLinearGradient)}
+                colors={['#4481B4', '#22415A']}
                 start={{ y: 0.0, x: 0.0 }}
                 end={{ y: 0.0, x: 1.0 }}
                 style={styles.linearGradient}
@@ -192,7 +210,7 @@ export const Calendar: React.FC<CalendarProps> = ({
 
 const styles = StyleSheet.create({
   linearGradient: {
-    borderRadius: 5,
+    borderRadius: 4,
     marginBottom: 10,
     marginTop: -10,
   },

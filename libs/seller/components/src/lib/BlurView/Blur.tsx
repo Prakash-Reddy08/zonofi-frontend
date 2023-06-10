@@ -1,9 +1,12 @@
-import React from 'react';
+import { ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
 import { View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 export default (props) => {
-  return <View style={styles.blur} />;
+  const newTheme = useContext(ThemeContext)
+  const {theme} = newTheme
+  return <View style={[styles.blur,{backgroundColor:theme?.opacity1?.primary}]} />;
 };
 
 const styles = EStyleSheet.create({
@@ -14,6 +17,5 @@ const styles = EStyleSheet.create({
     bottom: 0,
     right: 0,
     backdropFilter: 'saturate(180%) blur(12px)',
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
   },
 });

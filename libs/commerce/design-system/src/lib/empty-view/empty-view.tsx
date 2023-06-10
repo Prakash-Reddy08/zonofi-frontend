@@ -61,14 +61,14 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
           >
             {subHeader}
           </Text>
-          {clearSearch && <Text
+          {/* {clearSearch && <Text
           style={{
             fontFamily: theme.fontConfig.regular.fontFamily,
             color: theme.filter.text,
             fontSize: 12,
           }}>
             clear search
-            </Text>}
+            </Text>} */}
         </View>
       </View>
     </View>

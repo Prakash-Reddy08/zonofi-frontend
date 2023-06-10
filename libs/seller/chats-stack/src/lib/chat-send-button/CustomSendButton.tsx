@@ -29,7 +29,7 @@ export const CustomSendButton = ({
         // width: '9%',
         justifyContent: 'flex-end',
         marginTop: marginTop,
-        backgroundColor: theme.communication.foreground ,
+        backgroundColor: theme.communication.userChatBubbleBg ,
         marginRight: 15,
         borderRadius: 5,
       }}
@@ -57,7 +57,7 @@ export const CustomSendButton = ({
         ) : (
           <Z_SVGS.Microphone />
         )} */}
-        <Icon type="ionicon" name="md-send" size={20} color="#87E2BD" />
+        <Icon type="ionicon" name="md-send" size={20} color={theme.communication.sendIcon} />
       </View>
     </TouchableOpacity>
   );

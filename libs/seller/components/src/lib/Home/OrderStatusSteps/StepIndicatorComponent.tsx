@@ -93,13 +93,17 @@ const StepIndicatorComponent = () => {
                   })
                 : ''
             }
+            style={{
+              //@ts-ignore
+              cursor: position === 0 ? 'pointer' : '',
+            }}
           >
-            <View style={{ display: 'flex', flexDirection: 'row' }}>
+            <View style={{ display: 'flex', flexDirection: 'row', alignItems: 'center'}}>
               <Text
                 style={{
                   fontSize: 12,
-                  color: position === 0 ? '#4481B4' : '#808285  ',
-                  fontFamily: theme.fontConfig.bold.fontFamily,
+                  color: position === 0 ? '#4481B4' : theme.enableEdit ? '#808285' : '#808285',
+                  fontFamily: theme.fontConfig.bold.fontFamily
                 }}
               >
                 {data[position]?.stepDescription}

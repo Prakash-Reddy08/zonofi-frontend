@@ -1,7 +1,6 @@
 //@ts-nocheck
 
-import { ThemeContext } from '@zonofi/shared';
-import React, { useContext } from 'react';
+import React from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Colors } from '../colors';
 import SummaryCard from '../SummaryCard';
@@ -78,7 +77,6 @@ const SummaryCardGroup: React.FC<SummaryCardGroupProps> = ({
         flexDirection: 'row',
         borderRadius: 10,
         // marginTop: 20,
-        marginHorizontal: 10,
       }}
     >
       {getSummaryCards(SummaryCards, LoadingStatus)}

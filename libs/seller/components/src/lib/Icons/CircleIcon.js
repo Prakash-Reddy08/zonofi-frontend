@@ -17,8 +17,8 @@ function CircleIcon(props) {
     >
       <G
         data-name="circle icon"
-        fill={theme.enableEdit ? "rgba(15,15,18,0.28)": '#fff'}
-        stroke={theme.enableEdit ? "#21222b" : '#989db3'}
+        fill={theme.enableEdit ? "rgba(15,15,18,0.28)": '#D5DBE8'}
+        stroke={ theme.enableEdit ? "#21222b" : '#D5DBE8'}
         strokeWidth={1}
       >
         <Circle cx={11} cy={11} r={11} stroke="none" />

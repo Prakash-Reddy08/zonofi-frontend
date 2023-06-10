@@ -111,7 +111,7 @@ import EmptyFeedDarkTheme from './svgs/EmptyFeedsDarkTheme.svg';
 import EmptyFeedLightTheme from './svgs/EmptyFeedsLightTheme.svg';
 import LightTheme from './svgs/LightTheme.svg';
 import DarkTheme from './svgs/DarkTheme.svg';
-
+import NoSearchResults from './svgs/NoSearchResults.svg';
 import FreeItemIcon from './svgs/freeItemIcon.svg';
 import DiscountIcon from './svgs/discountIcon.svg';
 
@@ -235,4 +235,5 @@ export const SVGS = {
   EmptyFeedLightTheme: EmptyFeedLightTheme,
   DarkTheme: DarkTheme,
   LightTheme: LightTheme,
+  NoSearchResults: NoSearchResults,
 };

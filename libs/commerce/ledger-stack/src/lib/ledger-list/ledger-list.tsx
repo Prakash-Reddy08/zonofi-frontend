@@ -80,7 +80,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
         <p
           style={{
             fontSize: 12,
-            color: colors.manatee.color,
+            color: theme.text.primary,
             fontFamily: theme.fontConfig.regular.fontFamily,
           }}
         >
@@ -99,7 +99,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           <div style={{ width: '12vw', paddingLeft: 10 }}>
             <p
               style={{
-                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
                 color: theme.text.primary,
               }}
@@ -118,7 +118,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           <div style={{ width: '12vw' }}>
             <p
               style={{
-                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
                 color: theme.text.primary,
               }}
@@ -168,7 +168,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           <div style={{ width: '12vw' }}>
             <p
               style={{
-                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
                 color: theme.text.primary,
               }}
@@ -188,7 +188,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           <div style={{ width: '12vw' }}>
             <p
               style={{
-                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
                 color: colors.crayolaGreen.color,
               }}
@@ -210,7 +210,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           <div style={{ width: '12vw' }}>
             <p
               style={{
-                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
                 color: colors.venetianRed.color,
               }}
@@ -231,16 +231,16 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           <div style={{ width: '12vw' }}>
             <p
               style={{
-                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
+                fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
                 color: theme.text.primary,
               }}
             >
               {data?.balance
                 ? Strings.AMOUNT_RUPPES.replace(
-                    'X',
-                    data?.balance.toLocaleString()
-                  )
+                  'X',
+                  data?.balance.toLocaleString()
+                )
                 : '-'}
             </p>
           </div>
@@ -286,7 +286,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
         data={ledgers ?? []}
         isCustomer={false}
         rowBorder={false}
-        navigation={() => {}}
+        navigation={() => { }}
         padding={4}
       />
     </View>

@@ -1,17 +1,13 @@
-import {
-  View,
-  StyleSheet,
-  TouchableWithoutFeedback,
-  Pressable,
-} from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import React, { useContext, useState } from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { Divider } from 'react-native-paper';
-import { colors, ThemeContext } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 /* eslint-disable-next-line */
+
 export interface SearchCardProps {
   left: JSX.Element;
   right?: JSX.Element;
@@ -48,7 +44,11 @@ export const SearchCard: React.FC<SearchCardProps> = ({
           style={[
             styles.container,
             {
-              backgroundColor: isHovered ? '#53799F0D' : 'white',
+              backgroundColor: theme?.enableEdit
+                ? isHovered ? theme.header.primary : theme.table.card 
+                : isHovered
+                ? '#53799F0D'
+                : 'white',
             },
           ]}
         >
@@ -59,7 +59,9 @@ export const SearchCard: React.FC<SearchCardProps> = ({
       {enableDivider && (
         <Divider
           style={{
-            backgroundColor: colors.gray.primary,
+            backgroundColor: theme?.enableEdit
+              ? theme.input.border
+              : colors.gray.primary,
             height: 1,
             marginVertical: 10,
             marginHorizontal: 20,
@@ -76,6 +78,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     width: wp(90),
+    height: '100%',
     paddingHorizontal: wp(2),
     paddingVertical: hp(2),
     borderRadius: 6,

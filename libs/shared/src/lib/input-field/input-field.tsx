@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, NativeSyntheticEvent, TextInputChangeEventData } from 'react-native';
 import { TextInput } from 'react-native-paper';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { InputKeyboardType } from '../types';
@@ -28,6 +28,7 @@ export interface InputFieldProps {
   autofocus?: boolean;
   width?: number;
   displayError?: boolean;
+  onSubmitEditing?: () => void;
 }
 
 export const InputField: React.FC<InputFieldProps> = ({
@@ -47,6 +48,7 @@ export const InputField: React.FC<InputFieldProps> = ({
   autofocus = false,
   width,
   displayError = true,
+  onSubmitEditing
 }) => {
   const [text, setText] = useState(initialValue);
   const [focus, setFocus] = useState(!_.isEmpty(prefix));
@@ -70,6 +72,7 @@ export const InputField: React.FC<InputFieldProps> = ({
     <View style={styles.paddingV1}>
       <TextInput
         ref={ref}
+        onSubmitEditing={onSubmitEditing}
         label={
           <Text
             style={[

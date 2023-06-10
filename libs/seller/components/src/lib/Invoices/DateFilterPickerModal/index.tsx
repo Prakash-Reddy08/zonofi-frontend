@@ -16,17 +16,21 @@ const DateFilterPickerModal: React.FC<DateFilterPickerModalProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
-    <View
+    <div
       style={{
         flex: 1,
         flexDirection: 'column',
-        width: 203,
-        backgroundColor: theme.datepicker.background,
+        width: 206,
+        backgroundColor: theme.enableEdit
+          ? 'rgb(52, 53, 62)'
+          : theme.primary,
         padding: 12,
+        border: theme.enableEdit ? 'none' : '1px solid #C9CCD680',
+        boxShadow: '0px 0px 20px #0000000A',
         borderRadius: 10,
       }}
     >
-      <Text
+      {/* <Text
         style={{
           fontFamily: 'Fira Sans',
           fontSize: 10,
@@ -34,12 +38,12 @@ const DateFilterPickerModal: React.FC<DateFilterPickerModalProps> = ({
         }}
       >
         {STRINGS.FILTERS}
-      </Text>
+      </Text> */}
       <DateSelectionOptionGroup
         getSelectedId={(selectedId) => getDateSelectedId(selectedId)}
         selectedId={selectedId}
       />
-    </View>
+    </div>
   );
 };
 

@@ -1,18 +1,20 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import _findIndex from 'lodash/findIndex';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
-
+import { ThemeContext,} from '@zonofi/shared';
 // removed seller store
 
 // import { groupOperations } from '@zonofi/seller-store';
 import { isWeb } from '@zonofi/seller-helpers';
 
 const CustomerGroupItem = (props) => {
-  const theme: any = useTheme();
-  const { fonts, fontSize, colors } = theme;
+  const theme2: any = useTheme();
+  const { fonts, fontSize, colors } = theme2;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [selectedGroupId, setselectedGroupId] = useState();
   const [lastGroup, setLastGroup] = useState();
   const {
@@ -30,8 +32,8 @@ const CustomerGroupItem = (props) => {
   } = props;
 
   // let group: any = groupOperations.getCustomerGroupsByParentId(id);
-  let selectedHeaderArray = header.get(`${onselectGroupId}`);
-  let innerViewBgColor = colors.bgInnerColorsList[index % 7];
+  const selectedHeaderArray = header.get(`${onselectGroupId}`);
+  const innerViewBgColor = colors.bgInnerColorsList[index % 7];
   // useEffect(() => {
   //   if (!_isEmpty(group)) {
   //     if (!group?.length) {
@@ -108,8 +110,8 @@ const CustomerGroupItem = (props) => {
           style={[
             styles.container,
             {
-              backgroundColor: colors.bgColorsList[index % 7],
-              borderColor: colors.borderColorsList[index % 7],
+              backgroundColor: theme.enableEdit ? colors.bgColorsList[index % 7] : theme.linearGradient.secondary,
+              borderColor: theme.enableEdit ? colors.borderColorsList[index % 7] : theme.input.border,
               width: '54%',
               margin: 'auto',
               marginTop: '1%',
@@ -121,9 +123,9 @@ const CustomerGroupItem = (props) => {
               setOnSelectGroupId(item?.id);
               onSelectSubGroup(item?.id);
               setId(item?.id);
-              let headerData = new Map(header);
-              let array = [];
-              let obj = {
+              const headerData = new Map(header);
+              const array = [];
+              const obj = {
                 name: item?.name,
                 id: item?.id,
                 parentGroupId: item?.parentGroupId,
@@ -150,11 +152,11 @@ const CustomerGroupItem = (props) => {
                 <TouchableOpacity
                   style={{ marginLeft: -10, marginEnd: 10 }}
                   onPress={() => {
-                    let arrLength = selectedHeaderArray.length - 1;
-                    let tempArr = selectedHeaderArray.slice(0, arrLength);
-                    let headerData = new Map(header);
+                    const arrLength = selectedHeaderArray.length - 1;
+                    const tempArr = selectedHeaderArray.slice(0, arrLength);
+                    const headerData = new Map(header);
                     headerData.set(`${onselectGroupId}`, tempArr);
-                    let selectedArray = tempArr[tempArr.length - 1];
+                    const selectedArray = tempArr[tempArr.length - 1];
                     onSelectSubGroup(selectedArray.id);
                     setId(selectedArray.id);
                     setHeader(headerData);
@@ -165,7 +167,7 @@ const CustomerGroupItem = (props) => {
                     type="feather"
                     name="chevron-left"
                     size={28}
-                    color="#fff"
+                    color={theme.text.primary}
                   />
                 </TouchableOpacity>
                 {selectedHeaderArray.map((t: any, index) => {
@@ -178,11 +180,11 @@ const CustomerGroupItem = (props) => {
                         onPress={() => {
                           onSelectSubGroup(t?.id);
                           setId(t?.id);
-                          let selectedIndex = _findIndex(selectedHeaderArray, {
+                          const selectedIndex = _findIndex(selectedHeaderArray, {
                             id: t?.id,
                           });
-                          let headerData = new Map(header);
-                          let tempArr = selectedHeaderArray.slice(
+                          const headerData = new Map(header);
+                          const tempArr = selectedHeaderArray.slice(
                             0,
                             selectedIndex + 1
                           );
@@ -198,7 +200,7 @@ const CustomerGroupItem = (props) => {
                             {
                               alignItems: 'center',
                               justifyContent: 'center',
-                              color: t?.id === id ? colors.white : '#9295a5',
+                              color: t?.id === id ? theme.text.primary : '#9295a5',
                               paddingRight: 5,
                             },
                           ]}
@@ -212,7 +214,7 @@ const CustomerGroupItem = (props) => {
                             type="feather"
                             name="arrow-right"
                             size={14}
-                            color="#9295a5"
+                            color={theme.text.primary}
                             style={{ paddingRight: 5 }}
                           />
                         )}
@@ -222,7 +224,7 @@ const CustomerGroupItem = (props) => {
               </View>
             ) : (
               <Text
-                style={[fonts.regular, fontSize.p1, { color: colors.white }]}
+                style={[fonts.regular, fontSize.p1, { color: theme.text.primary }]}
               >
                 {item?.name}
               </Text>

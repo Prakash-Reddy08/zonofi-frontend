@@ -110,9 +110,13 @@ const Daybook = ({
 
 const styles = EStyleSheet.create({
   header: {
-    height: '8.75%',
+    height: '7.75%',
     flexDirection: 'row',
     zIndex: 9999,
+    width: '98.5%',
+    marginTop: 10,
+    marginLeft: 10,
+    borderRadius:'4px',
   },
   detailsContainer: {
     display: 'flex',

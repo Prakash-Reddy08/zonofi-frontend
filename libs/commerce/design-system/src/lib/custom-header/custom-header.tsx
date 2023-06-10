@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pagination, ThemeContext } from '@zonofi/shared';
+import { colors, Pagination, ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
 import {
   View,
@@ -27,6 +27,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '../assets';
+import Tab from '../tab/tab';
+import { TabContent, Tabs } from 'react-bootstrap';
+import SwitchTabs from '../switch-tabs/switch-tabs';
 /* eslint-disable-next-line */
 
 interface DateSelect {
@@ -57,8 +60,8 @@ export interface CustomHeaderProps {
   sales?: boolean;
   onOpenDrawer?: (obj: UpdateProps) => void;
   includeCalendar?: boolean;
-  dateSelectionRange?: Dates;
-  setDateSelectionRange?: (value: DateSelect) => void;
+  dateSelectionRange?: { startDate: Date; endDate: Date };
+  setDateSelectionRange?: (val: { startDate: Date; endDate: Date }) => void;
   setIsSearched?: (value: boolean) => void;
   setIsOpen?: (state: boolean) => void;
   isOpen?: boolean;
@@ -66,6 +69,11 @@ export interface CustomHeaderProps {
   handleSearch?: (value: boolean) => void;
   pageDetails?: number;
   isSearched?: boolean;
+  renderSearchCard?: (item: any, search: string) => JSX.Element;
+  includeTabs?: boolean;
+  tabContent?: any;
+  setSelectedTab?: (id: number) => void;
+  selectedTab?: number;
 }
 
 interface Dates {
@@ -106,6 +114,11 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   handleSearch,
   pageDetails,
   isSearched,
+  renderSearchCard,
+  includeTabs = false,
+  tabContent,
+  setSelectedTab,
+  selectedTab,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -118,30 +131,31 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   }, [search]);
 
   return (
-    // <View>
-    <View
-      style={[
-        styles.container,
-        {
-          // minHeight: totalRecords > 0 ? '' : hp(6),
-          // backgroundColor: 'white',
-        },
-      ]}
-    >
+    <View style={[styles.container]}>
       {!getSearch ? (
         <>
           <View style={styles.left}>
-            <Text
-              style={[
-                styles.heading,
-                {
-                  fontFamily: theme.fontConfig.bold.fontFamily,
-                  color: theme.text.primary,
-                },
-              ]}
-            >
-              {heading}
-            </Text>
+            {includeTabs ? (
+              <>
+                <SwitchTabs
+                  tabs={tabContent}
+                  selectedTab={selectedTab}
+                  setSelectedTab={setSelectedTab}
+                />
+              </>
+            ) : (
+              <Text
+                style={[
+                  styles.heading,
+                  {
+                    fontFamily: theme.fontConfig.bold.fontFamily,
+                    color: theme.text.primary,
+                  },
+                ]}
+              >
+                {heading}
+              </Text>
+            )}
           </View>
           <View style={styles.right}>
             {includeSearch && (
@@ -154,24 +168,17 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   },
                 ]}
               >
-                {/* <Icon
-                  name={'search'}
-                  type={'feather'}
-                  size={16}
-                  color={theme.filter.text}
+                <TouchableOpacity
                   onPress={() => {
                     setSearch(!search);
                     dispatch(updateSearchActive(true));
                   }}
-                /> */}
-                <TouchableOpacity>
-                  <img
-                    src={SVGS.Search}
-                    onClick={() => {
-                      setSearch(!search);
-                      dispatch(updateSearchActive(true));
-                    }}
-                    alt="search"
+                >
+                  <Icon
+                    name="search"
+                    type="feather"
+                    size={20}
+                    color={theme.input.placeHolder}
                   />
                 </TouchableOpacity>
               </View>
@@ -184,7 +191,13 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   highlight={highlight}
                   setHighlight={setHighlight}
                   icon={
-                    highlight ? (
+                    theme.enableEdit ? (
+                      <View style={{ marginTop: 3, marginLeft: 3 }}>
+                        {highlight
+                          ? SVGS.FilterIcon({ color: colors.manatee.color })
+                          : SVGS.FilterIcon()}
+                      </View>
+                    ) : highlight ? (
                       <img src={SVGS.FilterBlue} alt="" />
                     ) : (
                       <img src={SVGS.Filters} alt="" />
@@ -210,12 +223,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     closeDialog={() => {
                       setIsOpen && setIsOpen(false);
                     }}
-                    getRangeDates={(fromDate, toDate) => {
-                      const startDate = fromDate;
-                      const endDate = toDate;
-                      setDateSelectionRange &&
-                        setDateSelectionRange({ startDate, endDate });
-                    }}
+                    startDate={dateSelectionRange?.startDate ?? new Date()}
+                    endDate={dateSelectionRange?.endDate ?? new Date()}
+                    setDateSelectionRange={setDateSelectionRange}
                   />
                 )}
               </View>
@@ -232,9 +242,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               ></View>
             )}
             {includePagination && (
-              <View
-              // style={styles.margin}
-              >
+              <View>
                 <Pagination
                   startRecord={startRecord}
                   endRecord={endRecord}
@@ -267,9 +275,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               setIsOpen={setIsOpen}
               handleKeyEnter={handleKeyEnter ? handleKeyEnter : () => {}}
               isSearched={isSearched}
-              // left={left}
-              // left={left}
-              // right={right}
+              renderSearchCard={renderSearchCard}
             />
           </View>
           <View style={styles.right}>
@@ -277,9 +283,16 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               <View style={styles.margin}>
                 <SmartFilter
                   listInputItemOptions={listInputItemOptions}
+                  stringInputItemOptions={stringInputItemOptions}
                   salesPage={sales}
                   icon={
-                    highlight ? (
+                    theme.enableEdit ? (
+                      <View style={{ marginTop: 3, marginLeft: 3 }}>
+                        {highlight
+                          ? SVGS.FilterIcon({ color: colors.manatee.color })
+                          : SVGS.FilterIcon()}
+                      </View>
+                    ) : highlight ? (
                       <img src={SVGS.FilterBlue} alt="" />
                     ) : (
                       <img src={SVGS.Filters} alt="" />
@@ -319,43 +332,12 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         </>
       )}
     </View>
-    // <View
-    //   style={{
-    //     borderWidth: 1,
-    //     borderColor: theme.table.highlight,
-    //     backgroundColor: theme.table.highlight,
-    //     marginHorizontal: 10,
-    //     // marginLeft: 10,
-    //     // marginRight: 10,
-    //   }}
-    // ></View>
-    // </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    // flexDirection: 'row',
-    // justifyContent: 'space-between',
-    // alignItems: 'center',
-    // paddingLeft: 18,
-    // borderTopLeftRadius: 4,
-    // borderTopRightRadius: 4,
     height: 50,
-    // flexDirection: 'row',
-    // justifyContent: 'space-between',
-    // alignItems: 'center',
-    // paddingLeft: 18,
-    // borderTopLeftRadius: 4,
-    // borderTopRightRadius: 4,
-
-    // width: wp(98),
-    // width: wp(98.5),
-    // width: '94vw',
-    // marginHorizontal: wp(1),
-    // marginHorizontal: 10,
-
-    // marginTop: hp(0.8),
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -372,19 +354,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
   },
   left: {
-    // width: wp(20),
     justifyContent: 'flex-start',
     flexDirection: 'row',
   },
   right: {
     flexDirection: 'row',
     alignItems: 'center',
-    // width: wp(70),
-    // marginRight: wp(7.5),
     justifyContent: 'flex-end',
   },
   margin: {
-    // marginHorizontal: wp(0.3),
     marginHorizontal: 7,
   },
 });

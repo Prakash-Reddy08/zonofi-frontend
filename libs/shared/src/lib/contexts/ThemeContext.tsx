@@ -28,7 +28,7 @@ const appTheme: AppTheme = {
       divider: colors.metallicSilver.color,
     },
     sideBar: {
-      background: colors.QueenBlue.color,
+      background: colors.queenBlue.primary,
       foreground: colors.black.color,
     },
     feed: {
@@ -128,6 +128,16 @@ const appTheme: AppTheme = {
       divider: colors.manatee.color,
       tick: colors.jade.secondary,
     },
+    filterButton: {
+      selected: {
+        backgroundColor: colors.gunMetal.primary,
+        borderColor: colors.chineseBlack.color,
+      },
+      unselected: {
+        backgroundColor: colors.darkGunmetal.color,
+        borderColor: colors.darkGunmetal.color,
+      },
+    },
     principalSelection: {
       border: colors.charlestonGreen.tertiary,
       background: colors.eerieBlack.color,
@@ -145,6 +155,9 @@ const appTheme: AppTheme = {
     },
     opacity: {
       primary: colors.zonoWhite.opacity80,
+    },
+    opacity1: {
+      primary: colors.gunMetal.opacity50,
     },
     enableEdit: true,
     addToCart: {
@@ -172,6 +185,9 @@ const appTheme: AppTheme = {
       underline: '#e85b49',
       accordionIcon: '#9295a5',
       containerBg: '#21222B',
+      myChatBubbleBg: '#4481B415',
+      userChatBubbleBg: '#DFE0E025',
+      sendIcon: '#87E2BD',
     },
     listItems: {
       listItemColor1: '#ff7069',
@@ -186,7 +202,6 @@ const appTheme: AppTheme = {
       listItemColor10: '#a72ea4',
       listItemColor11: '#5b6997',
     },
-
     horizontalLine: {
       primary: colors.charlestonGreen.secondary,
     },
@@ -197,6 +212,74 @@ const appTheme: AppTheme = {
       border: colors.grey.primary,
       placeHolder: colors.white.secondary,
       label: colors.white.secondary,
+    },
+    teamList: {
+      icon: '#E85B49',
+      button: {
+        primary: '#E85B49',
+        secondary: '#9295a5',
+        background: '#34353e',
+      },
+      text: '#ffffff',
+      backGround: { primary: '#373A46', secondary: '#4a4c58', bg03: '#24252F' },
+    },
+    closeIcon: colors.onyx.color,
+    orderTypeTags: {
+      reorder: {
+        backgroundColor: colors.paleLavender.color,
+        borderColor: colors.blueMagentaViolet.opacity20,
+        text: colors.blueMagentaViolet.color,
+        borderRadius: 32,
+      },
+      upload: {
+        backgroundColor: colors.lightGoldenrodYellow.color,
+        borderColor: colors.metallicSunburst.opacity20,
+        text: colors.metallicSunburst.color,
+        borderRadius: 32,
+      },
+      automated: {
+        backgroundColor: colors.alabaster.color,
+        borderColor: colors.milkChocolate.opacity20,
+        text: colors.milkChocolate.color,
+        borderRadius: 32,
+      },
+      manual: {
+        backgroundColor: colors.azureishWhite.color,
+        borderColor: colors.darkCornflowerBlue.opacity20,
+        text: colors.darkCornflowerBlue.color,
+        borderRadius: 32,
+      },
+    },
+    orderStatusTags: {
+      submitted: {
+        backgroundColor: colors.mediumAquamarine.opacity10,
+        borderColor: colors.mediumAquamarine.opacity10,
+        text: colors.munsellGreen.color,
+        borderRadius: 4,
+      },
+      waiting: {
+        backgroundColor: colors.royalOrange.opacity10,
+        borderColor: colors.royalOrange.opacity10,
+        text: colors.royalOrange.color,
+        borderRadius: 4,
+      },
+      billed: {
+        backgroundColor: colors.steelBlue.opacity10,
+        borderColor: colors.steelBlue.opacity10,
+        text: colors.steelBlue.color,
+        borderRadius: 4,
+      },
+      cancelled: {
+        backgroundColor: colors.persianRed.opacity10,
+        borderColor: colors.persianRed.opacity10,
+        text: colors.persianRed.color,
+        borderRadius: 4,
+      },
+    },
+    disabledButton: { background: colors.gray.color, text: colors.white.color },
+    accordian: {
+      openTitleBackground: colors.chineseBlack.color,
+      closeTitleBackground: colors.darkGunmetal.color,
     },
     fontConfig: {
       bold: {
@@ -370,6 +453,16 @@ const appTheme: AppTheme = {
       divider: colors.chineseWhite.primary,
       tick: colors.apple.secondary,
     },
+    filterButton: {
+      selected: {
+        backgroundColor: colors.azureishWhite.primary,
+        borderColor: colors.cyanAzure.opacity25,
+      },
+      unselected: {
+        backgroundColor: colors.white.color,
+        borderColor: colors.white.color,
+      },
+    },
     principalSelection: {
       border: colors.brightGray.secondary,
       background: colors.ghostWhite.color,
@@ -389,8 +482,24 @@ const appTheme: AppTheme = {
       underline: '#F39C26',
       accordionIcon: '#4481B4',
       containerBg: '#ECF0F5',
+      myChatBubbleBg: '#4481B415',
+      userChatBubbleBg: '#DFE0E040',
+      sendIcon: '#4481B4',
     },
-    
+    teamList: {
+      icon: '#E85B49',
+      button: {
+        primary: '#E85B49',
+        secondary: '#24252F',
+        background: '#ffffff',
+      },
+      text: '#000000',
+      backGround: {
+        primary: colors.ghostWhite.color,
+        secondary: '#FAF9F6',
+        bg03: '#FAF9F6',
+      },
+    },
     listItems: {
       listItemColor1: '#244091',
       listItemColor2: '#492999',
@@ -410,6 +519,9 @@ const appTheme: AppTheme = {
     },
     opacity: {
       primary: colors.zonoWhite.opacity80,
+    },
+    opacity1: {
+      primary: colors.gunMetal.opacity50,
     },
     gradientFilter: colors.darkBlueLinearGradient,
     menu: {
@@ -439,6 +551,67 @@ const appTheme: AppTheme = {
       border: colors.manatee.secondary,
       placeHolder: colors.grey.secondary,
       label: colors.grey.tertiary,
+    },
+    closeIcon: colors.gainsBoro.primary,
+    orderTypeTags: {
+      reorder: {
+        backgroundColor: colors.paleLavender.color,
+        borderColor: colors.blueMagentaViolet.opacity20,
+        text: colors.blueMagentaViolet.color,
+        borderRadius: 32,
+      },
+      upload: {
+        backgroundColor: colors.lightGoldenrodYellow.color,
+        borderColor: colors.metallicSunburst.opacity20,
+        text: colors.metallicSunburst.color,
+        borderRadius: 32,
+      },
+      automated: {
+        backgroundColor: colors.alabaster.color,
+        borderColor: colors.milkChocolate.opacity20,
+        text: colors.milkChocolate.color,
+        borderRadius: 32,
+      },
+      manual: {
+        backgroundColor: colors.azureishWhite.color,
+        borderColor: colors.darkCornflowerBlue.opacity20,
+        text: colors.darkCornflowerBlue.color,
+        borderRadius: 32,
+      },
+    },
+    orderStatusTags: {
+      submitted: {
+        backgroundColor: colors.mediumAquamarine.opacity10,
+        borderColor: colors.mediumAquamarine.opacity10,
+        text: colors.munsellGreen.color,
+        borderRadius: 4,
+      },
+      waiting: {
+        backgroundColor: colors.royalOrange.opacity10,
+        borderColor: colors.royalOrange.opacity10,
+        text: colors.royalOrange.color,
+        borderRadius: 4,
+      },
+      billed: {
+        backgroundColor: colors.steelBlue.opacity10,
+        borderColor: colors.steelBlue.opacity10,
+        text: colors.steelBlue.color,
+        borderRadius: 4,
+      },
+      cancelled: {
+        backgroundColor: colors.persianRed.opacity10,
+        borderColor: colors.persianRed.opacity10,
+        text: colors.persianRed.color,
+        borderRadius: 4,
+      },
+    },
+    disabledButton: {
+      background: colors.chineseWhite.primary,
+      text: colors.gray.primary,
+    },
+    accordian: {
+      openTitleBackground: colors.chineseWhite.opacity40,
+      closeTitleBackground: colors.white.color,
     },
     fontConfig: {
       bold: {
@@ -494,9 +667,10 @@ export interface ThemeContextInterface {
   toggleTheme: () => void;
 }
 
-export const ThemeContext = createContext<ThemeContextInterface | undefined>(
-  undefined
-);
+export const ThemeContext = createContext<ThemeContextInterface>({
+  theme: appTheme.dark,
+  toggleTheme: () => {},
+});
 
 interface ProviderProps {
   children: ReactNode;

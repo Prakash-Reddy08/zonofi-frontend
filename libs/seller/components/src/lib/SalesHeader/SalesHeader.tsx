@@ -189,6 +189,10 @@ const SalesHeader = ({ disable = false }) => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 0.0, x: 0.0 }}
+      style={{
+        height: 58,
+        marginTop: 10,
+      }}
     >
       <View
         style={[styles.mainView, { backgroundColor: theme.header.primary }]}
@@ -221,12 +225,12 @@ const SalesHeader = ({ disable = false }) => {
               )}
               {disable ? (
                 <View style={[styles.tabView, { width: '50rem' }]}>
-                  {tab('Customers', customers, () => { }, disable)}
-                  {tab('Ledgers', ledger, () => { }, disable)}
-                  {tab('Orders', ordersApp, () => { }, disable)}
-                  {tab('Invoices', invoices, () => { }, disable)}
-                  {tab('Products', products, () => { }, disable)}
-                  {tab('Schemes', schemesApp, () => { }, disable)}
+                  {tab('Customers', customers, () => {}, disable)}
+                  {tab('Ledgers', ledger, () => {}, disable)}
+                  {tab('Orders', ordersApp, () => {}, disable)}
+                  {tab('Invoices', invoices, () => {}, disable)}
+                  {tab('Products', products, () => {}, disable)}
+                  {tab('Schemes', schemesApp, () => {}, disable)}
                 </View>
               ) : (
                 <View style={styles.tabView}>
@@ -236,17 +240,19 @@ const SalesHeader = ({ disable = false }) => {
                   {tab('Ledgers', ledger, () => {
                     navigateTo('ledgers');
                   })}
-                  {tab('Orders', ordersApp, () => {
-                    navigateTo('orders');
-                  })}
-                  {tab('Invoices', invoices, () => {
-                    navigateTo('invoices');
-                  })}
                   {tab('Products', products, () => {
                     navigateTo('products');
                   })}
+
                   {tab('Schemes', schemesApp, () => {
                     navigateTo('schemes');
+                  })}
+                  {tab('Orders', ordersApp, () => {
+                    navigateTo('orders');
+                  })}
+
+                  {tab('Invoices', invoices, () => {
+                    navigateTo('invoices');
                   })}
                 </View>
               )}
@@ -258,64 +264,20 @@ const SalesHeader = ({ disable = false }) => {
                 flexDirection: 'row',
                 alignItems: 'center',
               }}
-            >
-              {/* <SmartFilter
-                listInputItemOptions={[
-                  ListInputItemOptions.customers,
-                  ListInputItemOptions.routes,
-                  ListInputItemOptions.divisions,
-                ]}
-                stringInputItemOptions={[
-                  StringInputItemOptions.customerCode,
-                  StringInputItemOptions.mobileNumber,
-                ]}
-                salesPage={true}
-              /> */}
-            </View>
+            ></View>
           ) : products ? (
             <View
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
               }}
-            >
-              {/* {!isSearchActive ? (
-                <>
-                  <TouchableOpacity
-                    onPress={() => {
-                      setIsSearchActive(true);
-                    }}
-                    style={styles.searchButton}
-                  >
-                    <img src={SVGS.SearchIcon} />
-                  </TouchableOpacity>
-                  <SmartFilter
-                    listInputItemOptions={[ListInputItemOptions.products]}
-                    salesPage={true}
-                  />
-                  <TouchableOpacity
-                    onPress={() => dispatch(updateCreateProduct(true))}
-                  >
-                    <LinearGradient
-                      colors={['#49CCA0', '#00AA70']}
-                      start={{ x: 0, y: 0.5 }}
-                      end={{ x: 1, y: 1 }}
-                      style={styles.container}
-                    >
-                      <Text style={styles.text}>Create</Text>
-                    </LinearGradient>
-                  </TouchableOpacity>
-                </>
-              ) : (
-                renderSearch()
-              )} */}
-            </View>
+            ></View>
           ) : invoices ? (
             <View
               style={{
                 flexDirection: 'row',
                 width: '25%',
-                justifyContent: 'space-between',
+                justifyContent: 'flex-end',
               }}
             >
               <SmartFilter
@@ -381,9 +343,7 @@ const styles = EStyleSheet.create({
   animatedMainView: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 0,
     width: '100%',
-    height: '5vh',
   },
   tabView: {
     flexDirection: 'row',
@@ -411,11 +371,10 @@ const styles = EStyleSheet.create({
     // backgroundColor: '#2D2F39',
     justifyContent: 'space-between',
     alignItems: 'center',
-    width: '99%',
-    height: '100%',
-    // borderRadius: 10,
     borderRadius: 4,
-    margin: 10,
+    marginHorizontal: 10,
+    // margin: 8,
+    padding: 15,
   },
   text: {
     fontSize: 12,

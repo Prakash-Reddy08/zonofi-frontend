@@ -65,10 +65,7 @@ const ReceivingPaymentsHeader: React.FC<ReceivingPaymentsHeaderProps> = ({
             <View
               style={{
                 height: '56%',
-                width:
-                  selectedId === PaymentsDateFilterOption.Date_Range
-                    ? '38%'
-                    : '25%',
+                width: 228,
                 marginRight: '1%',
               }}
             >
@@ -105,6 +102,7 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     width: '55%',
     zIndex: -1,
+    borderRadius:'4px',
   },
 });
 

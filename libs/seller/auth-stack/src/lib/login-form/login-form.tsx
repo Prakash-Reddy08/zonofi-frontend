@@ -69,6 +69,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     }
   }, [isOnline, response]);
 
+  const onSubmitEditing = () => {
+    onSubmit();
+  }
+
   return (
     <View style={styles.outerContainer}>
       <View style={styles.container}>
@@ -98,6 +102,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             maxLength={isMobile ? 10 : undefined}
             width={wp(20)}
             displayError={false}
+            onSubmitEditing={onSubmitEditing}
           />
           <Text style={styles.regular12}>{Strings.FOUR_DIGIT_CODE_SENT}</Text>
         </View>
@@ -118,7 +123,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         )}
       </View>
       <Button
-        disabled={!isValid && locked}
+        disabled={!isValid || locked}
         variant={isValid && !locked ? 'gradient' : 'plain'}
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
         plainColor={colors.chineseWhite.primary}

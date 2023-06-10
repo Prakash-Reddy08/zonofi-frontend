@@ -95,10 +95,20 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
           <View style={styles.mainContainerThread}>
             <ThreadListItem key={item?.id} thread={item} />
             {item?.id === channelID && (
-              <Text style={[ {color: theme.text.primary} ,styles.selectedThreadShow]} />
+              <Text
+                style={[
+                  { color: theme.text.primary },
+                  styles.selectedThreadShow,
+                ]}
+              />
             )}
             {index === 0 && !channelID && (
-              <Text style={[ { color: theme.text.primary },styles.selectedThreadShow]} />
+              <Text
+                style={[
+                  { color: theme.text.primary },
+                  styles.selectedThreadShow,
+                ]}
+              />
             )}
           </View>
         )}
@@ -110,13 +120,13 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
     if (isWeb()) {
       return (
         <>
-        
           <View style={styles.inputView}>
             <TextInput
               style={[
                 threadsList?.length > 0
                   ? styles.textINputWithThread
-                  : styles.textINputWithoutThread,{color: theme.text.primary}
+                  : styles.textINputWithoutThread,
+                { color: theme.text.primary },
               ]}
               onChangeText={setThreadSearch}
               value={threadSearch}
@@ -158,17 +168,34 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
     }
   };
   return (
-    <View style={[ {backgroundColor: theme.communication.sideListBackground } , styles.mainView]}>
-      <View style={{ width: '30%' }}>
+    <View
+      style={[
+        { backgroundColor: theme.communication.containerBg },
+        styles.mainView,
+      ]}
+    >
+      <View
+      //@ts-ignore
+        style={{
+          width: '30%',
+          borderTopColor: theme.communication.border,
+          borderTopWidth: '4px',
+          borderRightColor: theme.communication.border,
+          borderRightWidth: '4px',
+          borderStyle: 'solid',
+          borderLeftWidth: '0px',
+          marginLeft: '12px',
+          backgroundColor: theme.communication.sideListBackground,
+        }}
+      >
         <View style={{ height: 77 }}>{headerSearchForWeb()}</View>
         {threadSearch ? (
           <ThreadSearchList
             threadSearch={threadSearch}
             setThreadSearch={setThreadSearch}
-          /> 
-      
+          />
         ) : (
-            <FlatList
+          <FlatList
             data={
               threadsList.filter(
                 (x) => x?.id !== undefined && x.channelType === 'TH'
@@ -181,17 +208,17 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
             onEndReachedThreshold={0.5}
             showsHorizontalScrollIndicator={false}
             // style={{ color: '#fff'}}
-          />                    
+          />
         )}
       </View>
       <LinearGradient
         colors={Object.values(theme.linearGradient)}
         start={{ y: 0.0, x: 0.0 }}
         end={{ y: 1.0, x: 0.0 }}
-        style={[  styles.linearGradStyle]}
+        style={[styles.linearGradStyle]}
       >
         {channel && (
-          <View >
+          <View>
             <ChatHeader
               channel={channel}
               navigateToChannelDetailsScreen={() => {
@@ -208,7 +235,6 @@ const ThreadsContainer: React.FC<ThreadsContainerProps> = ({
         )}
       </LinearGradient>
     </View>
-   
   );
 };
 
@@ -216,6 +242,7 @@ const styles = StyleSheet.create({
   mainView: {
     flexDirection: 'row',
     height: '100%',
+    marginTop: '5px'
   },
   loader: {
     width: 50,
@@ -308,9 +335,10 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   linearGradStyle: {
-    width: '73%',
-    marginTop: '-6.5%',
+    // width: '73%',
+    // marginTop: '-6.5%',
     height: '101%',
+    backgroundColor: 'red'
   },
 });
 export default ThreadsContainer;

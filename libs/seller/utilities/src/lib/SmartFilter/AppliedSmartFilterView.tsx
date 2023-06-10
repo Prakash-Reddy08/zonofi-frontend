@@ -7,6 +7,7 @@ import {
   ListInputItem,
   StringInputItem,
   updateAppliedFilters,
+  updateFiltersActive,
   updateListInputItem,
   updateStringInputItems,
   useAppSelector,
@@ -24,7 +25,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
   const filterInputs = useAppSelector(getAppliedFilters);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  console.log("theme",theme)
+  console.log("theme", theme)
 
   const handleItemsCancellation = (key: string, value: string) => {
     dispatch(
@@ -94,7 +95,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                       handleItemsCancellation(key, value);
                     }}
                     size={15}
-                    color={hover === key ? theme.header.primary : colors.onyx}
+                    color={hover === key ? theme.secondary: colors.onyx}
                   />
                 </TouchableOpacity>
               </div>
@@ -108,7 +109,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
           <View
             style={[
               styles.filterContainer,
-              { backgroundColor: theme.header.primary },
+              { backgroundColor: theme.secondary  },
             ]}
           >
             <Text style={[styles.regularText, { color: colors.white }]}>
@@ -122,7 +123,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                 style={[
                   styles.circle,
                   {
-                    backgroundColor: colors.manatee,
+                    backgroundColor: colors.white,
                   },
                 ]}
               >
@@ -133,7 +134,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                     handleItemsCancellation(key, value);
                   }}
                   size={15}
-                  color={hover === value ? colors.white : colors.mayaBlue}
+                  color={hover === value ? theme.secondary : colors.onyx}
                 />
               </TouchableOpacity>
             </div>
@@ -305,9 +306,9 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
         appliedStringInputItems = getSelectedStringInputFilters();
       }
     });
-    return (
-      appliedListInputItems?.length > 0 || appliedStringInputItems.length > 0
-    );
+    const showFilters = (appliedListInputItems?.length > 0 || appliedStringInputItems.length > 0);
+    dispatch(updateFiltersActive(showFilters))
+    return showFilters
   };
   const FilterOptions = (
     filterInputs:
@@ -322,7 +323,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
     return null;
   };
   return canDisplayView() ? (
-    <View style={[styles.container, { backgroundColor: theme?.secondary }]}>
+    <View style={[styles.container, { backgroundColor: theme.enableEdit ? theme.header.primary  : theme?.secondary }]}>
       <Text style={[styles.regularText, { color: colors.white }]}>
         Applied Filters
       </Text>
@@ -336,7 +337,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
       >
         <Text
           style={{
-            color: theme.filter.input,
+            color: colors.white,
             fontSize: 12,
             fontFamily: theme.fontConfig.bold.fontFamily,
           }}
@@ -357,6 +358,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginHorizontal: 10,
     borderRadius: 4,
+    zIndex:-1,
   },
   regularText: {
     fontSize: 12,

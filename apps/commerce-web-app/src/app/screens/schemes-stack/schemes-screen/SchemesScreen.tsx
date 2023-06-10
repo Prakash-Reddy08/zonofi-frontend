@@ -28,10 +28,11 @@ import {
   getToken,
   showToast,
   useAppSelector,
-  useLazyGetAllSchemesQuery,
+  useGetAllSchemesMutation,
   useUpdateActiveOrderItemMutation,
   getSearchKey,
   getAppliedFilters,
+  getFiltersActive,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
@@ -53,7 +54,7 @@ export const SchemesScreen: React.FC = () => {
   // State Hooks
   const [pageNo, setPageNo] = useState(1);
   const [isFilterSelected, setIsFilterSelected] = useState(false);
-  const [dateSelectionRange, setDateSelectionRange] = useState<DateSelect>({
+  const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
@@ -72,9 +73,10 @@ export const SchemesScreen: React.FC = () => {
   const tokenValue = useAppSelector(getToken);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
+  const isFiltersActive = useAppSelector(getFiltersActive);
 
   // Custom Hooks
-  const [fetch, response] = useLazyGetAllSchemesQuery();
+  const [fetch, response] = useGetAllSchemesMutation();
 
   const [postActiveOrder, postActiveOrderResponse] =
     useUpdateActiveOrderItemMutation();
@@ -99,11 +101,15 @@ export const SchemesScreen: React.FC = () => {
     setPageSize(pageSize);
   };
 
-  const getData = (filter: {
-    promotionType: string;
-    divisionIds: string[];
-    status: string[];
-  }) => {
+  const getData = (
+    filter: {
+      promotionType: string;
+      status: string;
+    },
+    divisionFilter: string[],
+    cfaFilter: string[],
+    dispatchFilters?: boolean,
+  ) => {
     if (sortBy === 'freeQty') {
       filter.promotionType = 'buy_x_get_y_free';
     } else if (sortBy === 'discount') {
@@ -125,51 +131,55 @@ export const SchemesScreen: React.FC = () => {
           'YYYY-MM-DD'
         ),
       },
-    });
+    })
   };
 
+
   useEffect(() => {
-    const selectedFilters =
-      appliedFilters?.listInputItem &&
-      Object.entries(appliedFilters?.listInputItem);
-    if (selectedFilters) {
-      let selectedDivisions: any[] = [];
-      let selectedStatus: string[] = [];
-      let schemeType = '';
-      const findDiv = selectedFilters.find((x) => x[0] === 'divisions');
-      const findSchemeStatus = selectedFilters.find((x) => x[0] === 'Status ');
+    if (_.isEmpty(searchTerm)) {
+      const selectedFilters =
+        appliedFilters?.listInputItem &&
+        Object.entries(appliedFilters?.listInputItem);
+      if (selectedFilters) {
+        const selectedDivisions =
+          appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
+            (x) => x.selected
+          );
+        const selectedCFAs =
+          appliedFilters?.listInputItem[ListInputItemOptions.cfa];
+        const selectedStatus =
+          appliedFilters?.listInputItem[ListInputItemOptions.schemeActiveStatus];
+        const selectedSchemeType = appliedFilters?.listInputItem[
+          ListInputItemOptions.schemeType
+        ]?.find((x) => x?.selected === true)?.id;
+        const filterResult = {
+          status: selectedStatus?.find((x) => x?.selected === true)?.id,
+          promotionType: selectedSchemeType,
+        };
 
-      const findSchemeType = selectedFilters.find(
-        (x) => x[0] === 'Scheme Type'
-      );
-      selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
-      selectedStatus = !_.isUndefined(findSchemeStatus)
-        ? findSchemeStatus[1]?.filter((x) => x.selected)
-        : [''];
-      schemeType = !_.isUndefined(findSchemeType)
-        ? findSchemeType[1].find((x) => x.selected === true)?.id
-        : '';
-      const selectedSchemeStatusId = _.flatMap(selectedStatus, 'id');
-      const filterResult = {
-        status: selectedSchemeStatusId ?? [''],
-        promotionType: schemeType ?? '',
-        divisionIds:
-          selectedDivisions.filter((x) => x.selected).map((x) => x.id) ?? [],
-      };
-      getData(filterResult);
-
-      setIsFilterSelected(true);
-    } else {
-      getData({ status: [''], promotionType: '', divisionIds: [] });
+        getData(
+          filterResult,
+          selectedDivisions?.filter((x) => x?.selected)?.map((x) => x?.id) ?? [],
+          selectedCFAs?.filter((x) => x?.selected).map((x) => x?.id) ?? [],
+          false
+        );
+        setIsFilterSelected(true);
+      } else {
+        getData({ status: '', promotionType: '' }, [], [], true);
+      }
+      if (appliedFilters) {
+        const skuCode = appliedFilters?.stringInputItem
+          ? appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
+          : '';
+        setSkuCode(skuCode);
+      }
     }
-    if (appliedFilters) {
-      const skuCode = appliedFilters?.stringInputItem
-        ? appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
-        : '';
-      setSkuCode(skuCode);
+    else {
+      handleKeyDown();
     }
   }, [
     pricipalWorkspaceDetails,
+    isSearched,
     pageNo,
     appliedFilters,
     pageDetails,
@@ -181,16 +191,20 @@ export const SchemesScreen: React.FC = () => {
     dateSelectionRange,
   ]);
 
-  useEffect(() => {
-    fetch({
-      principalWorkspaceId: sellerWorkspaceId,
-      params: {
-        pageNo: pageNo,
-        pageSize: pageDetails,
-        searchKey: searchTerm,
-      },
-    });
-  }, [isSearched]);
+  const handleKeyDown = () => {
+    if (!response.isLoading) {
+      fetch({
+        principalWorkspaceId: sellerWorkspaceId,
+        params: {
+          pageNo: 1,
+          pageSize: pageDetails,
+          searchKey: searchTerm,
+        },
+      });
+    }
+  }
+
+
   const addItemsToCart = () => {
     !postActiveOrderResponse.isLoading &&
       selectedIds.length > 0 &&
@@ -250,58 +264,52 @@ export const SchemesScreen: React.FC = () => {
     }
   }, [postActiveOrderResponse]);
 
+  console.log('dateSelectionRange: ', dateSelectionRange);
+
   return (
-    <LinearGradient
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{
-        flex: 1,
-        // paddingBottom: '2vh',
-        marginTop: 20,
-      }}
-    >
       <>
         <LinearGradientCard
           cardStyle={{
-            width: '99%',
-            height: editIcon ? '96%' : '97%',
+            margin: 8,
+            marginTop: 0,
             borderRadius: 4,
-            marginHorizontal: 10,
-            // marginTop: appliedFilters ? 0 : 10,
-            position: 'relative',
-            zIndex: 0,
-            marginTop: editIcon ? 5 : 5,
+            flex: 1,
           }}
         >
-          <CustomHeader
-            heading={'Schemes'}
-            includeFilter={true}
-            includePagination={true}
-            includeSearch={true}
-            startRecord={response?.data?.startRecord ?? 0}
-            endRecord={response?.data?.endRecord ?? 0}
-            totalRecords={response.data?.totalRecords ?? 0}
-            setPageNo={setPageNo}
-            pageNo={pageNo}
-            lastPage={Math.ceil(response?.data?.totalRecords / pageDetails)}
-            listInputItemOptions={[
-              ListInputItemOptions.schemeActiveStatus,
-              ListInputItemOptions.schemeType,
-              ListInputItemOptions.divisions,
-            ]}
-            stringInputItemOptions={[StringInputItemOptions.skuCode]}
-            onSelect={onSelectPage}
-            searchText={searchTerm}
-            setSearchText={setSearchTerm}
-            includeCalendar={true}
-            setIsSearched={setIsSearched}
-            setDateSelectionRange={setDateSelectionRange}
-            isOpen={openCalender}
-            setIsOpen={setOpenCalender}
-            pageDetails={pageDetails}
-            isSearched={isSearched}
-          />
-          {isFilterSelected && <AppliedSmartFilterView />}
-          {response?.isFetching ? (
+          <View style={{height: "8%"}}>
+            <CustomHeader
+              heading={'Schemes'}
+              includeFilter={true}
+              includePagination={true}
+              includeSearch={true}
+              startRecord={response?.data?.startRecord ?? 0}
+              endRecord={response?.data?.endRecord ?? 0}
+              totalRecords={response.data?.totalRecords ?? 0}
+              setPageNo={setPageNo}
+              pageNo={pageNo}
+              lastPage={Math.ceil(response?.data?.totalRecords / pageDetails)}
+              listInputItemOptions={[
+                ListInputItemOptions.schemeActiveStatus,
+                ListInputItemOptions.schemeType,
+                ListInputItemOptions.divisions,
+                ListInputItemOptions.cfa,
+              ]}
+              stringInputItemOptions={[StringInputItemOptions.skuCode]}
+              onSelect={onSelectPage}
+              searchText={searchTerm}
+              setSearchText={setSearchTerm}
+              includeCalendar={true}
+              setIsSearched={setIsSearched}
+              dateSelectionRange={dateSelectionRange}
+              setDateSelectionRange={setDateSelectionRange}
+              isOpen={openCalender}
+              setIsOpen={setOpenCalender}
+              pageDetails={pageDetails}
+              isSearched={isSearched}
+            />
+            {isFilterSelected && <AppliedSmartFilterView />}
+          </View>
+          {response?.isLoading ? (
             <View style={{ height: '100vh' }}>
               <View
                 style={{
@@ -318,12 +326,7 @@ export const SchemesScreen: React.FC = () => {
           ) : (
             <View
               style={{
-                height:
-                  pricipalWorkspaceDetails[0]?.type === 'S'
-                    ? '90%'
-                    : isFilterSelected
-                    ? '85%'
-                    : '95%',
+                height: "92%",
                 zIndex: -1,
               }}
             >
@@ -397,7 +400,7 @@ export const SchemesScreen: React.FC = () => {
                   borderRadius: 10,
                   paddingHorizontal: 15,
                 }}
-                Icon={
+                icon={
                   <Icon
                     type={'font-awesome'}
                     name={'arrow-circle-right'}
@@ -411,13 +414,12 @@ export const SchemesScreen: React.FC = () => {
             </View>
           )}
         </LinearGradientCard>
+        <SchemeDetailsDrawer
+          open={open}
+          onClose={onCloseDrawer}
+          schemeId={selectedId}
+        />
       </>
-      <SchemeDetailsDrawer
-        open={open}
-        onClose={onCloseDrawer}
-        schemeId={selectedId}
-      />
-    </LinearGradient>
   );
 };
 

@@ -2,6 +2,7 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
+  highlight,
 } from '@zonofi/shared';
 import React, { useState, useEffect, useContext } from 'react';
 import _ from 'lodash';
@@ -10,6 +11,7 @@ import {
   dispatch,
   Division,
   getAppliedFilters,
+  getFiltersActive,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
   ListInputItemOptions,
@@ -18,7 +20,10 @@ import {
   useLazyGetDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 import LinearGradient from 'react-native-linear-gradient';
-import { DivisionList } from '@zonofi/commerce-masters-stack';
+import {
+  DivisionList,
+  DivisionSearchCard,
+} from '@zonofi/commerce-masters-stack';
 import { View } from 'react-native';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 
@@ -33,6 +38,7 @@ export const DivisionScreen: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filtersApplied, setFiltersApplied] = useState(false);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const isFiltersActive = useAppSelector(getFiltersActive)
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -91,10 +97,21 @@ export const DivisionScreen: React.FC = () => {
     }
   }, [workspaceId, pageDetails, pageNo, appliedFilters]);
 
+  const renderSearchCard = (item: any, searchKey: string) => {
+    return (
+      <DivisionSearchCard
+        name={highlight(item?.name ?? '-', searchKey)}
+        code={highlight(item?.code ?? '-', searchKey)}
+        customers={item?.numberOfCustomer ?? '-'}
+        state={item?.state?.name ?? '-'}
+      />
+    );
+  };
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1, marginTop: 20 }}
+      style={{ flex: 1, paddingTop: 20, height: '100vh' }}
     >
       <LinearGradientCard
         cardStyle={{
@@ -125,6 +142,7 @@ export const DivisionScreen: React.FC = () => {
             searchText={searchTerm}
             setSearchText={setSearchTerm}
             pageDetails={pageDetails}
+            renderSearchCard={renderSearchCard}
           />
         </View>
         <AppliedSmartFilterView />
@@ -141,7 +159,7 @@ export const DivisionScreen: React.FC = () => {
             <LoadingSpinner size={'large'} />
           </View>
         ) : (
-          <View style={{ height: filtersApplied ? '85%' : '95%' }}>
+          <View style={{ height: isFiltersActive ? '85%' : '95%' }}>
             {response?.data?.totalRecords > 0 ? (
               <DivisionList data={data} />
             ) : (

@@ -146,6 +146,7 @@ const SettlementContainer = () => {
           style={{
             width: '59%',
             justifyContent: 'center',
+            zIndex: -1,
           }}
         >
           <HeaderMain
@@ -188,10 +189,13 @@ const SettlementContainer = () => {
 
 const styles = EStyleSheet.create({
   header: {
-    width: '100%',
-    height: '8.75%',
+    height: '7.75%',
     flexDirection: 'row',
     zIndex: 9999,
+    width: '98.5%',
+    marginTop: 10,
+    marginLeft: 10,
+    borderRadius:'4px',
   },
 });
 
