@@ -348,10 +348,14 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       <ProductSearchCard
         name={highlight(item?.productVariants[0]?.name, searchKey)}
         sku={highlight(item?.productVariants[0]?.sku, searchKey)}
+        item={item?.productVariants[0]}
         pts={item?.productVariants[0]?.price}
         moq={item?.productVariants[0]?.minOrderQty}
         currentStock={500}
-        collections={item?.collections}
+        collections={[
+          ...(item?.productVariants[0]?.promotions ?? []),
+          ...(item?.productVariants[0]?.collections ?? []),
+        ]}
         setSelectedId={setSelectedId}
         selectedId={item?.productVariants[0]?.id}
         setIsOpen={setIsOpen}
@@ -360,24 +364,16 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   };
 
   return (
-    <LinearGradient
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{
-        flex: 1,
-        paddingTop: 15,
-      }}
-    >
+    <>
       <LinearGradientCard
         cardStyle={{
-          width: '99%',
-          height: editIcon ? '96%' : '97%',
+          margin: 8,
+          marginTop: 0,
           borderRadius: 4,
-          marginHorizontal: 10,
-          position: 'relative',
-          zIndex: 0,
-          marginTop: 10,
+          flex: 1,
         }}
       >
+      <View style={{height: "8%"}}>
         <CustomHeader
           heading={'Products'}
           includeFilter={true}
@@ -413,6 +409,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           renderSearchCard={showSearchCard && renderSearchCard}
         />
         <AppliedSmartFilterView />
+        </View>
         {submitResponse?.isLoading ? (
           <View style={{ height: '100vh' }}>
             <View
@@ -428,7 +425,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         ) : (
           <View
             style={{
-              height: selectedPrincipal?.type === 'S' ? '90%' : '85%',
+              height: '92%',
               zIndex: -1,
             }}
           >
@@ -539,7 +536,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         enableIcon={editIcon}
         editableView={editableView}
       />
-    </LinearGradient>
+      </>
   );
 };
 

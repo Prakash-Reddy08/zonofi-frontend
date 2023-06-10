@@ -109,16 +109,12 @@ export const OrderScreen: React.FC = () => {
   const checkSales = checkRouteType(selectedPrincipal?.type) === 'sales';
 
   return (
-    <LinearGradient
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1, paddingBottom: '0.5%' }}
-    >
       <LinearGradientCard
         cardStyle={{
+          margin: 8,
+          marginTop: 0,
+          borderRadius: 4,
           flex: 1,
-          marginTop: checkSales ? 25 : 13,
-          borderRadius: 10,
-          marginHorizontal: 10,
         }}
       >
         {response?.isFetching ? (
@@ -183,6 +179,5 @@ export const OrderScreen: React.FC = () => {
           />
         )}
       </LinearGradientCard>
-    </LinearGradient>
   );
 };
