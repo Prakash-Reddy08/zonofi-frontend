@@ -369,7 +369,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              <OrderStatusTags orderStatus={data?.status} />
+              <OrderStatusTags orderStatus={data?.status} inList={true} />
             </p>
           </div>
         );

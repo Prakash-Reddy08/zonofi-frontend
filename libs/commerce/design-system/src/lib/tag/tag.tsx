@@ -9,6 +9,10 @@ export interface TagProps {
   iconRight?: JSX.Element | JSX.Element[] | string;
   style: TagStyle;
   letterSpacing?: boolean;
+  variant?: 'small' | 'default';
+  fontSize?: number;
+  borderless?: boolean;
+  truncate?: number;
 }
 
 export const Tag: React.FC<TagProps> = ({
@@ -17,17 +21,29 @@ export const Tag: React.FC<TagProps> = ({
   iconRight,
   style,
   letterSpacing = false,
+  variant = 'default',
+  fontSize = 12,
+  borderless = false,
+  truncate,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const { text, ...tagStyles } = style;
   return (
-    <View style={[tagStyles, styles.container]}>
+    <View
+      style={[
+        tagStyles,
+        styles.container,
+        {
+          paddingHorizontal: variant === 'small' ? 4 : 8,
+          borderWidth: borderless ? 0 : variant === 'small' ? 0.5 : 1,
+        },
+      ]}
+    >
       {iconLeft}
       <Text
         style={[
-          { color: text, ...theme.fontConfig.semiBold },
-          styles.text,
+          { color: text, ...theme.fontConfig.semiBold, fontSize: fontSize },
           letterSpacing && { letterSpacing: 1.2 },
           iconLeft && iconRight
             ? { marginHorizontal: 4 }
@@ -38,7 +54,7 @@ export const Tag: React.FC<TagProps> = ({
             : { marginHorizontal: 0 },
         ]}
       >
-        {titleTruncate(label, 15)}
+        {truncate ? titleTruncate(label, truncate) : label}
       </Text>
       {iconRight}
     </View>
@@ -49,12 +65,9 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     paddingVertical: 2,
-    paddingHorizontal: 8,
-    borderWidth: 1,
     marginHorizontal: 4,
     alignItems: 'center',
   },
-  text: { fontSize: 12, lineHeight: 18 },
 });
 
 export default Tag;

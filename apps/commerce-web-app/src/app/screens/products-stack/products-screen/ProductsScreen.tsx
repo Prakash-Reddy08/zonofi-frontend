@@ -23,14 +23,8 @@ import {
   updatePaginationKey,
   getFiltersActive,
 } from '@zonofi/seller-rtk-store';
-import {
-  CustomFooter,
-  CustomHeader,
-  EmptyView,
-  SVGS,
-} from '@zonofi/commerce-design-system';
+import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, StyleSheet } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 import {
   heightPercentageToDP as hp,
@@ -538,7 +532,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         enableIcon={editIcon}
         editableView={editableView}
       />
-      </>
+    </>
   );
 };
 
