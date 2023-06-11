@@ -71,7 +71,14 @@ export const ConfigSettingsHeader: React.FC = () => {
           }
         />
         <View
-          style={[styles.mainView, { backgroundColor: theme.header.primary, borderRadius: 8 }]}
+          style={[
+            styles.mainView,
+            {
+              backgroundColor: theme.header.primary,
+              borderBottomLeftRadius: 8,
+              borderBottomRightRadius: 8,
+            },
+          ]}
         >
           <Animated.View>
             <View style={styles.animatedMainView}>

@@ -10,7 +10,6 @@ import LinearGradient from 'react-native-linear-gradient';
 import {
   CustomersList,
   ConfigSettingsDrawer,
-  ConfigSettingsHeaderProps,
 } from '@zonofi/commerce-sales-settings-stack';
 import {
   Hierarchy,
@@ -21,7 +20,6 @@ import {
   ConfigSummary,
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
-import { CustomerFilters } from '@zonofi/seller-components';
 import moment from 'moment';
 import _ from 'lodash';
 import {
@@ -95,6 +93,7 @@ export const CustomersScreen: React.FC = () => {
       data: customerSearchListRes?.data?.customers ?? [],
       pageDetails: pageSize,
       renderSearchCard: showSearchCard && renderSearchCard,
+      isShowSearchCard:true,
     });
   }, []);
 
@@ -250,7 +249,7 @@ export const CustomersScreen: React.FC = () => {
       ) : (
         <>
           <LinearGradientCard cardStyle={styles.cardStyle}>
-            <View style={{ height: '93%' }}>
+            <View style={{ height: '100%' }}>
               <CustomHeader
                 heading={`${Hierarchy.CUSTOMER}s`}
                 includeFilter={false}
@@ -270,6 +269,7 @@ export const CustomersScreen: React.FC = () => {
                 data={customerSearchListRes?.data?.customers ?? []}
                 pageDetails={pageSize}
                 renderSearchCard={showSearchCard && renderSearchCard}
+                isShowSearchCard={true}
               />
               <CustomersList data={data} onOpenDrawer={onOpenDrawer} />
             </View>

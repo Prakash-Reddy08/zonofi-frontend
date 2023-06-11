@@ -143,6 +143,7 @@ export const OrderScreen: React.FC = () => {
           setDateSelectionRange={setDateSelectionRange}
           isOpen={openCalender}
           setIsOpen={setOpenCalender}
+          isShowSearchCard={true}
         />
         {response?.isFetching ? (
           <View style={{ height: '100vh' }}>

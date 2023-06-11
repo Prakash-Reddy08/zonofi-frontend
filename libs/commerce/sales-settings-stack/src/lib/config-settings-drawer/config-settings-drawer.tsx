@@ -189,7 +189,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       Object.keys(configDetailsRes?.data?.config)?.map((x: string) => {
         const settingValue: dropDown = settingsObj?.settingsValues?.filter(
           (y) =>
-          y.mainText.toString() ===
+            y.mainText.toString() ===
             convertCamelCaseToRegularCase(
               //@ts-ignore
               configDetailsRes?.data?.config[x].toString()
@@ -291,11 +291,28 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   const renderButton = (text: string, onPress?: () => void, posMid = false) => {
     return (
       <TouchableOpacity
-        style={[styles.button2, posMid && { marginHorizontal: '2%' }]}
+        style={[
+          styles.button2,
+          {
+            backgroundColor: theme.enableEdit
+              ? colors.darkGunmetal.primary
+              : theme.linearGradient.secondary,
+          },
+          posMid && {
+            marginHorizontal: '2%',
+          },
+        ]}
         onPress={onPress}
       >
-        <Text style={styles.buttonText2}>{text}</Text>
-        <Icon name="plus" type={'antdesign'} color="#ffffff" size={20} />
+        <Text style={[styles.buttonText2, { color: theme.text.primary }]}>
+          {text}
+        </Text>
+        <Icon
+          name="plus"
+          type={'antdesign'}
+          color={theme.text.primary}
+          size={20}
+        />
       </TouchableOpacity>
     );
   };
@@ -354,7 +371,12 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
           onClose();
         }}
         direction="right"
-        style={styles.drawer}
+        style={{
+          width: '35%',
+          minWidth: 500,
+          backgroundColor: theme.drawer.background,
+          borderColor: theme.drawer.border,
+        }}
       >
         <TouchableOpacity
           onPress={() => {
@@ -367,18 +389,23 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
           subHeader={!_.isEmpty(selectedId) ? details?.title ?? '' : ''}
           onClose={onClose}
         />
-        <View style={styles.container}>
-          <View>
+        <View
+          style={[
+            styles.container,
+            { backgroundColor: theme.drawer.background, minWidth: 500 },
+          ]}
+        >
+          <>
             {hierarchy !== Hierarchy.WORKSPACE && (
               <SelectDropDown
                 data={options}
                 label={'Select Module'}
                 title={'Module'}
-                labelStyle={{ color: '#fff', paddingTop: 10 }}
+                labelStyle={{ color: theme.input.label, paddingTop: 10 }}
                 iconStyle={styles.iconStyle}
                 containerStyle={[
                   styles.dropDownContainerStyle,
-                  { marginRight: 30 },
+                  { borderColor: theme.input.border, marginRight: 30 },
                 ]}
                 showDropdown={showModuleDropDown}
                 setShowDropdown={setShowModuleDropDown}
@@ -394,7 +421,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
             >
               <Text style={styles.moduleText}>{`Settings For ${module}`}</Text>
             </View>
-          </View>
+          </>
           <ScrollView
             ref={scrollViewRef}
             showsVerticalScrollIndicator={true}
@@ -431,12 +458,21 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
               return (
                 <View>
                   {x.isEdit ? (
-                    <View style={[styles.settingsContainer]}>
-                      <Text style={styles.moduleText}>{x.buttonVarient}</Text>
+                    <View
+                      style={[
+                        styles.settingsContainer,
+                        {
+                          backgroundColor: theme.enableEdit
+                            ? colors.gunMetal.opacity50
+                            : theme.linearGradient.secondary,
+                        },
+                      ]}
+                    >
+                      <Text style={[styles.moduleText]}>{x.buttonVarient}</Text>
                       <View style={styles.container2}>
                         <DropDown
                           title={'Settings Name'}
-                          style={{ width: '48%' }}
+                          style={{ width: '49%'}}
                           optionList={x.settingsNames}
                           initialValue={[x.settingName]}
                           onSelect={(id) =>
@@ -445,7 +481,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                         />
                         <DropDown
                           title={'Settings Value'}
-                          style={{ width: '48%' }}
+                          style={{ width: '49%' }}
                           optionList={x.settingsValues}
                           initialValue={[x.settingValue]}
                           onSelect={(id) =>
@@ -488,22 +524,22 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                       </View>
                     </View>
                   ) : (
-                    <View>{renderButton(x.name, onOpenSettings)}</View>
+                    <>{renderButton(x.name, onOpenSettings)}</>
                   )}
                 </View>
               );
             })}
           </ScrollView>
-        </View>
-        <View style={styles.buttonCont}>
-          <Button
-            variant={'gradient'}
-            text={'Save Changes'}
-            onPress={onSaveChanges}
-            style={styles.button}
-            gradientColors={Object.values(colors.blueGreenLinearGradient)}
-            textStyle={styles.buttonText}
-          />
+          <View style={styles.buttonCont}>
+            <Button
+              variant={'gradient'}
+              text={'Save Changes'}
+              onPress={onSaveChanges}
+              style={styles.button}
+              gradientColors={['#4481B4', '#22415A']}
+              textStyle={styles.buttonText}
+            />
+          </View>
         </View>
       </Drawer>
     </Modal>
@@ -513,6 +549,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
 const styles = StyleSheet.create({
   drawer: {
     width: '35%',
+    minWidth: 400,
     backgroundColor: colors.darkGunmetal.color,
     borderColor: colors.onyx.color,
   },
@@ -520,7 +557,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: '3%',
     paddingVertical: '1%',
     justifyContent: 'space-between',
-    height: '75%',
+    height: '94.5%',
   },
   buttonCont: {
     paddingHorizontal: '2%',
@@ -544,7 +581,7 @@ const styles = StyleSheet.create({
   button: {
     paddingVertical: 18,
     borderRadius: 6,
-    marginBottom: -30,
+    marginBottom: 25,
   },
   dropDownContainerStyle: {
     width: '100%',

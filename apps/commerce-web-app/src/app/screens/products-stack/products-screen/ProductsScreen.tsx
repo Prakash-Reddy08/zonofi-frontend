@@ -408,6 +408,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           pageDetails={pageDetails}
           handleKeyEnter={handleKeyEnter}
           renderSearchCard={showSearchCard && renderSearchCard}
+          isShowSearchCard={true}
         />
         <AppliedSmartFilterView />
         </View>

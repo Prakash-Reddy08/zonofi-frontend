@@ -17,14 +17,13 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 import {
-  ConfigSettingsHeader,
   WorkspaceList,
   ConfigSettingsDrawer,
-  ConfigSettingsHeaderProps,
 } from '@zonofi/commerce-sales-settings-stack';
 import moment from 'moment';
 import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
+import { CustomHeader, CustomHeaderProps } from '@zonofi/commerce-design-system';
 interface workspaceData {
   id: string;
   moduleName: string;
@@ -46,30 +45,46 @@ export const WorkspaceScreen: React.FC = () => {
   const [searchText, setSearchText] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [selectedFilter, setSelectedFilter] = useState('');
-  const filterData = [];
+  const [startRecord, setStartRecord] = useState(0);
+  const [pageSize, setPageSize] = useState(20);
+  const [pageNo, setPageNo] = useState(1);
+  const [endRecord, setEndRecord] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
   const [data, setData] = useState<workspaceData[]>([]);
+  const [search, setSearch] = useState(false);
   const [selectedData, setSelectedData] = useState<Selected>();
   const [filteredData, setFilteredData] = useState<workspaceData[]>([]);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getConigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
   const [getSchema, schemaResonse] = useLazyGetConfigSchemaQuery();
-  const [filters, setFilters] = useState<ConfigSettingsHeaderProps>();
+  const [filters, setFilters] = useState<CustomHeaderProps>();
+
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+  };
 
   React.useEffect(() => {
     setFilters({
-      title: Hierarchy.WORKSPACE,
-      setSearchText: setSearchText,
+      heading: Hierarchy.WORKSPACE,
+      includeFilter: false,
+      includePagination: false,
+      includeSearch: true,
+      startRecord: startRecord,
+      endRecord: endRecord,
+      totalRecords: totalCount,
+      setPageNo: setPageNo,
+      pageNo: pageNo,
+      lastPage:Math.ceil(totalCount / pageSize),
+      onSelect: onSelectPage,
       searchText: searchText,
-      isSearchOpen: isSearchOpen,
-      setIsSearchOpen: setIsSearchOpen,
-      isFilterOpen: isFilterOpen,
-      setIsFilterOpen: setIsFilterOpen,
-      onFilterSelection: setSelectedFilter,
-      selectedFilter: selectedFilter,
-      filterData: filterData,
+      setSearchText: setSearchText,
+      handleKeyEnter: handleKeyEnter,
+      handleSearch: setSearch,
+      pageDetails: pageSize,
+      isShowSearchCard: false,
     });
   }, [isSearchOpen, isFilterOpen]);
+
 
   const getSelectedDay = (date: string) => {
     const DATE = date?.split('T')[0];
@@ -90,13 +105,17 @@ export const WorkspaceScreen: React.FC = () => {
     setOpen(false);
   };
 
-  React.useEffect(() => {
+  const handleKeyEnter = () => {
     const filteredData = data.filter((x) =>
-      x.moduleName.toLowerCase().replace(' ', '').includes(searchText)
-    );
+    x.moduleName.toLowerCase().replace(' ', '').includes(searchText)
+  );
 
-    const newData = filteredData?.length === 0 ? data : filteredData;
-    setFilteredData(newData);
+  const newData = filteredData?.length === 0 ? data : filteredData;
+  setFilteredData(newData);
+  }
+
+  React.useEffect(() => {
+    handleKeyEnter()
   }, [searchText]);
 
   const getActiveSetting = (module: string, activeSettings) => {
@@ -149,12 +168,14 @@ export const WorkspaceScreen: React.FC = () => {
         </View>
       ) : (
         <>
-          <ConfigSettingsHeader {...filters} />
           <LinearGradientCard cardStyle={styles.cardStyle}>
-            <WorkspaceList
-              data={filteredData?.length > 0 ? filteredData : data}
-              onOpenDrawer={onOpenDrawer}
-            />
+          <View style={{ height: '100%' }}>
+            <CustomHeader {...filters} />
+              <WorkspaceList
+                data={filteredData?.length > 0 ? filteredData : data}
+                onOpenDrawer={onOpenDrawer}
+              />
+          </View>
           </LinearGradientCard>
           <ConfigSettingsDrawer
             open={open}
@@ -176,10 +197,10 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'space-between',
     width: '99%',
-    height: '100%',
+    height: '98%',
     borderRadius: 10,
     marginHorizontal: 10,
     marginBottom: 10,
-    paddingTop: 20,
+    marginTop: 10,
   },
 });

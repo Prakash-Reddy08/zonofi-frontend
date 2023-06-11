@@ -54,6 +54,8 @@ import Special from './svgs/Special.svg';
 import Folder from './svgs/folder.svg';
 import Free from './svgs/Free.svg';
 import FilterIcon from './svgs/FilterIcon';
+import checkCircleIcon from './svgs/CheckCircleIcon';
+import circleIcon from './svgs/CircleIcon'
 import CreateIcon from './svgs/createIcon.svg';
 import Expired from './svgs/expired.svg';
 import CommingSoon from './svgs/commingSoon.svg';
@@ -149,6 +151,9 @@ export const SVGS = {
   Info: Info,
   SearchProperty: SearchProperty,
   UploadFile: UploadFile,
+  CheckCircleIconPrimary: checkCircleIcon,
+  CircleIconPrimary: circleIcon,
+
 };
 
 export const PNGS = {

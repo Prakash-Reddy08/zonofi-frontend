@@ -9,9 +9,7 @@ import LinearGradient from 'react-native-linear-gradient';
 
 import {
   CustomersGroupsList,
-  ConfigSettingsHeader,
   ConfigSettingsDrawer,
-  ConfigSettingsHeaderProps,
 } from '@zonofi/commerce-sales-settings-stack';
 import {
   ConfigSummary,
@@ -46,8 +44,6 @@ export const CustomersGroupsScreen: React.FC = () => {
   const [selectedId, setSelectedId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [searchText, setSearchText] = useState('');
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [search, setSearch] = useState(false);
   const [startRecord, setStartRecord] = useState(0);
   const [pageNo, setPageNo] = useState(1);
@@ -90,8 +86,8 @@ export const CustomersGroupsScreen: React.FC = () => {
       setSearchText: setSearchText,
       handleKeyEnter: handleKeyEnter,
       handleSearch: setSearch,
-      // data: customerSearchListRes?.data?.customers ?? [],
       pageDetails: pageSize,
+      isShowSearchCard: false,
     });
   }, []);
 
@@ -198,7 +194,7 @@ export const CustomersGroupsScreen: React.FC = () => {
       ) : (
         <>
           <LinearGradientCard cardStyle={styles.cardStyle}>
-            <View style={{ height: '93%' }}>
+            <View style={{ height: '100%' }}>
               <CustomHeader {...filters} />
               <CustomersGroupsList data={data_} onOpenDrawer={onOpenDrawer} />
             </View>

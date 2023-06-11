@@ -211,7 +211,7 @@ export const DivisionsList: React.FC<DivisionsListProps> = ({
   ];
 
   return (
-    <View style={{ flex: 1, height: '90vh' }}>
+    <View style={{ flex: 1, height: '90vh', zIndex: -1 }}>
       <ReactTable
         columns={columns}
         data={data}

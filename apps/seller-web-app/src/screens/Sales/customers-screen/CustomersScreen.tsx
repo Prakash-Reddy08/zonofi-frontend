@@ -318,6 +318,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
           pageDetails={pageSize}
           sales={editIcon}
           renderSearchCard={showSearchCard && renderSearchCard}
+          isShowSearchCard={true}
         />
         </View>
         <View style={{height: "92%",  zIndex: -1}}>

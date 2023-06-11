@@ -143,6 +143,7 @@ export const DivisionScreen: React.FC = () => {
             setSearchText={setSearchTerm}
             pageDetails={pageDetails}
             renderSearchCard={renderSearchCard}
+            isShowSearchCard={true}
           />
         </View>
         <AppliedSmartFilterView />

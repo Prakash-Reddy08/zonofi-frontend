@@ -24,7 +24,8 @@ export default (props) => {
           flexDirection: 'row',
           alignItems: 'center',
           width: '100%',
-          borderRadius: 8
+          borderTopLeftRadius: 8,
+          borderTopRightRadius: 8,
         }}
       >
         <Pressable onPress={props.goBack}>

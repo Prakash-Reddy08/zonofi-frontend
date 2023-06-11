@@ -74,6 +74,7 @@ export interface CustomHeaderProps {
   tabContent?: any;
   setSelectedTab?: (id: number) => void;
   selectedTab?: number;
+  isShowSearchCard: boolean;
 }
 
 interface Dates {
@@ -119,6 +120,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   tabContent,
   setSelectedTab,
   selectedTab,
+  isShowSearchCard,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -276,6 +278,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               handleKeyEnter={handleKeyEnter ? handleKeyEnter : () => {}}
               isSearched={isSearched}
               renderSearchCard={renderSearchCard}
+              isShowSearchCard={isShowSearchCard}
             />
           </View>
           <View style={styles.right}>
