@@ -52,10 +52,10 @@ import {
   useLazyGetPaymentDetailsQuery,
   useUploadCSVFileMutation,
 } from '@zonofi/seller-rtk-store';
-import { LinearGradientCard, ThemeContext, downloadText } from '@zonofi/shared';
+import { ThemeContext, downloadText } from '@zonofi/shared';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 
-interface PaymentsScreenProps { }
+interface PaymentsScreenProps {}
 
 const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
   const currentTheme = useContext(ThemeContext);
@@ -270,16 +270,18 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
     let requestObject: any = {
       endDate: date?.endDate
         ? `${moment(date.endDate, 'DD/MM/YYYY').format(
-          Strings.DATE_FORMAT_API
-        )} ${Strings.DAY_END_TIME}`
-        : `${moment().endOf('week').format(Strings.DATE_FORMAT_API)} ${Strings.DAY_END_TIME
-        }`,
+            Strings.DATE_FORMAT_API
+          )} ${Strings.DAY_END_TIME}`
+        : `${moment().endOf('week').format(Strings.DATE_FORMAT_API)} ${
+            Strings.DAY_END_TIME
+          }`,
       startDate: date?.startDate
         ? `${moment(date.startDate, 'DD/MM/YYYY').format(
-          Strings.DATE_FORMAT_API
-        )} ${Strings.DAY_START_TIME}`
-        : `${moment().startOf('week').format(Strings.DATE_FORMAT_API)} ${Strings.DAY_START_TIME
-        }`,
+            Strings.DATE_FORMAT_API
+          )} ${Strings.DAY_START_TIME}`
+        : `${moment().startOf('week').format(Strings.DATE_FORMAT_API)} ${
+            Strings.DAY_START_TIME
+          }`,
       sellerWorkspaceId: workspaceId,
       searchKey: searchText,
       format: 'CSV',
@@ -325,16 +327,18 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
     let requestObject: any = {
       endDate: date?.endDate
         ? `${moment(date.endDate, 'DD/MM/YYYY').format(
-          Strings.DATE_FORMAT_API
-        )} ${Strings.DAY_END_TIME}`
-        : `${moment().endOf('week').format(Strings.DATE_FORMAT_API)} ${Strings.DAY_END_TIME
-        }`,
+            Strings.DATE_FORMAT_API
+          )} ${Strings.DAY_END_TIME}`
+        : `${moment().endOf('week').format(Strings.DATE_FORMAT_API)} ${
+            Strings.DAY_END_TIME
+          }`,
       startDate: date?.startDate
         ? `${moment(date.startDate, 'DD/MM/YYYY').format(
-          Strings.DATE_FORMAT_API
-        )} ${Strings.DAY_START_TIME}`
-        : `${moment().startOf('week').format(Strings.DATE_FORMAT_API)} ${Strings.DAY_START_TIME
-        }`,
+            Strings.DATE_FORMAT_API
+          )} ${Strings.DAY_START_TIME}`
+        : `${moment().startOf('week').format(Strings.DATE_FORMAT_API)} ${
+            Strings.DAY_START_TIME
+          }`,
       pageNo: pageNo,
       pageSize: 20,
       sellerWorkspaceId: workspaceId,
@@ -408,16 +412,18 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
     let requestObject: any = {
       endDate: date?.endDate
         ? `${moment(date.endDate, 'DD/MM/YYYY').format(
-          Strings.DATE_FORMAT_API
-        )} ${Strings.DAY_END_TIME}`
-        : `${moment().endOf('week').format(Strings.DATE_FORMAT_API)} ${Strings.DAY_END_TIME
-        }`,
+            Strings.DATE_FORMAT_API
+          )} ${Strings.DAY_END_TIME}`
+        : `${moment().endOf('week').format(Strings.DATE_FORMAT_API)} ${
+            Strings.DAY_END_TIME
+          }`,
       startDate: date?.startDate
         ? `${moment(date.startDate, 'DD/MM/YYYY').format(
-          Strings.DATE_FORMAT_API
-        )} ${Strings.DAY_START_TIME}`
-        : `${moment().startOf('week').format(Strings.DATE_FORMAT_API)} ${Strings.DAY_START_TIME
-        }`,
+            Strings.DATE_FORMAT_API
+          )} ${Strings.DAY_START_TIME}`
+        : `${moment().startOf('week').format(Strings.DATE_FORMAT_API)} ${
+            Strings.DAY_START_TIME
+          }`,
       pageNo: pageNo,
       pageSize: 20,
       sellerWorkspaceId: workspaceId,
@@ -692,32 +698,32 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
       setPaymentStatus(['P', 'F', 'N']);
     const pendingAmount =
       filters?.arithmeticOperatorInputItem &&
-        filters?.arithmeticOperatorInputItem[
-          ArithmeticOperatorInputOptions.paidAmount
-        ]?.value === 0 &&
-        filters?.arithmeticOperatorInputItem[
-          ArithmeticOperatorInputOptions.paidAmount
-        ]?.operator === 'lt'
+      filters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.paidAmount
+      ]?.value === 0 &&
+      filters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.paidAmount
+      ]?.operator === 'lt'
         ? ''
         : filters?.arithmeticOperatorInputItem
-          ? filters?.arithmeticOperatorInputItem[
+        ? filters?.arithmeticOperatorInputItem[
             ArithmeticOperatorInputOptions.paidAmount
           ]?.value.toString()
-          : '';
+        : '';
     const pendingAmountOperation =
       filters?.arithmeticOperatorInputItem &&
-        filters?.arithmeticOperatorInputItem[
-          ArithmeticOperatorInputOptions.paidAmount
-        ]?.value === 0 &&
-        filters?.arithmeticOperatorInputItem[
-          ArithmeticOperatorInputOptions.paidAmount
-        ]?.operator === 'lt'
+      filters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.paidAmount
+      ]?.value === 0 &&
+      filters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.paidAmount
+      ]?.operator === 'lt'
         ? ''
         : filters?.arithmeticOperatorInputItem
-          ? filters?.arithmeticOperatorInputItem[
+        ? filters?.arithmeticOperatorInputItem[
             ArithmeticOperatorInputOptions.paidAmount
           ]?.operator
-          : '';
+        : '';
     setPageNo(1);
     setCustomerCode(customerCode);
     setPaymentId(paymentId);
@@ -729,8 +735,8 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
         : setPaymentStatus(['P', 'F', 'N'])
       : filters?.booleanInputItem &&
         filters?.booleanInputItem[BooleanInputItemOptions.PendingPayment]
-        ? setPaymentStatus([...paymentStatus, 'C'])
-        : setPaymentStatus(paymentStatus);
+      ? setPaymentStatus([...paymentStatus, 'C'])
+      : setPaymentStatus(paymentStatus);
     setPendingAmount(pendingAmount);
     setPendingAmountOperation(pendingAmountOperation);
   };
@@ -795,8 +801,8 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
               <img
                 src={
                   pageNo > 1
-                    ? SVGS.LeftArrowCircleIcon
-                    : SVGS.LeftArrowCircleIconActive
+                    ? SVGS.LeftArrowCircleIconActive
+                    : SVGS.LeftArrowCircleIcon
                 }
                 style={{ marginRight: '0.3rem', width: '90%' }}
               />
@@ -805,56 +811,44 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
               <img
                 src={
                   pageNo < recordRanges.totalRecords / pageLimit
-                    ? SVGS.RightArrowCircleIcon
-                    : SVGS.RightArrowCircleIconActive
+                    ? SVGS.RightArrowCircleIconActive
+                    : SVGS.RightArrowCircleIcon
                 }
                 style={{ marginRight: '0.3rem', width: '90%' }}
               />
             </TouchableOpacity>
           </View>
         </View>
-
-        <LinearGradientCard
-          cardStyle={{
-            width: '99%',
-            height: '78%',
-            borderRadius: 4,
-            marginHorizontal: 12,
-            position: 'relative',
-            zIndex: 0,
-          }}
-        >
-          <View style={styles.filterView}>
-            <AppliedSmartFilterView />
-          </View>
-
-          <View
-            style={{
+        <View style={styles.filterView}>
+          <AppliedSmartFilterView />
+        </View>
+        <View
+          style={[
+            styles.transactionsTable,
+            {
               height: isFilter ? '76%' : '81%',
               backgroundColor: theme.table.linearGradient.primary,
+            },
+          ]}
+        >
+          <PaymentsTransactionsTable
+            loadingStatus={{
+              loading: false,
+              error: '',
             }}
-          >
-            <PaymentsTransactionsTable
-              loadingStatus={{
-                loading: false,
-                error: '',
+            tableData={paymentTransactionsRecords}
+            tBodyRef={tBodyRef}
+          />
+          {openDateRangePickerModal && (
+            <DateRangePickerModal
+              openDialog={openDateRangePickerModal}
+              closeDialog={() => setOpenDateRangePickerModal(false)}
+              getRangeDates={(fromDate, toDate) => {
+                updatePaymentsFilterInfo(fromDate, toDate, 'Date Range');
               }}
-              tableData={paymentTransactionsRecords}
-              tBodyRef={tBodyRef}
             />
-            {openDateRangePickerModal && (
-              <DateRangePickerModal
-                openDialog={openDateRangePickerModal}
-                closeDialog={() => setOpenDateRangePickerModal(false)}
-                getRangeDates={(fromDate, toDate) => {
-                  updatePaymentsFilterInfo(fromDate, toDate, 'Date Range');
-                }}
-              />
-            )}
-          </View>
-        </LinearGradientCard>
-
-
+          )}
+        </View>
         <UploadPaymentsFloatingNav
           navigateToImports={navigateToPaymentImports}
           handlePaymentUpload={handlePaymentUpload}
@@ -878,6 +872,12 @@ const styles = EStyleSheet.create({
   },
   table: {
     marginTop: '1%',
+  },
+  transactionsTable: {
+    margin: '10px',
+    marginTop: 0,
+    borderRadius: 6,
+    overflowX: 'scroll',
   },
   customerModalUploadHistory: {
     width: '560rem',
@@ -961,18 +961,16 @@ const styles = EStyleSheet.create({
   subHeaderView: {
     display: 'flex',
     flexDirection: 'row',
-    justifyContent: 'space-between',
     marginHorizontal: 10,
-    marginVertical: 8,
+    marginVertical: 10,
     // height: '8%',
     width: '100%',
-    borderRadius: 20,
   },
   paginationView: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'flex-end',
-    marginRight: '2%',
+    marginLeft: '-2%',
     width: '18%',
   },
   paginationText: {
@@ -1010,12 +1008,9 @@ const styles = EStyleSheet.create({
     backgroundColor: '#21222b',
   },
   transactionHeader: {
-    height: '7.75%',
+    height: '8.75%',
     flexDirection: 'row',
-    width: '98.5%',
-    marginTop: 10,
-    marginLeft: 10,
-    borderRadius: '4px',
+    width: '100%',
   },
 });
 
