@@ -26,7 +26,7 @@ import {
 
 import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
 
-interface CustomersScreenProps { }
+interface CustomersScreenProps {}
 
 interface SortBy {
   sortBy: string;
@@ -53,17 +53,17 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
-  const [isEmptyView, setIsEmptyView] = useState(false)
-  const [showSearchCard, setShowSearchCard] = useState(true)
+  const [isEmptyView, setIsEmptyView] = useState(false);
+  const [showSearchCard, setShowSearchCard] = useState(true);
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
   };
-  const isFiltersActive = useAppSelector(getFiltersActive)
+  const isFiltersActive = useAppSelector(getFiltersActive);
 
   React.useEffect(() => {
-    setPageNo(1)
-  }, [searchText])
+    setPageNo(1);
+  }, [searchText]);
 
   React.useEffect(() => {
     if (!search) {
@@ -78,11 +78,10 @@ const Customers: React.FC<CustomersScreenProps> = () => {
 
   React.useEffect(() => {
     if (response.data?.customers?.length > 0) {
-      setIsEmptyView(false)
+      setIsEmptyView(false);
     }
-  }, [response])
+  }, [response]);
 
-  
   const buildData = async (sortBy?: SortBy) => {
     setIsLoading(true);
     let payloadObj: any = {
@@ -211,7 +210,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     const response = await getCustomerList(payloadObj);
 
     if (response) {
-      setSearchText('')
+      setSearchText('');
       setIsLoading(false);
       setStartRecord(response.data?.startRecord);
       setEndRecord(response.data?.endRecord);
@@ -219,25 +218,21 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       setCustomerList(response.data?.customers ?? []);
     }
     if (
-      (
-        selectedCustomers?.length > 0 ||
+      (selectedCustomers?.length > 0 ||
         selectedRoutes?.length > 0 ||
         selectedDivisions?.length > 0 ||
         statusCode?.length > 0 ||
         onBoardingStatus?.length > 0 ||
         customerCode?.length > 0 ||
-        mobileNumber?.length > 0
-      ) &&
+        mobileNumber?.length > 0) &&
       response.data.customers.length === 0
     ) {
-      setIsEmptyView(true)
+      setIsEmptyView(true);
     }
-
   };
 
-
   const getCustomerSearchList = () => {
-    setShowSearchCard(true)
+    setShowSearchCard(true);
     setIsLoading(true);
     const payloadObj = {
       workspaceId: workspaceId,
@@ -247,21 +242,20 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     };
     fetchCustomerSearchList(payloadObj);
     setIsLoading(false);
-  }
+  };
 
   const handleKeyEnter = () => {
     getCustomerSearchList();
-    setShowSearchCard(false)
+    setShowSearchCard(false);
   };
 
   React.useEffect(() => {
-    getCustomerSearchList()
+    getCustomerSearchList();
   }, [searchText]);
 
   React.useEffect(() => {
-      setSearchText('') 
-  },[route.path])
-
+    setSearchText('');
+  }, [route.path]);
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -277,17 +271,17 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   };
 
   return (
-      <LinearGradientCard
-        cardStyle={[
-            {
-              margin: 8,
-              marginTop: 0,
-              borderRadius: 4,
-              flex: 1
-            }
-          ]}
-      >
-        <View style={{height: "8%"}}>
+    <LinearGradientCard
+      cardStyle={[
+        {
+          margin: 8,
+          marginTop: 0,
+          borderRadius: 4,
+          flex: 1,
+        },
+      ]}
+    >
+      <View style={{ height: '8%' }}>
         <CustomHeader
           heading={'Customers'}
           includeFilter={true}
@@ -320,8 +314,8 @@ const Customers: React.FC<CustomersScreenProps> = () => {
           renderSearchCard={showSearchCard && renderSearchCard}
           isShowSearchCard={true}
         />
-        </View>
-        <View style={{height: "92%",  zIndex: -1}}>
+      </View>
+      <View style={{ height: '92%', zIndex: -1 }}>
         <AppliedSmartFilterView />
         {response?.isFetching ? (
           <View style={{ flex: 1, height: '100vh' }}>
@@ -346,19 +340,17 @@ const Customers: React.FC<CustomersScreenProps> = () => {
               // minHeight: '95%',
             }}
           >
-            {!(customerList?.length > 0) && !isLoading && !isEmptyView ? (
-              setTimeout(() => {
-                <>{response?.isSuccess && <EmptyCustomerView />}</>
-              }, 1000)
+            {response?.data?.customers?.length === 0 && !isEmptyView ? (
+              <>{response?.isSuccess && <EmptyCustomerView />}</>
             ) : (
               <>
                 {isEmptyView ? (
-            <EmptyView
-              image={SVGS.NoSearchResults}
-              header={'No Search Results Found.'}
-              subHeader={' '}
-            />
-            ) : (
+                  <EmptyView
+                    image={SVGS.NoSearchResults}
+                    header={'No Search Results Found.'}
+                    subHeader={' '}
+                  />
+                ) : (
                   <CustomersData
                     customersList={customerList}
                     buildData={buildData}
@@ -369,10 +361,8 @@ const Customers: React.FC<CustomersScreenProps> = () => {
             )}
           </View>
         )}
-
-        </View>
-      </LinearGradientCard>
-    
+      </View>
+    </LinearGradientCard>
   );
 };
 
