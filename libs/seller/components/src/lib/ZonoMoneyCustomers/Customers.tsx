@@ -127,6 +127,12 @@ const Customers = () => {
     setPageSize(pageSize);
   };
 
+  React.useEffect(() => {
+    return () => { 
+      setSearchText('')
+    }
+  },[])
+
   useEffect(() => {
     isAllCustomersTab
       ? showSearchedCustomers

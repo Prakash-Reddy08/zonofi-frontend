@@ -105,6 +105,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
               lastPage={1}
               listInputItemOptions={[]}
               searchText={''}
+              isShowSearchCard={true}
             />
             <PoOrderDetailsList navigate={navigate} />
           </>

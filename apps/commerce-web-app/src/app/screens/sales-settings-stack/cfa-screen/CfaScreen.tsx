@@ -197,6 +197,7 @@ export const CfaScreen: React.FC = () => {
             onOpenDrawer={onOpenDrawer}
             pageDetails={pageDetails}
             renderSearchCard={renderSearchCard}
+            isShowSearchCard={true}
           />
         </View>
         <AppliedSmartFilterView />
