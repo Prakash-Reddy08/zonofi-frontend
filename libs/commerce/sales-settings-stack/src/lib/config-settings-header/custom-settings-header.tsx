@@ -1,42 +1,40 @@
-import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-} from 'react-native';
+import React, { useState, useContext } from 'react';
+import { View, Text, TextInput, TouchableOpacity } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Options from './options';
 import Icon from 'react-native-easy-icon';
+import { ThemeContext } from '@zonofi/shared';
 export interface ConfigSettingsHeaderProps {
-    title: string;
-    setSearchText: (val: string) => void;
-    searchText: string,
-    isSearchOpen: boolean;
-    setIsSearchOpen: (val: boolean) => void;
-    isFilterOpen: boolean;
-    setIsFilterOpen: (val: boolean) => void;
-    selectedFilter: string;
-    filterData: string[];
-    onFilterSelection: (val: string) => void;
+  title: string;
+  setSearchText: (val: string) => void;
+  searchText: string;
+  isSearchOpen: boolean;
+  setIsSearchOpen: (val: boolean) => void;
+  isFilterOpen: boolean;
+  setIsFilterOpen: (val: boolean) => void;
+  selectedFilter: string;
+  filterData: string[];
+  onFilterSelection: (val: string) => void;
 }
 
-export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> =  ({
-    title,
-    setSearchText,
-    searchText,
-    isSearchOpen,
-    setIsSearchOpen,
-    isFilterOpen,
-    setIsFilterOpen,
-    onFilterSelection,
-    selectedFilter,
-    filterData,
+export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> = ({
+  title,
+  setSearchText,
+  searchText,
+  isSearchOpen,
+  setIsSearchOpen,
+  isFilterOpen,
+  setIsFilterOpen,
+  onFilterSelection,
+  selectedFilter,
+  filterData,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [text, setText] = useState('');
-  const theme = useTheme() as any;
-  const { colors, fonts, fontSize } = theme;
+  const theme2 = useTheme() as any;
+  const { colors, fonts, fontSize } = theme2;
 
   const onSearchCancel = () => {
     setIsSearchOpen(false);
@@ -46,7 +44,7 @@ export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> =  ({
 
   const handleKeyDown = (e: any) => {
     if (e.nativeEvent.key === 'Enter') {
-      setSearchText(text.toLowerCase().replace(' ',''));
+      setSearchText(text.toLowerCase().replace(' ', ''));
     }
   };
 
@@ -58,7 +56,6 @@ export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> =  ({
   return (
     <View
       style={{
-        backgroundColor: '#21222b',
         borderLeftWidth: 1,
         borderLeftColor: '#34353e',
         paddingBottom: 6,
@@ -67,22 +64,23 @@ export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> =  ({
     >
       <View
         style={{
-          backgroundColor: '#21222b',
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
+          height: 48,
         }}
       >
         <View style={{ paddingLeft: 20 }}>
-            <Text
-              style={[
-                fonts.regular,
-                fontSize.p2,
-                { color: colors.white, lineHeight: 26 },
-              ]}
-            >
-              {`${title} Details`}
-            </Text>
+          <Text
+            style={[
+              styles['heading'],
+              {
+                color: theme.text.primary,
+              },
+            ]}
+          >
+            {`${title} Details`}
+          </Text>
         </View>
         {!isSearchOpen ? (
           <View
@@ -98,7 +96,7 @@ export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> =  ({
                   width: 34,
                   height: 34,
                   borderRadius: 4,
-                  backgroundColor: '#34353e',
+                  backgroundColor: theme.header.primary,
                   justifyContent: 'center',
                   alignItems: 'center',
                   marginTop: 3,
@@ -107,7 +105,12 @@ export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> =  ({
                   setIsSearchOpen(true);
                 }}
               >
-                <Icon type="feather" name="search" size={24} color="#ffffff" />
+                <Icon
+                  type="feather"
+                  name="search"
+                  size={24}
+                  color={theme.text.primary}
+                />
               </TouchableOpacity>
             )}
             <Options
@@ -127,7 +130,7 @@ export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> =  ({
                   type="ionicon"
                   name="ios-close"
                   size={28}
-                  color="#ffffff"
+                  color={theme.text.primary}
                 />
               </TouchableOpacity>
             )}
@@ -146,24 +149,24 @@ export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> =  ({
                 value={text}
                 onChangeText={setText}
                 placeholder={`Search ${title}`}
-                placeholderTextColor="#9295a5"
+                placeholderTextColor={theme.text.primary}
                 autoFocus
                 // returnKeyType="search"
                 style={[
                   fontSize.p1,
                   fonts.regular,
-                  { color: colors.white, paddingVertical: 0 },
+                  { color: theme.text.primary, paddingVertical: 0 },
                 ]}
                 onKeyPress={handleKeyDown}
               />
               <Icon
                 type="entypo"
                 onPress={() => {
-                  setText('')
-                  setSearchText('')
+                  setText('');
+                  setSearchText('');
                 }}
                 name="cross"
-                color="#ffffff"
+                color={theme.text.primary}
                 size={20}
               />
             </View>
@@ -176,14 +179,14 @@ export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> =  ({
             >
               <TouchableOpacity
                 onPress={() => {
-                  setSearchText(text.toLowerCase().replace(' ',''));
+                  setSearchText(text.toLowerCase().replace(' ', ''));
                 }}
               >
                 <Text
                   style={[
                     fontSize.semiBold,
                     {
-                      color: '#a1a3b4',
+                      color: theme.text.primary,
                       fontSize: 12,
                       letterSpacing: 1.2,
                       paddingRight: 10,
@@ -206,7 +209,7 @@ export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> =  ({
                   style={[
                     fontSize.semiBold,
                     {
-                      color: '#a1a3b4',
+                      color: theme.text.primary,
                       fontSize: 12,
                       letterSpacing: 1.2,
                       paddingRight: 10,
@@ -222,7 +225,7 @@ export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> =  ({
       </View>
       <View
         style={{
-          backgroundColor: '#21222b',
+          backgroundColor: theme.header.primary,
           flexDirection: 'row',
           alignItems: 'center',
           borderLeftWidth: 1,
@@ -230,8 +233,7 @@ export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> =  ({
           justifyContent: 'space-between',
           marginTop: 9,
         }}
-      >
-      </View>
+      ></View>
     </View>
   );
 };
@@ -248,5 +250,9 @@ const styles = EStyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: '15rem',
     marginRight: 20,
+  },
+  heading: {
+    fontSize: 20,
+    fontWeight: '600',
   },
 });
