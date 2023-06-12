@@ -145,8 +145,8 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
               <SchemeDetailsItem
                 heading={'Min Qty'}
                 value={
-                  !_.isUndefined(schemeDetails?.minimumQty)
-                    ? schemeDetails?.minimumQty.toString()
+                  !_.isUndefined(schemeDetails?.schemeMinQty)
+                    ? schemeDetails?.schemeMinQty.toString()
                     : ''
                 }
               />
@@ -155,8 +155,8 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
               <SchemeDetailsItem
                 heading={'Max Qty'}
                 value={
-                  !_.isUndefined(schemeDetails?.minimumQty)
-                    ? schemeDetails?.maximumQty.toString()
+                  !_.isUndefined(schemeDetails?.schemeMaxQty)
+                    ? schemeDetails?.schemeMaxQty.toString()
                     : ''
                 }
               />

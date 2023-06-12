@@ -407,13 +407,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 marginLeft: 11
               }}
             >
-              {data.title.length > 20 ? (
-                <Tooltip title={[data.title]} placement="bottom" arrow={true}>
-                  <div>{titleTruncate(data?.title, 14)}</div>
-                </Tooltip>
-              ) : (
-                data.title
-              )}
+              <Tooltip title={data?.title} placement="bottom-start" arrow={true} >
+                <div>{titleTruncate(data?.title, 14)}</div>
+              </Tooltip>
             </p>
           </div>
         );

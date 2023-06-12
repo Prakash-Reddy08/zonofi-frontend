@@ -131,7 +131,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       let selectedInventories: any[] = [];
       let selectedStocks: any[] = [];
       const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
-      const findStatus = selectedFilters.find((x) => x[0] === 'Status');
+      const findStatus = selectedFilters.find((x) => x[0] === 'Active Status');
       const findCollections = selectedFilters.find((x) => x[0] === 'Category');
       const findInventories = selectedFilters.find(
         (x) => x[0] === 'CFA Inventory'
@@ -151,7 +151,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         .filter(
           (x) =>
             x[0] !== 'Divisions' &&
-            'Status' &&
+            'Active Status' &&
             'Category' &&
             'CFA Inventory' &&
             'Stock Level'
@@ -295,6 +295,8 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
 
   useEffect(() => {
     setPageNo(1);
+    setPageSize(20);
+    dispatch(updatePaginationKey(20));
   }, [searchKey, appliedFilters, pageDetails]);
 
   const setResponse = (res) => {
@@ -338,7 +340,6 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   }, [submitResponse, appliedFilters]);
 
   const renderSearchCard = (item: any, searchKey: string) => {
-    console.log(item?.collections, 'item?.collections');
     return (
       <ProductSearchCard
         name={highlight(item?.productVariants[0]?.name, searchKey)}

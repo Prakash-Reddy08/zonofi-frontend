@@ -33,6 +33,7 @@ import {
   getSearchKey,
   getAppliedFilters,
   getFiltersActive,
+  updatePaginationKey,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
@@ -241,6 +242,8 @@ export const SchemesScreen: React.FC = () => {
 
   useEffect(() => {
     setPageNo(1);
+    setPageSize(20);
+    dispatch(updatePaginationKey(20));
   }, [isSearched, appliedFilters]);
 
   useEffect(() => {
