@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { useTable } from 'react-table';
+import { useGroupBy, useTable } from 'react-table';
 import { Table } from 'react-bootstrap';
 import { ThemeContext } from '../contexts/ThemeContext';
 
@@ -8,13 +8,16 @@ export const ReactTable = (props: any) => {
   const [hoveredItemId, setHoveredItemId] = useState('');
   const [hoveredBorderItemId, setHoveredBorderItemId] = useState('');
   const currentTheme = useContext(ThemeContext);
-  const {tbodyStyles = {} } = overrideStyles;
+  const { tbodyStyles = {} } = overrideStyles;
   const { theme } = currentTheme;
   const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
-    useTable({
-      columns,
-      data,
-    });
+    useTable(
+      {
+        columns,
+        data,
+      },
+      useGroupBy
+    );
   // Table Degine: 'SPECIAL'
   // Render the UI for your table
   return (
@@ -76,7 +79,7 @@ export const ReactTable = (props: any) => {
           paddingRight: 10,
           paddingLeft: 10,
           marginBottom: 10,
-          ...tbodyStyles
+          ...tbodyStyles,
         }}
         {...getTableBodyProps()}
       >
