@@ -67,8 +67,6 @@ const CommerceProducts: React.FC = () => {
   }, [uploadResponse]);
 
   return (
-    <View style={{ flex: 1 }}>
-      {/* <AppliedSmartFilterView /> */}
       <Suspense
         fallback={
           <View style={{ height: '100vh' }}>
@@ -76,7 +74,6 @@ const CommerceProducts: React.FC = () => {
           </View>
         }
       >
-        <View style={{ flex: 1 }}>
           <CommerceWebApp
             token={token}
             clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
@@ -99,9 +96,7 @@ const CommerceProducts: React.FC = () => {
               />
             )
           } */}
-        </View>
       </Suspense>
-    </View>
   );
 };
 
