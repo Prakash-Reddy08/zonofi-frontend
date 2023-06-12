@@ -8,7 +8,6 @@ import {
 import FirmStepHeader from '../firm-step-header/firm-step-header';
 import FirmCreationForm from '../firm-creation-form/firm-creation-form';
 import ErpDetailsForm from '../erp-details-form/erp-details-form';
-import FirmLocationMap from '../firm-location-map/firm-location-map';
 import {
   WorkspacePostRequest,
   getCustomerInvite,
@@ -19,6 +18,7 @@ import {
   useRegenerateTokenMutation,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
+import MapWrapper from '../map-wrapper/map-wrapper';
 
 /* eslint-disable-next-line */
 export interface FirmCreationStepsProps {
@@ -50,7 +50,7 @@ export const FirmCreationSteps: React.FC<FirmCreationStepsProps> = ({
         return <ErpDetailsForm navigate={onNext} workspaceId={workspaceId} />;
       case 2:
         return (
-          <FirmLocationMap
+          <MapWrapper
             navigate={navigateToSuccess}
             firmData={data}
             workspaceId={workspaceId}

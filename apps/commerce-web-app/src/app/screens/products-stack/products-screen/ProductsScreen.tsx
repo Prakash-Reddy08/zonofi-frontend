@@ -36,6 +36,7 @@ import {
   ProductSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
+import LinearGradient from 'react-native-linear-gradient';
 interface ProductsScreenProps {}
 
 export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
@@ -360,52 +361,59 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   };
 
   return (
-    <>
+    <LinearGradient
+    colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+    style={{
+      flex: 1,
+      padding: 8,
+      paddingTop: 0,
+      overflow: 'hidden',
+    }}
+    >
       <LinearGradientCard
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
         cardStyle={{
-          margin: 8,
-          marginTop: 0,
           borderRadius: 4,
-          flex: 1,
+          overflow: 'hidden',
+          height: '100%'
         }}
       >
-      <View style={{height: "8%"}}>
-        <CustomHeader
-          heading={'Products'}
-          includeFilter={true}
-          includePagination={true}
-          includeSearch={true}
-          startRecord={submitResponse?.data?.startRecord ?? 0}
-          endRecord={submitResponse?.data?.endRecord ?? 0}
-          totalRecords={submitResponse?.data?.total ?? 0}
-          setPageNo={setPageNo}
-          pageNo={pageNo}
-          lastPage={Math.ceil(submitResponse?.data?.total / pageDetails)}
-          stringInputItemOptions={[
-            StringInputItemOptions.skuCode,
-            StringInputItemOptions.composition,
-          ]}
-          listInputItemOptions={[
-            ListInputItemOptions.activeStatus,
-            ListInputItemOptions.divisions,
-            ListInputItemOptions.collections,
-            ListInputItemOptions.activeStatus,
-            ListInputItemOptions.cfaInventory,
-            ListInputItemOptions.stockLevel,
-          ]}
-          onSelect={onSelectPage}
-          data={productSearchResponse?.data?.products}
-          searchText={searchTerm}
-          setSearchText={setSearchTerm}
-          setSelectedId={setSelectedId}
-          sales={editIcon}
-          setIsOpen={setIsOpen}
-          pageDetails={pageDetails}
-          handleKeyEnter={handleKeyEnter}
-          renderSearchCard={showSearchCard && renderSearchCard}
-          isShowSearchCard={true}
-        />
-        <AppliedSmartFilterView />
+        <View style={{ paddingVertical: 10 }}>
+          <CustomHeader
+            heading={'Products'}
+            includeFilter={true}
+            includePagination={true}
+            includeSearch={true}
+            startRecord={submitResponse?.data?.startRecord ?? 0}
+            endRecord={submitResponse?.data?.endRecord ?? 0}
+            totalRecords={submitResponse?.data?.total ?? 0}
+            setPageNo={setPageNo}
+            pageNo={pageNo}
+            lastPage={Math.ceil(submitResponse?.data?.total / pageDetails)}
+            stringInputItemOptions={[
+              StringInputItemOptions.skuCode,
+              StringInputItemOptions.composition,
+            ]}
+            listInputItemOptions={[
+              ListInputItemOptions.activeStatus,
+              ListInputItemOptions.divisions,
+              ListInputItemOptions.collections,
+              ListInputItemOptions.activeStatus,
+              ListInputItemOptions.cfaInventory,
+              ListInputItemOptions.stockLevel,
+            ]}
+            onSelect={onSelectPage}
+            data={productSearchResponse?.data?.products}
+            searchText={searchTerm}
+            setSearchText={setSearchTerm}
+            setSelectedId={setSelectedId}
+            sales={editIcon}
+            setIsOpen={setIsOpen}
+            pageDetails={pageDetails}
+            handleKeyEnter={handleKeyEnter}
+            renderSearchCard={showSearchCard && renderSearchCard}
+          />
+          <AppliedSmartFilterView />
         </View>
         {submitResponse?.isLoading ? (
           <View style={{ height: '100vh' }}>
@@ -533,7 +541,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         enableIcon={editIcon}
         editableView={editableView}
       />
-    </>
+    </LinearGradient>
   );
 };
 

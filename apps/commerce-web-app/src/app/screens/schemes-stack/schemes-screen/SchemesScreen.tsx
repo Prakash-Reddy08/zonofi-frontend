@@ -282,9 +282,10 @@ export const SchemesScreen: React.FC = () => {
             marginTop: 0,
             borderRadius: 4,
             flex: 1,
+            overflow: 'hidden',
           }}
         >
-          <View style={{height: "8%"}}>
+        <View style={{ paddingVertical: 10 }}>
             <CustomHeader
               heading={'Schemes'}
               includeFilter={true}
@@ -326,8 +327,6 @@ export const SchemesScreen: React.FC = () => {
                   borderColor: theme.table.highlight,
                   backgroundColor: theme.table.highlight,
                   marginHorizontal: 10,
-                  // marginLeft: 10,
-                  // marginRight: 10,
                 }}
               ></View>
               <LoadingSpinner size={'large'} />

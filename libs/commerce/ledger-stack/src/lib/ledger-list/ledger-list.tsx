@@ -273,14 +273,6 @@ export const LedgerList: React.FC<LedgerListProps> = ({
   ];
 
   return (
-    <View
-      style={{
-        maxHeight: '83%',
-        borderBottomLeftRadius: 10,
-        borderBottomRightRadius: 10,
-        flex: 1,
-      }}
-    >
       <ReactTable
         columns={columns}
         data={ledgers ?? []}
@@ -289,7 +281,6 @@ export const LedgerList: React.FC<LedgerListProps> = ({
         navigation={() => { }}
         padding={4}
       />
-    </View>
   );
 };
 
