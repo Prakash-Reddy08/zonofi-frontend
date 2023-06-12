@@ -24,8 +24,8 @@ const PrincipalDropDown = (props) => {
       {disable ? (
         <View
           style={{
-            width: 197,
-            marginLeft: '8%',
+            // width: 197,
+            // marginLeft: '8%',
             // backgroundColor: '#3A3D4A',
             backgroundColor: theme.dropDown.primary,
             zIndex: 1000,
@@ -61,13 +61,12 @@ const PrincipalDropDown = (props) => {
       ) : (
         <View
           style={{
-            width: 197,
-            marginLeft: '8%',
+            // width: 197,
+            // marginLeft: '8%',
             // backgroundColor: theme.dropDown.primary,
             backgroundColor: theme.header.primary,
             zIndex: 1000,
             borderRadius: 6,
-            marginTop: show ? '8rem' : '0%',
             paddingLeft: 2,
             paddingRight: 2,
           }}
@@ -76,7 +75,6 @@ const PrincipalDropDown = (props) => {
             onPress={() => setShow(!show)}
             style={{
               flexDirection: 'row',
-              height: 48,
             }}
           >
             <View style={styles.title}>
@@ -112,8 +110,11 @@ const PrincipalDropDown = (props) => {
                 borderBottomRightRadius: 6,
                 shadowColor: '#000000',
                 shadowOpacity: 0.2,
-                shadowRadius: 6,
-                shadowOffset: { height: 5, width: 5 },
+                shadowRadius: 20,
+                shadowOffset: { height: 5, width: 0 },
+                position: 'absolute',
+                top: 40,
+                backgroundColor: theme.header.primary,
               }}
             >
               {linkedWorkSpaces?.map((el) => {

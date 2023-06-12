@@ -98,7 +98,7 @@ export const OrderScreen: React.FC = () => {
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1, paddingBottom: '0.5%', width: '100%' }}
+      style={{padding: 8, paddingTop: 0, height: '100%'}}
     >
       <SummaryCardHeader
         heading={'Orders'}
@@ -110,13 +110,11 @@ export const OrderScreen: React.FC = () => {
       />
       <LinearGradientCard
         cardStyle={{
-          margin: 8,
           marginTop: 0,
           borderRadius: 4,
           flex: 1,
-          marginHorizontal: 10,
           position: 'relative',
-          zIndex: 0,
+          overflow: 'hidden',
         }}
       >
         <CustomHeader
@@ -151,13 +149,9 @@ export const OrderScreen: React.FC = () => {
         ) : (
           <>
             {selectedTab === 0 ? (
-              <View style={{ zIndex: -1 }}>
                 <OrdersList navigate={navigate} />
-              </View>
             ) : (
-              <View style={{ zIndex: -1 }}>
                 <PoOrdersList navigate={navigate} />
-              </View>
             )}
           </>
         )}

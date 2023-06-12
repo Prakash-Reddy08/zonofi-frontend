@@ -36,6 +36,7 @@ import {
   ProductSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
+import LinearGradient from 'react-native-linear-gradient';
 interface ProductsScreenProps {}
 
 export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
@@ -359,16 +360,24 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   };
 
   return (
-    <>
+    <LinearGradient
+    colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+    style={{
+      flex: 1,
+      padding: 8,
+      paddingTop: 0,
+      overflow: 'hidden',
+    }}
+    >
       <LinearGradientCard
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
         cardStyle={{
-          margin: 8,
-          marginTop: 0,
           borderRadius: 4,
-          flex: 1,
+          overflow: 'hidden',
+          height: '100%'
         }}
       >
-        <View style={{ height: '8%' }}>
+        <View style={{ paddingVertical: 10 }}>
           <CustomHeader
             heading={'Products'}
             includeFilter={true}
@@ -531,7 +540,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         enableIcon={editIcon}
         editableView={editableView}
       />
-    </>
+    </LinearGradient>
   );
 };
 
