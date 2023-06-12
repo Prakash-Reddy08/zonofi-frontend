@@ -1,5 +1,5 @@
-import React, { ReactNode } from "react";
-import { colors, tableHeadersMap } from '@zonofi/shared';
+import React, { ReactNode, useContext } from "react";
+import { ThemeContext, colors, tableHeadersMap } from '@zonofi/shared';
 import { TouchableOpacity } from "react-native";
 import { SVGS } from 'libs/commerce/design-system/src/lib/assets';
 
@@ -10,6 +10,8 @@ interface TableHeaderProps {
 }
 
 export function TableCustomHeader({ key, sortData }: TableHeaderProps): JSX.Element {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const headerKey: string = key;
   return (
     <div
@@ -17,7 +19,7 @@ export function TableCustomHeader({ key, sortData }: TableHeaderProps): JSX.Elem
         height: 45,
         borderBottomWidth: 2,
         borderBottomColor: '#292933',
-        width: '100px',
+        width: '6rem',
         display: 'flex',
         justifyContent: 'flex-start',
         alignItems: 'center'
@@ -25,10 +27,11 @@ export function TableCustomHeader({ key, sortData }: TableHeaderProps): JSX.Elem
     >
       <span
         style={{
-          // fontWeight: 500,
-          // fontSize: 14,
+          fontWeight: 500,
+          fontSize: 14,
           color: colors.manatee.color,
-          textAlign: 'left',
+          fontFamily: theme.fontConfig.bold.fontFamily,
+          // textAlign: 'left',
           paddingLeft: '25px',
         }}
       >

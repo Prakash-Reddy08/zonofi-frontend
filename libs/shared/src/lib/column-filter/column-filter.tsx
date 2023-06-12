@@ -70,7 +70,9 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
       >
         <List.Item
           title={
-            <Text style={[  styles.filterHeaderText, { color: theme.text.primary }]}>
+            <Text style={[  
+              //  { ...theme.fontConfig.semiBold}, 
+               { color: theme.text.primary }]}>
               CUSTOM COLUMNS
             </Text>
           }
@@ -141,10 +143,10 @@ const styles = StyleSheet.create({
     
   },
   filterSearchInputStyle: {},
-  filterHeaderText: { 
-    fontWeight: '800',
-    fontFamily: 'Fira Sans',
-  }
+  // filterHeaderText: { 
+  //   fontWeight: '800',
+  //   fontFamily: 'Fira Sans',
+  // }
 });
 
 export default ColumnFilter;
