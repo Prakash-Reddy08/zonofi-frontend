@@ -1,37 +1,52 @@
-import React from 'react';
-import {Pressable, View, StatusBar } from 'react-native';
+import React, { useContext } from 'react';
+import { Pressable, View, StatusBar } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Appbar, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
+import LinearGradient from 'react-native-linear-gradient';
+import { ThemeContext } from '@zonofi/shared';
 
 export default (props) => {
-  const theme = useTheme() as any;
+  const theme2 = useTheme() as any;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   return (
-    <View>
-      <StatusBar backgroundColor="#2D2F39" />
-      <Appbar.Header
-        style={{ backgroundColor:"#2D2F39" }}
+    <LinearGradient
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 0.0, x: 0.0 }}
+    >
+      <StatusBar backgroundColor={theme.header.primary} />
+      <View
+        style={{
+          backgroundColor: theme.header.primary,
+          flexDirection: 'row',
+          alignItems: 'center',
+          width: '100%',
+          borderTopLeftRadius: 8,
+          borderTopRightRadius: 8,
+        }}
       >
         <Pressable onPress={props.goBack}>
           <Icon
             name="chevron-back"
-            color={theme.colors.white}
+            color={theme.text.primary}
             size={32}
-            style={{ alignItems: 'center', justifyContent: 'center' }}
+            style={{ alignItems: 'center', justifyContent: 'center', marginRight: 10 }}
           />
         </Pressable>
         <Appbar.Content
           title={props.title}
           titleStyle={[
-            theme.fonts.regular,
-            theme.fontSize.h1,
+            theme2.fonts.regular,
+            theme2.fontSize.h1,
             styles['marginLeftStyles'],
-            { color: theme.colors.white },
+            { color: theme.text.primary },
           ]}
         />
-      </Appbar.Header>
-    </View>
+      </View>
+    </LinearGradient>
   );
 };
 

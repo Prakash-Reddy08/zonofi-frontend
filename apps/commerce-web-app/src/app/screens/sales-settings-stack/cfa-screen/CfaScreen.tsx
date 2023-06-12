@@ -197,6 +197,7 @@ export const CfaScreen: React.FC = () => {
             onOpenDrawer={onOpenDrawer}
             pageDetails={pageDetails}
             renderSearchCard={renderSearchCard}
+            isShowSearchCard={true}
           />
         </View>
         <AppliedSmartFilterView />
@@ -226,7 +227,7 @@ export const CfaScreen: React.FC = () => {
             ) : (
               <EmptyView
                 image={SVGS.NoCFA}
-                header={'No CFAs Invited.'}
+                header={'No CFAs records found with the search criteria.'}
                 subHeader={''}
               />
             )}

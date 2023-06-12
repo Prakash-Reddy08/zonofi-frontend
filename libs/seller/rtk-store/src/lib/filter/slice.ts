@@ -251,7 +251,7 @@ export const filtersSlice = createSlice({
         });
         filtersSlice.caseReducers.addListInputItems(state, {
           payload: {
-            key: ListInputItemOptions.routes,
+            key: ListInputItemOptions.groups,
             inputItems: inputItems,
           },
           type: 'routes/all/fulfilled',

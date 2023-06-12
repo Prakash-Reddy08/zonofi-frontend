@@ -1,4 +1,4 @@
-import { TouchableOpacity, View, Text, StyleSheet } from 'react-native';
+import { TouchableOpacity, View, Text, StyleSheet, useWindowDimensions } from 'react-native';
 import React, { useContext, useEffect, useState } from 'react';
 import { CfaCustomerData } from '@zonofi/seller-rtk-store';
 import {
@@ -16,6 +16,8 @@ import {
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import _ from 'lodash';
 /* eslint-disable-next-line */
 export interface CfaCustomerListProps {
   data: CfaCustomerData[];
@@ -27,6 +29,7 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
   data,
   isLoading,
 }) => {
+  const { height: windowHeight } = useWindowDimensions();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [selectDivisionId, setSelectDivisionId] = useState('');
@@ -320,14 +323,34 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
               placeholder={'Search by customer or Id'}
             />
           </View>
-          <ReactTable
-            columns={columns}
-            data={cfaDetails ?? []}
-            isCustomer={false}
-            rowBorder={false}
-            navigation={() => {}}
-            padding={5}
-          />
+          {!_.isEmpty(cfaDetails) ? (
+              <View style={{ maxHeight: windowHeight * 0.75 }}>
+                <ReactTable
+                  columns={columns}
+                  data={cfaDetails ?? []}
+                  isCustomer={false}
+                  rowBorder={false}
+                  navigation={() => {}}
+                  padding={5}
+                />
+              </View>
+            )
+              :
+              <View
+                style={{
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  marginTop: '50%',
+                }}
+              >
+                <EmptyView
+                  image={SVGS.NoCFA}
+                  header={'No Customers records found with the search criteria. '}
+                  subHeader={''}
+                  clearSearch={true}
+                />
+              </View>
+          }
         </>
       )}
     </View>

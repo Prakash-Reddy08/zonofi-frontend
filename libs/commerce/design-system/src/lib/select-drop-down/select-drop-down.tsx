@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   Text,
   View,
@@ -13,7 +13,7 @@ import {
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { isWeb } from '@zonofi/shared';
+import { ThemeContext, isWeb } from '@zonofi/shared';
 import { SVGS } from '../assets';
 import _ from 'lodash';
 const LABEL_FONT_SIZE: number = isWeb() ? 18 : 16;
@@ -45,8 +45,10 @@ export const SelectDropDown: React.FC<selectDropDownProps> = ({
   textStyle,
   iconStyle,
 }) => {
-  const theme = useTheme() as any;
-  const { colors, fonts } = theme;
+  const theme2 = useTheme() as any;
+  const { colors, fonts } = theme2;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const fontSize = !_.isEmpty(selectedValue) ? 14 : LABEL_FONT_SIZE;
   const color = !_.isEmpty(selectedValue) ? '#9295a5' : '#ffffff';
   const paddingTop = !_.isEmpty(selectedValue) ? undefined : 20;
@@ -85,7 +87,12 @@ export const SelectDropDown: React.FC<selectDropDownProps> = ({
             style={[
               fonts.regular,
               styles['selectedStyle'],
-              { color: colors.white },
+              {
+                color: theme.enableEdit
+                  ? theme.text.primary
+                  : theme.input.label,
+                fontFamily: theme.fontConfig.medium.fontFamily,
+              },
             ]}
           >
             {' '}
@@ -119,31 +126,22 @@ export const SelectDropDown: React.FC<selectDropDownProps> = ({
                   style={[
                     fonts.regular,
                     styles['textStyle'],
-                    { color: colors.white },
+                    {
+                      color: theme.enableEdit
+                        ? theme.text.primary
+                        : theme.input.label,
+                      fontFamily: theme.fontConfig.medium.fontFamily,
+                    },
                   ]}
                 >
                   {' '}
                   {label}{' '}
                 </Text>{' '}
                 {selectedValue === label ? (
-                  <View
-                    style={{
-                      backgroundColor: colors.zonoWhite,
-                      borderRadius: 100,
-                    }}
-                  >
-                    {' '}
-                    <Image
-                      source={{ uri: SVGS.CheckCircleIcon }}
-                      style={styles['dropDownCircleIcon']}
-                    />{' '}
-                  </View>
+                  <SVGS.CheckCircleIconPrimary />
                 ) : (
-                  <Image
-                    source={{ uri: SVGS.CircleIcon }}
-                    style={styles['dropDownCircleIcon']}
-                  />
-                )}{' '}
+                  <SVGS.CircleIconPrimary />
+                )}
               </TouchableOpacity>
             );
           })}{' '}

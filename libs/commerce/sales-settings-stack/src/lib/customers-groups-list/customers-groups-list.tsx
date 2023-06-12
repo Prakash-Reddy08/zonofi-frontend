@@ -1,5 +1,11 @@
-import { colors, fontConfig, ReactTable, titleTruncate } from '@zonofi/shared';
-import React from 'react';
+import {
+  colors,
+  fontConfig,
+  ReactTable,
+  titleTruncate,
+  ThemeContext,
+} from '@zonofi/shared';
+import React, { useContext } from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
@@ -20,6 +26,8 @@ export const CustomersGroupsList: React.FC<CustomersGroupsListProps> = ({
   onOpenDrawer,
   data,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
@@ -55,7 +63,7 @@ export const CustomersGroupsList: React.FC<CustomersGroupsListProps> = ({
           style={{
             fontSize: 12,
             color: colors.manatee.color,
-            ...fontConfig.default.regular,
+            fontFamily: theme.fontConfig.regular.fontFamily,
           }}
         >
           {headerText}
@@ -80,8 +88,8 @@ export const CustomersGroupsList: React.FC<CustomersGroupsListProps> = ({
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
-                ...fontConfig.default.regular,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               {titleTruncate(data.customersGroups, 30)}
@@ -132,8 +140,8 @@ export const CustomersGroupsList: React.FC<CustomersGroupsListProps> = ({
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
-                ...fontConfig.default.regular,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               {data?.noOfModules}
@@ -158,8 +166,8 @@ export const CustomersGroupsList: React.FC<CustomersGroupsListProps> = ({
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
-                ...fontConfig.default.regular,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               {data?.activeSettings}
@@ -184,8 +192,8 @@ export const CustomersGroupsList: React.FC<CustomersGroupsListProps> = ({
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
-                ...fontConfig.default.regular,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               {data?.lastUpdated}

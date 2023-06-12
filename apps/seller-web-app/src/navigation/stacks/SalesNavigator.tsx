@@ -17,12 +17,14 @@ import {
 import SalesInvoiceLayout from '../../screens/Sales/SalesInvoicesLayout';
 import { SalesHeader } from '@zonofi/seller-components';
 import SalesSettingsNavigator from './SalesSettingsNavigator';
-import { getAllChannels, useAppSelector } from '@zonofi/seller-rtk-store';
-
+import {
+  getAllChannels,
+  getHeaderVisibleState,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 const InovicesStack = createStackNavigator();
 const Sales = createStackNavigator();
-
 const CustomerStackScreen = () => {
   return (
     <InovicesStack.Navigator
@@ -32,46 +34,57 @@ const CustomerStackScreen = () => {
         title: 'Customers',
       }}
     >
-      <InovicesStack.Screen name="list"  options={{
+      <InovicesStack.Screen
+        name="list"
+        options={{
           header: () => <SalesHeader />,
-        }}  component={CustomersScreen} />
-      <InovicesStack.Screen name="profile" 
+        }}
+        component={CustomersScreen}
+      />
+      <InovicesStack.Screen
+        name="profile"
         options={{
           headerShown: false,
-        }} 
-        component={CustomerProfileLayout} />
-      <InovicesStack.Screen name="ledger" 
+        }}
+        component={CustomerProfileLayout}
+      />
+      <InovicesStack.Screen
+        name="ledger"
         options={{
           headerShown: false,
-        }}  
-        component={CustomerLedgerLayout} />
-      <InovicesStack.Screen 
-        name="invoice" 
+        }}
+        component={CustomerLedgerLayout}
+      />
+      <InovicesStack.Screen
+        name="invoice"
         options={{
           headerShown: false,
-        }} 
-       component={CustomerInvoiceLayout} />
+        }}
+        component={CustomerInvoiceLayout}
+      />
       <InovicesStack.Screen
         name="transaction"
         options={{
           headerShown: false,
-        }} 
+        }}
         component={CustomerTransactionLayout}
       />
       <InovicesStack.Screen
         name="accountDetails"
         options={{
           headerShown: false,
-        }} 
+        }}
         component={CustomerAccountLayout}
       />
     </InovicesStack.Navigator>
   );
-}
+};
 
 const SalesNavigator = () => {
   const channels = useAppSelector(getAllChannels);
   const orderId = channels?.filter((el) => el?.appId === 'ORDAPP01');
+  const headerState = useAppSelector(getHeaderVisibleState);
+
   return (
     <Sales.Navigator
       screenOptions={{
@@ -107,6 +120,7 @@ const SalesNavigator = () => {
           salesPage: true,
         }}
         options={{
+          headerShown: headerState,
           header: () => <SalesHeader />,
         }}
       />

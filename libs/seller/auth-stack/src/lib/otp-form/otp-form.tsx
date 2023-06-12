@@ -121,6 +121,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         }
       } else if (alertMessage) {
         setError(alertMessage);
+        setOtp('')
       } else {
         if (!isMobile && !customerMobile) {
           navigateToAddMobile && navigateToAddMobile(value);
@@ -189,16 +190,16 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   }, [workspaces]);
 
   useEffect(() => {
-    document.addEventListener(
-      'keydown',
-      (event) => {
-        if (event.key === 'Enter') {
-          onSubmit();
-        }
-      },
-      false
-    );
-  }, []);
+    const submitOnEnter = (event: any) => {
+      if (event.key === 'Enter') {
+        onSubmit();
+      }
+    }
+    if (!isOTPInputEmpty) {
+      document.addEventListener('keydown',(event)=>submitOnEnter(event));
+      document.removeEventListener('keydown',(event)=>submitOnEnter(event));
+    }
+  }, [isOTPInputEmpty]);
 
   const onSubmit = () => {
     isMobile === true
@@ -208,7 +209,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         otp: otp,
       })
       : verifyUser({ authChannel: 'email', email: value, otp: otp });
-    setOtp('');
+    
   };
 
   const allowEmailLogin =

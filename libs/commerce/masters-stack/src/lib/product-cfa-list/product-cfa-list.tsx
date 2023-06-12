@@ -31,16 +31,19 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
   const [cfaDetails, setCfaDetails] = useState(data);
   useEffect(() => {
     if (value !== '') {
-      let result = cfaDetails?.filter(
-        (x) =>
-          x?.supplierName.toLowerCase().includes(value.toLowerCase()) ||
-          x?.fulfillmentLocationCode.toLowerCase().includes(value.toLowerCase())
+      let result = data?.filter(
+        (x) => (x?.supplierName.toLowerCase().includes(value.toLowerCase()) ||
+          x?.fulfillmentLocationCode.toLowerCase().includes(value.toLowerCase()))
       );
       setCfaDetails(result);
     } else {
       setCfaDetails(data);
     }
   }, [value]);
+
+  useEffect(() => {
+    setCfaDetails(data)
+  }, [data])
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
@@ -159,8 +162,6 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
         <LoadingSpinner size={'large'} />
       ) : (
         <>
-          {/* {!_.isEmpty(cfaDetails) ? (
-            <> */}
           <View
             style={{
               width: wp(33),
@@ -205,14 +206,16 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
               placeholder={'Search by CFA name or Id'}
             />
           </View>
-          <ReactTable
-            columns={columns}
-            data={cfaDetails ?? []}
-            isCustomer={false}
-            navigation={() => {}}
-            padding={6}
-          />
-          {/* </>
+          {!_.isEmpty(cfaDetails) ? (
+            <>
+              <ReactTable
+                columns={columns}
+                data={cfaDetails ?? []}
+                isCustomer={false}
+                navigation={() => { }}
+                padding={6}
+              />
+            </>
           ) : (
             <View
               style={{
@@ -228,7 +231,7 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
                 clearSearch={true}
               />
             </View>
-          )} */}
+          )}
         </>
       )}
     </View>

@@ -18,6 +18,7 @@ import {
   CustomersScreen,
   UploadOrderScreen,
   ProductsMappingScreen,
+  PoOrderDetailsScreen,
 } from '../../screens';
 import { ROUTES } from '../routes';
 
@@ -33,6 +34,10 @@ export const AppNavigator = () => {
         <Route
           path={ROUTES.PRINCIPAL_ORDER_DETAILS_SCREEN}
           element={<OrderDetailsScreen />}
+        />
+        <Route
+          path={ROUTES.PRINCIPAL_PO_ORDER_DETAILS_SCREEN}
+          element={<PoOrderDetailsScreen />}
         />
         <Route
           path={ROUTES.SALES_ORDER_DETAILS_SCREEN}

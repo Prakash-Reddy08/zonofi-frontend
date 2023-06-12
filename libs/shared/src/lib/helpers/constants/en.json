@@ -700,5 +700,12 @@
   "UPLOAD_ORDER_DESC": "To create an order, please upload the order file that you downloaded from the ERP system",
   "UPLOAD_ORDER_FILE_TYPES": "xls, xlsx, csv, txt, xlsb & pdf file of maximum 5 mb size is supported.",
   "PRODUCTS_MAPPING": "Products Mapping",
-  "PRODUCTS_MAPPING_DESC": "We are matching the products to be ordered"
+  "PRODUCTS_MAPPING_DESC": "We are matching the products to be ordered",
+  "SKU_COUNT": "SKU Count",
+  "TOTAL_FREE_ITEMS": "Total Free Items",
+  "SCHEME_SAVINGS": "(-) Scheme Savings",
+  "GROSS_ORDER_NUMBER": "(=) Gross Order Number",
+  "TAX_ADDED": "(+) Tax",
+  "NET_ORDER_VALUE_EQUALS": "(=) Net Order Value",
+  "CHECKOUT": "Check Out"
 }
