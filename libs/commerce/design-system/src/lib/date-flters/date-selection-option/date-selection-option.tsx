@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
 import { SVGS } from '../../assets';
 import { DashboardColors } from '../../colors';
+import { ThemeContext } from '@zonofi/shared';
 
 interface DateSelectionOptionProps {
   label: string;
@@ -12,37 +13,35 @@ const DateSelectionOption: React.FC<DateSelectionOptionProps> = ({
   label,
   selectedId,
 }) => {
+
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   return (
     <View
+    style={{
+      flexDirection: 'row',
+      flex: 1,
+      justifyContent: 'flex-start',
+      alignItems: 'center',
+    }}
+  >
+    {selectedId === label ? (
+      <SVGS.CheckCircleIconPrimary height="16" width="16" />
+    ) : (
+      <SVGS.CircleIconPrimary height="16" width="16" />
+    )}
+    <Text
       style={{
-        flexDirection: 'row',
-        flex: 1,
-        justifyContent: 'space-between',
-        alignItems: 'center',
+        fontFamily: 'Fira Sans',
+        fontSize: 14,
+        color: theme.text.primary,
+        marginLeft: 10,
       }}
     >
-      <Text
-        style={{
-          fontFamily: 'Fira Sans',
-          fontSize: 14,
-          color: DashboardColors.zonoWhite,
-        }}
-      >
-        {label}
-      </Text>
-      {selectedId === label ? (
-        <View
-          style={{
-            backgroundColor: DashboardColors.zonoWhite,
-            borderRadius: 100,
-          }}
-        >
-          <img src={SVGS.CheckCircleIcon} alt="" />
-        </View>
-      ) : (
-        <img src={SVGS.CircleIcon} alt="" />
-      )}
-    </View>
+      {label}
+    </Text>
+  </View>
   );
 };
 

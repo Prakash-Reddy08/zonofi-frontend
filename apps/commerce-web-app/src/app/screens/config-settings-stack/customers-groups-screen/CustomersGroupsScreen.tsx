@@ -1,12 +1,15 @@
-import { Text, View } from 'react-native';
-import React, { useState } from 'react';
-import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
+import { Text, View, StyleSheet } from 'react-native';
+import React, { useContext, useState } from 'react';
+import {
+  LoadingSpinner,
+  ThemeContext,
+  LinearGradientCard,
+} from '@zonofi/shared';
+import LinearGradient from 'react-native-linear-gradient';
 
 import {
   CustomersGroupsList,
-  ConfigSettingsHeader,
   ConfigSettingsDrawer,
-  ConfigSettingsHeaderProps,
 } from '@zonofi/commerce-sales-settings-stack';
 import {
   ConfigSummary,
@@ -18,6 +21,7 @@ import {
 import { useLazyGetCustomersGroupsQuery } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _ from 'lodash';
+import { CustomHeader, CustomHeaderProps } from '@zonofi/commerce-design-system';
 
 interface Data {
   id: string;
@@ -34,13 +38,18 @@ interface Selected {
 }
 
 export const CustomersGroupsScreen: React.FC = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [searchText, setSearchText] = useState('');
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [selectedFilter, setSelectedFilter] = useState('');
+  const [search, setSearch] = useState(false);
+  const [startRecord, setStartRecord] = useState(0);
+  const [pageNo, setPageNo] = useState(1);
+  const [endRecord, setEndRecord] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
+  const [pageSize, setPageSize] = useState(20);
   const [data, setData] = useState<Data[]>([]);
   const [searchData, setSearchData] = useState<Data[]>([]);
   const [selectedData, setSelectedData] = useState<Selected>();
@@ -54,22 +63,33 @@ export const CustomersGroupsScreen: React.FC = () => {
     setOpen(true);
     setSelectedData({ id: data?.id, title: data?.customersGroups });
   };
-  const [filters, setFilters] = useState<ConfigSettingsHeaderProps>();
+  const [filters, setFilters] = useState<CustomHeaderProps>();
+
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+  };
 
   React.useEffect(() => {
     setFilters({
-      title: Hierarchy.CUSTOMER_GROUPS,
-      setSearchText: setSearchText,
+      heading: 'Customer Groups',
+      includeFilter: false,
+      includePagination: false,
+      includeSearch: true,
+      startRecord:startRecord,
+      endRecord:endRecord,
+      totalRecords:totalCount,
+      setPageNo:setPageNo,
+      pageNo:pageNo,
+      lastPage:Math.ceil(totalCount / pageSize),
+      onSelect: onSelectPage,
       searchText: searchText,
-      isSearchOpen: isSearchOpen,
-      setIsSearchOpen: setIsSearchOpen,
-      isFilterOpen: isFilterOpen,
-      setIsFilterOpen: setIsFilterOpen,
-      onFilterSelection: setSelectedFilter,
-      selectedFilter: selectedFilter,
-      filterData: filterData,
-    })
-  },[isSearchOpen, isFilterOpen])
+      setSearchText: setSearchText,
+      handleKeyEnter: handleKeyEnter,
+      handleSearch: setSearch,
+      pageDetails: pageSize,
+      isShowSearchCard: false,
+    });
+  }, []);
 
   const getSelectedDay = (date: string) => {
     const DATE = date?.split('T')[0];
@@ -84,22 +104,41 @@ export const CustomersGroupsScreen: React.FC = () => {
     setOpen(false);
   };
 
-  React.useEffect(() => {
+  const handleKeyEnter = () => {
     const filteredData = data?.filter((x) =>
       x.customersGroups.toLowerCase().replace(' ', '').includes(searchText)
     );
     const newData = filterData?.length === 0 ? data : filteredData;
     setSearchData(newData);
-  }, [searchText]);
+  };
 
   React.useEffect(() => {
-    setIsLoading(true)
+    const filteredData = data?.filter((x) => 
+      x.customersGroups.toLowerCase().replace(' ', '').includes(searchText)
+    );
+    const newData = filteredData?.length === 0 ? data : filteredData;
+    setSearchData(newData);
+  }, [searchText]);
+
+  const getCustomerGroups = () => {
+    setIsLoading(true);
     fetchCustomerGroups({
       workspaceId: workspaceId,
       hierarchy: 'route',
     });
-    setIsLoading(false)
+    setIsLoading(false);
+  }
+
+  React.useEffect(() => {
+    getCustomerGroups()
   }, []);
+
+  React.useEffect(() => {
+    if (!search) {
+      setSearchText('');
+      getCustomerGroups();
+    }
+  }, [search]);
 
   React.useEffect(() => {
     if (configSummaryRes?.data?.length > 0) {
@@ -111,7 +150,7 @@ export const CustomersGroupsScreen: React.FC = () => {
           ...y,
           activeSettings: obj?.noOfSettings ?? '0',
           lastUpdated: getSelectedDay(obj?.lastUpdatedAt) ?? '-',
-          noOfModules: obj?.noOfModule ?? '',
+          noOfModules: obj?.noOfModule ?? '0',
         };
       });
       setData(newData);
@@ -144,11 +183,9 @@ export const CustomersGroupsScreen: React.FC = () => {
   }
 
   return (
-    <LinearGradientCard
-      cardStyle={{
-        width: '100%',
-        height: '100%',
-      }}
+    <LinearGradient
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      style={{ flex: 1 }}
     >
       {isLoading ? (
         <View style={{ height: '100vh' }}>
@@ -156,10 +193,12 @@ export const CustomersGroupsScreen: React.FC = () => {
         </View>
       ) : (
         <>
-          <ConfigSettingsHeader {...filters} />
-          <View style={{ height: '90%' }}>
-            <CustomersGroupsList data={data_} onOpenDrawer={onOpenDrawer} />
-          </View>
+          <LinearGradientCard cardStyle={styles.cardStyle}>
+            <View style={{ height: '100%' }}>
+              <CustomHeader {...filters} />
+              <CustomersGroupsList data={data_} onOpenDrawer={onOpenDrawer} />
+            </View>
+          </LinearGradientCard>
           <ConfigSettingsDrawer
             open={open}
             onClose={onCloseDrawer}
@@ -169,8 +208,21 @@ export const CustomersGroupsScreen: React.FC = () => {
           />
         </>
       )}
-    </LinearGradientCard>
+    </LinearGradient>
   );
 };
 
 export default CustomersGroupsScreen;
+
+const styles = StyleSheet.create({
+  cardStyle: {
+    flex: 1,
+    justifyContent: 'space-between',
+    width: '99%',
+    height: '98%',
+    borderRadius: 10,
+    marginHorizontal: 10,
+    marginBottom: 10,
+    marginTop: 10,
+  },
+});

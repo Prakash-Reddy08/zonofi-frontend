@@ -22,7 +22,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   return (
     <View
       style={{
-        width: '48%',
+        width: '49%',
       }}
     >
       <Popup
