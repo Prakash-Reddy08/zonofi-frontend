@@ -7,8 +7,8 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  Image,
   View,
+  ScrollView,
 } from 'react-native';
 import Popup from 'reactjs-popup';
 import { SmartFilterAccordion } from './Accordion';
@@ -19,10 +19,8 @@ import _ from 'lodash';
 import { SmartFilterCheckListItem } from './CheckListItem';
 import {
   getWorkspaceId,
-  useLazyFilterDivisionListQuery,
   useLazyFilterHierarchyListQuery,
   useLazyFilterCustomerListQuery,
-  useLazyFilterProductsListQuery,
   ListInputItemOptions,
   StringInputItemOptions,
   BooleanInputItemOptions,
@@ -46,11 +44,10 @@ import {
   clearAppliedFilter,
   useLazyFilterAllStatesQuery,
   useLazyFilterCollectionListQuery,
-  ListInputItem,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
-import { ThemeContext } from '@zonofi/shared';
-import { isListInputItem } from './AppliedSmartFilterView';
+import { ThemeContext, customizeSvg } from '@zonofi/shared';
+import FilterIcon from './filter.svg';
 
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -61,6 +58,7 @@ interface SmartFilterProps {
   icon?: JSX.Element | undefined;
   highlight?: boolean;
   setHighlight?: (state: boolean) => void;
+  baseColor?: string;
 }
 
 export const SmartFilter: React.FC<SmartFilterProps> = ({
@@ -72,6 +70,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   icon,
   highlight,
   setHighlight,
+  baseColor,
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -225,9 +224,9 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.schemeActiveStatus,
                 inputItems: [
-                  { id: 'active', value: 'Active', selected: false },
-                  { id: 'expired', value: 'Expired', selected: false },
-                  { id: 'comingSoon', value: 'Coming Soon', selected: false },
+                  { id: 'ACTIVE', value: 'Active', selected: false, eitherOr: true, },
+                  { id: 'EXPIRED', value: 'Expired', selected: false, eitherOr: true, },
+                  { id: 'COMING_SOON', value: 'Coming Soon', selected: false, eitherOr: true, },
                 ],
               })
             );
@@ -246,6 +245,60 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                   {
                     id: 'product_discount',
                     value: 'Offer',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.cfaInventory:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.cfaInventory,
+                inputItems: [
+                  {
+                    id: 'Low',
+                    value: 'Low',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'Medium',
+                    value: 'Medium',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'High',
+                    value: 'High',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.stockLevel:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.stockLevel,
+                inputItems: [
+                  {
+                    id: 'UnderStock',
+                    value: 'Under Stock',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'OverStock',
+                    value: 'Over Stock',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'Available',
+                    value: 'Available',
                     selected: false,
                     eitherOr: true,
                   },
@@ -373,15 +426,15 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                         (item) => {
                           return item?.eitherOr
                             ? {
-                                ...item,
-                                selected:
-                                  item.id === id ? !item.selected : false,
-                              }
+                              ...item,
+                              selected:
+                                item.id === id ? !item.selected : false,
+                            }
                             : {
-                                ...item,
-                                selected:
-                                  item.id === id ? isSelected : item.selected,
-                              };
+                              ...item,
+                              selected:
+                                item.id === id ? isSelected : item.selected,
+                            };
                         }
                       );
                       if (item.eitherOr) {
@@ -551,35 +604,17 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
         <View
           style={[
             styles.filterButton,
-            {
-              // backgroundColor: highlight ? '#D0DFEC' : theme.filter.header,
-              backgroundColor: highlight
-                ? theme.enableEdit
-                  ? 'rgb(33, 34, 43)'
-                  : '#D0DFEC'
-                : '',
-              borderColor: highlight
-                ? theme.enableEdit
-                  ? 'rgb(33, 34, 43)'
-                  : '#5281B040'
-                : '',
-              borderWidth: highlight ? 1 : 0,
-            },
+            highlight
+              ? theme.filterButton.selected
+              : baseColor
+              ? { backgroundColor: baseColor, borderColor: baseColor }
+              : theme.filterButton.unselected,
           ]}
         >
-          <View style={{ paddingRight: 6 }}>
-            {/* <FilterIcon /> */}
-            {icon}
-          </View>
-          {/* <Text
-            style={{
-              color: highlight ? '#4481B4' : theme.filter.text,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              fontSize: 16,
-            }}
-          >
-            Filter
-          </Text> */}
+          {icon ??
+            customizeSvg(FilterIcon, {
+              fill: highlight ? theme.filter.highlight : theme.filter.text,
+            })}
         </View>
       }
       on={['click']}
@@ -598,7 +633,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       >
         {!_.isEmpty(storeFilterInputs?.booleanInputItem) &&
           getBooleanInputItem()}
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingRight: 10 }}>
           <Text
             style={[
               styles.semiBoldText,
@@ -629,15 +664,19 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             </Text>
           </TouchableOpacity>
         </View>
-        <SmartFilterAccordion list={accordionList()} />
-        <SmartFilterGradiantButton
-          colors={Object.values(theme.gradientFilter)}
-          text={'Apply Filter'}
-          onPress={() => {
-            dispatch(updateAppliedFilters());
-            ref?.current?.close();
-          }}
-        />
+        <ScrollView>
+          <SmartFilterAccordion list={accordionList()} />
+        </ScrollView>
+        <View style={{paddingRight:10}}>
+          <SmartFilterGradiantButton
+            colors={Object.values(theme.gradientFilter)}
+            text={'Apply Filter'}
+            onPress={() => {
+              dispatch(updateAppliedFilters());
+              ref?.current?.close();
+            }}
+          />
+        </View>
       </View>
     </Popup>
   );
@@ -645,16 +684,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
 
 const styles = StyleSheet.create({
   filterButton: {
-    // backgroundColor: colors.onyx,
+    paddingVertical: 9,
     borderRadius: 6,
-    padding: 10,
-    // paddingVertical: 10,
-    // paddingHorizontal: 20,
-    // flexDirection: 'row',
-    // justifyContent: 'space-between',
-    height: 42,
-    // width: 99,
-    alignItems: 'center',
+    marginVertical: 10,
+    paddingHorizontal: 15,
+    marginHorizontal: 7,
+    borderWidth: 1,
   },
   lightText: {
     fontSize: 12,
@@ -669,9 +704,11 @@ const styles = StyleSheet.create({
   container: {
     // backgroundColor: colors.onyx,
     borderRadius: 6,
-    paddingHorizontal: 10,
+    paddingLeft: 10,
+    paddingRight:5,
     paddingVertical: 15,
     width: 217,
+    maxHeight: '80vh',
   },
   semiBoldText: {
     fontSize: 10,

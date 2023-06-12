@@ -695,5 +695,12 @@
   "POWERED_BY": "Powered by",
   "TERMS_AND_CONDITION": "Terms and Conditions",
   "VERIFIED": "Verified",
-  "REGISTRATION_MESSAGE": "To register for X verify your "
+  "REGISTRATION_MESSAGE": "To register for X verify your ",
+  "SKU_COUNT": "SKU Count",
+  "TOTAL_FREE_ITEMS": "Total Free Items",
+  "SCHEME_SAVINGS": "(-) Scheme Savings",
+  "GROSS_ORDER_NUMBER": "(=) Gross Order Number",
+  "TAX_ADDED": "(+) Tax",
+  "NET_ORDER_VALUE_EQUALS": "(=) Net Order Value",
+  "CHECKOUT": "Check Out"
 }

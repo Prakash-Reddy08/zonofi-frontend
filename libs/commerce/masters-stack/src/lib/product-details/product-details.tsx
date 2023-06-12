@@ -2,7 +2,7 @@
 import { View, StyleSheet, ScrollView, Text } from 'react-native';
 import React, { useContext } from 'react';
 import { Button, colors, ThemeContext, titleTruncate } from '@zonofi/shared';
-import ProductDetailsItem from '../product-details-item/product-details-item';
+import DetailsItem from '../details-item/details-item';
 import ProductDetailsSection from '../product-details-section/product-details-section';
 import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -59,28 +59,25 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
       heading: 'Product Details',
       value: (
         <View>
-          <ProductDetailsItem
+          <DetailsItem
             heading={'Product Title'}
             value={productDetails?.title}
           />
-          <ProductDetailsItem
+          <DetailsItem
             heading={'Description'}
             value={productDetails?.description}
           />
           <View style={styles.row}>
             <View style={styles.width}>
-              <ProductDetailsItem heading={'UPC'} value={productDetails?.upc} />
+              <DetailsItem heading={'UPC'} value={productDetails?.upc} />
             </View>
-            <ProductDetailsItem
-              heading={'HSN Code'}
-              value={productDetails?.hsn}
-            />
+            <DetailsItem heading={'HSN Code'} value={productDetails?.hsn} />
           </View>
           {!enableIcon && (
             <>
               <View style={styles.row}>
                 <View style={styles.width}>
-                  <ProductDetailsItem
+                  <DetailsItem
                     heading={'Division'}
                     list={
                       <View style={{ flexDirection: 'row' }}>
@@ -96,7 +93,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
             </>
           )}
           <View style={{ width: '100%' }}>
-            <ProductDetailsItem
+            <DetailsItem
               heading={'Collections'}
               list={
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
@@ -117,24 +114,24 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
         <View>
           <View style={styles.row}>
             <View style={styles.width}>
-              <ProductDetailsItem
+              <DetailsItem
                 heading={'PTS'}
                 value={`₹${productDetails?.price}`}
               />
             </View>
-            <ProductDetailsItem
+            <DetailsItem
               heading={'PTR'}
               value={`₹${productDetails?.PTR?.toString() ?? '-'}`}
             />
           </View>
           <View style={styles.row}>
             <View style={styles.width}>
-              <ProductDetailsItem
+              <DetailsItem
                 heading={'MRP'}
                 value={`₹${productDetails?.MRP?.toString() ?? '-'}`}
               />
             </View>
-            <ProductDetailsItem
+            <DetailsItem
               heading={'Tax Category'}
               value={
                 !_.isUndefined(productDetails?.taxCategoryName) &&
@@ -152,17 +149,17 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
         <View>
           <View style={styles.row}>
             <View style={styles.width}>
-              <ProductDetailsItem
+              <DetailsItem
                 heading={'Base UoM'}
                 value={productDetails?.baseUom}
               />
             </View>
-            <ProductDetailsItem
+            <DetailsItem
               heading={'Pack Size'}
               value={productDetails?.packSize.toString()}
             />
           </View>
-          <ProductDetailsItem
+          <DetailsItem
             heading={'Box Qty'}
             value={productDetails?.packingInfo ?? '-'}
           />
@@ -179,7 +176,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
               {item?.values?.map((x) => (
                 <>
                   <View style={styles.width}>
-                    <ProductDetailsItem
+                    <DetailsItem
                       heading={'Brand Name'}
                       value={
                         !_.isUndefined(x?.facetValue) &&
@@ -187,7 +184,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
                       }
                     />
                   </View>
-                  <ProductDetailsItem
+                  <DetailsItem
                     heading={'Brand Code'}
                     value={
                       !_.isUndefined(x?.facetValueCode) &&
@@ -235,7 +232,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 20,
-    height: '77vh',
+    height: '85vh',
   },
   margin: { marginVertical: 25 },
   row: {

@@ -149,6 +149,7 @@ export const colors = {
     primary: '#1A1A21',
     secondary: '#181920',
     teritiary: '#1D1D22',
+    opacity25: '#1D1D2240',
     opacity40: '#1D1D2266',
   },
   chineseBlack: {
@@ -213,8 +214,12 @@ export const colors = {
   },
   iguanaGreen: { color: '#68c37f', primary: '#68C379' },
   fireOpal: { color: '#E85B48' },
-  chineseWhite: { color: '#E1E1E1', primary: '#DFE0E0' },
-  steelBlue: { color: '#4481B4' },
+  chineseWhite: {
+    color: '#E1E1E1',
+    primary: '#DFE0E0',
+    opacity40: '#DFE0E066',
+  },
+  steelBlue: { color: '#4481B4', opacity10: '#4481B41A' },
   blueGray: { color: '#5995C7' },
   winterGreenDream: { color: '#49917c', primary: '#46917C' },
   antiFlashWhite: { color: '#ECF2F7', primary: '#EDF0F7' },
@@ -232,7 +237,7 @@ export const colors = {
   darkBlueLinearGradient: { firstColor: '#4481B4', secondColor: '#22415A' },
   lavenderGray: { color: '#BDC2CE' },
   budGreen: { color: '#7FBB5C' },
-  persianRed: { color: '#C93532' },
+  persianRed: { color: '#C93532', opacity10: '#C935321A' },
   lightMossGreen: { color: '#B4DEA5', opacity50: '#B4DEA580' },
   mediumCarmine: {
     color: '#BA4139',
@@ -257,6 +262,7 @@ export const colors = {
   },
   queenBlue: {
     color: '#3F6899',
+    primary: '#3e71a0',
   },
   burntUmber: {
     color: '#893227',
@@ -267,7 +273,31 @@ export const colors = {
   boysenBerry: {
     color: '#7B376E',
   },
-  QueenBlue: {
-    color: '#3e71a0',
+  paleLavender: {
+    color: '#E0D2F1',
   },
+  blueMagentaViolet: {
+    color: '#492999',
+    opacity20: '#49299933',
+  },
+  lightGoldenrodYellow: {
+    color: '#FDF7D6',
+  },
+  metallicSunburst: {
+    color: '#9C8743',
+    opacity20: '#9C874333',
+  },
+  alabaster: {
+    color: '#F1EFE6',
+  },
+  milkChocolate: {
+    color: '#8D532F',
+    opacity20: '#8D532F33',
+  },
+  darkCornflowerBlue: { color: '#244091', opacity20: '#24409133' },
+  azureishWhite: { color: '#D4DEF6', primary: '#D0DFEC' },
+  royalOrange: { color: '#F08943', opacity10: '#F089431A' },
+  middleGreen: { color: '#4F9E52' },
+  cyanAzure: { color: '#5281B0', opacity25: '#5281B040' },
+  americanSilver: { color: '#C9CCD6', opacity50: '#C9CCD680' },
 };

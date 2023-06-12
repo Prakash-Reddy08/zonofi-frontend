@@ -157,7 +157,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           >
             {getData('PTS', pts)}
           </View>
-          {getData('Discount', discount)}
+          {type === 'buy_x_get_y_free'
+            ? getData('FreeQty', discount)
+            : getData('Discount', discount)}
         </View>
         <View style={{ flexDirection: 'row' }}>
           <View
@@ -203,9 +205,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     const sortByList = ['Tax Category', 'PTS'];
     const selectAll = headerText === 'SKU Code';
     const numberList = ['PTS', 'Current Stock', 'MOQ', 'Tax Category'];
-    const justifyContent = numberList.includes(headerText)
-      ? 'end'
-      : 'flex-start';
+    const justifyContent = numberList.includes(headerText) ? 'flex-end' : 'flex-start';
+
 
     return (
       <div
@@ -442,7 +443,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       <div style={{ flexDirection: 'row', display: 'flex' }}>
                         {index <= 1 ? (
                           collection?.promotionType === 'buy_x_get_y_free' ||
-                          collection?.promotionType === 'contains_products' ? (
+                          collection?.promotionType === 'product_discount' ? (
                             <CustomPopUp
                               icon={
                                 <>
@@ -450,7 +451,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                                     collection?.promotionType ===
                                       'buy_x_get_y_free'
                                       ? 'Free Product'
-                                      : 'Product Discount',
+                                      : 'Offer',
                                     collection?.promotionType ===
                                       'buy_x_get_y_free'
                                       ? SVGS.Free
@@ -477,8 +478,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                                     schemeResponse?.data?.promotionCode ?? '-',
                                     schemeResponse?.data?.skusX ?? '-',
                                     schemeResponse?.data?.pts ?? '-',
-                                    schemeResponse?.data?.discountPercentage ??
-                                      '-',
+                                    schemeResponse?.data?.promotionType ===
+                                      'buy_x_get_y_free'
+                                      ? schemeResponse?.data?.qtyY ?? '-'
+                                      : schemeResponse?.data
+                                          ?.discountPercentage ?? '-',
                                     schemeResponse?.data?.minimumQty ?? '-',
                                     '-'
                                   )}
@@ -509,7 +513,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         textAlign: 'center',
                       }}
                     >
-                      {additionalOffers.length > 2
+                      {additionalOffers.length >= 1
                         ? data.isSpecial
                           ? `+${additionalOffers.length + 1}`
                           : `+${additionalOffers.length}`
@@ -537,10 +541,25 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                               margin: 5,
                             }}
                           >
-                            {_.isString(collection) &&
-                              (collection === 'New'
-                                ? getTag(collection, SVGS.New)
-                                : getTag(collection, SVGS.Folder))}
+                            {collection?.promotionType === 'buy_x_get_y_free' ||
+                             collection?.promotionType === 'product_discount' 
+                              ?
+                                getTag(
+                                  collection?.promotionType ===
+                                    'buy_x_get_y_free'
+                                    ? 'Free Product'
+                                    : 'Offer',
+                                  collection?.promotionType ===
+                                    'buy_x_get_y_free'
+                                    ? SVGS.Free
+                                    : SVGS.offer
+                                )
+                              :
+                                _.isString(collection) &&
+                                  (collection === 'New'
+                                    ? getTag(collection, SVGS.New)
+                                    : getTag(collection, SVGS.Folder))
+                            }
                           </div>
                         );
                       })}
@@ -625,7 +644,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {`${data?.taxCategory?.name?.split('_').slice(1)}%`}
+              {data?.taxCategory?.name?.includes('_')
+                ? `${data?.taxCategory?.name?.split('_').slice(1)}%`
+                : data?.taxCategory?.name}
             </p>
           </div>
         );
@@ -817,7 +838,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   return (
     <View
       style={{
-        height: filterApply ? '74vh' : '82vh',
+        height: '100%',
       }}
     >
       <ReactTable
@@ -828,6 +849,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         navigation={() => {}}
         excludeColumnIds={['addToCart']}
         rowBorder={true}
+        overrideStyles= {{
+          tbodyStyles: {
+            marginBottom: 0,
+          }
+        }}
       />
     </View>
   );

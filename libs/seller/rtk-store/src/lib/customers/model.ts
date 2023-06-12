@@ -644,6 +644,7 @@ export interface CustomerSummaryResponse {
   totalOrders: number;
   pendingDeliveryOrders: number;
   creationDate: string;
+  code: string;
 }
 
 export interface CustomerSummaryRequest {

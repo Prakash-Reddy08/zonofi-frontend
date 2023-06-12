@@ -16,8 +16,6 @@ import {
 } from '@zonofi/shared';
 import { persistor, store } from '@zonofi/seller-rtk-store';
 import { bugsnagService } from '@zonofi/seller-utilities';
-import { OrderCartModal } from '@zonofi/commerce-order-stack';
-import { MapWrapper } from '@zonofi/seller-onboarding-stack';
 
 const entireScreenWidth = Dimensions.get('window').width;
 const rem = !isWeb() ? entireScreenWidth / 411 : 1;
@@ -46,9 +44,7 @@ export default () => {
             <PersistGate loading={null} persistor={persistor}>
               <ThemeContextProvider>
                 <PaperProvider theme={ZonoDarkTheme}>
-                  {/* <Routes />
-                  <OrderCartModal /> */}
-                  <MapWrapper />
+                  <Routes />
                 </PaperProvider>
               </ThemeContextProvider>
               <ToastComponent />
