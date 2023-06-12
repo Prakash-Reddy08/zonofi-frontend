@@ -64,7 +64,7 @@ export const MapWrapper: React.FC<MapWrapperProps> = ({
       lat: 0,
       lng: 0,
     });
-  const [userAddress, setUserAddress] = React.useState('');
+  const [userAddress, setUserAddress] = React.useState(address);
   const [tooltipVisible, setTooltipVisible] = React.useState(true);
 
   useEffect(() => {
