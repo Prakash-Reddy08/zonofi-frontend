@@ -41,7 +41,7 @@ import {
 import InviteModal from './InviteModal';
 import PendingInvite from './PendingInvite';
 import { getFiscalDates } from './helpers';
-import { ThemeContext, fontConfig, getConfigValue } from '@zonofi/shared';
+import { Environment, ThemeContext, fontConfig, getConfigValue } from '@zonofi/shared';
 
 import DistributorDashboard from './DistributorDashboard/DistributorDashboard';
 import ReactPlayer from 'react-player';
@@ -359,7 +359,7 @@ const Home = () => {
             {/* </OnHoverScrollContainer> */}
           </ScrollView>
           <View style={styles.timeline}>
-            {!response?.data?.erpOrderNumber && (
+            {!response?.data?.erpOrderNumber && env === Environment.PHARMAQA && (
               <View
                 style={[
                   styles.videoContainer,
@@ -388,7 +388,7 @@ const Home = () => {
               lastRefreshedDateTime={lastRefreshedDateTime}
               selectedPrincipal={selectedLinkedWorkSpace?.spaceName}
               workspaceObject={workspaceObject}
-              height={'56vh'}
+              height={ !response?.data?.erpOrderNumber && env === Environment.PHARMAQA ? '56vh' : '88vh'}
             />
           </View>
         </View>
@@ -485,7 +485,7 @@ const styles = EStyleSheet.create({
     // right: '0.5%',
     // zIndex: 9999,
     paddingLeft: '15px',
-    height: '75vh',
+    height: '74vh',
     paddingRight: '20px',
   },
   textView: {

@@ -130,14 +130,8 @@ export const SchemesScreen: React.FC = () => {
         endDate: moment(dateSelectionRange.endDate, 'DD/MM/YYYY').format(
           'YYYY-MM-DD'
         ),
-        dispatchFilters: dispatchFilters,
-        body: {
-          cfaFilter: cfaFilter,
-          divisionFilter: divisionFilter,
-        },
-        status: filter.status,
       },
-    });
+    })
   };
 
 
@@ -148,7 +142,9 @@ export const SchemesScreen: React.FC = () => {
         Object.entries(appliedFilters?.listInputItem);
       if (selectedFilters) {
         const selectedDivisions =
-          appliedFilters?.listInputItem[ListInputItemOptions.divisions];
+          appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
+            (x) => x.selected
+          );
         const selectedCFAs =
           appliedFilters?.listInputItem[ListInputItemOptions.cfa];
         const selectedStatus =
@@ -224,15 +220,15 @@ export const SchemesScreen: React.FC = () => {
             return scheme.promotionType === 'products_percentage_discount' ||
               scheme.promotionType === 'product_discount'
               ? {
-                productVariantId: Number(
-                  JSON.parse(scheme.productVariantIds)[0]
-                ),
-                quantity: scheme.minimumQty ?? 1,
-              }
+                  productVariantId: Number(
+                    JSON.parse(scheme.productVariantIds)[0]
+                  ),
+                  quantity: scheme.minimumQty ?? 1,
+                }
               : {
-                productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]),
-                quantity: scheme.qtyXFrom ?? 1,
-              };
+                  productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]),
+                  quantity: scheme.qtyXFrom ?? 1,
+                };
           }),
         },
       });
@@ -271,58 +267,48 @@ export const SchemesScreen: React.FC = () => {
   console.log('dateSelectionRange: ', dateSelectionRange);
 
   return (
-    <LinearGradient
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{
-        flex: 1,
-        // paddingBottom: '2vh',
-        marginTop: 20,
-      }}
-    >
       <>
         <LinearGradientCard
           cardStyle={{
-            width: '99%',
-            height: editIcon ? '96%' : '97%',
+            margin: 8,
+            marginTop: 0,
             borderRadius: 4,
-            marginHorizontal: 10,
-            // marginTop: appliedFilters ? 0 : 10,
-            position: 'relative',
-            zIndex: 0,
-            marginTop: editIcon ? 5 : 5,
+            flex: 1,
           }}
         >
-          <CustomHeader
-            heading={'Schemes'}
-            includeFilter={true}
-            includePagination={true}
-            includeSearch={true}
-            startRecord={response?.data?.startRecord ?? 0}
-            endRecord={response?.data?.endRecord ?? 0}
-            totalRecords={response.data?.totalRecords ?? 0}
-            setPageNo={setPageNo}
-            pageNo={pageNo}
-            lastPage={Math.ceil(response?.data?.totalRecords / pageDetails)}
-            listInputItemOptions={[
-              ListInputItemOptions.schemeActiveStatus,
-              ListInputItemOptions.schemeType,
-              ListInputItemOptions.divisions,
-              ListInputItemOptions.cfa,
-            ]}
-            stringInputItemOptions={[StringInputItemOptions.skuCode]}
-            onSelect={onSelectPage}
-            searchText={searchTerm}
-            setSearchText={setSearchTerm}
-            includeCalendar={true}
-            setIsSearched={setIsSearched}
-            dateSelectionRange={dateSelectionRange}
-            setDateSelectionRange={setDateSelectionRange}
-            isOpen={openCalender}
-            setIsOpen={setOpenCalender}
-            pageDetails={pageDetails}
-            isSearched={isSearched}
-          />
-          {isFilterSelected && <AppliedSmartFilterView />}
+          <View style={{height: "8%"}}>
+            <CustomHeader
+              heading={'Schemes'}
+              includeFilter={true}
+              includePagination={true}
+              includeSearch={true}
+              startRecord={response?.data?.startRecord ?? 0}
+              endRecord={response?.data?.endRecord ?? 0}
+              totalRecords={response.data?.totalRecords ?? 0}
+              setPageNo={setPageNo}
+              pageNo={pageNo}
+              lastPage={Math.ceil(response?.data?.totalRecords / pageDetails)}
+              listInputItemOptions={[
+                ListInputItemOptions.schemeActiveStatus,
+                ListInputItemOptions.schemeType,
+                ListInputItemOptions.divisions,
+                ListInputItemOptions.cfa,
+              ]}
+              stringInputItemOptions={[StringInputItemOptions.skuCode]}
+              onSelect={onSelectPage}
+              searchText={searchTerm}
+              setSearchText={setSearchTerm}
+              includeCalendar={true}
+              setIsSearched={setIsSearched}
+              dateSelectionRange={dateSelectionRange}
+              setDateSelectionRange={setDateSelectionRange}
+              isOpen={openCalender}
+              setIsOpen={setOpenCalender}
+              pageDetails={pageDetails}
+              isSearched={isSearched}
+            />
+            {isFilterSelected && <AppliedSmartFilterView />}
+          </View>
           {response?.isLoading ? (
             <View style={{ height: '100vh' }}>
               <View
@@ -340,12 +326,7 @@ export const SchemesScreen: React.FC = () => {
           ) : (
             <View
               style={{
-                height:
-                  pricipalWorkspaceDetails[0]?.type === 'S'
-                    ? '90%'
-                    : isFiltersActive
-                      ? '85%'
-                      : '95%',
+                height: "92%",
                 zIndex: -1,
               }}
             >
@@ -419,7 +400,7 @@ export const SchemesScreen: React.FC = () => {
                   borderRadius: 10,
                   paddingHorizontal: 15,
                 }}
-                Icon={
+                icon={
                   <Icon
                     type={'font-awesome'}
                     name={'arrow-circle-right'}
@@ -433,13 +414,12 @@ export const SchemesScreen: React.FC = () => {
             </View>
           )}
         </LinearGradientCard>
+        <SchemeDetailsDrawer
+          open={open}
+          onClose={onCloseDrawer}
+          schemeId={selectedId}
+        />
       </>
-      <SchemeDetailsDrawer
-        open={open}
-        onClose={onCloseDrawer}
-        schemeId={selectedId}
-      />
-    </LinearGradient>
   );
 };
 

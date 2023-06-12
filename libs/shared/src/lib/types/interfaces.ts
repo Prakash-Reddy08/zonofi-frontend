@@ -122,6 +122,13 @@ export enum CurrentTheme {
   dark = 'dark',
 }
 
+export interface TagStyle {
+  backgroundColor: string;
+  borderColor: string;
+  text: string;
+  borderRadius: number;
+}
+
 export interface Theme {
   primary: string;
   secondary: string;
@@ -271,27 +278,27 @@ export interface Theme {
     containerBg: string;
     myChatBubbleBg: string;
     userChatBubbleBg: string;
-    sendIcon: string
+    sendIcon: string;
   };
-  teamList:{
-    icon:string,
-    button:{primary:string,secondary:string,background:string},
-    text:string,
-    backGround:{primary:string,secondary:string,bg03:string},
-  },
+  teamList: {
+    icon: string;
+    button: { primary: string; secondary: string; background: string };
+    text: string;
+    backGround: { primary: string; secondary: string; bg03: string };
+  };
   listItems: {
-    listItemColor1: string,
-    listItemColor2: string,
-    listItemColor3: string,
-    listItemColor4: string,
-    listItemColor5: string,
-    listItemColor6: string,
-    listItemColor7: string,
-    listItemColor8: string,
-    listItemColor9: string,
-    listItemColor10: string,
-    listItemColor11: string,
-  }
+    listItemColor1: string;
+    listItemColor2: string;
+    listItemColor3: string;
+    listItemColor4: string;
+    listItemColor5: string;
+    listItemColor6: string;
+    listItemColor7: string;
+    listItemColor8: string;
+    listItemColor9: string;
+    listItemColor10: string;
+    listItemColor11: string;
+  };
   addToCart: {
     input: string;
     backGround: string;
@@ -328,73 +335,48 @@ export interface Theme {
     placeHolder: string;
     label: string;
   };
-
-  // background: {
-  //   primary: string;
-  //   secondary: string;
-  //   teritiary: string;
-  //   quaternary: string;
-  // };
-  // icon: {
-  //   primary: string;
-  //   secondary: string;
-  //   teritiary: string;
-  //   teritiary20: string;
-  // };
-  // card: {
-  //   primary: string;
-  //   secondary: string;
-  //   teritiary: string;
-  //   quaternary: string;
-  // };
-  // sideBar: {
-  //   primary: string;
-  //   secondary: string;
-  // };
+  closeIcon: string;
+  orderTypeTags: {
+    reorder: TagStyle;
+    upload: TagStyle;
+    automated: TagStyle;
+    manual: TagStyle;
+  };
+  orderStatusTags: {
+    submitted: TagStyle;
+    waiting: TagStyle;
+    billed: TagStyle;
+    cancelled: TagStyle;
+  };
+  disabledButton: {
+    background: string;
+    text: string;
+  };
+  accordian: {
+    openTitleBackground: string;
+    closeTitleBackground: string;
+  };
+  filterButton: {
+    selected: {
+      backgroundColor: string;
+      borderColor: string;
+    };
+    unselected: {
+      backgroundColor: string;
+      borderColor: string;
+    };
+  };
   fontConfig: {
-    bold: {
-      fontFamily: string;
-      fontWeight: string;
-    };
-    semiBold: {
-      fontFamily: string;
-      fontWeight: string;
-    };
-    regular: {
-      fontFamily: string;
-      fontWeight: string;
-    };
-    medium: {
-      fontFamily: string;
-      fontWeight: string;
-    };
-    light: {
-      fontFamily: string;
-      fontWeight: string;
-    };
-    italic: {
-      fontFamily: string;
-      fontWeight: string;
-    };
-    boldItalic: {
-      fontFamily: string;
-      fontWeight: string;
-    };
-    semiBoldItalic: {
-      fontFamily: string;
-      fontWeight: string;
-    };
-    condensedRegular: {
-      fontFamily: string;
-      fontWeight: string;
-    };
-    condensedSemiBold: {
-      fontFamily: string;
-      fontWeight: string;
-    };
-    firaSansRegular: {
-      fontFamily: string;
-      fontWeight: string;
-    };
+    bold: Font;
+    semiBold: Font;
+    regular: Font;
+    medium: Font;
+    light: Font;
+    italic: Font;
+    boldItalic: Font;
+    semiBoldItalic: Font;
+    condensedRegular: Font;
+    condensedSemiBold: Font;
+    firaSansRegular: Font;
   };
 }

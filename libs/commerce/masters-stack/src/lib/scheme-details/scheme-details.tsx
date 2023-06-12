@@ -36,7 +36,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
       heading: 'Scheme Details',
       value: (
         <View>
-          <SchemeDetailsItem heading={'Title'} value={schemeDetails?.name} />
+          <SchemeDetailsItem heading={'Product Title'} value={schemeDetails?.name} />
           <View style={styles.offerbox}>
             <Text
               style={[styles.text, { fontFamily: 'Segoe-UI-Bold', width: 250 }]}
@@ -205,7 +205,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
                 heading={'PTS'}
                 value={
                   schemeDetails?.pts.toString()
-                    ? `₹ ${schemeDetails?.pts.toString()}`
+                    ? `₹ ${(Number(schemeDetails?.pts) / 100 ?? 0).toFixed(2)}`
                     : `-`
                 }
               />
@@ -215,7 +215,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
             <View style={styles.width}>
               <SchemeDetailsItem
                 heading={'PTR'}
-                value={schemeDetails?.ptr ? `₹ ${schemeDetails?.ptr}` : '-'}
+                value={schemeDetails?.ptr ? `₹ ${(Number(schemeDetails?.ptr) / 100 ?? 0).toFixed(2)}` : '-'}
               />
             </View>
             <View style={styles.width}>
@@ -223,7 +223,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
                 heading={'MRP'}
                 value={
                   schemeDetails?.mrp
-                    ? `₹ ${schemeDetails?.mrp?.toString()}`
+                    ? `₹ ${(Number(schemeDetails?.mrp) / 100 ?? 0).toFixed(2)}`
                     : `-`
                 }
               />

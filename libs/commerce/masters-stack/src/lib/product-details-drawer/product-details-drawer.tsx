@@ -17,8 +17,7 @@ import {
 import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
 import Drawer from 'react-modern-drawer';
-import { StyleSheet, TouchableOpacity, View, Text, Modal } from 'react-native';
-import Icon from 'react-native-easy-icon';
+import { StyleSheet, View, Text, Modal } from 'react-native';
 import ProductCfaList from '../product-cfa-list/product-cfa-list';
 import ProductDetails from '../product-details/product-details';
 import ProductOtherDetails from '../product-other-details/product-other-details';
@@ -59,7 +58,6 @@ export interface ProductDetailsDrawerProps {
   editableView: boolean;
   selectedId: number;
   enableIcon: boolean;
-  // createProduct: boolean;
 }
 
 export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
@@ -67,7 +65,6 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   closeDrawer,
   selectedId,
   enableIcon,
-  // createProduct,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -141,6 +138,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
       submitResponse?.data[0]?.productVariants[0]
     ) {
       const data = submitResponse?.data[0]?.productVariants[0];
+      console.log("ptr",data?.PTR,typeof(data?.PTR))
       setProductDetails({
         title: data?.name ?? '-',
         shortTitle: data?.shortName ?? '-',
@@ -169,6 +167,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         MRP: (data?.MRP / 100).toFixed(2) ?? '-',
         packingInfo: data?.packingInfo ?? '-',
         upc: data?.upcCode ?? '-',
+        PTR: data?.PTR ?? "-"
       });
       setProductData({
         title: data?.name ?? '-',
@@ -194,6 +193,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         taxCategory: data?.taxCategory?.id ?? 0,
         facets: data?.facets ?? [],
         packingInfo: data?.packingInfo ?? '-',
+        PTR: data?.PTR ?? "-"
       });
       if (data?.division) {
         const division = data?.division ?? [];

@@ -1,5 +1,6 @@
 export * from './lib/column-filter/column-filter';
 export * from './lib/use-generate-columns/use-generate-columns';
+export * from './lib/custom-accordian-list/custom-accordian-list';
 export * from './lib/custom-pop-up/custom-pop-up';
 export * from './lib/upload-option/upload-option';
 export * from './lib/input-field/input-field';

@@ -189,6 +189,10 @@ const SalesHeader = ({ disable = false }) => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 0.0, x: 0.0 }}
+      style={{
+        height: 58,
+        marginTop: 10,
+      }}
     >
       <View
         style={[styles.mainView, { backgroundColor: theme.header.primary }]}
@@ -221,16 +225,15 @@ const SalesHeader = ({ disable = false }) => {
               )}
               {disable ? (
                 <View style={[styles.tabView, { width: '50rem' }]}>
-                  {tab('Customers', customers, () => { }, disable)}
-                  {tab('Ledgers', ledger, () => { }, disable)}
-                  {tab('Orders', ordersApp, () => { }, disable)}
-                  {tab('Invoices', invoices, () => { }, disable)}
-                  {tab('Products', products, () => { }, disable)}
-                  {tab('Schemes', schemesApp, () => { }, disable)}
+                  {tab('Customers', customers, () => {}, disable)}
+                  {tab('Ledgers', ledger, () => {}, disable)}
+                  {tab('Orders', ordersApp, () => {}, disable)}
+                  {tab('Invoices', invoices, () => {}, disable)}
+                  {tab('Products', products, () => {}, disable)}
+                  {tab('Schemes', schemesApp, () => {}, disable)}
                 </View>
               ) : (
                 <View style={styles.tabView}>
-
                   {tab('Customers', customers, () => {
                     navigateTo('customers');
                   })}
@@ -261,18 +264,14 @@ const SalesHeader = ({ disable = false }) => {
                 flexDirection: 'row',
                 alignItems: 'center',
               }}
-            >
-
-            </View>
+            ></View>
           ) : products ? (
             <View
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
               }}
-            >
-
-            </View>
+            ></View>
           ) : invoices ? (
             <View
               style={{
@@ -344,9 +343,7 @@ const styles = EStyleSheet.create({
   animatedMainView: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 0,
     width: '100%',
-    height: '5vh',
   },
   tabView: {
     flexDirection: 'row',
@@ -374,11 +371,10 @@ const styles = EStyleSheet.create({
     // backgroundColor: '#2D2F39',
     justifyContent: 'space-between',
     alignItems: 'center',
-    width: '99%',
-    height: '100%',
-    // borderRadius: 10,
     borderRadius: 4,
-    margin: 10,
+    marginHorizontal: 10,
+    // margin: 8,
+    padding: 15,
   },
   text: {
     fontSize: 12,
