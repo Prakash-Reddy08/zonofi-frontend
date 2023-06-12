@@ -131,6 +131,7 @@ const appTheme: AppTheme = {
     columnFilter: {
       background: colors.onyx.color,
       text: colors.white.color,
+    },
     filterButton: {
       selected: {
         backgroundColor: colors.gunMetal.primary,
@@ -459,6 +460,7 @@ const appTheme: AppTheme = {
     columnFilter: {
       background: colors.ghostWhite.color,
       text: colors.gray.primary,
+    },
     filterButton: {
       selected: {
         backgroundColor: colors.azureishWhite.primary,
