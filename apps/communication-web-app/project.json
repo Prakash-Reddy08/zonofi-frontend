@@ -52,19 +52,17 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "communication-web-app:build",
-        "hmr": true
-        
+        "hmr": true,
+        "host": "https://dl0q0x2ypdmdd.cloudfront.net",
+        "port": 443
       },
       "configurations": {
         "development": {
-          "buildTarget": "communication-web-app:build:development",
-          "port": 4201
+          "buildTarget": "communication-web-app:build:development"
         },
         "production": {
           "buildTarget": "communication-web-app:build:production",
-          "hmr": false,
-          "host": "https://dl0q0x2ypdmdd.cloudfront.net",
-          "port": 443
+          "hmr": false
         }
       }
     },
@@ -88,17 +86,16 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "communication-web-app:build",
+        "host": "https://dl0q0x2ypdmdd.cloudfront.net",
+        "port": 443,
         "watch": true
       },
       "configurations": {
         "development": {
-          "buildTarget": "communication-web-app:build:development",
-          "port": 4201
+          "buildTarget": "communication-web-app:build:development"
         },
         "production": {
-          "buildTarget": "communication-web-app:build:production",
-          "host": "https://dl0q0x2ypdmdd.cloudfront.net",
-          "port": 443
+          "buildTarget": "communication-web-app:build:production"
         }
       }
     }
