@@ -262,7 +262,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
         ref={DropdownButton}
         style={[
           styles.container,
-          { paddingVertical: multiSelect && !_.isEmpty(value) ? hp(0.5) : 0 },
+          { paddingVertical: multiSelect && !_.isEmpty(value) ? hp(0.5) : 0, borderColor: theme.input.border },
           style,
         ]}
         onPress={toggleDropdown}
@@ -306,19 +306,22 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
             style={{
               backgroundColor: colors.transparent.color,
               height: 60,
+              justifyContent: 'center',
+              flexDirection: 'column',
+              marginLeft: -3,
             }}
           >
-            <Text style={[textStyle, { color: colors.manatee.color }]}>
+            <Text style={[textStyle, { color: theme.input.label }]}>
               {title}
             </Text>
             <Text
               style={[
                 styles.boldText16,
                 {
-                  color: colors.white.color,
-                  paddingTop: 6,
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                   maxWidth: '90%',
-                  width: 230,
+                  width: 200,
                 },
               ]}
             >
@@ -352,6 +355,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
               size={15}
               color={colors.manatee.color}
               onPress={toggleDropdown}
+              style={{marginRight: 3}}
             />
           ) : (
             <Icon
@@ -360,6 +364,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
               size={15}
               color={colors.manatee.color}
               onPress={toggleDropdown}
+              style={{marginRight: 3}}
             />
           ))}
       </TouchableOpacity>
@@ -391,14 +396,12 @@ const styles = StyleSheet.create({
   regularText14Grey: {
     // ...fontConfig.default.regular,
     fontSize: 14,
-    paddingTop: 2,
     color: colors.manatee.color,
   },
   boldText: {
     ...fontConfig.default.semiBold,
     fontSize: 16,
     color: colors.white.color,
-    paddingTop: 18,
   },
   boldText16: {
     ...fontConfig.default.semiBold,

@@ -105,6 +105,7 @@ export const OrderDetailsScreen: React.FC = () => {
               lastPage={1}
               listInputItemOptions={[]}
               searchText={''}
+              isShowSearchCard={true}
             />
             <OrderDetailsList />
           </>

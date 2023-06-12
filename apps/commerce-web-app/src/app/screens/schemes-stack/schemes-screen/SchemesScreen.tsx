@@ -311,6 +311,7 @@ export const SchemesScreen: React.FC = () => {
               setIsOpen={setOpenCalender}
               pageDetails={pageDetails}
               isSearched={isSearched}
+              isShowSearchCard={false}
             />
             {isFilterSelected && <AppliedSmartFilterView />}
           </View>
