@@ -368,42 +368,43 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           flex: 1,
         }}
       >
-        <View style={{ height: '8%' }}>
-          <CustomHeader
-            heading={'Products'}
-            includeFilter={true}
-            includePagination={true}
-            includeSearch={true}
-            startRecord={submitResponse?.data?.startRecord ?? 0}
-            endRecord={submitResponse?.data?.endRecord ?? 0}
-            totalRecords={submitResponse?.data?.total ?? 0}
-            setPageNo={setPageNo}
-            pageNo={pageNo}
-            lastPage={Math.ceil(submitResponse?.data?.total / pageDetails)}
-            stringInputItemOptions={[
-              StringInputItemOptions.skuCode,
-              StringInputItemOptions.composition,
-            ]}
-            listInputItemOptions={[
-              ListInputItemOptions.activeStatus,
-              ListInputItemOptions.divisions,
-              ListInputItemOptions.collections,
-              ListInputItemOptions.activeStatus,
-              ListInputItemOptions.cfaInventory,
-              ListInputItemOptions.stockLevel,
-            ]}
-            onSelect={onSelectPage}
-            data={productSearchResponse?.data?.products}
-            searchText={searchTerm}
-            setSearchText={setSearchTerm}
-            setSelectedId={setSelectedId}
-            sales={editIcon}
-            setIsOpen={setIsOpen}
-            pageDetails={pageDetails}
-            handleKeyEnter={handleKeyEnter}
-            renderSearchCard={showSearchCard && renderSearchCard}
-          />
-          <AppliedSmartFilterView />
+      <View style={{height: "8%"}}>
+        <CustomHeader
+          heading={'Products'}
+          includeFilter={true}
+          includePagination={true}
+          includeSearch={true}
+          startRecord={submitResponse?.data?.startRecord ?? 0}
+          endRecord={submitResponse?.data?.endRecord ?? 0}
+          totalRecords={submitResponse?.data?.total ?? 0}
+          setPageNo={setPageNo}
+          pageNo={pageNo}
+          lastPage={Math.ceil(submitResponse?.data?.total / pageDetails)}
+          stringInputItemOptions={[
+            StringInputItemOptions.skuCode,
+            StringInputItemOptions.composition,
+          ]}
+          listInputItemOptions={[
+            ListInputItemOptions.activeStatus,
+            ListInputItemOptions.divisions,
+            ListInputItemOptions.collections,
+            ListInputItemOptions.activeStatus,
+            ListInputItemOptions.cfaInventory,
+            ListInputItemOptions.stockLevel,
+          ]}
+          onSelect={onSelectPage}
+          data={productSearchResponse?.data?.products}
+          searchText={searchTerm}
+          setSearchText={setSearchTerm}
+          setSelectedId={setSelectedId}
+          sales={editIcon}
+          setIsOpen={setIsOpen}
+          pageDetails={pageDetails}
+          handleKeyEnter={handleKeyEnter}
+          renderSearchCard={showSearchCard && renderSearchCard}
+          isShowSearchCard={true}
+        />
+        <AppliedSmartFilterView />
         </View>
         {submitResponse?.isLoading ? (
           <View style={{ height: '100vh' }}>

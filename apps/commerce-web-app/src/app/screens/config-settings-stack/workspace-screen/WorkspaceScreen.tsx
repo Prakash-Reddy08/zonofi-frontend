@@ -1,6 +1,10 @@
-import { Text, View } from 'react-native';
-import React, { useEffect, useState } from 'react';
-import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
+import { Text, View, StyleSheet } from 'react-native';
+import React, { useContext, useEffect, useState } from 'react';
+import {
+  LoadingSpinner,
+  ThemeContext,
+  LinearGradientCard,
+} from '@zonofi/shared';
 import { v4 } from 'uuid';
 
 import {
@@ -13,13 +17,13 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 import {
-  ConfigSettingsHeader,
   WorkspaceList,
   ConfigSettingsDrawer,
-  ConfigSettingsHeaderProps,
 } from '@zonofi/commerce-sales-settings-stack';
 import moment from 'moment';
 import _ from 'lodash';
+import LinearGradient from 'react-native-linear-gradient';
+import { CustomHeader, CustomHeaderProps } from '@zonofi/commerce-design-system';
 interface workspaceData {
   id: string;
   moduleName: string;
@@ -33,36 +37,54 @@ interface Selected {
 }
 
 export const WorkspaceScreen: React.FC = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [selectedFilter, setSelectedFilter] = useState('');
-  const filterData = [];
+  const [startRecord, setStartRecord] = useState(0);
+  const [pageSize, setPageSize] = useState(20);
+  const [pageNo, setPageNo] = useState(1);
+  const [endRecord, setEndRecord] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
   const [data, setData] = useState<workspaceData[]>([]);
+  const [search, setSearch] = useState(false);
   const [selectedData, setSelectedData] = useState<Selected>();
   const [filteredData, setFilteredData] = useState<workspaceData[]>([]);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getConigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
   const [getSchema, schemaResonse] = useLazyGetConfigSchemaQuery();
-  const [filters, setFilters] = useState<ConfigSettingsHeaderProps>();
+  const [filters, setFilters] = useState<CustomHeaderProps>();
+
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+  };
 
   React.useEffect(() => {
     setFilters({
-      title: Hierarchy.WORKSPACE,
-      setSearchText: setSearchText,
+      heading: Hierarchy.WORKSPACE,
+      includeFilter: false,
+      includePagination: false,
+      includeSearch: true,
+      startRecord: startRecord,
+      endRecord: endRecord,
+      totalRecords: totalCount,
+      setPageNo: setPageNo,
+      pageNo: pageNo,
+      lastPage:Math.ceil(totalCount / pageSize),
+      onSelect: onSelectPage,
       searchText: searchText,
-      isSearchOpen: isSearchOpen,
-      setIsSearchOpen: setIsSearchOpen,
-      isFilterOpen: isFilterOpen,
-      setIsFilterOpen: setIsFilterOpen,
-      onFilterSelection: setSelectedFilter,
-      selectedFilter: selectedFilter,
-      filterData: filterData,
+      setSearchText: setSearchText,
+      handleKeyEnter: handleKeyEnter,
+      handleSearch: setSearch,
+      pageDetails: pageSize,
+      isShowSearchCard: false,
     });
   }, [isSearchOpen, isFilterOpen]);
+
 
   const getSelectedDay = (date: string) => {
     const DATE = date?.split('T')[0];
@@ -83,13 +105,17 @@ export const WorkspaceScreen: React.FC = () => {
     setOpen(false);
   };
 
-  React.useEffect(() => {
+  const handleKeyEnter = () => {
     const filteredData = data.filter((x) =>
-        x.moduleName.toLowerCase().replace(' ', '').includes(searchText)
-      );
-      
-    const newData = filteredData?.length === 0 ? data : filteredData;
-    setFilteredData(newData);
+    x.moduleName.toLowerCase().replace(' ', '').includes(searchText)
+  );
+
+  const newData = filteredData?.length === 0 ? data : filteredData;
+  setFilteredData(newData);
+  }
+
+  React.useEffect(() => {
+    handleKeyEnter()
   }, [searchText]);
 
   const getActiveSetting = (module: string, activeSettings) => {
@@ -99,7 +125,7 @@ export const WorkspaceScreen: React.FC = () => {
       activeSettings: `${activeSettings ?? 0} settings`,
       lastUpdated: '-',
     };
-   const configDetailsRes = getConigDetails({
+    const configDetailsRes = getConigDetails({
       workspaceId: workspaceId,
       module: module as ConfigModule,
       rollback: false,
@@ -126,15 +152,15 @@ export const WorkspaceScreen: React.FC = () => {
       });
       setData(workspaceData);
       setIsLoading(false);
+    } else {
+      setIsLoading(false);
     }
   }, [schemaResonse]);
 
   return (
-    <LinearGradientCard
-      cardStyle={{
-        width: '100%',
-        height: '100%',
-      }}
+    <LinearGradient
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      style={{ flex: 1 }}
     >
       {isLoading ? (
         <View style={{ height: '100vh' }}>
@@ -142,11 +168,15 @@ export const WorkspaceScreen: React.FC = () => {
         </View>
       ) : (
         <>
-          <ConfigSettingsHeader {...filters} />
-          <WorkspaceList
-            data={filteredData?.length > 0 ? filteredData : data}
-            onOpenDrawer={onOpenDrawer}
-          />
+          <LinearGradientCard cardStyle={styles.cardStyle}>
+          <View style={{ height: '100%' }}>
+            <CustomHeader {...filters} />
+              <WorkspaceList
+                data={filteredData?.length > 0 ? filteredData : data}
+                onOpenDrawer={onOpenDrawer}
+              />
+          </View>
+          </LinearGradientCard>
           <ConfigSettingsDrawer
             open={open}
             onClose={onCloseDrawer}
@@ -156,8 +186,21 @@ export const WorkspaceScreen: React.FC = () => {
           />
         </>
       )}
-    </LinearGradientCard>
+    </LinearGradient>
   );
 };
 
 export default WorkspaceScreen;
+
+const styles = StyleSheet.create({
+  cardStyle: {
+    flex: 1,
+    justifyContent: 'space-between',
+    width: '99%',
+    height: '98%',
+    borderRadius: 10,
+    marginHorizontal: 10,
+    marginBottom: 10,
+    marginTop: 10,
+  },
+});

@@ -1,6 +1,12 @@
-import { Text, View } from 'react-native';
-import React, { useState, useEffect } from 'react';
-import { LinearGradientCard, LoadingSpinner } from '@zonofi/shared';
+import { Text, View, StyleSheet } from 'react-native';
+import React, { useState, useEffect, useContext } from 'react';
+import {
+  LoadingSpinner,
+  ThemeContext,
+  LinearGradientCard,
+  highlight,
+} from '@zonofi/shared';
+import LinearGradient from 'react-native-linear-gradient';
 import {
   useAppSelector,
   useLazyGetDivisionsQuery,
@@ -8,16 +14,22 @@ import {
   Hierarchy,
   getWorkspaceId,
   ConfigSummary,
+  ListInputItemOptions,
+  getPaginationKey,
+  updatePaginationKey,
+  dispatch,
+  getAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 
 import {
-  ConfigSettingsHeader,
   DivisionsList,
   ConfigSettingsDrawer,
-  ConfigSettingsHeaderProps,
 } from '@zonofi/commerce-sales-settings-stack';
 import moment from 'moment';
 import _ from 'lodash';
+import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { DivisionSearchCard } from '@zonofi/commerce-masters-stack';
+import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 interface DivisionData {
   id: string;
   name: string;
@@ -32,36 +44,45 @@ interface Selected {
 }
 
 export const DivisionsScreen: React.FC = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [searchText, setSearchText] = useState('');
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [selectedFilter, setSelectedFilter] = useState('');
-  const filterData = [];
+  const pagination = useAppSelector(getPaginationKey);
+  const [search, searchResponse] = useLazyGetDivisionsQuery();
+  const [searchTerm, setSearchTerm] = useState('');
+  const [pageNo, setPageNo] = useState(1);
+  const [pageDetails, setPageSize] = useState(pagination);
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const [fetchDivisions, divisionRes] = useLazyGetDivisionsQuery();
   const [fetchConfigSummary, configSummaryRes] = useConfigSummaryMutation();
   const [data, setData] = useState<DivisionData[]>([]);
   const [searchData, setSearchData] = useState<DivisionData[]>([]);
   const [selectedData, setSelectedData] = useState<Selected>();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [filters, setFilters] = useState<ConfigSettingsHeaderProps>();
 
-  React.useEffect(() => {
-    setFilters({
-      title: Hierarchy.DIVISION,
-      setSearchText: setSearchText,
-      searchText: searchText,
-      isSearchOpen: isSearchOpen,
-      setIsSearchOpen: setIsSearchOpen,
-      isFilterOpen: isFilterOpen,
-      setIsFilterOpen: setIsFilterOpen,
-      onFilterSelection: setSelectedFilter,
-      selectedFilter: selectedFilter,
-      filterData: filterData,
-    });
-  }, [isSearchOpen, isFilterOpen]);
+  const onSelectPage = (pageSize: number) => {
+    dispatch(updatePaginationKey(pageSize));
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
+
+  useEffect(() => {
+    search({ workspaceId: workspaceId, searchKey: searchTerm });
+  }, [workspaceId, searchTerm]);
+
+  const renderSearchCard = (item: any, searchKey: string) => {
+    return (
+      <DivisionSearchCard
+        name={highlight(item?.name ?? '-', searchKey)}
+        code={highlight(item?.code ?? '-', searchKey)}
+        customers={item?.numberOfCustomer ?? '-'}
+        state={item?.state?.name ?? '-'}
+      />
+    );
+  };
+
 
   const getSelectedDay = (date: string) => {
     const DATE = date?.split('T')[0];
@@ -72,16 +93,6 @@ export const DivisionsScreen: React.FC = () => {
     }
   };
 
-  React.useEffect(() => {
-    if (data) {
-      const filteredData = data?.filter((x) =>
-        x.name.toLowerCase().replace(' ', '').includes(searchText)
-      );
-      const newData = filteredData?.length === 0 ? data : filteredData;
-      setSearchData(newData);
-    }
-  }, [searchText]);
-
   const onOpenDrawer = (data: DivisionData) => {
     setSelectedId(data.id);
     setOpen(true);
@@ -91,11 +102,39 @@ export const DivisionsScreen: React.FC = () => {
   const onCloseDrawer = () => {
     setOpen(false);
   };
-  useEffect(() => {
+
+  const getData = (filter?: { stateId: any }) => {
     setIsLoading(true);
-    fetchDivisions({ workspaceId: workspaceId });
+    fetchDivisions({
+      workspaceId: workspaceId,
+      pageSize: pageDetails,
+      pageNo: pageNo,
+      ...filter,
+    });
     setIsLoading(false);
-  }, []);
+  };
+  useEffect(() => {
+    const selectedFilters =
+      appliedFilters?.listInputItem &&
+      Object.entries(appliedFilters?.listInputItem);
+    if (selectedFilters) {
+      let temp: any[] = [];
+      const findState = selectedFilters.find((x) => x[0] === 'States');
+      const selectedStates = !_.isUndefined(findState) ? findState[1] : [];
+      selectedFilters
+        .filter((x) => x[0] !== 'States')
+        ?.map((x) => (temp = [...temp, ...x[1]]));
+
+      const filterResult = {
+        stateId: selectedStates
+          .filter((x) => x.selected)
+          .map((x) => x.id ?? ['']),
+      };
+      getData(filterResult);
+    } else {
+      getData();
+    }
+  }, [workspaceId, pageDetails, pageNo, appliedFilters]);
 
   React.useEffect(() => {
     if (configSummaryRes?.data?.length > 0) {
@@ -133,17 +172,11 @@ export const DivisionsScreen: React.FC = () => {
     }
   }, [divisionRes?.data]);
 
-  let data_ = searchData?.length > 0 ? searchData : data;
-  if (!data_) {
-    data_ = [];
-  }
 
   return (
-    <LinearGradientCard
-      cardStyle={{
-        width: '100%',
-        height: '100%',
-      }}
+    <LinearGradient
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      style={{ flex: 1 }}
     >
       {isLoading ? (
         <View style={{ height: '100vh' }}>
@@ -151,10 +184,43 @@ export const DivisionsScreen: React.FC = () => {
         </View>
       ) : (
         <>
-          <ConfigSettingsHeader {...filters} />
-          <View style={{ height: '87%' }}>
-            <DivisionsList data={data_} onOpenDrawer={onOpenDrawer} />
-          </View>
+          <LinearGradientCard cardStyle={styles.cardStyle}>
+            <View style={{ height: '100%' }}>
+              <CustomHeader
+                heading={`${Hierarchy.DIVISION}s`}
+                includeFilter={true}
+                includePagination={true}
+                includeSearch={true}
+                startRecord={divisionRes.data?.startRecord ?? 0}
+                endRecord={divisionRes?.data?.endRecord ?? 0}
+                totalRecords={divisionRes?.data?.totalRecords ?? 0}
+                lastPage={Math.ceil(
+                  divisionRes?.data?.totalRecords / pageDetails
+                )}
+                setPageNo={setPageNo}
+                pageNo={pageNo}
+                listInputItemOptions={[ListInputItemOptions.states]}
+                onSelect={onSelectPage}
+                data={searchResponse?.data?.divisions}
+                searchText={searchTerm}
+                setSearchText={setSearchTerm}
+                pageDetails={pageDetails}
+                renderSearchCard={renderSearchCard}
+                isShowSearchCard={true}
+              />
+              <AppliedSmartFilterView />
+              {divisionRes?.data?.totalRecords > 0 ? (
+                <DivisionsList data={data} onOpenDrawer={onOpenDrawer} />
+              ) : (
+                <EmptyView
+                  image={SVGS.NoCFA}
+                  header={'No Divisions Available.'}
+                  subHeader={''}
+                />
+              )}
+            </View>
+          </LinearGradientCard>
+
           <ConfigSettingsDrawer
             open={open}
             onClose={onCloseDrawer}
@@ -164,8 +230,21 @@ export const DivisionsScreen: React.FC = () => {
           />
         </>
       )}
-    </LinearGradientCard>
+    </LinearGradient>
   );
 };
 
 export default DivisionsScreen;
+
+const styles = StyleSheet.create({
+  cardStyle: {
+    flex: 1,
+    justifyContent: 'space-between',
+    width: '99%',
+    height: '98%',
+    borderRadius: 10,
+    marginHorizontal: 10,
+    marginBottom: 10,
+    marginTop: 10,
+  },
+});
