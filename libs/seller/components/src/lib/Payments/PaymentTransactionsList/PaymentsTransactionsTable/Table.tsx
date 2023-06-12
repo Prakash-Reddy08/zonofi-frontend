@@ -70,46 +70,52 @@ const PaymentsTransactionsTable: React.FC<PaymentsTransactionsTableProps> = ({
       {...getTableProps()}
       style={{
         backgroundColor: theme.table.linearGradient.primary,
-        display: 'flex',
-        flexDirection: 'column',
         width: '100%',
         height: '100%',
+        borderRadius: 6,
       }}
     >
       <thead
         style={{
-          borderTopColor: 'transparent',
-          // borderTopWidth: '2px',
-          borderTopStyle: 'solid',
-          borderBottomColor: theme.table.highlight,
-          borderBottomWidth: '2px',
-          borderBottomStyle: 'solid',
-          // borderColor: theme.table.highlight,
           height: '3rem',
+          width: '100%',
           display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          width: '98%',
-          marginLeft: '1%',
         }}
       >
         {headerGroups.map((headerGroup) => (
           <tr
             {...headerGroup.getHeaderGroupProps()}
             style={{
-              alignItems: 'center',
-              width: '100%',
               display: 'flex',
+              borderBottomColor: theme.table.highlight,
+              borderBottomWidth: '2px',
+              borderBottomStyle: 'solid',
+              borderColor: theme.table.highlight,
+              width: '100%'
             }}
           >
-            {headerGroup.headers.map((column) => (
+            {headerGroup.headers.map((column, index) => (
               <th
                 {...column.getHeaderProps()}
-                style={{
+                style={
+                  index === 0 ? {
                   padding: '16px',
                   display: 'flex',
                   flex: 1,
                   justifyContent: (column as any)?.alignment ?? 'flex-start',
+                  position: 'sticky',
+                  left: 0,
+                  backgroundColor: theme.dropDown.background,
+                  boxShadow: '1px 0px 6px 0px rgba(0, 0, 0, 0.1)',
+                  minWidth: 180
+                }: 
+                {
+                  padding: '16px',
+                  display: 'flex',
+                  flex: 1,
+                  justifyContent: (column as any)?.alignment ?? 'flex-start',
+                  backgroundColor: theme.dropDown.background,
+                  minWidth: 180
                 }}
               >
                 {column.render('Header')}
@@ -121,9 +127,7 @@ const PaymentsTransactionsTable: React.FC<PaymentsTransactionsTableProps> = ({
       <tbody
         ref={tBodyRef}
         style={{
-          overflowY: 'scroll',
           display: 'block',
-          overflowX: 'hidden',
         }}
       >
         {rows.map((row, index) => {
@@ -148,32 +152,44 @@ const PaymentsTransactionsTable: React.FC<PaymentsTransactionsTableProps> = ({
               style={{
                 borderBottom: 'none',
                 height: '3.5rem',
-                justifyContent: 'center',
-                alignItems: 'center',
-                width: '98%',
                 display: 'flex',
                 cursor: 'pointer',
                 backgroundColor:
                   hoveredItemId === row.original.id
                     ? theme.table.firstRow
                     : index % 2 === 1
-                      ? theme.table.secondRow
-                      : '',
-                borderRadius: '6px',
-                marginLeft: '1%',
+                    ? theme.table.secondRow
+                    : '',
+                borderRadius: 6,
               }}
             >
-              {row.cells.map((cell) => {
+              {row.cells.map((cell, index) => {
                 return (
                   <td
                     {...cell.getCellProps()}
-                    style={{
+                    style={
+                      index === 0 ? {
                       borderBottom: 'none',
                       padding: '16px',
                       justifyContent:
                         (cell.column as any)?.alignment ?? 'flex-start',
                       display: 'flex',
                       flex: 1,
+                      position: 'sticky',
+                      left: 0,
+                      backgroundColor: theme.dropDown.background,
+                      boxShadow: '1px 0px 2px 0px rgba(0, 0, 0, 0.1)',
+                      minWidth: 180
+                    }:
+                    {
+                      borderBottom: 'none',
+                      padding: '16px',
+                      justifyContent:
+                        (cell.column as any)?.alignment ?? 'flex-start',
+                      display: 'flex',
+                      flex: 1,
+                      backgroundColor: theme.dropDown.background,
+                      minWidth: 180
                     }}
                   >
                     {cell.render('Cell')}

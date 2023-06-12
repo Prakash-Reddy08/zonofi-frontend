@@ -193,7 +193,6 @@ const PrincipalHeader = ({ disable = false }) => {
             )}
 
             <View style={styles.tabView}>
-
               <PrincipalTab
                 onPress={() => navigateTo('products')}
                 selected={products}
@@ -226,7 +225,6 @@ const PrincipalHeader = ({ disable = false }) => {
                 text="Claims"
               />
 
-
               <PrincipalTab
                 onPress={() => navigateTo('ledger', '')}
                 selected={route.name === 'ledger'}
@@ -240,9 +238,6 @@ const PrincipalHeader = ({ disable = false }) => {
                 disabled={env === Environment.PHARMAQA || disable}
                 text="Cheque Book"
               />
-
-
-
             </View>
           </View>
         </Animated.View>
@@ -252,9 +247,7 @@ const PrincipalHeader = ({ disable = false }) => {
             alignItems: 'center',
           }}
         >
-          <TouchableOpacity
-            onPress={() => cartCount > 0 && dispatch(toggleCartModal())}
-          >
+          <TouchableOpacity onPress={() => dispatch(toggleCartModal())}>
             <View
               style={{
                 height: '80%',

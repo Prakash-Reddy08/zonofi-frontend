@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
 
-import ProductDetailsItem from './product-details-item';
+import DetailsItem from './details-item';
 
 describe('ProductDetailsItem', () => {
   it('should render successfully', () => {
-    const { baseElement } = render(<ProductDetailsItem />);
+    const { baseElement } = render(<DetailsItem />);
     expect(baseElement).toBeTruthy();
   });
 });

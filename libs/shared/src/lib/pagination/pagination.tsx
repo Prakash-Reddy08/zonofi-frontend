@@ -66,7 +66,7 @@ export const Pagination: React.FC<PaginationProps> = ({
     },
   ];
   const result = perPage.find((x) => x.id === pageDetails?.toString());
-  const finalValue = perPage.indexOf(result);
+  const finalValue = result ? perPage.indexOf(result) : 0;
   const [value, setValue] = useState(perPage[finalValue]);
   const onSelectPage = (id: string) => {
     const value = perPage.find((x) => x?.id === id);

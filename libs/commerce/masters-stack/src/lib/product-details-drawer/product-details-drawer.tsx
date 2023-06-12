@@ -17,8 +17,7 @@ import {
 import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
 import Drawer from 'react-modern-drawer';
-import { StyleSheet, TouchableOpacity, View, Text, Modal } from 'react-native';
-import Icon from 'react-native-easy-icon';
+import { StyleSheet, View, Text, Modal } from 'react-native';
 import ProductCfaList from '../product-cfa-list/product-cfa-list';
 import ProductDetails from '../product-details/product-details';
 import ProductOtherDetails from '../product-other-details/product-other-details';
@@ -59,7 +58,6 @@ export interface ProductDetailsDrawerProps {
   editableView: boolean;
   selectedId: number;
   enableIcon: boolean;
-  // createProduct: boolean;
 }
 
 export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
@@ -67,7 +65,6 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   closeDrawer,
   selectedId,
   enableIcon,
-  // createProduct,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;

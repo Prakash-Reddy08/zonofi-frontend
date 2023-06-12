@@ -11,7 +11,6 @@ import { ThemeContext, Avatar } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { colors, currencyFormat, fontConfig } from '@zonofi/shared';
 import { Divider } from 'react-native-paper';
-import { useLinkTo } from '@react-navigation/native';
 
 interface principalCardProps {
   navigateTo: (screen: string, params: any) => void;
@@ -22,8 +21,6 @@ interface principalCardProps {
 
 export const PrincipalCard = (props: principalCardProps) => {
   const { navigateTo, principal, summary } = props;
-  const linkTo = useLinkTo();
-
   const imageChar = (name: string) => {
     return name.replace(/[^a-zA-Z]/g, '').substring(0, 1);
   };
@@ -59,8 +56,6 @@ export const PrincipalCard = (props: principalCardProps) => {
           style={[
             {
               color: theme.text.primary,
-              fontWeight: '600',
-              fontSize: 19,
             },
           ]}
         >
@@ -79,30 +74,9 @@ export const PrincipalCard = (props: principalCardProps) => {
     );
   };
 
-  const navigateToPrincipalScreen = (screen: string) => {
-    switch (screen) {
-      case 'Orders':
-        linkTo('/admin/principal/orders');
-        break;
-      case 'Schemes':
-        linkTo('/admin/principal/schemes');
-        break;
-      case 'Ledgers':
-        linkTo('/admin/principal/ledger');
-        break;
-      case 'Products':
-        linkTo('/admin/principal/products');
-        break;
-
-      default:
-        break;
-    }
-  };
-
-  const renderCard = (screen: string, isActive?: boolean) => {
+  const renderCard = (text: string, isActive?: boolean) => {
     return (
-      <TouchableOpacity
-        onPress={() => navigateToPrincipalScreen(screen)}
+      <View
         style={[
           styles.card,
           { backgroundColor: theme.principalSelection.foreground },
@@ -113,15 +87,11 @@ export const PrincipalCard = (props: principalCardProps) => {
             {
               color: isActive ? theme.secondary : colors.manatee.color,
               fontFamily: theme.fontConfig.bold.fontFamily,
-              textDecorationLine: 'underline',
-              textDecorationColor: isActive
-                ? theme.secondary
-                : colors.manatee.color,
             },
             styles.cardText,
           ]}
-        >{`# ${screen}`}</Text>
-      </TouchableOpacity>
+        >{`# ${text}`}</Text>
+      </View>
     );
   };
 
@@ -134,27 +104,23 @@ export const PrincipalCard = (props: principalCardProps) => {
           borderColor: theme.principalSelection.border,
         },
       ]}
+      onPress={() => {
+        updateSelectedPrincipalData();
+        //@ts-ignore
+        navigateTo();
+      }}
     >
       <View
         style={[
           styles.headerContainer,
           {
-            backgroundColor: theme.enableEdit
-              ? theme.linearGradient.primary
-              : theme.principalSelection.header,
+            backgroundColor: theme.principalSelection.header,
             borderBottomColor: theme.principalSelection.border,
             borderBottomWidth: 1,
           },
         ]}
       >
-        <TouchableOpacity
-          style={styles.rowCenter}
-          onPress={() => {
-            updateSelectedPrincipalData();
-            //@ts-ignore
-            navigateTo();
-          }}
-        >
+        <View style={styles.rowCenter}>
           <View style={{ marginRight: 8 }}>
             {principal?.profilePic?.length > 0 ? (
               <Image
@@ -191,17 +157,15 @@ export const PrincipalCard = (props: principalCardProps) => {
               style={[
                 styles.tagText,
                 {
-                  color: theme.enableEdit
-                    ? theme.principalSelection.text
-                    : '#808285',
+                  color: theme.principalSelection.text,
                   fontFamily: theme.fontConfig.bold.fontFamily,
                 },
               ]}
             >
-              {summary?.code ?? '-'}
+              -
             </Text>
           </View>
-        </TouchableOpacity>
+        </View>
       </View>
       <View style={styles.infoContainer}>
         {renderInfo('Total Orders In 30 Days', summary?.totalOrders ?? 0)}
@@ -247,15 +211,15 @@ export const PrincipalCard = (props: principalCardProps) => {
       >
         <View style={{ width: '32%' }}>
           {renderCard('Orders', true)}
+          {renderCard('Promotions')}
+        </View>
+        <View style={{ width: '32%' }}>
           {renderCard('Ledgers', true)}
+          {renderCard('Tickets')}
         </View>
         <View style={{ width: '32%' }}>
           {renderCard('Products', true)}
-          {renderCard('Schemes', true)}
-        </View>
-        <View style={{ width: '32%' }}>
           {renderCard('Claims')}
-          {renderCard('Campaigns')}
         </View>
       </View>
     </TouchableOpacity>
@@ -279,13 +243,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    cursor: 'pointer',
   },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
   headerText: {
     fontSize: 18,
     lineHeight: 21,
     textDecorationLine: 'underline',
-    cursor: 'pointer',
   },
   tagContainer: {
     paddingVertical: 6,
@@ -323,7 +287,6 @@ const styles = StyleSheet.create({
     paddingVertical: '1%',
     marginVertical: '3%',
     height: '5%',
-    cursor: 'pointer',
   },
   cardText: {
     fontSize: 13,

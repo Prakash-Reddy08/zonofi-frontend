@@ -1,6 +1,6 @@
-import { SellerButtonVariants } from '@zonofi/shared';
+import { SellerButtonVariants, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   View,
   Text,
@@ -27,11 +27,12 @@ export interface ButtonProps {
   isLoading?: boolean;
   outerStyle?: StyleProp<ViewStyle>;
   Icon?: React.ReactChild;
+  plainColor?: string;
 }
 
 export const Button: React.FC<ButtonProps> = ({
   variant,
-  gradientColors = Object.values(colors.blueGreenLinearGradient),
+  gradientColors,
   text,
   onPress,
   disabled = false,
@@ -40,7 +41,11 @@ export const Button: React.FC<ButtonProps> = ({
   outerStyle,
   Icon,
   isLoading = false,
+  plainColor,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   switch (variant) {
     case SellerButtonVariants.GRADIENT:
       return (
@@ -50,7 +55,7 @@ export const Button: React.FC<ButtonProps> = ({
           style={outerStyle}
         >
           <LinearGradient
-            colors={gradientColors}
+            colors={gradientColors ?? Object.values(theme.gradientFilter)}
             start={{ x: 0.0, y: 0.0 }}
             end={{ x: 1.0, y: 0.0 }}
             style={style ? style : styles.container}
@@ -58,7 +63,15 @@ export const Button: React.FC<ButtonProps> = ({
             {isLoading ? (
               <ActivityIndicator size={'small'} color={colors.white.color} />
             ) : (
-              <Text style={[textStyle ? textStyle : styles.text]}>{text}</Text>
+              <Text
+                style={[
+                  textStyle
+                    ? textStyle
+                    : [styles.text, theme.fontConfig.semiBold],
+                ]}
+              >
+                {text}
+              </Text>
             )}
           </LinearGradient>
         </TouchableOpacity>
@@ -70,13 +83,32 @@ export const Button: React.FC<ButtonProps> = ({
           disabled={disabled}
           style={outerStyle}
         >
-          <View style={style ? style : styles.plainContainer}>
+          <View
+            style={[
+              style ? style : styles.plainContainer,
+              {
+                backgroundColor: plainColor ?? theme.disabledButton.background,
+              },
+            ]}
+          >
             {isLoading ? (
               <ActivityIndicator size={'small'} color={colors.white.color} />
             ) : (
               <View style={styles.alignmentStyle}>
                 {Icon && Icon}
-                <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
+                <Text
+                  style={
+                    textStyle
+                      ? textStyle
+                      : [
+                          styles.text,
+                          theme.fontConfig.semiBold,
+                          { color: theme.disabledButton.text },
+                        ]
+                  }
+                >
+                  {text}
+                </Text>
               </View>
             )}
           </View>
@@ -99,7 +131,6 @@ export const Button: React.FC<ButtonProps> = ({
 
 const styles = StyleSheet.create({
   text: {
-    ...fontConfig.default.semiBold,
     fontSize: 16,
     textAlign: 'center',
     color: colors.white.color,
@@ -108,7 +139,6 @@ const styles = StyleSheet.create({
   plainContainer: {
     paddingVertical: 18,
     borderRadius: 10,
-    backgroundColor: colors.gray.color,
   },
   alignmentStyle: {
     flexDirection: 'row',

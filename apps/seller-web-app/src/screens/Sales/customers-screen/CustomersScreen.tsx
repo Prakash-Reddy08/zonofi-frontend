@@ -277,22 +277,17 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   };
 
   return (
-    <LinearGradient
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1, zIndex: 0, paddingTop: 20 }}
-    >
       <LinearGradientCard
-        cardStyle={{
-          width: '99%',
-          height: editIcon ? '96%' : '97%',
-          borderRadius: 4,
-          marginHorizontal: 10,
-          // marginTop: appliedFilters ? 0 : 10,
-          position: 'relative',
-          zIndex: 0,
-          marginTop: 5,
-        }}
+        cardStyle={[
+            {
+              margin: 8,
+              marginTop: 0,
+              borderRadius: 4,
+              flex: 1
+            }
+          ]}
       >
+        <View style={{height: "8%"}}>
         <CustomHeader
           heading={'Customers'}
           includeFilter={true}
@@ -325,6 +320,9 @@ const Customers: React.FC<CustomersScreenProps> = () => {
           renderSearchCard={showSearchCard && renderSearchCard}
         />
         <AppliedSmartFilterView />
+        </View>
+        <View style={{height: "92%"}}>
+          
         {response?.isFetching ? (
           <View style={{ flex: 1, height: '100vh' }}>
             <ActivityIndicator
@@ -343,9 +341,10 @@ const Customers: React.FC<CustomersScreenProps> = () => {
             style={{
               display: 'flex',
               width: '100%',
-              maxHeight: isFiltersActive ? '85%' : '95%',
+              height: '100%',
+              // maxHeight: isFiltersActive ? '85%' : '95%',
               // minHeight: '95%',
-              zIndex: -1,
+              // zIndex: -1,
             }}
           >
             {!(customerList?.length > 0) && !isLoading && !isEmptyView ? (
@@ -355,12 +354,12 @@ const Customers: React.FC<CustomersScreenProps> = () => {
             ) : (
               <>
                 {isEmptyView ? (
-                  <EmptyView
-                    image={SVGS.NoSearchResults}
-                    header={'No Search Results Found.'}
-                    subHeader={' '}
-                  />
-                ) : (
+            <EmptyView
+              image={SVGS.NoSearchResults}
+              header={'No Search Results Found.'}
+              subHeader={' '}
+            />
+            ) : (
                   <CustomersData
                     customersList={customerList}
                     buildData={buildData}
@@ -371,8 +370,10 @@ const Customers: React.FC<CustomersScreenProps> = () => {
             )}
           </View>
         )}
+
+        </View>
       </LinearGradientCard>
-    </LinearGradient>
+    
   );
 };
 
