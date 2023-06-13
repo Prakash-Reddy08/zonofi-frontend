@@ -516,7 +516,8 @@ export const ProductMappingList = (props: ProductMappingListProps) => {
             //   StringInputItemOptions.mobileNumber,
             // ]}
             // onSelect={onSelectPage}
-            searchText={'hello'}
+            searchText={'hello'} 
+            isShowSearchCard={true}            
             // setSearchText={setSearchText}
             // handleKeyEnter={handleKeyEnter}
             // handleSearch={setSearch}
