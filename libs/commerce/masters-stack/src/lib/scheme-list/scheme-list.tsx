@@ -417,7 +417,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     {
       id: 'Title',
       Header: () => {
-        return tableHeader('Product Title');
+        return tableHeader('Scheme Title');
       },
       accessor: (data: Scheme) => {
         return (
@@ -430,8 +430,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 marginLeft: 11
               }}
             >
-              <Tooltip title={data?.title} placement="bottom-start" arrow={true} >
-                <div>{titleTruncate(data?.title, 14)}</div>
+              <Tooltip title={data?.name} placement="bottom-start" arrow={true} >
+                <div>{titleTruncate(data?.name, 14)}</div>
               </Tooltip>
             </p>
           </div>

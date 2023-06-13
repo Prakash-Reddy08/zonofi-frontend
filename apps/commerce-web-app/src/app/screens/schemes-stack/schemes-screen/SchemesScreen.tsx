@@ -3,11 +3,13 @@ import {
   SchemesList,
   SchemeDetailsDrawer,
   schemeStatus,
+  ProductSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import {
   Button,
   checkRouteType,
   colors,
+  highlight,
   LinearGradientCard,
   LoadingSpinner,
   SchemeTypes,
@@ -89,6 +91,8 @@ export const SchemesScreen: React.FC = () => {
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const { theme } = currentTheme;
   const hasPromotions = response?.data?.promotions.length > 0;
+  const [isOpen, setIsOpen] = React.useState(false);
+  const [showSearchCard, setShowSearchCard] = useState(true);
 
   const onOpenDrawer = (id: number) => {
     setOpen(true);
@@ -272,8 +276,25 @@ export const SchemesScreen: React.FC = () => {
     }
   }, [postActiveOrderResponse]);
 
-  console.log('dateSelectionRange: ', dateSelectionRange);
-
+  const renderSearchCard = (item: any, searchKey: string) => {
+    return (
+      <ProductSearchCard
+        name={highlight(item?.productVariants[0]?.name, searchKey)}
+        sku={highlight(item?.productVariants[0]?.sku, searchKey)}
+        item={item?.productVariants[0]}
+        pts={item?.productVariants[0]?.price}
+        moq={item?.productVariants[0]?.minOrderQty}
+        currentStock={500}
+        collections={[
+          ...(item?.productVariants[0]?.promotions ?? []),
+          ...(item?.productVariants[0]?.collections ?? []),
+        ]}
+        setSelectedId={setSelectedId}
+        selectedId={item?.productVariants[0]?.id}
+        setIsOpen={setIsOpen}
+      />
+    );
+  };
   return (
       <>
         <LinearGradientCard

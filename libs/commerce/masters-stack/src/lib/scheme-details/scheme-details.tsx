@@ -36,7 +36,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
       heading: 'Scheme Details',
       value: (
         <View>
-          <SchemeDetailsItem heading={'Scheme Title'} value={schemeDetails?.name} />
+          <SchemeDetailsItem heading={'Product Title'} value={schemeDetails?.name} />
           <View style={styles.offerbox}>
             <Text
               style={[styles.text, { fontFamily: 'Segoe-UI-Bold', width: 250 }]}
