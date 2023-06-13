@@ -1,12 +1,7 @@
 import { any } from 'prop-types';
 import React, { useState, useCallback } from 'react';
-import  TableCustomHeader  from '../table-header/table-header';
-import  TableCustomAccessor from '../table-accessor/table-accessor';
-
-// eslint-disable-next-line @typescript-eslint/no-empty-interface
-// export interface UseGenerateColumns {
-//   columns: {id: string; }[];
-// }
+import TableCustomHeader from '../table-header/table-header';
+import TableCustomAccessor from '../table-accessor/table-accessor';
 
 interface Column {
   id: string;
@@ -17,37 +12,32 @@ interface Column {
 
 type Columns = Array<Column>;
 
-export function useGenerateColumns({ rowData, defaultColumns, sortData }): { newColumns: Columns } {
+//@ts-ignore
+export function useGenerateColumns({ rowData, defaultColumnMap }): {
+  newColumns: Columns;
+} {
   const rowElement = rowData[0];
   const newColumns: Columns = [];
-  console.log(defaultColumns, 'default column data')
+  console.log(defaultColumnMap, 'default column data');
 
   Object.keys(rowElement).forEach((key) => {
-    if(defaultColumns.includes(key)){
+    const columnData = defaultColumnMap.get(key);
+
+    if (defaultColumnMap.has(key)) {
       newColumns.push({
         id: key,
         isVisible: false,
         Header: () => {
-          // if(TableCustomHeader({key})){
-               return (TableCustomHeader({key, sortData}));
-          // } 
-          // return (<div>{key} </div>)
+          return TableCustomHeader({ key, columnData });
         },
-        accessor: (data: any) => {
-          return (TableCustomAccessor({ key,data }));
-
-        
-        
-        }
-            // TableCustomHeader({key, sortData}));
-        
-        // isVisible: false
+        accessor: (rowData: any) => {
+          return TableCustomAccessor({ key, rowData, columnData });
+        },
       });
     }
-    
   });
 
-  console.log(newColumns, 'newColumns')
+  console.log(newColumns, 'newColumns');
 
   return { newColumns };
 }

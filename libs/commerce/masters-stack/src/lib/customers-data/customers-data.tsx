@@ -1350,7 +1350,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
    const sortData = {
     divisionCount: () => sortByDivision()
    }
-  const columns = useGenerateColumns({ rowData: customersList, defaultColumns, sortData}).newColumns;
+  const columns = [];
+  //  useGenerateColumns({ rowData: customersList, defaultColumns, sortData}).newColumns;
   console.log(columns, typeof columns, 'rowData')
   // console.log(useGenerateColumns(customersList), 'generate columns test')
 

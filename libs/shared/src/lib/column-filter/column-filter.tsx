@@ -57,9 +57,9 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
             { backgroundColor: theme.filter.header },
           ]}
         >
-          <View style={{ paddingRight: 6 }}>
+          <View>
             <Icon
-            size={30}
+            size={16}
             type='material-community' name={'view-column-outline'} />
           </View>
         </View>
@@ -121,14 +121,14 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
 
 const styles = StyleSheet.create({
   columnFilterButton: {
-    borderRadius: 6,
-    paddingVertical: 40,
-    paddingHorizontal: 20,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    height: 42,
-    width: 99,
-    alignItems: 'center',
+    // borderRadius: 6,
+    // paddingVertical: 40,
+    // paddingHorizontal: 20,
+    // flexDirection: 'row',
+    // justifyContent: 'space-between',
+    // height: 42,
+    // width: 99,
+    // alignItems: 'center',
   },
   container: {
     borderRadius: 6,

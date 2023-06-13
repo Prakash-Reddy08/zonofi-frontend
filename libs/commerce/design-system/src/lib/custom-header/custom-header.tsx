@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { colors, Pagination, ThemeContext } from '@zonofi/shared';
+import { colors, ColumnFilter, Pagination, ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
 import {
   View,
@@ -74,6 +74,10 @@ export interface CustomHeaderProps {
   tabContent?: any;
   setSelectedTab?: (id: number) => void;
   selectedTab?: number;
+  includeColumnFilter?: boolean;
+  columns?: any;
+  setColumns?: ( value: any) => void;
+
 }
 
 interface Dates {
@@ -119,6 +123,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   tabContent,
   setSelectedTab,
   selectedTab,
+  includeColumnFilter,
+  columns,
+  setColumns
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -207,6 +214,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 />
               </View>
             )}
+            <View style={[styles.icon, styles.margin]}>
+            <ColumnFilter columns={columns} setColumns={setColumns} />
+
+            </View>
             {includeCalendar && (
               <View style={[styles.icon, styles.margin]}>
                 <Icon

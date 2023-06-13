@@ -16,148 +16,19 @@ import React, { useContext } from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
+import generateColumns from '../generate-columns/generate-columns';
 
 /* eslint-disable-next-line */
 export interface OrdersListProps {
   navigate: (path?: string) => void;
+  ordersListData: any;
+  columns: any;
 }
 
-export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
+export const OrdersList: React.FC<OrdersListProps> = ({ navigate, ordersListData, columns }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
-  const orderList: any = [
-    {
-      id: 1,
-      orderNo: '4IXIYFH',
-      poNo: 'TNQ9Y6M2NK',
-      orderDate: '27/04/2023',
-      status: 'SUBMITTED',
-      coNo: '05LQ7RR2LO',
-      skuCount: 50,
-      orderedAmt: '₹ 20,854.00',
-      invNo: '2JN8VF',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-    },
-    {
-      id: 2,
-      orderNo: 'X98BO3P',
-      poNo: 'TNQ9Y6M2NK',
-      orderDate: '27/04/2023',
-      status: 'SUBMITTED BY CFA',
-      coNo: '05LQ7RR2LO',
-      skuCount: 50,
-      orderedAmt: '₹ 20,854.00',
-      invNo: '2JN8VF',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-    },
-    {
-      id: 3,
-      orderNo: 'YSJJLIU',
-      poNo: 'TNQ9Y6M2NK',
-      orderDate: '27/04/2023',
-      status: 'ACKNOWLEDGED…',
-      coNo: '05LQ7RR2LO',
-      skuCount: 50,
-      orderedAmt: '₹ 20,854.00',
-      invNo: '2JN8VF',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-    },
-    {
-      id: 4,
-      orderNo: '37UMCKC',
-      poNo: 'TNQ9Y6M2NK',
-      orderDate: '27/04/2023',
-      status: 'REJECTED BY CFA',
-      coNo: '05LQ7RR2LO',
-      skuCount: 50,
-      orderedAmt: '₹ 20,854.00',
-      invNo: '2JN8VF',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-    },
-    {
-      id: 5,
-      orderNo: 'RMYKOTG',
-      poNo: 'TNQ9Y6M2NK',
-      orderDate: '27/04/2023',
-      status: 'WAITING FOR CONFIRMATION',
-      coNo: '05LQ7RR2LO',
-      skuCount: 50,
-      orderedAmt: '₹ 20,854.00',
-      invNo: '2JN8VF',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-    },
-    {
-      id: 6,
-      orderNo: 'X7CSEJ0',
-      poNo: 'TNQ9Y6M2NK',
-      orderDate: '27/04/2023',
-      status: 'CONFIRMED',
-      coNo: '05LQ7RR2LO',
-      skuCount: 50,
-      orderedAmt: '₹ 20,854.00',
-      invNo: '2JN8VF',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-    },
-    {
-      id: 7,
-      orderNo: 'T2Q2ZZZ',
-      poNo: 'TNQ9Y6M2NK',
-      orderDate: '27/04/2023',
-      status: 'BILLED',
-      coNo: '05LQ7RR2LO',
-      skuCount: 50,
-      orderedAmt: '₹ 20,854.00',
-      invNo: '2JN8VF',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-    },
-    {
-      id: 8,
-      orderNo: '6SZZNL4',
-      poNo: 'TNQ9Y6M2NK',
-      orderDate: '27/04/2023',
-      status: 'DISPATCHED',
-      coNo: '05LQ7RR2LO',
-      skuCount: 50,
-      orderedAmt: '₹ 20,854.00',
-      invNo: '2JN8VF',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-    },
-    {
-      id: 9,
-      orderNo: '4IXIYFF',
-      poNo: 'TNQ9Y6M2NK',
-      orderDate: '27/04/2023',
-      status: 'SUBMITTED',
-      coNo: '05LQ7RR2LO',
-      skuCount: 50,
-      orderedAmt: '₹ 20,854.00',
-      invNo: '2JN8VF',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-    },
-    {
-      id: 10,
-      orderNo: '4IXIYFK',
-      poNo: 'TNQ9Y6M2NK',
-      orderDate: '27/04/2023',
-      status: 'SUBMITTED',
-      coNo: '05LQ7RR2LO',
-      skuCount: 50,
-      orderedAmt: '₹ 20,854.00',
-      invNo: '2JN8VF',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-    },
-  ];
+ 
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
@@ -169,398 +40,697 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
     );
     dispatch(updateHeaderVisible(false));
   };
-  const tableHeader = (headerText: string) => {
-    const renderWidth = () => {
-      switch (headerText) {
-        case 'Order No':
-          return '6vw';
-        case 'PO No.':
-          return '9vw';
-        case 'Order Date':
-          return '6vw';
-        case 'Status':
-          return '9vw';
-        case 'CO No.':
-          return '6vw';
-        case 'SKU Count':
-          return '6vw';
-        case 'Ordered Amt':
-          return '6vw';
-        case 'Invoice No.':
-          return '6vw';
-        case 'Invoice Amt':
-          return '6vw';
-        case 'Invoice Qty':
-          return '6vw';
-        default:
-          return '3vw';
-      }
-    };
-    const paddingLeft = headerText === 'Order No' ? 10 : 0;
-    const sortByList = [
-      'Order Date',
-      'SKU Count',
-      'Ordered Amt',
-      'Invoice Amt',
-      'Invoice Qty',
-    ];
-    const numberList = [
-      'SKU Count',
-      'Ordered Amt',
-      'Invoice Amt',
-      'Invoice Qty',
-      '',
-    ];
-    let justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
+  // const tableHeader = (headerText: string) => {
+  //   const renderWidth = () => {
+  //     switch (headerText) {
+  //       case 'Order No':
+  //         return '6vw';
+  //       case 'PO No.':
+  //         return '9vw';
+  //       case 'Order Date':
+  //         return '6vw';
+  //       case 'Status':
+  //         return '9vw';
+  //       case 'CO No.':
+  //         return '6vw';
+  //       case 'SKU Count':
+  //         return '6vw';
+  //       case 'Ordered Amt':
+  //         return '6vw';
+  //       case 'Invoice No.':
+  //         return '6vw';
+  //       case 'Invoice Amt':
+  //         return '6vw';
+  //       case 'Invoice Qty':
+  //         return '6vw';
+  //       default:
+  //         return '3vw';
+  //     }
+  //   };
+  //   const paddingLeft = headerText === 'Order No' ? 10 : 0;
+  //   const sortByList = [
+  //     'Order Date',
+  //     'SKU Count',
+  //     'Ordered Amt',
+  //     'Invoice Amt',
+  //     'Invoice Qty',
+  //   ];
+  //   const numberList = [
+  //     'SKU Count',
+  //     'Ordered Amt',
+  //     'Invoice Amt',
+  //     'Invoice Qty',
+  //     '',
+  //   ];
+  //   const justifyContent = numberList.includes(headerText)
+  //     ? 'end'
+  //     : 'flex-start';
 
-    return (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          justifyContent: justifyContent,
-          width: renderWidth(),
-          paddingLeft,
-        }}
-      >
-        <p
-          style={{
-            fontSize: 14,
-            color: colors.manatee.color,
-            fontFamily: theme.fontConfig.bold.fontFamily,
-          }}
-        >
-          {sortByList.includes(headerText) ? (
-            <>
-              {headerText}
-              <img src={SVGS.SortIcon} style={{ marginLeft: 10 }} />
-            </>
-          ) : (
-            <>{headerText}</>
-          )}
-        </p>
-      </div>
-    );
-  };
-  const columns = [
-    {
-      id: 'orderNo',
-      Header: () => tableHeader('Order No'),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '6vw',
-              paddingLeft: 10,
-            }}
-            onClick={() => {
-              handleNavigate(data?.id);
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.table.underline,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                textDecoration: 'underline',
-              }}
-            >
-              {/* {data.id} */}
-              {data?.orderNo}
-              {/* {data.fulfillmentLocationCode} */}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'poNo',
-      Header: () => tableHeader('PO No.'),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '9vw',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.poNo}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'date',
-      Header: () => tableHeader('Order Date'),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '6vw',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.orderDate}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'status',
-      Header: () => tableHeader('Status'),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '9vw',
-            }}
-          >
-            <OrderStatusTags orderStatus={data?.status} inList={true} />
-          </div>
-        );
-      },
-    },
-    {
-      id: 'coNo',
-      Header: () => tableHeader('CO No.'),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '6vw',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.coNo}
-            </p>
-          </div>
-        );
-      },
-    },
+  //   return (
+  //     <div
+  //       style={{
+  //         display: 'flex',
+  //         flexDirection: 'row',
+  //         justifyContent: justifyContent,
+  //         width: renderWidth(),
+  //         paddingLeft,
+  //       }}
+  //     >
+  //       <p
+  //         style={{
+  //           fontSize: 14,
+  //           color: colors.manatee.color,
+  //           fontFamily: theme.fontConfig.bold.fontFamily,
+  //         }}
+  //       >
+  //         {sortByList.includes(headerText) ? (
+  //           <>
+  //             {headerText}
+  //             <img src={SVGS.SortIcon} style={{ marginLeft: 10 }} />
+  //           </>
+  //         ) : (
+  //           <>{headerText}</>
+  //         )}
+  //       </p>
+  //     </div>
+  //   );
+  // };
+  // const columns = [
+  //   {
+  //     id: 'orderNo',
+  //     Header: () => tableHeader('Order No'),
+  //     accessor: (data: any) => {
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             justifyContent: 'flex-start',
+  //             width: '6vw',
+  //             paddingLeft: 10,
+  //           }}
+  //           onClick={() => {
+  //             handleNavigate(data?.id);
+  //           }}
+  //         >
+  //           <p
+  //             style={{
+  //               fontSize: 16,
+  //               color: theme.table.underline,
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //               textDecoration: 'underline',
+  //             }}
+  //           >
+  //             {/* {data.id} */}
+  //             {data?.orderNo}
+  //             {/* {data.fulfillmentLocationCode} */}
+  //           </p>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'poNo',
+  //     Header: () => tableHeader('PO No.'),
+  //     accessor: (data: any) => {
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             justifyContent: 'flex-start',
+  //             width: '9vw',
+  //           }}
+  //         >
+  //           <p
+  //             style={{
+  //               fontSize: 16,
+  //               color: theme.text.primary,
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //             }}
+  //           >
+  //             {data?.poNo}
+  //           </p>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'date',
+  //     Header: () => tableHeader('Order Date'),
+  //     accessor: (data: any) => {
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             justifyContent: 'flex-start',
+  //             width: '6vw',
+  //           }}
+  //         >
+  //           <p
+  //             style={{
+  //               fontSize: 16,
+  //               color: theme.text.primary,
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //             }}
+  //           >
+  //             {data?.orderDate}
+  //           </p>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'status',
+  //     Header: () => tableHeader('Status'),
+  //     accessor: (data: any) => {
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             justifyContent: 'flex-start',
+  //             width: '9vw',
+  //           }}
+  //         >
+  //           <OrderStatusTags orderStatus={data?.status} inList={true} />
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'coNo',
+  //     Header: () => tableHeader('CO No.'),
+  //     accessor: (data: any) => {
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             justifyContent: 'flex-start',
+  //             width: '6vw',
+  //           }}
+  //         >
+  //           <p
+  //             style={{
+  //               fontSize: 16,
+  //               color: theme.text.primary,
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //             }}
+  //           >
+  //             {data?.coNo}
+  //           </p>
+  //         </div>
+  //       );
+  //     },
+  //   },
 
-    {
-      id: 'skuCount',
-      Header: () => tableHeader('SKU Count'),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'end',
-              width: '6vw',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.skuCount}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'orderedAmt',
-      Header: () => tableHeader('Ordered Amt'),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'end',
-              width: '6vw',
-              alignItems: 'center',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.orderedAmt}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'invoiceNo',
-      Header: () => tableHeader('Invoice No.'),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '6vw',
-              alignItems: 'center',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.invNo}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'invoiceAmt',
-      Header: () => tableHeader('Invoice Amt'),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'end',
-              width: '6vw',
-              alignItems: 'center',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.invAmt}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'invoiceQty',
-      Header: () => tableHeader('Invoice Qty'),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'end',
-              width: '6vw',
-              alignItems: 'center',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.invQty}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'cart',
-      Header: () => tableHeader(''),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'end',
-              width: '6vw',
-              alignItems: 'center',
-            }}
-          >
-            <Icon
-              type={'antdesign'}
-              name={'shoppingcart'}
-              color={'#4481B4'}
-              size={16}
-            />
-          </div>
-        );
-      },
-    },
-    {
-      id: 'download',
-      Header: () => tableHeader(''),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'end',
-              width: '3vw',
-              alignItems: 'center',
-            }}
-          >
-            <Icon
-              type={'antdesign'}
-              name={'download'}
-              color={'#4481B4'}
-              size={16}
-            />
-          </div>
-        );
-      },
-    },
-  ];
+  //   {
+  //     id: 'skuCount',
+  //     Header: () => tableHeader('SKU Count'),
+  //     accessor: (data: any) => {
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             justifyContent: 'end',
+  //             width: '6vw',
+  //           }}
+  //         >
+  //           <p
+  //             style={{
+  //               fontSize: 16,
+  //               color: theme.text.primary,
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //             }}
+  //           >
+  //             {data?.skuCount}
+  //           </p>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'orderedAmt',
+  //     Header: () => tableHeader('Ordered Amt'),
+  //     accessor: (data: any) => {
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             justifyContent: 'end',
+  //             width: '6vw',
+  //             alignItems: 'center',
+  //           }}
+  //         >
+  //           <p
+  //             style={{
+  //               fontSize: 16,
+  //               color: theme.text.primary,
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //             }}
+  //           >
+  //             {data?.orderedAmt}
+  //           </p>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'invoiceNo',
+  //     Header: () => tableHeader('Invoice No.'),
+  //     accessor: (data: any) => {
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             justifyContent: 'flex-start',
+  //             width: '6vw',
+  //             alignItems: 'center',
+  //           }}
+  //         >
+  //           <p
+  //             style={{
+  //               fontSize: 16,
+  //               color: theme.text.primary,
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //             }}
+  //           >
+  //             {data?.invNo}
+  //           </p>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'invoiceAmt',
+  //     Header: () => tableHeader('Invoice Amt'),
+  //     accessor: (data: any) => {
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             justifyContent: 'end',
+  //             width: '6vw',
+  //             alignItems: 'center',
+  //           }}
+  //         >
+  //           <p
+  //             style={{
+  //               fontSize: 16,
+  //               color: theme.text.primary,
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //             }}
+  //           >
+  //             {data?.invAmt}
+  //           </p>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'invoiceQty',
+  //     Header: () => tableHeader('Invoice Qty'),
+  //     accessor: (data: any) => {
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             justifyContent: 'end',
+  //             width: '6vw',
+  //             alignItems: 'center',
+  //           }}
+  //         >
+  //           <p
+  //             style={{
+  //               fontSize: 16,
+  //               color: theme.text.primary,
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //             }}
+  //           >
+  //             {data?.invQty}
+  //           </p>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'cart',
+  //     Header: () => tableHeader(''),
+  //     accessor: (data: any) => {
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             justifyContent: 'end',
+  //             width: '6vw',
+  //             alignItems: 'center',
+  //           }}
+  //         >
+  //           <Icon
+  //             type={'antdesign'}
+  //             name={'shoppingcart'}
+  //             color={'#4481B4'}
+  //             size={16}
+  //           />
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'download',
+  //     Header: () => tableHeader(''),
+  //     accessor: (data: any) => {
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             justifyContent: 'end',
+  //             width: '3vw',
+  //             alignItems: 'center',
+  //           }}
+  //         >
+  //           <Icon
+  //             type={'antdesign'}
+  //             name={'download'}
+  //             color={'#4481B4'}
+  //             size={16}
+  //           />
+  //         </div>
+  //       );
+  //     },
+  //   },
+  // ];
+  // const deafultColumnMap = {
+  //   orderNo: {
+  //     name: 'Order No.',
+  //     width: '6vw',
+  //     isSortBy: false,
+  //     isNumberList: false,
+  //   },
+  //   poNo: {
+  //     name: 'PO No.',
+  //     width: '9vw',
+  //     isSortBy: false,
+  //     isNumberList: false,
+  //   },
+  //   orderDate: {
+  //     name: 'Order Date',
+  //     width: '6vw',
+  //     isSortBy: true,
+  //     isNumberList: false,
+  //   },
+  //   status: {
+  //     name: 'Status',
+  //     width: '9vw',
+  //     isSortBy: false,
+  //     isNumberList: false,
+  //   },
+  //   coNo: {
+  //     name: 'CO No.',
+  //     width: '6vw',
+  //     isSortBy: false,
+  //     isNumberList: false,
+  //   },
+  //   skuCount: {
+  //     name: 'SKU Count',
+  //     width: '6vw',
+  //     isSortBy: true,
+  //     isNumberList: true,
+  //   },
+  //   orderedAmt: {
+  //     name: 'Ordered Amt',
+  //     width: '6vw',
+  //     isSortBy: false,
+  //     isNumberList: true,
+  //   },
+  //   invNo: {
+  //     name: 'Invoice No.',
+  //     width: '6vw',
+  //     isSortBy: false,
+  //     isNumberList: false,
+  //   },
+  //   invAmt: {
+  //     name: 'Invoice Amt',
+  //     width: '6vw',
+  //     isSortBy: false,
+  //     isNumberList: true,
+  //   },
+  //   invQty: {
+  //     name: 'Invoice Qty',
+  //     width: '6vw',
+  //     isSortBy: true,
+  //     isNumberList: true,
+  //   },
+  // };
+
+  // const defaultColumns = [
+  //   'orderNo'
+  //   , 'poNo', 'orderDate', 'status', 'coNo', 'skuCount', 'orderedAmt', 'invNo', 'invAmt', 'invQty'];
+  // const columnWidthMap = {
+  //   orderNo: '6vw',
+  //   poNo: '9vw',
+  //   orderDate: '6vw',
+  //   status: '9vw',
+  //   coNo: '6vw',
+  //   skuCount: '6vw',
+  //   orderedAmt: '6vw',
+  //   invNo: '6vw',
+  //   invAmt: '6vw',
+  //   invQty: '6vw',
+  // };
+  // const sortData = {};
+
+  // const defaultColumnObject: Iterable<any> = [
+  //   [
+  //     'orderNo',
+  //     {
+  //       name: 'Order No.',
+  //       width: '6vw',
+  //       isSortBy: false,
+  //       isNumberList: false,
+  //       type: 'link',
+  //       // handleNavigate:(id: any) => {  handleNavigate(id)}
+  //     },
+  //   ],
+  //   [
+  //     'poNo',
+  //     {
+  //       name: 'PO No.',
+  //       width: '9vw',
+  //       isSortBy: false,
+  //       isNumberList: false,
+  //     },
+  //   ],
+  //   [
+  //     'orderDate',
+  //     {
+  //       name: 'Order Date',
+  //       width: '6vw',
+  //       isSortBy: true,
+  //       isNumberList: false,
+  //       type: 'date'
+  //     },
+  //   ],
+  //   [
+  //     'status',
+  //     {
+  //       name: 'Status',
+  //       width: '9vw',
+  //       isSortBy: false,
+  //       isNumberList: false,
+  //       type: 'status'
+  //     },
+  //   ],
+  //   [
+  //     'coNo',
+  //     {
+  //       name: 'CO No.',
+  //       width: '6vw',
+  //       isSortBy: false,
+  //       isNumberList: false,
+  //     },
+  //   ],
+  //   [
+  //     'skuCount',
+  //     {
+  //       name: 'SKU Count',
+  //       width: '6vw',
+  //       isSortBy: true,
+  //       isNumberList: true,
+  //       type: 'number'
+  //     },
+  //   ],
+  //   [
+  //     'orderedAmt',
+  //     {
+  //       name: 'Ordered Amt',
+  //       width: '6vw',
+  //       isSortBy: false,
+  //       isNumberList: true,
+  //       type: 'number'
+
+  //     },
+  //   ],
+  //   [
+  //     'invNo',
+  //     {
+  //       name: 'Invoice No.',
+  //       width: '6vw',
+  //       isSortBy: false,
+  //       isNumberList: false,
+
+  //     },
+  //   ],
+  //   [
+  //     'invAmt',
+  //     {
+  //       name: 'Invoice Amt',
+  //       width: '6vw',
+  //       isSortBy: false,
+  //       isNumberList: true,
+  //       type: 'number'
+
+  //     },
+  //   ],
+  //   [
+  //     'invQty',
+  //     {
+  //       name: 'Invoice Qty',
+  //       width: '6vw',
+  //       isSortBy: true,
+  //       isNumberList: true,
+  //       type: 'number'
+
+  //     },
+  //   ],
+  //   // [
+  //   //   'cart',
+  //   //   {
+  //   //     name: '',
+  //   //     width: '3vw',
+  //   //     type: 'action',
+  //   //     render: (
+  //   //       <div
+  //   //         style={{
+  //   //           display: 'flex',
+  //   //           flexDirection: 'row',
+  //   //           justifyContent: 'end',
+  //   //           width: '3vw',
+  //   //           alignItems: 'center',
+  //   //         }}
+  //   //       >
+  //   //         <Icon
+  //   //           type={'antdesign'}
+  //   //           name={'shoppingcart'}
+  //   //           color={'#4481B4'}
+  //   //           size={16}
+  //   //         />
+  //   //       </div>
+  //   //     )
+  //   //   }
+  //   // ],
+  //   // [
+  //   //   'download',
+  //   //   {
+  //   //     name: '',
+  //   //     width: '3vw',
+  //   //     type: 'action',
+  //   //     render: (
+  //   //       <div
+  //   //         style={{
+  //   //           display: 'flex',
+  //   //           flexDirection: 'row',
+  //   //           justifyContent: 'end',
+  //   //           width: '3vw',
+  //   //           alignItems: 'center',
+  //   //         }}
+  //   //       >
+  //   //         <Icon
+  //   //           type={'antdesign'}
+  //   //           name={'download'}
+  //   //           color={'#4481B4'}
+  //   //           size={16}
+  //   //         />
+  //   //       </div>
+  //   //     )
+  //   //   },
+      
+  //   // ]
+  // ];
+  // const actionColumns = [
+  //   {
+  //     name: '',
+  //     width: '3vw',
+  //     type: 'action',
+  //     key: 'cart',
+  //     render: (
+  //       <div
+  //         style={{
+  //           display: 'flex',
+  //           flexDirection: 'row',
+  //           justifyContent: 'end',
+  //           width: '3vw',
+  //           alignItems: 'center',
+  //         }}
+  //       >
+  //         <Icon
+  //           type={'antdesign'}
+  //           name={'shoppingcart'}
+  //           color={'#4481B4'}
+  //           size={16}
+  //         />
+  //       </div>
+  //     )
+  //   },
+  //   {
+  //     name: '',
+  //     width: '3vw',
+  //     type: 'action',
+  //     key: 'download',
+  //     render:  (
+  //       <div
+  //         style={{
+  //           display: 'flex',
+  //           flexDirection: 'row',
+  //           justifyContent: 'end',
+  //           width: '3vw',
+  //           alignItems: 'center',
+  //         }}
+  //       >
+  //         <Icon
+  //           type={'antdesign'}
+  //           name={'download'}
+  //           color={'#4481B4'}
+  //           size={16}
+  //         />
+  //       </div>
+  //     )
+  //   }
+
+
+  // ]
+
+  // const defaultColumnMap = new Map(defaultColumnObject);
+
+  // const columns = generateColumns({
+  //   rowData: ordersListData,
+  //   defaultColumnMap,
+  //   actionColumns
+  // }).newColumns;
   return (
     <View style={{ flex: 1, height: '90vh' }}>
       <ReactTable
         columns={columns}
-        data={orderList ?? []}
+        data={ordersListData ?? []}
         isCustomer={false}
         navigation={() => {}}
         padding={5}
