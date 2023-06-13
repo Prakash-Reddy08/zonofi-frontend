@@ -7,6 +7,7 @@ import 'react-date-range/dist/theme/default.css'; // theme css file
 import { DateRangePicker, RangeKeyDict } from 'react-date-range';
 import './style.css';
 import { colors, ThemeContext } from '@zonofi/shared';
+import { dispatch, updateAppliedFilters, updateStringInputItems } from '@zonofi/seller-rtk-store';
 
 export interface DateRangeCalenderProps {
   startDate: Date;
@@ -52,6 +53,13 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
         startDate: selectionRange.startDate,
         endDate: selectionRange.endDate,
       });
+      dispatch(
+        updateStringInputItems({
+          key: `${moment(selectionRange.startDate).format('DD MMMM YYYY')} - ${moment(selectionRange.endDate).format('DD MMMM YYYY')}`,
+          value: `${moment(selectionRange.startDate).format('DD MMMM YYYY')} - ${moment(selectionRange.endDate).format('DD MMMM YYYY')}`
+        })
+      );
+      dispatch(updateAppliedFilters());
     closeDialog && closeDialog();
   };
 
@@ -156,7 +164,11 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
           ranges={[selectionRange]}
           showDateDisplay={false}
           fixedHeight={true}
-          rangeColors={[colors.blueGray.color]}
+          rangeColors={[
+            theme.enableEdit
+              ? colors.venetianRed.color
+              : colors.steelBlue.color,
+          ]}
           direction="horizontal"
           showMonthAndYearPickers={false}
           showPreview={false}
