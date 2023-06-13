@@ -557,7 +557,6 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
     },
   ];
   return (
-    <View style={{ flex: 1, height: '90vh' }}>
       <ReactTable
         columns={columns}
         data={orderList ?? []}
@@ -566,7 +565,6 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
         padding={5}
         rowBorder={true}
       />
-    </View>
   );
 };
 
