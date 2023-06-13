@@ -150,7 +150,6 @@ export const SchemesScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    console.log("isSearched", isSearched)
     if (_.isEmpty(searchTerm)) {
       const selectedFilters =
         appliedFilters?.listInputItem &&
@@ -204,8 +203,8 @@ export const SchemesScreen: React.FC = () => {
   else {
       handleKeyDown();
     }
-
-  }, [
+  }
+}, [
     pricipalWorkspaceDetails,
     isSearched,
     pageNo,
@@ -249,6 +248,7 @@ export const SchemesScreen: React.FC = () => {
         },
       });
     }
+  }
 
 
   useEffect(() => {
