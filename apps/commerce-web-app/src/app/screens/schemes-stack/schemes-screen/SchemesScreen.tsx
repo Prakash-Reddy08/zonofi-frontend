@@ -3,11 +3,13 @@ import {
   SchemesList,
   SchemeDetailsDrawer,
   schemeStatus,
+  ProductSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import {
   Button,
   checkRouteType,
   colors,
+  highlight,
   LinearGradientCard,
   LoadingSpinner,
   SchemeTypes,
@@ -33,6 +35,7 @@ import {
   getSearchKey,
   getAppliedFilters,
   getFiltersActive,
+  updatePaginationKey,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
@@ -88,6 +91,8 @@ export const SchemesScreen: React.FC = () => {
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const { theme } = currentTheme;
   const hasPromotions = response?.data?.promotions.length > 0;
+  const [isOpen, setIsOpen] = React.useState(false);
+  const [showSearchCard, setShowSearchCard] = useState(true);
 
   const onOpenDrawer = (id: number) => {
     setOpen(true);
@@ -123,6 +128,11 @@ export const SchemesScreen: React.FC = () => {
         skuCode: skuCode,
         sortDirection: sortBy ? sortDirection : '',
         sortBy: sortBy,
+        dispatchFilters:dispatchFilters,
+        body:{
+          cfaFilter:cfaFilter,
+          divisionFilter:divisionFilter,
+        },
         ...filter,
         startDate: moment(dateSelectionRange.startDate, 'DD/MM/YYYY').format(
           'YYYY-MM-DD'
@@ -161,7 +171,7 @@ export const SchemesScreen: React.FC = () => {
           filterResult,
           selectedDivisions?.filter((x) => x?.selected)?.map((x) => x?.id) ?? [],
           selectedCFAs?.filter((x) => x?.selected).map((x) => x?.id) ?? [],
-          false
+          true
         );
         setIsFilterSelected(true);
       } else {
@@ -236,6 +246,8 @@ export const SchemesScreen: React.FC = () => {
 
   useEffect(() => {
     setPageNo(1);
+    setPageSize(20);
+    dispatch(updatePaginationKey(20));
   }, [isSearched, appliedFilters]);
 
   useEffect(() => {
@@ -264,8 +276,25 @@ export const SchemesScreen: React.FC = () => {
     }
   }, [postActiveOrderResponse]);
 
-  console.log('dateSelectionRange: ', dateSelectionRange);
-
+  const renderSearchCard = (item: any, searchKey: string) => {
+    return (
+      <ProductSearchCard
+        name={highlight(item?.productVariants[0]?.name, searchKey)}
+        sku={highlight(item?.productVariants[0]?.sku, searchKey)}
+        item={item?.productVariants[0]}
+        pts={item?.productVariants[0]?.price}
+        moq={item?.productVariants[0]?.minOrderQty}
+        currentStock={500}
+        collections={[
+          ...(item?.productVariants[0]?.promotions ?? []),
+          ...(item?.productVariants[0]?.collections ?? []),
+        ]}
+        setSelectedId={setSelectedId}
+        selectedId={item?.productVariants[0]?.id}
+        setIsOpen={setIsOpen}
+      />
+    );
+  };
   return (
       <>
         <LinearGradientCard

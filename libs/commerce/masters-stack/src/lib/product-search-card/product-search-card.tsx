@@ -46,7 +46,6 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   const sellerWorkspaceId = selectedPrincipal?.sellerId;
   const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
   const cartIcon = selectedPrincipal?.type === 'S';
-  console.log(collections, 'in search card');
   let additionalOffers: any = [];
   additionalOffers = collections?.slice(2);
 

@@ -1,3 +1,4 @@
+export * from './lib/schemes-search-card/schemes-search-card';
 export * from './lib/order-status-tags/order-status-tags';
 export * from './lib/details-header/details-header';
 export * from './lib/po-order-details-summary/po-order-details-summary';

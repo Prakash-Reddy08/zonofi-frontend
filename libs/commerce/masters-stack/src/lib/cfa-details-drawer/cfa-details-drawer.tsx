@@ -66,6 +66,8 @@ const emptyState: CfaUpdateRequest = {
   },
   numberOfCustomers: 0,
   numberOfDivisions: 0,
+  email:'',
+  phone:'',
 };
 
 export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
@@ -130,6 +132,8 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
         },
         numberOfCustomers: response?.data?.cfa?.numberOfCustomers ?? 0,
         numberOfDivisions: response?.data?.cfa?.numberOfDivisions ?? 0,
+        email:response?.data?.cfa?.email ?? '-',
+        phone:response?.data?.cfa?.phone ?? '-'
       });
     }
   }, [response]);
