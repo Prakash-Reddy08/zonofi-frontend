@@ -8,7 +8,7 @@ export const ReactTable = (props: any) => {
   const [hoveredItemId, setHoveredItemId] = useState('');
   const [hoveredBorderItemId, setHoveredBorderItemId] = useState('');
   const currentTheme = useContext(ThemeContext);
-  const {tbodyStyles = {} } = overrideStyles;
+  const { tbodyStyles = {} } = overrideStyles;
   const { theme } = currentTheme;
   const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
     useTable({
@@ -76,7 +76,7 @@ export const ReactTable = (props: any) => {
           paddingRight: 10,
           paddingLeft: 10,
           marginBottom: 10,
-          ...tbodyStyles
+          ...tbodyStyles,
         }}
         {...getTableBodyProps()}
       >

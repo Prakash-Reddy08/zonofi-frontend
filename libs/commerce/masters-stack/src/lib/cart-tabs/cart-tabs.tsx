@@ -1,6 +1,7 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import { ThemeContext, colors, customizeSvg } from '@zonofi/shared';
 import React, { useContext } from 'react';
+import { StyleSheet } from 'react-native';
 import { Text, TouchableOpacity, View } from 'react-native';
 
 /* eslint-disable-next-line */
@@ -29,21 +30,15 @@ export const CartTabs: React.FC<CartTabsProps> = ({
       <View
         style={[
           {
-            height: 19,
-            width: 27,
-            borderRadius: 19,
-            alignItems: 'center',
-            justifyContent: 'center',
-          },
-          {
             backgroundColor: theme.accordian.openTitleBackground,
           },
+          styles.badge,
         ]}
       >
         <Text
           style={[
             { ...theme.fontConfig.bold, color: textColor },
-            { fontSize: 12, lineHeight: 18 },
+            styles.badgeText,
           ]}
         >
           {count}
@@ -68,35 +63,21 @@ export const CartTabs: React.FC<CartTabsProps> = ({
       id === selected ? theme.text.primary : colors.gray.primary;
     return (
       <TouchableOpacity onPress={() => setSelected(id)}>
-        <View
-          style={{
-            paddingHorizontal: 28,
-            paddingVertical: 16,
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexDirection: 'row',
-          }}
-        >
+        <View style={styles.tab}>
           {customizeSvg(icon, { fill: textColor })}
           <Text
             style={[
               { color: textColor, ...theme.fontConfig.bold },
-              { fontSize: 20, lineHeight: 27, marginHorizontal: 8 },
+              variant === 'separated'
+                ? styles.tabTextSeparated
+                : styles.tabTextContinuous,
             ]}
           >
             {title}
           </Text>
           {totalOrders && countBadge(totalOrders, id)}
         </View>
-        <View
-          style={
-            id === selected && {
-              backgroundColor: colors.royalOrange.color,
-              height: 4,
-              borderRadius: 8,
-            }
-          }
-        />
+        <View style={id === selected && styles.selectedHighlight} />
       </TouchableOpacity>
     );
   };
@@ -104,19 +85,10 @@ export const CartTabs: React.FC<CartTabsProps> = ({
   return (
     <View
       style={[
-        variant === 'separated' && {
-          paddingHorizontal: 8,
-          paddingVertical: 12,
-          width: 'fit-content',
-          borderTopRightRadius: 8,
-          borderTopLeftRadius: 8,
-        },
-        {
-          flexDirection: 'row',
-          alignItems: 'center',
-          borderBottomColor: colors.chineseWhite.color,
-          borderBottomWidth: 2,
-        },
+        variant === 'separated'
+          ? styles.separatedContainer
+          : styles.continuousContainer,
+        styles.container,
         { backgroundColor: theme.primary },
       ]}
     >
@@ -126,5 +98,47 @@ export const CartTabs: React.FC<CartTabsProps> = ({
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  badge: {
+    height: 19,
+    width: 27,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: { fontSize: 12, lineHeight: 18 },
+  tab: {
+    paddingHorizontal: 28,
+    paddingVertical: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+  },
+  tabTextSeparated: { fontSize: 20, lineHeight: 27, marginHorizontal: 8 },
+  tabTextContinuous: { fontSize: 16, lineHeight: 21, marginHorizontal: 6 },
+  selectedHighlight: {
+    backgroundColor: colors.royalOrange.color,
+    height: 4,
+    borderRadius: 8,
+  },
+  separatedContainer: {
+    paddingHorizontal: 8,
+    paddingVertical: 12,
+    borderTopRightRadius: 8,
+    borderTopLeftRadius: 8,
+    borderBottomColor: colors.chineseWhite.color,
+    borderBottomWidth: 2,
+  },
+  container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  continuousContainer: {
+    justifyContent: 'space-between',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+  },
+});
 
 export default CartTabs;

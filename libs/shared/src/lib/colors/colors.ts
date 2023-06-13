@@ -300,4 +300,5 @@ export const colors = {
   middleGreen: { color: '#4F9E52' },
   cyanAzure: { color: '#5281B0', opacity25: '#5281B040' },
   americanSilver: { color: '#C9CCD6', opacity50: '#C9CCD680' },
+  blueYonder: { color: '#53799F', opacity5: '#53799F0D' },
 };

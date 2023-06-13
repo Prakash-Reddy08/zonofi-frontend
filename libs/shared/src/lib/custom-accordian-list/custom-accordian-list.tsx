@@ -1,14 +1,16 @@
 import React from 'react';
 import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { colors } from '../colors/colors';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface CustomAccordianListProps {
-  activeItem: number | null;
-  setActiveItem: (val: number | null) => void;
+  activeItem: number[];
+  setActiveItem: (val: number[]) => void;
   data: AccordionItem[];
   verticalSpacing?: number;
   horizontalSpacing?: number;
+  multi?: boolean;
 }
 
 export interface AccordionItem {
@@ -23,9 +25,18 @@ export const CustomAccordianList: React.FC<CustomAccordianListProps> = ({
   data,
   verticalSpacing = 0,
   horizontalSpacing = 0,
+  multi = false,
 }) => {
   const toggleAccordion = (index: number) => {
-    setActiveItem(activeItem === index ? null : index);
+    if (multi) {
+      if (activeItem.includes(index)) {
+        setActiveItem(activeItem.filter((x) => x !== index));
+      } else {
+        setActiveItem([...activeItem, index]);
+      }
+    } else {
+      setActiveItem(activeItem.includes(index) ? [] : [index]);
+    }
   };
 
   return (
@@ -39,7 +50,9 @@ export const CustomAccordianList: React.FC<CustomAccordianListProps> = ({
               marginHorizontal: horizontalSpacing,
             },
             styles.item,
-            activeItem === index ? styles.activeItem : styles.inActiveItem,
+            activeItem.includes(index)
+              ? styles.activeItem
+              : styles.inActiveItem,
           ]}
         >
           <TouchableOpacity
@@ -48,7 +61,7 @@ export const CustomAccordianList: React.FC<CustomAccordianListProps> = ({
           >
             {item.title}
           </TouchableOpacity>
-          {activeItem === index && item.content}
+          {activeItem.includes(index) && item.content}
         </View>
       ))}
     </View>

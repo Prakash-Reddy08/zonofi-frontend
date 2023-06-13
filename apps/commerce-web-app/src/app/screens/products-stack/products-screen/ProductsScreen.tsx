@@ -361,20 +361,20 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
 
   return (
     <LinearGradient
-    colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-    style={{
-      flex: 1,
-      padding: 8,
-      paddingTop: 0,
-      overflow: 'hidden',
-    }}
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      style={{
+        flex: 1,
+        padding: 8,
+        paddingTop: 0,
+        overflow: 'hidden',
+      }}
     >
       <LinearGradientCard
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+        colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
         cardStyle={{
           borderRadius: 4,
           overflow: 'hidden',
-          height: '100%'
+          height: '100%',
         }}
       >
         <View style={{ paddingVertical: 10 }}>
@@ -411,6 +411,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             pageDetails={pageDetails}
             handleKeyEnter={handleKeyEnter}
             renderSearchCard={showSearchCard && renderSearchCard}
+            isShowSearchCard={showSearchCard}
           />
           <AppliedSmartFilterView />
         </View>

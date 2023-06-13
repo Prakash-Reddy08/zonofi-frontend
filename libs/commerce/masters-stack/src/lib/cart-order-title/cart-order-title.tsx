@@ -1,5 +1,6 @@
 import {
   CustomPopUp,
+  Strings,
   ThemeContext,
   colors,
   customizeSvg,
@@ -8,14 +9,14 @@ import moment from 'moment';
 import React, { useContext, useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import DetailsItem from '../details-item/details-item';
-import { SVGS } from '@zonofi/commerce-design-system';
+import { SVGS, Tag } from '@zonofi/commerce-design-system';
 import { CartOrder } from '../extended-orders-cart/extended-orders-cart';
 import _ from 'lodash';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
 
 /* eslint-disable-next-line */
 export interface CartOrderTitleProps {
-  expandedId: number | null;
+  expandedId: number[];
   id: number;
   item: CartOrder;
 }
@@ -36,7 +37,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
         fill: colors.grey.color,
         stroke: colors.grey.color,
       });
-    if (id === expandedId)
+    if (expandedId.includes(id))
       return (
         <img src={SVGS.DownArrow} style={{ transform: 'rotate(180deg)' }} />
       );
@@ -95,7 +96,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
     <View
       style={[
         { flexDirection: 'row' },
-        id === expandedId
+        expandedId.includes(id)
           ? [
               { borderTopLeftRadius: 8, borderTopRightRadius: 8 },
               { backgroundColor: theme.accordian.openTitleBackground },
@@ -139,43 +140,60 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
               )}`}
             </Text>
             {item?.templateFound === false && (
-              <OrderStatusTags
-                orderStatus={'TEMPLATE NOT FOUND'}
-                inList={false}
+              <Tag
+                style={theme.orderStatusTags.cancelled}
+                label={'TEMPLATE NOT FOUND'}
+                letterSpacing={true}
+                borderless={true}
               />
             )}
             {item?.ticketCreated === true && (
-              <OrderStatusTags orderStatus={'TICKET CREATED'} inList={false} />
+              <Tag
+                style={theme.orderStatusTags.waiting}
+                label={'TICKET CREATED'}
+                letterSpacing={true}
+                borderless={true}
+                iconRight={customizeSvg(SVGS.Info, {
+                  fill: theme.orderStatusTags.waiting.text,
+                })}
+              />
             )}
           </View>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <View style={{ marginHorizontal: 6, minWidth: 111 }}>
-            <DetailsItem
-              heading="SKU Count"
-              value={item?.skuCount?.toLocaleString() ?? '-'}
-              textColor="#893227"
-              fontSize={20}
-            />
-          </View>
-          <View style={{ marginHorizontal: 6, minWidth: 111 }}>
-            <DetailsItem
-              heading="Quantity"
-              value={item?.quantity?.toLocaleString() ?? '-'}
-              textColor="#689C49"
-              fontSize={20}
-            />
-          </View>
-          {item?.orderType !== 'manual' && (
-            <View style={{ marginHorizontal: 6, minWidth: 111 }}>
+            {item?.orderType === 'manual' ? (
               <DetailsItem
-                heading="Mapped Products"
-                value={`${item?.totalProducts}/${item?.totalProducts}`}
+                heading="SKU Count"
+                value={item?.skuCount?.toLocaleString() ?? '-'}
                 textColor="#4481B4"
                 fontSize={20}
               />
-            </View>
-          )}
+            ) : (
+              <DetailsItem
+                heading="Mapped Products"
+                value={`${item?.mappedProducts ?? 0}/${
+                  item?.totalProducts ?? 0
+                }`}
+                textColor="#4481B4"
+                fontSize={20}
+              />
+            )}
+          </View>
+          <View style={{ marginHorizontal: 6, minWidth: 111 }}>
+            <DetailsItem
+              heading="Total Amount"
+              value={
+                item?.totalAmount
+                  ? Strings.AMOUNT_RUPPES.replace(
+                      'X',
+                      item?.totalAmount?.toLocaleString()
+                    )
+                  : '-'
+              }
+              fontSize={20}
+            />
+          </View>
           {deletePopup()}
           {item?.orderType !== 'manual' &&
             renderArrow(

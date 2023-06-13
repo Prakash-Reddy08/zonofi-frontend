@@ -702,5 +702,6 @@
   "GROSS_ORDER_NUMBER": "(=) Gross Order Number",
   "TAX_ADDED": "(+) Tax",
   "NET_ORDER_VALUE_EQUALS": "(=) Net Order Value",
-  "CHECKOUT": "Check Out"
+  "CHECKOUT": "Check Out",
+  "CLOSE_CART": "Close Cart"
 }

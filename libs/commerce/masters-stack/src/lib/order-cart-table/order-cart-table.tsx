@@ -3,6 +3,7 @@ import {
   Button,
   CustomPopUp,
   ReactTable,
+  Strings,
   ThemeContext,
   colors,
   hash,
@@ -116,7 +117,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     };
     const paddingLeft = headerText === 'SKU Code' ? 30 : 0;
     const sortByList = ['PTS', 'Total'];
-    const selectAll = headerText === 'SKU Code';
+    const selectAll = false;
     const numberList = ['MOQ', 'Tax (GST)', 'PTS', 'Offer / Free', 'Total'];
     const justifyContent = numberList.includes(headerText)
       ? 'flex-end'
@@ -204,7 +205,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
               paddingLeft: 30,
             }}
           >
-            <img
+            {/* <img
               src={
                 selectedIds?.includes(data?.id)
                   ? SVGS.Checked
@@ -216,7 +217,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                   ? setSelectedIds(selectedIds.filter((x) => x !== data?.id))
                   : setSelectedIds([...selectedIds, data?.id]);
               }}
-            />
+            /> */}
             <p
               style={{
                 fontSize: 16,
@@ -356,7 +357,10 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {`₹${(data?.price / 100 ?? 0).toFixed(2)}`}
+              {`${Strings.AMOUNT_RUPPES.replace(
+                'X',
+                (data?.price / 100 ?? 0).toFixed(2)
+              )}`}{' '}
             </p>
           </div>
         );
@@ -382,7 +386,12 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {`${data.tax}%`}
+              {data.tax
+                ? `${Strings.AMOUNT_RUPPES.replace(
+                    'X',
+                    data.tax.toLocaleString()
+                  )} (${data.taxPercent}%)`
+                : '-'}
             </p>
           </div>
         );
@@ -464,7 +473,10 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {`₹${(data?.price / 100 ?? 0).toFixed(2)}`}
+              {`${Strings.AMOUNT_RUPPES.replace(
+                'X',
+                (data?.price / 100 ?? 0).toFixed(2)
+              )}`}
             </p>
           </div>
         );
