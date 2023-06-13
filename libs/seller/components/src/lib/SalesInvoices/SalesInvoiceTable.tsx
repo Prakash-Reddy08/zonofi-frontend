@@ -124,6 +124,42 @@ export const SalesInvoiceTableColumns = (
       alignment: 'flex-start',
     },
     {
+      id: 'customerName',
+      Header: () => {
+        return (
+          <div
+            style={{
+              textAlign: 'left',
+              width: 100,
+              marginLeft: 1,
+              color: Colors.zonoDarkGrey,
+              font: 'normal normal normal 12px/15px Fira Sans',
+            }}
+          >
+            {STRINGS.CUSTOMER_NAME}
+          </div>
+        );
+      },
+      accessor: (data: Invoice) => {
+        return (
+          <div
+            style={{
+              alignItems: 'center',
+              width: '100%',
+              marginLeft: 10,
+              display: 'flex',
+              flexDirection: 'row',
+              fontSize: 14,
+              fontFamily: 'Fira Sans',
+            }}
+          >
+            {data.customerName}
+          </div>
+        );
+      },
+      alignment: 'flex-start',
+    },
+    {
       id: 'docNumber',
       Header: () => {
         return (

@@ -349,7 +349,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           >
             <p
               style={{
-                fontSize: 10,
+                fontSize: 9,
                 color: data?.enabled ? '#00C17F' : '#E85B49',
                 backgroundColor: data?.enabled ? '#64E6BA1A' : '#E85B491A',
                 fontFamily: theme.fontConfig.semiBold.fontFamily,

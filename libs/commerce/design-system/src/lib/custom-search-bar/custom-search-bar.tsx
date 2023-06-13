@@ -72,7 +72,6 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   };
   const getSearch = useAppSelector(getSearchActive);
   const inputRef = useRef(null);
-  console.log('search', isShowSearchCard)
   useEffect(() => {
     // Focus on the input field when the component mounts
     inputRef.current.focus();
