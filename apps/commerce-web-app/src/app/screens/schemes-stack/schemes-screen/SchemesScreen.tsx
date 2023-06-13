@@ -248,6 +248,7 @@ export const SchemesScreen: React.FC = () => {
         },
       });
     }
+  }
 
 
   useEffect(() => {
