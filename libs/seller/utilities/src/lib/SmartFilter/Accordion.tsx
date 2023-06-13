@@ -130,14 +130,10 @@ export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
                       onPress={item.onPress}
                     >
                       <View
-                        style={[
-                          {
-                            backgroundColor:
-                              expandedId === index.toString() &&
-                              theme.filter.background,
-                          },
-                          styles.container,
-                        ]}
+                        style={[styles.container, {
+                          backgroundColor: expandedId === index.toString() &&
+                            theme.filter.background,
+                        },]}
                       >
                         {item.contents}
                       </View>

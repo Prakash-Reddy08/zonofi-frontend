@@ -389,16 +389,17 @@ const styles = EStyleSheet.create({
     // minHeight: '75rem',
     justifyContent: 'center',
     flex: 1,
-    paddingBottom: '10rem',
+    paddingBottom: '5rem',
     backgroundColor: 'transparent',
-    position: 'fixed',
+    // position: 'fixed',
     marginTop: 0,
+    height: 90,
     paddingTop: 0,
   },
   primary: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 60,
+    marginTop: 30,
   },
   footerBgColor: {
     backgroundColor: Platform.select({
