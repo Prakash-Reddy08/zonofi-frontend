@@ -25,51 +25,28 @@ const CommerceLedger: React.FC = () => {
 
   console.log(selectedPrincipal, 'selectedPrincipal');
   return (
-    <View style={{ flex: 1 }}>
-      <View style={{ flexDirection: 'row', flex: 1 }}>
-        <View style={{ flex: 1 }}>
-          <View style={{ flex: 1, flexDirection: 'row' }}>
-            <View
-              style={{
-                flex: 1,
-                // backgroundColor: '#21222b',
-              }}
-            >
-              <Suspense
-                fallback={
-                  <View style={{ height: '100vh' }}>
-                    <LoadingSpinner size={'large'} />
-                  </View>
-                }
-              >
-                <View
-                  style={{
-                    flex: 1,
-                    // backgroundColor: '#000000',
-                    height: 600,
-                  }}
-                >
-                  <CommerceWebApp
-                    token={token}
-                    clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
-                    //@ts-ignore
-                    transactionType={route?.params?.salesPage ? 'S' : 'P'}
-                    inviteId={selectedPrincipal?.inviteId}
-                    principalId={selectedPrincipal?.id}
-                    principalWorkspaceId={
-                      //@ts-ignore
-                      route?.params?.salesPage
-                        ? workspaceData?.id
-                        : linkedWorkspace?.principalWorkspaceId
-                    }
-                  />
-                </View>
-              </Suspense>
-            </View>
-          </View>
+    <Suspense
+      fallback={
+        <View style={{ height: '100vh' }}>
+          <LoadingSpinner size={'large'} />
         </View>
-      </View>
-    </View>
+      }
+    >
+      <CommerceWebApp
+        token={token}
+        clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
+        //@ts-ignore
+        transactionType={route?.params?.salesPage ? 'S' : 'P'}
+        inviteId={selectedPrincipal?.inviteId}
+        principalId={selectedPrincipal?.id}
+        principalWorkspaceId={
+          //@ts-ignore
+          route?.params?.salesPage
+            ? workspaceData?.id
+            : linkedWorkspace?.principalWorkspaceId
+        }
+      />
+    </Suspense>
   );
 };
 

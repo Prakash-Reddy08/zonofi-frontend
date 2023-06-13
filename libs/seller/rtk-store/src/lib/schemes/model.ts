@@ -107,6 +107,7 @@ export interface Scheme {
   qtyXFrom?: string;
   qtyXTo?: string;
   cfaDetails?: SchemeCfa[];
+  maximumQty:string;
 }
 export interface Schemes {
   promotions: Scheme[];
@@ -167,4 +168,6 @@ export interface GetScheme {
   maximumQty: number | string;
   freeQty?: string;
   cfaDetails: SchemeCfa[];
+  schemeMinQty:number | string | null;
+  schemeMaxQty:number | string | null;
 }

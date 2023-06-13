@@ -12,6 +12,7 @@ import { CustomHeader } from '@zonofi/commerce-design-system';
 import { useRoute } from '@react-navigation/native';
 import {
   CustomerData,
+  dispatch,
   getAppliedFilters,
   getFiltersActive,
   getPrincipalWorkspaceDetails,
@@ -19,6 +20,7 @@ import {
   InputItem,
   ListInputItemOptions,
   StringInputItemOptions,
+  updatePaginationKey,
   useAppSelector,
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
@@ -26,7 +28,7 @@ import {
 
 import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
 
-interface CustomersScreenProps {}
+interface CustomersScreenProps { }
 
 interface SortBy {
   sortBy: string;
@@ -60,9 +62,10 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     setPageSize(pageSize);
   };
   const isFiltersActive = useAppSelector(getFiltersActive);
-
   React.useEffect(() => {
     setPageNo(1);
+    setPageSize(20);
+    dispatch(updatePaginationKey(20));
   }, [searchText]);
 
   React.useEffect(() => {
