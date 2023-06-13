@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { CustomPopUp, SearchCard, SVGS } from '@zonofi/commerce-design-system';
 import { ThemeContext, colors, titleTruncate } from '@zonofi/shared';
 import { useContext } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, Image } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
   getPrincipalWorkspaceDetails,
@@ -11,6 +11,10 @@ import {
 } from '@zonofi/seller-rtk-store';
 import Parser from 'html-react-parser';
 import _ from 'lodash';
+import moment from 'moment';
+import { Tooltip } from '@mui/material';
+import { SVGS as sellerSVGS } from 'libs/seller/components/src/lib/Assets'
+import { schemeStatus } from '../scheme-list/scheme-list';
 
 /* eslint-disable-next-line */
 export interface SchemesSearchCardProps {
@@ -18,42 +22,66 @@ export interface SchemesSearchCardProps {
   sku?: string;
   pts?: number;
   item?: any;
-  currentStock?: number;
-  moq?: number;
+  minQty?: string;
+  maxQty?: string;
   enableDivider?: boolean;
-  collections?: any[];
-  setSelectedId?: (id: number) => void;
-  selectedId?: number;
-  setIsOpen?: (state: boolean) => void;
 }
 
 export const SchemesSearchCard: React.FC<SchemesSearchCardProps> = ({
   name,
   sku,
   pts,
-  currentStock,
-  moq,
+  minQty,
+  maxQty,
   enableDivider,
-  collections,
-  setSelectedId,
-  selectedId,
-  setIsOpen,
   item,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = selectedPrincipal?.sellerId;
-  const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
   const cartIcon = selectedPrincipal?.type === 'S';
-  let additionalOffers: any = [];
-  additionalOffers = collections?.slice(2);
 
   return (
     <SearchCard
       left={
         <View>
-
+          <Text
+            style={{
+              fontSize: 16,
+              paddingBottom: 8,
+              fontWeight: '600',
+              color: theme.text.primary,
+            }}
+          >
+            {Parser(name ?? '')}
+          </Text>
+          <View>
+            <Text
+              style={{
+                fontSize: 12,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+                display: 'flex',
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'flex-start',
+                marginVertical: 5
+              }}
+            >
+              {schemeStatus(item?.startsAt, item?.endsAt, false)}
+            </Text>
+            <Text
+              style={{
+                fontSize: 12,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                color: theme.text.primary,
+              }}
+            >
+              {Parser(
+                `SKU Code: ${sku} | Product Title: ${item?.title} | PTS: ₹${(item?.pts / 100 ?? 0).toFixed(2)} | Minimum Qty: ${minQty} | Maximum Qty: ${maxQty} | Scheme Type: ${item?.promotionType}`
+              )}
+            </Text>
+          </View>
         </View>
       }
       right={
