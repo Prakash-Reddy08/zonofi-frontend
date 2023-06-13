@@ -6,7 +6,13 @@ import {
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
 } from '@zonofi/seller-rtk-store';
-import { Button, CheckListItem, SelectDropDown, colors, fontConfig } from '@zonofi/shared';
+import {
+  Button,
+  CheckListItem,
+  SelectDropDown,
+  colors,
+  fontConfig,
+} from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useState, useEffect } from 'react';
 import {
@@ -25,7 +31,12 @@ import Icon from 'react-native-easy-icon';
 export interface SearchModalProps {
   openModal: boolean;
   onClose: () => void;
-  variant: 'customer' | 'team-member' | 'division' | 'remove-division';
+  variant:
+    | 'customer'
+    | 'team-member'
+    | 'division'
+    | 'remove-division'
+    | 'product';
   onSubmit: (id: any) => void;
   openAnotherModal?: () => void;
   updateItems?: (listItems: ListItem[]) => void;
@@ -54,6 +65,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const [customerList, setCustomerList] = useState<ListItem[]>([]);
   const [teamMemberList, setTeamMemberList] = useState<ListItem[]>([]);
   const [divisionsList, setDivisionList] = useState<ListItem[]>([]);
+  const [productList, setProductList] = useState<ListItem[]>([]);
   const [fetchCustomers, customersResponse] =
     useLazyGetCustomerSearchRecordsQuery();
   const [fetchTeamMember, teamMemberResponse] =
@@ -69,7 +81,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
   useEffect(() => {
     if (variant === 'customer' && selectedIds.length > 0) {
-      const customers = customerList?.filter((x) => selectedIds?.includes(x.id));
+      const customers = customerList?.filter((x) =>
+        selectedIds?.includes(x.id)
+      );
       !_.isUndefined(updateItems) && updateItems(customers);
     }
   }, [selectedIds]);
@@ -77,7 +91,6 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   useEffect(() => {
     fetchDivisions({ workspaceId: workspaceId });
   }, [searchKey, workspaceId]);
-
 
   useEffect(() => {
     if (
@@ -87,8 +100,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     ) {
       setCustomerList(
         customersResponse.data?.customers.map((x: any) => {
-          return { id: x.id, name: x.companyName}
-
+          return { id: x.id, name: x.companyName };
         })
       );
     }
@@ -147,6 +159,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         return teamMemberList;
       case 'remove-division':
         return updatedItems && updatedItems;
+      case 'product':
+        return productList;
       default:
         return [];
     }
@@ -160,6 +174,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         return 'Search Team Members';
       case 'remove-division':
         return 'Remove Division';
+      case 'product':
+        return 'Product';
       default:
         return '';
     }
@@ -206,9 +222,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               </View>
             ) : (
               <View>
-                <Text style={styles.heading}>
-                  {renderText()}
-                </Text>
+                <Text style={styles.heading}>{renderText()}</Text>
               </View>
             )}
             <TouchableOpacity style={styles.iconView} onPress={onClose}>

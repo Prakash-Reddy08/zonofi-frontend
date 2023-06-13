@@ -1,3 +1,4 @@
+export * from './lib/product-mapping-list/product-mapping-list';
 export * from './lib/schemes-search-card/schemes-search-card';
 export * from './lib/order-status-tags/order-status-tags';
 export * from './lib/details-header/details-header';
