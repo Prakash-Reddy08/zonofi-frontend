@@ -24,7 +24,7 @@ export enum StringInputItemOptions {
   skuCode = 'SKU Code',
   customerCode = 'Customer Code',
   mobileNumber = 'Mobile Number',
-  composition= 'Composition',
+  composition = 'Composition',
 }
 
 export enum BooleanInputItemOptions {

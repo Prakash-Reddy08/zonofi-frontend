@@ -114,6 +114,8 @@ export const SchemesScreen: React.FC = () => {
     divisionFilter: string[],
     cfaFilter: string[],
     dispatchFilters?: boolean,
+    startDate?: Date,
+    endDate?: Date
   ) => {
     if (sortBy === 'freeQty') {
       filter.promotionType = 'buy_x_get_y_free';
@@ -134,16 +136,17 @@ export const SchemesScreen: React.FC = () => {
           divisionFilter:divisionFilter,
         },
         ...filter,
-        startDate: moment(dateSelectionRange.startDate, 'DD/MM/YYYY').format(
-          'YYYY-MM-DD'
-        ),
-        endDate: moment(dateSelectionRange.endDate, 'DD/MM/YYYY').format(
-          'YYYY-MM-DD'
-        ),
+        startDate: moment(
+          startDate ? startDate : dateSelectionRange.startDate,
+          'DD/MM/YYYY'
+        ).format('YYYY-MM-DD'),
+        endDate: moment(
+          endDate ? endDate : dateSelectionRange.endDate,
+          'DD/MM/YYYY'
+        ).format('YYYY-MM-DD'),
       },
-    })
+    });
   };
-
 
   useEffect(() => {
     if (_.isEmpty(searchTerm)) {
@@ -151,14 +154,15 @@ export const SchemesScreen: React.FC = () => {
         appliedFilters?.listInputItem &&
         Object.entries(appliedFilters?.listInputItem);
       if (selectedFilters) {
-        const selectedDivisions =
-          appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
-            (x) => x.selected
-          );
+        const selectedDivisions = appliedFilters?.listInputItem[
+          ListInputItemOptions.divisions
+        ]?.filter((x) => x.selected);
         const selectedCFAs =
           appliedFilters?.listInputItem[ListInputItemOptions.cfa];
         const selectedStatus =
-          appliedFilters?.listInputItem[ListInputItemOptions.schemeActiveStatus];
+          appliedFilters?.listInputItem[
+            ListInputItemOptions.schemeActiveStatus
+          ];
         const selectedSchemeType = appliedFilters?.listInputItem[
           ListInputItemOptions.schemeType
         ]?.find((x) => x?.selected === true)?.id;
@@ -169,13 +173,25 @@ export const SchemesScreen: React.FC = () => {
 
         getData(
           filterResult,
-          selectedDivisions?.filter((x) => x?.selected)?.map((x) => x?.id) ?? [],
+          selectedDivisions?.filter((x) => x?.selected)?.map((x) => x?.id) ??
+            [],
           selectedCFAs?.filter((x) => x?.selected).map((x) => x?.id) ?? [],
           true
         );
         setIsFilterSelected(true);
       } else {
-        getData({ status: '', promotionType: '' }, [], [], true);
+        if (!appliedFilters?.stringInputItem && !appliedFilters['SKU Code']) {
+          getData(
+            { status: '', promotionType: '' },
+            [],
+            [],
+            true,
+            new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+            new Date(moment().format('YYYY-MM-DD'))
+          );
+        } else {
+          getData({ status: '', promotionType: '' }, [], [], true);
+        }
       }
       if (appliedFilters) {
         const skuCode = appliedFilters?.stringInputItem
@@ -183,8 +199,7 @@ export const SchemesScreen: React.FC = () => {
           : '';
         setSkuCode(skuCode);
       }
-    }
-    else {
+    } else {
       handleKeyDown();
     }
   }, [
@@ -201,6 +216,25 @@ export const SchemesScreen: React.FC = () => {
     dateSelectionRange,
   ]);
 
+  React.useEffect(() => {
+    setTimeout(() => {
+      if (
+        !appliedFilters?.stringInputItem ||
+        (appliedFilters['SKU Code'] &&
+          Object.keys(appliedFilters?.stringInputItem).length <= 1)
+      ) {
+        getData(
+          { status: '', promotionType: '' },
+          [],
+          [],
+          true,
+          new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+          new Date(moment().format('YYYY-MM-DD'))
+        );
+      }
+    }, 100);
+  }, [appliedFilters?.stringInputItem]);
+
   const handleKeyDown = () => {
     if (!response.isLoading) {
       fetch({
@@ -212,8 +246,7 @@ export const SchemesScreen: React.FC = () => {
         },
       });
     }
-  }
-
+  };
 
   const addItemsToCart = () => {
     !postActiveOrderResponse.isLoading &&
