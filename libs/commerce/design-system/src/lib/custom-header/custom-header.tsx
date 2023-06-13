@@ -304,6 +304,29 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 />
               </View>
             )}
+            {includeCalendar && (
+              <View style={[styles.icon, styles.margin]}>
+                <Icon
+                  type={'antdesign'}
+                  name={'calendar'}
+                  size={16}
+                  color={theme.filter.text}
+                  onPress={() => {
+                    setIsOpen && setIsOpen(!isOpen);
+                  }}
+                />
+                {!_.isUndefined(isOpen) && isOpen && (
+                  <DateRangeCalendar
+                    closeDialog={() => {
+                      setIsOpen && setIsOpen(false);
+                    }}
+                    startDate={dateSelectionRange?.startDate ?? new Date()}
+                    endDate={dateSelectionRange?.endDate ?? new Date()}
+                    setDateSelectionRange={setDateSelectionRange}
+                  />
+                )}
+              </View>
+            )}
             {totalRecords > 0 && (
               <View
                 style={{
