@@ -1,16 +1,43 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { ThemeContext, Strings } from '@zonofi/shared';
+import {
+  ThemeContext,
+  Strings,
+  // getDocumentAsync,
+  Button,
+  colors,
+  FileUploadOutput,
+} from '@zonofi/shared';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
+// import {
+//   getPrincipalWorkspaceDetails,
+//   getSelectedPrincipal,
+//   useAppSelector,
+//   useUploadOrderFileMutation,
+// } from '@zonofi/seller-rtk-store';
 
-export const UploadOrderScreen: React.FC = () => {
+export interface UploadOrderScreenProps {
+  fileUploaded: boolean;
+  uploadedFileDetails: FileUploadOutput;
+  openFileSelector: ()=>void;
+  uploadFile: () => void;
+}
+
+export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
+  fileUploaded,
+  uploadedFileDetails,
+  openFileSelector,
+  uploadFile,
+
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const textStyle = {
     color: theme.text.primary,
   };
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -18,46 +45,6 @@ export const UploadOrderScreen: React.FC = () => {
         flex: 1,
       }}
     >
-      <View
-        style={[
-          styles.headerContainer,
-          {
-            backgroundColor: theme.dropDown.background,
-          },
-        ]}
-      >
-        <View style={styles.headerNavigation}>
-          <Pressable onPress={null}>
-            <Icon
-              type="ionicon"
-              name="chevron-back"
-              color={textStyle.color}
-              size={32}
-              style={styles.backIconStyle}
-            />
-          </Pressable>
-          <Text style={textStyle}>Create Order</Text>
-        </View>
-        <View style={styles.headerProgress}>
-          <Text
-            style={[
-              textStyle,
-              { fontFamily: theme.fontConfig.medium.fontFamily },
-            ]}
-          >
-            Upload Order
-          </Text>
-          <View style={[styles.headerProgressLine]}></View>
-          <Text
-            style={[
-              styles.nextStep,
-              { fontFamily: theme.fontConfig.light.fontFamily },
-            ]}
-          >
-            Products Mapping
-          </Text>
-        </View>
-      </View>
       <View
         style={[
           styles.contentContainer,
@@ -91,54 +78,131 @@ export const UploadOrderScreen: React.FC = () => {
             </Text>
           </View>
           <View style={styles.contentSectionTwo}>
-            <View
-              style={[
-                styles.fileBox,
-                { backgroundColor: theme.dropDown.primary },
-              ]}
-            >
-              {' '}
-              <Icon
-                type="feather"
-                name="upload"
-                color={textStyle.color}
-                size={24}
-                style={styles.uploadIcon}
-              />
-              <Text
+            {fileUploaded ? (
+              <View
                 style={[
-                  textStyle,
-                  {
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  },
+                  styles.fileBox,
+                  { backgroundColor: theme.dropDown.primary },
                 ]}
               >
-                Upload Order File
-              </Text>
-              <Text
+                <Icon
+                  type="feather"
+                  name="upload"
+                  color={textStyle.color}
+                  size={24}
+                  style={styles.uploadIcon}
+                />
+                <Text
+                  style={[
+                    textStyle,
+                    styles.fileName,
+                    {
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                    },
+                  ]}
+                >
+                  {uploadedFileDetails?.name}
+                </Text>
+                <View
+                  style={styles.flexRow}
+                >
+                  <Text
+                    style={[
+                      styles.fileTypes,
+                      {
+                        fontFamily: theme.fontConfig.italic.fontFamily,
+                      },
+                    ]}
+                  >
+                    {uploadedFileDetails?.size}
+                    {' - '}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.fileTypes,
+                      {
+                        fontFamily: theme.fontConfig.italic.fontFamily,
+                        color: theme.status.success,
+                      },
+                    ]}
+                  >
+                    Uploaded
+                  </Text>
+                </View>
+              </View>
+            ) : (
+              <TouchableOpacity
                 style={[
-                  styles.fileTypes,
-                  {
-                    fontFamily: theme.fontConfig.italic.fontFamily,
-                  },
+                  styles.fileBox,
+                  { backgroundColor: theme.dropDown.primary },
                 ]}
+                onPress={openFileSelector}
               >
-                {Strings.UPLOAD_ORDER_FILE_TYPES}
-              </Text>
-            </View>
+                {/* <View
+                  style={[
+                    styles.fileBox,
+                    { backgroundColor: theme.dropDown.primary },
+                  ]}
+                > */}{' '}
+                <Icon
+                  type="feather"
+                  name="upload"
+                  color={textStyle.color}
+                  size={24}
+                  style={styles.uploadIcon}
+                />
+                <Text
+                  style={[
+                    textStyle,
+                    {
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                    },
+                  ]}
+                >
+                  Upload Order File
+                </Text>
+                <Text
+                  style={[
+                    styles.fileTypes,
+                    {
+                      fontFamily: theme.fontConfig.italic.fontFamily,
+                    },
+                  ]}
+                >
+                  {Strings.UPLOAD_ORDER_FILE_TYPES}
+                </Text>
+                {/* </View> */}
+              </TouchableOpacity>
+            )}
           </View>
-          <TouchableOpacity style={[styles.button]} onPress={null}>
-            <Text
-              style={[
-                styles.buttonText,
+          {fileUploaded ? (
+            <Button
+              variant={'gradient'}
+              text={'Continue'}
+              onPress={uploadFile}
+              gradientColors={Object.values(theme.gradientButton)}
+              textStyle={[
                 {
                   fontFamily: theme.fontConfig.bold.fontFamily,
+                  color: colors.white.color,
                 },
               ]}
-            >
-              Continue
-            </Text>
-          </TouchableOpacity>
+              outerStyle={{}}
+            />
+          ) : (
+            <TouchableOpacity style={[styles.button]} onPress={null}>
+              <Text
+                style={[
+                  styles.buttonText,
+                  {
+                    fontFamily: theme.fontConfig.bold.fontFamily,
+                  },
+                ]}
+              >
+                Continue
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
       </View>
     </LinearGradient>
@@ -146,37 +210,11 @@ export const UploadOrderScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  headerContainer: {
-    margin: 10,
-    paddingHorizontal: '1%',
-    paddingVertical: '1%',
-    borderRadius: 6,
-    flexDirection: 'row',
-  },
-  backIconStyle: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerNavigation: {
-    width: '15%',
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  headerProgress: {
-    flexDirection: 'row',
-    width: '70%',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerProgressLine: {
-    width: '5%',
-    border: '1px solid #9295A5',
-    marginHorizontal: '1%',
-  },
   contentContainer: {
     margin: 10,
     marginTop: 0,
-    padding: '3%',
+    paddingHorizontal: '2%',
+    paddingVertical: '2%',
     borderRadius: 6,
     flex: 1,
     textAlign: 'center',
@@ -205,7 +243,7 @@ const styles = StyleSheet.create({
     padding: '5%',
     textAlign: 'center',
     justifyContent: 'center',
-    cursor: 'pointer'
+    cursor: 'pointer',
   },
   button: {
     padding: 10,
@@ -224,6 +262,13 @@ const styles = StyleSheet.create({
   uploadIcon: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: '1%'
+    marginBottom: '1%',
+  },
+  fileName: {
+    marginBottom: 6,
+  },
+  flexRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
   }
 });

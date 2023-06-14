@@ -16,9 +16,8 @@ import {
   WorkspaceScreen,
   CustomersGroupsScreen,
   CustomersScreen,
-  UploadOrderScreen,
-  ProductsMappingScreen,
   PoOrderDetailsScreen,
+  UploadOrderProductsMappingScreen,
 } from '../../screens';
 import { ROUTES } from '../routes';
 
@@ -28,8 +27,7 @@ export const AppNavigator = () => {
       <LoadingScreen />
       <Routes>
         <Route path={ROUTES.PRINCIPAL_ORDER_LIST} element={<OrderScreen />} />
-        <Route path={ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_UPLOAD} element={<UploadOrderScreen />} />
-        <Route path={ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING} element={<ProductsMappingScreen />} />
+        <Route path={ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING} element={<UploadOrderProductsMappingScreen />} />
         <Route path={ROUTES.SALES_ORDER_LIST} element={<OrderScreen />} />
         <Route
           path={ROUTES.PRINCIPAL_ORDER_DETAILS_SCREEN}
