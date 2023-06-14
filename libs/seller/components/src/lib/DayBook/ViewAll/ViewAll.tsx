@@ -3,7 +3,6 @@ import { View, Text, ActivityIndicator } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import _isUndefined from 'lodash/isUndefined';
 import _ from 'lodash';
 import Header from './Header';
 import { useRoute } from '@react-navigation/native';
@@ -334,8 +333,8 @@ const styles = EStyleSheet.create({
   },
   summaryCard2: {
     height: '100%',
-    width: '85%',
-    padding: 20,
+    width: '100%',
+    padding: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
