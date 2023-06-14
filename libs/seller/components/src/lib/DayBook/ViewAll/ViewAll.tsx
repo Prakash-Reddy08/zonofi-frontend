@@ -9,6 +9,7 @@ import Header from './Header';
 import { useRoute } from '@react-navigation/native';
 import moment from 'moment-timezone';
 import Card from './Card';
+import { ReactTable } from '@zonofi/shared';
 import {
   getDateFilters,
   useAppSelector,
@@ -20,7 +21,6 @@ import useDaybookPage from '../DateFilter/custom-hooks/getDaybookScreen';
 import DayPickerModal from '../DateFilter/DayPickerModal/DayPickerModal';
 import DateRangePickerModal from '../DateFilter/DateRangePickerModal/DateRangePickerModal';
 import { updateDateFilters } from '../helpers/helpers';
-import ReactTable from '../../ReactTable';
 import CardName from './CardName';
 import { ThemeContext } from '@zonofi/shared';
 
@@ -245,6 +245,11 @@ const ViewAll = ({
                 isCustomer={false}
                 navigation={navigation}
                 padding={3}
+                overrideStyles={{
+                  theadStyles: {
+                    width: '98%'
+                  }
+                }}
               />
             ) : (
               <View
