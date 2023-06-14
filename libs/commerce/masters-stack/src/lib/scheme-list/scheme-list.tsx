@@ -187,6 +187,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
 
     const marginLeft = () => {
       switch (headerText) {
+        case 'Status':
+          return '20px';
         default:
           return '0vw';
       }
@@ -371,6 +373,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               flexDirection: 'row',
               justifyContent: 'flex-start',
               width: '9vw',
+              marginLeft: 20
             }}
           >
             <View style={{ flexDirection: 'column' }}>
