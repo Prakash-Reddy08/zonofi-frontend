@@ -78,62 +78,61 @@ export const schemeStatus = (
         placement="bottom"
         arrow={true}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <View style={{
+          backgroundColor: moment(startAt).isAfter(moment())
+            ? '#99c9f0'
+            : moment(endAt).isBefore(moment())
+              ? '#F2c9c7'
+              : '#Dffffb',
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderRadius: 4,
+          paddingHorizontal: 3,
+          paddingVertical:2,
+          width:'5vw',
+        }}>
           {!containerStyle && (
-            <View style={{ marginRight: 2, paddingLeft: 15 }}>
+            <View style={{ marginRight: 2, }}>
               {moment(startAt).isAfter(moment()) ? (
                 <Image
                   source={{ uri: SVGS.CommingSoon }}
-                  style={{ height: 18, width: 18 }}
+                  style={{ height: 16, width: 16 }}
                 />
               ) : moment(endAt).isBefore(moment()) ? (
                 <Image
                   source={{ uri: SVGS.Expired }}
-                  style={{ height: 18, width: 18 }}
+                  style={{ height: 16, width: 16 }}
                 />
               ) : (
                 <Image
                   source={{ uri: SVGS.Active }}
-                  style={{ height: 18, width: 18 }}
+                  style={{ height: 16, width: 16 }}
                 />
               )}
             </View>
           )}
-          <View
+          <p
             style={{
-              backgroundColor: containerStyle
-                ? moment(startAt).isAfter(moment())
-                  ? '#f2e2e1'
-                  : moment(endAt).isBefore(moment())
-                    ? '#F2c9c7'
-                    : '#Dffffb'
-                : '',
-              height: 14,
-              borderRadius: 4,
-              justifyContent: 'center',
-              alignItems: 'center',
-              paddingRight: 3,
+              fontFamily: 'sans-serif',
+              fontSize: 10,
+              fontWeight: '600',
+              color: moment(startAt).isAfter(moment())
+                ? '#4481B4'
+                : moment(endAt).isBefore(moment())
+                  ? '#e6564c'
+                  : '#4f9e52',
+              margin:0,
+              padding:0,
             }}
           >
-            <p
-              style={{
-                fontFamily: 'sans-serif',
-                fontSize: 10,
-                fontWeight: '600',
-                color: moment(startAt).isAfter(moment())
-                  ? '#4481B4'
-                  : moment(endAt).isBefore(moment())
-                    ? '#e6564c'
-                    : '#4f9e52',
-              }}
-            >
-              {moment(startAt).isAfter(moment())
-                ? 'Coming soon'
-                : moment(endAt).isBefore(moment())
-                  ? 'Expired'
-                  : 'Active'}
-            </p>
-          </View>
+            {moment(startAt).isAfter(moment())
+              ? 'COMING SOON'
+              : moment(endAt).isBefore(moment())
+                ? 'EXPIRED'
+                : 'ACTIVE'}
+          </p>
         </View>
       </Tooltip>
     </View>
@@ -163,6 +162,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       switch (headerText) {
         case 'Scheme Code':
           return '12vw';
+        case 'Status':
+          return '9vw';
         case 'SKU code':
           return '9vw';
         case 'Title':
@@ -358,11 +359,33 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 {data?.promotionCode ?? '-'}
               </p>
 
-              {schemeStatus(data.startsAt, data.endsAt, false)}
+              {/* {schemeStatus(data.startsAt, data.endsAt, false)} */}
             </View>
           </div>
         );
       },
+    },
+    {
+      id: 'status',
+      Header: () => {
+        return tableHeader('Status');
+      },
+      accessor: (data: Scheme) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'flex-start',
+              width: '9vw',
+            }}
+          >
+            <View style={{ flexDirection: 'column' }}>
+              {schemeStatus(data.startsAt, data.endsAt, false)}
+            </View>
+          </div>
+        );
+      }
     },
     {
       id: 'SKU Code',
@@ -394,7 +417,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     {
       id: 'Title',
       Header: () => {
-        return tableHeader('Product Title');
+        return tableHeader('Scheme Title');
       },
       accessor: (data: Scheme) => {
         return (
@@ -407,13 +430,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 marginLeft: 11
               }}
             >
-              {data.title.length > 20 ? (
-                <Tooltip title={[data.title]} placement="bottom" arrow={true}>
-                  <div>{titleTruncate(data?.title, 14)}</div>
-                </Tooltip>
-              ) : (
-                data.title
-              )}
+              <Tooltip title={data?.name} placement="bottom-start" arrow={true} >
+                <div>{titleTruncate(data?.name, 14)}</div>
+              </Tooltip>
             </p>
           </div>
         );
@@ -624,6 +643,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       ? columnData.filter((x) =>
         [
           'Scheme Code',
+          'status',
           'SKU Code',
           'Title',
           'Scheme Type',
@@ -636,6 +656,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       : columnData.filter((x) =>
         [
           'Scheme Code',
+          'status',
           'SKU Code',
           'Title',
           'Scheme Type',

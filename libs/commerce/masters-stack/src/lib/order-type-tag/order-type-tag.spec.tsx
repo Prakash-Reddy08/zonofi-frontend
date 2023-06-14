@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
 
-import DrawerHeader from './drawer-header';
+import OrderTypeTag from './order-type-tag';
 
-describe('DrawerHeader', () => {
+describe('OrderTypeTag', () => {
   it('should render successfully', () => {
-    const { baseElement } = render(<DrawerHeader />);
+    const { baseElement } = render(<OrderTypeTag />);
     expect(baseElement).toBeTruthy();
   });
 });

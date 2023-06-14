@@ -26,7 +26,7 @@ export interface ButtonProps {
   textStyle?: StyleProp<TextStyle>;
   isLoading?: boolean;
   outerStyle?: StyleProp<ViewStyle>;
-  Icon?: React.ReactChild;
+  icon?: React.ReactChild;
   plainColor?: string;
 }
 
@@ -39,7 +39,7 @@ export const Button: React.FC<ButtonProps> = ({
   style,
   textStyle,
   outerStyle,
-  Icon,
+  icon,
   plainColor = colors.charlestonGrey.color,
 }) => {
   switch (variant) {
@@ -56,10 +56,10 @@ export const Button: React.FC<ButtonProps> = ({
             end={{ x: 1, y: 1 }}
             style={style ? style : styles.container}
           >
-            {Icon ? (
+            {icon ? (
               <View style={styles.alignmentStyle}>
                 <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
-                {Icon}
+                {icon}
               </View>
             ) : (
               <Text style={[textStyle ? textStyle : styles.text]}>{text}</Text>
@@ -80,9 +80,9 @@ export const Button: React.FC<ButtonProps> = ({
               { backgroundColor: plainColor },
             ]}
           >
-            {Icon ? (
+            {icon ? (
               <View style={styles.alignmentStyle}>
-                {Icon}
+                {icon}
                 <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
               </View>
             ) : (

@@ -22,6 +22,7 @@ import {
 import { getConfigValue } from '@zonofi/shared';
 import {
   getAllChannels,
+  getHeaderVisibleState,
   getLinkedWorkspaces,
   getSelectedPrincipal,
   getWorkspace,
@@ -43,6 +44,7 @@ const PrincipalsNavigator = () => {
   const channels = useAppSelector(getAllChannels);
   const claimId = channels?.filter((el) => el?.appId === 'CLMAPP01');
   const orderId = channels?.filter((el) => el?.appId === 'ORDAPP01');
+  const headerState = useAppSelector(getHeaderVisibleState);
 
   return (
     <Principal.Navigator
@@ -92,6 +94,7 @@ const PrincipalsNavigator = () => {
               appId: 'ORDAPP01',
             }}
             options={{
+              headerShown: headerState,
               header: () => <PrincipalHeader />,
             }}
           />
@@ -102,8 +105,25 @@ const PrincipalsNavigator = () => {
               appId: 'ORDAPP01',
             }}
             options={{
+              headerShown: headerState,
               header: () => <PrincipalHeader />,
             }}
+          />
+          <Principal.Screen
+            name="uploadOrder"
+            component={CommerceOrderAppWebView}
+            initialParams={{
+              appId: 'ORDAPP01',
+            }}
+            options={{ headerShown: false }}
+          />
+          <Principal.Screen
+            name="productsMapping"
+            component={CommerceOrderAppWebView}
+            initialParams={{
+              appId: 'ORDAPP01',
+            }}
+            options={{ headerShown: false }}
           />
           <Principal.Screen
             name="claims"

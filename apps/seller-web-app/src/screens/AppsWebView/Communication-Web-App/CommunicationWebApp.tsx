@@ -18,12 +18,7 @@ const CommunicationWebApp = React.lazy(
   () => import('communication-web-app/Module')
 );
 
-const CommerceWebApp = React.lazy(
-  async () => await import('commerce-web-app/Module')
-);
-
 export const CommunicationWebAppScreen: React.FC = () => {
-
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const tokens = useAppSelector(getToken);
@@ -50,12 +45,9 @@ export const CommunicationWebAppScreen: React.FC = () => {
   }, [channelsNav]);
 
   return (
-
-
     <View style={{ flex: 1, backgroundColor: theme.communication.containerBg }}>
       <Suspense
         fallback={
-
           <View style={{ height: '100vh' }}>
             <View
               style={{
@@ -63,30 +55,15 @@ export const CommunicationWebAppScreen: React.FC = () => {
                 borderColor: theme?.table?.highlight,
                 backgroundColor: theme.table.highlight,
                 marginHorizontal: 10,
-
               }}
             ></View>
             <LoadingSpinner size={'large'} />
           </View>
-
         }
       >
         <View style={{ flexDirection: 'row', height: '100vh' }}>
           <View style={{ width: showTimeLine ? '60vw' : '95vw', zIndex: 999 }}>
-            {channelsNav === 'order' ? (
-              <CommerceWebApp
-                token={tokens}
-                clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
-                //@ts-ignore
-                transactionType={'C'}
-                inviteId={selectedPrincipal?.inviteId}
-                principalId={selectedPrincipal?.id}
-                principalWorkspaceId={linkedWorkspace?.principalWorkspaceId}
-              />
-            ) : (
-
-              <CommunicationWebApp workspaceId={workspace.id} tokens={tokens} />
-            )}
+            <CommunicationWebApp workspaceId={workspace.id} tokens={tokens} />
           </View>
 
           {showTimeLine && (

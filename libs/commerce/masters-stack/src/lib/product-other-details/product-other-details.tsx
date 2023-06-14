@@ -2,7 +2,7 @@
 import { View, StyleSheet, ScrollView } from 'react-native';
 import React, { useContext } from 'react';
 import { Button, colors, ThemeContext } from '@zonofi/shared';
-import ProductDetailsItem from '../product-details-item/product-details-item';
+import DetailsItem from '../details-item/details-item';
 import ProductDetailsSection from '../product-details-section/product-details-section';
 import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
 
@@ -24,21 +24,21 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
         <View>
           <View style={styles.row}>
             <View style={styles.width}>
-              <ProductDetailsItem
+              <DetailsItem
                 heading={'Current Stock'}
                 value={productDetails?.stock?.toString() ?? '-'}
               />
             </View>
-            <ProductDetailsItem heading={'CFA Inventory'} value={'-'} />
+            <DetailsItem heading={'CFA Inventory'} value={'-'} />
           </View>
           <View style={styles.row}>
             <View style={styles.width}>
-              <ProductDetailsItem
+              <DetailsItem
                 heading={'Sales (Last 30 Days)'}
                 value={productDetails?.sales?.toString() ?? '-'}
               />
             </View>
-            <ProductDetailsItem heading={'Inventory Days'} value={'-'} />
+            <DetailsItem heading={'Inventory Days'} value={'-'} />
           </View>
         </View>
       ),
@@ -50,41 +50,41 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
         <View>
           <View style={styles.row}>
             <View style={styles.width}>
-              <ProductDetailsItem
+              <DetailsItem
                 heading={'Sort Order'}
                 value={productDetails?.sortOrder.toString()}
               />
             </View>
-            <ProductDetailsItem
+            <DetailsItem
               heading={'Min Order Qty'}
               value={productDetails?.minOrderQty.toString()}
             />
           </View>
           <View style={styles.row}>
             <View style={styles.width}>
-              <ProductDetailsItem
+              <DetailsItem
                 heading={'Max Order Qty'}
                 value={productDetails?.maxOrderQty.toString()}
               />
             </View>
-            <ProductDetailsItem
+            <DetailsItem
               heading={'Qty Multiplier'}
               value={productDetails?.qtyMultiplier.toString()}
             />
           </View>
           <View style={styles.row}>
             <View style={styles.width}>
-              <ProductDetailsItem
+              <DetailsItem
                 heading={'Product Expiry'}
                 value={productDetails?.warranty}
               />
             </View>
-            <ProductDetailsItem
+            <DetailsItem
               heading={'Conditions'}
               value={productDetails?.condition}
             />
           </View>
-          <ProductDetailsItem
+          <DetailsItem
             heading={'ZINS'}
             value={productDetails?.ZINS?.toString()}
           />
@@ -98,17 +98,17 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
         <View>
           <View style={styles.row}>
             <View style={styles.width}>
-              <ProductDetailsItem
+              <DetailsItem
                 heading={'Gross Weight'}
                 value={productDetails?.grossWeight.toString()}
               />
             </View>
-            <ProductDetailsItem
+            <DetailsItem
               heading={'Net Weight'}
               value={productDetails?.netWeight.toString()}
             />
           </View>
-          <ProductDetailsItem
+          <DetailsItem
             heading={'Volume'}
             value={productDetails?.volume.toString()}
           />

@@ -12,6 +12,7 @@ import { CustomHeader } from '@zonofi/commerce-design-system';
 import { useRoute } from '@react-navigation/native';
 import {
   CustomerData,
+  dispatch,
   getAppliedFilters,
   getFiltersActive,
   getPrincipalWorkspaceDetails,
@@ -19,6 +20,7 @@ import {
   InputItem,
   ListInputItemOptions,
   StringInputItemOptions,
+  updatePaginationKey,
   useAppSelector,
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
@@ -53,17 +55,18 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
-  const [isEmptyView, setIsEmptyView] = useState(false)
-  const [showSearchCard,setShowSearchCard] = useState(true)
+  const [isEmptyView, setIsEmptyView] = useState(false);
+  const [showSearchCard, setShowSearchCard] = useState(true);
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
   };
-  const isFiltersActive = useAppSelector(getFiltersActive)
-
+  const isFiltersActive = useAppSelector(getFiltersActive);
   React.useEffect(() => {
-    setPageNo(1)
-  }, [searchText])
+    setPageNo(1);
+    setPageSize(20);
+    dispatch(updatePaginationKey(20));
+  }, [searchText]);
 
   React.useEffect(() => {
     if (!search) {
@@ -78,10 +81,9 @@ const Customers: React.FC<CustomersScreenProps> = () => {
 
   React.useEffect(() => {
     if (response.data?.customers?.length > 0) {
-      setIsEmptyView(false)
+      setIsEmptyView(false);
     }
-  }, [response])
-
+  }, [response]);
 
   const buildData = async (sortBy?: SortBy) => {
     setIsLoading(true);
@@ -211,6 +213,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     const response = await getCustomerList(payloadObj);
 
     if (response) {
+      setSearchText('');
       setIsLoading(false);
       setStartRecord(response.data?.startRecord);
       setEndRecord(response.data?.endRecord);
@@ -218,25 +221,21 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       setCustomerList(response.data?.customers ?? []);
     }
     if (
-      (
-        selectedCustomers?.length > 0 ||
+      (selectedCustomers?.length > 0 ||
         selectedRoutes?.length > 0 ||
         selectedDivisions?.length > 0 ||
         statusCode?.length > 0 ||
         onBoardingStatus?.length > 0 ||
         customerCode?.length > 0 ||
-        mobileNumber?.length > 0
-      ) &&
+        mobileNumber?.length > 0) &&
       response.data.customers.length === 0
     ) {
-      setIsEmptyView(true)
+      setIsEmptyView(true);
     }
-
   };
 
-
   const getCustomerSearchList = () => {
-    setShowSearchCard(true)
+    setShowSearchCard(true);
     setIsLoading(true);
     const payloadObj = {
       workspaceId: workspaceId,
@@ -246,22 +245,20 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     };
     fetchCustomerSearchList(payloadObj);
     setIsLoading(false);
-  }
+  };
 
   const handleKeyEnter = () => {
     getCustomerSearchList();
-    setShowSearchCard(false)
+    setShowSearchCard(false);
   };
 
   React.useEffect(() => {
-    getCustomerSearchList()
+    getCustomerSearchList();
   }, [searchText]);
 
   React.useEffect(() => {
-    if(customerSearchListRes?.data?.customers){
-      setCustomerList(customerSearchListRes?.data?.customers)
-    }
-  },[customerSearchListRes])
+    setSearchText('');
+  }, [route.path]);
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -277,22 +274,17 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   };
 
   return (
-    <LinearGradient
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1, zIndex: 0, paddingTop: 20 }}
-    >
-      <LinearGradientCard
-        cardStyle={{
-          width: '99%',
-          height: editIcon ? '96%' : '97%',
+    <LinearGradientCard
+      cardStyle={[
+        {
+          margin: 8,
+          marginTop: 0,
           borderRadius: 4,
-          marginHorizontal: 10,
-          // marginTop: appliedFilters ? 0 : 10,
-          position: 'relative',
-          zIndex: 0,
-          marginTop: 5,
-        }}
-      >
+          flex: 1,
+        },
+      ]}
+    >
+      <View style={{ height: '8%' }}>
         <CustomHeader
           heading={'Customers'}
           includeFilter={true}
@@ -323,7 +315,10 @@ const Customers: React.FC<CustomersScreenProps> = () => {
           pageDetails={pageSize}
           sales={editIcon}
           renderSearchCard={showSearchCard && renderSearchCard}
+          isShowSearchCard={true}
         />
+      </View>
+      <View style={{ height: '92%', zIndex: -1 }}>
         <AppliedSmartFilterView />
         {response?.isFetching ? (
           <View style={{ flex: 1, height: '100vh' }}>
@@ -343,15 +338,13 @@ const Customers: React.FC<CustomersScreenProps> = () => {
             style={{
               display: 'flex',
               width: '100%',
-              maxHeight: isFiltersActive ? '85%' : '95%',
+              height: '100%',
+              // maxHeight: isFiltersActive ? '85%' : '95%',
               // minHeight: '95%',
-              zIndex: -1,
             }}
           >
-            {!(customerList?.length > 0) && !isLoading && !isEmptyView ? (
-              setTimeout(() => {
-                <>{response?.isSuccess && <EmptyCustomerView />}</>
-              }, 1000)
+            {response?.data?.customers?.length === 0 && !isEmptyView ? (
+              <>{response?.isSuccess && <EmptyCustomerView />}</>
             ) : (
               <>
                 {isEmptyView ? (
@@ -371,8 +364,8 @@ const Customers: React.FC<CustomersScreenProps> = () => {
             )}
           </View>
         )}
-      </LinearGradientCard>
-    </LinearGradient>
+      </View>
+    </LinearGradientCard>
   );
 };
 

@@ -87,12 +87,14 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
         id: response?.data?.id,
         packSize: responseXSKUs?.data[0]?.productVariants[0]?.packSize ?? 0,
         baseUom: responseXSKUs?.data[0]?.productVariants[0]?.baseUom ?? '-',
-        boxQty: '-',
+        boxQty: responseXSKUs?.data[0]?.productVariants[0]?.packingInfo ?? '-',
         pts: response?.data?.pts ?? '-',
         ptr: responseXSKUs?.data[0]?.productVariants[0]?.PTR ?? '-',
         mrp: responseXSKUs?.data[0]?.productVariants[0]?.MRP ?? '-',
-        upc: response?.data?.upc ?? '-',
+        upc: responseXSKUs?.data[0]?.productVariants[0].upcCode ?? '-',
         cfaDetails: response?.data?.cfaDetails ?? [],
+        schemeMinQty:response?.data?.minimumQty,
+        schemeMaxQty:response?.data?.maximumQty,
       });
     }
   }, [response, responseXSKUs]);

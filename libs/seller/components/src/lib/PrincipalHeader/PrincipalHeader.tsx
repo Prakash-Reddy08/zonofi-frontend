@@ -126,30 +126,33 @@ const PrincipalHeader = ({ disable = false }) => {
     disabled,
     text,
     selectedColor = theme.highlight.text,
-    marginLeft = '22%',
   }) => (
     <TouchableOpacity
-      style={{ marginLeft }}
+      style={{ marginHorizontal: 20 }}
       disabled={disabled}
       onPress={onPress}
     >
       <Text
         style={[
+          {
+            lineHeight: 25,
+          },
           fonts.regular,
           fontSize.p1,
           fonts.bold,
           selected
-            ? [styles.selectedTab, { color: selectedColor }]
+            ? [
+                {
+                  color: selectedColor,
+                  borderBottomWidth: 2,
+                  borderBottomColor: '#F39C26',
+                },
+              ]
             : styles.tab,
         ]}
       >
         {text}
       </Text>
-      {selected && (
-        <View
-          style={[styles.selectedTabHighlighter, styles.marginLeftTwenty]}
-        />
-      )}
     </TouchableOpacity>
   );
 
@@ -160,112 +163,102 @@ const PrincipalHeader = ({ disable = false }) => {
       end={{ y: 0.0, x: 0.0 }}
     >
       <View
-        style={[styles.mainView, { backgroundColor: theme.header.primary }]}
-      >
-        <Animated.View>
-          <View style={[styles.animatedMainView]}>
-            {backbutton && (
-              <Pressable
-                onPress={() => navigation.goBack()}
-                style={{
-                  justifyContent: 'center',
-                }}
-              >
-                <Icon
-                  type="ionicon"
-                  name="chevron-back"
-                  color={colors.zonoWhite.color}
-                  size={32}
-                  style={{ alignItems: 'center', justifyContent: 'center' }}
-                />
-              </Pressable>
-            )}
-            {route.name !== 'principalLedger' && (
-              <View>
-                <PrincipalDropDown
-                  selectedLinkedWorkSpace={selectedPrincipal}
-                  linkedWorkSpaces={linkedWorkSpaces ?? []}
-                  show={show}
-                  setShow={setShow}
-                  disable={disable}
-                />
-              </View>
-            )}
-
-            <View style={styles.tabView}>
-
-              <PrincipalTab
-                onPress={() => navigateTo('products')}
-                selected={products}
-                text="Products"
-                disabled={disable}
-              />
-
-              <PrincipalTab
-                onPress={() => navigateTo('schemes')}
-                selected={schemesApp}
-                text="Schemes"
-                disabled={disable}
-              />
-
-              <PrincipalTab
-                onPress={() =>
-                  !NewAppPrincipalIds?.includes(selectedPrincipal?.sellerId)
-                    ? navigateTo('orders')
-                    : navigateTo('order')
-                }
-                selected={ordersApp}
-                text="Orders"
-                disabled={disable}
-              />
-
-              <PrincipalTab
-                onPress={() => navigateTo('claims')}
-                selected={route.name === 'claims'}
-                disabled={env === Environment.PHARMAQA || disable}
-                text="Claims"
-              />
-
-
-              <PrincipalTab
-                onPress={() => navigateTo('ledger', '')}
-                selected={route.name === 'ledger'}
-                text="Ledger"
-                marginLeft="20%"
-                disabled={disable}
-              />
-              <PrincipalTab
-                onPress={() => navigateTo('checkBook')}
-                selected={route.name === 'checkBook'}
-                disabled={env === Environment.PHARMAQA || disable}
-                text="Cheque Book"
-              />
-
-
-
-            </View>
-          </View>
-        </Animated.View>
-        <View
-          style={{
+        style={[
+          {
             flexDirection: 'row',
+            borderRadius: 4,
+            margin: 8,
+            padding: 8,
+            paddingVertical: 12,
             alignItems: 'center',
-          }}
-        >
-          <TouchableOpacity
-            onPress={() => cartCount > 0 && dispatch(toggleCartModal())}
-          >
-            <View
+            justifyContent: 'space-between',
+          },
+          { backgroundColor: theme.header.primary },
+        ]}
+      >
+        <View style={[{ flexDirection: 'row', marginRight: 20 }]}>
+          {backbutton && (
+            <Pressable
+              onPress={() => navigation.goBack()}
               style={{
-                height: '80%',
-                borderRadius: 20,
-                marginRight: 30,
+                justifyContent: 'center',
               }}
             >
-              <OrderCartIcon cartCount={cartCount || 0} />
+              <Icon
+                type="ionicon"
+                name="chevron-back"
+                color={colors.zonoWhite.color}
+                size={32}
+                style={{ alignItems: 'center', justifyContent: 'center' }}
+              />
+            </Pressable>
+          )}
+          {route.name !== 'principalLedger' && (
+            <View style={{ marginRight: 12 }}>
+              <PrincipalDropDown
+                selectedLinkedWorkSpace={selectedPrincipal}
+                linkedWorkSpaces={linkedWorkSpaces ?? []}
+                show={show}
+                setShow={setShow}
+                disable={disable}
+              />
             </View>
-          </TouchableOpacity>
+          )}
+
+          <View style={styles.tabView}>
+            {/* <View style={{}}> */}
+            <PrincipalTab
+              onPress={() => navigateTo('products')}
+              selected={products}
+              text="Products"
+              disabled={disable}
+            />
+
+            <PrincipalTab
+              onPress={() => navigateTo('schemes')}
+              selected={schemesApp}
+              text="Schemes"
+              disabled={disable}
+            />
+
+            <PrincipalTab
+              onPress={() =>
+                !NewAppPrincipalIds?.includes(selectedPrincipal?.sellerId)
+                  ? navigateTo('orders')
+                  : navigateTo('order')
+              }
+              selected={ordersApp}
+              text="Orders"
+              disabled={disable}
+            />
+
+            <PrincipalTab
+              onPress={() => navigateTo('claims')}
+              selected={route.name === 'claims'}
+              disabled={env === Environment.PHARMAQA || disable}
+              text="Claims"
+            />
+
+            <PrincipalTab
+              onPress={() => navigateTo('ledger', '')}
+              selected={route.name === 'ledger'}
+              text="Ledger"
+              disabled={disable}
+            />
+            <PrincipalTab
+              onPress={() => navigateTo('checkBook')}
+              selected={route.name === 'checkBook'}
+              disabled={env === Environment.PHARMAQA || disable}
+              text="Cheque Book"
+            />
+          </View>
         </View>
+        <TouchableOpacity
+          style={{}}
+          onPress={() => dispatch(toggleCartModal())}
+        >
+          <OrderCartIcon cartCount={cartCount || 0} />
+        </TouchableOpacity>
       </View>
     </LinearGradient>
   );
@@ -280,18 +273,18 @@ const styles = EStyleSheet.create({
   tabView: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginLeft: '15rem',
+    // marginLeft: '15rem',
   },
   tab: {
     color: '#909195',
     textTransform: 'capitalize',
-    paddingBottom: 6,
+    // paddingBottom: 6,
   },
   selectedTab: {
     // color: '#E85B49',
     // color: '#909195',
-    textTransform: 'capitalize',
-    paddingBottom: 6,
+    // textTransform: 'capitalize',
+    // paddingBottom: 6,
   },
   selectedTabHighlighter: {
     height: 3,
@@ -300,15 +293,14 @@ const styles = EStyleSheet.create({
   },
   mainView: {
     flexDirection: 'row',
-    backgroundColor: '#2D2F39',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    height: '7vh',
-    // borderRadius: 10,
+    // backgroundColor: '#2D2F39',
+    // justifyContent: 'space-between',
+    // alignItems: 'center',
+    // height: '7vh',
+    // // borderRadius: 10,
     borderRadius: 4,
-    marginHorizontal: 10,
-    marginTop: 10,
-    width: '99%',
+    margin: 8,
+    // width: '99%',
   },
   leftView: { flexDirection: 'row', padding: 20, alignItems: 'center' },
   headerLeftText: {

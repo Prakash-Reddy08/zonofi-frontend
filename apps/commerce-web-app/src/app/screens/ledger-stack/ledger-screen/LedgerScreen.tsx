@@ -128,18 +128,16 @@ export const LedgerScreen: React.FC = () => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{
         flex: 1,
-        paddingBottom: '0.5%',
+        padding: 8,
+        paddingTop: 0,
+        overflow: 'hidden',
       }}
     >
       <LinearGradientCard
         cardStyle={{
-          flex: 1,
-          borderRadius: 10,
-          marginHorizontal: 10,
-          marginTop:
-            checkRouteType(principalWorkspaceDetails?.type) === 'sales'
-              ? 25
-              : 13,
+          borderRadius: 4,
+          overflow: 'hidden',
+          height: '100%',
         }}
       >
         {customersResponse.isFetching ? (
@@ -177,8 +175,8 @@ export const LedgerScreen: React.FC = () => {
             )}
           </>
         )}
-       {selectedCustomer?.id && 
-        <SearchCustomerModal
+        {selectedCustomer?.id && (
+          <SearchCustomerModal
             openModal={openModal}
             onClose={() => setOpenModal(false)}
             initialSelectedCustomerId={selectedCustomer.id}
@@ -186,7 +184,8 @@ export const LedgerScreen: React.FC = () => {
             onSelectCustomer={onSelectCustomer}
             searchKey={searchKey}
             setSearchKey={setSearchKey}
-          />}
+          />
+        )}
       </LinearGradientCard>
     </LinearGradient>
   );

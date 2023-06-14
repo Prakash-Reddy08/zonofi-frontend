@@ -118,9 +118,6 @@ export const TimeLine: React.FC<TimeLineProps> = ({
       {_.isEmpty(data) && (
         <View
           style={[
-            {
-              backgroundColor: theme.dropDown.background,
-            },
             styles.noFeedContainer,
           ]}
         >

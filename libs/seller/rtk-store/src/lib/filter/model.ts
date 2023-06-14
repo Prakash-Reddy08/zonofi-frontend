@@ -4,10 +4,10 @@ export enum ListInputItemOptions {
   routes = 'Routes',
   products = 'products',
   teamMembers = 'teamMembers',
-  schemeActiveStatus = 'Status ',
+  schemeActiveStatus = 'status ',
   schemeType = 'Scheme Type',
   divisions = 'Divisions',
-  activeStatus = 'Status',
+  activeStatus = 'Active Status',
   cfaStatus = 'CFA_Status',
   states = 'States',
   groups = 'Groups',
@@ -24,7 +24,7 @@ export enum StringInputItemOptions {
   skuCode = 'SKU Code',
   customerCode = 'Customer Code',
   mobileNumber = 'Mobile Number',
-  composition= 'Composition',
+  composition = 'Composition',
 }
 
 export enum BooleanInputItemOptions {

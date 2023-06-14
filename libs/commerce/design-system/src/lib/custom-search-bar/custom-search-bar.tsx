@@ -37,6 +37,7 @@ export interface CustomSearchBarProps {
   setIsSearched?: (value: boolean) => void;
   isSearched?: boolean;
   renderSearchCard?: (item: any, search: string) => JSX.Element;
+  isShowSearchCard?: boolean
 }
 
 export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
@@ -55,6 +56,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   setIsSearched,
   isSearched,
   renderSearchCard,
+  isShowSearchCard
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -70,7 +72,6 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   };
   const getSearch = useAppSelector(getSearchActive);
   const inputRef = useRef(null);
-
   useEffect(() => {
     // Focus on the input field when the component mounts
     inputRef.current.focus();
@@ -166,7 +167,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
           />
         </TouchableOpacity>
       </View>
-      {heading !== 'Schemes' && !_.isEmpty(text) && (
+      {isShowSearchCard && !_.isEmpty(text) && (
         <View
           style={{
             position: 'absolute',
@@ -198,7 +199,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
           )}
         </View>
       )}
-      {heading !== 'Schemes' && _.isEmpty(data) && !_.isEmpty(text) && (
+      {isShowSearchCard && _.isEmpty(data) && !_.isEmpty(text) && (
         <View
           style={{
             position: 'absolute',

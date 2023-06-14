@@ -2,7 +2,6 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { AppParams, Miscellaneous, ChannelType } from './model';
 import { EventType, Notification } from '@notifee/react-native';
-import { FilterInputs } from '../filter';
 import moment from 'moment';
 
 export const SLICE_FEATURE_KEY = 'miscellaneous';
@@ -22,6 +21,7 @@ export const initialMiscellaneousState: Miscellaneous = {
   cartModalState: false,
   retryPolicies: {},
   navigateFromChannel: '',
+  headerVisible: true,
 };
 
 export const miscellaneousSlice = createSlice({
@@ -91,6 +91,9 @@ export const miscellaneousSlice = createSlice({
     updateChannelNavigation(state, action: PayloadAction<string>) {
       state.navigateFromChannel = action.payload;
     },
+    updateHeaderVisible(state, action: PayloadAction<boolean>) {
+      state.headerVisible = action.payload;
+    },
   },
 });
 
@@ -107,6 +110,7 @@ export const {
   toggleCartModal,
   updateRetryPolicy,
   updateChannelNavigation,
+  updateHeaderVisible,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -158,4 +162,8 @@ export const selectRetryPolicy = createSelector(
 export const getChannelNavigation = createSelector(
   getMiscellaneousSliceState,
   (state) => state.navigateFromChannel
+);
+export const getHeaderVisibleState = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state?.headerVisible
 );

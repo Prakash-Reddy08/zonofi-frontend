@@ -67,6 +67,8 @@ export const DivisionScreen: React.FC = () => {
 
   useEffect(() => {
     setPageNo(1);
+    setPageSize(20);
+    dispatch(updatePaginationKey(20));
   }, [pageDetails]);
 
   useEffect(() => {
@@ -143,6 +145,7 @@ export const DivisionScreen: React.FC = () => {
             setSearchText={setSearchTerm}
             pageDetails={pageDetails}
             renderSearchCard={renderSearchCard}
+            isShowSearchCard={true}
           />
         </View>
         <AppliedSmartFilterView />
