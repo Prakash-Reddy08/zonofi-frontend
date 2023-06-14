@@ -251,6 +251,7 @@ const ViewAll = ({
                           width: '98%'
                         }
                       }}
+                      headerRowStyle={props.tableHeaderRowStyle ? props.tableHeaderRowStyle : {}}
                     />
                   ) : (
                     <View
