@@ -57,11 +57,9 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
     let formData = new FormData();
     formData.append('file', uploadedFileDetails.file);
     fetch({
-      // principalWorkspaceId: selectedPrincipal.principalWorkspaceId,
-      principalWorkspaceId: 'e72e1426-1a58-4c41-96f0-184bd439699f',
+      principalWorkspaceId: selectedPrincipal.principalWorkspaceId,
       params: {
-        // customerId: principalWorkspaceDetails.customerId,
-        customerId: '4751db0a-a59b-495e-9f21-4755f2ab4675',
+        customerId: selectedPrincipal.inviteId,
         importSource: 'upload',
         parserType: 'C2D_ORDER',
         mock: false,
@@ -181,7 +179,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
         />
       )}
       {redirectToMapping && (
-        <ProductsMappingScreen mappingProducts={mappingProducts} />
+        <ProductsMappingScreen mappingProducts={mappingProducts} data={response?.data} />
       )}
     </LinearGradient>
   );

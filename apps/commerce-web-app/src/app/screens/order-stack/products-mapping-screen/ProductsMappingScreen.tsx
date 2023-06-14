@@ -7,10 +7,12 @@ import { ProductMappingList } from '@zonofi/commerce-masters-stack';
 
 export interface ProductsMappingScreenProps {
   mappingProducts: boolean;
+  data: any;
 }
 
 export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
   mappingProducts,
+  data
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -100,7 +102,7 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
                 </Text>
               </>
             ) : (
-              <ProductMappingList />
+              <ProductMappingList data={data}/>
             )}
           </View>
         </View>

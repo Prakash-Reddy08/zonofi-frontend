@@ -597,6 +597,7 @@ export interface AddItemToActiveOrderRequest {
 export interface Line {
   productVariantId: number;
   quantity: number | string;
+  poFileLineId?: string;
 }
 
 export interface AddItemToActiveOrderResponse {

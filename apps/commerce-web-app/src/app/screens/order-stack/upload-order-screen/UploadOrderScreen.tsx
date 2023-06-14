@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
     cursor: 'pointer',
   },
   button: {
-    padding: 10,
+    padding: 15,
     borderRadius: 6,
     backgroundColor: '#DFE0E0',
   },
