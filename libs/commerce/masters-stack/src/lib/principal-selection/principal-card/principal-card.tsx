@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { StyleSheet, Text, View, Image } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import {
@@ -6,21 +6,27 @@ import {
   updateSelectedPrincipal,
   Principal,
   CustomerSummaryResponse,
+  useLazyGetCustomerSummaryQuery,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, Avatar } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { colors, currencyFormat, fontConfig } from '@zonofi/shared';
 import { Divider } from 'react-native-paper';
+import { useLinkTo } from '@react-navigation/native';
 
 interface principalCardProps {
   navigateTo: (screen: string, params: any) => void;
   principal: Principal;
-  summary: CustomerSummaryResponse | undefined;
+  summary: CustomerSummaryResponse | undefined,
   isLoading?: boolean;
 }
 
 export const PrincipalCard = (props: principalCardProps) => {
-  const { navigateTo, principal, summary } = props;
+  const { navigateTo, principal, summary} = props;
+  const linkTo = useLinkTo();
+
+  const [getCustomerSummary, response] = useLazyGetCustomerSummaryQuery();
+
   const imageChar = (name: string) => {
     return name.replace(/[^a-zA-Z]/g, '').substring(0, 1);
   };
@@ -56,6 +62,8 @@ export const PrincipalCard = (props: principalCardProps) => {
           style={[
             {
               color: theme.text.primary,
+              fontWeight: '600',
+              fontSize: 19,
             },
           ]}
         >
@@ -74,9 +82,32 @@ export const PrincipalCard = (props: principalCardProps) => {
     );
   };
 
-  const renderCard = (text: string, isActive?: boolean) => {
+  const navigateToPrincipalScreen = (screen: string) => {
+    switch (screen) {
+      case 'Orders':
+        linkTo('/admin/principal/orders');
+        break;
+      case 'Schemes':
+        linkTo('/admin/principal/schemes');
+        break;
+      case 'Ledgers':
+        linkTo('/admin/principal/ledger');
+        break;
+      case 'Products':
+        linkTo('/admin/principal/products');
+        break;
+      case 'Claims':
+        linkTo('/admin/principal/claims')  
+        break;
+      default:
+        break;
+    }
+  };
+
+  const renderCard = (screen: string, isActive?: boolean) => {
     return (
-      <View
+      <TouchableOpacity
+        onPress={() => navigateToPrincipalScreen(screen)}
         style={[
           styles.card,
           { backgroundColor: theme.principalSelection.foreground },
@@ -87,11 +118,15 @@ export const PrincipalCard = (props: principalCardProps) => {
             {
               color: isActive ? theme.secondary : colors.manatee.color,
               fontFamily: theme.fontConfig.bold.fontFamily,
+              textDecorationLine: 'underline',
+              textDecorationColor: isActive
+                ? theme.secondary
+                : colors.manatee.color,
             },
             styles.cardText,
           ]}
-        >{`# ${text}`}</Text>
-      </View>
+        >{`# ${screen}`}</Text>
+      </TouchableOpacity>
     );
   };
 
@@ -104,23 +139,27 @@ export const PrincipalCard = (props: principalCardProps) => {
           borderColor: theme.principalSelection.border,
         },
       ]}
-      onPress={() => {
-        updateSelectedPrincipalData();
-        //@ts-ignore
-        navigateTo();
-      }}
     >
       <View
         style={[
           styles.headerContainer,
           {
-            backgroundColor: theme.principalSelection.header,
+            backgroundColor: theme.enableEdit
+              ? theme.linearGradient.primary
+              : theme.principalSelection.header,
             borderBottomColor: theme.principalSelection.border,
             borderBottomWidth: 1,
           },
         ]}
       >
-        <View style={styles.rowCenter}>
+        <TouchableOpacity
+          style={styles.rowCenter}
+          onPress={() => {
+            updateSelectedPrincipalData();
+            //@ts-ignore
+            navigateTo();
+          }}
+        >
           <View style={{ marginRight: 8 }}>
             {principal?.profilePic?.length > 0 ? (
               <Image
@@ -157,15 +196,17 @@ export const PrincipalCard = (props: principalCardProps) => {
               style={[
                 styles.tagText,
                 {
-                  color: theme.principalSelection.text,
+                  color: theme.enableEdit
+                    ? theme.principalSelection.text
+                    : '#808285',
                   fontFamily: theme.fontConfig.bold.fontFamily,
                 },
               ]}
             >
-              -
+              {summary?.code ?? '-'}
             </Text>
           </View>
-        </View>
+        </TouchableOpacity>
       </View>
       <View style={styles.infoContainer}>
         {renderInfo('Total Orders In 30 Days', summary?.totalOrders ?? 0)}
@@ -211,15 +252,15 @@ export const PrincipalCard = (props: principalCardProps) => {
       >
         <View style={{ width: '32%' }}>
           {renderCard('Orders', true)}
-          {renderCard('Promotions')}
-        </View>
-        <View style={{ width: '32%' }}>
           {renderCard('Ledgers', true)}
-          {renderCard('Tickets')}
         </View>
         <View style={{ width: '32%' }}>
           {renderCard('Products', true)}
-          {renderCard('Claims')}
+          {renderCard('Schemes', true)}
+        </View>
+        <View style={{ width: '32%' }}>
+          {renderCard('Claims', true)}
+          {renderCard('Campaigns')}
         </View>
       </View>
     </TouchableOpacity>
@@ -243,13 +284,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    cursor: 'pointer',
   },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
   headerText: {
     fontSize: 18,
     lineHeight: 21,
     textDecorationLine: 'underline',
+    cursor: 'pointer',
   },
   tagContainer: {
     paddingVertical: 6,
@@ -287,6 +328,7 @@ const styles = StyleSheet.create({
     paddingVertical: '1%',
     marginVertical: '3%',
     height: '5%',
+    cursor: 'pointer',
   },
   cardText: {
     fontSize: 13,
