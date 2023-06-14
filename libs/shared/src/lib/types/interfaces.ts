@@ -256,6 +256,8 @@ export interface Theme {
   columnFilter: {
     background: string;
     text: string;
+    border: string;
+    checkBoxUnchecked: string;
   };
   principalSelection: {
     header: string;

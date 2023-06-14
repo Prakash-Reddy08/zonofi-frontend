@@ -15,31 +15,29 @@ export function TableAccessor(props: TableAccessorProps) {
     switch (type) {
       case 'action':
         return (
-          <>
-                    {render}
-          </>
-        )
+          // eslint-disable-next-line react/jsx-no-useless-fragment
+          <>{render}</>
+        );
       case 'number':
         return (
           <div
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'row',
-                      justifyContent: 'end',
-                      width: width,
-                    }}
-                  >
-                    <p
-                      style={{
-                        fontSize: 16,
-                        color: theme.text.primary,
-                        fontFamily: theme.fontConfig.regular.fontFamily,
-                      }}
-                    >
-                      {value}
-                    </p>
-                  </div>
-
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'end',
+              width: `${width}px`,
+            }}
+          >
+            <p
+              style={{
+                fontSize: 16,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              {value}
+            </p>
+          </div>
         );
       case 'status':
         return (
@@ -51,7 +49,6 @@ export function TableAccessor(props: TableAccessorProps) {
               width: width,
             }}
           >
-           
             <OrderStatusTags orderStatus={value} inList={true} />
           </div>
         );

@@ -14,6 +14,7 @@ import { Checkbox, List, Searchbar } from 'react-native-paper';
 import { white } from 'react-native-paper/lib/typescript/styles/colors';
 import { color } from 'react-native-reanimated';
 import Icon from 'react-native-easy-icon';
+import { colors } from '../colors/colors';
 
 /* eslint-disable-next-line */
 export interface ColumnFilterProps {
@@ -29,14 +30,9 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  console.log(columns, theme, 'color theme');
+  console.log(columns, setColumns, '453 column filter');
 
-
-  const hanldeSearchInput = (val) => {
-
-
-
-  } 
+  const hanldeSearchInput = (val) => {};
 
   const handleCheckBoxStatus = (itemId) => {
     const old = columns;
@@ -59,20 +55,37 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
         >
           <View>
             <Icon
-            size={16}
-            type='material-community' name={'view-column-outline'} />
+              size={22}
+              type="material-community"
+              name={'view-column-outline'}
+            />
           </View>
         </View>
       }
     >
       <View
-        style={[styles.container, { backgroundColor: theme?.columnFilter?.background }]}
+        style={[
+          styles.container,
+          {
+            backgroundColor: theme?.communication?.sideListBackground,
+            borderColor: theme.columnFilter.border,
+            width: '15vw',
+            height: '50vh',
+          },
+        ]}
       >
         <List.Item
           title={
-            <Text style={[  
-              //  { ...theme.fontConfig.semiBold}, 
-               { color: theme.text.primary }]}>
+            <Text
+              style={[
+                //  { ...theme.fontConfig.semiBold},
+                {
+                  color: colors.manatee.color,
+                  fontFamily: 'Segoe UI',
+                  fontSize: 15,
+                },
+              ]}
+            >
               CUSTOM COLUMNS
             </Text>
           }
@@ -80,40 +93,54 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
 
         <Searchbar
           placeholder="Search"
-          onChangeText={(val) => {hanldeSearchInput(val)}}
+          onChangeText={(val) => {
+            hanldeSearchInput(val);
+          }}
           value={searchInput}
           style={[
             styles.filterSearch,
-            { backgroundColor: theme.dropDown.background },
+            {
+              backgroundColor: theme.dropDown.background,
+              borderColor: theme.columnFilter.border,
+            },
           ]}
-          clearIcon={() => {return null}}
-          iconColor={theme.text.primary}
+          clearIcon={() => {
+            return null;
+          }}
+          iconColor={colors.manatee.color}
           inputStyle={[
             styles.filterSearchInputStyle,
             { color: theme.text.primary },
           ]}
         />
-
-        {columns.map((item) => {
-          const itemId = item.id;
-          const itemName = item?.Header()?.props?.children?.props?.children;
-          console.log(item);
-          return (
-            <List.Item
-              title={
-                <Text style={[{ color: theme.text.primary }]}>{itemName} </Text>
-              }
-              left={(props) => (
-                <Checkbox
-                  status={item.isVisible ? 'checked' : 'unchecked'}
-                  onPress={() => {
-                    handleCheckBoxStatus(itemId);
-                  }}
+        {columns &&
+          columns.map((item) => {
+            const itemId = item.id;
+            // const itemName = item?.Header()?.props?.children?.props?.children;
+            console.log(item);
+            if (item.type !== 'action') {
+              return (
+                <List.Item
+                  title={
+                    <Text style={[{ color: theme.text.primary }]}>
+                      {item.name}{' '}
+                    </Text>
+                  }
+                  left={(props) => (
+                    <Checkbox
+                      color={theme.secondary}
+                      uncheckedColor={theme.columnFilter.checkBoxUnchecked}
+                      status={item.isVisible ? 'checked' : 'unchecked'}
+                      onPress={() => {
+                        handleCheckBoxStatus(itemId);
+                      }}
+                    />
+                  )}
                 />
-              )}
-            />
-          );
-        })}
+              );
+            }
+            return undefined;
+          })}
       </View>
     </Popup>
   );
@@ -135,15 +162,23 @@ const styles = StyleSheet.create({
     // paddingHorizontal: 10,
     paddingVertical: 15,
     width: 250,
+    borderWidth: 1,
+    overflowY: 'scroll',
+  },
+  listItems: {
+    height: '100%',
+    // overflow: 'scroll',
   },
   filterSearch: {
     width: '100%',
     borderRadius: 0,
-
-    
+    boxShadow: 'none',
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderStyle: 'solid',
   },
   filterSearchInputStyle: {},
-  // filterHeaderText: { 
+  // filterHeaderText: {
   //   fontWeight: '800',
   //   fontFamily: 'Fira Sans',
   // }

@@ -13,19 +13,21 @@ import {
   titleTruncate,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
 import generateColumns from '../generate-columns/generate-columns';
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 /* eslint-disable-next-line */
 export interface OrdersListProps {
   navigate: (path?: string) => void;
   ordersListData: any;
   columns: any;
+  calculatedWidth: string
 }
 
-export const OrdersList: React.FC<OrdersListProps> = ({ navigate, ordersListData, columns }) => {
+export const OrdersList: React.FC<OrdersListProps> = ({ navigate, ordersListData, columns, calculatedWidth }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
  
@@ -727,7 +729,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate, ordersListData
   //   actionColumns
   // }).newColumns;
   return (
-    <View style={{ flex: 1, height: '90vh' }}>
+    <View style={[ styles.mainTable ,  { flex: 1, height: '90vh' } ]}>
       <ReactTable
         columns={columns}
         data={ordersListData ?? []}
@@ -735,9 +737,20 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate, ordersListData
         navigation={() => {}}
         padding={5}
         rowBorder={true}
+        isCustomColumns={true}
+        calculatedWidth={calculatedWidth}
       />
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  mainTable: {
+    overflow: 'scroll',
+    width: '100%',
+    // backgroundColor: 'cyan',
+    // borderColor: 'red'
+  }
+})
 
 export default OrdersList;

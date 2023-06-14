@@ -131,6 +131,9 @@ const appTheme: AppTheme = {
     columnFilter: {
       background: colors.onyx.color,
       text: colors.white.color,
+      border: colors.eerieBlack.color,
+      checkBoxUnchecked: '#BFC0C250'
+
     },
     filterButton: {
       selected: {
@@ -460,6 +463,8 @@ const appTheme: AppTheme = {
     columnFilter: {
       background: colors.ghostWhite.color,
       text: colors.gray.primary,
+      border: colors.brightGray.secondary,
+      checkBoxUnchecked: '#BFC0C250'
     },
     filterButton: {
       selected: {

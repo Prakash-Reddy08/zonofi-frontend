@@ -40,3 +40,5 @@ export * from './lib/scheme-details/scheme-details';
 export * from './lib/scheme-drawer-header/scheme-drawer-header';
 export * from './lib/scheme-details-drawer/scheme-details-drawer';
 export * from './lib/customer-search-card/customer-search-card';
+export * from './lib/generate-columns/generate-columns';
+export * from './lib/use-calculate-table-width/use-calculate-table-width';

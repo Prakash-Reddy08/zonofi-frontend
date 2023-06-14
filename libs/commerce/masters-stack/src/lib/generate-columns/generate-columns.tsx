@@ -2,18 +2,21 @@ import { any } from 'prop-types';
 import React, { useState, useCallback } from 'react';
 import TableCustomHeader from '../custom-table-header/custom-table-header';
 import TableCustomAccessor from '../custom-table-accessor/custom-table-accessor';
+import { key } from 'localforage';
 
 interface Column {
   id: string;
   Header: React.FC;
   accessor: (data: any) => React.ReactNode;
   isVisible: boolean;
+  type: any;
+  name: any;
 }
 
 type Columns = Array<Column>;
 
 //@ts-ignore
-export function generateColumns({ rowData, defaultColumnMap, actionColumns }): {
+export function generateColumns({ rowData, defaultColumnMap, actionColumns, additionalColumns }): {
   newColumns: Columns;
 } {
   const rowElement = rowData[0];
@@ -27,6 +30,8 @@ export function generateColumns({ rowData, defaultColumnMap, actionColumns }): {
     if (defaultColumnMap.has(key)) {
       newColumns.push({
         id: key,
+        name: columnData.name,
+        type: 'default',
         isVisible: true,
         Header: () => {
           return TableCustomHeader({ key, columnData });
@@ -46,6 +51,8 @@ export function generateColumns({ rowData, defaultColumnMap, actionColumns }): {
     newColumns.push({
       id:  key ,
       isVisible: true,
+      name: column.name,
+      type: 'action',
       Header: () => {
         return TableCustomHeader({ key , columnData: column });
       },
@@ -54,6 +61,24 @@ export function generateColumns({ rowData, defaultColumnMap, actionColumns }): {
       },
     })
   })
+
+  additionalColumns.forEach( column => {
+    const { key } = column
+    newColumns.push({
+      id: key,
+      isVisible: false,
+      name: column.name,
+      type: 'additional',
+      Header: () => {
+        return TableCustomHeader({ key , columnData: {...column, type: 'additional', width: '150px'} });
+      },
+      accessor: (rowData: any) => {
+        return TableCustomAccessor({ key , rowData, columnData: {...column, type: 'additional' , width: '150px' } });
+      },
+
+
+    })
+  } )
 
   return { newColumns };
 }
