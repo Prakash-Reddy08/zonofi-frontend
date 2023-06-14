@@ -138,7 +138,7 @@ export const OrderScreen: React.FC = () => {
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1, paddingBottom: '0.5%', width: '100%' }}
+      style={{ padding: 8, paddingTop: 0, height: '100%' }}
     >
       <SummaryCardHeader
         heading={'Orders'}
@@ -158,13 +158,11 @@ export const OrderScreen: React.FC = () => {
       />
       <LinearGradientCard
         cardStyle={{
-          // marginBottom: 20,
           marginTop: 0,
           borderRadius: 4,
           flex: 1,
-          marginHorizontal: 10,
           position: 'relative',
-          zIndex: 0,
+          overflow: 'hidden',
         }}
       >
         <CustomHeader
@@ -193,6 +191,7 @@ export const OrderScreen: React.FC = () => {
           setIsOpen={setOpenCalender}
           renderSearchCard={renderSearchCard}
           data={orderSearchResponse?.data?.order}
+          isShowSearchCard={true}
         />
         {response?.isFetching ? (
           <View style={{ height: '100vh' }}>
@@ -205,9 +204,7 @@ export const OrderScreen: React.FC = () => {
                 <OrdersList navigate={navigate} data={response?.data?.order} />
               </View>
             ) : (
-              <View style={{ zIndex: -1 }}>
-                <PoOrdersList navigate={navigate} />
-              </View>
+              <PoOrdersList navigate={navigate} />
             )}
           </>
         )}

@@ -111,6 +111,7 @@ export const OrderDetailsScreen: React.FC = () => {
               lastPage={1}
               listInputItemOptions={[]}
               searchText={''}
+              isShowSearchCard={true}
             />
             <OrderDetailsList data={response?.data[0]?.lines} />
           </>
