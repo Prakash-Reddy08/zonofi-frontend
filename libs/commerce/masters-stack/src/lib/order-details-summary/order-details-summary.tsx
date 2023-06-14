@@ -1,3 +1,4 @@
+import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View } from 'react-native';
@@ -6,9 +7,13 @@ import OrderSummary from '../order-summary/order-summary';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 
 /* eslint-disable-next-line */
-export interface OrderDetailsSummaryProps {}
+export interface OrderDetailsSummaryProps {
+  summary?: CreateOrderResponse;
+}
 
-export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({}) => {
+export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
+  summary,
+}) => {
   const data = () => {
     const currentTheme = useContext(ThemeContext);
     const { theme } = currentTheme;
@@ -18,7 +23,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({}) => {
           <View style={{ width: '25%' }}>
             <DetailsItem
               heading={'PO Number'}
-              value={'WHW2WE6HD8, 2138WZWSC7'}
+              value={summary?.poFile?.map((x) => x?.poNumber).toString()}
               textColor={'#4481B4'}
               padding={true}
               headingFont={theme.fontConfig.regular}

@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -10,6 +10,7 @@ import {
   updatePaginationKey,
 } from '@zonofi/seller-rtk-store';
 import {
+  getFormattedAmount,
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
@@ -19,6 +20,7 @@ import { CustomHeader } from '@zonofi/commerce-design-system';
 import LinearGradient from 'react-native-linear-gradient';
 import _ from 'lodash';
 import {
+  OrderSearchCard,
   OrdersList,
   PoOrdersList,
   SummaryCardHeader,
@@ -40,6 +42,7 @@ export const OrderScreen: React.FC = () => {
   const pagination = useAppSelector(getPaginationKey);
   const [pageDetails, setPageSize] = useState(pagination);
   const [fetch, response] = useLazyListOrdersQuery();
+  const [fetchSearch, orderSearchResponse] = useLazyListOrdersQuery();
   const [filters, setFilters] = useState<string[]>([]);
   const [searchText, setSearchText] = useState('');
 
@@ -53,12 +56,12 @@ export const OrderScreen: React.FC = () => {
     if (selectedPrincipal.sellerId) {
       fetch({
         customerWorksapceId: selectedPrincipal.customerId,
-        sellerWorkspaceId: selectedPrincipal.sellerId,
+        workspaceId: selectedPrincipal.sellerId,
         transactionType: selectedPrincipal.type,
         pageNo: pageNo,
         pageSize: pageDetails,
-        sortBy: '',
-        sortDirection: '',
+        sortBy: 'orderPlacedAt',
+        sortDirection: 'ASC',
         includeSummary: true,
         startDate: moment(dateSelectionRange?.startDate.toString()).format(
           'YYYY-MM-DD'
@@ -81,10 +84,28 @@ export const OrderScreen: React.FC = () => {
     dateSelectionRange?.endDate,
     pageNo,
     filters,
-    searchText,
     pageDetails,
   ]);
 
+  useEffect(() => {
+    if (selectedPrincipal.sellerId) {
+      fetchSearch({
+        customerWorksapceId: selectedPrincipal.customerId,
+        workspaceId: selectedPrincipal.sellerId,
+        transactionType: selectedPrincipal.type,
+        sortBy: 'orderPlacedAt',
+        sortDirection: 'ASC',
+        includeSummary: true,
+        startDate: moment(dateSelectionRange?.startDate.toString()).format(
+          'YYYY-MM-DD'
+        ),
+        endDate: moment(dateSelectionRange?.endDate.toString()).format(
+          'YYYY-MM-DD'
+        ),
+        searchKeyword: searchText,
+      });
+    }
+  }, [selectedPrincipal, searchText]);
   const tabs = [
     {
       id: 0,
@@ -95,6 +116,25 @@ export const OrderScreen: React.FC = () => {
       name: 'Track PO',
     },
   ];
+  const renderSearchCard = (item: any, searchKey: string) => {
+    return (
+      <OrderSearchCard
+        id={item?.id}
+        date={moment(item?.documentDate).format('DD/MM/YYYY')}
+        poNo={item?.poFile?.map((x) => x?.poNo)}
+        status={item?.status}
+        coNo={'-'}
+        skuCount={item?.orderLine?.data}
+        orderedAmt={item?.total}
+        invoiceNo={'-'}
+        invoiceAmt={'-'}
+        enableDivider={true}
+        navigate={navigate}
+        // onOpenDrawer={onOpenDrawer}
+        // id={item?.id}
+      />
+    );
+  };
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -102,15 +142,23 @@ export const OrderScreen: React.FC = () => {
     >
       <SummaryCardHeader
         heading={'Orders'}
-        totalOrders={'142'}
-        totalOrderValue={'₹ 48,92,834.00'}
-        totalAmountSaved={'₹ 5,34,483.00'}
+        totalOrders={response?.data?.totalOrders?.toString() ?? '-'}
+        totalOrderValue={
+          getFormattedAmount(
+            Number(response?.data?.totalOrderValue)
+          ).toString() ?? '-'
+        }
+        totalAmountSaved={
+          getFormattedAmount(
+            Number(response?.data?.totalAmountSaved)
+          ).toString() ?? '-'
+        }
         totalInvoiceValue={'₹ 30,00,000.00'}
         totalInvoiceQty={'99,932'}
       />
       <LinearGradientCard
         cardStyle={{
-          margin: 8,
+          // marginBottom: 20,
           marginTop: 0,
           borderRadius: 4,
           flex: 1,
@@ -143,6 +191,8 @@ export const OrderScreen: React.FC = () => {
           setDateSelectionRange={setDateSelectionRange}
           isOpen={openCalender}
           setIsOpen={setOpenCalender}
+          renderSearchCard={renderSearchCard}
+          data={orderSearchResponse?.data?.order}
         />
         {response?.isFetching ? (
           <View style={{ height: '100vh' }}>
@@ -152,7 +202,7 @@ export const OrderScreen: React.FC = () => {
           <>
             {selectedTab === 0 ? (
               <View style={{ zIndex: -1 }}>
-                <OrdersList navigate={navigate} />
+                <OrdersList navigate={navigate} data={response?.data?.order} />
               </View>
             ) : (
               <View style={{ zIndex: -1 }}>

@@ -1,7 +1,8 @@
-import { SVGS } from '@zonofi/commerce-design-system';
+import { CustomPopUp, SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
   getPrincipalWorkspaceDetails,
+  OrderData,
   updateHeaderVisible,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -12,17 +13,20 @@ import {
   ThemeContext,
   titleTruncate,
 } from '@zonofi/shared';
+import moment from 'moment';
 import React, { useContext } from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import DownloadButton from '../download-button/download-button';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
 
 /* eslint-disable-next-line */
 export interface OrdersListProps {
   navigate: (path?: string) => void;
+  data: OrderData[];
 }
 
-export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
+export const OrdersList: React.FC<OrdersListProps> = ({ navigate, data }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -187,7 +191,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
         case 'Ordered Amt':
           return '6vw';
         case 'Invoice No.':
-          return '6vw';
+          return '9vw';
         case 'Invoice Amt':
           return '6vw';
         case 'Invoice Qty':
@@ -246,7 +250,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
     {
       id: 'orderNo',
       Header: () => tableHeader('Order No'),
-      accessor: (data: any) => {
+      accessor: (data: OrderData) => {
         return (
           <div
             style={{
@@ -268,9 +272,8 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
                 textDecoration: 'underline',
               }}
             >
-              {/* {data.id} */}
-              {data?.orderNo}
-              {/* {data.fulfillmentLocationCode} */}
+              {data?.id}
+              {data?.isSpecial && <img src={SVGS.Special} />}
             </p>
           </div>
         );
@@ -279,7 +282,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
     {
       id: 'poNo',
       Header: () => tableHeader('PO No.'),
-      accessor: (data: any) => {
+      accessor: (data: OrderData) => {
         return (
           <div
             style={{
@@ -289,15 +292,44 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
               width: '9vw',
             }}
           >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.poNo}
-            </p>
+            {data?.poFile?.map((x, index) =>
+              index < 1 ? (
+                <p
+                  style={{
+                    fontSize: 16,
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  }}
+                >
+                  {x?.poNumber}
+                </p>
+              ) : (
+                <CustomPopUp
+                  icon={<>{data?.poFile?.length - 1}</>}
+                  event={'click'}
+                  arrow={true}
+                  color={'#9399B0'}
+                  arrowColor={'#9399B0'}
+                  content={
+                    <span
+                      style={{
+                        color: colors.white.color,
+                        fontSize: 16,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                      }}
+                    >
+                      {data?.poFile?.map((x, index) =>
+                        index >= 1 ? <>{x?.poNumber}</> : <></>
+                      )}
+                    </span>
+                  }
+                  padding={'10px'}
+                  border={{
+                    borderRadius: 3,
+                  }}
+                />
+              )
+            )}
           </div>
         );
       },
@@ -305,7 +337,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
     {
       id: 'date',
       Header: () => tableHeader('Order Date'),
-      accessor: (data: any) => {
+      accessor: (data: OrderData) => {
         return (
           <div
             style={{
@@ -322,7 +354,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.orderDate}
+              {moment(data?.orderMetaData?.createdDate).format('DD/MM/YYYY')}
             </p>
           </div>
         );
@@ -331,7 +363,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
     {
       id: 'status',
       Header: () => tableHeader('Status'),
-      accessor: (data: any) => {
+      accessor: (data: OrderData) => {
         return (
           <div
             style={{
@@ -349,7 +381,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
     {
       id: 'coNo',
       Header: () => tableHeader('CO No.'),
-      accessor: (data: any) => {
+      accessor: (data: OrderData) => {
         return (
           <div
             style={{
@@ -366,7 +398,8 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.coNo}
+              {/* {data?.coNo} */}
+              {'-'}
             </p>
           </div>
         );
@@ -376,7 +409,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
     {
       id: 'skuCount',
       Header: () => tableHeader('SKU Count'),
-      accessor: (data: any) => {
+      accessor: (data: OrderData) => {
         return (
           <div
             style={{
@@ -393,7 +426,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.skuCount}
+              {data?.orderLine?.length}
             </p>
           </div>
         );
@@ -402,7 +435,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
     {
       id: 'orderedAmt',
       Header: () => tableHeader('Ordered Amt'),
-      accessor: (data: any) => {
+      accessor: (data: OrderData) => {
         return (
           <div
             style={{
@@ -420,7 +453,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.orderedAmt}
+              ₹{data?.total ?? '-'}
             </p>
           </div>
         );
@@ -429,26 +462,55 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
     {
       id: 'invoiceNo',
       Header: () => tableHeader('Invoice No.'),
-      accessor: (data: any) => {
+      accessor: (data: OrderData) => {
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: '6vw',
+              width: '9vw',
               alignItems: 'center',
             }}
           >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.invNo}
-            </p>
+            {data?.invoice?.invoices?.map((x, index) =>
+              index < 1 ? (
+                <p
+                  style={{
+                    fontSize: 16,
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  }}
+                >
+                  {x?.id}
+                </p>
+              ) : (
+                <CustomPopUp
+                  icon={<>{data?.invoice?.invoices?.length - 1}</>}
+                  event={'click'}
+                  arrow={true}
+                  color={'#9399B0'}
+                  arrowColor={'#9399B0'}
+                  content={
+                    <span
+                      style={{
+                        color: colors.white.color,
+                        fontSize: 16,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                      }}
+                    >
+                      {data?.invoice?.invoices?.map((x, index) =>
+                        index >= 1 ? <>{x?.id}</> : <></>
+                      )}
+                    </span>
+                  }
+                  padding={'10px'}
+                  border={{
+                    borderRadius: 3,
+                  }}
+                />
+              )
+            )}
           </div>
         );
       },
@@ -456,7 +518,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
     {
       id: 'invoiceAmt',
       Header: () => tableHeader('Invoice Amt'),
-      accessor: (data: any) => {
+      accessor: (data: OrderData) => {
         return (
           <div
             style={{
@@ -474,7 +536,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.invAmt}
+              ₹{data?.invoice?.totalAmount ?? '-'}
             </p>
           </div>
         );
@@ -483,7 +545,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
     {
       id: 'invoiceQty',
       Header: () => tableHeader('Invoice Qty'),
-      accessor: (data: any) => {
+      accessor: (data: OrderData) => {
         return (
           <div
             style={{
@@ -501,40 +563,40 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.invQty}
+              {data?.invoice?.totalQty}
             </p>
           </div>
         );
       },
     },
-    {
-      id: 'cart',
-      Header: () => tableHeader(''),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'end',
-              width: '6vw',
-              alignItems: 'center',
-            }}
-          >
-            <Icon
-              type={'antdesign'}
-              name={'shoppingcart'}
-              color={'#4481B4'}
-              size={16}
-            />
-          </div>
-        );
-      },
-    },
+    // {
+    //   id: 'cart',
+    //   Header: () => tableHeader(''),
+    //   accessor: (data: OrderData) => {
+    //     return (
+    //       <div
+    //         style={{
+    //           display: 'flex',
+    //           flexDirection: 'row',
+    //           justifyContent: 'end',
+    //           width: '6vw',
+    //           alignItems: 'center',
+    //         }}
+    //       >
+    //         <Icon
+    //           type={'antdesign'}
+    //           name={'shoppingcart'}
+    //           color={'#4481B4'}
+    //           size={16}
+    //         />
+    //       </div>
+    //     );
+    //   },
+    // },
     {
       id: 'download',
       Header: () => tableHeader(''),
-      accessor: (data: any) => {
+      accessor: (data: OrderData) => {
         return (
           <div
             style={{
@@ -545,22 +607,17 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate }) => {
               alignItems: 'center',
             }}
           >
-            <Icon
-              type={'antdesign'}
-              name={'download'}
-              color={'#4481B4'}
-              size={16}
-            />
+            <DownloadButton id={data?.id} fromTable={true} />
           </div>
         );
       },
     },
   ];
   return (
-    <View style={{ flex: 1, height: '90vh' }}>
+    <View style={{ height: '76vh' }}>
       <ReactTable
         columns={columns}
-        data={orderList ?? []}
+        data={data ?? []}
         isCustomer={false}
         navigation={() => {}}
         padding={5}

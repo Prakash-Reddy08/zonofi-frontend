@@ -14,14 +14,28 @@ export interface CreateOrderResponse {
   orderHistory: any[];
   orderLine: OrderLine[];
   totalQuantity: number;
-  facets: any[];
   fullFillmentLocationId?: string;
   discount?: number;
   tax?: number;
   subTotalWithTaxAmount: number;
   taxAmount: number;
+  lines: LineData[];
+  poFile: PoFile[];
+  facets: Facet3[];
+  estimatedDeliveryDate: any;
+  invoice: Invoice3;
 }
 
+export interface Facet3 {
+  facetName: string;
+  facetValues: FacetValue2[];
+}
+
+export interface FacetValue2 {
+  facetValue: string;
+  facetValueCode: string;
+  product: number;
+}
 export interface PrincipalWorkspaceDetails {
   sellerId: string;
   customerId: string;
@@ -76,6 +90,13 @@ export interface OrderLine {
   suggestedValue: number;
   suggestedQuantity: number;
   changedValue: number;
+  lineTax: string;
+  uom: string;
+  orderLineHistory: any[];
+  productVariantAttribute: any;
+  facets: Facet2[];
+  discountedUnitPriceWithTax: string;
+  proratedUnitPriceWithTax: string;
 }
 
 export interface ActiveOrderSummary {
@@ -235,9 +256,35 @@ export interface FulfillmentLocationResponse {
 
 export interface FulfillmentLocation {
   id: string;
-  supplierName?: string;
-  fulfillmentLocationCode?: string;
-  isDefault: boolean;
+  createdDate: string;
+  updatedDate: string;
+  fulfillmentLocationCode: string;
+  physicalAddress: PhysicalAddressData;
+  supplierName: string;
+  fulfillmentAddress: string;
+  GSTNumber: string;
+  businessPan: string;
+  postalCode: string;
+  isActive: boolean;
+  workspaceId: string;
+  stateId: string;
+  country: string;
+  cityId: any;
+  phone: any;
+  email: any;
+  state: StateData;
+}
+
+export interface PhysicalAddressData {}
+
+export interface StateData {
+  id: string;
+  createdDate?: string;
+  updatedDate: string;
+  name: string;
+  stateCode: string;
+  isoCode: any;
+  gstStateCode: string;
 }
 
 export interface ProductVariant {
@@ -333,12 +380,13 @@ export interface ListOrderResponse {
   totalOrders?: string;
   totalOrderValue?: string;
   totalAmountSaved?: string;
+  fulfillmentLocations: FulfillmentLocation[];
 }
 
 export interface OrderData {
   id: number;
   documentDate: string;
-  customerId: string;
+  customerId?: string;
   status: string;
   orderConfirmationETA: string;
   subTotal: string;
@@ -349,8 +397,96 @@ export interface OrderData {
   // orderHistory: OrderHistory[];
   orderLine: OrderLine[];
   totalQuantity: number;
+  subTotalWithTaxAmount: string;
+  taxAmount: string;
+  fullFillmentLocationId: string;
+  createdAt: string;
+  updatedAt: string;
+  lines: LineData[];
+  poFile: PoFile[];
+  orderHistory: any[];
+  discount: string;
+  estimatedDeliveryDate: any;
+  invoice: Invoice3;
+  isSpecial?: boolean;
 }
 
+export interface LineData {
+  createdAt: string;
+  updatedAt: string;
+  initialListPrice: any;
+  listPrice: number;
+  listPriceIncludesTax: boolean;
+  quantity: number;
+  cancelledQuantity: number;
+  sequence: any;
+  subOrderNumber?: string;
+  erpOrderNumber: any;
+  orderId: number;
+  unitPrice: string;
+  unitPriceWithTax: string;
+  discountedUnitPrice: string;
+  discountedUnitPriceWithTax: string;
+  proratedUnitPrice: string;
+  proratedUnitPriceWithTax: string;
+  linePrice: string;
+  linePriceWithTax: string;
+  discountedLinePrice: string;
+  discountedLinePriceWithTax: string;
+  lineTax: string;
+  proratedLinePrice: string;
+  proratedLinePriceWithTax: string;
+  proratedLineTax: string;
+  isDeleted: boolean;
+  id: number;
+  refundId: any;
+  customFields: CustomFieldsDataList;
+  productVariant: ProductVariant;
+  orderLineToTaxRates: OrderLineToTaxRate[];
+  unitPriceWithTaxChangeSinceAdded: number;
+  totalLi: number;
+  discounts: any[];
+  invoice: InvoiceData;
+}
+
+export interface CustomFieldsDataList {
+  perItemPrice: any;
+  skuType: any;
+}
+
+export interface OrderLineToTaxRate {
+  tax_amount: string;
+}
+export interface InvoiceData {
+  totalQty: number;
+  totalAmount: number;
+  invoices: Invoice2[];
+}
+
+export interface Invoice2 {
+  id: string;
+  num: string;
+  amount: number;
+  qty: number;
+}
+
+export interface PoFile {
+  id: string;
+  poNumber: string;
+  importSource: string;
+}
+
+export interface Invoice3 {
+  totalQty: number;
+  totalAmount: number;
+  invoices: Invoice4[];
+}
+export interface Invoice4 {
+  id: string;
+  num: string;
+  amount: number;
+  qty: number;
+}
 export interface OrderMetaData {
   id?: string;
   orderId?: string;
@@ -408,6 +544,7 @@ export interface Status {
 export interface Facet {
   facetName: string;
   facetValues: FacetValue[];
+  facetValueCode: string;
 }
 
 export interface FacetValue {
@@ -418,7 +555,7 @@ export interface FacetValue {
 }
 
 export interface ListOrderRequest {
-  sellerWorkspaceId: string;
+  workspaceId: string;
   customerWorksapceId: string;
   transactionType: string;
   pageNo?: number;
@@ -430,6 +567,7 @@ export interface ListOrderRequest {
   filter?: string;
   searchKeyword?: string;
   includeSummary?: boolean;
+  includeInvoice?: boolean;
 }
 
 export interface CustomerMetadataRequest {
@@ -580,6 +718,7 @@ export interface Facet {
 export interface Facet2 {
   facetName: string;
   facetValues: FacetValue[];
+  facetValueCode: string;
 }
 
 export interface FacetValue {

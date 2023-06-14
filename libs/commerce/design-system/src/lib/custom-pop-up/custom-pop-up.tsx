@@ -20,6 +20,7 @@ export interface CustomPopUpProps {
     borderStyle?: string;
   };
   handlePopupClick?: (id?: string) => void;
+  onClose?: () => void;
 }
 
 export const CustomPopUp: React.FC<CustomPopUpProps> = ({
@@ -33,7 +34,8 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
   color,
   padding,
   border,
-  handlePopupClick
+  handlePopupClick,
+  onClose,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -51,6 +53,7 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
           boxShadow: '0px 3px 10px #00000029',
           // border: '1px solid #000',
         }}
+        onClose={onClose}
         arrowStyle={{
           // color: color,
           color: arrowColor,

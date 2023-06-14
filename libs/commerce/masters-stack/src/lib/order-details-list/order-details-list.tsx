@@ -3,23 +3,24 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import { colors, ReactTable, ThemeContext } from '@zonofi/shared';
 import moment from 'moment';
 import { View } from 'react-native';
+import { LineData } from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsListProps {
   // orderStatus: string;
-  // orderLineData: any[];
+  // orderLineData: LineData[];
   // workspaceId: string;
   // orderId: number;
+  data: LineData[];
 }
 
-export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
-  {
-    // orderStatus,
-    // orderLineData,
-    // workspaceId,
-    // orderId,
-  }
-) => {
+export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
+  data,
+  // orderStatus,
+  // orderLineData,
+  // workspaceId,
+  // orderId,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const orderList: any = [
@@ -208,7 +209,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
     {
       id: 'sku',
       Header: () => tableHeader('SKU Code'),
-      accessor: (data: any) => {
+      accessor: (data: LineData) => {
         return (
           <div
             style={{
@@ -230,7 +231,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
                 textDecoration: 'underline',
               }}
             >
-              {data?.skuCode ?? '-'}
+              {data?.productVariant?.sku ?? '-'}
 
               {/* {titleTruncate(data.fulfillmentAddress, 25)} */}
             </p>
@@ -241,7 +242,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
     {
       id: 'title',
       Header: () => tableHeader('Product Title'),
-      accessor: (data: any) => {
+      accessor: (data: LineData) => {
         return (
           <div
             style={{
@@ -258,7 +259,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.title ?? '-'}
+              {data?.productVariant?.translations[0]?.name ?? '-'}
               {/* {data.GSTNumber} */}
             </p>
           </div>
@@ -268,7 +269,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
     {
       id: 'pts',
       Header: () => tableHeader('PTS'),
-      accessor: (data: any) => {
+      accessor: (data: LineData) => {
         return (
           <div
             style={{
@@ -285,7 +286,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.pts}
+              {/* {data?.pts} */}
             </p>
           </div>
         );
@@ -294,7 +295,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
     {
       id: 'orderedQty',
       Header: () => tableHeader('Ordered Qty'),
-      accessor: (data: any) => {
+      accessor: (data: LineData) => {
         return (
           <div
             style={{
@@ -312,7 +313,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.orderQty}
+              {/* {data?.orderQty} */}
             </p>
           </div>
         );
@@ -321,7 +322,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
     {
       id: 'orderedAmt',
       Header: () => tableHeader('Ordered Amt'),
-      accessor: (data: any) => {
+      accessor: (data: LineData) => {
         return (
           <div
             style={{
@@ -339,7 +340,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.orderAmt}
+              {/* {data?.orderAmt} */}
             </p>
           </div>
         );
@@ -348,7 +349,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
     {
       id: 'offer',
       Header: () => tableHeader('Offer/Free'),
-      accessor: (data: any) => {
+      accessor: (data: LineData) => {
         return (
           <div
             style={{
@@ -366,7 +367,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.offer}
+              {/* {data?.offer} */}
             </p>
           </div>
         );
@@ -375,7 +376,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
     {
       id: 'invoicedItems',
       Header: () => tableHeader('Invoiced Items'),
-      accessor: (data: any) => {
+      accessor: (data: LineData) => {
         return (
           <div
             style={{
@@ -393,7 +394,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.invItems}
+              {data?.invoice?.totalQty}
             </p>
           </div>
         );
@@ -402,7 +403,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
     {
       id: 'invoiceAmt',
       Header: () => tableHeader('Invoiced Amt'),
-      accessor: (data: any) => {
+      accessor: (data: LineData) => {
         return (
           <div
             style={{
@@ -420,7 +421,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.invAmt}
+              {data?.invoice?.totalAmount}
             </p>
           </div>
         );
@@ -431,7 +432,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
     <View style={{ flex: 1, height: '90vh' }}>
       <ReactTable
         columns={columns}
-        data={orderList ?? []}
+        data={data ?? []}
         isCustomer={false}
         navigation={() => {}}
         padding={5}
