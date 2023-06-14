@@ -64,8 +64,6 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const isFiltersActive = useAppSelector(getFiltersActive);
   React.useEffect(() => {
     setPageNo(1);
-    setPageSize(20);
-    dispatch(updatePaginationKey(20));
   }, [searchText]);
 
   React.useEffect(() => {

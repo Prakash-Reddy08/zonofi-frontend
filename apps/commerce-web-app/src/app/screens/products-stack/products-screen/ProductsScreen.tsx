@@ -78,10 +78,8 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
     statusFilter: string;
     collectionIds: string[];
   }) => {
-    console.log('filter', filter);
     const checkNewFilters =
       filter?.inventoryFilter === '' && filter?.stockFilter === '';
-    console.log('checkNewFilters', checkNewFilters);
     if (checkNewFilters) {
       editIcon
         ? post({
@@ -296,8 +294,6 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
 
   useEffect(() => {
     setPageNo(1);
-    setPageSize(20);
-    dispatch(updatePaginationKey(20));
   }, [searchKey, appliedFilters, pageDetails]);
 
   const setResponse = (res) => {
