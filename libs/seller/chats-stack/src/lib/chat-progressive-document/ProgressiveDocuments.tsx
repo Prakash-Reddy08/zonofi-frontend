@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator, Linking } from 'react-native';
 
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Media } from '@zonofi/seller-rtk-store';
 import { getSignedUrl } from '@zonofi/seller-utilities';
-import { shareFile } from '@zonofi/shared';
+import { isWeb, shareFile } from '@zonofi/shared';
 
 export const convertBytesToSize = (bytes) => {
   let size = '';
@@ -50,12 +50,17 @@ export const ProgressiveDocuments = (props) => {
       channelItem?.id,
       currentMessage._id
     );
-    shareFile(media.name, fileUrl, '', setLoadingFalse, true, media.mime, true);
+    if(fileUrl && isWeb()){
+      await Linking.openURL(fileUrl);
+      setLoadingFalse(false)
+    } else {
+      shareFile(media.name, fileUrl, '', setLoadingFalse, true, media.mime, true);
+    }
   };
 
   return (
     media && (
-     
+  
       <TouchableOpacity
         onPress={() => {
           setIsLoading(true);
@@ -71,9 +76,12 @@ export const ProgressiveDocuments = (props) => {
           border: '2px rgba(162, 167, 172, 0.11) solid',
           paddingVertical: 10,
           paddingHorizontal: 8,
+          postion: 'absolute',
           width: 260,
+          height: 50,
           marginTop: 5,
           marginLeft: '2%',
+          zIndex: 999,
         }}
       >
         <View

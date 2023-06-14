@@ -106,7 +106,7 @@ const SelectHiearachy = () => {
                   { color: colors.white, letterSpacing: 0 },
                 ]}
               >
-                {isLoading ? 'Adding...' : 'Select Hiearachy'}
+                {isLoading ? 'Adding...' : 'Select Hierarchy'}
               </Text>
             </Button>
           </LinearGradient>
@@ -124,7 +124,7 @@ const SelectHiearachy = () => {
                   { color: colors.white, letterSpacing: 0 },
                 ]}
               >
-                Select Hiearachy
+                Select Hierarchy
               </Text>
             </Button>
           </View>
@@ -268,7 +268,7 @@ const SelectHiearachy = () => {
       }}
     >
       <CustomersListHeaderWeb
-        title={'Select a hiearachy'}
+        title={'Select a Hierarchy'}
         goBack={() => navigation.goBack()}
       />
       <LinearGradientCard

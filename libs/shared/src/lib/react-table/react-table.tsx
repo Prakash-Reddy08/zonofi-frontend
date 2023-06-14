@@ -4,7 +4,17 @@ import { Table } from 'react-bootstrap';
 import { ThemeContext } from '../contexts/ThemeContext';
 
 export const ReactTable = (props: any) => {
-  const { columns, data, padding, overrideStyles = {} } = props;
+  const {
+    columns,
+    data,
+    padding,
+    bordered = false,
+    tableStyle = {},
+    headerStyle = {},
+    bodyStyle = {},
+    headerRowStyle = {},
+    overrideStyles = {},
+  } = props;
   const [hoveredItemId, setHoveredItemId] = useState('');
   const [hoveredBorderItemId, setHoveredBorderItemId] = useState('');
   const currentTheme = useContext(ThemeContext);
@@ -25,8 +35,10 @@ export const ReactTable = (props: any) => {
         marginLeft: '0%',
         marginRight: '0%',
         zIndex: -1,
+        ...tableStyle,
       }}
-      borderless
+      bordered={bordered ? bordered : false}
+      borderless={!bordered}
       {...getTableProps()}
     >
       <thead
@@ -35,6 +47,7 @@ export const ReactTable = (props: any) => {
           width: '100%',
           paddingRight: 10,
           paddingLeft: 10,
+          ...headerStyle,
         }}
       >
         <div
@@ -48,9 +61,24 @@ export const ReactTable = (props: any) => {
         />
 
         {headerGroups.map((headerGroup) => (
-          <tr {...headerGroup.getHeaderGroupProps()}>
+          <tr
+            {...headerGroup.getHeaderGroupProps()}
+            style={{
+              ...headerRowStyle,
+            }}
+          >
             {headerGroup.headers.map((column) => (
-              <th {...column.getHeaderProps()}>{column.render('Header')}</th>
+              <th
+                {...column.getHeaderProps({
+                  style: {
+                    minWidth: column?.minWidth,
+                    maxWidth: column?.maxWidth,
+                    width: column?.width,
+                  },
+                })}
+              >
+                {column.render('Header')}
+              </th>
             ))}
           </tr>
         ))}
@@ -76,6 +104,7 @@ export const ReactTable = (props: any) => {
           paddingRight: 10,
           paddingLeft: 10,
           marginBottom: 10,
+          ...bodyStyle,
           ...tbodyStyles,
         }}
         {...getTableBodyProps()}
@@ -114,23 +143,23 @@ export const ReactTable = (props: any) => {
                   : //@ts-ignore
                     props.navigation(row.original.id)
               }
-              onMouseEnter={() => {
-                //@ts-ignore
-                const id = row.original.id;
-                props.rowBorder && setHoveredItemId(id);
-                props.rowBorder && setHoveredBorderItemId(id);
-              }}
-              onMouseLeave={() => {
-                //@ts-ignore
+              // onMouseEnter={() => {
+              //   //@ts-ignore
+              //   const id = row.original.id;
+              //   props.rowBorder && setHoveredItemId(id);
+              //   props.rowBorder && setHoveredBorderItemId(id);
+              // }}
+              // onMouseLeave={() => {
+              //   //@ts-ignore
 
-                const id = row.original.id;
-                if (hoveredItemId === id) {
-                  setHoveredItemId('');
-                }
-                if (hoveredBorderItemId === id) {
-                  props.rowBorder && setHoveredBorderItemId('');
-                }
-              }}
+              //   const id = row.original.id;
+              //   if (hoveredItemId === id) {
+              //     setHoveredItemId('');
+              //   }
+              //   if (hoveredBorderItemId === id) {
+              //     props.rowBorder && setHoveredBorderItemId('');
+              //   }
+              // }}
             >
               {row.cells.map((cell) => {
                 return (
@@ -143,7 +172,13 @@ export const ReactTable = (props: any) => {
                       paddingTop: padding,
                       paddingBottom: padding,
                     }}
-                    {...cell.getCellProps()}
+                    {...cell.getCellProps({
+                      style: {
+                        minWidth: cell?.column?.minWidth,
+                        maxWidth: cell?.column?.maxWidth,
+                        width: cell?.column?.width,
+                      },
+                    })}
                     onClick={(e) =>
                       props.excludeColumnIds?.includes(cell.column.id) &&
                       e.stopPropagation()

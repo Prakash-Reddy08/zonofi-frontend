@@ -138,7 +138,6 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
       submitResponse?.data[0]?.productVariants[0]
     ) {
       const data = submitResponse?.data[0]?.productVariants[0];
-      console.log("ptr",data?.PTR,typeof(data?.PTR))
       setProductDetails({
         title: data?.name ?? '-',
         shortTitle: data?.shortName ?? '-',
