@@ -1,7 +1,4 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { Colors } from '../colors';
-import _isUndefined from 'lodash/isUndefined';
-import _ from 'lodash';
 import { ViewAll } from '../ViewAll';
 import moment from 'moment';
 import { getFiscalDates, updateDateFilters } from '../helpers/helpers';
@@ -153,33 +150,6 @@ const ViewAllRoute = () => {
       {
         id: 'route',
         Header: getHeader('Route Name'),
-        // () => {
-        //   return (
-        //     <div
-        //       style={{
-        //         height: 30,
-        //         borderBottomWidth: 2,
-        //         borderBottomColor: '#292933',
-        //         width: '10rem',
-        //         justifyContent: 'flex-start',
-        //         display: 'flex',
-        //         alignItems: 'center',
-        //       }}
-        //     >
-        //       <div
-        //         style={{
-        //           fontFamily: 'Fira Sans',
-        //           fontWeight: 500,
-        //           fontSize: 12,
-        //           color: '#9295a5',
-        //           paddingLeft: '16px',
-        //         }}
-        //       >
-        //         Route Name
-        //       </div>
-        //     </div>
-        //   );
-        // },
         accessor: (data) => {
           return (
             <div
@@ -193,12 +163,6 @@ const ViewAllRoute = () => {
             >
               <div
                 style={{
-                  // fontFamily: 'Fira Sans',
-                  // fontSize: 14,
-                  // fontWeight: 500,
-                  // color: theme.text.primary,
-                  // textAlign: 'center',
-                  // padding: '16px',
                   fontSize: 16,
                   color: theme.text.primary,
                   fontFamily: theme.fontConfig.regular.fontFamily,
@@ -220,32 +184,6 @@ const ViewAllRoute = () => {
       {
         id: 'date',
         Header: getHeader('Due Date'),
-        // () => {
-        //   return (
-        //     <div
-        //       style={{
-        //         height: 30,
-        //         borderBottomWidth: 2,
-        //         borderBottomColor: '#292933',
-        //         width: '10rem',
-        //         justifyContent: 'center',
-        //         display: 'flex',
-        //         alignItems: 'center',
-        //       }}
-        //     >
-        //       <div
-        //         style={{
-        //           fontFamily: 'Fira Sans',
-        //           fontWeight: 500,
-        //           fontSize: 12,
-        //           color: '#9295a5',
-        //         }}
-        //       >
-        //         Due Date
-        //       </div>
-        //     </div>
-        //   );
-        // },
         accessor: (data) => {
           return (
             <div
@@ -258,12 +196,6 @@ const ViewAllRoute = () => {
             >
               <div
                 style={{
-                  // fontFamily: 'Fira Sans',
-                  // fontSize: 14,
-                  // fontWeight: 500,
-                  // color: theme.text.primary,
-                  // textAlign: 'center',
-                  // padding: '16px',
                   fontSize: 16,
                   color: theme.text.primary,
                   fontFamily: theme.fontConfig.regular.fontFamily,
@@ -278,32 +210,6 @@ const ViewAllRoute = () => {
       {
         id: 'customers',
         Header: getHeader('Number of Due Customers'),
-        // () => {
-        //   return (
-        //     <div
-        //       style={{
-        //         height: 30,
-        //         borderBottomWidth: 2,
-        //         borderBottomColor: '#292933',
-        //         width: '10rem',
-        //         justifyContent: 'center',
-        //         display: 'flex',
-        //         alignItems: 'center',
-        //       }}
-        //     >
-        //       <div
-        //         style={{
-        //           fontFamily: 'Fira Sans',
-        //           fontWeight: 500,
-        //           fontSize: 12,
-        //           color: '#9295a5',
-        //         }}
-        //       >
-        //         Number of Due Customers
-        //       </div>
-        //     </div>
-        //   );
-        // },
         accessor: (data) => {
           return (
             <div
@@ -315,12 +221,6 @@ const ViewAllRoute = () => {
             >
               <div
                 style={{
-                  // fontFamily: 'Fira Sans',
-                  // fontSize: 14,
-                  // fontWeight: 500,
-                  // color: theme.text.primary,
-                  // textAlign: 'right',
-                  // padding: '16px',
                   fontSize: 16,
                   color: theme.text.primary,
                   fontFamily: theme.fontConfig.regular.fontFamily,
@@ -335,32 +235,6 @@ const ViewAllRoute = () => {
       {
         id: 'invoices',
         Header: getHeader('Number of Due Invoices'),
-        // () => {
-        //   return (
-        //     <div
-        //       style={{
-        //         height: 30,
-        //         borderBottomWidth: 2,
-        //         borderBottomColor: '#292933',
-        //         width: '10rem',
-        //         justifyContent: 'right',
-        //         display: 'flex',
-        //         alignItems: 'center',
-        //       }}
-        //     >
-        //       <div
-        //         style={{
-        //           fontFamily: 'Fira Sans',
-        //           fontWeight: 500,
-        //           fontSize: 12,
-        //           color: '#9295a5',
-        //         }}
-        //       >
-        //         Number of Due Invoices
-        //       </div>
-        //     </div>
-        //   );
-        // },
         accessor: (data) => {
           return (
             <div
@@ -372,12 +246,6 @@ const ViewAllRoute = () => {
             >
               <div
                 style={{
-                  // fontFamily: 'Fira Sans',
-                  // fontSize: 14,
-                  // fontWeight: 500,
-                  // color: theme.text.primary,
-                  // textAlign: 'right',
-                  // padding: '16px',
                   fontSize: 16,
                   color: theme.text.primary,
                   fontFamily: theme.fontConfig.regular.fontFamily,
@@ -392,32 +260,6 @@ const ViewAllRoute = () => {
       {
         id: 'amount',
         Header:  getHeader('Due Amount'),
-        // () => {
-        //   return (
-        //     <div
-        //       style={{
-        //         height: 30,
-        //         borderBottomWidth: 2,
-        //         borderBottomColor: '#292933',
-        //         width: '10rem',
-        //         justifyContent: 'right',
-        //         display: 'flex',
-        //         alignItems: 'center',
-        //       }}
-        //     >
-        //       <div
-        //         style={{
-        //           fontFamily: 'Fira Sans',
-        //           fontWeight: 500,
-        //           fontSize: 12,
-        //           color: '#9295a5',
-        //         }}
-        //       >
-        //         Due Amount
-        //       </div>
-        //     </div>
-        //   );
-        // },
         accessor: (data) => {
           return (
             <div
@@ -430,11 +272,6 @@ const ViewAllRoute = () => {
             >
               <div
                 style={{
-                  // fontFamily: 'Fira Sans',
-                  // fontSize: 14,
-                  // fontWeight: 500,
-                  // color: theme.text.primary,
-                  // textAlign: 'center',
                   fontSize: 16,
                   color: theme.text.primary,
                   fontFamily: theme.fontConfig.regular.fontFamily,
