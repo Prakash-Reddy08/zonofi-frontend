@@ -327,12 +327,14 @@ const styles = EStyleSheet.create({
   },
   summaryCard: {
     height: '10%',
+    minHeight: 95,
     padding: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
   summaryCard2: {
     height: '100%',
+    minHeight: 95,
     width: '100%',
     padding: 10,
     flexDirection: 'row',

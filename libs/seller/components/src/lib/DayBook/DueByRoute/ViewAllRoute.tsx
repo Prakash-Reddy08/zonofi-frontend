@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState, useCallback } from 'react';
 import { ViewAll } from '../ViewAll';
 import moment from 'moment';
 import { getFiscalDates, updateDateFilters } from '../helpers/helpers';
@@ -123,9 +123,7 @@ const ViewAllRoute = () => {
         };
     }
 }
-  const getHeader = (headerText) => {
-    const headerList = ['Route Name', 'Due Date', 'Number of Due Customers', 'Number of Due Invoices', 'Due Amount', ]
-    return (
+  const getHeader = useCallback((headerText) => (
       <div
         style={{
           display: 'flex',
@@ -143,8 +141,8 @@ const ViewAllRoute = () => {
           {headerText}
           </p>
       </div>
-    )
-  }
+    ),[theme])
+
   const columns = useMemo(
     () => [
       {
@@ -161,22 +159,16 @@ const ViewAllRoute = () => {
                 ...renderStyles('Route Name'),
               }}
             >
-              <div
-                style={{
-                  fontSize: 16,
-                  color: theme.text.primary,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                }}
-              >
                 <span
                   style={{
-                    borderBottom: '1px solid',
-                    borderColor: theme.text.primary,
+                    fontSize: 16,
+                    color: theme.table.underline,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    textDecoration: 'underline',
                   }}
                 >
                   {data?.routeName ?? '-'}
                 </span>
-              </div>
             </div>
           );
         },
@@ -194,7 +186,7 @@ const ViewAllRoute = () => {
                 paddingLeft: '3rem'
               }}
             >
-              <div
+              <p
                 style={{
                   fontSize: 16,
                   color: theme.text.primary,
@@ -202,7 +194,7 @@ const ViewAllRoute = () => {
                 }}
               >
                 {moment(data?.dueDate).format('YYYY-MM-DD') ?? '-'}
-              </div>
+              </p>
             </div>
           );
         },
@@ -286,7 +278,7 @@ const ViewAllRoute = () => {
         },
       },
     ],
-    []
+    [theme, getHeader]
   );
 
   return (
