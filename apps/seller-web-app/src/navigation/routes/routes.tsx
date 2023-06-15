@@ -454,9 +454,6 @@ const linking = {
               claims: {
                 path: 'claims',
               },
-              uploadOrder: {
-                path: 'uploadOrder',
-              },
               productsMapping: {
                 path: 'productsMapping',
               },
