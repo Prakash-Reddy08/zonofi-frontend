@@ -60,6 +60,7 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
           <InputField
             label={editable ? `${Strings.FIRM_NAME}*` : Strings.FIRM_NAME}
             editable={editable}
+            disabled={true}
             initialValue={firmData.companyName}
             validationRules={[valueRequired]}
             onValidate={(isValid, text) => {
