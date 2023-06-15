@@ -18,19 +18,18 @@ import {
 import { View } from 'react-native';
 import { CustomHeader } from '@zonofi/commerce-design-system';
 import LinearGradient from 'react-native-linear-gradient';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import {
   OrderSearchCard,
   OrdersList,
   PoOrdersList,
   SummaryCardHeader,
   generateColumns,
-  useCalculateTableWidth
+  useCalculateTableWidth,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
 
 export const OrderScreen: React.FC = () => {
-
   const ordersListData: any = [
     {
       id: 1,
@@ -46,8 +45,7 @@ export const OrderScreen: React.FC = () => {
       invQty: 13,
       subTotal: '₹ 20,854.00',
       subTotalWithTax: '₹ 20,854.00',
-      subTotalWithTaxAmount: '₹ 20,854.00'
-
+      subTotalWithTaxAmount: '₹ 20,854.00',
     },
     {
       id: 2,
@@ -63,7 +61,7 @@ export const OrderScreen: React.FC = () => {
       invQty: 13,
       subTotal: '₹ 20,854.00',
       subTotalWithTax: '₹ 20,854.00',
-      subTotalWithTaxAmount: '₹ 20,854.00'
+      subTotalWithTaxAmount: '₹ 20,854.00',
     },
     {
       id: 3,
@@ -79,7 +77,7 @@ export const OrderScreen: React.FC = () => {
       invQty: 13,
       subTotal: '₹ 20,854.00',
       subTotalWithTax: '₹ 20,854.00',
-      subTotalWithTaxAmount: '₹ 20,854.00'
+      subTotalWithTaxAmount: '₹ 20,854.00',
     },
     {
       id: 4,
@@ -95,7 +93,7 @@ export const OrderScreen: React.FC = () => {
       invQty: 13,
       subTotal: '₹ 20,854.00',
       subTotalWithTax: '₹ 20,854.00',
-      subTotalWithTaxAmount: '₹ 20,854.00'
+      subTotalWithTaxAmount: '₹ 20,854.00',
     },
     {
       id: 5,
@@ -111,7 +109,7 @@ export const OrderScreen: React.FC = () => {
       invQty: 13,
       subTotal: '₹ 20,854.00',
       subTotalWithTax: '₹ 20,854.00',
-      subTotalWithTaxAmount: '₹ 20,854.00'
+      subTotalWithTaxAmount: '₹ 20,854.00',
     },
     {
       id: 6,
@@ -127,7 +125,7 @@ export const OrderScreen: React.FC = () => {
       invQty: 13,
       subTotal: '₹ 20,854.00',
       subTotalWithTax: '₹ 20,854.00',
-      subTotalWithTaxAmount: '₹ 20,854.00'
+      subTotalWithTaxAmount: '₹ 20,854.00',
     },
     {
       id: 7,
@@ -143,7 +141,7 @@ export const OrderScreen: React.FC = () => {
       invQty: 13,
       subTotal: '₹ 20,854.00',
       subTotalWithTax: '₹ 20,854.00',
-      subTotalWithTaxAmount: '₹ 20,854.00'
+      subTotalWithTaxAmount: '₹ 20,854.00',
     },
     {
       id: 8,
@@ -159,7 +157,7 @@ export const OrderScreen: React.FC = () => {
       invQty: 13,
       subTotal: '₹ 20,854.00',
       subTotalWithTax: '₹ 20,854.00',
-      subTotalWithTaxAmount: '₹ 20,854.00'
+      subTotalWithTaxAmount: '₹ 20,854.00',
     },
     {
       id: 9,
@@ -175,7 +173,7 @@ export const OrderScreen: React.FC = () => {
       invQty: 13,
       subTotal: '₹ 20,854.00',
       subTotalWithTax: '₹ 20,854.00',
-      subTotalWithTaxAmount: '₹ 20,854.00'
+      subTotalWithTaxAmount: '₹ 20,854.00',
     },
     {
       id: 10,
@@ -191,7 +189,7 @@ export const OrderScreen: React.FC = () => {
       invQty: 13,
       subTotal: '₹ 20,854.00',
       subTotalWithTax: '₹ 20,854.00',
-      subTotalWithTaxAmount: '₹ 20,854.00'
+      subTotalWithTaxAmount: '₹ 20,854.00',
     },
   ];
 
@@ -293,7 +291,7 @@ export const OrderScreen: React.FC = () => {
         width: '150',
         isSortBy: false,
         isNumberList: false,
-        type: 'link',
+        type: 'entityNavigate',
         // handleNavigate:(id: any) => {  handleNavigate(id)}
       },
     ],
@@ -304,6 +302,7 @@ export const OrderScreen: React.FC = () => {
         width: '150',
         isSortBy: false,
         isNumberList: false,
+        type: 'entityNumber'
       },
     ],
     [
@@ -313,7 +312,7 @@ export const OrderScreen: React.FC = () => {
         width: '150',
         isSortBy: true,
         isNumberList: false,
-        type: 'date'
+        type: 'date',
       },
     ],
     [
@@ -323,7 +322,7 @@ export const OrderScreen: React.FC = () => {
         width: '150',
         isSortBy: false,
         isNumberList: false,
-        type: 'status'
+        type: 'status',
       },
     ],
     [
@@ -333,6 +332,7 @@ export const OrderScreen: React.FC = () => {
         width: '150',
         isSortBy: false,
         isNumberList: false,
+        type: 'defaultFlexStart'
       },
     ],
     [
@@ -342,7 +342,7 @@ export const OrderScreen: React.FC = () => {
         width: '110',
         isSortBy: true,
         isNumberList: true,
-        type: 'number'
+        type: 'defaultFlexEnd',
       },
     ],
     [
@@ -352,8 +352,7 @@ export const OrderScreen: React.FC = () => {
         width: '150',
         isSortBy: false,
         isNumberList: true,
-        type: 'number'
-
+        type: 'defaultFlexEnd',
       },
     ],
     [
@@ -363,7 +362,7 @@ export const OrderScreen: React.FC = () => {
         width: '150',
         isSortBy: false,
         isNumberList: false,
-
+        type: 'entityNumber'
       },
     ],
     [
@@ -373,8 +372,7 @@ export const OrderScreen: React.FC = () => {
         width: '150',
         isSortBy: false,
         isNumberList: true,
-        type: 'number'
-
+        type: 'defaultFlexEnd',
       },
     ],
     [
@@ -384,11 +382,9 @@ export const OrderScreen: React.FC = () => {
         width: '150',
         isSortBy: true,
         isNumberList: true,
-        type: 'number'
-
+        type: 'defaultFlexEnd',
       },
     ],
-    
   ];
   const actionColumns = [
     {
@@ -413,14 +409,14 @@ export const OrderScreen: React.FC = () => {
             size={16}
           />
         </div>
-      )
+      ),
     },
     {
       name: '',
       width: '75',
       type: 'action',
       key: 'download',
-      render:  (
+      render: (
         <div
           style={{
             display: 'flex',
@@ -437,15 +433,14 @@ export const OrderScreen: React.FC = () => {
             size={16}
           />
         </div>
-      )
-    }
-
-
-  ]
-  const additionalColumns = [ { key: 'subTotal', name: 'Sub Total' }, 
-  { key: 'subTotalWithTax', name: 'Sub Total' }, 
-  { key: 'subTotalWithTaxAmount', name: ' Sub Total'}
-]
+      ),
+    },
+  ];
+  const additionalColumns = [
+    { key: 'subTotal', name: 'Sub Total' },
+    { key: 'subTotalWithTax', name: 'Sub Total' },
+    { key: 'subTotalWithTaxAmount', name: ' Sub Total' },
+  ];
 
   const defaultColumnMap = new Map(defaultColumnObject);
 
@@ -453,16 +448,21 @@ export const OrderScreen: React.FC = () => {
     rowData: ordersListData,
     defaultColumnMap,
     actionColumns,
-    additionalColumns
+    additionalColumns,
   }).newColumns;
 
   const [unfilteredColumns, setUnfilteredColumns] = React.useState(columns);
-  console.log(unfilteredColumns, columns, 'columns initial test 543')
+  console.log(unfilteredColumns, columns, 'columns initial test 543');
   const filteredColumns = React.useMemo(() => {
     return unfilteredColumns.filter((column) => column.isVisible !== false);
   }, [unfilteredColumns]);
 
-  const calculatedWidth = useCalculateTableWidth(defaultColumnObject, actionColumns, additionalColumns, filteredColumns).countResult;
+  const calculatedWidth = useCalculateTableWidth(
+    defaultColumnObject,
+    actionColumns,
+    additionalColumns,
+    filteredColumns
+  ).countResult;
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -483,6 +483,23 @@ export const OrderScreen: React.FC = () => {
       />
     );
   };
+  const modifiedList = response?.data?.order?.map((item) => {
+    const currentObj: any = item;
+
+    return {
+      ...currentObj,
+      orderNo: { id: item.id, isSpecial: item.isSpecial },
+      poNo: item.poFile,
+      orderedDate: item.orderMetaData.createdDate,
+      skuCount: item?.orderLine?.length,
+      orderedAmt: item.total,
+      invoiceNo: item?.invoice?.invoices,
+      invoiceAmt: item?.invoice?.totalAmount,
+      invoiceQty: item?.invoice?.totalQty,
+
+    };
+  });
+  console.log(response, 'api response list');
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -553,7 +570,13 @@ export const OrderScreen: React.FC = () => {
           <>
             {selectedTab === 0 ? (
               <View style={{ zIndex: -1 }}>
-                <OrdersList calculatedWidth={calculatedWidth} ordersListData={ordersListData} columns={filteredColumns}  data={response?.data?.order} navigate={navigate} />
+                <OrdersList
+                  calculatedWidth={calculatedWidth}
+                  ordersListData={ordersListData}
+                  columns={filteredColumns}
+                  data={modifiedList}
+                  navigate={navigate}
+                />
               </View>
             ) : (
               <PoOrdersList navigate={navigate} />

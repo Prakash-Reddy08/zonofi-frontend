@@ -1,15 +1,17 @@
 import React, { useContext } from 'react';
 import Popup from 'reactjs-popup';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
+import { CustomPopUp, SVGS } from '@zonofi/commerce-design-system';
+import moment from 'moment';
 /* eslint-disable-next-line */
 
 export interface TableAccessorProps {}
 
 export function TableAccessor(props: TableAccessorProps) {
   //@ts-ignore
-  const renderAccessor = (key, rowData, columnData) => {
-    const { type, width, handleNavigate, render } = columnData;
+  const renderAccessor = (key, rowData, currentColumnData) => {
+    const { type, width, handleNavigate, render } = currentColumnData;
     const value = rowData[key];
 
     switch (type) {
@@ -18,7 +20,49 @@ export function TableAccessor(props: TableAccessorProps) {
           // eslint-disable-next-line react/jsx-no-useless-fragment
           <>{render}</>
         );
-      case 'number':
+      // case 'number':
+      //   return (
+      //     <div
+      //       style={{
+      //         display: 'flex',
+      //         flexDirection: 'row',
+      //         justifyContent: 'end',
+      //         width: `${width}px`,
+      //       }}
+      //     >
+      //       <p
+      //         style={{
+      //           fontSize: 16,
+      //           color: theme.text.primary,
+      //           fontFamily: theme.fontConfig.regular.fontFamily,
+      //         }}
+      //       >
+      //         {value}
+      //       </p>
+      //     </div>
+      //   );
+      case 'defaultFlexStart':
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'start',
+              width: `${width}px`,
+    }}
+          >
+            <p
+              style={{
+                fontSize: 16,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              {value}
+            </p>
+          </div>
+        );
+      case 'defaultFlexEnd':
         return (
           <div
             style={{
@@ -46,7 +90,7 @@ export function TableAccessor(props: TableAccessorProps) {
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: width,
+              width: `${width}px`,
             }}
           >
             <OrderStatusTags orderStatus={value} inList={true} />
@@ -59,7 +103,7 @@ export function TableAccessor(props: TableAccessorProps) {
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: width,
+              width: `${width}px`,
             }}
           >
             <p
@@ -69,22 +113,23 @@ export function TableAccessor(props: TableAccessorProps) {
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {value}
+              {moment(value).format('DD/MM/YYYY')}
             </p>
           </div>
         );
-      case 'link':
+     
+      case 'entityNavigate':
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: width,
-              // paddingLeft: 10,
+              width: `${width}px`,
+              paddingLeft: 10,
             }}
             onClick={() => {
-              handleNavigate(rowData?.id);
+              handleNavigate(value?.id);
             }}
           >
             <p
@@ -95,8 +140,59 @@ export function TableAccessor(props: TableAccessorProps) {
                 textDecoration: 'underline',
               }}
             >
-              {value}
+              {value?.id}
+              {value?.isSpecial && <img src={SVGS.Special} />}
             </p>
+          </div>
+        );
+      case 'entityNumber':
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'flex-start',
+              width: `${width}px`,
+            }}
+          >
+            {value?.map((x, index) =>
+              index < 1 ? (
+                <p
+                  style={{
+                    fontSize: 16,
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  }}
+                >
+                  {x?.poNumber}
+                </p>
+              ) : (
+                <CustomPopUp
+                  icon={<>{value?.length - 1}</>}
+                  event={'click'}
+                  arrow={true}
+                  color={'#9399B0'}
+                  arrowColor={'#9399B0'}
+                  content={
+                    <span
+                      style={{
+                        color: colors.white.color,
+                        fontSize: 16,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                      }}
+                    >
+                      {value?.map((x, index) =>
+                        index >= 1 ? <>{x?.poNumber}</> : <></>
+                      )}
+                    </span>
+                  }
+                  padding={'10px'}
+                  border={{
+                    borderRadius: 3,
+                  }}
+                />
+              )
+            )}
           </div>
         );
 
@@ -107,7 +203,7 @@ export function TableAccessor(props: TableAccessorProps) {
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: width,
+              width: `${width}px`,
             }}
           >
             <p

@@ -494,7 +494,9 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   //   },
   // ];
   return (
-    <View style={[styles.mainTable, { flex: 1, height: '90vh' }]}>
+    <View style={[styles.mainTable, { 
+       height: '75vh'
+        }]}>
       <ReactTable
         columns={columns}
         data={data ?? []}
