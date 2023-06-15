@@ -11,13 +11,13 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import DetailsItem from '../details-item/details-item';
 import { SVGS, Tag } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
-import { CartOrder } from '../orders-cart/orders-cart';
+import { PoFile } from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface CartOrderTitleProps {
   expandedId: number[];
   id: number;
-  item: CartOrder;
+  item: PoFile;
   selectedIds: number[];
   setSelectedIds: (val: number[]) => void;
   cartType: 'unified' | 'mini';
@@ -128,7 +128,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
           marginLeft: cartType === 'mini' ? -4 : 0,
         }}
       >
-        {item?.templateFound === false && (
+        {item?.status !== 'MAPPED' && (
           <Tag
             style={theme.orderStatusTags.cancelled}
             label={'TEMPLATE NOT FOUND'}
@@ -136,7 +136,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             borderless={true}
           />
         )}
-        {item?.ticketCreated === true && (
+        {/* {item?.ticketCreated === true && (
           <Tag
             style={theme.orderStatusTags.waiting}
             label={'TICKET CREATED'}
@@ -146,14 +146,12 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
               fill: theme.orderStatusTags.waiting.text,
             })}
           />
-        )}
+        )} */}
       </View>
     );
   };
 
-  const isOfferMissed =
-    !_.isUndefined(item.orderlines) &&
-    item.orderlines.map((x) => x.offerApplied === false).length > 0;
+  const isOfferMissed = false;
 
   return (
     <View
@@ -174,7 +172,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             ],
       ]}
     >
-      {renderSelection()}
+      {/* {renderSelection()} */}
       <View
         style={{
           flexDirection: 'row',
@@ -193,7 +191,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
                 : { fontSize: 20, lineHeight: 27 },
             ]}
           >
-            {item?.title}
+            {`PO #${item?.number}`}
           </Text>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text
@@ -205,11 +203,11 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
                 { fontSize: 14, lineHeight: 20 },
               ]}
             >
-              {`Created on ${moment(item?.createdDate).format(
+              {`Created on ${moment(item?.uploadedDate).format(
                 cartType === 'mini' ? 'DD/MM/YYYY' : 'DD/MM/YYYY, hh:mm A'
-              )}${isOfferMissed ? ' | ' : ''}`}
+              )}${cartType === 'unified' && isOfferMissed ? ' | ' : ''}`}
             </Text>
-            {isOfferMissed && (
+            {cartType === 'unified' && isOfferMissed && (
               <Text
                 style={[
                   {
@@ -227,23 +225,33 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
           {cartType === 'mini' && getTags()}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <View style={{ marginHorizontal: 6, minWidth: 111 }}>
+          <View
+            style={{
+              marginHorizontal: 6,
+              minWidth: cartType === 'mini' ? 80 : 111,
+            }}
+          >
             <DetailsItem
               heading="Mapped Products"
-              value={`${item?.mappedProducts ?? 0}/${item?.totalProducts ?? 0}`}
+              value={`${item?.skuCount ?? 0}/${item?.skuCount ?? 0}`}
               textColor={colors.steelBlue.color}
               valueFontSize={fontSize}
               headingFont={font}
             />
           </View>
-          <View style={{ marginHorizontal: 6, minWidth: 111 }}>
+          <View
+            style={{
+              marginHorizontal: 6,
+              minWidth: cartType === 'mini' ? 80 : 111,
+            }}
+          >
             <DetailsItem
               heading="Total Amount"
               value={
-                item?.totalAmount
+                item?.totalWithTax
                   ? Strings.AMOUNT_RUPPES.replace(
                       'X',
-                      item?.totalAmount?.toLocaleString()
+                      item?.totalWithTax?.toLocaleString()
                     )
                   : '-'
               }
@@ -252,10 +260,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             />
           </View>
           {deletePopup()}
-          {renderArrow(
-            id,
-            _.isUndefined(item.orderlines) || _.isEmpty(item.orderlines)
-          )}
+          {renderArrow(id, _.isUndefined(item.lines) || _.isEmpty(item.lines))}
         </View>
       </View>
     </View>

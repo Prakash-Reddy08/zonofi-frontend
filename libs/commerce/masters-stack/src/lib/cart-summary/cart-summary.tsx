@@ -8,27 +8,41 @@ import {
 import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
 import DetailsItem from '../details-item/details-item';
-import { Button } from '@zonofi/seller-design-system';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import { Divider } from 'react-native-paper';
+import { PoSummary } from '@zonofi/seller-rtk-store';
+import CheckoutButton from '../checkout-button/checkout-button';
 
 /* eslint-disable-next-line */
 export interface CartSummaryProps {
   cartType: 'unified' | 'mini';
+  summary?: PoSummary;
 }
 
-export const CartSummary: React.FC<CartSummaryProps> = ({ cartType }) => {
+export const CartSummary: React.FC<CartSummaryProps> = ({
+  cartType,
+  summary,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const summaryData = [
-    { id: 'skuCount', header: Strings.SKU_COUNT, value: '311' },
+    {
+      id: 'skuCount',
+      header: Strings.SKU_COUNT,
+      value: summary?.totalSKUCount ?? '-',
+    },
     { id: 'totalFreeItems', header: Strings.TOTAL_FREE_ITEMS, value: '300' },
     {
       id: 'totalOrderValue',
       header: Strings.TOTAL_ORDER_VALUE,
-      value: Strings.AMOUNT_RUPPES.replace('X', (150000).toLocaleString()),
+      value: summary?.totalOrderValue
+        ? Strings.AMOUNT_RUPPES.replace(
+            'X',
+            (summary?.totalOrderValue).toLocaleString()
+          )
+        : '-',
       marked: cartType === 'unified' ? 'left' : undefined,
     },
     {
@@ -37,7 +51,12 @@ export const CartSummary: React.FC<CartSummaryProps> = ({ cartType }) => {
         cartType === 'unified'
           ? Strings.SCHEME_SAVINGS
           : Strings.SCHEME_SAVINGS.slice(4),
-      value: Strings.AMOUNT_RUPPES.replace('X', (50000).toLocaleString()),
+      value: summary?.totalDiscount
+        ? Strings.AMOUNT_RUPPES.replace(
+            'X',
+            summary.totalDiscount.toLocaleString()
+          )
+        : '-',
       bold: true,
       color: colors.middleGreen.color,
     },
@@ -49,7 +68,9 @@ export const CartSummary: React.FC<CartSummaryProps> = ({ cartType }) => {
     {
       id: 'taxAdded',
       header: cartType === 'unified' ? Strings.TAX_ADDED : 'Tax (GST)',
-      value: Strings.AMOUNT_RUPPES.replace('X', (25000).toLocaleString()),
+      value: summary?.totalTax
+        ? Strings.AMOUNT_RUPPES.replace('X', summary.totalTax.toLocaleString())
+        : '-',
     },
     {
       id: 'netOrderValue',
@@ -66,7 +87,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({ cartType }) => {
 
   const displayData = (
     header: string,
-    value: string,
+    value: string | number,
     color?: string,
     bold?: boolean,
     marked?: string
@@ -148,7 +169,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({ cartType }) => {
                   <View
                     style={[
                       { backgroundColor: theme.primary },
-                      { padding: 16, maxWidth: 300 },
+                      { padding: 16, width: 300 },
                     ]}
                   >
                     <Text
@@ -228,18 +249,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({ cartType }) => {
             )
           : null
       )}
-      {cartType === 'unified' && (
-        <Button
-          variant={'gradient'}
-          text={Strings.CHECKOUT}
-          outerStyle={{ marginVertical: 8 }}
-          style={{
-            paddingVertical: 16,
-            paddingHorizontal: 40,
-            borderRadius: 6,
-          }}
-        />
-      )}
+      {cartType === 'unified' && <CheckoutButton summary={summary} />}
     </View>
   );
 };

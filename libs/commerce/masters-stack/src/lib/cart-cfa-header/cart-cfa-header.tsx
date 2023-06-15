@@ -34,15 +34,18 @@ export const CartCfaHeader: React.FC<CartCfaHeaderProps> = ({
 
   return (
     <View
-      style={{
-        backgroundColor: labelColor.background,
-        height: 32,
-        flexDirection: 'row',
-        alignItems: 'center',
-        borderTopLeftRadius: 4,
-        borderTopRightRadius: 4,
-        width: 'fit-content',
-      }}
+      style={[
+        {
+          backgroundColor: labelColor.background,
+          height: 32,
+          flexDirection: 'row',
+          alignItems: 'center',
+          borderTopLeftRadius: 4,
+          borderTopRightRadius: 4,
+          width: 'fit-content',
+        },
+        !expanded && { borderBottomLeftRadius: 4, borderBottomRightRadius: 4 },
+      ]}
     >
       <View
         style={{

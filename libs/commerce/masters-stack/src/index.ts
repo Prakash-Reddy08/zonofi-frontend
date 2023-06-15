@@ -1,3 +1,4 @@
+export * from './lib/checkout-button/checkout-button';
 export * from './lib/orders-cart/orders-cart';
 export * from './lib/offer-tooltip/offer-tooltip';
 export * from './lib/cart-cfa-header/cart-cfa-header';

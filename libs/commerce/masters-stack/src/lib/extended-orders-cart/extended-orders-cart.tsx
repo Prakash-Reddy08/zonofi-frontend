@@ -1,10 +1,12 @@
 import {
+  PoFile,
+  PoSummary,
   dispatch,
   getExtendedCartState,
   toggleExtendedCartModal,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { OrderImportSourceEnum, ThemeContext } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { StyleSheet, View, ScrollView } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
@@ -15,15 +17,16 @@ import CartFilters from '../cart-filters/cart-filters';
 import CartTabs from '../cart-tabs/cart-tabs';
 import { Modal } from 'react-bootstrap';
 import CartHeader from '../cart-header/cart-header';
-import { CartOrder, Orderline } from '../orders-cart/orders-cart';
 
 /* eslint-disable-next-line */
 export interface ExtendedOrdersCartProps {
-  cartOrdersData: CartOrder[];
+  cartData: PoFile[];
+  cartsummary?: PoSummary;
 }
 
 export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
-  cartOrdersData,
+  cartData,
+  cartsummary,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -37,10 +40,16 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     direction: 'ASC',
   });
 
-  const manualOrders = cartOrdersData.filter((x) => x.orderType === 'manual');
-  const uploadOrders = cartOrdersData.filter((x) => x.orderType === 'upload');
-  const emailOrders = cartOrdersData.filter((x) => x.orderType === 'email');
-  const [reqOrderData, setReqOrderData] = useState<CartOrder[]>([]);
+  const manualOrders = cartData.filter(
+    (x) => x.importSource === OrderImportSourceEnum.SEARCH
+  );
+  const uploadOrders = cartData.filter(
+    (x) => x.importSource === OrderImportSourceEnum.UPLOAD
+  );
+  const emailOrders = cartData.filter(
+    (x) => x.importSource === OrderImportSourceEnum.EMAIL
+  );
+  const [reqOrderData, setReqOrderData] = useState<PoFile[]>([]);
 
   useEffect(() => {
     setReqOrderData(
@@ -52,30 +61,9 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     );
   }, [selectedTab]);
 
-  const [searchData, setSearchData] = useState<
-    { title: CartOrder; data: Orderline[] }[]
-  >([]);
+  const [searchData, setSearchData] = useState([]);
 
-  const onSearch = (searchKey: string) => {
-    if (searchKey.length > 2) {
-      const res = cartOrdersData?.map((x) => {
-        const { orderlines, ...order } = x;
-        return {
-          title: order,
-          data: orderlines
-            ? orderlines?.filter((y) =>
-                y.product.toLowerCase().includes(searchKey.toLowerCase())
-              )
-            : [],
-        };
-      });
-      setSearchData(
-        res?.filter((x) => !_.isUndefined(x.data) && !_.isEmpty(x.data)) ?? []
-      );
-    } else {
-      setSearchData([]);
-    }
-  };
+  const onSearch = (searchKey: string) => {};
 
   return (
     <Modal
@@ -100,7 +88,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
       >
         <CartHeader cartType="unified" />
         <View style={styles.paddingV16}>
-          <CartSummary cartType="unified" />
+          <CartSummary cartType="unified" summary={cartsummary} />
         </View>
         <CartFilters searchData={searchData} onSearch={onSearch} />
         <View style={styles.zIndexNeg}>
@@ -128,6 +116,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
             orderData={reqOrderData}
             sort={sort}
             setSort={setSort}
+            selectedTab={selectedTab}
           />
         </View>
       </ScrollView>

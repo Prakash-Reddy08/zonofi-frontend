@@ -5,19 +5,21 @@ import CartOrderTitle from '../cart-order-title/cart-order-title';
 import OrderCartTable from '../order-cart-table/order-cart-table';
 import _ from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { CartOrder } from '../orders-cart/orders-cart';
+import { PoFile } from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface CartAccordianProps {
-  orderData: CartOrder[];
+  orderData: PoFile[];
   sort: { by: string; direction: string };
   setSort: (state: { by: string; direction: string }) => void;
+  selectedTab: number;
 }
 
 export const CartAccordian: React.FC<CartAccordianProps> = ({
   orderData,
   sort,
   setSort,
+  selectedTab,
 }) => {
   const [expandedId, setExpandedId] = useState<number[]>([]);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -29,7 +31,7 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
 
   const displayData: AccordionItem[] = orderData.map((item, index) => {
     return {
-      disabled: _.isUndefined(item.orderlines) || _.isEmpty(item.orderlines),
+      disabled: _.isUndefined(item.lines) || _.isEmpty(item.lines),
       title: (
         <CartOrderTitle
           expandedId={expandedId}
@@ -44,7 +46,7 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
         <OrderCartTable
           sort={sort}
           setSort={setSort}
-          data={item.orderlines ?? []}
+          orderData={item.lines ?? []}
         />
       ),
       selected: selectedIds.includes(index),
@@ -52,7 +54,7 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
   });
 
   return !_.isEmpty(orderData) ? (
-    orderData[0].orderType === 'manual' ? (
+    selectedTab === 0 ? (
       <View style={{ marginTop: -16 }}>{displayData[0].content}</View>
     ) : (
       <CustomAccordianList

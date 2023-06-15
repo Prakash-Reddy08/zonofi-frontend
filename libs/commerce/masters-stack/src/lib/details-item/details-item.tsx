@@ -6,7 +6,7 @@ import _ from 'lodash';
 /* eslint-disable-next-line */
 export interface DetailsItemProps {
   heading: string;
-  value?: string;
+  value?: string | number;
   list?: JSX.Element;
   headingFont?: Font;
   valueFont?: Font;

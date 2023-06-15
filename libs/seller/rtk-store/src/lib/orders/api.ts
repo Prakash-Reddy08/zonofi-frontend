@@ -19,6 +19,8 @@ import {
   AddItemToActiveOrderResponse,
   PoListOrderRequest,
   PoListOrderResponse,
+  OrderCheckoutRequest,
+  CheckoutOrder,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -205,6 +207,19 @@ export const ordersApi = Api.injectEndpoints({
           });
       },
     }),
+    checkoutOrders: builder.mutation<
+      { status: string; statusCode: number; orders: CheckoutOrder[] },
+      OrderCheckoutRequest
+    >({
+      query(arg) {
+        const { sellerWorkspaceId } = arg;
+        return {
+          url: `commerce-v2/orders/checkout/${sellerWorkspaceId}`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -224,4 +239,5 @@ export const {
   useUpdateActiveOrderItemMutation,
   useSumbitCartOrderMutation,
   useLazyListPoOrdersQuery,
+  useCheckoutOrdersMutation,
 } = ordersApi;

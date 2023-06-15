@@ -32,7 +32,7 @@ export const CartTabs: React.FC<CartTabsProps> = ({
         ? theme.orderTypeTags.automated
         : null;
 
-    if (!_.isNull(badgeStyles)) {
+    if (!_.isNull(badgeStyles) && count !== 0) {
       const { text, ...badge } = badgeStyles;
       return (
         <View style={[badge, styles.badge]}>
@@ -65,7 +65,14 @@ export const CartTabs: React.FC<CartTabsProps> = ({
       id === selected ? theme.text.primary : colors.gray.primary;
     return (
       <TouchableOpacity onPress={() => setSelected(id)}>
-        <View style={styles.tab}>
+        <View
+          style={[
+            styles.tab,
+            {
+              paddingHorizontal: variant === 'separated' ? 28 : 12,
+            },
+          ]}
+        >
           {customizeSvg(icon, { fill: textColor })}
           <Text
             style={[
@@ -77,7 +84,7 @@ export const CartTabs: React.FC<CartTabsProps> = ({
           >
             {title}
           </Text>
-          {totalOrders && countBadge(totalOrders, id)}
+          {totalOrders ? countBadge(totalOrders, id) : null}
         </View>
         <View style={id === selected && styles.selectedHighlight} />
       </TouchableOpacity>
@@ -112,7 +119,6 @@ const styles = StyleSheet.create({
   },
   badgeText: { fontSize: 12, lineHeight: 18 },
   tab: {
-    paddingHorizontal: 28,
     paddingVertical: 16,
     alignItems: 'center',
     justifyContent: 'center',

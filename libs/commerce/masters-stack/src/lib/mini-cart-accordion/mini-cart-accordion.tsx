@@ -1,19 +1,21 @@
 import React, { useEffect, useState } from 'react';
-import { CartOrder } from '../orders-cart/orders-cart';
 import CartOrderTitle from '../cart-order-title/cart-order-title';
 import GroupedDataAccordion from '../grouped-data-accordion/grouped-data-accordion';
 import { AccordionItem, CustomAccordianList } from '@zonofi/shared';
 import { View } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
+import { PoFile } from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface MiniCartAccordionProps {
-  orderData: CartOrder[];
+  orderData: PoFile[];
+  selectedTab: number;
 }
 
 export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
   orderData,
+  selectedTab,
 }) => {
   const [expandedId, setExpandedId] = useState<number[]>([]);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -25,7 +27,7 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
 
   const displayData: AccordionItem[] = orderData.map((item, index) => {
     return {
-      disabled: _.isUndefined(item.orderlines) || _.isEmpty(item.orderlines),
+      disabled: _.isUndefined(item.lines) || _.isEmpty(item.lines),
       title: (
         <CartOrderTitle
           expandedId={expandedId}
@@ -38,7 +40,7 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
       ),
       content: (
         <View style={{ padding: 12 }}>
-          <GroupedDataAccordion data={item.orderlines ?? []} />
+          <GroupedDataAccordion data={item.lines ?? []} />
         </View>
       ),
       selected: selectedIds.includes(index),
@@ -46,7 +48,7 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
   });
 
   return !_.isEmpty(orderData) ? (
-    orderData[0].orderType === 'manual' ? (
+    selectedTab === 0 ? (
       <View>{displayData[0].content}</View>
     ) : (
       <CustomAccordianList

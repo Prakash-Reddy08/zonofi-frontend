@@ -1,27 +1,27 @@
 import React, { useEffect, useState } from 'react';
 import { AccordionItem, CustomAccordianList, colors } from '@zonofi/shared';
 import CartCfaHeader from '../cart-cfa-header/cart-cfa-header';
-import { Orderline } from '../orders-cart/orders-cart';
 import { FlatList, View } from 'react-native';
 import CartCard from '../cart-card/cart-card';
+import { POLineData } from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface GroupedDataAccordionProps {
-  data: Orderline[];
+  data: POLineData[];
 }
 
 export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
   data,
 }) => {
   const [groupedOrderData, setGroupedOrderData] = useState<
-    [string, Orderline[]][]
+    [string, POLineData[]][]
   >([]);
   const [expandedIds, setExpandedIds] = useState<number[]>([]);
 
   useEffect(() => {
-    let temp: { [cfa: string]: Orderline[] } = {};
+    let temp: { [cfa: string]: POLineData[] } = {};
     data.map((x) => {
-      const cfa = x.cfa;
+      const cfa = x.CFA;
       if (!temp[cfa]) {
         temp[cfa] = [];
       }

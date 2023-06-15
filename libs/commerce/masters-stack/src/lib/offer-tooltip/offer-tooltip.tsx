@@ -127,7 +127,14 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({ offerApplied }) => {
     <View
       style={[
         { backgroundColor: theme.primary },
-        { padding: 16, maxWidth: 250 },
+        {
+          padding: 16,
+          maxWidth: 250,
+          shadowColor: colors.black.color,
+          shadowOpacity: 0.08,
+          shadowRadius: 12,
+          shadowOffset: { height: 4, width: 0 },
+        },
       ]}
     >
       <Text

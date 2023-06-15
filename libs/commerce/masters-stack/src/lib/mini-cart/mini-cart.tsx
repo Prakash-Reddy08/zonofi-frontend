@@ -1,12 +1,15 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
+  POLineData,
+  PoFile,
+  PoSummary,
   dispatch,
   getCartModalState,
   toggleCartModal,
   toggleExtendedCartModal,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { Strings, ThemeContext, colors } from '@zonofi/shared';
+import { OrderImportSourceEnum, ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import {
   StyleSheet,
@@ -22,17 +25,19 @@ import CartTabs from '../cart-tabs/cart-tabs';
 import { Modal } from 'react-bootstrap';
 import CartHeader from '../cart-header/cart-header';
 import { Divider } from 'react-native-paper';
-import { Button } from '@zonofi/seller-design-system';
-import GroupedDataAccordion from '../grouped-data-accordion/grouped-data-accordion';
-import { CartOrder, Orderline } from '../orders-cart/orders-cart';
 import MiniCartAccordion from '../mini-cart-accordion/mini-cart-accordion';
+import CheckoutButton from '../checkout-button/checkout-button';
 
 /* eslint-disable-next-line */
 export interface MiniCartProps {
-  cartOrdersData: CartOrder[];
+  cartData: PoFile[];
+  cartsummary?: PoSummary;
 }
 
-export const MiniCart: React.FC<MiniCartProps> = ({ cartOrdersData }) => {
+export const MiniCart: React.FC<MiniCartProps> = ({
+  cartData,
+  cartsummary,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -43,11 +48,16 @@ export const MiniCart: React.FC<MiniCartProps> = ({ cartOrdersData }) => {
   const { width, height } = Dimensions.get('window');
   const [selectedTab, setSelectedTab] = useState(0);
 
-  const manualOrders = cartOrdersData.filter((x) => x.orderType === 'manual');
-  const uploadOrders = cartOrdersData.filter((x) => x.orderType === 'upload');
-  const emailOrders = cartOrdersData.filter((x) => x.orderType === 'email');
-  const [reqOrderData, setReqOrderData] = useState<CartOrder[]>([]);
-
+  const manualOrders = cartData.filter(
+    (x) => x.importSource === OrderImportSourceEnum.SEARCH
+  );
+  const uploadOrders = cartData.filter(
+    (x) => x.importSource === OrderImportSourceEnum.UPLOAD
+  );
+  const emailOrders = cartData.filter(
+    (x) => x.importSource === OrderImportSourceEnum.EMAIL
+  );
+  const [reqOrderData, setReqOrderData] = useState<PoFile[]>([]);
   useEffect(() => {
     setReqOrderData(
       selectedTab === 0
@@ -59,29 +69,10 @@ export const MiniCart: React.FC<MiniCartProps> = ({ cartOrdersData }) => {
   }, [selectedTab]);
 
   const [searchData, setSearchData] = useState<
-    { title: CartOrder; data: Orderline[] }[]
+    { title: PoFile; data: POLineData[] }[]
   >([]);
 
-  const onSearch = (searchKey: string) => {
-    if (searchKey.length > 2) {
-      const res = cartOrdersData?.map((x) => {
-        const { orderlines, ...order } = x;
-        return {
-          title: order,
-          data: orderlines
-            ? orderlines?.filter((y) =>
-                y.product.toLowerCase().includes(searchKey.toLowerCase())
-              )
-            : [],
-        };
-      });
-      setSearchData(
-        res?.filter((x) => !_.isUndefined(x.data) && !_.isEmpty(x.data)) ?? []
-      );
-    } else {
-      setSearchData([]);
-    }
-  };
+  const onSearch = (searchKey: string) => {};
 
   return (
     <Modal
@@ -115,7 +106,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({ cartOrdersData }) => {
           </View>
           <Divider style={styles.divider} />
           <View style={styles.paddingH20}>
-            <CartSummary cartType="mini" />
+            <CartSummary cartType="mini" summary={cartsummary} />
           </View>
           <Divider style={styles.divider} />
           <View style={styles.paddingH20}>
@@ -134,18 +125,14 @@ export const MiniCart: React.FC<MiniCartProps> = ({ cartOrdersData }) => {
           <Divider style={[styles.divider, styles.zIndexNeg]} />
         </View>
         <ScrollView style={styles.zIndexNeg}>
-          <MiniCartAccordion orderData={reqOrderData} />
+          <MiniCartAccordion
+            orderData={reqOrderData}
+            selectedTab={selectedTab}
+          />
         </ScrollView>
-        <Button
-          variant={'gradient'}
-          text={Strings.CHECKOUT}
-          outerStyle={{ margin: 16 }}
-          style={{
-            paddingVertical: 16,
-            paddingHorizontal: 40,
-            borderRadius: 6,
-          }}
-        />
+        <View style={styles.paddingH20}>
+          <CheckoutButton summary={cartsummary} />
+        </View>
       </View>
       <TouchableOpacity
         style={{

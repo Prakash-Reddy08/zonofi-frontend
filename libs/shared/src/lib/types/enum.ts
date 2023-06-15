@@ -335,3 +335,9 @@ export enum OrderStatusEnum {
   SUBMITTED_BY_CUSTOMER = 'SubmittedByCustomer',
   APPROVED = 'Approved',
 }
+
+export enum OrderImportSourceEnum {
+  UPLOAD = `upload`,
+  EMAIL = 'e-mail',
+  SEARCH = 'search',
+}

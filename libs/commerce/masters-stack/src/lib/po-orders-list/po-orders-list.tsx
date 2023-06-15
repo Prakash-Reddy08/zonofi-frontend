@@ -2,7 +2,7 @@ import React, { useContext } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
-  File,
+  PoFile,
   getPrincipalWorkspaceDetails,
   updateHeaderVisible,
   useAppSelector,
@@ -20,7 +20,7 @@ import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
 export interface PoOrdersListProps {
-  data: File[];
+  data: PoFile[];
   navigate: (path?: string) => void;
   setSortBy: (value: string) => void;
   sortDirection: string;
@@ -155,7 +155,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     {
       id: 'poNo',
       Header: () => tableHeader('PO Number'),
-      accessor: (data: File) => {
+      accessor: (data: PoFile) => {
         return (
           <div
             style={{
@@ -186,7 +186,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     {
       id: 'date',
       Header: () => tableHeader('Order Date'),
-      accessor: (data: File) => {
+      accessor: (data: PoFile) => {
         return (
           <div
             style={{
@@ -212,7 +212,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     {
       id: 'skuCount',
       Header: () => tableHeader('SKU Count'),
-      accessor: (data: File) => {
+      accessor: (data: PoFile) => {
         return (
           <div
             style={{
@@ -238,7 +238,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     {
       id: 'orderedValue',
       Header: () => tableHeader('Order Value'),
-      accessor: (data: File) => {
+      accessor: (data: PoFile) => {
         return (
           <div
             style={{
@@ -265,7 +265,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     {
       id: 'orderSaving',
       Header: () => tableHeader('Order Saving'),
-      accessor: (data: File) => {
+      accessor: (data: PoFile) => {
         return (
           <div
             style={{
@@ -292,7 +292,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     {
       id: 'invoiceQty',
       Header: () => tableHeader('Invoice Qty'),
-      accessor: (data: File) => {
+      accessor: (data: PoFile) => {
         return (
           <div
             style={{
@@ -319,7 +319,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     {
       id: 'invoiceAmt',
       Header: () => tableHeader('Invoice Amt'),
-      accessor: (data: File) => {
+      accessor: (data: PoFile) => {
         return (
           <div
             style={{
@@ -346,7 +346,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     {
       id: 'download',
       Header: () => tableHeader(''),
-      accessor: (data: File) => {
+      accessor: (data: PoFile) => {
         return (
           <div
             style={{

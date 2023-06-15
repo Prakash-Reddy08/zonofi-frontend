@@ -10,41 +10,28 @@ import {
   titleTruncate,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, Text } from 'react-native';
 import AddToCart from '../add-to-cart/add-to-cart';
-import { Orderline } from '../orders-cart/orders-cart';
 import OfferTooltip from '../offer-tooltip/offer-tooltip';
+import { POLineData } from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface OrderCartTableProps {
   sort: { by: string; direction: string };
   setSort: (state: { by: string; direction: string }) => void;
-  data: Orderline[];
-}
-
-interface OrderLine extends Orderline {
-  id: number;
+  orderData: POLineData[];
 }
 
 export const OrderCartTable: React.FC<OrderCartTableProps> = ({
   sort,
   setSort,
-  data,
+  orderData,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const [orderData, setOrderData] = useState<OrderLine[]>();
   const [info, setInfo] = useState(false);
-
-  useEffect(() => {
-    setOrderData(
-      data.map((item, index) => {
-        return { ...item, id: index };
-      })
-    );
-  }, [data]);
 
   const getTag = (text: string) => {
     const tagStyles = [
@@ -142,50 +129,64 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
             </>
           ) : headerText === 'MOQ' ? (
             <>
-              {headerText}
-              <CustomPopUp
-                icon={
-                  <div style={{ marginLeft: 2 }}>
-                    {customizeSvg(SVGS.Info, {
-                      fill: info
-                        ? colors.steelBlue.color
-                        : colors.manatee.color,
-                    })}
-                  </div>
-                }
-                event="click"
-                arrow={true}
-                color={theme.primary}
-                content={
-                  <View
-                    style={[
-                      { backgroundColor: theme.primary },
-                      { padding: 16, maxWidth: 250 },
-                    ]}
-                  >
-                    <Text
+              <div style={{ flexDirection: 'row', display: 'flex' }}>
+                {headerText}
+                <CustomPopUp
+                  icon={
+                    <div style={{ marginLeft: 2 }}>
+                      {customizeSvg(SVGS.Info, {
+                        fill: info
+                          ? colors.steelBlue.color
+                          : colors.manatee.color,
+                      })}
+                    </div>
+                  }
+                  event="click"
+                  arrow={true}
+                  color={theme.primary}
+                  onOpen={() => setInfo(true)}
+                  onClose={() => setInfo(false)}
+                  content={
+                    <View
                       style={[
-                        { ...theme.fontConfig.bold, color: theme.filter.text },
-                        { letterSpacing: 1, fontSize: 10 },
+                        { backgroundColor: theme.primary },
+                        {
+                          padding: 16,
+                          width: 250,
+                          shadowColor: colors.black.color,
+                          shadowOpacity: 0.08,
+                          shadowRadius: 12,
+                          shadowOffset: { height: 4, width: 0 },
+                        },
                       ]}
                     >
-                      {'MOQ INFO'}
-                    </Text>
-                    <Text
-                      style={{
-                        ...theme.fontConfig.regular,
-                        fontSize: 16,
-                        color: theme.text.primary,
-                        paddingTop: 12,
-                      }}
-                    >
-                      When any scheme is applied MOQ displays scheme related
-                      values. Incase if any scheme isn’t applicable product MOQ
-                      will be displayed.
-                    </Text>
-                  </View>
-                }
-              />
+                      <Text
+                        style={[
+                          {
+                            ...theme.fontConfig.bold,
+                            color: theme.filter.text,
+                          },
+                          { letterSpacing: 1, fontSize: 10 },
+                        ]}
+                      >
+                        {'MOQ INFO'}
+                      </Text>
+                      <Text
+                        style={{
+                          ...theme.fontConfig.regular,
+                          fontSize: 16,
+                          color: theme.text.primary,
+                          paddingTop: 12,
+                        }}
+                      >
+                        When any scheme is applied MOQ displays scheme related
+                        values. Incase if any scheme isn’t applicable product
+                        MOQ will be displayed.
+                      </Text>
+                    </View>
+                  }
+                />
+              </div>
             </>
           ) : (
             headerText
@@ -199,7 +200,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     {
       id: 'sku-code',
       Header: () => tableHeader('SKU Code'),
-      accessor: (data: OrderLine) => {
+      accessor: (data: POLineData) => {
         return (
           <div
             style={{
@@ -218,7 +219,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                 textDecoration: 'underline',
               }}
             >
-              {data?.skuCode}
+              {data?.product.sku ?? '-'}
             </p>
           </div>
         );
@@ -227,7 +228,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     {
       id: 'product-title',
       Header: () => tableHeader('Product Title'),
-      accessor: (data: OrderLine) => {
+      accessor: (data: POLineData) => {
         return (
           <div
             style={{
@@ -243,7 +244,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                 justifyContent: 'space-between',
               }}
             >
-              {data.product.length < 20 ? (
+              {data.product.description.length < 20 ? (
                 <p
                   style={{
                     fontSize: 16,
@@ -254,7 +255,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                     marginBottom: 3,
                   }}
                 >
-                  {data.product ?? '-'}
+                  {data.product.description ?? '-'}
                 </p>
               ) : (
                 <CustomPopUp
@@ -269,7 +270,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                         marginBottom: 3,
                       }}
                     >
-                      {titleTruncate(data.product ?? '-', 20)}
+                      {titleTruncate(data.product.description ?? '-', 20)}
                     </p>
                   }
                   arrow={true}
@@ -283,7 +284,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                         fontFamily: theme.fontConfig.regular.fontFamily,
                       }}
                     >
-                      {data.product}
+                      {data.product.description}
                     </span>
                   }
                   padding={'10px'}
@@ -298,9 +299,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                   display: 'flex',
                 }}
               >
-                {!_.isUndefined(data.offerApplied) && (
-                  <OfferTooltip offerApplied={data.offerApplied} />
-                )}
+                {data.promotionId !== 0 && <OfferTooltip offerApplied={true} />}
               </div>
             </div>
           </div>
@@ -310,7 +309,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     {
       id: 'division',
       Header: () => tableHeader('Division'),
-      accessor: (data: OrderLine) => (
+      accessor: (data: POLineData) => (
         <div
           style={{
             display: 'flex',
@@ -320,14 +319,14 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
             alignItems: 'center',
           }}
         >
-          {getTag(data.division)}
+          {getTag(data.divisionName)}
         </div>
       ),
     },
     {
       id: 'pts',
       Header: () => tableHeader('PTS'),
-      accessor: (data: OrderLine) => {
+      accessor: (data: POLineData) => {
         return (
           <div
             style={{
@@ -344,10 +343,12 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {`${Strings.AMOUNT_RUPPES.replace(
-                'X',
-                (data?.price / 100 ?? 0).toFixed(2)
-              )}`}
+              {data?.unitPrice
+                ? `${Strings.AMOUNT_RUPPES.replace(
+                    'X',
+                    Number(data?.unitPrice).toFixed(2)
+                  )}`
+                : '-'}
             </p>
           </div>
         );
@@ -356,7 +357,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     {
       id: 'tax',
       Header: () => tableHeader('Tax (GST)'),
-      accessor: (data: OrderLine) => {
+      accessor: (data: POLineData) => {
         return (
           <div
             style={{
@@ -373,12 +374,12 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data.tax
-                ? `${Strings.AMOUNT_RUPPES.replace(
-                    'X',
-                    data.tax.toLocaleString()
-                  )} (${data.taxPercent}%)`
-                : '-'}
+              {`${Strings.AMOUNT_RUPPES.replace(
+                'X',
+                (
+                  Number(data.linePriceWithTax) - Number(data.linePrice)
+                ).toFixed(2)
+              )} (18%)`}
             </p>
           </div>
         );
@@ -387,7 +388,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     {
       id: 'promotion',
       Header: () => tableHeader('Scheme Savings'),
-      accessor: (data: OrderLine) => {
+      accessor: (data: POLineData) => {
         return (
           <div
             style={{
@@ -404,10 +405,12 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.savings
+              {Number(data?.linePrice) - Number(data.discountedLinePrice) > 0
                 ? `${Strings.AMOUNT_RUPPES.replace(
                     'X',
-                    (data?.savings / 100 ?? 0).toFixed(2)
+                    (
+                      Number(data?.linePrice) - Number(data.discountedLinePrice)
+                    ).toFixed(2)
                   )}`
                 : '-'}
             </p>
@@ -418,7 +421,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     {
       id: 'total',
       Header: () => tableHeader('Total'),
-      accessor: (data: OrderLine) => {
+      accessor: (data: POLineData) => {
         return (
           <div
             style={{
@@ -435,10 +438,12 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {`${Strings.AMOUNT_RUPPES.replace(
-                'X',
-                (data?.price / 100 ?? 0).toFixed(2)
-              )}`}
+              {data?.linePriceWithTax
+                ? `${Strings.AMOUNT_RUPPES.replace(
+                    'X',
+                    Number(data?.proratedLinePriceWithTax).toFixed(2)
+                  )}`
+                : '-'}
             </p>
           </div>
         );
@@ -447,7 +452,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     {
       id: 'moq',
       Header: () => tableHeader('MOQ'),
-      accessor: (data: OrderLine) => {
+      accessor: (data: POLineData) => {
         return (
           <div
             style={{
@@ -464,30 +469,30 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.moq}
+              {data?.product.MOQ ?? '-'}
             </p>
           </div>
         );
       },
     },
-    {
-      id: 'options',
-      Header: () => tableHeader('Ordered Qty'),
-      accessor: (data: OrderLine) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              // justifyContent: 'flex-end',
-              width: '12vw',
-            }}
-          >
-            <AddToCart selectedOrder={data} />
-          </div>
-        );
-      },
-    },
+    // {
+    //   id: 'options',
+    //   Header: () => tableHeader('Ordered Qty'),
+    //   accessor: (data: POLineData) => {
+    //     return (
+    //       <div
+    //         style={{
+    //           display: 'flex',
+    //           flexDirection: 'row',
+    //           // justifyContent: 'flex-end',
+    //           width: '12vw',
+    //         }}
+    //       >
+    //         <AddToCart selectedOrder={data} />
+    //       </div>
+    //     );
+    //   },
+    // },
   ];
 
   return (

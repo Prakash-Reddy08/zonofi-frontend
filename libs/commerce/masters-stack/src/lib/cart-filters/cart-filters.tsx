@@ -8,11 +8,10 @@ import ProductSearchCard from '../product-search-card/product-search-card';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import moment from 'moment';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { CartOrder, Orderline } from '../orders-cart/orders-cart';
 
 /* eslint-disable-next-line */
 export interface CartFiltersProps {
-  searchData: { title: CartOrder; data: Orderline[] }[];
+  searchData: any[];
   onSearch: (searchKey: string) => void;
 }
 

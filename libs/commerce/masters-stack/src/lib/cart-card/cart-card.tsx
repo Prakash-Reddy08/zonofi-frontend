@@ -1,15 +1,15 @@
-import { Strings, ThemeContext, colors } from '@zonofi/shared';
+import { Strings, ThemeContext, colors, titleTruncate } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import AddToCart from '../add-to-cart/add-to-cart';
 import _ from 'lodash';
-import { Orderline } from '../orders-cart/orders-cart';
 import OfferTooltip from '../offer-tooltip/offer-tooltip';
+import { POLineData } from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface CartCardProps {
   index: number;
-  data: Orderline;
+  data: POLineData;
 }
 
 export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
@@ -47,7 +47,7 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
                 textDecorationLine: 'underline',
               }}
             >
-              {data.skuCode}
+              {data.product.sku}
             </Text>
           </View>
           <Text
@@ -57,15 +57,15 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
               color: theme.text.primary,
             }}
           >
-            {data.product}
+            {titleTruncate(data.product.description, 20)}
           </Text>
-          {!_.isUndefined(data.offerApplied) && (
+          {data.promotionId !== 0 && (
             <View style={{ flexDirection: 'row' }}>
-              <OfferTooltip offerApplied={data.offerApplied} />
+              <OfferTooltip offerApplied={true} />
             </View>
           )}
         </View>
-        <AddToCart />
+        {/* <AddToCart /> */}
       </View>
       <View style={styles.row}>
         <View style={styles.rowCenter}>
@@ -78,16 +78,18 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
           >
             {`PTS: ${Strings.AMOUNT_RUPPES.replace(
               'X',
-              (data?.price / 100 ?? 0).toFixed(2)
-            )} | Tax: ${
-              data.tax
-                ? `${Strings.AMOUNT_RUPPES.replace(
-                    'X',
-                    data.tax.toLocaleString()
-                  )} (${data.taxPercent}%)`
-                : '-'
-            } ${data.savings ? '| Savings: ' : ''}`}
-            {data?.savings && (
+              data?.unitPrice
+            )} | Tax: ${Strings.AMOUNT_RUPPES.replace(
+              'X',
+              (Number(data.linePriceWithTax) - Number(data.linePrice)).toFixed(
+                2
+              )
+            )} (18%) ${
+              Number(data?.linePrice) - Number(data.discountedLinePrice) > 0
+                ? '| Savings: '
+                : ''
+            }`}
+            {Number(data?.linePrice) - Number(data.discountedLinePrice) > 0 && (
               <Text
                 style={{
                   ...theme.fontConfig.regular,
@@ -97,7 +99,9 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
               >
                 {`${Strings.AMOUNT_RUPPES.replace(
                   'X',
-                  (data?.savings / 100 ?? 0).toFixed(2)
+                  (
+                    Number(data?.linePrice) - Number(data.discountedLinePrice)
+                  ).toFixed(2)
                 )}`}
               </Text>
             )}
@@ -112,7 +116,7 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
         >
           {`${Strings.AMOUNT_RUPPES.replace(
             'X',
-            (data?.price / 100 ?? 0).toFixed(2)
+            data?.proratedLinePriceWithTax
           )}`}
         </Text>
       </View>
