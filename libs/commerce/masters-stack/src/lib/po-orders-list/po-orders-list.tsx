@@ -20,29 +20,13 @@ import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
 export interface PoOrdersListProps {
-  // handleSortBy: (value: string, type: string) => void;
-  // sortByOrderValue: string;
-  // setSortByOrderValue: (value: string) => void;
-  // sortByOrderDate: string;
-  // setSortByOrderDate: (value: string) => void;
-  // transactionType?: string;
-  // orderList?: File[];
   data: File[];
   navigate: (path?: string) => void;
-  // inviteId: string;
 }
 
 export const PoOrdersList: React.FC<PoOrdersListProps> = ({
-  // handleSortBy,
-  // sortByOrderValue,
-  // setSortByOrderValue,
-  // sortByOrderDate,
-  // setSortByOrderDate,
-  // transactionType,
-  // orderList,
   navigate,
   data,
-  // inviteId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -397,6 +381,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
+              {data?.invoice?.totalQty}
               {/* {data?.invQty} */}
             </p>
           </div>
@@ -424,7 +409,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {/* {data?.invAmt} */}
+              {data?.invoice?.totalWithTax}
             </p>
           </div>
         );

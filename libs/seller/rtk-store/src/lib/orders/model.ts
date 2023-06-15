@@ -573,15 +573,15 @@ export interface ListOrderRequest {
 }
 
 export interface PoListOrderRequest {
-  // workspaceId: string;
   customerId: string;
   pageNo?: number;
   pageSize?: number;
-  sortBy: string;
+  sortBy?: string;
   sortDirection: string;
   includeActiveOrders: boolean;
   includeInvoice?: boolean;
   includeInvoiceLines?: boolean;
+  includeOrderInvoices: boolean;
 }
 export interface CustomerMetadataRequest {
   customerId: string;
@@ -794,7 +794,15 @@ export interface File {
   lines: POLineData[];
 }
 
-export interface InvoiceData {}
+export interface InvoiceData {
+  skuCount?: number;
+  totalQty: number;
+  totalAmount: number;
+  totalDiscount?: number;
+  totalAfterDiscount?: number;
+  taxAmount?: number;
+  totalWithTax?: number;
+}
 
 export interface POLineData {
   id: string;

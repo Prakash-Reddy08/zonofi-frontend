@@ -66,7 +66,6 @@ export const ordersApi = Api.injectEndpoints({
       query: (args) => ({
         url: `commerce-v2/poFile/${args.workspaceId}`,
         method: 'GET',
-        // params: args,
         params: args.body,
       }),
     }),
