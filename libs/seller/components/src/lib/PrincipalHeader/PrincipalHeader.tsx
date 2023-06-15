@@ -56,6 +56,7 @@ const PrincipalHeader = ({ disable = false }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [text, setText] = useState('');
+
   const workspaceData = useAppSelector(getWorkspace);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const activeOrder = useAppSelector(getActiveOrder);
@@ -142,12 +143,12 @@ const PrincipalHeader = ({ disable = false }) => {
           fonts.bold,
           selected
             ? [
-                {
-                  color: selectedColor,
-                  borderBottomWidth: 2,
-                  borderBottomColor: '#F39C26',
-                },
-              ]
+              {
+                color: selectedColor,
+                borderBottomWidth: 2,
+                borderBottomColor: '#F39C26',
+              },
+            ]
             : styles.tab,
         ]}
       >
@@ -221,7 +222,7 @@ const PrincipalHeader = ({ disable = false }) => {
               disabled={disable}
             />
 
-            <PrincipalTab
+            {env === Environment.PHARMAQA && <PrincipalTab
               onPress={() =>
                 !NewAppPrincipalIds?.includes(selectedPrincipal?.sellerId)
                   ? navigateTo('orders')
@@ -230,7 +231,7 @@ const PrincipalHeader = ({ disable = false }) => {
               selected={ordersApp}
               text="Orders"
               disabled={disable}
-            />
+            />}
 
             <PrincipalTab
               onPress={() => navigateTo('claims')}
