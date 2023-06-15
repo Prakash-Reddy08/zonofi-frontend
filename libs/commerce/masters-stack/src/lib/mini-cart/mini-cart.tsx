@@ -96,7 +96,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
           styles.container,
           {
             backgroundColor: theme.primary,
-            left: width * 0.6,
+            left: width * 0.5,
           },
         ]}
       >
@@ -137,7 +137,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
       <TouchableOpacity
         style={{
           position: 'absolute',
-          left: width * 0.6 - 41,
+          left: width * 0.5 - 41,
           top: height / 2 - 207 / 2,
         }}
         onPress={openExtended}
