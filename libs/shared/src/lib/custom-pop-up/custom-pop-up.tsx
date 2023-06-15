@@ -6,6 +6,7 @@ import { PopupPosition } from 'reactjs-popup/dist/types';
 /* eslint-disable-next-line */
 export interface CustomPopUpProps {
   icon: JSX.Element;
+  iconStyles?: object;
   event: 'click' | 'hover' | 'focus' | 'right-click';
   content?: JSX.Element;
   height?: number;
@@ -27,6 +28,7 @@ export interface CustomPopUpProps {
 
 export const CustomPopUp: React.FC<CustomPopUpProps> = ({
   icon,
+  iconStyles,
   event,
   content,
   height,
@@ -44,7 +46,7 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
     <View>
       <Popup
         ref={ref}
-        trigger={<View>{icon}</View>}
+        trigger={<View style={iconStyles}>{icon}</View>}
         on={[event]}
         position={position ?? ['bottom center', 'bottom right', 'bottom left']}
         closeOnDocumentClick

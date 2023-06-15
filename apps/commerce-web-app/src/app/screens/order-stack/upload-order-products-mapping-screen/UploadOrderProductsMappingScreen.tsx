@@ -12,13 +12,17 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
 import {
+  dispatch,
   getPrincipalWorkspaceDetails,
   getSelectedPrincipal,
+  updateHeaderVisible,
   useAppSelector,
   useUploadOrderFileMutation,
 } from '@zonofi/seller-rtk-store';
 import { UploadOrderScreen } from '../upload-order-screen/UploadOrderScreen';
 import { ProductsMappingScreen } from '../products-mapping-screen/ProductsMappingScreen';
+import { useNavigate } from 'react-router-dom';
+import { ROUTES } from '../../../navigation';
 
 export const UploadOrderProductsMappingScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -33,6 +37,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
     getPrincipalWorkspaceDetails
   );
   const [mappingProducts, setMappingProducts] = useState(true);
+  const navigate = useNavigate();
   const textStyle = {
     fontSize: 18,
     color: theme.text.primary,
@@ -78,6 +83,15 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
 
   console.log('response: ', response);
 
+  const goBack = () => {
+    dispatch(updateHeaderVisible(true));
+    navigate(ROUTES.PRINCIPAL_ORDER_LIST);
+  };
+
+  useEffect(() => {
+    dispatch(updateHeaderVisible(false));
+  }, []);
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -93,16 +107,15 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
           },
         ]}
       >
-        <View style={styles.headerNavigation}>
-          <Pressable onPress={null}>
-            <Icon
-              type="ionicon"
-              name="chevron-back"
-              color={textStyle.color}
-              size={28}
-              style={styles.backIconStyle}
-            />
-          </Pressable>
+        {/* <View style={styles.headerNavigation}> */}
+        <Pressable onPress={goBack} style={styles.headerNavigation}>
+          <Icon
+            type="ionicon"
+            name="chevron-back"
+            color={textStyle.color}
+            size={28}
+            style={styles.backIconStyle}
+          />
           <Text
             style={{
               color: textStyle.color,
@@ -112,7 +125,8 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
           >
             Create Order
           </Text>
-        </View>
+        </Pressable>
+        {/* </View> */}
         <View style={styles.headerProgress}>
           {!redirectToMapping && (
             <>
@@ -179,7 +193,11 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
         />
       )}
       {redirectToMapping && (
-        <ProductsMappingScreen mappingProducts={mappingProducts} data={response?.data} />
+        <ProductsMappingScreen
+          mappingProducts={mappingProducts}
+          data={response?.data}
+          goBack={goBack}
+        />
       )}
     </LinearGradient>
   );
@@ -229,5 +247,8 @@ const styles = StyleSheet.create({
   },
   uploadOrderText: {
     color: '#6BBE4D',
+  },
+  flexRow: {
+    flexDirection: 'row',
   },
 });

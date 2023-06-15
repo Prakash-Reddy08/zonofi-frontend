@@ -8,20 +8,37 @@ import { ProductMappingList } from '@zonofi/commerce-masters-stack';
 export interface ProductsMappingScreenProps {
   mappingProducts: boolean;
   data: any;
+  goBack: () => void;
 }
 
 export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
   mappingProducts,
-  data
+  data,
+  goBack,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const textStyle = {
     color: theme.text.primary,
   };
-  const [mappingErrorMsg, setMappingErrorMsg] = useState(
-    '6 products could not be matched from the uploaded file. Please find these products and manually map them.'
-  );
+  const [mappingErrorMsg, setMappingErrorMsg] = useState('');
+  const [unmappedCount, setUnmappedCount] = useState(0);
+
+  useEffect(() => {
+    var tempCount = 0;
+    data?.forEach((e) => {
+      if (!e.isMapped) {
+        tempCount += 1;
+      }
+    });
+    setUnmappedCount(tempCount);
+    if (tempCount > 0) {
+      setMappingErrorMsg(
+        tempCount +
+          ' products could not be matched from the uploaded file. Please find these products and manually map them.'
+      );
+    }
+  }, [data]);
 
   console.log('mappingProducts: ', mappingProducts);
   return (
@@ -62,7 +79,7 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
             >
               {mappingProducts ? (
                 Strings.PRODUCTS_MAPPING_DESC
-              ) : mappingErrorMsg ? (
+              ) : mappingErrorMsg !== '' ? (
                 <>
                   <Icon
                     type="antdesign"
@@ -102,7 +119,11 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
                 </Text>
               </>
             ) : (
-              <ProductMappingList data={data}/>
+              <ProductMappingList
+                data={data}
+                unmappedCount={unmappedCount}
+                goBack={goBack}
+              />
             )}
           </View>
         </View>

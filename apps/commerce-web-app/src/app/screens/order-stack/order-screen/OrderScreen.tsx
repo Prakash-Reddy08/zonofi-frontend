@@ -22,11 +22,13 @@ import LinearGradient from 'react-native-linear-gradient';
 import _ from 'lodash';
 import {
   OrderSearchCard,
+  CreateOrderDropdown,
   OrdersList,
   PoOrdersList,
   ProductDetailsDrawer,
   SummaryCardHeader,
 } from '@zonofi/commerce-masters-stack';
+import { ROUTES } from '../../../navigation';
 
 export const OrderScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -233,6 +235,11 @@ export const OrderScreen: React.FC = () => {
           renderSearchCard={renderSearchCard}
           data={orderSearchResponse?.data?.order}
           isShowSearchCard={true}
+          extraJSXElements={[
+            <CreateOrderDropdown
+              uploadOrderFilePath={ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING}
+            />,
+          ]}
         />
 
         {selectedTab === 0 ? (

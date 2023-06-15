@@ -47,6 +47,8 @@ export interface ProductMappingListProps {}
 
 export const ProductMappingList = (props: any) => {
   var data = props.data;
+  var unmappedCount = props.unmappedCount;
+  var goBack = props.goBack;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const textStyle = {
@@ -57,9 +59,10 @@ export const ProductMappingList = (props: any) => {
     useState(false);
   const [activeRowId, setActiveRowId] = useState(-1);
   const [selectedTab, setSelectedTab] = useState(0);
-  const [addToCartAPI, addToCartAPIResponse] = useUpdateActiveOrderItemMutation();
+  const [addToCartAPI, addToCartAPIResponse] =
+    useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-
+  const [addingToCart, setAddingToCart] = useState(false);
   const tabs = [
     {
       id: 0,
@@ -71,15 +74,41 @@ export const ProductMappingList = (props: any) => {
     },
   ];
 
+  useEffect(() => {
+    if (
+      !addToCartAPIResponse?.isUninitialized &&
+      addToCartAPIResponse?.isSuccess
+    ) {
+      goBack();
+    }
+  }, [addToCartAPIResponse]);
+
+  useEffect(() => {
+    if (addToCartAPIResponse?.isLoading) {
+      setAddingToCart(true);
+    } else {
+      setAddingToCart(false);
+    }
+  }, [addToCartAPIResponse]);
+
+  const addToCartButton = () => {
+    if (unmappedCount > 0) {
+      setProceedToCartWarningModal(!proceedToCartWarningModal);
+      return;
+    } else {
+      addItemsToCart();
+    }
+  };
+
   const addItemsToCart = () => {
     console.log('data: ', data);
     var lines: any = [];
     data?.forEach((element: any) => {
-      if (element?.isMapped) {
+      if (element?.isMapped && element?.unitQuantity !== 0) {
         lines.push({
-          "productVariantId": element?.productVariantId,
-          "quantity": element?.unitQuantity,
-          "poFileLineId": element?.id,
+          productVariantId: element?.productVariantId,
+          quantity: element?.unitQuantity,
+          poFileLineId: element?.id,
         });
       }
     });
@@ -90,8 +119,8 @@ export const ProductMappingList = (props: any) => {
         sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
         lines: lines,
       },
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId
-    })
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+    });
   };
 
   const renderTicketModal = () => {
@@ -140,7 +169,7 @@ export const ProductMappingList = (props: any) => {
                   },
                 ]}
               >
-                6 Uunmapped Products
+                {`${unmappedCount} Unmapped Products`}
               </Text>{' '}
               for Ojaswini Kurubar. We will be in touch within 48 hours to
               resolve this.
@@ -223,7 +252,7 @@ export const ProductMappingList = (props: any) => {
                 },
               ]}
             >
-              6 products are unmapped. Do you still want to proceed to cart?
+              {`${unmappedCount} products are unmapped. Do you still want to proceed to cart?`}
             </Text>
           </View>
         </View>
@@ -248,7 +277,7 @@ export const ProductMappingList = (props: any) => {
           </TouchableOpacity>
           <Button
             variant={'gradient'}
-            text={'Proceed to Cart'}
+            text={addingToCart ? 'Please wait...' : 'Proceed to Cart'}
             onPress={addItemsToCart}
             gradientColors={Object.values(theme.gradientButton)}
             textStyle={[
@@ -547,7 +576,7 @@ export const ProductMappingList = (props: any) => {
     },
   ];
 
-  console.log("addToCartAPIResponse: ", addToCartAPIResponse)
+  console.log('addToCartAPIResponse: ', addToCartAPIResponse);
 
   return (
     <>
@@ -645,10 +674,8 @@ export const ProductMappingList = (props: any) => {
         </TouchableOpacity>
         <Button
           variant={'gradient'}
-          text={'Add to Cart'}
-          onPress={() =>
-            setProceedToCartWarningModal(!proceedToCartWarningModal)
-          }
+          text={addingToCart ? 'Please wait...' : 'Add to Cart'}
+          onPress={addToCartButton}
           gradientColors={Object.values(theme.gradientButton)}
           textStyle={[
             {
