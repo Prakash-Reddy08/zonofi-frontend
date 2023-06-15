@@ -1,25 +1,31 @@
 import React, { useContext } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { colors, ReactTable, ThemeContext } from '@zonofi/shared';
+import {
+  colors,
+  getFormattedAmount,
+  ReactTable,
+  ThemeContext,
+} from '@zonofi/shared';
 import moment from 'moment';
 import { View } from 'react-native';
+import { LineData } from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsListProps {
-  // orderStatus: string;
-  // orderLineData: any[];
-  // workspaceId: string;
-  // orderId: number;
+  data: LineData[];
+  selectedIds: number[];
+  setSelectedIds: (ids: number[]) => void;
+  setSelectedId: (id: number) => void;
+  setIsOpen: (state: boolean) => void;
 }
 
-export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
-  {
-    // orderStatus,
-    // orderLineData,
-    // workspaceId,
-    // orderId,
-  }
-) => {
+export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
+  data,
+  selectedIds,
+  setSelectedIds,
+  setSelectedId,
+  setIsOpen,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const orderList: any = [
@@ -182,7 +188,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
           flexDirection: 'row',
           justifyContent: justifyContent,
           width: renderWidth(),
-          paddingLeft,
+          // paddingLeft,
         }}
       >
         <p
@@ -198,7 +204,29 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
               <img src={SVGS.SortIcon} style={{ marginLeft: 10 }} />
             </>
           ) : (
-            <>{headerText}</>
+            <>
+              {headerText === 'SKU Code' && (
+                <img
+                  src={
+                    selectedIds?.length > 0
+                      ? selectedIds?.length === data?.length
+                        ? SVGS.Checked
+                        : SVGS.Neutral
+                      : SVGS.DefaultCheck
+                  }
+                  style={{ paddingRight: 20, paddingLeft: 5 }}
+                  onClick={() => {
+                    const temp = data?.map((x: any) => x?.id);
+                    if (selectedIds?.length !== 0) {
+                      setSelectedIds([]);
+                    } else {
+                      setSelectedIds(temp);
+                    }
+                  }}
+                />
+              )}
+              {headerText}
+            </>
           )}
         </p>
       </div>
@@ -208,7 +236,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
     {
       id: 'sku',
       Header: () => tableHeader('SKU Code'),
-      accessor: (data: any) => {
+      accessor: (data: LineData) => {
         return (
           <div
             style={{
@@ -219,8 +247,17 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
             }}
           >
             <img
-              src={SVGS.DefaultCheck}
+              src={
+                selectedIds?.includes(data?.id)
+                  ? SVGS.Checked
+                  : SVGS.DefaultCheck
+              }
               style={{ paddingRight: 20, paddingLeft: 5 }}
+              onClick={() => {
+                selectedIds?.includes(data?.id)
+                  ? setSelectedIds(selectedIds.filter((x) => x !== data?.id))
+                  : setSelectedIds([...selectedIds, data?.id]);
+              }}
             />
             <p
               style={{
@@ -229,10 +266,12 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
                 color: theme.table.underline,
                 textDecoration: 'underline',
               }}
+              onClick={() => {
+                setIsOpen(true);
+                setSelectedId(Number(data?.productVariant?.sku));
+              }}
             >
-              {data?.skuCode ?? '-'}
-
-              {/* {titleTruncate(data.fulfillmentAddress, 25)} */}
+              {data?.productVariant?.sku ?? '-'}
             </p>
           </div>
         );
@@ -241,7 +280,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
     {
       id: 'title',
       Header: () => tableHeader('Product Title'),
-      accessor: (data: any) => {
+      accessor: (data: LineData) => {
         return (
           <div
             style={{
@@ -258,8 +297,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.title ?? '-'}
-              {/* {data.GSTNumber} */}
+              {data?.productVariant?.translations[0]?.name ?? '-'}
             </p>
           </div>
         );
@@ -268,7 +306,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
     {
       id: 'pts',
       Header: () => tableHeader('PTS'),
-      accessor: (data: any) => {
+      accessor: (data: LineData) => {
         return (
           <div
             style={{
@@ -285,7 +323,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.pts}
+              {getFormattedAmount(Number(data?.proratedUnitPriceWithTax))}
             </p>
           </div>
         );
@@ -294,7 +332,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
     {
       id: 'orderedQty',
       Header: () => tableHeader('Ordered Qty'),
-      accessor: (data: any) => {
+      accessor: (data: LineData) => {
         return (
           <div
             style={{
@@ -312,7 +350,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.orderQty}
+              {data?.quantity}
             </p>
           </div>
         );
@@ -321,7 +359,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
     {
       id: 'orderedAmt',
       Header: () => tableHeader('Ordered Amt'),
-      accessor: (data: any) => {
+      accessor: (data: LineData) => {
         return (
           <div
             style={{
@@ -339,7 +377,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.orderAmt}
+              {getFormattedAmount(Number(data?.proratedLinePriceWithTax))}
             </p>
           </div>
         );
@@ -348,7 +386,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
     {
       id: 'offer',
       Header: () => tableHeader('Offer/Free'),
-      accessor: (data: any) => {
+      accessor: (data: LineData) => {
         return (
           <div
             style={{
@@ -365,9 +403,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
                 color: theme.text.primary,
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
-            >
-              {data?.offer}
-            </p>
+            ></p>
           </div>
         );
       },
@@ -375,7 +411,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
     {
       id: 'invoicedItems',
       Header: () => tableHeader('Invoiced Items'),
-      accessor: (data: any) => {
+      accessor: (data: LineData) => {
         return (
           <div
             style={{
@@ -393,7 +429,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.invItems}
+              {data?.invoice?.totalQty}
             </p>
           </div>
         );
@@ -402,7 +438,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
     {
       id: 'invoiceAmt',
       Header: () => tableHeader('Invoiced Amt'),
-      accessor: (data: any) => {
+      accessor: (data: LineData) => {
         return (
           <div
             style={{
@@ -420,7 +456,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.invAmt}
+              {data?.invoice?.totalAmount}
             </p>
           </div>
         );
@@ -431,7 +467,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
     <View style={{ flex: 1, height: '90vh' }}>
       <ReactTable
         columns={columns}
-        data={orderList ?? []}
+        data={data ?? []}
         isCustomer={false}
         navigation={() => {}}
         padding={5}

@@ -1,4 +1,6 @@
-import { ThemeContext } from '@zonofi/shared';
+import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
+import { getFormattedAmount, ThemeContext } from '@zonofi/shared';
+import moment from 'moment';
 import React, { useContext } from 'react';
 import { View } from 'react-native';
 import DetailsItem from '../details-item/details-item';
@@ -6,9 +8,13 @@ import OrderSummary from '../order-summary/order-summary';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 
 /* eslint-disable-next-line */
-export interface OrderDetailsSummaryProps {}
+export interface OrderDetailsSummaryProps {
+  summary?: CreateOrderResponse;
+}
 
-export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({}) => {
+export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
+  summary,
+}) => {
   const data = () => {
     const currentTheme = useContext(ThemeContext);
     const { theme } = currentTheme;
@@ -18,7 +24,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({}) => {
           <View style={{ width: '25%' }}>
             <DetailsItem
               heading={'PO Number'}
-              value={'WHW2WE6HD8, 2138WZWSC7'}
+              value={summary?.poFile?.map((x) => x?.poNumber).toString()}
               textColor={'#4481B4'}
               padding={true}
               headingFont={theme.fontConfig.regular}
@@ -34,14 +40,14 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({}) => {
           >
             <DetailsItem
               heading={'Order Date'}
-              value={'27/04/2023'}
+              value={moment(summary?.documentDate).format('DD/MM/YYYY') ?? '-'}
               padding={true}
               headingFont={theme.fontConfig.regular}
             />
 
             <DetailsItem
               heading={'SKU Count'}
-              value={'50'}
+              value={summary?.skucount?.toString() ?? '-'}
               padding={true}
               headingFont={theme.fontConfig.regular}
             />
@@ -67,7 +73,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({}) => {
             <View style={{ marginRight: '33%' }}>
               <DetailsItem
                 heading={'Ordered By'}
-                value={'Ojaswini Kurabar (CFA)'}
+                value={summary?.createdBy}
                 padding={true}
                 headingFont={theme.fontConfig.regular}
                 textColor={'#4481B4'}
@@ -96,14 +102,14 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({}) => {
           >
             <DetailsItem
               heading={'Total Order Value'}
-              value={'₹ 3,50,000'}
+              value={getFormattedAmount(Number(summary?.subTotalWithTaxAmount))}
               padding={true}
               valueFont={theme.fontConfig.bold}
               headingFont={theme.fontConfig.regular}
             />
             <DetailsItem
               heading={'(-) Scheme Savings'}
-              value={'₹ 50,000'}
+              value={getFormattedAmount(Number(summary?.discount))}
               padding={true}
               textColor={'#4F9E52'}
               valueFont={theme.fontConfig.bold}
@@ -119,7 +125,10 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({}) => {
           >
             <DetailsItem
               heading={'(=) Gross Order Value'}
-              value={'₹ 3,00,000'}
+              value={getFormattedAmount(
+                Number(summary?.subTotalWithTaxAmount) -
+                  Number(summary?.discount)
+              )}
               padding={true}
               valueFont={theme.fontConfig.bold}
               headingFont={theme.fontConfig.regular}
@@ -127,7 +136,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({}) => {
 
             <DetailsItem
               heading={'(+) Tax'}
-              value={'₹ 25,000'}
+              value={getFormattedAmount(Number(summary?.taxAmount))}
               padding={true}
               valueFont={theme.fontConfig.bold}
               headingFont={theme.fontConfig.regular}
@@ -142,7 +151,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({}) => {
           >
             <DetailsItem
               heading={'(=) Net Order Value'}
-              value={'₹ 3,25,000'}
+              value={getFormattedAmount(Number(summary?.totalWithTax))}
               padding={true}
               valueFont={theme.fontConfig.bold}
               headingFont={theme.fontConfig.regular}
@@ -166,7 +175,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({}) => {
               <View style={{ flexDirection: 'row', marginRight: 45 }}>
                 <DetailsItem
                   heading={'Invoiced Items'}
-                  value={'30 Of 50'}
+                  value={`${summary?.invoice?.totalQty} Of ${summary?.skucount}`}
                   padding={true}
                   valueFont={theme.fontConfig.bold}
                   headingFont={theme.fontConfig.regular}
