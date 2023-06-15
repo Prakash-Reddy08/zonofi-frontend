@@ -1,10 +1,10 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { RFPercentage } from 'react-native-responsive-fontsize';
-import { SVGS } from '../../assets';
-import { DashboardColors } from '../../colors';
 import { DateFilterOption } from '../../types';
 import { useTheme } from 'react-native-paper';
+import { ThemeContext } from '@zonofi/shared';
+import Icon from 'react-native-easy-icon';
 
 interface DateRangePickerPlaceholder {
   title?: string;
@@ -19,19 +19,21 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
   getDateSelectedId,
   title,
 }) => {
-  const theme = useTheme() as any;
-  const { fonts } = theme;
+  const theme2 = useTheme() as any;
+  const { fonts } = theme2;
+
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   return (
     <View
       style={{
-        flex: 1,
         flexDirection: 'row',
-        width: '100%',
-        height: 33,
+        height: 60,
         justifyContent: 'space-between',
         alignItems: 'center',
-        backgroundColor: DashboardColors.zonoPrimaryDark,
-        borderColor: DashboardColors.zonoMidnightSkyBackground,
+        backgroundColor: theme.enableEdit ? 'transparent' : '#4481B41A',
+        borderColor: theme.enableEdit ? 'rgb(52, 53, 62)' : '#4381B366',
         borderStyle: 'solid',
         borderWidth: 1,
         borderRadius: 6,
@@ -47,7 +49,8 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
             style={{
               ...fonts.regular,
               fontSize: 14,
-              color: '#9295a5',
+              color: theme.enableEdit ? theme.text.secondary
+              : theme.text.primary,
               marginLeft: -4,
             }}
           >
@@ -58,8 +61,8 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
         style={{
           color:
             selectedId === DateFilterOption.Select_Date
-              ? DashboardColors.zonoWhite
-              : DashboardColors.zonoDarkGrey,
+            ? theme.text.secondary
+            : theme.text.primary,
           fontFamily: 'Fira Sans',
           minWidth: 130,
           fontSize:
@@ -81,11 +84,21 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
             getDateSelectedId(DateFilterOption.Select_Date);
           }}
         >
-          <img src={SVGS.CalendarIcon} alt="" />
+           <Icon
+        type="antdesign"
+        name="calendar"
+        size={20}
+        color={theme?.enableEdit ? '#9295a5' : theme.secondary}
+      />
           
         </TouchableOpacity>
       ) : (
-        <img src={SVGS.CalendarIcon} alt="" />
+        <Icon
+        type="antdesign"
+        name="calendar"
+        size={20}
+        color={theme?.enableEdit ? '#9295a5' : theme.secondary} 
+        />
       )}
     </View>
   );

@@ -292,19 +292,6 @@ export const LedgerList: React.FC<LedgerListProps> = ({
   // console.log( useGenerateColumns( ledgers))
 
   return (
-    <View
-      style={{
-        maxHeight: '83%',
-        borderBottomLeftRadius: 10,
-        borderBottomRightRadius: 10,
-        flex: 1,
-        display: 'flex',
-        flexDirection: 'row'
-      }}
-    >
-     
-
-     
       <ReactTable
         columns={filteredColumns}
         data={ledgers ?? []}
@@ -313,11 +300,6 @@ export const LedgerList: React.FC<LedgerListProps> = ({
         navigation={() => { }}
         padding={4}
       />
-       <ColumnFilter
-       columns={unfilteredColumns}
-       setColumns={setUnfilteredColumns}
-        />
-    </View>
   );
 };
 

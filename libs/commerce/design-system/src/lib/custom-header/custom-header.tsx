@@ -78,6 +78,7 @@ export interface CustomHeaderProps {
   columns?: any;
   setColumns?: ( value: any) => void;
 
+  isShowSearchCard: boolean;
 }
 
 interface Dates {
@@ -125,7 +126,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   selectedTab,
   includeColumnFilter,
   columns,
-  setColumns
+  setColumns,
+  isShowSearchCard,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -287,6 +289,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               handleKeyEnter={handleKeyEnter ? handleKeyEnter : () => {}}
               isSearched={isSearched}
               renderSearchCard={renderSearchCard}
+              isShowSearchCard={isShowSearchCard}
             />
           </View>
           <View style={styles.right}>
@@ -310,6 +313,29 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     )
                   }
                 />
+              </View>
+            )}
+            {includeCalendar && (
+              <View style={[styles.icon, styles.margin]}>
+                <Icon
+                  type={'antdesign'}
+                  name={'calendar'}
+                  size={16}
+                  color={theme.filter.text}
+                  onPress={() => {
+                    setIsOpen && setIsOpen(!isOpen);
+                  }}
+                />
+                {!_.isUndefined(isOpen) && isOpen && (
+                  <DateRangeCalendar
+                    closeDialog={() => {
+                      setIsOpen && setIsOpen(false);
+                    }}
+                    startDate={dateSelectionRange?.startDate ?? new Date()}
+                    endDate={dateSelectionRange?.endDate ?? new Date()}
+                    setDateSelectionRange={setDateSelectionRange}
+                  />
+                )}
               </View>
             )}
             {totalRecords > 0 && (

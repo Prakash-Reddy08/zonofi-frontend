@@ -1,5 +1,5 @@
-import { colors, fontConfig, ReactTable, titleTruncate } from '@zonofi/shared';
-import React from 'react';
+import { colors, fontConfig, ReactTable, ThemeContext, titleTruncate } from '@zonofi/shared';
+import React, { useContext } from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
@@ -18,6 +18,8 @@ export const WorkspaceList: React.FC<WorkspaceListProps> = ({
   onOpenDrawer,
   data,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
@@ -53,7 +55,7 @@ export const WorkspaceList: React.FC<WorkspaceListProps> = ({
           style={{
             fontSize: 12,
             color: colors.manatee.color,
-            ...fontConfig.default.regular,
+            fontFamily: theme.fontConfig.regular.fontFamily,
           }}
         >
           {headerText}
@@ -78,8 +80,8 @@ export const WorkspaceList: React.FC<WorkspaceListProps> = ({
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
-                ...fontConfig.default.regular,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               {data?.moduleName}
@@ -104,8 +106,8 @@ export const WorkspaceList: React.FC<WorkspaceListProps> = ({
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
-                ...fontConfig.default.regular,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               {data?.activeSettings}
@@ -130,8 +132,8 @@ export const WorkspaceList: React.FC<WorkspaceListProps> = ({
             <p
               style={{
                 fontSize: 14,
-                color: colors.white.color,
-                ...fontConfig.default.regular,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
               {data?.lastUpdated}
@@ -170,7 +172,7 @@ export const WorkspaceList: React.FC<WorkspaceListProps> = ({
               type={'feather'}
               name={'arrow-right-circle'}
               size={20}
-              color={colors.mayaBlue.color}
+              color={theme.enableEdit ? colors.mayaBlue.color : theme.primary}
               style={{ marginLeft: 4 }}
             />
           </div>

@@ -116,6 +116,8 @@ export const CfaScreen: React.FC = () => {
 
   useEffect(() => {
     setPageNo(1);
+    setPageSize(20);
+    dispatch(updatePaginationKey(20));
   }, [appliedFilters, pageDetails]);
 
   useEffect(() => {
@@ -197,6 +199,7 @@ export const CfaScreen: React.FC = () => {
             onOpenDrawer={onOpenDrawer}
             pageDetails={pageDetails}
             renderSearchCard={renderSearchCard}
+            isShowSearchCard={true}
           />
         </View>
         <AppliedSmartFilterView />

@@ -36,8 +36,8 @@ export const OrderDetailsScreen: React.FC = () => {
   const inviteId = principalWorkspaceDetails?.inviteId;
   const tokenValue = useAppSelector(getToken);
   const [fetch, response] = useLazyGetOrderDetailQuery();
-  const [fetchPrincipalLedger, principalLedgerResponse] =
-    useLazyGetPrincipalLedgerBalanceQuery();
+  // const [fetchPrincipalLedger, principalLedgerResponse] =
+  //   useLazyGetPrincipalLedgerBalanceQuery();
   const orderId = parseInt(searchParams.get('oid'));
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
@@ -52,33 +52,39 @@ export const OrderDetailsScreen: React.FC = () => {
     });
   }, [workspaceId, inviteId]);
 
-  React.useEffect(() => {
-    fetchPrincipalLedger({
-      workspaceId: principalWorkspaceDetails?.customerId,
-      params: {
-        partyWorkspaceId: principalWorkspaceDetails?.id,
-        fromDate: getCurrentFinancialYearDates().fiscalStart,
-        toDate: getCurrentFinancialYearDates().fiscalEnd,
-      },
-    });
-  }, [principalWorkspaceDetails]);
+  // React.useEffect(() => {
+  //   fetchPrincipalLedger({
+  //     workspaceId: principalWorkspaceDetails?.customerId,
+  //     params: {
+  //       partyWorkspaceId: principalWorkspaceDetails?.id,
+  //       fromDate: getCurrentFinancialYearDates().fiscalStart,
+  //       toDate: getCurrentFinancialYearDates().fiscalEnd,
+  //     },
+  //   });
+  // }, [principalWorkspaceDetails]);
 
   React.useEffect(() => {
-    if (workspaceId && orderId && tokenValue) {
+    if (workspaceId && orderId) {
       fetch({
         workspaceId: workspaceId,
         orderId: orderId,
       });
     }
-  }, [workspaceId, tokenValue]);
+  }, [workspaceId]);
 
+  console.log(response?.data, 'order details');
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{ flex: 1, paddingBottom: '0.2%' }}
     >
-      <DetailsHeader value={'TNQ9Y6M2NK'} goBack={goBack} />
-      <OrderDetailsSummary />
+      <DetailsHeader
+        value={response?.data[0]?.id?.toString()}
+        goBack={goBack}
+        status={response?.data[0]?.status}
+        tagRequired={true}
+      />
+      <OrderDetailsSummary summary={response?.data[0]} />
       <LinearGradientCard
         cardStyle={{
           flex: 1,
@@ -105,8 +111,9 @@ export const OrderDetailsScreen: React.FC = () => {
               lastPage={1}
               listInputItemOptions={[]}
               searchText={''}
+              isShowSearchCard={true}
             />
-            <OrderDetailsList />
+            <OrderDetailsList data={response?.data[0]?.lines} />
           </>
         )}
       </LinearGradientCard>

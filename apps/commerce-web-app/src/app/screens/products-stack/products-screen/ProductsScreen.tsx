@@ -36,6 +36,7 @@ import {
   ProductSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
+import LinearGradient from 'react-native-linear-gradient';
 interface ProductsScreenProps {}
 
 export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
@@ -131,7 +132,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       let selectedInventories: any[] = [];
       let selectedStocks: any[] = [];
       const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
-      const findStatus = selectedFilters.find((x) => x[0] === 'Status');
+      const findStatus = selectedFilters.find((x) => x[0] === 'Active Status');
       const findCollections = selectedFilters.find((x) => x[0] === 'Category');
       const findInventories = selectedFilters.find(
         (x) => x[0] === 'CFA Inventory'
@@ -151,7 +152,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         .filter(
           (x) =>
             x[0] !== 'Divisions' &&
-            'Status' &&
+            'Active Status' &&
             'Category' &&
             'CFA Inventory' &&
             'Stock Level'
@@ -295,6 +296,8 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
 
   useEffect(() => {
     setPageNo(1);
+    setPageSize(20);
+    dispatch(updatePaginationKey(20));
   }, [searchKey, appliedFilters, pageDetails]);
 
   const setResponse = (res) => {
@@ -338,13 +341,12 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   }, [submitResponse, appliedFilters]);
 
   const renderSearchCard = (item: any, searchKey: string) => {
-    console.log(item?.collections, 'item?.collections');
     return (
       <ProductSearchCard
         name={highlight(item?.productVariants[0]?.name, searchKey)}
         sku={highlight(item?.productVariants[0]?.sku, searchKey)}
         item={item?.productVariants[0]}
-        pts={item?.productVariants[0]?.price}
+        pts={((item?.productVariants[0]?.price/100 )?? 0)?.toFixed(2) }
         moq={item?.productVariants[0]?.minOrderQty}
         currentStock={500}
         collections={[
@@ -359,16 +361,24 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   };
 
   return (
-    <>
+    <LinearGradient
+    colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+    style={{
+      flex: 1,
+      padding: 8,
+      paddingTop: 0,
+      overflow: 'hidden',
+    }}
+    >
       <LinearGradientCard
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
         cardStyle={{
-          margin: 8,
-          marginTop: 0,
           borderRadius: 4,
-          flex: 1,
+          overflow: 'hidden',
+          height: '100%'
         }}
       >
-        <View style={{ height: '8%' }}>
+        <View style={{ paddingVertical: 10 }}>
           <CustomHeader
             heading={'Products'}
             includeFilter={true}
@@ -402,6 +412,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             pageDetails={pageDetails}
             handleKeyEnter={handleKeyEnter}
             renderSearchCard={showSearchCard && renderSearchCard}
+            isShowSearchCard={true}
           />
           <AppliedSmartFilterView />
         </View>
@@ -531,7 +542,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         enableIcon={editIcon}
         editableView={editableView}
       />
-    </>
+    </LinearGradient>
   );
 };
 

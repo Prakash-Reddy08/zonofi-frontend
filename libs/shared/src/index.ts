@@ -54,3 +54,4 @@ export * from './lib/pagination-drop-down/pagination-drop-down';
 export * from './lib/order-cart-icon/OrderCartIcon';
 export * from './lib/table-headers-map/table-headers-map';
 
+export * from './lib/modal/modal';

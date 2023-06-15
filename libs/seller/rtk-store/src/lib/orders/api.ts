@@ -62,7 +62,7 @@ export const ordersApi = Api.injectEndpoints({
       { workspaceId: string; orderId: number }
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/${args.workspaceId}/${args.orderId}?sortBy=quantity&sortDirection=ASC&includeProductVariantAttributes=true`,
+        url: `commerce-v2/orders/${args.workspaceId}/${args.orderId}?includeInvoice=true`,
         method: 'GET',
       }),
     }),

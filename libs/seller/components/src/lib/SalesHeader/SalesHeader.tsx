@@ -189,10 +189,6 @@ const SalesHeader = ({ disable = false }) => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 0.0, x: 0.0 }}
-      style={{
-        height: 58,
-        marginTop: 10,
-      }}
     >
       <View
         style={[styles.mainView, { backgroundColor: theme.header.primary }]}
@@ -225,15 +221,16 @@ const SalesHeader = ({ disable = false }) => {
               )}
               {disable ? (
                 <View style={[styles.tabView, { width: '50rem' }]}>
-                  {tab('Customers', customers, () => {}, disable)}
-                  {tab('Ledgers', ledger, () => {}, disable)}
-                  {tab('Orders', ordersApp, () => {}, disable)}
-                  {tab('Invoices', invoices, () => {}, disable)}
-                  {tab('Products', products, () => {}, disable)}
-                  {tab('Schemes', schemesApp, () => {}, disable)}
+                  {tab('Customers', customers, () => { }, disable)}
+                  {tab('Ledgers', ledger, () => { }, disable)}
+                  {tab('Orders', ordersApp, () => { }, disable)}
+                  {tab('Invoices', invoices, () => { }, disable)}
+                  {tab('Products', products, () => { }, disable)}
+                  {tab('Schemes', schemesApp, () => { }, disable)}
                 </View>
               ) : (
                 <View style={styles.tabView}>
+
                   {tab('Customers', customers, () => {
                     navigateTo('customers');
                   })}
@@ -264,14 +261,18 @@ const SalesHeader = ({ disable = false }) => {
                 flexDirection: 'row',
                 alignItems: 'center',
               }}
-            ></View>
+            >
+
+            </View>
           ) : products ? (
             <View
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
               }}
-            ></View>
+            >
+
+            </View>
           ) : invoices ? (
             <View
               style={{
@@ -372,9 +373,8 @@ const styles = EStyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     borderRadius: 4,
-    marginHorizontal: 10,
-    // margin: 8,
-    padding: 15,
+    margin: 8,
+    padding: 15
   },
   text: {
     fontSize: 12,

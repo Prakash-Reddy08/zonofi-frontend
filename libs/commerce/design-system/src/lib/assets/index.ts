@@ -54,6 +54,8 @@ import Special from './svgs/Special.svg';
 import Folder from './svgs/folder.svg';
 import Free from './svgs/Free.svg';
 import FilterIcon from './svgs/FilterIcon';
+import checkCircleIcon from './svgs/CheckCircleIcon';
+import circleIcon from './svgs/CircleIcon'
 import CreateIcon from './svgs/createIcon.svg';
 import Expired from './svgs/expired.svg';
 import CommingSoon from './svgs/commingSoon.svg';
@@ -68,6 +70,8 @@ import Ascending from './svgs/Assending.svg';
 import Descending from './svgs/Decending.svg';
 import Search from './svgs/search.svg';
 import NoSearchResults from './svgs/NoSearchResults.svg';
+import Ticket from './svgs/ticket.svg';
+import WarningSymbol from './svgs/warning.svg';
 import DownArrow from './svgs/downArrow.svg';
 import ThreeDotsHorizontal from './svgs/three-dot-horizontal.svg';
 import Bot from './svgs/bot.svg';
@@ -148,6 +152,8 @@ export const SVGS = {
   Descending: Descending,
   Search: Search,
   NoSearchResults: NoSearchResults,
+  Ticket: Ticket,
+  WarningSymbol: WarningSymbol,
   DownArrow: DownArrow,
   ThreeDotsHorizontal: ThreeDotsHorizontal,
   Bot: Bot,
@@ -156,6 +162,8 @@ export const SVGS = {
   SearchProperty: SearchProperty,
   SearchPropertyLarge: SearchPropertyLarge,
   UploadFile: UploadFile,
+  CheckCircleIconPrimary: checkCircleIcon,
+  CircleIconPrimary: circleIcon,
   UploadFileLarge: UploadFileLarge,
   DeleteIcon: DeleteIcon,
   DeleteWhite: DeleteWhite,

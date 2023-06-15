@@ -2,23 +2,28 @@ import React, { useContext } from 'react';
 import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
 import { View, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import OrderStatusTags from '../order-status-tags/order-status-tags';
+import DownloadButton from '../download-button/download-button';
 
 /* eslint-disable-next-line */
 export interface DetailsHeaderProps {
   value?: string;
-  tagReguired?: boolean;
+  tagRequired?: boolean;
   tag?: string;
   goBack: () => void;
+  status?: string;
 }
 
 export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
   value,
-  tagReguired,
+  tagRequired,
   tag,
   goBack,
+  status,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  console.log(value, 'headerId');
   return (
     <LinearGradientCard cardStyle={styles.container}>
       <View style={styles.left}>
@@ -38,10 +43,12 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
         >
           {value}
         </Text>
-        {tag && <></>}
+        {tagRequired && (
+          <OrderStatusTags orderStatus={status ?? '-'} inList={true} />
+        )}
       </View>
       <View style={styles.right}>
-        <Icon
+        {/* <Icon
           type={'octicon'}
           name={'checklist'}
           color={'#4481B4'}
@@ -56,7 +63,8 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
           }}
         >
           Order Logs
-        </Text>
+        </Text> */}
+        <DownloadButton id={0} />
       </View>
     </LinearGradientCard>
   );
