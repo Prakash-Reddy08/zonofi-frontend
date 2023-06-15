@@ -90,8 +90,8 @@ export const schemeStatus = (
           justifyContent: 'center',
           borderRadius: 4,
           paddingHorizontal: 3,
-          paddingVertical:2,
-          width:'5vw',
+          paddingVertical: 2,
+          width: '5vw',
         }}>
           {!containerStyle && (
             <View style={{ marginRight: 2, }}>
@@ -123,8 +123,8 @@ export const schemeStatus = (
                 : moment(endAt).isBefore(moment())
                   ? '#e6564c'
                   : '#4f9e52',
-              margin:0,
-              padding:0,
+              margin: 0,
+              padding: 0,
             }}
           >
             {moment(startAt).isAfter(moment())
@@ -161,21 +161,21 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     const renderWidth = () => {
       switch (headerText) {
         case 'Scheme Code':
-          return '12vw';
+          return '11vw';
         case 'Status':
           return '9vw';
-        case 'SKU code':
+        case 'SKU Code':
           return '9vw';
-        case 'Title':
-          return '12vw';
+        case 'Scheme Title':
+          return '10vw';
         case 'Scheme Type':
           return '10vw';
         case 'PTS':
-          return '4vw';
+          return '6vw';
         case 'Min Qty':
-          return '5vw';
+          return '6vw';
         case 'Discount':
-          return '4vw';
+          return '6vw';
         case 'Free Qty':
           return '6vw';
         default:
@@ -183,17 +183,12 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       }
     };
 
-    const paddingLeft = headerText === 'Scheme Code' ? 20 : 0;
+    const paddingLeft = headerText === 'Scheme Code' ? 10 : 0;
 
     const marginLeft = () => {
       switch (headerText) {
-        case 'Title':
-          return '-0.5vw';
-        case 'PTS':
-          return '0.6vw';
-        case 'Min Qty':
-          return '0.33vw';
-
+        case 'Status':
+          return '20px';
         default:
           return '0vw';
       }
@@ -323,8 +318,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: '12vw',
-              paddingLeft: 15,
+              width: '11vw',
+              paddingLeft: 7,
             }}
           >
             {!editIcon && (
@@ -350,7 +345,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                   color: theme.table.underline,
                   textDecoration: 'underline',
                   marginBottom: 1,
-                  paddingLeft: 15,
+                  paddingLeft: !editIcon ? 15 : 0,
                 }}
                 onClick={() => {
                   onOpenDrawer(data.id);
@@ -378,6 +373,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               flexDirection: 'row',
               justifyContent: 'flex-start',
               width: '9vw',
+              marginLeft: 20
             }}
           >
             <View style={{ flexDirection: 'column' }}>
@@ -400,7 +396,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 16,
                 color: theme.text.primary,
-                marginLeft: 2,
+                // marginLeft: 2,
               }}
             >
               {data.promotionType === SchemeTypes.BUYXGETY
@@ -421,13 +417,12 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       },
       accessor: (data: Scheme) => {
         return (
-          <div style={{ width: '12vw' }}>
+          <div style={{ width: '10vw' }}>
             <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 16,
                 color: theme.text.primary,
-                marginLeft: 11
               }}
             >
               <Tooltip title={data?.name} placement="bottom-start" arrow={true} >
@@ -450,7 +445,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               width: '10vw',
-              marginLeft: -10,
             }}
           >
             <p
@@ -481,7 +475,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       },
       accessor: (data: Scheme) => {
         return (
-          <div style={{ width: '4vw' }}>
+          <div style={{ width: '6vw' }}>
             <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
@@ -503,7 +497,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       },
       accessor: (data: Scheme) => {
         return (
-          <div style={{ width: '4vw', marginLeft: 20 }}>
+          <div style={{ width: '6vw' }}>
             <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
@@ -527,8 +521,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         return (
           <div
             style={{
-              width: '4vw',
-              marginLeft: 32.5
+              width: '6vw',
             }}
           >
             <p
@@ -552,7 +545,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       },
       accessor: (data: Scheme) => {
         return (
-          <div style={{ width: '4vw' }}>
+          <div style={{ width: '6vw' }}>
             <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
