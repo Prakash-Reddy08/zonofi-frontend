@@ -89,6 +89,9 @@ import Danger from './svgs/danger.svg';
 import DrawerMarker from './svgs/drawerMarker.svg';
 import CheckedBig from './svgs/checked_big.svg';
 import UncheckedBig from './svgs/unchecked_big.svg';
+import Download from './svgs/download.svg';
+import OrderHistory from './svgs/order_history.svg';
+import ReOrder from './svgs/reorder.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -179,6 +182,9 @@ export const SVGS = {
   DrawerMarker: DrawerMarker,
   CheckedBig: CheckedBig,
   UncheckedBig: UncheckedBig,
+  Download: Download,
+  OrderHistory: OrderHistory,
+  ReOrder: ReOrder,
 };
 
 export const PNGS = {

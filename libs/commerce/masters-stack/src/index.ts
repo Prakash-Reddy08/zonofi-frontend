@@ -6,6 +6,8 @@ export * from './lib/grouped-data-accordion/grouped-data-accordion';
 export * from './lib/mini-cart-accordion/mini-cart-accordion';
 export * from './lib/cart-header/cart-header';
 export * from './lib/mini-cart/mini-cart';
+export * from './lib/download-button/download-button';
+export * from './lib/order-search-card/order-search-card';
 export * from './lib/product-mapping-list/product-mapping-list';
 export * from './lib/schemes-search-card/schemes-search-card';
 export * from './lib/order-status-tags/order-status-tags';
