@@ -123,8 +123,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         )}
       </View>
       <Button
-        disabled={!isValid || locked}
-        variant={isValid && !locked ? 'gradient' : 'plain'}
+        disabled={isMobile ? !isMobile && value.length === 10: (!isValid || locked)}
+        variant={((isValid && !locked) || (isMobile && value.length === 10)) ? 'gradient' : 'plain'}
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
         plainColor={colors.chineseWhite.primary}
         text={Strings.GENERATE_OTP}
@@ -133,7 +133,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           styles.buttonText,
           {
             color:
-              isValid && !locked ? colors.white.color : colors.gray.primary,
+              ((isValid && !locked) || (isMobile && value.length === 10)) ? colors.white.color : colors.gray.primary,
           },
         ]}
         onPress={onSubmit}
