@@ -22,11 +22,17 @@ import Icon from 'react-native-easy-icon';
 export interface PoOrdersListProps {
   data: File[];
   navigate: (path?: string) => void;
+  setSortBy: (value: string) => void;
+  sortDirection: string;
+  setSortDirection: (value: string) => void;
 }
 
 export const PoOrdersList: React.FC<PoOrdersListProps> = ({
   navigate,
   data,
+  setSortBy,
+  sortDirection,
+  setSortDirection,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -35,6 +41,28 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     getPrincipalWorkspaceDetails
   );
 
+  const sortByColumns = (headerText: string) => {
+    switch (headerText) {
+      case 'Order Date':
+        setSortBy('orderDate');
+        break;
+      case 'SKU Count':
+        setSortBy('skuCount');
+        break;
+      case 'Order Value':
+        setSortBy('orderedAmount');
+        break;
+      case 'Order Saving':
+        setSortBy('orderSavings');
+        break;
+      case 'Invoice Amt':
+        setSortBy('invoicedAmount');
+        break;
+      default:
+        setSortBy('');
+        break;
+    }
+  };
   const handleNavigate = (id: number) => {
     navigate(
       `/admin/${checkRouteType(
@@ -102,7 +130,18 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
           {sortByList.includes(headerText) ? (
             <>
               {headerText}
-              <img src={SVGS.SortIcon} style={{ marginLeft: 10 }} />
+              <img
+                src={SVGS.SortIcon}
+                style={{ marginLeft: 10 }}
+                onClick={() => {
+                  sortByColumns(headerText);
+                  if (sortDirection === 'ASC') {
+                    setSortDirection('DESC');
+                  } else {
+                    setSortDirection('ASC');
+                  }
+                }}
+              />
             </>
           ) : (
             <>{headerText}</>

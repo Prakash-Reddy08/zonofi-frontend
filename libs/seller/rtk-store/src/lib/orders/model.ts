@@ -582,6 +582,7 @@ export interface PoListOrderRequest {
   includeInvoice?: boolean;
   includeInvoiceLines?: boolean;
   includeOrderInvoices: boolean;
+  includeSummary?: boolean;
 }
 export interface CustomerMetadataRequest {
   customerId: string;
@@ -831,4 +832,9 @@ export interface PoProduct {
   description: string;
 }
 
-export interface PoSummary {}
+export interface PoSummary {
+  totalSKUCount: number;
+  totalOrderValue: string;
+  totalDiscount: string;
+  totalTax: string;
+}
