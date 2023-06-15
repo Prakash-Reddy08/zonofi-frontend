@@ -234,4 +234,9 @@ export const fonts = `
   @font-face {
     font-family: 'Barlow-SemiBold';
     src: url(${require('./assets/fonts/Barlow-SemiBold.ttf')}) format('truetype');
-  }`;
+  }
+    @font-face {
+    font-family: 'Segoe-UI-SemiBold';
+    src: url(${require('./assets/fonts/Segoe-UI-SemiBold.ttf')}) format('truetype');
+  }
+  `;

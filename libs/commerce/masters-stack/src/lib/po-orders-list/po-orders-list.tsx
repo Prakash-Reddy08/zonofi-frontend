@@ -2,6 +2,7 @@ import React, { useContext } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
+  File,
   getPrincipalWorkspaceDetails,
   updateHeaderVisible,
   useAppSelector,
@@ -19,135 +20,21 @@ import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
 export interface PoOrdersListProps {
-  // handleSortBy: (value: string, type: string) => void;
-  // sortByOrderValue: string;
-  // setSortByOrderValue: (value: string) => void;
-  // sortByOrderDate: string;
-  // setSortByOrderDate: (value: string) => void;
-  // transactionType?: string;
-  // orderList?: any[];
+  data: File[];
   navigate: (path?: string) => void;
-  // inviteId: string;
 }
 
 export const PoOrdersList: React.FC<PoOrdersListProps> = ({
-  // handleSortBy,
-  // sortByOrderValue,
-  // setSortByOrderValue,
-  // sortByOrderDate,
-  // setSortByOrderDate,
-  // transactionType,
-  // orderList,
   navigate,
-  // inviteId,
+  data,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const orderList: any = [
-    {
-      id: 1,
-      poNo: 'TNQ9Y6M2NK',
-      orderDate: '27/04/2023',
-      skuCount: 50,
-      orderValue: '₹ 20,854.00',
-      orderSaving: '₹ 2,758.00',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-    },
-    {
-      id: 2,
-      poNo: 'WHW2WE6HD8',
-      orderDate: '27/04/2023',
-      skuCount: 50,
-      orderValue: '₹ 20,854.00',
-      orderSaving: '₹ 2,758.00',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-    },
-    {
-      id: 3,
-      poNo: 'TNQ9Y6M2NA',
-      orderDate: '27/04/2023',
-      skuCount: 50,
-      orderValue: '₹ 20,854.00',
-      orderSaving: '₹ 2,758.00',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-    },
-    {
-      id: 4,
-      poNo: 'TNQ9Y6M2NB',
-      orderDate: '27/04/2023',
-      skuCount: 50,
-      orderValue: '₹ 20,854.00',
-      orderSaving: '₹ 2,758.00',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-    },
-    {
-      id: 5,
-      poNo: 'TNQ9Y6M2NC',
-      orderDate: '27/04/2023',
-      skuCount: 50,
-      orderValue: '₹ 20,854.00',
-      orderSaving: '₹ 2,758.00',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-    },
-    {
-      id: 6,
-      poNo: 'TNQ9Y6M2NR',
-      orderDate: '27/04/2023',
-      skuCount: 50,
-      orderValue: '₹ 20,854.00',
-      orderSaving: '₹ 2,758.00',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-    },
-    {
-      id: 7,
-      poNo: 'TNQ9Y6M2NJ',
-      orderDate: '27/04/2023',
-      skuCount: 50,
-      orderValue: '₹ 20,854.00',
-      orderSaving: '₹ 2,758.00',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-    },
-    {
-      id: 8,
-      poNo: 'TNQ9Y6M2NM',
-      orderDate: '27/04/2023',
-      skuCount: 50,
-      orderValue: '₹ 20,854.00',
-      orderSaving: '₹ 2,758.00',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-    },
-    {
-      id: 9,
-      poNo: 'TNQ9Y6M2ND',
-      orderDate: '27/04/2023',
-      skuCount: 50,
-      orderValue: '₹ 20,854.00',
-      orderSaving: '₹ 2,758.00',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-    },
-    {
-      id: 10,
-      poNo: 'TNQ9Y6M2NM',
-      orderDate: '27/04/2023',
-      skuCount: 50,
-      orderValue: '₹ 20,854.00',
-      orderSaving: '₹ 2,758.00',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-    },
-  ];
+
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
+
   const handleNavigate = (id: number) => {
     navigate(
       `/admin/${checkRouteType(
@@ -229,7 +116,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     {
       id: 'poNo',
       Header: () => tableHeader('PO Number'),
-      accessor: (data: any) => {
+      accessor: (data: File) => {
         return (
           <div
             style={{
@@ -240,7 +127,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
               paddingLeft: 10,
             }}
             onClick={() => {
-              handleNavigate(data?.id);
+              handleNavigate(data?.number);
             }}
           >
             <p
@@ -251,10 +138,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
                 textDecoration: 'underline',
               }}
             >
-              {/* {data.orderMetaData.erpOrderNumber ??
-                data.orderMetaData.refOrderNumber} */}
-              {/* {titleTruncate(data.fulfillmentAddress, 25)} */}
-              {data?.poNo}
+              {data?.number}
             </p>
           </div>
         );
@@ -263,7 +147,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     {
       id: 'date',
       Header: () => tableHeader('Order Date'),
-      accessor: (data: any) => {
+      accessor: (data: File) => {
         return (
           <div
             style={{
@@ -280,9 +164,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {/* {moment(data?.documentDate).format('DD MMM, YYYY')} */}
-              {/* {data.GSTNumber} */}
-              {data?.orderDate}
+              {moment(data?.uploadedDate).format('DD MMM, YYYY')}
             </p>
           </div>
         );
@@ -291,7 +173,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     {
       id: 'skuCount',
       Header: () => tableHeader('SKU Count'),
-      accessor: (data: any) => {
+      accessor: (data: File) => {
         return (
           <div
             style={{
@@ -308,8 +190,6 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {/* {data.postalCode} */}
-              {/* {data?.orderLine?.length} */}
               {data?.skuCount}
             </p>
           </div>
@@ -319,7 +199,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     {
       id: 'orderedValue',
       Header: () => tableHeader('Order Value'),
-      accessor: (data: any) => {
+      accessor: (data: File) => {
         return (
           <div
             style={{
@@ -337,8 +217,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {/* View Details */}
-              {data?.orderValue}
+              {data?.totalWithTax}
             </p>
           </div>
         );
@@ -347,7 +226,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     {
       id: 'orderSaving',
       Header: () => tableHeader('Order Saving'),
-      accessor: (data: any) => {
+      accessor: (data: File) => {
         return (
           <div
             style={{
@@ -365,7 +244,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.orderSaving}
+              {data?.discount}
             </p>
           </div>
         );
@@ -374,7 +253,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     {
       id: 'invoiceQty',
       Header: () => tableHeader('Invoice Qty'),
-      accessor: (data: any) => {
+      accessor: (data: File) => {
         return (
           <div
             style={{
@@ -392,7 +271,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.invQty}
+              {data?.invoice?.totalQty}
             </p>
           </div>
         );
@@ -401,7 +280,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     {
       id: 'invoiceAmt',
       Header: () => tableHeader('Invoice Amt'),
-      accessor: (data: any) => {
+      accessor: (data: File) => {
         return (
           <div
             style={{
@@ -419,7 +298,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.invAmt}
+              {data?.invoice?.totalWithTax}
             </p>
           </div>
         );
@@ -428,7 +307,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     {
       id: 'download',
       Header: () => tableHeader(''),
-      accessor: (data: any) => {
+      accessor: (data: File) => {
         return (
           <div
             style={{
@@ -451,14 +330,14 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     },
   ];
   return (
-      <ReactTable
-        columns={columns}
-        data={orderList ?? []}
-        isCustomer={false}
-        navigation={() => {}}
-        padding={5}
-        rowBorder={true}
-      />
+    <ReactTable
+      columns={columns}
+      data={data ?? []}
+      isCustomer={false}
+      navigation={() => {}}
+      padding={5}
+      rowBorder={true}
+    />
   );
 };
 

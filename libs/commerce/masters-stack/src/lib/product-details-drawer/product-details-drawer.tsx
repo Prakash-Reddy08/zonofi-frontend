@@ -58,6 +58,7 @@ export interface ProductDetailsDrawerProps {
   editableView: boolean;
   selectedId: number;
   enableIcon: boolean;
+  includeSku?: boolean;
 }
 
 export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
@@ -65,6 +66,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   closeDrawer,
   selectedId,
   enableIcon,
+  includeSku = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -100,24 +102,36 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   }, []);
 
   const getData = (id: number) => {
+    console.log(id, 'order ka id');
     if (id !== 0) {
-      post({
-        workspaceId: selectedPrincipal.sellerId,
-        body: {
-          productVariantIds: [id],
-          includeDivisions: true,
-          includeCollections: true,
-          includeCFAs: true,
-        },
-      });
+      if (includeSku) {
+        post({
+          workspaceId: selectedPrincipal.sellerId,
+          body: {
+            includeDivisions: true,
+            includeCollections: true,
+            includeCFAs: true,
+            skuCodes: [id.toString()],
+          },
+        });
+      } else {
+        post({
+          workspaceId: selectedPrincipal.sellerId,
+          body: {
+            productVariantIds: [id],
+            includeDivisions: true,
+            includeCollections: true,
+            includeCFAs: true,
+          },
+        });
+      }
     } else {
       setProductDetails(emptyState);
     }
   };
 
   useEffect(() => {
-    if (open)
-      fetchDivisions({ workspaceId: selectedPrincipal.sellerId });
+    if (open) fetchDivisions({ workspaceId: selectedPrincipal.sellerId });
   }, [open]);
 
   useEffect(() => {
@@ -166,7 +180,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         MRP: (data?.MRP / 100).toFixed(2) ?? '-',
         packingInfo: data?.packingInfo ?? '-',
         upc: data?.upcCode ?? '-',
-        PTR: data?.PTR ?? "-"
+        PTR: data?.PTR ?? '-',
       });
       setProductData({
         title: data?.name ?? '-',
@@ -192,7 +206,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         taxCategory: data?.taxCategory?.id ?? 0,
         facets: data?.facets ?? [],
         packingInfo: data?.packingInfo ?? '-',
-        PTR: data?.PTR ?? "-"
+        PTR: data?.PTR ?? '-',
       });
       if (data?.division) {
         const division = data?.division ?? [];

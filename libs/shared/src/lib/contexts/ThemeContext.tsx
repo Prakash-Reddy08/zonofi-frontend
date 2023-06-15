@@ -459,8 +459,8 @@ const appTheme: AppTheme = {
         borderColor: colors.cyanAzure.opacity25,
       },
       unselected: {
-        backgroundColor: colors.white.color,
-        borderColor: colors.white.color,
+        backgroundColor: 'transparent',
+        borderColor: 'transparent',
       },
     },
     principalSelection: {
@@ -619,7 +619,7 @@ const appTheme: AppTheme = {
         fontWeight: '900' as const,
       },
       semiBold: {
-        fontFamily: 'Segoe-UI-Bold',
+        fontFamily: 'Segoe-UI-SemiBold',
         fontWeight: '600' as const,
       },
       regular: {
