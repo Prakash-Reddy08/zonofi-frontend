@@ -75,6 +75,7 @@ export interface CustomHeaderProps {
   setSelectedTab?: (id: number) => void;
   selectedTab?: number;
   isShowSearchCard: boolean;
+  extraJSXElements?: React.ReactChild[];
 }
 
 interface Dates {
@@ -121,6 +122,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   setSelectedTab,
   selectedTab,
   isShowSearchCard,
+  extraJSXElements,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -232,6 +234,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 )}
               </View>
             )}
+            <>{extraJSXElements}</>
             {totalRecords > 0 && (
               <View
                 style={{
@@ -327,6 +330,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 )}
               </View>
             )}
+            <>{extraJSXElements}</>
             {totalRecords > 0 && (
               <View
                 style={{
@@ -354,6 +358,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 />
               </View>
             )}
+            <>{extraJSXElements}</>
           </View>
         </>
       )}
