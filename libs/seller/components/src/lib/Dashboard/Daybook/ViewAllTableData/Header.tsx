@@ -69,7 +69,7 @@ const Header = ({
       style={[
         styles.headerContainer,
         {
-          backgroundColor: theme.linearGradient.primary,
+          backgroundColor: theme.header.primary,
         },
       ]}
     >
