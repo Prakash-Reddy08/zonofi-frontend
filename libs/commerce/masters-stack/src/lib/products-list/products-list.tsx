@@ -205,8 +205,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     const sortByList = ['Tax Category', 'PTS'];
     const selectAll = headerText === 'SKU Code';
     const numberList = ['PTS', 'Current Stock', 'MOQ', 'Tax Category'];
-    const justifyContent = numberList.includes(headerText) ? 'flex-end' : 'flex-start';
-
+    const justifyContent = numberList.includes(headerText)
+      ? 'flex-end'
+      : 'flex-start';
 
     return (
       <div
@@ -542,9 +543,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                             }}
                           >
                             {collection?.promotionType === 'buy_x_get_y_free' ||
-                             collection?.promotionType === 'product_discount' 
-                              ?
-                                getTag(
+                            collection?.promotionType === 'product_discount'
+                              ? getTag(
                                   collection?.promotionType ===
                                     'buy_x_get_y_free'
                                     ? 'Free Product'
@@ -554,12 +554,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                                     ? SVGS.Free
                                     : SVGS.offer
                                 )
-                              :
-                                _.isString(collection) &&
-                                  (collection === 'New'
-                                    ? getTag(collection, SVGS.New)
-                                    : getTag(collection, SVGS.Folder))
-                            }
+                              : _.isString(collection) &&
+                                (collection === 'New'
+                                  ? getTag(collection, SVGS.New)
+                                  : getTag(collection, SVGS.Folder))}
                           </div>
                         );
                       })}
@@ -849,10 +847,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         navigation={() => {}}
         excludeColumnIds={['addToCart']}
         rowBorder={true}
-        overrideStyles= {{
+        overrideStyles={{
           tbodyStyles: {
             marginBottom: 0,
-          }
+          },
         }}
       />
     </View>
