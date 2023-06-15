@@ -56,7 +56,8 @@ export const OrderScreen: React.FC = () => {
     setPageSize(pageSize);
     setPoPageSize(pageSize);
   };
-
+  const [sortDirection, setSortDirection] = useState('ASC');
+  const [sortBy, setSortBy] = useState('');
   React.useEffect(() => {
     //Incase of principal login customerWorkspaceId will be empty
     if (selectedPrincipal.sellerId) {
@@ -124,13 +125,14 @@ export const OrderScreen: React.FC = () => {
           pageNo: pageNo,
           pageSize: poPageDetails,
           includeActiveOrders: false,
-          // sortBy: 'skuCount',
-          sortDirection: 'ASC',
+          sortDirection: sortDirection,
+          sortBy: sortBy,
           includeOrderInvoices: true,
+          includeSummary: true,
         },
       });
     }
-  }, [selectedPrincipal, pageNo, poPageDetails]);
+  }, [selectedPrincipal, pageNo, poPageDetails, sortBy, sortDirection]);
   const tabs = [
     {
       id: 0,
@@ -165,15 +167,27 @@ export const OrderScreen: React.FC = () => {
     >
       <SummaryCardHeader
         heading={'Orders'}
-        totalOrders={response?.data?.totalOrders?.toString() ?? '-'}
+        totalOrders={
+          selectedTab === 0
+            ? response?.data?.totalOrders?.toString() ?? '-'
+            : responsePo?.data?.summary?.totalSKUCount.toString()
+        }
         totalOrderValue={
           getFormattedAmount(
-            Number(response?.data?.totalOrderValue)
+            Number(
+              selectedTab === 0
+                ? response?.data?.totalOrderValue
+                : responsePo?.data?.summary?.totalOrderValue
+            )
           ).toString() ?? '-'
         }
         totalAmountSaved={
           getFormattedAmount(
-            Number(response?.data?.totalAmountSaved)
+            Number(
+              selectedTab === 0
+                ? response?.data?.totalAmountSaved
+                : responsePo?.data?.summary?.totalDiscount
+            )
           ).toString() ?? '-'
         }
         totalInvoiceValue={'₹ 30,00,000.00'}
@@ -236,7 +250,13 @@ export const OrderScreen: React.FC = () => {
             <LoadingSpinner size={'large'} />
           </View>
         ) : (
-          <PoOrdersList navigate={navigate} data={responsePo?.data?.files} />
+          <PoOrdersList
+            navigate={navigate}
+            data={responsePo?.data?.files}
+            setSortBy={setSortBy}
+            sortDirection={sortDirection}
+            setSortDirection={setSortDirection}
+          />
         )}
       </LinearGradientCard>
     </LinearGradient>
