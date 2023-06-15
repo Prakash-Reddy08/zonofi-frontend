@@ -14,11 +14,16 @@ import {
   SVGS,
   SearchBarPopUp,
 } from '@zonofi/commerce-design-system';
-import { data } from './dummyData';
+import {
+  getSelectedPrincipal,
+  useAppSelector,
+  useUpdateActiveOrderItemMutation,
+} from '@zonofi/seller-rtk-store';
+// import { data } from './dummyData';
 
 const statusValues = {
-  MAPPED: 'Mapped',
-  FIND_PRODUCT: 'Find Product',
+  MAPPED: true,
+  FIND_PRODUCT: false,
   PRODUCT_NOT_FOUND: 'Product not found',
   CFA_NOT_FOUND: 'CFA not found',
   PRODUCT_LOCKED: 'Product locked',
@@ -26,21 +31,24 @@ const statusValues = {
 };
 
 export interface Data {
-  skuCode: string;
-  productTitle: string;
-  dtProductTitle: string;
-  pts: string;
-  currentStock: string;
-  orderedQty: string;
+  principalErpSku: any;
+  principalProductName: any;
+  distributorProductName: string;
+  pts: any;
+  currentStock: any;
+  unitQuantity: number;
   moq: string;
   offer_free: string;
-  status: string;
+  isMapped: boolean;
 }
 
 /* eslint-disable-next-line */
 export interface ProductMappingListProps {}
 
-export const ProductMappingList = (props: ProductMappingListProps) => {
+export const ProductMappingList = (props: any) => {
+  var data = props.data;
+  var unmappedCount = props.unmappedCount;
+  var goBack = props.goBack;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const textStyle = {
@@ -50,8 +58,71 @@ export const ProductMappingList = (props: ProductMappingListProps) => {
   const [proceedToCartWarningModal, setProceedToCartWarningModal] =
     useState(false);
   const [activeRowId, setActiveRowId] = useState(-1);
+  const [selectedTab, setSelectedTab] = useState(0);
+  const [addToCartAPI, addToCartAPIResponse] =
+    useUpdateActiveOrderItemMutation();
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const [addingToCart, setAddingToCart] = useState(false);
+  const tabs = [
+    {
+      id: 0,
+      name: `All`,
+    },
+    {
+      id: 1,
+      name: `Unmapped`,
+    },
+  ];
 
-  
+  useEffect(() => {
+    if (
+      !addToCartAPIResponse?.isUninitialized &&
+      addToCartAPIResponse?.isSuccess
+    ) {
+      goBack();
+    }
+  }, [addToCartAPIResponse]);
+
+  useEffect(() => {
+    if (addToCartAPIResponse?.isLoading) {
+      setAddingToCart(true);
+    } else {
+      setAddingToCart(false);
+    }
+  }, [addToCartAPIResponse]);
+
+  const addToCartButton = () => {
+    if (unmappedCount > 0) {
+      setProceedToCartWarningModal(!proceedToCartWarningModal);
+      return;
+    } else {
+      addItemsToCart();
+    }
+  };
+
+  const addItemsToCart = () => {
+    console.log('data: ', data);
+    var lines: any = [];
+    data?.forEach((element: any) => {
+      if (element?.isMapped && element?.unitQuantity !== 0) {
+        lines.push({
+          productVariantId: element?.productVariantId,
+          quantity: element?.unitQuantity,
+          poFileLineId: element?.id,
+        });
+      }
+    });
+    console.log('lines: ', lines);
+    addToCartAPI({
+      body: {
+        customerId: selectedPrincipal?.inviteId,
+        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+        lines: lines,
+      },
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+    });
+  };
+
   const renderTicketModal = () => {
     return (
       <View>
@@ -98,7 +169,7 @@ export const ProductMappingList = (props: ProductMappingListProps) => {
                   },
                 ]}
               >
-                6 Uunmapped Products
+                {`${unmappedCount} Unmapped Products`}
               </Text>{' '}
               for Ojaswini Kurubar. We will be in touch within 48 hours to
               resolve this.
@@ -181,7 +252,7 @@ export const ProductMappingList = (props: ProductMappingListProps) => {
                 },
               ]}
             >
-              6 products are unmapped. Do you still want to proceed to cart?
+              {`${unmappedCount} products are unmapped. Do you still want to proceed to cart?`}
             </Text>
           </View>
         </View>
@@ -206,8 +277,8 @@ export const ProductMappingList = (props: ProductMappingListProps) => {
           </TouchableOpacity>
           <Button
             variant={'gradient'}
-            text={'Proceed to Cart'}
-            onPress={() => {}}
+            text={addingToCart ? 'Please wait...' : 'Proceed to Cart'}
+            onPress={addItemsToCart}
             gradientColors={Object.values(theme.gradientButton)}
             textStyle={[
               {
@@ -244,9 +315,15 @@ export const ProductMappingList = (props: ProductMappingListProps) => {
     );
   };
 
-  const renderCellData = (value:  string, type: string, index = 0) => {
+  const renderCellData = (value: any, type: string, index = 0) => {
+    if (value == null) {
+      value = '-';
+    }
     const setTextStyle = () => {
       if (type === 'skuCode') {
+        if (value == '-') {
+          return null;
+        }
         return {
           fontFamily: theme.fontConfig.regular.fontFamily,
           color: theme.table.underline,
@@ -295,7 +372,7 @@ export const ProductMappingList = (props: ProductMappingListProps) => {
               onPress={() => setActiveRowId(index)}
               style={[setTextStyle()]}
             >
-              {value}
+              Find Product
             </Text>
             <Icon
               type="font-awesome5"
@@ -332,7 +409,7 @@ export const ProductMappingList = (props: ProductMappingListProps) => {
       if (value == statusValues.MAPPED) {
         return (
           <div style={styles.tableCellContainerStatus}>
-            <Text style={[{}, setTextStyle()]}>{value}</Text>
+            <Text style={[{}, setTextStyle()]}>Mapped</Text>
             <Icon
               type="antdesign"
               name="checkcircle"
@@ -400,6 +477,15 @@ export const ProductMappingList = (props: ProductMappingListProps) => {
         </div>
       );
     }
+    if (type == 'pts') {
+      return (
+        <div style={styles.tableCellContainerOffer}>
+          <Text style={[{}, setTextStyle()]}>
+            {value !== '-' ? `\u20B9 ${value}` : value}
+          </Text>
+        </div>
+      );
+    }
     if (type == 'offer_free') {
       return (
         <div style={styles.tableCellContainerOffer}>
@@ -420,7 +506,7 @@ export const ProductMappingList = (props: ProductMappingListProps) => {
       id: 'skuCode',
       Header: () => tableHeader('SKU Code'),
       accessor: (data: Data) => {
-        return renderCellData(data.skuCode, 'skuCode');
+        return renderCellData(data.principalErpSku, 'skuCode');
       },
       maxWidth: '100%',
     },
@@ -428,7 +514,7 @@ export const ProductMappingList = (props: ProductMappingListProps) => {
       id: 'productTitle',
       Header: () => tableHeader('Product Title'),
       accessor: (data: Data) => {
-        return renderCellData(data.productTitle, 'productTitle');
+        return renderCellData(data.distributorProductName, 'productTitle');
       },
       maxWidth: '100%',
     },
@@ -436,7 +522,7 @@ export const ProductMappingList = (props: ProductMappingListProps) => {
       id: 'dtProductTitle',
       Header: () => tableHeader('DT Product Title'),
       accessor: (data: Data) => {
-        return renderCellData(data.dtProductTitle, 'dtProductTitle');
+        return renderCellData(data.distributorProductName, 'dtProductTitle');
       },
       maxWidth: '100%',
     },
@@ -460,7 +546,7 @@ export const ProductMappingList = (props: ProductMappingListProps) => {
       id: 'orderedQty',
       Header: () => tableHeader('Ordered Qty'),
       accessor: (data: Data) => {
-        return renderCellData(data.orderedQty, 'orderedQty');
+        return renderCellData(data.unitQuantity, 'orderedQty');
       },
       maxWidth: '8%',
     },
@@ -468,7 +554,7 @@ export const ProductMappingList = (props: ProductMappingListProps) => {
       id: 'moq',
       Header: () => tableHeader('MOQ'),
       accessor: (data: Data) => {
-        return renderCellData(data.moq, 'moq');
+        return renderCellData(0, 'moq');
       },
       maxWidth: '5%',
     },
@@ -476,7 +562,7 @@ export const ProductMappingList = (props: ProductMappingListProps) => {
       id: 'offer_free',
       Header: () => tableHeader('Offer / Free'),
       accessor: (data: Data) => {
-        return renderCellData(data.offer_free, 'offer_free');
+        return renderCellData('-', 'offer_free');
       },
       maxWidth: '8%',
     },
@@ -484,50 +570,54 @@ export const ProductMappingList = (props: ProductMappingListProps) => {
       id: 'status',
       Header: () => tableHeader(''),
       accessor: (data: Data, index: number) => {
-        return renderCellData(data.status, 'status', index);
+        return renderCellData(data.isMapped, 'status', index);
       },
       maxWidth: '100%',
     },
   ];
+
+  console.log('addToCartAPIResponse: ', addToCartAPIResponse);
+
   return (
     <>
-      <View style={[styles.filters]}>
-        <Text>All, Unmapped</Text>
-        <View>
-          <CustomHeader
-            heading={''}
-            includeFilter={true}
-            // includePagination={true}
-            includeSearch={true}
-            startRecord={1}
-            endRecord={5}
-            totalRecords={0}
-            // setPageNo={setPageNo}
-            pageNo={1}
-            lastPage={1}
-            // listInputItemOptions={[
-            //   ListInputItemOptions.divisions,
-            //   ListInputItemOptions.groups,
-            //   ListInputItemOptions.customerStatus,
-            //   ListInputItemOptions.onboardingStatus,
-            // ]}
-            // stringInputItemOptions={[
-            //   StringInputItemOptions.customerCode,
-            //   StringInputItemOptions.mobileNumber,
-            // ]}
-            // onSelect={onSelectPage}
-            searchText={'hello'} 
-            isShowSearchCard={true}            
-            // setSearchText={setSearchText}
-            // handleKeyEnter={handleKeyEnter}
-            // handleSearch={setSearch}
-            // data={customerSearchListRes?.data?.customers ?? []}
-            // pageDetails={pageSize}
-            // sales={editIcon}
-            // renderSearchCard={renderSearchCard}
-          />
-        </View>
-      </View>
+      {/* <View style={[styles.filters]}> */}
+      <CustomHeader
+        heading={''}
+        includeFilter={true}
+        // includePagination={true}
+        includeSearch={true}
+        includeTabs={true}
+        startRecord={1}
+        endRecord={5}
+        totalRecords={0}
+        // setPageNo={setPageNo}
+        pageNo={1}
+        lastPage={1}
+        // listInputItemOptions={[
+        //   ListInputItemOptions.divisions,
+        //   ListInputItemOptions.groups,
+        //   ListInputItemOptions.customerStatus,
+        //   ListInputItemOptions.onboardingStatus,
+        // ]}
+        // stringInputItemOptions={[
+        //   StringInputItemOptions.customerCode,
+        //   StringInputItemOptions.mobileNumber,
+        // ]}
+        // onSelect={onSelectPage}
+        searchText={'hello'}
+        isShowSearchCard={true}
+        // setSearchText={setSearchText}
+        // handleKeyEnter={handleKeyEnter}
+        // handleSearch={setSearch}
+        // data={customerSearchListRes?.data?.customers ?? []}
+        // pageDetails={pageSize}
+        // sales={editIcon}
+        // renderSearchCard={renderSearchCard}
+        setSelectedTab={setSelectedTab}
+        selectedTab={selectedTab}
+        tabContent={tabs}
+      />
+      {/* </View> */}
       <View style={[styles.table]}>
         <ReactTable
           data={data ?? []}
@@ -584,10 +674,8 @@ export const ProductMappingList = (props: ProductMappingListProps) => {
         </TouchableOpacity>
         <Button
           variant={'gradient'}
-          text={'Add to Cart'}
-          onPress={() =>
-            setProceedToCartWarningModal(!proceedToCartWarningModal)
-          }
+          text={addingToCart ? 'Please wait...' : 'Add to Cart'}
+          onPress={addToCartButton}
           gradientColors={Object.values(theme.gradientButton)}
           textStyle={[
             {
@@ -600,14 +688,12 @@ export const ProductMappingList = (props: ProductMappingListProps) => {
       </View>
     </>
   );
-}
+};
 
 export default ProductMappingList;
 
 const styles = StyleSheet.create({
   filters: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
     marginBottom: '1%',
     height: '8%',
     alignItems: 'center',

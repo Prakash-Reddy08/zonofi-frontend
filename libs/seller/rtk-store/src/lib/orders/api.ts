@@ -17,6 +17,8 @@ import {
   AddItemToActiveOrderRequest,
   ActiveOrder,
   AddItemToActiveOrderResponse,
+  UploadOrderFileRequest,
+  UploadOrderFileResponse,
   PoListOrderRequest,
   PoListOrderResponse,
 } from './model';
@@ -205,6 +207,21 @@ export const ordersApi = Api.injectEndpoints({
           });
       },
     }),
+    uploadOrderFile: builder.mutation<
+      UploadOrderFileResponse, 
+      {
+        principalWorkspaceId: string;
+        params: UploadOrderFileRequest; 
+        body: FormData;
+      }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/poFile/upload/${args.principalWorkspaceId}`,
+        method: 'POST',
+        params: args.params,
+        body: args.body
+      }),
+    }),
   }),
 });
 
@@ -223,5 +240,6 @@ export const {
   useLazyGetActiveOrderQuery,
   useUpdateActiveOrderItemMutation,
   useSumbitCartOrderMutation,
+  useUploadOrderFileMutation,
   useLazyListPoOrdersQuery,
 } = ordersApi;

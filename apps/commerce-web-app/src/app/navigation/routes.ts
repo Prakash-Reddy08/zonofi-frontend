@@ -1,6 +1,5 @@
 export const ROUTES = {
   PRINCIPAL_ORDER_LIST: '/admin/principal/orders',
-  PRINCIPAL_ORDER_CREATE_ORDER_UPLOAD: '/admin/principal/uploadOrder',
   PRINCIPAL_ORDER_CREATE_ORDER_MAPPING: '/admin/principal/productsMapping',
   PRINCIPAL_ORDER_DETAILS_SCREEN: '/admin/principal/orderDetails',
   PRINCIPAL_PO_ORDER_DETAILS_SCREEN: '/admin/principal/poOrderDetails',

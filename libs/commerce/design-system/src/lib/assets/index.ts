@@ -86,6 +86,8 @@ import DeleteWhite from './svgs/deleteWhite.svg';
 import Download from './svgs/download.svg';
 import OrderHistory from './svgs/order_history.svg';
 import ReOrder from './svgs/reorder.svg';
+import UploadIcon from './svgs/upload.svg';
+import SearchLarge from './svgs/searchLarge.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -173,6 +175,8 @@ export const SVGS = {
   Download: Download,
   OrderHistory: OrderHistory,
   ReOrder: ReOrder,
+  UploadIcon: UploadIcon,
+  SearchLarge: SearchLarge,
 };
 
 export const PNGS = {
