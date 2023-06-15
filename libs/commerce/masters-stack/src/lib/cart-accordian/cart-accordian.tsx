@@ -3,9 +3,9 @@ import React, { useState, useEffect } from 'react';
 import { View } from 'react-native';
 import CartOrderTitle from '../cart-order-title/cart-order-title';
 import OrderCartTable from '../order-cart-table/order-cart-table';
-import { CartOrder } from '../extended-orders-cart/extended-orders-cart';
 import _ from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { CartOrder } from '../orders-cart/orders-cart';
 
 /* eslint-disable-next-line */
 export interface CartAccordianProps {
@@ -23,10 +23,6 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   useEffect(() => {
-    setSelectedIds([]);
-  }, [expandedId]);
-
-  useEffect(() => {
     setExpandedId([]);
     setSelectedIds([]);
   }, [orderData]);
@@ -34,25 +30,30 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
   const displayData: AccordionItem[] = orderData.map((item, index) => {
     return {
       disabled: _.isUndefined(item.orderlines) || _.isEmpty(item.orderlines),
-      title: <CartOrderTitle expandedId={expandedId} id={index} item={item} />,
+      title: (
+        <CartOrderTitle
+          expandedId={expandedId}
+          id={index}
+          item={item}
+          selectedIds={selectedIds}
+          setSelectedIds={setSelectedIds}
+          cartType={'unified'}
+        />
+      ),
       content: (
         <OrderCartTable
           sort={sort}
           setSort={setSort}
-          selectedIds={selectedIds}
-          setSelectedIds={setSelectedIds}
           data={item.orderlines ?? []}
         />
       ),
+      selected: selectedIds.includes(index),
     };
   });
 
   return !_.isEmpty(orderData) ? (
     orderData[0].orderType === 'manual' ? (
-      <View style={{ marginTop: -16 }}>
-        {displayData[0].title}
-        {displayData[0].content}
-      </View>
+      <View style={{ marginTop: -16 }}>{displayData[0].content}</View>
     ) : (
       <CustomAccordianList
         activeItem={expandedId}

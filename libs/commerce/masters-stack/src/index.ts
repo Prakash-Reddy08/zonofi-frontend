@@ -1,3 +1,5 @@
+export * from './lib/orders-cart/orders-cart';
+export * from './lib/offer-tooltip/offer-tooltip';
 export * from './lib/cart-cfa-header/cart-cfa-header';
 export * from './lib/cart-card/cart-card';
 export * from './lib/grouped-data-accordion/grouped-data-accordion';

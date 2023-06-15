@@ -1,5 +1,9 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { dispatch, toggleCartModal } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  toggleCartModal,
+  toggleExtendedCartModal,
+} from '@zonofi/seller-rtk-store';
 import { Strings, ThemeContext, customizeSvg } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
@@ -13,7 +17,10 @@ export const CartHeader: React.FC<CartHeaderProps> = ({ cartType }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const closeCart = () => dispatch(toggleCartModal());
+  const closeCart = () =>
+    cartType === 'mini'
+      ? dispatch(toggleCartModal())
+      : dispatch(toggleExtendedCartModal());
 
   return (
     <View style={styles.header}>

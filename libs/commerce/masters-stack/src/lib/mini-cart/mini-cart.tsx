@@ -3,46 +3,44 @@ import {
   dispatch,
   getCartModalState,
   toggleCartModal,
+  toggleExtendedCartModal,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { Strings, ThemeContext, colors, customizeSvg } from '@zonofi/shared';
+import { Strings, ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import {
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
-  ScrollView,
   Dimensions,
+  ScrollView,
 } from 'react-native';
-import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import CartSummary from '../cart-summary/cart-summary';
-import CartAccordian from '../cart-accordian/cart-accordian';
-import moment from 'moment';
 import _ from 'lodash';
 import CartFilters from '../cart-filters/cart-filters';
 import CartTabs from '../cart-tabs/cart-tabs';
 import { Modal } from 'react-bootstrap';
 import CartHeader from '../cart-header/cart-header';
 import { Divider } from 'react-native-paper';
-import {
-  CartOrder,
-  Orderline,
-  cartOrdersData,
-} from '../extended-orders-cart/extended-orders-cart';
 import { Button } from '@zonofi/seller-design-system';
-import MiniCartAccordion from '../mini-cart-accordion/mini-cart-accordion';
 import GroupedDataAccordion from '../grouped-data-accordion/grouped-data-accordion';
+import { CartOrder, Orderline } from '../orders-cart/orders-cart';
+import MiniCartAccordion from '../mini-cart-accordion/mini-cart-accordion';
 
 /* eslint-disable-next-line */
-export interface MiniCartProps {}
+export interface MiniCartProps {
+  cartOrdersData: CartOrder[];
+}
 
-export const MiniCart: React.FC<MiniCartProps> = () => {
+export const MiniCart: React.FC<MiniCartProps> = ({ cartOrdersData }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const showModal = useAppSelector(getCartModalState);
-  const screenWidth = Dimensions.get('screen').width;
+  const closeCart = () => dispatch(toggleCartModal());
+  const openExtended = () => dispatch(toggleExtendedCartModal());
+
+  const { width, height } = Dimensions.get('window');
   const [selectedTab, setSelectedTab] = useState(0);
 
   const manualOrders = cartOrdersData.filter((x) => x.orderType === 'manual');
@@ -72,7 +70,7 @@ export const MiniCart: React.FC<MiniCartProps> = () => {
           title: order,
           data: orderlines
             ? orderlines?.filter((y) =>
-                y.product.name.toLowerCase().includes(searchKey.toLowerCase())
+                y.product.toLowerCase().includes(searchKey.toLowerCase())
               )
             : [],
         };
@@ -88,7 +86,7 @@ export const MiniCart: React.FC<MiniCartProps> = () => {
   return (
     <Modal
       show={showModal}
-      onHide={() => dispatch(toggleCartModal())}
+      onHide={closeCart}
       fullscreen
       centered
       style={{
@@ -107,40 +105,37 @@ export const MiniCart: React.FC<MiniCartProps> = () => {
           styles.container,
           {
             backgroundColor: theme.primary,
-            left: screenWidth * 0.6,
+            left: width * 0.6,
           },
         ]}
       >
-        <View>
-          <View style={{ backgroundColor: theme.linearGradient.primary }}>
-            <View style={[{ paddingVertical: 17 }, styles.paddingH20]}>
-              <CartHeader cartType="mini" />
-            </View>
-            <Divider style={styles.divider} />
-            <View style={styles.paddingH20}>
-              <CartSummary cartType="mini" />
-            </View>
-            <Divider style={styles.divider} />
-            <View style={styles.paddingH20}>
-              <CartFilters searchData={searchData} onSearch={onSearch} />
-            </View>
-            <Divider style={[styles.divider, styles.zIndexNeg]} />
-            <View style={styles.zIndexNeg}>
-              <CartTabs
-                variant="continuous"
-                uploadOrders={uploadOrders.length}
-                emailOrders={emailOrders.length}
-                selected={selectedTab}
-                setSelected={setSelectedTab}
-              />
-            </View>
-            <Divider style={[styles.divider, styles.zIndexNeg]} />
-            {/* <View style={styles.zIndexNeg}>
-              <MiniCartAccordion orderData={reqOrderData} />
-            </View> */}
-            <GroupedDataAccordion data={reqOrderData[0]?.orderlines ?? []} />
+        <View style={{ backgroundColor: theme.linearGradient.primary }}>
+          <View style={[{ paddingVertical: 17 }, styles.paddingH20]}>
+            <CartHeader cartType="mini" />
           </View>
+          <Divider style={styles.divider} />
+          <View style={styles.paddingH20}>
+            <CartSummary cartType="mini" />
+          </View>
+          <Divider style={styles.divider} />
+          <View style={styles.paddingH20}>
+            <CartFilters searchData={searchData} onSearch={onSearch} />
+          </View>
+          <Divider style={[styles.divider, styles.zIndexNeg]} />
+          <View style={styles.zIndexNeg}>
+            <CartTabs
+              variant="continuous"
+              uploadOrders={uploadOrders.length}
+              emailOrders={emailOrders.length}
+              selected={selectedTab}
+              setSelected={setSelectedTab}
+            />
+          </View>
+          <Divider style={[styles.divider, styles.zIndexNeg]} />
         </View>
+        <ScrollView style={styles.zIndexNeg}>
+          <MiniCartAccordion orderData={reqOrderData} />
+        </ScrollView>
         <Button
           variant={'gradient'}
           text={Strings.CHECKOUT}
@@ -152,6 +147,16 @@ export const MiniCart: React.FC<MiniCartProps> = () => {
           }}
         />
       </View>
+      <TouchableOpacity
+        style={{
+          position: 'absolute',
+          left: width * 0.6 - 41,
+          top: height / 2 - 207 / 2,
+        }}
+        onPress={openExtended}
+      >
+        <img src={SVGS.DrawerMarker} />
+      </TouchableOpacity>
     </Modal>
   );
 };

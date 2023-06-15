@@ -11,12 +11,14 @@ export interface CustomAccordianListProps {
   verticalSpacing?: number;
   horizontalSpacing?: number;
   multi?: boolean;
+  borderless?: boolean;
 }
 
 export interface AccordionItem {
   title: JSX.Element;
   content: JSX.Element;
   disabled?: boolean;
+  selected?: boolean;
 }
 
 export const CustomAccordianList: React.FC<CustomAccordianListProps> = ({
@@ -26,6 +28,7 @@ export const CustomAccordianList: React.FC<CustomAccordianListProps> = ({
   verticalSpacing = 0,
   horizontalSpacing = 0,
   multi = false,
+  borderless = false,
 }) => {
   const toggleAccordion = (index: number) => {
     if (multi) {
@@ -49,10 +52,15 @@ export const CustomAccordianList: React.FC<CustomAccordianListProps> = ({
               marginVertical: verticalSpacing,
               marginHorizontal: horizontalSpacing,
             },
-            styles.item,
-            activeItem.includes(index)
+            !borderless && styles.item,
+            !borderless && activeItem.includes(index)
               ? styles.activeItem
-              : styles.inActiveItem,
+              : {
+                  borderColor:
+                    !_.isUndefined(item.selected) && item.selected
+                      ? colors.steelBlue.color
+                      : colors.chineseWhite.primary,
+                },
           ]}
         >
           <TouchableOpacity
@@ -79,9 +87,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.08,
     shadowRadius: 12,
     shadowOffset: { height: 4, width: 0 },
-  },
-  inActiveItem: {
-    borderColor: colors.chineseWhite.primary,
   },
 });
 

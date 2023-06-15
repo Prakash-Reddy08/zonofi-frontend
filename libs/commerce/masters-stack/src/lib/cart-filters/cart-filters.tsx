@@ -1,25 +1,14 @@
-import { DateRangeCalendar, SVGS } from '@zonofi/commerce-design-system';
-import { StringInputItemOptions } from '@zonofi/seller-rtk-store';
-import { SmartFilter } from '@zonofi/seller-utilities';
-import {
-  CustomPopUp,
-  ThemeContext,
-  colors,
-  customizeSvg,
-} from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext, useRef, useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, StyleSheet, Text, SectionList } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
 import ProductSearchCard from '../product-search-card/product-search-card';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
-import {
-  CartOrder,
-  Orderline,
-} from '../extended-orders-cart/extended-orders-cart';
 import moment from 'moment';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { CartOrder, Orderline } from '../orders-cart/orders-cart';
 
 /* eslint-disable-next-line */
 export interface CartFiltersProps {
@@ -106,7 +95,7 @@ export const CartFilters: React.FC<CartFiltersProps> = ({
             renderItem={({ item, index }) => (
               <ProductSearchCard
                 key={index}
-                name={item.product.name}
+                name={item.product}
                 sku={item.skuCode}
                 pts={item.price}
                 moq={item.moq}

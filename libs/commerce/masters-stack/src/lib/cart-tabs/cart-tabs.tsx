@@ -1,5 +1,6 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import { ThemeContext, colors, customizeSvg } from '@zonofi/shared';
+import _ from 'lodash';
 import React, { useContext } from 'react';
 import { StyleSheet } from 'react-native';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -24,27 +25,28 @@ export const CartTabs: React.FC<CartTabsProps> = ({
   const { theme } = currentTheme;
 
   const countBadge = (count: number, id: number) => {
-    const textColor =
-      id === selected ? theme.text.primary : colors.gray.primary;
-    return (
-      <View
-        style={[
-          {
-            backgroundColor: theme.accordian.openTitleBackground,
-          },
-          styles.badge,
-        ]}
-      >
-        <Text
-          style={[
-            { ...theme.fontConfig.bold, color: textColor },
-            styles.badgeText,
-          ]}
-        >
-          {count}
-        </Text>
-      </View>
-    );
+    const badgeStyles =
+      id === 1
+        ? theme.orderTypeTags.upload
+        : id === 2
+        ? theme.orderTypeTags.automated
+        : null;
+
+    if (!_.isNull(badgeStyles)) {
+      const { text, ...badge } = badgeStyles;
+      return (
+        <View style={[badge, styles.badge]}>
+          <Text
+            style={[
+              { ...theme.fontConfig.bold, color: text },
+              styles.badgeText,
+            ]}
+          >
+            {count}
+          </Text>
+        </View>
+      );
+    } else return null;
   };
 
   const tabDetails = [
@@ -106,6 +108,7 @@ const styles = StyleSheet.create({
     borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
   },
   badgeText: { fontSize: 12, lineHeight: 18 },
   tab: {

@@ -84,6 +84,11 @@ import UploadFileLarge from './svgs/upload_file_large.svg';
 import DeleteIcon from './svgs/deleteicon.svg';
 import DeleteWhite from './svgs/deleteWhite.svg';
 import EmptyCart from './svgs/empty_cart.svg';
+import DoubleTick from './svgs/double_tick.svg';
+import Danger from './svgs/danger.svg';
+import DrawerMarker from './svgs/drawerMarker.svg';
+import CheckedBig from './svgs/checked_big.svg';
+import UncheckedBig from './svgs/unchecked_big.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -169,6 +174,11 @@ export const SVGS = {
   DeleteIcon: DeleteIcon,
   DeleteWhite: DeleteWhite,
   EmptyCart: EmptyCart,
+  Danger: Danger,
+  DoubleTick: DoubleTick,
+  DrawerMarker: DrawerMarker,
+  CheckedBig: CheckedBig,
+  UncheckedBig: UncheckedBig,
 };
 
 export const PNGS = {

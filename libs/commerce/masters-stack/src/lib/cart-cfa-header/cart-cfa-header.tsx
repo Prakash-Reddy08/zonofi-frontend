@@ -1,4 +1,5 @@
-import { ThemeContext, hash } from '@zonofi/shared';
+import { SVGS } from '@zonofi/commerce-design-system';
+import { ThemeContext, colors, customizeSvg, hash } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Text, View } from 'react-native';
 
@@ -32,13 +33,24 @@ export const CartCfaHeader: React.FC<CartCfaHeaderProps> = ({
   const labelColor = labelColors[hash(cfaName, labelColors.length)];
 
   return (
-    <View style={{ backgroundColor: labelColor.background, height: 32 }}>
+    <View
+      style={{
+        backgroundColor: labelColor.background,
+        height: 32,
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderTopLeftRadius: 4,
+        borderTopRightRadius: 4,
+        width: 'fit-content',
+      }}
+    >
       <View
         style={{
           backgroundColor: labelColor.tagColor,
-          paddingHorizontal: 2,
           alignItems: 'center',
           justifyContent: 'center',
+          height: 32,
+          borderTopLeftRadius: 4,
         }}
       >
         <Text
@@ -51,6 +63,43 @@ export const CartCfaHeader: React.FC<CartCfaHeaderProps> = ({
         >
           CFA
         </Text>
+      </View>
+      <Text
+        style={{
+          ...theme.fontConfig.bold,
+          fontSize: 12,
+          color: colors.steelBlue.color,
+          textDecorationLine: 'underline',
+          marginLeft: 4,
+          marginRight: 8,
+        }}
+      >
+        {cfaName}
+      </Text>
+      <Text
+        style={{
+          ...theme.fontConfig.bold,
+          color: theme.text.primary,
+          fontSize: 12,
+        }}
+      >
+        {`| ${skuCount} SKU’s`}
+      </Text>
+      <View style={{ marginLeft: 16 }}>
+        {customizeSvg(SVGS.DeleteIcon, { fill: theme.text.primary })}
+      </View>
+      <View
+        style={[
+          { marginHorizontal: 16 },
+          expanded && {
+            transform: [{ rotate: '180deg' }],
+          },
+        ]}
+      >
+        {customizeSvg(SVGS.DownArrow, {
+          fill: theme.text.primary,
+          stroke: theme.text.primary,
+        })}
       </View>
     </View>
   );

@@ -1,9 +1,10 @@
 import { Strings, ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Orderline } from '../extended-orders-cart/extended-orders-cart';
-import { SVGS, Tag } from '@zonofi/commerce-design-system';
 import AddToCart from '../add-to-cart/add-to-cart';
+import _ from 'lodash';
+import { Orderline } from '../orders-cart/orders-cart';
+import OfferTooltip from '../offer-tooltip/offer-tooltip';
 
 /* eslint-disable-next-line */
 export interface CartCardProps {
@@ -15,29 +16,15 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const getTag = (text: string, icon?: string) => {
-    return (
-      <Tag
-        style={{
-          backgroundColor: theme.primary,
-          text: theme.text.primary,
-          ...styles.tag,
-        }}
-        label={text}
-        fontSize={10}
-        variant="small"
-        iconLeft={<img src={icon} />}
-      />
-    );
-  };
-
   return (
     <View
       style={{
         backgroundColor:
           index % 2 === 0
-            ? colors.blueYonder.opacity5
-            : colors.transparent.color,
+            ? colors.transparent.color
+            : colors.blueYonder.opacity5,
+        paddingVertical: 16,
+        paddingHorizontal: 12,
       }}
     >
       <View style={styles.row}>
@@ -58,7 +45,6 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
                 color: colors.steelBlue.color,
                 fontSize: 14,
                 textDecorationLine: 'underline',
-                textDecorationColor: colors.steelBlue.color,
               }}
             >
               {data.skuCode}
@@ -71,46 +57,52 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
               color: theme.text.primary,
             }}
           >
-            {data.product.name}
+            {data.product}
           </Text>
-          <View style={styles.rowCenter}>
-            {data.product?.isSpecial && getTag('Special Product', SVGS.Special)}
-            {data.product?.collection &&
-              getTag(data.product?.collection, SVGS.New)}
-            {data.product?.promotion &&
-              (data.product?.promotion?.offer
-                ? getTag('Offer', SVGS.offer)
-                : getTag('Free Product', SVGS.Free))}
-          </View>
+          {!_.isUndefined(data.offerApplied) && (
+            <View style={{ flexDirection: 'row' }}>
+              <OfferTooltip offerApplied={data.offerApplied} />
+            </View>
+          )}
         </View>
         <AddToCart />
       </View>
       <View style={styles.row}>
-        <Text
-          style={{
-            ...theme.fontConfig.regular,
-            color: theme.filter.text,
-            fontSize: 14,
-          }}
-        >
-          {`PTS: ${Strings.AMOUNT_RUPPES.replace(
-            'X',
-            (data?.price / 100 ?? 0).toFixed(2)
-          )} | Offer: ${
-            data?.product.promotion?.offer
-              ? `${data?.product.promotion?.offer}%`
-              : data?.product.promotion?.freeProduct
-              ? data?.product.promotion?.freeProduct
-              : '-'
-          } | Tax: ${
-            data.tax
-              ? `${data.taxPercent}% (${Strings.AMOUNT_RUPPES.replace(
+        <View style={styles.rowCenter}>
+          <Text
+            style={{
+              ...theme.fontConfig.regular,
+              color: theme.filter.text,
+              fontSize: 14,
+            }}
+          >
+            {`PTS: ${Strings.AMOUNT_RUPPES.replace(
+              'X',
+              (data?.price / 100 ?? 0).toFixed(2)
+            )} | Tax: ${
+              data.tax
+                ? `${Strings.AMOUNT_RUPPES.replace(
+                    'X',
+                    data.tax.toLocaleString()
+                  )} (${data.taxPercent}%)`
+                : '-'
+            } ${data.savings ? '| Savings: ' : ''}`}
+            {data?.savings && (
+              <Text
+                style={{
+                  ...theme.fontConfig.regular,
+                  color: colors.middleGreen.color,
+                  fontSize: 14,
+                }}
+              >
+                {`${Strings.AMOUNT_RUPPES.replace(
                   'X',
-                  data.tax.toLocaleString()
-                )})`
-              : '-'
-          }`}
-        </Text>
+                  (data?.savings / 100 ?? 0).toFixed(2)
+                )}`}
+              </Text>
+            )}
+          </Text>
+        </View>
         <Text
           style={{
             ...theme.fontConfig.bold,
