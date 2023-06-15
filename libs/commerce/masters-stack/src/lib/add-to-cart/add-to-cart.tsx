@@ -56,10 +56,9 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const [post, response] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const orderLines = useAppSelector(getActiveOrderLines);
-  // const prductInACart =
-  //   orderLines?.find((x: OrderLine) => x?.productVariantId === selectedOrder.id)
-  //     ?.quantity || 0;
-  const prductInACart = 0;
+  const prductInACart =
+    orderLines?.find((x: OrderLine) => x?.productVariantId === selectedOrder.id)
+      ?.quantity || 0;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [focusedInputId, setFocusedInputId] = useState<string | null>(null);

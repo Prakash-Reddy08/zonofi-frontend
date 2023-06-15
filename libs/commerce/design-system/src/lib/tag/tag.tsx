@@ -35,6 +35,7 @@ export const Tag: React.FC<TagProps> = ({
         tagStyles,
         styles.container,
         {
+          paddingVertical: variant === 'small' ? (borderless ? 0 : 1) : 2,
           paddingHorizontal: variant === 'small' ? 4 : 8,
           borderWidth: borderless ? 0 : variant === 'small' ? 0.5 : 1,
         },
@@ -64,7 +65,6 @@ export const Tag: React.FC<TagProps> = ({
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    paddingVertical: 2,
     marginHorizontal: 4,
     alignItems: 'center',
   },

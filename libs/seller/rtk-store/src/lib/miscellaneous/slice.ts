@@ -19,6 +19,7 @@ export const initialMiscellaneousState: Miscellaneous = {
   },
   selectedChannelWorkspaceID: '',
   cartModalState: false,
+  extendedCartState: false,
   retryPolicies: {},
   navigateFromChannel: '',
   headerVisible: true,
@@ -76,6 +77,9 @@ export const miscellaneousSlice = createSlice({
     toggleCartModal(state) {
       state.cartModalState = !state.cartModalState;
     },
+    toggleExtendedCartModal(state) {
+      state.extendedCartState = !state.extendedCartState;
+    },
     updateRetryPolicy(
       state,
       action: PayloadAction<{
@@ -108,6 +112,7 @@ export const {
   openCartModal,
   closeCartModal,
   toggleCartModal,
+  toggleExtendedCartModal,
   updateRetryPolicy,
   updateChannelNavigation,
   updateHeaderVisible,
@@ -145,6 +150,11 @@ export const getSelectedChannelWorkspaceId = createSelector(
 export const getCartModalState = createSelector(
   getMiscellaneousSliceState,
   (state) => state?.cartModalState
+);
+
+export const getExtendedCartState = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state?.extendedCartState
 );
 
 export const selectRetryPolicy = createSelector(

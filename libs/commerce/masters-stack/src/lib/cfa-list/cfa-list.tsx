@@ -62,7 +62,15 @@ export const CfaList: React.FC<CfaListProps> = ({
           return '6vw';
       }
     };
-    const paddingLeft = headerText === 'CFA Name' ? 30 : 0;
+    const marginLeft = () => {
+      switch (headerText) {
+        case 'Status':
+          return '20px';
+        default:
+          return '0vw';
+      }
+    };
+    const paddingLeft = headerText === 'CFA Name' ? 10 : 0;
     const sortByList = [
       // 'CFA Name',
       'CFA Code',
@@ -83,6 +91,7 @@ export const CfaList: React.FC<CfaListProps> = ({
           justifyContent: justifyContent,
           width: renderWidth(),
           paddingLeft,
+          marginLeft: marginLeft(),
         }}
       >
         <p
@@ -135,7 +144,6 @@ export const CfaList: React.FC<CfaListProps> = ({
               flexDirection: 'row',
               justifyContent: 'flex-start',
               width: '12vw',
-              paddingLeft: 30,
             }}
             onClick={() =>
               onOpenDrawer({
@@ -177,6 +185,7 @@ export const CfaList: React.FC<CfaListProps> = ({
               flexDirection: 'row',
               justifyContent: 'flex-start',
               width: '9vw',
+              marginLeft:20,
             }}
           >
             <p

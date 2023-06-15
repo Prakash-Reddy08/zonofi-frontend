@@ -42,6 +42,7 @@ interface ProductsScreenProps {}
 export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [post, submitResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
+  const [productSearchEnter, productSearchEnterResponse] = useGetProductsListMutation();
   const [pageNo, setPageNo] = useState(1);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [isOpen, setIsOpen] = React.useState(false);
@@ -78,10 +79,8 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
     statusFilter: string;
     collectionIds: string[];
   }) => {
-    console.log('filter', filter);
     const checkNewFilters =
       filter?.inventoryFilter === '' && filter?.stockFilter === '';
-    console.log('checkNewFilters', checkNewFilters);
     if (checkNewFilters) {
       editIcon
         ? post({
@@ -227,8 +226,8 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
     sortDirection,
   ]);
 
-  const getProductSearch = () => {
-    productSearch({
+  const getProductSearch = (evenType: string) => {
+    const params = {
       workspaceId: selectedPrincipal?.sellerId,
       params: {
         pageNo: 1,
@@ -242,25 +241,32 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         includeCFAs: true,
       },
       dispatchDivisionFilter: true,
-    });
+    }
+    if (evenType === 'searchTerm') {
+      productSearch(params);
+    } else {
+      productSearchEnter(params)
+    }
+   
   };
+
 
   const handleKeyEnter = () => {
     setShowSearchCard(false);
-    getProductSearch();
+    getProductSearch('keyEnter');
   };
 
   React.useEffect(() => {
-    if (!searchTerm) {
-      setSearchTerm('');
+    if (searchTerm.length === 0) {
       getProducts();
     }
   }, [searchTerm]);
 
   useEffect(() => {
+    setShowSearchCard(true);
     editIcon
       ? searchKey
-        ? getProductSearch()
+        ? getProductSearch('searchTerm')
         : productSearch({
             workspaceId: selectedPrincipal?.sellerId,
             params: {
@@ -296,8 +302,6 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
 
   useEffect(() => {
     setPageNo(1);
-    setPageSize(20);
-    dispatch(updatePaginationKey(20));
   }, [searchKey, appliedFilters, pageDetails]);
 
   const setResponse = (res) => {
@@ -323,10 +327,10 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   }, [submitResponse]);
 
   useEffect(() => {
-    if (productSearchResponse?.data?.products) {
-      setResponse(productSearchResponse);
+    if (productSearchEnterResponse?.data?.products) {
+      setResponse(productSearchEnterResponse);
     }
-  }, [productSearchResponse]);
+  }, [productSearchEnterResponse]);
 
   useEffect(() => {
     selectedIds.length > 0 ? setToast(true) : setToast(false);
@@ -346,7 +350,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         name={highlight(item?.productVariants[0]?.name, searchKey)}
         sku={highlight(item?.productVariants[0]?.sku, searchKey)}
         item={item?.productVariants[0]}
-        pts={((item?.productVariants[0]?.price/100 )?? 0)?.toFixed(2) }
+        pts={(item?.productVariants[0]?.price / 100 ?? 0)?.toFixed(2)}
         moq={item?.productVariants[0]?.minOrderQty}
         currentStock={500}
         collections={[
@@ -362,20 +366,20 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
 
   return (
     <LinearGradient
-    colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-    style={{
-      flex: 1,
-      padding: 8,
-      paddingTop: 0,
-      overflow: 'hidden',
-    }}
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      style={{
+        flex: 1,
+        padding: 8,
+        paddingTop: 0,
+        overflow: 'hidden',
+      }}
     >
       <LinearGradientCard
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+        colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
         cardStyle={{
           borderRadius: 4,
           overflow: 'hidden',
-          height: '100%'
+          height: '100%',
         }}
       >
         <View style={{ paddingVertical: 10 }}>

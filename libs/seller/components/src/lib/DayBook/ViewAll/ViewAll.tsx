@@ -3,12 +3,12 @@ import { View, Text, ActivityIndicator } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import _isUndefined from 'lodash/isUndefined';
 import _ from 'lodash';
 import Header from './Header';
 import { useRoute } from '@react-navigation/native';
 import moment from 'moment-timezone';
 import Card from './Card';
+import { LinearGradientCard, ReactTable, ThemeContext } from '@zonofi/shared';
 import {
   getDateFilters,
   useAppSelector,
@@ -20,9 +20,7 @@ import useDaybookPage from '../DateFilter/custom-hooks/getDaybookScreen';
 import DayPickerModal from '../DateFilter/DayPickerModal/DayPickerModal';
 import DateRangePickerModal from '../DateFilter/DateRangePickerModal/DateRangePickerModal';
 import { updateDateFilters } from '../helpers/helpers';
-import ReactTable from '../../ReactTable';
 import CardName from './CardName';
-import { ThemeContext } from '@zonofi/shared';
 
 const ViewAll = ({
   columns,
@@ -79,14 +77,8 @@ const ViewAll = ({
   };
   return (
     <LinearGradient
-      colors={Object.values(theme.linearGradient)}
-      start={{ y: 0.0, x: 0.0 }}
-      end={{ y: 1.0, x: 0.0 }}
-      style={{
-        width: '100%',
-        overflow: 'hidden',
-        height: '100%',
-      }}
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      style={{padding: 8, paddingTop: 0, height: '100%'}}
     >
       <View style={styles.header}>
         <Header
@@ -233,50 +225,66 @@ const ViewAll = ({
           />
         </View>
       )}
-      <View
-        style={[styles.detailsContainer, { height: showCards ? '72%' : '87%' }]}
-      >
-        {isLoading ? (
-          <>
-            {data?.length > 0 ? (
-              <ReactTable
-                columns={columns}
-                data={data ?? []}
-                isCustomer={false}
-                navigation={navigation}
-                padding={3}
-              />
-            ) : (
-              <View
-                style={{
-                  marginTop: '19%',
-                }}
-              >
-                <Text
-                  style={{
-                    color: 'gray',
-                    fontSize: 18,
-                    textAlign: 'center',
-                  }}
-                >
-                  {noDataMessage}
-                </Text>
-              </View>
-            )}
-          </>
-        ) : (
-          <ActivityIndicator
-            color="#9295A5"
-            size={'large'}
-            style={{
-              height: '9.25vh',
+         <LinearGradientCard
+            cardStyle={{
+              marginTop: 0,
+              borderRadius: 4,
               flex: 1,
-              justifyContent: 'center',
-              alignItems: 'center',
+              position: 'relative',
+              overflow: 'hidden',
             }}
-          />
-        )}
-      </View>
+          >
+            <View
+              style={[styles.detailsContainer, { height: showCards ? '72%' : '87%' }]}
+            >
+              {isLoading ? (
+                <>
+                  {data?.length > 0 ? (
+                    <ReactTable
+                      columns={columns}
+                      data={data ?? []}
+                      isCustomer={false}
+                      navigation={navigation}
+                      padding={3}
+                      overrideStyles={{
+                        theadStyles: {
+                          width: '98%'
+                        }
+                      }}
+                      headerRowStyle={props.tableHeaderRowStyle ? props.tableHeaderRowStyle : {}}
+                    />
+                  ) : (
+                    <View
+                      style={{
+                        marginTop: '19%',
+                      }}
+                    >
+                      <Text
+                        style={{
+                          color: 'gray',
+                          fontSize: 18,
+                          textAlign: 'center',
+                        }}
+                      >
+                        {noDataMessage}
+                      </Text>
+                    </View>
+                  )}
+                </>
+              ) : (
+                <ActivityIndicator
+                  color="#9295A5"
+                  size={'large'}
+                  style={{
+                    height: '9.25vh',
+                    flex: 1,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}
+                />
+              )}
+            </View>
+         </LinearGradientCard>
       {openDatePickerModal &&
         (isTeamRoute || isOutstandingByRoute || isOutstandingByTeamMember ? (
           <DateRangePickerModal
@@ -319,15 +327,17 @@ const styles = EStyleSheet.create({
     paddingBottom: 10,
   },
   summaryCard: {
-    height: '15%',
-    padding: 20,
+    height: '10%',
+    minHeight: 95,
+    padding: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
   summaryCard2: {
     height: '100%',
-    width: '85%',
-    padding: 20,
+    minHeight: 95,
+    width: '100%',
+    padding: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
