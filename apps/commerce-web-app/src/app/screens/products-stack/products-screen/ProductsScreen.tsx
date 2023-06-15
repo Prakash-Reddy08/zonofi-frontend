@@ -42,6 +42,7 @@ interface ProductsScreenProps {}
 export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [post, submitResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
+  const [productSearchEnter, productSearchEnterResponse] = useGetProductsListMutation();
   const [pageNo, setPageNo] = useState(1);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [isOpen, setIsOpen] = React.useState(false);
@@ -225,8 +226,8 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
     sortDirection,
   ]);
 
-  const getProductSearch = () => {
-    productSearch({
+  const getProductSearch = (evenType: string) => {
+    const params = {
       workspaceId: selectedPrincipal?.sellerId,
       params: {
         pageNo: 1,
@@ -240,25 +241,32 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         includeCFAs: true,
       },
       dispatchDivisionFilter: true,
-    });
+    }
+    if (evenType === 'searchTerm') {
+      productSearch(params);
+    } else {
+      productSearchEnter(params)
+    }
+   
   };
+
 
   const handleKeyEnter = () => {
     setShowSearchCard(false);
-    getProductSearch();
+    getProductSearch('keyEnter');
   };
 
   React.useEffect(() => {
-    if (!searchTerm) {
-      setSearchTerm('');
+    if (searchTerm.length === 0) {
       getProducts();
     }
   }, [searchTerm]);
 
   useEffect(() => {
+    setShowSearchCard(true);
     editIcon
       ? searchKey
-        ? getProductSearch()
+        ? getProductSearch('searchTerm')
         : productSearch({
             workspaceId: selectedPrincipal?.sellerId,
             params: {
@@ -319,10 +327,10 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   }, [submitResponse]);
 
   useEffect(() => {
-    if (productSearchResponse?.data?.products) {
-      setResponse(productSearchResponse);
+    if (productSearchEnterResponse?.data?.products) {
+      setResponse(productSearchEnterResponse);
     }
-  }, [productSearchResponse]);
+  }, [productSearchEnterResponse]);
 
   useEffect(() => {
     selectedIds.length > 0 ? setToast(true) : setToast(false);

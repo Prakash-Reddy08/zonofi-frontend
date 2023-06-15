@@ -57,6 +57,8 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
+  const [fetchCustomerSearchEnterList, customerSearchEnterListRes] =
+  useLazyGetCustomerListSearchQuery();
   const [isEmptyView, setIsEmptyView] = useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
@@ -80,6 +82,9 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   }
 
 
+
+
+
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
   };
@@ -89,12 +94,11 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   }, [searchText]);
 
   React.useEffect(() => {
-    if (!search) {
-      setSearchText('');
+    if (searchText.length === 0) {
       buildData();
       getCustDivisions()
     }
-  }, [search]);
+  }, [searchText]);
 
   React.useEffect(() => {
     buildData();
@@ -106,6 +110,8 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       setIsEmptyView(false);
     }
   }, [response]);
+
+  console.log('showSearchCard', showSearchCard)
 
   const buildData = async (sortBy?: SortBy) => {
     setIsLoading(true);
@@ -256,8 +262,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     }
   };
 
-  const getCustomerSearchList = () => {
-    setShowSearchCard(true);
+  const getCustomerSearchList = (eventType) => {
     setIsLoading(true);
     const payloadObj = {
       workspaceId: workspaceId,
@@ -265,17 +270,30 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       includeWorkspaceMembers: 1,
       searchKey: searchText,
     };
-    fetchCustomerSearchList(payloadObj);
+    if (eventType === 'searchTerm') {
+      fetchCustomerSearchList(payloadObj);
+    } else {
+      fetchCustomerSearchEnterList(payloadObj)
+    }
+
     setIsLoading(false);
   };
 
+  React.useEffect(() => {
+    if (customerSearchEnterListRes?.data?.customers) {
+      setCustomerList(customerSearchEnterListRes?.data?.customers)
+    }
+  }, [customerSearchEnterListRes])
+
   const handleKeyEnter = () => {
-    getCustomerSearchList();
     setShowSearchCard(false);
+    getCustomerSearchList('keyEnter');
+    // buildData()
   };
 
   React.useEffect(() => {
-    getCustomerSearchList();
+    setShowSearchCard(true);
+    getCustomerSearchList('searchTerm');
   }, [searchText]);
 
   React.useEffect(() => {
