@@ -35,20 +35,6 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
               : theme.filterButton.unselected,
           ]}
         >
-          {/* <Icon
-            type={'antdesign'}
-            name={'download'}
-            color={
-              fromTable
-                ? highlight
-                  ? theme.filter.highlight
-                  : theme.filter.highlight
-                : highlight
-                ? theme.filter.highlight
-                : theme.filter.text
-            }
-            size={16}
-          /> */}
           {customizeSvg(SVGS.Download, {
             fill: fromTable
               ? highlight
@@ -104,6 +90,5 @@ const styles = StyleSheet.create({
     marginHorizontal: 7,
     borderWidth: 1,
   },
-  // empty: {},
 });
 export default DownloadButton;

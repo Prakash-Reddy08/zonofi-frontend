@@ -45,8 +45,6 @@ export const OrderDetailsScreen: React.FC = () => {
   const [isOpen, setIsOpen] = React.useState(false);
   const [editableView, setEditableView] = useState(false);
   const editIcon = principalWorkspaceDetails?.type === 'S';
-  // const [fetchPrincipalLedger, principalLedgerResponse] =
-  //   useLazyGetPrincipalLedgerBalanceQuery();
   const orderId = parseInt(searchParams.get('oid'));
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
@@ -61,18 +59,6 @@ export const OrderDetailsScreen: React.FC = () => {
     });
   }, [workspaceId, inviteId]);
 
-  console.log(selectedId, 'orderDetailsId');
-  // React.useEffect(() => {
-  //   fetchPrincipalLedger({
-  //     workspaceId: principalWorkspaceDetails?.customerId,
-  //     params: {
-  //       partyWorkspaceId: principalWorkspaceDetails?.id,
-  //       fromDate: getCurrentFinancialYearDates().fiscalStart,
-  //       toDate: getCurrentFinancialYearDates().fiscalEnd,
-  //     },
-  //   });
-  // }, [principalWorkspaceDetails]);
-
   React.useEffect(() => {
     if (workspaceId && orderId) {
       fetch({
@@ -82,7 +68,6 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [workspaceId, orderId]);
 
-  console.log(response?.data?.id, orderId, 'order details');
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}

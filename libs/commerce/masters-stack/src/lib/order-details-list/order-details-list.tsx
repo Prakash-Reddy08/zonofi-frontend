@@ -188,7 +188,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           flexDirection: 'row',
           justifyContent: justifyContent,
           width: renderWidth(),
-          // paddingLeft,
         }}
       >
         <p
