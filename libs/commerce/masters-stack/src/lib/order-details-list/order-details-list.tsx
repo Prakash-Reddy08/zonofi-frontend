@@ -1,25 +1,30 @@
 import React, { useContext } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { colors, ReactTable, ThemeContext } from '@zonofi/shared';
+import {
+  colors,
+  getFormattedAmount,
+  ReactTable,
+  ThemeContext,
+} from '@zonofi/shared';
 import moment from 'moment';
 import { View } from 'react-native';
 import { LineData } from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsListProps {
-  // orderStatus: string;
-  // orderLineData: LineData[];
-  // workspaceId: string;
-  // orderId: number;
   data: LineData[];
+  selectedIds: number[];
+  setSelectedIds: (ids: number[]) => void;
+  setSelectedId: (id: number) => void;
+  setIsOpen: (state: boolean) => void;
 }
 
 export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   data,
-  // orderStatus,
-  // orderLineData,
-  // workspaceId,
-  // orderId,
+  selectedIds,
+  setSelectedIds,
+  setSelectedId,
+  setIsOpen,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -183,7 +188,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           flexDirection: 'row',
           justifyContent: justifyContent,
           width: renderWidth(),
-          paddingLeft,
         }}
       >
         <p
@@ -199,7 +203,29 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               <img src={SVGS.SortIcon} style={{ marginLeft: 10 }} />
             </>
           ) : (
-            <>{headerText}</>
+            <>
+              {headerText === 'SKU Code' && (
+                <img
+                  src={
+                    selectedIds?.length > 0
+                      ? selectedIds?.length === data?.length
+                        ? SVGS.Checked
+                        : SVGS.Neutral
+                      : SVGS.DefaultCheck
+                  }
+                  style={{ paddingRight: 20, paddingLeft: 5 }}
+                  onClick={() => {
+                    const temp = data?.map((x: any) => x?.id);
+                    if (selectedIds?.length !== 0) {
+                      setSelectedIds([]);
+                    } else {
+                      setSelectedIds(temp);
+                    }
+                  }}
+                />
+              )}
+              {headerText}
+            </>
           )}
         </p>
       </div>
@@ -220,8 +246,17 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             }}
           >
             <img
-              src={SVGS.DefaultCheck}
+              src={
+                selectedIds?.includes(data?.id)
+                  ? SVGS.Checked
+                  : SVGS.DefaultCheck
+              }
               style={{ paddingRight: 20, paddingLeft: 5 }}
+              onClick={() => {
+                selectedIds?.includes(data?.id)
+                  ? setSelectedIds(selectedIds.filter((x) => x !== data?.id))
+                  : setSelectedIds([...selectedIds, data?.id]);
+              }}
             />
             <p
               style={{
@@ -230,10 +265,12 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 color: theme.table.underline,
                 textDecoration: 'underline',
               }}
+              onClick={() => {
+                setIsOpen(true);
+                setSelectedId(Number(data?.productVariant?.sku));
+              }}
             >
               {data?.productVariant?.sku ?? '-'}
-
-              {/* {titleTruncate(data.fulfillmentAddress, 25)} */}
             </p>
           </div>
         );
@@ -260,7 +297,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               }}
             >
               {data?.productVariant?.translations[0]?.name ?? '-'}
-              {/* {data.GSTNumber} */}
             </p>
           </div>
         );
@@ -286,7 +322,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {/* {data?.pts} */}
+              {getFormattedAmount(Number(data?.proratedUnitPriceWithTax))}
             </p>
           </div>
         );
@@ -313,7 +349,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {/* {data?.orderQty} */}
+              {data?.quantity}
             </p>
           </div>
         );
@@ -340,7 +376,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {/* {data?.orderAmt} */}
+              {getFormattedAmount(Number(data?.proratedLinePriceWithTax))}
             </p>
           </div>
         );
@@ -366,9 +402,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 color: theme.text.primary,
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
-            >
-              {/* {data?.offer} */}
-            </p>
+            ></p>
           </div>
         );
       },

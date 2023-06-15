@@ -17,6 +17,8 @@ import {
   AddItemToActiveOrderRequest,
   ActiveOrder,
   AddItemToActiveOrderResponse,
+  PoListOrderRequest,
+  PoListOrderResponse,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -57,6 +59,16 @@ export const ordersApi = Api.injectEndpoints({
         params: args,
       }),
     }),
+    listPoOrders: builder.query<
+      PoListOrderResponse,
+      { body: PoListOrderRequest; workspaceId: string }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/poFile/${args.workspaceId}`,
+        method: 'GET',
+        params: args.body,
+      }),
+    }),
     getOrderDetail: builder.query<
       CreateOrderResponse,
       { workspaceId: string; orderId: number }
@@ -65,6 +77,9 @@ export const ordersApi = Api.injectEndpoints({
         url: `commerce-v2/orders/${args.workspaceId}/${args.orderId}?includeInvoice=true`,
         method: 'GET',
       }),
+      transformResponse: (responseData: CreateOrderResponse[]) => {
+        return responseData[0];
+      },
     }),
     getCustomerMetadata: builder.query<
       CustomerMetadataResponse,
@@ -208,4 +223,5 @@ export const {
   useLazyGetActiveOrderQuery,
   useUpdateActiveOrderItemMutation,
   useSumbitCartOrderMutation,
+  useLazyListPoOrdersQuery,
 } = ordersApi;
