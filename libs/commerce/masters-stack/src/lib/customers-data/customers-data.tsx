@@ -853,7 +853,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   textOverflow: 'ellipsis',
                 }}
               >
-                {titleTruncate(companyName ?? '-', 14)}
+                {titleTruncate(companyName ?? '-', 12)}
               </span>
               {['P', 'N', 'A'].includes(data?.status) && (
                 <div
@@ -884,6 +884,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               width: '6rem',
               alignItems: 'center',
               display: 'flex',
+              marginLeft: 20,
               justifyContent: 'center',
             }}
           >
@@ -910,6 +911,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               alignItems: 'center',
               minWidth: 100,
               justifyContent: 'center',
+              marginLeft: 30
             }}
           >
             <span
@@ -919,7 +921,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 fontWeight: 500,
                 color: theme.text.primary,
                 textAlign: 'center',
-                marginLeft: -15,
               }}
             >
               {getStatusTag(isActive)}
@@ -965,7 +966,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               minWidth: 100,
               display: 'flex',
               alignItems: 'center',
-              marginLeft: -2,
+              marginLeft: 16,
             }}
           >
             {customerCode.length < 13 ? (
@@ -1066,7 +1067,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               width: '6rem',
               display: 'flex',
               alignItems: 'center',
-              marginLeft: -10,
+              marginLeft: 4,
             }}
           >
             <span
@@ -1129,7 +1130,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'flex-end',
-              marginLeft: 16,
+              marginLeft: 27,
             }}
           >
             <span
@@ -1179,7 +1180,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           <div
             style={{
               width: '6rem',
-              marginLeft: 13,
+              marginLeft: 22,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -1233,7 +1234,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               width: '6rem',
               display: 'flex',
               alignItems: 'center',
-              marginLeft: 1,
+              marginLeft: 10,
             }}
           >
             <span
@@ -1284,7 +1285,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              marginLeft: 28,
+              marginLeft: 34,
             }}
           >
             <span

@@ -198,6 +198,7 @@ const SalesHeader = ({ disable = false }) => {
             flexDirection: 'row',
             justifyContent: 'space-between',
             width: '97%',
+            height: 35,
             alignItems: 'center',
           }}
         >

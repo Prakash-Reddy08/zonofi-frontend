@@ -275,7 +275,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               onOpenDrawer={onOpenDrawer}
               setIsSearched={setIsSearched}
               setIsOpen={setIsOpen}
-              handleKeyEnter={handleKeyEnter ? handleKeyEnter : () => {}}
+              handleKeyEnter={handleKeyEnter}
               isSearched={isSearched}
               renderSearchCard={renderSearchCard}
               isShowSearchCard={isShowSearchCard}
