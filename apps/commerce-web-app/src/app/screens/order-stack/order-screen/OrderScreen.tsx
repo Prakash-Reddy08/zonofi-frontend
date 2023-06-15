@@ -8,6 +8,7 @@ import {
   getPaginationKey,
   dispatch,
   updatePaginationKey,
+  useLazyListPoOrdersQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   getFormattedAmount,
@@ -23,6 +24,7 @@ import {
   OrderSearchCard,
   OrdersList,
   PoOrdersList,
+  ProductDetailsDrawer,
   SummaryCardHeader,
 } from '@zonofi/commerce-masters-stack';
 
@@ -42,10 +44,10 @@ export const OrderScreen: React.FC = () => {
   const pagination = useAppSelector(getPaginationKey);
   const [pageDetails, setPageSize] = useState(pagination);
   const [fetch, response] = useLazyListOrdersQuery();
+  const [fetchPo, responsePo] = useLazyListPoOrdersQuery();
   const [fetchSearch, orderSearchResponse] = useLazyListOrdersQuery();
   const [filters, setFilters] = useState<string[]>([]);
   const [searchText, setSearchText] = useState('');
-
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
@@ -63,6 +65,7 @@ export const OrderScreen: React.FC = () => {
         sortBy: 'orderPlacedAt',
         sortDirection: 'ASC',
         includeSummary: true,
+        includeInvoice: true,
         startDate: moment(dateSelectionRange?.startDate.toString()).format(
           'YYYY-MM-DD'
         ),
@@ -96,6 +99,7 @@ export const OrderScreen: React.FC = () => {
         sortBy: 'orderPlacedAt',
         sortDirection: 'ASC',
         includeSummary: true,
+        includeInvoice: true,
         startDate: moment(dateSelectionRange?.startDate.toString()).format(
           'YYYY-MM-DD'
         ),
@@ -106,6 +110,22 @@ export const OrderScreen: React.FC = () => {
       });
     }
   }, [selectedPrincipal, searchText]);
+
+  useEffect(() => {
+    if (selectedPrincipal.sellerId) {
+      fetchPo({
+        workspaceId: selectedPrincipal?.sellerId,
+        body: {
+          customerId: selectedPrincipal?.customerId,
+          pageNo: pageNo,
+          pageSize: pageDetails,
+          includeActiveOrders: false,
+          sortBy: 'skuCount',
+          sortDirection: 'ASC',
+        },
+      });
+    }
+  }, [selectedPrincipal, pageNo, pageDetails]);
   const tabs = [
     {
       id: 0,
@@ -193,21 +213,29 @@ export const OrderScreen: React.FC = () => {
           data={orderSearchResponse?.data?.order}
           isShowSearchCard={true}
         />
-        {response?.isFetching ? (
+        {/* {response?.isFetching ? (
+          
+        ) : ( */}
+        {/* <> */}
+        {selectedTab === 0 ? (
+          response?.isFetching ? (
+            <View style={{ height: '100vh' }}>
+              <LoadingSpinner size={'large'} />
+            </View>
+          ) : (
+            <View style={{ zIndex: -1 }}>
+              <OrdersList navigate={navigate} data={response?.data?.order} />
+            </View>
+          )
+        ) : responsePo?.isFetching ? (
           <View style={{ height: '100vh' }}>
             <LoadingSpinner size={'large'} />
           </View>
         ) : (
-          <>
-            {selectedTab === 0 ? (
-              <View style={{ zIndex: -1 }}>
-                <OrdersList navigate={navigate} data={response?.data?.order} />
-              </View>
-            ) : (
-              <PoOrdersList navigate={navigate} />
-            )}
-          </>
+          <PoOrdersList navigate={navigate} data={responsePo?.data?.files} />
         )}
+        {/* </> */}
+        {/* )} */}
       </LinearGradientCard>
     </LinearGradient>
   );

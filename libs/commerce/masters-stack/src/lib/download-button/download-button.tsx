@@ -1,5 +1,5 @@
 import { CustomPopUp, SVGS } from '@zonofi/commerce-design-system';
-import { ThemeContext } from '@zonofi/shared';
+import { customizeSvg, ThemeContext } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
 import { View, StyleSheet, TouchableOpacity, Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -35,7 +35,7 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
               : theme.filterButton.unselected,
           ]}
         >
-          <Icon
+          {/* <Icon
             type={'antdesign'}
             name={'download'}
             color={
@@ -48,7 +48,16 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
                 : theme.filter.text
             }
             size={16}
-          />
+          /> */}
+          {customizeSvg(SVGS.Download, {
+            fill: fromTable
+              ? highlight
+                ? theme.filter.highlight
+                : theme.filter.highlight
+              : highlight
+              ? theme.filter.highlight
+              : theme.filter.text,
+          })}
         </View>
       }
       event={'click'}

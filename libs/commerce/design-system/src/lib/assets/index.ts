@@ -55,7 +55,7 @@ import Folder from './svgs/folder.svg';
 import Free from './svgs/Free.svg';
 import FilterIcon from './svgs/FilterIcon';
 import checkCircleIcon from './svgs/CheckCircleIcon';
-import circleIcon from './svgs/CircleIcon'
+import circleIcon from './svgs/CircleIcon';
 import CreateIcon from './svgs/createIcon.svg';
 import Expired from './svgs/expired.svg';
 import CommingSoon from './svgs/commingSoon.svg';
@@ -83,6 +83,9 @@ import UploadFile from './svgs/upload_file.svg';
 import UploadFileLarge from './svgs/upload_file_large.svg';
 import DeleteIcon from './svgs/deleteicon.svg';
 import DeleteWhite from './svgs/deleteWhite.svg';
+import Download from './svgs/download.svg';
+import OrderHistory from './svgs/order_history.svg';
+import ReOrder from './svgs/reorder.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -167,6 +170,9 @@ export const SVGS = {
   UploadFileLarge: UploadFileLarge,
   DeleteIcon: DeleteIcon,
   DeleteWhite: DeleteWhite,
+  Download: Download,
+  OrderHistory: OrderHistory,
+  ReOrder: ReOrder,
 };
 
 export const PNGS = {

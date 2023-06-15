@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   getCurrentFinancialYearDates,
   LinearGradientCard,
@@ -14,6 +14,7 @@ import {
   useLazyGetPrincipalLedgerBalanceQuery,
   dispatch,
   updateHeaderVisible,
+  updateCreateProduct,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -23,6 +24,7 @@ import {
   DetailsHeader,
   OrderDetailsList,
   OrderDetailsSummary,
+  ProductDetailsDrawer,
 } from '@zonofi/commerce-masters-stack';
 
 export const OrderDetailsScreen: React.FC = () => {
@@ -36,6 +38,13 @@ export const OrderDetailsScreen: React.FC = () => {
   const inviteId = principalWorkspaceDetails?.inviteId;
   const tokenValue = useAppSelector(getToken);
   const [fetch, response] = useLazyGetOrderDetailQuery();
+
+  const [selectedId, setSelectedId] = useState(0);
+  const [selectedIds, setSelectedIds] = useState([]);
+
+  const [isOpen, setIsOpen] = React.useState(false);
+  const [editableView, setEditableView] = useState(false);
+  const editIcon = principalWorkspaceDetails?.type === 'S';
   // const [fetchPrincipalLedger, principalLedgerResponse] =
   //   useLazyGetPrincipalLedgerBalanceQuery();
   const orderId = parseInt(searchParams.get('oid'));
@@ -52,6 +61,7 @@ export const OrderDetailsScreen: React.FC = () => {
     });
   }, [workspaceId, inviteId]);
 
+  console.log(selectedId, 'orderDetailsId');
   // React.useEffect(() => {
   //   fetchPrincipalLedger({
   //     workspaceId: principalWorkspaceDetails?.customerId,
@@ -70,21 +80,21 @@ export const OrderDetailsScreen: React.FC = () => {
         orderId: orderId,
       });
     }
-  }, [workspaceId]);
+  }, [workspaceId, orderId]);
 
-  console.log(response?.data, 'order details');
+  console.log(response?.data?.id, orderId, 'order details');
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{ flex: 1, paddingBottom: '0.2%' }}
     >
       <DetailsHeader
-        value={response?.data[0]?.id?.toString()}
+        value={response?.data?.id?.toString()}
         goBack={goBack}
-        status={response?.data[0]?.status}
+        status={response?.data?.status}
         tagRequired={true}
       />
-      <OrderDetailsSummary summary={response?.data[0]} />
+      <OrderDetailsSummary summary={response?.data} />
       <LinearGradientCard
         cardStyle={{
           flex: 1,
@@ -113,10 +123,29 @@ export const OrderDetailsScreen: React.FC = () => {
               searchText={''}
               isShowSearchCard={true}
             />
-            <OrderDetailsList data={response?.data[0]?.lines} />
+            <OrderDetailsList
+              data={response?.data?.lines}
+              setSelectedId={setSelectedId}
+              selectedIds={selectedIds}
+              setSelectedIds={setSelectedIds}
+              setIsOpen={setIsOpen}
+            />
           </>
         )}
       </LinearGradientCard>
+      <ProductDetailsDrawer
+        open={isOpen}
+        closeDrawer={() => {
+          setIsOpen(false);
+          setSelectedId(0);
+          setEditableView(false);
+          dispatch(updateCreateProduct(false));
+        }}
+        selectedId={selectedId}
+        enableIcon={editIcon}
+        editableView={editableView}
+        includeSku={true}
+      />
     </LinearGradient>
   );
 };

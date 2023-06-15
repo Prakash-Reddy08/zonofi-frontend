@@ -13,6 +13,8 @@ export interface CreateOrderResponse {
   orderMetaData: OrderMetaData;
   orderHistory: any[];
   orderLine: OrderLine[];
+  skucount?: number;
+  createdBy?: string;
   totalQuantity: number;
   fullFillmentLocationId?: string;
   discount?: number;
@@ -570,6 +572,17 @@ export interface ListOrderRequest {
   includeInvoice?: boolean;
 }
 
+export interface PoListOrderRequest {
+  // workspaceId: string;
+  customerId: string;
+  pageNo?: number;
+  pageSize?: number;
+  sortBy: string;
+  sortDirection: string;
+  includeActiveOrders: boolean;
+  includeInvoice?: boolean;
+  includeInvoiceLines?: boolean;
+}
 export interface CustomerMetadataRequest {
   customerId: string;
   metricDate: string;
@@ -750,3 +763,64 @@ export interface Error {
   msg: string;
   productVariantId: string;
 }
+
+export interface PoListOrderResponse {
+  files: File[];
+  summary: PoSummary;
+  status: string;
+  statusCode: number;
+  poFileCount: number;
+  pageNo: number;
+  pageSize: number;
+}
+
+export interface File {
+  id: string;
+  number: any;
+  uploadedDate: string;
+  skuCount: number;
+  totalItemsCount: number;
+  importSource: string;
+  subTotal: string;
+  subTotalWithTax: string;
+  taxAmount: string;
+  discount: string;
+  total: string;
+  totalWithTax: string;
+  proratedPrice: string;
+  proratedPriceWithTax: number;
+  status: string;
+  invoice: InvoiceData;
+  lines: POLineData[];
+}
+
+export interface InvoiceData {}
+
+export interface POLineData {
+  id: string;
+  divisionName: string;
+  proratedLinePrice: string;
+  proratedLinePriceWithTax: string;
+  status: string;
+  orderLineId: number;
+  productVariantId: number;
+  linePrice: string;
+  linePriceWithTax: string;
+  discountedLinePrice: string;
+  discountedLinePriceWithTax: string;
+  unitPrice: string;
+  CFA: string;
+  quantity: number;
+  divisionId: string;
+  orderId: number;
+  product: PoProduct;
+  promotionId: number;
+}
+
+export interface PoProduct {
+  sku: string;
+  MOQ: number;
+  description: string;
+}
+
+export interface PoSummary {}
