@@ -16,12 +16,14 @@ import {
   getAppliedFilters,
   getFiltersActive,
   getPrincipalWorkspaceDetails,
+  getSelectedPrincipal,
   getWorkspaceId,
   InputItem,
   ListInputItemOptions,
   StringInputItemOptions,
   updatePaginationKey,
   useAppSelector,
+  useGetProductsListMutation,
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
@@ -58,7 +60,27 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const [fetchCustomerSearchEnterList, customerSearchEnterListRes] =
   useLazyGetCustomerListSearchQuery();
   const [isEmptyView, setIsEmptyView] = useState(false);
-  const [showSearchCard, setShowSearchCard] = useState<boolean>();
+  const [showSearchCard, setShowSearchCard] = useState(true);
+  const [productSearch, productSearchResponse] = useGetProductsListMutation();
+
+  const getCustDivisions = () => {
+    productSearch({
+      workspaceId: workspaceId,
+      params: {
+        pageNo: 1,
+        pageSize: pageSize,
+      },
+      body: {
+        searchKey: searchText,
+        includeFacets: true,
+        includeDivisions: true,
+        includeCollections: true,
+        includeCFAs: true,
+      },
+      dispatchDivisionFilter: true,
+    });
+  }
+
 
 
 
@@ -69,18 +91,18 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const isFiltersActive = useAppSelector(getFiltersActive);
   React.useEffect(() => {
     setPageNo(1);
-    setPageSize(20);
-    dispatch(updatePaginationKey(20));
   }, [searchText]);
 
   React.useEffect(() => {
     if (searchText.length === 0) {
       buildData();
+      getCustDivisions()
     }
   }, [searchText]);
 
   React.useEffect(() => {
     buildData();
+    getCustDivisions()
   }, [pageNo, pageSize, appliedFilters]);
 
   React.useEffect(() => {

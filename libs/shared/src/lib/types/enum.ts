@@ -314,3 +314,30 @@ export enum Environment {
   SELLERPROD = 'production',
   PHARMAQA = 'PHARMA_QA',
 }
+
+export enum OrderStatusEnum {
+  CREATED = 'Created',
+  ADDING_ITEMS = 'AddingItems',
+  ARRANGING_PAYMENT = 'ArrangingPayment',
+  PAYMENT_AUTHORIZED = 'PaymentAuthorized',
+  PAYMENT_SETTLED = 'PaymentSettled',
+  PARTIALLY_SHIPPED = 'PartiallyShipped',
+  SHIPPED = 'Shipped',
+  PARTIALLY_DELIVERED = 'PartiallyDelivered',
+  MODIFYING = 'Modifying',
+  ARRANGING_ADDITIONAL_PAYMENT = 'ArrangingAdditionalPayment',
+  CANCELLED = 'Cancelled',
+  CONFIRMED = 'Confirmed',
+  BILLED = 'Billed',
+  WAITING_FOR_CONFIRMATION = 'WaitingForCNF',
+  SUBMITTED_BY_SALES = 'SubmittedBySales',
+  SUBMITTED_BY_CFA = 'SubmittedByCFA',
+  SUBMITTED_BY_CUSTOMER = 'SubmittedByCustomer',
+  APPROVED = 'Approved',
+}
+
+export enum OrderImportSourceEnum {
+  UPLOAD = `upload`,
+  EMAIL = 'e-mail',
+  SEARCH = 'search',
+}

@@ -17,6 +17,12 @@ import {
   AddItemToActiveOrderRequest,
   ActiveOrder,
   AddItemToActiveOrderResponse,
+  UploadOrderFileRequest,
+  UploadOrderFileResponse,
+  PoListOrderRequest,
+  PoListOrderResponse,
+  OrderCheckoutRequest,
+  CheckoutOrder,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -57,14 +63,27 @@ export const ordersApi = Api.injectEndpoints({
         params: args,
       }),
     }),
+    listPoOrders: builder.query<
+      PoListOrderResponse,
+      { body: PoListOrderRequest; workspaceId: string }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/poFile/${args.workspaceId}`,
+        method: 'GET',
+        params: args.body,
+      }),
+    }),
     getOrderDetail: builder.query<
       CreateOrderResponse,
       { workspaceId: string; orderId: number }
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/${args.workspaceId}/${args.orderId}?sortBy=quantity&sortDirection=ASC&includeProductVariantAttributes=true`,
+        url: `commerce-v2/orders/${args.workspaceId}/${args.orderId}?includeInvoice=true`,
         method: 'GET',
       }),
+      transformResponse: (responseData: CreateOrderResponse[]) => {
+        return responseData[0];
+      },
     }),
     getCustomerMetadata: builder.query<
       CustomerMetadataResponse,
@@ -190,6 +209,34 @@ export const ordersApi = Api.injectEndpoints({
           });
       },
     }),
+    checkoutOrders: builder.mutation<
+      { status: string; statusCode: number; orders: CheckoutOrder[] },
+      OrderCheckoutRequest
+    >({
+      query(arg) {
+        const { sellerWorkspaceId } = arg;
+        return {
+          url: `commerce-v2/orders/checkout/${sellerWorkspaceId}`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+    uploadOrderFile: builder.mutation<
+      UploadOrderFileResponse,
+      {
+        principalWorkspaceId: string;
+        params: UploadOrderFileRequest;
+        body: FormData;
+      }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/poFile/upload/${args.principalWorkspaceId}`,
+        method: 'POST',
+        params: args.params,
+        body: args.body,
+      }),
+    }),
   }),
 });
 
@@ -208,4 +255,7 @@ export const {
   useLazyGetActiveOrderQuery,
   useUpdateActiveOrderItemMutation,
   useSumbitCartOrderMutation,
+  useUploadOrderFileMutation,
+  useLazyListPoOrdersQuery,
+  useCheckoutOrdersMutation,
 } = ordersApi;

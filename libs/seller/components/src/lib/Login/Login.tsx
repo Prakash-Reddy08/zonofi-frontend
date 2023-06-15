@@ -277,7 +277,7 @@ export default ({
               href="https://www.zonoapp.com/terms-of-use.html"
               target="_blank"
             >
-              Terms and condition
+              Terms and Conditions
             </a>
           ) : (
             <TouchableOpacity onPress={handleReadMore}>

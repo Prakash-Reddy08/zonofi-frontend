@@ -306,8 +306,6 @@ export const SchemesScreen: React.FC = () => {
 
   useEffect(() => {
     setPageNo(1);
-    setPageSize(20);
-    dispatch(updatePaginationKey(20));
   }, [isSearched, appliedFilters]);
 
   useEffect(() => {

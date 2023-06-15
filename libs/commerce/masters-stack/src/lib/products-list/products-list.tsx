@@ -176,13 +176,13 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     const renderWidth = () => {
       switch (headerText) {
         case 'SKU Code':
-          return '12vw';
+          return editIcon ? '15vw' : '20vw';
         case 'Status':
           return '10vw';
         case 'Product Title':
-          return editIcon ? '21vw' : '18vw';
+          return editIcon ? '21vw' : '23vw';
         case 'PTS':
-          return editIcon ? '8vw' : '3.5vw';
+          return editIcon ? '8vw' : '8vw';
         case 'Tax Category':
           return '12vw';
         case 'Category':
@@ -201,12 +201,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           return '6vw';
       }
     };
-    const paddingLeft = headerText === 'SKU Code' ? (editIcon ? 30 : 30) : 0;
+    const paddingLeft =
+      headerText === 'Product Title' ? (editIcon ? 0 : 18) : 0;
     const sortByList = ['Tax Category', 'PTS'];
     const selectAll = headerText === 'SKU Code';
     const numberList = ['PTS', 'Current Stock', 'MOQ', 'Tax Category'];
-    const justifyContent = numberList.includes(headerText) ? 'flex-end' : 'flex-start';
-
+    const justifyContent = numberList.includes(headerText)
+      ? 'flex-end'
+      : 'flex-start';
 
     return (
       <div
@@ -215,7 +217,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           flexDirection: 'row',
           justifyContent: justifyContent,
           width: renderWidth(),
-          paddingLeft,
+          paddingLeft: paddingLeft,
         }}
       >
         <p
@@ -297,8 +299,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: '12vw',
-              paddingLeft: editIcon ? 30 : 30,
+              width: editIcon ? '15vw' : '20vw',
             }}
           >
             {!editIcon && (
@@ -385,8 +386,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: editIcon ? '21vw' : '18vw',
+              width: editIcon ? '21vw' : '23vw',
               alignItems: 'center',
+              paddingLeft: editIcon ? 0 : 18,
             }}
           >
             <div
@@ -542,9 +544,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                             }}
                           >
                             {collection?.promotionType === 'buy_x_get_y_free' ||
-                             collection?.promotionType === 'product_discount' 
-                              ?
-                                getTag(
+                            collection?.promotionType === 'product_discount'
+                              ? getTag(
                                   collection?.promotionType ===
                                     'buy_x_get_y_free'
                                     ? 'Free Product'
@@ -554,12 +555,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                                     ? SVGS.Free
                                     : SVGS.offer
                                 )
-                              :
-                                _.isString(collection) &&
-                                  (collection === 'New'
-                                    ? getTag(collection, SVGS.New)
-                                    : getTag(collection, SVGS.Folder))
-                            }
+                              : _.isString(collection) &&
+                                (collection === 'New'
+                                  ? getTag(collection, SVGS.New)
+                                  : getTag(collection, SVGS.Folder))}
                           </div>
                         );
                       })}
@@ -582,7 +581,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-end',
-              width: editIcon ? '8vw' : '3.5vw',
+              width: editIcon ? '8vw' : '8vw',
             }}
           >
             <p
@@ -849,10 +848,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         navigation={() => {}}
         excludeColumnIds={['addToCart']}
         rowBorder={true}
-        overrideStyles= {{
+        overrideStyles={{
           tbodyStyles: {
             marginBottom: 0,
-          }
+          },
         }}
       />
     </View>

@@ -1,16 +1,18 @@
 import { View, Text, StyleSheet } from 'react-native';
 import React, { useContext } from 'react';
 import { Font, ThemeContext } from '@zonofi/shared';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface DetailsItemProps {
   heading: string;
-  value?: string;
+  value?: string | number;
   list?: JSX.Element;
   headingFont?: Font;
   valueFont?: Font;
   textColor?: string;
-  fontSize?: number;
+  headingFontSize?: number;
+  valueFontSize?: number;
   padding?: boolean;
   headingColor?: string;
   textDecoration?: boolean;
@@ -23,7 +25,8 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
   headingFont,
   valueFont,
   textColor,
-  fontSize,
+  headingFontSize,
+  valueFontSize,
   padding,
   headingColor,
   textDecoration = false,
@@ -41,13 +44,13 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
     >
       <Text
         style={[
-          styles.heading,
           headingFont ?? theme.fontConfig.bold,
           {
-            color: headingColor ? headingColor : theme.text.primary,
-            opacity: 0.4,
+            color: headingColor ?? theme.text.primary,
             paddingBottom: padding ? 0 : 6,
+            fontSize: headingFontSize ?? 12,
           },
+          _.isUndefined(headingColor) && { opacity: 0.4 },
         ]}
       >
         {heading}
@@ -58,7 +61,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
             valueFont ?? theme.fontConfig.regular,
             {
               color: textColor ?? theme.text.primary,
-              fontSize: fontSize ?? 16,
+              fontSize: valueFontSize ?? 16,
               textDecorationLine: textDecoration ? 'underline' : 'none',
             },
           ]}
@@ -75,9 +78,6 @@ const styles = StyleSheet.create({
   container: {
     justifyContent: 'center',
     marginHorizontal: 10,
-  },
-  heading: {
-    fontSize: 12,
   },
 });
 export default DetailsItem;

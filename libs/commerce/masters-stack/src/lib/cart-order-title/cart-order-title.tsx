@@ -1,5 +1,6 @@
 import {
   CustomPopUp,
+  Strings,
   ThemeContext,
   colors,
   customizeSvg,
@@ -8,27 +9,35 @@ import moment from 'moment';
 import React, { useContext, useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import DetailsItem from '../details-item/details-item';
-import { SVGS } from '@zonofi/commerce-design-system';
-import { CartOrder } from '../extended-orders-cart/extended-orders-cart';
+import { SVGS, Tag } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
-import OrderStatusTags from '../order-status-tags/order-status-tags';
+import { PoFile } from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface CartOrderTitleProps {
-  expandedId: number | null;
+  expandedId: number[];
   id: number;
-  item: CartOrder;
+  item: PoFile;
+  selectedIds: number[];
+  setSelectedIds: (val: number[]) => void;
+  cartType: 'unified' | 'mini';
 }
 
 export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
   expandedId,
   id,
   item,
+  selectedIds,
+  setSelectedIds,
+  cartType,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const [open, setOpen] = useState(false);
+  const fontSize = cartType === 'mini' ? 16 : 20;
+  const font =
+    cartType === 'mini' ? theme.fontConfig.regular : theme.fontConfig.bold;
 
   const renderArrow = (id: number, disabled: boolean) => {
     if (disabled)
@@ -36,7 +45,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
         fill: colors.grey.color,
         stroke: colors.grey.color,
       });
-    if (id === expandedId)
+    if (expandedId.includes(id))
       return (
         <img src={SVGS.DownArrow} style={{ transform: 'rotate(180deg)' }} />
       );
@@ -56,13 +65,18 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
                 width: 40,
               },
               open && {
-                backgroundColor: colors.steelBlue.opacity10,
-                borderColor: colors.chineseWhite.primary,
+                ...theme.filterButton.selected,
                 borderWidth: 1,
               },
             ]}
           >
-            <img src={SVGS.ThreeDotsHorizontal} style={{ margin: 8 }} />
+            <View style={{ padding: 8 }}>
+              {customizeSvg(SVGS.ThreeDotsHorizontal, {
+                fill: open
+                  ? theme.filterButton.selected.borderColor
+                  : theme.filter.text,
+              })}
+            </View>
           </View>
         }
         event="click"
@@ -91,11 +105,59 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
     );
   };
 
+  const renderSelection = () => {
+    return (
+      <img
+        src={selectedIds?.includes(id) ? SVGS.CheckedBig : SVGS.UncheckedBig}
+        onClick={() => {
+          selectedIds?.includes(id)
+            ? setSelectedIds(selectedIds.filter((x) => x !== id))
+            : setSelectedIds([...selectedIds, id]);
+        }}
+        style={{ marginLeft: 24 }}
+      />
+    );
+  };
+
+  const getTags = () => {
+    return (
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          marginLeft: cartType === 'mini' ? -4 : 0,
+        }}
+      >
+        {item?.status !== 'MAPPED' && (
+          <Tag
+            style={theme.orderStatusTags.cancelled}
+            label={'TEMPLATE NOT FOUND'}
+            letterSpacing={true}
+            borderless={true}
+          />
+        )}
+        {/* {item?.ticketCreated === true && (
+          <Tag
+            style={theme.orderStatusTags.waiting}
+            label={'TICKET CREATED'}
+            letterSpacing={true}
+            borderless={true}
+            iconRight={customizeSvg(SVGS.Info, {
+              fill: theme.orderStatusTags.waiting.text,
+            })}
+          />
+        )} */}
+      </View>
+    );
+  };
+
+  const isOfferMissed = false;
+
   return (
     <View
       style={[
         { flexDirection: 'row' },
-        id === expandedId
+        expandedId.includes(id)
           ? [
               { borderTopLeftRadius: 8, borderTopRightRadius: 8 },
               { backgroundColor: theme.accordian.openTitleBackground },
@@ -103,9 +165,14 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
           : [
               { borderRadius: 8 },
               { backgroundColor: theme.accordian.closeTitleBackground },
+              selectedIds.includes(id) && {
+                borderColor: theme.filterButton.selected.borderColor,
+                borderWidth: 1,
+              },
             ],
       ]}
     >
+      {/* {renderSelection()} */}
       <View
         style={{
           flexDirection: 'row',
@@ -119,10 +186,12 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
           <Text
             style={[
               { color: theme.text.primary, ...theme.fontConfig.bold },
-              { fontSize: 20, lineHeight: 27 },
+              cartType === 'mini'
+                ? { fontSize: 16, lineHeight: 21 }
+                : { fontSize: 20, lineHeight: 27 },
             ]}
           >
-            {item?.title}
+            {`PO #${item?.number}`}
           </Text>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text
@@ -134,54 +203,64 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
                 { fontSize: 14, lineHeight: 20 },
               ]}
             >
-              {`Created on ${moment(item?.createdDate).format(
-                'DD/MM/YYYY, hh:mm A'
-              )}`}
+              {`Created on ${moment(item?.uploadedDate).format(
+                cartType === 'mini' ? 'DD/MM/YYYY' : 'DD/MM/YYYY, hh:mm A'
+              )}${cartType === 'unified' && isOfferMissed ? ' | ' : ''}`}
             </Text>
-            {item?.templateFound === false && (
-              <OrderStatusTags
-                orderStatus={'TEMPLATE NOT FOUND'}
-                inList={false}
-              />
+            {cartType === 'unified' && isOfferMissed && (
+              <Text
+                style={[
+                  {
+                    color: theme.status.danger,
+                    ...theme.fontConfig.bold,
+                  },
+                  { fontSize: 14, lineHeight: 20 },
+                ]}
+              >
+                {`Offer Missed`}
+              </Text>
             )}
-            {item?.ticketCreated === true && (
-              <OrderStatusTags orderStatus={'TICKET CREATED'} inList={false} />
-            )}
+            {cartType === 'unified' && getTags()}
           </View>
+          {cartType === 'mini' && getTags()}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <View style={{ marginHorizontal: 6, minWidth: 111 }}>
+          <View
+            style={{
+              marginHorizontal: 6,
+              minWidth: cartType === 'mini' ? 80 : 111,
+            }}
+          >
             <DetailsItem
-              heading="SKU Count"
-              value={item?.skuCount?.toLocaleString() ?? '-'}
-              textColor="#893227"
-              fontSize={20}
+              heading="Mapped Products"
+              value={`${item?.skuCount ?? 0}/${item?.skuCount ?? 0}`}
+              textColor={colors.steelBlue.color}
+              valueFontSize={fontSize}
+              headingFont={font}
             />
           </View>
-          <View style={{ marginHorizontal: 6, minWidth: 111 }}>
+          <View
+            style={{
+              marginHorizontal: 6,
+              minWidth: cartType === 'mini' ? 80 : 111,
+            }}
+          >
             <DetailsItem
-              heading="Quantity"
-              value={item?.quantity?.toLocaleString() ?? '-'}
-              textColor="#689C49"
-              fontSize={20}
+              heading="Total Amount"
+              value={
+                item?.totalWithTax
+                  ? Strings.AMOUNT_RUPPES.replace(
+                      'X',
+                      item?.totalWithTax?.toLocaleString()
+                    )
+                  : '-'
+              }
+              valueFontSize={fontSize}
+              headingFont={font}
             />
           </View>
-          {item?.orderType !== 'manual' && (
-            <View style={{ marginHorizontal: 6, minWidth: 111 }}>
-              <DetailsItem
-                heading="Mapped Products"
-                value={`${item?.totalProducts}/${item?.totalProducts}`}
-                textColor="#4481B4"
-                fontSize={20}
-              />
-            </View>
-          )}
           {deletePopup()}
-          {item?.orderType !== 'manual' &&
-            renderArrow(
-              id,
-              !_.isUndefined(item?.totalProducts) && item?.totalProducts === 0
-            )}
+          {renderArrow(id, _.isUndefined(item.lines) || _.isEmpty(item.lines))}
         </View>
       </View>
     </View>

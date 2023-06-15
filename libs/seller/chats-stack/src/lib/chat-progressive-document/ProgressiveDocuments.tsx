@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator, Linking } from 'react-native';
 
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Media } from '@zonofi/seller-rtk-store';
 import { getSignedUrl } from '@zonofi/seller-utilities';
-import { isWeb, shareFile } from '@zonofi/shared';
+import { ThemeContext, isWeb, shareFile } from '@zonofi/shared';
 
 export const convertBytesToSize = (bytes) => {
   let size = '';
@@ -23,6 +23,8 @@ export const convertBytesToSize = (bytes) => {
 
 export const ProgressiveDocuments = (props) => {
   const { currentMessage, channelItem } = props;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [isLoading, setIsLoading] = useState(false);
 
   const media = currentMessage?.media
@@ -108,7 +110,7 @@ export const ProgressiveDocuments = (props) => {
               numberOfLines={2}
               style={{
                 fontFamily: 'regular',
-                color: 'white',
+                color: theme.text.primary,
                 textAlign: 'center',
                 fontSize: 12,
               }}

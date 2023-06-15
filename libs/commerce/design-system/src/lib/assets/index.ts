@@ -55,7 +55,7 @@ import Folder from './svgs/folder.svg';
 import Free from './svgs/Free.svg';
 import FilterIcon from './svgs/FilterIcon';
 import checkCircleIcon from './svgs/CheckCircleIcon';
-import circleIcon from './svgs/CircleIcon'
+import circleIcon from './svgs/CircleIcon';
 import CreateIcon from './svgs/createIcon.svg';
 import Expired from './svgs/expired.svg';
 import CommingSoon from './svgs/commingSoon.svg';
@@ -83,6 +83,17 @@ import UploadFile from './svgs/upload_file.svg';
 import UploadFileLarge from './svgs/upload_file_large.svg';
 import DeleteIcon from './svgs/deleteicon.svg';
 import DeleteWhite from './svgs/deleteWhite.svg';
+import EmptyCart from './svgs/empty_cart.svg';
+import DoubleTick from './svgs/double_tick.svg';
+import Danger from './svgs/danger.svg';
+import DrawerMarker from './svgs/drawerMarker.svg';
+import CheckedBig from './svgs/checked_big.svg';
+import UncheckedBig from './svgs/unchecked_big.svg';
+import Download from './svgs/download.svg';
+import OrderHistory from './svgs/order_history.svg';
+import ReOrder from './svgs/reorder.svg';
+import UploadIcon from './svgs/upload.svg';
+import SearchLarge from './svgs/searchLarge.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -167,6 +178,17 @@ export const SVGS = {
   UploadFileLarge: UploadFileLarge,
   DeleteIcon: DeleteIcon,
   DeleteWhite: DeleteWhite,
+  EmptyCart: EmptyCart,
+  Danger: Danger,
+  DoubleTick: DoubleTick,
+  DrawerMarker: DrawerMarker,
+  CheckedBig: CheckedBig,
+  UncheckedBig: UncheckedBig,
+  Download: Download,
+  OrderHistory: OrderHistory,
+  ReOrder: ReOrder,
+  UploadIcon: UploadIcon,
+  SearchLarge: SearchLarge,
 };
 
 export const PNGS = {

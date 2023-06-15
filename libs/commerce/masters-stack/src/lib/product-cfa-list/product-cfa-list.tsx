@@ -32,8 +32,9 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
   useEffect(() => {
     if (value !== '') {
       let result = data?.filter(
-        (x) => (x?.supplierName.toLowerCase().includes(value.toLowerCase()) ||
-          x?.fulfillmentLocationCode.toLowerCase().includes(value.toLowerCase()))
+        (x) =>
+          x?.supplierName.toLowerCase().includes(value.toLowerCase()) ||
+          x?.fulfillmentLocationCode.toLowerCase().includes(value.toLowerCase())
       );
       setCfaDetails(result);
     } else {
@@ -42,8 +43,8 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
   }, [value]);
 
   useEffect(() => {
-    setCfaDetails(data)
-  }, [data])
+    setCfaDetails(data);
+  }, [data]);
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
@@ -212,7 +213,7 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
                 columns={columns}
                 data={cfaDetails ?? []}
                 isCustomer={false}
-                navigation={() => { }}
+                navigation={() => {}}
                 padding={6}
               />
             </>
@@ -228,7 +229,7 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
                 image={SVGS.NoCFA}
                 header={'No CFAs are linked to the Product'}
                 subHeader={''}
-                clearSearch={true}
+                action={{ text: 'Clear search', function: () => {} }}
               />
             </View>
           )}
