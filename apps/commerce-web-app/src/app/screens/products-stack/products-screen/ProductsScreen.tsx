@@ -346,7 +346,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         name={highlight(item?.productVariants[0]?.name, searchKey)}
         sku={highlight(item?.productVariants[0]?.sku, searchKey)}
         item={item?.productVariants[0]}
-        pts={((item?.productVariants[0]?.price/100 )?? 0)?.toFixed(2) }
+        pts={(item?.productVariants[0]?.price / 100 ?? 0)?.toFixed(2)}
         moq={item?.productVariants[0]?.minOrderQty}
         currentStock={500}
         collections={[
@@ -362,20 +362,20 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
 
   return (
     <LinearGradient
-    colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-    style={{
-      flex: 1,
-      padding: 8,
-      paddingTop: 0,
-      overflow: 'hidden',
-    }}
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      style={{
+        flex: 1,
+        padding: 8,
+        paddingTop: 0,
+        overflow: 'hidden',
+      }}
     >
       <LinearGradientCard
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+        colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
         cardStyle={{
           borderRadius: 4,
           overflow: 'hidden',
-          height: '100%'
+          height: '100%',
         }}
       >
         <View style={{ paddingVertical: 10 }}>

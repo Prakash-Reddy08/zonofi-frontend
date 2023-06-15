@@ -1,5 +1,9 @@
 import { SVGS, Tag } from '@zonofi/commerce-design-system';
-import { ThemeContext, customizeSvg } from '@zonofi/shared';
+import {
+  OrderImportSourceEnum,
+  ThemeContext,
+  customizeSvg,
+} from '@zonofi/shared';
 import React, { useContext } from 'react';
 
 /* eslint-disable-next-line */
@@ -12,7 +16,7 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({ orderType }) => {
   const { theme } = currentTheme;
 
   switch (orderType) {
-    case 'manual':
+    case OrderImportSourceEnum.SEARCH:
       return (
         <Tag
           label="Manual Order"
@@ -22,7 +26,7 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({ orderType }) => {
           })}
         />
       );
-    case 'upload':
+    case OrderImportSourceEnum.UPLOAD:
       return (
         <Tag
           label="Upload Order"
@@ -35,7 +39,7 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({ orderType }) => {
           })}
         />
       );
-    case 'email':
+    case OrderImportSourceEnum.EMAIL:
       return (
         <Tag
           label="Email Order"

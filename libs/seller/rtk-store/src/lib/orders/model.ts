@@ -22,7 +22,7 @@ export interface CreateOrderResponse {
   subTotalWithTaxAmount: number;
   taxAmount: number;
   lines: LineData[];
-  poFile: PoFile[];
+  poFile: OrderDetailPoFile[];
   facets: Facet3[];
   estimatedDeliveryDate: any;
   invoice: Invoice3;
@@ -405,7 +405,7 @@ export interface OrderData {
   createdAt: string;
   updatedAt: string;
   lines: LineData[];
-  poFile: PoFile[];
+  poFile: OrderDetailPoFile[];
   orderHistory: any[];
   discount: string;
   estimatedDeliveryDate: any;
@@ -472,7 +472,7 @@ export interface Invoice2 {
   qty: number;
 }
 
-export interface PoFile {
+export interface OrderDetailPoFile {
   id: string;
   poNumber: string;
   importSource: string;
@@ -577,11 +577,11 @@ export interface PoListOrderRequest {
   pageNo?: number;
   pageSize?: number;
   sortBy?: string;
-  sortDirection: string;
-  includeActiveOrders: boolean;
+  sortDirection?: string;
+  includeActiveOrders?: boolean;
   includeInvoice?: boolean;
   includeInvoiceLines?: boolean;
-  includeOrderInvoices: boolean;
+  includeOrderInvoices?: boolean;
   includeSummary?: boolean;
 }
 export interface CustomerMetadataRequest {
@@ -819,7 +819,7 @@ export interface UploadOrderFileResponse {
   currentStockDate: any
 }
 export interface PoListOrderResponse {
-  files: File[];
+  files: PoFile[];
   summary: PoSummary;
   status: string;
   statusCode: number;
@@ -828,7 +828,7 @@ export interface PoListOrderResponse {
   pageSize: number;
 }
 
-export interface File {
+export interface PoFile {
   id: string;
   number: any;
   uploadedDate: string;
@@ -890,4 +890,20 @@ export interface PoSummary {
   totalOrderValue: string;
   totalDiscount: string;
   totalTax: string;
+}
+
+export interface OrderCheckoutRequest {
+  customerId: string;
+  sellerWorkspaceId: string;
+}
+
+export interface CheckoutOrder {
+  id: number;
+  status: string;
+  suggestedValue: string;
+  suggestedValueWithTax: string;
+  taxAmount: string;
+  discount: string;
+  fullFillmentLocationId: string;
+  orderLine: OrderLine[];
 }

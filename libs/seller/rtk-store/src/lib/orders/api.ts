@@ -21,6 +21,8 @@ import {
   UploadOrderFileResponse,
   PoListOrderRequest,
   PoListOrderResponse,
+  OrderCheckoutRequest,
+  CheckoutOrder,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -207,11 +209,24 @@ export const ordersApi = Api.injectEndpoints({
           });
       },
     }),
+    checkoutOrders: builder.mutation<
+      { status: string; statusCode: number; orders: CheckoutOrder[] },
+      OrderCheckoutRequest
+    >({
+      query(arg) {
+        const { sellerWorkspaceId } = arg;
+        return {
+          url: `commerce-v2/orders/checkout/${sellerWorkspaceId}`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
     uploadOrderFile: builder.mutation<
-      UploadOrderFileResponse, 
+      UploadOrderFileResponse,
       {
         principalWorkspaceId: string;
-        params: UploadOrderFileRequest; 
+        params: UploadOrderFileRequest;
         body: FormData;
       }
     >({
@@ -219,7 +234,7 @@ export const ordersApi = Api.injectEndpoints({
         url: `commerce-v2/poFile/upload/${args.principalWorkspaceId}`,
         method: 'POST',
         params: args.params,
-        body: args.body
+        body: args.body,
       }),
     }),
   }),
@@ -242,4 +257,5 @@ export const {
   useSumbitCartOrderMutation,
   useUploadOrderFileMutation,
   useLazyListPoOrdersQuery,
+  useCheckoutOrdersMutation,
 } = ordersApi;

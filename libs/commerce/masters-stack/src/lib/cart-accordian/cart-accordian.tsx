@@ -3,62 +3,77 @@ import React, { useState, useEffect } from 'react';
 import { View } from 'react-native';
 import CartOrderTitle from '../cart-order-title/cart-order-title';
 import OrderCartTable from '../order-cart-table/order-cart-table';
-import { CartOrder } from '../extended-orders-cart/extended-orders-cart';
 import _ from 'lodash';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { PoFile } from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface CartAccordianProps {
-  orderData: CartOrder[];
+  orderData: PoFile[];
   sort: { by: string; direction: string };
   setSort: (state: { by: string; direction: string }) => void;
+  selectedTab: number;
 }
 
 export const CartAccordian: React.FC<CartAccordianProps> = ({
   orderData,
   sort,
   setSort,
+  selectedTab,
 }) => {
-  const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [expandedId, setExpandedId] = useState<number[]>([]);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   useEffect(() => {
-    setSelectedIds([]);
-  }, [expandedId]);
-
-  useEffect(() => {
-    setExpandedId(null);
+    setExpandedId([]);
     setSelectedIds([]);
   }, [orderData]);
 
   const displayData: AccordionItem[] = orderData.map((item, index) => {
     return {
-      disabled: _.isUndefined(item.totalProducts) || item.totalProducts === 0,
-      title: <CartOrderTitle expandedId={expandedId} id={index} item={item} />,
+      disabled: _.isUndefined(item.lines) || _.isEmpty(item.lines),
+      title: (
+        <CartOrderTitle
+          expandedId={expandedId}
+          id={index}
+          item={item}
+          selectedIds={selectedIds}
+          setSelectedIds={setSelectedIds}
+          cartType={'unified'}
+        />
+      ),
       content: (
         <OrderCartTable
           sort={sort}
           setSort={setSort}
-          selectedIds={selectedIds}
-          setSelectedIds={setSelectedIds}
-          data={item.orderlines ?? []}
+          orderData={item.lines ?? []}
         />
       ),
+      selected: selectedIds.includes(index),
     };
   });
 
-  return orderData[0].orderType === 'manual' ? (
-    <View style={{ marginTop: -16 }}>
-      {displayData[0].title}
-      {displayData[0].content}
-    </View>
+  return !_.isEmpty(orderData) ? (
+    selectedTab === 0 ? (
+      <View style={{ marginTop: -16 }}>{displayData[0].content}</View>
+    ) : (
+      <CustomAccordianList
+        activeItem={expandedId}
+        setActiveItem={setExpandedId}
+        data={displayData}
+        verticalSpacing={6}
+        horizontalSpacing={16}
+      />
+    )
   ) : (
-    <CustomAccordianList
-      activeItem={expandedId}
-      setActiveItem={setExpandedId}
-      data={displayData}
-      verticalSpacing={6}
-      horizontalSpacing={16}
-    />
+    <View style={{ height: 400 }}>
+      <EmptyView
+        image={SVGS.EmptyCart}
+        header="Your cart is empty"
+        subHeader="Search products from the above search bar and add items to the cart"
+        action={{ text: 'Search Products', function: () => {} }}
+      />
+    </View>
   );
 };
 
