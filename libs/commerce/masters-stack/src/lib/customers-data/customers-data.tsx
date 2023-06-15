@@ -939,7 +939,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               borderBottomWidth: 2,
               borderBottomColor: '#292933',
               width: '8rem',
-              justifyContent: 'flex-start',
+              marginLeft: 13,
               alignItems: 'center',
               display: 'flex',
             }}
@@ -1155,7 +1155,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               width: '6rem',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'flex-start',
+              justifyContent: 'center',
               height: 45,
             }}
           >
@@ -1177,10 +1177,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           <div
             style={{
               width: '6rem',
-              marginLeft: 22,
+              marginLeft: 12,
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'flex-start',
             }}
           >
             <span
