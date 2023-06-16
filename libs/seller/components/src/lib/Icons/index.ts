@@ -21,7 +21,7 @@ export { default as FailedSummary } from './FailedSummary';
 export { default as FileActive } from './FileActive';
 export { default as FileComplete } from './FileComplete';
 export { default as SmsIcon } from './SmsIcon';
-export { default as WhatsappIcon } from './WhatsAppIcon';
+export { default as WhatsappIcon } from './WhatsappIcon';
 export { default as MailIcon} from './MailIcon';
 
 export { default as FileDownload } from './FileDownload';
