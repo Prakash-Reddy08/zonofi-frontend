@@ -67,7 +67,6 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
         customerId: selectedPrincipal.inviteId,
         importSource: 'upload',
         parserType: 'C2D_ORDER',
-        mock: false,
       },
       body: formData,
     });
