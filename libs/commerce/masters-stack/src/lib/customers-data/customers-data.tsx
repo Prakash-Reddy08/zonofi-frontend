@@ -8,7 +8,6 @@ import {
   Avatar,
   titleTruncate,
   colors,
-  useGenerateColumns,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { useLinkTo } from '@react-navigation/native';

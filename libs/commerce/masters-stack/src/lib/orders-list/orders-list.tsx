@@ -26,7 +26,6 @@ import './styles.css'
 /* eslint-disable-next-line */
 export interface OrdersListProps {
   navigate: (path?: string) => void;
-  ordersListData: any;
   columns: any;
   calculatedWidth: string;
   data: OrderData[];
@@ -35,7 +34,6 @@ export interface OrdersListProps {
 export const OrdersList: React.FC<OrdersListProps> = ({
   navigate,
   data,
-  ordersListData,
   columns,
   calculatedWidth,
 }) => {

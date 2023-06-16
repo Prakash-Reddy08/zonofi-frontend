@@ -1,5 +1,4 @@
 export * from './lib/column-filter/column-filter';
-export * from './lib/use-generate-columns/use-generate-columns';
 export * from './lib/custom-accordian-list/custom-accordian-list';
 export * from './lib/custom-pop-up/custom-pop-up';
 export * from './lib/upload-option/upload-option';
@@ -52,6 +51,5 @@ export * from './lib/dropdown-search/dropdown-search';
 export * from './lib/contexts/ThemeContext';
 export * from './lib/pagination-drop-down/pagination-drop-down';
 export * from './lib/order-cart-icon/OrderCartIcon';
-export * from './lib/table-headers-map/table-headers-map';
 
 export * from './lib/modal/modal';

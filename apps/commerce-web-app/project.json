@@ -52,19 +52,17 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "commerce-web-app:build",
-        "hmr": true
-        
+        "hmr": true,
+        "host": "https://d1ikh6xygnjws8.cloudfront.net",
+        "port": 443
       },
       "configurations": {
         "development": {
-          "buildTarget": "commerce-web-app:build:development",
-          "port": 4201
+          "buildTarget": "commerce-web-app:build:development"
         },
         "production": {
           "buildTarget": "commerce-web-app:build:production",
-          "hmr": false,
-          "host": "https://d1ikh6xygnjws8.cloudfront.net",
-          "port": 443
+          "hmr": false
         }
       }
     },
@@ -88,18 +86,16 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "commerce-web-app:build",
-        "watch": true
-        
+        "watch": true,
+        "host": "https://d1ikh6xygnjws8.cloudfront.net",
+        "port": 443
       },
       "configurations": {
         "development": {
-          "buildTarget": "commerce-web-app:build:development",
-          "port": 4201
+          "buildTarget": "commerce-web-app:build:development"
         },
         "production": {
-          "buildTarget": "commerce-web-app:build:production",
-          "host": "https://d1ikh6xygnjws8.cloudfront.net",
-        "port": 443
+          "buildTarget": "commerce-web-app:build:production"
         }
       }
     }

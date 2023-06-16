@@ -34,168 +34,7 @@ import Icon from 'react-native-easy-icon';
 import { ROUTES } from '../../../navigation';
 
 export const OrderScreen: React.FC = () => {
-  const ordersListData: any = [
-    {
-      id: 1,
-      orderNo: '4IXIYFH',
-      poNo: 'TNQ9Y6M2NK',
-      orderDate: '27/04/2023',
-      status: 'SUBMITTED',
-      coNo: '05LQ7RR2LO',
-      skuCount: 50,
-      orderedAmt: '₹ 20,854.00',
-      invNo: '2JN8VF',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-      subTotal: '₹ 20,854.00',
-      subTotalWithTax: '₹ 20,854.00',
-      subTotalWithTaxAmount: '₹ 20,854.00',
-    },
-    {
-      id: 2,
-      orderNo: 'X98BO3P',
-      poNo: 'TNQ9Y6M2NK',
-      orderDate: '27/04/2023',
-      status: 'SUBMITTED BY CFA',
-      coNo: '05LQ7RR2LO',
-      skuCount: 50,
-      orderedAmt: '₹ 20,854.00',
-      invNo: '2JN8VF',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-      subTotal: '₹ 20,854.00',
-      subTotalWithTax: '₹ 20,854.00',
-      subTotalWithTaxAmount: '₹ 20,854.00',
-    },
-    {
-      id: 3,
-      orderNo: 'YSJJLIU',
-      poNo: 'TNQ9Y6M2NK',
-      orderDate: '27/04/2023',
-      status: 'ACKNOWLEDGED…',
-      coNo: '05LQ7RR2LO',
-      skuCount: 50,
-      orderedAmt: '₹ 20,854.00',
-      invNo: '2JN8VF',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-      subTotal: '₹ 20,854.00',
-      subTotalWithTax: '₹ 20,854.00',
-      subTotalWithTaxAmount: '₹ 20,854.00',
-    },
-    {
-      id: 4,
-      orderNo: '37UMCKC',
-      poNo: 'TNQ9Y6M2NK',
-      orderDate: '27/04/2023',
-      status: 'REJECTED BY CFA',
-      coNo: '05LQ7RR2LO',
-      skuCount: 50,
-      orderedAmt: '₹ 20,854.00',
-      invNo: '2JN8VF',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-      subTotal: '₹ 20,854.00',
-      subTotalWithTax: '₹ 20,854.00',
-      subTotalWithTaxAmount: '₹ 20,854.00',
-    },
-    {
-      id: 5,
-      orderNo: 'RMYKOTG',
-      poNo: 'TNQ9Y6M2NK',
-      orderDate: '27/04/2023',
-      status: 'WAITING FOR CONFIRMATION',
-      coNo: '05LQ7RR2LO',
-      skuCount: 50,
-      orderedAmt: '₹ 20,854.00',
-      invNo: '2JN8VF',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-      subTotal: '₹ 20,854.00',
-      subTotalWithTax: '₹ 20,854.00',
-      subTotalWithTaxAmount: '₹ 20,854.00',
-    },
-    {
-      id: 6,
-      orderNo: 'X7CSEJ0',
-      poNo: 'TNQ9Y6M2NK',
-      orderDate: '27/04/2023',
-      status: 'CONFIRMED',
-      coNo: '05LQ7RR2LO',
-      skuCount: 50,
-      orderedAmt: '₹ 20,854.00',
-      invNo: '2JN8VF',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-      subTotal: '₹ 20,854.00',
-      subTotalWithTax: '₹ 20,854.00',
-      subTotalWithTaxAmount: '₹ 20,854.00',
-    },
-    {
-      id: 7,
-      orderNo: 'T2Q2ZZZ',
-      poNo: 'TNQ9Y6M2NK',
-      orderDate: '27/04/2023',
-      status: 'BILLED',
-      coNo: '05LQ7RR2LO',
-      skuCount: 50,
-      orderedAmt: '₹ 20,854.00',
-      invNo: '2JN8VF',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-      subTotal: '₹ 20,854.00',
-      subTotalWithTax: '₹ 20,854.00',
-      subTotalWithTaxAmount: '₹ 20,854.00',
-    },
-    {
-      id: 8,
-      orderNo: '6SZZNL4',
-      poNo: 'TNQ9Y6M2NK',
-      orderDate: '27/04/2023',
-      status: 'DISPATCHED',
-      coNo: '05LQ7RR2LO',
-      skuCount: 50,
-      orderedAmt: '₹ 20,854.00',
-      invNo: '2JN8VF',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-      subTotal: '₹ 20,854.00',
-      subTotalWithTax: '₹ 20,854.00',
-      subTotalWithTaxAmount: '₹ 20,854.00',
-    },
-    {
-      id: 9,
-      orderNo: '4IXIYFF',
-      poNo: 'TNQ9Y6M2NK',
-      orderDate: '27/04/2023',
-      status: 'SUBMITTED',
-      coNo: '05LQ7RR2LO',
-      skuCount: 50,
-      orderedAmt: '₹ 20,854.00',
-      invNo: '2JN8VF',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-      subTotal: '₹ 20,854.00',
-      subTotalWithTax: '₹ 20,854.00',
-      subTotalWithTaxAmount: '₹ 20,854.00',
-    },
-    {
-      id: 10,
-      orderNo: '4IXIYFK',
-      poNo: 'TNQ9Y6M2NK',
-      orderDate: '27/04/2023',
-      status: 'SUBMITTED',
-      coNo: '05LQ7RR2LO',
-      skuCount: 50,
-      orderedAmt: '₹ 20,854.00',
-      invNo: '2JN8VF',
-      invAmt: '₹ 86,631.00',
-      invQty: 13,
-      subTotal: '₹ 20,854.00',
-      subTotalWithTax: '₹ 20,854.00',
-      subTotalWithTaxAmount: '₹ 20,854.00',
-    },
-  ];
+
 
   const navigate = useNavigate();
   const [dateSelectionRange, setDateSelectionRange] = useState({
@@ -474,7 +313,6 @@ export const OrderScreen: React.FC = () => {
   const defaultColumnMap = new Map(defaultColumnObject);
 
   const columns = generateColumns({
-    rowData: ordersListData,
     defaultColumnMap,
     actionColumns,
     additionalColumns,
@@ -619,7 +457,6 @@ export const OrderScreen: React.FC = () => {
             <View style={{ zIndex: -1 }}>
                <OrdersList
                   calculatedWidth={calculatedWidth}
-                  ordersListData={ordersListData}
                   columns={filteredColumns}
                   data={modifiedList}
                   navigate={navigate}
@@ -638,7 +475,6 @@ export const OrderScreen: React.FC = () => {
               <View style={{ zIndex: -1 }}>
                 <OrdersList
                   calculatedWidth={calculatedWidth}
-                  ordersListData={ordersListData}
                   columns={filteredColumns}
                   data={modifiedList}
                   navigate={navigate}

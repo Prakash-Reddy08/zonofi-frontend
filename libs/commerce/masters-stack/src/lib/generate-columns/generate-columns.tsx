@@ -17,14 +17,14 @@ interface Column {
 type Columns = Array<Column>;
 
 //@ts-ignore
-export function generateColumns({ rowData, defaultColumnMap, actionColumns, additionalColumns }): {
+export function generateColumns({  defaultColumnMap, actionColumns, additionalColumns }): {
   newColumns: Columns;
 } {
-  const rowElement = rowData[0];
+  // const rowElement = rowData[0];
   const newColumns: Columns = [];
   console.log(defaultColumnMap, 'default column data');
 
-  Object.keys(rowElement).forEach((key) => {
+  defaultColumnMap.forEach(( val, key) => {
     const columnData = defaultColumnMap.get(key);
     
 

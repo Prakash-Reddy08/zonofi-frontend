@@ -1,14 +1,11 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import { PartyAccountBook } from '@zonofi/seller-rtk-store';
 import {
-  Button,
   colors,
-  ColumnFilter,
   fontConfig,
   ReactTable,
   Strings,
   ThemeContext,
-  useGenerateColumns,
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext } from 'react';
@@ -112,7 +109,6 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           </div>
         );
       },
-      isVisible: true,
     },
     {
       id: 'docNo',
@@ -132,7 +128,6 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           </div>
         );
       },
-      isVisible: true,
     },
     {
       id: 'docType',
@@ -164,7 +159,6 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           </div>
         );
       },
-      isVisible: true,
     },
     {
       id: 'narration',
@@ -184,7 +178,6 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           </div>
         );
       },
-      isVisible: true,
     },
     {
       id: 'credit',
@@ -207,7 +200,6 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           </div>
         );
       },
-      isVisible: true,
     },
     {
       id: 'debit',
@@ -230,7 +222,6 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           </div>
         );
       },
-      isVisible: true,
     },
     {
       id: 'balance',
@@ -255,7 +246,6 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           </div>
         );
       },
-      isVisible: false,
     },
     {
       id: 'navigate',
@@ -279,21 +269,12 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           </div>
         );
       },
-      isVisible: false,
     },
   ];
 
-  const [unfilteredColumns, setUnfilteredColumns] = React.useState(columns);
-
-  const filteredColumns = React.useMemo(() => {
-    return unfilteredColumns.filter((column) => column.isVisible !== false);
-  }, [unfilteredColumns]);
-  console.log(theme, 'theme current')
-  // console.log( useGenerateColumns( ledgers))
-
   return (
       <ReactTable
-        columns={filteredColumns}
+        columns={columns}
         data={ledgers ?? []}
         isCustomer={false}
         rowBorder={false}
