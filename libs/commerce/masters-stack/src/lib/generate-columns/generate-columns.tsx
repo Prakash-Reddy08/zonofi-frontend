@@ -11,6 +11,7 @@ interface Column {
   isVisible: boolean;
   type: any;
   name: any;
+  isDefault: boolean;
 }
 
 type Columns = Array<Column>;
@@ -33,6 +34,7 @@ export function generateColumns({ rowData, defaultColumnMap, actionColumns, addi
         name: columnData.name,
         type: 'default',
         isVisible: true,
+        isDefault: true,
         Header: () => {
           return TableCustomHeader({ key, columnData });
         },
@@ -52,6 +54,7 @@ export function generateColumns({ rowData, defaultColumnMap, actionColumns, addi
       id:  key ,
       isVisible: true,
       name: column.name,
+      isDefault: true,
       type: 'action',
       Header: () => {
         return TableCustomHeader({ key , columnData: column });
@@ -68,6 +71,7 @@ export function generateColumns({ rowData, defaultColumnMap, actionColumns, addi
       id: key,
       isVisible: false,
       name: column.name,
+      isDefault: false,
       type: 'additional',
       Header: () => {
         return TableCustomHeader({ key , columnData: {...column, type: 'additional', width: '150px'} });

@@ -2,10 +2,12 @@ import React, { useContext, useState } from 'react';
 import { useTable } from 'react-table';
 import { Table } from 'react-bootstrap';
 import { ThemeContext } from '../contexts/ThemeContext';
+import { center } from '@shopify/react-native-skia';
+import { ClassNames } from '@emotion/react';
 
 export const ReactTable = (props: any) => {
   const { columns, data, padding, bordered = false, tableStyle = {}, headerStyle = {}, bodyStyle = {}, headerRowStyle = {}, overrideStyles = {},  isCustomColumns,
-  calculatedWidth, } = props;
+  calculatedWidth, className } = props;
   const [hoveredItemId, setHoveredItemId] = useState('');
   const [hoveredBorderItemId, setHoveredBorderItemId] = useState('');
   const currentTheme = useContext(ThemeContext);
@@ -20,7 +22,7 @@ export const ReactTable = (props: any) => {
   // Render the UI for your table
   return (
     <Table
-      className="flex-table"
+      className={ className ?  className : "flex-table"}
       style={{
         // marginTop: props.margin ? 20 : 0,
         marginLeft: '0%',
@@ -60,7 +62,7 @@ export const ReactTable = (props: any) => {
                   <th
                     {...column.getHeaderProps()}
                     style={
-                      index === 0 && false
+                       isCustomColumns && index === 0 
                         ? {
                             // padding: '16px',
                             display: 'flex',
@@ -115,15 +117,14 @@ export const ReactTable = (props: any) => {
         style={
           isCustomColumns
             ? {
-                overflowX: 'hidden',
+                // overflowX: 'hidden',
                 width: isCustomColumns ? calculatedWidth : '100%',
-
-                ...tbodyStyles,
+                // ...tbodyStyles,
               }
             : {
                 justifyContent: 'center',
                 alignItems: 'center',
-                overflowY: 'scroll',
+                // overflowY: 'scroll',
                 overflowX: 'hidden',
                 width: '100%',
                 paddingRight: 10,
@@ -208,9 +209,18 @@ export const ReactTable = (props: any) => {
                 return (
                   <td
                     style={
-                      isCustomColumns
+                      isCustomColumns && index === 0
                         ? 
-                          {}
+                          { 
+                            display: 'flex',
+                            flex: 1,
+                            justifyContent:
+                              'center',
+                            position: 'sticky',
+                            left: 0,
+                            backgroundColor: evenRow ? 'white' : theme.table.secondRow,
+                            // boxShadow: '1px 0px 6px 0px rgba(0, 0, 0, 0.1)',
+                          }
                         : {
                             color: theme.text.primary,
                             justifyContent: 'center',
@@ -220,7 +230,7 @@ export const ReactTable = (props: any) => {
                           }
                     }
                 
-                    {...cell.getCellProps({
+                    {...cell.getCellProps( isCustomColumns ? {} : {
                       style: {
                         minWidth: cell?.column?.minWidth,
                         maxWidth: cell?.column?.maxWidth,

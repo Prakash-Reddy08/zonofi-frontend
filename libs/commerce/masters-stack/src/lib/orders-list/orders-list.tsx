@@ -21,6 +21,7 @@ import DownloadButton from '../download-button/download-button';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
 import generateColumns from '../generate-columns/generate-columns';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import './styles.css'
 
 /* eslint-disable-next-line */
 export interface OrdersListProps {
@@ -498,6 +499,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
        height: '75vh'
         }]}>
       <ReactTable
+        className="flex-table-2"
         columns={columns}
         data={data ?? []}
         // data={ordersListData ?? []}

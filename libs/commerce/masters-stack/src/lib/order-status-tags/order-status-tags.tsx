@@ -62,7 +62,7 @@ export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
         label={orderStatus.toUpperCase()}
         borderless={true}
         letterSpacing={true}
-        truncate={inList ? 15 : undefined}
+        truncate={inList ? 25 : undefined}
       />
     </View>
   );

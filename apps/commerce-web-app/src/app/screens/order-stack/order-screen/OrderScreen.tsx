@@ -315,7 +315,7 @@ export const OrderScreen: React.FC = () => {
       'orderNo',
       {
         name: 'Order No.',
-        width: '150',
+        width: '9',
         isSortBy: false,
         isNumberList: false,
         type: 'entityNavigate',
@@ -326,7 +326,7 @@ export const OrderScreen: React.FC = () => {
       'poNo',
       {
         name: 'PO No.',
-        width: '150',
+        width: '9',
         isSortBy: false,
         isNumberList: false,
         type: 'entityNumber'
@@ -336,7 +336,7 @@ export const OrderScreen: React.FC = () => {
       'orderDate',
       {
         name: 'Order Date',
-        width: '150',
+        width: '6',
         isSortBy: true,
         isNumberList: false,
         type: 'date',
@@ -346,7 +346,7 @@ export const OrderScreen: React.FC = () => {
       'status',
       {
         name: 'Status',
-        width: '150',
+        width: '15',
         isSortBy: false,
         isNumberList: false,
         type: 'status',
@@ -356,7 +356,7 @@ export const OrderScreen: React.FC = () => {
       'coNo',
       {
         name: 'CO No.',
-        width: '150',
+        width: '6',
         isSortBy: false,
         isNumberList: false,
         type: 'defaultFlexStart'
@@ -366,7 +366,7 @@ export const OrderScreen: React.FC = () => {
       'skuCount',
       {
         name: 'SKU Count',
-        width: '110',
+        width: '6',
         isSortBy: true,
         isNumberList: true,
         type: 'defaultFlexEnd',
@@ -376,7 +376,7 @@ export const OrderScreen: React.FC = () => {
       'orderedAmt',
       {
         name: 'Ordered Amt',
-        width: '150',
+        width: '6',
         isSortBy: false,
         isNumberList: true,
         type: 'defaultFlexEnd',
@@ -386,7 +386,7 @@ export const OrderScreen: React.FC = () => {
       'invNo',
       {
         name: 'Invoice No.',
-        width: '150',
+        width: '6',
         isSortBy: false,
         isNumberList: false,
         type: 'entityNumber'
@@ -396,7 +396,7 @@ export const OrderScreen: React.FC = () => {
       'invAmt',
       {
         name: 'Invoice Amt',
-        width: '150',
+        width: '6',
         isSortBy: false,
         isNumberList: true,
         type: 'defaultFlexEnd',
@@ -406,7 +406,7 @@ export const OrderScreen: React.FC = () => {
       'invQty',
       {
         name: 'Invoice Qty',
-        width: '150',
+        width: '6',
         isSortBy: true,
         isNumberList: true,
         type: 'defaultFlexEnd',
@@ -414,33 +414,33 @@ export const OrderScreen: React.FC = () => {
     ],
   ];
   const actionColumns = [
+    // {
+    //   name: '',
+    //   width: '6',
+    //   type: 'action',
+    //   key: 'cart',
+    //   render: (
+    //     <div
+    //       style={{
+    //         display: 'flex',
+    //         flexDirection: 'row',
+    //         justifyContent: 'end',
+    //         width: '6vw',
+    //         alignItems: 'center',
+    //       }}
+    //     >
+    //       <Icon
+    //         type={'antdesign'}
+    //         name={'shoppingcart'}
+    //         color={'#4481B4'}
+    //         size={16}
+    //       />
+    //     </div>
+    //   ),
+    // },
     {
       name: '',
-      width: '75',
-      type: 'action',
-      key: 'cart',
-      render: (
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'row',
-            justifyContent: 'end',
-            width: '3vw',
-            alignItems: 'center',
-          }}
-        >
-          <Icon
-            type={'antdesign'}
-            name={'shoppingcart'}
-            color={'#4481B4'}
-            size={16}
-          />
-        </div>
-      ),
-    },
-    {
-      name: '',
-      width: '75',
+      width: '6',
       type: 'action',
       key: 'download',
       render: (
@@ -449,7 +449,7 @@ export const OrderScreen: React.FC = () => {
             display: 'flex',
             flexDirection: 'row',
             justifyContent: 'end',
-            width: '3vw',
+            width: '6vw',
             alignItems: 'center',
           }}
         >
@@ -464,9 +464,9 @@ export const OrderScreen: React.FC = () => {
     },
   ];
   const additionalColumns = [
-    { key: 'subTotal', name: 'Sub Total' },
-    { key: 'subTotalWithTax', name: 'Sub Total' },
-    { key: 'subTotalWithTaxAmount', name: ' Sub Total' },
+    { key: 'subTotal', name: 'Sub Total 234' },
+    { key: 'subTotalWithTax', name: 'Sub Total 123' },
+    { key: 'subTotalWithTaxAmount', name: ' Sub Total 456' },
   ];
 
   const defaultColumnMap = new Map(defaultColumnObject);

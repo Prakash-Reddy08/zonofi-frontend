@@ -27,12 +27,20 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
   setColumns,
 }) => {
   const [searchInput, setSearchInput] = useState('');
+  const [ filteredItems, setFilteredItems ] = useState(columns);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   console.log(columns, setColumns, '453 column filter');
 
-  const hanldeSearchInput = (val) => {};
+  const hanldeSearchInput = (val) => {
+
+     const filtered = columns.filter((item) =>
+      item.name.toLowerCase().includes(val.toLowerCase())
+    );
+    setFilteredItems(filtered);
+    setSearchInput(val)
+  };
 
   const handleCheckBoxStatus = (itemId) => {
     const old = columns;
@@ -58,6 +66,7 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
               size={22}
               type="material-community"
               name={'view-column-outline'}
+              color={theme.filter.text}
             />
           </View>
         </View>
@@ -70,7 +79,7 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
             backgroundColor: theme?.communication?.sideListBackground,
             borderColor: theme.columnFilter.border,
             width: '15vw',
-            height: '50vh',
+            maxHeight: '50vh',
           },
         ]}
       >
@@ -113,22 +122,24 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
             { color: theme.text.primary },
           ]}
         />
-        {columns &&
-          columns.map((item) => {
+        {filteredItems &&
+          filteredItems.map((item) => {
             const itemId = item.id;
             // const itemName = item?.Header()?.props?.children?.props?.children;
             console.log(item);
-            if (item.type !== 'action') {
+            if (!item.isDefault ) {
               return (
                 <List.Item
                   title={
-                    <Text style={[{ color: theme.text.primary }]}>
+                    <Text style={[{ color: theme.text.primary, display: 'flex', alignItems: 'center' }]}>
                       {item.name}{' '}
                     </Text>
                   }
                   left={(props) => (
                     <Checkbox
                       color={theme.secondary}
+                      disabled={item.isDefault}
+                      
                       uncheckedColor={theme.columnFilter.checkBoxUnchecked}
                       status={item.isVisible ? 'checked' : 'unchecked'}
                       onPress={() => {

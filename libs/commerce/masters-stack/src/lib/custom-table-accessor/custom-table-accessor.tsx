@@ -48,7 +48,7 @@ export function TableAccessor(props: TableAccessorProps) {
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'start',
-              width: `${width}px`,
+              width: `${width}vw`,
     }}
           >
             <p
@@ -69,7 +69,7 @@ export function TableAccessor(props: TableAccessorProps) {
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'end',
-              width: `${width}px`,
+              width: `${width}vw`,
             }}
           >
             <p
@@ -90,7 +90,7 @@ export function TableAccessor(props: TableAccessorProps) {
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: `${width}px`,
+              width: `${width}vw`,
             }}
           >
             <OrderStatusTags orderStatus={value} inList={true} />
@@ -103,7 +103,7 @@ export function TableAccessor(props: TableAccessorProps) {
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: `${width}px`,
+              width: `${width}vw`,
             }}
           >
             <p
@@ -125,7 +125,7 @@ export function TableAccessor(props: TableAccessorProps) {
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: `${width}px`,
+              width: `${width}vw`,
               paddingLeft: 10,
             }}
             onClick={() => {
@@ -152,10 +152,10 @@ export function TableAccessor(props: TableAccessorProps) {
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: `${width}px`,
+              width: `${width}vw`,
             }}
           >
-            {value?.map((x, index) =>
+            {  Array.isArray(value) && value?.map((x, index) =>
               index < 1 ? (
                 <p
                   style={{
@@ -203,7 +203,7 @@ export function TableAccessor(props: TableAccessorProps) {
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: `${width}px`,
+              width: `${width}vw`,
             }}
           >
             <p

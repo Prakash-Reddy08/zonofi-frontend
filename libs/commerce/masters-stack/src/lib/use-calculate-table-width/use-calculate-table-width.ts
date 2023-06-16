@@ -24,14 +24,14 @@ export function useCalculateTableWidth( defaultColumnObject, actionColumns, addi
 
   additionalColumns.forEach(item => {
     if(filteredColumnKeys.includes(item.key)){
-      count += 150
+      count += 6
     }
   } )
  
 
-  count  += 200
+  count  += 10
 
-  const countResult = `${count}px`
+  const countResult = `${count}vw`
  
   return { countResult };
 }
