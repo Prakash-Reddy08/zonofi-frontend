@@ -77,8 +77,10 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     // Focus on the input field when the component mounts
     inputRef.current.focus();
   }, []);
-
-  console.log('data', data, text, isShowSearchCard )
+  
+  React.useEffect(() => {
+    text?.length === 0 && setSearchText && setSearchText('');
+  }, [text])
   const onSubmit = (searchText: string) => {
     // setSearchText && setSearchText(text.toLowerCase().replace(' ', ''));
     if (searchText.length > 2) {
