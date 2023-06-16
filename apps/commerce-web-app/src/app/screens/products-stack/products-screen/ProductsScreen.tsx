@@ -59,6 +59,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [pageDetails, setPageSize] = useState(pagination);
   const [searchTerm, setSearchTerm] = useState('');
   const [skuCode, setSkuCode] = useState('');
+  const [compositionKey,setCompositionKey] = useState('')
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
   const [filterEmpty, setFilterEmpty] = useState(false);
@@ -205,6 +206,10 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       }
     }
     if (appliedFilters) {
+      const composition = appliedFilters?.stringInputItem
+      ? appliedFilters?.stringInputItem[StringInputItemOptions.composition]
+      : '';
+      setCompositionKey(composition)
       const skuCode = appliedFilters?.stringInputItem
         ? appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
         : '';
