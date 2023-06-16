@@ -259,7 +259,11 @@ export const SchemesScreen: React.FC = () => {
     if (eventType === 'searchTerm') {
       fetchSearchSchemes(params);
     } else {
-      fetchSearchEnter(params);
+      const res = fetchSearchEnter(params);
+      res.then(x => {
+        //@ts-ignore
+        x?.data?.promotions && setIsSearchShow(true);
+      })
     }
   };
 
@@ -269,11 +273,12 @@ export const SchemesScreen: React.FC = () => {
     // handleKeyDown()
   }, [searchTerm]);
 
-  useEffect(() => {
+    useEffect(() => {
     if (searchEnterResponse?.data?.promotions) {
       setIsSearchShow(true);
     }
   }, [searchEnterResponse]);
+
 
   const addItemsToCart = () => {
     !postActiveOrderResponse.isLoading &&
