@@ -11,6 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import Parser from 'html-react-parser';
 import _ from 'lodash';
+import AddToCart from '../add-to-cart/add-to-cart';
 
 /* eslint-disable-next-line */
 export interface ProductSearchCardProps {
@@ -25,6 +26,7 @@ export interface ProductSearchCardProps {
   setSelectedId?: (id: number) => void;
   selectedId?: number;
   setIsOpen?: (state: boolean) => void;
+  data?: any;
 }
 
 export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
@@ -39,6 +41,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   selectedId,
   setIsOpen,
   item,
+  data,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -203,7 +206,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
                   <div style={{ flexDirection: 'row', display: 'flex' }}>
                     {index <= 1 ? (
                       collection?.promotionType === 'buy_x_get_y_free' ||
-                        collection?.promotionType === 'product_discount' ? (
+                      collection?.promotionType === 'product_discount' ? (
                         <CustomPopUp
                           icon={
                             <>
@@ -240,7 +243,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
                                   'buy_x_get_y_free'
                                   ? schemeResponse?.data?.qtyY ?? '-'
                                   : schemeResponse?.data?.discountPercentage ??
-                                  '-',
+                                      '-',
                                 schemeResponse?.data?.minimumQty ?? '-',
                                 '-'
                               )}
@@ -301,19 +304,19 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
                           key={index}
                         >
                           {collection?.promotionType === 'buy_x_get_y_free' ||
-                            collection?.promotionType === 'product_discount'
+                          collection?.promotionType === 'product_discount'
                             ? getTag(
-                              collection?.promotionType === 'buy_x_get_y_free'
-                                ? 'Free Product'
-                                : 'Offer',
-                              collection?.promotionType === 'buy_x_get_y_free'
-                                ? SVGS.Free
-                                : SVGS.offer
-                            )
+                                collection?.promotionType === 'buy_x_get_y_free'
+                                  ? 'Free Product'
+                                  : 'Offer',
+                                collection?.promotionType === 'buy_x_get_y_free'
+                                  ? SVGS.Free
+                                  : SVGS.offer
+                              )
                             : _.isString(collection) &&
-                            (collection === 'New'
-                              ? getTag(collection, SVGS.New)
-                              : getTag(collection, SVGS.Folder))}
+                              (collection === 'New'
+                                ? getTag(collection, SVGS.New)
+                                : getTag(collection, SVGS.Folder))}
                         </div>
                       );
                     })}
@@ -342,22 +345,28 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
             setIsOpen && setIsOpen(true);
           }}
         >
-          <Text
-            style={{
-              color: colors.steelBlue.color,
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-              fontSize: 12,
-            }}
-          >
-            {!cartIcon ? 'Add to Cart' : 'View Details'}
-          </Text>
-          <Icon
-            type={'font-awesome'}
-            name={'arrow-circle-right'}
-            color={colors.steelBlue.color}
-            size={12}
-            style={{ marginLeft: 8, marginTop: 3 }}
-          />
+          {!cartIcon ? (
+            <AddToCart selectedOrder={data} />
+          ) : (
+            <Text
+              style={{
+                color: colors.steelBlue.color,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+                fontSize: 12,
+              }}
+            >
+              View Details
+            </Text>
+          )}
+          {cartIcon && (
+            <Icon
+              type={'font-awesome'}
+              name={'arrow-circle-right'}
+              color={colors.steelBlue.color}
+              size={12}
+              style={{ marginLeft: 8, marginTop: 3 }}
+            />
+          )}
         </TouchableOpacity>
       }
       enableDivider={enableDivider}

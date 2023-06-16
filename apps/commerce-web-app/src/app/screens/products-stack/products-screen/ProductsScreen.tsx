@@ -361,6 +361,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         setSelectedId={setSelectedId}
         selectedId={item?.productVariants[0]?.id}
         setIsOpen={setIsOpen}
+        data={item?.productVariants[0]}
       />
     );
   };

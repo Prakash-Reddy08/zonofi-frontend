@@ -111,7 +111,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           ],
         },
       });
-    //
   };
   useEffect(() => {
     //TODO: Error handing and dispatch better do it in API
@@ -214,6 +213,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 {
                   fontFamily: theme?.fontConfig.regular.fontFamily,
                   color: '#BFC0C2',
+                  fontSize: 14,
+                  marginRight: -14,
                 },
               ]}
             >
@@ -375,6 +376,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     justifyContent: 'center',
     display: 'flex',
+    height: 50,
     alignItems: 'center',
     marginTop: 5,
     marginBottom: 5,
@@ -440,7 +442,7 @@ const styles = StyleSheet.create({
   },
   flexEndColumn: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'center',
     width: wp(14),
     height: hp(6),
