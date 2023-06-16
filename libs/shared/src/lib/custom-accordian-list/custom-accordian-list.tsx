@@ -1,20 +1,24 @@
 import React from 'react';
 import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { colors } from '../colors/colors';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface CustomAccordianListProps {
-  activeItem: number | null;
-  setActiveItem: (val: number | null) => void;
+  activeItem: number[];
+  setActiveItem: (val: number[]) => void;
   data: AccordionItem[];
   verticalSpacing?: number;
   horizontalSpacing?: number;
+  multi?: boolean;
+  borderless?: boolean;
 }
 
 export interface AccordionItem {
   title: JSX.Element;
   content: JSX.Element;
   disabled?: boolean;
+  selected?: boolean;
 }
 
 export const CustomAccordianList: React.FC<CustomAccordianListProps> = ({
@@ -23,9 +27,19 @@ export const CustomAccordianList: React.FC<CustomAccordianListProps> = ({
   data,
   verticalSpacing = 0,
   horizontalSpacing = 0,
+  multi = false,
+  borderless = false,
 }) => {
   const toggleAccordion = (index: number) => {
-    setActiveItem(activeItem === index ? null : index);
+    if (multi) {
+      if (activeItem.includes(index)) {
+        setActiveItem(activeItem.filter((x) => x !== index));
+      } else {
+        setActiveItem([...activeItem, index]);
+      }
+    } else {
+      setActiveItem(activeItem.includes(index) ? [] : [index]);
+    }
   };
 
   return (
@@ -38,8 +52,15 @@ export const CustomAccordianList: React.FC<CustomAccordianListProps> = ({
               marginVertical: verticalSpacing,
               marginHorizontal: horizontalSpacing,
             },
-            styles.item,
-            activeItem === index ? styles.activeItem : styles.inActiveItem,
+            !borderless && styles.item,
+            !borderless && activeItem.includes(index)
+              ? styles.activeItem
+              : {
+                  borderColor:
+                    !_.isUndefined(item.selected) && item.selected
+                      ? colors.steelBlue.color
+                      : colors.chineseWhite.primary,
+                },
           ]}
         >
           <TouchableOpacity
@@ -48,7 +69,7 @@ export const CustomAccordianList: React.FC<CustomAccordianListProps> = ({
           >
             {item.title}
           </TouchableOpacity>
-          {activeItem === index && item.content}
+          {activeItem.includes(index) && item.content}
         </View>
       ))}
     </View>
@@ -66,9 +87,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.08,
     shadowRadius: 12,
     shadowOffset: { height: 4, width: 0 },
-  },
-  inActiveItem: {
-    borderColor: colors.chineseWhite.primary,
   },
 });
 

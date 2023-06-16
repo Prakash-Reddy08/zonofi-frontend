@@ -32,6 +32,7 @@ export interface Miscellaneous {
   appParams: AppParams;
   selectedChannelWorkspaceID: string;
   cartModalState?: boolean;
+  extendedCartState?: boolean;
   retryPolicies: {
     [id: string]: {
       count: number;

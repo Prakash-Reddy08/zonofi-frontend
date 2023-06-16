@@ -4,11 +4,21 @@ import { Table } from 'react-bootstrap';
 import { ThemeContext } from '../contexts/ThemeContext';
 
 export const ReactTable = (props: any) => {
-  const { columns, data, padding, bordered = false, tableStyle = {}, headerStyle = {}, bodyStyle = {}, headerRowStyle = {}, overrideStyles = {} } = props;
+  const {
+    columns,
+    data,
+    padding,
+    bordered = false,
+    tableStyle = {},
+    headerStyle = {},
+    bodyStyle = {},
+    headerRowStyle = {},
+    overrideStyles = {},
+  } = props;
   const [hoveredItemId, setHoveredItemId] = useState('');
   const [hoveredBorderItemId, setHoveredBorderItemId] = useState('');
   const currentTheme = useContext(ThemeContext);
-  const {tbodyStyles = {} } = overrideStyles;
+  const { tbodyStyles = {} } = overrideStyles;
   const { theme } = currentTheme;
   const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
     useTable({
@@ -25,10 +35,10 @@ export const ReactTable = (props: any) => {
         marginLeft: '0%',
         marginRight: '0%',
         zIndex: -1,
-        ...tableStyle
+        ...tableStyle,
       }}
-      bordered = {bordered ? bordered : false}
-      borderless = {!bordered}
+      bordered={bordered ? bordered : false}
+      borderless={!bordered}
       {...getTableProps()}
     >
       <thead
@@ -37,7 +47,7 @@ export const ReactTable = (props: any) => {
           width: '100%',
           paddingRight: 10,
           paddingLeft: 10,
-          ...headerStyle
+          ...headerStyle,
         }}
       >
         <div
@@ -51,18 +61,24 @@ export const ReactTable = (props: any) => {
         />
 
         {headerGroups.map((headerGroup) => (
-          <tr {...headerGroup.getHeaderGroupProps()}
-          style={{
-            ...headerRowStyle
-          }}>
+          <tr
+            {...headerGroup.getHeaderGroupProps()}
+            style={{
+              ...headerRowStyle,
+            }}
+          >
             {headerGroup.headers.map((column) => (
-              <th {...column.getHeaderProps({
-                style: {
-                  minWidth: column?.minWidth,
-                  maxWidth: column?.maxWidth,
-                  width: column?.width,
-                },
-              })}>{column.render('Header')}</th>
+              <th
+                {...column.getHeaderProps({
+                  style: {
+                    minWidth: column?.minWidth,
+                    maxWidth: column?.maxWidth,
+                    width: column?.width,
+                  },
+                })}
+              >
+                {column.render('Header')}
+              </th>
             ))}
           </tr>
         ))}
@@ -89,7 +105,7 @@ export const ReactTable = (props: any) => {
           paddingLeft: 10,
           marginBottom: 10,
           ...bodyStyle,
-          ...tbodyStyles
+          ...tbodyStyles,
         }}
         {...getTableBodyProps()}
       >

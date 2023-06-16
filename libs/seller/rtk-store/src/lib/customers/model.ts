@@ -562,7 +562,7 @@ export interface InvitedCustomerRecord {
   companyName: string;
   stateId: string;
   countryId: string;
-  mobile: null;
+  mobile: null | string;
   cityName: string;
   name: string;
   email: string;
@@ -572,7 +572,7 @@ export interface InvitedCustomerRecord {
   wgstin: null;
 }
 export interface InvitedCustomer {
-  records: InvitedCustomerRecord[];
+  customers: InvitedCustomerRecord[];
   totalCount: number;
   startRecord: number;
   endRecord: number;
