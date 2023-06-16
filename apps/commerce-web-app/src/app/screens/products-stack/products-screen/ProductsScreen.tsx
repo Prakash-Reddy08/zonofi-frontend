@@ -232,6 +232,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       params: {
         pageNo: 1,
         pageSize: pageDetails,
+        customerWorkspaceId: selectedPrincipal?.customerId,
       },
       body: {
         searchKey: searchTerm,
