@@ -4,8 +4,7 @@ import {
   InvoicePaymentSummaryStatus,
 } from '../types/enum';
 import { SVGS } from '../../Assets';
-import { SendReminder } from '../../Icons';
-import { Colors } from '../colors';
+import { SendReminder, WhatsappIcon, SmsIcon, MailIcon } from '../../Icons';
 import { RightShareArrow } from './RightShareArrow';
 
 export const getInvoicePaymentStatusAsset = (type: string) => {
@@ -34,7 +33,7 @@ export const MoreOptionArray2 = [
     },
   },
   {
-    icon: <SendReminder style={{ color: Colors.zonoWhite }} />,
+    icon: <SendReminder />,
     text: InvoicesMoreOptions.SEND_REMAINDER,
     action: () => {
       console.log('Help');
@@ -46,25 +45,25 @@ export const ShareOptions = [
   {
     tab: 'Mail',
     lable: 'Share on Mail',
-    icon: SVGS.MailIcon,
+    Icon: MailIcon,
     type: 'EMAIL',
   },
   {
     tab: 'WhatsApp',
     lable: 'Share on WhatsApp',
-    icon: SVGS.Whatsapp,
+    Icon: WhatsappIcon,
     type: 'WHATSAPP',
   },
   {
     tab: 'SMS',
     lable: 'Share on SMS',
-    icon: SVGS.SMS,
+    Icon: SmsIcon,
     type: 'SMS',
   },
   {
     tab: 'Other',
     lable: 'Other',
-    icon: '',
+    Icon: '',
     type: 'OTHERS',
   },
 ];

@@ -16,19 +16,21 @@ import {
   getAppliedFilters,
   getFiltersActive,
   getPrincipalWorkspaceDetails,
+  getSelectedPrincipal,
   getWorkspaceId,
   InputItem,
   ListInputItemOptions,
   StringInputItemOptions,
   updatePaginationKey,
   useAppSelector,
+  useGetProductsListMutation,
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
 
 import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
 
-interface CustomersScreenProps { }
+interface CustomersScreenProps {}
 
 interface SortBy {
   sortBy: string;
@@ -44,7 +46,6 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const [totalCount, setTotalCount] = useState(0);
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(0);
-  const [customerList, setCustomerList] = useState<CustomerData[]>([]);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [getCustomerList, response] = useLazyGetCustomerListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -55,8 +56,32 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
+  const [fetchCustomerSearchEnterList, customerSearchEnterListRes] =
+    useLazyGetCustomerListSearchQuery();
   const [isEmptyView, setIsEmptyView] = useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
+  const [productSearch, productSearchResponse] = useGetProductsListMutation();
+  const [isSearchShow, setIsSearchShow] = useState(false);
+
+  console.log('searchShow', isSearchShow)
+
+  const getCustDivisions = () => {
+    productSearch({
+      workspaceId: workspaceId,
+      params: {
+        pageNo: 1,
+        pageSize: pageSize,
+      },
+      body: {
+        searchKey: searchText,
+        includeFacets: true,
+        includeDivisions: true,
+        includeCollections: true,
+        includeCFAs: true,
+      },
+      dispatchDivisionFilter: true,
+    });
+  };
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -64,19 +89,19 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const isFiltersActive = useAppSelector(getFiltersActive);
   React.useEffect(() => {
     setPageNo(1);
-    setPageSize(20);
-    dispatch(updatePaginationKey(20));
   }, [searchText]);
 
   React.useEffect(() => {
-    if (!search) {
-      setSearchText('');
+    if (searchText.length === 0) {
+      setIsSearchShow(false);
       buildData();
+      getCustDivisions();
     }
-  }, [search]);
+  }, [searchText]);
 
   React.useEffect(() => {
     buildData();
+    getCustDivisions();
   }, [pageNo, pageSize, appliedFilters]);
 
   React.useEffect(() => {
@@ -84,6 +109,8 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       setIsEmptyView(false);
     }
   }, [response]);
+
+  console.log('showSearchCard', showSearchCard);
 
   const buildData = async (sortBy?: SortBy) => {
     setIsLoading(true);
@@ -218,7 +245,6 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       setStartRecord(response.data?.startRecord);
       setEndRecord(response.data?.endRecord);
       setTotalCount(response.data?.totalCount);
-      setCustomerList(response.data?.customers ?? []);
     }
     if (
       (selectedCustomers?.length > 0 ||
@@ -234,8 +260,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     }
   };
 
-  const getCustomerSearchList = () => {
-    setShowSearchCard(true);
+  const getCustomerSearchList = (eventType) => {
     setIsLoading(true);
     const payloadObj = {
       workspaceId: workspaceId,
@@ -243,17 +268,27 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       includeWorkspaceMembers: 1,
       searchKey: searchText,
     };
-    fetchCustomerSearchList(payloadObj);
+    if (eventType === 'searchTerm') {
+      fetchCustomerSearchList(payloadObj);
+    } else {
+      const res = fetchCustomerSearchEnterList(payloadObj);
+      res.then(x => {
+        x.data?.customers && setIsSearchShow(true);
+      }) 
+    }
     setIsLoading(false);
   };
 
+
   const handleKeyEnter = () => {
-    getCustomerSearchList();
     setShowSearchCard(false);
+    getCustomerSearchList('keyEnter');
+    // buildData()
   };
 
   React.useEffect(() => {
-    getCustomerSearchList();
+    setShowSearchCard(true);
+    getCustomerSearchList('searchTerm');
   }, [searchText]);
 
   React.useEffect(() => {
@@ -355,7 +390,11 @@ const Customers: React.FC<CustomersScreenProps> = () => {
                   />
                 ) : (
                   <CustomersData
-                    customersList={customerList}
+                    customersList={
+                      isSearchShow
+                        ? customerSearchEnterListRes?.data?.customers
+                        : response?.data?.customers
+                    }
                     buildData={buildData}
                     pageNo={pageNo}
                   />

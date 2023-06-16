@@ -33,7 +33,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [isValid, setIsValid] = useState(false);
   const [value, setValue] = useState('');
-  const [isMobile, setIsMobile] = useState(true);
+  const [isMobile, setIsMobile] = useState(!_.isNaN(Number(value[0])));
   const [error, setError] = useState('');
   const [post, response] = useSendOTPMutation();
   const [locked, setLocked] = useState(false);
@@ -123,8 +123,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         )}
       </View>
       <Button
-        disabled={!isValid || locked}
-        variant={isValid && !locked ? 'gradient' : 'plain'}
+        disabled={isMobile ? !isMobile && value.length === 10: (!isValid || locked)}
+        variant={((isValid && !locked) || (isMobile && value.length === 10)) ? 'gradient' : 'plain'}
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
         plainColor={colors.chineseWhite.primary}
         text={Strings.GENERATE_OTP}
@@ -133,7 +133,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           styles.buttonText,
           {
             color:
-              isValid && !locked ? colors.white.color : colors.gray.primary,
+              ((isValid && !locked) || (isMobile && value.length === 10)) ? colors.white.color : colors.gray.primary,
           },
         ]}
         onPress={onSubmit}

@@ -421,13 +421,13 @@ const appTheme: AppTheme = {
     },
     status: {
       success: colors.apple.secondary,
-      danger: colors.venetianRed.color,
+      danger: colors.persianRed.color,
       default: colors.eerieBlack.teritiary,
       neutral: colors.mariGold.primary,
       accent: colors.maximumBlue.color,
       background: {
-        success: colors.mediumJungleGreen.color,
-        danger: colors.venetianRed.opacity10,
+        success: colors.middleGreen.opacity10,
+        danger: colors.persianRed.opacity10,
         default: colors.transparent.color,
         neutral: colors.transparent.color,
         accent: colors.babyBlueEyes.opacity20,

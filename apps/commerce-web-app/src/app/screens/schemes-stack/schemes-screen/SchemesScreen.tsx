@@ -62,6 +62,7 @@ export const SchemesScreen: React.FC = () => {
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
+
   const [open, setOpen] = useState(false);
   const [openCalender, setOpenCalender] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
@@ -82,9 +83,19 @@ export const SchemesScreen: React.FC = () => {
   // Custom Hooks
   const [fetch, response] = useGetAllSchemesMutation();
 
+  const [fetchSearchSchemes, searchSchemesResponse] =
+    useGetAllSchemesMutation();
+  const [fetchSearchEnter, searchEnterResponse] = useGetAllSchemesMutation();
+  const [isSearchShow, setIsSearchShow] = useState(false);
   const [postActiveOrder, postActiveOrderResponse] =
     useUpdateActiveOrderItemMutation();
   const searchKey = useAppSelector(getSearchKey);
+
+  React.useEffect(() => {
+    if (searchTerm.length === 0) {
+      setIsSearchShow(false);
+    }
+  }, [searchTerm]);
 
   // Other Variables
   const currentTheme = useContext(ThemeContext);
@@ -199,12 +210,11 @@ export const SchemesScreen: React.FC = () => {
           ? appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
           : '';
         setSkuCode(skuCode);
+      } else {
+        handleSearch('searchTerm');
       }
-  else {
-      handleKeyDown();
     }
-  }
-}, [
+  }, [
     pricipalWorkspaceDetails,
     isSearched,
     pageNo,
@@ -237,23 +247,37 @@ export const SchemesScreen: React.FC = () => {
     }, 100);
   }, [appliedFilters?.stringInputItem]);
 
-  const handleKeyDown = () => {
-    if (!response.isLoading) {
-      fetch({
-        principalWorkspaceId: sellerWorkspaceId,
-        params: {
-          pageNo: 1,
-          pageSize: pageDetails,
-          searchKey: searchTerm,
-        },
-      });
+  const handleSearch = (eventType: string) => {
+    const params = {
+      principalWorkspaceId: sellerWorkspaceId,
+      params: {
+        pageNo: 1,
+        pageSize: pageDetails,
+        searchKey: searchTerm,
+      },
+    };
+    if (eventType === 'searchTerm') {
+      fetchSearchSchemes(params);
+    } else {
+      const res = fetchSearchEnter(params);
+      res.then(x => {
+        //@ts-ignore
+        x?.data?.promotions && setIsSearchShow(true);
+      })
     }
-  }
-
+  };
 
   useEffect(() => {
-    handleKeyDown()
-  }, [searchTerm])
+    setShowSearchCard(true);
+    handleSearch('searchTerm');
+    // handleKeyDown()
+  }, [searchTerm]);
+
+    useEffect(() => {
+    if (searchEnterResponse?.data?.promotions) {
+      setIsSearchShow(true);
+    }
+  }, [searchEnterResponse]);
 
 
   const addItemsToCart = () => {
@@ -271,15 +295,15 @@ export const SchemesScreen: React.FC = () => {
             return scheme.promotionType === 'products_percentage_discount' ||
               scheme.promotionType === 'product_discount'
               ? {
-                productVariantId: Number(
-                  JSON.parse(scheme.productVariantIds)[0]
-                ),
-                quantity: scheme.minimumQty ?? 1,
-              }
+                  productVariantId: Number(
+                    JSON.parse(scheme.productVariantIds)[0]
+                  ),
+                  quantity: scheme.minimumQty ?? 1,
+                }
               : {
-                productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]),
-                quantity: scheme.qtyXFrom ?? 1,
-              };
+                  productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]),
+                  quantity: scheme.qtyXFrom ?? 1,
+                };
           }),
         },
       });
@@ -287,8 +311,6 @@ export const SchemesScreen: React.FC = () => {
 
   useEffect(() => {
     setPageNo(1);
-    setPageSize(20);
-    dispatch(updatePaginationKey(20));
   }, [isSearched, appliedFilters]);
 
   useEffect(() => {
@@ -332,6 +354,7 @@ export const SchemesScreen: React.FC = () => {
   };
   const handleKeyEnter = () => {
     setShowSearchCard(false);
+    handleSearch('keyEnter');
   };
 
   return (
@@ -375,7 +398,7 @@ export const SchemesScreen: React.FC = () => {
             setIsOpen={setOpenCalender}
             pageDetails={pageDetails}
             isSearched={isSearched}
-            data={response?.data?.promotions}
+            data={searchSchemesResponse?.data?.promotions}
             handleKeyEnter={handleKeyEnter}
             renderSearchCard={showSearchCard && renderSearchCard}
             isShowSearchCard={true}
@@ -397,13 +420,17 @@ export const SchemesScreen: React.FC = () => {
         ) : (
           <View
             style={{
-              height: "92%",
+              height: '92%',
               zIndex: -1,
             }}
           >
             {hasPromotions ? (
               <SchemesList
-                schemes={response?.data?.promotions}
+                schemes={
+                  isSearchShow
+                    ? searchEnterResponse?.data?.promotions
+                    : response?.data?.promotions
+                }
                 onOpenDrawer={onOpenDrawer}
                 selectedIds={selectedIds}
                 setSelectedIds={setSelectedIds}

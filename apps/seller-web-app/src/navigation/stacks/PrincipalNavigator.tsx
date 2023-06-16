@@ -110,20 +110,12 @@ const PrincipalsNavigator = () => {
             }}
           />
           <Principal.Screen
-            name="uploadOrder"
-            component={CommerceOrderAppWebView}
-            initialParams={{
-              appId: 'ORDAPP01',
-            }}
-            options={{ headerShown: false }}
-          />
-          <Principal.Screen
             name="productsMapping"
             component={CommerceOrderAppWebView}
             initialParams={{
               appId: 'ORDAPP01',
             }}
-            options={{ headerShown: false }}
+            options={{ headerShown: headerState }}
           />
           <Principal.Screen
             name="claims"

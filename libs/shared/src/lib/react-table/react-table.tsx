@@ -28,10 +28,10 @@ export const ReactTable = (props: any) => {
         marginLeft: '0%',
         marginRight: '0%',
         zIndex: -1,
-        ...tableStyle
+        ...tableStyle,
       }}
-      bordered = {bordered ? bordered : false}
-      borderless = {!bordered}
+      bordered={bordered ? bordered : false}
+      borderless={!bordered}
       {...getTableProps()}
     >
       <thead

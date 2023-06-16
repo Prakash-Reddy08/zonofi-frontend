@@ -80,7 +80,7 @@ export const Bubble = (props) => {
     const userName = currentMessage.user?.fName ?? 'Unknown';
     return (
       <View style={{   flexDirection: 'row', marginHorizontal: 10 }}>
-        <Text style={[styles.left.username, props.usernameStyle]}>
+        <Text style={[styles.left.username, props.usernameStyle, {color: theme.text.primary}]}>
           {userName}
           <Text style={styles.left.dotStyle}>{`    •`}</Text>
         </Text>

@@ -1,51 +1,46 @@
 import React, { useContext, useEffect, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import {
-  ThemeContext,
-  Strings,
-} from '@zonofi/shared';
+import { ThemeContext, Strings } from '@zonofi/shared';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { ProductMappingList } from '@zonofi/commerce-masters-stack';
 
-export const ProductsMappingScreen: React.FC = () => {
+export interface ProductsMappingScreenProps {
+  mappingProducts: boolean;
+  data: any;
+  goBack: () => void;
+}
+
+export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
+  mappingProducts,
+  data,
+  goBack,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const textStyle = {
     color: theme.text.primary,
   };
-  const [mapping, setMapping] = useState(true);
-  const [mappingErrorMsg, setMappingErrorMsg] = useState(
-    '6 products could not be matched from the uploaded file. Please find these products and manually map them.'
-  );
+  const [mappingErrorMsg, setMappingErrorMsg] = useState('');
+  const [unmappedCount, setUnmappedCount] = useState(0);
+
   useEffect(() => {
-    setTimeout(() => setMapping(false), 3000);
-  }, []);
+    var tempCount = 0;
+    data?.forEach((e) => {
+      if (!e.isMapped) {
+        tempCount += 1;
+      }
+    });
+    setUnmappedCount(tempCount);
+    if (tempCount > 0) {
+      setMappingErrorMsg(
+        tempCount +
+          ' products could not be matched from the uploaded file. Please find these products and manually map them.'
+      );
+    }
+  }, [data]);
 
-  const mappingInProgress = () => {
-    return (
-      <>
-        <Icon
-          type="ionicon"
-          name="sync-circle-outline"
-          size={36}
-          style={styles.mappingIcon}
-        />
-        <Text
-          style={[
-            textStyle,
-            styles.mappingProgress,
-            {
-              fontFamily: theme.fontConfig.italic.fontFamily,
-            },
-          ]}
-        >
-          Mapping Products ...
-        </Text>
-      </>
-    );
-  };
-
+  console.log('mappingProducts: ', mappingProducts);
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -53,54 +48,6 @@ export const ProductsMappingScreen: React.FC = () => {
         flex: 1,
       }}
     >
-      <View
-        style={[
-          styles.headerContainer,
-          {
-            backgroundColor: theme.dropDown.background,
-          },
-        ]}
-      >
-        <View style={styles.headerNavigation}>
-          <Pressable onPress={null}>
-            <Icon
-              type="ionicon"
-              name="chevron-back"
-              color={textStyle.color}
-              size={32}
-              style={styles.backIconStyle}
-            />
-          </Pressable>
-          <Text style={textStyle}>Create Order</Text>
-        </View>
-        <View style={styles.headerProgress}>
-          <Icon
-            type="antdesign"
-            name="checkcircle"
-            size={20}
-            style={styles.uploadOrderIcon}
-          />
-          <Text
-            style={[
-              styles.uploadOrderText,
-              {
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              },
-            ]}
-          >
-            Upload Order
-          </Text>
-          <View style={[styles.headerProgressLine]}></View>
-          <Text
-            style={[
-              textStyle,
-              { fontFamily: theme.fontConfig.medium.fontFamily },
-            ]}
-          >
-            Products Mapping
-          </Text>
-        </View>
-      </View>
       <View
         style={[
           styles.contentContainer,
@@ -130,9 +77,9 @@ export const ProductsMappingScreen: React.FC = () => {
                 },
               ]}
             >
-              {mapping ? (
+              {mappingProducts ? (
                 Strings.PRODUCTS_MAPPING_DESC
-              ) : mappingErrorMsg ? (
+              ) : mappingErrorMsg !== '' ? (
                 <>
                   <Icon
                     type="antdesign"
@@ -151,8 +98,33 @@ export const ProductsMappingScreen: React.FC = () => {
             </Text>
           </View>
           <View style={styles.contentSectionTwo}>
-            {/* {mapping ? mappingInProgress() : renderTable()} */}
-            {mapping ? mappingInProgress() : <ProductMappingList />}
+            {mappingProducts ? (
+              <>
+                <Icon
+                  type="ionicon"
+                  name="sync-circle-outline"
+                  size={36}
+                  style={styles.mappingIcon}
+                />
+                <Text
+                  style={[
+                    textStyle,
+                    styles.mappingProgress,
+                    {
+                      fontFamily: theme.fontConfig.italic.fontFamily,
+                    },
+                  ]}
+                >
+                  Mapping Products ...
+                </Text>
+              </>
+            ) : (
+              <ProductMappingList
+                data={data}
+                unmappedCount={unmappedCount}
+                goBack={goBack}
+              />
+            )}
           </View>
         </View>
       </View>
@@ -161,32 +133,6 @@ export const ProductsMappingScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  headerContainer: {
-    margin: 10,
-    padding: '1%',
-    borderRadius: 6,
-    flexDirection: 'row',
-  },
-  backIconStyle: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerNavigation: {
-    width: '15%',
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  headerProgress: {
-    flexDirection: 'row',
-    width: '70%',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerProgressLine: {
-    width: '5%',
-    border: '1px solid #6BBE4D',
-    marginHorizontal: '1%',
-  },
   contentContainer: {
     margin: 10,
     marginTop: 0,
@@ -207,7 +153,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontWeight: '800',
-    fontSize: 25,
+    fontSize: 30,
     marginBottom: '1%',
   },
   contentSectionTwo: {
@@ -279,14 +225,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   searchCardContent: {},
-  uploadOrderText: {
-    color: '#6BBE4D',
-    fontWeight: '600',
-  },
-  uploadOrderIcon: {
-    color: '#6BBE4D',
-    marginRight: '5px',
-  },
   mappingIcon: {
     color: '#BFC0C2',
   },

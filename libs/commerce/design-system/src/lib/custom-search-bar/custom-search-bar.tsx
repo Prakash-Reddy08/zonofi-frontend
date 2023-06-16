@@ -60,6 +60,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
   const getSearchText = useAppSelector(getSearchKey);
   const [text, setText] = useState(getSearchText);
   const onCancel = () => {
@@ -76,6 +77,10 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     // Focus on the input field when the component mounts
     inputRef.current.focus();
   }, []);
+  
+  React.useEffect(() => {
+    text?.length === 0 && setSearchText && setSearchText('');
+  }, [text])
   const onSubmit = (searchText: string) => {
     // setSearchText && setSearchText(text.toLowerCase().replace(' ', ''));
     if (searchText.length > 2) {

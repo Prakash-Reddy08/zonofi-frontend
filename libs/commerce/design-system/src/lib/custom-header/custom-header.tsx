@@ -79,6 +79,7 @@ export interface CustomHeaderProps {
   setColumns?: ( value: any) => void;
 
   isShowSearchCard: boolean;
+  extraJSXElements?: React.ReactChild[];
 }
 
 interface Dates {
@@ -128,6 +129,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   columns,
   setColumns,
   isShowSearchCard,
+  extraJSXElements,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -243,6 +245,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 )}
               </View>
             )}
+            <>{extraJSXElements}</>
             {totalRecords > 0 && (
               <View
                 style={{
@@ -286,7 +289,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               onOpenDrawer={onOpenDrawer}
               setIsSearched={setIsSearched}
               setIsOpen={setIsOpen}
-              handleKeyEnter={handleKeyEnter ? handleKeyEnter : () => {}}
+              handleKeyEnter={handleKeyEnter}
               isSearched={isSearched}
               renderSearchCard={renderSearchCard}
               isShowSearchCard={isShowSearchCard}
@@ -338,6 +341,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 )}
               </View>
             )}
+            <>{extraJSXElements}</>
             {totalRecords > 0 && (
               <View
                 style={{
@@ -365,6 +369,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 />
               </View>
             )}
+            <>{extraJSXElements}</>
           </View>
         </>
       )}
