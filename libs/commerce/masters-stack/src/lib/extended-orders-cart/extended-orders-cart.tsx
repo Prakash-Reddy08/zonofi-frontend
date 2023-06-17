@@ -39,6 +39,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     by: '',
     direction: 'ASC',
   });
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const manualOrders = cartData.filter(
     (x) => x.importSource === OrderImportSourceEnum.SEARCH
@@ -88,7 +89,11 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
       >
         <CartHeader cartType="unified" />
         <View style={styles.paddingV16}>
-          <CartSummary cartType="unified" summary={cartsummary} />
+          <CartSummary
+            cartType="unified"
+            summary={cartsummary}
+            selectedIds={selectedIds}
+          />
         </View>
         <CartFilters searchData={searchData} onSearch={onSearch} />
         <View style={styles.zIndexNeg}>
@@ -117,6 +122,8 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
             sort={sort}
             setSort={setSort}
             selectedTab={selectedTab}
+            selectedIds={selectedIds}
+            setSelectedIds={setSelectedIds}
           />
         </View>
       </ScrollView>

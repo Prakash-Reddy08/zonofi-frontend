@@ -299,7 +299,12 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                   display: 'flex',
                 }}
               >
-                {data.promotionId !== 0 && <OfferTooltip offerApplied={true} />}
+                {data.promotionId !== 0 && (
+                  <OfferTooltip
+                    offerApplied={true}
+                    promotionId={data.promotionId}
+                  />
+                )}
               </div>
             </div>
           </div>
@@ -475,24 +480,24 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
         );
       },
     },
-    // {
-    //   id: 'options',
-    //   Header: () => tableHeader('Ordered Qty'),
-    //   accessor: (data: POLineData) => {
-    //     return (
-    //       <div
-    //         style={{
-    //           display: 'flex',
-    //           flexDirection: 'row',
-    //           // justifyContent: 'flex-end',
-    //           width: '12vw',
-    //         }}
-    //       >
-    //         <AddToCart selectedOrder={data} />
-    //       </div>
-    //     );
-    //   },
-    // },
+    {
+      id: 'options',
+      Header: () => tableHeader('Ordered Qty'),
+      accessor: (data: POLineData) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              // justifyContent: 'flex-end',
+              width: '12vw',
+            }}
+          >
+            <AddToCart selectedOrder={data} />
+          </div>
+        );
+      },
+    },
   ];
 
   return (

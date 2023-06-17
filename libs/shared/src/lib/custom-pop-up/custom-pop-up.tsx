@@ -59,7 +59,10 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
         }}
         arrow={arrow}
         onOpen={onOpen}
-        onClose={onClose}
+        onClose={() => {
+          onClose && onClose();
+          ref?.current?.close();
+        }}
       >
         <View
           style={[

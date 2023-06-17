@@ -214,7 +214,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                   fontFamily: theme?.fontConfig.regular.fontFamily,
                   color: '#BFC0C2',
                   fontSize: 14,
-                  marginRight: -14,
+                  marginRight: 8,
                 },
               ]}
             >

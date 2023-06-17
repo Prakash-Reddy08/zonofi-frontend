@@ -44,6 +44,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   const showModal = useAppSelector(getCartModalState);
   const closeCart = () => dispatch(toggleCartModal());
   const openExtended = () => dispatch(toggleExtendedCartModal());
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const { width, height } = Dimensions.get('window');
   const [selectedTab, setSelectedTab] = useState(0);
@@ -128,10 +129,12 @@ export const MiniCart: React.FC<MiniCartProps> = ({
           <MiniCartAccordion
             orderData={reqOrderData}
             selectedTab={selectedTab}
+            selectedIds={selectedIds}
+            setSelectedIds={setSelectedIds}
           />
         </ScrollView>
         <View style={styles.paddingH20}>
-          <CheckoutButton summary={cartsummary} />
+          <CheckoutButton summary={cartsummary} selectedIds={selectedIds} />
         </View>
       </View>
       <TouchableOpacity

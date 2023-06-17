@@ -61,7 +61,10 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
           </Text>
           {data.promotionId !== 0 && (
             <View style={{ flexDirection: 'row' }}>
-              <OfferTooltip offerApplied={true} />
+              <OfferTooltip
+                offerApplied={true}
+                promotionId={data.promotionId}
+              />
             </View>
           )}
         </View>

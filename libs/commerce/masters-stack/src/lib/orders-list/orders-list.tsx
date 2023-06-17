@@ -292,7 +292,8 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate, data }) => {
               width: '9vw',
             }}
           >
-            {data?.poFile?.map((x, index) =>
+            {'-'}
+            {/* {data?.poFile?.map((x, index) =>
               index < 1 ? (
                 <p
                   style={{
@@ -329,7 +330,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate, data }) => {
                   }}
                 />
               )
-            )}
+            )} */}
           </div>
         );
       },

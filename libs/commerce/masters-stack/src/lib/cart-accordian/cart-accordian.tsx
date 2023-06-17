@@ -13,6 +13,8 @@ export interface CartAccordianProps {
   sort: { by: string; direction: string };
   setSort: (state: { by: string; direction: string }) => void;
   selectedTab: number;
+  selectedIds: string[];
+  setSelectedIds: (val: string[]) => void;
 }
 
 export const CartAccordian: React.FC<CartAccordianProps> = ({
@@ -20,9 +22,10 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
   sort,
   setSort,
   selectedTab,
+  selectedIds,
+  setSelectedIds,
 }) => {
   const [expandedId, setExpandedId] = useState<number[]>([]);
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   useEffect(() => {
     setExpandedId([]);
@@ -49,7 +52,7 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
           orderData={item.lines ?? []}
         />
       ),
-      selected: selectedIds.includes(index),
+      selected: selectedIds.includes(item.id),
     };
   });
 

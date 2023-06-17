@@ -11,14 +11,17 @@ import { PoFile } from '@zonofi/seller-rtk-store';
 export interface MiniCartAccordionProps {
   orderData: PoFile[];
   selectedTab: number;
+  selectedIds: string[];
+  setSelectedIds: (val: string[]) => void;
 }
 
 export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
   orderData,
   selectedTab,
+  selectedIds,
+  setSelectedIds,
 }) => {
   const [expandedId, setExpandedId] = useState<number[]>([]);
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   useEffect(() => {
     setExpandedId([]);
@@ -43,7 +46,7 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
           <GroupedDataAccordion data={item.lines ?? []} />
         </View>
       ),
-      selected: selectedIds.includes(index),
+      selected: selectedIds.includes(item.id),
     };
   });
 

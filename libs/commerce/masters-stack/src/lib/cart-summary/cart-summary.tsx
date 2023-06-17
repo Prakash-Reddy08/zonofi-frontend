@@ -18,11 +18,13 @@ import CheckoutButton from '../checkout-button/checkout-button';
 export interface CartSummaryProps {
   cartType: 'unified' | 'mini';
   summary?: PoSummary;
+  selectedIds?: string[];
 }
 
 export const CartSummary: React.FC<CartSummaryProps> = ({
   cartType,
   summary,
+  selectedIds,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -249,7 +251,9 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
             )
           : null
       )}
-      {cartType === 'unified' && <CheckoutButton summary={summary} />}
+      {cartType === 'unified' && (
+        <CheckoutButton summary={summary} selectedIds={selectedIds ?? []} />
+      )}
     </View>
   );
 };

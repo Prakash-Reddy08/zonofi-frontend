@@ -1,3 +1,6 @@
+export * from './lib/delete-warning-modal/delete-warning-modal';
+export * from './lib/checkout-success-modal/checkout-success-modal';
+export * from './lib/confirmation-modal/confirmation-modal';
 export * from './lib/checkout-button/checkout-button';
 export * from './lib/orders-cart/orders-cart';
 export * from './lib/offer-tooltip/offer-tooltip';

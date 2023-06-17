@@ -6,20 +6,21 @@ import {
   customizeSvg,
 } from '@zonofi/shared';
 import moment from 'moment';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import DetailsItem from '../details-item/details-item';
 import { SVGS, Tag } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import { PoFile } from '@zonofi/seller-rtk-store';
+import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 
 /* eslint-disable-next-line */
 export interface CartOrderTitleProps {
   expandedId: number[];
   id: number;
   item: PoFile;
-  selectedIds: number[];
-  setSelectedIds: (val: number[]) => void;
+  selectedIds: string[];
+  setSelectedIds: (val: string[]) => void;
   cartType: 'unified' | 'mini';
 }
 
@@ -34,7 +35,10 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const [open, setOpen] = useState(false);
+  const [openOptions, setOpenOptions] = useState(false);
+  const [openDeleteModal, setOpenDeleteModal] = useState(false);
+  const deleteRef = useRef(null) as any;
+
   const fontSize = cartType === 'mini' ? 16 : 20;
   const font =
     cartType === 'mini' ? theme.fontConfig.regular : theme.fontConfig.bold;
@@ -55,6 +59,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
   const deletePopup = () => {
     return (
       <CustomPopUp
+        ref={deleteRef}
         icon={
           <View
             style={[
@@ -64,7 +69,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
                 height: 40,
                 width: 40,
               },
-              open && {
+              openOptions && {
                 ...theme.filterButton.selected,
                 borderWidth: 1,
               },
@@ -72,7 +77,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
           >
             <View style={{ padding: 8 }}>
               {customizeSvg(SVGS.ThreeDotsHorizontal, {
-                fill: open
+                fill: openOptions
                   ? theme.filterButton.selected.borderColor
                   : theme.filter.text,
               })}
@@ -80,15 +85,15 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
           </View>
         }
         event="click"
-        onOpen={() => setOpen(true)}
-        onClose={() => setOpen(false)}
+        onOpen={() => setOpenOptions(true)}
+        onClose={() => setOpenOptions(false)}
         arrow={false}
         color={theme.primary}
         position={['bottom right']}
         content={
           <TouchableOpacity
             style={{ flexDirection: 'row', padding: 16, alignItems: 'center' }}
-            onPress={() => {}}
+            onPress={() => setOpenDeleteModal(true)}
           >
             {customizeSvg(SVGS.DeleteIcon, { fill: theme.text.primary })}
             <Text
@@ -108,11 +113,13 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
   const renderSelection = () => {
     return (
       <img
-        src={selectedIds?.includes(id) ? SVGS.CheckedBig : SVGS.UncheckedBig}
+        src={
+          selectedIds?.includes(item.id) ? SVGS.CheckedBig : SVGS.UncheckedBig
+        }
         onClick={() => {
-          selectedIds?.includes(id)
-            ? setSelectedIds(selectedIds.filter((x) => x !== id))
-            : setSelectedIds([...selectedIds, id]);
+          selectedIds?.includes(item.id)
+            ? setSelectedIds(selectedIds.filter((x) => x !== item.id))
+            : setSelectedIds([...selectedIds, item.id]);
         }}
         style={{ marginLeft: 24 }}
       />
@@ -154,116 +161,125 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
   const isOfferMissed = false;
 
   return (
-    <View
-      style={[
-        { flexDirection: 'row' },
-        expandedId.includes(id)
-          ? [
-              { borderTopLeftRadius: 8, borderTopRightRadius: 8 },
-              { backgroundColor: theme.accordian.openTitleBackground },
-            ]
-          : [
-              { borderRadius: 8 },
-              { backgroundColor: theme.accordian.closeTitleBackground },
-              selectedIds.includes(id) && {
-                borderColor: theme.filterButton.selected.borderColor,
-                borderWidth: 1,
-              },
-            ],
-      ]}
-    >
-      {/* {renderSelection()} */}
+    <>
       <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flex: 1,
-          paddingHorizontal: 24,
-        }}
+        style={[
+          { flexDirection: 'row' },
+          expandedId.includes(id)
+            ? [
+                { borderTopLeftRadius: 8, borderTopRightRadius: 8 },
+                { backgroundColor: theme.accordian.openTitleBackground },
+              ]
+            : [
+                { borderRadius: 8 },
+                { backgroundColor: theme.accordian.closeTitleBackground },
+                selectedIds.includes(item.id) && {
+                  borderColor: theme.filterButton.selected.borderColor,
+                  borderWidth: 1,
+                },
+              ],
+        ]}
       >
-        <View>
-          <Text
-            style={[
-              { color: theme.text.primary, ...theme.fontConfig.bold },
-              cartType === 'mini'
-                ? { fontSize: 16, lineHeight: 21 }
-                : { fontSize: 20, lineHeight: 27 },
-            ]}
-          >
-            {`PO #${item?.number}`}
-          </Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        {renderSelection()}
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flex: 1,
+            paddingHorizontal: 24,
+          }}
+        >
+          <View>
             <Text
               style={[
-                {
-                  color: theme.disabledButton.text,
-                  ...theme.fontConfig.regular,
-                },
-                { fontSize: 14, lineHeight: 20 },
+                { color: theme.text.primary, ...theme.fontConfig.bold },
+                cartType === 'mini'
+                  ? { fontSize: 16, lineHeight: 21 }
+                  : { fontSize: 20, lineHeight: 27 },
               ]}
             >
-              {`Created on ${moment(item?.uploadedDate).format(
-                cartType === 'mini' ? 'DD/MM/YYYY' : 'DD/MM/YYYY, hh:mm A'
-              )}${cartType === 'unified' && isOfferMissed ? ' | ' : ''}`}
+              {`PO #${item?.number}`}
             </Text>
-            {cartType === 'unified' && isOfferMissed && (
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Text
                 style={[
                   {
-                    color: theme.status.danger,
-                    ...theme.fontConfig.bold,
+                    color: theme.disabledButton.text,
+                    ...theme.fontConfig.regular,
                   },
                   { fontSize: 14, lineHeight: 20 },
                 ]}
               >
-                {`Offer Missed`}
+                {`Created on ${moment(item?.uploadedDate).format(
+                  cartType === 'mini' ? 'DD/MM/YYYY' : 'DD/MM/YYYY, hh:mm A'
+                )}${cartType === 'unified' && isOfferMissed ? ' | ' : ''}`}
               </Text>
+              {cartType === 'unified' && isOfferMissed && (
+                <Text
+                  style={[
+                    {
+                      color: theme.status.danger,
+                      ...theme.fontConfig.bold,
+                    },
+                    { fontSize: 14, lineHeight: 20 },
+                  ]}
+                >
+                  {`Offer Missed`}
+                </Text>
+              )}
+              {cartType === 'unified' && getTags()}
+            </View>
+            {cartType === 'mini' && getTags()}
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <View
+              style={{
+                marginHorizontal: 6,
+                minWidth: cartType === 'mini' ? 80 : 111,
+              }}
+            >
+              <DetailsItem
+                heading="Mapped Products"
+                value={`${item?.skuCount ?? 0}/${item?.skuCount ?? 0}`}
+                textColor={colors.steelBlue.color}
+                valueFontSize={fontSize}
+                headingFont={font}
+              />
+            </View>
+            <View
+              style={{
+                marginHorizontal: 6,
+                minWidth: cartType === 'mini' ? 80 : 111,
+              }}
+            >
+              <DetailsItem
+                heading="Total Amount"
+                value={
+                  item?.totalWithTax
+                    ? Strings.AMOUNT_RUPPES.replace(
+                        'X',
+                        item?.totalWithTax?.toLocaleString()
+                      )
+                    : '-'
+                }
+                valueFontSize={fontSize}
+                headingFont={font}
+              />
+            </View>
+            {deletePopup()}
+            {renderArrow(
+              id,
+              _.isUndefined(item.lines) || _.isEmpty(item.lines)
             )}
-            {cartType === 'unified' && getTags()}
           </View>
-          {cartType === 'mini' && getTags()}
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <View
-            style={{
-              marginHorizontal: 6,
-              minWidth: cartType === 'mini' ? 80 : 111,
-            }}
-          >
-            <DetailsItem
-              heading="Mapped Products"
-              value={`${item?.skuCount ?? 0}/${item?.skuCount ?? 0}`}
-              textColor={colors.steelBlue.color}
-              valueFontSize={fontSize}
-              headingFont={font}
-            />
-          </View>
-          <View
-            style={{
-              marginHorizontal: 6,
-              minWidth: cartType === 'mini' ? 80 : 111,
-            }}
-          >
-            <DetailsItem
-              heading="Total Amount"
-              value={
-                item?.totalWithTax
-                  ? Strings.AMOUNT_RUPPES.replace(
-                      'X',
-                      item?.totalWithTax?.toLocaleString()
-                    )
-                  : '-'
-              }
-              valueFontSize={fontSize}
-              headingFont={font}
-            />
-          </View>
-          {deletePopup()}
-          {renderArrow(id, _.isUndefined(item.lines) || _.isEmpty(item.lines))}
         </View>
       </View>
-    </View>
+      <DeleteWarningModal
+        open={openDeleteModal}
+        onClose={() => setOpenDeleteModal(false)}
+      />
+    </>
   );
 };
 
