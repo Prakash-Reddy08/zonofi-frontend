@@ -232,6 +232,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       params: {
         pageNo: 1,
         pageSize: pageDetails,
+        customerWorkspaceId: selectedPrincipal?.customerId,
       },
       body: {
         searchKey: searchTerm,
@@ -360,6 +361,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         setSelectedId={setSelectedId}
         selectedId={item?.productVariants[0]?.id}
         setIsOpen={setIsOpen}
+        data={item?.productVariants[0]}
       />
     );
   };

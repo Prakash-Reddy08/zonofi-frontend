@@ -767,10 +767,10 @@ export interface Error {
 }
 
 export interface UploadOrderFileRequest {
-  customerId: string
-  importSource: string
-  parserType: string
-  mock: boolean
+  customerId: string;
+  importSource: string;
+  parserType: string;
+  mock?: boolean;
 }
 
 export interface UploadOrderFileResponse {
