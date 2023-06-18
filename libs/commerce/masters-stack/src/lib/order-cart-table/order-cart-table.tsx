@@ -100,7 +100,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
           paddingLeft,
         }}
       >
-        <p
+        <div
           style={{
             fontSize: 14,
             color: colors.manatee.color,
@@ -191,7 +191,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
           ) : (
             headerText
           )}
-        </p>
+        </div>
       </div>
     );
   };

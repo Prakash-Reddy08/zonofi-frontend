@@ -1,11 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import CartOrderTitle from '../cart-order-title/cart-order-title';
 import GroupedDataAccordion from '../grouped-data-accordion/grouped-data-accordion';
-import { AccordionItem, CustomAccordianList } from '@zonofi/shared';
-import { View } from 'react-native';
+import { AccordionItem, CustomAccordianList, colors } from '@zonofi/shared';
+import { FlatList, View } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import { PoFile } from '@zonofi/seller-rtk-store';
+import CartCard from '../cart-card/cart-card';
 
 /* eslint-disable-next-line */
 export interface MiniCartAccordionProps {
@@ -13,6 +14,8 @@ export interface MiniCartAccordionProps {
   selectedTab: number;
   selectedIds: string[];
   setSelectedIds: (val: string[]) => void;
+  expandedId: number[];
+  setExpandedId: (id: number[]) => void;
 }
 
 export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
@@ -20,14 +23,9 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
   selectedTab,
   selectedIds,
   setSelectedIds,
+  expandedId,
+  setExpandedId,
 }) => {
-  const [expandedId, setExpandedId] = useState<number[]>([]);
-
-  useEffect(() => {
-    setExpandedId([]);
-    setSelectedIds([]);
-  }, [orderData]);
-
   const displayData: AccordionItem[] = orderData.map((item, index) => {
     return {
       disabled: _.isUndefined(item.poLines) || _.isEmpty(item.poLines),
@@ -53,9 +51,23 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
   return !_.isEmpty(orderData) ? (
     selectedTab === 0 ? (
       <View style={{ padding: 12 }}>
-        <GroupedDataAccordion
-          data={orderData.flatMap((x) => x.orderLines ?? [])}
-        />
+        <View
+          style={{
+            paddingVertical: 8,
+            borderColor: colors.grey.color,
+            borderTopRightRadius: 4,
+            borderBottomLeftRadius: 4,
+            borderBottomRightRadius: 4,
+            borderWidth: 1,
+          }}
+        >
+          <FlatList
+            data={orderData.flatMap((x) => x.orderLines ?? [])}
+            renderItem={({ item, index }) => (
+              <CartCard index={index} data={item} />
+            )}
+          />
+        </View>
       </View>
     ) : (
       <CustomAccordianList

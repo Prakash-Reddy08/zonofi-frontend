@@ -13,13 +13,10 @@ export interface GroupedDataAccordionProps {
 export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
   data,
 }) => {
-  const [groupedOrderData, setGroupedOrderData] = useState<
-    [string, POLineData[]][]
-  >([]);
-  const [expandedIds, setExpandedIds] = useState<number[]>([]);
+  let groupedData: [string, POLineData[]][] = [];
 
   useEffect(() => {
-    let temp: { [cfa: string]: POLineData[] } = {};
+    let temp: { [key: string]: POLineData[] } = {};
     data.map((x) => {
       const cfa = x.CFA;
       if (!temp[cfa]) {
@@ -27,12 +24,14 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
       }
       temp[cfa].push(x);
     });
-    const groupedData = Object.entries(temp);
-    setGroupedOrderData(groupedData);
-    setExpandedIds(groupedData.map((_x, i) => i));
+    groupedData = Object.entries(temp);
   }, [data]);
 
-  const displayData: AccordionItem[] = groupedOrderData.map(
+  const [expandedIds, setExpandedIds] = useState<number[]>(
+    groupedData.map((_x, i) => i)
+  );
+
+  const displayData: AccordionItem[] = groupedData.map(
     ([key, value], index) => {
       return {
         title: (

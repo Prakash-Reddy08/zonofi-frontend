@@ -76,11 +76,13 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             ]}
           >
             <View style={{ padding: 8 }}>
-              {customizeSvg(SVGS.ThreeDotsHorizontal, {
-                fill: openOptions
-                  ? theme.filterButton.selected.borderColor
-                  : theme.filter.text,
-              })}
+              <>
+                {customizeSvg(SVGS.ThreeDotsHorizontal, {
+                  fill: openOptions
+                    ? theme.filterButton.selected.borderColor
+                    : theme.filter.text,
+                })}
+              </>
             </View>
           </View>
         }
@@ -95,7 +97,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             style={{ flexDirection: 'row', padding: 16, alignItems: 'center' }}
             onPress={() => setOpenDeleteModal(true)}
           >
-            {customizeSvg(SVGS.DeleteIcon, { fill: theme.text.primary })}
+            <>{customizeSvg(SVGS.DeleteIcon, { fill: theme.text.primary })}</>
             <Text
               style={[
                 { color: theme.text.primary, ...theme.fontConfig.semiBold },

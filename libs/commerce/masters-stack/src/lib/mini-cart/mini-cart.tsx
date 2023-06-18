@@ -45,6 +45,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   const closeCart = () => dispatch(toggleCartModal());
   const openExtended = () => dispatch(toggleExtendedCartModal());
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [expandedId, setExpandedId] = useState<number[]>([]);
 
   const { width, height } = Dimensions.get('window');
   const [selectedTab, setSelectedTab] = useState(0);
@@ -64,6 +65,12 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   >([]);
 
   const onSearch = (searchKey: string) => {};
+
+  const onChangeTab = (tab: number) => {
+    setSelectedTab(tab);
+    setSelectedIds([]);
+    setExpandedId([]);
+  };
 
   return (
     <Modal
@@ -110,7 +117,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
               uploadOrders={uploadOrders.length}
               emailOrders={emailOrders.length}
               selected={selectedTab}
-              setSelected={setSelectedTab}
+              onChangeTab={onChangeTab}
             />
           </View>
           <Divider style={[styles.divider, styles.zIndexNeg]} />
@@ -127,6 +134,8 @@ export const MiniCart: React.FC<MiniCartProps> = ({
             selectedTab={selectedTab}
             selectedIds={selectedIds}
             setSelectedIds={setSelectedIds}
+            expandedId={expandedId}
+            setExpandedId={setExpandedId}
           />
         </ScrollView>
         <View style={styles.paddingH20}>

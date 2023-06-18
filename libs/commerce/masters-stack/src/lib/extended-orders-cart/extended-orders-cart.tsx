@@ -33,7 +33,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
 
   const showModal = useAppSelector(getExtendedCartState);
   const closeCart = () => dispatch(toggleExtendedCartModal());
-
+  const [expandedId, setExpandedId] = useState<number[]>([]);
   const [selectedTab, setSelectedTab] = useState(0);
   const [sort, setSort] = useState<{ by: string; direction: string }>({
     by: '',
@@ -54,6 +54,12 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   const [searchData, setSearchData] = useState([]);
 
   const onSearch = (searchKey: string) => {};
+
+  const onChangeTab = (tab: number) => {
+    setSelectedTab(tab);
+    setSelectedIds([]);
+    setExpandedId([]);
+  };
 
   return (
     <Modal
@@ -91,7 +97,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
             uploadOrders={uploadOrders.length}
             emailOrders={emailOrders.length}
             selected={selectedTab}
-            setSelected={setSelectedTab}
+            onChangeTab={onChangeTab}
           />
         </View>
         <View
@@ -119,6 +125,8 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
             selectedTab={selectedTab}
             selectedIds={selectedIds}
             setSelectedIds={setSelectedIds}
+            expandedId={expandedId}
+            setExpandedId={setExpandedId}
           />
         </View>
       </ScrollView>
