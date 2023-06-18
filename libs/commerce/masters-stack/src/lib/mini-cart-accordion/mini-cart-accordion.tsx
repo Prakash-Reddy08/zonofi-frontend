@@ -11,14 +11,17 @@ import { PoFile } from '@zonofi/seller-rtk-store';
 export interface MiniCartAccordionProps {
   orderData: PoFile[];
   selectedTab: number;
+  selectedIds: string[];
+  setSelectedIds: (val: string[]) => void;
 }
 
 export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
   orderData,
   selectedTab,
+  selectedIds,
+  setSelectedIds,
 }) => {
   const [expandedId, setExpandedId] = useState<number[]>([]);
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   useEffect(() => {
     setExpandedId([]);
@@ -27,7 +30,7 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
 
   const displayData: AccordionItem[] = orderData.map((item, index) => {
     return {
-      disabled: _.isUndefined(item.lines) || _.isEmpty(item.lines),
+      disabled: _.isUndefined(item.poLines) || _.isEmpty(item.poLines),
       title: (
         <CartOrderTitle
           expandedId={expandedId}
@@ -40,16 +43,20 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
       ),
       content: (
         <View style={{ padding: 12 }}>
-          <GroupedDataAccordion data={item.lines ?? []} />
+          <GroupedDataAccordion data={item.poLines ?? []} />
         </View>
       ),
-      selected: selectedIds.includes(index),
+      selected: selectedIds.includes(item.id),
     };
   });
 
   return !_.isEmpty(orderData) ? (
     selectedTab === 0 ? (
-      <View>{displayData[0].content}</View>
+      <View style={{ padding: 12 }}>
+        <GroupedDataAccordion
+          data={orderData.flatMap((x) => x.orderLines ?? [])}
+        />
+      </View>
     ) : (
       <CustomAccordianList
         activeItem={expandedId}

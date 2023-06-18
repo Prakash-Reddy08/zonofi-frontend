@@ -94,6 +94,8 @@ import OrderHistory from './svgs/order_history.svg';
 import ReOrder from './svgs/reorder.svg';
 import UploadIcon from './svgs/upload.svg';
 import SearchLarge from './svgs/searchLarge.svg';
+import InfoIcon from './svgs/infoIcon.svg';
+import Tick from './svgs/tick.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -189,6 +191,8 @@ export const SVGS = {
   ReOrder: ReOrder,
   UploadIcon: UploadIcon,
   SearchLarge: SearchLarge,
+  InfoIcon: InfoIcon,
+  Tick: Tick,
 };
 
 export const PNGS = {

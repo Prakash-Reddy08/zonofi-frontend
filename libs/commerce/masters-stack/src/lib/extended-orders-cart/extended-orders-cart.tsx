@@ -39,9 +39,10 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     by: '',
     direction: 'ASC',
   });
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const manualOrders = cartData.filter(
-    (x) => x.importSource === OrderImportSourceEnum.SEARCH
+    (x) => x.importSource === OrderImportSourceEnum.MANUAL
   );
   const uploadOrders = cartData.filter(
     (x) => x.importSource === OrderImportSourceEnum.UPLOAD
@@ -49,17 +50,6 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   const emailOrders = cartData.filter(
     (x) => x.importSource === OrderImportSourceEnum.EMAIL
   );
-  const [reqOrderData, setReqOrderData] = useState<PoFile[]>([]);
-
-  useEffect(() => {
-    setReqOrderData(
-      selectedTab === 0
-        ? manualOrders
-        : selectedTab === 1
-        ? uploadOrders
-        : emailOrders
-    );
-  }, [selectedTab]);
 
   const [searchData, setSearchData] = useState([]);
 
@@ -88,7 +78,11 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
       >
         <CartHeader cartType="unified" />
         <View style={styles.paddingV16}>
-          <CartSummary cartType="unified" summary={cartsummary} />
+          <CartSummary
+            cartType="unified"
+            summary={cartsummary}
+            selectedIds={selectedIds}
+          />
         </View>
         <CartFilters searchData={searchData} onSearch={onSearch} />
         <View style={styles.zIndexNeg}>
@@ -113,10 +107,18 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
           ]}
         >
           <CartAccordian
-            orderData={reqOrderData}
+            orderData={
+              selectedTab === 0
+                ? manualOrders
+                : selectedTab === 1
+                ? uploadOrders
+                : emailOrders
+            }
             sort={sort}
             setSort={setSort}
             selectedTab={selectedTab}
+            selectedIds={selectedIds}
+            setSelectedIds={setSelectedIds}
           />
         </View>
       </ScrollView>

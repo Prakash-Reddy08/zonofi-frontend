@@ -13,6 +13,8 @@ export interface CartAccordianProps {
   sort: { by: string; direction: string };
   setSort: (state: { by: string; direction: string }) => void;
   selectedTab: number;
+  selectedIds: string[];
+  setSelectedIds: (val: string[]) => void;
 }
 
 export const CartAccordian: React.FC<CartAccordianProps> = ({
@@ -20,9 +22,10 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
   sort,
   setSort,
   selectedTab,
+  selectedIds,
+  setSelectedIds,
 }) => {
   const [expandedId, setExpandedId] = useState<number[]>([]);
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   useEffect(() => {
     setExpandedId([]);
@@ -31,7 +34,7 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
 
   const displayData: AccordionItem[] = orderData.map((item, index) => {
     return {
-      disabled: _.isUndefined(item.lines) || _.isEmpty(item.lines),
+      disabled: _.isUndefined(item.poLines) || _.isEmpty(item.poLines),
       title: (
         <CartOrderTitle
           expandedId={expandedId}
@@ -46,16 +49,20 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
         <OrderCartTable
           sort={sort}
           setSort={setSort}
-          orderData={item.lines ?? []}
+          orderData={item.poLines ?? []}
         />
       ),
-      selected: selectedIds.includes(index),
+      selected: selectedIds.includes(item.id),
     };
   });
 
   return !_.isEmpty(orderData) ? (
     selectedTab === 0 ? (
-      <View style={{ marginTop: -16 }}>{displayData[0].content}</View>
+      <OrderCartTable
+        sort={sort}
+        setSort={setSort}
+        orderData={orderData.flatMap((x) => x.orderLines ?? [])}
+      />
     ) : (
       <CustomAccordianList
         activeItem={expandedId}

@@ -1,5 +1,12 @@
 import React, { useContext } from 'react';
-import { Modal as NativeModal, StyleSheet, View } from 'react-native';
+import {
+  Modal as NativeModal,
+  StyleProp,
+  StyleSheet,
+  TextStyle,
+  View,
+  ViewStyle,
+} from 'react-native';
 import { ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 
@@ -7,8 +14,8 @@ export interface ModalProps {
   open: boolean;
   onClickClose: () => void;
   modalContent?: JSX.Element;
-  customModalStyle?: {};
-  customModalCloseButtonStyle?: {};
+  customModalStyle?: StyleProp<ViewStyle>;
+  customModalCloseButtonStyle?: StyleProp<TextStyle>;
 }
 
 export const Modal: React.FC<ModalProps> = ({
@@ -31,7 +38,7 @@ export const Modal: React.FC<ModalProps> = ({
         <View
           style={[
             styles.modalMain,
-            { ...customModalStyle },
+            customModalStyle,
             { backgroundColor: theme.dropDown.background },
           ]}
         >
@@ -43,7 +50,7 @@ export const Modal: React.FC<ModalProps> = ({
                 type="antdesign"
                 name="closecircleo"
                 size={25}
-                style={[styles.closeButton, { ...customModalCloseButtonStyle }]}
+                style={customModalCloseButtonStyle}
               />
             </View>
           </View>
@@ -75,5 +82,4 @@ const styles = StyleSheet.create({
     right: '15px',
     top: '15px',
   },
-  closeButton: {},
 });
