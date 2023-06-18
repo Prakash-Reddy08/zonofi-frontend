@@ -30,7 +30,7 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
 
   const displayData: AccordionItem[] = orderData.map((item, index) => {
     return {
-      disabled: _.isUndefined(item.lines) || _.isEmpty(item.lines),
+      disabled: _.isUndefined(item.poLines) || _.isEmpty(item.poLines),
       title: (
         <CartOrderTitle
           expandedId={expandedId}
@@ -43,7 +43,7 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
       ),
       content: (
         <View style={{ padding: 12 }}>
-          <GroupedDataAccordion data={item.lines ?? []} />
+          <GroupedDataAccordion data={item.poLines ?? []} />
         </View>
       ),
       selected: selectedIds.includes(item.id),
@@ -52,7 +52,11 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
 
   return !_.isEmpty(orderData) ? (
     selectedTab === 0 ? (
-      <View>{displayData[0].content}</View>
+      <View style={{ padding: 12 }}>
+        <GroupedDataAccordion
+          data={orderData.flatMap((x) => x.orderLines ?? [])}
+        />
+      </View>
     ) : (
       <CustomAccordianList
         activeItem={expandedId}

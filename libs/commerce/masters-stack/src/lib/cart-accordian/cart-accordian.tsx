@@ -34,7 +34,7 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
 
   const displayData: AccordionItem[] = orderData.map((item, index) => {
     return {
-      disabled: _.isUndefined(item.lines) || _.isEmpty(item.lines),
+      disabled: _.isUndefined(item.poLines) || _.isEmpty(item.poLines),
       title: (
         <CartOrderTitle
           expandedId={expandedId}
@@ -49,7 +49,7 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
         <OrderCartTable
           sort={sort}
           setSort={setSort}
-          orderData={item.lines ?? []}
+          orderData={item.poLines ?? []}
         />
       ),
       selected: selectedIds.includes(item.id),
@@ -58,7 +58,11 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
 
   return !_.isEmpty(orderData) ? (
     selectedTab === 0 ? (
-      <View style={{ marginTop: -16 }}>{displayData[0].content}</View>
+      <OrderCartTable
+        sort={sort}
+        setSort={setSort}
+        orderData={orderData.flatMap((x) => x.orderLines ?? [])}
+      />
     ) : (
       <CustomAccordianList
         activeItem={expandedId}

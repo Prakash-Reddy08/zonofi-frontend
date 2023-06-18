@@ -42,7 +42,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const manualOrders = cartData.filter(
-    (x) => x.importSource === OrderImportSourceEnum.SEARCH
+    (x) => x.importSource === OrderImportSourceEnum.MANUAL
   );
   const uploadOrders = cartData.filter(
     (x) => x.importSource === OrderImportSourceEnum.UPLOAD
@@ -50,17 +50,6 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   const emailOrders = cartData.filter(
     (x) => x.importSource === OrderImportSourceEnum.EMAIL
   );
-  const [reqOrderData, setReqOrderData] = useState<PoFile[]>([]);
-
-  useEffect(() => {
-    setReqOrderData(
-      selectedTab === 0
-        ? manualOrders
-        : selectedTab === 1
-        ? uploadOrders
-        : emailOrders
-    );
-  }, [selectedTab]);
 
   const [searchData, setSearchData] = useState([]);
 
@@ -118,7 +107,13 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
           ]}
         >
           <CartAccordian
-            orderData={reqOrderData}
+            orderData={
+              selectedTab === 0
+                ? manualOrders
+                : selectedTab === 1
+                ? uploadOrders
+                : emailOrders
+            }
             sort={sort}
             setSort={setSort}
             selectedTab={selectedTab}

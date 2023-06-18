@@ -1,4 +1,9 @@
-import { Strings, ThemeContext, colors, titleTruncate } from '@zonofi/shared';
+import {
+  ThemeContext,
+  colors,
+  getFormattedAmount,
+  titleTruncate,
+} from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import AddToCart from '../add-to-cart/add-to-cart';
@@ -68,7 +73,9 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
             </View>
           )}
         </View>
-        {/* <AddToCart /> */}
+        <AddToCart
+          selectedOrder={{ id: data.productVariantId, ...data.product }}
+        />
       </View>
       <View style={styles.row}>
         <View style={styles.rowCenter}>
@@ -79,14 +86,10 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
               fontSize: 14,
             }}
           >
-            {`PTS: ${Strings.AMOUNT_RUPPES.replace(
-              'X',
-              data?.unitPrice
-            )} | Tax: ${Strings.AMOUNT_RUPPES.replace(
-              'X',
-              (Number(data.linePriceWithTax) - Number(data.linePrice)).toFixed(
-                2
-              )
+            {`PTS: ${getFormattedAmount(
+              Number(data.unitPrice) / 100
+            )} | Tax: ${getFormattedAmount(
+              (Number(data.linePriceWithTax) - Number(data.linePrice)) / 100
             )} (18%) ${
               Number(data?.linePrice) - Number(data.discountedLinePrice) > 0
                 ? '| Savings: '
@@ -100,11 +103,9 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
                   fontSize: 14,
                 }}
               >
-                {`${Strings.AMOUNT_RUPPES.replace(
-                  'X',
-                  (
-                    Number(data?.linePrice) - Number(data.discountedLinePrice)
-                  ).toFixed(2)
+                {`${getFormattedAmount(
+                  (Number(data?.linePrice) - Number(data.discountedLinePrice)) /
+                    100
                 )}`}
               </Text>
             )}
@@ -117,9 +118,8 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
             color: theme.text.primary,
           }}
         >
-          {`${Strings.AMOUNT_RUPPES.replace(
-            'X',
-            data?.proratedLinePriceWithTax
+          {`${getFormattedAmount(
+            Number(data?.proratedLinePriceWithTax) / 100
           )}`}
         </Text>
       </View>

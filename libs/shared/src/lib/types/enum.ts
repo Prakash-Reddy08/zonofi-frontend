@@ -340,4 +340,5 @@ export enum OrderImportSourceEnum {
   UPLOAD = `upload`,
   EMAIL = 'e-mail',
   SEARCH = 'search',
+  MANUAL = 'manual',
 }

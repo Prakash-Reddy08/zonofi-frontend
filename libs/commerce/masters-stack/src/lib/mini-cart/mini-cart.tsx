@@ -50,7 +50,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   const [selectedTab, setSelectedTab] = useState(0);
 
   const manualOrders = cartData.filter(
-    (x) => x.importSource === OrderImportSourceEnum.SEARCH
+    (x) => x.importSource === OrderImportSourceEnum.MANUAL
   );
   const uploadOrders = cartData.filter(
     (x) => x.importSource === OrderImportSourceEnum.UPLOAD
@@ -58,16 +58,6 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   const emailOrders = cartData.filter(
     (x) => x.importSource === OrderImportSourceEnum.EMAIL
   );
-  const [reqOrderData, setReqOrderData] = useState<PoFile[]>([]);
-  useEffect(() => {
-    setReqOrderData(
-      selectedTab === 0
-        ? manualOrders
-        : selectedTab === 1
-        ? uploadOrders
-        : emailOrders
-    );
-  }, [selectedTab]);
 
   const [searchData, setSearchData] = useState<
     { title: PoFile; data: POLineData[] }[]
@@ -127,7 +117,13 @@ export const MiniCart: React.FC<MiniCartProps> = ({
         </View>
         <ScrollView style={styles.zIndexNeg}>
           <MiniCartAccordion
-            orderData={reqOrderData}
+            orderData={
+              selectedTab === 0
+                ? manualOrders
+                : selectedTab === 1
+                ? uploadOrders
+                : emailOrders
+            }
             selectedTab={selectedTab}
             selectedIds={selectedIds}
             setSelectedIds={setSelectedIds}

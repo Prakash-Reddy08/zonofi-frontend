@@ -2,10 +2,10 @@ import { SVGS, Tag } from '@zonofi/commerce-design-system';
 import {
   CustomPopUp,
   ReactTable,
-  Strings,
   ThemeContext,
   colors,
   customizeSvg,
+  getFormattedAmount,
   hash,
   titleTruncate,
 } from '@zonofi/shared';
@@ -349,10 +349,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
               }}
             >
               {data?.unitPrice
-                ? `${Strings.AMOUNT_RUPPES.replace(
-                    'X',
-                    Number(data?.unitPrice).toFixed(2)
-                  )}`
+                ? `${getFormattedAmount(Number(data?.unitPrice) / 100)}`
                 : '-'}
             </p>
           </div>
@@ -379,11 +376,8 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {`${Strings.AMOUNT_RUPPES.replace(
-                'X',
-                (
-                  Number(data.linePriceWithTax) - Number(data.linePrice)
-                ).toFixed(2)
+              {`${getFormattedAmount(
+                Number(data.linePriceWithTax) - Number(data.linePrice) / 100
               )} (18%)`}
             </p>
           </div>
@@ -411,11 +405,9 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
               }}
             >
               {Number(data?.linePrice) - Number(data.discountedLinePrice) > 0
-                ? `${Strings.AMOUNT_RUPPES.replace(
-                    'X',
-                    (
-                      Number(data?.linePrice) - Number(data.discountedLinePrice)
-                    ).toFixed(2)
+                ? `${getFormattedAmount(
+                    Number(data?.linePrice) -
+                      Number(data.discountedLinePrice) / 100
                   )}`
                 : '-'}
             </p>
@@ -443,10 +435,9 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.linePriceWithTax
-                ? `${Strings.AMOUNT_RUPPES.replace(
-                    'X',
-                    Number(data?.proratedLinePriceWithTax).toFixed(2)
+              {data?.proratedLinePriceWithTax
+                ? `${getFormattedAmount(
+                    Number(data?.proratedLinePriceWithTax) / 100
                   )}`
                 : '-'}
             </p>
