@@ -19,7 +19,7 @@ import {
 import { View } from 'react-native';
 import { CustomHeader } from '@zonofi/commerce-design-system';
 import LinearGradient from 'react-native-linear-gradient';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import {
   OrderSearchCard,
   CreateOrderDropdown,
@@ -27,10 +27,15 @@ import {
   PoOrdersList,
   ProductDetailsDrawer,
   SummaryCardHeader,
+  generateColumns,
+  useCalculateTableWidth,
 } from '@zonofi/commerce-masters-stack';
+import Icon from 'react-native-easy-icon';
 import { ROUTES } from '../../../navigation';
 
 export const OrderScreen: React.FC = () => {
+
+
   const navigate = useNavigate();
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -145,6 +150,187 @@ export const OrderScreen: React.FC = () => {
       name: 'Track PO',
     },
   ];
+
+  const defaultColumnObject: Iterable<any> = [
+    [
+      'orderNo',
+      {
+        name: 'Order No.',
+        width: '9',
+        isSortBy: false,
+        isNumberList: false,
+        type: 'entityNavigate',
+        // handleNavigate:(id: any) => {  handleNavigate(id)}
+      },
+    ],
+    [
+      'poNo',
+      {
+        name: 'PO No.',
+        width: '9',
+        isSortBy: false,
+        isNumberList: false,
+        type: 'entityNumber'
+      },
+    ],
+    [
+      'orderDate',
+      {
+        name: 'Order Date',
+        width: '6',
+        isSortBy: true,
+        isNumberList: false,
+        type: 'date',
+      },
+    ],
+    [
+      'status',
+      {
+        name: 'Status',
+        width: '15',
+        isSortBy: false,
+        isNumberList: false,
+        type: 'status',
+      },
+    ],
+    [
+      'coNo',
+      {
+        name: 'CO No.',
+        width: '6',
+        isSortBy: false,
+        isNumberList: false,
+        type: 'defaultFlexStart'
+      },
+    ],
+    [
+      'skuCount',
+      {
+        name: 'SKU Count',
+        width: '6',
+        isSortBy: true,
+        isNumberList: true,
+        type: 'defaultFlexEnd',
+      },
+    ],
+    [
+      'orderedAmt',
+      {
+        name: 'Ordered Amt',
+        width: '6',
+        isSortBy: false,
+        isNumberList: true,
+        type: 'defaultFlexEnd',
+      },
+    ],
+    [
+      'invNo',
+      {
+        name: 'Invoice No.',
+        width: '6',
+        isSortBy: false,
+        isNumberList: false,
+        type: 'entityNumber'
+      },
+    ],
+    [
+      'invAmt',
+      {
+        name: 'Invoice Amt',
+        width: '6',
+        isSortBy: false,
+        isNumberList: true,
+        type: 'defaultFlexEnd',
+      },
+    ],
+    [
+      'invQty',
+      {
+        name: 'Invoice Qty',
+        width: '6',
+        isSortBy: true,
+        isNumberList: true,
+        type: 'defaultFlexEnd',
+      },
+    ],
+  ];
+  const actionColumns = [
+    // {
+    //   name: '',
+    //   width: '6',
+    //   type: 'action',
+    //   key: 'cart',
+    //   render: (
+    //     <div
+    //       style={{
+    //         display: 'flex',
+    //         flexDirection: 'row',
+    //         justifyContent: 'end',
+    //         width: '6vw',
+    //         alignItems: 'center',
+    //       }}
+    //     >
+    //       <Icon
+    //         type={'antdesign'}
+    //         name={'shoppingcart'}
+    //         color={'#4481B4'}
+    //         size={16}
+    //       />
+    //     </div>
+    //   ),
+    // },
+    {
+      name: '',
+      width: '6',
+      type: 'action',
+      key: 'download',
+      render: (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'row',
+            justifyContent: 'end',
+            width: '6vw',
+            alignItems: 'center',
+          }}
+        >
+          <Icon
+            type={'antdesign'}
+            name={'download'}
+            color={'#4481B4'}
+            size={16}
+          />
+        </div>
+      ),
+    },
+  ];
+  const additionalColumns = [
+    { key: 'subTotal', name: 'Sub Total 234' },
+    { key: 'subTotalWithTax', name: 'Sub Total 123' },
+    { key: 'subTotalWithTaxAmount', name: ' Sub Total 456' },
+  ];
+
+  const defaultColumnMap = new Map(defaultColumnObject);
+
+  const columns = generateColumns({
+    defaultColumnMap,
+    actionColumns,
+    additionalColumns,
+  }).newColumns;
+
+  const [unfilteredColumns, setUnfilteredColumns] = React.useState(columns);
+  console.log(unfilteredColumns, columns, 'columns initial test 543');
+  const filteredColumns = React.useMemo(() => {
+    return unfilteredColumns.filter((column) => column.isVisible !== false);
+  }, [unfilteredColumns]);
+
+  const calculatedWidth = useCalculateTableWidth(
+    defaultColumnObject,
+    actionColumns,
+    additionalColumns,
+    filteredColumns
+  ).countResult;
+
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
       <OrderSearchCard
@@ -162,6 +348,23 @@ export const OrderScreen: React.FC = () => {
       />
     );
   };
+  const modifiedList = response?.data?.order?.map((item) => {
+    const currentObj: any = item;
+
+    return {
+      ...currentObj,
+      orderNo: { id: item.id, isSpecial: item.isSpecial },
+      poNo: item.poFile,
+      orderedDate: item.orderMetaData.createdDate,
+      skuCount: item?.orderLine?.length,
+      orderedAmt: item.total,
+      invoiceNo: item?.invoice?.invoices,
+      invoiceAmt: item?.invoice?.totalAmount,
+      invoiceQty: item?.invoice?.totalQty,
+
+    };
+  });
+  console.log(response, 'api response list');
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -232,6 +435,9 @@ export const OrderScreen: React.FC = () => {
           setDateSelectionRange={setDateSelectionRange}
           isOpen={openCalender}
           setIsOpen={setOpenCalender}
+          includeColumnFilter={true}
+          columns={unfilteredColumns}
+          setColumns={setUnfilteredColumns}
           renderSearchCard={renderSearchCard}
           data={orderSearchResponse?.data?.order}
           isShowSearchCard={true}
@@ -249,7 +455,13 @@ export const OrderScreen: React.FC = () => {
             </View>
           ) : (
             <View style={{ zIndex: -1 }}>
-              <OrdersList navigate={navigate} data={response?.data?.order} />
+               <OrdersList
+                  calculatedWidth={calculatedWidth}
+                  columns={filteredColumns}
+                  data={modifiedList}
+                  navigate={navigate}
+                />
+              {/* <OrdersList navigate={navigate} data={response?.data?.order} /> */}
             </View>
           )
         ) : responsePo?.isFetching ? (
@@ -257,13 +469,26 @@ export const OrderScreen: React.FC = () => {
             <LoadingSpinner size={'large'} />
           </View>
         ) : (
-          <PoOrdersList
-            navigate={navigate}
-            data={responsePo?.data?.files}
-            setSortBy={setSortBy}
-            sortDirection={sortDirection}
-            setSortDirection={setSortDirection}
-          />
+          // eslint-disable-next-line react/jsx-no-useless-fragment
+          <>
+            {selectedTab === 0 ? (
+              <View style={{ zIndex: -1 }}>
+                <OrdersList
+                  calculatedWidth={calculatedWidth}
+                  columns={filteredColumns}
+                  data={modifiedList}
+                  navigate={navigate}
+                />
+              </View>
+            ) : (
+              <PoOrdersList
+              navigate={navigate}
+              data={responsePo?.data?.files}
+              setSortBy={setSortBy}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+            />            )}
+          </>
         )}
       </LinearGradientCard>
     </LinearGradient>

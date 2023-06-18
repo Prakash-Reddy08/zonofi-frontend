@@ -1,0 +1,216 @@
+table.flex-table-2 {
+    display: flex;
+    flex-direction: column;
+    width: 98.5%;
+    height: 100%;
+    margin-left: 1.5%;
+    margin-right: 0.5%;
+  }
+  table.flex-table thead,
+  table.flex-table tbody {
+    display: block;
+  }
+  table.flex-table-2 thead {
+    margin-right: 0px;
+  }
+  table.flex-table-2 tbody {
+    flex: 1;
+    /* overflow-y: scroll; */
+  }
+  table.flex-table-2 tr {
+    width: 100%;
+    display: flex;
+  }
+  table.flex-table-2 tr td,
+  table.flex-table-2 tr th {
+    display: block;
+    flex: 1;
+  }
+  table.flex-widths.flex-table-2-aligned thead > tr {
+    overflow-y: scroll;
+    overflow-x: hidden;
+  }
+  
+  .tablediv {
+    display: flex;
+    /* height: calc(100vh - 240px); */
+    width: 100%;
+  }
+  ::-webkit-scrollbar {
+    width: 6px !important;
+  }
+  
+  /* Track */
+  ::-webkit-scrollbar-track {
+    /* box-shadow: inset 0 0 5px #1b1c24; */
+    box-shadow: inset 0 0 5px transparent;
+  }
+  
+  /* Handle */
+  ::-webkit-scrollbar-thumb {
+    /* background: rgba(255, 255, 255, 0.18); */
+    background-color: #dfe0e0;
+    border-radius: 5px;
+  }
+  
+  /* Handle on hover */
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255, 255, 255, 0.18);
+  }
+  
+  .dateRangeInput {
+    /* margin-top: 20px; */
+    cursor: pointer;
+    border: 1px solid #a1a3b4;
+    height: 18px;
+    display: flex;
+    border-radius: 2px;
+  }
+  
+  .rdrDefinedRangesWrapper {
+    display: none !important;
+  }
+  .rdrDateRangePickerWrapper {
+    align-self: center;
+  }
+  .rdrDateDisplayWrapper {
+    background-color: transparent;
+  }
+  .rdrDateDisplayItem {
+    background-color: transparent;
+  }
+  .darkModeCalenderWrapper .rdrDateDisplayItemActive input {
+    color: #fff;
+  }
+  .lightModeCalenderWrapper .rdrDateDisplayItemActive input {
+    color: #000;
+  }
+  
+  .rdrMonthAndYearPickers select {
+    color: #fff;
+  }
+  
+  .rdrDefinedRangesItem:not(.rdrSelectedRange) {
+    color: #4481B4 !important;
+  }
+  /* .rdrDayPassive{
+    color: #E1EBF3 !important;
+  } */
+  .rdrDayPassive.rdrDayNumber span {
+    color: #4481B4;
+  }
+  
+  .rdrInRange {
+    color: #4481B4;
+  }
+  .rdrDayNumber .light span {
+    color: #000;
+  }
+  
+  .rdrDayNumber .dark span {
+    color: white
+  }
+  /* .rdrDayHovered {
+    border-color: #4481B4 !important;
+    background-color: #4481B4  !important;
+    color: #fff !important;
+  } */
+  /* .rdrStartEdge {
+    color: #4481B4 !important;
+  }
+  .rdrEndEdge {
+    color: #4481B4 !important;
+  } */
+  /* .rdrCalendarWrapper {
+    background-color: #fff;
+  }
+  .rdrCalendarWrapper2 {
+    background-color: #21222b;
+  } */
+  .custom-calendar {
+    box-shadow: 0 1em 3em rgba(156, 136, 255, 0.2);
+    margin-left: 20px;
+  }
+  /* .rdrMonthAndYearPickers {
+    color: #000!important;
+  } */
+  
+  .calenderModal {
+    height: 1050px;
+  }
+  .dateRangeInputContent {
+    font-family: Fira Sans, sans-serif;
+    font-weight: 300;
+  }
+  .editInputBoxSuccess {
+    border: 2px solid #00c17f;
+  }
+  .editInputBoxFailed {
+    border: 2px solid #e85b49;
+  }
+  .editInputBox {
+    border: 2px solid #9295a580;
+  }
+  .editInputBox:focus,
+  .editInputBoxSuccess:focus,
+  .editInputBoxFailed:focus {
+    border: 2px solid #fff;
+    border-radius: 8px;
+  }
+  .rdrMonthName {
+    text-align: center;
+    font-weight: 600;
+  }
+  /* .rdrDayInPreview .rdrDayEndPreview{
+    border-color:  #4481B4 !important;
+    color:  #4481B4 !important;
+  } */
+  
+  .darkModeCalenderWrapper .rdrSelected span{
+    color: rgb(232, 91, 73) !important;
+  }
+  
+  .lightModeCalenderWrapper .rdrSelected span {
+    color: #4481B4 !important;
+  }
+  
+  .darkModeCalenderWrapper .rdrDateDisplayItemActive input {
+    color: #fff !important;
+  }
+  
+  .lightModeCalenderWrapper .rdrDateDisplayItemActive input {
+    color: #000 !important;
+  }
+  
+  .darkModeCalenderWrapper .rdrStartEdge {
+    color: rgb(232, 91, 73) !important;
+  }
+  
+  .lightModeCalenderWrapper .rdrStartEdge {
+    color: #4481B4 !important;
+  }
+  
+  .darkModeCalenderWrapper  .rdrEndEdge {
+    color: rgb(232, 91, 73) !important;
+  }
+  
+  .lightModeCalenderWrapper .rdrEndEdge {
+    color: #4481B4 !important;
+  }
+  
+  
+  .darkModeCalenderWrapper .rdrInRange  {
+    color: rgb(232, 91, 73) !important;
+  }
+  
+  .lightModeCalenderWrapper .rdrInRange {
+    color: #4481B4 !important;
+  }
+  
+  .lightModeCalenderWrapper .rdrDayToday .rdrDayNumber span:after {
+    background: #4481b4 !important;
+  }
+  
+  .darkModeCalenderWrapper .rdrDayToday .rdrDayNumber span:after {
+    background: rgb(232, 91, 73) !important;
+  }

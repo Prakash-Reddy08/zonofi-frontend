@@ -662,7 +662,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       );
 
   return (
-    <View style={{ flex: 1, height: '85vh' }}>
       <ReactTable
         columns={requiredColumns}
         data={schemes?.filter((x) => x?.promotionType !== null) ?? []}
@@ -671,7 +670,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         navigation={() => { }}
         padding={4}
       />
-    </View>
   );
 };
 
