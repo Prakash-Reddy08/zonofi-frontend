@@ -27,7 +27,10 @@ export const AppNavigator = () => {
       <LoadingScreen />
       <Routes>
         <Route path={ROUTES.PRINCIPAL_ORDER_LIST} element={<OrderScreen />} />
-        <Route path={ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING} element={<UploadOrderProductsMappingScreen />} />
+        <Route
+          path={ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING}
+          element={<UploadOrderProductsMappingScreen />}
+        />
         <Route path={ROUTES.SALES_ORDER_LIST} element={<OrderScreen />} />
         <Route
           path={ROUTES.PRINCIPAL_ORDER_DETAILS_SCREEN}
@@ -79,6 +82,7 @@ export const AppNavigator = () => {
           path={ROUTES.SALES_PRODUCTS_SCREEN}
           element={<ProductsScreen />}
         />
+        <Route path={ROUTES.CFA_PRODUCTS_SCREEN} element={<ProductsScreen />} />
         <Route path={ROUTES.CFA_SCREEN} element={<CfaScreen />} />
         <Route path={ROUTES.DIVISIONS_SCREEN} element={<DivisionScreen />} />
         <Route
