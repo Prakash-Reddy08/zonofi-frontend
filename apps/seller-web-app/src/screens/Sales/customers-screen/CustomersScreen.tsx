@@ -110,14 +110,14 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     }
   }, [response]);
 
-  console.log('showSearchCard', showSearchCard);
-
   const buildData = async (sortBy?: SortBy) => {
     setIsLoading(true);
     let payloadObj: any = {
       workspaceId: workspaceId,
       includeCustomerGroupAssignments: 1,
       includeWorkspaceMembers: 1,
+      pageNo: pageNo,
+      pageSize: pageSize,
     };
 
     const selectedCustomers: InputItem[] =
@@ -175,23 +175,23 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       }
     });
 
-    if (
-      !(
-        selectedCustomers?.length > 0 ||
-        selectedRoutes?.length > 0 ||
-        selectedDivisions?.length > 0 ||
-        statusCode?.length > 0 ||
-        onBoardingStatus?.length > 0 ||
-        customerCode?.length > 0 ||
-        mobileNumber?.length > 0
-      )
-    ) {
-      payloadObj = {
-        ...payloadObj,
-        pageNo: pageNo,
-        pageSize: pageSize,
-      };
-    }
+    // if (
+    //   !(
+    //     selectedCustomers?.length > 0 ||
+    //     selectedRoutes?.length > 0 ||
+    //     selectedDivisions?.length > 0 ||
+    //     statusCode?.length > 0 ||
+    //     onBoardingStatus?.length > 0 ||
+    //     customerCode?.length > 0 ||
+    //     mobileNumber?.length > 0
+    //   )
+    // ) {
+    //   payloadObj = {
+    //     ...payloadObj,
+    //     pageNo: pageNo,
+    //     pageSize: pageSize,
+    //   };
+    // }
 
     if (statusArray?.length > 0) {
       const regexPattern = new RegExp('true');
