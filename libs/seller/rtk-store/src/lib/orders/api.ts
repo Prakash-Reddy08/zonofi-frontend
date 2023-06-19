@@ -82,6 +82,7 @@ export const ordersApi = Api.injectEndpoints({
         method: 'GET',
         params: args.body,
       }),
+      providesTags: ['ActiveOrder'],
     }),
     getOrderDetail: builder.query<
       CreateOrderResponse,
