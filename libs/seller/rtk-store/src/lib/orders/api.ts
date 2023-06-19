@@ -68,6 +68,16 @@ export const ordersApi = Api.injectEndpoints({
       { body: PoListOrderRequest; workspaceId: string }
     >({
       query: (args) => ({
+        url: `commerce-v2/trackPoFiles/${args.workspaceId}`,
+        method: 'GET',
+        params: args.body,
+      }),
+    }),
+    listCart: builder.query<
+      PoListOrderResponse,
+      { body: PoListOrderRequest; workspaceId: string }
+    >({
+      query: (args) => ({
         url: `commerce-v2/poFiles/${args.workspaceId}`,
         method: 'GET',
         params: args.body,
@@ -153,9 +163,11 @@ export const ordersApi = Api.injectEndpoints({
         queryFulfilled
           .then(() => {
             dispatch(
-              ordersApi.endpoints.getActiveOrder.initiate({
-                sellerWorkspaceId: request?.sellerWorkspaceId,
-                customerInviteId: request?.body.customerId,
+              ordersApi.endpoints.listCart.initiate({
+                workspaceId: request?.sellerWorkspaceId,
+                body: {
+                  customerId: request.body.customerId,
+                },
               })
             );
           })
@@ -257,5 +269,6 @@ export const {
   useSumbitCartOrderMutation,
   useUploadOrderFileMutation,
   useLazyListPoOrdersQuery,
+  useLazyListCartQuery,
   useCheckoutOrdersMutation,
 } = ordersApi;

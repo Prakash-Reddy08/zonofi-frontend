@@ -4,7 +4,7 @@ import ExtendedOrdersCart from '../extended-orders-cart/extended-orders-cart';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
-  useLazyListPoOrdersQuery,
+  useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
@@ -12,7 +12,7 @@ export interface OrdersCartProps {}
 
 export const OrdersCart: React.FC<OrdersCartProps> = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [fetch, response] = useLazyListPoOrdersQuery();
+  const [fetch, response] = useLazyListCartQuery();
 
   useEffect(() => {
     if (selectedPrincipal.sellerId) {
