@@ -76,7 +76,7 @@ export interface CustomHeaderProps {
   selectedTab?: number;
   includeColumnFilter?: boolean;
   columns?: any;
-  setColumns?: ( value: any) => void;
+  setColumns?: (value: any) => void;
 
   isShowSearchCard: boolean;
   extraJSXElements?: React.ReactChild[];
@@ -218,10 +218,12 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 />
               </View>
             )}
-            <View style={[styles.icon, styles.margin]}>
-            <ColumnFilter columns={columns} setColumns={setColumns} />
+            {includeColumnFilter && (
+              <View style={[styles.icon, styles.margin]}>
+                <ColumnFilter columns={columns} setColumns={setColumns} />
+              </View>
+            )}
 
-            </View>
             {includeCalendar && (
               <View style={[styles.icon, styles.margin]}>
                 <Icon
