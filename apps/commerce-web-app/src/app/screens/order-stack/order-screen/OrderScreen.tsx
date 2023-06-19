@@ -131,7 +131,6 @@ export const OrderScreen: React.FC = () => {
           customerId: selectedPrincipal?.inviteId,
           pageNo: pageNo,
           pageSize: poPageDetails,
-          includeActiveOrders: false,
           sortDirection: sortDirection,
           sortBy: sortBy,
           includeOrderInvoices: true,
