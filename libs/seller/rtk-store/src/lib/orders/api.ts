@@ -23,6 +23,8 @@ import {
   PoListOrderResponse,
   OrderCheckoutRequest,
   CheckoutOrder,
+  ManualProductMappingResponse,
+  ManualProductMappingRequest,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -237,6 +239,19 @@ export const ordersApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
+    manualProductMapping: builder.mutation<
+      ManualProductMappingResponse,
+      {
+        inviteId: string;
+        body: ManualProductMappingRequest;
+      }
+    >({
+      query: (args) => ({
+        url: `/commerce-v2/poFile/map/${args.inviteId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
   }),
 });
 
@@ -258,4 +273,5 @@ export const {
   useUploadOrderFileMutation,
   useLazyListPoOrdersQuery,
   useCheckoutOrdersMutation,
+  useManualProductMappingMutation,
 } = ordersApi;

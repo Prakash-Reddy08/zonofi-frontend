@@ -910,3 +910,23 @@ export interface CheckoutOrder {
   fullFillmentLocationId: string;
   orderLine: OrderLine[];
 }
+
+export interface POLines {
+  POFileId: string;
+  POLineId: string;
+  distributorErpSku: string;
+  distributorProductName: string;
+  principleProductName: string;
+  productVariantId: string;
+}
+
+export interface ManualProductMappingRequest {
+  workspaceId: string;
+  POLines: [POLines];
+}
+
+export interface ManualProductMappingResponse {
+  records: [];
+  statusCode: number;
+  message: string;
+}

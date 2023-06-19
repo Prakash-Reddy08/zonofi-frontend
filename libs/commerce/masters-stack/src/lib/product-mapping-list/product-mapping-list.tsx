@@ -15,10 +15,16 @@ import {
   SearchBarPopUp,
 } from '@zonofi/commerce-design-system';
 import {
+  UploadOrderFileResponse,
+  getPrincipalWorkspaceDetails,
   getSelectedPrincipal,
   useAppSelector,
+  useGetProductsListMutation,
+  useManualProductMappingMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
+import ProductSearchCard from '../product-search-card/product-search-card';
+import ProductSearchCardGeneric from '../product-search-card-generic/product-search-card-generic';
 // import { data } from './dummyData';
 
 const statusValues = {
@@ -46,7 +52,7 @@ export interface Data {
 export interface ProductMappingListProps {}
 
 export const ProductMappingList = (props: any) => {
-  var data = props.data;
+  const data = props.data;
   var unmappedCount = props.unmappedCount;
   var goBack = props.goBack;
   const currentTheme = useContext(ThemeContext);
@@ -54,15 +60,20 @@ export const ProductMappingList = (props: any) => {
   const textStyle = {
     color: theme.text.primary,
   };
+  const [fetchProductList, productListResponse] = useGetProductsListMutation();
   const [ticketModal, setTicketModal] = useState(false);
   const [proceedToCartWarningModal, setProceedToCartWarningModal] =
     useState(false);
   const [activeRowId, setActiveRowId] = useState(-1);
+  const [activeMappingRowData, setActiveMappingRowData] =
+    useState<UploadOrderFileResponse>();
   const [selectedTab, setSelectedTab] = useState(0);
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [addingToCart, setAddingToCart] = useState(false);
+  const [manualMapping, manualMappingResponse] =
+    useManualProductMappingMutation();
   const tabs = [
     {
       id: 0,
@@ -91,6 +102,34 @@ export const ProductMappingList = (props: any) => {
     }
   }, [addToCartAPIResponse]);
 
+  const mapProductManually = (id: number) => {
+    console.log('mapping manually: ', id);
+    var currentSelectedProduct;
+    productListResponse?.data?.products.forEach((product) => {
+      if (product?.productVariants[0]?.id === id) {
+        currentSelectedProduct = product?.productVariants[0];
+      }
+    });
+    manualMapping({
+      inviteId: selectedPrincipal.inviteId,
+      body: {
+        workspaceId: selectedPrincipal.sellerId,
+        POLines: [
+          {
+            POFileId: activeMappingRowData?.poFileId,
+            POLineId: activeMappingRowData?.id,
+            distributorErpSku: activeMappingRowData?.distributorErpSku,
+            distributorProductName:
+              activeMappingRowData?.distributorProductName,
+            principleProductName: currentSelectedProduct.name,
+            productVariantId: currentSelectedProduct.productVariantId,
+          },
+        ],
+      },
+    });
+    setActiveRowId(-1);
+  };
+
   const addToCartButton = () => {
     if (unmappedCount > 0) {
       setProceedToCartWarningModal(!proceedToCartWarningModal);
@@ -116,10 +155,10 @@ export const ProductMappingList = (props: any) => {
     addToCartAPI({
       body: {
         customerId: selectedPrincipal?.inviteId,
-        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+        sellerWorkspaceId: selectedPrincipal?.sellerId,
         lines: lines,
       },
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+      sellerWorkspaceId: selectedPrincipal?.sellerId,
     });
   };
 
@@ -295,6 +334,22 @@ export const ProductMappingList = (props: any) => {
   };
   const submitSearch = (searchedText: string) => {
     console.log(searchedText);
+    fetchProductList({
+      workspaceId: selectedPrincipal?.sellerId,
+      params: {
+        customerWorkspaceId: selectedPrincipal.customerId,
+        pageNo: 1,
+        pageSize: 20,
+      },
+      body: {
+        searchKey: searchedText,
+        includeFacets: true,
+        includeDivisions: true,
+        includeCollections: true,
+        includeCFAs: true,
+      },
+      dispatchDivisionFilter: true,
+    });
   };
 
   const tableHeader = (headerText: string) => {
@@ -315,7 +370,12 @@ export const ProductMappingList = (props: any) => {
     );
   };
 
-  const renderCellData = (value: any, type: string, index = 0) => {
+  const renderCellData = (
+    value: any,
+    type: string,
+    index = 0,
+    currentRowData?: any
+  ) => {
     if (value == null) {
       value = '-';
     }
@@ -369,7 +429,10 @@ export const ProductMappingList = (props: any) => {
         return (
           <div style={styles.tableCellContainerStatus}>
             <Text
-              onPress={() => setActiveRowId(index)}
+              onPress={() => {
+                setActiveRowId(index);
+                setActiveMappingRowData(currentRowData);
+              }}
               style={[setTextStyle()]}
             >
               Find Product
@@ -382,7 +445,10 @@ export const ProductMappingList = (props: any) => {
                 styles.findProductIcon,
                 { color: colors.steelBlue.color },
               ]}
-              onPress={() => setActiveRowId(index)}
+              onPress={() => {
+                setActiveRowId(index);
+                setActiveMappingRowData(currentRowData);
+              }}
             />
             {activeRowId == index && (
               <View
@@ -393,11 +459,55 @@ export const ProductMappingList = (props: any) => {
               >
                 <View style={styles.searchProductCardHeader}>
                   <SearchBarPopUp
+                    data={productListResponse?.data?.products}
                     onSearchSubmit={(value) => submitSearch(value)}
                     handleKeyEnter={(value) => submitSearch(value)}
                     onClickCancel={() => setActiveRowId(-1)}
                     renderSearchCard={(item, search) => {
-                      return <View></View>;
+                      console.log('item: ', item);
+                      return (
+                        <ProductSearchCardGeneric
+                          id={item?.productVariants[0]?.id}
+                          name={item?.productVariants[0]?.name}
+                          sku={item?.productVariants[0]?.sku}
+                          pts={(
+                            item?.productVariants[0]?.price / 100 ?? 0
+                          )?.toFixed(2)}
+                          currentStock={item?.productVariants[0]?.stock}
+                          moq={item?.productVariants[0]?.minOrderQty}
+                          collections={[
+                            ...(item?.productVariants[0]?.promotions ?? []),
+                            ...(item?.productVariants[0]?.collections ?? []),
+                          ]}
+                          buttonOnClick={mapProductManually}
+                          buttonText="Map Product"
+                          buttonTextStyle={{
+                            color: colors.steelBlue.color,
+                            cursor: 'pointer',
+                            fontFamily: theme.fontConfig.medium.fontFamily,
+                            fontSize: 13,
+                          }}
+                          buttonStyle={[
+                            styles.findProductIcon,
+                            {
+                              color: colors.steelBlue.color,
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                            },
+                          ]}
+                          buttonLogo={
+                            <Icon
+                              type="font-awesome5"
+                              name="arrow-circle-right"
+                              size={14}
+                              style={[
+                                styles.findProductIcon,
+                                { color: colors.steelBlue.color },
+                              ]}
+                            />
+                          }
+                        />
+                      );
                     }}
                   />
                 </View>
@@ -570,13 +680,15 @@ export const ProductMappingList = (props: any) => {
       id: 'status',
       Header: () => tableHeader(''),
       accessor: (data: Data, index: number) => {
-        return renderCellData(data.isMapped, 'status', index);
+        return renderCellData(data.isMapped, 'status', index, data);
       },
       maxWidth: '100%',
     },
   ];
 
   console.log('addToCartAPIResponse: ', addToCartAPIResponse);
+  console.log('productListResponse: ', productListResponse);
+  console.log('manualMappingResponse: ', manualMappingResponse);
 
   return (
     <>

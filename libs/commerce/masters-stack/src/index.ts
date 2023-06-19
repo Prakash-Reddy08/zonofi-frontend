@@ -59,3 +59,4 @@ export * from './lib/customer-search-card/customer-search-card';
 export * from './lib/generate-columns/generate-columns';
 export * from './lib/use-calculate-table-width/use-calculate-table-width';
 export * from './lib/create-order-dropdown/create-order-dropdown';
+export * from './lib/product-search-card-generic/product-search-card-generic';
