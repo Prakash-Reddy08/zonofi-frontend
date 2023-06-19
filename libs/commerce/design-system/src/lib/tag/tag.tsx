@@ -5,8 +5,8 @@ import { StyleSheet, Text, View } from 'react-native';
 /* eslint-disable-next-line */
 export interface TagProps {
   label: string;
-  iconLeft?: JSX.Element | JSX.Element[] | string;
-  iconRight?: JSX.Element | JSX.Element[] | string;
+  iconLeft?: JSX.Element;
+  iconRight?: JSX.Element;
   style: TagStyle;
   letterSpacing?: boolean;
   variant?: 'small' | 'default';

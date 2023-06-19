@@ -357,18 +357,16 @@ export const SchemesScreen: React.FC = () => {
     handleSearch('keyEnter');
   };
 
-  return (
-    <>
-      <LinearGradientCard
-        cardStyle={{
-          margin: 8,
-          marginTop: 0,
-          borderRadius: 4,
-          flex: 1,
-          overflow: 'hidden',
-        }}
-      >
-        <View style={{ paddingVertical: 10 }}>
+  return (      
+  <LinearGradientCard
+    cardStyle={{
+      margin: 8,
+      marginTop: 0,
+      borderRadius: 4,
+      flex: 1,
+    }}
+  >
+            <View style={{ paddingVertical: 10 }}>
           <CustomHeader
             heading={'Schemes'}
             includeFilter={true}
@@ -405,6 +403,13 @@ export const SchemesScreen: React.FC = () => {
           />
           {isFilterSelected && <AppliedSmartFilterView />}
         </View>
+      <LinearGradientCard
+        cardStyle={{
+          flex: 1,
+          borderRadius: 4,
+        }}
+      >
+
         {response?.isLoading ? (
           <View style={{ height: '100vh' }}>
             <View
@@ -418,12 +423,7 @@ export const SchemesScreen: React.FC = () => {
             <LoadingSpinner size={'large'} />
           </View>
         ) : (
-          <View
-            style={{
-              height: '92%',
-              zIndex: -1,
-            }}
-          >
+          <>
             {hasPromotions ? (
               <SchemesList
                 schemes={
@@ -445,8 +445,8 @@ export const SchemesScreen: React.FC = () => {
                 header={'No schemes available.'}
                 subHeader={''}
               />
-            )}
-          </View>
+              )}
+              </>
         )}
         {selectedIds?.length > 0 && (
           <View
@@ -481,7 +481,6 @@ export const SchemesScreen: React.FC = () => {
                 fontFamily: theme.fontConfig.bold.fontFamily,
               }}
             >{`${selectedIds.length} Products Selected`}</Text>
-            {/* <View style={styles.button}> */}
             <Button
               variant={'gradient'}
               text={'Add to Cart'}
@@ -508,7 +507,6 @@ export const SchemesScreen: React.FC = () => {
                 />
               }
             />
-            {/* </View> */}
           </View>
         )}
       </LinearGradientCard>
@@ -517,7 +515,7 @@ export const SchemesScreen: React.FC = () => {
         onClose={onCloseDrawer}
         schemeId={selectedId}
       />
-    </>
+    </LinearGradientCard>
   );
 };
 

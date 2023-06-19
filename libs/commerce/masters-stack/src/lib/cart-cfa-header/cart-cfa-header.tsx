@@ -89,7 +89,7 @@ export const CartCfaHeader: React.FC<CartCfaHeaderProps> = ({
         {`| ${skuCount} SKU’s`}
       </Text>
       <View style={{ marginLeft: 16 }}>
-        {customizeSvg(SVGS.DeleteIcon, { fill: theme.text.primary })}
+        <>{customizeSvg(SVGS.DeleteIcon, { fill: theme.text.primary })}</>
       </View>
       <View
         style={[
@@ -99,10 +99,12 @@ export const CartCfaHeader: React.FC<CartCfaHeaderProps> = ({
           },
         ]}
       >
-        {customizeSvg(SVGS.DownArrow, {
-          fill: theme.text.primary,
-          stroke: theme.text.primary,
-        })}
+        <>
+          {customizeSvg(SVGS.DownArrow, {
+            fill: theme.text.primary,
+            stroke: theme.text.primary,
+          })}
+        </>
       </View>
     </View>
   );

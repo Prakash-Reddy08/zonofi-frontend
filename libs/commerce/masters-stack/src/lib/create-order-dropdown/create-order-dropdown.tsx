@@ -62,7 +62,7 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
           }}
         >
           <View style={[styles.listItem]}>
-            {customizeSvg(SVGS.SearchLarge, { fill: theme.text.primary })}
+            <>{customizeSvg(SVGS.SearchLarge, { fill: theme.text.primary })}</>
             <Text
               style={[
                 styles.listText,
@@ -77,7 +77,7 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
           </View>
           <Pressable onPress={goToUploadOrder} style={[]}>
             <View style={[styles.listItem]}>
-              {customizeSvg(SVGS.UploadIcon, { fill: theme.text.primary })}
+              <>{customizeSvg(SVGS.UploadIcon, { fill: theme.text.primary })}</>
               <Text
                 style={[
                   styles.listText,

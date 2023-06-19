@@ -767,56 +767,56 @@ export interface Error {
 }
 
 export interface UploadOrderFileRequest {
-  customerId: string
-  importSource: string
-  parserType: string
-  mock: boolean
+  customerId: string;
+  importSource: string;
+  parserType: string;
+  mock?: boolean;
 }
 
 export interface UploadOrderFileResponse {
-  id: string
-  createdDate: string
-  updatedDate: string
-  distributorErpSku: string
-  principalErpSku: any
-  distributorProductName: string
-  errorMessage: any
-  sequence: number
-  isMapped: boolean
-  isLocked: boolean
-  mappedBy: string
-  status: any
-  manualMappingSync: boolean
-  manualMappingResponse: string
-  orderLineId: any
-  poFileId: string
-  productVariantId: any
-  boxQuantity: number
-  caseQuantity: number
-  unitQuantity: number
-  packing: string
-  freeQty: number
-  distributorProductCode: any
-  isDivisionCFAMappingNotExist: any
-  divisionCode: any
-  cfaCode: any
-  boxPacking: any
-  casePacking: any
-  mrp: any
-  ptr: any
-  pts: any
-  composition: any
-  hsnCode: any
-  category: any
-  locked: any
-  divisionName: any
-  gstClassification: any
-  conversionQty: any
-  isNew: boolean
-  isSpecial: boolean
-  isTaxExempted: boolean
-  currentStock: any
-  currentStockDate: any
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  distributorErpSku: string;
+  principalErpSku: any;
+  distributorProductName: string;
+  errorMessage: any;
+  sequence: number;
+  isMapped: boolean;
+  isLocked: boolean;
+  mappedBy: string;
+  status: any;
+  manualMappingSync: boolean;
+  manualMappingResponse: string;
+  orderLineId: any;
+  poFileId: string;
+  productVariantId: any;
+  boxQuantity: number;
+  caseQuantity: number;
+  unitQuantity: number;
+  packing: string;
+  freeQty: number;
+  distributorProductCode: any;
+  isDivisionCFAMappingNotExist: any;
+  divisionCode: any;
+  cfaCode: any;
+  boxPacking: any;
+  casePacking: any;
+  mrp: any;
+  ptr: any;
+  pts: any;
+  composition: any;
+  hsnCode: any;
+  category: any;
+  locked: any;
+  divisionName: any;
+  gstClassification: any;
+  conversionQty: any;
+  isNew: boolean;
+  isSpecial: boolean;
+  isTaxExempted: boolean;
+  currentStock: any;
+  currentStockDate: any;
 }
 export interface PoListOrderResponse {
   files: PoFile[];
@@ -845,7 +845,8 @@ export interface PoFile {
   proratedPriceWithTax: number;
   status: string;
   invoice: InvoiceData;
-  lines: POLineData[];
+  poLines?: POLineData[];
+  orderLines?: POLineData[];
 }
 
 export interface InvoiceData {
@@ -877,6 +878,8 @@ export interface POLineData {
   orderId: number;
   product: PoProduct;
   promotionId: number;
+  headDivisionId?: string;
+  headDivisionName?: string;
 }
 
 export interface PoProduct {

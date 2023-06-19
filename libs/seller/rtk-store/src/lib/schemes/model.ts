@@ -94,7 +94,7 @@ export interface Scheme {
   pts: number;
   upc: string;
   discountPercentage: number;
-  sku: any[];
+  sku: string;
   baseUom?: string;
   variantIdsX: string;
   variantIdsY: string;
@@ -107,7 +107,7 @@ export interface Scheme {
   qtyXFrom?: string;
   qtyXTo?: string;
   cfaDetails?: SchemeCfa[];
-  maximumQty:string;
+  maximumQty: string;
 }
 export interface Schemes {
   promotions: Scheme[];
@@ -168,6 +168,6 @@ export interface GetScheme {
   maximumQty: number | string;
   freeQty?: string;
   cfaDetails: SchemeCfa[];
-  schemeMinQty:number | string | null;
-  schemeMaxQty:number | string | null;
+  schemeMinQty: number | string | null;
+  schemeMaxQty: number | string | null;
 }

@@ -11,7 +11,7 @@ export interface CartTabsProps {
   uploadOrders: number;
   emailOrders: number;
   selected: number;
-  setSelected: (id: number) => void;
+  onChangeTab: (id: number) => void;
 }
 
 export const CartTabs: React.FC<CartTabsProps> = ({
@@ -19,7 +19,7 @@ export const CartTabs: React.FC<CartTabsProps> = ({
   uploadOrders,
   emailOrders,
   selected,
-  setSelected,
+  onChangeTab,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -64,7 +64,7 @@ export const CartTabs: React.FC<CartTabsProps> = ({
     const textColor =
       id === selected ? theme.text.primary : colors.gray.primary;
     return (
-      <TouchableOpacity onPress={() => setSelected(id)}>
+      <TouchableOpacity onPress={() => onChangeTab(id)}>
         <View
           style={[
             styles.tab,
@@ -73,7 +73,7 @@ export const CartTabs: React.FC<CartTabsProps> = ({
             },
           ]}
         >
-          {customizeSvg(icon, { fill: textColor })}
+          <>{customizeSvg(icon, { fill: textColor })}</>
           <Text
             style={[
               { color: textColor, ...theme.fontConfig.bold },
