@@ -59,7 +59,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const orderLines = useAppSelector(getActivePOOrderLines);
   const prductInACart =
-    orderLines?.find((x: POLineData) => x?.productVariantId === selectedOrder.id)
+    orderLines?.find((x: POLineData) => x?.productVariantId === (selectedOrder.id || selectedOrder?.product?.sku))
       ?.quantity || 0;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
