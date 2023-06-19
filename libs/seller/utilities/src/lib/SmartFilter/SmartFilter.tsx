@@ -410,6 +410,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                         ? storeFilterInputs?.searchInputItem.searchTerm
                         : ''
                     }
+                    containerStyles={{width: 345}}
                     setSearchTerm={(value) => {
                       dispatch(
                         updateListSearchInputItem({
@@ -424,6 +425,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                         })
                       );
                     }}
+
                   />
                 )}
               <FlatList
@@ -686,6 +688,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 color: theme.filter.tick,
                 paddingTop: 10,
                 paddingBottom: 20,
+                marginRight: 6,
               }}
             >
               Clear
@@ -775,6 +778,7 @@ const styles = StyleSheet.create({
     color: colors.white,
   },
   listStyle: {
-    maxHeight: 200,
+    maxHeight: 125,
+    flexWrap: 'wrap'
   },
 });
