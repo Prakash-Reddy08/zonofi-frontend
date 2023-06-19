@@ -30,6 +30,8 @@ export const OrdersList: React.FC<OrdersListProps> = ({ navigate, data }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
+  console.log('data27', data)
+
   const orderList: any = [
     {
       id: 1,

@@ -65,7 +65,7 @@ export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         {cards.map((x, index) => (
           <View style={{ marginLeft: index === cards.length - 1 ? 10 : 15 }}>
-            <SummaryCard heading={x.heading} value={x?.value} color={x.color} />
+            <SummaryCard heading={x.heading} value={x?.value} color={theme.text.primary} />
           </View>
         ))}
       </View>

@@ -63,8 +63,6 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const [isSearchShow, setIsSearchShow] = useState(false);
 
-  console.log('searchShow', isSearchShow)
-
   const getCustDivisions = () => {
     productSearch({
       workspaceId: workspaceId,
@@ -109,8 +107,6 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       setIsEmptyView(false);
     }
   }, [response]);
-
-  console.log('showSearchCard', showSearchCard);
 
   const buildData = async (sortBy?: SortBy) => {
     setIsLoading(true);

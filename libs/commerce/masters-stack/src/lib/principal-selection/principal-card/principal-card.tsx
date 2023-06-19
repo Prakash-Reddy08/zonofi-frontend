@@ -116,10 +116,11 @@ export const PrincipalCard = (props: principalCardProps) => {
         <Text
           style={[
             {
-              color: isActive ? theme.secondary : colors.manatee.color,
+              color: theme.enableEdit ?  isActive ? 'rgb(52, 183, 241)' : colors.manatee.color :  isActive ? theme.secondary : colors.manatee.color,
               fontFamily: theme.fontConfig.bold.fontFamily,
               textDecorationLine: 'underline',
-              textDecorationColor: isActive
+              textDecorationColor: theme.enableEdit ? isActive ? 'rgb(52, 183, 241)'
+              : colors.manatee.color: isActive
                 ? theme.secondary
                 : colors.manatee.color,
             },
