@@ -149,6 +149,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   setSortDirection,
   isFilterSelected,
 }) => {
+  const isCfa = true;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const editIcon = useAppSelector(getPrincipalWorkspaceDetails)?.type === 'S';
@@ -256,7 +257,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 <>{headerText}</>
               ) : (
                 <>
-                  {!editIcon ? (
+                  {!editIcon && !isCfa ? (
                     <>
                       <img
                         src={
@@ -322,7 +323,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               paddingLeft: 7,
             }}
           >
-            {!editIcon && (
+            {!editIcon && !isCfa && (
               <img
                 src={isSelected(data?.id) ? SVGS.Checked : SVGS.DefaultCheck}
                 style={{ paddingLeft: 2, marginRight: 5, marginTop: 6 }}
@@ -564,7 +565,11 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         );
       },
     },
-    {
+   
+  ];
+
+  if(!isCfa) {
+    columnData.push( {
       id: 'addToCart',
       Header: () => tableHeader(''),
       accessor: (data: any) => {
@@ -600,8 +605,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           </div>
         );
       },
-    },
-  ];
+    },)
+  }
 
   const requiredColumns = isFilterSelected
     ? editIcon
