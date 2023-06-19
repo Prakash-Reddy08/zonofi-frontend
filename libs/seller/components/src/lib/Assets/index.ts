@@ -168,6 +168,7 @@ export const SVGS = {
   CreateIcon: CreateIcon,
   CreditCard: CreditCard,
   CustomersIcon: CustomersIcon,
+  DivisionsIcon: ReportsIcon,
   Delete: Delete,
   DeleteEnabled: DeleteEnabled,
   DeleteRed: DeleteRed,

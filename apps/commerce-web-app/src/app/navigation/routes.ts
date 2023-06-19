@@ -28,4 +28,5 @@ export const ROUTES = {
     '/admin/sales/settings/configSettings/customersGroups',
   CFA_PRODUCTS_SCREEN: '/admin/products',
   CFA_SCHEMES_SCREEN: '/admin/schemes',
+  CFA_DIVISIONS_SCREEN: '/admin/divisions'
 };
