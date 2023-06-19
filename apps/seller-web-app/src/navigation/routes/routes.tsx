@@ -1,5 +1,5 @@
 import React, { useContext, useEffect } from 'react';
-import { View, TouchableOpacity, Text } from 'react-native';
+import { View, TouchableOpacity, Text, Image } from 'react-native';
 import {
   NavigationContainer,
   getStateFromPath,
@@ -19,21 +19,15 @@ import { useReduxDevToolsExtension } from '@react-navigation/devtools';
 import {
   CustomAvatar,
   Tooltip,
-  PrincipalIcon,
-  ZonoMoneyIcon,
   AcceptTeamInvite,
-  SVGS,
-  SalesIcon,
 } from '@zonofi/seller-components';
 import _isEmpty from 'lodash/isEmpty';
 import RootModal from '../RootModal';
 import {
   NavigationService,
-  bugsnagService,
   imageTitle,
   AnalyticsService,
 } from '@zonofi/seller-utilities';
-import BugsnagPluginReact from '@bugsnag/plugin-react';
 import {
   CreateLoginStackNavigator,
   CreateOnBoardingStackNavigator,
@@ -42,17 +36,13 @@ import {
   screens,
 } from '../stacks';
 import moment from 'moment-timezone';
-import Icon from 'react-native-easy-icon';
-import queryString from 'query-string';
 import _ from 'lodash';
 import {
   clearAppliedFilter,
   clearSession,
   dispatch,
   getAllSessionData,
-  getAllThreads,
   getAllWorkspaces,
-  getChannelsCount,
   getCurrentWorkspaceId,
   getIsAuthenticated,
   getIsInZonoMoney,
@@ -73,7 +63,12 @@ import {
   useSendLoginInfoToServerMutation,
   writeSessionData,
 } from '@zonofi/seller-rtk-store';
-import { getConfigValue, ThemeContext, Environment } from '@zonofi/shared';
+import {
+  getConfigValue,
+  ThemeContext,
+  Environment,
+  colors,
+} from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 
 const env = getConfigValue('ENV');
@@ -135,6 +130,8 @@ const WithLayout = (WrappedComponent) => (props) => {
   } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  // const isCfa = user.userType === 'CFA';
+  const isCfa = true;
   const renderAddWorkSpaceIcon = () => {
     return (
       <TouchableOpacity
@@ -179,27 +176,28 @@ const WithLayout = (WrappedComponent) => (props) => {
       >
         <View style={{ flexDirection: 'row', flex: 1 }}>
           <View
-            style={{
-              flex: 0.07,
-              minWidth: 70,
-              backgroundColor: theme.enableEdit
-                ? theme.header.primary
-                : theme.secondary,
-              justifyContent: 'space-between',
-              paddingTop: 20,
-              alignItems: 'center',
-              // borderRadius: 10,
-              borderRadius: 4,
-              marginVertical: 8,
-              marginLeft: 10,
-            }}
+            style={[
+              {
+                backgroundColor: theme.sideBar.background,
+                justifyContent: 'space-between',
+                paddingTop: 20,
+                alignItems: 'center',
+              },
+              isCfa
+                ? { minWidth: 60 }
+                : {
+                    minWidth: 70,
+                    borderRadius: 4,
+                    marginVertical: 8,
+                    marginLeft: 10,
+                    flex: 0.07,
+                  },
+            ]}
           >
             <View>
               {RenderAppSidebar(
-                screens(!_.isEmpty(getUser().cfaIDs)),
+                screens(user.userType),
                 navigation,
-                threadCount,
-                channelCount,
                 isInZonoMoney,
                 user,
                 linkTo,
@@ -208,12 +206,8 @@ const WithLayout = (WrappedComponent) => (props) => {
             </View>
             <View
               style={{
-                // width: 45,
-                // backgroundColor: '#fd6159',
                 justifyContent: 'center',
                 marginBottom: 15,
-                // height: 45,
-                // borderRadius: 50,
                 alignItems: 'center',
               }}
             >
@@ -417,10 +411,7 @@ const linking = {
           TermsAndConditions: { path: '/onboarding/termsAndConditions' },
         },
       },
-      // Location: 'location',
-      // FirmDetails: 'firm-details',
       TeamInviteSuccess: 'teaminvite-success',
-      // WorkspaceSuccess: 'workspace-success',
       App: {
         path: 'admin',
         screens: {
@@ -544,17 +535,14 @@ const linking = {
             path: 'channels/claimApp',
           },
           reports: 'reports',
-
           help: 'help',
-          invoices: 'invoices',
-          ledger: 'ledger',
+          eInvoices: 'einvoices',
           threads: {
             path: 'threads/chat',
           },
           threadDetails: {
             path: 'threads/chat/details',
           },
-
           chequeBookPartyList: {
             path: 'chequebook/chequebookpartylist',
           },
@@ -648,7 +636,6 @@ const linking = {
                   },
                 },
               },
-
               customers: {
                 path: 'customers',
                 screens: {
@@ -709,7 +696,6 @@ const linking = {
           communication: {
             path: 'communication',
           },
-
           invites: {
             path: 'invites',
             screens: {
@@ -767,6 +753,12 @@ const linking = {
           batchlog: {
             path: '/imports/batchlog',
           },
+          products: 'products',
+          schemes: 'schemes',
+          customers: 'customers',
+          orders: 'orders',
+          invoices: 'invoices',
+          ledger: 'ledger',
         },
       },
     },
@@ -775,7 +767,6 @@ const linking = {
     // You can perform own checks on the path
     console.log('in get state from path', path, config);
     let redirectPaths = {
-      // '/out': '/login',
       '/channels': '/admin/channels',
       '/chat': '/admin/channels/chat',
       '/admin/chat': '/admin/channels/chat',
@@ -793,16 +784,11 @@ function Routes() {
   const isLoginScreenVisible = !useAppSelector(getIsAuthenticated);
   const user = useAppSelector(getUserData);
   const workspaceData = useAppSelector(getWorkspace);
-  const isInZonoMoney = workspaceData.isInZonoMoney;
   const sessionData = getAllSessionData();
   const isSuccess = sessionData?.isSuccess ?? false;
-  const isWorkspaceCreationFlowInApp =
-    sessionData?.isWorkspaceCreationFlowInApp ?? false;
   const isOnBoarding = sessionData?.session?.isOnBoarding ?? true;
   const isOnBoardingSuccess =
     sessionData?.session?.isOnBoardingSuccess ?? false;
-  const channelCount = useAppSelector(getChannelsCount);
-  const threadCount = useAppSelector(getAllThreads).length;
   const [sendLoginInfoToServer] = useSendLoginInfoToServerMutation();
   const [getEkycDetails] = useLazyGetKycDetailsQuery();
   const [getInvoicesDataFromServer] = useLazyGetInvoiceListQuery();
@@ -832,9 +818,7 @@ function Routes() {
         includeStep: true,
       };
       await getEkycDetails(payload);
-    } catch (error) {
-      // console.log('error');
-    }
+    } catch (error) {}
   };
 
   const getInvoicesData = async () => {
@@ -848,50 +832,8 @@ function Routes() {
         workspaceId: workspaceData.id,
       };
       await getInvoicesDataFromServer(payload);
-      // console.log('Response invoice :-', response);
-    } catch (error) {
-      // console.log('error');
-    }
+    } catch (error) {}
   };
-
-  const setupBugsnag = () => {
-    bugsnagService.start({
-      apiKey: getConfigValue('BUGSNAG_WEB'),
-      plugins: [new BugsnagPluginReact()],
-      appVersion: getConfigValue('VERSION_CODE'),
-      appType: 'web',
-      releaseStage: getConfigValue('ENV'),
-      user: {
-        id: user?.id ?? null,
-        name: user?.firstName ?? null,
-        email: user?.email ?? null,
-      },
-      onError: function (event) {
-        if (user?.id) {
-          event.setUser(user.id, user.email || '', user.firstName);
-        }
-      },
-    });
-  };
-
-  const sendLoginInfo = () => {
-    if (user && !_isEmpty(user)) {
-      sendLoginInfoToServer({
-        mobile: user.mobile,
-      });
-    }
-  };
-
-  const setUpAnalytics = () => {
-    AnalyticsService.start(user);
-    AnalyticsService.setUser(user);
-  };
-
-  // useEffect(() => {
-  //   sendLoginInfo();
-  //   setupBugsnag();
-  //   setUpAnalytics();
-  // }, [user]);
 
   const isUserDetailsVisible = !isPharma && !user?.firstName;
   const isTeamInviteScreenVisible = !isPharma && user?.teamInviteId;
@@ -1021,7 +963,7 @@ function Routes() {
 }
 
 const getAppStackScreens = (screens) => {
-  const userType = !_.isEmpty(getUser().cfaIDs);
+  const userType = getUser().userType;
 
   return screens(userType).map((prop, key) => {
     return (
@@ -1041,8 +983,6 @@ const getAppStackScreens = (screens) => {
 const RenderAppSidebar = (
   screens,
   navigation,
-  threadCount,
-  channelCount,
   isInZonoMoney,
   user,
   linkTo,
@@ -1050,13 +990,6 @@ const RenderAppSidebar = (
 ) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const getPathAndParamsFromLocation = (location) => {
-    // const queryString = require('query-string');
-    const path = encodeURI(location.pathname.substr(1));
-    const params = queryString.parse(location.search);
-    return { path, params };
-  };
-  let { path, params } = getPathAndParamsFromLocation(window.location);
   let currentPath = !_.isUndefined(route?.params?.screen)
     ? route?.params?.screen
     : window.location.pathname;
@@ -1069,6 +1002,90 @@ const RenderAppSidebar = (
     : screens;
 
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+  // const isCfa = user.userType === 'CFA';
+  const isCfa = true;
+
+  const renderSideBarButton = (path: string, name: string, icon: string) => {
+    if (path === 'sales' && !_.isEmpty(linkedWorkSpaces)) return null;
+    if (path === 'principal' && _.isEmpty(linkedWorkSpaces)) return null;
+    return (
+      <View
+        style={{
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexDirection: 'row',
+          flex: 1,
+        }}
+      >
+        <View
+          style={[
+            {
+              width: 60,
+              backgroundColor: currentPath.includes(path)
+                ? theme.sideBar.foreground
+                : 'transparent',
+              justifyContent: 'center',
+              alignItems: 'center',
+              paddingVertical: 8,
+            },
+            !isCfa && { borderRadius: 6 },
+          ]}
+        >
+          <View>
+            <Image
+              source={{ uri: icon }}
+              style={{
+                alignSelf: 'center',
+                padding: 3,
+                height: 24,
+                width: 24,
+              }}
+            />
+            <Text
+              style={[
+                {
+                  color: theme.opacity.primary,
+                  textAlign: 'center',
+                },
+                isCfa
+                  ? { fontSize: 10, ...theme.fontConfig.bold }
+                  : { fontSize: 12, ...theme.fontConfig.regular },
+              ]}
+            >
+              {name}
+            </Text>
+          </View>
+        </View>
+        {currentPath.includes(path) && (
+          <View
+            style={{
+              width: 4,
+              backgroundColor: colors.royalOrange.color,
+              height: '100%',
+            }}
+          />
+        )}
+      </View>
+    );
+  };
+
+  const navigate = (prop) => {
+    navigation.reset({
+      routes: [{ name: 'channels' }],
+    });
+    navigation.reset({
+      routes: [{ name: 'principal' }],
+    });
+
+    if (`${prop.path}` === 'invites') {
+      navigation.navigate('invites', { screen: 'customers' });
+    } else if (`${prop.path}` === 'payments') {
+      linkTo('/admin/payments/daybook/details');
+    } else {
+      navigation.navigate('App', { screen: `${prop.path}` });
+    }
+    dispatch(clearAppliedFilter());
+  };
 
   return screens.map((prop, key) => {
     if (prop.layout === '/admin' && !prop.hide) {
@@ -1076,406 +1093,9 @@ const RenderAppSidebar = (
         <TouchableOpacity
           key={key}
           style={{ marginTop: 8 }}
-          //disabled={`${prop.path}` === 'communication' && env === Environment.PHARMAQA}
-          onPress={() => {
-            navigation.reset({
-              routes: [{ name: 'channels' }],
-            });
-            navigation.reset({
-              routes: [{ name: 'principal' }],
-            });
-
-            if (`${prop.path}` === 'invites') {
-              navigation.navigate('invites', { screen: 'customers' });
-            } else if (`${prop.path}` === 'payments') {
-              linkTo('/admin/payments/daybook/details');
-            } else {
-              navigation.navigate('App', { screen: `${prop.path}` });
-            }
-            dispatch(clearAppliedFilter());
-          }}
+          onPress={() => navigate(prop)}
         >
-          {prop.path === 'home' && (
-            <View
-              style={{
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexDirection: 'row',
-              }}
-            >
-              <View
-                style={{
-                  width: 60,
-                  borderRadius: 10,
-                  backgroundColor: currentPath.includes('home')
-                    ? theme.sideBar.background
-                    : 'transparent',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  paddingVertical: 8,
-                }}
-              >
-                <View>
-                  <img
-                    src={SVGS.HomeIcon}
-                    height={26}
-                    width={26}
-                    style={{
-                      alignSelf: 'center',
-                      // marginTop: 6,
-                      padding: 3,
-                    }}
-                  />
-                  <Text
-                    style={{
-                      color: theme.opacity.primary,
-                      textAlign: 'center',
-                      fontSize: 12,
-                      fontFamily: '"Fira Sans", sans-serif',
-                    }}
-                  >
-                    Home
-                  </Text>
-                </View>
-              </View>
-            </View>
-          )}
-          {prop.path === 'communication' && (
-            <View
-              style={{
-                alignItems: 'center',
-                justifyContent: 'center',
-                // flexDirection: 'row',
-              }}
-            >
-              <View
-                style={{
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: 60,
-                  borderRadius: 10,
-                  backgroundColor: currentPath.includes('communication')
-                    ? theme.sideBar.background
-                    : 'transparent',
-                  paddingVertical: 5,
-                }}
-              >
-                <View
-                  style={{
-                    paddingBottom: 3,
-                  }}
-                >
-                  <Icon
-                    type="font-awesome5"
-                    name="broadcast-tower"
-                    size={24}
-                    color={theme.opacity.primary}
-                    style={{ alignSelf: 'center' }}
-                  />
-                </View>
-                <Text
-                  style={{
-                    color: theme.opacity.primary,
-                    textAlign: 'center',
-                    fontSize: 12,
-                    fontFamily: '"Fira Sans", sans-serif',
-                  }}
-                  numberOfLines={2}
-                >
-                  Channels
-                </Text>
-              </View>
-            </View>
-          )}
-          {_.isEmpty(linkedWorkSpaces) && prop.path === 'sales' && (
-            <View
-              style={{
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <View
-                style={{
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: 60,
-                  borderRadius: 10,
-                  backgroundColor: currentPath.includes('sales')
-                    ? theme.sideBar.background
-                    : 'transparent',
-                  paddingVertical: 6,
-                }}
-              >
-                <SalesIcon
-                  color={theme.opacity.primary}
-                  width={24}
-                  height={24}
-                />
-                <Text
-                  style={{
-                    color: theme.opacity.primary,
-                    textAlign: 'center',
-                    fontSize: 12,
-                    fontFamily: '"Fira Sans", sans-serif',
-                  }}
-                >
-                  Sales
-                </Text>
-              </View>
-            </View>
-          )}
-          {!_.isEmpty(linkedWorkSpaces) && prop.path === 'principal' && (
-            <View
-              style={{
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexDirection: 'row',
-              }}
-            >
-              <View
-                style={{
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: 60,
-                  borderRadius: 10,
-                  backgroundColor: currentPath.includes('principal')
-                    ? theme.sideBar.background
-                    : 'transparent',
-                  paddingVertical: 5,
-                }}
-              >
-                <View
-                  style={{
-                    padding: 3,
-                  }}
-                >
-                  <PrincipalIcon
-                    color={theme.opacity.primary}
-                    width={24}
-                    height={24}
-                  />
-                </View>
-                <Text
-                  style={{
-                    color: theme.opacity.primary,
-                    textAlign: 'center',
-                    fontSize: 12,
-                    fontFamily: '"Fira Sans", sans-serif',
-                  }}
-                >
-                  Principal
-                </Text>
-              </View>
-            </View>
-          )}
-          {prop.path === 'invites' && (
-            <View>
-              <Icon
-                type="font-awesome"
-                name="group"
-                size={24}
-                style={{ alignSelf: 'center' }}
-              />
-              <Text
-                style={{
-                  marginBottom: 10,
-                  color: theme.opacity.primary,
-                  textAlign: 'center',
-                  fontSize: 12,
-                  fontFamily: '"Fira Sans", sans-serif',
-                }}
-              >
-                Customers
-              </Text>
-            </View>
-          )}
-          {prop.path === 'payments' && (
-            <View
-              style={{
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <View
-                style={{
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: 60,
-                  borderRadius: 10,
-                  backgroundColor: currentPath.includes('payments')
-                    ? theme.sideBar.background
-                    : 'transparent',
-                  paddingVertical: 5,
-                }}
-              >
-                <View
-                  style={{
-                    paddingBottom: 3,
-                  }}
-                >
-                  <ZonoMoneyIcon />
-                </View>
-                <Text
-                  style={{
-                    color: theme.opacity.primary,
-                    textAlign: 'center',
-                    fontSize: 12,
-                    fontFamily: '"Fira Sans", sans-serif',
-                  }}
-                >
-                  ZONO Money
-                </Text>
-              </View>
-            </View>
-          )}
-          {prop.path === 'invoices' && (
-            <View>
-              <Icon
-                name="file-text"
-                type="feather"
-                size={24}
-                color={theme.opacity.primary}
-                style={{ alignSelf: 'center' }}
-              />
-              <Text
-                style={{
-                  marginBottom: 10,
-                  color: theme.opacity.primary,
-                  textAlign: 'center',
-                  fontSize: 12,
-                  fontFamily: '"Fira Sans", sans-serif',
-                }}
-              >
-                eInvoices
-              </Text>
-            </View>
-          )}
-          {prop.path === 'reports' && (
-            <View
-              style={{
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <View
-                style={{
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: 60,
-                  borderRadius: 10,
-                  backgroundColor: currentPath.includes('reports')
-                    ? theme.sideBar.background
-                    : 'transparent',
-                  paddingVertical: 10,
-                }}
-              >
-                <Icon
-                  type="font-awesome"
-                  name="file-text"
-                  size={24}
-                  color={theme.opacity.primary}
-                  style={{ alignSelf: 'center' }}
-                />
-                <Text
-                  style={{
-                    color: theme.opacity.primary,
-                    textAlign: 'center',
-                    fontSize: 12,
-                    fontFamily: '"Fira Sans", sans-serif',
-                  }}
-                >
-                  Reports
-                </Text>
-              </View>
-            </View>
-          )}
-          {prop.path === 'products' && (
-            <View
-              style={{
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <View
-                style={{
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: 60,
-                  borderRadius: 10,
-                  backgroundColor: currentPath.includes('reports')
-                    ? theme.sideBar.background
-                    : 'transparent',
-                  paddingVertical: 10,
-                }}
-              >
-                <Icon
-                  type="font-awesome"
-                  name="file-text"
-                  size={24}
-                  color={theme.opacity.primary}
-                  style={{ alignSelf: 'center' }}
-                />
-                <Text
-                  style={{
-                    color: theme.opacity.primary,
-                    textAlign: 'center',
-                    fontSize: 12,
-                    fontFamily: '"Fira Sans", sans-serif',
-                  }}
-                >
-                  Products
-                </Text>
-              </View>
-            </View>
-          )}
-           {prop.path === 'schemes' && (
-            <View
-              style={{
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <View
-                style={{
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: 60,
-                  borderRadius: 10,
-                  backgroundColor: currentPath.includes('reports')
-                    ? theme.sideBar.background
-                    : 'transparent',
-                  paddingVertical: 10,
-                }}
-              >
-                <Icon
-                  type="font-awesome"
-                  name="file-text"
-                  size={24}
-                  color={theme.opacity.primary}
-                  style={{ alignSelf: 'center' }}
-                />
-                <Text
-                  style={{
-                    color: theme.opacity.primary,
-                    textAlign: 'center',
-                    fontSize: 12,
-                    fontFamily: '"Fira Sans", sans-serif',
-                  }}
-                >
-                  Schemes
-                </Text>
-              </View>
-            </View>
-          )}
-          {prop.path === 'settings' && (
-            <Icon
-              name="settings-sharp"
-              type="ionicon"
-              size={24}
-              color={theme.opacity.primary}
-              style={{ alignSelf: 'center' }}
-            />
-          )}
+          {renderSideBarButton(prop.path, prop.name, prop.icon)}
         </TouchableOpacity>
       );
     } else {
