@@ -44,12 +44,14 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   const showModal = useAppSelector(getCartModalState);
   const closeCart = () => dispatch(toggleCartModal());
   const openExtended = () => dispatch(toggleExtendedCartModal());
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [expandedId, setExpandedId] = useState<number[]>([]);
 
   const { width, height } = Dimensions.get('window');
   const [selectedTab, setSelectedTab] = useState(0);
 
   const manualOrders = cartData.filter(
-    (x) => x.importSource === OrderImportSourceEnum.SEARCH
+    (x) => x.importSource === OrderImportSourceEnum.MANUAL
   );
   const uploadOrders = cartData.filter(
     (x) => x.importSource === OrderImportSourceEnum.UPLOAD
@@ -57,22 +59,18 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   const emailOrders = cartData.filter(
     (x) => x.importSource === OrderImportSourceEnum.EMAIL
   );
-  const [reqOrderData, setReqOrderData] = useState<PoFile[]>([]);
-  useEffect(() => {
-    setReqOrderData(
-      selectedTab === 0
-        ? manualOrders
-        : selectedTab === 1
-        ? uploadOrders
-        : emailOrders
-    );
-  }, [selectedTab]);
 
   const [searchData, setSearchData] = useState<
     { title: PoFile; data: POLineData[] }[]
   >([]);
 
   const onSearch = (searchKey: string) => {};
+
+  const onChangeTab = (tab: number) => {
+    setSelectedTab(tab);
+    setSelectedIds([]);
+    setExpandedId([]);
+  };
 
   return (
     <Modal
@@ -119,19 +117,29 @@ export const MiniCart: React.FC<MiniCartProps> = ({
               uploadOrders={uploadOrders.length}
               emailOrders={emailOrders.length}
               selected={selectedTab}
-              setSelected={setSelectedTab}
+              onChangeTab={onChangeTab}
             />
           </View>
           <Divider style={[styles.divider, styles.zIndexNeg]} />
         </View>
         <ScrollView style={styles.zIndexNeg}>
           <MiniCartAccordion
-            orderData={reqOrderData}
+            orderData={
+              selectedTab === 0
+                ? manualOrders
+                : selectedTab === 1
+                ? uploadOrders
+                : emailOrders
+            }
             selectedTab={selectedTab}
+            selectedIds={selectedIds}
+            setSelectedIds={setSelectedIds}
+            expandedId={expandedId}
+            setExpandedId={setExpandedId}
           />
         </ScrollView>
         <View style={styles.paddingH20}>
-          <CheckoutButton summary={cartsummary} />
+          <CheckoutButton summary={cartsummary} selectedIds={selectedIds} />
         </View>
       </View>
       <TouchableOpacity

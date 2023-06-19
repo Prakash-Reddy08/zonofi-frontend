@@ -1,18 +1,46 @@
 import { SVGS, Tag } from '@zonofi/commerce-design-system';
-import { Button, CustomPopUp, ThemeContext, colors } from '@zonofi/shared';
-import React, { useContext, useState } from 'react';
+import {
+  Button,
+  CustomPopUp,
+  LoadingSpinner,
+  SchemeTypes,
+  ThemeContext,
+  colors,
+  getFormattedAmount,
+} from '@zonofi/shared';
+import React, { useContext, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import DetailsItem from '../details-item/details-item';
+import {
+  getPrincipalWorkspaceDetails,
+  useLazyGetSchemeQuery,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface OfferTooltipProps {
   offerApplied: boolean;
+  promotionId: number;
 }
 
-export const OfferTooltip: React.FC<OfferTooltipProps> = ({ offerApplied }) => {
+export const OfferTooltip: React.FC<OfferTooltipProps> = ({
+  offerApplied,
+  promotionId,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [highlight, setHighlight] = useState(false);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [fetch, response] = useLazyGetSchemeQuery();
+
+  const fetchScheme = () => {
+    if (promotionId !== 0) {
+      fetch({
+        principalWorkspaceId: selectedPrincipal.sellerId,
+        id: promotionId,
+      });
+    }
+  };
 
   const tagStyle = {
     text: offerApplied ? theme.status.success : theme.status.danger,
@@ -35,7 +63,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({ offerApplied }) => {
           { fontSize: 12, paddingVertical: 16 },
         ]}
       >
-        CoVaxin
+        {response.data?.title}
       </Text>
       <View
         style={{
@@ -47,21 +75,21 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({ offerApplied }) => {
         <View style={{ marginLeft: -10 }}>
           <DetailsItem
             heading="Scheme Code"
-            value="VHW860"
+            value={response.data?.promotionCode ?? ''}
             headingColor={theme.text.primary}
             headingFontSize={10}
             valueFontSize={12}
           />
           <DetailsItem
             heading="PTS"
-            value="₹132.34"
+            value={getFormattedAmount(response.data?.pts)}
             headingColor={theme.text.primary}
             headingFontSize={10}
             valueFontSize={12}
           />
           <DetailsItem
             heading="Min Qty"
-            value="48"
+            value={response.data?.minimumQty ?? 0}
             headingColor={theme.text.primary}
             headingFontSize={10}
             valueFontSize={12}
@@ -70,21 +98,33 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({ offerApplied }) => {
         <View>
           <DetailsItem
             heading="SKU Code"
-            value="ADL3HC7FO9"
+            value={
+              response.data?.promotionType === SchemeTypes.BUYXGETY
+                ? response.data.skusX
+                : response.data?.sku
+            }
             headingColor={theme.text.primary}
             headingFontSize={10}
             valueFontSize={12}
           />
           <DetailsItem
-            heading="Free Qty"
-            value="10"
+            heading={
+              response.data?.promotionType === SchemeTypes.BUYXGETY
+                ? 'Free Qty'
+                : 'Discount'
+            }
+            value={
+              response.data?.promotionType === SchemeTypes.BUYXGETY
+                ? response.data.skusY
+                : `%{response.data?.discountPercentage??0}%`
+            }
             headingColor={theme.text.primary}
             headingFontSize={10}
             valueFontSize={12}
           />
           <DetailsItem
             heading="Max Qty"
-            value="200"
+            value={response.data?.maximumQty}
             headingColor={theme.text.primary}
             headingFontSize={10}
             valueFontSize={12}
@@ -137,15 +177,27 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({ offerApplied }) => {
         },
       ]}
     >
-      <Text
-        style={[
-          { ...theme.fontConfig.bold, color: theme.filter.text },
-          { letterSpacing: 1, fontSize: 10 },
-        ]}
-      >
-        {offerApplied ? 'SCHEME APPLIED - FREE PRODUCT' : 'WARNING'}
-      </Text>
-      {offerApplied ? offerAppliedView() : offerNotAppliedView()}
+      {response.isFetching ? (
+        <LoadingSpinner size={'small'} />
+      ) : (
+        <>
+          <Text
+            style={[
+              { ...theme.fontConfig.bold, color: theme.filter.text },
+              { letterSpacing: 1, fontSize: 10 },
+            ]}
+          >
+            {offerApplied
+              ? `SCHEME APPLIED - ${
+                  response.data?.promotionType === SchemeTypes.BUYXGETY
+                    ? 'FREE PRODUCT'
+                    : 'DISCOUNT'
+                }`
+              : 'WARNING'}
+          </Text>
+          {offerApplied ? offerAppliedView() : offerNotAppliedView()}
+        </>
+      )}
     </View>
   );
 
@@ -165,7 +217,10 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({ offerApplied }) => {
       event="click"
       arrow={true}
       color={theme.primary}
-      onOpen={() => setHighlight(true)}
+      onOpen={() => {
+        fetchScheme();
+        setHighlight(true);
+      }}
       onClose={() => setHighlight(false)}
       content={contents()}
     />

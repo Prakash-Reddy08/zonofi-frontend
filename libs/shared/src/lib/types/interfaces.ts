@@ -253,6 +253,12 @@ export interface Theme {
     divider: string;
     tick: string;
   };
+  columnFilter: {
+    background: string;
+    text: string;
+    border: string;
+    checkBoxUnchecked: string;
+  };
   principalSelection: {
     header: string;
     border: string;

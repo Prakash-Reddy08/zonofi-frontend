@@ -188,7 +188,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     const marginLeft = () => {
       switch (headerText) {
         case 'Status':
-          return '20px';
+          return '45px';
         default:
           return '0vw';
       }
@@ -318,7 +318,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
+              alignItems: 'center',
               width: '11vw',
+              height: 40,
               paddingLeft: 7,
             }}
           >
@@ -337,14 +339,14 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 }}
               />
             )}
-            <View style={{ flexDirection: 'column' }}>
+            <View style={{ flexDirection: 'column', }}>
               <p
                 style={{
                   fontSize: 14,
                   fontFamily: theme.fontConfig.regular.fontFamily,
                   color: theme.table.underline,
                   textDecoration: 'underline',
-                  marginBottom: 1,
+                  marginBottom: 10,
                   paddingLeft: !editIcon ? 15 : 0,
                 }}
                 onClick={() => {
@@ -373,7 +375,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               flexDirection: 'row',
               justifyContent: 'flex-start',
               width: '9vw',
-              marginLeft: 20
+              marginLeft: 40
             }}
           >
             <View style={{ flexDirection: 'column' }}>
@@ -662,7 +664,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       );
 
   return (
-    <View style={{ flex: 1, height: '85vh' }}>
       <ReactTable
         columns={requiredColumns}
         data={schemes?.filter((x) => x?.promotionType !== null) ?? []}
@@ -671,7 +672,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         navigation={() => { }}
         padding={4}
       />
-    </View>
   );
 };
 

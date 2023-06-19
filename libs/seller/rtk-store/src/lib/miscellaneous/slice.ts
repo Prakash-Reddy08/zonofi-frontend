@@ -77,6 +77,12 @@ export const miscellaneousSlice = createSlice({
     toggleCartModal(state) {
       state.cartModalState = !state.cartModalState;
     },
+    closeExtendedCartModal(state) {
+      state.extendedCartState = false;
+    },
+    openExtendedCartModal(state) {
+      state.extendedCartState = true;
+    },
     toggleExtendedCartModal(state) {
       state.extendedCartState = !state.extendedCartState;
     },
@@ -113,6 +119,8 @@ export const {
   closeCartModal,
   toggleCartModal,
   toggleExtendedCartModal,
+  openExtendedCartModal,
+  closeExtendedCartModal,
   updateRetryPolicy,
   updateChannelNavigation,
   updateHeaderVisible,

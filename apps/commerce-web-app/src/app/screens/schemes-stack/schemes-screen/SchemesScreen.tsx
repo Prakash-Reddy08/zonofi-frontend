@@ -260,10 +260,10 @@ export const SchemesScreen: React.FC = () => {
       fetchSearchSchemes(params);
     } else {
       const res = fetchSearchEnter(params);
-      res.then(x => {
+      res.then((x) => {
         //@ts-ignore
         x?.data?.promotions && setIsSearchShow(true);
-      })
+      });
     }
   };
 
@@ -273,12 +273,11 @@ export const SchemesScreen: React.FC = () => {
     // handleKeyDown()
   }, [searchTerm]);
 
-    useEffect(() => {
+  useEffect(() => {
     if (searchEnterResponse?.data?.promotions) {
       setIsSearchShow(true);
     }
   }, [searchEnterResponse]);
-
 
   const addItemsToCart = () => {
     !postActiveOrderResponse.isLoading &&
@@ -358,53 +357,58 @@ export const SchemesScreen: React.FC = () => {
   };
 
   return (
-    <>
+    <LinearGradientCard
+      cardStyle={{
+        margin: 8,
+        marginTop: 0,
+        borderRadius: 4,
+        flex: 1,
+      }}
+    >
+      <View style={{ paddingVertical: 10 }}>
+        <CustomHeader
+          heading={'Schemes'}
+          includeFilter={true}
+          includePagination={true}
+          includeSearch={true}
+          startRecord={response?.data?.startRecord ?? 0}
+          endRecord={response?.data?.endRecord ?? 0}
+          totalRecords={response.data?.totalRecords ?? 0}
+          setPageNo={setPageNo}
+          pageNo={pageNo}
+          lastPage={Math.ceil(response?.data?.totalRecords / pageDetails)}
+          listInputItemOptions={[
+            ListInputItemOptions.schemeActiveStatus,
+            ListInputItemOptions.schemeType,
+            ListInputItemOptions.divisions,
+            ListInputItemOptions.cfa,
+          ]}
+          stringInputItemOptions={[StringInputItemOptions.skuCode]}
+          onSelect={onSelectPage}
+          searchText={searchTerm}
+          setSearchText={setSearchTerm}
+          includeCalendar={true}
+          setIsSearched={setIsSearched}
+          dateSelectionRange={dateSelectionRange}
+          setDateSelectionRange={setDateSelectionRange}
+          isOpen={openCalender}
+          setIsOpen={setOpenCalender}
+          pageDetails={pageDetails}
+          isSearched={isSearched}
+          data={searchSchemesResponse?.data?.promotions}
+          handleKeyEnter={handleKeyEnter}
+          renderSearchCard={showSearchCard && renderSearchCard}
+          isShowSearchCard={true}
+        />
+        {isFilterSelected && <AppliedSmartFilterView />}
+      </View>
       <LinearGradientCard
         cardStyle={{
-          margin: 8,
-          marginTop: 0,
-          borderRadius: 4,
           flex: 1,
-          overflow: 'hidden',
+          borderRadius: 4,
+          zIndex: -1,
         }}
       >
-        <View style={{ paddingVertical: 10 }}>
-          <CustomHeader
-            heading={'Schemes'}
-            includeFilter={true}
-            includePagination={true}
-            includeSearch={true}
-            startRecord={response?.data?.startRecord ?? 0}
-            endRecord={response?.data?.endRecord ?? 0}
-            totalRecords={response.data?.totalRecords ?? 0}
-            setPageNo={setPageNo}
-            pageNo={pageNo}
-            lastPage={Math.ceil(response?.data?.totalRecords / pageDetails)}
-            listInputItemOptions={[
-              ListInputItemOptions.schemeActiveStatus,
-              ListInputItemOptions.schemeType,
-              ListInputItemOptions.divisions,
-              ListInputItemOptions.cfa,
-            ]}
-            stringInputItemOptions={[StringInputItemOptions.skuCode]}
-            onSelect={onSelectPage}
-            searchText={searchTerm}
-            setSearchText={setSearchTerm}
-            includeCalendar={true}
-            setIsSearched={setIsSearched}
-            dateSelectionRange={dateSelectionRange}
-            setDateSelectionRange={setDateSelectionRange}
-            isOpen={openCalender}
-            setIsOpen={setOpenCalender}
-            pageDetails={pageDetails}
-            isSearched={isSearched}
-            data={searchSchemesResponse?.data?.promotions}
-            handleKeyEnter={handleKeyEnter}
-            renderSearchCard={showSearchCard && renderSearchCard}
-            isShowSearchCard={true}
-          />
-          {isFilterSelected && <AppliedSmartFilterView />}
-        </View>
         {response?.isLoading ? (
           <View style={{ height: '100vh' }}>
             <View
@@ -418,12 +422,7 @@ export const SchemesScreen: React.FC = () => {
             <LoadingSpinner size={'large'} />
           </View>
         ) : (
-          <View
-            style={{
-              height: '92%',
-              zIndex: -1,
-            }}
-          >
+          <>
             {hasPromotions ? (
               <SchemesList
                 schemes={
@@ -446,7 +445,7 @@ export const SchemesScreen: React.FC = () => {
                 subHeader={''}
               />
             )}
-          </View>
+          </>
         )}
         {selectedIds?.length > 0 && (
           <View
@@ -481,7 +480,6 @@ export const SchemesScreen: React.FC = () => {
                 fontFamily: theme.fontConfig.bold.fontFamily,
               }}
             >{`${selectedIds.length} Products Selected`}</Text>
-            {/* <View style={styles.button}> */}
             <Button
               variant={'gradient'}
               text={'Add to Cart'}
@@ -508,7 +506,6 @@ export const SchemesScreen: React.FC = () => {
                 />
               }
             />
-            {/* </View> */}
           </View>
         )}
       </LinearGradientCard>
@@ -517,7 +514,7 @@ export const SchemesScreen: React.FC = () => {
         onClose={onCloseDrawer}
         schemeId={selectedId}
       />
-    </>
+    </LinearGradientCard>
   );
 };
 

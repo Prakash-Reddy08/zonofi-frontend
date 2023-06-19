@@ -1,3 +1,6 @@
+export * from './lib/delete-warning-modal/delete-warning-modal';
+export * from './lib/checkout-success-modal/checkout-success-modal';
+export * from './lib/confirmation-modal/confirmation-modal';
 export * from './lib/checkout-button/checkout-button';
 export * from './lib/orders-cart/orders-cart';
 export * from './lib/offer-tooltip/offer-tooltip';
@@ -53,4 +56,6 @@ export * from './lib/scheme-details/scheme-details';
 export * from './lib/scheme-drawer-header/scheme-drawer-header';
 export * from './lib/scheme-details-drawer/scheme-details-drawer';
 export * from './lib/customer-search-card/customer-search-card';
+export * from './lib/generate-columns/generate-columns';
+export * from './lib/use-calculate-table-width/use-calculate-table-width';
 export * from './lib/create-order-dropdown/create-order-dropdown';

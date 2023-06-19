@@ -2,19 +2,12 @@ import React, { useContext, useState } from 'react';
 import { useTable } from 'react-table';
 import { Table } from 'react-bootstrap';
 import { ThemeContext } from '../contexts/ThemeContext';
+import { center } from '@shopify/react-native-skia';
+import { ClassNames } from '@emotion/react';
 
 export const ReactTable = (props: any) => {
-  const {
-    columns,
-    data,
-    padding,
-    bordered = false,
-    tableStyle = {},
-    headerStyle = {},
-    bodyStyle = {},
-    headerRowStyle = {},
-    overrideStyles = {},
-  } = props;
+  const { columns, data, padding, bordered = false, tableStyle = {}, headerStyle = {}, bodyStyle = {}, headerRowStyle = {}, overrideStyles = {},  isCustomColumns,
+  calculatedWidth, className } = props;
   const [hoveredItemId, setHoveredItemId] = useState('');
   const [hoveredBorderItemId, setHoveredBorderItemId] = useState('');
   const currentTheme = useContext(ThemeContext);
@@ -29,7 +22,7 @@ export const ReactTable = (props: any) => {
   // Render the UI for your table
   return (
     <Table
-      className="flex-table"
+      className={ className ?  className : "flex-table"}
       style={{
         // marginTop: props.margin ? 20 : 0,
         marginLeft: '0%',
@@ -43,11 +36,10 @@ export const ReactTable = (props: any) => {
     >
       <thead
         style={{
-          // width: '98.5%',
-          width: '100%',
-          paddingRight: 10,
-          paddingLeft: 10,
-          ...headerStyle,
+          width: isCustomColumns ? calculatedWidth : '100%',
+          paddingRight: isCustomColumns ? 0 : 10,
+          paddingLeft: isCustomColumns ? 0 : 10,
+          ...headerStyle
         }}
       >
         <div
@@ -61,25 +53,55 @@ export const ReactTable = (props: any) => {
         />
 
         {headerGroups.map((headerGroup) => (
-          <tr
-            {...headerGroup.getHeaderGroupProps()}
-            style={{
-              ...headerRowStyle,
-            }}
-          >
-            {headerGroup.headers.map((column) => (
-              <th
-                {...column.getHeaderProps({
+          <tr  style={{
+            ...headerRowStyle
+          }} {...headerGroup.getHeaderGroupProps()}>
+            {headerGroup.headers.map((column, index) => {
+              if (isCustomColumns) {
+                return (
+                  <th
+                    {...column.getHeaderProps()}
+                    style={
+                       isCustomColumns && index === 0 
+                        ? {
+                            // padding: '16px',
+                            display: 'flex',
+                            flex: 1,
+                            justifyContent:
+                              (column as any)?.alignment ?? 'flex-start',
+                            position: 'sticky',
+                            left: 0,
+                            paddingLeft: 4,
+                            backgroundColor: theme.dropDown.background,
+                            boxShadow: '1px 0px 6px 0px rgba(0, 0, 0, 0.1)',
+                            
+                            // minWidth: 180,
+                          }
+                        : {
+                            // padding: '16px',
+                            display: 'flex',
+                            flex: 1,
+                            justifyContent:
+                              (column as any)?.alignment ?? 'flex-start',
+                            backgroundColor: theme.dropDown.background,
+                            // minWidth: 180,
+                          }
+                    }
+                  >
+                    {column.render('Header')}
+                  </th>
+                );
+              }
+              return (
+                <th {...column.getHeaderProps({
                   style: {
                     minWidth: column?.minWidth,
                     maxWidth: column?.maxWidth,
                     width: column?.width,
                   },
-                })}
-              >
-                {column.render('Header')}
-              </th>
-            ))}
+                })}>{column.render('Header')}</th>
+              );
+            })}
           </tr>
         ))}
         <div
@@ -94,19 +116,26 @@ export const ReactTable = (props: any) => {
       </thead>
 
       <tbody
-        style={{
-          justifyContent: 'center',
-          alignItems: 'center',
-          overflowY: 'scroll',
-          overflowX: 'hidden',
-          width: '100%',
-          // width: '99%',
-          paddingRight: 10,
-          paddingLeft: 10,
-          marginBottom: 10,
-          ...bodyStyle,
-          ...tbodyStyles,
-        }}
+        style={
+          isCustomColumns
+            ? {
+                // overflowX: 'hidden',
+                width: isCustomColumns ? calculatedWidth : '100%',
+                // ...tbodyStyles,
+              }
+            : {
+                justifyContent: 'center',
+                alignItems: 'center',
+                // overflowY: 'scroll',
+                overflowX: 'hidden',
+                width: '100%',
+                paddingRight: 10,
+                paddingLeft: 10,
+                marginBottom: 10,
+                ...bodyStyle,
+          ...tbodyStyles
+              }
+        }
         {...getTableBodyProps()}
       >
         {rows.map((row, i) => {
@@ -116,25 +145,42 @@ export const ReactTable = (props: any) => {
           prepareRow(row);
           return (
             <tr
-              style={{
-                backgroundColor:
-                  hoveredItemId === rowId
-                    ? theme.table.firstRow
-                    : evenRow
-                    ? 'transparent'
-                    : theme.table.secondRow,
-                // : '#21222B',
-                justifyContent: 'center',
-                alignItems: 'center',
-                cursor: 'pointer',
-                // width: '98%',
-                borderRadius: '6px',
-                position: 'relative',
-                border:
-                  hoveredBorderItemId === rowId
-                    ? '1px solid #00C17F'
-                    : '1px solid rgba(0, 0, 0, 0)',
-              }}
+              style={
+                isCustomColumns
+                  ? {
+                      backgroundColor:
+                        hoveredItemId === rowId
+                          ? theme.table.firstRow
+                          : evenRow
+                          ? 'transparent'
+                          : theme.table.secondRow,
+                      alignItems: 'center',
+                      cursor: 'pointer',
+                      borderRadius: '6px',
+                      border:
+                        hoveredBorderItemId === rowId
+                          ? '1px solid #00C17F'
+                          : '1px solid rgba(0, 0, 0, 0)',
+                    }
+                  : {
+                      backgroundColor:
+                        hoveredItemId === rowId
+                          ? theme.table.firstRow
+                          : evenRow
+                          ? 'transparent'
+                          : theme.table.secondRow,
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      cursor: 'pointer',
+                      width: '100%',
+                      borderRadius: '6px',
+                      position: 'relative',
+                      border:
+                        hoveredBorderItemId === rowId
+                          ? '1px solid #00C17F'
+                          : '1px solid rgba(0, 0, 0, 0)',
+                    }
+              }
               {...row.getRowProps()}
               onClick={() =>
                 props.isSummary
@@ -161,18 +207,32 @@ export const ReactTable = (props: any) => {
               //   }
               // }}
             >
-              {row.cells.map((cell) => {
+              {row.cells.map((cell, index) => {
                 return (
                   <td
-                    style={{
-                      // color: 'white',
-                      color: theme.text.primary,
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      paddingTop: padding,
-                      paddingBottom: padding,
-                    }}
-                    {...cell.getCellProps({
+                    style={
+                      isCustomColumns && index === 0
+                        ? 
+                          { 
+                            display: 'flex',
+                            flex: 1,
+                            justifyContent:
+                              'center',
+                            position: 'sticky',
+                            left: 0,
+                            backgroundColor: evenRow ? 'white' : theme.table.secondRow,
+                            // boxShadow: '1px 0px 6px 0px rgba(0, 0, 0, 0.1)',
+                          }
+                        : {
+                            color: theme.text.primary,
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            paddingTop: padding,
+                            paddingBottom: padding,
+                          }
+                    }
+                
+                    {...cell.getCellProps( isCustomColumns ? {} : {
                       style: {
                         minWidth: cell?.column?.minWidth,
                         maxWidth: cell?.column?.maxWidth,

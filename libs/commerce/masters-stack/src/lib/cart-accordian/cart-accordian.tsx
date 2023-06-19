@@ -1,5 +1,5 @@
 import { AccordionItem, CustomAccordianList } from '@zonofi/shared';
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { View } from 'react-native';
 import CartOrderTitle from '../cart-order-title/cart-order-title';
 import OrderCartTable from '../order-cart-table/order-cart-table';
@@ -13,6 +13,10 @@ export interface CartAccordianProps {
   sort: { by: string; direction: string };
   setSort: (state: { by: string; direction: string }) => void;
   selectedTab: number;
+  selectedIds: string[];
+  setSelectedIds: (val: string[]) => void;
+  expandedId: number[];
+  setExpandedId: (id: number[]) => void;
 }
 
 export const CartAccordian: React.FC<CartAccordianProps> = ({
@@ -20,15 +24,11 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
   sort,
   setSort,
   selectedTab,
+  selectedIds,
+  setSelectedIds,
+  expandedId,
+  setExpandedId,
 }) => {
-  const [expandedId, setExpandedId] = useState<number[]>([]);
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
-
-  useEffect(() => {
-    setExpandedId([]);
-    setSelectedIds([]);
-  }, [orderData]);
-
   const displayData: AccordionItem[] = orderData.map((item, index) => {
     return {
       disabled: _.isUndefined(item.lines) || _.isEmpty(item.lines),
@@ -49,13 +49,17 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
           orderData={item.lines ?? []}
         />
       ),
-      selected: selectedIds.includes(index),
+      selected: selectedIds.includes(item.id),
     };
   });
 
   return !_.isEmpty(orderData) ? (
     selectedTab === 0 ? (
-      <View style={{ marginTop: -16 }}>{displayData[0].content}</View>
+      <OrderCartTable
+        sort={sort}
+        setSort={setSort}
+        orderData={orderData.flatMap((x) => x.lines ?? [])}
+      />
     ) : (
       <CustomAccordianList
         activeItem={expandedId}

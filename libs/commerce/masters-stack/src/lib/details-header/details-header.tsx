@@ -44,9 +44,11 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
                 : theme.filterButton.unselected,
             ]}
           >
-            {customizeSvg(icon, {
-              fill: highlight ? theme.filter.highlight : theme.filter.text,
-            })}
+            <>
+              {customizeSvg(icon, {
+                fill: highlight ? theme.filter.highlight : theme.filter.text,
+              })}
+            </>
           </View>
         }
         event={'click'}

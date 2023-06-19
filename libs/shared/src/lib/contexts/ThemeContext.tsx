@@ -128,6 +128,13 @@ const appTheme: AppTheme = {
       divider: colors.manatee.color,
       tick: colors.jade.secondary,
     },
+    columnFilter: {
+      background: colors.onyx.color,
+      text: colors.white.color,
+      border: colors.eerieBlack.color,
+      checkBoxUnchecked: '#BFC0C250'
+
+    },
     filterButton: {
       selected: {
         backgroundColor: colors.gunMetal.primary,
@@ -452,6 +459,12 @@ const appTheme: AppTheme = {
       header: colors.white.color,
       divider: colors.chineseWhite.primary,
       tick: colors.apple.secondary,
+    },
+    columnFilter: {
+      background: colors.ghostWhite.color,
+      text: colors.gray.primary,
+      border: colors.brightGray.secondary,
+      checkBoxUnchecked: '#BFC0C250'
     },
     filterButton: {
       selected: {

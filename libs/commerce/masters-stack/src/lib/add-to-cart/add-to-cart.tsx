@@ -20,8 +20,10 @@ import {
 } from '@zonofi/shared';
 import _ from 'lodash';
 import {
+  POLineData,
   dispatch,
   getActiveOrderLines,
+  getActivePOOrderLines,
   getPrincipalWorkspaceDetails,
   showToast,
   useAppSelector,
@@ -55,9 +57,9 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const orderLines = useAppSelector(getActiveOrderLines);
+  const orderLines = useAppSelector(getActivePOOrderLines);
   const prductInACart =
-    orderLines?.find((x: OrderLine) => x?.productVariantId === selectedOrder.id)
+    orderLines?.find((x: POLineData) => x?.productVariantId === (selectedOrder.id || selectedOrder?.product?.sku))
       ?.quantity || 0;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -214,7 +216,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                   fontFamily: theme?.fontConfig.regular.fontFamily,
                   color: '#BFC0C2',
                   fontSize: 14,
-                  marginRight: -14,
+                  marginRight: 8,
                 },
               ]}
             >

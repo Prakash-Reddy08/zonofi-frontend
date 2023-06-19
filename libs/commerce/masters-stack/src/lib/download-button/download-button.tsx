@@ -35,15 +35,17 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
               : theme.filterButton.unselected,
           ]}
         >
-          {customizeSvg(SVGS.Download, {
-            fill: fromTable
-              ? highlight
+          <>
+            {customizeSvg(SVGS.Download, {
+              fill: fromTable
+                ? highlight
+                  ? theme.filter.highlight
+                  : theme.filter.highlight
+                : highlight
                 ? theme.filter.highlight
-                : theme.filter.highlight
-              : highlight
-              ? theme.filter.highlight
-              : theme.filter.text,
-          })}
+                : theme.filter.text,
+            })}
+          </>
         </View>
       }
       event={'click'}
