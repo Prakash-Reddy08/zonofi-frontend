@@ -71,8 +71,10 @@ export const ReactTable = (props: any) => {
                               (column as any)?.alignment ?? 'flex-start',
                             position: 'sticky',
                             left: 0,
+                            paddingLeft: 4,
                             backgroundColor: theme.dropDown.background,
                             boxShadow: '1px 0px 6px 0px rgba(0, 0, 0, 0.1)',
+                            
                             // minWidth: 180,
                           }
                         : {
