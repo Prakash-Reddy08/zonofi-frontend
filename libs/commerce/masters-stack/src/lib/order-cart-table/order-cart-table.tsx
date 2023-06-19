@@ -13,6 +13,142 @@ import React, { useContext, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import AddToCart from '../add-to-cart/add-to-cart';
 import { Orderline } from '../extended-orders-cart/extended-orders-cart';
+import Icon from 'react-native-easy-icon';
+
+const mockOrderData = [
+  {
+    skuName: 'Aditya',
+    skuCode: 'TNQ9Y6M2NK',
+    product: {
+      name: 'Syringes',
+      promotion: {
+        offer: 10,
+      },
+      collection: 'New',
+    },
+    division: 'Medicine',
+    price: 5634,
+    tax: 18,
+    moq: 50,
+    orderedQty: 50,
+  },
+  {
+    skuName: 'Rohit',
+    skuCode: 'WHW2WE6HD8',
+    product: {
+      name: 'Sun Screen Lotion SPF 50',
+      promotion: {
+        offer: 10,
+      },
+    },
+    division: 'Skin Care',
+    price: 6230,
+    tax: 18,
+    moq: 11,
+    orderedQty: 11,
+  },
+  {
+    skuName: 'Rohit',
+    skuCode: 'C0ZNNKH0DO',
+    product: {
+      name: 'Johnson Baby Oil',
+    },
+    division: 'Surgical',
+    price: 6230,
+    tax: 18,
+    moq: 29,
+    orderedQty: 29,
+  },
+  {
+    skuName: 'Aditya',
+    skuCode: '0HURVS0J0J',
+    product: {
+      name: 'Ensure Diabetes Care Vanilla …',
+      promotion: {
+        freeProduct: 10,
+      },
+      collection: 'New',
+    },
+    division: 'Covid',
+    price: 9220,
+    tax: 18,
+    moq: 36,
+    orderedQty: 36,
+  },
+  {
+    skuName: 'Aditya',
+    skuCode: 'YU8QM9HR4S',
+    product: {
+      name: 'Pure Whey Protein Powder',
+    },
+    division: 'Mom & Baby',
+    price: 6230,
+    tax: 18,
+    moq: 16,
+    orderedQty: 16,
+  },
+  {
+    skuName: 'Rohit',
+    skuCode: 'YU8QM9HR4S',
+    product: {
+      name: 'Pure Whey Protein Powder',
+    },
+    division: 'Mom & Baby',
+    price: 6230,
+    tax: 18,
+    moq: 16,
+    orderedQty: 16,
+  },
+  {
+    skuName: 'Sachin Tendulkar',
+    skuCode: 'YU8QM9HR4S',
+    product: {
+      name: 'Pure Whey Protein Powder',
+    },
+    division: 'Mom & Baby',
+    price: 6230,
+    tax: 18,
+    moq: 16,
+    orderedQty: 16,
+  },
+  {
+    skuName: 'Sachin Tendulkar',
+    skuCode: 'YU8QM9HR4S',
+    product: {
+      name: 'Pure Whey Protein Powder',
+    },
+    division: 'Mom & Baby',
+    price: 6230,
+    tax: 18,
+    moq: 16,
+    orderedQty: 16,
+  },
+];
+const getModifiedOrderData = (order) => {
+  const skuNames = {};
+
+  order.forEach((currentOrder) => {
+    if (!skuNames[currentOrder.skuName]) {
+      skuNames[currentOrder.skuName] = {
+        skuName: currentOrder.skuName,
+        subRows: [{ ...currentOrder }],
+      };
+    } else {
+      skuNames[currentOrder.skuName].subRows.push({ ...currentOrder });
+    }
+  });
+
+  Object.values(skuNames).forEach((skuOrder) => {
+    // @ts-ignore
+    skuOrder.subRows = skuOrder.subRows.map((order) => ({
+      ...order,
+      // @ts-ignore
+      commonSkuCount: skuOrder.subRows.length,
+    }));
+  });
+
+  return Object.values(skuNames);
+};
 
 /* eslint-disable-next-line */
 export interface OrderCartTableProps {
@@ -114,7 +250,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
           return '6vw';
       }
     };
-    const paddingLeft = headerText === 'SKU Code' ? 30 : 0;
+    const paddingLeft = headerText === 'SKU Code' ? 40 : 0;
     const sortByList = ['PTS', 'Total'];
     const selectAll = headerText === 'SKU Code';
     const numberList = ['MOQ', 'Tax (GST)', 'PTS', 'Offer / Free', 'Total'];
@@ -163,7 +299,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
             headerText
           ) : (
             <>
-              <img
+              {/* <img
                 src={
                   selectedIds?.length > 0
                     ? selectedIds?.length === data?.length
@@ -180,7 +316,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                     setSelectedIds(temp);
                   }
                 }}
-              />
+              /> */}
               {headerText}
             </>
           )}
@@ -201,10 +337,10 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
               flexDirection: 'row',
               justifyContent: 'flex-start',
               width: '12vw',
-              paddingLeft: 30,
+              paddingLeft: 15,
             }}
           >
-            <img
+            {/* <img
               src={
                 selectedIds?.includes(data?.id)
                   ? SVGS.Checked
@@ -216,7 +352,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                   ? setSelectedIds(selectedIds.filter((x) => x !== data?.id))
                   : setSelectedIds([...selectedIds, data?.id]);
               }}
-            />
+            /> */}
             <p
               style={{
                 fontSize: 16,
@@ -251,7 +387,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                 justifyContent: 'space-between',
               }}
             >
-              {product.name.length > 30 ? (
+              {product?.name?.length > 30 ? (
                 <p
                   style={{
                     fontSize: 16,
@@ -262,7 +398,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                     marginBottom: 3,
                   }}
                 >
-                  {product.name}
+                  {product?.name}
                 </p>
               ) : (
                 <CustomPopUp
@@ -277,7 +413,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                         marginBottom: 3,
                       }}
                     >
-                      {titleTruncate(product.name ?? '-', 30)}
+                      {titleTruncate(product?.name ?? '-', 30)}
                     </p>
                   }
                   arrow={true}
@@ -291,7 +427,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                         fontFamily: theme.fontConfig.regular.fontFamily,
                       }}
                     >
-                      {product.name}
+                      {product?.name}
                     </span>
                   }
                   padding={'10px'}
@@ -306,7 +442,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                   display: 'flex',
                 }}
               >
-                {product.mapped === false && getTag('Not Mapped')}
+                {product?.mapped === false && getTag('Not Mapped')}
                 {product?.isSpecial && getTag('Special Product', SVGS.Special)}
                 {product?.collection && getTag(product?.collection, SVGS.New)}
                 {product?.promotion &&
@@ -434,10 +570,10 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.product.promotion?.offer
-                ? `${data?.product.promotion?.offer}%`
-                : data?.product.promotion?.freeProduct
-                ? data?.product.promotion?.freeProduct
+              {data?.product?.promotion?.offer
+                ? `${data?.product?.promotion?.offer}%`
+                : data?.product?.promotion?.freeProduct
+                ? data?.product?.promotion?.freeProduct
                 : '-'}
             </p>
           </div>
@@ -483,7 +619,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
               width: '12vw',
             }}
           >
-            {data.product.mapped !== false && (
+            {data.product?.mapped !== false && (
               <AddToCart selectedOrder={data} />
             )}
           </div>
@@ -492,15 +628,135 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     },
   ];
 
+  const CfaView = ({ row }) => {
+    const cfaColors = [
+      {
+        background: '#E3FEFE', //light blue
+        tagColor: '#65A49E',
+        tagBackground: 'rgba(101, 164, 158, 0.1)',
+      },
+      {
+        background: '#F6DDD4', // light brown
+        tagColor: '#8D532F',
+        tagBackground: 'rgba(141, 83, 47, 0.1)',
+      },
+      {
+        background: '#FDF6D6', // light yellow
+        tagColor: '#957F39',
+        tagBackground: 'rgb(149, 127, 57, 0.1)',
+      },
+      {
+        background: '#EFFBDA', // light green
+        tagColor: '#7AA049',
+        tagBackground: 'rgb(122, 160, 73, 0.1)',
+      },
+    ];
+
+    return (
+      <div
+        style={{
+          boxSizing: 'border-box',
+          width: 'max-content',
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          height: 32,
+          marginLeft: 15,
+          marginTop: 10,
+          backgroundColor: cfaColors[row.index % cfaColors.length].background,
+          gap: 10,
+          paddingRight: 10,
+        }}
+      >
+        <div
+          style={{
+            height: '100%',
+            width: 12,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
+            background: `${
+              cfaColors[row.index % cfaColors.length].tagBackground
+            } 0% 0% no-repeat padding-box`,
+            borderRadius: '4px 0px 0px 0px'
+          }}
+        >
+          <span
+            style={{
+              writingMode: 'vertical-rl',
+              transform: 'rotate(180deg)',
+              fontSize: 10,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              color: cfaColors[row.index % cfaColors.length].tagColor,
+              fontWeight: 'bold',
+            }}
+          >
+            CFA
+          </span>
+        </div>
+        {/* @ts-ignore  */}
+        <span
+          style={{
+            fontSize: 16,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            color: theme.table.underline,
+            textDecoration: 'underline',
+          }}
+        >
+          {/* @ts-ignore */}
+          {row.original.skuName}{' '}
+        </span>
+        |{' '}
+        <span
+          style={{
+            fontSize: 16,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            color: theme.text.primary,
+            fontWeight: 'bold',
+          }}
+        >
+          {/* @ts-ignore */}
+          {row.original.subRows.length > 1
+            ? //  @ts-ignore
+              `${row.original.subRows.length} SKU's`
+            : //  @ts-ignore
+              `${row.original.subRows.length} SKU`}
+        </span>
+        <div style={{ cursor: 'pointer' }}>
+          <Icon type="antdesign" name="delete" color="black" size={15} />{' '}
+        </div>
+        <div
+          onClick={() => {
+            //  @ts-ignore
+            row.toggleRowExpanded();
+          }}
+          style={{
+            cursor: 'pointer',
+          }}
+        >
+          {/* @ts-ignore */}
+          {row.isExpanded ? (
+            <Icon type="antdesign" name="up" color="black" size={15} />
+          ) : (
+            <Icon type="antdesign" name="down" color="black" size={15} />
+          )}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <View>
       <ReactTable
         columns={columns}
         padding={5}
-        data={orderData ?? []}
+        data={ getModifiedOrderData(mockOrderData) ?? []}
         isCustomer={false}
         navigation={() => {}}
         excludeColumnIds={['addToCart']}
+        isExpandable={true}
+        ExpandableComponent={CfaView}
       />
       {!_.isEmpty(selectedIds) && (
         <CustomFooter

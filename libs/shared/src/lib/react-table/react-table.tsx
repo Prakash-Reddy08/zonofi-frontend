@@ -1,20 +1,60 @@
 import React, { useContext, useState } from 'react';
-import { useTable } from 'react-table';
+import { useExpanded, useTable } from 'react-table';
 import { Table } from 'react-bootstrap';
 import { ThemeContext } from '../contexts/ThemeContext';
 
+
+const getRowStyle = ({
+  isExpandable,
+  rowDepth,
+  currentRowIndex,
+  totalSubRowCounts,
+}) => {
+  if (!isExpandable && rowDepth !== 1) return {};
+
+  return {
+    padding: 10,
+    borderTopLeftRadius: currentRowIndex === 0 && '4px',
+    borderTopRightRadius: currentRowIndex === 0 && '4px',
+    borderBottomLeftRadius: currentRowIndex === totalSubRowCounts - 1 && '4px',
+    borderBottomRightRadius: currentRowIndex === totalSubRowCounts - 1 && '4px',
+    borderLeft: '1px solid #DFE0E0',
+    borderRight: '1px solid #DFE0E0',
+    borderTop: currentRowIndex === 0 && '1px solid #DFE0E0',
+    borderBottom:
+      currentRowIndex === totalSubRowCounts - 1 && '1px solid #DFE0E0',
+    width: '98%',
+    marginLeft: 15,
+  };
+};
+
 export const ReactTable = (props: any) => {
-  const { columns, data, padding, bordered = false, tableStyle = {}, headerStyle = {}, bodyStyle = {}, headerRowStyle = {}, overrideStyles = {} } = props;
+  const {
+    columns,
+    data,
+    padding,
+    bordered = false,
+    tableStyle = {},
+    headerStyle = {},
+    bodyStyle = {},
+    headerRowStyle = {},
+    overrideStyles = {},
+    isExpandable = false,
+    ExpandableComponent = null,
+  } = props;
   const [hoveredItemId, setHoveredItemId] = useState('');
   const [hoveredBorderItemId, setHoveredBorderItemId] = useState('');
   const currentTheme = useContext(ThemeContext);
   const {tbodyStyles = {} } = overrideStyles;
   const { theme } = currentTheme;
   const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
-    useTable({
-      columns,
-      data,
-    });
+    useTable(
+      {
+        columns,
+        data,
+      },
+      isExpandable && useExpanded
+    );
   // Table Degine: 'SPECIAL'
   // Render the UI for your table
   return (
@@ -52,17 +92,17 @@ export const ReactTable = (props: any) => {
 
         {headerGroups.map((headerGroup) => (
           <tr {...headerGroup.getHeaderGroupProps()}
-          style={{
-            ...headerRowStyle
-          }}>
+            style={{
+              ...headerRowStyle
+            }}>
             {headerGroup.headers.map((column) => (
               <th {...column.getHeaderProps({
-                style: {
-                  minWidth: column?.minWidth,
-                  maxWidth: column?.maxWidth,
-                  width: column?.width,
-                },
-              })}>{column.render('Header')}</th>
+                  style: {
+                    minWidth: column?.minWidth,
+                    maxWidth: column?.maxWidth,
+                    width: column?.width,
+                  },
+                })}>{column.render('Header')}</th>
             ))}
           </tr>
         ))}
@@ -98,7 +138,14 @@ export const ReactTable = (props: any) => {
           //@ts-ignore
           const rowId = row.original.id;
           prepareRow(row);
-          return (
+          // @ts-ignore
+          return row.canExpand && ExpandableComponent ? (
+            <tr>
+              <td style={{ width: '100%' }}>
+                <ExpandableComponent row={row} />
+              </td>
+            </tr>
+          ) : (
             <tr
               style={{
                 backgroundColor:
@@ -118,6 +165,14 @@ export const ReactTable = (props: any) => {
                   hoveredBorderItemId === rowId
                     ? '1px solid #00C17F'
                     : '1px solid rgba(0, 0, 0, 0)',
+                ...getRowStyle({
+                  isExpandable,
+                  // @ts-ignore
+                  rowDepth: row.depth,
+                  currentRowIndex: row.index,
+                  // @ts-ignore
+                  totalSubRowCounts: row.original.commonSkuCount,
+                }),
               }}
               {...row.getRowProps()}
               onClick={() =>
