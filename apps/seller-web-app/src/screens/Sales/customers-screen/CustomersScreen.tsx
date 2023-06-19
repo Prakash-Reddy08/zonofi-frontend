@@ -63,7 +63,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const [isSearchShow, setIsSearchShow] = useState(false);
 
-  console.log('searchShow', isSearchShow)
+  console.log('searchShow', isSearchShow);
 
   const getCustDivisions = () => {
     productSearch({
@@ -109,8 +109,6 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       setIsEmptyView(false);
     }
   }, [response]);
-
-  console.log('showSearchCard', showSearchCard);
 
   const buildData = async (sortBy?: SortBy) => {
     setIsLoading(true);
@@ -272,13 +270,12 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       fetchCustomerSearchList(payloadObj);
     } else {
       const res = fetchCustomerSearchEnterList(payloadObj);
-      res.then(x => {
+      res.then((x) => {
         x.data?.customers && setIsSearchShow(true);
-      }) 
+      });
     }
     setIsLoading(false);
   };
-
 
   const handleKeyEnter = () => {
     setShowSearchCard(false);
@@ -309,102 +306,115 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   };
 
   return (
-    <LinearGradientCard
-      cardStyle={[
-        {
-          margin: 8,
-          marginTop: 0,
-          borderRadius: 4,
-          flex: 1,
-        },
+    <LinearGradient
+      colors={[
+        theme.table.linearGradient.primary,
+        theme.table.linearGradient.secondary,
       ]}
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 1.0, x: 0.0 }}
+      style={{
+        flex: 1,
+        height: '100%',
+      }}
     >
-      <View style={{ height: '8%' }}>
-        <CustomHeader
-          heading={'Customers'}
-          includeFilter={true}
-          includePagination={true}
-          includeSearch={true}
-          startRecord={startRecord}
-          endRecord={endRecord}
-          totalRecords={totalCount}
-          setPageNo={setPageNo}
-          pageNo={pageNo}
-          lastPage={Math.ceil(totalCount / pageSize)}
-          listInputItemOptions={[
-            ListInputItemOptions.divisions,
-            ListInputItemOptions.groups,
-            ListInputItemOptions.customerStatus,
-            ListInputItemOptions.onboardingStatus,
-          ]}
-          stringInputItemOptions={[
-            StringInputItemOptions.customerCode,
-            StringInputItemOptions.mobileNumber,
-          ]}
-          onSelect={onSelectPage}
-          searchText={searchText}
-          setSearchText={setSearchText}
-          handleKeyEnter={handleKeyEnter}
-          handleSearch={setSearch}
-          data={customerSearchListRes?.data?.customers ?? []}
-          pageDetails={pageSize}
-          sales={editIcon}
-          renderSearchCard={showSearchCard && renderSearchCard}
-          isShowSearchCard={true}
-        />
-      </View>
-      <View style={{ height: '92%', zIndex: -1 }}>
-        <AppliedSmartFilterView />
-        {response?.isFetching ? (
-          <View style={{ flex: 1, height: '100vh' }}>
-            <ActivityIndicator
-              color={'#9295A5'}
-              animating
-              size={'large'}
+      <LinearGradientCard
+        cardStyle={[
+          {
+            margin: 8,
+            marginTop: 0,
+            borderRadius: 4,
+            flex: 1,
+          },
+        ]}
+      >
+        <View style={{ height: '8%' }}>
+          <CustomHeader
+            heading={'Customers'}
+            includeFilter={true}
+            includePagination={true}
+            includeSearch={true}
+            startRecord={startRecord}
+            endRecord={endRecord}
+            totalRecords={totalCount}
+            setPageNo={setPageNo}
+            pageNo={pageNo}
+            lastPage={Math.ceil(totalCount / pageSize)}
+            listInputItemOptions={[
+              ListInputItemOptions.divisions,
+              ListInputItemOptions.groups,
+              ListInputItemOptions.customerStatus,
+              ListInputItemOptions.onboardingStatus,
+            ]}
+            stringInputItemOptions={[
+              StringInputItemOptions.customerCode,
+              StringInputItemOptions.mobileNumber,
+            ]}
+            onSelect={onSelectPage}
+            searchText={searchText}
+            setSearchText={setSearchText}
+            handleKeyEnter={handleKeyEnter}
+            handleSearch={setSearch}
+            data={customerSearchListRes?.data?.customers ?? []}
+            pageDetails={pageSize}
+            sales={editIcon}
+            renderSearchCard={showSearchCard && renderSearchCard}
+            isShowSearchCard={true}
+          />
+        </View>
+        <View style={{ height: '92%', zIndex: -1 }}>
+          <AppliedSmartFilterView />
+          {response?.isFetching ? (
+            <View style={{ flex: 1, height: '100vh' }}>
+              <ActivityIndicator
+                color={'#9295A5'}
+                animating
+                size={'large'}
+                style={{
+                  flex: 1,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
+              />
+            </View>
+          ) : (
+            <View
               style={{
-                flex: 1,
-                justifyContent: 'center',
-                alignItems: 'center',
+                display: 'flex',
+                width: '100%',
+                height: '100%',
+                // maxHeight: isFiltersActive ? '85%' : '95%',
+                // minHeight: '95%',
               }}
-            />
-          </View>
-        ) : (
-          <View
-            style={{
-              display: 'flex',
-              width: '100%',
-              height: '100%',
-              // maxHeight: isFiltersActive ? '85%' : '95%',
-              // minHeight: '95%',
-            }}
-          >
-            {response?.data?.customers?.length === 0 && !isEmptyView ? (
-              <>{response?.isSuccess && <EmptyCustomerView />}</>
-            ) : (
-              <>
-                {isEmptyView ? (
-                  <EmptyView
-                    image={SVGS.NoSearchResults}
-                    header={'No Search Results Found.'}
-                    subHeader={' '}
-                  />
-                ) : (
-                  <CustomersData
-                    customersList={
-                      isSearchShow
-                        ? customerSearchEnterListRes?.data?.customers
-                        : response?.data?.customers
-                    }
-                    buildData={buildData}
-                    pageNo={pageNo}
-                  />
-                )}
-              </>
-            )}
-          </View>
-        )}
-      </View>
-    </LinearGradientCard>
+            >
+              {response?.data?.customers?.length === 0 && !isEmptyView ? (
+                <>{response?.isSuccess && <EmptyCustomerView />}</>
+              ) : (
+                <>
+                  {isEmptyView ? (
+                    <EmptyView
+                      image={SVGS.NoSearchResults}
+                      header={'No Search Results Found.'}
+                      subHeader={' '}
+                    />
+                  ) : (
+                    <CustomersData
+                      customersList={
+                        isSearchShow
+                          ? customerSearchEnterListRes?.data?.customers
+                          : response?.data?.customers
+                      }
+                      buildData={buildData}
+                      pageNo={pageNo}
+                    />
+                  )}
+                </>
+              )}
+            </View>
+          )}
+        </View>
+      </LinearGradientCard>
+    </LinearGradient>
   );
 };
 
