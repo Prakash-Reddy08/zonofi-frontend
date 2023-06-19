@@ -66,6 +66,13 @@ export const screens = (isCfa) =>
             layout: '/admin',
           },
           {
+            path: 'schemes',
+            name: 'Schemes',
+            icon: 'pe-7s-upload',
+            component: CommerceProducts,
+            layout: '/admin',
+          },
+          {
             path: 'reports',
             name: 'Reports',
             icon: 'stream',

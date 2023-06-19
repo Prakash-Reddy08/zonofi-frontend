@@ -43,6 +43,8 @@ const App = ({
           type: transactionType,
           inviteId: inviteId,
           id: principalId,
+          isCfa: true,
+          
         })
       );
     }

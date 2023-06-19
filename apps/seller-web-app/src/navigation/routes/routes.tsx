@@ -1428,6 +1428,45 @@ const RenderAppSidebar = (
               </View>
             </View>
           )}
+           {prop.path === 'schemes' && (
+            <View
+              style={{
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <View
+                style={{
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: 60,
+                  borderRadius: 10,
+                  backgroundColor: currentPath.includes('reports')
+                    ? theme.sideBar.background
+                    : 'transparent',
+                  paddingVertical: 10,
+                }}
+              >
+                <Icon
+                  type="font-awesome"
+                  name="file-text"
+                  size={24}
+                  color={theme.opacity.primary}
+                  style={{ alignSelf: 'center' }}
+                />
+                <Text
+                  style={{
+                    color: theme.opacity.primary,
+                    textAlign: 'center',
+                    fontSize: 12,
+                    fontFamily: '"Fira Sans", sans-serif',
+                  }}
+                >
+                  Schemes
+                </Text>
+              </View>
+            </View>
+          )}
           {prop.path === 'settings' && (
             <Icon
               name="settings-sharp"

@@ -33,6 +33,7 @@ export const initialOrderState: OrderData = {
     customerId: '',
     inviteId: '',
     id: '',
+    isCfa: false,
   },
   fulfillmentLocations: null,
   modifiedProductIds: [],
