@@ -10,6 +10,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useRoute } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
+import _ from 'lodash';
 
 const CommerceSchemes: React.FC = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -18,7 +19,7 @@ const CommerceSchemes: React.FC = () => {
   const linkedWorkspace = useAppSelector(getLinkedWorkspaces)?.find(
     (x) => x.id === selectedPrincipal?.id
   );
-  const route = useRoute();
+  const route = useRoute() as any;
 
   const CommerceWebApp = React.lazy(
     async () => await import('commerce-web-app/Module')
@@ -46,10 +47,11 @@ const CommerceSchemes: React.FC = () => {
           inviteId={selectedPrincipal?.inviteId}
           principalId={selectedPrincipal?.id}
           principalWorkspaceId={
-            //@ts-ignore
-            route?.params?.salesPage
-              ? workspaceData?.id
-              : linkedWorkspace?.principalWorkspaceId
+            !_.isUndefined(route?.params?.salesPage)
+              ? route?.params?.salesPage
+                ? workspaceData?.id
+                : linkedWorkspace?.principalWorkspaceId
+              : workspaceData?.id
           }
         />
       </Suspense>

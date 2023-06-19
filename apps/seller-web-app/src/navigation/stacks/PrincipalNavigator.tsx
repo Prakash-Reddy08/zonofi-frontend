@@ -61,6 +61,9 @@ const PrincipalsNavigator = () => {
               name="selectPrincipal"
               component={PrincipalSelectionLayout}
               options={{ headerShown: false }}
+              initialParams={{
+                salesPage: false,
+              }}
             />
           )}
           <Principal.Screen
@@ -69,12 +72,15 @@ const PrincipalsNavigator = () => {
             options={{
               header: () => <PrincipalHeader />,
             }}
+            initialParams={{
+              salesPage: false,
+            }}
           />
           <Principal.Screen
             name="checkBook"
             component={ChequeBookDetailsWeb}
             initialParams={{
-              principal: true,
+              salesPage: false,
             }}
             options={{
               header: () => <PrincipalHeader />,
@@ -86,12 +92,16 @@ const PrincipalsNavigator = () => {
             options={{
               header: () => <PrincipalHeader />,
             }}
+            initialParams={{
+              salesPage: false,
+            }}
           />
           <Principal.Screen
             name="order"
             component={OrdersAppWebView}
             initialParams={{
               appId: 'ORDAPP01',
+              salesPage: false,
             }}
             options={{
               headerShown: headerState,
@@ -103,6 +113,7 @@ const PrincipalsNavigator = () => {
             component={CommerceOrderAppWebView}
             initialParams={{
               appId: 'ORDAPP01',
+              salesPage: false,
             }}
             options={{
               headerShown: headerState,
@@ -114,6 +125,7 @@ const PrincipalsNavigator = () => {
             component={CommerceOrderAppWebView}
             initialParams={{
               appId: 'ORDAPP01',
+              salesPage: false,
             }}
             options={{ headerShown: headerState }}
           />
@@ -122,6 +134,7 @@ const PrincipalsNavigator = () => {
             component={ClaimsAppWebView}
             initialParams={{
               appId: 'CLMAPP01',
+              salesPage: false,
             }}
             options={{
               header: () => <PrincipalHeader />,
@@ -133,12 +146,18 @@ const PrincipalsNavigator = () => {
             options={{
               header: () => <PrincipalHeader />,
             }}
+            initialParams={{
+              salesPage: false,
+            }}
           />
           <Principal.Screen
             name="emptyOrder"
             component={CommerceEmptyOrderAppWebView}
             options={{
               header: () => <PrincipalHeader />,
+            }}
+            initialParams={{
+              salesPage: false,
             }}
           />
         </>
@@ -148,6 +167,9 @@ const PrincipalsNavigator = () => {
           component={noState}
           options={{
             header: () => <PrincipalHeader disable={true} />,
+          }}
+          initialParams={{
+            salesPage: false,
           }}
         />
       )}

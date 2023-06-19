@@ -9,6 +9,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useRoute } from '@react-navigation/native';
+import _ from 'lodash';
 
 const CommerceOrderAppWebView: React.FC = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -38,9 +39,11 @@ const CommerceOrderAppWebView: React.FC = () => {
         inviteId={selectedPrincipal?.inviteId}
         principalId={selectedPrincipal?.id}
         principalWorkspaceId={
-          route?.params?.salesPage
-            ? workspaceData?.id
-            : linkedWorkspace?.principalWorkspaceId
+          !_.isUndefined(route?.params?.salesPage)
+            ? route?.params?.salesPage
+              ? workspaceData?.id
+              : linkedWorkspace?.principalWorkspaceId
+            : workspaceData?.id
         }
         orderId={route?.params?.orderId ?? ''}
       />
