@@ -30,13 +30,15 @@ import PrincipalNavigator from './PrincipalNavigator';
 import SalesNavigator from './SalesNavigator';
 import { OnboardingNavigator } from './OnboardingNavigator';
 import { Environment, getConfigValue } from '@zonofi/shared';
+import { SVGS } from '@zonofi/seller-components';
 
 const env = getConfigValue('ENV');
 
-export const screens = (isCfa) =>
+export const screens = (userType) =>
   env === Environment.PHARMAQA
-    ? isCfa
-      ? [
+    ? true
+      ? // userType === 'CFA'
+        [
           {
             path: 'invite',
             name: 'Invite',
@@ -47,35 +49,63 @@ export const screens = (isCfa) =>
           {
             path: 'home',
             name: 'Home',
-            icon: 'stream',
+            icon: SVGS.HomeIcon,
             component: HomeLayout,
             layout: '/admin',
           },
           {
             path: 'communication',
-            name: 'Communication',
-            icon: 'pe-7s-upload',
+            name: 'Channels',
+            icon: SVGS.ChannelsIcon,
             component: CommunicationWebAppScreen,
             layout: '/admin',
           },
           {
             path: 'products',
             name: 'Products',
-            icon: 'pe-7s-upload',
+            icon: SVGS.ProductsTabIcon,
             component: CommerceProducts,
             layout: '/admin',
           },
           {
             path: 'schemes',
             name: 'Schemes',
-            icon: 'pe-7s-upload',
+            icon: SVGS.SchemesTabIcon,
+            component: CommerceSchemes,
+            layout: '/admin',
+          },
+          {
+            path: 'customers',
+            name: 'Customers',
+            icon: SVGS.CustomersTabIcon,
+            component: CommerceProducts,
+            layout: '/admin',
+          },
+          {
+            path: 'orders',
+            name: 'Orders',
+            icon: SVGS.CustomersTabIcon,
+            component: CommerceProducts,
+            layout: '/admin',
+          },
+          {
+            path: 'invoices',
+            name: 'Invoices',
+            icon: SVGS.InvoiceTabIcon,
+            component: CommerceProducts,
+            layout: '/admin',
+          },
+          {
+            path: 'ledger',
+            name: 'Ledger',
+            icon: SVGS.LedgerTabIcon,
             component: CommerceProducts,
             layout: '/admin',
           },
           {
             path: 'reports',
             name: 'Reports',
-            icon: 'stream',
+            icon: SVGS.ReportsIcon,
             component: ReportsLayout,
             layout: '/admin',
           },
@@ -91,21 +121,21 @@ export const screens = (isCfa) =>
           {
             path: 'home',
             name: 'Home',
-            icon: 'stream',
+            icon: SVGS.HomeIcon,
             component: HomeLayout,
             layout: '/admin',
           },
           {
             path: 'communication',
-            name: 'Communication',
-            icon: 'pe-7s-upload',
+            name: 'Channels',
+            icon: SVGS.ChannelsIcon,
             component: CommunicationWebAppScreen,
             layout: '/admin',
           },
           {
             path: 'principal',
             name: 'Principal',
-            icon: 'clipboard-pencil',
+            icon: SVGS.PrincipalTabIcon,
             component: PrincipalNavigator,
             // component: Ledger,
             layout: '/admin',
@@ -113,21 +143,21 @@ export const screens = (isCfa) =>
           {
             path: 'sales',
             name: 'Sales',
-            icon: 'stream',
+            icon: SVGS.SalesTabIcon,
             component: SalesNavigator,
             layout: '/admin',
           },
           {
             path: 'payments',
-            name: 'Payments',
-            icon: 'clipboard-pencil',
+            name: 'ZONO Money',
+            icon: SVGS.ZonoMoneyIcon,
             component: PaymentsNavigator,
             layout: '/admin',
           },
           {
             path: 'invites',
             name: 'Invites',
-            icon: 'pe-7s-upload',
+            icon: SVGS.CustomersTabIcon,
             component: InvitesScreenNavigator,
             layout: '/admin',
           },
@@ -287,7 +317,7 @@ export const screens = (isCfa) =>
           {
             path: 'reports',
             name: 'Reports',
-            icon: 'stream',
+            icon: SVGS.ReportsIcon,
             component: ReportsLayout,
             layout: '/admin',
           },
@@ -303,43 +333,42 @@ export const screens = (isCfa) =>
         {
           path: 'home',
           name: 'Home',
-          icon: 'stream',
+          icon: SVGS.HomeIcon,
           component: HomeLayout,
           layout: '/admin',
         },
         {
           path: 'communication',
-          name: 'Communication',
-          icon: 'pe-7s-upload',
+          name: 'Channels',
+          icon: SVGS.ChannelsIcon,
           component: CommunicationWebAppScreen,
           layout: '/admin',
         },
         {
           path: 'principal',
           name: 'Principal',
-          icon: 'clipboard-pencil',
+          icon: SVGS.PrincipalTabIcon,
           component: PrincipalNavigator,
-          // component: Ledger,
           layout: '/admin',
         },
         {
           path: 'sales',
           name: 'Sales',
-          icon: 'stream',
+          icon: SVGS.SalesTabIcon,
           component: SalesNavigator,
           layout: '/admin',
         },
         {
           path: 'invites',
           name: 'Invites',
-          icon: 'pe-7s-upload',
+          icon: SVGS.CustomersTabIcon,
           component: InvitesScreenNavigator,
           layout: '/admin',
         },
         {
           path: 'payments',
-          name: 'Payments',
-          icon: 'clipboard-pencil',
+          name: 'ZONO Money',
+          icon: SVGS.ZonoMoneyIcon,
           component: PaymentsNavigator,
           layout: '/admin',
         },
@@ -427,7 +456,7 @@ export const screens = (isCfa) =>
         {
           path: 'reports',
           name: 'Reports',
-          icon: 'stream',
+          icon: SVGS.ReportsIcon,
           component: ReportsLayout,
           layout: '/admin',
         },
