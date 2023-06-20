@@ -93,8 +93,8 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
         mrp: responseXSKUs?.data[0]?.productVariants[0]?.MRP ?? '-',
         upc: responseXSKUs?.data[0]?.productVariants[0].upcCode ?? '-',
         cfaDetails: response?.data?.cfaDetails ?? [],
-        schemeMinQty:response?.data?.minimumQty,
-        schemeMaxQty:response?.data?.maximumQty,
+        schemeMinQty:response?.data?.minimumQty ?? '-',
+        schemeMaxQty:response?.data?.maximumQty ?? '-',
       });
     }
   }, [response, responseXSKUs]);

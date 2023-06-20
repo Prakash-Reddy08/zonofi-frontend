@@ -309,7 +309,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 }}
               />
             )}
-            <View style={{ flexDirection: 'column' }}>
+            <View style={{ flexDirection: 'column', }}>
               <p
                 style={{
                   fontSize: 14,

@@ -845,8 +845,8 @@ export interface PoFile {
   proratedPriceWithTax: number;
   status: string;
   invoice: InvoiceData;
-  poLines?: POLineData[];
-  orderLines?: POLineData[];
+  lines?: POLineData[];
+  // orderLines?: POLineData[];
 }
 
 export interface InvoiceData {
@@ -909,4 +909,24 @@ export interface CheckoutOrder {
   discount: string;
   fullFillmentLocationId: string;
   orderLine: OrderLine[];
+}
+
+export interface POLines {
+  POFileId: string;
+  POLineId: string;
+  distributorErpSku: string;
+  distributorProductName: string;
+  principleProductName: string;
+  productVariantId: string;
+}
+
+export interface ManualProductMappingRequest {
+  workspaceId: string;
+  POLines: [POLines];
+}
+
+export interface ManualProductMappingResponse {
+  records: [];
+  statusCode: number;
+  message: string;
 }
