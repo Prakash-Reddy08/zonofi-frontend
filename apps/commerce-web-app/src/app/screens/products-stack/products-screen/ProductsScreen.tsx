@@ -50,7 +50,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const editIcon = selectedPrincipal?.type === 'S';
-  const [molecule, setMolecule] = useState([]);
+  const [molecule, setMolecule] = useState<ProductVariants[]>([]);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const searchKey = useAppSelector(getSearchKey);
   const [toast, setToast] = useState(false);

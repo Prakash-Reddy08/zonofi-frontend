@@ -165,14 +165,14 @@ export const ordersApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then(() => {
-            dispatch(
-              ordersApi.endpoints.listCart.initiate({
-                workspaceId: request?.sellerWorkspaceId,
-                body: {
-                  customerId: request.body.customerId,
-                },
-              })
-            );
+            // dispatch(
+            //   ordersApi.endpoints.listCart.initiate({
+            //     workspaceId: request?.sellerWorkspaceId,
+            //     body: {
+            //       customerId: request.body.customerId,
+            //     },
+            //   })
+            // );
           })
           .catch((x) => {
             console.error(x);

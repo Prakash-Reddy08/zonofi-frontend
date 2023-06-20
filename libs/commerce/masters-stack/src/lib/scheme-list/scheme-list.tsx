@@ -14,6 +14,7 @@ import {
   areNil,
   colors,
   fontConfig,
+  AllInclusiveTable,
   ReactTable,
   SchemeTypes,
   ThemeContext,
@@ -54,9 +55,20 @@ interface ProductQnty {
   id: number;
   quantity?: number;
   baseUom: string;
-  minOrderQty: number;
+  minOrderQty: number ;
   maxOrderQty: number;
 }
+interface Row {
+  original: Scheme;
+}
+
+
+
+// interface ColumnData {
+//   id: string;
+//   header: () => JSX.Element;
+//   cell: ({ original, ...row}:  Row) => JSX.Element;
+// }[]
 
 export const schemeStatus = (
   startAt: Date | string,
@@ -70,31 +82,33 @@ export const schemeStatus = (
           moment(startAt).isAfter(moment())
             ? `Starts on ${moment(startAt).format('Do MMMM YYYY')}`
             : moment(endAt).isBefore(moment())
-              ? `Expired on ${moment(endAt).format('Do MMMM YYYY')}`
-              : `${moment(startAt).format('Do MMMM')} - ${moment(endAt).format(
+            ? `Expired on ${moment(endAt).format('Do MMMM YYYY')}`
+            : `${moment(startAt).format('Do MMMM')} - ${moment(endAt).format(
                 'Do MMMM YYYY'
               )}`
         }
         placement="bottom"
         arrow={true}
       >
-        <View style={{
-          backgroundColor: moment(startAt).isAfter(moment())
-            ? '#99c9f0'
-            : moment(endAt).isBefore(moment())
+        <View
+          style={{
+            backgroundColor: moment(startAt).isAfter(moment())
+              ? '#99c9f0'
+              : moment(endAt).isBefore(moment())
               ? '#F2c9c7'
               : '#Dffffb',
-          display: 'flex',
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderRadius: 4,
-          paddingHorizontal: 3,
-          paddingVertical: 2,
-          width: '5vw',
-        }}>
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 4,
+            paddingHorizontal: 3,
+            paddingVertical: 2,
+            width: '5vw',
+          }}
+        >
           {!containerStyle && (
-            <View style={{ marginRight: 2, }}>
+            <View style={{ marginRight: 2 }}>
               {moment(startAt).isAfter(moment()) ? (
                 <Image
                   source={{ uri: SVGS.CommingSoon }}
@@ -121,8 +135,8 @@ export const schemeStatus = (
               color: moment(startAt).isAfter(moment())
                 ? '#4481B4'
                 : moment(endAt).isBefore(moment())
-                  ? '#e6564c'
-                  : '#4f9e52',
+                ? '#e6564c'
+                : '#4f9e52',
               margin: 0,
               padding: 0,
             }}
@@ -130,8 +144,8 @@ export const schemeStatus = (
             {moment(startAt).isAfter(moment())
               ? 'COMING SOON'
               : moment(endAt).isBefore(moment())
-                ? 'EXPIRED'
-                : 'ACTIVE'}
+              ? 'EXPIRED'
+              : 'ACTIVE'}
           </p>
         </View>
       </Tooltip>
@@ -158,57 +172,20 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   };
 
   const tableHeader = (headerText: string) => {
-    const renderWidth = () => {
-      switch (headerText) {
-        case 'Scheme Code':
-          return '11vw';
-        case 'Status':
-          return '9vw';
-        case 'SKU Code':
-          return '9vw';
-        case 'Scheme Title':
-          return '10vw';
-        case 'Scheme Type':
-          return '10vw';
-        case 'PTS':
-          return '6vw';
-        case 'Min Qty':
-          return '6vw';
-        case 'Discount':
-          return '6vw';
-        case 'Free Qty':
-          return '6vw';
-        default:
-          return '6vw';
-      }
-    };
-
     const paddingLeft = headerText === 'Scheme Code' ? 10 : 0;
-
-    const marginLeft = () => {
-      switch (headerText) {
-        case 'Status':
-          return '45px';
-        default:
-          return '0vw';
-      }
-    };
     const sortByList = ['Min Qty', 'Discount', 'Free Qty', 'PTS'];
     const selectAll = headerText === 'Scheme Code';
     const numberList = ['PTS', 'Free Qty', 'Min Qty', 'Discount'];
     let justifyContent = numberList.includes(headerText)
       ? 'flex-end'
-      : 'flex-start';
+      : 'flex-start';  
     return (
       <div
         style={{
           display: 'flex',
           flexDirection: 'row',
           justifyContent: justifyContent,
-          width: renderWidth(),
           paddingLeft: paddingLeft,
-          marginLeft: marginLeft(),
-          // minWidth: 100,
         }}
       >
         <p
@@ -308,10 +285,11 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   const columnData = [
     {
       id: 'Scheme Code',
-      Header: () => {
+      header: () => {
         return tableHeader('Scheme Code');
       },
-      accessor: (data: Scheme) => {
+      cell: (data: {row : Row}) => {
+        const original = data?.row.original
         return (
           <div
             style={{
@@ -319,41 +297,44 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               flexDirection: 'row',
               justifyContent: 'flex-start',
               alignItems: 'center',
-              width: '11vw',
-              height: 40,
-              paddingLeft: 7,
+              paddingLeft: 10,
             }}
           >
             {!editIcon && (
               <img
-                src={isSelected(data?.id) ? SVGS.Checked : SVGS.DefaultCheck}
-                style={{ paddingLeft: 2, marginRight: 5, marginTop: 6 }}
+                src={
+                  isSelected(original?.id)
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck
+                }
+                style={{ paddingLeft: 2 }}
                 onClick={() => {
-                  if (!selectedIds?.includes(data.id)) {
-                    setSelectedIds([...selectedIds, data.id]);
+                  if (!selectedIds?.includes(original?.id)) {
+                    setSelectedIds([...selectedIds, original?.id]);
                   } else {
                     setSelectedIds(
-                      selectedIds.filter((number) => number !== data.id)
+                      selectedIds.filter(
+                        (number) => number !== original?.id
+                      )
                     );
                   }
                 }}
               />
             )}
-            <View style={{ flexDirection: 'column', }}>
+            <View style={{ flexDirection: 'column'}}>
               <p
                 style={{
                   fontSize: 14,
                   fontFamily: theme.fontConfig.regular.fontFamily,
                   color: theme.table.underline,
                   textDecoration: 'underline',
-                  marginBottom: 10,
                   paddingLeft: !editIcon ? 15 : 0,
                 }}
                 onClick={() => {
-                  onOpenDrawer(data.id);
+                  onOpenDrawer(original?.id);
                 }}
               >
-                {data?.promotionCode ?? '-'}
+                {original?.promotionCode ?? '-'}
               </p>
 
               {/* {schemeStatus(data.startsAt, data.endsAt, false)} */}
@@ -364,120 +345,111 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     },
     {
       id: 'status',
-      Header: () => {
+      header: () => {
         return tableHeader('Status');
       },
-      accessor: (data: Scheme) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '9vw',
-              marginLeft: 40
-            }}
-          >
-            <View style={{ flexDirection: 'column' }}>
-              {schemeStatus(data.startsAt, data.endsAt, false)}
-            </View>
-          </div>
+      cell: (props: any) => {
+        return schemeStatus(
+          props.row.origin?.startsAt,
+          props.row.origin?.endsAt,
+          false
         );
-      }
+      },
     },
     {
       id: 'SKU Code',
-      Header: () => {
+      header: () => {
         return tableHeader('SKU Code');
       },
-      accessor: (data: Scheme) => {
+      cell: (data: {row : Row}) => {
+        const original = data?.row.original
         return (
-          <div style={{ width: '9vw' }}>
-            <p
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 16,
-                color: theme.text.primary,
-                // marginLeft: 2,
-              }}
-            >
-              {data.promotionType === SchemeTypes.BUYXGETY
-                ? data?.skusX
-                : data.promotionType === 'product_discount' ||
-                  data.promotionType === SchemeTypes.PRODUCTDISCOUNT
-                  ? data?.sku
-                  : '-'}
-            </p>
-          </div>
+          <p
+            style={{
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 16,
+              color: theme.text.primary,
+              // marginLeft: 2,
+            }}
+          >
+            {original?.promotionType === SchemeTypes.BUYXGETY
+              ? original?.skusX
+              : original?.promotionType === 'product_discount' ||
+                original?.promotionType === SchemeTypes.PRODUCTDISCOUNT
+              ? original?.sku
+              : '-'}
+          </p>
         );
       },
     },
     {
       id: 'Title',
-      Header: () => {
+      header: () => {
         return tableHeader('Scheme Title');
       },
-      accessor: (data: Scheme) => {
+      cell: (data: {row : Row}) => {
         return (
-          <div style={{ width: '10vw' }}>
-            <p
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 16,
-                color: theme.text.primary,
-              }}
+          <p
+            style={{
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 16,
+              color: theme.text.primary,
+            }}
+          >
+            <Tooltip
+              title={data.row.original?.name}
+              placement="bottom-start"
+              arrow={true}
             >
-              <Tooltip title={data?.name} placement="bottom-start" arrow={true} >
-                <div>{titleTruncate(data?.name, 14)}</div>
-              </Tooltip>
-            </p>
-          </div>
+              <div>{titleTruncate(data.row.original?.name, 14)}</div>
+            </Tooltip>
+          </p>
         );
       },
     },
     {
       id: 'Scheme Type',
-      Header: () => {
+      header: () => {
         return tableHeader('Scheme Type');
       },
-      accessor: (data: Scheme) => {
+      cell: (data: {row : Row}) => {
+        const original = data?.row.original
         return (
           <div
             style={{
-              display: 'flex',
-              flexDirection: 'row',
-              width: '10vw',
+              display: 'inline-block',
             }}
           >
-            <p
+            <span
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 16,
                 color: theme.text.primary,
               }}
             >
-              {data.promotionType === SchemeTypes.BUYXGETY
+              {original?.promotionType === SchemeTypes.BUYXGETY
                 ? 'FreeProduct'
                 : 'Offer'}
-            </p>
-            {data.promotionType === SchemeTypes.BUYXGETY
+            </span>
+            {original?.promotionType === SchemeTypes.BUYXGETY
               ? getSvgComponent(sellerSVGS.FreeItemIcon)
-              : data.promotionType === 'product_discount' ||
-                data.promotionType === SchemeTypes.PRODUCTDISCOUNT
-                ? getSvgComponent(sellerSVGS.DiscountIcon)
-                : null}
+              : original?.promotionType === 'product_discount' ||
+                original?.promotionType === SchemeTypes.PRODUCTDISCOUNT
+              ? getSvgComponent(sellerSVGS.DiscountIcon)
+              : null}
           </div>
         );
       },
     },
     {
       id: 'PTS',
-      Header: () => {
+      header: () => {
         return tableHeader('PTS');
       },
-      accessor: (data: Scheme) => {
+      cell: (data: {row : Row} ) => {
+        const original = data?.row.original
         return (
-          <div style={{ width: '6vw' }}>
+          <div>
             <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
@@ -486,7 +458,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 textAlign: 'right',
               }}
             >
-              {Boolean(data.pts) ? `₹${(Number(data?.pts) / 100 ?? 0).toFixed(2)}` : '-'}
+              {Boolean(original?.pts)
+                ? `₹${(Number(original?.pts) / 100 ?? 0).toFixed(2)}`
+                : '-'}
             </p>
           </div>
         );
@@ -494,12 +468,13 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     },
     {
       id: 'Min Qty',
-      Header: () => {
+      header: () => {
         return tableHeader('Min Qty');
       },
-      accessor: (data: Scheme) => {
+      cell: (data: {row : Row}) => {
+        const original = data?.row.original
         return (
-          <div style={{ width: '6vw' }}>
+          <div>
             <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
@@ -508,7 +483,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 textAlign: 'right',
               }}
             >
-              {data?.minimumQty ?? 0}
+              {original?.minimumQty ?? 0}
             </p>
           </div>
         );
@@ -516,16 +491,13 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     },
     {
       id: 'Free Qty',
-      Header: () => {
+      header: () => {
         return tableHeader('Free Qty');
       },
-      accessor: (data: Scheme) => {
+      cell: (data: {row : Row}) => {
+        const original = data?.row.original
         return (
-          <div
-            style={{
-              width: '6vw',
-            }}
-          >
+          <div>
             <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
@@ -534,7 +506,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 textAlign: 'right',
               }}
             >
-              {data.promotionType === SchemeTypes.BUYXGETY ? data?.qtyY : '-'}
+              {original?.promotionType === SchemeTypes.BUYXGETY
+                ? original?.qtyY
+                : '-'}
             </p>
           </div>
         );
@@ -542,12 +516,13 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     },
     {
       id: 'Discount',
-      Header: () => {
+      header: () => {
         return tableHeader('Discount');
       },
-      accessor: (data: Scheme) => {
+      cell: (data: {row : Row}) => {
+        const original = data?.row.original
         return (
-          <div style={{ width: '6vw' }}>
+          <div>
             <p
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
@@ -556,11 +531,11 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 textAlign: 'right',
               }}
             >
-              {data.promotionType === SchemeTypes.BUYXGETY
+              {original?.promotionType === SchemeTypes.BUYXGETY
                 ? '-'
-                : data?.discountPercentage
-                  ? `${data?.discountPercentage}%`
-                  : '-'}
+                : original?.discountPercentage
+                ? `${original?.discountPercentage}%`
+                : '-'}
             </p>
           </div>
         );
@@ -568,39 +543,30 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     },
     {
       id: 'addToCart',
-      Header: () => tableHeader(''),
-      accessor: (data: any) => {
+      header: () => tableHeader(''),
+      cell: (data: {row : Row}) => {
+        const original = data?.row.original
         const selectedOrder: ProductQnty = {
           id: parseInt(
-            data.promotionType === SchemeTypes.BUYXGETY ||
-              data.promotionType === 'buy_x_get_y'
-              ? JSON.parse(data.variantIdsX)[0]
-              : JSON.parse(data.productVariantIds)[0]
+            original?.promotionType === SchemeTypes.BUYXGETY ||
+              original?.promotionType === 'buy_x_get_y'
+              ? JSON.parse(original?.variantIdsX)[0]
+              : JSON.parse(original?.productVariantIds)[0]
           ),
-          baseUom: data?.baseUom,
+          baseUom: original?.baseUom ? original?.baseUom : '-',
           minOrderQty:
-            data.promotionType === SchemeTypes.BUYXGETY ||
-              data.promotionType === 'buy_x_get_y'
-              ? data?.qtyXFrom
-              : data?.minimumQty ?? 1,
+            original?.promotionType === SchemeTypes.BUYXGETY ||
+            original?.promotionType === 'buy_x_get_y'
+              ? Number(original?.qtyXFrom)
+              : original?.minimumQty ?? 1, 
           maxOrderQty:
-            data.promotionType === SchemeTypes.BUYXGETY ||
-              data.promotionType === 'buy_x_get_y'
-              ? data?.qtyXTo
-              : data?.maximumQty ?? 100,
+            original?.promotionType === SchemeTypes.BUYXGETY ||
+            original?.promotionType === 'buy_x_get_y'
+              ? Number(original?.qtyXTo)
+              : original?.maximumQty ?? 100,
         };
 
-        return (
-          <div
-            style={{
-              display: 'flex',
-              width: '6vw',
-            }}
-          >
-            {' '}
-            <AddToCart selectedOrder={selectedOrder} isScheme={true} />
-          </div>
-        );
+        return <AddToCart selectedOrder={selectedOrder} isScheme={true} />;
       },
     },
   ];
@@ -608,34 +574,34 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   const requiredColumns = isFilterSelected
     ? editIcon
       ? columnData.filter((x) =>
-        [
-          'Scheme Code',
-          'status',
-          'SKU Code',
-          'Title',
-          'Scheme Type',
-          'PTS',
-          'Min Qty',
-          'Free Qty',
-          'Discount',
-        ].includes(x.id)
-      )
+          [
+            'Scheme Code',
+            'status',
+            'SKU Code',
+            'Title',
+            'Scheme Type',
+            'PTS',
+            'Min Qty',
+            'Free Qty',
+            'Discount',
+          ].includes(x.id)
+        )
       : columnData.filter((x) =>
-        [
-          'Scheme Code',
-          'status',
-          'SKU Code',
-          'Title',
-          'Scheme Type',
-          'PTS',
-          'Min Qty',
-          'Free Qty',
-          'Discount',
-          'addToCart',
-        ].includes(x.id)
-      )
+          [
+            'Scheme Code',
+            'status',
+            'SKU Code',
+            'Title',
+            'Scheme Type',
+            'PTS',
+            'Min Qty',
+            'Free Qty',
+            'Discount',
+            'addToCart',
+          ].includes(x.id)
+        )
     : editIcon
-      ? columnData.filter((x) =>
+    ? columnData.filter((x) =>
         [
           'Scheme Code',
           'status',
@@ -648,7 +614,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           'Discount',
         ].includes(x.id)
       )
-      : columnData.filter((x) =>
+    : columnData.filter((x) =>
         [
           'Scheme Code',
           'status',
@@ -664,14 +630,10 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       );
 
   return (
-      <ReactTable
-        columns={requiredColumns}
-        data={schemes?.filter((x) => x?.promotionType !== null) ?? []}
-        isCustomer={false}
-        rowBorder={true}
-        navigation={() => { }}
-        padding={4}
-      />
+    <AllInclusiveTable
+      columns={requiredColumns}
+      data={schemes?.filter((x) => x?.promotionType !== null) ?? []}
+    />
   );
 };
 
