@@ -85,14 +85,16 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       ? 1
       : selectedOrder?.qtyMultiplier ?? 1;
   const baseUOM = selectedOrder?.baseUom ?? 'PCS';
-  const isAllowedQnty =
-    minOrderQty <= quantity &&
-    quantity <= maxOrderQty &&
-    quantity % qtyMultiplier === 0;
-  const isAllowedMultiplier =
-    minOrderQty > quantity ||
-    quantity > maxOrderQty ||
-    quantity % qtyMultiplier !== 0;
+  // const isAllowedQnty =
+  //   minOrderQty <= quantity &&
+  //   quantity <= maxOrderQty &&
+  //   quantity % qtyMultiplier === 0;
+  // const isAllowedMultiplier =
+  //   minOrderQty > quantity ||
+  //   quantity > maxOrderQty ||
+  //   quantity % qtyMultiplier !== 0;
+  const isAllowedQnty = true;
+  const isAllowedMultiplier = true;
 
   const updateQuantity = async (id: string, value: number) => {
     setQuantity(value);
@@ -228,7 +230,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           {isAllowedQnty && response?.isLoading && (
             <ActivityIndicator color={theme?.text.primary} size={16} />
           )}
-          {isAllowedMultiplier && (
+            {/* {isAllowedMultiplier && (
             <Popup
               trigger={
                 <img
@@ -279,7 +281,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 </Text>
               </View>
             </Popup>
-          )}
+          )} */}
+
         </View>
         <View
           style={[
