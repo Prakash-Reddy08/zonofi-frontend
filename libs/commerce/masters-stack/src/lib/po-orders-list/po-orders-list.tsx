@@ -91,17 +91,17 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
   };
 
   const sortByColumns = (headerText: string) => {
-    const lookupMap: Record<string, string> = {
-      'Order Date': 'orderDate',
-      'SKU Count': 'skuCount',
-      'Order Value': 'orderedAmount',
-      'Order Saving': 'orderSavings',
-      'Invoice Amt': 'invoicedAmount',
+    const lookupMap: Partial<Record<ColumnKey, string>> = {
+      date: 'orderDate',
+      skuCount: 'skuCount',
+      orderedValue: 'orderedAmount',
+      orderSaving: 'orderSavings',
+      invoiceAmt: 'invoicedAmount',
     };
 
-    setSortBy(lookupMap[headerText] || '');
+    const key = Object.keys(columnNames).find(k => columnNames[k as ColumnKey] === headerText) as ColumnKey;
+    setSortBy(lookupMap[key] || '');
   };
-
   const handleNavigate = (id: number) => {
     navigate(
       `/admin/${checkRouteType(
