@@ -13,6 +13,7 @@ import {
   ReactTable,
   ThemeContext,
   titleTruncate,
+  AllInclusiveTable,
 } from '@zonofi/shared';
 import moment from 'moment';
 import { View } from 'react-native';
@@ -25,6 +26,10 @@ export interface PoOrdersListProps {
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
+}
+
+interface Row {
+  original: PoFile;
 }
 
 export const PoOrdersList: React.FC<PoOrdersListProps> = ({
@@ -72,26 +77,26 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     dispatch(updateHeaderVisible(false));
   };
   const tableHeader = (headerText: string) => {
-    const renderWidth = () => {
-      switch (headerText) {
-        case 'PO Number':
-          return '9vw';
-        case 'Order Date':
-          return '6vw';
-        case 'SKU Count':
-          return '6vw';
-        case 'Order Value':
-          return '6vw';
-        case 'Order Saving':
-          return '6vw';
-        case 'Invoice Qty':
-          return '6vw';
-        case 'Invoice Amt':
-          return '6vw';
-        default:
-          return '3vw';
-      }
-    };
+    // const renderWidth = () => {
+    //   switch (headerText) {
+    //     case 'PO Number':
+    //       return '9vw';
+    //     case 'Order Date':
+    //       return '6vw';
+    //     case 'SKU Count':
+    //       return '6vw';
+    //     case 'Order Value':
+    //       return '6vw';
+    //     case 'Order Saving':
+    //       return '6vw';
+    //     case 'Invoice Qty':
+    //       return '6vw';
+    //     case 'Invoice Amt':
+    //       return '6vw';
+    //     default:
+    //       return '3vw';
+    //   }
+    // };
     const paddingLeft = headerText === 'PO Number' ? 10 : 0;
     const sortByList = [
       'Order Date',
@@ -109,14 +114,13 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
       'Invoice Amt',
       '',
     ];
-    let justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
+    // let justifyContent = numberList.includes(headerText) ? 'flex-start' : 'flex-start';
     return (
       <div
         style={{
           display: 'flex',
           flexDirection: 'row',
-          justifyContent: justifyContent,
-          width: renderWidth(),
+          // width: renderWidth(),
           paddingLeft,
         }}
       >
@@ -154,19 +158,19 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
   const columns = [
     {
       id: 'poNo',
-      Header: () => tableHeader('PO Number'),
-      accessor: (data: PoFile) => {
+      header: () => tableHeader('PO Number'),
+      cell: (data: { row: Row }) => {
+        const original = data?.row.original;
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: '9vw',
               paddingLeft: 10,
             }}
             onClick={() => {
-              handleNavigate(data?.number);
+              handleNavigate( original?.number);
             }}
           >
             <p
@@ -177,7 +181,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
                 textDecoration: 'underline',
               }}
             >
-              {data?.number}
+              {original?.number}
             </p>
           </div>
         );
@@ -185,15 +189,14 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     },
     {
       id: 'date',
-      Header: () => tableHeader('Order Date'),
-      accessor: (data: PoFile) => {
+      header: () => tableHeader('Order Date'),
+      cell: (data: { row: Row }) => {
+        const original = data?.row.original;
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '6vw',
             }}
           >
             <p
@@ -203,7 +206,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {moment(data?.uploadedDate).format('DD MMM, YYYY')}
+              {moment(original?.uploadedDate).format('DD MMM, YYYY')}
             </p>
           </div>
         );
@@ -211,15 +214,15 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     },
     {
       id: 'skuCount',
-      Header: () => tableHeader('SKU Count'),
-      accessor: (data: PoFile) => {
+      header: () => tableHeader('SKU Count'),
+      cell: (data: { row: Row }) => {
+        const original = data?.row.original;
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'end',
-              width: '6vw',
+              justifyContent: 'center',
             }}
           >
             <p
@@ -229,7 +232,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.skuCount}
+              {original?.skuCount}
             </p>
           </div>
         );
@@ -237,15 +240,15 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     },
     {
       id: 'orderedValue',
-      Header: () => tableHeader('Order Value'),
-      accessor: (data: PoFile) => {
+      header: () => tableHeader('Order Value'),
+      cell: (data: { row: Row }) => {
+        const original = data?.row.original;
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'end',
-              width: '6vw',
+              justifyContent: 'center',
               alignItems: 'center',
             }}
           >
@@ -256,7 +259,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.totalWithTax}
+              {original?.totalWithTax}
             </p>
           </div>
         );
@@ -264,15 +267,15 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     },
     {
       id: 'orderSaving',
-      Header: () => tableHeader('Order Saving'),
-      accessor: (data: PoFile) => {
+      header: () => tableHeader('Order Saving'),
+      cell: (data: { row: Row }) => {
+        const original = data?.row.original;
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'end',
-              width: '6vw',
+              justifyContent: 'center',
               alignItems: 'center',
             }}
           >
@@ -283,7 +286,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.discount}
+              {original?.discount}
             </p>
           </div>
         );
@@ -291,16 +294,17 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     },
     {
       id: 'invoiceQty',
-      Header: () => tableHeader('Invoice Qty'),
-      accessor: (data: PoFile) => {
+      header: () => tableHeader('Invoice Qty'),
+      cell: (data: { row: Row }) => {
+        const original = data?.row.original;
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'end',
-              width: '6vw',
+              justifyContent: 'center',
               alignItems: 'center',
+              marginLeft: 10,
             }}
           >
             <p
@@ -310,7 +314,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.invoice?.totalQty}
+              {original?.invoice?.totalQty}
             </p>
           </div>
         );
@@ -318,16 +322,17 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     },
     {
       id: 'invoiceAmt',
-      Header: () => tableHeader('Invoice Amt'),
-      accessor: (data: PoFile) => {
+      header: () => tableHeader('Invoice Amt'),
+      cell: (data: { row: Row }) => {
+        const original = data?.row.original;
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'end',
-              width: '6vw',
+              justifyContent: 'center',
               alignItems: 'center',
+              marginLeft: 22,
             }}
           >
             <p
@@ -337,7 +342,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.invoice?.totalWithTax}
+              {original?.invoice?.totalWithTax}
             </p>
           </div>
         );
@@ -345,37 +350,23 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     },
     {
       id: 'download',
-      Header: () => tableHeader(''),
-      accessor: (data: PoFile) => {
+      header: () => tableHeader(''),
+      cell: (data: { row: Row }) => {
         return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'end',
-              width: '3vw',
-              alignItems: 'center',
-            }}
-          >
             <Icon
               type={'antdesign'}
               name={'download'}
               color={'#4481B4'}
               size={16}
             />
-          </div>
         );
       },
     },
   ];
   return (
-    <ReactTable
+    <AllInclusiveTable
       columns={columns}
       data={data ?? []}
-      isCustomer={false}
-      navigation={() => {}}
-      padding={5}
-      rowBorder={true}
     />
   );
 };

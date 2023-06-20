@@ -31,7 +31,7 @@ export interface ProductsListProps {
   filterApply: boolean;
 }
 
-export interface Row {
+interface Row {
   original: ProductVariants;
 }
 
