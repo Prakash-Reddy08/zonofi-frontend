@@ -58,17 +58,17 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const [post, response] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const orderLines = useAppSelector(getActivePOOrderLines);
-  const prductInACart =
+  const productInACart =
     orderLines?.find((x: POLineData) => x?.productVariantId === (selectedOrder.id || selectedOrder?.product?.sku))
       ?.quantity || 0;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [focusedInputId, setFocusedInputId] = useState<string | null>(null);
 
-  const [quantity, setQuantity] = useState(prductInACart);
+  const [quantity, setQuantity] = useState(productInACart);
   useEffect(() => {
-    setQuantity(prductInACart);
-  }, [prductInACart]);
+    setQuantity(productInACart);
+  }, [productInACart]);
   const minOrderQty =
     _.isUndefined(selectedOrder?.minOrderQty) ||
     selectedOrder?.minOrderQty === 0
@@ -173,9 +173,16 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     }
   };
 
-  return prductInACart === 0 ? (
+  return productInACart === 0 ? (
     <View style={{ alignItems: 'center' }}>
-      <TouchableOpacity
+
+      {response.isLoading ? (
+        <ActivityIndicator
+          color={theme?.text.primary}
+          size={20}
+
+        />
+      ) : (<TouchableOpacity
         onPress={async () => {
           setQuantity(minOrderQty);
           await updateQuantityToCart();
@@ -197,7 +204,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             style={styles.addToCartIcon}
           />
         </Text>
-      </TouchableOpacity>
+      </TouchableOpacity>)}
+
     </View>
   ) : (
     <View style={{ flexDirection: 'column' }}>
@@ -265,7 +273,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                     },
                   ]}
                 >
-                  {prductInACart % qtyMultiplier !== 0
+                    {productInACart % qtyMultiplier !== 0
                     ? `Please enter a quantity in multipliers of ${qtyMultiplier}`
                     : `Please enter a quantity between the range ${minOrderQty} - ${maxOrderQty}`}
                 </Text>
