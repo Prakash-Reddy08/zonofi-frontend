@@ -26,6 +26,7 @@ import {
   useGetProductsListMutation,
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
+  useLazyGetFilterDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 
 import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
@@ -60,24 +61,14 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     useLazyGetCustomerListSearchQuery();
   const [isEmptyView, setIsEmptyView] = useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
-  const [productSearch, productSearchResponse] = useGetProductsListMutation();
+  const [divisionFetch, divisonsResponse] = useLazyGetFilterDivisionsQuery()
   const [isSearchShow, setIsSearchShow] = useState(false);
 
   const getCustDivisions = () => {
-    productSearch({
+    divisionFetch({
       workspaceId: workspaceId,
-      params: {
-        pageNo: 1,
-        pageSize: pageSize,
-      },
-      body: {
-        searchKey: searchText,
-        includeFacets: true,
-        includeDivisions: true,
-        includeCollections: true,
-        includeCFAs: true,
-      },
-      dispatchDivisionFilter: true,
+      pageNo: pageNo,
+      dispatchDivisionFilter:true
     });
   };
 
@@ -93,13 +84,11 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     if (searchText.length === 0) {
       setIsSearchShow(false);
       buildData();
-      getCustDivisions();
     }
   }, [searchText]);
 
   React.useEffect(() => {
     buildData();
-    getCustDivisions();
   }, [pageNo, pageSize, appliedFilters]);
 
   React.useEffect(() => {
@@ -107,6 +96,10 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       setIsEmptyView(false);
     }
   }, [response]);
+
+  useEffect(() => {
+    getCustDivisions()
+  },[])
 
   const buildData = async (sortBy?: SortBy) => {
     setIsLoading(true);
@@ -172,25 +165,6 @@ const Customers: React.FC<CustomersScreenProps> = () => {
         onboardingStatus = 'A';
       }
     });
-
-    // if (
-    //   !(
-    //     selectedCustomers?.length > 0 ||
-    //     selectedRoutes?.length > 0 ||
-    //     selectedDivisions?.length > 0 ||
-    //     statusCode?.length > 0 ||
-    //     onBoardingStatus?.length > 0 ||
-    //     customerCode?.length > 0 ||
-    //     mobileNumber?.length > 0
-    //   )
-    // ) {
-    //   payloadObj = {
-    //     ...payloadObj,
-    //     pageNo: pageNo,
-    //     pageSize: pageSize,
-    //   };
-    // }
-
     if (statusArray?.length > 0) {
       const regexPattern = new RegExp('true');
       isActive = regexPattern.test(statusArray.join('')) ? 1 : 0;
