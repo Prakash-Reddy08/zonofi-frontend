@@ -11,6 +11,8 @@ import {
   useLazyListPoOrdersQuery,
 } from '@zonofi/seller-rtk-store';
 import {
+  Environment,
+  getConfigValue,
   getFormattedAmount,
   LinearGradientCard,
   LoadingSpinner,
@@ -336,6 +338,7 @@ export const OrderScreen: React.FC = () => {
   const filteredColumns = React.useMemo(() => {
     return unfilteredColumns.filter((column) => column.isVisible !== false);
   }, [unfilteredColumns]);
+  const env = getConfigValue('ENV');
 
   const calculatedWidth = useCalculateTableWidth(
     defaultColumnObject,
@@ -407,8 +410,9 @@ export const OrderScreen: React.FC = () => {
             )
           ).toString() ?? '-'
         }
-        totalInvoiceValue={'₹ 30,00,000.00'}
-        totalInvoiceQty={'99,932'}
+
+        totalInvoiceValue={env === Environment.PHARMAQA ? '₹ 30,00,000.00' : '-'}
+        totalInvoiceQty={env === Environment.PHARMAQA ?  '99,932' : '-'}
       />
       <LinearGradientCard
         cardStyle={{
