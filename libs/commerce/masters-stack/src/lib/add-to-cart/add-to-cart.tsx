@@ -212,9 +212,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   ) : (
     <View style={{ flexDirection: 'column' }}>
       <View style={styles.cartContainer}>
-        <View
-          style={{ width: '20%', alignItems: 'center', justifyContent: 'center', flexDirection: 'row' }}
-        >
+
           <Text
             style={[
               {
@@ -283,7 +281,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             </Popup>
           )} */}
 
-        </View>
         <View
           style={[
             styles.counterContainer,
