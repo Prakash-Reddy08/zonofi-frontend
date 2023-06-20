@@ -7,7 +7,7 @@ export enum ListInputItemOptions {
   schemeActiveStatus = 'status ',
   schemeType = 'Scheme Type',
   divisions = 'Divisions',
-  activeStatus = 'Active Status',
+  activeStatus = 'Status ',
   cfaStatus = 'CFA_Status',
   states = 'States',
   groups = 'Groups',

@@ -845,8 +845,8 @@ export interface PoFile {
   proratedPriceWithTax: number;
   status: string;
   invoice: InvoiceData;
-  poLines?: POLineData[];
-  orderLines?: POLineData[];
+  lines?: POLineData[];
+  // orderLines?: POLineData[];
 }
 
 export interface InvoiceData {

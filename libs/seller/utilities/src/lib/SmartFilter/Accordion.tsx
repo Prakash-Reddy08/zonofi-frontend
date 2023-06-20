@@ -20,21 +20,28 @@ export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
-    <View>
-      {list?.map((item, index) => (
-        <>
-          {
-            item.type === "stringinput" && (
+    <View style={{ flexDirection: 'column', height: 'auto' }}>
+      <View
+        style={{
+          flexDirection: 'column',
+          flexWrap: 'wrap',
+          marginTop: -13,
+        }}
+      >
+        {list?.map((item, index) => (
+          <>
+            {item.type === 'stringinput' && (
               <>
-                <List.AccordionGroup
-                  expandedId={item.title}
-                >
+                <List.AccordionGroup expandedId={item.title}>
                   <List.Accordion
                     id={item.title}
                     title={
                       <View
                         style={{
                           flexDirection: 'row',
+                          marginLeft: 0,
+                          width: '100%',
+                          
                         }}
                       >
                         {item.icon}
@@ -49,8 +56,11 @@ export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
                       },
                     ]}
                     style={{
-                      backgroundColor: theme.filter.background,
+                      backgroundColor: theme.enableEdit
+                        ? 'rgb(52, 53, 62)'
+                        : theme.primary,
                       padding: 0,
+                      marginTop: -10,
                     }}
                     // right={() => (
                     //   <Icon
@@ -66,34 +76,38 @@ export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
                   >
                     <View
                       style={[
-                        {
-                          backgroundColor: theme.filter.background,
-                        },
                         styles.container,
+                        {
+                          backgroundColor: theme.enableEdit
+                            ? 'rgb(52, 53, 62)'
+                            : theme.primary,
+                        },
                       ]}
                     >
                       {item.contents}
                     </View>
                   </List.Accordion>
-                </List.AccordionGroup></>
-            )
-          }
-          {
-            item.type === "listinput" && (
+                </List.AccordionGroup>
+              </>
+            )}
+            {item.type === 'listinput' && (
               <>
                 <List.AccordionGroup
                   expandedId={expandedId}
                   onAccordionPress={(id) =>
-                    setExpandedId(expandedId === id.toString() ? '' : id.toString())
+                    setExpandedId(
+                      expandedId === id.toString() ? '' : id.toString()
+                    )
                   }
                 >
-                  <ScrollView >
+                  <ScrollView>
                     <List.Accordion
                       id={index.toString()}
                       title={
                         <View
                           style={{
                             flexDirection: 'row',
+                            width: '100%',
                           }}
                         >
                           {item.icon}
@@ -108,12 +122,15 @@ export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
                               ? theme.filter.highlight
                               : theme.text.primary,
                           fontFamily: theme.fontConfig.bold.fontFamily,
+                          width: '100%',
                         },
                       ]}
                       style={{
                         backgroundColor:
                           expandedId === index.toString()
-                            ? theme.filter.background
+                            ? theme.enableEdit
+                              ? 'rgb(52, 53, 62)'
+                              : theme.primary
                             : theme.filter.header,
                         padding: 0,
                       }}
@@ -121,7 +138,9 @@ export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
                         <Icon
                           type="font-awesome"
                           name={
-                            expandedId === index.toString() ? 'caret-up' : 'caret-down'
+                            expandedId === index.toString()
+                              ? 'caret-up'
+                              : 'caret-down'
                           }
                           color={colors.manatee}
                           size={30}
@@ -130,10 +149,16 @@ export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
                       onPress={item.onPress}
                     >
                       <View
-                        style={[styles.container, {
-                          backgroundColor: expandedId === index.toString() &&
-                            theme.filter.background,
-                        },]}
+                        style={[
+                          styles.container,
+                          {
+                            backgroundColor:
+                              expandedId === index.toString() &&
+                              theme.enableEdit
+                                ? 'rgb(52, 53, 62)'
+                                : theme.primary,
+                          },
+                        ]}
                       >
                         {item.contents}
                       </View>
@@ -141,16 +166,16 @@ export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
                   </ScrollView>
                 </List.AccordionGroup>
               </>
-            )
-          }
-        </>
-      ))}
+            )}
+          </>
+        ))}
+      </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { padding: 12 },
+  container: { marginTop: -4, width: '100%' },
   titleStyle: {
     fontSize: 14,
     // fontFamily: 'Fira Sans',
