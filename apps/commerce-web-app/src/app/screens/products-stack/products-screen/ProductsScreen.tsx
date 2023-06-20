@@ -60,6 +60,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [pageDetails, setPageSize] = useState(pagination);
   const [searchTerm, setSearchTerm] = useState('');
   const [skuCode, setSkuCode] = useState('');
+  const [compositionKey,setCompositionKey] = useState('')
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
   const [filterEmpty, setFilterEmpty] = useState(false);
@@ -131,7 +132,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       let selectedInventories: any[] = [];
       let selectedStocks: any[] = [];
       const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
-      const findStatus = selectedFilters.find((x) => x[0] === 'Active Status');
+      const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
       const findCollections = selectedFilters.find((x) => x[0] === 'Category');
       const findInventories = selectedFilters.find(
         (x) => x[0] === 'CFA Inventory'
@@ -151,7 +152,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         .filter(
           (x) =>
             x[0] !== 'Divisions' &&
-            'Active Status' &&
+            'Status ' &&
             'Category' &&
             'CFA Inventory' &&
             'Stock Level'
@@ -206,6 +207,10 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       }
     }
     if (appliedFilters) {
+      const composition = appliedFilters?.stringInputItem
+      ? appliedFilters?.stringInputItem[StringInputItemOptions.composition]
+      : '';
+      setCompositionKey(composition)
       const skuCode = appliedFilters?.stringInputItem
         ? appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
         : '';
@@ -353,7 +358,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         item={item?.productVariants[0]}
         pts={(item?.productVariants[0]?.price / 100 ?? 0)?.toFixed(2)}
         moq={item?.productVariants[0]?.minOrderQty}
-        currentStock={500}
+        currentStock={item?.productVariants[0]?.stock}
         collections={[
           ...(item?.productVariants[0]?.promotions ?? []),
           ...(item?.productVariants[0]?.collections ?? []),

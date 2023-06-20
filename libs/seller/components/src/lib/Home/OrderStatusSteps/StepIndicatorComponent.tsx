@@ -5,6 +5,7 @@ import StepIndicator from 'react-native-step-indicator';
 import { useNavigation } from '@react-navigation/native';
 import { ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
+import { dispatch, updateBrowseProducts } from '@zonofi/seller-rtk-store';
 
 const data = [
   {
@@ -59,6 +60,13 @@ const StepIndicatorComponent = () => {
 
   const { theme } = currentTheme;
   const navigation = useNavigation();
+  const navigateProdcuts = () => {
+    dispatch(updateBrowseProducts(true))
+    //@ts-ignore
+    navigation.navigate('principal',{
+      screen:'products'
+    })
+  }
   const renderLabel = ({ position, stepStatus, label, currentPosition }) => {
     return (
       <View style={[styles.container, { marginTop: position === 0 ? 38 : 36 }]}>
@@ -87,10 +95,8 @@ const StepIndicatorComponent = () => {
           <TouchableOpacity
             onPress={() =>
               position === 0
-                ? //@ts-ignore
-                  navigation.navigate('principal', {
-                    screen: 'products',
-                  })
+                ? 
+                navigateProdcuts()
                 : ''
             }
             style={{

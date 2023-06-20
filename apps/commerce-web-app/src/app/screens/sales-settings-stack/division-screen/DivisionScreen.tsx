@@ -67,7 +67,7 @@ export const DivisionScreen: React.FC = () => {
 
   useEffect(() => {
     setPageNo(1);
-  }, [pageDetails]);
+  }, [searchTerm,appliedFilters,pageDetails]);
 
   useEffect(() => {
     const selectedFilters =
@@ -78,7 +78,6 @@ export const DivisionScreen: React.FC = () => {
       let temp: any[] = [];
       let selectedStates: any;
       let filterResult: any;
-      console.log(selectedFilters, 'selectedFilters');
       const findState = selectedFilters.find((x) => x[0] === 'States');
       selectedStates = !_.isUndefined(findState) ? findState[1] : [];
       let final = selectedStates.filter((x) => x.selected).map((x) => x.id);
