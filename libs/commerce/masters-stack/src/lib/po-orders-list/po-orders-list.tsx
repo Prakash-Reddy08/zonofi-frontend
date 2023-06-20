@@ -53,7 +53,6 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     return original[field];
   };
 
-
   const renderCell = (
     data: { row: Row },
     field: string,
@@ -62,7 +61,6 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
   ) => {
     const original = data?.row.original;
     const value = getValue(original, field);
-
 
     const standardTextStyle = (color: string) => ({
       fontSize: 16,
@@ -77,15 +75,12 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
       justifyContent: field === 'poNo' ? 'flex-start' : 'center',
       paddingLeft: field === 'poNo' ? 10 : undefined,
       alignItems: 'center',
-      marginLeft: (field === 'invoiceQty' || field === 'invoiceAmt') ? 10 : undefined,
+      marginLeft:
+        field === 'invoiceQty' || field === 'invoiceAmt' ? 10 : undefined,
     };
 
-
     return (
-      <div
-        style={standardCellStyle}
-        onClick={onClick}
-      >
+      <div style={standardCellStyle} onClick={onClick}>
         <p style={standardTextStyle(color)}>
           {field === 'uploadedDate'
             ? moment(value).format('DD MMM, YYYY')
@@ -96,27 +91,17 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
   };
 
   const sortByColumns = (headerText: string) => {
-    switch (headerText) {
-      case 'Order Date':
-        setSortBy('orderDate');
-        break;
-      case 'SKU Count':
-        setSortBy('skuCount');
-        break;
-      case 'Order Value':
-        setSortBy('orderedAmount');
-        break;
-      case 'Order Saving':
-        setSortBy('orderSavings');
-        break;
-      case 'Invoice Amt':
-        setSortBy('invoicedAmount');
-        break;
-      default:
-        setSortBy('');
-        break;
-    }
+    const lookupMap: Record<string, string> = {
+      'Order Date': 'orderDate',
+      'SKU Count': 'skuCount',
+      'Order Value': 'orderedAmount',
+      'Order Saving': 'orderSavings',
+      'Invoice Amt': 'invoicedAmount',
+    };
+
+    setSortBy(lookupMap[headerText] || '');
   };
+
   const handleNavigate = (id: number) => {
     navigate(
       `/admin/${checkRouteType(
@@ -125,50 +110,46 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     );
     dispatch(updateHeaderVisible(false));
   };
+  const standardHeaderStyle: React.CSSProperties = {
+    display: 'flex',
+    flexDirection: 'row',
+  };
+
+  const standardHeaderTextStyle: React.CSSProperties = {
+    fontSize: 14,
+    color: colors.manatee.color,
+    fontFamily: theme.fontConfig.bold.fontFamily,
+  };
+
+  const sortableHeaders = new Set([
+    'Order Date',
+    'SKU Count',
+    'Order Value',
+    'Order Saving',
+    'Invoice Qty',
+    'Invoice Amt',
+  ]);
+
   const tableHeader = (headerText: string) => {
     const paddingLeft = headerText === 'PO Number' ? 10 : 0;
-    const sortByList = [
-      'Order Date',
-      'SKU Count',
-      'Order Value',
-      'Order Saving',
-      'Invoice Qty',
-      'Invoice Amt',
-    ];
+    const isSortable = sortableHeaders.has(headerText);
+
+    const handleSort = () => {
+      sortByColumns(headerText);
+      setSortDirection(sortDirection === 'ASC' ? 'DESC' : 'ASC');
+    };
 
     return (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          paddingLeft,
-        }}
-      >
-        <p
-          style={{
-            fontSize: 14,
-            color: colors.manatee.color,
-            fontFamily: theme.fontConfig.bold.fontFamily,
-          }}
-        >
-          {sortByList.includes(headerText) ? (
-            <>
-              {headerText}
-              <img
-                src={SVGS.SortIcon}
-                style={{ marginLeft: 10 }}
-                onClick={() => {
-                  sortByColumns(headerText);
-                  if (sortDirection === 'ASC') {
-                    setSortDirection('DESC');
-                  } else {
-                    setSortDirection('ASC');
-                  }
-                }}
-              />
-            </>
-          ) : (
-            <>{headerText}</>
+      <div style={{ ...standardHeaderStyle, paddingLeft }}>
+        <p style={standardHeaderTextStyle}>
+          {headerText}
+          {isSortable && (
+            <img
+              alt=''
+              src={SVGS.SortIcon}
+              style={{ marginLeft: 10 }}
+              onClick={handleSort}
+            />
           )}
         </p>
       </div>
