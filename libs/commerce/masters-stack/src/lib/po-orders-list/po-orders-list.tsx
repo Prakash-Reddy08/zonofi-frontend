@@ -156,53 +156,47 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     );
   };
 
-  const columns = [
-    {
-      id: 'poNo',
-      header: () => tableHeader('PO Number'),
-      cell: (data: { row: Row }) =>
-        renderCell(data, 'number', theme.table.underline, () =>
-          handleNavigate(data?.row.original?.number)
-        ),
-    },
-    {
-      id: 'date',
-      header: () => tableHeader('Order Date'),
-      cell: (data: { row: Row }) =>
-        renderCell(data, 'uploadedDate', theme.text.primary),
-    },
+  type ColumnKey = 'poNo' | 'date' | 'skuCount' | 'orderedValue' | 'orderSaving' | 'invoiceQty' | 'invoiceAmt' | 'download';
 
-    {
-      id: 'skuCount',
-      header: () => tableHeader('SKU Count'),
+  const columnNames: Record<ColumnKey, string> = {
+    poNo: 'PO Number',
+    date: 'Order Date',
+    skuCount: 'SKU Count',
+    orderedValue: 'Order Value',
+    orderSaving: 'Order Saving',
+    invoiceQty: 'Invoice Qty',
+    invoiceAmt: 'Invoice Amt',
+    download: '',
+  };
+
+  const fields: Record<ColumnKey, string> = {
+    poNo: 'number',
+    date: 'uploadedDate',
+    skuCount: 'skuCount',
+    orderedValue: 'totalWithTax',
+    orderSaving: 'discount',
+    invoiceQty: 'invoice.totalQty',
+    invoiceAmt: 'invoice.totalWithTax',
+    download: '',
+  };
+
+  const defaultColor = theme.text.primary;
+  const columColors: Partial<Record<ColumnKey, string>> = {
+    poNo: theme.table.underline,
+  };
+
+  const columns = Object.keys(columnNames).map(id => {
+    const key = id as ColumnKey;
+    if (key !== 'download') {
+      return {
+        id,
+        header: () => tableHeader(columnNames[key]),
       cell: (data: { row: Row }) =>
-        renderCell(data, 'skuCount', theme.text.primary),
-    },
-    {
-      id: 'orderedValue',
-      header: () => tableHeader('Order Value'),
-      cell: (data: { row: Row }) =>
-        renderCell(data, 'totalWithTax', theme.text.primary),
-    },
-    {
-      id: 'orderSaving',
-      header: () => tableHeader('Order Saving'),
-      cell: (data: { row: Row }) =>
-        renderCell(data, 'discount', theme.text.primary),
-    },
-    {
-      id: 'invoiceQty',
-      header: () => tableHeader('Invoice Qty'),
-      cell: (data: { row: Row }) =>
-        renderCell(data, 'invoice.totalQty', theme.text.primary),
-    },
-    {
-      id: 'invoiceAmt',
-      header: () => tableHeader('Invoice Amt'),
-      cell: (data: { row: Row }) =>
-        renderCell(data, 'invoice.totalWithTax', theme.text.primary),
-    },
-    {
+          renderCell(data, fields[key], columColors[key] || defaultColor, key === 'poNo' ? () =>
+            handleNavigate(data?.row.original?.number) : undefined),
+      };
+    } else {
+      return {
       id: 'download',
       header: () => tableHeader(''),
       cell: () => (
@@ -213,8 +207,10 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
           size={16}
         />
       ),
-    },
-  ];
+      };
+    }
+  });
+
   return <AllInclusiveTable columns={columns} data={data ?? []} />;
 };
 
