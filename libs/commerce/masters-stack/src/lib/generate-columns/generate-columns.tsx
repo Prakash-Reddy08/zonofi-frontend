@@ -22,7 +22,6 @@ export function generateColumns({  defaultColumnMap, actionColumns, additionalCo
 } {
   // const rowElement = rowData[0];
   const newColumns: Columns = [];
-  console.log(defaultColumnMap, 'default column data');
 
   defaultColumnMap.forEach(( val, key) => {
     const columnData = defaultColumnMap.get(key);
@@ -46,7 +45,6 @@ export function generateColumns({  defaultColumnMap, actionColumns, additionalCo
    
   });
 
-  console.log(newColumns, 'newColumns');
 
   actionColumns.forEach( column => {
     const { key } = column;
