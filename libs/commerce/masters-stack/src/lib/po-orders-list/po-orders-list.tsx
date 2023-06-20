@@ -15,6 +15,7 @@ import {
 } from '@zonofi/shared';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface PoOrdersListProps {
@@ -91,19 +92,12 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
   };
 
   const sortByColumns = (headerText: string) => {
-    const lookupMap: Partial<Record<ColumnKey, string>> = {
-      date: 'orderDate',
-      skuCount: 'skuCount',
-      orderedValue: 'orderedAmount',
-      orderSaving: 'orderSavings',
-      invoiceAmt: 'invoicedAmount',
-    };
-
-    const key = Object.keys(columnNames).find(
-      (k) => columnNames[k as ColumnKey] === headerText
+    const key = Object.keys(columnConfigs).find(
+      (k) => columnConfigs[k as ColumnKey].name === headerText
     ) as ColumnKey;
-    setSortBy(lookupMap[key] || '');
+    setSortBy(columnConfigs[key]?.sortField || '');
   };
+
   const handleNavigate = (id: number) => {
     navigate(
       `/admin/${checkRouteType(
@@ -123,18 +117,9 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     fontFamily: theme.fontConfig.bold.fontFamily,
   };
 
-  const sortableHeaders = new Set([
-    'Order Date',
-    'SKU Count',
-    'Order Value',
-    'Order Saving',
-    'Invoice Qty',
-    'Invoice Amt',
-  ]);
 
-  const tableHeader = (headerText: string) => {
+  const tableHeader = (headerText: string, isSortable: boolean) => {
     const paddingLeft = headerText === 'PO Number' ? 10 : 0;
-    const isSortable = sortableHeaders.has(headerText);
 
     const handleSort = () => {
       sortByColumns(headerText);
@@ -168,43 +153,50 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     | 'invoiceAmt'
     | 'download';
 
-  const columnNames: Record<ColumnKey, string> = {
-    poNo: 'PO Number',
-    date: 'Order Date',
-    skuCount: 'SKU Count',
-    orderedValue: 'Order Value',
-    orderSaving: 'Order Saving',
-    invoiceQty: 'Invoice Qty',
-    invoiceAmt: 'Invoice Amt',
-    download: '',
+  const columnConfigs: Record<
+    ColumnKey,
+    { name: string; field: string; sortField?: string }
+  > = {
+    poNo: { name: 'PO Number', field: 'number' },
+    date: { name: 'Order Date', field: 'uploadedDate', sortField: 'orderDate' },
+    skuCount: { name: 'SKU Count', field: 'skuCount', sortField: 'skuCount' },
+    orderedValue: {
+      name: 'Order Value',
+      field: 'totalWithTax',
+      sortField: 'orderedAmount',
+    },
+    orderSaving: {
+      name: 'Order Saving',
+      field: 'discount',
+      sortField: 'orderSavings',
+    },
+    invoiceQty: { name: 'Invoice Qty', field: 'invoice.totalQty' },
+    invoiceAmt: {
+      name: 'Invoice Amt',
+      field: 'invoice.totalWithTax',
+      sortField: 'invoicedAmount',
+    },
+    download: { name: '', field: '' },
   };
-
-  const fields: Record<ColumnKey, string> = {
-    poNo: 'number',
-    date: 'uploadedDate',
-    skuCount: 'skuCount',
-    orderedValue: 'totalWithTax',
-    orderSaving: 'discount',
-    invoiceQty: 'invoice.totalQty',
-    invoiceAmt: 'invoice.totalWithTax',
-    download: '',
-  };
-
   const defaultColor = theme.text.primary;
   const columColors: Partial<Record<ColumnKey, string>> = {
     poNo: theme.table.underline,
   };
 
-  const columns = Object.keys(columnNames).map((id) => {
+  const columns = Object.keys(columnConfigs).map((id) => {
     const key = id as ColumnKey;
     if (key !== 'download') {
       return {
         id,
-        header: () => tableHeader(columnNames[key]),
+        header: () =>
+          tableHeader(
+            columnConfigs[key].name,
+            !_.isUndefined(columnConfigs[key].sortField)
+          ),
         cell: (data: { row: Row }) =>
           renderCell(
             data,
-            fields[key],
+            columnConfigs[key].field,
             columColors[key] || defaultColor,
             key === 'poNo'
               ? () => handleNavigate(data?.row.original?.number)
@@ -214,7 +206,11 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     } else {
       return {
         id: 'download',
-        header: () => tableHeader(''),
+        header: () =>
+          tableHeader(
+            columnConfigs[key].name,
+            !_.isUndefined(columnConfigs[key].sortField)
+          ),
         cell: () => (
           <Icon
             type={'antdesign'}
