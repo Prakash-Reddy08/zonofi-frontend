@@ -42,7 +42,8 @@ interface ProductsScreenProps {}
 export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [post, submitResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
-  const [productSearchEnter, productSearchEnterResponse] = useGetProductsListMutation();
+  const [productSearchEnter, productSearchEnterResponse] =
+    useGetProductsListMutation();
   const [pageNo, setPageNo] = useState(1);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [isOpen, setIsOpen] = React.useState(false);
@@ -242,15 +243,13 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         includeCFAs: true,
       },
       dispatchDivisionFilter: true,
-    }
+    };
     if (evenType === 'searchTerm') {
       productSearch(params);
     } else {
-      productSearchEnter(params)
+      productSearchEnter(params);
     }
-   
   };
-
 
   const handleKeyEnter = () => {
     setShowSearchCard(false);
@@ -377,7 +376,6 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       }}
     >
       <LinearGradientCard
-        colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
         cardStyle={{
           borderRadius: 4,
           overflow: 'hidden',

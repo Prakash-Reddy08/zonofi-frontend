@@ -22,7 +22,8 @@ import {
   setDivisionSortDirection,
   dispatch,
 } from '@zonofi/seller-rtk-store';
-import { SVGS } from 'libs/commerce/design-system/src/lib/assets';
+import { SVGS } from '@zonofi/commerce-design-system';
+
 interface SortBy {
   sortBy: string;
   sortDirection: string;
@@ -911,7 +912,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               alignItems: 'center',
               minWidth: 100,
               justifyContent: 'center',
-              marginLeft: 30
+              marginLeft: 30,
             }}
           >
             <span
@@ -1039,7 +1040,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               borderBottomWidth: 2,
               borderBottomColor: '#292933',
               width: '6rem',
-              justifyContent:"flex-start",
+              justifyContent: 'flex-start',
               alignItems: 'center',
               display: 'flex',
               minWidth: 105,

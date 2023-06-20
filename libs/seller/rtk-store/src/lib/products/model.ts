@@ -90,7 +90,7 @@ export interface ProductVariants {
   ZINS?: boolean;
   division?: Divisions[];
   MRP: number;
-  PTR?: string;
+  PTR?: number;
   cfa?: Cfa[];
   collections?: string[];
   isSpecial?: string;
@@ -313,7 +313,7 @@ export interface TaxRate {
 }
 
 export interface ProductDetailsInputData {
-  PTR?: string;
+  PTR?: number;
   title: string;
   shortTitle: string;
   description: string;

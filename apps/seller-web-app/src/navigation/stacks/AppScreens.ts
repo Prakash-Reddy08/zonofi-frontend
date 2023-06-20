@@ -18,7 +18,10 @@ import {
   CommerceSchemes,
   CommerceEmptyOrderAppWebView,
   CommerceProducts,
-  SalesSettings
+  SalesSettings,
+  CustomersScreen,
+  SalesInvoicesLayout,
+  CommerceLedger,
 } from '../../screens';
 import { CustomerHierarchyNavigator } from './CustomerHierarchyNavigator';
 import { SettingsNavigator } from './SettingsNavigator';
@@ -79,28 +82,28 @@ export const screens = (userType) =>
             path: 'customers',
             name: 'Customers',
             icon: SVGS.CustomersTabIcon,
-            component: CommerceProducts,
+            component: CustomersScreen,
             layout: '/admin',
           },
           {
             path: 'orders',
             name: 'Orders',
             icon: SVGS.CustomersTabIcon,
-            component: CommerceProducts,
+            component: CommerceOrderAppWebView,
             layout: '/admin',
           },
           {
             path: 'invoices',
             name: 'Invoices',
             icon: SVGS.InvoiceTabIcon,
-            component: CommerceProducts,
+            component: SalesInvoicesLayout,
             layout: '/admin',
           },
           {
             path: 'ledger',
             name: 'Ledger',
             icon: SVGS.LedgerTabIcon,
-            component: CommerceProducts,
+            component: CommerceLedger,
             layout: '/admin',
           },
           {

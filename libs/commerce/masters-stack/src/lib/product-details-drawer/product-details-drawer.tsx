@@ -180,7 +180,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         MRP: (data?.MRP / 100).toFixed(2) ?? '-',
         packingInfo: data?.packingInfo ?? '-',
         upc: data?.upcCode ?? '-',
-        PTR: data?.PTR ?? '-',
+        PTR: data?.PTR ?? 0,
       });
       setProductData({
         title: data?.name ?? '-',
@@ -206,7 +206,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         taxCategory: data?.taxCategory?.id ?? 0,
         facets: data?.facets ?? [],
         packingInfo: data?.packingInfo ?? '-',
-        PTR: data?.PTR ?? '-',
+        PTR: data?.PTR ?? 0,
       });
       if (data?.division) {
         const division = data?.division ?? [];

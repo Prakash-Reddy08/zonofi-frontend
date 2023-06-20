@@ -24,7 +24,6 @@ const CommerceLedger: React.FC = () => {
     async () => await import('commerce-web-app/Module')
   );
 
-  console.log(selectedPrincipal, 'selectedPrincipal');
   return (
     <Suspense
       fallback={

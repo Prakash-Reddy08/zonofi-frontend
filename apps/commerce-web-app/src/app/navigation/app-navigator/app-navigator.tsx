@@ -18,6 +18,7 @@ import {
   CustomersScreen,
   PoOrderDetailsScreen,
   UploadOrderProductsMappingScreen,
+  CfaProductsScreen,
 } from '../../screens';
 import { ROUTES } from '../routes';
 
@@ -31,7 +32,7 @@ export const AppNavigator = () => {
           path={ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING}
           element={<UploadOrderProductsMappingScreen />}
         />
-       
+
         <Route path={ROUTES.SALES_ORDER_LIST} element={<OrderScreen />} />
         <Route
           path={ROUTES.PRINCIPAL_ORDER_DETAILS_SCREEN}
@@ -83,10 +84,15 @@ export const AppNavigator = () => {
           path={ROUTES.SALES_PRODUCTS_SCREEN}
           element={<ProductsScreen />}
         />
-        <Route path={ROUTES.CFA_PRODUCTS_SCREEN} element={<ProductsScreen />} />
+        <Route
+          path={ROUTES.CFA_PRODUCTS_SCREEN}
+          element={<CfaProductsScreen />}
+        />
         <Route path={ROUTES.CFA_SCHEMES_SCREEN} element={<SchemesScreen />} />
-        <Route path={ROUTES.CFA_DIVISIONS_SCREEN } element={<DivisionScreen />} />
-
+        <Route
+          path={ROUTES.CFA_DIVISIONS_SCREEN}
+          element={<DivisionScreen />}
+        />
 
         <Route path={ROUTES.CFA_SCREEN} element={<CfaScreen />} />
         <Route path={ROUTES.DIVISIONS_SCREEN} element={<DivisionScreen />} />
@@ -106,8 +112,6 @@ export const AppNavigator = () => {
           path={ROUTES.CONFIG_SETTINGS_CUSTOMERS_GROUPS_SCREEN}
           element={<CustomersGroupsScreen />}
         />
-
-        
       </Routes>
     </BrowserRouter>
   );

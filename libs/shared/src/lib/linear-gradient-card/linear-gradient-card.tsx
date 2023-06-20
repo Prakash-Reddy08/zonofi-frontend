@@ -26,7 +26,6 @@ export interface LinearGradientCardProps {
 
 export const LinearGradientCard: React.FC<LinearGradientCardProps> = ({
   colors,
-  // colors=
   children,
   cardStyle,
   start,
@@ -36,7 +35,7 @@ export const LinearGradientCard: React.FC<LinearGradientCardProps> = ({
   const { theme } = currentTheme;
   return (
     <LinearGradient
-      colors={Object.values(theme.table.linearGradient)}
+      colors={colors ?? Object.values(theme.table.linearGradient)}
       start={!_.isUndefined(start) ? start : { x: 0.25, y: 0 }}
       end={!_.isUndefined(end) ? end : { x: 1, y: 1 }}
       style={cardStyle}

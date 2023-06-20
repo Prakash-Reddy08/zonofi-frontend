@@ -224,9 +224,24 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.schemeActiveStatus,
                 inputItems: [
-                  { id: 'ACTIVE', value: 'Active', selected: false, eitherOr: true, },
-                  { id: 'EXPIRED', value: 'Expired', selected: false, eitherOr: true, },
-                  { id: 'COMING_SOON', value: 'Coming Soon', selected: false, eitherOr: true, },
+                  {
+                    id: 'ACTIVE',
+                    value: 'Active',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'EXPIRED',
+                    value: 'Expired',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'COMING_SOON',
+                    value: 'Coming Soon',
+                    selected: false,
+                    eitherOr: true,
+                  },
                 ],
               })
             );
@@ -426,15 +441,15 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                         (item) => {
                           return item?.eitherOr
                             ? {
-                              ...item,
-                              selected:
-                                item.id === id ? !item.selected : false,
-                            }
+                                ...item,
+                                selected:
+                                  item.id === id ? !item.selected : false,
+                              }
                             : {
-                              ...item,
-                              selected:
-                                item.id === id ? isSelected : item.selected,
-                            };
+                                ...item,
+                                selected:
+                                  item.id === id ? isSelected : item.selected,
+                              };
                         }
                       );
                       if (item.eitherOr) {
@@ -633,7 +648,13 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       >
         {!_.isEmpty(storeFilterInputs?.booleanInputItem) &&
           getBooleanInputItem()}
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingRight: 10 }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            paddingRight: 10,
+          }}
+        >
           <Text
             style={[
               styles.semiBoldText,
@@ -692,7 +713,6 @@ const styles = StyleSheet.create({
   lightText: {
     fontSize: 12,
     fontFamily: 'Fira Sans',
-    // color: colors.white,
   },
   lightTextGrey: {
     fontSize: 12,
@@ -700,7 +720,6 @@ const styles = StyleSheet.create({
     color: colors.manatee,
   },
   container: {
-    // backgroundColor: colors.onyx,
     borderRadius: 6,
     paddingLeft: 10,
     paddingRight: 5,
@@ -709,8 +728,6 @@ const styles = StyleSheet.create({
   },
   semiBoldText: {
     fontSize: 10,
-    // fontFamily: 'Fira Sans',
-    // color: colors.manatee,
     fontWeight: '600',
     letterSpacing: 1,
     paddingTop: 10,
@@ -725,7 +742,6 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
   inputBox: {
-    // backgroundColor: '#373941',
     borderColor: '#ECF2F7',
     borderRadius: 4,
     borderWidth: 0.5,
