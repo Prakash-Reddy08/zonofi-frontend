@@ -176,7 +176,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   };
 
   return productInACart === 0 ? (
-    <View style={{ alignItems: 'center' }}>
+    <View style={{ alignItems: 'flex-start' }}>
 
       {response.isLoading ? (
         <ActivityIndicator
