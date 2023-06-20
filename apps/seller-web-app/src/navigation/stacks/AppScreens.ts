@@ -18,7 +18,8 @@ import {
   CommerceSchemes,
   CommerceEmptyOrderAppWebView,
   CommerceProducts,
-  SalesSettings
+  SalesSettings,
+  CustomersScreen
 } from '../../screens';
 import { CustomerHierarchyNavigator } from './CustomerHierarchyNavigator';
 import { SettingsNavigator } from './SettingsNavigator';
@@ -79,7 +80,7 @@ export const screens = (userType) =>
             path: 'customers',
             name: 'Customers',
             icon: SVGS.CustomersTabIcon,
-            component: CommerceProducts,
+            component: CustomersScreen,
             layout: '/admin',
           },
           {

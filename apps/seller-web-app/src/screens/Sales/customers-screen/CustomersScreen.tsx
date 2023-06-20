@@ -1,9 +1,11 @@
+/* eslint-disable react/jsx-no-useless-fragment */
 import React, { useContext, useEffect, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { EmptyCustomerView, SVGS, EmptyView } from '@zonofi/seller-components';
 import {
   CustomerSearchCard,
   CustomersData,
+  generateColumns,
 } from '@zonofi/commerce-masters-stack';
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
@@ -38,6 +40,7 @@ interface SortBy {
 }
 
 const Customers: React.FC<CustomersScreenProps> = () => {
+  const isCfa = true;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [pageNo, setPageNo] = useState(1);
@@ -63,7 +66,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const [isSearchShow, setIsSearchShow] = useState(false);
 
-  console.log('searchShow', isSearchShow)
+  console.log('searchShow', isSearchShow);
 
   const getCustDivisions = () => {
     productSearch({
@@ -272,13 +275,12 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       fetchCustomerSearchList(payloadObj);
     } else {
       const res = fetchCustomerSearchEnterList(payloadObj);
-      res.then(x => {
+      res.then((x) => {
         x.data?.customers && setIsSearchShow(true);
-      }) 
+      });
     }
     setIsLoading(false);
   };
-
 
   const handleKeyEnter = () => {
     setShowSearchCard(false);
@@ -307,6 +309,100 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       />
     );
   };
+
+
+  const defaultColumnObject: Iterable<any> = [
+    [ 'customerName',
+     {
+      name: 'Customer Name',
+      width: '9',
+      isSortBy: false,
+      isNumberList: false,
+      type: 'customerName'
+    } 
+  ] ,
+  [
+    'status', 
+    {
+      name: 'Status',
+      width: '9',
+      isSortBy: false,
+      isNumberList: false,
+      type: 'customerStatus'
+    }
+  ],
+  [
+    'customerCode', 
+    {
+      name: 'Customer Code',
+      width: '6',
+      isSortBy: false,
+      isNumberList: false,
+      type: 'defaultWithPopUp'
+    }
+  ] ,
+  [
+    // modify 
+    'mobile', 
+    {
+      name: 'Mobile Number',
+      width: '6',
+      isSortBy: false,
+      isNumberList: false,
+      type: 'default'
+    }
+  ],
+  [
+    'divisionCount', 
+    {
+      name: 'No. of Divisions',
+      width: '6',
+      isSortBy: true,
+      isNumberList: false,
+      type: 'default'
+    }
+  ],
+  [
+    'dlNumber', 
+    {
+      name: 'DL Number',
+      width: '6',
+      isSortBy: false,
+      isNumberList: false,
+      type: 'default'
+    }
+  ],
+  [
+    'gstin', 
+    {
+      name: 'GST Number',
+      width: '6',
+      isSortBy: false,
+      isNumberList: false,
+      type: 'default'
+    }
+  ],
+  [
+    'groups', 
+    {
+      name: 'Status',
+      width: '9',
+      isSortBy: false,
+      isNumberList: false,
+      type: 'groups'
+    }
+  ]  
+  ]
+  const actionColumns = [];
+  const additionalColumns = [];
+  const defaultColumnMap = new Map(defaultColumnObject)
+
+  const columns = generateColumns({
+    defaultColumnMap,
+    actionColumns,
+    additionalColumns
+  }).newColumns;
+  
 
   return (
     <LinearGradientCard
@@ -397,6 +493,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
                     }
                     buildData={buildData}
                     pageNo={pageNo}
+                    // columns={columns}
                   />
                 )}
               </>

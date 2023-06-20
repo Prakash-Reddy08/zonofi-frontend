@@ -65,3 +65,4 @@ export * from './Principal';
 export * from './Sales';
 
 export * from './onboarding-stack';
+export * from './CFA';
