@@ -99,7 +99,9 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
       invoiceAmt: 'invoicedAmount',
     };
 
-    const key = Object.keys(columnNames).find(k => columnNames[k as ColumnKey] === headerText) as ColumnKey;
+    const key = Object.keys(columnNames).find(
+      (k) => columnNames[k as ColumnKey] === headerText
+    ) as ColumnKey;
     setSortBy(lookupMap[key] || '');
   };
   const handleNavigate = (id: number) => {
@@ -145,7 +147,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
           {headerText}
           {isSortable && (
             <img
-              alt=''
+              alt=""
               src={SVGS.SortIcon}
               style={{ marginLeft: 10 }}
               onClick={handleSort}
@@ -156,7 +158,15 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     );
   };
 
-  type ColumnKey = 'poNo' | 'date' | 'skuCount' | 'orderedValue' | 'orderSaving' | 'invoiceQty' | 'invoiceAmt' | 'download';
+  type ColumnKey =
+    | 'poNo'
+    | 'date'
+    | 'skuCount'
+    | 'orderedValue'
+    | 'orderSaving'
+    | 'invoiceQty'
+    | 'invoiceAmt'
+    | 'download';
 
   const columnNames: Record<ColumnKey, string> = {
     poNo: 'PO Number',
@@ -185,28 +195,34 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     poNo: theme.table.underline,
   };
 
-  const columns = Object.keys(columnNames).map(id => {
+  const columns = Object.keys(columnNames).map((id) => {
     const key = id as ColumnKey;
     if (key !== 'download') {
       return {
         id,
         header: () => tableHeader(columnNames[key]),
-      cell: (data: { row: Row }) =>
-          renderCell(data, fields[key], columColors[key] || defaultColor, key === 'poNo' ? () =>
-            handleNavigate(data?.row.original?.number) : undefined),
+        cell: (data: { row: Row }) =>
+          renderCell(
+            data,
+            fields[key],
+            columColors[key] || defaultColor,
+            key === 'poNo'
+              ? () => handleNavigate(data?.row.original?.number)
+              : undefined
+          ),
       };
     } else {
       return {
-      id: 'download',
-      header: () => tableHeader(''),
-      cell: () => (
-        <Icon
-          type={'antdesign'}
-          name={'download'}
-          color={'#4481B4'}
-          size={16}
-        />
-      ),
+        id: 'download',
+        header: () => tableHeader(''),
+        cell: () => (
+          <Icon
+            type={'antdesign'}
+            name={'download'}
+            color={'#4481B4'}
+            size={16}
+          />
+        ),
       };
     }
   });
