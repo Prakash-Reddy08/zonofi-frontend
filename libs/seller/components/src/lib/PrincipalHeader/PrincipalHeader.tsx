@@ -30,6 +30,7 @@ import {
   updateSearchActive,
   updatePaginationKey,
   clearAppliedFilter,
+  getActivePOOrderLines,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -59,11 +60,8 @@ const PrincipalHeader = ({ disable = false }) => {
 
   const workspaceData = useAppSelector(getWorkspace);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
-  const activeOrder = useAppSelector(getActiveOrder);
-  const cartCount = activeOrder?.orders?.reduce(
-    (sum, order) => sum + order.orderLine.length,
-    0
-  );
+  const activePOFiles = useAppSelector(getActivePOOrderLines);
+  const cartCount = activePOFiles?.length;
   const env = getConfigValue('ENV');
 
   React.useEffect(() => {

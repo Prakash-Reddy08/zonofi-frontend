@@ -23,6 +23,8 @@ import {
   PoListOrderResponse,
   OrderCheckoutRequest,
   CheckoutOrder,
+  ManualProductMappingResponse,
+  ManualProductMappingRequest,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -163,14 +165,14 @@ export const ordersApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then(() => {
-            dispatch(
-              ordersApi.endpoints.listCart.initiate({
-                workspaceId: request?.sellerWorkspaceId,
-                body: {
-                  customerId: request.body.customerId,
-                },
-              })
-            );
+            // dispatch(
+            //   ordersApi.endpoints.listCart.initiate({
+            //     workspaceId: request?.sellerWorkspaceId,
+            //     body: {
+            //       customerId: request.body.customerId,
+            //     },
+            //   })
+            // );
           })
           .catch((x) => {
             console.error(x);
@@ -250,6 +252,19 @@ export const ordersApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
+    manualProductMapping: builder.mutation<
+      ManualProductMappingResponse,
+      {
+        inviteId: string;
+        body: ManualProductMappingRequest;
+      }
+    >({
+      query: (args) => ({
+        url: `/commerce-v2/poFile/map/${args.inviteId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
   }),
 });
 
@@ -272,4 +287,5 @@ export const {
   useLazyListPoOrdersQuery,
   useLazyListCartQuery,
   useCheckoutOrdersMutation,
+  useManualProductMappingMutation,
 } = ordersApi;
