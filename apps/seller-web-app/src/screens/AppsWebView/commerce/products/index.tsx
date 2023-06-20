@@ -5,16 +5,14 @@ import {
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
   getToken,
+  getUserData,
   getWorkspace,
   UploadTypes,
   useAppSelector,
   useUploadCSVFileMutation,
 } from '@zonofi/seller-rtk-store';
 import { useRoute } from '@react-navigation/native';
-import {
-  AlertMessage,
-  // AppliedSmartFilterView,
-} from '@zonofi/seller-components';
+import { AlertMessage } from '@zonofi/seller-components';
 import _ from 'lodash';
 
 const CommerceProducts: React.FC = () => {
@@ -26,6 +24,8 @@ const CommerceProducts: React.FC = () => {
   );
   const route = useRoute() as any;
   const [uploadProducts, uploadResponse] = useUploadCSVFileMutation();
+  // const isCfa = useAppSelector(getUserData).userType === 'CFA'
+  const isCfa = true;
 
   const onSuccess = () => {
     AlertMessage('Product Upload', 'Upload Started', true);
@@ -82,12 +82,11 @@ const CommerceProducts: React.FC = () => {
         inviteId={selectedPrincipal?.inviteId}
         principalId={selectedPrincipal?.id}
         principalWorkspaceId={
-          !_.isUndefined(route?.params?.salesPage)
-            ? route?.params?.salesPage
-              ? workspaceData?.id
-              : linkedWorkspace?.principalWorkspaceId
-            : workspaceData?.id
+          isCfa || route?.params?.salesPage
+            ? workspaceData?.id
+            : linkedWorkspace?.principalWorkspaceId
         }
+        isCfa={isCfa}
       />
       {/* {
             route?.params?.salesPage && (

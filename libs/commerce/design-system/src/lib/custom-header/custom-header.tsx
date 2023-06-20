@@ -1,23 +1,12 @@
 import React, { useState } from 'react';
 import { colors, ColumnFilter, Pagination, ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  // TextInput,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { SmartFilter } from '@zonofi/seller-utilities';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
 import DateRangeCalendar from '../date-range-calendar/date-range-calendar';
-import moment from 'moment';
-// import { UpdateProps } from '@zonofi/seller-rtk-store';
 import {
   dispatch,
   getSearchActive,
@@ -27,15 +16,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '../assets';
-import Tab from '../tab/tab';
-import { TabContent, Tabs } from 'react-bootstrap';
 import SwitchTabs from '../switch-tabs/switch-tabs';
-/* eslint-disable-next-line */
 
-interface DateSelect {
-  startDate: string | Date;
-  endDate: string | Date;
-}
 export interface CustomHeaderProps {
   heading: string;
   includeSearch?: boolean;
@@ -77,14 +59,8 @@ export interface CustomHeaderProps {
   includeColumnFilter?: boolean;
   columns?: any;
   setColumns?: (value: any) => void;
-
   isShowSearchCard: boolean;
   extraJSXElements?: React.ReactChild[];
-}
-
-interface Dates {
-  startDate: Date;
-  endDate: Date;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -142,7 +118,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   }, [search]);
 
   return (
-    <View style={[styles.container]}>
+    <View style={styles.container}>
       {!getSearch ? (
         <>
           <View style={styles.left}>
@@ -170,15 +146,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           </View>
           <View style={styles.right}>
             {includeSearch && (
-              <View
-                style={[
-                  styles.icon,
-                  styles.margin,
-                  {
-                    // backgroundColor: theme.filter.header,
-                  },
-                ]}
-              >
+              <View style={[styles.icon, styles.margin]}>
                 <TouchableOpacity
                   onPress={() => {
                     setSearch(!search);
@@ -201,20 +169,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   stringInputItemOptions={stringInputItemOptions}
                   highlight={highlight}
                   setHighlight={setHighlight}
-                  icon={
-                    theme.enableEdit ? (
-                      <View style={{ marginTop: 3, marginLeft: 3 }}>
-                        {highlight
-                          ? SVGS.FilterIcon({ color: colors.manatee.color })
-                          : SVGS.FilterIcon()}
-                      </View>
-                    ) : highlight ? (
-                      <img src={SVGS.FilterBlue} alt="" />
-                    ) : (
-                      <img src={SVGS.Filters} alt="" />
-                    )
-                  }
                   salesPage={sales}
+                  baseColor={theme.table.linearGradient.primary}
                 />
               </View>
             )}
@@ -235,7 +191,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     setIsOpen && setIsOpen(!isOpen);
                   }}
                 />
-                {!_.isUndefined(isOpen) && isOpen && (
+                {!_.isUndefined(isOpen) && isOpen && setDateSelectionRange && (
                   <DateRangeCalendar
                     closeDialog={() => {
                       setIsOpen && setIsOpen(false);
@@ -257,7 +213,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   marginLeft: 7,
                   marginRight: 14,
                 }}
-              ></View>
+              />
             )}
             {includePagination && (
               <View>
@@ -304,19 +260,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   listInputItemOptions={listInputItemOptions}
                   stringInputItemOptions={stringInputItemOptions}
                   salesPage={sales}
-                  icon={
-                    theme.enableEdit ? (
-                      <View style={{ marginTop: 3, marginLeft: 3 }}>
-                        {highlight
-                          ? SVGS.FilterIcon({ color: colors.manatee.color })
-                          : SVGS.FilterIcon()}
-                      </View>
-                    ) : highlight ? (
-                      <img src={SVGS.FilterBlue} alt="" />
-                    ) : (
-                      <img src={SVGS.Filters} alt="" />
-                    )
-                  }
+                  baseColor={theme.table.linearGradient.primary}
                 />
               </View>
             )}
@@ -331,7 +275,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     setIsOpen && setIsOpen(!isOpen);
                   }}
                 />
-                {!_.isUndefined(isOpen) && isOpen && (
+                {!_.isUndefined(isOpen) && isOpen && setDateSelectionRange && (
                   <DateRangeCalendar
                     closeDialog={() => {
                       setIsOpen && setIsOpen(false);
@@ -353,7 +297,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   marginLeft: 7,
                   marginRight: 14,
                 }}
-              ></View>
+              />
             )}
             {includePagination && (
               <View style={{ marginLeft: 18 }}>

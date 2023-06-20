@@ -41,9 +41,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
-  const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
-  const editIcon = useAppSelector(getPrincipalWorkspaceDetails)?.type === 'S';
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const sellerWorkspaceId = selectedPrincipal?.sellerId;
+  const salesView = selectedPrincipal?.type === 'S' || selectedPrincipal.isCfa;
   const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
 
   const getTag = (tag: any, icon?: string) => {
@@ -176,19 +176,19 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     const renderWidth = () => {
       switch (headerText) {
         case 'SKU Code':
-          return editIcon ? '15vw' : '20vw';
+          return salesView ? '15vw' : '20vw';
         case 'Status':
           return '10vw';
         case 'Product Title':
-          return editIcon ? '21vw' : '23vw';
+          return salesView ? '21vw' : '23vw';
         case 'PTS':
-          return editIcon ? '8vw' : '8vw';
+          return salesView ? '8vw' : '8vw';
         case 'Tax Category':
           return '12vw';
         case 'Category':
           return '12vw';
         case 'MOQ':
-          return editIcon ? '10vw' : '5vw';
+          return salesView ? '10vw' : '5vw';
         case 'Current Stock':
           return '7vw';
         case 'CFA Inventory':
@@ -202,7 +202,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       }
     };
     const paddingLeft =
-      headerText === 'Product Title' ? (editIcon ? 0 : 18) : 0;
+      headerText === 'Product Title' ? (salesView ? 0 : 18) : 0;
     const sortByList = ['Tax Category', 'PTS'];
     const selectAll = headerText === 'SKU Code';
     const numberList = ['PTS', 'Current Stock', 'MOQ', 'Tax Category'];
@@ -255,7 +255,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 <>{headerText}</>
               ) : (
                 <>
-                  {!editIcon ? (
+                  {!salesView ? (
                     <>
                       <img
                         src={
@@ -299,10 +299,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: editIcon ? '15vw' : '20vw',
+              width: salesView ? '15vw' : '20vw',
             }}
           >
-            {!editIcon && (
+            {!salesView && (
               <img
                 src={
                   selectedIds?.includes(data?.id)
@@ -386,9 +386,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: editIcon ? '21vw' : '23vw',
+              width: salesView ? '21vw' : '23vw',
               alignItems: 'center',
-              paddingLeft: editIcon ? 0 : 18,
+              paddingLeft: salesView ? 0 : 18,
             }}
           >
             <div
@@ -581,7 +581,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-end',
-              width: editIcon ? '8vw' : '8vw',
+              width: salesView ? '8vw' : '8vw',
             }}
           >
             <p
@@ -713,7 +713,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-end',
-              width: editIcon ? '10vw' : '5vw',
+              width: salesView ? '10vw' : '5vw',
             }}
           >
             <p
@@ -808,7 +808,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     // },
   ];
 
-  const requiredColumns = editIcon
+  const requiredColumns = salesView
     ? columns.filter((x) =>
         [
           'sku-code',
