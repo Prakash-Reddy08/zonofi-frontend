@@ -17,6 +17,7 @@ import {
   getSelectedPrincipal,
   updateHeaderVisible,
   useAppSelector,
+  useManualProductMappingMutation,
   useUploadOrderFileMutation,
 } from '@zonofi/seller-rtk-store';
 import { UploadOrderScreen } from '../upload-order-screen/UploadOrderScreen';
@@ -27,7 +28,7 @@ import { ROUTES } from '../../../navigation';
 export const UploadOrderProductsMappingScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [fetch, response] = useUploadOrderFileMutation();
+  const [fetch, uploadFileResponse] = useUploadOrderFileMutation();
   const [fileUploaded, setFileUploaded] = useState(false);
   const [uploadedFileDetails, setUploadedFileDetails] =
     useState<FileUploadOutput>();
@@ -73,14 +74,14 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (response?.isLoading) {
+    if (uploadFileResponse?.isLoading) {
       setMappingProducts(true);
     } else {
       setMappingProducts(false);
     }
-  }, [response?.isLoading]);
+  }, [uploadFileResponse?.isLoading]);
 
-  console.log('response: ', response);
+  console.log('uploadFileResponse: ', uploadFileResponse);
 
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
@@ -194,7 +195,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
       {redirectToMapping && (
         <ProductsMappingScreen
           mappingProducts={mappingProducts}
-          data={response?.data}
+          data={uploadFileResponse?.data}
           goBack={goBack}
         />
       )}
