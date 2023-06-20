@@ -33,10 +33,8 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
   const [uploadedFileDetails, setUploadedFileDetails] =
     useState<FileUploadOutput>();
   const [redirectToMapping, setRedirectToMapping] = useState(false);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const principalWorkspaceDetails = useAppSelector(
-    getPrincipalWorkspaceDetails
-  );
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
   const [mappingProducts, setMappingProducts] = useState(true);
   const navigate = useNavigate();
   const textStyle = {
@@ -60,10 +58,10 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
   const uploadFile = () => {
     setRedirectToMapping(true);
     console.log('Called uploadFile');
-    let formData = new FormData();
+    const formData = new FormData();
     formData.append('file', uploadedFileDetails.file);
     fetch({
-      principalWorkspaceId: selectedPrincipal.principalWorkspaceId,
+      principalWorkspaceId: selectedPrincipal.sellerId,
       params: {
         customerId: selectedPrincipal.inviteId,
         importSource: 'upload',

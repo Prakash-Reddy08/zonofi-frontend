@@ -87,7 +87,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
       'Invoice Qty',
       '',
     ];
-    let justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
+    const justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
 
     return (
       <div

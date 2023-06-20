@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { View, TouchableOpacity, Text } from 'react-native';
 import {
   NavigationContainer,
@@ -52,6 +52,7 @@ import {
   getAllSessionData,
   getAllThreads,
   getAllWorkspaces,
+  getBrowseProductsStatus,
   getChannelsCount,
   getCurrentWorkspaceId,
   getIsAuthenticated,
@@ -67,6 +68,7 @@ import {
   selectWorkspace,
   unreadMessageCountThread,
   unreadMessegeCountChannel,
+  updateBrowseProducts,
   useAppSelector,
   useLazyGetInvoiceListQuery,
   useLazyGetKycDetailsQuery,
@@ -1053,18 +1055,29 @@ const RenderAppSidebar = (
     return { path, params };
   };
   let { path, params } = getPathAndParamsFromLocation(window.location);
-  let currentPath = !_.isUndefined(route?.params?.screen)
+  let currPath = !_.isUndefined(route?.params?.screen)
     ? route?.params?.screen
     : window.location.pathname;
-  if (currentPath === '/login' || !!_.isUndefined(currentPath)) {
-    currentPath = 'home';
+  if (currPath === '/login' || !!_.isUndefined(currPath)) {
+    currPath = 'home';
   }
   const hideFromLeftWhenIsInZonoMoney = ['invites'];
   screens = isInZonoMoney
     ? screens.filter((s) => !hideFromLeftWhenIsInZonoMoney.includes(s.path))
     : screens;
 
+  const [currentPath,setCurrentPath] = useState(currPath)
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+  const isBrowseProducts = useAppSelector(getBrowseProductsStatus)
+
+  useEffect(() => {
+    if(isBrowseProducts){
+      setCurrentPath('principal')
+    }else{
+      setCurrentPath(currPath)
+    }
+  },[currPath,isBrowseProducts])
+
 
   return screens.map((prop, key) => {
     if (prop.layout === '/admin' && !prop.hide) {
@@ -1089,6 +1102,7 @@ const RenderAppSidebar = (
             else {
               navigation.navigate('App', { screen: `${prop.path}` });
             }
+            dispatch(updateBrowseProducts(false))
             dispatch(clearAppliedFilter());
           }}
         >
