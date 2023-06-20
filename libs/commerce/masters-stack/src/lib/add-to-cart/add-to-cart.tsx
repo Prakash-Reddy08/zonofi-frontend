@@ -173,221 +173,196 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     }
   };
 
-  return (
-    <View style={styles.container}>
-      {prductInACart === 0 ? (
-        <View
+  return prductInACart === 0 ? (
+    <View style={{ alignItems: 'center' }}>
+      <TouchableOpacity
+        onPress={async () => {
+          setQuantity(minOrderQty);
+          await updateQuantityToCart();
+        }}
+      >
+        <Text
           style={{
-            // paddingLeft: '3.5vw'
-            paddingLeft: 4,
+            fontSize: 16,
+            color: theme?.table.underline,
+            ...fontConfig.default.medium,
           }}
         >
-          <TouchableOpacity
-            onPress={async () => {
-              setQuantity(minOrderQty);
-              await updateQuantityToCart();
-            }}
+          Add to Cart
+          <Icon
+            type={'font-awesome'}
+            name={'arrow-circle-right'}
+            color={theme?.table.underline}
+            size={12}
+            style={styles.addToCartIcon}
+          />
+        </Text>
+      </TouchableOpacity>
+    </View>
+  ) : (
+    <View style={{ flexDirection: 'column' }}>
+      <View style={styles.cartContainer}>
+        <View
+          style={{ width: '20%', alignItems: 'center', justifyContent: 'center', flexDirection: 'row' }}
+        >
+          <Text
+            style={[
+              {
+                fontFamily: theme?.fontConfig.regular.fontFamily,
+                color: '#BFC0C2',
+                fontSize: 15,
+                textAlign: 'center',
+              },
+            ]}
           >
-            <Text
-              style={{
-                fontSize: 16,
-                color: theme?.table.underline,
-                ...fontConfig.default.medium,
-              }}
+            {!isAllowedMultiplier && !response?.isLoading && baseUOM}
+          </Text>
+          {isAllowedQnty && response?.isLoading && (
+            <ActivityIndicator color={theme?.text.primary} size={16} />
+          )}
+          {isAllowedMultiplier && (
+            <Popup
+              trigger={
+                <img
+                  src={SVGS.infoOutlineIcon}
+                  style={{
+                    cursor: 'pointer',
+                    zIndex: 9999,
+                    width: 20,
+                  }}
+                />
+              }
+              on={['click']}
+              position={['bottom center', 'top center']}
+              closeOnDocumentClick
+              contentStyle={{ zIndex: 1500 }}
+              arrowStyle={{ color: '#34353e' }}
             >
-              Add to Cart
-              <Icon
-                type={'font-awesome'}
-                name={'arrow-circle-right'}
-                color={theme?.table.underline}
-                size={12}
-                style={styles.addToCartIcon}
-              />
-            </Text>
-          </TouchableOpacity>
-        </View>
-      ) : (
-        <View style={styles.cartContainer}>
-          <View style={styles.cartContent}>
-            <Text
-              style={[
-                styles.baseUOM,
-                {
-                  fontFamily: theme?.fontConfig.regular.fontFamily,
-                  color: '#BFC0C2',
-                  fontSize: 14,
-                  marginRight: 8,
-                },
-              ]}
-            >
-              {!isAllowedMultiplier && !response?.isLoading && baseUOM}
-            </Text>
-            {isAllowedMultiplier && (
-              <Popup
-                trigger={
-                  <img
-                    src={SVGS.infoOutlineIcon}
-                    style={{
-                      cursor: 'pointer',
-                      zIndex: 9999,
-                    }}
-                  />
-                }
-                on={['click']}
-                position={['bottom center', 'top center']}
-                closeOnDocumentClick
-                contentStyle={{ zIndex: 1500 }}
-                arrowStyle={{ color: '#34353e' }}
-              >
-                <View
-                  style={[
-                    styles.popupContainer,
-                    { backgroundColor: theme?.addToCart?.backGround },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.popupTitle,
-                      {
-                        fontFamily: theme?.fontConfig.regular.fontFamily,
-                        fontSize: 10,
-                        color: theme?.text.primary,
-                      },
-                    ]}
-                  >
-                    INCORRECT Quantity
-                  </Text>
-                  <Text
-                    style={[
-                      styles.popupText,
-                      {
-                        fontFamily: theme?.fontConfig.regular.fontFamily,
-                        color: theme?.text.primary,
-                      },
-                    ]}
-                  >
-                    {prductInACart % qtyMultiplier !== 0
-                      ? `Please enter a quantity in multipliers of ${qtyMultiplier}`
-                      : `Please enter a quantity between the range ${minOrderQty} - ${maxOrderQty}`}
-                  </Text>
-                </View>
-              </Popup>
-            )}
-            {isAllowedQnty && response?.isLoading && (
-              <ActivityIndicator
-                color={theme?.text.primary}
-                size={20}
-                style={styles.activityIndicator}
-              />
-            )}
-            <View style={[styles.flexEndColumn]}>
               <View
                 style={[
-                  styles.counterContainer,
-                  {
-                    backgroundColor: theme?.highlight.primary,
-                    // paddingLeft: '-3vw',
-                  },
+                  styles.popupContainer,
+                  { backgroundColor: theme?.addToCart?.backGround },
                 ]}
               >
-                <Icon
-                  onPress={() => {
-                    changeQuantityToCart(Action.delete);
-                  }}
-                  type="antdesign"
-                  name="minus"
-                  color={theme?.table.underline}
-                  size={22}
-                  style={styles.incrementButtons}
-                />
-                <TextInput
-                  onChangeText={(value) =>
-                    updateQuantity(selectedOrder?.id, Number(value))
-                  }
-                  value={quantity.toString()}
+                <Text
                   style={[
-                    styles.inputBox,
+                    styles.popupTitle,
                     {
+                      fontFamily: theme?.fontConfig.regular.fontFamily,
+                      fontSize: 10,
                       color: theme?.text.primary,
-                      backgroundColor: theme?.addToCart?.input,
-                      borderColor: colors.venetianRed.color,
-                      borderWidth:
-                        !response?.isLoading && isAllowedQnty ? 0 : 0.2,
-                      fontSize: 14,
                     },
                   ]}
-                  onBlur={() => isAllowedQnty && updateQuantityToCart()}
-                  onFocus={() => {
-                    setFocusedInputId(selectedOrder?.id);
-                  }}
-                />
-                <Icon
-                  onPress={() => {
-                    changeQuantityToCart(Action.add);
-                  }}
-                  type="antdesign"
-                  name="plus"
-                  size={20}
-                  color={theme?.table.underline}
-                  style={styles.incrementButtons}
-                />
+                >
+                  INCORRECT Quantity
+                </Text>
+                <Text
+                  style={[
+                    styles.popupText,
+                    {
+                      fontFamily: theme?.fontConfig.regular.fontFamily,
+                      color: theme?.text.primary,
+                    },
+                  ]}
+                >
+                  {prductInACart % qtyMultiplier !== 0
+                    ? `Please enter a quantity in multipliers of ${qtyMultiplier}`
+                    : `Please enter a quantity between the range ${minOrderQty} - ${maxOrderQty}`}
+                </Text>
               </View>
-              <TouchableOpacity
-                style={styles.trashButton}
-                onPress={() => {
-                  changeQuantityToCart(Action.remove);
-                }}
-              >
-                <Icon
-                  type="feather"
-                  name="trash-2"
-                  color={colors.cadetGrey.color}
-                  size={22}
-                />
-              </TouchableOpacity>
-            </View>
-          </View>
-          {focusedInputId === selectedOrder?.id && (
-            <Text
-              style={[
-                styles.limitText,
-                { fontFamily: theme?.fontConfig.regular.fontFamily },
-              ]}
-            >
-              Limit • {minOrderQty} - {maxOrderQty}
-            </Text>
+            </Popup>
           )}
         </View>
-      )}
+        <View
+          style={[
+            styles.counterContainer,
+            {
+              backgroundColor: theme?.highlight.primary,
+              width: '60%',
+            },
+          ]}
+        >
+          <Icon
+            onPress={() => {
+              changeQuantityToCart(Action.delete);
+            }}
+            type="antdesign"
+            name="minus"
+            color={theme?.table.underline}
+            size={22}
+            style={styles.incrementButtons}
+          />
+          <TextInput
+            onChangeText={(value) =>
+              updateQuantity(selectedOrder?.id, Number(value))
+            }
+            value={quantity.toString()}
+            style={[
+              styles.inputBox,
+              {
+                color: theme?.text.primary,
+                backgroundColor: theme?.addToCart?.input,
+                borderColor: colors.venetianRed.color,
+                borderWidth: !response?.isLoading && isAllowedQnty ? 0 : 0.2,
+                fontSize: 14,
+              },
+            ]}
+            onBlur={() => isAllowedQnty && updateQuantityToCart()}
+            onFocus={() => {
+              setFocusedInputId(selectedOrder?.id);
+            }}
+          />
+          <Icon
+            onPress={() => {
+              changeQuantityToCart(Action.add);
+            }}
+            type="antdesign"
+            name="plus"
+            size={20}
+            color={theme?.table.underline}
+            style={styles.incrementButtons}
+          />
+        </View>
+        <TouchableOpacity
+          onPress={() => {
+            changeQuantityToCart(Action.remove);
+          }}
+          style={{ width: '20%', alignItems: 'center' }}
+        >
+          <Icon
+            type="feather"
+            name="trash-2"
+            color={colors.cadetGrey.color}
+            size={22}
+          />
+        </TouchableOpacity>
+      </View>
+
+      <Text
+        style={[
+          styles.limitText,
+          { fontFamily: theme?.fontConfig.regular.fontFamily },
+        ]}
+      >
+        {focusedInputId === selectedOrder?.id && (
+          <>
+            Limit • {minOrderQty} - {maxOrderQty}
+          </>
+        )}
+      </Text>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    display: 'flex',
-    flexDirection: 'row',
-    justifyContent: 'flex-start',
-    // width: '18vw',
-  },
   addToCartIcon: {
     marginLeft: 8,
     marginTop: 1,
   },
   cartContainer: {
-    flexDirection: 'column',
-    justifyContent: 'center',
-    display: 'flex',
-    height: 50,
-    alignItems: 'center',
-    marginTop: 5,
-    marginBottom: 5,
-  },
-  cartContent: {
     flexDirection: 'row',
-    justifyContent: 'center',
-    display: 'flex',
     alignItems: 'center',
+    paddingVertical: 10,
   },
   infoIcon: {
     cursor: 'pointer',
@@ -409,9 +384,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     paddingTop: '6px',
   },
-  activityIndicator: {
-    marginLeft: -20,
-  },
   checkIcon: {
     marginLeft: -20,
   },
@@ -423,36 +395,19 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     alignSelf: 'center',
   },
-  baseUOM: {
-    fontSize: 16,
-    color: '#9295A5',
-  },
   limitText: {
     fontSize: 12,
     fontWeight: 'bold',
     color: colors.lightGrey.color,
-    marginTop: 6,
-    marginLeft: -20,
     fontStyle: 'italic',
+    textAlign: 'center',
+    minHeight: 15,
   },
   counterContainer: {
     flexDirection: 'row',
     borderRadius: 6,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingBottom: 2,
-  },
-  flexEndColumn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: wp(14),
-    height: hp(6),
-  },
-  trashButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: 10,
   },
   incrementButtons: { paddingHorizontal: 10, paddingVertical: 5 },
 });
