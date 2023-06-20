@@ -63,8 +63,6 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const [isSearchShow, setIsSearchShow] = useState(false);
 
-  console.log('searchShow', isSearchShow);
-
   const getCustDivisions = () => {
     productSearch({
       workspaceId: workspaceId,

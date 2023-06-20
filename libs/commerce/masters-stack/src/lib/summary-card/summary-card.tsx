@@ -17,12 +17,13 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, {backgroundColor: theme.enableEdit ? 'rgb(45, 47, 57)' : theme.primary}]}>
       <Text
         style={[
           styles.heading,
           {
             fontFamily: theme.fontConfig.regular.fontFamily,
+            color: theme.text.primary
           },
         ]}
       >
