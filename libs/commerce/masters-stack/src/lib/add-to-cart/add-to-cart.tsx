@@ -78,18 +78,23 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const { theme } = currentTheme;
   const [focusedInputId, setFocusedInputId] = useState<string | null>(null);
 
+  const getDefaultValueIfNotExists = (value: number | undefined, defaultValue: number) => {
+    return _.isUndefined(value) || value === 0 ? defaultValue : value;
+  };
+
+
   const minOrderQty = useMemo(
-    () => getValue(selectedOrder?.minOrderQty, 1),
+    () => getDefaultValueIfNotExists(selectedOrder?.minOrderQty, 1),
     [selectedOrder]
   );
 
   const maxOrderQty = useMemo(
-    () => getValue(selectedOrder?.maxOrderQty, 1000),
+    () => getDefaultValueIfNotExists(selectedOrder?.maxOrderQty, 1000),
     [selectedOrder]
   );
 
   const qtyMultiplier = useMemo(
-    () => getValue(selectedOrder?.qtyMultiplier, 1),
+    () => getDefaultValueIfNotExists(selectedOrder?.qtyMultiplier, 1),
     [selectedOrder]
   );
   const isAllowedQnty = true;
@@ -102,9 +107,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   const isLoading = useMemo(() => response.isLoading, [response]);
 
-  const getValue = (value: number | undefined, defaultValue: number) => {
-    return _.isUndefined(value) || value === 0 ? defaultValue : value;
-  };
 
   const sendPostRequest = useCallback(
     (quantity: number) => {
