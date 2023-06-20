@@ -73,6 +73,7 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
           marginBottom: '5px',
           position: 'relative',
           borderRadius: 8,
+          zIndex: 42000
         },
       ]}
     >

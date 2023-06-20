@@ -272,7 +272,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             {deletePopup()}
             {renderArrow(
               id,
-              _.isUndefined(item.poLines) || _.isEmpty(item.poLines)
+              _.isUndefined(item.lines) || _.isEmpty(item.lines)
             )}
           </View>
         </View>

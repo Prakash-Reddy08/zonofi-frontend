@@ -9,6 +9,7 @@ import {
   PrincipalWorkspaceDetails,
   ActiveOrder,
   OrderLine,
+  PoListOrderResponse,
 } from './model';
 import _ from 'lodash';
 
@@ -23,6 +24,7 @@ interface OrderData {
   activeOrder: ActiveOrder | null;
   cartOrderLine: OrderLine[] | null;
   currentOrderId: string;
+  activePOOrder: PoListOrderResponse | null;
 }
 
 export const initialOrderState: OrderData = {
@@ -40,6 +42,7 @@ export const initialOrderState: OrderData = {
   activeOrder: null,
   cartOrderLine: [],
   currentOrderId: '',
+  activePOOrder: null,
 };
 
 export const ordersSlice = createSlice({
@@ -71,6 +74,9 @@ export const ordersSlice = createSlice({
     updateCurrentOrderId(state, action: PayloadAction<string>) {
       state.currentOrderId = action.payload;
     },
+    updateActivePOOrder(state, action: PayloadAction<PoListOrderResponse>) {
+      state.activePOOrder = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -83,6 +89,12 @@ export const ordersSlice = createSlice({
       ordersApi.endpoints.getOrderDetail.matchFulfilled,
       (state, action) => {
         ordersSlice.caseReducers.addOrder(state, action);
+      }
+    );
+    builder.addMatcher(
+      ordersApi.endpoints.listCart.matchFulfilled,
+      (state, action) => {
+        ordersSlice.caseReducers.updateActivePOOrder(state, action);
       }
     );
     builder.addMatcher(
@@ -145,6 +157,12 @@ export const getActiveOrderLines = createSelector(
   getOrdersSliceState,
   (state) => _.flatMap(state?.activeOrder?.orders, 'orderLine')
 );
+
+export const getActivePOOrderLines = createSelector(
+  getOrdersSliceState,
+  (state) => _.flatMap(state?.activePOOrder?.files, 'lines')
+);
+
 
 export const getOrder = createSelector(
   [getOrdersSliceState, (filter) => filter],

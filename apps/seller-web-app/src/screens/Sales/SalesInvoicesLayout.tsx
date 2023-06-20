@@ -16,9 +16,8 @@ export const SalesInvoicesLayout = () => {
       end={{ y: 1.0, x: 0.0 }}
       style={{
         flex: 1,
-        marginHorizontal: 10,
-        marginBottom: 10,
-        borderRadius: 4,
+        paddingHorizontal: 8,
+        paddingBottom: 10,
         height: '100%',
       }}
     >

@@ -206,6 +206,7 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     elevation: 3,
     width: '100%',
-    height: '35vh',
+    minHeight: '30vh',
+    padding: 10,
   },
 });

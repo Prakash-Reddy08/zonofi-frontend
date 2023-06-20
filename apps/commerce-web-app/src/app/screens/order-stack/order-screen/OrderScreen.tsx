@@ -11,6 +11,8 @@ import {
   useLazyListPoOrdersQuery,
 } from '@zonofi/seller-rtk-store';
 import {
+  Environment,
+  getConfigValue,
   getFormattedAmount,
   LinearGradientCard,
   LoadingSpinner,
@@ -304,9 +306,24 @@ export const OrderScreen: React.FC = () => {
     },
   ];
   const additionalColumns = [
-    { key: 'subTotal', name: 'Sub Total 234' },
-    { key: 'subTotalWithTax', name: 'Sub Total 123' },
-    { key: 'subTotalWithTaxAmount', name: ' Sub Total 456' },
+    { key: 'subTotal', name: 'Sub Total' },
+    { key: 'orderedBy', name: 'Ordered By' },
+    { key: 'totalItems', name: 'Total Items' },
+    { key: 'totalOrderValue', name: 'Total Order Value' },
+    { key: 'orderSavings', name: 'Order Savings' },
+    { key: 'divisions', name: 'Divisions' },
+    { key: 'cfa', name: 'CFA' },
+    { key: 'invoicedItems', name: 'Invoiced Items'},
+    { key: 'invoicedValue', name: 'Invoiced Value'},
+    { key: 'orderValue', name: 'Order Value'}
+
+
+
+
+
+
+
+ 
   ];
 
   const defaultColumnMap = new Map(defaultColumnObject);
@@ -318,10 +335,10 @@ export const OrderScreen: React.FC = () => {
   }).newColumns;
 
   const [unfilteredColumns, setUnfilteredColumns] = React.useState(columns);
-  console.log(unfilteredColumns, columns, 'columns initial test 543');
   const filteredColumns = React.useMemo(() => {
     return unfilteredColumns.filter((column) => column.isVisible !== false);
   }, [unfilteredColumns]);
+  const env = getConfigValue('ENV');
 
   const calculatedWidth = useCalculateTableWidth(
     defaultColumnObject,
@@ -363,7 +380,6 @@ export const OrderScreen: React.FC = () => {
 
     };
   });
-  console.log(response, 'api response list');
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -394,8 +410,9 @@ export const OrderScreen: React.FC = () => {
             )
           ).toString() ?? '-'
         }
-        totalInvoiceValue={'₹ 30,00,000.00'}
-        totalInvoiceQty={'99,932'}
+
+        totalInvoiceValue={env === Environment.PHARMAQA ? '₹ 30,00,000.00' : '-'}
+        totalInvoiceQty={env === Environment.PHARMAQA ?  '99,932' : '-'}
       />
       <LinearGradientCard
         cardStyle={{
