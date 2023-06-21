@@ -21,11 +21,14 @@ import {
   titleTruncate,
 } from '@zonofi/shared';
 import {
+  ColumnConfig,
+  ColumnKey,
   ErrorVariants,
   OrderLine,
   Scheme,
   dispatch,
   getActiveOrderLines,
+  getConfigByTableKey,
   getPrincipalWorkspaceDetails,
   showToast,
   useAppSelector,
@@ -49,20 +52,19 @@ interface SchemeListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   isFilterSelected: boolean;
+  columnConfig: Record<ColumnKey, ColumnConfig>;
 }
 
 interface ProductQnty {
   id: number;
   quantity?: number;
   baseUom: string;
-  minOrderQty: number ;
+  minOrderQty: number;
   maxOrderQty: number;
 }
 interface Row {
   original: Scheme;
 }
-
-
 
 // interface ColumnData {
 //   id: string;
@@ -162,6 +164,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   sortDirection,
   setSortDirection,
   isFilterSelected,
+  columnConfig,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -171,101 +174,101 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     return selectedIds?.includes(id);
   };
 
-  const tableHeader = (headerText: string) => {
-    const paddingLeft = headerText === 'Scheme Code' ? 10 : 0;
-    const sortByList = ['Min Qty', 'Discount', 'Free Qty', 'PTS'];
-    const selectAll = headerText === 'Scheme Code';
-    const numberList = ['PTS', 'Free Qty', 'Min Qty', 'Discount'];
-    let justifyContent = numberList.includes(headerText)
-      ? 'flex-end'
-      : 'flex-start';  
-    return (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          justifyContent: justifyContent,
-          paddingLeft: paddingLeft,
-        }}
-      >
-        <p
-          style={{
-            fontSize: '14px',
-            color: colors.manatee.color,
-            fontFamily: theme.fontConfig.bold.fontFamily,
-            // textAlign: textAlign,
-          }}
-        >
-          {sortByList.includes(headerText) ? (
-            <>
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'row',
-                }}
-              >
-                {headerText}
-                <img
-                  src={SVGS.SortIcon}
-                  style={{ marginLeft: 7 }}
-                  onClick={() => {
-                    if (headerText === 'PTS') {
-                      setSortBy('ProductPrice');
-                    } else if (headerText === 'Min Qty') {
-                      setSortBy('minimumQty');
-                    } else if (headerText === 'Free Qty') {
-                      setSortBy('freeQty');
-                    } else if (headerText === 'Discount') {
-                      setSortBy('discount');
-                    }
-                    if (sortDirection === 'ASC') {
-                      setSortDirection('DESC');
-                    } else {
-                      setSortDirection('ASC');
-                    }
-                  }}
-                />
-              </div>
-            </>
-          ) : (
-            <>
-              {!selectAll ? (
-                <>{headerText}</>
-              ) : (
-                <>
-                  {!editIcon ? (
-                    <>
-                      <img
-                        src={
-                          selectedIds?.length > 0
-                            ? selectedIds?.length === schemes?.length
-                              ? SVGS.Checked
-                              : SVGS.Neutral
-                            : SVGS.DefaultCheck
-                        }
-                        style={{ paddingRight: 20 }}
-                        onClick={() => {
-                          let temp = schemes?.map((x: any) => x?.id);
-                          if (selectedIds?.length !== 0) {
-                            setSelectedIds([]);
-                          } else {
-                            setSelectedIds(temp);
-                          }
-                        }}
-                      />
-                      {headerText}
-                    </>
-                  ) : (
-                    <>{headerText}</>
-                  )}
-                </>
-              )}
-            </>
-          )}
-        </p>
-      </div>
-    );
-  };
+  // const tableHeader = (headerText: string) => {
+  //   const paddingLeft = headerText === 'Scheme Code' ? 10 : 0;
+  //   const sortByList = ['Min Qty', 'Discount', 'Free Qty', 'PTS'];
+  //   const selectAll = headerText === 'Scheme Code';
+  //   const numberList = ['PTS', 'Free Qty', 'Min Qty', 'Discount'];
+  //   let justifyContent = numberList.includes(headerText)
+  //     ? 'flex-end'
+  //     : 'flex-start';
+  //   return (
+  //     <div
+  //       style={{
+  //         display: 'flex',
+  //         flexDirection: 'row',
+  //         justifyContent: justifyContent,
+  //         paddingLeft: paddingLeft,
+  //       }}
+  //     >
+  //       <p
+  //         style={{
+  //           fontSize: '14px',
+  //           color: colors.manatee.color,
+  //           fontFamily: theme.fontConfig.bold.fontFamily,
+  //           // textAlign: textAlign,
+  //         }}
+  //       >
+  //         {sortByList.includes(headerText) ? (
+  //           <>
+  //             <div
+  //               style={{
+  //                 display: 'flex',
+  //                 flexDirection: 'row',
+  //               }}
+  //             >
+  //               {headerText}
+  //               <img
+  //                 src={SVGS.SortIcon}
+  //                 style={{ marginLeft: 7 }}
+  //                 onClick={() => {
+  //                   if (headerText === 'PTS') {
+  //                     setSortBy('ProductPrice');
+  //                   } else if (headerText === 'Min Qty') {
+  //                     setSortBy('minimumQty');
+  //                   } else if (headerText === 'Free Qty') {
+  //                     setSortBy('freeQty');
+  //                   } else if (headerText === 'Discount') {
+  //                     setSortBy('discount');
+  //                   }
+  //                   if (sortDirection === 'ASC') {
+  //                     setSortDirection('DESC');
+  //                   } else {
+  //                     setSortDirection('ASC');
+  //                   }
+  //                 }}
+  //               />
+  //             </div>
+  //           </>
+  //         ) : (
+  //           <>
+  //             {!selectAll ? (
+  //               <>{headerText}</>
+  //             ) : (
+  //               <>
+  //                 {!editIcon ? (
+  //                   <>
+  //                     <img
+  //                       src={
+  //                         selectedIds?.length > 0
+  //                           ? selectedIds?.length === schemes?.length
+  //                             ? SVGS.Checked
+  //                             : SVGS.Neutral
+  //                           : SVGS.DefaultCheck
+  //                       }
+  //                       style={{ paddingRight: 20 }}
+  //                       onClick={() => {
+  //                         let temp = schemes?.map((x: any) => x?.id);
+  //                         if (selectedIds?.length !== 0) {
+  //                           setSelectedIds([]);
+  //                         } else {
+  //                           setSelectedIds(temp);
+  //                         }
+  //                       }}
+  //                     />
+  //                     {headerText}
+  //                   </>
+  //                 ) : (
+  //                   <>{headerText}</>
+  //                 )}
+  //               </>
+  //             )}
+  //           </>
+  //         )}
+  //       </p>
+  //     </div>
+  //   );
+  // };
 
   const getSvgComponent = (icon: string) => {
     return (
@@ -282,87 +285,358 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     );
   };
 
-  const columnData = [
-    {
-      id: 'Scheme Code',
-      header: () => {
-        return tableHeader('Scheme Code');
-      },
-      cell: (data: {row : Row}) => {
-        const original = data?.row.original
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              alignItems: 'center',
-              paddingLeft: 10,
-            }}
-          >
-            {!editIcon && (
-              <img
-                src={
-                  isSelected(original?.id)
-                    ? SVGS.Checked
-                    : SVGS.DefaultCheck
-                }
-                style={{ paddingLeft: 2 }}
-                onClick={() => {
-                  if (!selectedIds?.includes(original?.id)) {
-                    setSelectedIds([...selectedIds, original?.id]);
-                  } else {
-                    setSelectedIds(
-                      selectedIds.filter(
-                        (number) => number !== original?.id
-                      )
-                    );
-                  }
-                }}
-              />
-            )}
-            <View style={{ flexDirection: 'column'}}>
-              <p
-                style={{
-                  fontSize: 14,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  color: theme.table.underline,
-                  textDecoration: 'underline',
-                  paddingLeft: !editIcon ? 15 : 0,
-                }}
-                onClick={() => {
-                  onOpenDrawer(original?.id);
-                }}
-              >
-                {original?.promotionCode ?? '-'}
-              </p>
+  // const columnData = [
+  //   {
+  //     id: 'Scheme Code',
+  //     header: () => {
+  //       return tableHeader('Scheme Code');
+  //     },
+  //     cell: (data: {row : Row}) => {
+  //       const original = data?.row.original
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             justifyContent: 'flex-start',
+  //             alignItems: 'center',
+  //             paddingLeft: 10,
+  //           }}
+  //         >
+  //           {!editIcon && (
+  //             <img
+  //               src={
+  //                 isSelected(original?.id)
+  //                   ? SVGS.Checked
+  //                   : SVGS.DefaultCheck
+  //               }
+  //               style={{ paddingLeft: 2 }}
+  //               onClick={() => {
+  //                 if (!selectedIds?.includes(original?.id)) {
+  //                   setSelectedIds([...selectedIds, original?.id]);
+  //                 } else {
+  //                   setSelectedIds(
+  //                     selectedIds.filter(
+  //                       (number) => number !== original?.id
+  //                     )
+  //                   );
+  //                 }
+  //               }}
+  //             />
+  //           )}
+  //           <View style={{ flexDirection: 'column'}}>
+  //             <p
+  //               style={{
+  //                 fontSize: 14,
+  //                 fontFamily: theme.fontConfig.regular.fontFamily,
+  //                 color: theme.table.underline,
+  //                 textDecoration: 'underline',
+  //                 paddingLeft: !editIcon ? 15 : 0,
+  //               }}
+  //               onClick={() => {
+  //                 onOpenDrawer(original?.id);
+  //               }}
+  //             >
+  //               {original?.promotionCode ?? '-'}
+  //             </p>
 
-              {/* {schemeStatus(data.startsAt, data.endsAt, false)} */}
-            </View>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'status',
-      header: () => {
-        return tableHeader('Status');
-      },
-      cell: (props: any) => {
-        return schemeStatus(
-          props.row.origin?.startsAt,
-          props.row.origin?.endsAt,
-          false
-        );
-      },
-    },
-    {
-      id: 'SKU Code',
-      header: () => {
-        return tableHeader('SKU Code');
-      },
-      cell: (data: {row : Row}) => {
-        const original = data?.row.original
+  //             {/* {schemeStatus(data.startsAt, data.endsAt, false)} */}
+  //           </View>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'status',
+  //     header: () => {
+  //       return tableHeader('Status');
+  //     },
+  //     cell: (props: any) => {
+  //       return schemeStatus(
+  //         props.row.origin?.startsAt,
+  //         props.row.origin?.endsAt,
+  //         false
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'SKU Code',
+  //     header: () => {
+  //       return tableHeader('SKU Code');
+  //     },
+  //     cell: (data: {row : Row}) => {
+  //       const original = data?.row.original
+  //       return (
+  //         <p
+  //           style={{
+  //             fontFamily: theme.fontConfig.regular.fontFamily,
+  //             fontSize: 16,
+  //             color: theme.text.primary,
+  //             // marginLeft: 2,
+  //           }}
+  //         >
+  //           {original?.promotionType === SchemeTypes.BUYXGETY
+  //             ? original?.skusX
+  //             : original?.promotionType === 'product_discount' ||
+  //               original?.promotionType === SchemeTypes.PRODUCTDISCOUNT
+  //             ? original?.sku
+  //             : '-'}
+  //         </p>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'Title',
+  //     header: () => {
+  //       return tableHeader('Scheme Title');
+  //     },
+  //     cell: (data: {row : Row}) => {
+  //       return (
+  //         <p
+  //           style={{
+  //             fontFamily: theme.fontConfig.regular.fontFamily,
+  //             fontSize: 16,
+  //             color: theme.text.primary,
+  //           }}
+  //         >
+  //           <Tooltip
+  //             title={data.row.original?.name}
+  //             placement="bottom-start"
+  //             arrow={true}
+  //           >
+  //             <div>{titleTruncate(data.row.original?.name, 14)}</div>
+  //           </Tooltip>
+  //         </p>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'Scheme Type',
+  //     header: () => {
+  //       return tableHeader('Scheme Type');
+  //     },
+  //     cell: (data: {row : Row}) => {
+  //       const original = data?.row.original
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'inline-block',
+  //           }}
+  //         >
+  //           <span
+  //             style={{
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //               fontSize: 16,
+  //               color: theme.text.primary,
+  //             }}
+  //           >
+  //             {original?.promotionType === SchemeTypes.BUYXGETY
+  //               ? 'FreeProduct'
+  //               : 'Offer'}
+  //           </span>
+  //           {original?.promotionType === SchemeTypes.BUYXGETY
+  //             ? getSvgComponent(sellerSVGS.FreeItemIcon)
+  //             : original?.promotionType === 'product_discount' ||
+  //               original?.promotionType === SchemeTypes.PRODUCTDISCOUNT
+  //             ? getSvgComponent(sellerSVGS.DiscountIcon)
+  //             : null}
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'PTS',
+  //     header: () => {
+  //       return tableHeader('PTS');
+  //     },
+  //     cell: (data: {row : Row} ) => {
+  //       const original = data?.row.original
+  //       return (
+  //         <div>
+  //           <p
+  //             style={{
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //               fontSize: 16,
+  //               color: theme.text.primary,
+  //               textAlign: 'right',
+  //             }}
+  //           >
+  //             {Boolean(original?.pts)
+  //               ? `₹${(Number(original?.pts) / 100 ?? 0).toFixed(2)}`
+  //               : '-'}
+  //           </p>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'Min Qty',
+  //     header: () => {
+  //       return tableHeader('Min Qty');
+  //     },
+  //     cell: (data: {row : Row}) => {
+  //       const original = data?.row.original
+  //       return (
+  //         <div>
+  //           <p
+  //             style={{
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //               fontSize: 16,
+  //               color: theme.text.primary,
+  //               textAlign: 'right',
+  //             }}
+  //           >
+  //             {original?.minimumQty ?? 0}
+  //           </p>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'Free Qty',
+  //     header: () => {
+  //       return tableHeader('Free Qty');
+  //     },
+  //     cell: (data: {row : Row}) => {
+  //       const original = data?.row.original
+  //       return (
+  //         <div>
+  //           <p
+  //             style={{
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //               fontSize: 16,
+  //               color: theme.text.primary,
+  //               textAlign: 'right',
+  //             }}
+  //           >
+  //             {original?.promotionType === SchemeTypes.BUYXGETY
+  //               ? original?.qtyY
+  //               : '-'}
+  //           </p>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'Discount',
+  //     header: () => {
+  //       return tableHeader('Discount');
+  //     },
+  //     cell: (data: {row : Row}) => {
+  //       const original = data?.row.original
+  //       return (
+  //         <div>
+  //           <p
+  //             style={{
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //               fontSize: 16,
+  //               color: theme.text.primary,
+  //               textAlign: 'right',
+  //             }}
+  //           >
+  //             {original?.promotionType === SchemeTypes.BUYXGETY
+  //               ? '-'
+  //               : original?.discountPercentage
+  //               ? `${original?.discountPercentage}%`
+  //               : '-'}
+  //           </p>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'addToCart',
+  //     header: () => tableHeader(''),
+  //     cell: (data: {row : Row}) => {
+  //       const original = data?.row.original
+  //       const selectedOrder: ProductQnty = {
+  //         id: parseInt(
+  //           original?.promotionType === SchemeTypes.BUYXGETY ||
+  //             original?.promotionType === 'buy_x_get_y'
+  //             ? JSON.parse(original?.variantIdsX)[0]
+  //             : JSON.parse(original?.productVariantIds)[0]
+  //         ),
+  //         baseUom: original?.baseUom ? original?.baseUom : '-',
+  //         minOrderQty:
+  //           original?.promotionType === SchemeTypes.BUYXGETY ||
+  //           original?.promotionType === 'buy_x_get_y'
+  //             ? Number(original?.qtyXFrom)
+  //             : original?.minimumQty ?? 1,
+  //         maxOrderQty:
+  //           original?.promotionType === SchemeTypes.BUYXGETY ||
+  //           original?.promotionType === 'buy_x_get_y'
+  //             ? Number(original?.qtyXTo)
+  //             : original?.maximumQty ?? 100,
+  //       };
+
+  //       return <AddToCart selectedOrder={selectedOrder} isScheme={true} />;
+  //     },
+  //   },
+  // ];
+
+  const defaultColor = theme.text.primary;
+  const columColors: Partial<Record<ColumnKey, string>> = {
+    poNo: theme.table.underline,
+  };
+
+  const standardHeaderStyle: React.CSSProperties = {
+    display: 'flex',
+    flexDirection: 'row',
+  };
+
+  const standardHeaderTextStyle: React.CSSProperties = {
+    fontSize: 14,
+    color: colors.manatee.color,
+    fontFamily: theme.fontConfig.bold.fontFamily,
+  };
+
+  const getValue = (original: any, field: string) => {
+    const nestedField = field.split('.');
+    if (nestedField.length > 1) {
+      return original[nestedField[0]]
+        ? original[nestedField[0]][nestedField[1]]
+        : null;
+    }
+    return original[field];
+  };
+
+  const renderCell = (
+    data: { row: Row },
+    columnKey: ColumnKey,
+    color: string,
+    onClick?: () => void
+  ) => {
+    const original = data?.row.original;
+    const { field, isAdditional } = columnConfig[columnKey];
+
+    // const value = getValue(original, field);
+    const value = original[field];
+
+    if (isAdditional) {
+      return null;
+    }
+
+    const standardTextStyle = (color: string) => ({
+      fontSize: 16,
+      color,
+      fontFamily: theme.fontConfig.regular.fontFamily,
+      textDecoration: field === 'poNo' ? 'underline' : undefined,
+    });
+
+    const standardCellStyle: React.CSSProperties = {
+      display: 'flex',
+      flexDirection: 'row',
+      justifyContent: field === 'poNo' ? 'flex-start' : 'center',
+      paddingLeft: field === 'poNo' ? 10 : undefined,
+      alignItems: 'center',
+      marginLeft:
+        field === 'invoiceQty' || field === 'invoiceAmt' ? 10 : undefined,
+    };
+
+    switch (columnKey) {
+      case 'status':
+        return schemeStatus(value.startsAt, value.endsAt, false);
+      case 'skuCode':
         return (
           <p
             style={{
@@ -372,48 +646,15 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               // marginLeft: 2,
             }}
           >
-            {original?.promotionType === SchemeTypes.BUYXGETY
-              ? original?.skusX
-              : original?.promotionType === 'product_discount' ||
-                original?.promotionType === SchemeTypes.PRODUCTDISCOUNT
-              ? original?.sku
+            {value.promotionType === SchemeTypes.BUYXGETY
+              ? value.skusX
+              : value.promotionType === 'product_discount' ||
+                value.promotionType === SchemeTypes.PRODUCTDISCOUNT
+              ? value.sku
               : '-'}
           </p>
         );
-      },
-    },
-    {
-      id: 'Title',
-      header: () => {
-        return tableHeader('Scheme Title');
-      },
-      cell: (data: {row : Row}) => {
-        return (
-          <p
-            style={{
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              fontSize: 16,
-              color: theme.text.primary,
-            }}
-          >
-            <Tooltip
-              title={data.row.original?.name}
-              placement="bottom-start"
-              arrow={true}
-            >
-              <div>{titleTruncate(data.row.original?.name, 14)}</div>
-            </Tooltip>
-          </p>
-        );
-      },
-    },
-    {
-      id: 'Scheme Type',
-      header: () => {
-        return tableHeader('Scheme Type');
-      },
-      cell: (data: {row : Row}) => {
-        const original = data?.row.original
+      case 'schemeType':
         return (
           <div
             style={{
@@ -427,212 +668,241 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 color: theme.text.primary,
               }}
             >
-              {original?.promotionType === SchemeTypes.BUYXGETY
-                ? 'FreeProduct'
-                : 'Offer'}
+              {value === SchemeTypes.BUYXGETY ? 'FreeProduct' : 'Offer'}
             </span>
-            {original?.promotionType === SchemeTypes.BUYXGETY
+            {value === SchemeTypes.BUYXGETY
               ? getSvgComponent(sellerSVGS.FreeItemIcon)
-              : original?.promotionType === 'product_discount' ||
-                original?.promotionType === SchemeTypes.PRODUCTDISCOUNT
+              : value === 'product_discount' ||
+                value === SchemeTypes.PRODUCTDISCOUNT
               ? getSvgComponent(sellerSVGS.DiscountIcon)
               : null}
           </div>
         );
-      },
-    },
-    {
-      id: 'PTS',
-      header: () => {
-        return tableHeader('PTS');
-      },
-      cell: (data: {row : Row} ) => {
-        const original = data?.row.original
+      case 'pts':
         return (
-          <div>
-            <p
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 16,
-                color: theme.text.primary,
-                textAlign: 'right',
-              }}
-            >
-              {Boolean(original?.pts)
-                ? `₹${(Number(original?.pts) / 100 ?? 0).toFixed(2)}`
-                : '-'}
-            </p>
-          </div>
+          <p
+            style={{
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 16,
+              color: theme.text.primary,
+              textAlign: 'right',
+            }}
+          >
+            {Boolean(value) ? `₹${(Number(value) / 100 ?? 0).toFixed(2)}` : '-'}
+          </p>
         );
-      },
-    },
-    {
-      id: 'Min Qty',
-      header: () => {
-        return tableHeader('Min Qty');
-      },
-      cell: (data: {row : Row}) => {
-        const original = data?.row.original
+      case 'discount':
         return (
-          <div>
-            <p
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 16,
-                color: theme.text.primary,
-                textAlign: 'right',
-              }}
-            >
-              {original?.minimumQty ?? 0}
-            </p>
-          </div>
+          <p
+            style={{
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 16,
+              color: theme.text.primary,
+              textAlign: 'right',
+            }}
+          >
+            {value.promotionType === SchemeTypes.BUYXGETY
+              ? '-'
+              : value.discountPercentage
+              ? `${value.discountPercentage}%`
+              : '-'}
+          </p>
         );
-      },
-    },
-    {
-      id: 'Free Qty',
-      header: () => {
-        return tableHeader('Free Qty');
-      },
-      cell: (data: {row : Row}) => {
-        const original = data?.row.original
+      case 'freeQty':
         return (
-          <div>
-            <p
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 16,
-                color: theme.text.primary,
-                textAlign: 'right',
-              }}
-            >
-              {original?.promotionType === SchemeTypes.BUYXGETY
-                ? original?.qtyY
-                : '-'}
-            </p>
-          </div>
+          <p
+            style={{
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 16,
+              color: theme.text.primary,
+              textAlign: 'right',
+            }}
+          >
+            {value.promotionType === SchemeTypes.BUYXGETY
+              ? value.qtyY
+              : '-'}
+          </p>
         );
-      },
-    },
-    {
-      id: 'Discount',
-      header: () => {
-        return tableHeader('Discount');
-      },
-      cell: (data: {row : Row}) => {
-        const original = data?.row.original
-        return (
-          <div>
-            <p
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 16,
-                color: theme.text.primary,
-                textAlign: 'right',
-              }}
-            >
-              {original?.promotionType === SchemeTypes.BUYXGETY
-                ? '-'
-                : original?.discountPercentage
-                ? `${original?.discountPercentage}%`
-                : '-'}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'addToCart',
-      header: () => tableHeader(''),
-      cell: (data: {row : Row}) => {
-        const original = data?.row.original
+      case 'addToCart':
         const selectedOrder: ProductQnty = {
           id: parseInt(
-            original?.promotionType === SchemeTypes.BUYXGETY ||
-              original?.promotionType === 'buy_x_get_y'
-              ? JSON.parse(original?.variantIdsX)[0]
-              : JSON.parse(original?.productVariantIds)[0]
+            value.promotionType === SchemeTypes.BUYXGETY ||
+              value.promotionType === 'buy_x_get_y'
+              ? JSON.parse(value.variantIdsX)[0]
+              : JSON.parse(value.productVariantIds)[0]
           ),
-          baseUom: original?.baseUom ? original?.baseUom : '-',
+          baseUom: value.baseUom ? value.baseUom : '-',
           minOrderQty:
-            original?.promotionType === SchemeTypes.BUYXGETY ||
-            original?.promotionType === 'buy_x_get_y'
-              ? Number(original?.qtyXFrom)
-              : original?.minimumQty ?? 1, 
+            value.promotionType === SchemeTypes.BUYXGETY ||
+            value.promotionType === 'buy_x_get_y'
+              ? Number(value.qtyXFrom)
+              : value.minimumQty ?? 1,
           maxOrderQty:
-            original?.promotionType === SchemeTypes.BUYXGETY ||
-            original?.promotionType === 'buy_x_get_y'
-              ? Number(original?.qtyXTo)
-              : original?.maximumQty ?? 100,
+            value.promotionType === SchemeTypes.BUYXGETY ||
+            value.promotionType === 'buy_x_get_y'
+              ? Number(value.qtyXTo)
+              : value.maximumQty ?? 100,
         };
 
         return <AddToCart selectedOrder={selectedOrder} isScheme={true} />;
-      },
-    },
-  ];
+      default:
+        return (
+          <div style={standardCellStyle} onClick={onClick}>
+            <p style={standardTextStyle(color)}>{value}</p>
+          </div>
+        );
+    }
+  };
 
-  const requiredColumns = isFilterSelected
-    ? editIcon
-      ? columnData.filter((x) =>
-          [
-            'Scheme Code',
-            'status',
-            'SKU Code',
-            'Title',
-            'Scheme Type',
-            'PTS',
-            'Min Qty',
-            'Free Qty',
-            'Discount',
-          ].includes(x.id)
-        )
-      : columnData.filter((x) =>
-          [
-            'Scheme Code',
-            'status',
-            'SKU Code',
-            'Title',
-            'Scheme Type',
-            'PTS',
-            'Min Qty',
-            'Free Qty',
-            'Discount',
-            'addToCart',
-          ].includes(x.id)
-        )
-    : editIcon
-    ? columnData.filter((x) =>
-        [
-          'Scheme Code',
-          'status',
-          'SKU Code',
-          'Title',
-          'Scheme Type',
-          'PTS',
-          'Min Qty',
-          'Free Qty',
-          'Discount',
-        ].includes(x.id)
-      )
-    : columnData.filter((x) =>
-        [
-          'Scheme Code',
-          'status',
-          'SKU Code',
-          'Title',
-          'Scheme Type',
-          'PTS',
-          'Min Qty',
-          'Free Qty',
-          'Discount',
-          'addToCart',
-        ].includes(x.id)
-      );
+  const tableHeader = (headerConfig: ColumnConfig) => {
+    if (headerConfig.isAdditional) {
+      return null;
+    }
+
+    const handleSort = () => {
+      // sortByColumns(headerText);
+      setSortDirection(sortDirection === 'ASC' ? 'DESC' : 'ASC');
+    };
+
+    const headerText = headerConfig.name;
+    const paddingLeft = headerText === 'PO Number' ? 10 : 0;
+    const isSortable = !!headerConfig.sortField;
+
+    return (
+      <div style={{ ...standardHeaderStyle, paddingLeft }}>
+        <p style={standardHeaderTextStyle}>
+          {headerText}
+          {isSortable && (
+            <img
+              alt=""
+              src={SVGS.SortIcon}
+              style={{ marginLeft: 10 }}
+              onClick={handleSort}
+            />
+          )}
+        </p>
+      </div>
+    );
+  };
+
+  const columns = Object.keys(columnConfig).map((id) => {
+    const key = id as ColumnKey;
+    return {
+      id,
+      header: () => tableHeader(columnConfig[key]),
+      cell: (data: { row: Row }) =>
+        renderCell(data, key, columColors[key] || defaultColor),
+    };
+  });
+
+  // const requiredColumns = isFilterSelected
+  //   ? editIcon
+  //     ? columnData.filter((x) =>
+  //         [
+  //           'Scheme Code',
+  //           'status',
+  //           'SKU Code',
+  //           'Title',
+  //           'Scheme Type',
+  //           'PTS',
+  //           'Min Qty',
+  //           'Free Qty',
+  //           'Discount',
+  //         ].includes(x.id)
+  //       )
+  //     : columnData.filter((x) =>
+  //         [
+  //           'Scheme Code',
+  //           'status',
+  //           'SKU Code',
+  //           'Title',
+  //           'Scheme Type',
+  //           'PTS',
+  //           'Min Qty',
+  //           'Free Qty',
+  //           'Discount',
+  //           'addToCart',
+  //         ].includes(x.id)
+  //       )
+  //   : editIcon
+  //   ? columnData.filter((x) =>
+  //       [
+  //         'Scheme Code',
+  //         'status',
+  //         'SKU Code',
+  //         'Title',
+  //         'Scheme Type',
+  //         'PTS',
+  //         'Min Qty',
+  //         'Free Qty',
+  //         'Discount',
+  //       ].includes(x.id)
+  //     )
+  //   : columnData.filter((x) =>
+  //       [
+  //         'Scheme Code',
+  //         'status',
+  //         'SKU Code',
+  //         'Title',
+  //         'Scheme Type',
+  //         'PTS',
+  //         'Min Qty',
+  //         'Free Qty',
+  //         'Discount',
+  //         'addToCart',
+  //       ].includes(x.id)
+  //     );
+
+  const generateNewData = (schemes: any) => {
+    const newSchemes = schemes?.filter((x) => x?.promotionType !== null);
+
+    return newSchemes.map((item) => {
+      return {
+        schemeCode: item?.promotionCode,
+        status: {
+          startsAt: item?.startsAt,
+          endsAt: item?.endsAt,
+        },
+        skuCode: {
+          promotionType: item?.promotionType,
+          skusX: item?.skusX,
+          sku: item?.sku,
+        },
+        schemeTitle: item?.name,
+        schemeType: item?.promotionType,
+        pts: item?.pts,
+        minQty: item?.minimumQty,
+        freeQty: {
+          promotionType: item?.promotionType,
+          qtyY: item?.qtyY,
+        },
+        discount: {
+          promotionType: item?.promotionType,
+          discountPercentage: item?.discountPercentage,
+        },
+        addToCart: {
+          promotionType: item?.promotionType,
+          baseUom: item?.baseUom,
+          variantIdsX: item?.variantIdsX,
+          productVariantIds: item?.productVariantIds,
+          qtyXFrom: item?.qtyXFrom,
+          minimumQty: item?.minimumQty,
+          qtyXTo: item?.qtyXTo,
+          maximumQty: item?.maximumQty,
+        },
+      };
+    });
+  };
+
+  console.log('columns: ', columns);
+  console.log('schemes: ', schemes);
+  console.log('newData: ', generateNewData(schemes));
 
   return (
     <AllInclusiveTable
-      columns={requiredColumns}
-      data={schemes?.filter((x) => x?.promotionType !== null) ?? []}
+      // columns={columnData}
+      columns={columns}
+      data={generateNewData(schemes) ?? []}
     />
   );
 };

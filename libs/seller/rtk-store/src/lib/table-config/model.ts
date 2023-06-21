@@ -1,4 +1,7 @@
-export type ColumnKey = TrackPOColumnKey | OrdersColumnKey;
+export type ColumnKey =
+  | TrackPOColumnKey
+  | OrdersColumnKey
+  | PrincipalSchemesColumnKey;
 
 export type TrackPOColumnKey =
   | 'poNo'
@@ -22,7 +25,19 @@ export type OrdersColumnKey =
   | 'download'
   | 'invoiceAmt2';
 
-export type TableKey = 'trackPO' | 'principalOrders';
+export type PrincipalSchemesColumnKey =
+  | 'schemeCode'
+  | 'status'
+  | 'skuCode'
+  | 'schemeTitle'
+  | 'schemeType'
+  | 'pts'
+  | 'minQty'
+  | 'freeQty'
+  | 'discount'
+  | 'addToCart';
+
+export type TableKey = 'trackPO' | 'principalOrders' | 'principalSchemes';
 
 export interface ColumnConfig {
   name: string;

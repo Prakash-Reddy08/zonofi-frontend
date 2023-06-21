@@ -38,6 +38,7 @@ import {
   getFiltersActive,
   updatePaginationKey,
   useGetSchemeFilterMutation,
+  getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
@@ -107,6 +108,9 @@ export const SchemesScreen: React.FC = () => {
   const hasPromotions = response?.data?.promotions.length > 0;
   const [isOpen, setIsOpen] = React.useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
+
+  const columnConfig = useAppSelector(getConfigByTableKey('principalSchemes'));
+  console.log('columnConfig: ', columnConfig);
 
   const onOpenDrawer = (id: number) => {
     setOpen(true);
@@ -457,6 +461,7 @@ export const SchemesScreen: React.FC = () => {
                 sortDirection={sortDirection}
                 setSortBy={setSortBy}
                 setSortDirection={setSortDirection}
+                columnConfig={columnConfig}
               />
             ) : (
               <EmptyView

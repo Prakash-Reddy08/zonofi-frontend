@@ -1,18 +1,19 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { ColumnKey, ColumnConfig, TableKey } from './model';
-import { trackPOConfig, orderConfig } from './configs';
+import { trackPOConfig, orderConfig, principalSchemeConfig } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
 
 interface TableConfig {
-  config: Record<TableKey, Record<ColumnKey, ColumnConfig>> | undefined;
+  config: Record<TableKey, Record<any, ColumnConfig>> | undefined;
 }
 
 export const initialTableConfigState: TableConfig = {
   config: {
     trackPO: trackPOConfig,
     principalOrders: orderConfig,
+    principalSchemes: principalSchemeConfig,
   },
 };
 
