@@ -1,7 +1,8 @@
 import { SVGS, Tag } from '@zonofi/commerce-design-system';
 import {
+  AllInclusiveTable,
   CustomPopUp,
-  ReactTable,
+  RowData,
   ThemeContext,
   colors,
   customizeSvg,
@@ -16,10 +17,13 @@ import AddToCart from '../add-to-cart/add-to-cart';
 import OfferTooltip from '../offer-tooltip/offer-tooltip';
 import { POLineData } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
-import { Row } from 'react-table';
 
-const getModifiedOrderData = (order) => {
-  const cfaNames = {};
+type Row = Omit<RowData, 'original'> & {
+  original: POLineData & { subRows: POLineData[] };
+};
+
+const getModifiedOrderData = (order: POLineData[]) => {
+  const cfaNames: any = {};
 
   order.forEach((currentOrder) => {
     if (!cfaNames[currentOrder.divisionId]) {
@@ -31,15 +35,6 @@ const getModifiedOrderData = (order) => {
     } else {
       cfaNames[currentOrder.divisionId].subRows.push({ ...currentOrder });
     }
-  });
-
-  Object.values(cfaNames).forEach((cfaOrder) => {
-    // @ts-ignore
-    cfaOrder.subRows = cfaOrder.subRows.map((order) => ({
-      ...order,
-      // @ts-ignore
-      commonSkuCount: cfaOrder.subRows.length,
-    }));
   });
 
   return Object.values(cfaNames);
@@ -125,7 +120,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
           display: 'flex',
           flexDirection: 'row',
           justifyContent: justifyContent,
-          width: renderWidth(),
+          // width: renderWidth(),
           paddingLeft,
         }}
       >
@@ -228,8 +223,9 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
   const columns = [
     {
       id: 'sku-code',
-      Header: () => tableHeader('SKU Code'),
-      accessor: (data: POLineData) => {
+      header: () => tableHeader('SKU Code'),
+      cell: (dataa: { row: Row }) => {
+        const data: POLineData = dataa?.row.original;
         return (
           <div
             style={{
@@ -256,8 +252,9 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     },
     {
       id: 'product-title',
-      Header: () => tableHeader('Product Title'),
-      accessor: (data: POLineData) => {
+      header: () => tableHeader('Product Title'),
+      cell: (dataa: { row: Row }) => {
+        const data: POLineData = dataa.row.original;
         return (
           <div
             style={{
@@ -342,25 +339,29 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     },
     {
       id: 'division',
-      Header: () => tableHeader('Division'),
-      accessor: (data: POLineData) => (
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'row',
-            justifyContent: 'flex-start',
-            width: '6vw',
-            alignItems: 'center',
-          }}
-        >
-          {getTag(data.divisionName)}
-        </div>
-      ),
+      header: () => tableHeader('Division'),
+      cell: (dataa: { row: Row }) => {
+        const data: POLineData = dataa.row.original;
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'flex-start',
+              width: '6vw',
+              alignItems: 'center',
+            }}
+          >
+            {getTag(data.divisionName)}
+          </div>
+        );
+      },
     },
     {
       id: 'pts',
-      Header: () => tableHeader('PTS'),
-      accessor: (data: POLineData) => {
+      header: () => tableHeader('PTS'),
+      cell: (dataa: { row: Row }) => {
+        const data: POLineData = dataa?.row.original;
         return (
           <div
             style={{
@@ -387,8 +388,9 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     },
     {
       id: 'tax',
-      Header: () => tableHeader('Tax (GST)'),
-      accessor: (data: POLineData) => {
+      header: () => tableHeader('Tax (GST)'),
+      cell: (dataa: { row: Row }) => {
+        const data: POLineData = dataa?.row.original;
         return (
           <div
             style={{
@@ -415,8 +417,9 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     },
     {
       id: 'promotion',
-      Header: () => tableHeader('Scheme Savings'),
-      accessor: (data: POLineData) => {
+      header: () => tableHeader('Scheme Savings'),
+      cell: (dataa: { row: Row }) => {
+        const data: POLineData = dataa?.row.original;
         return (
           <div
             style={{
@@ -446,8 +449,9 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     },
     {
       id: 'total',
-      Header: () => tableHeader('Total'),
-      accessor: (data: POLineData) => {
+      header: () => tableHeader('Total'),
+      cell: (dataa: { row: Row }) => {
+        const data = dataa.row.original;
         return (
           <div
             style={{
@@ -476,8 +480,9 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     },
     {
       id: 'moq',
-      Header: () => tableHeader('MOQ'),
-      accessor: (data: POLineData) => {
+      header: () => tableHeader('MOQ'),
+      cell: (dataa: { row: Row }) => {
+        const data: POLineData = dataa?.row.original;
         return (
           <div
             style={{
@@ -494,8 +499,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {/* @ts-ignore */}
-              {data?.product?.moq ?? '-'}
+              {data?.product?.MOQ ?? '-'}
             </p>
           </div>
         );
@@ -503,8 +507,9 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     },
     {
       id: 'options',
-      Header: () => tableHeader('Ordered Qty'),
-      accessor: (data: POLineData) => {
+      header: () => tableHeader('Ordered Qty'),
+      cell: (dataa: { row: Row }) => {
+        const data = dataa?.row.original;
         return (
           <div
             style={{
@@ -545,7 +550,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
         background: '#EFFBDA', // light green
         tagColor: '#7AA049',
         tagBackground: 'rgb(122, 160, 73, 0.1)',
-        darkThemeBackground: 'rgb(172 193 134)'
+        darkThemeBackground: 'rgb(172 193 134)',
       },
     ];
 
@@ -603,8 +608,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
             textDecoration: 'underline',
           }}
         >
-          {/* @ts-ignore */}
-          {row.original.divisionName}{' '}
+          {row.original.divisionName}
         </span>
         |{' '}
         <span
@@ -615,27 +619,22 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
             fontWeight: 'bold',
           }}
         >
-          {/* @ts-ignore */}
           {row.original.subRows.length > 1
-            ? //  @ts-ignore
-              `${row.original.subRows.length} SKU's`
-            : //  @ts-ignore
-              `${row.original.subRows.length} SKU`}
+            ? `${row.original.subRows.length} SKU's`
+            : `${row.original.subRows.length} SKU`}
         </span>
         <div style={{ cursor: 'pointer' }}>
           <Icon type="antdesign" name="delete" color="black" size={15} />{' '}
         </div>
         <div
-          onClick={(e) => {
-            //  @ts-ignore
-            row.toggleRowExpanded();
+          onClick={() => {
+            row.toggleExpanded();
           }}
           style={{
             cursor: 'pointer',
           }}
         >
-          {/* @ts-ignore */}
-          {row.isExpanded ? (
+          {row.getIsExpanded() ? (
             <Icon type="antdesign" name="up" color="black" size={15} />
           ) : (
             <Icon type="antdesign" name="down" color="black" size={15} />
@@ -646,7 +645,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
   };
 
   return (
-    <ReactTable
+    <AllInclusiveTable
       columns={columns}
       padding={5}
       data={getModifiedOrderData(orderData) ?? []}
