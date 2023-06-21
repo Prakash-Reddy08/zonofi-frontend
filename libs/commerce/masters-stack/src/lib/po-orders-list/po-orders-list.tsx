@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
@@ -6,6 +6,8 @@ import {
   getPrincipalWorkspaceDetails,
   updateHeaderVisible,
   useAppSelector,
+  ColumnKey,
+  ColumnConfig,
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
@@ -24,7 +26,12 @@ export interface PoOrdersListProps {
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
+  columnConfig: Record<ColumnKey, ColumnConfig>;
+  setColumnConfig: (key: ColumnKey, value: boolean) => void;
 }
+
+
+
 
 interface Row {
   original: PoFile;
@@ -36,7 +43,11 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
   setSortBy,
   sortDirection,
   setSortDirection,
+  columnConfig,
+  setColumnConfig
 }) => {
+
+
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -56,12 +67,18 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
 
   const renderCell = (
     data: { row: Row },
-    field: string,
+    columnKey: ColumnKey,
     color: string,
     onClick?: () => void
   ) => {
     const original = data?.row.original;
+    const { field, isAdditional } = columnConfig[columnKey];
+
     const value = getValue(original, field);
+
+    if (isAdditional) {
+      return null;
+    }
 
     const standardTextStyle = (color: string) => ({
       fontSize: 16,
@@ -92,10 +109,10 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
   };
 
   const sortByColumns = (headerText: string) => {
-    const key = Object.keys(columnConfigs).find(
-      (k) => columnConfigs[k as ColumnKey].name === headerText
+    const key = Object.keys(columnConfig).find(
+      (k) => columnConfig[k as ColumnKey].name === headerText
     ) as ColumnKey;
-    setSortBy(columnConfigs[key]?.sortField || '');
+    setSortBy(columnConfig[key]?.sortField || '');
   };
 
   const handleNavigate = (id: number) => {
@@ -117,14 +134,19 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     fontFamily: theme.fontConfig.bold.fontFamily,
   };
 
-
-  const tableHeader = (headerText: string, isSortable: boolean) => {
-    const paddingLeft = headerText === 'PO Number' ? 10 : 0;
+  const tableHeader = (headerConfig: ColumnConfig) => {
+    if (headerConfig.isAdditional) {
+      return null;
+    }
 
     const handleSort = () => {
       sortByColumns(headerText);
       setSortDirection(sortDirection === 'ASC' ? 'DESC' : 'ASC');
     };
+
+    const headerText = headerConfig.name;
+    const paddingLeft = headerText === 'PO Number' ? 10 : 0;
+    const isSortable = !!headerConfig.sortField;
 
     return (
       <div style={{ ...standardHeaderStyle, paddingLeft }}>
@@ -143,60 +165,23 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     );
   };
 
-  type ColumnKey =
-    | 'poNo'
-    | 'date'
-    | 'skuCount'
-    | 'orderedValue'
-    | 'orderSaving'
-    | 'invoiceQty'
-    | 'invoiceAmt'
-    | 'download';
 
-  const columnConfigs: Record<
-    ColumnKey,
-    { name: string; field: string; sortField?: string }
-  > = {
-    poNo: { name: 'PO Number', field: 'number' },
-    date: { name: 'Order Date', field: 'uploadedDate', sortField: 'orderDate' },
-    skuCount: { name: 'SKU Count', field: 'skuCount', sortField: 'skuCount' },
-    orderedValue: {
-      name: 'Order Value',
-      field: 'totalWithTax',
-      sortField: 'orderedAmount',
-    },
-    orderSaving: {
-      name: 'Order Saving',
-      field: 'discount',
-      sortField: 'orderSavings',
-    },
-    invoiceQty: { name: 'Invoice Qty', field: 'invoice.totalQty' },
-    invoiceAmt: {
-      name: 'Invoice Amt',
-      field: 'invoice.totalWithTax',
-      sortField: 'invoicedAmount',
-    },
-    download: { name: '', field: '' },
-  };
+
   const defaultColor = theme.text.primary;
   const columColors: Partial<Record<ColumnKey, string>> = {
     poNo: theme.table.underline,
   };
 
-  const columns = Object.keys(columnConfigs).map((id) => {
+  const columns = Object.keys(columnConfig).map((id) => {
     const key = id as ColumnKey;
-    if (key !== 'download') {
+    if (!columnConfig[key].isActionable) {
       return {
         id,
-        header: () =>
-          tableHeader(
-            columnConfigs[key].name,
-            !_.isUndefined(columnConfigs[key].sortField)
-          ),
+        header: () => tableHeader(columnConfig[key]),
         cell: (data: { row: Row }) =>
           renderCell(
             data,
-            columnConfigs[key].field,
+            key,
             columColors[key] || defaultColor,
             key === 'poNo'
               ? () => handleNavigate(data?.row.original?.number)
@@ -206,11 +191,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     } else {
       return {
         id: 'download',
-        header: () =>
-          tableHeader(
-            columnConfigs[key].name,
-            !_.isUndefined(columnConfigs[key].sortField)
-          ),
+        header: () => tableHeader(columnConfig[key]),
         cell: () => (
           <Icon
             type={'antdesign'}
