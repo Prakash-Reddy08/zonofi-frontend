@@ -306,99 +306,120 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     );
   };
 
-
   const defaultColumnObject: Iterable<any> = [
-    [ 'customerName',
-     {
-      name: 'Customer Name',
-      width: '9',
-      isSortBy: false,
-      isNumberList: false,
-      type: 'customerName'
-    } 
-  ] ,
-  [
-    'status', 
-    {
-      name: 'Status',
-      width: '9',
-      isSortBy: false,
-      isNumberList: false,
-      type: 'customerStatus'
-    }
-  ],
-  [
-    'customerCode', 
-    {
-      name: 'Customer Code',
-      width: '6',
-      isSortBy: false,
-      isNumberList: false,
-      type: 'defaultWithPopUp'
-    }
-  ] ,
-  [
-    // modify 
-    'mobile', 
-    {
-      name: 'Mobile Number',
-      width: '6',
-      isSortBy: false,
-      isNumberList: false,
-      type: 'default'
-    }
-  ],
-  [
-    'divisionCount', 
-    {
-      name: 'No. of Divisions',
-      width: '6',
-      isSortBy: true,
-      isNumberList: false,
-      type: 'default'
-    }
-  ],
-  [
-    'dlNumber', 
-    {
-      name: 'DL Number',
-      width: '6',
-      isSortBy: false,
-      isNumberList: false,
-      type: 'default'
-    }
-  ],
-  [
-    'gstin', 
-    {
-      name: 'GST Number',
-      width: '6',
-      isSortBy: false,
-      isNumberList: false,
-      type: 'default'
-    }
-  ],
-  [
-    'groups', 
-    {
-      name: 'Status',
-      width: '9',
-      isSortBy: false,
-      isNumberList: false,
-      type: 'groups'
-    }
-  ]  
-  ]
+    [
+      'customerName',
+      {
+        name: 'Customer Name',
+        width: '9',
+        isSortBy: false,
+        isNumberList: false,
+        type: 'entityName',
+      },
+    ],
+    [
+      'status',
+      {
+        name: 'Status',
+        width: '9',
+        isSortBy: false,
+        isNumberList: false,
+        type: 'customerStatus',
+      },
+    ],
+    [
+      'customerCode',
+      {
+        name: 'Customer Code',
+        width: '6',
+        isSortBy: false,
+        isNumberList: false,
+        type: 'defaultWithPopUp',
+      },
+    ],
+    [
+      // modify
+      'mobile',
+      {
+        name: 'Mobile Number',
+        width: '6',
+        isSortBy: false,
+        isNumberList: false,
+        type: 'default',
+      },
+    ],
+    [
+      'divisionCount',
+      {
+        name: 'No. of Divisions',
+        width: '8',
+        isSortBy: true,
+        isNumberList: false,
+        type: 'default',
+      },
+    ],
+    [
+      'dlNumber',
+      {
+        name: 'DL Number',
+        width: '6',
+        isSortBy: false,
+        isNumberList: false,
+        type: 'default',
+      },
+    ],
+    [
+      'gstin',
+      {
+        name: 'GST Number',
+        width: '6',
+        isSortBy: false,
+        isNumberList: false,
+        type: 'default',
+      },
+    ],
+    [
+      'customerGroups',
+      {
+        name: 'Groups',
+        width: '9',
+        isSortBy: false,
+        isNumberList: false,
+        type: 'groups',
+      },
+    ],
+  ];
   const actionColumns = [];
   const additionalColumns = [];
-  const defaultColumnMap = new Map(defaultColumnObject)
+  const defaultColumnMap = new Map(defaultColumnObject);
 
   const columns = generateColumns({
     defaultColumnMap,
     actionColumns,
-    additionalColumns
+    additionalColumns,
   }).newColumns;
-  
+
+  let listData = [];
+  if (isSearchShow && response.isSuccess) {
+    listData = customerSearchEnterListRes?.data?.customers;
+  } else if (response.isSuccess) {
+    console.log(response, 'response', response?.data?.customers);
+    listData = response?.data?.customers;
+  }
+
+  listData = listData.map((item) => {
+    return {
+      ...item,
+      customerName: {
+        companyName: item?.companyName,
+        profilePic: item?.profilePic,
+      },
+      customerCode: item?.distributorCode,
+      mobile: item.phone?.slice(1, 13) ?? '-',
+
+
+    };
+  });
 
   return (
     <LinearGradient
@@ -494,13 +515,10 @@ const Customers: React.FC<CustomersScreenProps> = () => {
                     />
                   ) : (
                     <CustomersData
-                      customersList={
-                        isSearchShow
-                          ? customerSearchEnterListRes?.data?.customers
-                          : response?.data?.customers
-                      }
+                      customersList={listData}
                       buildData={buildData}
                       pageNo={pageNo}
+                      columns={columns}
                     />
                   )}
                 </>
