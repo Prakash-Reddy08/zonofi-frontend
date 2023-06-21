@@ -12,7 +12,12 @@ import {
   LoadingSpinner,
   ThemeContext,
 } from '@zonofi/shared';
-import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import {
+  CustomFooter,
+  CustomHeader,
+  EmptyView,
+  SVGS,
+} from '@zonofi/commerce-design-system';
 import {
   ErrorVariants,
   ListInputItemOptions,
@@ -31,10 +36,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { View, StyleSheet, Text } from 'react-native';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
 import _ from 'lodash';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
@@ -62,6 +63,7 @@ export const SchemesScreen: React.FC = () => {
   const tokenValue = useAppSelector(getToken);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
+  const cfaView = pricipalWorkspaceDetails.isCfa;
 
   // Custom Hooks
   const [fetch, response] = useGetAllSchemesMutation();
@@ -356,159 +358,143 @@ export const SchemesScreen: React.FC = () => {
     handleSearch('keyEnter');
   };
 
+  const headerRight = cfaView
+    ? ['search', 'filter', 'calendar', 'pagination']
+    : ['search', 'filter', 'calendar', 'break', 'pagination'];
+
   return (
-    <LinearGradientCard
-      cardStyle={{
-        margin: 8,
-        marginTop: 0,
-        borderRadius: 4,
-        flex: 1,
-      }}
-    >
-      <View style={{ paddingVertical: 10 }}>
-        <CustomHeader
-          left={['heading']}
-          right={['search', 'filter', 'calendar', 'break', 'pagination']}
-          heading={'Schemes'}
-          pagination={{
-            startRecord: response?.data?.startRecord ?? 0,
-            endRecord: response?.data?.endRecord ?? 0,
-            totalRecords: response.data?.totalRecords ?? 0,
-            setPageNo: setPageNo,
-            pageNo: pageNo,
-            lastPage: Math.ceil(response?.data?.totalRecords / pageDetails),
-            setPageSize: onSelectPage,
-            pageSize: pageDetails,
-          }}
-          filter={{
-            listInputItemOptions: [
-              ListInputItemOptions.schemeActiveStatus,
-              ListInputItemOptions.schemeType,
-              ListInputItemOptions.divisions,
-              ListInputItemOptions.cfa,
-            ],
-            stringInputItemOptions: [StringInputItemOptions.skuCode],
-          }}
-          calendar={{
-            dateSelectionRange: dateSelectionRange,
-            setDateSelectionRange: setDateSelectionRange,
-            open: openCalender,
-            setOpen: setOpenCalender,
-          }}
-          search={{
-            searchData: searchSchemesResponse?.data?.promotions,
-            handleKeyEnter: handleKeyEnter,
-            renderSearchCard: renderSearchCard,
-            showSearchCard: showSearchCard,
-          }}
-        />
-        {isFilterSelected && <AppliedSmartFilterView />}
-      </View>
+    <>
       <LinearGradientCard
+        colors={
+          cfaView
+            ? Object.values(theme.linearGradient)
+            : Object.values(theme.table.linearGradient)
+        }
         cardStyle={{
-          flex: 1,
           borderRadius: 4,
-          zIndex: -1,
+          overflow: 'hidden',
+          flex: 1,
+          marginHorizontal: 8,
+          padding: 8,
+          paddingTop: 0,
+          height: '100%',
         }}
       >
-        {response?.isLoading ? (
-          <View style={{ height: '100vh' }}>
-            <View
-              style={{
-                borderWidth: 1,
-                borderColor: theme.table.highlight,
-                backgroundColor: theme.table.highlight,
-                marginHorizontal: 10,
-              }}
-            />
-            <LoadingSpinner size={'large'} />
-          </View>
-        ) : (
-          <>
-            {hasPromotions ? (
-              <SchemesList
-                schemes={
-                  isSearchShow
-                    ? searchEnterResponse?.data?.promotions
-                    : response?.data?.promotions
-                }
-                onOpenDrawer={onOpenDrawer}
-                selectedIds={selectedIds}
-                setSelectedIds={setSelectedIds}
-                isFilterSelected={isFilterSelected}
-                sortDirection={sortDirection}
-                setSortBy={setSortBy}
-                setSortDirection={setSortDirection}
-              />
-            ) : (
-              <EmptyView
-                image={SVGS.NoSchemeIcon}
-                header={'No schemes available.'}
-                subHeader={''}
-              />
-            )}
-          </>
-        )}
-        {selectedIds?.length > 0 && (
-          <View
-            style={{
-              zIndex: 9999,
-              width: wp(91),
-              height: hp(7),
-              borderRadius: 6,
-              backgroundColor: theme.feed.background,
-              marginHorizontal: wp(1),
-              justifyContent: 'space-between',
-              paddingHorizontal: wp(0.5),
-              position: 'absolute',
-              bottom: 20,
-              flexDirection: 'row',
-              alignItems: 'center',
-              borderColor: '#2B355F1A',
-              borderWidth: 1,
-              shadowColor: '#000000',
-              shadowOffset: {
-                width: 0,
-                height: -2,
-              },
-              shadowOpacity: 0.2,
-              shadowRadius: 2,
-              elevation: 2,
+        <View style={{ paddingVertical: 10 }}>
+          <CustomHeader
+            left={['heading']}
+            right={headerRight}
+            heading={'Schemes'}
+            pagination={{
+              startRecord: response?.data?.startRecord ?? 0,
+              endRecord: response?.data?.endRecord ?? 0,
+              totalRecords: response.data?.totalRecords ?? 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(response?.data?.totalRecords / pageDetails),
+              setPageSize: onSelectPage,
+              pageSize: pageDetails,
             }}
-          >
-            <Text
-              style={{
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-              }}
-            >{`${selectedIds.length} Products Selected`}</Text>
-            <Button
-              variant={'gradient'}
-              text={'Add to Cart'}
-              onPress={() => {
-                addItemsToCart();
-              }}
-              gradientColors={Object.values(theme.gradientButton)}
-              textStyle={[
-                styles.buttonText,
-                { fontFamily: theme.fontConfig.semiBold.fontFamily },
-              ]}
-              style={{
-                paddingVertical: 10,
-                borderRadius: 10,
-                paddingHorizontal: 15,
-              }}
-              icon={
-                <Icon
-                  type={'font-awesome'}
-                  name={'arrow-circle-right'}
-                  color={'white'}
-                  size={16}
-                  style={{ marginLeft: 8, marginTop: 3 }}
-                />
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.schemeActiveStatus,
+                ListInputItemOptions.schemeType,
+                ListInputItemOptions.divisions,
+                ListInputItemOptions.cfa,
+              ],
+              stringInputItemOptions: [StringInputItemOptions.skuCode],
+            }}
+            calendar={{
+              dateSelectionRange: dateSelectionRange,
+              setDateSelectionRange: setDateSelectionRange,
+              open: openCalender,
+              setOpen: setOpenCalender,
+            }}
+            search={{
+              searchData: searchSchemesResponse?.data?.promotions,
+              handleKeyEnter: handleKeyEnter,
+              renderSearchCard: renderSearchCard,
+              showSearchCard: showSearchCard,
+            }}
+            iconViewColor={theme.table.linearGradient.primary}
+          />
+          <AppliedSmartFilterView />
+        </View>
+        <LinearGradientCard
+          cardStyle={{
+            flex: 1,
+            borderRadius: 4,
+            zIndex: -1,
+            // paddingHorizontal: 16,
+          }}
+        >
+          {response?.isLoading ? (
+            <View style={{ height: '100vh' }}>
+              <View
+                style={{
+                  borderWidth: 1,
+                  borderColor: theme.table.highlight,
+                  backgroundColor: theme.table.highlight,
+                  marginHorizontal: 10,
+                }}
+              />
+              <LoadingSpinner size={'large'} />
+            </View>
+          ) : hasPromotions ? (
+            <SchemesList
+              schemes={
+                isSearchShow
+                  ? searchEnterResponse?.data?.promotions
+                  : response?.data?.promotions
               }
+              onOpenDrawer={onOpenDrawer}
+              selectedIds={selectedIds}
+              setSelectedIds={setSelectedIds}
+              sortDirection={sortDirection}
+              setSortBy={setSortBy}
+              setSortDirection={setSortDirection}
             />
-          </View>
+          ) : (
+            <EmptyView
+              image={SVGS.NoSchemeIcon}
+              header={'No schemes available.'}
+              subHeader={''}
+            />
+          )}
+        </LinearGradientCard>
+        {selectedIds?.length > 0 && (
+          <CustomFooter
+            left={
+              <Text
+                style={{
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                }}
+              >{`${selectedIds.length} Products Selected`}</Text>
+            }
+            right={
+              <Button
+                variant={'gradient'}
+                text={'Add to Cart'}
+                onPress={() => {}}
+                gradientColors={Object.values(theme.gradientButton)}
+                textStyle={[
+                  styles.buttonText,
+                  { fontFamily: theme.fontConfig.semiBold.fontFamily },
+                ]}
+                style={styles.button}
+                icon={
+                  <Icon
+                    type={'font-awesome'}
+                    name={'arrow-circle-right'}
+                    color={'white'}
+                    size={16}
+                    style={{ marginLeft: 8, marginTop: 3 }}
+                  />
+                }
+              />
+            }
+          />
         )}
       </LinearGradientCard>
       <SchemeDetailsDrawer
@@ -516,16 +502,19 @@ export const SchemesScreen: React.FC = () => {
         onClose={onCloseDrawer}
         schemeId={selectedId}
       />
-    </LinearGradientCard>
+    </>
   );
 };
 
 const styles = StyleSheet.create({
   buttonText: {
-    // ...fontConfig.default.semiBold,
     color: colors.white.color,
     fontSize: 16,
     textAlign: 'center',
   },
-  button: { paddingHorizontal: '2%', paddingVertical: '1%' },
+  button: {
+    paddingVertical: 10,
+    borderRadius: 10,
+    paddingHorizontal: 15,
+  },
 });

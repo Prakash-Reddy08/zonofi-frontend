@@ -82,7 +82,7 @@ export const screens = (userType) =>
           {
             path: 'orders',
             name: 'Orders',
-            icon: SVGS.CustomersTabIcon,
+            icon: SVGS.OrdersTabIcon,
             component: CommerceWebApp,
             layout: '/admin',
           },
@@ -110,7 +110,7 @@ export const screens = (userType) =>
           {
             path: 'divisions',
             name: 'Divisions',
-            icon: SVGS.DivisionsIcon,
+            icon: SVGS.DivisionsTabIcon,
             component: CommerceWebApp,
             layout: '/admin',
           },
@@ -142,7 +142,6 @@ export const screens = (userType) =>
             name: 'Principal',
             icon: SVGS.PrincipalTabIcon,
             component: PrincipalNavigator,
-            // component: Ledger,
             layout: '/admin',
           },
           {

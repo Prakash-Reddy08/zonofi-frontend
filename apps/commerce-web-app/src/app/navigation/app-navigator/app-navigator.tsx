@@ -18,7 +18,6 @@ import {
   ConfigCustomersScreen,
   PoOrderDetailsScreen,
   UploadOrderProductsMappingScreen,
-  CfaProductsScreen,
   CustomersScreen,
 } from '../../screens';
 import { ROUTES } from '../routes';

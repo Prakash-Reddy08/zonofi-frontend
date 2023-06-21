@@ -117,7 +117,6 @@ export const OrderDetailsScreen: React.FC = () => {
           dispatch(updateCreateProduct(false));
         }}
         selectedId={selectedId}
-        enableIcon={editIcon}
         editableView={editableView}
         includeSku={true}
       />

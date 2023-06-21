@@ -1,4 +1,3 @@
-/* eslint-disable-next-line */
 import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
 import {
@@ -21,12 +20,11 @@ export interface ProductsListProps {
   data: any;
   setIsOpen: (state: boolean) => void;
   setSelectedId: (id: number) => void;
-  selectedIds: number[];
-  setSelectedIds: (ids: number[]) => void;
+  selectedIds?: number[];
+  setSelectedIds?: (ids: number[]) => void;
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
-  filterApply: boolean;
 }
 
 interface Row {
@@ -42,13 +40,13 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   setSortBy,
   sortDirection,
   setSortDirection,
-  filterApply,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = selectedPrincipal?.sellerId;
-  const salesView = selectedPrincipal?.type === 'S' || selectedPrincipal.isCfa;
+  const salesView = selectedPrincipal?.type === 'S';
+  const cfaView = selectedPrincipal.isCfa;
   const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
 
   const getTag = (tag: any, icon?: string) => {
@@ -172,36 +170,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     );
   };
   const tableHeader = (headerText: string) => {
-    // const renderWidth = () => {
-    //   switch (headerText) {
-    //     case 'SKU Code':
-    //       return editIcon ? '15vw' : '20vw';
-    //     case 'Status':
-    //       return '10vw';
-    //     case 'Product Title':
-    //       return editIcon ? '21vw' : '23vw';
-    //     case 'PTS':
-    //       return editIcon ? '8vw' : '8vw';
-    //     case 'Tax Category':
-    //       return '12vw';
-    //     case 'Category':
-    //       return '12vw';
-    //     case 'MOQ':
-    //       return editIcon ? '10vw' : '5vw';
-    //     case 'Current Stock':
-    //       return '7vw';
-    //     case 'CFA Inventory':
-    //       return '9vw';
-    //     case 'Action':
-    //       return '8vw';
-    //     case '':
-    //       return '3vw';
-    //     default:
-    //       return '6vw';
-    //   }
-    // };
     const paddingLeft =
-      headerText === 'Product Title' ? (salesView ? 0 : 18) : 0;
+      headerText === 'Product Title' ? (salesView || cfaView ? 0 : 18) : 0;
     const sortByList = ['Tax Category', 'PTS'];
     const selectAll = headerText === 'SKU Code';
     const numberList = ['PTS', 'Current Stock', 'MOQ', 'Tax Category'];
@@ -215,7 +185,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           display: 'flex',
           flexDirection: 'row',
           justifyContent: justifyContent,
-          // width: renderWidth(),
           paddingLeft: paddingLeft,
         }}
       >
@@ -248,40 +217,32 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 }}
               />
             </>
-          ) : (
+          ) : !selectAll ? (
+            headerText
+          ) : !(salesView || cfaView) ? (
             <>
-              {!selectAll ? (
-                <>{headerText}</>
-              ) : (
-                <>
-                  {!salesView ? (
-                    <>
-                      <img
-                        src={
-                          selectedIds?.length > 0
-                            ? selectedIds?.length === data?.length
-                              ? SVGS.Checked
-                              : SVGS.Neutral
-                            : SVGS.DefaultCheck
-                        }
-                        style={{ paddingRight: 20, paddingLeft: 5 }}
-                        onClick={() => {
-                          const temp = data?.map((x: any) => x?.id);
-                          if (selectedIds?.length !== 0) {
-                            setSelectedIds([]);
-                          } else {
-                            setSelectedIds(temp);
-                          }
-                        }}
-                      />
-                      {headerText}
-                    </>
-                  ) : (
-                    <>{headerText}</>
-                  )}
-                </>
-              )}
+              <img
+                src={
+                  selectedIds && selectedIds?.length > 0
+                    ? selectedIds?.length === data?.length
+                      ? SVGS.Checked
+                      : SVGS.Neutral
+                    : SVGS.DefaultCheck
+                }
+                style={{ paddingRight: 20, paddingLeft: 5 }}
+                onClick={() => {
+                  const temp = data?.map((x: any) => x?.id);
+                  if (selectedIds?.length !== 0) {
+                    setSelectedIds && setSelectedIds([]);
+                  } else {
+                    setSelectedIds && setSelectedIds(temp);
+                  }
+                }}
+              />
+              {headerText}
             </>
+          ) : (
+            headerText
           )}
         </p>
       </div>
@@ -301,8 +262,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               justifyContent: 'flex-start',
             }}
           >
-            {!salesView && (
-              // eslint-disable-next-line jsx-a11y/alt-text
+            {!(salesView || cfaView) && (
               <img
                 src={
                   selectedIds?.includes(original?.id)
@@ -311,11 +271,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 }
                 style={{ paddingRight: 20, paddingLeft: 5 }}
                 onClick={() => {
-                  selectedIds?.includes(original?.id)
-                    ? setSelectedIds(
-                        selectedIds.filter((x) => x !== original?.id)
-                      )
-                    : setSelectedIds([...selectedIds, original?.id]);
+                  selectedIds &&
+                    (selectedIds?.includes(original?.id)
+                      ? setSelectedIds &&
+                        setSelectedIds(
+                          selectedIds.filter((x) => x !== original?.id)
+                        )
+                      : setSelectedIds &&
+                        setSelectedIds([...selectedIds, original?.id]));
                 }}
               />
             )}
@@ -678,32 +641,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         );
       },
     },
-    // {
-    //   id: 'category',
-    //   header: () => tableHeader('Category'),
-    //   cell: (data: {row : Row}) => {
-    //     return (
-    //       <div
-    //         style={{
-    //           display: 'flex',
-    //           flexDirection: 'row',
-    //           justifyContent: 'flex-start',
-    //           width: '12vw',
-    //         }}
-    //       >
-    //         <p
-    //           style={{
-    //             fontSize: 16,
-    //             color: theme.text.primary,
-    //             fontFamily: theme.fontConfig.regular.fontFamily,
-    //           }}
-    //         >
-    //           {'-'}
-    //         </p>
-    //       </div>
-    //     );
-    //   },
-    // },
     {
       id: 'moq',
       header: () => tableHeader('MOQ'),
@@ -730,92 +667,34 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         return <AddToCart selectedOrder={original} />;
       },
     },
-
-    // {
-    //   id: 'options',
-    //   header: () => tableHeader(''),
-    //   cell: (data: any) => {
-    //     return (
-    //       <div
-    //         style={{
-    //           display: 'flex',
-    //           flexDirection: 'row',
-    //           justifyContent: 'flex-end',
-    //           width: '3vw',
-    //         }}
-    //       >
-    //         <Popup
-    //           trigger={
-    //             <View>
-    //               <Icon
-    //                 type={'feather'}
-    //                 name={'more-vertical'}
-    //                 color={colors.manatee.color}
-    //                 size={25}
-    //               />
-    //             </View>
-    //           }
-    //           on={['click']}
-    //           position={['bottom right', 'top right']}
-    //           closeOnDocumentClick
-    //           contentStyle={{ zIndex: 1500 }}
-    //           arrowStyle={{ color: theme.tag }}
-    //         >
-    //           <div
-    //             style={{
-    //               backgroundColor: theme.tag,
-    //               borderRadius: '4px',
-    //               borderColor: '#C9CCD6',
-    //               padding: '15px',
-    //               borderWidth: 1,
-    //               justifyContent: 'center',
-    //               alignItems: 'center',
-    //             }}
-    //           >
-    //             <p
-    //               style={{
-    //                 fontSize: 16,
-    //                 color: theme.text.primary,
-    //                 fontFamily: theme.fontConfig.regular.fontFamily,
-    //                 borderColor: '#C9CCD6',
-    //                 borderWidth: 1,
-    //               }}
-    //             >
-    //               {data?.enabled ? 'Deactivate' : 'Activate'}
-    //             </p>
-    //           </div>
-    //         </Popup>
-    //       </div>
-    //     );
-    //   },
-    // },
   ];
 
-  const requiredColumns = salesView
-    ? columns.filter((x) =>
-        [
-          'sku-code',
-          'status',
-          'product-title',
-          'pts',
-          'tax-category',
-          'category',
-          'moq',
-          'options',
-        ].includes(x.id)
-      )
-    : columns.filter((x) =>
-        [
-          'check-box',
-          'sku-code',
-          'product-title',
-          'pts',
-          'current-stock',
-          'cfa-inventory',
-          'moq',
-          'addToCart',
-        ].includes(x.id)
-      );
+  const requiredColumns =
+    salesView || cfaView
+      ? columns.filter((x) =>
+          [
+            'sku-code',
+            'status',
+            'product-title',
+            'pts',
+            'tax-category',
+            'category',
+            'moq',
+            'options',
+          ].includes(x.id)
+        )
+      : columns.filter((x) =>
+          [
+            'check-box',
+            'sku-code',
+            'product-title',
+            'pts',
+            'current-stock',
+            'cfa-inventory',
+            'moq',
+            'addToCart',
+          ].includes(x.id)
+        );
 
   return (
     <View
@@ -823,19 +702,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         height: '100%',
       }}
     >
-      <AllInclusiveTable
-        columns={requiredColumns}
-        data={data ?? []}
-        // isCustomer={false}
-        // navigation={() => {}}
-        // excludeColumnIds={['addToCart']}
-        // rowBorder={true}
-        // overrideStyles={{
-        //   tbodyStyles: {
-        //     marginBottom: 0,
-        //   },
-        // }}
-      />
+      <AllInclusiveTable columns={requiredColumns} data={data ?? []} />
     </View>
   );
 };

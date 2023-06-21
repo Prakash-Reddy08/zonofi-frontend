@@ -1062,7 +1062,7 @@ const RenderAppSidebar = (
             </Text>
           </View>
         </View>
-        {currentPath.includes(path) && (
+        {isCfa && currentPath.includes(path) && (
           <View
             style={{
               width: 4,

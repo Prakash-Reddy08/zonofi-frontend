@@ -123,7 +123,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             style={[
               styles.icon,
               styles.margin,
-              { backgroundColor: iconViewColor },
+              {
+                backgroundColor: iconViewColor,
+                borderColor: iconViewColor,
+              },
             ]}
             onPress={() => dispatch(updateSearchActive(true))}
           >
@@ -131,7 +134,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               name="search"
               type="feather"
               size={20}
-              color={theme.input.placeHolder}
+              color={colors.gray.primary}
             />
           </TouchableOpacity>
         ) : null,
@@ -158,7 +161,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           style={[
             styles.icon,
             styles.margin,
-            { backgroundColor: iconViewColor },
+            {
+              backgroundColor: iconViewColor,
+              borderColor: iconViewColor,
+            },
           ]}
         >
           <ColumnFilter
@@ -173,7 +179,16 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       content: calendar ? (
         <CustomPopUp
           icon={
-            <View style={[styles.icon, styles.margin]}>
+            <View
+              style={[
+                styles.icon,
+                styles.margin,
+                {
+                  backgroundColor: iconViewColor,
+                  borderColor: iconViewColor,
+                },
+              ]}
+            >
               <Icon
                 type={'antdesign'}
                 name={'calendar'}
@@ -202,7 +217,16 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'pagination',
       content: pagination ? (
-        <View style={{ marginLeft: 18 }}>
+        <View
+          style={[
+            styles.icon,
+            styles.margin,
+            {
+              backgroundColor: iconViewColor,
+              borderColor: iconViewColor,
+            },
+          ]}
+        >
           <Pagination
             startRecord={pagination.startRecord}
             endRecord={pagination.endRecord}
@@ -243,6 +267,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             handleKeyEnter={search.handleKeyEnter}
             renderSearchCard={search.renderSearchCard}
             showSearchCard={search.showSearchCard}
+            viewColor={iconViewColor}
           />
         ) : (
           left.map((x) => {
@@ -272,10 +297,12 @@ const styles = StyleSheet.create({
     fontSize: 24,
   },
   icon: {
-    paddingVertical: 13,
+    paddingVertical: 9,
     borderRadius: 6,
     marginVertical: 10,
     paddingHorizontal: 15,
+    marginHorizontal: 7,
+    borderWidth: 1,
   },
   left: {
     justifyContent: 'flex-start',

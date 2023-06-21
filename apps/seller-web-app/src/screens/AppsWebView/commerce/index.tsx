@@ -1,6 +1,6 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useContext } from 'react';
 import { View } from 'react-native';
-import { LoadingSpinner } from '@zonofi/shared';
+import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import {
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
@@ -10,8 +10,12 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useRoute } from '@react-navigation/native';
 import _ from 'lodash';
+import LinearGradient from 'react-native-linear-gradient';
 
 const CommerceWebApp: React.FC = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceData = useAppSelector(getWorkspace);
   const token = useAppSelector(getToken);
@@ -27,27 +31,32 @@ const CommerceWebApp: React.FC = () => {
   );
 
   return (
-    <Suspense
-      fallback={
-        <View style={{ height: '100vh' }}>
-          <LoadingSpinner size={'large'} />
-        </View>
-      }
+    <LinearGradient
+      colors={Object.values(theme.linearGradient)}
+      style={{ flex: 1 }}
     >
-      <CommerceWebApp
-        token={token}
-        clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
-        transactionType={route?.params?.salesPage ? 'S' : 'P'}
-        inviteId={selectedPrincipal?.inviteId}
-        principalId={selectedPrincipal?.id}
-        principalWorkspaceId={
-          isCfa || route?.params?.salesPage
-            ? workspaceData?.id
-            : linkedWorkspace?.principalWorkspaceId
+      <Suspense
+        fallback={
+          <View style={{ height: '100vh' }}>
+            <LoadingSpinner size={'large'} />
+          </View>
         }
-        isCfa={isCfa}
-      />
-    </Suspense>
+      >
+        <CommerceWebApp
+          token={token}
+          clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
+          transactionType={route?.params?.salesPage ? 'S' : 'P'}
+          inviteId={selectedPrincipal?.inviteId}
+          principalId={selectedPrincipal?.id}
+          principalWorkspaceId={
+            isCfa || route?.params?.salesPage
+              ? workspaceData?.id
+              : linkedWorkspace?.principalWorkspaceId
+          }
+          isCfa={isCfa}
+        />
+      </Suspense>
+    </LinearGradient>
   );
 };
 

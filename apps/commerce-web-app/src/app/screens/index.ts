@@ -5,5 +5,4 @@ export * from './loading-screen';
 export * from './ledger-stack';
 export * from './sales-settings-stack';
 export * from './config-settings-stack';
-export * from './cfa-flow-stack';
-export * from './customers-flow-stack'
+export * from './customers-stack';
