@@ -32,6 +32,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
     post({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
       customerId: selectedPrincipal?.inviteId,
+      poFileIds: selectedIds
     });
   };
 

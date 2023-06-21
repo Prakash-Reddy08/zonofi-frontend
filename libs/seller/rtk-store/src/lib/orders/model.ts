@@ -743,6 +743,7 @@ export interface FacetValue {
 export interface AddItemToActiveOrderRequest {
   customerId: string;
   sellerWorkspaceId: string;
+  source?: string;
   fullFillmentLocationId?: string;
   lines: Line[];
 }
@@ -898,6 +899,7 @@ export interface PoSummary {
 export interface OrderCheckoutRequest {
   customerId: string;
   sellerWorkspaceId: string;
+  poFileIds?: string[];
 }
 
 export interface CheckoutOrder {
@@ -912,12 +914,12 @@ export interface CheckoutOrder {
 }
 
 export interface POLines {
-  POFileId: string;
-  POLineId: string;
-  distributorErpSku: string;
-  distributorProductName: string;
-  principleProductName: string;
-  productVariantId: string;
+  POFileId?: string;
+  POLineId?: string;
+  distributorErpSku?: string;
+  distributorProductName?: string;
+  principleProductName?: string;
+  productVariantId?: string;
 }
 
 export interface ManualProductMappingRequest {

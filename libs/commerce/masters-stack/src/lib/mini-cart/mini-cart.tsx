@@ -64,6 +64,13 @@ export const MiniCart: React.FC<MiniCartProps> = ({
     { title: PoFile; data: POLineData[] }[]
   >([]);
 
+  React.useEffect(() => {
+    //TODO: TIME Being addition
+    if (selectedTab === 0 && manualOrders) {
+      setSelectedIds(manualOrders?.map(x => x.id));
+    }
+  }, [selectedTab])
+
   const onSearch = (searchKey: string) => {};
 
   const onChangeTab = (tab: number) => {
