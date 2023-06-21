@@ -31,4 +31,5 @@ export const ROUTES = {
   CFA_DIVISIONS_SCREEN: '/admin/divisions',
   CFA_ORDER_LIST: '/admin/orders',
   CFA_LEDGER_SCREEN: 'admin/ledger',
+  CUSTOMERS_SCREEN: 'admin/sales/customers/list'
 };

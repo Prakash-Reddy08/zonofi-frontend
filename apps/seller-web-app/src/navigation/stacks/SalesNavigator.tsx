@@ -2,7 +2,6 @@ import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import _ from 'lodash';
 import {
-  CustomersScreen,
   CustomerProfileLayout,
   CustomerLedgerLayout,
   CustomerInvoiceLayout,
@@ -35,7 +34,7 @@ const CustomerStackScreen = () => {
         options={{
           header: () => <SalesHeader />,
         }}
-        component={CustomersScreen}
+        component={CommerceWebApp}
       />
       <InovicesStack.Screen
         name="profile"

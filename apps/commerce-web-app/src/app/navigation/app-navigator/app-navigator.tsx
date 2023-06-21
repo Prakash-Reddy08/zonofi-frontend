@@ -15,10 +15,11 @@ import {
   DivisionsScreen,
   WorkspaceScreen,
   CustomersGroupsScreen,
-  CustomersScreen,
+  ConfigCustomersScreen,
   PoOrderDetailsScreen,
   UploadOrderProductsMappingScreen,
   CfaProductsScreen,
+  CustomersScreen,
 } from '../../screens';
 import { ROUTES } from '../routes';
 
@@ -104,11 +105,15 @@ export const AppNavigator = () => {
         />
         <Route
           path={ROUTES.CONFIG_SETTINGS_CUSTOMERS_SCREEN}
-          element={<CustomersScreen />}
+          element={<ConfigCustomersScreen />}
         />
         <Route
           path={ROUTES.CONFIG_SETTINGS_CUSTOMERS_GROUPS_SCREEN}
           element={<CustomersGroupsScreen />}
+        />
+        <Route
+          path={ROUTES.CUSTOMERS_SCREEN}
+          element={<CustomersScreen />}
         />
       </Routes>
     </BrowserRouter>

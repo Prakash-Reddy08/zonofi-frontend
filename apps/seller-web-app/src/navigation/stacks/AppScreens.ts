@@ -14,7 +14,6 @@ import {
   GSTNReportsLayout,
   ChatsLayout,
   CommunicationWebAppScreen,
-  CustomersScreen,
   SalesInvoicesLayout,
   CommerceWebApp,
 } from '../../screens';
@@ -77,7 +76,7 @@ export const screens = (userType) =>
             path: 'customers',
             name: 'Customers',
             icon: SVGS.CustomersTabIcon,
-            component: CustomersScreen,
+            component: CommerceWebApp,
             layout: '/admin',
           },
           {

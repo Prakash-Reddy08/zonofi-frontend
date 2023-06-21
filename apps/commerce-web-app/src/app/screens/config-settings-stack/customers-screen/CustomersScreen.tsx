@@ -42,7 +42,7 @@ interface Selected {
   title: string;
 }
 
-export const CustomersScreen: React.FC = () => {
+export const ConfigCustomersScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [open, setOpen] = useState(false);
@@ -262,7 +262,7 @@ export const CustomersScreen: React.FC = () => {
   );
 };
 
-export default CustomersScreen;
+export default ConfigCustomersScreen;
 
 const styles = StyleSheet.create({
   cardStyle: {
