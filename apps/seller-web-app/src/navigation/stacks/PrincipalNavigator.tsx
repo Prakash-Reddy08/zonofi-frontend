@@ -6,13 +6,9 @@ import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   ClaimsAppWebView,
-  CommerceOrderAppWebView,
-  CommerceSchemes,
   OrdersAppWebView,
   PrincipalSelectionLayout,
-  CommerceEmptyOrderAppWebView,
-  CommerceProducts,
-  CommerceLedger,
+  CommerceWebApp,
 } from '../../screens';
 import {
   ChequeBookDetailsWeb,
@@ -68,7 +64,7 @@ const PrincipalsNavigator = () => {
           )}
           <Principal.Screen
             name="ledger"
-            component={CommerceLedger}
+            component={CommerceWebApp}
             options={{
               header: () => <PrincipalHeader />,
             }}
@@ -88,7 +84,7 @@ const PrincipalsNavigator = () => {
           />
           <Principal.Screen
             name="products"
-            component={CommerceProducts}
+            component={CommerceWebApp}
             options={{
               header: () => <PrincipalHeader />,
             }}
@@ -110,7 +106,7 @@ const PrincipalsNavigator = () => {
           />
           <Principal.Screen
             name="orders"
-            component={CommerceOrderAppWebView}
+            component={CommerceWebApp}
             initialParams={{
               appId: 'ORDAPP01',
               salesPage: false,
@@ -122,7 +118,7 @@ const PrincipalsNavigator = () => {
           />
           <Principal.Screen
             name="productsMapping"
-            component={CommerceOrderAppWebView}
+            component={CommerceWebApp}
             initialParams={{
               appId: 'ORDAPP01',
               salesPage: false,
@@ -142,7 +138,7 @@ const PrincipalsNavigator = () => {
           />
           <Principal.Screen
             name="schemes"
-            component={CommerceSchemes}
+            component={CommerceWebApp}
             options={{
               header: () => <PrincipalHeader />,
             }}
@@ -152,7 +148,7 @@ const PrincipalsNavigator = () => {
           />
           <Principal.Screen
             name="emptyOrder"
-            component={CommerceEmptyOrderAppWebView}
+            component={CommerceWebApp}
             options={{
               header: () => <PrincipalHeader />,
             }}

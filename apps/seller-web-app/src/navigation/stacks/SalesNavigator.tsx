@@ -2,17 +2,13 @@ import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import _ from 'lodash';
 import {
-  CommerceCreateScheme,
-  CommerceLedger,
-  CommerceOrderAppWebView,
-  CommerceSchemes,
   CustomersScreen,
-  CommerceProducts,
   CustomerProfileLayout,
   CustomerLedgerLayout,
   CustomerInvoiceLayout,
   CustomerTransactionLayout,
   CustomerAccountLayout,
+  CommerceWebApp,
 } from '../../screens';
 import SalesInvoiceLayout from '../../screens/Sales/SalesInvoicesLayout';
 import { SalesHeader } from '@zonofi/seller-components';
@@ -103,7 +99,7 @@ const SalesNavigator = () => {
       />
       <Sales.Screen
         name="ledgers"
-        component={CommerceLedger}
+        component={CommerceWebApp}
         initialParams={{
           salesPage: true,
         }}
@@ -113,7 +109,7 @@ const SalesNavigator = () => {
       />
       <Sales.Screen
         name="orders"
-        component={CommerceOrderAppWebView}
+        component={CommerceWebApp}
         initialParams={{
           appId: 'ORDAPP01',
           id: orderId[0]?.id,
@@ -126,7 +122,7 @@ const SalesNavigator = () => {
       />
       <Sales.Screen
         name="products"
-        component={CommerceProducts}
+        component={CommerceWebApp}
         initialParams={{
           salesPage: true,
         }}
@@ -136,7 +132,7 @@ const SalesNavigator = () => {
       />
       <Sales.Screen
         name="schemes"
-        component={CommerceSchemes}
+        component={CommerceWebApp}
         initialParams={{
           salesPage: true,
         }}
@@ -146,7 +142,7 @@ const SalesNavigator = () => {
       />
       <Sales.Screen
         name="createScheme"
-        component={CommerceCreateScheme}
+        component={CommerceWebApp}
         initialParams={{
           salesPage: true,
         }}

@@ -1,5 +1,5 @@
 /* eslint-disable react/jsx-no-useless-fragment */
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useEffect } from 'react';
 import { EmptyCustomerView, SVGS, EmptyView } from '@zonofi/seller-components';
 import {
   CustomerSearchCard,
@@ -61,14 +61,14 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     useLazyGetCustomerListSearchQuery();
   const [isEmptyView, setIsEmptyView] = useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
-  const [divisionFetch, divisonsResponse] = useLazyGetFilterDivisionsQuery()
+  const [divisionFetch, divisonsResponse] = useLazyGetFilterDivisionsQuery();
   const [isSearchShow, setIsSearchShow] = useState(false);
 
   const getCustDivisions = () => {
     divisionFetch({
       workspaceId: workspaceId,
       pageNo: pageNo,
-      dispatchDivisionFilter:true
+      dispatchDivisionFilter: true,
     });
   };
 
@@ -98,8 +98,8 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   }, [response]);
 
   useEffect(() => {
-    getCustDivisions()
-  },[])
+    getCustDivisions();
+  }, []);
 
   const buildData = async (sortBy?: SortBy) => {
     setIsLoading(true);
@@ -424,7 +424,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
               handleKeyEnter: handleKeyEnter,
               renderSearchCard: renderSearchCard,
               searchData: customerSearchListRes?.data?.customers ?? [],
-              showSearchCard: true,
+              showSearchCard: showSearchCard,
             }}
           />
         </View>

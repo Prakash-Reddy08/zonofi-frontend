@@ -11,7 +11,7 @@ import {
 import { useRoute } from '@react-navigation/native';
 import _ from 'lodash';
 
-const CommerceOrderAppWebView: React.FC = () => {
+const CommerceWebApp: React.FC = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceData = useAppSelector(getWorkspace);
   const token = useAppSelector(getToken);
@@ -19,6 +19,8 @@ const CommerceOrderAppWebView: React.FC = () => {
     (x) => x.id === selectedPrincipal?.id
   );
   const route = useRoute() as any;
+  // const isCfa = useAppSelector(getUserData).userType === 'CFA'
+  const isCfa = true;
 
   const CommerceWebApp = React.lazy(
     async () => await import('commerce-web-app/Module')
@@ -39,16 +41,14 @@ const CommerceOrderAppWebView: React.FC = () => {
         inviteId={selectedPrincipal?.inviteId}
         principalId={selectedPrincipal?.id}
         principalWorkspaceId={
-          !_.isUndefined(route?.params?.salesPage)
-            ? route?.params?.salesPage
-              ? workspaceData?.id
-              : linkedWorkspace?.principalWorkspaceId
-            : workspaceData?.id
+          isCfa || route?.params?.salesPage
+            ? workspaceData?.id
+            : linkedWorkspace?.principalWorkspaceId
         }
-        orderId={route?.params?.orderId ?? ''}
+        isCfa={isCfa}
       />
     </Suspense>
   );
 };
 
-export default CommerceOrderAppWebView;
+export default CommerceWebApp;
