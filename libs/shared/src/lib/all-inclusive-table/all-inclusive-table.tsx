@@ -62,21 +62,31 @@ export const AllInclusiveTable = (props: any) => {
           ))}
         </thead>
         <tbody>
-          {tableInstance.getRowModel().rows.map((row) => (
-            <tr key={row.id}>
-              {row.getVisibleCells().map((cell) => (
-                <td
-                  key={cell.id}
-                  style={{
-                    textAlign: 'left',
-                    paddingLeft: 12,
-                  }}
-                >
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </td>
-              ))}
-            </tr>
-          ))}
+          {tableInstance.getRowModel().rows.map((row, index) => {
+            const evenRow = index % 2 === 0;
+            return (
+              <tr
+                key={row.id}
+                style={{
+                  backgroundColor: evenRow
+                    ? 'transparent'
+                    : theme.table.secondRow,
+                }}
+              >
+                {row.getVisibleCells().map((cell) => (
+                  <td
+                    key={cell.id}
+                    style={{
+                      textAlign: 'left',
+                      paddingLeft: 12,
+                    }}
+                  >
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </td>
+                ))}
+              </tr>
+            );
+          })}
         </tbody>
       </Table>
     </div>

@@ -55,9 +55,20 @@ interface ProductQnty {
   id: number;
   quantity?: number;
   baseUom: string;
-  minOrderQty: number;
+  minOrderQty: number ;
   maxOrderQty: number;
 }
+interface Row {
+  original: Scheme;
+}
+
+
+
+// interface ColumnData {
+//   id: string;
+//   header: () => JSX.Element;
+//   cell: ({ original, ...row}:  Row) => JSX.Element;
+// }[]
 
 export const schemeStatus = (
   startAt: Date | string,
@@ -168,7 +179,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     const numberList = ['PTS', 'Free Qty', 'Min Qty', 'Discount'];
     let justifyContent = numberList.includes(headerText)
       ? 'flex-end'
-      : 'flex-start';
+      : 'flex-start';  
     return (
       <div
         style={{
@@ -278,7 +289,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       header: () => {
         return tableHeader('Scheme Code');
       },
-      cell: ({ row }: any) => {
+      cell: (data: {row : Row}) => {
+        const original = data?.row.original
         return (
           <div
             style={{
@@ -292,25 +304,25 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             {!editIcon && !isCfa && (
               <img
                 src={
-                  isSelected(row?.original?.id)
+                  isSelected(original?.id)
                     ? SVGS.Checked
                     : SVGS.DefaultCheck
                 }
                 style={{ paddingLeft: 2 }}
                 onClick={() => {
-                  if (!selectedIds?.includes(row?.original?.id)) {
-                    setSelectedIds([...selectedIds, row?.original?.id]);
+                  if (!selectedIds?.includes(original?.id)) {
+                    setSelectedIds([...selectedIds, original?.id]);
                   } else {
                     setSelectedIds(
                       selectedIds.filter(
-                        (number) => number !== row?.original?.id
+                        (number) => number !== original?.id
                       )
                     );
                   }
                 }}
               />
             )}
-            <View style={{ flexDirection: 'column', }}>
+            <View style={{ flexDirection: 'column'}}>
               <p
                 style={{
                   fontSize: 14,
@@ -320,10 +332,10 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                   paddingLeft: !editIcon ? 15 : 0,
                 }}
                 onClick={() => {
-                  onOpenDrawer(row.original?.id);
+                  onOpenDrawer(original?.id);
                 }}
               >
-                {row.original?.promotionCode ?? '-'}
+                {original?.promotionCode ?? '-'}
               </p>
 
               {/* {schemeStatus(data.startsAt, data.endsAt, false)} */}
@@ -350,7 +362,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       header: () => {
         return tableHeader('SKU Code');
       },
-      cell: ({ row }: any) => {
+      cell: (data: {row : Row}) => {
+        const original = data?.row.original
         return (
           <p
             style={{
@@ -360,11 +373,11 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               // marginLeft: 2,
             }}
           >
-            {row.original?.promotionType === SchemeTypes.BUYXGETY
-              ? row.original?.skusX
-              : row.original?.promotionType === 'product_discount' ||
-                row.original?.promotionType === SchemeTypes.PRODUCTDISCOUNT
-              ? row.original?.sku
+            {original?.promotionType === SchemeTypes.BUYXGETY
+              ? original?.skusX
+              : original?.promotionType === 'product_discount' ||
+                original?.promotionType === SchemeTypes.PRODUCTDISCOUNT
+              ? original?.sku
               : '-'}
           </p>
         );
@@ -375,7 +388,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       header: () => {
         return tableHeader('Scheme Title');
       },
-      cell: ({ row }: any) => {
+      cell: (data: {row : Row}) => {
         return (
           <p
             style={{
@@ -385,11 +398,11 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             }}
           >
             <Tooltip
-              title={row.original?.name}
+              title={data.row.original?.name}
               placement="bottom-start"
               arrow={true}
             >
-              <div>{titleTruncate(row.original?.name, 14)}</div>
+              <div>{titleTruncate(data.row.original?.name, 14)}</div>
             </Tooltip>
           </p>
         );
@@ -400,7 +413,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       header: () => {
         return tableHeader('Scheme Type');
       },
-      cell: ({ row }: any) => {
+      cell: (data: {row : Row}) => {
+        const original = data?.row.original
         return (
           <div
             style={{
@@ -414,14 +428,14 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 color: theme.text.primary,
               }}
             >
-              {row.original?.promotionType === SchemeTypes.BUYXGETY
+              {original?.promotionType === SchemeTypes.BUYXGETY
                 ? 'FreeProduct'
                 : 'Offer'}
             </span>
-            {row.original?.promotionType === SchemeTypes.BUYXGETY
+            {original?.promotionType === SchemeTypes.BUYXGETY
               ? getSvgComponent(sellerSVGS.FreeItemIcon)
-              : row.original?.promotionType === 'product_discount' ||
-                row.original?.promotionType === SchemeTypes.PRODUCTDISCOUNT
+              : original?.promotionType === 'product_discount' ||
+                original?.promotionType === SchemeTypes.PRODUCTDISCOUNT
               ? getSvgComponent(sellerSVGS.DiscountIcon)
               : null}
           </div>
@@ -433,7 +447,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       header: () => {
         return tableHeader('PTS');
       },
-      cell: ({ row }: any) => {
+      cell: (data: {row : Row} ) => {
+        const original = data?.row.original
         return (
           <div>
             <p
@@ -444,8 +459,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 textAlign: 'right',
               }}
             >
-              {Boolean(row.original?.pts)
-                ? `₹${(Number(row.original?.pts) / 100 ?? 0).toFixed(2)}`
+              {Boolean(original?.pts)
+                ? `₹${(Number(original?.pts) / 100 ?? 0).toFixed(2)}`
                 : '-'}
             </p>
           </div>
@@ -457,7 +472,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       header: () => {
         return tableHeader('Min Qty');
       },
-      cell: ({ row }: any) => {
+      cell: (data: {row : Row}) => {
+        const original = data?.row.original
         return (
           <div>
             <p
@@ -468,7 +484,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 textAlign: 'right',
               }}
             >
-              {row.original?.minimumQty ?? 0}
+              {original?.minimumQty ?? 0}
             </p>
           </div>
         );
@@ -479,7 +495,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       header: () => {
         return tableHeader('Free Qty');
       },
-      cell: ({ row }: any) => {
+      cell: (data: {row : Row}) => {
+        const original = data?.row.original
         return (
           <div>
             <p
@@ -490,8 +507,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 textAlign: 'right',
               }}
             >
-              {row.original?.promotionType === SchemeTypes.BUYXGETY
-                ? row.original?.qtyY
+              {original?.promotionType === SchemeTypes.BUYXGETY
+                ? original?.qtyY
                 : '-'}
             </p>
           </div>
@@ -503,7 +520,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       header: () => {
         return tableHeader('Discount');
       },
-      cell: ({ row }: any) => {
+      cell: (data: {row : Row}) => {
+        const original = data?.row.original
         return (
           <div>
             <p
@@ -514,10 +532,10 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                 textAlign: 'right',
               }}
             >
-              {row.original?.promotionType === SchemeTypes.BUYXGETY
+              {original?.promotionType === SchemeTypes.BUYXGETY
                 ? '-'
-                : row.original?.discountPercentage
-                ? `${row.original?.discountPercentage}%`
+                : original?.discountPercentage
+                ? `${original?.discountPercentage}%`
                 : '-'}
             </p>
           </div>
@@ -531,25 +549,26 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     columnData.push( {
       id: 'addToCart',
       header: () => tableHeader(''),
-      cell: ({ row }: any) => {
+      cell: (data: {row : Row}) => {
+        const original = data?.row.original
         const selectedOrder: ProductQnty = {
           id: parseInt(
-            row.original?.promotionType === SchemeTypes.BUYXGETY ||
-              row.original?.promotionType === 'buy_x_get_y'
-              ? JSON.parse(row.original?.variantIdsX)[0]
-              : JSON.parse(row.original?.productVariantIds)[0]
+            original?.promotionType === SchemeTypes.BUYXGETY ||
+              original?.promotionType === 'buy_x_get_y'
+              ? JSON.parse(original?.variantIdsX)[0]
+              : JSON.parse(original?.productVariantIds)[0]
           ),
-          baseUom: row.original?.baseUom,
+          baseUom: original?.baseUom ? original?.baseUom : '-',
           minOrderQty:
-            row.original?.promotionType === SchemeTypes.BUYXGETY ||
-            row.original?.promotionType === 'buy_x_get_y'
-              ? row.original?.qtyXFrom
-              : row.original?.minimumQty ?? 1,
+            original?.promotionType === SchemeTypes.BUYXGETY ||
+            original?.promotionType === 'buy_x_get_y'
+              ? Number(original?.qtyXFrom)
+              : original?.minimumQty ?? 1, 
           maxOrderQty:
-            row.original?.promotionType === SchemeTypes.BUYXGETY ||
-            row.original?.promotionType === 'buy_x_get_y'
-              ? row.original?.qtyXTo
-              : row.original?.maximumQty ?? 100,
+            original?.promotionType === SchemeTypes.BUYXGETY ||
+            original?.promotionType === 'buy_x_get_y'
+              ? Number(original?.qtyXTo)
+              : original?.maximumQty ?? 100,
         };
 
         return <AddToCart selectedOrder={selectedOrder} isScheme={true} />;

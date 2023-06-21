@@ -15,6 +15,35 @@ import { View, Text } from 'react-native';
 import AddToCart from '../add-to-cart/add-to-cart';
 import OfferTooltip from '../offer-tooltip/offer-tooltip';
 import { POLineData } from '@zonofi/seller-rtk-store';
+import Icon from 'react-native-easy-icon';
+import { Row } from 'react-table';
+
+const getModifiedOrderData = (order) => {
+  const cfaNames = {};
+
+  order.forEach((currentOrder) => {
+    if (!cfaNames[currentOrder.divisionId]) {
+      cfaNames[currentOrder.divisionId] = {
+        divisionName: currentOrder.divisionName,
+        divisionId: currentOrder.divisionId,
+        subRows: [{ ...currentOrder }],
+      };
+    } else {
+      cfaNames[currentOrder.divisionId].subRows.push({ ...currentOrder });
+    }
+  });
+
+  Object.values(cfaNames).forEach((cfaOrder) => {
+    // @ts-ignore
+    cfaOrder.subRows = cfaOrder.subRows.map((order) => ({
+      ...order,
+      // @ts-ignore
+      commonSkuCount: cfaOrder.subRows.length,
+    }));
+  });
+
+  return Object.values(cfaNames);
+};
 
 /* eslint-disable-next-line */
 export interface OrderCartTableProps {
@@ -219,7 +248,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                 textDecoration: 'underline',
               }}
             >
-              {data?.product.sku ?? '-'}
+              {data?.product?.sku ?? '-'}
             </p>
           </div>
         );
@@ -244,7 +273,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                 justifyContent: 'space-between',
               }}
             >
-              {data.product.description.length < 20 ? (
+              {data?.product?.description?.length < 20 ? (
                 <p
                   style={{
                     fontSize: 16,
@@ -255,7 +284,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                     marginBottom: 3,
                   }}
                 >
-                  {data.product.description ?? '-'}
+                  {data?.product?.description ?? '-'}
                 </p>
               ) : (
                 <CustomPopUp
@@ -270,7 +299,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                         marginBottom: 3,
                       }}
                     >
-                      {titleTruncate(data.product.description ?? '-', 20)}
+                      {titleTruncate(data?.product?.description ?? '-', 20)}
                     </p>
                   }
                   arrow={true}
@@ -284,7 +313,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                         fontFamily: theme.fontConfig.regular.fontFamily,
                       }}
                     >
-                      {data.product.description}
+                      {data?.product?.description}
                     </span>
                   }
                   padding={'10px'}
@@ -465,7 +494,8 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.product.MOQ ?? '-'}
+              {/* @ts-ignore */}
+              {data?.product?.moq ?? '-'}
             </p>
           </div>
         );
@@ -491,14 +521,140 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     },
   ];
 
+  const CfaView = ({ row }: { row: Row }) => {
+    const cfaColors = [
+      {
+        background: '#E3FEFE', //light blue
+        darkThemeBackground: 'rgb(121 213 213)',
+        tagColor: '#65A49E',
+        tagBackground: 'rgba(101, 164, 158, 0.1)',
+      },
+      {
+        background: '#F6DDD4', // light brown
+        darkThemeBackground: 'rgb(220 187 175)',
+        tagColor: '#8D532F',
+        tagBackground: 'rgba(141, 83, 47, 0.1)',
+      },
+      {
+        background: '#FDF6D6', // light yellow
+        darkThemeBackground: 'rgb(201 189 134)',
+        tagColor: '#957F39',
+        tagBackground: 'rgb(149, 127, 57, 0.1)',
+      },
+      {
+        background: '#EFFBDA', // light green
+        tagColor: '#7AA049',
+        tagBackground: 'rgb(122, 160, 73, 0.1)',
+        darkThemeBackground: 'rgb(172 193 134)'
+      },
+    ];
+
+    return (
+      <div
+        style={{
+          boxSizing: 'border-box',
+          width: 'max-content',
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          height: 32,
+          marginLeft: 15,
+          marginTop: 10,
+          backgroundColor:
+            theme.primary === '#000000'
+              ? cfaColors[row.index % cfaColors.length].darkThemeBackground
+              : cfaColors[row.index % cfaColors.length].background,
+          gap: 10,
+          paddingRight: 10,
+          borderRadius: '4px 4px 0px 0px',
+        }}
+      >
+        <div
+          style={{
+            height: '100%',
+            width: 12,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
+            background: `${
+              cfaColors[row.index % cfaColors.length].tagBackground
+            } 0% 0% no-repeat padding-box`,
+          }}
+        >
+          <span
+            style={{
+              writingMode: 'vertical-rl',
+              transform: 'rotate(180deg)',
+              fontSize: 10,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              color: cfaColors[row.index % cfaColors.length].tagColor,
+              fontWeight: 'bold',
+            }}
+          >
+            CFA
+          </span>
+        </div>
+        <span
+          style={{
+            fontSize: 16,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            color: theme.table.underline,
+            textDecoration: 'underline',
+          }}
+        >
+          {/* @ts-ignore */}
+          {row.original.divisionName}{' '}
+        </span>
+        |{' '}
+        <span
+          style={{
+            fontSize: 16,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            color: theme.text.primary,
+            fontWeight: 'bold',
+          }}
+        >
+          {/* @ts-ignore */}
+          {row.original.subRows.length > 1
+            ? //  @ts-ignore
+              `${row.original.subRows.length} SKU's`
+            : //  @ts-ignore
+              `${row.original.subRows.length} SKU`}
+        </span>
+        <div style={{ cursor: 'pointer' }}>
+          <Icon type="antdesign" name="delete" color="black" size={15} />{' '}
+        </div>
+        <div
+          onClick={(e) => {
+            //  @ts-ignore
+            row.toggleRowExpanded();
+          }}
+          style={{
+            cursor: 'pointer',
+          }}
+        >
+          {/* @ts-ignore */}
+          {row.isExpanded ? (
+            <Icon type="antdesign" name="up" color="black" size={15} />
+          ) : (
+            <Icon type="antdesign" name="down" color="black" size={15} />
+          )}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <ReactTable
       columns={columns}
       padding={5}
-      data={orderData ?? []}
+      data={getModifiedOrderData(orderData) ?? []}
       isCustomer={false}
       navigation={() => {}}
       excludeColumnIds={['addToCart']}
+      isExpandable={true}
+      ExpandableComponent={CfaView}
     />
   );
 };

@@ -10,13 +10,12 @@ import {
 import {
   checkRouteType,
   colors,
-  ReactTable,
   ThemeContext,
-  titleTruncate,
+  AllInclusiveTable,
 } from '@zonofi/shared';
 import moment from 'moment';
-import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface PoOrdersListProps {
@@ -25,6 +24,10 @@ export interface PoOrdersListProps {
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
+}
+
+interface Row {
+  original: PoFile;
 }
 
 export const PoOrdersList: React.FC<PoOrdersListProps> = ({
@@ -41,28 +44,60 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     getPrincipalWorkspaceDetails
   );
 
-  const sortByColumns = (headerText: string) => {
-    switch (headerText) {
-      case 'Order Date':
-        setSortBy('orderDate');
-        break;
-      case 'SKU Count':
-        setSortBy('skuCount');
-        break;
-      case 'Order Value':
-        setSortBy('orderedAmount');
-        break;
-      case 'Order Saving':
-        setSortBy('orderSavings');
-        break;
-      case 'Invoice Amt':
-        setSortBy('invoicedAmount');
-        break;
-      default:
-        setSortBy('');
-        break;
+  const getValue = (original: any, field: string) => {
+    const nestedField = field.split('.');
+    if (nestedField.length > 1) {
+      return original[nestedField[0]]
+        ? original[nestedField[0]][nestedField[1]]
+        : null;
     }
+    return original[field];
   };
+
+  const renderCell = (
+    data: { row: Row },
+    field: string,
+    color: string,
+    onClick?: () => void
+  ) => {
+    const original = data?.row.original;
+    const value = getValue(original, field);
+
+    const standardTextStyle = (color: string) => ({
+      fontSize: 16,
+      color,
+      fontFamily: theme.fontConfig.regular.fontFamily,
+      textDecoration: field === 'poNo' ? 'underline' : undefined,
+    });
+
+    const standardCellStyle: React.CSSProperties = {
+      display: 'flex',
+      flexDirection: 'row',
+      justifyContent: field === 'poNo' ? 'flex-start' : 'center',
+      paddingLeft: field === 'poNo' ? 10 : undefined,
+      alignItems: 'center',
+      marginLeft:
+        field === 'invoiceQty' || field === 'invoiceAmt' ? 10 : undefined,
+    };
+
+    return (
+      <div style={standardCellStyle} onClick={onClick}>
+        <p style={standardTextStyle(color)}>
+          {field === 'uploadedDate'
+            ? moment(value).format('DD MMM, YYYY')
+            : value}
+        </p>
+      </div>
+    );
+  };
+
+  const sortByColumns = (headerText: string) => {
+    const key = Object.keys(columnConfigs).find(
+      (k) => columnConfigs[k as ColumnKey].name === headerText
+    ) as ColumnKey;
+    setSortBy(columnConfigs[key]?.sortField || '');
+  };
+
   const handleNavigate = (id: number) => {
     navigate(
       `/admin/${checkRouteType(
@@ -71,313 +106,124 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     );
     dispatch(updateHeaderVisible(false));
   };
-  const tableHeader = (headerText: string) => {
-    const renderWidth = () => {
-      switch (headerText) {
-        case 'PO Number':
-          return '9vw';
-        case 'Order Date':
-          return '6vw';
-        case 'SKU Count':
-          return '6vw';
-        case 'Order Value':
-          return '6vw';
-        case 'Order Saving':
-          return '6vw';
-        case 'Invoice Qty':
-          return '6vw';
-        case 'Invoice Amt':
-          return '6vw';
-        default:
-          return '3vw';
-      }
-    };
+  const standardHeaderStyle: React.CSSProperties = {
+    display: 'flex',
+    flexDirection: 'row',
+  };
+
+  const standardHeaderTextStyle: React.CSSProperties = {
+    fontSize: 14,
+    color: colors.manatee.color,
+    fontFamily: theme.fontConfig.bold.fontFamily,
+  };
+
+
+  const tableHeader = (headerText: string, isSortable: boolean) => {
     const paddingLeft = headerText === 'PO Number' ? 10 : 0;
-    const sortByList = [
-      'Order Date',
-      'SKU Count',
-      'Order Value',
-      'Order Saving',
-      'Invoice Qty',
-      'Invoice Amt',
-    ];
-    const numberList = [
-      'SKU Count',
-      'Order Value',
-      'Order Saving',
-      'Invoice Qty',
-      'Invoice Amt',
-      '',
-    ];
-    let justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
+
+    const handleSort = () => {
+      sortByColumns(headerText);
+      setSortDirection(sortDirection === 'ASC' ? 'DESC' : 'ASC');
+    };
+
     return (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          justifyContent: justifyContent,
-          width: renderWidth(),
-          paddingLeft,
-        }}
-      >
-        <p
-          style={{
-            fontSize: 14,
-            color: colors.manatee.color,
-            fontFamily: theme.fontConfig.bold.fontFamily,
-          }}
-        >
-          {sortByList.includes(headerText) ? (
-            <>
-              {headerText}
-              <img
-                src={SVGS.SortIcon}
-                style={{ marginLeft: 10 }}
-                onClick={() => {
-                  sortByColumns(headerText);
-                  if (sortDirection === 'ASC') {
-                    setSortDirection('DESC');
-                  } else {
-                    setSortDirection('ASC');
-                  }
-                }}
-              />
-            </>
-          ) : (
-            <>{headerText}</>
+      <div style={{ ...standardHeaderStyle, paddingLeft }}>
+        <p style={standardHeaderTextStyle}>
+          {headerText}
+          {isSortable && (
+            <img
+              alt=""
+              src={SVGS.SortIcon}
+              style={{ marginLeft: 10 }}
+              onClick={handleSort}
+            />
           )}
         </p>
       </div>
     );
   };
 
-  const columns = [
-    {
-      id: 'poNo',
-      Header: () => tableHeader('PO Number'),
-      accessor: (data: PoFile) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '9vw',
-              paddingLeft: 10,
-            }}
-            onClick={() => {
-              handleNavigate(data?.number);
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.table.underline,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                textDecoration: 'underline',
-              }}
-            >
-              {data?.number}
-            </p>
-          </div>
-        );
-      },
+  type ColumnKey =
+    | 'poNo'
+    | 'date'
+    | 'skuCount'
+    | 'orderedValue'
+    | 'orderSaving'
+    | 'invoiceQty'
+    | 'invoiceAmt'
+    | 'download';
+
+  const columnConfigs: Record<
+    ColumnKey,
+    { name: string; field: string; sortField?: string }
+  > = {
+    poNo: { name: 'PO Number', field: 'number' },
+    date: { name: 'Order Date', field: 'uploadedDate', sortField: 'orderDate' },
+    skuCount: { name: 'SKU Count', field: 'skuCount', sortField: 'skuCount' },
+    orderedValue: {
+      name: 'Order Value',
+      field: 'totalWithTax',
+      sortField: 'orderedAmount',
     },
-    {
-      id: 'date',
-      Header: () => tableHeader('Order Date'),
-      accessor: (data: PoFile) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '6vw',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {moment(data?.uploadedDate).format('DD MMM, YYYY')}
-            </p>
-          </div>
-        );
-      },
+    orderSaving: {
+      name: 'Order Saving',
+      field: 'discount',
+      sortField: 'orderSavings',
     },
-    {
-      id: 'skuCount',
-      Header: () => tableHeader('SKU Count'),
-      accessor: (data: PoFile) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'end',
-              width: '6vw',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.skuCount}
-            </p>
-          </div>
-        );
-      },
+    invoiceQty: { name: 'Invoice Qty', field: 'invoice.totalQty' },
+    invoiceAmt: {
+      name: 'Invoice Amt',
+      field: 'invoice.totalWithTax',
+      sortField: 'invoicedAmount',
     },
-    {
-      id: 'orderedValue',
-      Header: () => tableHeader('Order Value'),
-      accessor: (data: PoFile) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'end',
-              width: '6vw',
-              alignItems: 'center',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.totalWithTax}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'orderSaving',
-      Header: () => tableHeader('Order Saving'),
-      accessor: (data: PoFile) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'end',
-              width: '6vw',
-              alignItems: 'center',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: '#4F9E52',
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.discount}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'invoiceQty',
-      Header: () => tableHeader('Invoice Qty'),
-      accessor: (data: PoFile) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'end',
-              width: '6vw',
-              alignItems: 'center',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.invoice?.totalQty}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'invoiceAmt',
-      Header: () => tableHeader('Invoice Amt'),
-      accessor: (data: PoFile) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'end',
-              width: '6vw',
-              alignItems: 'center',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.invoice?.totalWithTax}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'download',
-      Header: () => tableHeader(''),
-      accessor: (data: PoFile) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'end',
-              width: '3vw',
-              alignItems: 'center',
-            }}
-          >
-            <Icon
-              type={'antdesign'}
-              name={'download'}
-              color={'#4481B4'}
-              size={16}
-            />
-          </div>
-        );
-      },
-    },
-  ];
-  return (
-    <ReactTable
-      columns={columns}
-      data={data ?? []}
-      isCustomer={false}
-      navigation={() => {}}
-      padding={5}
-      rowBorder={true}
-    />
-  );
+    download: { name: '', field: '' },
+  };
+  const defaultColor = theme.text.primary;
+  const columColors: Partial<Record<ColumnKey, string>> = {
+    poNo: theme.table.underline,
+  };
+
+  const columns = Object.keys(columnConfigs).map((id) => {
+    const key = id as ColumnKey;
+    if (key !== 'download') {
+      return {
+        id,
+        header: () =>
+          tableHeader(
+            columnConfigs[key].name,
+            !_.isUndefined(columnConfigs[key].sortField)
+          ),
+        cell: (data: { row: Row }) =>
+          renderCell(
+            data,
+            columnConfigs[key].field,
+            columColors[key] || defaultColor,
+            key === 'poNo'
+              ? () => handleNavigate(data?.row.original?.number)
+              : undefined
+          ),
+      };
+    } else {
+      return {
+        id: 'download',
+        header: () =>
+          tableHeader(
+            columnConfigs[key].name,
+            !_.isUndefined(columnConfigs[key].sortField)
+          ),
+        cell: () => (
+          <Icon
+            type={'antdesign'}
+            name={'download'}
+            color={'#4481B4'}
+            size={16}
+          />
+        ),
+      };
+    }
+  });
+
+  return <AllInclusiveTable columns={columns} data={data ?? []} />;
 };
 
 export default PoOrdersList;

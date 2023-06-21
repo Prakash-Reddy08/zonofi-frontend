@@ -27,6 +27,7 @@ import {
   getAppliedFilters,
   getSearchKey,
   getSearchActive,
+  useGetSchemeFilterMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { View, StyleSheet, Text } from 'react-native';
@@ -64,6 +65,7 @@ export const SchemesScreen: React.FC = () => {
 
   // Custom Hooks
   const [fetch, response] = useGetAllSchemesMutation();
+  const [fetchFilter, filterResponse] = useGetSchemeFilterMutation();
 
   const [fetchSearchSchemes, searchSchemesResponse] =
     useGetAllSchemesMutation();
@@ -97,6 +99,24 @@ export const SchemesScreen: React.FC = () => {
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
   };
+
+  useEffect(() => {
+    fetchFilter({
+      principalWorkspaceId: sellerWorkspaceId,
+      params: {
+        pageNo: pageNo,
+        pageSize: pageDetails,
+        skuCode: skuCode,
+        sortDirection: sortBy ? sortDirection : '',
+        sortBy: sortBy,
+        dispatchFilters: true,
+        body: {
+          cfaFilter: [],
+          divisionFilter: [],
+        },
+      },
+    });
+  }, []);
 
   const getData = (
     filter: {
