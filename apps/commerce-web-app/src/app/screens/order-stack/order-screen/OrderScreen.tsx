@@ -69,8 +69,9 @@ export const OrderScreen: React.FC = () => {
   };
   const [sortDirection, setSortDirection] = useState('ASC');
 
-  const columnConfig = useAppSelector(getConfigByTableKey('products'));
+  //TODO: whole screen has to be revamped
 
+  const columnConfig = useAppSelector(getConfigByTableKey('trackPO'));
   // // Function to update `isAdditional` for a particular column
   const updateIsAdditional = (key: ColumnKey, value: boolean) => {
     console.log(123);
@@ -304,12 +305,12 @@ export const OrderScreen: React.FC = () => {
 
   const [unfilteredColumns, setUnfilteredColumns] = React.useState(columns);
   const filteredColumns = React.useMemo(() => {
-    // updateIsAdditional('invoiceAmt2', !columnConfig['invoiceAmt2'].isAdditional);
+    // updateIsAdditional('DynamicColumn', !columnConfig['DynamicColumn'].isAdditional);
 
     dispatch(
       updateColumnToggleState({
         key: 'trackPO',
-        toggleColumn: 'invoiceAmt2',
+        toggleColumn: 'DynamicColumn',
       })
     );
 

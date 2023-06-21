@@ -9,7 +9,7 @@ export type TrackPOColumnKey =
   | 'invoiceQty'
   | 'invoiceAmt'
   | 'download'
-  | 'invoiceAmt2';
+  | 'DynamicColumn';
 
 export type OrdersColumnKey =
   | 'poNo'
@@ -20,9 +20,7 @@ export type OrdersColumnKey =
   | 'invoiceQty'
   | 'invoiceAmt'
   | 'download'
-  | 'invoiceAmt2';
-
-
+  | 'DynamicColumn';
 
 export type ProductsColumnKey =
   | 'skuCode'
@@ -33,7 +31,7 @@ export type ProductsColumnKey =
   | 'taxCategory'
   | 'cfaInventory'
   | 'moq'
-  | 'addToCart'; 
+  | 'addToCart';
 
 export type TableKey = 'trackPO' | 'principalOrders' | 'products';
 

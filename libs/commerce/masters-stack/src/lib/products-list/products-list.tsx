@@ -282,7 +282,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   };
 
   const getValue = (original: any, field: string) => {
-    const nestedField = field.split('.');
+    const nestedField = field?.split('.');
     if (nestedField.length > 1) {
       return original[nestedField[0]]
         ? original[nestedField[0]][nestedField[1]]
@@ -346,7 +346,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           case 'taxCategory.name':
             return value?.includes('_')
             ? `${value?.split('_').slice(1)}%`
-            : value 
+              : value
           default:
             return value
         }
@@ -356,7 +356,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         case '':
           return <AddToCart selectedOrder={original} />;
         case 'cfaInventory' :
-          return '-'  
+          return '-'
         case 'name':
           return (
             <div

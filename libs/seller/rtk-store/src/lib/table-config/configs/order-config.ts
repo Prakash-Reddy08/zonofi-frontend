@@ -24,8 +24,8 @@ export const orderConfig: Record<OrdersColumnKey, ColumnConfig> = {
     field: 'invoice.totalWithTax',
     sortField: 'invoicedAmount',
   },
-  invoiceAmt2: {
-    name: 'Invoice Amt2',
+  DynamicColumn: {
+    name: 'Dynamic Column',
     field: 'invoice.totalWithTax',
     sortField: 'invoicedAmount',
     isAdditional: true,

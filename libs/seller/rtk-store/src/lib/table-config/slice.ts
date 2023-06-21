@@ -36,7 +36,7 @@ export const tableConfigSlice = createSlice({
             ...state.config[key],
             [toggleColumn]: {
               ...state.config[key][toggleColumn],
-              isAdditional: !state.config[key][toggleColumn].isAdditional,
+              isAdditional: !state.config[key][toggleColumn]?.isAdditional,
             },
           },
         };

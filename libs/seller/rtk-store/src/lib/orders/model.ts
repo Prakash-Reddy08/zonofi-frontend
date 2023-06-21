@@ -831,7 +831,7 @@ export interface PoListOrderResponse {
 
 export interface PoFile {
   id: string;
-  number: any;
+  number: string;
   uploadedDate: string;
   skuCount: number;
   totalItemsCount: number;
