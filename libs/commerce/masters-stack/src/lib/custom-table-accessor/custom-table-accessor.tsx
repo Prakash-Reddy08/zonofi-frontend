@@ -12,6 +12,7 @@ export function TableAccessor(props: TableAccessorProps) {
   //@ts-ignore
   const renderAccessor = (key, rowData, currentColumnData) => {
     const { type, width, handleNavigate, render } = currentColumnData;
+    console.log('data47', key, rowData)
     const value = rowData[key];
 
     switch (type) {

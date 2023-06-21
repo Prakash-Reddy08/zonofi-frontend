@@ -157,7 +157,6 @@ export const OrderScreen: React.FC = () => {
       'orderNo',
       {
         name: 'Order No.',
-        width: '9',
         isSortBy: false,
         isNumberList: false,
         type: 'entityNavigate',
@@ -168,7 +167,6 @@ export const OrderScreen: React.FC = () => {
       'poNo',
       {
         name: 'PO No.',
-        width: '9',
         isSortBy: false,
         isNumberList: false,
         type: 'entityNumber'
@@ -178,7 +176,6 @@ export const OrderScreen: React.FC = () => {
       'orderDate',
       {
         name: 'Order Date',
-        width: '6',
         isSortBy: true,
         isNumberList: false,
         type: 'date',
@@ -188,7 +185,6 @@ export const OrderScreen: React.FC = () => {
       'status',
       {
         name: 'Status',
-        width: '15',
         isSortBy: false,
         isNumberList: false,
         type: 'status',
@@ -198,7 +194,6 @@ export const OrderScreen: React.FC = () => {
       'coNo',
       {
         name: 'CO No.',
-        width: '6',
         isSortBy: false,
         isNumberList: false,
         type: 'defaultFlexStart'
@@ -208,7 +203,6 @@ export const OrderScreen: React.FC = () => {
       'skuCount',
       {
         name: 'SKU Count',
-        width: '6',
         isSortBy: true,
         isNumberList: true,
         type: 'defaultFlexEnd',
@@ -218,7 +212,6 @@ export const OrderScreen: React.FC = () => {
       'orderedAmt',
       {
         name: 'Ordered Amt',
-        width: '6',
         isSortBy: false,
         isNumberList: true,
         type: 'defaultFlexEnd',
@@ -228,7 +221,6 @@ export const OrderScreen: React.FC = () => {
       'invNo',
       {
         name: 'Invoice No.',
-        width: '6',
         isSortBy: false,
         isNumberList: false,
         type: 'entityNumber'
@@ -238,7 +230,6 @@ export const OrderScreen: React.FC = () => {
       'invAmt',
       {
         name: 'Invoice Amt',
-        width: '6',
         isSortBy: false,
         isNumberList: true,
         type: 'defaultFlexEnd',
@@ -248,7 +239,6 @@ export const OrderScreen: React.FC = () => {
       'invQty',
       {
         name: 'Invoice Qty',
-        width: '6',
         isSortBy: true,
         isNumberList: true,
         type: 'defaultFlexEnd',
@@ -316,14 +306,6 @@ export const OrderScreen: React.FC = () => {
     { key: 'invoicedItems', name: 'Invoiced Items'},
     { key: 'invoicedValue', name: 'Invoiced Value'},
     { key: 'orderValue', name: 'Order Value'}
-
-
-
-
-
-
-
- 
   ];
 
   const defaultColumnMap = new Map(defaultColumnObject);

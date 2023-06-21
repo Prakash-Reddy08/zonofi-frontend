@@ -4,10 +4,14 @@ import TableCustomHeader from '../custom-table-header/custom-table-header';
 import TableCustomAccessor from '../custom-table-accessor/custom-table-accessor';
 import { key } from 'localforage';
 
+interface Row {
+  original: any;
+}
+
 interface Column {
   id: string;
-  Header: React.FC;
-  accessor: (data: any) => React.ReactNode;
+  header: React.FC;
+  cell: (data: { row: Row }) => React.ReactNode;
   isVisible: boolean;
   type: any;
   name: any;
@@ -25,7 +29,6 @@ export function generateColumns({  defaultColumnMap, actionColumns, additionalCo
 
   defaultColumnMap.forEach(( val, key) => {
     const columnData = defaultColumnMap.get(key);
-    
 
     if (defaultColumnMap.has(key)) {
       newColumns.push({
@@ -34,17 +37,16 @@ export function generateColumns({  defaultColumnMap, actionColumns, additionalCo
         type: 'default',
         isVisible: true,
         isDefault: true,
-        Header: () => {
+        header: () => {
           return TableCustomHeader({ key, columnData });
         },
-        accessor: (rowData: any) => {
+        cell: (data: { row: Row }) => {
+          const rowData = data?.row.original
           return TableCustomAccessor({ key, rowData, columnData });
         },
       });
     }
-   
   });
-
 
   actionColumns.forEach( column => {
     const { key } = column;
@@ -54,10 +56,11 @@ export function generateColumns({  defaultColumnMap, actionColumns, additionalCo
       name: column.name,
       isDefault: true,
       type: 'action',
-      Header: () => {
+      header: () => {
         return TableCustomHeader({ key , columnData: column });
       },
-      accessor: (rowData: any) => {
+      cell: (data: { row: Row }) => {
+        const rowData = data?.row.original
         return TableCustomAccessor({ key , rowData, columnData: column });
       },
     })
@@ -71,14 +74,13 @@ export function generateColumns({  defaultColumnMap, actionColumns, additionalCo
       name: column.name,
       isDefault: false,
       type: 'additional',
-      Header: () => {
-        return TableCustomHeader({ key , columnData: {...column, type: 'additional', width: '150px'} });
+      header: () => {
+        return TableCustomHeader({ key , columnData: {...column, type: 'additional'} });
       },
-      accessor: (rowData: any) => {
-        return TableCustomAccessor({ key , rowData, columnData: {...column, type: 'additional' , width: '150px' } });
+      cell: (data: { row: Row }) => {
+        const rowData = data?.row.original
+        return TableCustomAccessor({ key , rowData, columnData: {...column, type: 'additional'} });
       },
-
-
     })
   } )
 
