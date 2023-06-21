@@ -12,6 +12,8 @@ import {
   useAppSelector,
   useLazyGetSchemeQuery,
   ProductVariants,
+  ColumnKey,
+  ColumnConfig,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { CustomPopUp, SVGS } from '@zonofi/commerce-design-system';
@@ -27,21 +29,23 @@ export interface ProductsListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   filterApply: boolean;
+  columnConfig: Record<ColumnKey, ColumnConfig>;
+  setColumnConfig: (key: ColumnKey, value: boolean) => void;
 }
 
 interface Row {
   original: ProductVariants;
 }
-type ColumnKey =
-  | 'skuCode'
-  | 'status'
-  | 'productTitle'
-  | 'pts'
-  | 'currentStock'
-  | 'taxCategory'
-  | 'cfaInventory'
-  | 'moq'
-  | 'addToCart';
+// type ColumnKey =
+//   | 'skuCode'
+//   | 'status'
+//   | 'productTitle'
+//   | 'pts'
+//   | 'currentStock'
+//   | 'taxCategory'
+//   | 'cfaInventory'
+//   | 'moq'
+//   | 'addToCart';
 
 export const ProductsList: React.FC<ProductsListProps> = ({
   data,
@@ -53,6 +57,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   sortDirection,
   setSortDirection,
   filterApply,
+  columnConfig,
+  setColumnConfig
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -181,7 +187,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       </View>
     );
   };
-  const tableHeader = (headerText: string) => {
+  const tableHeader = (headerConfig: ColumnConfig) => {
+    if (headerConfig.isAdditional) {
+      return null;
+    }
+    const headerText = headerConfig.name;
     const paddingLeft =
       headerText === 'Product Title' ? (editIcon ? 0 : 18) : 0;
     const sortByList = ['Tax Category', 'PTS'];
@@ -271,30 +281,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     );
   };
 
-  const columnNames: Record<ColumnKey, string> = {
-    skuCode: 'SKU Code',
-    status: 'Status',
-    productTitle: 'Product Title',
-    pts: 'PTS',
-    currentStock: 'Current Stock',
-    taxCategory: 'Tax Category',
-    cfaInventory: 'CFA Inventory',
-    moq: 'MOQ',
-    addToCart: 'Action',
-  };
-
-  const fields: Record<ColumnKey, string> = {
-    skuCode: 'sku',
-    status: 'enabled',
-    productTitle: 'name',
-    pts: 'price',
-    currentStock: 'stock',
-    taxCategory: 'taxCategory.name',
-    cfaInventory: 'cfaInventory',
-    moq: 'minOrderQty',
-    addToCart: '',
-  };
-
   const getValue = (original: any, field: string) => {
     const nestedField = field.split('.');
     if (nestedField.length > 1) {
@@ -312,13 +298,17 @@ export const ProductsList: React.FC<ProductsListProps> = ({
 
   const renderCell = (
     data: { row: Row },
-    field: string,
+    columnKey: ColumnKey,
     color: string,
     image: JSX.Element | null,
     onClick?: () => void
   ) => {
     const original = data?.row.original;
+    const { field, isAdditional } = columnConfig[columnKey];
     const value = getValue(original, field);
+    if (isAdditional) {
+      return null;
+    }
 
     const standardTextStyle = (color: string) => ({
       fontSize: 16,
@@ -573,15 +563,15 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     return <>{renderContent()}</>;
   };
 
-  const columns = Object.keys(columnNames).map((id) => {
+  const columns = Object.keys(columnConfig).map((id) => {
     const key = id as ColumnKey;
     return {
       id,
-      header: () => tableHeader(columnNames[key]),
+      header: () => tableHeader(columnConfig[key]),
       cell: (data: { row: Row }) =>
         renderCell(
           data,
-          fields[key],
+          key,
           columColors[key] || defaultColor,
           key === 'skuCode' && !editIcon ? (
             <img

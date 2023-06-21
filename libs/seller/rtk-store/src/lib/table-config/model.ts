@@ -1,4 +1,4 @@
-export type ColumnKey = TrackPOColumnKey | OrdersColumnKey;
+export type ColumnKey = TrackPOColumnKey | OrdersColumnKey | ProductsColumnKey;
 
 export type TrackPOColumnKey =
   | 'poNo'
@@ -22,7 +22,20 @@ export type OrdersColumnKey =
   | 'download'
   | 'invoiceAmt2';
 
-export type TableKey = 'trackPO' | 'principalOrders';
+
+
+export type ProductsColumnKey =
+  | 'skuCode'
+  | 'status'
+  | 'productTitle'
+  | 'pts'
+  | 'currentStock'
+  | 'taxCategory'
+  | 'cfaInventory'
+  | 'moq'
+  | 'addToCart'; 
+
+export type TableKey = 'trackPO' | 'principalOrders' | 'products';
 
 export interface ColumnConfig {
   name: string;

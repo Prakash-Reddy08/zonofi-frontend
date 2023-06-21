@@ -73,9 +73,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
   ) => {
     const original = data?.row.original;
     const { field, isAdditional } = columnConfig[columnKey];
-
     const value = getValue(original, field);
-
     if (isAdditional) {
       return null;
     }

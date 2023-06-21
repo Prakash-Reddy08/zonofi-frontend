@@ -12,7 +12,7 @@ import {
   getConfigByTableKey,
   updateColumnToggleState,
   TrackPOColumnKey,
-  ColumnKey
+  ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import {
   Environment,
@@ -69,9 +69,7 @@ export const OrderScreen: React.FC = () => {
   };
   const [sortDirection, setSortDirection] = useState('ASC');
 
-  const columnConfig = useAppSelector(getConfigByTableKey('trackPO'))
-
-
+  const columnConfig = useAppSelector(getConfigByTableKey('products'));
 
   // // Function to update `isAdditional` for a particular column
   const updateIsAdditional = (key: ColumnKey, value: boolean) => {
@@ -291,9 +289,9 @@ export const OrderScreen: React.FC = () => {
     { key: 'orderSavings', name: 'Order Savings' },
     { key: 'divisions', name: 'Divisions' },
     { key: 'cfa', name: 'CFA' },
-    { key: 'invoicedItems', name: 'Invoiced Items'},
-    { key: 'invoicedValue', name: 'Invoiced Value'},
-    { key: 'orderValue', name: 'Order Value'}
+    { key: 'invoicedItems', name: 'Invoiced Items' },
+    { key: 'invoicedValue', name: 'Invoiced Value' },
+    { key: 'orderValue', name: 'Order Value' },
   ];
 
   const defaultColumnMap = new Map(defaultColumnObject);
@@ -308,10 +306,12 @@ export const OrderScreen: React.FC = () => {
   const filteredColumns = React.useMemo(() => {
     // updateIsAdditional('invoiceAmt2', !columnConfig['invoiceAmt2'].isAdditional);
 
-    dispatch(updateColumnToggleState({
-      key: 'trackPO',
-      toggleColumn: 'invoiceAmt2'
-    }))
+    dispatch(
+      updateColumnToggleState({
+        key: 'trackPO',
+        toggleColumn: 'invoiceAmt2',
+      })
+    );
 
     console.log(unfilteredColumns, 'unfilteredColumns');
 
@@ -451,12 +451,12 @@ export const OrderScreen: React.FC = () => {
             </View>
           ) : (
             <View style={{ zIndex: -1 }}>
-                <OrdersList
-                  calculatedWidth={calculatedWidth}
-                  columns={filteredColumns}
-                  data={modifiedList}
-                  navigate={navigate}
-                />
+              <OrdersList
+                calculatedWidth={calculatedWidth}
+                columns={filteredColumns}
+                data={modifiedList}
+                navigate={navigate}
+              />
               {/* <OrdersList navigate={navigate} data={response?.data?.order} /> */}
             </View>
           )
@@ -478,15 +478,15 @@ export const OrderScreen: React.FC = () => {
               </View>
             ) : (
               <PoOrdersList
-                      navigate={navigate}
-                      data={responsePo?.data?.files}
-                      setSortBy={setSortBy}
-                      sortDirection={sortDirection}
-                      setSortDirection={setSortDirection}
-                    columnConfig={columnConfig}
-                    setColumnConfig={updateIsAdditional}
-                  />
-                )}
+                navigate={navigate}
+                data={responsePo?.data?.files}
+                setSortBy={setSortBy}
+                sortDirection={sortDirection}
+                setSortDirection={setSortDirection}
+                columnConfig={columnConfig}
+                setColumnConfig={updateIsAdditional}
+              />
+            )}
           </>
         )}
       </LinearGradientCard>

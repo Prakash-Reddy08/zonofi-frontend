@@ -1,6 +1,6 @@
-import { ColumnKey, ColumnConfig } from '../model';
+import { TrackPOColumnKey, ColumnConfig } from '../model';
 
-export const trackPOConfig: Record<ColumnKey, ColumnConfig> = {
+export const trackPOConfig: Record<TrackPOColumnKey, ColumnConfig> = {
   poNo: { name: 'PO Number', field: 'number' },
   date: {
     name: 'Order Date',

@@ -1,6 +1,6 @@
-import { ColumnKey, ColumnConfig } from '../model';
+import { OrdersColumnKey, ColumnConfig } from '../model';
 
-export const orderConfig: Record<ColumnKey, ColumnConfig> = {
+export const orderConfig: Record<OrdersColumnKey, ColumnConfig> = {
   poNo: { name: 'PO Number', field: 'number' },
   date: {
     name: 'Order Date',
