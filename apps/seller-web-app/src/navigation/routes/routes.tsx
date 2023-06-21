@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { View, TouchableOpacity, Text, Image } from 'react-native';
 import {
   NavigationContainer,
@@ -43,6 +43,8 @@ import {
   dispatch,
   getAllSessionData,
   getAllWorkspaces,
+  getBrowseProductsStatus,
+  getChannelsCount,
   getCurrentWorkspaceId,
   getIsAuthenticated,
   getIsInZonoMoney,
@@ -57,6 +59,9 @@ import {
   selectWorkspace,
   unreadMessageCountThread,
   unreadMessegeCountChannel,
+  updateSearchActive,
+  updateSearchKey,
+  updateBrowseProducts,
   useAppSelector,
   useLazyGetInvoiceListQuery,
   useLazyGetKycDetailsQuery,
@@ -990,17 +995,18 @@ const RenderAppSidebar = (
 ) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  let currentPath = !_.isUndefined(route?.params?.screen)
+  let currPath = !_.isUndefined(route?.params?.screen)
     ? route?.params?.screen
     : window.location.pathname;
-  if (currentPath === '/login' || !!_.isUndefined(currentPath)) {
-    currentPath = 'home';
+  if (currPath === '/login' || !!_.isUndefined(currPath)) {
+    currPath = 'home';
   }
   const hideFromLeftWhenIsInZonoMoney = ['invites'];
   screens = isInZonoMoney
     ? screens.filter((s) => !hideFromLeftWhenIsInZonoMoney.includes(s.path))
     : screens;
 
+  const [currentPath, setCurrentPath] = useState(currPath);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   // const isCfa = user.userType === 'CFA';
   const isCfa = true;
@@ -1085,7 +1091,18 @@ const RenderAppSidebar = (
       navigation.navigate('App', { screen: `${prop.path}` });
     }
     dispatch(clearAppliedFilter());
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
   };
+  const isBrowseProducts = useAppSelector(getBrowseProductsStatus);
+
+  useEffect(() => {
+    if (isBrowseProducts) {
+      setCurrentPath('principal');
+    } else {
+      setCurrentPath(currPath);
+    }
+  }, [currPath, isBrowseProducts]);
 
   return screens.map((prop, key) => {
     if (prop.layout === '/admin' && !prop.hide) {

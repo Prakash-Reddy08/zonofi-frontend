@@ -51,7 +51,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const editIcon = selectedPrincipal?.type === 'S';
-  const [molecule, setMolecule] = useState([]);
+  const [molecule, setMolecule] = useState<ProductVariants[]>([]);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const searchKey = useAppSelector(getSearchKey);
   const [toast, setToast] = useState(false);
@@ -61,6 +61,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [pageDetails, setPageSize] = useState(pagination);
   const [searchTerm, setSearchTerm] = useState('');
   const [skuCode, setSkuCode] = useState('');
+  const [compositionKey,setCompositionKey] = useState('')
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
   const [filterEmpty, setFilterEmpty] = useState(false);
@@ -132,7 +133,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       let selectedInventories: any[] = [];
       let selectedStocks: any[] = [];
       const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
-      const findStatus = selectedFilters.find((x) => x[0] === 'Active Status');
+      const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
       const findCollections = selectedFilters.find((x) => x[0] === 'Category');
       const findInventories = selectedFilters.find(
         (x) => x[0] === 'CFA Inventory'
@@ -152,7 +153,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         .filter(
           (x) =>
             x[0] !== 'Divisions' &&
-            'Active Status' &&
+            'Status ' &&
             'Category' &&
             'CFA Inventory' &&
             'Stock Level'
@@ -207,6 +208,10 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       }
     }
     if (appliedFilters) {
+      const composition = appliedFilters?.stringInputItem
+      ? appliedFilters?.stringInputItem[StringInputItemOptions.composition]
+      : '';
+      setCompositionKey(composition)
       const skuCode = appliedFilters?.stringInputItem
         ? appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
         : '';
@@ -236,7 +241,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         customerWorkspaceId: selectedPrincipal?.customerId,
       },
       body: {
-        searchKey: searchTerm,
+        searchKey: searchKey,
         includeFacets: true,
         includeDivisions: true,
         includeCollections: true,
@@ -257,10 +262,10 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   };
 
   React.useEffect(() => {
-    if (searchTerm.length === 0) {
+    if (searchKey.length === 0) {
       getProducts();
     }
-  }, [searchTerm]);
+  }, [searchKey]);
 
   useEffect(() => {
     setShowSearchCard(true);
@@ -274,7 +279,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
               pageSize: pageDetails,
             },
             body: {
-              searchKey: searchTerm,
+              searchKey: searchKey,
               includeFacets: true,
               includeDivisions: true,
               includeCollections: true,
@@ -290,7 +295,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             customerWorkspaceId: selectedPrincipal?.customerId,
           },
           body: {
-            searchKey: searchTerm,
+            searchKey: searchKey,
             includeFacets: true,
             includeDivisions: true,
             includeCollections: true,
@@ -298,7 +303,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           },
           dispatchDivisionFilter: true,
         });
-  }, [searchTerm]);
+  }, [searchKey]);
 
   useEffect(() => {
     setPageNo(1);
@@ -323,7 +328,9 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   };
 
   useEffect(() => {
-    setResponse(submitResponse);
+    if (submitResponse.isSuccess) {
+      setResponse(submitResponse);
+    }
   }, [submitResponse]);
 
   useEffect(() => {
@@ -352,7 +359,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         item={item?.productVariants[0]}
         pts={(item?.productVariants[0]?.price / 100 ?? 0)?.toFixed(2)}
         moq={item?.productVariants[0]?.minOrderQty}
-        currentStock={500}
+        currentStock={item?.productVariants[0]?.stock}
         collections={[
           ...(item?.productVariants[0]?.promotions ?? []),
           ...(item?.productVariants[0]?.collections ?? []),
@@ -384,39 +391,40 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       >
         <View style={{ paddingVertical: 10 }}>
           <CustomHeader
+            left={['heading']}
+            right={['search', 'filter', 'break', 'pagination']}
             heading={'Products'}
-            includeFilter={true}
-            includePagination={true}
-            includeSearch={true}
-            startRecord={submitResponse?.data?.startRecord ?? 0}
-            endRecord={submitResponse?.data?.endRecord ?? 0}
-            totalRecords={submitResponse?.data?.total ?? 0}
-            setPageNo={setPageNo}
-            pageNo={pageNo}
-            lastPage={Math.ceil(submitResponse?.data?.total / pageDetails)}
-            stringInputItemOptions={[
-              StringInputItemOptions.skuCode,
-              StringInputItemOptions.composition,
-            ]}
-            listInputItemOptions={[
-              ListInputItemOptions.activeStatus,
-              ListInputItemOptions.divisions,
-              ListInputItemOptions.collections,
-              ListInputItemOptions.activeStatus,
-              ListInputItemOptions.cfaInventory,
-              ListInputItemOptions.stockLevel,
-            ]}
-            onSelect={onSelectPage}
-            data={productSearchResponse?.data?.products}
-            searchText={searchTerm}
-            setSearchText={setSearchTerm}
-            setSelectedId={setSelectedId}
-            sales={editIcon}
-            setIsOpen={setIsOpen}
-            pageDetails={pageDetails}
-            handleKeyEnter={handleKeyEnter}
-            renderSearchCard={showSearchCard && renderSearchCard}
-            isShowSearchCard={true}
+            pagination={{
+              startRecord: submitResponse?.data?.startRecord ?? 0,
+              endRecord: submitResponse?.data?.endRecord ?? 0,
+              totalRecords: submitResponse?.data?.total ?? 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(submitResponse?.data?.total / pageDetails),
+              setPageSize: onSelectPage,
+              pageSize: pageDetails,
+            }}
+            filter={{
+              stringInputItemOptions: [
+                StringInputItemOptions.skuCode,
+                StringInputItemOptions.composition,
+              ],
+              listInputItemOptions: [
+                ListInputItemOptions.activeStatus,
+                ListInputItemOptions.divisions,
+                ListInputItemOptions.collections,
+                ListInputItemOptions.activeStatus,
+                ListInputItemOptions.cfaInventory,
+                ListInputItemOptions.stockLevel,
+              ],
+              sales: editIcon,
+            }}
+            search={{
+              searchData: productSearchResponse?.data?.products,
+              handleKeyEnter: handleKeyEnter,
+              renderSearchCard: renderSearchCard,
+              showSearchCard: true,
+            }}
           />
           <AppliedSmartFilterView />
         </View>
@@ -429,7 +437,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                 backgroundColor: theme.table.highlight,
                 marginHorizontal: 10,
               }}
-            ></View>
+            />
             <LoadingSpinner size={'large'} />
           </View>
         ) : (

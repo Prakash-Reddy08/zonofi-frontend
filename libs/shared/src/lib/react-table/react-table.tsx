@@ -1,28 +1,72 @@
 import React, { useContext, useState } from 'react';
-import { useTable } from 'react-table';
+import { useExpanded, useTable } from 'react-table';
 import { Table } from 'react-bootstrap';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { center } from '@shopify/react-native-skia';
 import { ClassNames } from '@emotion/react';
 
+const getRowStyle = ({
+  isExpandable,
+  rowDepth,
+  currentRowIndex,
+  totalSubRowCounts,
+}) => {
+  if (!isExpandable && rowDepth !== 1) return {};
+
+  return {
+    padding: 10,
+    borderTopLeftRadius: currentRowIndex === 0 && '4px',
+    borderTopRightRadius: currentRowIndex === 0 && '4px',
+    borderBottomLeftRadius: currentRowIndex === totalSubRowCounts - 1 && '4px',
+    borderBottomRightRadius: currentRowIndex === totalSubRowCounts - 1 && '4px',
+    borderLeft: '1px solid #DFE0E0',
+    borderRight: '1px solid #DFE0E0',
+    borderTop: currentRowIndex === 0 && '1px solid #DFE0E0',
+    borderBottom:
+      currentRowIndex === totalSubRowCounts - 1 && '1px solid #DFE0E0',
+    width: '98%',
+    marginLeft: 15,
+  };
+};
+
 export const ReactTable = (props: any) => {
-  const { columns, data, padding, bordered = false, tableStyle = {}, headerStyle = {}, bodyStyle = {}, headerRowStyle = {}, overrideStyles = {},  isCustomColumns,
-  calculatedWidth, className } = props;
+  const {
+    columns,
+    data,
+    padding,
+    bordered = false,
+    tableStyle = {},
+    headerStyle = {},
+    bodyStyle = {},
+    headerRowStyle = {},
+    overrideStyles = {},
+    isCustomColumns,
+    calculatedWidth,
+    className,
+    isExpandable = false,
+    ExpandableComponent = null,
+  } = props;
+
   const [hoveredItemId, setHoveredItemId] = useState('');
   const [hoveredBorderItemId, setHoveredBorderItemId] = useState('');
   const currentTheme = useContext(ThemeContext);
   const { tbodyStyles = {} } = overrideStyles;
   const { theme } = currentTheme;
   const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
-    useTable({
-      columns,
-      data,
-    });
+    useTable(
+      {
+        columns,
+        data,
+        // @ts-ignore
+        autoResetExpanded: false
+      },
+      isExpandable && useExpanded,
+    );
   // Table Degine: 'SPECIAL'
   // Render the UI for your table
   return (
     <Table
-      className={ className ?  className : "flex-table"}
+      className={className ? className : 'flex-table'}
       style={{
         // marginTop: props.margin ? 20 : 0,
         marginLeft: '0%',
@@ -39,7 +83,7 @@ export const ReactTable = (props: any) => {
           width: isCustomColumns ? calculatedWidth : '100%',
           paddingRight: isCustomColumns ? 0 : 10,
           paddingLeft: isCustomColumns ? 0 : 10,
-          ...headerStyle
+          ...headerStyle,
         }}
       >
         <div
@@ -53,16 +97,19 @@ export const ReactTable = (props: any) => {
         />
 
         {headerGroups.map((headerGroup) => (
-          <tr  style={{
-            ...headerRowStyle
-          }} {...headerGroup.getHeaderGroupProps()}>
+          <tr
+            style={{
+              ...headerRowStyle,
+            }}
+            {...headerGroup.getHeaderGroupProps()}
+          >
             {headerGroup.headers.map((column, index) => {
               if (isCustomColumns) {
                 return (
                   <th
                     {...column.getHeaderProps()}
                     style={
-                       isCustomColumns && index === 0 
+                      isCustomColumns && index === 0
                         ? {
                             // padding: '16px',
                             display: 'flex',
@@ -74,7 +121,7 @@ export const ReactTable = (props: any) => {
                             paddingLeft: 4,
                             backgroundColor: theme.dropDown.background,
                             boxShadow: '1px 0px 6px 0px rgba(0, 0, 0, 0.1)',
-                            
+
                             // minWidth: 180,
                           }
                         : {
@@ -93,13 +140,17 @@ export const ReactTable = (props: any) => {
                 );
               }
               return (
-                <th {...column.getHeaderProps({
-                  style: {
-                    minWidth: column?.minWidth,
-                    maxWidth: column?.maxWidth,
-                    width: column?.width,
-                  },
-                })}>{column.render('Header')}</th>
+                <th
+                  {...column.getHeaderProps({
+                    style: {
+                      minWidth: column?.minWidth,
+                      maxWidth: column?.maxWidth,
+                      width: column?.width,
+                    },
+                  })}
+                >
+                  {column.render('Header')}
+                </th>
               );
             })}
           </tr>
@@ -133,7 +184,7 @@ export const ReactTable = (props: any) => {
                 paddingLeft: 10,
                 marginBottom: 10,
                 ...bodyStyle,
-          ...tbodyStyles
+                ...tbodyStyles,
               }
         }
         {...getTableBodyProps()}
@@ -143,7 +194,15 @@ export const ReactTable = (props: any) => {
           //@ts-ignore
           const rowId = row.original.id;
           prepareRow(row);
-          return (
+
+          // @ts-ignore
+          return row.canExpand && ExpandableComponent ? (
+            <tr>
+              <td style={{ width: '100%' }}>
+                <ExpandableComponent row={row} />
+              </td>
+            </tr>
+          ) : (
             <tr
               style={
                 isCustomColumns
@@ -179,6 +238,14 @@ export const ReactTable = (props: any) => {
                         hoveredBorderItemId === rowId
                           ? '1px solid #00C17F'
                           : '1px solid rgba(0, 0, 0, 0)',
+                      ...getRowStyle({
+                        isExpandable,
+                        // @ts-ignore
+                        rowDepth: row.depth,
+                        currentRowIndex: row.index,
+                        // @ts-ignore
+                        totalSubRowCounts: row.original.commonSkuCount,
+                      }),
                     }
               }
               {...row.getRowProps()}
@@ -212,15 +279,15 @@ export const ReactTable = (props: any) => {
                   <td
                     style={
                       isCustomColumns && index === 0
-                        ? 
-                          { 
+                        ? {
                             display: 'flex',
                             flex: 1,
-                            justifyContent:
-                              'center',
+                            justifyContent: 'center',
                             position: 'sticky',
                             left: 0,
-                            backgroundColor: evenRow ? 'white' : theme.table.secondRow,
+                            backgroundColor: evenRow
+                              ? 'white'
+                              : theme.table.secondRow,
                             // boxShadow: '1px 0px 6px 0px rgba(0, 0, 0, 0.1)',
                           }
                         : {
@@ -231,14 +298,17 @@ export const ReactTable = (props: any) => {
                             paddingBottom: padding,
                           }
                     }
-                
-                    {...cell.getCellProps( isCustomColumns ? {} : {
-                      style: {
-                        minWidth: cell?.column?.minWidth,
-                        maxWidth: cell?.column?.maxWidth,
-                        width: cell?.column?.width,
-                      },
-                    })}
+                    {...cell.getCellProps(
+                      isCustomColumns
+                        ? {}
+                        : {
+                            style: {
+                              minWidth: cell?.column?.minWidth,
+                              maxWidth: cell?.column?.maxWidth,
+                              width: cell?.column?.width,
+                            },
+                          }
+                    )}
                     onClick={(e) =>
                       props.excludeColumnIds?.includes(cell.column.id) &&
                       e.stopPropagation()

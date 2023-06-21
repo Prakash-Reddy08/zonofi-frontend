@@ -101,14 +101,15 @@ export interface Scheme {
   id: number;
   qtyX?: string;
   qtyY?: string;
-  minimumQty: string;
+  minimumQty: number;
   productVariantIds?: string;
   title: string;
   qtyXFrom?: string;
   qtyXTo?: string;
   cfaDetails?: SchemeCfa[];
-  maximumQty: string;
+  maximumQty: number;
 }
+
 export interface Schemes {
   promotions: Scheme[];
   totalRecords: number;

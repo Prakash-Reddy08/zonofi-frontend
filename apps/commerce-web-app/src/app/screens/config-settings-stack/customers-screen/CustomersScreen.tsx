@@ -6,7 +6,6 @@ import {
   LinearGradientCard,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
-
 import {
   CustomersList,
   ConfigSettingsDrawer,
@@ -19,6 +18,8 @@ import {
   useLazyGetCustomerListQuery,
   ConfigSummary,
   useLazyGetCustomerListSearchQuery,
+  getSearchActive,
+  getSearchKey,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _ from 'lodash';
@@ -47,8 +48,8 @@ export const CustomersScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [search, setSearch] = useState(false);
-  const [searchText, setSearchText] = useState('');
+  const search = useAppSelector(getSearchActive);
+  const searchText = useAppSelector(getSearchKey);
   const [data, setData] = useState<Data[]>([]);
   const [pageSize, setPageSize] = useState(20);
   const [selectedData, setSelectedData] = useState<Selected>();
@@ -59,7 +60,6 @@ export const CustomersScreen: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchCustomerList, customerListRes] = useLazyGetCustomerListQuery();
   const [fetchConfigSummary, configSummaryRes] = useConfigSummaryMutation();
-  const [filters, setFilters] = useState<CustomHeaderProps>();
   const [showSearchCard, setShowSearchCard] = useState(true);
 
   const onSelectPage = (pageSize: number) => {
@@ -68,34 +68,9 @@ export const CustomersScreen: React.FC = () => {
 
   React.useEffect(() => {
     if (!search) {
-      setSearchText('');
       buildData();
     }
   }, [search]);
-
-  React.useEffect(() => {
-    setFilters({
-      heading: Hierarchy.CUSTOMER,
-      includeFilter: false,
-      includePagination: true,
-      includeSearch: true,
-      startRecord: startRecord,
-      endRecord: endRecord,
-      totalRecords: totalCount,
-      setPageNo: setPageNo,
-      pageNo: pageNo,
-      lastPage: Math.ceil(totalCount / pageSize),
-      onSelect: onSelectPage,
-      searchText: searchText,
-      setSearchText: setSearchText,
-      handleKeyEnter: handleKeyEnter,
-      handleSearch: setSearch,
-      data: customerSearchListRes?.data?.customers ?? [],
-      pageDetails: pageSize,
-      renderSearchCard: showSearchCard && renderSearchCard,
-      isShowSearchCard:true,
-    });
-  }, []);
 
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
@@ -251,25 +226,25 @@ export const CustomersScreen: React.FC = () => {
           <LinearGradientCard cardStyle={styles.cardStyle}>
             <View style={{ height: '100%' }}>
               <CustomHeader
+                left={['heading']}
+                right={['search', 'break', 'pagination']}
                 heading={`${Hierarchy.CUSTOMER}s`}
-                includeFilter={false}
-                includePagination={true}
-                includeSearch={true}
-                startRecord={startRecord}
-                endRecord={endRecord}
-                totalRecords={totalCount}
-                setPageNo={setPageNo}
-                pageNo={pageNo}
-                lastPage={Math.ceil(totalCount / pageSize)}
-                onSelect={onSelectPage}
-                searchText={searchText}
-                setSearchText={setSearchText}
-                handleKeyEnter={handleKeyEnter}
-                handleSearch={setSearch}
-                data={customerSearchListRes?.data?.customers ?? []}
-                pageDetails={pageSize}
-                renderSearchCard={showSearchCard && renderSearchCard}
-                isShowSearchCard={true}
+                search={{
+                  searchData: customerSearchListRes?.data?.customers ?? [],
+                  renderSearchCard: renderSearchCard,
+                  handleKeyEnter: handleKeyEnter,
+                  showSearchCard: showSearchCard,
+                }}
+                pagination={{
+                  startRecord: startRecord,
+                  endRecord: endRecord,
+                  totalRecords: totalCount,
+                  setPageNo: setPageNo,
+                  pageNo: pageNo,
+                  lastPage: Math.ceil(totalCount / pageSize),
+                  setPageSize: onSelectPage,
+                  pageSize: pageSize,
+                }}
               />
               <CustomersList data={data} onOpenDrawer={onOpenDrawer} />
             </View>

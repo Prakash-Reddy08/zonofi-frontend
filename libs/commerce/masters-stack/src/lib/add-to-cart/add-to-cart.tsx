@@ -1,5 +1,11 @@
 import { ThemeContext } from 'libs/shared/src/lib/contexts/ThemeContext';
-import React, { useContext, useEffect, useState } from 'react';
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import {
   View,
   Text,
@@ -51,69 +57,111 @@ enum Action {
 }
 
 export const AddToCart: React.FC<AddToCartProps> = ({
-  // orderLines,
   selectedOrder,
   isScheme,
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const orderLines = useAppSelector(getActivePOOrderLines);
-  const prductInACart =
-    orderLines?.find((x: POLineData) => x?.productVariantId === (selectedOrder.id || selectedOrder?.product?.sku))
-      ?.quantity || 0;
+  const productInACart = useMemo(
+    () =>
+      orderLines?.find(
+        (x: POLineData) =>
+          x?.productVariantId ===
+          (selectedOrder.id || selectedOrder?.product?.sku)
+      )?.quantity || 0,
+    [orderLines, selectedOrder]
+  );
+
+
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [focusedInputId, setFocusedInputId] = useState<string | null>(null);
 
-  const [quantity, setQuantity] = useState(prductInACart);
-  useEffect(() => {
-    setQuantity(prductInACart);
-  }, [prductInACart]);
-  const minOrderQty =
-    _.isUndefined(selectedOrder?.minOrderQty) ||
-    selectedOrder?.minOrderQty === 0
-      ? 1
-      : selectedOrder?.minOrderQty ?? 1;
-  const maxOrderQty =
-    _.isUndefined(selectedOrder?.maxOrderQty) ||
-    selectedOrder?.maxOrderQty === 0
-      ? 1000
-      : selectedOrder?.maxOrderQty ?? 1000;
-  const qtyMultiplier =
-    _.isUndefined(selectedOrder?.qtyMultiplier) ||
-    selectedOrder?.qtyMultiplier === 0
-      ? 1
-      : selectedOrder?.qtyMultiplier ?? 1;
-  const baseUOM = selectedOrder?.baseUom ?? 'PCS';
-  const isAllowedQnty =
-    minOrderQty <= quantity &&
-    quantity <= maxOrderQty &&
-    quantity % qtyMultiplier === 0;
-  const isAllowedMultiplier =
-    minOrderQty > quantity ||
-    quantity > maxOrderQty ||
-    quantity % qtyMultiplier !== 0;
-
-  const updateQuantity = async (id: string, value: number) => {
-    setQuantity(value);
+  const getDefaultValueIfNotExists = (value: number | undefined, defaultValue: number) => {
+    return _.isUndefined(value) || value === 0 ? defaultValue : value;
   };
 
-  const updateQuantityToCart = () => {
-    !response.isLoading &&
-      post({
-        sellerWorkspaceId: selectedPrincipal?.sellerId,
-        body: {
-          customerId: selectedPrincipal?.inviteId,
+
+  const minOrderQty = useMemo(
+    () => getDefaultValueIfNotExists(selectedOrder?.minOrderQty, 1),
+    [selectedOrder]
+  );
+
+  const maxOrderQty = useMemo(
+    () => getDefaultValueIfNotExists(selectedOrder?.maxOrderQty, 1000),
+    [selectedOrder]
+  );
+
+  const qtyMultiplier = useMemo(
+    () => getDefaultValueIfNotExists(selectedOrder?.qtyMultiplier, 1),
+    [selectedOrder]
+  );
+  const isAllowedQnty = true;
+  const isAllowedMultiplier = true;
+
+  const baseUOM = useMemo(
+    () => selectedOrder?.baseUom ?? 'PCS',
+    [selectedOrder]
+  );
+
+  const isLoading = useMemo(() => response.isLoading, [response]);
+
+
+  const sendPostRequest = useCallback(
+    (quantity: number) => {
+      !isLoading &&
+        post({
           sellerWorkspaceId: selectedPrincipal?.sellerId,
-          lines: [
-            {
-              productVariantId: selectedOrder?.id,
-              quantity: quantity > 0 ? quantity : minOrderQty,
-            },
-          ],
-        },
-      });
-  };
+          body: {
+            customerId: selectedPrincipal?.inviteId,
+            sellerWorkspaceId: selectedPrincipal?.sellerId,
+            lines: [
+              {
+                productVariantId: selectedOrder?.id,
+                quantity: quantity,
+              },
+            ],
+          },
+        });
+    },
+    [isLoading, post, selectedPrincipal, selectedOrder]
+  );
+
+  const updateQuantity = useCallback(
+    (id: string, value: number) => {
+      sendPostRequest(value);
+    },
+    [sendPostRequest]
+  );
+
+  const getQuantity = useCallback(
+    (action: Action) => {
+      switch (action) {
+        case Action.add:
+          return isScheme
+            ? Number(productInACart) + Number(minOrderQty)
+            : productInACart + 1;
+        case Action.delete:
+          return isScheme
+            ? Number(productInACart) - Number(minOrderQty)
+            : productInACart - 1;
+        case Action.remove:
+          return 0;
+        default:
+          throw new Error('invalid action');
+      }
+    },
+    [isScheme, productInACart, minOrderQty]
+  );
+
+  const changeQuantityToCart = useCallback(
+    (action: Action) => {
+      sendPostRequest(getQuantity(action));
+    },
+    [getQuantity, sendPostRequest]
+  );
+
   useEffect(() => {
     //TODO: Error handing and dispatch better do it in API
     if (
@@ -140,71 +188,39 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       );
     }
   }, [response]);
-  const changeQuantityToCart = (action: Action) => {
-    !response.isLoading &&
-      post({
-        sellerWorkspaceId: selectedPrincipal?.sellerId,
-        body: {
-          customerId: selectedPrincipal?.inviteId,
-          sellerWorkspaceId: selectedPrincipal?.sellerId,
-          lines: [
-            {
-              productVariantId: selectedOrder?.id,
-              quantity: getQuantity(action),
-            },
-          ],
-        },
-      });
-    function getQuantity(action: Action) {
-      switch (action) {
-        case Action.add:
-          return isScheme
-            ? Number(quantity) + Number(minOrderQty)
-            : quantity + 1;
-        case Action.delete:
-          return isScheme
-            ? Number(quantity) - Number(minOrderQty)
-            : quantity - 1;
-        case Action.remove:
-          return 0;
-        default:
-          throw new Error('invalid action');
-      }
-    }
-  };
 
-  return prductInACart === 0 ? (
-    <View style={{ alignItems: 'center' }}>
-      <TouchableOpacity
-        onPress={async () => {
-          setQuantity(minOrderQty);
-          await updateQuantityToCart();
-        }}
-      >
-        <Text
-          style={{
-            fontSize: 16,
-            color: theme?.table.underline,
-            ...fontConfig.default.medium,
-          }}
-        >
-          Add to Cart
-          <Icon
-            type={'font-awesome'}
-            name={'arrow-circle-right'}
-            color={theme?.table.underline}
-            size={12}
-            style={styles.addToCartIcon}
-          />
-        </Text>
-      </TouchableOpacity>
+  return productInACart === 0 ? (
+    <View style={{ alignItems: 'flex-start' }}>
+      {isLoading ? (
+        <ActivityIndicator color={theme?.text.primary} size={20} />
+      ) : (
+        <TouchableOpacity
+          onPress={async () => {
+              sendPostRequest(minOrderQty);
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 16,
+                color: theme?.table.underline,
+                ...fontConfig.default.medium,
+              }}
+            >
+              Add to Cart
+              <Icon
+                type={'font-awesome'}
+                name={'arrow-circle-right'}
+                color={theme?.table.underline}
+                size={12}
+                style={styles.addToCartIcon}
+              />
+            </Text>
+        </TouchableOpacity>
+      )}
     </View>
   ) : (
     <View style={{ flexDirection: 'column' }}>
-      <View style={styles.cartContainer}>
-        <View
-          style={{ width: '20%', alignItems: 'center', justifyContent: 'center', flexDirection: 'row' }}
-        >
+        <View style={styles.cartContainer}>
           <Text
             style={[
               {
@@ -220,7 +236,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           {isAllowedQnty && response?.isLoading && (
             <ActivityIndicator color={theme?.text.primary} size={16} />
           )}
-          {isAllowedMultiplier && (
+          {/* {isAllowedMultiplier && (
             <Popup
               trigger={
                 <img
@@ -265,14 +281,14 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                     },
                   ]}
                 >
-                  {prductInACart % qtyMultiplier !== 0
+                    {productInACart % qtyMultiplier !== 0
                     ? `Please enter a quantity in multipliers of ${qtyMultiplier}`
                     : `Please enter a quantity between the range ${minOrderQty} - ${maxOrderQty}`}
                 </Text>
               </View>
             </Popup>
-          )}
-        </View>
+          )} */}
+
         <View
           style={[
             styles.counterContainer,
@@ -296,7 +312,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             onChangeText={(value) =>
               updateQuantity(selectedOrder?.id, Number(value))
             }
-            value={quantity.toString()}
+              value={productInACart.toString()}
             style={[
               styles.inputBox,
               {
@@ -307,7 +323,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 fontSize: 14,
               },
             ]}
-            onBlur={() => isAllowedQnty && updateQuantityToCart()}
+              onBlur={() => sendPostRequest(productInACart)}
             onFocus={() => {
               setFocusedInputId(selectedOrder?.id);
             }}

@@ -44,7 +44,10 @@ export const Tag: React.FC<TagProps> = ({
       {iconLeft}
       <Text
         style={[
-          { color: text, ...theme.fontConfig.semiBold, fontSize: fontSize },
+          variant === 'small'
+            ? theme.fontConfig.regular
+            : theme.fontConfig.semiBold,
+          { color: text, fontSize: fontSize },
           letterSpacing && { letterSpacing: 1.2 },
           iconLeft && iconRight
             ? { marginHorizontal: 4 }

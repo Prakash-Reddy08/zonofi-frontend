@@ -3,14 +3,15 @@ import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
 import {
   colors,
-  ReactTable,
   ThemeContext,
   titleTruncate,
+  AllInclusiveTable,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useLazyGetSchemeQuery,
+  ProductVariants,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { CustomPopUp, SVGS } from '@zonofi/commerce-design-system';
@@ -26,6 +27,10 @@ export interface ProductsListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   filterApply: boolean;
+}
+
+interface Row {
+  original: ProductVariants;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
@@ -144,17 +149,13 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           {heading}
         </Text>
         <View style={{ flexDirection: 'row' }}>
-          <View
-            style={{ flexDirection: 'row', width: '52%', paddingRight: 15 }}
-          >
+          <View style={{ flexDirection: 'row', paddingRight: 15 }}>
             {getData('Scheme Code', code)}
           </View>
           {getData('SKU Code', sku)}
         </View>
         <View style={{ flexDirection: 'row' }}>
-          <View
-            style={{ flexDirection: 'row', width: '52%', paddingRight: 15 }}
-          >
+          <View style={{ flexDirection: 'row', paddingRight: 15 }}>
             {getData('PTS', pts)}
           </View>
           {type === 'buy_x_get_y_free'
@@ -162,9 +163,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             : getData('Discount', discount)}
         </View>
         <View style={{ flexDirection: 'row' }}>
-          <View
-            style={{ flexDirection: 'row', width: '52%', paddingRight: 15 }}
-          >
+          <View style={{ flexDirection: 'row', paddingRight: 15 }}>
             {getData('min Qty', minQty)}
           </View>
           {getData('max Qty', maxQty)}
@@ -173,41 +172,41 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     );
   };
   const tableHeader = (headerText: string) => {
-    const renderWidth = () => {
-      switch (headerText) {
-        case 'SKU Code':
-          return salesView ? '15vw' : '20vw';
-        case 'Status':
-          return '10vw';
-        case 'Product Title':
-          return salesView ? '21vw' : '23vw';
-        case 'PTS':
-          return salesView ? '8vw' : '8vw';
-        case 'Tax Category':
-          return '12vw';
-        case 'Category':
-          return '12vw';
-        case 'MOQ':
-          return salesView ? '10vw' : '5vw';
-        case 'Current Stock':
-          return '7vw';
-        case 'CFA Inventory':
-          return '9vw';
-        case 'Action':
-          return '8vw';
-        case '':
-          return '3vw';
-        default:
-          return '6vw';
-      }
-    };
+    // const renderWidth = () => {
+    //   switch (headerText) {
+    //     case 'SKU Code':
+    //       return editIcon ? '15vw' : '20vw';
+    //     case 'Status':
+    //       return '10vw';
+    //     case 'Product Title':
+    //       return editIcon ? '21vw' : '23vw';
+    //     case 'PTS':
+    //       return editIcon ? '8vw' : '8vw';
+    //     case 'Tax Category':
+    //       return '12vw';
+    //     case 'Category':
+    //       return '12vw';
+    //     case 'MOQ':
+    //       return editIcon ? '10vw' : '5vw';
+    //     case 'Current Stock':
+    //       return '7vw';
+    //     case 'CFA Inventory':
+    //       return '9vw';
+    //     case 'Action':
+    //       return '8vw';
+    //     case '':
+    //       return '3vw';
+    //     default:
+    //       return '6vw';
+    //   }
+    // };
     const paddingLeft =
       headerText === 'Product Title' ? (salesView ? 0 : 18) : 0;
     const sortByList = ['Tax Category', 'PTS'];
     const selectAll = headerText === 'SKU Code';
     const numberList = ['PTS', 'Current Stock', 'MOQ', 'Tax Category'];
     const justifyContent = numberList.includes(headerText)
-      ? 'flex-end'
+      ? 'flex-start'
       : 'flex-start';
 
     return (
@@ -216,7 +215,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           display: 'flex',
           flexDirection: 'row',
           justifyContent: justifyContent,
-          width: renderWidth(),
+          // width: renderWidth(),
           paddingLeft: paddingLeft,
         }}
       >
@@ -291,29 +290,32 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const columns = [
     {
       id: 'sku-code',
-      Header: () => tableHeader('SKU Code'),
-      accessor: (data: any) => {
+      header: () => tableHeader('SKU Code'),
+      cell: (data: { row: Row }) => {
+        const original = data?.row.original;
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: salesView ? '15vw' : '20vw',
             }}
           >
             {!salesView && (
+              // eslint-disable-next-line jsx-a11y/alt-text
               <img
                 src={
-                  selectedIds?.includes(data?.id)
+                  selectedIds?.includes(original?.id)
                     ? SVGS.Checked
                     : SVGS.DefaultCheck
                 }
                 style={{ paddingRight: 20, paddingLeft: 5 }}
                 onClick={() => {
-                  selectedIds?.includes(data?.id)
-                    ? setSelectedIds(selectedIds.filter((x) => x !== data?.id))
-                    : setSelectedIds([...selectedIds, data?.id]);
+                  selectedIds?.includes(original?.id)
+                    ? setSelectedIds(
+                        selectedIds.filter((x) => x !== original?.id)
+                      )
+                    : setSelectedIds([...selectedIds, original?.id]);
                 }}
               />
             )}
@@ -326,10 +328,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               }}
               onClick={() => {
                 setIsOpen(true);
-                setSelectedId(data.id);
+                setSelectedId(original.id);
               }}
             >
-              {data?.sku}
+              {original?.sku}
             </p>
           </div>
         );
@@ -337,27 +339,27 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     },
     {
       id: 'status',
-      Header: () => tableHeader('Status'),
-      accessor: (data: any) => {
+      header: () => tableHeader('Status'),
+      cell: (data: { row: Row }) => {
+        const original = data?.row.original;
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: '10vw',
             }}
           >
             <p
               style={{
                 fontSize: 9,
-                color: data?.enabled ? '#00C17F' : '#E85B49',
-                backgroundColor: data?.enabled ? '#64E6BA1A' : '#E85B491A',
+                color: original?.enabled ? '#00C17F' : '#E85B49',
+                backgroundColor: original?.enabled ? '#64E6BA1A' : '#E85B491A',
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
                 padding: 4,
               }}
             >
-              {data?.enabled ? 'ACTIVE' : 'INACTIVE'}
+              {original?.enabled ? 'ACTIVE' : 'INACTIVE'}
             </p>
           </div>
         );
@@ -365,11 +367,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     },
     {
       id: 'product-title',
-      Header: () => tableHeader('Product Title'),
-      accessor: (data: any) => {
+      header: () => tableHeader('Product Title'),
+      cell: (data: { row: Row }) => {
+        const original = data?.row.original;
         const finalOffers = [
-          ...(data?.promotions ?? []),
-          ...(data?.collections ?? []),
+          ...(original?.promotions ?? []),
+          ...(original?.collections ?? []),
         ];
         let additionalOffers: any = [];
         additionalOffers = finalOffers.slice(2);
@@ -386,7 +389,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: salesView ? '21vw' : '23vw',
+
               alignItems: 'center',
               paddingLeft: salesView ? 0 : 18,
             }}
@@ -408,7 +411,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       marginBottom: 3,
                     }}
                   >
-                    {titleTruncate(data?.name ?? '-', 30)}
+                    {titleTruncate(original?.name ?? '-', 30)}
                   </p>
                 }
                 arrow={true}
@@ -423,7 +426,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       fontFamily: theme.fontConfig.regular.fontFamily,
                     }}
                   >
-                    {data?.name}
+                    {original?.name}
                   </span>
                 }
                 padding={'10px'}
@@ -437,7 +440,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   display: 'flex',
                 }}
               >
-                {data?.isSpecial && getTag('Special Product', SVGS.Special)}
+                {original?.isSpecial && getTag('Special Product', SVGS.Special)}
 
                 {finalOffers &&
                   finalOffers?.map((collection: any, index: any) => {
@@ -516,7 +519,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       }}
                     >
                       {additionalOffers.length >= 1
-                        ? data.isSpecial
+                        ? original.isSpecial
                           ? `+${additionalOffers.length + 1}`
                           : `+${additionalOffers.length}`
                         : ''}
@@ -573,15 +576,15 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     },
     {
       id: 'pts',
-      Header: () => tableHeader('PTS'),
-      accessor: (data: any) => {
+      header: () => tableHeader('PTS'),
+      cell: (data: { row: Row }) => {
+        const original = data?.row.original;
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-end',
-              width: salesView ? '8vw' : '8vw',
+              justifyContent: 'flex-start',
             }}
           >
             <p
@@ -591,7 +594,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {`₹${(data?.price / 100 ?? 0).toFixed(2)}`}
+              {`₹${(original?.price / 100 ?? 0).toFixed(2)}`}
             </p>
           </div>
         );
@@ -599,15 +602,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     },
     {
       id: 'current-stock',
-      Header: () => tableHeader('Current Stock'),
-      accessor: (data: any) => {
+      header: () => tableHeader('Current Stock'),
+      cell: (data: any) => {
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-end',
-              width: '7vw',
+              justifyContent: 'flex-start',
             }}
           >
             <p
@@ -625,15 +627,15 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     },
     {
       id: 'tax-category',
-      Header: () => tableHeader('Tax Category'),
-      accessor: (data: any) => {
+      header: () => tableHeader('Tax Category'),
+      cell: (data: { row: Row }) => {
+        const original = data?.row.original;
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
-              justifyContent: 'flex-end',
-              width: '12vw',
+              justifyContent: 'flex-start',
             }}
           >
             <p
@@ -643,9 +645,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.taxCategory?.name?.includes('_')
-                ? `${data?.taxCategory?.name?.split('_').slice(1)}%`
-                : data?.taxCategory?.name}
+              {original?.taxCategory?.name?.includes('_')
+                ? `${original?.taxCategory?.name?.split('_').slice(1)}%`
+                : original?.taxCategory?.name}
             </p>
           </div>
         );
@@ -653,15 +655,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     },
     {
       id: 'cfa-inventory',
-      Header: () => tableHeader('CFA Inventory'),
-      accessor: (data: any) => {
+      header: () => tableHeader('CFA Inventory'),
+      cell: (data: { row: Row }) => {
         return (
           <div
             style={{
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: '6vw',
             }}
           >
             <p
@@ -679,8 +680,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     },
     // {
     //   id: 'category',
-    //   Header: () => tableHeader('Category'),
-    //   accessor: (data: any) => {
+    //   header: () => tableHeader('Category'),
+    //   cell: (data: {row : Row}) => {
     //     return (
     //       <div
     //         style={{
@@ -705,53 +706,35 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     // },
     {
       id: 'moq',
-      Header: () => tableHeader('MOQ'),
-      accessor: (data: any) => {
+      header: () => tableHeader('MOQ'),
+      cell: (data: { row: Row }) => {
+        const original = data?.row.original;
         return (
-          <div
+          <p
             style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-end',
-              width: salesView ? '10vw' : '5vw',
+              fontSize: 16,
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
             }}
           >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.minOrderQty}
-            </p>
-          </div>
+            {original?.minOrderQty}
+          </p>
         );
       },
     },
     {
       id: 'addToCart',
-      Header: () => tableHeader('Action'),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '8vw',
-            }}
-          >
-            <AddToCart selectedOrder={data} />
-          </div>
-        );
+      header: () => tableHeader('Action'),
+      cell: (data: { row: Row }) => {
+        const original = data?.row.original;
+        return <AddToCart selectedOrder={original} />;
       },
     },
 
     // {
     //   id: 'options',
-    //   Header: () => tableHeader(''),
-    //   accessor: (data: any) => {
+    //   header: () => tableHeader(''),
+    //   cell: (data: any) => {
     //     return (
     //       <div
     //         style={{
@@ -840,19 +823,18 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         height: '100%',
       }}
     >
-      <ReactTable
+      <AllInclusiveTable
         columns={requiredColumns}
-        padding={5}
         data={data ?? []}
-        isCustomer={false}
-        navigation={() => {}}
-        excludeColumnIds={['addToCart']}
-        rowBorder={true}
-        overrideStyles={{
-          tbodyStyles: {
-            marginBottom: 0,
-          },
-        }}
+        // isCustomer={false}
+        // navigation={() => {}}
+        // excludeColumnIds={['addToCart']}
+        // rowBorder={true}
+        // overrideStyles={{
+        //   tbodyStyles: {
+        //     marginBottom: 0,
+        //   },
+        // }}
       />
     </View>
   );

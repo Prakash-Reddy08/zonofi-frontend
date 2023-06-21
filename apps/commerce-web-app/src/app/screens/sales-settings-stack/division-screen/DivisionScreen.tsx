@@ -14,6 +14,7 @@ import {
   getFiltersActive,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
+  getSearchKey,
   ListInputItemOptions,
   updatePaginationKey,
   useAppSelector,
@@ -35,10 +36,9 @@ export const DivisionScreen: React.FC = () => {
   const [pageNo, setPageNo] = useState(1);
   const pagination = useAppSelector(getPaginationKey);
   const [pageDetails, setPageSize] = useState(pagination);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filtersApplied, setFiltersApplied] = useState(false);
+  const searchTerm = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const isFiltersActive = useAppSelector(getFiltersActive)
+  const isFiltersActive = useAppSelector(getFiltersActive);
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -67,18 +67,17 @@ export const DivisionScreen: React.FC = () => {
 
   useEffect(() => {
     setPageNo(1);
-  }, [pageDetails]);
+  }, [searchTerm,appliedFilters,pageDetails]);
 
   useEffect(() => {
     const selectedFilters =
       appliedFilters?.listInputItem &&
       Object.entries(appliedFilters?.listInputItem);
-    setFiltersApplied(Object.keys(appliedFilters)?.length > 0);
+
     if (selectedFilters) {
       let temp: any[] = [];
       let selectedStates: any;
       let filterResult: any;
-      console.log(selectedFilters, 'selectedFilters');
       const findState = selectedFilters.find((x) => x[0] === 'States');
       selectedStates = !_.isUndefined(findState) ? findState[1] : [];
       let final = selectedStates.filter((x) => x.selected).map((x) => x.id);
@@ -126,24 +125,27 @@ export const DivisionScreen: React.FC = () => {
       >
         <View style={{ zIndex: 99999 }}>
           <CustomHeader
+            left={['heading']}
+            right={['search', 'filter', 'break', 'pagination']}
             heading={'Divisions'}
-            includeFilter={true}
-            includePagination={true}
-            includeSearch={true}
-            startRecord={response.data?.startRecord ?? 0}
-            endRecord={response?.data?.endRecord ?? 0}
-            totalRecords={response?.data?.totalRecords ?? 0}
-            lastPage={Math.ceil(response?.data?.totalRecords / pageDetails)}
-            setPageNo={setPageNo}
-            pageNo={pageNo}
-            listInputItemOptions={[ListInputItemOptions.states]}
-            onSelect={onSelectPage}
-            data={searchResponse?.data?.divisions}
-            searchText={searchTerm}
-            setSearchText={setSearchTerm}
-            pageDetails={pageDetails}
-            renderSearchCard={renderSearchCard}
-            isShowSearchCard={true}
+            pagination={{
+              startRecord: response?.data?.startRecord ?? 0,
+              endRecord: response?.data?.endRecord ?? 0,
+              totalRecords: response.data?.totalRecords ?? 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(response?.data?.totalRecords / pageDetails),
+              setPageSize: onSelectPage,
+              pageSize: pageDetails,
+            }}
+            filter={{
+              listInputItemOptions: [ListInputItemOptions.states],
+            }}
+            search={{
+              handleKeyEnter: () => {},
+              renderSearchCard: renderSearchCard,
+              searchData: searchResponse?.data?.divisions,
+            }}
           />
         </View>
         <AppliedSmartFilterView />
