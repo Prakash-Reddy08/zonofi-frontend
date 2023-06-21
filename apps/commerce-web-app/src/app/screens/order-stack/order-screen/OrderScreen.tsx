@@ -9,6 +9,10 @@ import {
   dispatch,
   updatePaginationKey,
   useLazyListPoOrdersQuery,
+  getConfigByTableKey,
+  updateColumnToggleState,
+  TrackPOColumnKey,
+  ColumnKey
 } from '@zonofi/seller-rtk-store';
 import {
   Environment,
@@ -36,8 +40,6 @@ import Icon from 'react-native-easy-icon';
 import { ROUTES } from '../../../navigation';
 
 export const OrderScreen: React.FC = () => {
-
-
   const navigate = useNavigate();
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -66,6 +68,16 @@ export const OrderScreen: React.FC = () => {
     setPoPageSize(pageSize);
   };
   const [sortDirection, setSortDirection] = useState('ASC');
+
+  const columnConfig = useAppSelector(getConfigByTableKey('trackPO'))
+
+
+
+  // // Function to update `isAdditional` for a particular column
+  const updateIsAdditional = (key: ColumnKey, value: boolean) => {
+    console.log(123);
+  };
+
   const [sortBy, setSortBy] = useState('');
   React.useEffect(() => {
     //Incase of principal login customerWorkspaceId will be empty
@@ -157,7 +169,6 @@ export const OrderScreen: React.FC = () => {
       'orderNo',
       {
         name: 'Order No.',
-        width: '9',
         isSortBy: false,
         isNumberList: false,
         type: 'entityNavigate',
@@ -168,17 +179,15 @@ export const OrderScreen: React.FC = () => {
       'poNo',
       {
         name: 'PO No.',
-        width: '9',
         isSortBy: false,
         isNumberList: false,
-        type: 'entityNumber'
+        type: 'entityNumber',
       },
     ],
     [
       'orderDate',
       {
         name: 'Order Date',
-        width: '6',
         isSortBy: true,
         isNumberList: false,
         type: 'date',
@@ -188,7 +197,6 @@ export const OrderScreen: React.FC = () => {
       'status',
       {
         name: 'Status',
-        width: '15',
         isSortBy: false,
         isNumberList: false,
         type: 'status',
@@ -198,17 +206,15 @@ export const OrderScreen: React.FC = () => {
       'coNo',
       {
         name: 'CO No.',
-        width: '6',
         isSortBy: false,
         isNumberList: false,
-        type: 'defaultFlexStart'
+        type: 'defaultFlexStart',
       },
     ],
     [
       'skuCount',
       {
         name: 'SKU Count',
-        width: '6',
         isSortBy: true,
         isNumberList: true,
         type: 'defaultFlexEnd',
@@ -218,7 +224,6 @@ export const OrderScreen: React.FC = () => {
       'orderedAmt',
       {
         name: 'Ordered Amt',
-        width: '6',
         isSortBy: false,
         isNumberList: true,
         type: 'defaultFlexEnd',
@@ -228,17 +233,15 @@ export const OrderScreen: React.FC = () => {
       'invNo',
       {
         name: 'Invoice No.',
-        width: '6',
         isSortBy: false,
         isNumberList: false,
-        type: 'entityNumber'
+        type: 'entityNumber',
       },
     ],
     [
       'invAmt',
       {
         name: 'Invoice Amt',
-        width: '6',
         isSortBy: false,
         isNumberList: true,
         type: 'defaultFlexEnd',
@@ -248,7 +251,6 @@ export const OrderScreen: React.FC = () => {
       'invQty',
       {
         name: 'Invoice Qty',
-        width: '6',
         isSortBy: true,
         isNumberList: true,
         type: 'defaultFlexEnd',
@@ -256,30 +258,6 @@ export const OrderScreen: React.FC = () => {
     ],
   ];
   const actionColumns = [
-    // {
-    //   name: '',
-    //   width: '6',
-    //   type: 'action',
-    //   key: 'cart',
-    //   render: (
-    //     <div
-    //       style={{
-    //         display: 'flex',
-    //         flexDirection: 'row',
-    //         justifyContent: 'end',
-    //         width: '6vw',
-    //         alignItems: 'center',
-    //       }}
-    //     >
-    //       <Icon
-    //         type={'antdesign'}
-    //         name={'shoppingcart'}
-    //         color={'#4481B4'}
-    //         size={16}
-    //       />
-    //     </div>
-    //   ),
-    // },
     {
       name: '',
       width: '6',
@@ -316,14 +294,6 @@ export const OrderScreen: React.FC = () => {
     { key: 'invoicedItems', name: 'Invoiced Items'},
     { key: 'invoicedValue', name: 'Invoiced Value'},
     { key: 'orderValue', name: 'Order Value'}
-
-
-
-
-
-
-
- 
   ];
 
   const defaultColumnMap = new Map(defaultColumnObject);
@@ -336,8 +306,18 @@ export const OrderScreen: React.FC = () => {
 
   const [unfilteredColumns, setUnfilteredColumns] = React.useState(columns);
   const filteredColumns = React.useMemo(() => {
+    // updateIsAdditional('invoiceAmt2', !columnConfig['invoiceAmt2'].isAdditional);
+
+    dispatch(updateColumnToggleState({
+      key: 'trackPO',
+      toggleColumn: 'invoiceAmt2'
+    }))
+
+    console.log(unfilteredColumns, 'unfilteredColumns');
+
     return unfilteredColumns.filter((column) => column.isVisible !== false);
   }, [unfilteredColumns]);
+
   const env = getConfigValue('ENV');
 
   const calculatedWidth = useCalculateTableWidth(
@@ -377,7 +357,6 @@ export const OrderScreen: React.FC = () => {
       invoiceNo: item?.invoice?.invoices,
       invoiceAmt: item?.invoice?.totalAmount,
       invoiceQty: item?.invoice?.totalQty,
-
     };
   });
   return (
@@ -410,9 +389,10 @@ export const OrderScreen: React.FC = () => {
             )
           ).toString() ?? '-'
         }
-
-        totalInvoiceValue={env === Environment.PHARMAQA ? '₹ 30,00,000.00' : '-'}
-        totalInvoiceQty={env === Environment.PHARMAQA ?  '99,932' : '-'}
+        totalInvoiceValue={
+          env === Environment.PHARMAQA ? '₹ 30,00,000.00' : '-'
+        }
+        totalInvoiceQty={env === Environment.PHARMAQA ? '99,932' : '-'}
       />
       <LinearGradientCard
         cardStyle={{
@@ -471,7 +451,7 @@ export const OrderScreen: React.FC = () => {
             </View>
           ) : (
             <View style={{ zIndex: -1 }}>
-               <OrdersList
+                <OrdersList
                   calculatedWidth={calculatedWidth}
                   columns={filteredColumns}
                   data={modifiedList}
@@ -498,12 +478,15 @@ export const OrderScreen: React.FC = () => {
               </View>
             ) : (
               <PoOrdersList
-              navigate={navigate}
-              data={responsePo?.data?.files}
-              setSortBy={setSortBy}
-              sortDirection={sortDirection}
-              setSortDirection={setSortDirection}
-            />            )}
+                      navigate={navigate}
+                      data={responsePo?.data?.files}
+                      setSortBy={setSortBy}
+                      sortDirection={sortDirection}
+                      setSortDirection={setSortDirection}
+                    columnConfig={columnConfig}
+                    setColumnConfig={updateIsAdditional}
+                  />
+                )}
           </>
         )}
       </LinearGradientCard>
