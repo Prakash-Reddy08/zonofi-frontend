@@ -1,19 +1,14 @@
-import React, { useState } from 'react';
-import { CustomPopUp, SearchCard, SVGS } from '@zonofi/commerce-design-system';
-import { ThemeContext, colors, titleTruncate } from '@zonofi/shared';
+import React from 'react';
+import { SearchCard } from '@zonofi/commerce-design-system';
+import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
-import { View, Text, TouchableOpacity, Image } from 'react-native';
-import Icon from 'react-native-easy-icon';
+import { View, Text } from 'react-native';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
-  useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
 import Parser from 'html-react-parser';
 import _ from 'lodash';
-import moment from 'moment';
-import { Tooltip } from '@mui/material';
-import { SVGS as sellerSVGS } from 'libs/seller/components/src/lib/Assets'
 import { schemeStatus } from '../scheme-list/scheme-list';
 
 /* eslint-disable-next-line */
@@ -65,7 +60,7 @@ export const SchemesSearchCard: React.FC<SchemesSearchCardProps> = ({
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'flex-start',
-                marginVertical: 5
+                marginVertical: 5,
               }}
             >
               {schemeStatus(item?.startsAt, item?.endsAt, false)}
@@ -78,20 +73,22 @@ export const SchemesSearchCard: React.FC<SchemesSearchCardProps> = ({
               }}
             >
               {Parser(
-                `SKU Code: ${sku} | Product Title: ${item?.title} | PTS: ₹${(item?.pts / 100 ?? 0).toFixed(2)} | Minimum Qty: ${minQty} | Maximum Qty: ${maxQty} | Scheme Type: ${item?.promotionType}`
+                `SKU Code: ${sku} | Product Title: ${item?.title} | PTS: ₹${(
+                  item?.pts / 100 ?? 0
+                ).toFixed(
+                  2
+                )} | Minimum Qty: ${minQty} | Maximum Qty: ${maxQty} | Scheme Type: ${
+                  item?.promotionType
+                }`
               )}
             </Text>
           </View>
         </View>
       }
-      right={
-        <View>
-
-        </View>
-      }
+      right={<View></View>}
       enableDivider={enableDivider}
     />
   );
-}
+};
 
 export default SchemesSearchCard;

@@ -24,6 +24,7 @@ export interface CustomSearchBarProps {
   handleKeyEnter: () => void;
   renderSearchCard?: (item: any, search: string) => JSX.Element;
   showSearchCard?: boolean;
+  viewColor?: string;
 }
 
 export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
@@ -31,6 +32,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   handleKeyEnter,
   renderSearchCard,
   showSearchCard = false,
+  viewColor = 'transparent',
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -69,7 +71,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
 
   return (
     <View style={{ position: 'relative' }}>
-      <View style={styles.container}>
+      <View style={[styles.container, { backgroundColor: viewColor }]}>
         <View style={styles.inputBox}>
           <Icon
             type={'feather'}

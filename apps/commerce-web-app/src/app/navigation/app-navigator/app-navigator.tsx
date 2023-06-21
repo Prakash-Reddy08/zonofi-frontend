@@ -18,7 +18,6 @@ import {
   ConfigCustomersScreen,
   PoOrderDetailsScreen,
   UploadOrderProductsMappingScreen,
-  CfaProductsScreen,
   CustomersScreen,
 } from '../../screens';
 import { ROUTES } from '../routes';
@@ -111,10 +110,7 @@ export const AppNavigator = () => {
           path={ROUTES.CONFIG_SETTINGS_CUSTOMERS_GROUPS_SCREEN}
           element={<CustomersGroupsScreen />}
         />
-        <Route
-          path={ROUTES.CUSTOMERS_SCREEN}
-          element={<CustomersScreen />}
-        />
+        <Route path={ROUTES.CUSTOMERS_SCREEN} element={<CustomersScreen />} />
       </Routes>
     </BrowserRouter>
   );

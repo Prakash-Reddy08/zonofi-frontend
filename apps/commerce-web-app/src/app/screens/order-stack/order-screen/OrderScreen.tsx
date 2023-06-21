@@ -369,10 +369,7 @@ export const OrderScreen: React.FC = () => {
     };
   });
   return (
-    <LinearGradient
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ padding: 8, paddingTop: 0, height: '100%' }}
-    >
+    <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader
         heading={'Orders'}
         totalOrders={
@@ -469,37 +466,31 @@ export const OrderScreen: React.FC = () => {
                 data={modifiedList}
                 navigate={navigate}
               />
-              {/* <OrdersList navigate={navigate} data={response?.data?.order} /> */}
             </View>
           )
         ) : responsePo?.isFetching ? (
           <View style={{ height: '100vh' }}>
             <LoadingSpinner size={'large'} />
           </View>
+        ) : selectedTab === 0 ? (
+          <View style={{ zIndex: -1 }}>
+            <OrdersList
+              calculatedWidth={calculatedWidth}
+              columns={filteredColumns}
+              data={modifiedList}
+              navigate={navigate}
+            />
+          </View>
         ) : (
-          // eslint-disable-next-line react/jsx-no-useless-fragment
-          <>
-            {selectedTab === 0 ? (
-              <View style={{ zIndex: -1 }}>
-                <OrdersList
-                  calculatedWidth={calculatedWidth}
-                  columns={filteredColumns}
-                  data={modifiedList}
-                  navigate={navigate}
-                />
-              </View>
-            ) : (
-              <PoOrdersList
-                navigate={navigate}
-                data={responsePo?.data?.files}
-                setSortBy={setSortBy}
-                sortDirection={sortDirection}
-                setSortDirection={setSortDirection}
-              />
-            )}
-          </>
+          <PoOrdersList
+            navigate={navigate}
+            data={responsePo?.data?.files}
+            setSortBy={setSortBy}
+            sortDirection={sortDirection}
+            setSortDirection={setSortDirection}
+          />
         )}
       </LinearGradientCard>
-    </LinearGradient>
+    </View>
   );
 };

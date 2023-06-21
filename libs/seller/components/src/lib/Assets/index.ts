@@ -123,6 +123,8 @@ import ProductsTabIcon from './svgs/productsIcon.svg';
 import SchemesTabIcon from './svgs/schemesTabIcon.svg';
 import InvoiceTabIcon from './svgs/invoiceTabIcon.svg';
 import LedgerTabIcon from './svgs/ledgerTabIcon.svg';
+import OrdersTabIcon from './svgs/ordersTabIcon.svg';
+import DivisionsTabIcon from './svgs/divisionsTabIcon.svg';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -168,7 +170,6 @@ export const SVGS = {
   CreateIcon: CreateIcon,
   CreditCard: CreditCard,
   CustomersIcon: CustomersIcon,
-  DivisionsIcon: ReportsIcon,
   Delete: Delete,
   DeleteEnabled: DeleteEnabled,
   DeleteRed: DeleteRed,
@@ -255,4 +256,6 @@ export const SVGS = {
   SchemesTabIcon: SchemesTabIcon,
   InvoiceTabIcon: InvoiceTabIcon,
   LedgerTabIcon: LedgerTabIcon,
+  OrdersTabIcon: OrdersTabIcon,
+  DivisionsTabIcon: DivisionsTabIcon,
 };

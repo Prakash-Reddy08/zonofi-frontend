@@ -57,7 +57,6 @@ export interface ProductDetailsDrawerProps {
   closeDrawer: () => void;
   editableView: boolean;
   selectedId: number;
-  enableIcon: boolean;
   includeSku?: boolean;
 }
 
@@ -65,7 +64,6 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   open,
   closeDrawer,
   selectedId,
-  enableIcon,
   includeSku = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
@@ -75,14 +73,14 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const [productData, setProductData] =
     useState<ProductDetailsInputData>(emptyState);
   const [isCreate, setIsCreate] = useState(false);
-  // const [postProduct, submitPostProduct] = usePostProductDetailsMutation();
   const [taxResponse, setTaxResponse] = useState<DropDownOptions[]>([]);
   const [fetchTaxCategories, tax] = useLazyGetTaxCategoryQuery();
   const [post, submitResponse] = useGetProductsBySKUIdsMutation();
   const [isValid, setIsValid] = useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  // const [postDivisionsToProduct, addDivisionsToProductResponse] =
-  //   useAddDivisionsToProductMutation();
+  const salesView = selectedPrincipal?.type === 'S';
+  const cfaView = selectedPrincipal.isCfa;
+  const enableIcon = salesView || cfaView;
   const [fetchDivisions] = useLazyGetDivisionsQuery();
   const [selectedDivisions, setSelectedDivisions] = useState<string[]>([]);
   const [initialDivisions, setInitialDivisions] = useState<DropDownOptions[]>(
@@ -130,9 +128,9 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
     }
   };
 
-  useEffect(() => {
-    if (open) fetchDivisions({ workspaceId: selectedPrincipal.sellerId });
-  }, [open]);
+  // useEffect(() => {
+  //   if (open) fetchDivisions({ workspaceId: selectedPrincipal.sellerId });
+  // }, [open]);
 
   useEffect(() => {
     setIsValid(
@@ -374,7 +372,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
             },
           ]}
         >
-          <TabNavigator TabList={enableIcon ? tabs : tabs.slice(0, 2)} />
+          <TabNavigator TabList={salesView ? tabs : tabs.slice(0, 2)} />
         </View>
       </Drawer>
     </Modal>
