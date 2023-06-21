@@ -22,7 +22,7 @@ import ProductCfaList from '../product-cfa-list/product-cfa-list';
 import ProductDetails from '../product-details/product-details';
 import ProductOtherDetails from '../product-other-details/product-other-details';
 
-export const emptyState = {
+ const emptyState = {
   title: '',
   shortTitle: '',
   description: '',

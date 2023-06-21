@@ -32,7 +32,7 @@ import {
 } from 'react-native-responsive-screen';
 import {
   ProductsList,
-  ProductDetailsDrawer,
+  CustomerDetailsDrawer,
   ProductSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
@@ -542,7 +542,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           </View>
         )}
       </LinearGradientCard>
-      <ProductDetailsDrawer
+      <CustomerDetailsDrawer
         open={isOpen}
         closeDrawer={() => {
           setIsOpen(false);

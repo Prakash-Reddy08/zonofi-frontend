@@ -115,6 +115,10 @@ export const AppNavigator = () => {
           path={ROUTES.CUSTOMERS_SCREEN}
           element={<CustomersScreen />}
         />
+         <Route
+          path={ROUTES.CFA_CUSTOMERS_SCREEN}
+          element={<CustomersScreen />}
+        />
       </Routes>
     </BrowserRouter>
   );
