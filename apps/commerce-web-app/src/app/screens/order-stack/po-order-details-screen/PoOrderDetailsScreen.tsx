@@ -95,17 +95,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
           <>
             <CustomHeader
               heading={'Purchase Order Details'}
-              includeFilter={true}
-              includePagination={true}
-              includeSearch={true}
-              startRecord={0}
-              endRecord={0}
-              totalRecords={0}
-              pageNo={1}
-              lastPage={1}
-              listInputItemOptions={[]}
-              searchText={''}
-              isShowSearchCard={true}
+              left={['heading']}
+              right={['search', 'filter', 'break', 'pagination']}
             />
             <PoOrderDetailsList navigate={navigate} />
           </>

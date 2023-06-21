@@ -1,6 +1,5 @@
 /* eslint-disable react/jsx-no-useless-fragment */
-import React, { useContext, useEffect, useState } from 'react';
-import LinearGradient from 'react-native-linear-gradient';
+import React, { useContext, useState } from 'react';
 import { EmptyCustomerView, SVGS, EmptyView } from '@zonofi/seller-components';
 import {
   CustomerSearchCard,
@@ -12,17 +11,14 @@ import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 import { CustomHeader } from '@zonofi/commerce-design-system';
 import { useRoute } from '@react-navigation/native';
 import {
-  CustomerData,
-  dispatch,
   getAppliedFilters,
   getFiltersActive,
   getPrincipalWorkspaceDetails,
-  getSelectedPrincipal,
+  getSearchKey,
   getWorkspaceId,
   InputItem,
   ListInputItemOptions,
   StringInputItemOptions,
-  updatePaginationKey,
   useAppSelector,
   useGetProductsListMutation,
   useLazyGetCustomerListQuery,
@@ -51,7 +47,7 @@ const cfaCustomers: React.FC<cfaCustomersScreen> = () => {
   const [getCustomerList, response] = useLazyGetCustomerListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [search, setSearch] = useState(false);
-  const [searchText, setSearchText] = useState('');
+  const searchText = useAppSelector(getSearchKey);
   const [pageSize, setPageSize] = useState(20);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
@@ -63,8 +59,6 @@ const cfaCustomers: React.FC<cfaCustomersScreen> = () => {
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const [isSearchShow, setIsSearchShow] = useState(false);
-
-  console.log('searchShow', isSearchShow)
 
   const getCustDivisions = () => {
     productSearch({
@@ -241,7 +235,6 @@ const cfaCustomers: React.FC<cfaCustomersScreen> = () => {
     const response = await getCustomerList(payloadObj);
 
     if (response) {
-      setSearchText('');
       setIsLoading(false);
       setStartRecord(response.data?.startRecord);
       setEndRecord(response.data?.endRecord);
@@ -273,28 +266,22 @@ const cfaCustomers: React.FC<cfaCustomersScreen> = () => {
       fetchCustomerSearchList(payloadObj);
     } else {
       const res = fetchCustomerSearchEnterList(payloadObj);
-      res.then(x => {
+      res.then((x) => {
         x.data?.customers && setIsSearchShow(true);
-      }) 
+      });
     }
     setIsLoading(false);
   };
 
-
   const handleKeyEnter = () => {
     setShowSearchCard(false);
     getCustomerSearchList('keyEnter');
-    // buildData()
   };
 
   React.useEffect(() => {
     setShowSearchCard(true);
     getCustomerSearchList('searchTerm');
   }, [searchText]);
-
-  React.useEffect(() => {
-    setSearchText('');
-  }, [route.path]);
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -322,36 +309,37 @@ const cfaCustomers: React.FC<cfaCustomersScreen> = () => {
     >
       <View style={{ height: '8%' }}>
         <CustomHeader
+          left={['heading']}
+          right={['search', 'filter', 'pagination']}
           heading={'Customers'}
-          includeFilter={true}
-          includePagination={true}
-          includeSearch={true}
-          startRecord={startRecord}
-          endRecord={endRecord}
-          totalRecords={totalCount}
-          setPageNo={setPageNo}
-          pageNo={pageNo}
-          lastPage={Math.ceil(totalCount / pageSize)}
-          listInputItemOptions={[
-            ListInputItemOptions.divisions,
-            ListInputItemOptions.groups,
-            ListInputItemOptions.customerStatus,
-            ListInputItemOptions.onboardingStatus,
-          ]}
-          stringInputItemOptions={[
-            StringInputItemOptions.customerCode,
-            StringInputItemOptions.mobileNumber,
-          ]}
-          onSelect={onSelectPage}
-          searchText={searchText}
-          setSearchText={setSearchText}
-          handleKeyEnter={handleKeyEnter}
-          handleSearch={setSearch}
-          data={customerSearchListRes?.data?.customers ?? []}
-          pageDetails={pageSize}
-          sales={editIcon}
-          renderSearchCard={showSearchCard && renderSearchCard}
-          isShowSearchCard={true}
+          pagination={{
+            startRecord: startRecord,
+            endRecord: endRecord,
+            totalRecords: totalCount,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(totalCount / pageSize),
+            pageSize: pageSize,
+            setPageSize: onSelectPage,
+          }}
+          filter={{
+            listInputItemOptions: [
+              ListInputItemOptions.divisions,
+              ListInputItemOptions.groups,
+              ListInputItemOptions.customerStatus,
+              ListInputItemOptions.onboardingStatus,
+            ],
+            stringInputItemOptions: [
+              StringInputItemOptions.customerCode,
+              StringInputItemOptions.mobileNumber,
+            ],
+            sales: editIcon,
+          }}
+          search={{
+            handleKeyEnter: handleKeyEnter,
+            searchData: customerSearchListRes?.data?.customers ?? [],
+            renderSearchCard: renderSearchCard,
+          }}
         />
       </View>
       <View style={{ height: '92%', zIndex: -1 }}>

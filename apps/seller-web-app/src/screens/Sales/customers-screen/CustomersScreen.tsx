@@ -1,6 +1,5 @@
 /* eslint-disable react/jsx-no-useless-fragment */
-import React, { useContext, useEffect, useState } from 'react';
-import LinearGradient from 'react-native-linear-gradient';
+import React, { useContext, useState } from 'react';
 import { EmptyCustomerView, SVGS, EmptyView } from '@zonofi/seller-components';
 import {
   CustomerSearchCard,
@@ -13,17 +12,14 @@ import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 import { CustomHeader } from '@zonofi/commerce-design-system';
 import { useRoute } from '@react-navigation/native';
 import {
-  CustomerData,
-  dispatch,
   getAppliedFilters,
   getFiltersActive,
   getPrincipalWorkspaceDetails,
-  getSelectedPrincipal,
+  getSearchKey,
   getWorkspaceId,
   InputItem,
   ListInputItemOptions,
   StringInputItemOptions,
-  updatePaginationKey,
   useAppSelector,
   useGetProductsListMutation,
   useLazyGetCustomerListQuery,
@@ -31,6 +27,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
+import LinearGradient from 'react-native-linear-gradient';
 
 interface CustomersScreenProps {}
 
@@ -53,7 +50,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const [getCustomerList, response] = useLazyGetCustomerListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [search, setSearch] = useState(false);
-  const [searchText, setSearchText] = useState('');
+  const searchText = useAppSelector(getSearchKey);
   const [pageSize, setPageSize] = useState(20);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
@@ -239,7 +236,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     const response = await getCustomerList(payloadObj);
 
     if (response) {
-      setSearchText('');
+      // setSearchText('');
       setIsLoading(false);
       setStartRecord(response.data?.startRecord);
       setEndRecord(response.data?.endRecord);
@@ -289,10 +286,6 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     getCustomerSearchList('searchTerm');
   }, [searchText]);
 
-  React.useEffect(() => {
-    setSearchText('');
-  }, [route.path]);
-
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
       <CustomerSearchCard
@@ -306,99 +299,99 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     );
   };
 
-
   const defaultColumnObject: Iterable<any> = [
-    [ 'customerName',
-     {
-      name: 'Customer Name',
-      width: '9',
-      isSortBy: false,
-      isNumberList: false,
-      type: 'customerName'
-    } 
-  ] ,
-  [
-    'status', 
-    {
-      name: 'Status',
-      width: '9',
-      isSortBy: false,
-      isNumberList: false,
-      type: 'customerStatus'
-    }
-  ],
-  [
-    'customerCode', 
-    {
-      name: 'Customer Code',
-      width: '6',
-      isSortBy: false,
-      isNumberList: false,
-      type: 'defaultWithPopUp'
-    }
-  ] ,
-  [
-    // modify 
-    'mobile', 
-    {
-      name: 'Mobile Number',
-      width: '6',
-      isSortBy: false,
-      isNumberList: false,
-      type: 'default'
-    }
-  ],
-  [
-    'divisionCount', 
-    {
-      name: 'No. of Divisions',
-      width: '6',
-      isSortBy: true,
-      isNumberList: false,
-      type: 'default'
-    }
-  ],
-  [
-    'dlNumber', 
-    {
-      name: 'DL Number',
-      width: '6',
-      isSortBy: false,
-      isNumberList: false,
-      type: 'default'
-    }
-  ],
-  [
-    'gstin', 
-    {
-      name: 'GST Number',
-      width: '6',
-      isSortBy: false,
-      isNumberList: false,
-      type: 'default'
-    }
-  ],
-  [
-    'groups', 
-    {
-      name: 'Status',
-      width: '9',
-      isSortBy: false,
-      isNumberList: false,
-      type: 'groups'
-    }
-  ]  
-  ]
+    [
+      'customerName',
+      {
+        name: 'Customer Name',
+        width: '9',
+        isSortBy: false,
+        isNumberList: false,
+        type: 'customerName',
+      },
+    ],
+    [
+      'status',
+      {
+        name: 'Status',
+        width: '9',
+        isSortBy: false,
+        isNumberList: false,
+        type: 'customerStatus',
+      },
+    ],
+    [
+      'customerCode',
+      {
+        name: 'Customer Code',
+        width: '6',
+        isSortBy: false,
+        isNumberList: false,
+        type: 'defaultWithPopUp',
+      },
+    ],
+    [
+      // modify
+      'mobile',
+      {
+        name: 'Mobile Number',
+        width: '6',
+        isSortBy: false,
+        isNumberList: false,
+        type: 'default',
+      },
+    ],
+    [
+      'divisionCount',
+      {
+        name: 'No. of Divisions',
+        width: '6',
+        isSortBy: true,
+        isNumberList: false,
+        type: 'default',
+      },
+    ],
+    [
+      'dlNumber',
+      {
+        name: 'DL Number',
+        width: '6',
+        isSortBy: false,
+        isNumberList: false,
+        type: 'default',
+      },
+    ],
+    [
+      'gstin',
+      {
+        name: 'GST Number',
+        width: '6',
+        isSortBy: false,
+        isNumberList: false,
+        type: 'default',
+      },
+    ],
+    [
+      'groups',
+      {
+        name: 'Status',
+        width: '9',
+        isSortBy: false,
+        isNumberList: false,
+        type: 'groups',
+      },
+    ],
+  ];
+
   const actionColumns = [];
   const additionalColumns = [];
-  const defaultColumnMap = new Map(defaultColumnObject)
+  const defaultColumnMap = new Map(defaultColumnObject);
 
   const columns = generateColumns({
     defaultColumnMap,
     actionColumns,
-    additionalColumns
+    additionalColumns,
   }).newColumns;
-  
 
   return (
     <LinearGradient
@@ -425,36 +418,38 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       >
         <View style={{ height: '8%' }}>
           <CustomHeader
+            left={['heading']}
+            right={['search', 'filter', 'break', 'pagination']}
             heading={'Customers'}
-            includeFilter={true}
-            includePagination={true}
-            includeSearch={true}
-            startRecord={startRecord}
-            endRecord={endRecord}
-            totalRecords={totalCount}
-            setPageNo={setPageNo}
-            pageNo={pageNo}
-            lastPage={Math.ceil(totalCount / pageSize)}
-            listInputItemOptions={[
-              ListInputItemOptions.divisions,
-              ListInputItemOptions.groups,
-              ListInputItemOptions.customerStatus,
-              ListInputItemOptions.onboardingStatus,
-            ]}
-            stringInputItemOptions={[
-              StringInputItemOptions.customerCode,
-              StringInputItemOptions.mobileNumber,
-            ]}
-            onSelect={onSelectPage}
-            searchText={searchText}
-            setSearchText={setSearchText}
-            handleKeyEnter={handleKeyEnter}
-            handleSearch={setSearch}
-            data={customerSearchListRes?.data?.customers ?? []}
-            pageDetails={pageSize}
-            sales={editIcon}
-            renderSearchCard={showSearchCard && renderSearchCard}
-            isShowSearchCard={true}
+            pagination={{
+              startRecord: startRecord,
+              endRecord: endRecord,
+              totalRecords: totalCount,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(totalCount / pageSize),
+              pageSize: pageSize,
+              setPageSize: onSelectPage,
+            }}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.divisions,
+                ListInputItemOptions.groups,
+                ListInputItemOptions.customerStatus,
+                ListInputItemOptions.onboardingStatus,
+              ],
+              stringInputItemOptions: [
+                StringInputItemOptions.customerCode,
+                StringInputItemOptions.mobileNumber,
+              ],
+              sales: editIcon,
+            }}
+            search={{
+              handleKeyEnter: handleKeyEnter,
+              renderSearchCard: renderSearchCard,
+              searchData: customerSearchListRes?.data?.customers ?? [],
+              showSearchCard: true,
+            }}
           />
         </View>
         <View style={{ height: '92%', zIndex: -1 }}>
@@ -478,8 +473,6 @@ const Customers: React.FC<CustomersScreenProps> = () => {
                 display: 'flex',
                 width: '100%',
                 height: '100%',
-                // maxHeight: isFiltersActive ? '85%' : '95%',
-                // minHeight: '95%',
               }}
             >
               {response?.data?.customers?.length === 0 && !isEmptyView ? (

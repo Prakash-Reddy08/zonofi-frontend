@@ -2,26 +2,17 @@ import React, { useContext, useEffect, useState } from 'react';
 import {
   SchemesList,
   SchemeDetailsDrawer,
-  schemeStatus,
-  ProductSearchCard,
   SchemesSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import {
   Button,
-  checkRouteType,
   colors,
   highlight,
   LinearGradientCard,
   LoadingSpinner,
-  SchemeTypes,
   ThemeContext,
 } from '@zonofi/shared';
-import {
-  CustomHeader,
-  EmptyView,
-  Header,
-  SVGS,
-} from '@zonofi/commerce-design-system';
+import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   ErrorVariants,
   ListInputItemOptions,
@@ -33,26 +24,19 @@ import {
   useAppSelector,
   useGetAllSchemesMutation,
   useUpdateActiveOrderItemMutation,
-  getSearchKey,
   getAppliedFilters,
-  getFiltersActive,
-  updatePaginationKey,
+  getSearchKey,
+  getSearchActive,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { useNavigate } from 'react-router-dom';
 import { View, StyleSheet, Text } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import _, { min } from 'lodash';
+import _ from 'lodash';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
-interface DateSelect {
-  startDate: string | Date;
-  endDate: string | Date;
-}
 
 export const SchemesScreen: React.FC = () => {
   // State Hooks
@@ -62,23 +46,21 @@ export const SchemesScreen: React.FC = () => {
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
-
   const [open, setOpen] = useState(false);
   const [openCalender, setOpenCalender] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
   const [pageDetails, setPageSize] = useState(20);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
-  const [searchTerm, setSearchTerm] = useState('');
+  const searchTerm = useAppSelector(getSearchKey);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
   const [skuCode, setSkuCode] = useState('');
-  const [isSearched, setIsSearched] = useState(false);
+  const isSearched = useAppSelector(getSearchActive);
 
   // Redux Selector
   const tokenValue = useAppSelector(getToken);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
-  const isFiltersActive = useAppSelector(getFiltersActive);
 
   // Custom Hooks
   const [fetch, response] = useGetAllSchemesMutation();
@@ -89,7 +71,6 @@ export const SchemesScreen: React.FC = () => {
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [postActiveOrder, postActiveOrderResponse] =
     useUpdateActiveOrderItemMutation();
-  const searchKey = useAppSelector(getSearchKey);
 
   React.useEffect(() => {
     if (searchTerm.length === 0) {
@@ -103,7 +84,6 @@ export const SchemesScreen: React.FC = () => {
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const { theme } = currentTheme;
   const hasPromotions = response?.data?.promotions.length > 0;
-  const [isOpen, setIsOpen] = React.useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
 
   const onOpenDrawer = (id: number) => {
@@ -367,38 +347,40 @@ export const SchemesScreen: React.FC = () => {
     >
       <View style={{ paddingVertical: 10 }}>
         <CustomHeader
+          left={['heading']}
+          right={['search', 'filter', 'calendar', 'break', 'pagination']}
           heading={'Schemes'}
-          includeFilter={true}
-          includePagination={true}
-          includeSearch={true}
-          startRecord={response?.data?.startRecord ?? 0}
-          endRecord={response?.data?.endRecord ?? 0}
-          totalRecords={response.data?.totalRecords ?? 0}
-          setPageNo={setPageNo}
-          pageNo={pageNo}
-          lastPage={Math.ceil(response?.data?.totalRecords / pageDetails)}
-          listInputItemOptions={[
-            ListInputItemOptions.schemeActiveStatus,
-            ListInputItemOptions.schemeType,
-            ListInputItemOptions.divisions,
-            ListInputItemOptions.cfa,
-          ]}
-          stringInputItemOptions={[StringInputItemOptions.skuCode]}
-          onSelect={onSelectPage}
-          searchText={searchTerm}
-          setSearchText={setSearchTerm}
-          includeCalendar={true}
-          setIsSearched={setIsSearched}
-          dateSelectionRange={dateSelectionRange}
-          setDateSelectionRange={setDateSelectionRange}
-          isOpen={openCalender}
-          setIsOpen={setOpenCalender}
-          pageDetails={pageDetails}
-          isSearched={isSearched}
-          data={searchSchemesResponse?.data?.promotions}
-          handleKeyEnter={handleKeyEnter}
-          renderSearchCard={showSearchCard && renderSearchCard}
-          isShowSearchCard={true}
+          pagination={{
+            startRecord: response?.data?.startRecord ?? 0,
+            endRecord: response?.data?.endRecord ?? 0,
+            totalRecords: response.data?.totalRecords ?? 0,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(response?.data?.totalRecords / pageDetails),
+            setPageSize: onSelectPage,
+            pageSize: pageDetails,
+          }}
+          filter={{
+            listInputItemOptions: [
+              ListInputItemOptions.schemeActiveStatus,
+              ListInputItemOptions.schemeType,
+              ListInputItemOptions.divisions,
+              ListInputItemOptions.cfa,
+            ],
+            stringInputItemOptions: [StringInputItemOptions.skuCode],
+          }}
+          calendar={{
+            dateSelectionRange: dateSelectionRange,
+            setDateSelectionRange: setDateSelectionRange,
+            open: openCalender,
+            setOpen: setOpenCalender,
+          }}
+          search={{
+            searchData: searchSchemesResponse?.data?.promotions,
+            handleKeyEnter: handleKeyEnter,
+            renderSearchCard: renderSearchCard,
+            showSearchCard: showSearchCard,
+          }}
         />
         {isFilterSelected && <AppliedSmartFilterView />}
       </View>
@@ -418,7 +400,7 @@ export const SchemesScreen: React.FC = () => {
                 backgroundColor: theme.table.highlight,
                 marginHorizontal: 10,
               }}
-            ></View>
+            />
             <LoadingSpinner size={'large'} />
           </View>
         ) : (

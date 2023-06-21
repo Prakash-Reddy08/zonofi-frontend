@@ -21,13 +21,12 @@ import {
 import { View } from 'react-native';
 import { CustomHeader } from '@zonofi/commerce-design-system';
 import LinearGradient from 'react-native-linear-gradient';
-import _, { isEmpty } from 'lodash';
+import _ from 'lodash';
 import {
   OrderSearchCard,
   CreateOrderDropdown,
   OrdersList,
   PoOrdersList,
-  ProductDetailsDrawer,
   SummaryCardHeader,
   generateColumns,
   useCalculateTableWidth,
@@ -36,8 +35,6 @@ import Icon from 'react-native-easy-icon';
 import { ROUTES } from '../../../navigation';
 
 export const OrderScreen: React.FC = () => {
-
-
   const navigate = useNavigate();
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -171,7 +168,7 @@ export const OrderScreen: React.FC = () => {
         width: '9',
         isSortBy: false,
         isNumberList: false,
-        type: 'entityNumber'
+        type: 'entityNumber',
       },
     ],
     [
@@ -201,7 +198,7 @@ export const OrderScreen: React.FC = () => {
         width: '6',
         isSortBy: false,
         isNumberList: false,
-        type: 'defaultFlexStart'
+        type: 'defaultFlexStart',
       },
     ],
     [
@@ -231,7 +228,7 @@ export const OrderScreen: React.FC = () => {
         width: '6',
         isSortBy: false,
         isNumberList: false,
-        type: 'entityNumber'
+        type: 'entityNumber',
       },
     ],
     [
@@ -313,17 +310,9 @@ export const OrderScreen: React.FC = () => {
     { key: 'orderSavings', name: 'Order Savings' },
     { key: 'divisions', name: 'Divisions' },
     { key: 'cfa', name: 'CFA' },
-    { key: 'invoicedItems', name: 'Invoiced Items'},
-    { key: 'invoicedValue', name: 'Invoiced Value'},
-    { key: 'orderValue', name: 'Order Value'}
-
-
-
-
-
-
-
- 
+    { key: 'invoicedItems', name: 'Invoiced Items' },
+    { key: 'invoicedValue', name: 'Invoiced Value' },
+    { key: 'orderValue', name: 'Order Value' },
   ];
 
   const defaultColumnMap = new Map(defaultColumnObject);
@@ -377,7 +366,6 @@ export const OrderScreen: React.FC = () => {
       invoiceNo: item?.invoice?.invoices,
       invoiceAmt: item?.invoice?.totalAmount,
       invoiceQty: item?.invoice?.totalQty,
-
     };
   });
   return (
@@ -410,9 +398,10 @@ export const OrderScreen: React.FC = () => {
             )
           ).toString() ?? '-'
         }
-
-        totalInvoiceValue={env === Environment.PHARMAQA ? '₹ 30,00,000.00' : '-'}
-        totalInvoiceQty={env === Environment.PHARMAQA ?  '99,932' : '-'}
+        totalInvoiceValue={
+          env === Environment.PHARMAQA ? '₹ 30,00,000.00' : '-'
+        }
+        totalInvoiceQty={env === Environment.PHARMAQA ? '99,932' : '-'}
       />
       <LinearGradientCard
         cardStyle={{
@@ -424,39 +413,42 @@ export const OrderScreen: React.FC = () => {
         }}
       >
         <CustomHeader
-          heading={''}
-          includeFilter={true}
-          includePagination={true}
-          includeSearch={true}
-          includeTabs={true}
-          includeCalendar={true}
-          startRecord={selectedTab === 0 ? response?.data?.startRecord ?? 0 : 0}
-          endRecord={selectedTab === 0 ? response?.data?.endRecord ?? 0 : 0}
-          totalRecords={
-            selectedTab === 0 ? response?.data?.totalRecords ?? 0 : 0
-          }
-          setPageNo={setPageNo}
-          pageNo={pageNo}
-          lastPage={Math.ceil(
-            selectedTab === 0 ? response?.data?.totalRecords / pageDetails : 0
-          )}
-          listInputItemOptions={[]}
-          onSelect={onSelectPage}
-          searchText={searchText}
-          setSearchText={setSearchText}
-          setSelectedTab={setSelectedTab}
-          selectedTab={selectedTab}
-          tabContent={tabs}
-          dateSelectionRange={dateSelectionRange}
-          setDateSelectionRange={setDateSelectionRange}
-          isOpen={openCalender}
-          setIsOpen={setOpenCalender}
-          includeColumnFilter={true}
-          columns={unfilteredColumns}
-          setColumns={setUnfilteredColumns}
-          renderSearchCard={renderSearchCard}
-          data={orderSearchResponse?.data?.order}
-          isShowSearchCard={true}
+          left={['tabs']}
+          right={['search', 'filter', 'calendar', 'break', 'pagination']}
+          pagination={{
+            startRecord:
+              selectedTab === 0 ? response?.data?.startRecord ?? 0 : 0,
+            endRecord: selectedTab === 0 ? response?.data?.endRecord ?? 0 : 0,
+            totalRecords:
+              selectedTab === 0 ? response?.data?.totalRecords ?? 0 : 0,
+            setPageNo: selectedTab === 0 ? setPageNo : setPoPageNo,
+            pageNo: selectedTab === 0 ? pageNo : poPageNo,
+            lastPage: Math.ceil(
+              selectedTab === 0 ? response?.data?.totalRecords / pageDetails : 0
+            ),
+            pageSize: selectedTab === 0 ? pageDetails : poPageDetails,
+            setPageSize: onSelectPage,
+          }}
+          tabs={{
+            setSelectedTab: setSelectedTab,
+            selectedTab: selectedTab,
+            tabContent: tabs,
+          }}
+          calendar={{
+            dateSelectionRange: dateSelectionRange,
+            setDateSelectionRange: setDateSelectionRange,
+            open: openCalender,
+            setOpen: setOpenCalender,
+          }}
+          columnsFilter={{
+            columns: unfilteredColumns,
+            setColumns: setUnfilteredColumns,
+          }}
+          search={{
+            renderSearchCard: renderSearchCard,
+            searchData: orderSearchResponse?.data?.order,
+            handleKeyEnter: () => {},
+          }}
           extraJSXElements={[
             <CreateOrderDropdown
               uploadOrderFilePath={ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING}
@@ -471,12 +463,12 @@ export const OrderScreen: React.FC = () => {
             </View>
           ) : (
             <View style={{ zIndex: -1 }}>
-               <OrdersList
-                  calculatedWidth={calculatedWidth}
-                  columns={filteredColumns}
-                  data={modifiedList}
-                  navigate={navigate}
-                />
+              <OrdersList
+                calculatedWidth={calculatedWidth}
+                columns={filteredColumns}
+                data={modifiedList}
+                navigate={navigate}
+              />
               {/* <OrdersList navigate={navigate} data={response?.data?.order} /> */}
             </View>
           )
@@ -498,12 +490,13 @@ export const OrderScreen: React.FC = () => {
               </View>
             ) : (
               <PoOrdersList
-              navigate={navigate}
-              data={responsePo?.data?.files}
-              setSortBy={setSortBy}
-              sortDirection={sortDirection}
-              setSortDirection={setSortDirection}
-            />            )}
+                navigate={navigate}
+                data={responsePo?.data?.files}
+                setSortBy={setSortBy}
+                sortDirection={sortDirection}
+                setSortDirection={setSortDirection}
+              />
+            )}
           </>
         )}
       </LinearGradientCard>

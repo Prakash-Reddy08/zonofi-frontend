@@ -57,6 +57,8 @@ import {
   selectWorkspace,
   unreadMessageCountThread,
   unreadMessegeCountChannel,
+  updateSearchActive,
+  updateSearchKey,
   useAppSelector,
   useLazyGetInvoiceListQuery,
   useLazyGetKycDetailsQuery,
@@ -1085,6 +1087,8 @@ const RenderAppSidebar = (
       navigation.navigate('App', { screen: `${prop.path}` });
     }
     dispatch(clearAppliedFilter());
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
   };
 
   return screens.map((prop, key) => {

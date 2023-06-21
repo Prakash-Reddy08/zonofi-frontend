@@ -1,6 +1,5 @@
 import React, { useContext, useState } from 'react';
 import {
-  getCurrentFinancialYearDates,
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
@@ -11,7 +10,6 @@ import {
   useAppSelector,
   useLazyGetOrderDetailQuery,
   useLazyGetFulfillmentLocationsQuery,
-  useLazyGetPrincipalLedgerBalanceQuery,
   dispatch,
   updateHeaderVisible,
   updateCreateProduct,
@@ -36,22 +34,23 @@ export const OrderDetailsScreen: React.FC = () => {
   );
   const workspaceId = principalWorkspaceDetails?.sellerId;
   const inviteId = principalWorkspaceDetails?.inviteId;
-  const tokenValue = useAppSelector(getToken);
   const [fetch, response] = useLazyGetOrderDetailQuery();
 
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
-
   const [isOpen, setIsOpen] = React.useState(false);
   const [editableView, setEditableView] = useState(false);
   const editIcon = principalWorkspaceDetails?.type === 'S';
   const orderId = parseInt(searchParams.get('oid'));
+
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
     navigate(ROUTES.PRINCIPAL_ORDER_LIST);
   };
+
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
   React.useEffect(() => {
     fetchLocation({
       principalWorkspaceId: workspaceId,
@@ -95,18 +94,9 @@ export const OrderDetailsScreen: React.FC = () => {
         ) : (
           <>
             <CustomHeader
+              left={['heading']}
+              right={['search', 'filter', 'break', 'pagination']}
               heading={'Order Details'}
-              includeFilter={true}
-              includePagination={true}
-              includeSearch={true}
-              startRecord={0}
-              endRecord={0}
-              totalRecords={0}
-              pageNo={1}
-              lastPage={1}
-              listInputItemOptions={[]}
-              searchText={''}
-              isShowSearchCard={true}
             />
             <OrderDetailsList
               data={response?.data?.lines}

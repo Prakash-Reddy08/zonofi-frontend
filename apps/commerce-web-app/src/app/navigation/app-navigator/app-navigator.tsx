@@ -32,7 +32,7 @@ export const AppNavigator = () => {
           path={ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING}
           element={<UploadOrderProductsMappingScreen />}
         />
-
+        <Route path={ROUTES.CFA_ORDER_LIST} element={<OrderScreen />} />
         <Route path={ROUTES.SALES_ORDER_LIST} element={<OrderScreen />} />
         <Route
           path={ROUTES.PRINCIPAL_ORDER_DETAILS_SCREEN}
@@ -68,6 +68,7 @@ export const AppNavigator = () => {
           element={<LedgerScreen />}
         />
         <Route path={ROUTES.SALES_LEDGER_SCREEN} element={<LedgerScreen />} />
+        <Route path={ROUTES.CFA_LEDGER_SCREEN} element={<LedgerScreen />} />
         <Route
           path={ROUTES.PRINCIPAL_LEDGER_PAYMENT_DETAILS_SCREEN}
           element={<PaymentDetailsScreen />}
@@ -84,10 +85,7 @@ export const AppNavigator = () => {
           path={ROUTES.SALES_PRODUCTS_SCREEN}
           element={<ProductsScreen />}
         />
-        <Route
-          path={ROUTES.CFA_PRODUCTS_SCREEN}
-          element={<CfaProductsScreen />}
-        />
+        <Route path={ROUTES.CFA_PRODUCTS_SCREEN} element={<ProductsScreen />} />
         <Route path={ROUTES.CFA_SCHEMES_SCREEN} element={<SchemesScreen />} />
         <Route
           path={ROUTES.CFA_DIVISIONS_SCREEN}

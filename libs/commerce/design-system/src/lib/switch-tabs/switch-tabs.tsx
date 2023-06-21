@@ -4,9 +4,9 @@ import { Tab } from '../tab/tab';
 
 /* eslint-disable-next-line */
 export interface SwitchTabsProps {
-  setSelectedTab?: (id: number) => void;
-  selectedTab?: number;
-  tabs?: any;
+  setSelectedTab: (id: number) => void;
+  selectedTab: number;
+  tabs: any;
 }
 
 export const SwitchTabs: React.FC<SwitchTabsProps> = ({
@@ -18,7 +18,7 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
     <>
       {tabs.map((x: any, index: number) => (
         <TouchableOpacity
-          onPress={() => setSelectedTab && setSelectedTab(index)}
+          onPress={() => setSelectedTab(index)}
           style={{
             height: 35,
             width: 128,
@@ -32,7 +32,7 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
             alignItems: 'center',
           }}
         >
-          <Tab value={x?.name} style={{}} selected={selectedTab === index} />
+          <Tab value={x?.name} selected={selectedTab === index} />
         </TouchableOpacity>
       ))}
     </>

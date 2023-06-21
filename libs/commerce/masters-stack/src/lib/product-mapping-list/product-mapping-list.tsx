@@ -692,44 +692,23 @@ export const ProductMappingList = (props: any) => {
 
   return (
     <>
-      {/* <View style={[styles.filters]}> */}
       <CustomHeader
-        heading={''}
-        includeFilter={true}
-        // includePagination={true}
-        includeSearch={true}
-        includeTabs={true}
-        startRecord={1}
-        endRecord={5}
-        totalRecords={0}
-        // setPageNo={setPageNo}
-        pageNo={1}
-        lastPage={1}
-        // listInputItemOptions={[
-        //   ListInputItemOptions.divisions,
-        //   ListInputItemOptions.groups,
-        //   ListInputItemOptions.customerStatus,
-        //   ListInputItemOptions.onboardingStatus,
-        // ]}
-        // stringInputItemOptions={[
-        //   StringInputItemOptions.customerCode,
-        //   StringInputItemOptions.mobileNumber,
-        // ]}
-        // onSelect={onSelectPage}
-        searchText={'hello'}
-        isShowSearchCard={true}
-        // setSearchText={setSearchText}
-        // handleKeyEnter={handleKeyEnter}
-        // handleSearch={setSearch}
-        // data={customerSearchListRes?.data?.customers ?? []}
-        // pageDetails={pageSize}
-        // sales={editIcon}
-        // renderSearchCard={renderSearchCard}
-        setSelectedTab={setSelectedTab}
-        selectedTab={selectedTab}
-        tabContent={tabs}
+        left={['tabs']}
+        right={['search', 'filter', 'break', 'pagination']}
+        pagination={{
+          startRecord: 1,
+          endRecord: 5,
+          totalRecords: 0,
+          pageNo: 1,
+          setPageNo: (val) => {},
+          lastPage: 1,
+        }}
+        tabs={{
+          setSelectedTab: setSelectedTab,
+          selectedTab: selectedTab,
+          tabContent: tabs,
+        }}
       />
-      {/* </View> */}
       <View style={[styles.table]}>
         <ReactTable
           data={data ?? []}

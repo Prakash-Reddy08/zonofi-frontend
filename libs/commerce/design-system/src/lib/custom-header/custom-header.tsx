@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
-import { colors, ColumnFilter, Pagination, ThemeContext } from '@zonofi/shared';
+import {
+  colors,
+  ColumnFilter,
+  CustomPopUp,
+  Pagination,
+  ThemeContext,
+} from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -10,315 +16,245 @@ import DateRangeCalendar from '../date-range-calendar/date-range-calendar';
 import {
   dispatch,
   getSearchActive,
-  UpdateProps,
+  ListInputItemOptions,
+  StringInputItemOptions,
   updateSearchActive,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import { SVGS } from '../assets';
 import SwitchTabs from '../switch-tabs/switch-tabs';
 
 export interface CustomHeaderProps {
-  heading: string;
-  includeSearch?: boolean;
-  includeFilter?: boolean;
-  includePagination?: boolean;
-  startRecord: number;
-  endRecord: number;
-  totalRecords: number;
-  pageNo: number;
-  setPageNo?: (value: number) => void;
-  lastPage: number;
-  listInputItemOptions?: any;
-  stringInputItemOptions?: any;
-  setPageSize?: (value: number) => void;
-  onSelect?: (value: number) => void;
-  data?: any;
-  left?: JSX.Element;
-  right?: JSX.Element;
-  searchText: string;
-  setSearchText?: (value: string) => void;
-  setSelectedId?: (id: number) => void;
-  sales?: boolean;
-  onOpenDrawer?: (obj: UpdateProps) => void;
-  includeCalendar?: boolean;
-  dateSelectionRange?: { startDate: Date; endDate: Date };
-  setDateSelectionRange?: (val: { startDate: Date; endDate: Date }) => void;
-  setIsSearched?: (value: boolean) => void;
-  setIsOpen?: (state: boolean) => void;
-  isOpen?: boolean;
-  handleKeyEnter?: () => void;
-  handleSearch?: (value: boolean) => void;
-  pageDetails?: number;
-  isSearched?: boolean;
-  renderSearchCard?: (item: any, search: string) => JSX.Element;
-  includeTabs?: boolean;
-  tabContent?: any;
-  setSelectedTab?: (id: number) => void;
-  selectedTab?: number;
-  includeColumnFilter?: boolean;
-  columns?: any;
-  setColumns?: (value: any) => void;
-  isShowSearchCard: boolean;
+  left: string[];
+  right: string[];
+  heading?: string;
+  tabs?: {
+    tabContent: any;
+    setSelectedTab: (id: number) => void;
+    selectedTab: number;
+  };
+  filter?: {
+    listInputItemOptions?: ListInputItemOptions[];
+    stringInputItemOptions?: StringInputItemOptions[];
+    sales?: boolean;
+  };
+  columnsFilter?: {
+    columns: any[];
+    setColumns: (value: any[]) => void;
+  };
+  calendar?: {
+    open: boolean;
+    setOpen: (state: boolean) => void;
+    dateSelectionRange: { startDate: Date; endDate: Date };
+    setDateSelectionRange: (val: { startDate: Date; endDate: Date }) => void;
+  };
+  pagination?: {
+    startRecord: number;
+    endRecord: number;
+    totalRecords: number;
+    pageNo: number;
+    setPageNo: (value: number) => void;
+    lastPage: number;
+    setPageSize?: (value: number) => void;
+    pageSize?: number;
+  };
+  search?: {
+    searchData?: any[];
+    handleKeyEnter: () => void;
+    renderSearchCard?: (item: any, search: string) => JSX.Element;
+    showSearchCard?: boolean;
+  };
   extraJSXElements?: React.ReactChild[];
+  iconViewColor?: string;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
-  heading,
-  includeSearch,
-  includeFilter,
-  includePagination,
-  startRecord,
-  endRecord,
-  totalRecords,
-  pageNo,
-  setPageNo,
-  lastPage,
-  listInputItemOptions,
-  stringInputItemOptions,
-  setPageSize,
-  onSelect,
-  data,
   left,
   right,
-  searchText,
-  setSearchText,
-  setSelectedId,
-  sales,
-  onOpenDrawer,
-  includeCalendar,
-  dateSelectionRange,
-  setDateSelectionRange,
-  setIsSearched,
-  setIsOpen,
-  isOpen,
-  handleKeyEnter,
-  handleSearch,
-  pageDetails,
-  isSearched,
-  renderSearchCard,
-  includeTabs = false,
-  tabContent,
-  setSelectedTab,
-  selectedTab,
-  includeColumnFilter,
-  columns,
-  setColumns,
-  isShowSearchCard,
+  heading,
+  tabs,
+  search,
+  filter,
+  calendar,
+  columnsFilter,
+  pagination,
   extraJSXElements,
+  iconViewColor = colors.transparent.color,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [search, setSearch] = useState(false);
   const [highlight, setHighlight] = useState(false);
-  const getSearch = useAppSelector(getSearchActive);
+  const isSearchActive = useAppSelector(getSearchActive);
 
-  React.useEffect(() => {
-    handleSearch && handleSearch(search);
-  }, [search]);
+  const features = [
+    {
+      id: 'heading',
+      content: heading ? (
+        <Text
+          style={[
+            styles.heading,
+            {
+              fontFamily: theme.fontConfig.bold.fontFamily,
+              color: theme.text.primary,
+            },
+          ]}
+        >
+          {heading}
+        </Text>
+      ) : null,
+    },
+    {
+      id: 'tabs',
+      content: tabs ? (
+        <>
+          <SwitchTabs
+            tabs={tabs.tabContent}
+            selectedTab={tabs.selectedTab}
+            setSelectedTab={tabs.setSelectedTab}
+          />
+        </>
+      ) : null,
+    },
+    {
+      id: 'search',
+      content:
+        search && !isSearchActive ? (
+          <TouchableOpacity
+            style={[
+              styles.icon,
+              styles.margin,
+              { backgroundColor: iconViewColor },
+            ]}
+            onPress={() => dispatch(updateSearchActive(true))}
+          >
+            <Icon
+              name="search"
+              type="feather"
+              size={20}
+              color={theme.input.placeHolder}
+            />
+          </TouchableOpacity>
+        ) : null,
+    },
+    {
+      id: 'filter',
+      content: filter ? (
+        <View style={styles.margin}>
+          <SmartFilter
+            listInputItemOptions={filter.listInputItemOptions}
+            stringInputItemOptions={filter.stringInputItemOptions}
+            highlight={highlight}
+            setHighlight={setHighlight}
+            salesPage={filter.sales}
+            baseColor={iconViewColor}
+          />
+        </View>
+      ) : null,
+    },
+    {
+      id: 'columns',
+      content: columnsFilter ? (
+        <View
+          style={[
+            styles.icon,
+            styles.margin,
+            { backgroundColor: iconViewColor },
+          ]}
+        >
+          <ColumnFilter
+            columns={columnsFilter.columns}
+            setColumns={columnsFilter.setColumns}
+          />
+        </View>
+      ) : null,
+    },
+    {
+      id: 'calendar',
+      content: calendar ? (
+        <CustomPopUp
+          icon={
+            <View style={[styles.icon, styles.margin]}>
+              <Icon
+                type={'antdesign'}
+                name={'calendar'}
+                size={16}
+                color={theme.filter.text}
+              />
+            </View>
+          }
+          event="click"
+          arrow={false}
+          onOpen={() => calendar.setOpen(true)}
+          onClose={() => calendar.setOpen(false)}
+          content={
+            calendar.open ? (
+              <DateRangeCalendar
+                closeDialog={() => calendar.setOpen(false)}
+                startDate={calendar.dateSelectionRange?.startDate}
+                endDate={calendar.dateSelectionRange?.endDate}
+                setDateSelectionRange={calendar.setDateSelectionRange}
+              />
+            ) : undefined
+          }
+        />
+      ) : null,
+    },
+    {
+      id: 'pagination',
+      content: pagination ? (
+        <View style={{ marginLeft: 18 }}>
+          <Pagination
+            startRecord={pagination.startRecord}
+            endRecord={pagination.endRecord}
+            totalRecords={pagination.totalRecords}
+            pageNo={pagination.pageNo}
+            lastPage={pagination.lastPage}
+            setPageNo={pagination.setPageNo}
+            enable={true}
+            setPageSize={pagination.setPageSize}
+            pageSize={pagination.pageSize}
+          />
+        </View>
+      ) : null,
+    },
+    { id: 'other', content: <>{extraJSXElements}</> },
+    {
+      id: 'break',
+      content: (
+        <View
+          style={{
+            width: 2,
+            height: hp(2.8),
+            backgroundColor: theme.filter.divider,
+            marginLeft: 7,
+            marginRight: 14,
+          }}
+        />
+      ),
+    },
+  ];
 
   return (
     <View style={styles.container}>
-      {!getSearch ? (
-        <>
-          <View style={styles.left}>
-            {includeTabs ? (
-              <>
-                <SwitchTabs
-                  tabs={tabContent}
-                  selectedTab={selectedTab}
-                  setSelectedTab={setSelectedTab}
-                />
-              </>
-            ) : (
-              <Text
-                style={[
-                  styles.heading,
-                  {
-                    fontFamily: theme.fontConfig.bold.fontFamily,
-                    color: theme.text.primary,
-                  },
-                ]}
-              >
-                {heading}
-              </Text>
-            )}
-          </View>
-          <View style={styles.right}>
-            {includeSearch && (
-              <View style={[styles.icon, styles.margin]}>
-                <TouchableOpacity
-                  onPress={() => {
-                    setSearch(!search);
-                    dispatch(updateSearchActive(true));
-                  }}
-                >
-                  <Icon
-                    name="search"
-                    type="feather"
-                    size={20}
-                    color={theme.input.placeHolder}
-                  />
-                </TouchableOpacity>
-              </View>
-            )}
-            {includeFilter && (
-              <View style={styles.margin}>
-                <SmartFilter
-                  listInputItemOptions={listInputItemOptions}
-                  stringInputItemOptions={stringInputItemOptions}
-                  highlight={highlight}
-                  setHighlight={setHighlight}
-                  salesPage={sales}
-                  baseColor={theme.table.linearGradient.primary}
-                />
-              </View>
-            )}
-            {includeColumnFilter && (
-              <View style={[styles.icon, styles.margin]}>
-                <ColumnFilter columns={columns} setColumns={setColumns} />
-              </View>
-            )}
-
-            {includeCalendar && (
-              <View style={[styles.icon, styles.margin]}>
-                <Icon
-                  type={'antdesign'}
-                  name={'calendar'}
-                  size={16}
-                  color={theme.filter.text}
-                  onPress={() => {
-                    setIsOpen && setIsOpen(!isOpen);
-                  }}
-                />
-                {!_.isUndefined(isOpen) && isOpen && setDateSelectionRange && (
-                  <DateRangeCalendar
-                    closeDialog={() => {
-                      setIsOpen && setIsOpen(false);
-                    }}
-                    startDate={dateSelectionRange?.startDate ?? new Date()}
-                    endDate={dateSelectionRange?.endDate ?? new Date()}
-                    setDateSelectionRange={setDateSelectionRange}
-                  />
-                )}
-              </View>
-            )}
-            <>{extraJSXElements}</>
-            {totalRecords > 0 && (
-              <View
-                style={{
-                  width: 2,
-                  height: hp(2.8),
-                  backgroundColor: theme.filter.divider,
-                  marginLeft: 7,
-                  marginRight: 14,
-                }}
-              />
-            )}
-            {includePagination && (
-              <View>
-                <Pagination
-                  startRecord={startRecord}
-                  endRecord={endRecord}
-                  totalRecords={totalRecords}
-                  pageNo={pageNo}
-                  lastPage={lastPage}
-                  setPageNo={setPageNo}
-                  enable={true}
-                  onSelect={onSelect}
-                  setPageSize={onSelect}
-                  pageDetails={pageDetails}
-                />
-              </View>
-            )}
-          </View>
-        </>
-      ) : (
-        <>
-          <View style={styles.left}>
-            <CustomSearchBar
-              search={search}
-              setSearch={setSearch}
-              searchText={searchText}
-              data={data}
-              setSearchText={setSearchText}
-              heading={heading}
-              setSelectedId={setSelectedId}
-              onOpenDrawer={onOpenDrawer}
-              setIsSearched={setIsSearched}
-              setIsOpen={setIsOpen}
-              handleKeyEnter={handleKeyEnter}
-              isSearched={isSearched}
-              renderSearchCard={renderSearchCard}
-              isShowSearchCard={isShowSearchCard}
-            />
-          </View>
-          <View style={styles.right}>
-            {includeFilter && (
-              <View style={styles.margin}>
-                <SmartFilter
-                  listInputItemOptions={listInputItemOptions}
-                  stringInputItemOptions={stringInputItemOptions}
-                  salesPage={sales}
-                  baseColor={theme.table.linearGradient.primary}
-                />
-              </View>
-            )}
-            {includeCalendar && (
-              <View style={[styles.icon, styles.margin]}>
-                <Icon
-                  type={'antdesign'}
-                  name={'calendar'}
-                  size={16}
-                  color={theme.filter.text}
-                  onPress={() => {
-                    setIsOpen && setIsOpen(!isOpen);
-                  }}
-                />
-                {!_.isUndefined(isOpen) && isOpen && setDateSelectionRange && (
-                  <DateRangeCalendar
-                    closeDialog={() => {
-                      setIsOpen && setIsOpen(false);
-                    }}
-                    startDate={dateSelectionRange?.startDate ?? new Date()}
-                    endDate={dateSelectionRange?.endDate ?? new Date()}
-                    setDateSelectionRange={setDateSelectionRange}
-                  />
-                )}
-              </View>
-            )}
-            <>{extraJSXElements}</>
-            {totalRecords > 0 && (
-              <View
-                style={{
-                  width: 2,
-                  height: hp(2.8),
-                  backgroundColor: theme.filter.divider,
-                  marginLeft: 7,
-                  marginRight: 14,
-                }}
-              />
-            )}
-            {includePagination && (
-              <View style={{ marginLeft: 18 }}>
-                <Pagination
-                  startRecord={startRecord}
-                  endRecord={endRecord}
-                  totalRecords={totalRecords}
-                  pageNo={pageNo}
-                  lastPage={lastPage}
-                  setPageNo={setPageNo}
-                  enable={true}
-                  onSelect={onSelect}
-                  setPageSize={onSelect}
-                  pageDetails={pageDetails}
-                />
-              </View>
-            )}
-            <>{extraJSXElements}</>
-          </View>
-        </>
-      )}
+      <View style={styles.left}>
+        {search && isSearchActive ? (
+          <CustomSearchBar
+            data={search.searchData}
+            handleKeyEnter={search.handleKeyEnter}
+            renderSearchCard={search.renderSearchCard}
+            showSearchCard={search.showSearchCard}
+          />
+        ) : (
+          left.map((x) => {
+            return <>{features.find((item) => item.id === x)?.content}</>;
+          })
+        )}
+      </View>
+      <View style={styles.right}>
+        {right.map((x) => {
+          return <>{features.find((item) => item.id === x)?.content}</>;
+        })}
+      </View>
     </View>
   );
 };
