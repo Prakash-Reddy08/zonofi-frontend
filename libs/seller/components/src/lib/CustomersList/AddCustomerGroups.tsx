@@ -66,10 +66,10 @@ const AddCustomerGroups = (props) => {
   const navigateTo = (screen: string) => {
     navigation.reset({
       //@ts-ignore
-      routes: [{ name: 'payments' }],
+      routes: [{ name: 'sales' }],
     });
     //@ts-ignore
-    navigation.navigate('payments', {
+    navigation.navigate('sales', {
       screen: screen,
     });
     dispatch(clearAppliedFilter());
@@ -141,7 +141,6 @@ const AddCustomerGroups = (props) => {
           linkTo('/admin/invites/customers');
         }
       } else {
-        navigation.goBack();
         navigation.goBack();
       }
     } else {
