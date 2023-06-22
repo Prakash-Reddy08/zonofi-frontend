@@ -1,7 +1,7 @@
 import { ColumnConfig, OrdersColumnKey } from '@zonofi/shared';
 
 export const orderConfig: Record<OrdersColumnKey, ColumnConfig> = {
-  orderNo: { name: 'Order No.', field: 'textWithImage' },
+  orderNo: { name: 'Order No.', field: 'textWithImage', isHyperlink: true },
   poNo: { name: 'PO Number', field: 'poNo' },
   orderDate: {
     name: 'Order Date',
