@@ -20,7 +20,7 @@ export type TrackPOColumnKey =
   | 'invoiceQty'
   | 'invoiceAmt'
   | 'download'
-  | 'invoiceAmt2';
+  | 'DynamicColumn';
 
 export type OrdersColumnKey =
   | 'poNo'
