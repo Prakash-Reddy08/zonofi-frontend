@@ -7,9 +7,6 @@ import {
   ThemeContext,
   ColumnConfig,
   ColumnKey,
-  PrincipalSchemesColumnKey,
-  Tooltip,
-  TexWithImage,
 } from '@zonofi/shared';
 import {
   Scheme,

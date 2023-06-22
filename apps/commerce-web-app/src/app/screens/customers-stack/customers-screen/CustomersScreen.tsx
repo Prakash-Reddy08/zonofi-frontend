@@ -1,6 +1,6 @@
 /* eslint-disable react/jsx-no-useless-fragment */
 import React, { useContext, useState, useEffect } from 'react';
-import { EmptyCustomerView, SVGS, EmptyView } from '@zonofi/seller-components';
+import { EmptyCustomerView, EmptyView } from '@zonofi/seller-components';
 import {
   CustomerSearchCard,
   CustomersData,
@@ -8,8 +8,8 @@ import {
 } from '@zonofi/commerce-masters-stack';
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
-import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
-import { CustomHeader } from '@zonofi/commerce-design-system';
+import { AppliedSmartFilterView, useReactTableCell } from '@zonofi/seller-utilities';
+import { CustomHeader, SVGS } from '@zonofi/commerce-design-system';
 import { useRoute } from '@react-navigation/native';
 import {
   getAppliedFilters,
@@ -374,11 +374,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const additionalColumns = [];
   const defaultColumnMap = new Map(defaultColumnObject);
 
-  const columns = generateColumns({
-    defaultColumnMap,
-    actionColumns,
-    additionalColumns,
-  }).newColumns;
+
 
   let listData = [];
   if (isSearchShow && response.isSuccess) {
@@ -399,6 +395,24 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       mobile: item.phone?.slice(1, 13) ?? '-',
     };
   });
+
+  const handleNavigate = (id: number) => {
+    // navigate(
+    //   `/admin/${checkRouteType(
+    //     principalWorkspaceDetails?.type ?? ''
+    //   )}/poOrderDetails?oid=${id}`
+    // );
+    // dispatch(updateHeaderVisible(false));
+  };
+
+  const columns = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SVGS.sortbyIcon,
+    handleNavigate
+  );
 
   return (
     <LinearGradient
@@ -493,6 +507,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
                       subHeader={' '}
                     />
                   ) : (
+                    // <></>
                     <CustomersData
                       customersList={listData}
                       buildData={buildData}

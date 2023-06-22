@@ -1,7 +1,21 @@
-import  React, {  useContext } from 'react';
-import { Tooltip, TexWithImage, ThemeContext,ColumnConfig, ColumnKey, PrincipalSchemesColumnKey, colors, OrdersColumnKey  } from '@zonofi/shared'
+import React, { useContext } from 'react';
+import {
+  Tooltip,
+  TexWithImage,
+  ThemeContext,
+  ColumnConfig,
+  ColumnKey,
+  PrincipalSchemesColumnKey,
+  colors,
+  OrdersColumnKey,
+  AvatarNameStatus,
+  CustomerListStatusTag,
+  CustomerGroups,
+  CustomerListActions,
+} from '@zonofi/shared';
 import { AddToCart } from '../add-to-cart/add-to-cart';
 import Icon from 'react-native-easy-icon';
+import { Value } from 'react-native-reanimated';
 export const useReactTableCell = (
   columnConfig: Record<ColumnKey, ColumnConfig>,
   setSortBy: (value: string) => void,
@@ -13,14 +27,13 @@ export const useReactTableCell = (
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-
   const defaultColor = theme.text.primary;
   const columColors: Partial<Record<ColumnKey, string>> = {
     schemeCode: theme.table.underline,
   };
 
   const tableHeader = (headerConfig: ColumnConfig) => {
-    const {  alignment } = headerConfig;
+    const { alignment } = headerConfig;
     if (headerConfig.isAdditional) {
       return null;
     }
@@ -38,15 +51,12 @@ export const useReactTableCell = (
       display: 'flex',
       flexDirection: 'row',
       justifyContent: alignment ? alignment : 'flex-start',
-
-
     };
 
     const standardHeaderTextStyle: React.CSSProperties = {
       fontSize: 14,
       color: colors.manatee.color,
       fontFamily: theme.fontConfig.bold.fontFamily,
-
     };
 
     return (
@@ -77,6 +87,7 @@ export const useReactTableCell = (
     const { field, isAdditional, alignment } = columnConfig[columnKey];
 
     // const value = getValue(original, field);
+    console.log(data, original, field, 'test react table');
     const value: any = original[field];
 
     if (isAdditional) {
@@ -98,12 +109,44 @@ export const useReactTableCell = (
       alignItems: 'center',
     };
     switch (field) {
+      case 'customerListActions':
+        return (
+          <CustomerListActions
+            rowData={value.rowData}
+            useInActiveCustomerMutation={value.useInActiveCustomerMutation}
+            useInviteViaEmailMutation={value.useInviteViaEmailMutation}
+            setEditGroupModal={value.setEditGroupModal}
+            setData={value.setData}
+
+          />
+        );
+      case 'customerGroups':
+        return <CustomerGroups customerGroups={value} />;
+      case 'customerListStatusTag':
+        return <CustomerListStatusTag isActive={value.isActive} />;
+      case 'avatarNameStatus':
+        return (
+          <AvatarNameStatus
+            companyName={value.companyName}
+            profilePic={value.profilePic}
+            status={value.status}
+          />
+        );
       case 'toolTip':
-        return <Tooltip title={value.title} bgColor={value.bgColor} image={value.image} textColor={value.color} text={value.text} />;
+        return (
+          <Tooltip
+            title={value.title}
+            bgColor={value.bgColor}
+            image={value.image}
+            textColor={value.color}
+            text={value.text}
+          />
+        );
       case 'textWithImage':
         return <TexWithImage title={value.title} image={value.image} />;
       case 'addToCart':
         return <AddToCart selectedOrder={value.addToCart} isScheme={true} />;
+
       default:
         return (
           <div style={standardCellStyle} onClick={onClick}>
@@ -111,7 +154,6 @@ export const useReactTableCell = (
           </div>
         );
     }
-
   };
 
   const sortByColumns = (headerText: string) => {
@@ -120,8 +162,6 @@ export const useReactTableCell = (
     ) as ColumnKey;
     setSortBy(columnConfig[key]?.sortField || '');
   };
-
-
 
   const columns = Object.keys(columnConfig).map((id, i) => {
     const key = id as ColumnKey;
