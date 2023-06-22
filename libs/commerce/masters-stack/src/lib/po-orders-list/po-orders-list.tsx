@@ -30,9 +30,6 @@ export interface PoOrdersListProps {
   setColumnConfig: (key: ColumnKey, value: boolean) => void;
 }
 
-
-
-
 interface Row {
   original: PoFile;
 }
@@ -46,8 +43,6 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
   columnConfig,
   setColumnConfig
 }) => {
-
-
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -73,26 +68,38 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
   ) => {
     const original = data?.row.original;
     const { field, isAdditional } = columnConfig[columnKey];
-    const value = getValue(original, field);
+    let value = getValue(original, field);
+
     if (isAdditional) {
       return null;
+    }
+
+    if (columnKey === 'poNo' && !value) {
+      if (original.importSource === 'upload') {
+        value = '<not available>';
+      } else {
+        value = '<manual order>';
+      }
     }
 
     const standardTextStyle = (color: string) => ({
       fontSize: 16,
       color,
       fontFamily: theme.fontConfig.regular.fontFamily,
-      textDecoration: field === 'poNo' ? 'underline' : undefined,
+      textDecoration: columnKey === 'poNo' ? 'underline' : undefined,
     });
 
     const standardCellStyle: React.CSSProperties = {
       display: 'flex',
       flexDirection: 'row',
-      justifyContent: field === 'poNo' ? 'flex-start' : 'center',
-      paddingLeft: field === 'poNo' ? 10 : undefined,
+      justifyContent:
+        columnKey === 'poNo' || columnKey === 'date' ? 'flex-start' : 'center',
+      paddingLeft: columnKey === 'poNo' ? 10 : undefined,
+      paddingRight: columnKey === 'invoiceQty' ? 50 : undefined,
       alignItems: 'center',
       marginLeft:
         field === 'invoiceQty' || field === 'invoiceAmt' ? 10 : undefined,
+      cursor: columnKey === 'poNo' ? 'pointer' : undefined,
     };
 
     return (
@@ -164,8 +171,6 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     );
   };
 
-
-
   const defaultColor = theme.text.primary;
   const columColors: Partial<Record<ColumnKey, string>> = {
     poNo: theme.table.underline,
@@ -183,7 +188,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
             key,
             columColors[key] || defaultColor,
             key === 'poNo'
-              ? () => handleNavigate(data?.row.original?.number)
+              ? () => handleNavigate(data?.row.original?.id)
               : undefined
           ),
       };

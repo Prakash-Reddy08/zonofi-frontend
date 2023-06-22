@@ -5,6 +5,7 @@ import React, { useContext, useRef, useState } from 'react';
 import { View } from 'react-native';
 import DetailsItem from '../details-item/details-item';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
+import { isArray } from 'lodash';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsSummaryProps {

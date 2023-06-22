@@ -924,6 +924,37 @@ export interface POLines {
   distributorProductName?: string;
   principleProductName?: string;
   productVariantId?: string;
+  sku?: string;
+  status?: string;
+  skuName?: string;
+  description?: string;
+  unitPrice?: string;
+  quantity?: number;
+  discount?: string;
+  taxAmount?: string;
+  orderLineId?: number;
+  orderId?: number;
+  proratedLinePriceWithTax?: string;
+  sequence?: string | null;
+  linePrice?: string;
+  linePriceWithTax?: string;
+  discountedLinePrice?: string;
+  discountedLinePriceWithTax?: string;
+  proratedLinePrice?: string;
+  divisionId?: string;
+  headDivisionId?: null;
+  orderedBy?: string;
+  CFAId?: string;
+  CFA?: null;
+  divisionName?: string;
+  headDivisionName?: string;
+  product?: {
+    sku?: string;
+    description?: string;
+    MOQ?: number;
+    divisionId?: string;
+    name?: string;
+  };
 }
 
 export interface ManualProductMappingRequest {
@@ -935,4 +966,42 @@ export interface ManualProductMappingResponse {
   records: [];
   statusCode: number;
   message: string;
+}
+
+export interface PoOrderDetailsRequest {
+  pofileId: string;
+}
+
+export interface PoOrderDetailsResponse {
+  divisionIds: string[];
+  divisionNames: string[];
+  lines: POLines[];
+  pofileId: string;
+  status: string;
+  skuCount: string;
+  uploadedDate: null;
+  importSource: string;
+  poNumber: string;
+  customerName: string;
+  total: string;
+  totalWithTax: string;
+  tax: string;
+  discount: number | null;
+  orderedBy: OrderBy;
+  invoice: POInvoice;
+}
+
+export interface OrderBy {
+  userType: string; 
+  userName: string | null;
+  companyName: string | null;
+}
+
+export interface POInvoice {
+  totalQty: number | string | null;
+  totalAmount: number | string | null;
+  totalDiscount: number | string | null;
+  totalAfterDiscount: number | string | null;
+  taxAmount: number | string | null;
+  totalWithTax: number | string | null;
 }
