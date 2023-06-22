@@ -87,7 +87,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     () => getDefaultValueIfNotExists(selectedOrder?.minOrderQty, 1),
     [selectedOrder]
   );
-
   const maxOrderQty = useMemo(
     () => getDefaultValueIfNotExists(selectedOrder?.maxOrderQty, 1000),
     [selectedOrder]
@@ -294,7 +293,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             styles.counterContainer,
             {
               backgroundColor: theme?.highlight.primary,
-              width: '60%',
+              // width: '60%',
             },
           ]}
         >

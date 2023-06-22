@@ -77,7 +77,7 @@ export const OrderScreen: React.FC = () => {
         pageNo: pageNo,
         pageSize: pageDetails,
         sortBy: 'orderPlacedAt',
-        sortDirection: 'ASC',
+        sortDirection: 'DESC',
         includeSummary: true,
         includeInvoice: true,
         startDate: moment(dateSelectionRange?.startDate.toString()).format(
@@ -111,7 +111,7 @@ export const OrderScreen: React.FC = () => {
         workspaceId: selectedPrincipal.sellerId,
         transactionType: selectedPrincipal.type,
         sortBy: 'orderPlacedAt',
-        sortDirection: 'ASC',
+        sortDirection: 'DESC',
         includeSummary: true,
         includeInvoice: true,
         startDate: moment(dateSelectionRange?.startDate.toString()).format(
@@ -316,14 +316,6 @@ export const OrderScreen: React.FC = () => {
     { key: 'invoicedItems', name: 'Invoiced Items'},
     { key: 'invoicedValue', name: 'Invoiced Value'},
     { key: 'orderValue', name: 'Order Value'}
-
-
-
-
-
-
-
- 
   ];
 
   const defaultColumnMap = new Map(defaultColumnObject);
