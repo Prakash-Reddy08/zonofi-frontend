@@ -68,10 +68,9 @@ export const OrderScreen: React.FC = () => {
   };
   const [sortDirection, setSortDirection] = useState('ASC');
 
-  const columnConfig = useAppSelector(getConfigByTableKey('trackPO'))
+  //TODO: whole screen has to be revamped
 
-
-
+  const columnConfig = useAppSelector(getConfigByTableKey('trackPO'));
   // // Function to update `isAdditional` for a particular column
   const updateIsAdditional = (key: ColumnKey, value: boolean) => {
     console.log(123);
@@ -88,7 +87,7 @@ export const OrderScreen: React.FC = () => {
         pageNo: pageNo,
         pageSize: pageDetails,
         sortBy: 'orderPlacedAt',
-        sortDirection: 'ASC',
+        sortDirection: 'DESC',
         includeSummary: true,
         includeInvoice: true,
         startDate: moment(dateSelectionRange?.startDate.toString()).format(
@@ -101,8 +100,8 @@ export const OrderScreen: React.FC = () => {
         filter:
           filters.length > 0
             ? JSON.stringify({
-                status: filters,
-              })
+              status: filters,
+            })
             : '',
       });
     }
@@ -122,7 +121,7 @@ export const OrderScreen: React.FC = () => {
         workspaceId: selectedPrincipal.sellerId,
         transactionType: selectedPrincipal.type,
         sortBy: 'orderPlacedAt',
-        sortDirection: 'ASC',
+        sortDirection: 'DESC',
         includeSummary: true,
         includeInvoice: true,
         startDate: moment(dateSelectionRange?.startDate.toString()).format(
@@ -290,9 +289,9 @@ export const OrderScreen: React.FC = () => {
     { key: 'orderSavings', name: 'Order Savings' },
     { key: 'divisions', name: 'Divisions' },
     { key: 'cfa', name: 'CFA' },
-    { key: 'invoicedItems', name: 'Invoiced Items'},
-    { key: 'invoicedValue', name: 'Invoiced Value'},
-    { key: 'orderValue', name: 'Order Value'}
+    { key: 'invoicedItems', name: 'Invoiced Items' },
+    { key: 'invoicedValue', name: 'Invoiced Value' },
+    { key: 'orderValue', name: 'Order Value' },
   ];
 
   const defaultColumnMap = new Map(defaultColumnObject);
@@ -305,12 +304,14 @@ export const OrderScreen: React.FC = () => {
 
   const [unfilteredColumns, setUnfilteredColumns] = React.useState(columns);
   const filteredColumns = React.useMemo(() => {
-    // updateIsAdditional('invoiceAmt2', !columnConfig['invoiceAmt2'].isAdditional);
+    // updateIsAdditional('DynamicColumn', !columnConfig['DynamicColumn'].isAdditional);
 
-    dispatch(updateColumnToggleState({
-      key: 'trackPO',
-      toggleColumn: 'invoiceAmt2'
-    }))
+    dispatch(
+      updateColumnToggleState({
+        key: 'trackPO',
+        toggleColumn: 'DynamicColumn',
+      })
+    );
 
     console.log(unfilteredColumns, 'unfilteredColumns');
 
@@ -450,12 +451,12 @@ export const OrderScreen: React.FC = () => {
             </View>
           ) : (
             <View style={{ zIndex: -1 }}>
-                <OrdersList
-                  calculatedWidth={calculatedWidth}
-                  columns={filteredColumns}
-                  data={modifiedList}
-                  navigate={navigate}
-                />
+              <OrdersList
+                calculatedWidth={calculatedWidth}
+                columns={filteredColumns}
+                data={modifiedList}
+                navigate={navigate}
+              />
               {/* <OrdersList navigate={navigate} data={response?.data?.order} /> */}
             </View>
           )
@@ -477,15 +478,15 @@ export const OrderScreen: React.FC = () => {
               </View>
             ) : (
               <PoOrdersList
-                      navigate={navigate}
-                      data={responsePo?.data?.files}
-                      setSortBy={setSortBy}
-                      sortDirection={sortDirection}
-                      setSortDirection={setSortDirection}
-                    columnConfig={columnConfig}
-                    setColumnConfig={updateIsAdditional}
-                  />
-                )}
+                navigate={navigate}
+                data={responsePo?.data?.files}
+                setSortBy={setSortBy}
+                sortDirection={sortDirection}
+                setSortDirection={setSortDirection}
+                columnConfig={columnConfig}
+                setColumnConfig={updateIsAdditional}
+              />
+            )}
           </>
         )}
       </LinearGradientCard>

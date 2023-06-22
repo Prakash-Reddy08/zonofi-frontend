@@ -85,7 +85,6 @@ export const ProgressiveImage = (props) => {
   }, [mediaItem?.sSts, mediaID]);
 
   const onSuccess = (data) => {
-    console.log('data in PImage', data);
     if (data.uri) {
       setUri(data.uri);
       setHeaders(data.headers);

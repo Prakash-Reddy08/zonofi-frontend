@@ -11,7 +11,6 @@ import {
   TexWithImage,
 } from '@zonofi/shared';
 import {
-
   Scheme,
   getPrincipalWorkspaceDetails,
   useAppSelector,
@@ -42,7 +41,6 @@ interface ProductQnty {
 interface Row {
   original: Scheme;
 }
-
 
 
 export const SchemesList: React.FC<SchemeListProps> = ({
@@ -213,7 +211,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     // dispatch(updateHeaderVisible(false));
   };
 
-  const columns=  useReactTableCell( columnConfig, setSortBy, sortDirection, setSortDirection, SVGS.sortbyIcon, handleNavigate )
+  const columns = useReactTableCell(columnConfig, setSortBy, sortDirection, setSortDirection, SVGS.sortbyIcon, handleNavigate)
   return (
     <AllInclusiveTable
       columns={columns}

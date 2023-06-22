@@ -514,7 +514,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
               width: '12vw',
             }}
           >
-            <AddToCart selectedOrder={data} />
+            <AddToCart selectedOrder={data} minWidth={150}/>
           </div>
         );
       },

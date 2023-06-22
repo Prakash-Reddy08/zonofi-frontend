@@ -56,8 +56,8 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
   );
 
   const getValue = (original: any, field: string) => {
-    const nestedField = field.split('.');
-    if (nestedField.length > 1) {
+    const nestedField = field?.split('.');
+    if (nestedField?.length > 1) {
       return original[nestedField[0]]
         ? original[nestedField[0]][nestedField[1]]
         : null;
@@ -73,9 +73,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
   ) => {
     const original = data?.row.original;
     const { field, isAdditional } = columnConfig[columnKey];
-
     const value = getValue(original, field);
-
     if (isAdditional) {
       return null;
     }
@@ -115,7 +113,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     setSortBy(columnConfig[key]?.sortField || '');
   };
 
-  const handleNavigate = (id: number) => {
+  const handleNavigate = (id: string) => {
     navigate(
       `/admin/${checkRouteType(
         principalWorkspaceDetails?.type ?? ''

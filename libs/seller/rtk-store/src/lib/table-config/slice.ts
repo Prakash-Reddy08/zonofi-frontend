@@ -11,7 +11,7 @@ interface TableConfig {
 
 export const initialTableConfigState: TableConfig = {
   config: {
-    trackPO: trackPOConfig,
+    trackPO: trackPOConfig ,
     principalOrders: orderConfig,
     principalSchemes: principalSchemeConfig,
   },
@@ -36,7 +36,7 @@ export const tableConfigSlice = createSlice({
             ...state.config[key],
             [toggleColumn]: {
               ...state.config[key][toggleColumn],
-              isAdditional: !state.config[key][toggleColumn].isAdditional,
+              isAdditional: !state.config[key][toggleColumn]?.isAdditional,
             },
           },
         };

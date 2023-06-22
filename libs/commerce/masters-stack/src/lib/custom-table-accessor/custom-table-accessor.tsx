@@ -12,7 +12,6 @@ export function TableAccessor(props: TableAccessorProps) {
   //@ts-ignore
   const renderAccessor = (key, rowData, currentColumnData) => {
     const { type, width, handleNavigate, render } = currentColumnData;
-    console.log('data47', key, rowData)
     const value = rowData[key];
 
     switch (type) {
@@ -50,7 +49,7 @@ export function TableAccessor(props: TableAccessorProps) {
               flexDirection: 'row',
               justifyContent: 'start',
               width: `${width}vw`,
-    }}
+            }}
           >
             <p
               style={{
@@ -118,7 +117,7 @@ export function TableAccessor(props: TableAccessorProps) {
             </p>
           </div>
         );
-     
+
       case 'entityNavigate':
         return (
           <div
@@ -156,44 +155,45 @@ export function TableAccessor(props: TableAccessorProps) {
               width: `${width}vw`,
             }}
           >
-            {  Array.isArray(value) && value?.map((x, index) =>
-              index < 1 ? (
-                <p
-                  style={{
-                    fontSize: 16,
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  }}
-                >
-                  {x?.poNumber}
-                </p>
-              ) : (
-                <CustomPopUp
-                  icon={<>{value?.length - 1}</>}
-                  event={'click'}
-                  arrow={true}
-                  color={'#9399B0'}
-                  arrowColor={'#9399B0'}
-                  content={
-                    <span
-                      style={{
-                        color: colors.white.color,
-                        fontSize: 16,
-                        fontFamily: theme.fontConfig.regular.fontFamily,
-                      }}
-                    >
-                      {value?.map((x, index) =>
-                        index >= 1 ? <>{x?.poNumber}</> : <></>
-                      )}
-                    </span>
-                  }
-                  padding={'10px'}
-                  border={{
-                    borderRadius: 3,
-                  }}
-                />
-              )
-            )}
+            {Array.isArray(value) &&
+              value?.map((x, index) =>
+                index < 1 ? (
+                  <p
+                    style={{
+                      fontSize: 16,
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                    }}
+                  >
+                    {x?.poNumber}
+                  </p>
+                ) : (
+                  <CustomPopUp
+                    icon={<>{value?.length - 1}</>}
+                    event={'click'}
+                    arrow={true}
+                    color={'#9399B0'}
+                    arrowColor={'#9399B0'}
+                    content={
+                      <span
+                        style={{
+                          color: colors.white.color,
+                          fontSize: 16,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                        }}
+                      >
+                        {value?.map((x, index) =>
+                          index >= 1 ? <>{x?.poNumber}</> : <></>
+                        )}
+                      </span>
+                    }
+                    padding={'10px'}
+                    border={{
+                      borderRadius: 3,
+                    }}
+                  />
+                )
+              )}
           </div>
         );
 

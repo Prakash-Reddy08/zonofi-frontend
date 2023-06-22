@@ -53,8 +53,8 @@ export interface ProductMappingListProps {}
 
 export const ProductMappingList = (props: any) => {
   const data = props.data;
-  var unmappedCount = props.unmappedCount;
-  var goBack = props.goBack;
+  const unmappedCount = props.unmappedCount;
+  const goBack = props.goBack;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const textStyle = {
@@ -104,7 +104,7 @@ export const ProductMappingList = (props: any) => {
 
   const mapProductManually = (id: number) => {
     console.log('mapping manually: ', id);
-    var currentSelectedProduct;
+    let currentSelectedProduct;
     productListResponse?.data?.products.forEach((product) => {
       if (product?.productVariants[0]?.id === id) {
         currentSelectedProduct = product?.productVariants[0];
@@ -121,8 +121,8 @@ export const ProductMappingList = (props: any) => {
             distributorErpSku: activeMappingRowData?.distributorErpSku,
             distributorProductName:
               activeMappingRowData?.distributorProductName,
-            principleProductName: currentSelectedProduct.name,
-            productVariantId: currentSelectedProduct.productVariantId,
+            principleProductName: currentSelectedProduct?.name,
+            productVariantId: currentSelectedProduct?.productVariantId,
           },
         ],
       },
@@ -140,8 +140,7 @@ export const ProductMappingList = (props: any) => {
   };
 
   const addItemsToCart = () => {
-    console.log('data: ', data);
-    var lines: any = [];
+    const lines: any = [];
     data?.forEach((element: any) => {
       if (element?.isMapped && element?.unitQuantity !== 0) {
         lines.push({
@@ -151,11 +150,11 @@ export const ProductMappingList = (props: any) => {
         });
       }
     });
-    console.log('lines: ', lines);
     addToCartAPI({
       body: {
         customerId: selectedPrincipal?.inviteId,
         sellerWorkspaceId: selectedPrincipal?.sellerId,
+        source: "upload",
         lines: lines,
       },
       sellerWorkspaceId: selectedPrincipal?.sellerId,

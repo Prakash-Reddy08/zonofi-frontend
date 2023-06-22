@@ -75,6 +75,7 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
         </View>
         <AddToCart
           selectedOrder={{ id: data.productVariantId, ...data.product }}
+          minWidth={150}
         />
       </View>
       <View style={styles.row}>
