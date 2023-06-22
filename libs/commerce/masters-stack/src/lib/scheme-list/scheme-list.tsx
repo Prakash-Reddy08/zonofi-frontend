@@ -38,6 +38,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const salesView = selectedPrincipal?.type === 'S';
+  const cfaView = selectedPrincipal.isCfa;
 
   const getSvgComponent = (icon: string) => {
     return (
@@ -58,63 +60,33 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     const newSchemes = schemes?.filter((x) => x?.promotionType !== null);
 
     return newSchemes.map((item) => {
+      const promotionType = item.promotionType;
+      const isBuyXGetY = promotionType === SchemeTypes.BUYXGETY || promotionType === 'buy_x_get_y';
+      const isProductDiscount = promotionType === 'product_discount' || promotionType === SchemeTypes.PRODUCTDISCOUNT;
       return {
         schemeCode: item?.id,
         toolTip: getToolTipMap(item),
-        skuCode:
-          item.promotionType === SchemeTypes.BUYXGETY
-            ? item.skusX
-            : item.promotionType === 'product_discount' ||
-              item.promotionType === SchemeTypes.PRODUCTDISCOUNT
-            ? item.sku
-            : '-',
-
+        skuCode: isBuyXGetY ? item.skusX : isProductDiscount ? item.sku : '-',
         schemeTitle: item?.name,
         textWithImage: {
-          text:
-            item.promotionType === SchemeTypes.BUYXGETY
-              ? 'FreeProduct'
-              : 'Offer',
-          image:
-            item.promotionType === SchemeTypes.BUYXGETY
-              ? getSvgComponent(sellerSVGS.FreeItemIcon)
-              : item.promotionType === 'product_discount' ||
-                item.promotionType === SchemeTypes.PRODUCTDISCOUNT
-              ? getSvgComponent(sellerSVGS.DiscountIcon)
-              : null,
+          text: isBuyXGetY ? 'FreeProduct' : 'Offer',
+          image: isBuyXGetY ? getSvgComponent(sellerSVGS.FreeItemIcon) : isProductDiscount ? getSvgComponent(sellerSVGS.DiscountIcon) : null,
         },
-        pts: Boolean(item.pts)
-          ? `₹${(Number(item.pts) / 100 ?? 0).toFixed(2)}`
-          : '-',
+        pts: Boolean(item.pts) ? `₹${(Number(item.pts) / 100 ?? 0).toFixed(2)}` : '-',
         minQty: item?.minimumQty,
-        freeQty: item.promotionType === SchemeTypes.BUYXGETY ? item.qtyY : '-',
-        discount:
-          item.promotionType === SchemeTypes.BUYXGETY
-            ? '-'
-            : item.discountPercentage
-            ? `${item.discountPercentage}%`
-            : '-',
-        addToCart: {
-          id: parseInt(
-            item.promotionType === SchemeTypes.BUYXGETY ||
-              item.promotionType === 'buy_x_get_y'
-              ? item.variantIdsX || '0'
-              : item.productVariantIds || '0'
-          ),
-          baseUom: item.baseUom ? item.baseUom : '-',
-          minOrderQty:
-            item.promotionType === SchemeTypes.BUYXGETY ||
-            item.promotionType === 'buy_x_get_y'
-              ? Number(item.qtyXFrom)
-              : item.minimumQty ?? 1,
-          maxOrderQty:
-            item.promotionType === SchemeTypes.BUYXGETY ||
-            item.promotionType === 'buy_x_get_y'
-              ? Number(item.qtyXTo)
-              : item.maximumQty ?? 100,
-        },
+        freeQty: isBuyXGetY ? item.qtyY : '-',
+        discount: isBuyXGetY ? '-' : item.discountPercentage ? `${item.discountPercentage}%` : '-',
+        ...(salesView || cfaView ? {} : {
+          addToCart: {
+            id: parseInt(isBuyXGetY ? item.variantIdsX || '0' : item.productVariantIds || '0'),
+            baseUom: item.baseUom ? item.baseUom : '-',
+            minOrderQty: isBuyXGetY ? Number(item.qtyXFrom) : item.minimumQty ?? 1,
+            maxOrderQty: isBuyXGetY ? Number(item.qtyXTo) : item.maximumQty ?? 100,
+          },
+        }),
       };
     });
+
   };
 
   const handleNavigate = () => {

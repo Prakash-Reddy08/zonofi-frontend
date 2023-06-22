@@ -115,7 +115,7 @@ export const useReactTableCell = (
       case 'textWithImage':
         return <TexWithImage title={value.title} image={value.image} />;
       case 'addToCart':
-        return <AddToCart selectedOrder={value.addToCart} isScheme={true} />;
+        return value?.addToCart && <AddToCart selectedOrder={value.addToCart} isScheme={true} />;
       default:
         return (
           <div

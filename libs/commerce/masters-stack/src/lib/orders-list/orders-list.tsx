@@ -6,7 +6,6 @@ import {
   getFormattedAmount,
 } from '@zonofi/shared';
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
 import './styles.css';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -36,7 +35,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
       return {
         textWithImage: {
           title: item.id,
-          image: item.isSpecial ? <img src={SVGS.Special} /> : null,
+          image: item.isSpecial ? <img alt='special' src={SVGS.Special} /> : null,
         },
         poNo: '-',
         orderDate: moment(item.createdAt).format('DD/MM/YYYY'),
@@ -47,7 +46,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         discount: getFormattedAmount(Number(item.discount)),
         invoiceQty: item.invoice.totalQty,
         invoiceAmt: getFormattedAmount(Number(item.invoice.totalAmount)),
-        download: <img src={SVGS.Download} />,
+        download: <img alt='download' src={SVGS.Download} />,
       };
     });
   };
