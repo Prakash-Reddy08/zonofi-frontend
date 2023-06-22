@@ -338,7 +338,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     }}
                     startDate={dateSelectionRange?.startDate ?? new Date()}
                     endDate={dateSelectionRange?.endDate ?? new Date()}
-                    setDateSelectionRange={setDateSelectionRange}
+                    setDateSelectionRange={setDateSelectionRange }
                   />
                 )}
               </View>

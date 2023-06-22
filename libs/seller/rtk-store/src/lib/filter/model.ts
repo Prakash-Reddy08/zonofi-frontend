@@ -56,6 +56,11 @@ export type ArithmeticOperatorInputItem = {
 export type BooleanInputItem = {
   [key: string]: boolean;
 };
+
+export type CalendarInputItem = {
+  [key : string]: string;
+};
+
 export interface InputItem {
   id: string | number;
   value: string;
@@ -80,6 +85,7 @@ export interface FilterInputs {
   listInputItem?: ListInputItem | object;
   searchInputItem?: ListSearchInputItem;
   stringInputItem?: StringInputItem | object;
+  calendarInputItem?: StringInputItem | object;
 }
 
 export interface FilterCustomers {

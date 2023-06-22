@@ -83,7 +83,7 @@ export const SchemesScreen: React.FC = () => {
 
   // Custom Hooks
   const [fetch, response] = useGetAllSchemesMutation();
-  const [fetchFilter, filterResponse] = useGetSchemeFilterMutation()
+  const [fetchFilter, filterResponse] = useGetSchemeFilterMutation();
 
   const [fetchSearchSchemes, searchSchemesResponse] =
     useGetAllSchemesMutation();
@@ -136,7 +136,7 @@ export const SchemesScreen: React.FC = () => {
         },
       },
     });
-  }, [])
+  }, []);
 
   const getData = (
     filter: {
@@ -185,6 +185,19 @@ export const SchemesScreen: React.FC = () => {
       const selectedFilters =
         appliedFilters?.listInputItem &&
         Object.entries(appliedFilters?.listInputItem);
+
+      const selectedDateFilters = appliedFilters?.calendarInputItem
+        ? Object.entries(appliedFilters.calendarInputItem).flat(1)
+        : [''];
+      const startDate =
+        selectedDateFilters[0].length === 0
+          ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
+          : dateSelectionRange?.startDate;
+      const endDate =
+        selectedDateFilters[0].length === 0
+          ? new Date(moment().format('YYYY-MM-DD'))
+          : dateSelectionRange?.endDate;
+
       if (selectedFilters) {
         const selectedDivisions = appliedFilters?.listInputItem[
           ListInputItemOptions.divisions
@@ -208,7 +221,9 @@ export const SchemesScreen: React.FC = () => {
           selectedDivisions?.filter((x) => x?.selected)?.map((x) => x?.id) ??
             [],
           selectedCFAs?.filter((x) => x?.selected).map((x) => x?.id) ?? [],
-          true
+          true,
+          startDate,
+          endDate
         );
         setIsFilterSelected(true);
       } else {
@@ -218,11 +233,18 @@ export const SchemesScreen: React.FC = () => {
             [],
             [],
             true,
-            new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
-            new Date(moment().format('YYYY-MM-DD'))
+            startDate,
+            endDate
           );
         } else {
-          getData({ status: '', promotionType: '' }, [], [], true);
+          getData(
+            { status: '', promotionType: '' },
+            [],
+            [],
+            true,
+            startDate,
+            endDate
+          );
         }
       }
       if (appliedFilters) {
@@ -249,23 +271,16 @@ export const SchemesScreen: React.FC = () => {
   ]);
 
   React.useEffect(() => {
-    setTimeout(() => {
-      if (
-        !appliedFilters?.stringInputItem ||
-        (appliedFilters['SKU Code'] &&
-          Object.keys(appliedFilters?.stringInputItem).length <= 1)
-      ) {
-        getData(
-          { status: '', promotionType: '' },
-          [],
-          [],
-          true,
-          new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
-          new Date(moment().format('YYYY-MM-DD'))
-        );
-      }
-    }, 100);
-  }, [appliedFilters?.stringInputItem]);
+    const selectedDateFilters = appliedFilters?.calendarInputItem
+      ? Object.entries(appliedFilters.calendarInputItem).flat(1)
+      : [''];
+    if (selectedDateFilters[0].length === 0) {
+      setDateSelectionRange({
+        startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+        endDate: new Date(moment().format('YYYY-MM-DD')),
+      });
+    }
+  }, [appliedFilters?.calendarInputItem]);
 
   const handleSearch = (eventType: string) => {
     const params = {

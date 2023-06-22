@@ -126,7 +126,6 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
           filteredItems.map((item) => {
             const itemId = item.id;
             // const itemName = item?.Header()?.props?.children?.props?.children;
-            console.log(item);
             if (!item.isDefault ) {
               return (
                 <List.Item
