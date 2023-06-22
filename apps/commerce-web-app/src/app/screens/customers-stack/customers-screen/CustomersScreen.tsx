@@ -1,6 +1,6 @@
 /* eslint-disable react/jsx-no-useless-fragment */
 import React, { useContext, useState, useEffect } from 'react';
-import { EmptyCustomerView, SVGS, EmptyView } from '@zonofi/seller-components';
+import { EmptyCustomerView, EmptyView } from '@zonofi/seller-components';
 import {
   CustomerSearchCard,
   CustomersData,
@@ -8,8 +8,8 @@ import {
 } from '@zonofi/commerce-masters-stack';
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
-import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
-import { CustomHeader } from '@zonofi/commerce-design-system';
+import { AppliedSmartFilterView, useReactTableCell } from '@zonofi/seller-utilities';
+import { CustomHeader, SVGS } from '@zonofi/commerce-design-system';
 import { useRoute } from '@react-navigation/native';
 import {
   getAppliedFilters,
@@ -41,8 +41,7 @@ interface SortBy {
 
 const Customers: React.FC<CustomersScreenProps> = () => {
   const navigate = useNavigate();
-  const isCfa = true;
-  const currentTheme = useContext(ThemeContext);
+    const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [pageNo, setPageNo] = useState(1);
   const route = useRoute();
@@ -57,6 +56,8 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const searchText = useAppSelector(getSearchKey);
   const [pageSize, setPageSize] = useState(20);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
+  const cfaView = pricipalWorkspaceDetails.isCfa;
+
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
@@ -68,6 +69,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortBy, setSortBy] = useState('');
   const columnConfig = useAppSelector(getConfigByTableKey('customers'));
+  const cfaColumnConfig = useAppSelector(getConfigByTableKey('cfaCustomers'));
   const [sortDirection, setSortDirection] = useState('ASC');
   const updateIsAdditional = (key: any, value: boolean) => {
     console.log(123);
@@ -287,98 +289,9 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     );
   };
 
-  const defaultColumnObject: Iterable<any> = [
-    [
-      'customerName',
-      {
-        name: 'Customer Name',
-        width: '9',
-        isSortBy: false,
-        isNumberList: false,
-        type: 'entityName',
-      },
-    ],
-    [
-      'status',
-      {
-        name: 'Status',
-        width: '9',
-        isSortBy: false,
-        isNumberList: false,
-        type: 'customerStatus',
-      },
-    ],
-    [
-      'customerCode',
-      {
-        name: 'Customer Code',
-        width: '6',
-        isSortBy: false,
-        isNumberList: false,
-        type: 'defaultWithPopUp',
-      },
-    ],
-    [
-      // modify
-      'mobile',
-      {
-        name: 'Mobile Number',
-        width: '6',
-        isSortBy: false,
-        isNumberList: false,
-        type: 'default',
-      },
-    ],
-    [
-      'divisionCount',
-      {
-        name: 'No. of Divisions',
-        width: '8',
-        isSortBy: true,
-        isNumberList: false,
-        type: 'default',
-      },
-    ],
-    [
-      'dlNumber',
-      {
-        name: 'DL Number',
-        width: '6',
-        isSortBy: false,
-        isNumberList: false,
-        type: 'default',
-      },
-    ],
-    [
-      'gstin',
-      {
-        name: 'GST Number',
-        width: '6',
-        isSortBy: false,
-        isNumberList: false,
-        type: 'default',
-      },
-    ],
-    [
-      'customerGroups',
-      {
-        name: 'Groups',
-        width: '9',
-        isSortBy: false,
-        isNumberList: false,
-        type: 'groups',
-      },
-    ],
-  ];
-  const actionColumns = [];
-  const additionalColumns = [];
-  const defaultColumnMap = new Map(defaultColumnObject);
 
-  const columns = generateColumns({
-    defaultColumnMap,
-    actionColumns,
-    additionalColumns,
-  }).newColumns;
+
+
 
   let listData = [];
   if (isSearchShow && response.isSuccess) {
@@ -388,17 +301,17 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     listData = response?.data?.customers;
   }
 
-  listData = listData.map((item) => {
-    return {
-      ...item,
-      customerName: {
-        companyName: item?.companyName,
-        profilePic: item?.profilePic,
-      },
-      customerCode: item?.distributorCode,
-      mobile: item.phone?.slice(1, 13) ?? '-',
-    };
-  });
+  const handleNavigate = () => {
+    
+  }
+  const columns = useReactTableCell(
+    cfaView ? cfaColumnConfig : columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SVGS.sortbyIcon,
+    handleNavigate
+  );
 
   return (
     <LinearGradient

@@ -5,11 +5,18 @@ import {
   ThemeContext,
   ColumnConfig,
   ColumnKey,
+  PrincipalSchemesColumnKey,
   colors,
+  OrdersColumnKey,
+  AvatarNameStatus,
+  CustomerListStatusTag,
+  CustomerGroups,
+  CustomerListActions,
+  PlaceOrder,
 } from '@zonofi/shared';
 import { AddToCart } from '../add-to-cart/add-to-cart';
 import Icon from 'react-native-easy-icon';
-
+import { Value } from 'react-native-reanimated';
 export const useReactTableCell = (
   columnConfig: Record<ColumnKey, ColumnConfig>,
   setSortBy: (value: string) => void,
@@ -81,6 +88,7 @@ export const useReactTableCell = (
       columnConfig[columnKey];
 
     // const value = getValue(original, field);
+    console.log(data, original, field, 'test react table');
     const value: any = original[field];
 
     if (isAdditional) {
@@ -102,6 +110,34 @@ export const useReactTableCell = (
       alignItems: 'center',
     };
     switch (field) {
+      case 'placeOrder':
+        return (
+          <PlaceOrder 
+          />
+        )
+      case 'customerListActions':
+        return (
+          <CustomerListActions
+            rowData={value.rowData}
+            useInActiveCustomerMutation={value.useInActiveCustomerMutation}
+            useInviteViaEmailMutation={value.useInviteViaEmailMutation}
+            setEditGroupModal={value.setEditGroupModal}
+            setData={value.setData}
+
+          />
+        );
+      case 'customerGroups':
+        return <CustomerGroups customerGroups={value} />;
+      case 'customerListStatusTag':
+        return <CustomerListStatusTag isActive={value.isActive} />;
+      case 'avatarNameStatus':
+        return (
+          <AvatarNameStatus
+            companyName={value.companyName}
+            profilePic={value.profilePic}
+            status={value.status}
+          />
+        );
       case 'toolTip':
         return (
           <Tooltip

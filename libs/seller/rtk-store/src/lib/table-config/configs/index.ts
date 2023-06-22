@@ -4,3 +4,4 @@ export * from './product-config';
 export * from './customer-config';
 export * from './order-details-config';
 export * from './principal-scheme-config';
+export * from './cfa-customer-config';

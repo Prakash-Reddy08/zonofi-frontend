@@ -1,28 +1,28 @@
 import {  ColumnConfig, CustomersColumnKey } from '@zonofi/shared';
 
 export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
-  customerName: { name: 'Customer Name', field: 'companyName' },
+  customerName: { name: 'Customer Name', field: 'avatarNameStatus' },
   status: {
     name: 'Status',
-    field: 'isActive',
+    field: 'customerListStatusTag',
   },
-  customerCode: { name: 'Customer Code', field: 'distributorCode' },
+  customerCode: { name: 'Customer Code', field: 'customerCode' },
   mobileNumber: {
     name: 'Mobile Number',
-    field: 'phone',
+    field: 'mobileNumber',
   },
-  numberOfDivisions: { name: 'No. of divisions', field: 'divisionCount' },
+  numberOfDivisions: { name: 'No. of divisions', field: 'numberOfDivisions', alignment: 'flex-end' },
   dlNumber: {
     name: 'DL Number',
     field: 'dlNumber',
   },
   gstNumber: {
     name: 'GST Number',
-    field: 'gstin',
+    field: 'gstNumber',
   },
   groups: {
     name: 'Groups',
     field: 'customerGroups',
   },
-  action: { name: 'Action', field: '' },
+  action: { name: '', field: 'customerListActions' },
 };
