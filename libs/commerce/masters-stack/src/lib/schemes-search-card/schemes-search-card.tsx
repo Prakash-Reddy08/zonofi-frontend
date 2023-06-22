@@ -1,20 +1,20 @@
 import React, { useState } from 'react';
 import { CustomPopUp, SearchCard, SVGS } from '@zonofi/commerce-design-system';
-import { ThemeContext, colors, titleTruncate } from '@zonofi/shared';
+import { ThemeContext, Tooltip, colors, titleTruncate } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
   getPrincipalWorkspaceDetails,
+  Scheme,
   useAppSelector,
   useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
 import Parser from 'html-react-parser';
 import _ from 'lodash';
 import moment from 'moment';
-import { Tooltip } from '@mui/material';
 import { SVGS as sellerSVGS } from 'libs/seller/components/src/lib/Assets'
-import { schemeStatus } from '../scheme-list/scheme-list';
+import { getToolTipMap } from '../scheme-list/scheme-list';
 
 /* eslint-disable-next-line */
 export interface SchemesSearchCardProps {
@@ -68,7 +68,7 @@ export const SchemesSearchCard: React.FC<SchemesSearchCardProps> = ({
                 marginVertical: 5
               }}
             >
-              {schemeStatus(item?.startsAt, item?.endsAt, false)}
+              {getToolTip(item)}
             </Text>
             <Text
               style={{
@@ -92,6 +92,10 @@ export const SchemesSearchCard: React.FC<SchemesSearchCardProps> = ({
       enableDivider={enableDivider}
     />
   );
+}
+const getToolTip = (scheme: Scheme) => {
+  const value = getToolTipMap(scheme);
+  return <Tooltip title={value.title} bgColor={value.bgColor} image={value.image} textColor={value.color} text={value.text} />
 }
 
 export default SchemesSearchCard;

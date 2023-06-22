@@ -1,4 +1,4 @@
-import { ColumnConfig, OrdersColumnKey } from '../model';
+import { ColumnConfig, OrdersColumnKey } from '@zonofi/shared';
 
 export const orderConfig: Record<OrdersColumnKey, ColumnConfig> = {
   poNo: { name: 'PO Number', field: 'number' },

@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import {
   SchemesList,
   SchemeDetailsDrawer,
-  schemeStatus,
+
   ProductSearchCard,
   SchemesSearchCard,
 } from '@zonofi/commerce-masters-stack';
@@ -172,14 +172,14 @@ export const SchemesScreen: React.FC = () => {
           divisionFilter: divisionFilter,
         },
         ...filter,
-        startDate: moment(
-          startDate ? startDate : dateSelectionRange.startDate,
-          'DD/MM/YYYY'
-        ).format('YYYY-MM-DD'),
-        endDate: moment(
-          endDate ? endDate : dateSelectionRange.endDate,
-          'DD/MM/YYYY'
-        ).format('YYYY-MM-DD'),
+        // startDate: moment(
+        //   startDate ? startDate : dateSelectionRange.startDate,
+        //   'DD/MM/YYYY'
+        // ).format('YYYY-MM-DD'),
+        // endDate: moment(
+        //   endDate ? endDate : dateSelectionRange.endDate,
+        //   'DD/MM/YYYY'
+        // ).format('YYYY-MM-DD'),
       },
     });
   };
