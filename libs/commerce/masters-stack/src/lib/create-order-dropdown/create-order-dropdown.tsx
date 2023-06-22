@@ -26,6 +26,10 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
     dispatch(updateHeaderVisible(false));
     navigate(uploadOrderFilePath);
   };
+  const goToProductsPage = () => {
+    navigate('/admin/principal/products')
+    dispatch(updateHeaderVisible(false));
+  }
   const [headerOpened, setHeaderOpened] = useState(false);
   return (
     <CustomPopUp
@@ -69,20 +73,22 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
             borderStyle: 'solid',
           }}
         >
-          <View style={[styles.listItem]}>
-            <>{customizeSvg(SVGS.SearchLarge, { fill: theme.text.primary })}</>
-            <Text
-              style={[
-                styles.listText,
-                {
-                  color: theme.text.primary,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                },
-              ]}
-            >
-              Search and Add Products
-            </Text>
-          </View>
+          <Pressable onPress={goToProductsPage} style={[]}>
+            <View style={[styles.listItem]}>
+              <>{customizeSvg(SVGS.SearchLarge, { fill: theme.text.primary })}</>
+              <Text
+                style={[
+                  styles.listText,
+                  {
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
+                Search and Add Products
+              </Text>
+            </View>
+          </Pressable>
           <Pressable onPress={goToUploadOrder} style={[]}>
             <View style={[styles.listItem]}>
               <>{customizeSvg(SVGS.UploadIcon, { fill: theme.text.primary })}</>
