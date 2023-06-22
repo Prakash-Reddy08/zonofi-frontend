@@ -24,6 +24,8 @@ export interface ProductsListProps {
   setSelectedId: (id: number) => void;
   selectedIds: number[];
   setSelectedIds: (ids: number[]) => void;
+  selectedRows: any[];
+  setSelectedRows: (row: any) => void;
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
@@ -44,6 +46,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   setSortBy,
   sortDirection,
   setSortDirection,
+  selectedRows,
+  setSelectedRows,
   columnConfig,
   setColumnConfig,
 }) => {
@@ -189,7 +193,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     const justifyContent = numberList.includes(headerText)
       ? 'flex-start'
       : 'flex-start';
-
     return (
       <div
         style={{
@@ -561,10 +564,18 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               style={{ paddingRight: 20, paddingLeft: 5 }}
               onClick={() => {
                 selectedIds?.includes(data?.row.original?.id)
-                  ? setSelectedIds(
-                      selectedIds.filter((x) => x !== data?.row.original?.id)
-                    )
-                  : setSelectedIds([...selectedIds, data?.row.original?.id]);
+                  ? [
+                      setSelectedIds(
+                        selectedIds.filter((x) => x !== data?.row.original?.id)
+                      ),
+                      setSelectedRows(
+                        selectedIds.filter((x) => x !== data?.row.original?.id)
+                      ),
+                    ]
+                  : [
+                      setSelectedIds([...selectedIds, data?.row.original?.id]),
+                      setSelectedRows([...selectedRows, data?.row.original]),
+                    ];
               }}
               alt=""
             />

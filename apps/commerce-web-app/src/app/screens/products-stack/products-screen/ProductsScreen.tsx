@@ -22,6 +22,10 @@ import {
   updatePaginationKey,
   getConfigByTableKey,
   ColumnKey,
+  getFiltersActive,
+  useUpdateActiveOrderItemMutation,
+  updateHeaderVisible,
+  getHeaderVisibleState,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomFooter,
@@ -29,15 +33,16 @@ import {
   EmptyView,
   SVGS,
 } from '@zonofi/commerce-design-system';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 import {
   ProductsList,
-  CustomerDetailsDrawer,
-  ProductSearchCard,
   ProductDetailsDrawer,
+  ProductSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
+import { ROUTES } from '../../../navigation';
+import { useNavigate } from 'react-router-dom';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -61,6 +66,7 @@ export const ProductsScreen: React.FC = () => {
   const [isOpen, setIsOpen] = React.useState(false);
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
+  const [selectedRows, setSelectedRows] = useState([]);
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
   const [toast, setToast] = useState(false);
   const [skuCode, setSkuCode] = useState('');
@@ -68,6 +74,14 @@ export const ProductsScreen: React.FC = () => {
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
   const [filterEmpty, setFilterEmpty] = useState(false);
+  const isFiltersActive = useAppSelector(getFiltersActive);
+  const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
+  const headerVisible = useAppSelector(getHeaderVisibleState);
+  const navigate = useNavigate();
+  const textStyle = {
+    fontSize: 18,
+    color: theme.text.primary,
+  };
 
   const columnConfig = useAppSelector(getConfigByTableKey('products'));
   const updateIsAdditional = (key: ColumnKey, value: boolean) => {
@@ -77,6 +91,25 @@ export const ProductsScreen: React.FC = () => {
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
+  };
+
+  const goBack = () => {
+    dispatch(updateHeaderVisible(true));
+    navigate(ROUTES.PRINCIPAL_ORDER_LIST);
+  };
+
+  const postAddToCartItems = () => {
+    postCart({
+      sellerWorkspaceId: selectedPrincipal?.sellerId,
+      body: {
+        customerId: selectedPrincipal?.inviteId,
+        sellerWorkspaceId: selectedPrincipal?.sellerId,
+        lines: selectedRows.map((row) => ({
+          productVariantId: row?.id,
+          quantity: row?.minOrderQty,
+        })),
+      },
+    });
   };
 
   const getData = (filter: {
@@ -337,6 +370,12 @@ export const ProductsScreen: React.FC = () => {
     }
   }, [productsResponse, appliedFilters]);
 
+  useEffect(() => {
+    if (!cartResponse?.isLoading) {
+      setToast(false);
+    }
+  }, [cartResponse]);
+
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
       <ProductSearchCard
@@ -362,8 +401,41 @@ export const ProductsScreen: React.FC = () => {
     ? ['search', 'filter', 'pagination']
     : ['search', 'filter', 'break', 'pagination'];
 
+  const AddSearchProductsHeader = () => {
+    return (
+      <View
+        style={[
+          styles.headerContainer,
+          {
+            backgroundColor: theme.dropDown.background,
+          },
+        ]}
+      >
+        <Pressable onPress={goBack} style={styles.headerNavigation}>
+          <Icon
+            type="ionicon"
+            name="chevron-back"
+            color={textStyle.color}
+            size={28}
+            style={styles.backIconStyle}
+          />
+          <Text
+            style={{
+              color: textStyle.color,
+              fontSize: textStyle.fontSize,
+              fontFamily: theme.fontConfig.light.fontFamily,
+            }}
+          >
+            Create Order / Search & Add Products to Cart
+          </Text>
+        </Pressable>
+      </View>
+    );
+  };
+
   return (
     <>
+      {!headerVisible && <AddSearchProductsHeader />}
       <LinearGradientCard
         colors={
           cfaView
@@ -384,7 +456,7 @@ export const ProductsScreen: React.FC = () => {
           <CustomHeader
             left={['heading']}
             right={headerRight}
-            heading={'Products'}
+            heading={!headerVisible ? 'Add Products To Cart' : 'Products'}
             pagination={{
               startRecord: productsResponse?.data?.startRecord ?? 0,
               endRecord: productsResponse?.data?.endRecord ?? 0,
@@ -451,6 +523,8 @@ export const ProductsScreen: React.FC = () => {
               setSortDirection={setSortDirection}
               columnConfig={columnConfig}
               setColumnConfig={updateIsAdditional}
+              selectedRows={selectedRows}
+              setSelectedRows={setSelectedRows}
             />
           ) : filterEmpty ? (
             <EmptyView
@@ -484,7 +558,7 @@ export const ProductsScreen: React.FC = () => {
               <Button
                 variant={'gradient'}
                 text={'Add to Cart'}
-                onPress={() => {}}
+                onPress={postAddToCartItems}
                 gradientColors={Object.values(theme.gradientButton)}
                 textStyle={[
                   styles.buttonText,
@@ -500,6 +574,7 @@ export const ProductsScreen: React.FC = () => {
                     style={{ marginLeft: 8, marginTop: 3 }}
                   />
                 }
+                isLoading={cartResponse?.isLoading}
               />
             }
           />
@@ -527,5 +602,20 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 10,
     paddingHorizontal: 15,
+  },
+  headerContainer: {
+    marginVertical: 10,
+    paddingVertical: '1%',
+    borderRadius: 6,
+    flexDirection: 'row',
+  },
+  backIconStyle: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerNavigation: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    fontSize: 22,
   },
 });
