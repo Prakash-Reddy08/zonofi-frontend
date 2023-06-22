@@ -136,7 +136,7 @@ export const DivisionScreen: React.FC = () => {
         <CustomHeader
           left={['heading']}
           right={headerRight}
-          heading={'Divisions'}
+          heading={{ text: 'Divisions' }}
           pagination={{
             startRecord: response?.data?.startRecord ?? 0,
             endRecord: response?.data?.endRecord ?? 0,

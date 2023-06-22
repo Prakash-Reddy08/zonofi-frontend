@@ -1,7 +1,8 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { ColumnKey, ColumnConfig, TableKey } from './model';
-import { trackPOConfig, orderConfig, productConfig, customerConfig } from './configs';
+import { ColumnKey, ColumnConfig, TableKey } from '@zonofi/shared';
+import { trackPOConfig, orderConfig, principalSchemeConfig, customerConfig, orderDetailsConfig } from './configs';
+import { productConfig } from './configs/product-config';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
 
@@ -11,10 +12,12 @@ interface TableConfig {
 
 export const initialTableConfigState: TableConfig = {
   config: {
-    trackPO: trackPOConfig ,
+    trackPO: trackPOConfig,
     principalOrders: orderConfig,
+    principalSchemes: principalSchemeConfig,
     products: productConfig,
     customers: customerConfig,
+    orderDetails: orderDetailsConfig
   },
 };
 

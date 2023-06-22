@@ -1,15 +1,16 @@
 import React from 'react';
 import { SearchCard } from '@zonofi/commerce-design-system';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, Tooltip } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text } from 'react-native';
 import {
   getPrincipalWorkspaceDetails,
+  Scheme,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import Parser from 'html-react-parser';
 import _ from 'lodash';
-import { schemeStatus } from '../scheme-list/scheme-list';
+import { getToolTipMap } from '../scheme-list/scheme-list';
 
 /* eslint-disable-next-line */
 export interface SchemesSearchCardProps {
@@ -63,7 +64,7 @@ export const SchemesSearchCard: React.FC<SchemesSearchCardProps> = ({
                 marginVertical: 5,
               }}
             >
-              {schemeStatus(item?.startsAt, item?.endsAt, false)}
+              {getToolTip(item)}
             </Text>
             <Text
               style={{
@@ -87,6 +88,18 @@ export const SchemesSearchCard: React.FC<SchemesSearchCardProps> = ({
       }
       right={<View></View>}
       enableDivider={enableDivider}
+    />
+  );
+};
+const getToolTip = (scheme: Scheme) => {
+  const value = getToolTipMap(scheme);
+  return (
+    <Tooltip
+      title={value.title}
+      bgColor={value.bgColor}
+      image={value.image}
+      textColor={value.color}
+      text={value.text}
     />
   );
 };

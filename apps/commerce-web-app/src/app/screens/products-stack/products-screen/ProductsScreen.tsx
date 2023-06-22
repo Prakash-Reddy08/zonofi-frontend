@@ -5,6 +5,7 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
+  ColumnKey,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import _ from 'lodash';
@@ -20,12 +21,11 @@ import {
   StringInputItemOptions,
   getPaginationKey,
   updatePaginationKey,
-  getConfigByTableKey,
-  ColumnKey,
   getFiltersActive,
   useUpdateActiveOrderItemMutation,
   updateHeaderVisible,
   getHeaderVisibleState,
+  getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomFooter,
@@ -435,7 +435,6 @@ export const ProductsScreen: React.FC = () => {
 
   return (
     <>
-      {!headerVisible && <AddSearchProductsHeader />}
       <LinearGradientCard
         colors={
           cfaView
@@ -443,9 +442,9 @@ export const ProductsScreen: React.FC = () => {
             : Object.values(theme.table.linearGradient)
         }
         cardStyle={{
+          flex: 1,
           borderRadius: 4,
           overflow: 'hidden',
-          flex: 1,
           marginHorizontal: 8,
           padding: 8,
           paddingTop: 0,
@@ -456,7 +455,7 @@ export const ProductsScreen: React.FC = () => {
           <CustomHeader
             left={['heading']}
             right={headerRight}
-            heading={!headerVisible ? 'Add Products To Cart' : 'Products'}
+            heading={{ text: 'Products' }}
             pagination={{
               startRecord: productsResponse?.data?.startRecord ?? 0,
               endRecord: productsResponse?.data?.endRecord ?? 0,
@@ -518,13 +517,13 @@ export const ProductsScreen: React.FC = () => {
               setSelectedId={setSelectedId}
               selectedIds={selectedIds}
               setSelectedIds={setSelectedIds}
+              selectedRows={selectedRows}
+              setSelectedRows={setSelectedRows}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               columnConfig={columnConfig}
               setColumnConfig={updateIsAdditional}
-              selectedRows={selectedRows}
-              setSelectedRows={setSelectedRows}
             />
           ) : filterEmpty ? (
             <EmptyView

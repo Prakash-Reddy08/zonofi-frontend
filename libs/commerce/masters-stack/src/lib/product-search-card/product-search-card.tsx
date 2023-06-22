@@ -11,8 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import Parser from 'html-react-parser';
 import _ from 'lodash';
-import AddToCart from '../add-to-cart/add-to-cart';
-
+import { AddToCart } from '@zonofi/seller-utilities';
 /* eslint-disable-next-line */
 export interface ProductSearchCardProps {
   name?: string;

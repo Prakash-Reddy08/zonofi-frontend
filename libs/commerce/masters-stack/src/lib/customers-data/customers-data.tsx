@@ -9,6 +9,8 @@ import {
   titleTruncate,
   colors,
   AllInclusiveTable,
+  ColumnKey,
+  ColumnConfig,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { useLinkTo } from '@react-navigation/native';
@@ -22,8 +24,6 @@ import {
   useAppSelector,
   setDivisionSortDirection,
   dispatch,
-  ColumnKey,
-  ColumnConfig,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 import moment from 'moment';

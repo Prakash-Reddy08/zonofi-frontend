@@ -26,7 +26,6 @@ import {
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
   useLazyGetFilterDivisionsQuery,
-  ColumnKey
 } from '@zonofi/seller-rtk-store';
 
 import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
@@ -70,7 +69,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const [sortBy, setSortBy] = useState('');
   const columnConfig = useAppSelector(getConfigByTableKey('customers'));
   const [sortDirection, setSortDirection] = useState('ASC');
-  const updateIsAdditional = (key: ColumnKey, value: boolean) => {
+  const updateIsAdditional = (key: any, value: boolean) => {
     console.log(123);
   };
 
@@ -398,8 +397,6 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       },
       customerCode: item?.distributorCode,
       mobile: item.phone?.slice(1, 13) ?? '-',
-
-
     };
   });
 
@@ -430,7 +427,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
           <CustomHeader
             left={['heading']}
             right={['search', 'filter', 'break', 'pagination']}
-            heading={'Customers'}
+            heading={{ text: 'Customers' }}
             pagination={{
               startRecord: startRecord,
               endRecord: endRecord,

@@ -15,7 +15,7 @@ export interface DetailsItemProps {
   valueFontSize?: number;
   padding?: boolean;
   headingColor?: string;
-  textDecoration?: boolean;
+  underline?: boolean;
 }
 
 export const DetailsItem: React.FC<DetailsItemProps> = ({
@@ -29,7 +29,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
   valueFontSize,
   padding,
   headingColor,
-  textDecoration = false,
+  underline = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -62,7 +62,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
             {
               color: textColor ?? theme.text.primary,
               fontSize: valueFontSize ?? 16,
-              textDecorationLine: textDecoration ? 'underline' : 'none',
+              textDecorationLine: underline ? 'underline' : 'none',
             },
           ]}
         >

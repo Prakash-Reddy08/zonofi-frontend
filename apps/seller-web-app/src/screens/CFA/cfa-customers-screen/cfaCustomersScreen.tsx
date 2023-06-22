@@ -311,7 +311,7 @@ const cfaCustomers: React.FC<cfaCustomersScreen> = () => {
         <CustomHeader
           left={['heading']}
           right={['search', 'filter', 'pagination']}
-          heading={'Customers'}
+          heading={{ text: 'Customers' }}
           pagination={{
             startRecord: startRecord,
             endRecord: endRecord,
