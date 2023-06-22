@@ -34,16 +34,6 @@ export interface ProductsListProps {
 interface Row {
   original: ProductVariants;
 }
-// type ColumnKey =
-//   | 'skuCode'
-//   | 'status'
-//   | 'productTitle'
-//   | 'pts'
-//   | 'currentStock'
-//   | 'taxCategory'
-//   | 'cfaInventory'
-//   | 'moq'
-//   | 'addToCart';
 
 export const ProductsList: React.FC<ProductsListProps> = ({
   data,
@@ -185,6 +175,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       </View>
     );
   };
+
   const tableHeader = (headerConfig: ColumnConfig) => {
     if (headerConfig.isAdditional) {
       return null;

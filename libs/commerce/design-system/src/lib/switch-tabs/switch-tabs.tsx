@@ -6,7 +6,7 @@ import { Tab } from '../tab/tab';
 export interface SwitchTabsProps {
   setSelectedTab: (id: number) => void;
   selectedTab: number;
-  tabs: any;
+  tabs: string[];
 }
 
 export const SwitchTabs: React.FC<SwitchTabsProps> = ({
@@ -16,12 +16,12 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
 }) => {
   return (
     <>
-      {tabs.map((x: any, index: number) => (
+      {tabs.map((tab, index) => (
         <TouchableOpacity
           onPress={() => setSelectedTab(index)}
           style={{
             height: 35,
-            width: 128,
+            minWidth: 128,
             justifyContent: 'center',
             borderTopLeftRadius: index === 0 ? 4 : 0,
             borderBottomLeftRadius: index === 0 ? 4 : 0,
@@ -30,9 +30,10 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
             borderWidth: 1,
             borderColor: selectedTab === index ? '#5281B0' : '#DFE0E0',
             alignItems: 'center',
+            paddingHorizontal: 8,
           }}
         >
-          <Tab value={x?.name} selected={selectedTab === index} />
+          <Tab value={tab} selected={selectedTab === index} />
         </TouchableOpacity>
       ))}
     </>

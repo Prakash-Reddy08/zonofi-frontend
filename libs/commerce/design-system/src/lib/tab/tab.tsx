@@ -1,6 +1,6 @@
 import { ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { StyleSheet, Text, StyleProp, ViewStyle, View } from 'react-native';
+import { Text, StyleProp, ViewStyle, View } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface TabProps {
@@ -33,7 +33,5 @@ export const Tab: React.FC<TabProps> = ({ value, style, selected }) => {
     </View>
   );
 };
-
-const styles = StyleSheet.create({});
 
 export default Tab;

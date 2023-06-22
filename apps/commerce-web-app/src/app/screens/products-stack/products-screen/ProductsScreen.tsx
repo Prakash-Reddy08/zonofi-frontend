@@ -512,7 +512,6 @@ export const ProductsScreen: React.FC = () => {
           setSelectedId(0);
         }}
         selectedId={selectedId}
-        editableView={false}
       />
     </>
   );

@@ -74,16 +74,7 @@ export const ProductMappingList = (props: any) => {
   const [addingToCart, setAddingToCart] = useState(false);
   const [manualMapping, manualMappingResponse] =
     useManualProductMappingMutation();
-  const tabs = [
-    {
-      id: 0,
-      name: `All`,
-    },
-    {
-      id: 1,
-      name: `Unmapped`,
-    },
-  ];
+  const tabs = [`All`, `Unmapped`];
 
   useEffect(() => {
     if (
@@ -155,7 +146,7 @@ export const ProductMappingList = (props: any) => {
       body: {
         customerId: selectedPrincipal?.inviteId,
         sellerWorkspaceId: selectedPrincipal?.sellerId,
-        source: "upload",
+        source: 'upload',
         lines: lines,
       },
       sellerWorkspaceId: selectedPrincipal?.sellerId,
