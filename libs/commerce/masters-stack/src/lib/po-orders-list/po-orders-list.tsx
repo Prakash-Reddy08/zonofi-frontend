@@ -77,7 +77,6 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     if (columnKey === 'poNo' && !value) {
       if (original.importSource === 'upload') {
         value = '<not available>';
-        console.log('upload rogininal ', original);
       } else {
         value = '<manual order>';
       }
