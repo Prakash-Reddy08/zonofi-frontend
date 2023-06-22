@@ -56,7 +56,6 @@ const ProgressiveInvoicesList = (props) => {
     }
   };
 
-  console.log('data of progress invoices', item);
   return (
     <View
       style={{
