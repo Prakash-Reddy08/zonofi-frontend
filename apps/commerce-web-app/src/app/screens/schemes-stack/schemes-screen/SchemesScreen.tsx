@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import {
   SchemesList,
   SchemeDetailsDrawer,
+  ProductSearchCard,
   SchemesSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import {
@@ -33,6 +34,7 @@ import {
   getSearchKey,
   getSearchActive,
   useGetSchemeFilterMutation,
+  getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { View, StyleSheet, Text } from 'react-native';
@@ -89,6 +91,9 @@ export const SchemesScreen: React.FC = () => {
   const { theme } = currentTheme;
   const hasPromotions = response?.data?.promotions.length > 0;
   const [showSearchCard, setShowSearchCard] = useState(true);
+
+  const columnConfig = useAppSelector(getConfigByTableKey('principalSchemes'));
+  console.log('columnConfig: ', columnConfig);
 
   const onOpenDrawer = (id: number) => {
     setOpen(true);
@@ -150,14 +155,14 @@ export const SchemesScreen: React.FC = () => {
           divisionFilter: divisionFilter,
         },
         ...filter,
-        startDate: moment(
-          startDate ? startDate : dateSelectionRange.startDate,
-          'DD/MM/YYYY'
-        ).format('YYYY-MM-DD'),
-        endDate: moment(
-          endDate ? endDate : dateSelectionRange.endDate,
-          'DD/MM/YYYY'
-        ).format('YYYY-MM-DD'),
+        // startDate: moment(
+        //   startDate ? startDate : dateSelectionRange.startDate,
+        //   'DD/MM/YYYY'
+        // ).format('YYYY-MM-DD'),
+        // endDate: moment(
+        //   endDate ? endDate : dateSelectionRange.endDate,
+        //   'DD/MM/YYYY'
+        // ).format('YYYY-MM-DD'),
       },
     });
   };
@@ -449,9 +454,11 @@ export const SchemesScreen: React.FC = () => {
               onOpenDrawer={onOpenDrawer}
               selectedIds={selectedIds}
               setSelectedIds={setSelectedIds}
+              isFilterSelected={isFilterSelected}
               sortDirection={sortDirection}
               setSortBy={setSortBy}
               setSortDirection={setSortDirection}
+              columnConfig={columnConfig}
             />
           ) : (
             <EmptyView

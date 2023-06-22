@@ -29,7 +29,6 @@ export * from './lib/order-type-tag/order-type-tag';
 export * from './lib/cart-accordian/cart-accordian';
 export * from './lib/cart-summary/cart-summary';
 export * from './lib/extended-orders-cart/extended-orders-cart';
-export * from './lib/add-to-cart/add-to-cart';
 export * from './lib/scheme-list/scheme-list';
 export * from './lib/division-search-card/division-search-card';
 export * from './lib/cfa-search-card/cfa-search-card';

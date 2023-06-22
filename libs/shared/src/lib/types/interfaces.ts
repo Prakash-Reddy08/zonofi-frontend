@@ -6,6 +6,68 @@ export interface ValidationResult {
   success: boolean;
 }
 
+export type ColumnKey =
+  | TrackPOColumnKey
+  | OrdersColumnKey
+  | PrincipalSchemesColumnKey;
+
+export type TrackPOColumnKey =
+  | 'poNo'
+  | 'date'
+  | 'skuCount'
+  | 'orderedValue'
+  | 'orderSaving'
+  | 'invoiceQty'
+  | 'invoiceAmt'
+  | 'download'
+  | 'DynamicColumn';
+
+export type OrdersColumnKey =
+  | 'poNo'
+  | 'date'
+  | 'skuCount'
+  | 'orderedValue'
+  | 'orderSaving'
+  | 'invoiceQty'
+  | 'invoiceAmt'
+  | 'download'
+  | 'DynamicColumn';
+
+export type PrincipalSchemesColumnKey =
+  | 'schemeCode'
+  | 'status'
+  | 'skuCode'
+  | 'schemeTitle'
+  | 'schemeType'
+  | 'pts'
+  | 'minQty'
+  | 'freeQty'
+  | 'discount'
+  | 'addToCart';
+
+  export type ProductsColumnKey =
+  | 'skuCode'
+  | 'status'
+  | 'productTitle'
+  | 'pts'
+  | 'currentStock'
+  | 'taxCategory'
+  | 'cfaInventory'
+  | 'moq'
+  | 'addToCart';
+
+export type TableKey = 'trackPO' | 'principalOrders' | 'principalSchemes' | 'products';
+
+export interface ColumnConfig {
+  name: string;
+  field: string;
+  sortField?: string;
+  isAdditional?: boolean;
+  isActionable?: boolean;
+  alignment?: string;
+}
+
+
 export interface InputValueResult {
   isValid: boolean;
   result: ValidationResult[];
