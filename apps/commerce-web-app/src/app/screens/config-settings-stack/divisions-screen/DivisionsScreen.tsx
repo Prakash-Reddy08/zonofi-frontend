@@ -189,7 +189,7 @@ export const DivisionsScreen: React.FC = () => {
               <CustomHeader
                 left={['heading']}
                 right={['search', 'filter', 'break', 'pagination']}
-                heading={`${Hierarchy.DIVISION}s`}
+                heading={{ text: `${Hierarchy.DIVISION}s` }}
                 pagination={{
                   startRecord: divisionRes.data?.startRecord ?? 0,
                   endRecord: divisionRes?.data?.endRecord ?? 0,

@@ -59,7 +59,7 @@ export const WorkspaceScreen: React.FC = () => {
 
   React.useEffect(() => {
     setFilters({
-      heading: Hierarchy.WORKSPACE,
+      heading: { text: Hierarchy.WORKSPACE },
       left: ['heading'],
       right: ['search'],
       search: {

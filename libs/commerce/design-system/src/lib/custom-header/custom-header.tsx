@@ -27,7 +27,7 @@ import SwitchTabs from '../switch-tabs/switch-tabs';
 export interface CustomHeaderProps {
   left: string[];
   right: string[];
-  heading?: string;
+  heading?: { text: string; fontSize?: number };
   tabs?: {
     tabContent: string[];
     setSelectedTab: (id: number) => void;
@@ -96,10 +96,11 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             {
               fontFamily: theme.fontConfig.bold.fontFamily,
               color: theme.text.primary,
+              fontSize: heading.fontSize ?? 24,
             },
           ]}
         >
-          {heading}
+          {heading.text}
         </Text>
       ) : null,
     },

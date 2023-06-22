@@ -68,7 +68,7 @@ export const CustomersGroupsScreen: React.FC = () => {
     setFilters({
       left: ['heading'],
       right: ['search'],
-      heading: 'Customer Groups',
+      heading: { text: 'Customer Groups' },
       search: {
         handleKeyEnter: handleKeyEnter,
       },

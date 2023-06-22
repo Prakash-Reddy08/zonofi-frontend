@@ -228,7 +228,7 @@ export const ConfigCustomersScreen: React.FC = () => {
               <CustomHeader
                 left={['heading']}
                 right={['search', 'break', 'pagination']}
-                heading={`${Hierarchy.CUSTOMER}s`}
+                heading={{ text: `${Hierarchy.CUSTOMER}s` }}
                 search={{
                   searchData: customerSearchListRes?.data?.customers ?? [],
                   renderSearchCard: renderSearchCard,

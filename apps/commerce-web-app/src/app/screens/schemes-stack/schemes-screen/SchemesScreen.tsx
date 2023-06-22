@@ -384,7 +384,7 @@ export const SchemesScreen: React.FC = () => {
           <CustomHeader
             left={['heading']}
             right={headerRight}
-            heading={'Schemes'}
+            heading={{ text: 'Schemes' }}
             pagination={{
               startRecord: response?.data?.startRecord ?? 0,
               endRecord: response?.data?.endRecord ?? 0,

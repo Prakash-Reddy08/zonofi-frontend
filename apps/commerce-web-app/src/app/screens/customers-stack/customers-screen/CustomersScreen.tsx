@@ -385,8 +385,6 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       },
       customerCode: item?.distributorCode,
       mobile: item.phone?.slice(1, 13) ?? '-',
-
-
     };
   });
 
@@ -417,7 +415,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
           <CustomHeader
             left={['heading']}
             right={['search', 'filter', 'break', 'pagination']}
-            heading={'Customers'}
+            heading={{ text: 'Customers' }}
             pagination={{
               startRecord: startRecord,
               endRecord: endRecord,

@@ -316,13 +316,6 @@ export const OrderScreen: React.FC = () => {
 
   const env = getConfigValue('ENV');
 
-  const calculatedWidth = useCalculateTableWidth(
-    defaultColumnObject,
-    actionColumns,
-    additionalColumns,
-    filteredColumns
-  ).countResult;
-
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
       <OrderSearchCard
@@ -447,6 +440,7 @@ export const OrderScreen: React.FC = () => {
           extraJSXElements={[
             <CreateOrderDropdown
               uploadOrderFilePath={ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING}
+              searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
             />,
           ]}
         />
@@ -458,24 +452,12 @@ export const OrderScreen: React.FC = () => {
             </View>
           ) : (
             <View style={{ zIndex: -1 }}>
-              <OrdersList
-                calculatedWidth={calculatedWidth}
-                columns={filteredColumns}
-                data={modifiedList}
-              />
+              <OrdersList columns={filteredColumns} data={modifiedList} />
             </View>
           )
         ) : responsePo?.isFetching ? (
           <View style={{ height: '100vh' }}>
             <LoadingSpinner size={'large'} />
-          </View>
-        ) : selectedTab === 0 ? (
-          <View style={{ zIndex: -1 }}>
-            <OrdersList
-              calculatedWidth={calculatedWidth}
-              columns={filteredColumns}
-              data={modifiedList}
-            />
           </View>
         ) : (
           <PoOrdersList

@@ -691,9 +691,6 @@ const linking = {
               sentTeamInvitesList: {
                 path: 'sentTeamInvitesList',
               },
-              // addTeams: {
-              //   path: 'addTeams',
-              // },
             },
           },
           loginOnBehalf: {

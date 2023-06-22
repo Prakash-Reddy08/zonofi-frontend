@@ -7,15 +7,10 @@ import './styles.css';
 /* eslint-disable-next-line */
 export interface OrdersListProps {
   columns: any;
-  calculatedWidth: string;
   data: OrderData[];
 }
 
-export const OrdersList: React.FC<OrdersListProps> = ({
-  data,
-  columns,
-  calculatedWidth,
-}) => {
+export const OrdersList: React.FC<OrdersListProps> = ({ data, columns }) => {
   return (
     <View
       style={[
@@ -25,11 +20,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         },
       ]}
     >
-      <AllInclusiveTable
-        className="flex-table-2"
-        columns={columns}
-        data={data ?? []}
-      />
+      <AllInclusiveTable columns={columns} data={data ?? []} />
     </View>
   );
 };

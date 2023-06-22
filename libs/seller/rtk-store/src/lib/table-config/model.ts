@@ -33,7 +33,21 @@ export type ProductsColumnKey =
   | 'moq'
   | 'addToCart';
 
-export type TableKey = 'trackPO' | 'principalOrders' | 'products';
+export type OrderDetailsColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'pts'
+  | 'orderedQty'
+  | 'orderedAmt'
+  | 'offerFree'
+  | 'invoicedItems'
+  | 'invoicedAmt';
+
+export type TableKey =
+  | 'trackPO'
+  | 'principalOrders'
+  | 'products'
+  | 'orderDetails';
 
 export interface ColumnConfig {
   name: string;

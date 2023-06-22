@@ -2,22 +2,16 @@ import React, { useContext, useEffect, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   ThemeContext,
-  Strings,
   getDocumentAsync,
-  Button,
-  colors,
   FileUploadOutput,
 } from '@zonofi/shared';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { TouchableOpacity } from 'react-native';
 import {
   dispatch,
   getPrincipalWorkspaceDetails,
-  getSelectedPrincipal,
   updateHeaderVisible,
   useAppSelector,
-  useManualProductMappingMutation,
   useUploadOrderFileMutation,
 } from '@zonofi/seller-rtk-store';
 import { UploadOrderScreen } from '../upload-order-screen/UploadOrderScreen';

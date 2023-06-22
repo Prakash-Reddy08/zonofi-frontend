@@ -113,14 +113,6 @@ export const screens = (isCfa: boolean) =>
             component: CommerceWebApp,
             layout: '/admin',
           },
-          {
-            path: 'productsMapping',
-            name: 'Products Mapping',
-            icon: '',
-            component: CommerceWebApp,
-            layout: '/admin',
-            hide: true,
-          },
         ]
       : [
           {

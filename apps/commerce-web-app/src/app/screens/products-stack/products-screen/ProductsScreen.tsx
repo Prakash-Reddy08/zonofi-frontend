@@ -456,7 +456,7 @@ export const ProductsScreen: React.FC = () => {
           <CustomHeader
             left={['heading']}
             right={headerRight}
-            heading={!headerVisible ? 'Add Products To Cart' : 'Products'}
+            heading={{ text: 'Products' }}
             pagination={{
               startRecord: productsResponse?.data?.startRecord ?? 0,
               endRecord: productsResponse?.data?.endRecord ?? 0,

@@ -178,7 +178,7 @@ export const CfaScreen: React.FC = () => {
           <CustomHeader
             left={['heading']}
             right={['search', 'filter', 'break', 'pagination']}
-            heading={'CFA'}
+            heading={{ text: 'CFA' }}
             pagination={{
               startRecord: response?.data?.startRecord ?? 0,
               endRecord: response?.data?.endRecord ?? 0,
