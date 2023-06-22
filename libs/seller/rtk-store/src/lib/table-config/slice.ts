@@ -1,0 +1,56 @@
+import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { RootState } from '../root';
+import { ColumnKey, ColumnConfig, TableKey } from './model';
+import { trackPOConfig, orderConfig, productConfig } from './configs';
+
+export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
+
+interface TableConfig {
+  config: Record<TableKey, Record<any, ColumnConfig>> | undefined;
+}
+
+export const initialTableConfigState: TableConfig = {
+  config: {
+    trackPO: trackPOConfig ,
+    principalOrders: orderConfig,
+    products: productConfig,
+  },
+};
+
+export const tableConfigSlice = createSlice({
+  name: TABLE_CONFIG_FEATURE_KEY,
+  initialState: initialTableConfigState,
+  reducers: {
+    updateColumnToggleState: (
+      state,
+      action: PayloadAction<{
+        key: TableKey;
+        toggleColumn: ColumnKey;
+      }>
+    ) => {
+      const { key, toggleColumn } = action.payload;
+      if (state.config) {
+        state.config = {
+          ...state.config,
+          [key]: {
+            ...state.config[key],
+            [toggleColumn]: {
+              ...state.config[key][toggleColumn],
+              isAdditional: !state.config[key][toggleColumn]?.isAdditional,
+            },
+          },
+        };
+      }
+    },
+  },
+});
+
+export const { updateColumnToggleState } = tableConfigSlice.actions;
+
+export const getTableConfigState = (rootState: RootState): TableConfig =>
+  rootState[TABLE_CONFIG_FEATURE_KEY];
+
+export const getConfigByTableKey = (tableKey: TableKey) =>
+  createSelector(getTableConfigState, (tableConfigState) =>
+    tableConfigState.config ? tableConfigState.config[tableKey] : undefined
+  );

@@ -25,6 +25,8 @@ import {
   useUpdateActiveOrderItemMutation,
   updateHeaderVisible,
   getHeaderVisibleState,
+  getConfigByTableKey,
+  ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, StyleSheet, ActivityIndicator, Pressable } from 'react-native';
@@ -79,6 +81,11 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const textStyle = {
     fontSize: 18,
     color: theme.text.primary,
+  };
+
+  const columnConfig = useAppSelector(getConfigByTableKey('products'));
+  const updateIsAdditional = (key: ColumnKey, value: boolean) => {
+    console.log(123);
   };
 
   const onSelectPage = (pageSize: number) => {
@@ -533,6 +540,8 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                 sortDirection={sortDirection}
                 setSortDirection={setSortDirection}
                 filterApply={Object.keys(appliedFilters)?.length > 0}
+                columnConfig={columnConfig}
+                setColumnConfig={updateIsAdditional}
               />
             ) : (
               <>

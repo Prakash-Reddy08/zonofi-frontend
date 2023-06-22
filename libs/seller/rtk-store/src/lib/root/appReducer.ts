@@ -31,6 +31,7 @@ import { sessionSlice } from '../session';
 import { filtersSlice } from '../filter';
 import { hierarchySlice } from '../hierarchy';
 import { importsSlice } from '../imports';
+import { tableConfigSlice } from '../table-config';
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -71,6 +72,7 @@ const appReducer = combineReducers({
   [filtersSlice.name]: filtersSlice.reducer,
   [hierarchySlice.name]: hierarchySlice.reducer,
   [importsSlice.name]: importsSlice.reducer,
+  [tableConfigSlice.name]: tableConfigSlice.reducer,
 });
 
 export default appReducer;

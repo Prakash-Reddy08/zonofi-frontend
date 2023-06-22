@@ -25,7 +25,7 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
   const [unmappedCount, setUnmappedCount] = useState(0);
 
   useEffect(() => {
-    var tempCount = 0;
+    let tempCount = 0;
     data?.forEach((e) => {
       if (!e.isMapped) {
         tempCount += 1;

@@ -48,6 +48,7 @@ interface OrderLine {
 interface AddToCartProps {
   selectedOrder?: any | undefined;
   isScheme?: boolean;
+  minWidth?: string | number;
 }
 
 enum Action {
@@ -59,6 +60,7 @@ enum Action {
 export const AddToCart: React.FC<AddToCartProps> = ({
   selectedOrder,
   isScheme,
+  minWidth
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -292,8 +294,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           style={[
             styles.counterContainer,
             {
-              backgroundColor: theme?.highlight.primary,
-              // width: '60%',
+              width: '60%',
+              minWidth: minWidth ?? '',
+              justifyContent: 'space-between',
+              borderColor: '#DFE0E0',
+              borderWidth: 1,
             },
           ]}
         >
@@ -424,7 +429,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  incrementButtons: { paddingHorizontal: 10, paddingVertical: 5 },
+  incrementButtons: { paddingHorizontal: 10, paddingVertical: 5, backgroundColor: 'rgba(68, 129, 180, 0.05)' },
 });
 
 export default AddToCart;

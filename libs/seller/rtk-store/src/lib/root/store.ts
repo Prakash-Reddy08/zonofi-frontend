@@ -12,6 +12,7 @@ import { miscellaneousSlice } from '../miscellaneous';
 import { mediaSlice } from '../media';
 import { TypedUseSelectorHook, useSelector } from 'react-redux';
 import { userPreferenceSlice } from '../user-preference';
+import { tableConfigSlice } from '../table-config';
 
 const persistConfig = {
   key: 'root',
@@ -24,6 +25,7 @@ const persistConfig = {
     kycSlice.name,
     inviteSlice.name,
     userPreferenceSlice.name,
+    tableConfigSlice.name,
   ],
   blacklist: ['messagesData', miscellaneousSlice.name, Api.reducerPath],
 };

@@ -9,8 +9,8 @@ import {
 import {
   checkRouteType,
   colors,
-  ReactTable,
   ThemeContext,
+  AllInclusiveTable
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -128,17 +128,10 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         },
       ]}
     >
-      <ReactTable
+      <AllInclusiveTable
         className="flex-table-2"
         columns={columns}
         data={data ?? []}
-        // data={ordersListData ?? []}
-        isCustomer={false}
-        navigation={() => {}}
-        padding={5}
-        rowBorder={true}
-        isCustomColumns={true}
-        calculatedWidth={calculatedWidth}
       />
     </View>
   );
