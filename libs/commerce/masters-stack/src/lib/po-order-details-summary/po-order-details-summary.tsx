@@ -4,22 +4,31 @@ import { View } from 'react-native';
 import DetailsItem from '../details-item/details-item';
 import OrderSummary from '../order-summary/order-summary';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
+import { PoOrderDetailsResponse } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 /* eslint-disable-next-line */
-export interface PoOrderDetailsSummaryProps {}
+export interface PoOrderDetailsSummaryProps {
+  data: PoOrderDetailsResponse;
+}
 
-export const PoOrderDetailsSummary: React.FC<
-  PoOrderDetailsSummaryProps
-> = ({}) => {
-  const data = () => {
-    const currentTheme = useContext(ThemeContext);
-    const { theme } = currentTheme;
+export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
+  data,
+}) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
+  const dataa = () => {
     return (
       <View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <View style={{ width: '15%' }}>
             <DetailsItem
               heading={'Order Date'}
-              value={'27/04/2023'}
+              value={
+                data?.uploadedDate
+                  ? moment(data?.uploadedDate).format('DD/MM/YYYY')
+                  : '-'
+              }
               padding={true}
               headingFont={theme.fontConfig.regular}
             />
@@ -27,7 +36,7 @@ export const PoOrderDetailsSummary: React.FC<
           <View style={{ width: '15%' }}>
             <DetailsItem
               heading={'SKU Count'}
-              value={'50'}
+              value={data?.skuCount ?? '-'}
               padding={true}
               headingFont={theme.fontConfig.regular}
             />
@@ -43,7 +52,7 @@ export const PoOrderDetailsSummary: React.FC<
               heading={'Ordered Via'}
               list={
                 <View style={{ marginLeft: -4 }}>
-                  <OrderTypeTag orderType={'upload'} />
+                  <OrderTypeTag orderType={data?.importSource} />
                 </View>
               }
               padding={true}
@@ -53,7 +62,7 @@ export const PoOrderDetailsSummary: React.FC<
           <View style={{ width: '45%' }}>
             <DetailsItem
               heading={'Ordered By'}
-              value={'Ojaswini Kurabar (CFA)'}
+              value={data?.orderedBy?.userName ?? ''}
               padding={true}
               headingFont={theme.fontConfig.regular}
               textColor={'#4481B4'}
@@ -132,14 +141,14 @@ export const PoOrderDetailsSummary: React.FC<
             <View>
               <DetailsItem
                 heading={'(+) Tax'}
-                value={'₹ 3,50,000'}
+                value={data?.totalWithTax ? `₹ ${data?.totalWithTax}`: '-'}
                 padding={true}
                 valueFont={theme.fontConfig.bold}
                 headingFont={theme.fontConfig.regular}
               />
               <DetailsItem
                 heading={'(+) Tax'}
-                value={'₹ 50,000'}
+                value={data?.tax ? `₹ ${data?.tax}`: '-'}
                 padding={true}
                 valueFont={theme.fontConfig.bold}
                 headingFont={theme.fontConfig.regular}
@@ -181,14 +190,14 @@ export const PoOrderDetailsSummary: React.FC<
               <View>
                 <DetailsItem
                   heading={'Invoiced Value'}
-                  value={'₹ 3,50,000'}
+                  value={data?.invoice?.totalWithTax ? `₹ ${data?.invoice?.totalWithTax}`: '₹ 0.00'}
                   padding={true}
                   valueFont={theme.fontConfig.bold}
                   headingFont={theme.fontConfig.regular}
                 />
                 <DetailsItem
                   heading={'Invoiced Qty'}
-                  value={'₹ 50,000'}
+                  value={data?.invoice?.totalQty ? `₹ ${data?.invoice?.totalQty}`: '₹ 0.00'}
                   padding={true}
                   valueFont={theme.fontConfig.bold}
                   headingFont={theme.fontConfig.regular}
@@ -200,7 +209,7 @@ export const PoOrderDetailsSummary: React.FC<
       </View>
     );
   };
-  return <OrderSummary value={data()} />;
+  return <OrderSummary value={dataa()} />;
 };
 
 export default PoOrderDetailsSummary;
