@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import DetailsItem from '../details-item/details-item';
 import OrderSummary from '../order-summary/order-summary';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
+import { isArray } from 'lodash';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsSummaryProps {
@@ -15,16 +16,19 @@ export interface OrderDetailsSummaryProps {
 export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
   summary,
 }) => {
+
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  console.log('summary ', summary);
+
   const data = () => {
-    const currentTheme = useContext(ThemeContext);
-    const { theme } = currentTheme;
     return (
       <View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <View style={{ width: '25%' }}>
             <DetailsItem
               heading={'PO Number'}
-              value={summary?.poFile?.map((x) => x?.poNumber).toString()}
+              value={(isArray(summary?.poFile) && summary?.poFile?.map((x) => x?.poNumber).toString()) || ''}
               textColor={'#4481B4'}
               padding={true}
               headingFont={theme.fontConfig.regular}

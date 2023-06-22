@@ -13,8 +13,10 @@ import {
   updateColumnToggleState,
   TrackPOColumnKey,
   ColumnKey,
+  updateHeaderVisible,
 } from '@zonofi/seller-rtk-store';
 import {
+  checkRouteType,
   Environment,
   getConfigValue,
   getFormattedAmount,
@@ -171,7 +173,14 @@ export const OrderScreen: React.FC = () => {
         isSortBy: false,
         isNumberList: false,
         type: 'entityNavigate',
-        // handleNavigate:(id: any) => {  handleNavigate(id)}
+        handleNavigate: (id: number) => {
+          navigate(
+            `/admin/${checkRouteType(
+              selectedPrincipal?.type ?? ''
+            )}/orderDetails?oid=${id}`
+          );
+          dispatch(updateHeaderVisible(false));
+        }
       },
     ],
     [
