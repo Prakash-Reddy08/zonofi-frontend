@@ -2,24 +2,21 @@ import React, { useContext, useEffect, useState } from 'react';
 import {
   SchemesList,
   SchemeDetailsDrawer,
-  schemeStatus,
   ProductSearchCard,
   SchemesSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import {
   Button,
-  checkRouteType,
   colors,
   highlight,
   LinearGradientCard,
   LoadingSpinner,
-  SchemeTypes,
   ThemeContext,
 } from '@zonofi/shared';
 import {
+  CustomFooter,
   CustomHeader,
   EmptyView,
-  Header,
   SVGS,
 } from '@zonofi/commerce-design-system';
 import {
@@ -33,27 +30,17 @@ import {
   useAppSelector,
   useGetAllSchemesMutation,
   useUpdateActiveOrderItemMutation,
-  getSearchKey,
   getAppliedFilters,
-  getFiltersActive,
-  updatePaginationKey,
+  getSearchKey,
+  getSearchActive,
   useGetSchemeFilterMutation,
+  getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { useNavigate } from 'react-router-dom';
 import { View, StyleSheet, Text } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
-import _, { min } from 'lodash';
+import _ from 'lodash';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
-interface DateSelect {
-  startDate: string | Date;
-  endDate: string | Date;
-}
 
 export const SchemesScreen: React.FC = () => {
   // State Hooks
@@ -63,27 +50,26 @@ export const SchemesScreen: React.FC = () => {
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
-
   const [open, setOpen] = useState(false);
   const [openCalender, setOpenCalender] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
   const [pageDetails, setPageSize] = useState(20);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
-  const [searchTerm, setSearchTerm] = useState('');
+  const searchTerm = useAppSelector(getSearchKey);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
   const [skuCode, setSkuCode] = useState('');
-  const [isSearched, setIsSearched] = useState(false);
+  const isSearched = useAppSelector(getSearchActive);
 
   // Redux Selector
   const tokenValue = useAppSelector(getToken);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
-  const isFiltersActive = useAppSelector(getFiltersActive);
+  const cfaView = pricipalWorkspaceDetails.isCfa;
 
   // Custom Hooks
   const [fetch, response] = useGetAllSchemesMutation();
-  const [fetchFilter, filterResponse] = useGetSchemeFilterMutation()
+  const [fetchFilter, filterResponse] = useGetSchemeFilterMutation();
 
   const [fetchSearchSchemes, searchSchemesResponse] =
     useGetAllSchemesMutation();
@@ -91,7 +77,6 @@ export const SchemesScreen: React.FC = () => {
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [postActiveOrder, postActiveOrderResponse] =
     useUpdateActiveOrderItemMutation();
-  const searchKey = useAppSelector(getSearchKey);
 
   React.useEffect(() => {
     if (searchTerm.length === 0) {
@@ -105,8 +90,9 @@ export const SchemesScreen: React.FC = () => {
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const { theme } = currentTheme;
   const hasPromotions = response?.data?.promotions.length > 0;
-  const [isOpen, setIsOpen] = React.useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
+
+  const columnConfig = useAppSelector(getConfigByTableKey('principalSchemes'));
 
   const onOpenDrawer = (id: number) => {
     setOpen(true);
@@ -136,7 +122,7 @@ export const SchemesScreen: React.FC = () => {
         },
       },
     });
-  }, [])
+  }, []);
 
   const getData = (
     filter: {
@@ -168,14 +154,14 @@ export const SchemesScreen: React.FC = () => {
           divisionFilter: divisionFilter,
         },
         ...filter,
-        startDate: moment(
-          startDate ? startDate : dateSelectionRange.startDate,
-          'DD/MM/YYYY'
-        ).format('YYYY-MM-DD'),
-        endDate: moment(
-          endDate ? endDate : dateSelectionRange.endDate,
-          'DD/MM/YYYY'
-        ).format('YYYY-MM-DD'),
+        // startDate: moment(
+        //   startDate ? startDate : dateSelectionRange.startDate,
+        //   'DD/MM/YYYY'
+        // ).format('YYYY-MM-DD'),
+        // endDate: moment(
+        //   endDate ? endDate : dateSelectionRange.endDate,
+        //   'DD/MM/YYYY'
+        // ).format('YYYY-MM-DD'),
       },
     });
   };
@@ -185,6 +171,19 @@ export const SchemesScreen: React.FC = () => {
       const selectedFilters =
         appliedFilters?.listInputItem &&
         Object.entries(appliedFilters?.listInputItem);
+
+      const selectedDateFilters = appliedFilters?.calendarInputItem
+        ? Object.entries(appliedFilters.calendarInputItem).flat(1)
+        : [''];
+      const startDate =
+        selectedDateFilters[0].length === 0
+          ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
+          : dateSelectionRange?.startDate;
+      const endDate =
+        selectedDateFilters[0].length === 0
+          ? new Date(moment().format('YYYY-MM-DD'))
+          : dateSelectionRange?.endDate;
+
       if (selectedFilters) {
         const selectedDivisions = appliedFilters?.listInputItem[
           ListInputItemOptions.divisions
@@ -208,7 +207,9 @@ export const SchemesScreen: React.FC = () => {
           selectedDivisions?.filter((x) => x?.selected)?.map((x) => x?.id) ??
             [],
           selectedCFAs?.filter((x) => x?.selected).map((x) => x?.id) ?? [],
-          true
+          true,
+          startDate,
+          endDate
         );
         setIsFilterSelected(true);
       } else {
@@ -218,11 +219,18 @@ export const SchemesScreen: React.FC = () => {
             [],
             [],
             true,
-            new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
-            new Date(moment().format('YYYY-MM-DD'))
+            startDate,
+            endDate
           );
         } else {
-          getData({ status: '', promotionType: '' }, [], [], true);
+          getData(
+            { status: '', promotionType: '' },
+            [],
+            [],
+            true,
+            startDate,
+            endDate
+          );
         }
       }
       if (appliedFilters) {
@@ -249,23 +257,16 @@ export const SchemesScreen: React.FC = () => {
   ]);
 
   React.useEffect(() => {
-    setTimeout(() => {
-      if (
-        !appliedFilters?.stringInputItem ||
-        (appliedFilters['SKU Code'] &&
-          Object.keys(appliedFilters?.stringInputItem).length <= 1)
-      ) {
-        getData(
-          { status: '', promotionType: '' },
-          [],
-          [],
-          true,
-          new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
-          new Date(moment().format('YYYY-MM-DD'))
-        );
-      }
-    }, 100);
-  }, [appliedFilters?.stringInputItem]);
+    const selectedDateFilters = appliedFilters?.calendarInputItem
+      ? Object.entries(appliedFilters.calendarInputItem).flat(1)
+      : [''];
+    if (selectedDateFilters[0].length === 0) {
+      setDateSelectionRange({
+        startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+        endDate: new Date(moment().format('YYYY-MM-DD')),
+      });
+    }
+  }, [appliedFilters?.calendarInputItem]);
 
   const handleSearch = (eventType: string) => {
     const params = {
@@ -376,157 +377,144 @@ export const SchemesScreen: React.FC = () => {
     handleSearch('keyEnter');
   };
 
+  const headerRight = cfaView
+    ? ['search', 'filter', 'calendar', 'pagination']
+    : ['search', 'filter', 'calendar', 'break', 'pagination'];
+
   return (
-    <LinearGradientCard
-      cardStyle={{
-        margin: 8,
-        marginTop: 0,
-        borderRadius: 4,
-        flex: 1,
-      }}
-    >
-      <View style={{ paddingVertical: 10 }}>
-        <CustomHeader
-          heading={'Schemes'}
-          includeFilter={true}
-          includePagination={true}
-          includeSearch={true}
-          startRecord={response?.data?.startRecord ?? 0}
-          endRecord={response?.data?.endRecord ?? 0}
-          totalRecords={response.data?.totalRecords ?? 0}
-          setPageNo={setPageNo}
-          pageNo={pageNo}
-          lastPage={Math.ceil(response?.data?.totalRecords / pageDetails)}
-          listInputItemOptions={[
-            ListInputItemOptions.schemeActiveStatus,
-            ListInputItemOptions.schemeType,
-            ListInputItemOptions.divisions,
-            ListInputItemOptions.cfa,
-          ]}
-          stringInputItemOptions={[StringInputItemOptions.skuCode]}
-          onSelect={onSelectPage}
-          searchText={searchTerm}
-          setSearchText={setSearchTerm}
-          includeCalendar={true}
-          setIsSearched={setIsSearched}
-          dateSelectionRange={dateSelectionRange}
-          setDateSelectionRange={setDateSelectionRange}
-          isOpen={openCalender}
-          setIsOpen={setOpenCalender}
-          pageDetails={pageDetails}
-          isSearched={isSearched}
-          data={searchSchemesResponse?.data?.promotions}
-          handleKeyEnter={handleKeyEnter}
-          renderSearchCard={showSearchCard && renderSearchCard}
-          isShowSearchCard={true}
-        />
-        {isFilterSelected && <AppliedSmartFilterView />}
-      </View>
+    <>
       <LinearGradientCard
+        colors={
+          cfaView
+            ? Object.values(theme.linearGradient)
+            : Object.values(theme.table.linearGradient)
+        }
         cardStyle={{
-          flex: 1,
           borderRadius: 4,
-          zIndex: -1,
+          overflow: 'hidden',
+          flex: 1,
+          marginHorizontal: 8,
+          padding: 8,
+          paddingTop: 0,
+          height: '100%',
         }}
       >
-        {response?.isLoading ? (
-          <View style={{ height: '100vh' }}>
-            <View
-              style={{
-                borderWidth: 1,
-                borderColor: theme.table.highlight,
-                backgroundColor: theme.table.highlight,
-                marginHorizontal: 10,
-              }}
-            ></View>
-            <LoadingSpinner size={'large'} />
-          </View>
-        ) : (
-          <>
-            {hasPromotions ? (
-              <SchemesList
-                schemes={
-                  isSearchShow
-                    ? searchEnterResponse?.data?.promotions
-                    : response?.data?.promotions
-                }
-                onOpenDrawer={onOpenDrawer}
-                selectedIds={selectedIds}
-                setSelectedIds={setSelectedIds}
-                isFilterSelected={isFilterSelected}
-                sortDirection={sortDirection}
-                setSortBy={setSortBy}
-                setSortDirection={setSortDirection}
-              />
-            ) : (
-              <EmptyView
-                image={SVGS.NoSchemeIcon}
-                header={'No schemes available.'}
-                subHeader={''}
-              />
-            )}
-          </>
-        )}
-        {selectedIds?.length > 0 && (
-          <View
-            style={{
-              zIndex: 9999,
-              width: wp(91),
-              height: hp(7),
-              borderRadius: 6,
-              backgroundColor: theme.feed.background,
-              marginHorizontal: wp(1),
-              justifyContent: 'space-between',
-              paddingHorizontal: wp(0.5),
-              position: 'absolute',
-              bottom: 20,
-              flexDirection: 'row',
-              alignItems: 'center',
-              borderColor: '#2B355F1A',
-              borderWidth: 1,
-              shadowColor: '#000000',
-              shadowOffset: {
-                width: 0,
-                height: -2,
-              },
-              shadowOpacity: 0.2,
-              shadowRadius: 2,
-              elevation: 2,
+        <View style={{ paddingVertical: 10 }}>
+          <CustomHeader
+            left={['heading']}
+            right={headerRight}
+            heading={{ text: 'Schemes' }}
+            pagination={{
+              startRecord: response?.data?.startRecord ?? 0,
+              endRecord: response?.data?.endRecord ?? 0,
+              totalRecords: response.data?.totalRecords ?? 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(response?.data?.totalRecords / pageDetails),
+              setPageSize: onSelectPage,
+              pageSize: pageDetails,
             }}
-          >
-            <Text
-              style={{
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-              }}
-            >{`${selectedIds.length} Products Selected`}</Text>
-            <Button
-              variant={'gradient'}
-              text={'Add to Cart'}
-              onPress={() => {
-                addItemsToCart();
-              }}
-              gradientColors={Object.values(theme.gradientButton)}
-              textStyle={[
-                styles.buttonText,
-                { fontFamily: theme.fontConfig.semiBold.fontFamily },
-              ]}
-              style={{
-                paddingVertical: 10,
-                borderRadius: 10,
-                paddingHorizontal: 15,
-              }}
-              icon={
-                <Icon
-                  type={'font-awesome'}
-                  name={'arrow-circle-right'}
-                  color={'white'}
-                  size={16}
-                  style={{ marginLeft: 8, marginTop: 3 }}
-                />
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.schemeActiveStatus,
+                ListInputItemOptions.schemeType,
+                ListInputItemOptions.divisions,
+                ListInputItemOptions.cfa,
+              ],
+              stringInputItemOptions: [StringInputItemOptions.skuCode],
+            }}
+            calendar={{
+              dateSelectionRange: dateSelectionRange,
+              setDateSelectionRange: setDateSelectionRange,
+              open: openCalender,
+              setOpen: setOpenCalender,
+            }}
+            search={{
+              searchData: searchSchemesResponse?.data?.promotions,
+              handleKeyEnter: handleKeyEnter,
+              renderSearchCard: renderSearchCard,
+              showSearchCard: showSearchCard,
+            }}
+            iconViewColor={theme.table.linearGradient.primary}
+          />
+          <AppliedSmartFilterView />
+        </View>
+        <LinearGradientCard
+          cardStyle={{
+            flex: 1,
+            borderRadius: 4,
+            zIndex: -1,
+          }}
+        >
+          {response?.isLoading ? (
+            <View style={{ height: '100vh' }}>
+              <View
+                style={{
+                  borderWidth: 1,
+                  borderColor: theme.table.highlight,
+                  backgroundColor: theme.table.highlight,
+                  marginHorizontal: 10,
+                }}
+              />
+              <LoadingSpinner size={'large'} />
+            </View>
+          ) : hasPromotions ? (
+            <SchemesList
+              schemes={
+                isSearchShow
+                  ? searchEnterResponse?.data?.promotions
+                  : response?.data?.promotions
               }
+              onOpenDrawer={onOpenDrawer}
+              selectedIds={selectedIds}
+              setSelectedIds={setSelectedIds}
+              isFilterSelected={isFilterSelected}
+              sortDirection={sortDirection}
+              setSortBy={setSortBy}
+              setSortDirection={setSortDirection}
+              columnConfig={columnConfig}
             />
-          </View>
+          ) : (
+            <EmptyView
+              image={SVGS.NoSchemeIcon}
+              header={'No schemes available.'}
+              subHeader={''}
+            />
+          )}
+        </LinearGradientCard>
+        {selectedIds?.length > 0 && (
+          <CustomFooter
+            left={
+              <Text
+                style={{
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                }}
+              >{`${selectedIds.length} Products Selected`}</Text>
+            }
+            right={
+              <Button
+                variant={'gradient'}
+                text={'Add to Cart'}
+                onPress={() => {}}
+                gradientColors={Object.values(theme.gradientButton)}
+                textStyle={[
+                  styles.buttonText,
+                  { fontFamily: theme.fontConfig.semiBold.fontFamily },
+                ]}
+                style={styles.button}
+                icon={
+                  <Icon
+                    type={'font-awesome'}
+                    name={'arrow-circle-right'}
+                    color={'white'}
+                    size={16}
+                    style={{ marginLeft: 8, marginTop: 3 }}
+                  />
+                }
+              />
+            }
+          />
         )}
       </LinearGradientCard>
       <SchemeDetailsDrawer
@@ -534,16 +522,19 @@ export const SchemesScreen: React.FC = () => {
         onClose={onCloseDrawer}
         schemeId={selectedId}
       />
-    </LinearGradientCard>
+    </>
   );
 };
 
 const styles = StyleSheet.create({
   buttonText: {
-    // ...fontConfig.default.semiBold,
     color: colors.white.color,
     fontSize: 16,
     textAlign: 'center',
   },
-  button: { paddingHorizontal: '2%', paddingVertical: '1%' },
+  button: {
+    paddingVertical: 10,
+    borderRadius: 10,
+    paddingHorizontal: 15,
+  },
 });

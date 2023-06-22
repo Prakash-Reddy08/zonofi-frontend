@@ -121,7 +121,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         }
       } else if (alertMessage) {
         setError(alertMessage);
-        setOtp('')
+        setOtp('');
       } else {
         if (!isMobile && !customerMobile) {
           navigateToAddMobile && navigateToAddMobile(value);
@@ -140,10 +140,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       ? customerMobile
         ? sendOtp({ authChannel: 'mobile', mobile: `091${value}` })
         : sendUserOtp({
-          authChannel: 'mobile',
-          mobile: `091${value}`,
-          userId: userId,
-        })
+            authChannel: 'mobile',
+            mobile: `091${value}`,
+            userId: userId,
+          })
       : sendOtp({ authChannel: 'email', email: value });
     setOtp('');
     setKey(key + 1);
@@ -194,22 +194,21 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       if (event.key === 'Enter') {
         onSubmit();
       }
+    };
+    if (!isOTPInputEmpty && !locked) {
+      document.addEventListener('keydown', (event) => submitOnEnter(event));
+      document.removeEventListener('keydown', (event) => submitOnEnter(event));
     }
-    if (!isOTPInputEmpty) {
-      document.addEventListener('keydown',(event)=>submitOnEnter(event));
-      document.removeEventListener('keydown',(event)=>submitOnEnter(event));
-    }
-  }, [isOTPInputEmpty]);
+  }, [isOTPInputEmpty, locked]);
 
   const onSubmit = () => {
     isMobile === true
       ? verifyUser({
-        authChannel: 'mobile',
-        mobile: `091${value}`,
-        otp: otp,
-      })
+          authChannel: 'mobile',
+          mobile: `091${value}`,
+          otp: otp,
+        })
       : verifyUser({ authChannel: 'email', email: value, otp: otp });
-    
   };
 
   const allowEmailLogin =
@@ -235,8 +234,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
             <Text style={[styles.regular24, { paddingVertical: 10 }]}>
               {isMobile === true
                 ? `${Strings.MOBILE_PREFIX} ${value.slice(0, 5)} ${value.slice(
-                  5
-                )}`
+                    5
+                  )}`
                 : value}
             </Text>
             {isMobile && !customerMobile && (

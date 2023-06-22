@@ -11,8 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import Parser from 'html-react-parser';
 import _ from 'lodash';
-import AddToCart from '../add-to-cart/add-to-cart';
-
+import { AddToCart } from '@zonofi/seller-utilities';
 /* eslint-disable-next-line */
 export interface ProductSearchCardProps {
   name?: string;
@@ -48,7 +47,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = selectedPrincipal?.sellerId;
   const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
-  const cartIcon = selectedPrincipal?.type === 'S';
+  const salesView = selectedPrincipal?.type === 'S' || selectedPrincipal.isCfa;
   let additionalOffers: any = [];
   additionalOffers = collections?.slice(2);
 
@@ -345,27 +344,27 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
             setIsOpen && setIsOpen(true);
           }}
         >
-          {!cartIcon ? (
+          {!salesView ? (
             <AddToCart selectedOrder={data} />
           ) : (
-            <Text
-              style={{
-                color: colors.steelBlue.color,
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
-                fontSize: 12,
-              }}
-            >
-              View Details
-            </Text>
-          )}
-          {cartIcon && (
-            <Icon
-              type={'font-awesome'}
-              name={'arrow-circle-right'}
-              color={colors.steelBlue.color}
-              size={12}
-              style={{ marginLeft: 8, marginTop: 3 }}
-            />
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Text
+                style={{
+                  color: colors.steelBlue.color,
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  fontSize: 12,
+                }}
+              >
+                View Details
+              </Text>
+              <Icon
+                type={'font-awesome'}
+                name={'arrow-circle-right'}
+                color={colors.steelBlue.color}
+                size={12}
+                style={{ marginLeft: 8, marginTop: 3 }}
+              />
+            </View>
           )}
         </TouchableOpacity>
       }

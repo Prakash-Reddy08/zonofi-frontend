@@ -66,7 +66,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
               padding={true}
               headingFont={theme.fontConfig.regular}
               textColor={'#4481B4'}
-              textDecoration={true}
+              underline={true}
             />
           </View>
         </View>

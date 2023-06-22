@@ -6,6 +6,98 @@ export interface ValidationResult {
   success: boolean;
 }
 
+export type ColumnKey =
+  | TrackPOColumnKey
+  | OrdersColumnKey
+  | PrincipalSchemesColumnKey
+  | CustomersColumnKey
+  | OrderDetailsColumnKey;
+
+export type TrackPOColumnKey =
+  | 'poNo'
+  | 'date'
+  | 'skuCount'
+  | 'orderedValue'
+  | 'orderSaving'
+  | 'invoiceQty'
+  | 'invoiceAmt'
+  | 'download'
+  | 'DynamicColumn';
+
+export type OrdersColumnKey =
+  | 'orderNo'
+  | 'poNo'
+  | 'orderDate'
+  | 'status'
+  | 'coNo'
+  | 'skuCount'
+  | 'orderedValue'
+  | 'orderSaving'
+  | 'invoiceQty'
+  | 'invoiceAmt'
+  | 'download';
+
+export type PrincipalSchemesColumnKey =
+  | 'schemeCode'
+  | 'status'
+  | 'skuCode'
+  | 'schemeTitle'
+  | 'schemeType'
+  | 'pts'
+  | 'minQty'
+  | 'freeQty'
+  | 'discount'
+  | 'addToCart';
+
+export type ProductsColumnKey =
+  | 'skuCode'
+  | 'status'
+  | 'productTitle'
+  | 'pts'
+  | 'currentStock'
+  | 'taxCategory'
+  | 'cfaInventory'
+  | 'moq'
+  | 'addToCart';
+
+export type CustomersColumnKey =
+  | 'customerName'
+  | 'status'
+  | 'customerCode'
+  | 'mobileNumber'
+  | 'numberOfDivisions'
+  | 'dlNumber'
+  | 'groups'
+  | 'action'
+  | 'gstNumber';
+
+export type OrderDetailsColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'orderedQty'
+  | 'pts'
+  | 'orderedAmt'
+  | 'offerFree'
+  | 'invoicedItems'
+  | 'invoicedAmt';
+
+export type TableKey =
+  | 'trackPO'
+  | 'principalOrders'
+  | 'principalSchemes'
+  | 'products'
+  | 'customers'
+  | 'orderDetails';
+
+export interface ColumnConfig {
+  name: string;
+  field: string;
+  sortField?: string;
+  isAdditional?: boolean;
+  isActionable?: boolean;
+  alignment?: string;
+}
+
 export interface InputValueResult {
   isValid: boolean;
   result: ValidationResult[];

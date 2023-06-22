@@ -22,7 +22,7 @@ import ProductCfaList from '../product-cfa-list/product-cfa-list';
 import ProductDetails from '../product-details/product-details';
 import ProductOtherDetails from '../product-other-details/product-other-details';
 
-export const emptyState = {
+const emptyState = {
   title: '',
   shortTitle: '',
   description: '',
@@ -55,9 +55,7 @@ export const emptyState = {
 export interface ProductDetailsDrawerProps {
   open: boolean;
   closeDrawer: () => void;
-  editableView: boolean;
   selectedId: number;
-  enableIcon: boolean;
   includeSku?: boolean;
 }
 
@@ -65,7 +63,6 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   open,
   closeDrawer,
   selectedId,
-  enableIcon,
   includeSku = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
@@ -75,14 +72,14 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const [productData, setProductData] =
     useState<ProductDetailsInputData>(emptyState);
   const [isCreate, setIsCreate] = useState(false);
-  // const [postProduct, submitPostProduct] = usePostProductDetailsMutation();
   const [taxResponse, setTaxResponse] = useState<DropDownOptions[]>([]);
   const [fetchTaxCategories, tax] = useLazyGetTaxCategoryQuery();
   const [post, submitResponse] = useGetProductsBySKUIdsMutation();
   const [isValid, setIsValid] = useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  // const [postDivisionsToProduct, addDivisionsToProductResponse] =
-  //   useAddDivisionsToProductMutation();
+  const salesView = selectedPrincipal?.type === 'S';
+  const cfaView = selectedPrincipal.isCfa;
+  const enableIcon = salesView || cfaView;
   const [fetchDivisions] = useLazyGetDivisionsQuery();
   const [selectedDivisions, setSelectedDivisions] = useState<string[]>([]);
   const [initialDivisions, setInitialDivisions] = useState<DropDownOptions[]>(
@@ -130,9 +127,9 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
     }
   };
 
-  useEffect(() => {
-    if (open) fetchDivisions({ workspaceId: selectedPrincipal.sellerId });
-  }, [open]);
+  // useEffect(() => {
+  //   if (open) fetchDivisions({ workspaceId: selectedPrincipal.sellerId });
+  // }, [open]);
 
   useEffect(() => {
     setIsValid(
@@ -180,7 +177,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         MRP: (data?.MRP / 100).toFixed(2) ?? '-',
         packingInfo: data?.packingInfo ?? '-',
         upc: data?.upcCode ?? '-',
-        PTR: data?.PTR ?? '-',
+        PTR: data?.PTR ?? 0,
       });
       setProductData({
         title: data?.name ?? '-',
@@ -206,7 +203,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         taxCategory: data?.taxCategory?.id ?? 0,
         facets: data?.facets ?? [],
         packingInfo: data?.packingInfo ?? '-',
-        PTR: data?.PTR ?? '-',
+        PTR: data?.PTR ?? 0,
       });
       if (data?.division) {
         const division = data?.division ?? [];
@@ -252,12 +249,10 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         />
       ),
       tabView: (
-        <View style={{ marginTop: '2%' }}>
-          <ProductDetails
-            productDetails={productDetails}
-            enableIcon={enableIcon}
-          />
-        </View>
+        <ProductDetails
+          productDetails={productDetails}
+          enableIcon={enableIcon}
+        />
       ),
     },
     {
@@ -325,17 +320,19 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           </View>
         ) : (
           <>
-            <View style={{ flex: 2 }}></View>
             <View
-              style={[styles.flex, { backgroundColor: theme.drawer.header }]}
+              style={[
+                styles.flex,
+                { backgroundColor: theme.drawer.header, height: '5%' },
+              ]}
             >
               <View
                 style={{
                   display: 'flex',
                   flexDirection: 'row',
                   justifyContent: 'space-between',
-                  paddingHorizontal: '3%',
-                  marginTop: '3%',
+                  paddingHorizontal: 20,
+                  paddingTop: 10,
                 }}
               >
                 <Text
@@ -364,18 +361,9 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                 )}
               </View>
             </View>
+            <TabNavigator TabList={salesView ? tabs : tabs.slice(0, 2)} />
           </>
         )}
-        <View
-          style={[
-            styles.container,
-            {
-              backgroundColor: theme.drawer.background,
-            },
-          ]}
-        >
-          <TabNavigator TabList={enableIcon ? tabs : tabs.slice(0, 2)} />
-        </View>
       </Drawer>
     </Modal>
   );
@@ -388,7 +376,6 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   container: {
-    height: '78%',
     width: '100%',
   },
   drawer: {

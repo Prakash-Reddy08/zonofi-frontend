@@ -74,16 +74,7 @@ export const ProductMappingList = (props: any) => {
   const [addingToCart, setAddingToCart] = useState(false);
   const [manualMapping, manualMappingResponse] =
     useManualProductMappingMutation();
-  const tabs = [
-    {
-      id: 0,
-      name: `All`,
-    },
-    {
-      id: 1,
-      name: `Unmapped`,
-    },
-  ];
+  const tabs = [`All`, `Unmapped`];
 
   useEffect(() => {
     if (
@@ -140,7 +131,6 @@ export const ProductMappingList = (props: any) => {
   };
 
   const addItemsToCart = () => {
-    console.log('data: ', data);
     const lines: any = [];
     data?.forEach((element: any) => {
       if (element?.isMapped && element?.unitQuantity !== 0) {
@@ -155,7 +145,7 @@ export const ProductMappingList = (props: any) => {
       body: {
         customerId: selectedPrincipal?.inviteId,
         sellerWorkspaceId: selectedPrincipal?.sellerId,
-        source: "upload",
+        source: 'upload',
         lines: lines,
       },
       sellerWorkspaceId: selectedPrincipal?.sellerId,
@@ -692,44 +682,23 @@ export const ProductMappingList = (props: any) => {
 
   return (
     <>
-      {/* <View style={[styles.filters]}> */}
       <CustomHeader
-        heading={''}
-        includeFilter={true}
-        // includePagination={true}
-        includeSearch={true}
-        includeTabs={true}
-        startRecord={1}
-        endRecord={5}
-        totalRecords={0}
-        // setPageNo={setPageNo}
-        pageNo={1}
-        lastPage={1}
-        // listInputItemOptions={[
-        //   ListInputItemOptions.divisions,
-        //   ListInputItemOptions.groups,
-        //   ListInputItemOptions.customerStatus,
-        //   ListInputItemOptions.onboardingStatus,
-        // ]}
-        // stringInputItemOptions={[
-        //   StringInputItemOptions.customerCode,
-        //   StringInputItemOptions.mobileNumber,
-        // ]}
-        // onSelect={onSelectPage}
-        searchText={'hello'}
-        isShowSearchCard={true}
-        // setSearchText={setSearchText}
-        // handleKeyEnter={handleKeyEnter}
-        // handleSearch={setSearch}
-        // data={customerSearchListRes?.data?.customers ?? []}
-        // pageDetails={pageSize}
-        // sales={editIcon}
-        // renderSearchCard={renderSearchCard}
-        setSelectedTab={setSelectedTab}
-        selectedTab={selectedTab}
-        tabContent={tabs}
+        left={['tabs']}
+        right={['search', 'filter', 'break', 'pagination']}
+        pagination={{
+          startRecord: 1,
+          endRecord: 5,
+          totalRecords: 0,
+          pageNo: 1,
+          setPageNo: (val) => {},
+          lastPage: 1,
+        }}
+        tabs={{
+          setSelectedTab: setSelectedTab,
+          selectedTab: selectedTab,
+          tabContent: tabs,
+        }}
       />
-      {/* </View> */}
       <View style={[styles.table]}>
         <ReactTable
           data={data ?? []}

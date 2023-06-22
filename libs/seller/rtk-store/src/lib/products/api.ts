@@ -31,23 +31,25 @@ export const productsApi = Api.injectEndpoints({
         params: args.params,
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then((response) => {
-          if (request?.dispatchDivisionFilter) {
-            const inputItems = response?.data?.divisionSummary?.map((x) => {
-              return {
-                id: x.id,
-                value: x.name,
-                selected: false,
-              };
-            });
-            dispatch(
-              addListInputItems({
-                inputItems: inputItems,
-                key: ListInputItemOptions.divisions,
-              })
-            );
-          }
-        });
+        queryFulfilled
+          .then((response) => {
+            if (request?.dispatchDivisionFilter) {
+              const inputItems = response?.data?.divisionSummary?.map((x) => {
+                return {
+                  id: x.id,
+                  value: x.name,
+                  selected: false,
+                };
+              });
+              dispatch(
+                addListInputItems({
+                  inputItems: inputItems,
+                  key: ListInputItemOptions.divisions,
+                })
+              );
+            }
+          })
+          .catch((error) => console.log(error));
       },
     }),
     getProductsBySKUIds: builder.mutation<

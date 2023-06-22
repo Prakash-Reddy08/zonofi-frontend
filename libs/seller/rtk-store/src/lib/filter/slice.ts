@@ -30,6 +30,7 @@ const initialState: FiltersState = {
       listInputItem: {},
     },
     booleanInputItem: {},
+    calendarInputItem: {},
   },
   appliedFilters: {},
   error: null,
@@ -125,6 +126,17 @@ export const filtersSlice = createSlice({
         stringInputItem: {
           ...state.filters.stringInputItem,
           [action.payload.key]: action.payload.value,
+        },
+      };
+    },
+    updateCalendarInputItem(state, action: PayloadAction<{
+      value: string;
+      key: string;
+    }>) {
+      state.filters = {
+        ...state.filters,
+        calendarInputItem: {
+          [action.payload.key]: action.payload.value
         },
       };
     },
@@ -378,6 +390,7 @@ export const filtersSlice = createSlice({
 export const {
   updateListInputItem,
   addListInputItems,
+  updateCalendarInputItem,
   updateListSearchInputItem,
   updateAppliedFilters,
   addStringInputItems,

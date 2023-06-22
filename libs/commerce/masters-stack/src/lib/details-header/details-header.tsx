@@ -1,11 +1,12 @@
 import React, { useContext, useState } from 'react';
 import {
+  Button,
   colors,
   customizeSvg,
   LinearGradientCard,
   ThemeContext,
 } from '@zonofi/shared';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
 import DownloadButton from '../download-button/download-button';
@@ -15,21 +16,21 @@ import { CustomPopUp, SVGS } from '@zonofi/commerce-design-system';
 export interface DetailsHeaderProps {
   value?: string;
   tagRequired?: boolean;
-  tag?: string;
   goBack: () => void;
   status?: string;
+  isCfaView: boolean;
 }
 
 export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
   value,
   tagRequired,
-  tag,
   goBack,
   status,
+  isCfaView,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  console.log(value, 'headerId');
+
   const [highlight, setHighlight] = useState(false);
 
   const highlightButton = (icon: any, id: number, content?: string) => {
@@ -77,6 +78,7 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
       />
     );
   };
+
   return (
     <LinearGradientCard cardStyle={styles.container}>
       <View style={styles.left}>
@@ -96,20 +98,52 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
         >
           {value}
         </Text>
-        {tagRequired && (
+        {tagRequired && status && (
           <View style={{ marginLeft: 20 }}>
-            <OrderStatusTags orderStatus={status ?? '-'} inList={false} />
+            <OrderStatusTags orderStatus={status} inList={false} />
           </View>
         )}
       </View>
       <View style={styles.right}>
-        {highlightButton(
-          SVGS.ReOrder,
-          0,
-          'To enable reordering, simply select an item from the below.'
+        {isCfaView ? (
+          <TouchableOpacity
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              backgroundColor: colors.middleGreen.color,
+              borderRadius: 4,
+              paddingVertical: 8,
+              paddingHorizontal: 12,
+            }}
+          >
+            <Text
+              style={{
+                ...theme.fontConfig.bold,
+                fontSize: 16,
+                color: colors.white.color,
+              }}
+            >
+              Acknowledge Order
+            </Text>
+            <Icon
+              type="material"
+              name="check-circle"
+              color={colors.white.color}
+              size={16}
+              style={{ marginLeft: 8 }}
+            />
+          </TouchableOpacity>
+        ) : (
+          <>
+            {highlightButton(
+              SVGS.ReOrder,
+              0,
+              'To enable reordering, simply select an item from the below.'
+            )}
+            {/* {highlightButton(SVGS.OrderHistory, 1)} */}
+            <DownloadButton id={0} />
+          </>
         )}
-        {/* {highlightButton(SVGS.OrderHistory, 1)} */}
-        <DownloadButton id={0} />
       </View>
     </LinearGradientCard>
   );

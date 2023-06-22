@@ -1,12 +1,15 @@
-import { OrdersColumnKey, ColumnConfig } from '../model';
+import { ColumnConfig, OrdersColumnKey } from '@zonofi/shared';
 
 export const orderConfig: Record<OrdersColumnKey, ColumnConfig> = {
-  poNo: { name: 'PO Number', field: 'number' },
-  date: {
+  orderNo: { name: 'Order No.', field: 'textWithImage' },
+  poNo: { name: 'PO Number', field: 'poNo' },
+  orderDate: {
     name: 'Order Date',
-    field: 'uploadedDate',
+    field: 'orderDate',
     sortField: 'orderDate',
   },
+  status: { name: 'Status', field: 'status' },
+  coNo: { name: 'CO No.', field: 'coNo' },
   skuCount: { name: 'SKU Count', field: 'skuCount', sortField: 'skuCount' },
   orderedValue: {
     name: 'Order Value',
@@ -18,17 +21,11 @@ export const orderConfig: Record<OrdersColumnKey, ColumnConfig> = {
     field: 'discount',
     sortField: 'orderSavings',
   },
-  invoiceQty: { name: 'Invoice Qty', field: 'invoice.totalQty' },
+  invoiceQty: { name: 'Invoice Qty', field: 'invoiceQty' },
   invoiceAmt: {
     name: 'Invoice Amt',
-    field: 'invoice.totalWithTax',
+    field: 'invoiceAmt',
     sortField: 'invoicedAmount',
   },
-  DynamicColumn: {
-    name: 'Dynamic Column',
-    field: 'invoice.totalWithTax',
-    sortField: 'invoicedAmount',
-    isAdditional: true,
-  },
-  download: { name: '', field: '', isActionable: true },
+  download: { name: '', field: 'download', isActionable: true },
 };

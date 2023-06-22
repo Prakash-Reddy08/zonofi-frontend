@@ -10,3 +10,4 @@ export * from './lib/hooks';
 export * from './lib/functions';
 export * from './lib/constants/filterType';
 export * from './lib/SmartFilter';
+export * from './lib/add-to-cart/add-to-cart';

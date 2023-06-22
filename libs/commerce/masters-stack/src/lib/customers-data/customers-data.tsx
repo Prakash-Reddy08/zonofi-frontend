@@ -8,6 +8,9 @@ import {
   Avatar,
   titleTruncate,
   colors,
+  AllInclusiveTable,
+  ColumnKey,
+  ColumnConfig,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { useLinkTo } from '@react-navigation/native';
@@ -22,27 +25,46 @@ import {
   setDivisionSortDirection,
   dispatch,
 } from '@zonofi/seller-rtk-store';
-import { SVGS } from 'libs/commerce/design-system/src/lib/assets';
+import { SVGS } from '@zonofi/commerce-design-system';
+import moment from 'moment';
+
 interface SortBy {
   sortBy: string;
   sortDirection: string;
+}
+
+interface Row {
+  original: CustomerData;
 }
 
 interface CustomerListProps {
   customersList?: CustomerData[];
   buildData: (data?: SortBy) => Promise<void>;
   pageNo: number;
+  columns?: any;
+  navigate: (path?: string) => void;
+  setSortBy: (value: string) => void;
+  sortDirection: string;
+  setSortDirection: (value: string) => void;
+  columnConfig: Record<ColumnKey, ColumnConfig>;
+  setColumnConfig: (key: ColumnKey, value: boolean) => void;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
   customersList,
   buildData,
   pageNo,
+  columns,
+  setSortBy,
+  sortDirection,
+  setSortDirection,
+  columnConfig,
+  setColumnConfig,
+  navigate,
 }) => {
   const linkTo = useLinkTo();
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
-  const sortDirection = useAppSelector(getDivisionSortDirection);
   const [data, setData] = useState<CustomerData>();
   const [editGroupModal, setEditGroupModal] = useState(false);
   const [fetchCustomerStatus, customerStatusRes] =
@@ -55,6 +77,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
       }, 2500);
     }
   }, [inviteResponse?.data]);
+  const currentTheme = useContext(ThemeContext);
+  //@ts-ignore
+  const { theme } = currentTheme;
 
   const showPopupUser = (item: CustomerData) => {
     const id = item?.id;
@@ -201,6 +226,153 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     );
   };
 
+  const getValue = (original: any, field: string) => {
+    const nestedField = field?.split('.');
+    if (nestedField?.length > 1) {
+      return original[nestedField[0]]
+        ? original[nestedField[0]][nestedField[1]]
+        : null;
+    }
+    return original[field];
+  };
+
+  const renderCell = (
+    data: { row: Row },
+    columnKey: ColumnKey,
+    color: string,
+    onClick?: () => void
+  ) => {
+    const original = data?.row.original;
+    const { field, isAdditional } = columnConfig[columnKey];
+    const value = getValue(original, field);
+    if (isAdditional) {
+      return null;
+    }
+
+    const standardTextStyle = (color: string) => ({
+      fontSize: 16,
+      color,
+      fontFamily: theme.fontConfig.regular.fontFamily,
+      textDecoration: field === 'poNo' ? 'underline' : undefined,
+    });
+
+    const standardCellStyle: React.CSSProperties = {
+      display: 'flex',
+      flexDirection: 'row',
+      justifyContent: (field === 'poNo' || true) ? 'flex-start' : 'center',
+      paddingLeft: field === 'poNo' ? 10 : undefined,
+      alignItems: 'center',
+      marginLeft:
+        field === 'invoiceQty' || field === 'invoiceAmt' ? 10 : undefined,
+    };
+
+    return (
+      <div style={standardCellStyle} onClick={onClick}>
+        <p style={standardTextStyle(color)}>
+          {field === 'uploadedDate'
+            ? moment(value).format('DD MMM, YYYY')
+            : value}
+        </p>
+      </div>
+    );
+  };
+
+  const sortByColumns = (headerText: string) => {
+    const key = Object.keys(columnConfig).find(
+      (k) => columnConfig[k as ColumnKey].name === headerText
+    ) as ColumnKey;
+    setSortBy(columnConfig[key]?.sortField || '');
+  };
+
+  const handleNavigate = (id: string) => {
+    // navigate(
+    //   `/admin/${checkRouteType(
+    //     principalWorkspaceDetails?.type ?? ''
+    //   )}/poOrderDetails?oid=${id}`
+    // );
+    // dispatch(updateHeaderVisible(false));
+  };
+  const standardHeaderStyle: React.CSSProperties = {
+    display: 'flex',
+    flexDirection: 'row',
+  };
+
+  const standardHeaderTextStyle: React.CSSProperties = {
+    fontSize: 14,
+    color: colors.manatee.color,
+    fontFamily: theme.fontConfig.bold.fontFamily,
+    textAlign: 'left'
+  };
+
+  const tableHeader = (headerConfig: ColumnConfig) => {
+    if (headerConfig.isAdditional) {
+      return null;
+    }
+
+    const handleSort = () => {
+      sortByColumns(headerText);
+      setSortDirection(sortDirection === 'ASC' ? 'DESC' : 'ASC');
+    };
+
+    const headerText = headerConfig.name;
+    const paddingLeft = headerText === 'PO Number' ? 10 : 0;
+    const isSortable = !!headerConfig.sortField;
+
+    return (
+      <div style={{ ...standardHeaderStyle, paddingLeft }}>
+        <p style={standardHeaderTextStyle}>
+          {headerText}
+          {isSortable && (
+            <img
+              alt=""
+              src={SVGS.SortIcon}
+              style={{ marginLeft: 10 }}
+              onClick={handleSort}
+            />
+          )}
+        </p>
+      </div>
+    );
+  };
+
+  const defaultColor = theme.text.primary;
+  const columColors: Partial<Record<ColumnKey, string>> = {
+    poNo: theme.table.underline,
+  };
+  console.log(columnConfig, 'column config test')
+
+  const columns2 = Object.keys(columnConfig)?.map((id) => {
+    const key = id as ColumnKey;
+    if (!columnConfig[key].isActionable) {
+      return {
+        id,
+        header: () => tableHeader(columnConfig[key]),
+        cell: (data: { row: Row }) =>
+          renderCell(
+            data,
+            key,
+            columColors[key] || defaultColor,
+            key === 'poNo'
+              ? () => handleNavigate('')
+              : undefined
+          ),
+      };
+    } else {
+      return {
+        id: 'download',
+        header: () => tableHeader(columnConfig[key]),
+        cell: () => (
+          <Icon
+            type={'antdesign'}
+            name={'download'}
+            color={'#4481B4'}
+            size={16}
+          />
+        ),
+      };
+    }
+  });
+
   const renderModal = () => {
     return (
       <Modal
@@ -316,9 +488,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     );
   };
 
-  const currentTheme = useContext(ThemeContext);
-  //@ts-ignore
-  const { theme } = currentTheme;
+ 
 
   const inviteOptions = (inviteId: any, senderWorkspaceId: any) => {
     return (
@@ -772,575 +942,570 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     }
   };
 
-  const columns = [
-    {
-      id: 'customerName',
-      Header: () => {
-        return (
-          <div
-            style={{
-              height: 45,
-              borderBottomWidth: 2,
-              borderBottomColor: '#292933',
-              minWidth: '12rem',
-              display: 'flex',
-              justifyContent: 'flex-start',
-              alignItems: 'center',
-            }}
-          >
-            <span
-              style={{
-                fontWeight: 500,
-                fontSize: 14,
-                color: colors.manatee.color,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-                textAlign: 'left',
-                marginLeft: '10px',
-              }}
-            >
-              Customer Name
-            </span>
-          </div>
-        );
-      },
-      accessor: (data: {
-        profilePic: string;
-        status: string;
-        companyName: string;
-        id: string;
-        distributorCode: string;
-        senderWorkspaceId: string;
-      }) => {
-        const profilePic = data.profilePic ?? '';
-        const companyName = data.companyName ?? 'Unknown';
+  // const columns = [
+  //   {
+  //     id: 'customerName',
+  //     Header: () => {
+  //       return (
+  //         <div
+  //           style={{
+  //             height: 45,
+  //             borderBottomWidth: 2,
+  //             borderBottomColor: '#292933',
+  //             minWidth: '12rem',
+  //             display: 'flex',
+  //             justifyContent: 'flex-start',
+  //             alignItems: 'center',
+  //           }}
+  //         >
+  //           <span
+  //             style={{
+  //               fontWeight: 500,
+  //               fontSize: 14,
+  //               color: colors.manatee.color,
+  //               fontFamily: theme.fontConfig.bold.fontFamily,
+  //               textAlign: 'left',
+  //               marginLeft: '10px',
+  //             }}
+  //           >
+  //             Customer Name
+  //           </span>
+  //         </div>
+  //       );
+  //     },
+  //     accessor: (data: {
+  //       profilePic: string;
+  //       status: string;
+  //       companyName: string;
+  //       id: string;
+  //       distributorCode: string;
+  //       senderWorkspaceId: string;
+  //     }) => {
+  //       const profilePic = data.profilePic ?? '';
+  //       const companyName = data.companyName ?? 'Unknown';
 
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              width: '12rem',
-              alignItems: 'center',
-              paddingBottom: 5,
-              paddingTop: 5,
-              marginLeft: '10px',
-            }}
-          >
-            <span style={{ textDecoration: 'none', marginRight: 12 }}>
-              <Avatar
-                title={companyName}
-                cfa={true}
-                profileUrl={profilePic}
-                size={32}
-              />
-            </span>
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                width: '12rem',
-                maxWidth: '85%',
-              }}
-            >
-              <span
-                style={{
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  fontSize: 16,
-                  color: theme.text.primary,
-                  width: '12rem',
-                  overflow: 'hidden',
-                  whiteSpace: 'nowrap',
-                  textOverflow: 'ellipsis',
-                }}
-              >
-                {titleTruncate(companyName ?? '-', 12)}
-              </span>
-              {['P', 'N', 'A'].includes(data?.status) && (
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    marginTop: 4,
-                  }}
-                >
-                  {renderStatus(data.status)}
-                </div>
-              )}
-            </div>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'status',
-      Header: () => {
-        return (
-          <div
-            style={{
-              height: 45,
-              borderBottomWidth: 2,
-              borderBottomColor: '#292933',
-              width: '6rem',
-              alignItems: 'center',
-              display: 'flex',
-              marginLeft: 20,
-              justifyContent: 'center',
-            }}
-          >
-            <span
-              style={{
-                fontSize: 14,
-                color: colors.manatee.color,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-                fontWeight: 500,
-              }}
-            >
-              Status
-            </span>
-          </div>
-        );
-      },
-      accessor: (data: CustomerData) => {
-        const isActive = data?.isActive === 1 ? true : false;
-        return (
-          <div
-            style={{
-              width: '6rem',
-              display: 'flex',
-              alignItems: 'center',
-              minWidth: 100,
-              justifyContent: 'center',
-              marginLeft: 30
-            }}
-          >
-            <span
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
-                fontWeight: 500,
-                color: theme.text.primary,
-                textAlign: 'center',
-              }}
-            >
-              {getStatusTag(isActive)}
-            </span>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'customerCode',
-      Header: () => {
-        return (
-          <div
-            style={{
-              height: 45,
-              borderBottomWidth: 2,
-              borderBottomColor: '#292933',
-              width: '8rem',
-              marginLeft: 13,
-              alignItems: 'center',
-              display: 'flex',
-            }}
-          >
-            <span
-              style={{
-                fontWeight: 500,
-                fontSize: 14,
-                color: colors.manatee.color,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-              }}
-            >
-              Customer Code
-            </span>
-          </div>
-        );
-      },
-      accessor: (data: { distributorCode: string }) => {
-        const customerCode = data.distributorCode ?? '-';
-        return (
-          <div
-            style={{
-              width: '8rem',
-              display: 'flex',
-              alignItems: 'center',
-              marginLeft: 16,
-            }}
-          >
-            {customerCode.length < 13 ? (
-              <span
-                style={{
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: theme.text.primary,
-                }}
-              >
-                {customerCode && customerCode.length > 0 ? customerCode : '-'}
-              </span>
-            ) : (
-              <Popup
-                trigger={
-                  <span
-                    style={{
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                      fontSize: 14,
-                      fontWeight: 500,
-                      color: theme.text.primary,
-                      textAlign: 'center',
-                      width: '10rem',
-                      flexWrap: 'wrap',
-                      maxWidth: '70%',
-                      overflow: 'hidden',
-                      whiteSpace: 'nowrap',
-                      textOverflow: 'ellipsis',
-                    }}
-                  >
-                    {customerCode}
-                  </span>
-                }
-                on={'hover'}
-                closeOnDocumentClick
-              >
-                <div
-                  style={{
-                    backgroundColor: '#21222b',
-                    borderRadius: 5,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: '100%',
-                    padding: 5,
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: 12,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                      color: theme.text.primary,
-                    }}
-                  >
-                    {customerCode}
-                  </span>
-                </div>
-              </Popup>
-            )}
-          </div>
-        );
-      },
-    },
-    {
-      id: 'mobile',
-      Header: () => {
-        return (
-          <div
-            style={{
-              height: 45,
-              borderBottomWidth: 2,
-              borderBottomColor: '#292933',
-              width: '6rem',
-              justifyContent:"flex-start",
-              alignItems: 'center',
-              display: 'flex',
-              minWidth: 105,
-            }}
-          >
-            <span
-              style={{
-                fontWeight: 500,
-                fontSize: 14,
-                color: colors.manatee.color,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-              }}
-            >
-              Mobile Number
-            </span>
-          </div>
-        );
-      },
-      accessor: (data: { phone: string }) => {
-        const mobileNumber = data?.phone?.slice(1, 13) ?? '-';
-        return (
-          <div
-            style={{
-              width: '6rem',
-              display: 'flex',
-              alignItems: 'center',
-              marginLeft: 4,
-            }}
-          >
-            <span
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
-                fontWeight: 500,
-                color: theme.text.primary,
-              }}
-            >
-              {mobileNumber}
-            </span>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'noOfDivisions',
-      Header: () => {
-        return (
-          <div
-            style={{
-              width: '6rem',
-              display: 'flex',
-              flexDirection: 'row',
-              alignItems: 'center',
-              height: 45,
-            }}
-          >
-            <span
-              style={{
-                fontSize: 14,
-                color: colors.manatee.color,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-                fontWeight: 500,
-                minWidth: 108,
-              }}
-            >
-              No. of Divisions
-            </span>
-            <TouchableOpacity>
-              <img
-                alt=""
-                src={SVGS.SortIcon}
-                style={{ marginLeft: 5 }}
-                onClick={() => {
-                  sortByDivision();
-                }}
-              />
-            </TouchableOpacity>
-          </div>
-        );
-      },
-      accessor: (data: CustomerData) => {
-        return (
-          <div
-            style={{
-              width: '6rem',
-              display: 'flex',
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'flex-end',
-              marginLeft: 27,
-            }}
-          >
-            <span
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
-                fontWeight: 500,
-                color: theme.text.primary,
-              }}
-            >
-              {data?.divisionCount ?? 0}
-            </span>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'dlNumber',
-      Header: () => {
-        return (
-          <div
-            style={{
-              width: '6rem',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              height: 45,
-            }}
-          >
-            <span
-              style={{
-                fontWeight: 500,
-                fontSize: 14,
-                color: colors.manatee.color,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-              }}
-            >
-              DL Number
-            </span>
-          </div>
-        );
-      },
-      accessor: (data: CustomerData) => {
-        return (
-          <div
-            style={{
-              width: '6rem',
-              marginLeft: 12,
-              display: 'flex',
-              alignItems: 'center',
-            }}
-          >
-            <span
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
-                fontWeight: 500,
-                color: theme.text.primary,
-              }}
-            >
-              {data?.dlNumber ?? '-'}
-            </span>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'gstNumber',
-      Header: () => {
-        return (
-          <div
-            style={{
-              width: '6rem',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              height: 45,
-            }}
-          >
-            <span
-              style={{
-                fontWeight: 500,
-                fontSize: 14,
-                color: colors.manatee.color,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-              }}
-            >
-              GST Number
-            </span>
-          </div>
-        );
-      },
-      accessor: (data: CustomerData) => {
-        return (
-          <div
-            style={{
-              width: '6rem',
-              display: 'flex',
-              alignItems: 'center',
-              marginLeft: 10,
-            }}
-          >
-            <span
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
-                fontWeight: 500,
-                color: theme.text.primary,
-              }}
-            >
-              {data?.gstin ?? '-'}
-            </span>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'groups',
-      Header: () => {
-        return (
-          <div
-            style={{
-              width: '8rem',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              height: 45,
-            }}
-          >
-            <span
-              style={{
-                fontWeight: 500,
-                fontSize: 14,
-                color: colors.manatee.color,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-              }}
-            >
-              Groups
-            </span>
-          </div>
-        );
-      },
-      accessor: (data: CustomerData) => {
-        return (
-          <div
-            style={{
-              width: '6rem',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginLeft: 34,
-            }}
-          >
-            <span
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
-                fontWeight: 500,
-                color: theme.text.primary,
-                textAlign: 'center',
-              }}
-            >
-              {data?.customerGroups ? renderGroups(data?.customerGroups) : ''}
-            </span>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'options',
-      Header: () => {
-        return (
-          <div
-            style={{
-              height: 45,
-              borderBottomWidth: 0.1,
-              borderBottomColor: '#292933',
-              justifyContent: 'center',
-              width: '5rem',
-            }}
-          ></div>
-        );
-      },
-      accessor: (data: CustomerData) => {
-        return (
-          <div
-            style={{
-              alignItems: 'center',
-              padding: '5px 16px',
-              textAlign: 'center',
-              width: '100%',
-              display: 'flex',
-              flexDirection: 'row',
-              marginLeft: 30,
-            }}
-          >
-            {renderPopOver(data)}
-          </div>
-        );
-      },
-    },
-  ];
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             width: '12rem',
+  //             alignItems: 'center',
+  //             paddingBottom: 5,
+  //             paddingTop: 5,
+  //             marginLeft: '10px',
+  //           }}
+  //         >
+  //           <span style={{ textDecoration: 'none', marginRight: 12 }}>
+  //             <Avatar
+  //               title={companyName}
+  //               cfa={true}
+  //               profileUrl={profilePic}
+  //               size={32}
+  //             />
+  //           </span>
+  //           <div
+  //             style={{
+  //               display: 'flex',
+  //               flexDirection: 'column',
+  //               width: '12rem',
+  //               maxWidth: '85%',
+  //             }}
+  //           >
+  //             <span
+  //               style={{
+  //                 fontFamily: theme.fontConfig.regular.fontFamily,
+  //                 fontSize: 16,
+  //                 color: theme.text.primary,
+  //                 width: '12rem',
+  //                 overflow: 'hidden',
+  //                 whiteSpace: 'nowrap',
+  //                 textOverflow: 'ellipsis',
+  //               }}
+  //             >
+  //               {titleTruncate(companyName ?? '-', 12)}
+  //             </span>
+  //             {['P', 'N', 'A'].includes(data?.status) && (
+  //               <div
+  //                 style={{
+  //                   display: 'flex',
+  //                   flexDirection: 'row',
+  //                   alignItems: 'center',
+  //                   marginTop: 4,
+  //                 }}
+  //               >
+  //                 {renderStatus(data.status)}
+  //               </div>
+  //             )}
+  //           </div>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'status',
+  //     Header: () => {
+  //       return (
+  //         <div
+  //           style={{
+  //             height: 45,
+  //             borderBottomWidth: 2,
+  //             borderBottomColor: '#292933',
+  //             width: '6rem',
+  //             alignItems: 'center',
+  //             display: 'flex',
+  //             marginLeft: 20,
+  //             justifyContent: 'center',
+  //           }}
+  //         >
+  //           <span
+  //             style={{
+  //               fontSize: 14,
+  //               color: colors.manatee.color,
+  //               fontFamily: theme.fontConfig.bold.fontFamily,
+  //               fontWeight: 500,
+  //             }}
+  //           >
+  //             Status
+  //           </span>
+  //         </div>
+  //       );
+  //     },
+  //     accessor: (data: CustomerData) => {
+  //       const isActive = data?.isActive === 1 ? true : false;
+  //       return (
+  //         <div
+  //           style={{
+  //             width: '6rem',
+  //             display: 'flex',
+  //             alignItems: 'center',
+  //             minWidth: 100,
+  //             justifyContent: 'center',
+  //             marginLeft: 30,
+  //           }}
+  //         >
+  //           <span
+  //             style={{
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //               fontSize: 14,
+  //               fontWeight: 500,
+  //               color: theme.text.primary,
+  //               textAlign: 'center',
+  //             }}
+  //           >
+  //             {getStatusTag(isActive)}
+  //           </span>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'customerCode',
+  //     Header: () => {
+  //       return (
+  //         <div
+  //           style={{
+  //             height: 45,
+  //             borderBottomWidth: 2,
+  //             borderBottomColor: '#292933',
+  //             width: '8rem',
+  //             marginLeft: 13,
+  //             alignItems: 'center',
+  //             display: 'flex',
+  //           }}
+  //         >
+  //           <span
+  //             style={{
+  //               fontWeight: 500,
+  //               fontSize: 14,
+  //               color: colors.manatee.color,
+  //               fontFamily: theme.fontConfig.bold.fontFamily,
+  //             }}
+  //           >
+  //             Customer Code
+  //           </span>
+  //         </div>
+  //       );
+  //     },
+  //     accessor: (data: { distributorCode: string }) => {
+  //       const customerCode = data.distributorCode ?? '-';
+  //       return (
+  //         <div
+  //           style={{
+  //             width: '8rem',
+  //             display: 'flex',
+  //             alignItems: 'center',
+  //             marginLeft: 16,
+  //           }}
+  //         >
+  //           {customerCode.length < 13 ? (
+  //             <span
+  //               style={{
+  //                 fontFamily: theme.fontConfig.regular.fontFamily,
+  //                 fontSize: 14,
+  //                 fontWeight: 500,
+  //                 color: theme.text.primary,
+  //               }}
+  //             >
+  //               {customerCode && customerCode.length > 0 ? customerCode : '-'}
+  //             </span>
+  //           ) : (
+  //             <Popup
+  //               trigger={
+  //                 <span
+  //                   style={{
+  //                     fontFamily: theme.fontConfig.regular.fontFamily,
+  //                     fontSize: 14,
+  //                     fontWeight: 500,
+  //                     color: theme.text.primary,
+  //                     textAlign: 'center',
+  //                     width: '10rem',
+  //                     flexWrap: 'wrap',
+  //                     maxWidth: '70%',
+  //                     overflow: 'hidden',
+  //                     whiteSpace: 'nowrap',
+  //                     textOverflow: 'ellipsis',
+  //                   }}
+  //                 >
+  //                   {customerCode}
+  //                 </span>
+  //               }
+  //               on={'hover'}
+  //               closeOnDocumentClick
+  //             >
+  //               <div
+  //                 style={{
+  //                   backgroundColor: '#21222b',
+  //                   borderRadius: 5,
+  //                   alignItems: 'center',
+  //                   justifyContent: 'center',
+  //                   width: '100%',
+  //                   padding: 5,
+  //                 }}
+  //               >
+  //                 <span
+  //                   style={{
+  //                     fontSize: 12,
+  //                     fontFamily: theme.fontConfig.regular.fontFamily,
+  //                     color: theme.text.primary,
+  //                   }}
+  //                 >
+  //                   {customerCode}
+  //                 </span>
+  //               </div>
+  //             </Popup>
+  //           )}
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'mobile',
+  //     Header: () => {
+  //       return (
+  //         <div
+  //           style={{
+  //             height: 45,
+  //             borderBottomWidth: 2,
+  //             borderBottomColor: '#292933',
+  //             width: '6rem',
+  //             justifyContent: 'flex-start',
+  //             alignItems: 'center',
+  //             display: 'flex',
+  //             minWidth: 105,
+  //           }}
+  //         >
+  //           <span
+  //             style={{
+  //               fontWeight: 500,
+  //               fontSize: 14,
+  //               color: colors.manatee.color,
+  //               fontFamily: theme.fontConfig.bold.fontFamily,
+  //             }}
+  //           >
+  //             Mobile Number
+  //           </span>
+  //         </div>
+  //       );
+  //     },
+  //     accessor: (data: { phone: string }) => {
+  //       const mobileNumber = data?.phone?.slice(1, 13) ?? '-';
+  //       return (
+  //         <div
+  //           style={{
+  //             width: '6rem',
+  //             display: 'flex',
+  //             alignItems: 'center',
+  //             marginLeft: 4,
+  //           }}
+  //         >
+  //           <span
+  //             style={{
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //               fontSize: 14,
+  //               fontWeight: 500,
+  //               color: theme.text.primary,
+  //             }}
+  //           >
+  //             {mobileNumber}
+  //           </span>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'noOfDivisions',
+  //     Header: () => {
+  //       return (
+  //         <div
+  //           style={{
+  //             width: '6rem',
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             alignItems: 'center',
+  //             height: 45,
+  //           }}
+  //         >
+  //           <span
+  //             style={{
+  //               fontSize: 14,
+  //               color: colors.manatee.color,
+  //               fontFamily: theme.fontConfig.bold.fontFamily,
+  //               fontWeight: 500,
+  //               minWidth: 108,
+  //             }}
+  //           >
+  //             No. of Divisions
+  //           </span>
+  //           <TouchableOpacity>
+  //             <img
+  //               alt=""
+  //               src={SVGS.SortIcon}
+  //               style={{ marginLeft: 5 }}
+  //               onClick={() => {
+  //                 sortByDivision();
+  //               }}
+  //             />
+  //           </TouchableOpacity>
+  //         </div>
+  //       );
+  //     },
+  //     accessor: (data: CustomerData) => {
+  //       return (
+  //         <div
+  //           style={{
+  //             width: '6rem',
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             alignItems: 'center',
+  //             justifyContent: 'flex-end',
+  //             marginLeft: 27,
+  //           }}
+  //         >
+  //           <span
+  //             style={{
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //               fontSize: 14,
+  //               fontWeight: 500,
+  //               color: theme.text.primary,
+  //             }}
+  //           >
+  //             {data?.divisionCount ?? 0}
+  //           </span>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'dlNumber',
+  //     Header: () => {
+  //       return (
+  //         <div
+  //           style={{
+  //             width: '6rem',
+  //             display: 'flex',
+  //             alignItems: 'center',
+  //             justifyContent: 'center',
+  //             height: 45,
+  //           }}
+  //         >
+  //           <span
+  //             style={{
+  //               fontWeight: 500,
+  //               fontSize: 14,
+  //               color: colors.manatee.color,
+  //               fontFamily: theme.fontConfig.bold.fontFamily,
+  //             }}
+  //           >
+  //             DL Number
+  //           </span>
+  //         </div>
+  //       );
+  //     },
+  //     accessor: (data: CustomerData) => {
+  //       return (
+  //         <div
+  //           style={{
+  //             width: '6rem',
+  //             marginLeft: 12,
+  //             display: 'flex',
+  //             alignItems: 'center',
+  //           }}
+  //         >
+  //           <span
+  //             style={{
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //               fontSize: 14,
+  //               fontWeight: 500,
+  //               color: theme.text.primary,
+  //             }}
+  //           >
+  //             {data?.dlNumber ?? '-'}
+  //           </span>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'gstNumber',
+  //     Header: () => {
+  //       return (
+  //         <div
+  //           style={{
+  //             width: '6rem',
+  //             display: 'flex',
+  //             alignItems: 'center',
+  //             justifyContent: 'center',
+  //             height: 45,
+  //           }}
+  //         >
+  //           <span
+  //             style={{
+  //               fontWeight: 500,
+  //               fontSize: 14,
+  //               color: colors.manatee.color,
+  //               fontFamily: theme.fontConfig.bold.fontFamily,
+  //             }}
+  //           >
+  //             GST Number
+  //           </span>
+  //         </div>
+  //       );
+  //     },
+  //     accessor: (data: CustomerData) => {
+  //       return (
+  //         <div
+  //           style={{
+  //             width: '6rem',
+  //             display: 'flex',
+  //             alignItems: 'center',
+  //             marginLeft: 10,
+  //           }}
+  //         >
+  //           <span
+  //             style={{
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //               fontSize: 14,
+  //               fontWeight: 500,
+  //               color: theme.text.primary,
+  //             }}
+  //           >
+  //             {data?.gstin ?? '-'}
+  //           </span>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'groups',
+  //     Header: () => {
+  //       return (
+  //         <div
+  //           style={{
+  //             width: '8rem',
+  //             display: 'flex',
+  //             alignItems: 'center',
+  //             justifyContent: 'center',
+  //             height: 45,
+  //           }}
+  //         >
+  //           <span
+  //             style={{
+  //               fontWeight: 500,
+  //               fontSize: 14,
+  //               color: colors.manatee.color,
+  //               fontFamily: theme.fontConfig.bold.fontFamily,
+  //             }}
+  //           >
+  //             Groups
+  //           </span>
+  //         </div>
+  //       );
+  //     },
+  //     accessor: (data: CustomerData) => {
+  //       return (
+  //         <div
+  //           style={{
+  //             width: '6rem',
+  //             display: 'flex',
+  //             alignItems: 'center',
+  //             justifyContent: 'center',
+  //             marginLeft: 34,
+  //           }}
+  //         >
+  //           <span
+  //             style={{
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //               fontSize: 14,
+  //               fontWeight: 500,
+  //               color: theme.text.primary,
+  //               textAlign: 'center',
+  //             }}
+  //           >
+  //             {data?.customerGroups ? renderGroups(data?.customerGroups) : ''}
+  //           </span>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'options',
+  //     Header: () => {
+  //       return (
+  //         <div
+  //           style={{
+  //             height: 45,
+  //             borderBottomWidth: 0.1,
+  //             borderBottomColor: '#292933',
+  //             justifyContent: 'center',
+  //             width: '5rem',
+  //           }}
+  //         ></div>
+  //       );
+  //     },
+  //     accessor: (data: CustomerData) => {
+  //       return (
+  //         <div
+  //           style={{
+  //             alignItems: 'center',
+  //             padding: '5px 16px',
+  //             textAlign: 'center',
+  //             width: '100%',
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             marginLeft: 30,
+  //           }}
+  //         >
+  //           {renderPopOver(data)}
+  //         </div>
+  //       );
+  //     },
+  //   },
+  // ];
 
   return (
     <>
-      <ReactTable
-        columns={columns}
-        data={customersList ?? []}
-        navigation={() => {}}
-        padding={6}
-      />
+      <AllInclusiveTable columns={columns2} data={customersList ?? []} />
       {inviteSuccessModal && renderModal()}
       {editGroupModal && renderAddTeamModal()}
     </>

@@ -1,25 +1,15 @@
 import React, { useContext, useState } from 'react';
-
 import { ThemeContext } from '../contexts/ThemeContext';
 import { View, StyleSheet, Text } from 'react-native';
-
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
-
 import Popup from 'reactjs-popup';
-import { DropDownOptions } from '../types';
 import { Checkbox, List, Searchbar } from 'react-native-paper';
-import { white } from 'react-native-paper/lib/typescript/styles/colors';
-import { color } from 'react-native-reanimated';
 import Icon from 'react-native-easy-icon';
 import { colors } from '../colors/colors';
 
 /* eslint-disable-next-line */
 export interface ColumnFilterProps {
-  columns: any;
-  setColumns?: any;
+  columns: any[];
+  setColumns?: (val: any[]) => void;
 }
 
 export const ColumnFilter: React.FC<ColumnFilterProps> = ({
@@ -27,28 +17,26 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
   setColumns,
 }) => {
   const [searchInput, setSearchInput] = useState('');
-  const [ filteredItems, setFilteredItems ] = useState(columns);
+  const [filteredItems, setFilteredItems] = useState(columns);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   console.log(columns, setColumns, '453 column filter');
 
-  const hanldeSearchInput = (val) => {
-
-     const filtered = columns.filter((item) =>
+  const hanldeSearchInput = (val: any) => {
+    const filtered = columns.filter((item: any) =>
       item.name.toLowerCase().includes(val.toLowerCase())
     );
     setFilteredItems(filtered);
-    setSearchInput(val)
+    setSearchInput(val);
   };
 
-  const handleCheckBoxStatus = (itemId) => {
-    const old = columns;
+  const handleCheckBoxStatus = (itemId: string) => {
+    const old: any[] = columns;
     old.find(
       (val) => val.id === itemId && ((val.isVisible = !val.isVisible), true)
     );
-
-    setColumns([...old]);
+    setColumns && setColumns([...old]);
   };
 
   return (
@@ -123,23 +111,28 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
           ]}
         />
         {filteredItems &&
-          filteredItems.map((item) => {
+          filteredItems.map((item: any) => {
             const itemId = item.id;
-            // const itemName = item?.Header()?.props?.children?.props?.children;
-            console.log(item);
-            if (!item.isDefault ) {
+            if (!item.isDefault) {
               return (
                 <List.Item
                   title={
-                    <Text style={[{ color: theme.text.primary, display: 'flex', alignItems: 'center' }]}>
-                      {item.name}{' '}
+                    <Text
+                      style={[
+                        {
+                          color: theme.text.primary,
+                          display: 'flex',
+                          alignItems: 'center',
+                        },
+                      ]}
+                    >
+                      {item.name}
                     </Text>
                   }
-                  left={(props) => (
+                  left={() => (
                     <Checkbox
                       color={theme.secondary}
                       disabled={item.isDefault}
-                      
                       uncheckedColor={theme.columnFilter.checkBoxUnchecked}
                       status={item.isVisible ? 'checked' : 'unchecked'}
                       onPress={() => {

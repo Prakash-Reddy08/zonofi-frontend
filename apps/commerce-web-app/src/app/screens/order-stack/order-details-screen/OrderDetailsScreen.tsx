@@ -1,20 +1,15 @@
 import React, { useContext, useState } from 'react';
 import {
-  getCurrentFinancialYearDates,
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
 } from '@zonofi/shared';
 import {
-  getToken,
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useLazyGetOrderDetailQuery,
-  useLazyGetFulfillmentLocationsQuery,
-  useLazyGetPrincipalLedgerBalanceQuery,
   dispatch,
   updateHeaderVisible,
-  updateCreateProduct,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -28,36 +23,32 @@ import {
 } from '@zonofi/commerce-masters-stack';
 
 export const OrderDetailsScreen: React.FC = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const [fetchLocation] = useLazyGetFulfillmentLocationsQuery();
+
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
   const workspaceId = principalWorkspaceDetails?.sellerId;
-  const inviteId = principalWorkspaceDetails?.inviteId;
-  const tokenValue = useAppSelector(getToken);
+  const cfaView = principalWorkspaceDetails.isCfa;
   const [fetch, response] = useLazyGetOrderDetailQuery();
 
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
-
   const [isOpen, setIsOpen] = React.useState(false);
-  const [editableView, setEditableView] = useState(false);
-  const editIcon = principalWorkspaceDetails?.type === 'S';
   const orderId = parseInt(searchParams.get('oid'));
+
   const goBack = () => {
-    dispatch(updateHeaderVisible(true));
-    navigate(ROUTES.PRINCIPAL_ORDER_LIST);
+    if (!cfaView) {
+      dispatch(updateHeaderVisible(true));
+      navigate(ROUTES.PRINCIPAL_ORDER_LIST);
+    } else {
+      navigate(ROUTES.CFA_ORDER_LIST);
+    }
   };
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
-  React.useEffect(() => {
-    fetchLocation({
-      principalWorkspaceId: workspaceId,
-      inviteId: inviteId,
-    });
-  }, [workspaceId, inviteId]);
 
   React.useEffect(() => {
     if (workspaceId && orderId) {
@@ -71,23 +62,20 @@ export const OrderDetailsScreen: React.FC = () => {
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1, paddingBottom: '0.2%' }}
+      style={{ flex: 1, marginHorizontal: 10 }}
     >
       <DetailsHeader
         value={response?.data?.id?.toString()}
         goBack={goBack}
         status={response?.data?.status}
         tagRequired={true}
+        isCfaView={cfaView}
       />
-      <OrderDetailsSummary summary={response?.data} />
+      <OrderDetailsSummary summary={response?.data} isCfaView={cfaView} />
       <LinearGradientCard
         cardStyle={{
           flex: 1,
-          width: '99%',
-          height: '98%',
           borderRadius: 4,
-          marginHorizontal: 10,
-          marginBottom: 10,
         }}
       >
         {response.isLoading ? (
@@ -95,18 +83,11 @@ export const OrderDetailsScreen: React.FC = () => {
         ) : (
           <>
             <CustomHeader
-              heading={'Order Details'}
-              includeFilter={true}
-              includePagination={true}
-              includeSearch={true}
-              startRecord={0}
-              endRecord={0}
-              totalRecords={0}
-              pageNo={1}
-              lastPage={1}
-              listInputItemOptions={[]}
-              searchText={''}
-              isShowSearchCard={true}
+              left={['heading']}
+              right={['search', 'filter', 'break', 'pagination']}
+              heading={{ text: 'Order Details' }}
+              filter={{ listInputItemOptions: [], stringInputItemOptions: [] }}
+              search={{ handleKeyEnter: () => {} }}
             />
             <OrderDetailsList
               data={response?.data?.lines}
@@ -123,12 +104,8 @@ export const OrderDetailsScreen: React.FC = () => {
         closeDrawer={() => {
           setIsOpen(false);
           setSelectedId(0);
-          setEditableView(false);
-          dispatch(updateCreateProduct(false));
         }}
         selectedId={selectedId}
-        enableIcon={editIcon}
-        editableView={editableView}
         includeSku={true}
       />
     </LinearGradient>

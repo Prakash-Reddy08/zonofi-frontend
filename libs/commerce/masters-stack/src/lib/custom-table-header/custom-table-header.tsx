@@ -22,7 +22,7 @@ export function TableCustomHeader({
         display: 'flex',
         flexDirection: 'row',
         justifyContent: justifyContent,
-        width: `${width}vw`,
+        // width: `${width}vw`,
         // paddingLeft,
       }}
     >
