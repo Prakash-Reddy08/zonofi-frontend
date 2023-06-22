@@ -11,7 +11,9 @@ export type ColumnKey =
   | OrdersColumnKey
   | PrincipalSchemesColumnKey
   | CustomersColumnKey
-  | OrderDetailsColumnKey;
+  | OrderDetailsColumnKey 
+  | CfaCustomersColumnKey
+  ;
 
 export type TrackPOColumnKey =
   | 'poNo'
@@ -71,6 +73,17 @@ export type CustomersColumnKey =
   | 'action'
   | 'gstNumber';
 
+  export type CfaCustomersColumnKey =
+  | 'customerName'
+  | 'status'
+  | 'customerCode'
+  | 'mobileNumber'
+  | 'numberOfDivisions'
+  | 'dlNumber'
+  | 'groups'
+  | 'action'
+  | 'gstNumber';
+
 export type OrderDetailsColumnKey =
   | 'skuCode'
   | 'productTitle'
@@ -87,7 +100,9 @@ export type TableKey =
   | 'principalSchemes'
   | 'products'
   | 'customers'
-  | 'orderDetails';
+  | 'orderDetails'
+  | 'cfaCustomers'
+  ;
 
 export interface ColumnConfig {
   name: string;

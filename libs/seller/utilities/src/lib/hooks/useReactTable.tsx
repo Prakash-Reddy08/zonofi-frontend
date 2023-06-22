@@ -12,6 +12,7 @@ import {
   CustomerListStatusTag,
   CustomerGroups,
   CustomerListActions,
+  PlaceOrder,
 } from '@zonofi/shared';
 import { AddToCart } from '../add-to-cart/add-to-cart';
 import Icon from 'react-native-easy-icon';
@@ -109,6 +110,11 @@ export const useReactTableCell = (
       alignItems: 'center',
     };
     switch (field) {
+      case 'placeOrder':
+        return (
+          <PlaceOrder 
+          />
+        )
       case 'customerListActions':
         return (
           <CustomerListActions

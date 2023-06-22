@@ -60,3 +60,4 @@ export * from './lib/avatar-name-status/avatar-name-status';
 export * from './lib/customer-list-status-tag/customer-list-status-tag';
 export * from './lib/customer-groups/customer-groups';
 export * from './lib/customer-list-actions/customer-list-actions';
+export * from './lib/place-order/place-order';
