@@ -1077,6 +1077,9 @@ const RenderAppSidebar = (
     navigation.reset({
       routes: [{ name: 'principal' }],
     });
+    navigation.reset({
+      routes: []
+    });
 
     if (`${prop.path}` === 'invites') {
       navigation.navigate('invites', { screen: 'customers' });

@@ -112,8 +112,7 @@ export const useReactTableCell = (
     switch (field) {
       case 'placeOrder':
         return (
-          <PlaceOrder
-          />
+          <PlaceOrder navigate={value.navigate} />
         )
       case 'customerListActions':
         return (

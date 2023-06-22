@@ -14,7 +14,11 @@ import {
   CustomerData,
   useInviteViaEmailMutation,
   useInActiveCustomerMutation,
+  dispatch,
+  updateSelectedCustomer,
+  updateSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
+import { useNavigate } from 'react-router-dom';
 
 interface SortBy {
   sortBy: string;
@@ -48,6 +52,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
   const [data, setData] = useState<CustomerData>();
   const [editGroupModal, setEditGroupModal] = useState(false);
+  const navigate = useNavigate();
   const [fetchCustomerStatus, customerStatusRes] =
     useInActiveCustomerMutation();
   React.useEffect(() => {
@@ -340,6 +345,15 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           setEditGroupModal: (val: any) => setEditGroupModal(val),
           setData: (val: any) => setData(val),
         },
+        placeOrder: {
+          navigate: () => {
+            dispatch(updateSelectedCustomerDetails({
+              id: item.id,
+              name: item.name
+            }))
+            navigate(`/admin/searchAndAdd`)
+          }
+        }
       };
     });
   };

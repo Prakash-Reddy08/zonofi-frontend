@@ -8,6 +8,8 @@ import {
   getPaginationKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
+  getSelectedCustomer,
+  getSelectedCustomerDetails,
   updateHeaderVisible,
   updatePaginationKey,
   useAppSelector,
@@ -71,6 +73,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   const [filterEmpty, setFilterEmpty] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
 
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
@@ -326,7 +329,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
               ...theme.fontConfig.regular,
             }}
           >
-            Create Order / Search & Add Products to Cart
+            {selectedCustomer.name} / Search & Add Products to Cart
           </Text>
         </TouchableOpacity>
       </View>
@@ -416,6 +419,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
                 key: ColumnKey,
                 value: boolean
               ): void {}}
+                addProductsToCart={true}
             />
           ) : filterEmpty ? (
             <EmptyView

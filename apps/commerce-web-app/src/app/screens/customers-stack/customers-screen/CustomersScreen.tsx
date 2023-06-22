@@ -289,10 +289,6 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     );
   };
 
-
-
-
-
   let listData = [];
   if (isSearchShow && response.isSuccess) {
     listData = customerSearchEnterListRes?.data?.customers;
@@ -302,7 +298,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   }
 
   const handleNavigate = () => {
-    
+
   }
   const columns = useReactTableCell(
     cfaView ? cfaColumnConfig : columnConfig,

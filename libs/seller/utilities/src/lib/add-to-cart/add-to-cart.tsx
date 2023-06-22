@@ -31,6 +31,7 @@ import {
   getActiveOrderLines,
   getActivePOOrderLines,
   getPrincipalWorkspaceDetails,
+  getSelectedCustomerDetails,
   showToast,
   useAppSelector,
   useUpdateActiveOrderItemMutation,
@@ -65,6 +66,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const [post, response] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const orderLines = useAppSelector(getActivePOOrderLines);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+
   const productInACart = useMemo(
     () =>
       orderLines?.find(
@@ -115,7 +118,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         post({
           sellerWorkspaceId: selectedPrincipal?.sellerId,
           body: {
-            customerId: selectedPrincipal?.inviteId,
+            customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
             sellerWorkspaceId: selectedPrincipal?.sellerId,
             lines: [
               {
