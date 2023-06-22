@@ -397,7 +397,6 @@ export interface OrderData {
   total: string;
   totalWithTax: string;
   orderMetaData: OrderMetaData;
-  // orderHistory: OrderHistory[];
   orderLine: OrderLine[];
   totalQuantity: number;
   subTotalWithTaxAmount: string;
@@ -412,6 +411,10 @@ export interface OrderData {
   estimatedDeliveryDate: any;
   invoice: Invoice3;
   isSpecial?: boolean;
+  createdBy: null;
+  skucount: number;
+  divisionIds: null[];
+  divisionNames: null[];
 }
 
 export interface LineData {

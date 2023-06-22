@@ -1,7 +1,15 @@
-import  React, {  useContext } from 'react';
-import { Tooltip, TexWithImage, ThemeContext,ColumnConfig, ColumnKey, PrincipalSchemesColumnKey, colors, OrdersColumnKey  } from '@zonofi/shared'
+import React, { useContext } from 'react';
+import {
+  Tooltip,
+  TexWithImage,
+  ThemeContext,
+  ColumnConfig,
+  ColumnKey,
+  colors,
+} from '@zonofi/shared';
 import { AddToCart } from '../add-to-cart/add-to-cart';
 import Icon from 'react-native-easy-icon';
+
 export const useReactTableCell = (
   columnConfig: Record<ColumnKey, ColumnConfig>,
   setSortBy: (value: string) => void,
@@ -13,14 +21,13 @@ export const useReactTableCell = (
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-
   const defaultColor = theme.text.primary;
   const columColors: Partial<Record<ColumnKey, string>> = {
     schemeCode: theme.table.underline,
   };
 
   const tableHeader = (headerConfig: ColumnConfig) => {
-    const {  alignment } = headerConfig;
+    const { alignment } = headerConfig;
     if (headerConfig.isAdditional) {
       return null;
     }
@@ -38,15 +45,12 @@ export const useReactTableCell = (
       display: 'flex',
       flexDirection: 'row',
       justifyContent: alignment ? alignment : 'flex-start',
-
-
     };
 
     const standardHeaderTextStyle: React.CSSProperties = {
       fontSize: 14,
       color: colors.manatee.color,
       fontFamily: theme.fontConfig.bold.fontFamily,
-
     };
 
     return (
@@ -99,7 +103,15 @@ export const useReactTableCell = (
     };
     switch (field) {
       case 'toolTip':
-        return <Tooltip title={value.title} bgColor={value.bgColor} image={value.image} textColor={value.color} text={value.text} />;
+        return (
+          <Tooltip
+            title={value.title}
+            bgColor={value.bgColor}
+            image={value.image}
+            textColor={value.color}
+            text={value.text}
+          />
+        );
       case 'textWithImage':
         return <TexWithImage title={value.title} image={value.image} />;
       case 'addToCart':
@@ -111,7 +123,6 @@ export const useReactTableCell = (
           </div>
         );
     }
-
   };
 
   const sortByColumns = (headerText: string) => {
@@ -120,8 +131,6 @@ export const useReactTableCell = (
     ) as ColumnKey;
     setSortBy(columnConfig[key]?.sortField || '');
   };
-
-
 
   const columns = Object.keys(columnConfig).map((id, i) => {
     const key = id as ColumnKey;

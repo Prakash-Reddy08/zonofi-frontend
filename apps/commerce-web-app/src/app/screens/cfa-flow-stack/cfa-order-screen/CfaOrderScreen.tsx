@@ -19,6 +19,7 @@ import {
   updateColumnToggleState,
   useAppSelector,
   useLazyListOrdersQuery,
+  getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
@@ -33,6 +34,7 @@ export const CfaOrderScreen: React.FC = () => {
 
   const [fetch, response] = useLazyListOrdersQuery();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const columnConfig = useAppSelector(getConfigByTableKey('principalOrders'));
 
   const [selectedTab, setSelectedTab] = useState(0);
   const [pageNo, setPageNo] = useState(1);
@@ -42,6 +44,8 @@ export const CfaOrderScreen: React.FC = () => {
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
   const [openCalender, setOpenCalender] = useState(false);
+  const [sortBy, setSortBy] = useState('');
+  const [sortDirection, setSortDirection] = useState('ASC');
 
   const handleNavigate = (id: number) => {
     navigate(`/admin/orderDetails?oid=${id}`);
@@ -358,7 +362,14 @@ export const CfaOrderScreen: React.FC = () => {
           </View>
         ) : (
           <View style={{ zIndex: -1 }}>
-            <OrdersList columns={filteredColumns} data={modifiedList} />
+            <OrdersList
+              data={response?.data?.order}
+              setSortBy={setSortBy}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+              columnConfig={columnConfig}
+              handleNavigate={handleNavigate}
+            />
           </View>
         )}
       </LinearGradientCard>
