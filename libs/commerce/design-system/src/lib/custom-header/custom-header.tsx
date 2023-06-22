@@ -85,6 +85,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   const { theme } = currentTheme;
   const [highlight, setHighlight] = useState(false);
   const isSearchActive = useAppSelector(getSearchActive);
+  console.log(columnsFilter, 'columns filter debug')
 
   const features = [
     {

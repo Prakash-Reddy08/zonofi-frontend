@@ -378,15 +378,16 @@ const cfaCustomers: React.FC<cfaCustomersScreen> = () => {
                     subHeader={' '}
                   />
                 ) : (
-                  <CustomersData
-                    customersList={
-                      isSearchShow
-                        ? customerSearchEnterListRes?.data?.customers
-                        : response?.data?.customers
-                    }
-                    buildData={buildData}
-                    pageNo={pageNo}
-                  />
+                  // <CustomersData
+                  //   customersList={
+                  //     isSearchShow
+                  //       ? customerSearchEnterListRes?.data?.customers
+                  //       : response?.data?.customers
+                  //   }
+                  //   buildData={buildData}
+                  //   pageNo={pageNo}
+                  // />
+                  <></>
                 )}
               </>
             )}

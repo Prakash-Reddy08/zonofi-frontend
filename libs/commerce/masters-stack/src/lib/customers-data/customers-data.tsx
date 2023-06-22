@@ -22,31 +22,49 @@ import {
   useAppSelector,
   setDivisionSortDirection,
   dispatch,
+  ColumnKey,
+  ColumnConfig,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
+import moment from 'moment';
 
 interface SortBy {
   sortBy: string;
   sortDirection: string;
 }
 
+interface Row {
+  original: CustomerData;
+}
+
 interface CustomerListProps {
   customersList?: CustomerData[];
   buildData: (data?: SortBy) => Promise<void>;
   pageNo: number;
-  columns?: any
+  columns?: any;
+  navigate: (path?: string) => void;
+  setSortBy: (value: string) => void;
+  sortDirection: string;
+  setSortDirection: (value: string) => void;
+  columnConfig: Record<ColumnKey, ColumnConfig>;
+  setColumnConfig: (key: ColumnKey, value: boolean) => void;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
   customersList,
   buildData,
   pageNo,
-  columns
+  columns,
+  setSortBy,
+  sortDirection,
+  setSortDirection,
+  columnConfig,
+  setColumnConfig,
+  navigate,
 }) => {
   const linkTo = useLinkTo();
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
-  const sortDirection = useAppSelector(getDivisionSortDirection);
   const [data, setData] = useState<CustomerData>();
   const [editGroupModal, setEditGroupModal] = useState(false);
   const [fetchCustomerStatus, customerStatusRes] =
@@ -59,6 +77,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
       }, 2500);
     }
   }, [inviteResponse?.data]);
+  const currentTheme = useContext(ThemeContext);
+  //@ts-ignore
+  const { theme } = currentTheme;
 
   const showPopupUser = (item: CustomerData) => {
     const id = item?.id;
@@ -205,6 +226,153 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     );
   };
 
+  const getValue = (original: any, field: string) => {
+    const nestedField = field?.split('.');
+    if (nestedField?.length > 1) {
+      return original[nestedField[0]]
+        ? original[nestedField[0]][nestedField[1]]
+        : null;
+    }
+    return original[field];
+  };
+
+  const renderCell = (
+    data: { row: Row },
+    columnKey: ColumnKey,
+    color: string,
+    onClick?: () => void
+  ) => {
+    const original = data?.row.original;
+    const { field, isAdditional } = columnConfig[columnKey];
+    const value = getValue(original, field);
+    if (isAdditional) {
+      return null;
+    }
+
+    const standardTextStyle = (color: string) => ({
+      fontSize: 16,
+      color,
+      fontFamily: theme.fontConfig.regular.fontFamily,
+      textDecoration: field === 'poNo' ? 'underline' : undefined,
+    });
+
+    const standardCellStyle: React.CSSProperties = {
+      display: 'flex',
+      flexDirection: 'row',
+      justifyContent: (field === 'poNo' || true) ? 'flex-start' : 'center',
+      paddingLeft: field === 'poNo' ? 10 : undefined,
+      alignItems: 'center',
+      marginLeft:
+        field === 'invoiceQty' || field === 'invoiceAmt' ? 10 : undefined,
+    };
+
+    return (
+      <div style={standardCellStyle} onClick={onClick}>
+        <p style={standardTextStyle(color)}>
+          {field === 'uploadedDate'
+            ? moment(value).format('DD MMM, YYYY')
+            : value}
+        </p>
+      </div>
+    );
+  };
+
+  const sortByColumns = (headerText: string) => {
+    const key = Object.keys(columnConfig).find(
+      (k) => columnConfig[k as ColumnKey].name === headerText
+    ) as ColumnKey;
+    setSortBy(columnConfig[key]?.sortField || '');
+  };
+
+  const handleNavigate = (id: string) => {
+    // navigate(
+    //   `/admin/${checkRouteType(
+    //     principalWorkspaceDetails?.type ?? ''
+    //   )}/poOrderDetails?oid=${id}`
+    // );
+    // dispatch(updateHeaderVisible(false));
+  };
+  const standardHeaderStyle: React.CSSProperties = {
+    display: 'flex',
+    flexDirection: 'row',
+  };
+
+  const standardHeaderTextStyle: React.CSSProperties = {
+    fontSize: 14,
+    color: colors.manatee.color,
+    fontFamily: theme.fontConfig.bold.fontFamily,
+    textAlign: 'left'
+  };
+
+  const tableHeader = (headerConfig: ColumnConfig) => {
+    if (headerConfig.isAdditional) {
+      return null;
+    }
+
+    const handleSort = () => {
+      sortByColumns(headerText);
+      setSortDirection(sortDirection === 'ASC' ? 'DESC' : 'ASC');
+    };
+
+    const headerText = headerConfig.name;
+    const paddingLeft = headerText === 'PO Number' ? 10 : 0;
+    const isSortable = !!headerConfig.sortField;
+
+    return (
+      <div style={{ ...standardHeaderStyle, paddingLeft }}>
+        <p style={standardHeaderTextStyle}>
+          {headerText}
+          {isSortable && (
+            <img
+              alt=""
+              src={SVGS.SortIcon}
+              style={{ marginLeft: 10 }}
+              onClick={handleSort}
+            />
+          )}
+        </p>
+      </div>
+    );
+  };
+
+  const defaultColor = theme.text.primary;
+  const columColors: Partial<Record<ColumnKey, string>> = {
+    poNo: theme.table.underline,
+  };
+  console.log(columnConfig, 'column config test')
+
+  const columns2 = Object.keys(columnConfig)?.map((id) => {
+    const key = id as ColumnKey;
+    if (!columnConfig[key].isActionable) {
+      return {
+        id,
+        header: () => tableHeader(columnConfig[key]),
+        cell: (data: { row: Row }) =>
+          renderCell(
+            data,
+            key,
+            columColors[key] || defaultColor,
+            key === 'poNo'
+              ? () => handleNavigate('')
+              : undefined
+          ),
+      };
+    } else {
+      return {
+        id: 'download',
+        header: () => tableHeader(columnConfig[key]),
+        cell: () => (
+          <Icon
+            type={'antdesign'}
+            name={'download'}
+            color={'#4481B4'}
+            size={16}
+          />
+        ),
+      };
+    }
+  });
+
   const renderModal = () => {
     return (
       <Modal
@@ -320,9 +488,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     );
   };
 
-  const currentTheme = useContext(ThemeContext);
-  //@ts-ignore
-  const { theme } = currentTheme;
+ 
 
   const inviteOptions = (inviteId: any, senderWorkspaceId: any) => {
     return (
@@ -1339,12 +1505,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
 
   return (
     <>
-      <ReactTable
-        columns={columns}
-        data={customersList ?? []}
-        navigation={() => {}}
-        padding={6}
-      />
+      <AllInclusiveTable columns={columns2} data={customersList ?? []} />
       {inviteSuccessModal && renderModal()}
       {editGroupModal && renderAddTeamModal()}
     </>

@@ -13,6 +13,7 @@ import { CustomHeader } from '@zonofi/commerce-design-system';
 import { useRoute } from '@react-navigation/native';
 import {
   getAppliedFilters,
+  getConfigByTableKey,
   getFiltersActive,
   getPrincipalWorkspaceDetails,
   getSearchKey,
@@ -25,10 +26,12 @@ import {
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
   useLazyGetFilterDivisionsQuery,
+  ColumnKey
 } from '@zonofi/seller-rtk-store';
 
 import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
+import { useNavigate } from 'react-router-dom';
 
 interface CustomersScreenProps {}
 
@@ -38,6 +41,7 @@ interface SortBy {
 }
 
 const Customers: React.FC<CustomersScreenProps> = () => {
+  const navigate = useNavigate();
   const isCfa = true;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -63,6 +67,15 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [divisionFetch, divisonsResponse] = useLazyGetFilterDivisionsQuery();
   const [isSearchShow, setIsSearchShow] = useState(false);
+  const [sortBy, setSortBy] = useState('');
+  const columnConfig = useAppSelector(getConfigByTableKey('customers'));
+  const [sortDirection, setSortDirection] = useState('ASC');
+  const updateIsAdditional = (key: ColumnKey, value: boolean) => {
+    console.log(123);
+  };
+
+
+
 
   const getCustDivisions = () => {
     divisionFetch({
@@ -488,6 +501,13 @@ const Customers: React.FC<CustomersScreenProps> = () => {
                       buildData={buildData}
                       pageNo={pageNo}
                       columns={columns}
+                      setSortBy={setSortBy}
+                      sortDirection={sortDirection}
+                      setSortDirection={setSortDirection}
+                      columnConfig={columnConfig}
+                      setColumnConfig={updateIsAdditional}
+                      navigate={navigate}
+
                     />
                   )}
                 </>

@@ -1,7 +1,7 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { ColumnKey, ColumnConfig, TableKey } from './model';
-import { trackPOConfig, orderConfig, productConfig } from './configs';
+import { trackPOConfig, orderConfig, productConfig, customerConfig } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
 
@@ -14,6 +14,7 @@ export const initialTableConfigState: TableConfig = {
     trackPO: trackPOConfig ,
     principalOrders: orderConfig,
     products: productConfig,
+    customers: customerConfig,
   },
 };
 

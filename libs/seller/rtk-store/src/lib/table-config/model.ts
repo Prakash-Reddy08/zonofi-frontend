@@ -1,4 +1,4 @@
-export type ColumnKey = TrackPOColumnKey | OrdersColumnKey | ProductsColumnKey;
+export type ColumnKey = TrackPOColumnKey | OrdersColumnKey | ProductsColumnKey | CustomersColumnKey;
 
 export type TrackPOColumnKey =
   | 'poNo'
@@ -33,7 +33,18 @@ export type ProductsColumnKey =
   | 'moq'
   | 'addToCart';
 
-export type TableKey = 'trackPO' | 'principalOrders' | 'products';
+  export type CustomersColumnKey =
+  | 'customerName'
+  | 'status'
+  | 'customerCode'
+  | 'mobileNumber'
+  | 'numberOfDivisions'
+  | 'dlNumber'
+  | 'gstNumber'
+  | 'groups'
+  | 'action';
+
+export type TableKey = 'trackPO' | 'principalOrders' | 'products' | 'customers';
 
 export interface ColumnConfig {
   name: string;
