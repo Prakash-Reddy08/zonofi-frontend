@@ -127,6 +127,7 @@ export function TableAccessor(props: TableAccessorProps) {
               justifyContent: 'flex-start',
               width: `${width}vw`,
               paddingLeft: 10,
+              cursor: 'pointer'
             }}
             onClick={() => {
               handleNavigate(value?.id);
