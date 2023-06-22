@@ -22,6 +22,8 @@ import {
   getPaginationKey,
   updatePaginationKey,
   getFiltersActive,
+  getConfigByTableKey,
+  ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, StyleSheet } from 'react-native';
@@ -66,6 +68,11 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   const [filterEmpty, setFilterEmpty] = useState(false);
   const isFiltersActive = useAppSelector(getFiltersActive);
   const [showSearchCard, setShowSearchCard] = useState(true);
+
+  const columnConfig = useAppSelector(getConfigByTableKey('products'));
+  const updateIsAdditional = (key: ColumnKey, value: boolean) => {
+    console.log(123);
+  };
 
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
@@ -457,6 +464,8 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
                 sortDirection={sortDirection}
                 setSortDirection={setSortDirection}
                 filterApply={Object.keys(appliedFilters)?.length > 0}
+                columnConfig={columnConfig}
+                setColumnConfig={updateIsAdditional}
               />
             ) : (
               <>
