@@ -10,7 +10,7 @@ import { colors, ThemeContext } from '@zonofi/shared';
 import {
   dispatch,
   updateAppliedFilters,
-  updateStringInputItems,
+  updateCalendarInputItem,
 } from '@zonofi/seller-rtk-store';
 
 export interface DateRangeCalenderProps {
@@ -50,24 +50,38 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
     });
   };
 
+
+
   const onConfirm = () => {
     setDateSelectionRange &&
       setDateSelectionRange({
         startDate: selectionRange.startDate,
         endDate: selectionRange.endDate,
       });
-    dispatch(
-      updateStringInputItems({
-        key: `${moment(selectionRange.startDate).format(
-          'DD MMMM YYYY'
-        )} - ${moment(selectionRange.endDate).format('DD MMMM YYYY')}`,
-        value: `${moment(selectionRange.startDate).format(
-          'DD MMMM YYYY'
-        )} - ${moment(selectionRange.endDate).format('DD MMMM YYYY')}`,
-      })
-    );
-    dispatch(updateAppliedFilters());
-    closeDialog();
+    if (
+      moment(selectionRange.startDate).format('YYYY-MM-DD') !==
+      moment().subtract(30, 'days').format('YYYY-MM-DD') ||
+      moment(selectionRange.endDate).format('YYYY-MM-DD') !== moment().format('YYYY-MM-DD') 
+    ) {
+      dispatch(
+        updateCalendarInputItem({
+          key: `${moment(selectionRange.startDate).format(
+            'DD MMMM YYYY'
+          )} - ${moment(selectionRange.endDate).format('DD MMMM YYYY')}`,
+          value: 'Applied Date',
+        })
+      );
+      dispatch(updateAppliedFilters());
+    } else {
+      dispatch(
+        updateCalendarInputItem({
+          key: '',
+          value: '',
+        })
+      );
+      dispatch(updateAppliedFilters());
+    }
+    closeDialog && closeDialog();
   };
 
   return (
@@ -80,7 +94,7 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
           marginBottom: '5px',
           position: 'relative',
           borderRadius: 8,
-          zIndex: 42000
+          zIndex: 42000,
         },
       ]}
     >
