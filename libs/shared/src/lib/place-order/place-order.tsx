@@ -23,7 +23,7 @@ export function PlaceOrder(props: PlaceOrderProps) {
                 ...fontConfig.default.medium,
               }}
             >
-              Add to Cart
+          Place Order
               <Icon
                 type={'font-awesome'}
                 name={'arrow-circle-right'}
@@ -45,4 +45,4 @@ const styles = StyleSheet.create({
 
 
 export default PlaceOrder;
- 
+
