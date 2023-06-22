@@ -70,7 +70,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       orderLines?.find(
         (x: POLineData) =>
           x?.productVariantId ===
-          (selectedOrder.id || selectedOrder?.product?.sku)
+          (selectedOrder?.id || selectedOrder?.product?.sku)
       )?.quantity || 0,
     [orderLines, selectedOrder]
   );

@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import {
   SchemesList,
   SchemeDetailsDrawer,
-  schemeStatus,
+
   ProductSearchCard,
   SchemesSearchCard,
 } from '@zonofi/commerce-masters-stack';
@@ -38,6 +38,7 @@ import {
   getFiltersActive,
   updatePaginationKey,
   useGetSchemeFilterMutation,
+  getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
@@ -108,6 +109,9 @@ export const SchemesScreen: React.FC = () => {
   const [isOpen, setIsOpen] = React.useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
 
+  const columnConfig = useAppSelector(getConfigByTableKey('principalSchemes'));
+  console.log('columnConfig: ', columnConfig);
+
   const onOpenDrawer = (id: number) => {
     setOpen(true);
     setSelectedId(id);
@@ -168,14 +172,14 @@ export const SchemesScreen: React.FC = () => {
           divisionFilter: divisionFilter,
         },
         ...filter,
-        startDate: moment(
-          startDate ? startDate : dateSelectionRange.startDate,
-          'DD/MM/YYYY'
-        ).format('YYYY-MM-DD'),
-        endDate: moment(
-          endDate ? endDate : dateSelectionRange.endDate,
-          'DD/MM/YYYY'
-        ).format('YYYY-MM-DD'),
+        // startDate: moment(
+        //   startDate ? startDate : dateSelectionRange.startDate,
+        //   'DD/MM/YYYY'
+        // ).format('YYYY-MM-DD'),
+        // endDate: moment(
+        //   endDate ? endDate : dateSelectionRange.endDate,
+        //   'DD/MM/YYYY'
+        // ).format('YYYY-MM-DD'),
       },
     });
   };
@@ -457,6 +461,7 @@ export const SchemesScreen: React.FC = () => {
                 sortDirection={sortDirection}
                 setSortBy={setSortBy}
                 setSortDirection={setSortDirection}
+                columnConfig={columnConfig}
               />
             ) : (
               <EmptyView

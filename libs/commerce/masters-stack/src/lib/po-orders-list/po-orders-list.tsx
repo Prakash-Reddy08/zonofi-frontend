@@ -6,14 +6,14 @@ import {
   getPrincipalWorkspaceDetails,
   updateHeaderVisible,
   useAppSelector,
-  ColumnKey,
-  ColumnConfig,
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
   colors,
   ThemeContext,
   AllInclusiveTable,
+  ColumnKey,
+  ColumnConfig,
 } from '@zonofi/shared';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
@@ -121,6 +121,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     );
     dispatch(updateHeaderVisible(false));
   };
+  
   const standardHeaderStyle: React.CSSProperties = {
     display: 'flex',
     flexDirection: 'row',
