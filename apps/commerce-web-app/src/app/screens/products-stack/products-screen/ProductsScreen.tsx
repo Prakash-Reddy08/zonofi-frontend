@@ -5,6 +5,7 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
+  ColumnKey
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import _ from 'lodash';
@@ -26,7 +27,6 @@ import {
   updateHeaderVisible,
   getHeaderVisibleState,
   getConfigByTableKey,
-  ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, StyleSheet, ActivityIndicator, Pressable } from 'react-native';

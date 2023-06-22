@@ -45,7 +45,18 @@ export type PrincipalSchemesColumnKey =
   | 'discount'
   | 'addToCart';
 
-export type TableKey = 'trackPO' | 'principalOrders' | 'principalSchemes';
+  export type ProductsColumnKey =
+  | 'skuCode'
+  | 'status'
+  | 'productTitle'
+  | 'pts'
+  | 'currentStock'
+  | 'taxCategory'
+  | 'cfaInventory'
+  | 'moq'
+  | 'addToCart';
+
+export type TableKey = 'trackPO' | 'principalOrders' | 'principalSchemes' | 'products';
 
 export interface ColumnConfig {
   name: string;
