@@ -19,6 +19,7 @@ import {
   SchemeTypes,
   ThemeContext,
   titleTruncate,
+  tableHeader,
 } from '@zonofi/shared';
 import {
   ColumnConfig,
@@ -78,80 +79,78 @@ export const schemeStatus = (
   containerStyle: boolean
 ) => {
   return (
-    <View>
-      <Tooltip
-        title={
-          moment(startAt).isAfter(moment())
-            ? `Starts on ${moment(startAt).format('Do MMMM YYYY')}`
+    <Tooltip
+      title={
+        moment(startAt).isAfter(moment())
+          ? `Starts on ${moment(startAt).format('Do MMMM YYYY')}`
+          : moment(endAt).isBefore(moment())
+          ? `Expired on ${moment(endAt).format('Do MMMM YYYY')}`
+          : `${moment(startAt).format('Do MMMM')} - ${moment(endAt).format(
+              'Do MMMM YYYY'
+            )}`
+      }
+      placement="bottom"
+      arrow={true}
+    >
+      <View
+        style={{
+          backgroundColor: moment(startAt).isAfter(moment())
+            ? '#99c9f0'
             : moment(endAt).isBefore(moment())
-            ? `Expired on ${moment(endAt).format('Do MMMM YYYY')}`
-            : `${moment(startAt).format('Do MMMM')} - ${moment(endAt).format(
-                'Do MMMM YYYY'
-              )}`
-        }
-        placement="bottom"
-        arrow={true}
+            ? '#F2c9c7'
+            : '#Dffffb',
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderRadius: 4,
+          paddingHorizontal: 3,
+          paddingVertical: 2,
+          width: '5vw',
+        }}
       >
-        <View
+        {!containerStyle && (
+          <View style={{ marginRight: 2 }}>
+            {moment(startAt).isAfter(moment()) ? (
+              <Image
+                source={{ uri: SVGS.CommingSoon }}
+                style={{ height: 16, width: 16 }}
+              />
+            ) : moment(endAt).isBefore(moment()) ? (
+              <Image
+                source={{ uri: SVGS.Expired }}
+                style={{ height: 16, width: 16 }}
+              />
+            ) : (
+              <Image
+                source={{ uri: SVGS.Active }}
+                style={{ height: 16, width: 16 }}
+              />
+            )}
+          </View>
+        )}
+        <p
           style={{
-            backgroundColor: moment(startAt).isAfter(moment())
-              ? '#99c9f0'
+            fontFamily: 'sans-serif',
+            fontSize: 10,
+            fontWeight: '600',
+            color: moment(startAt).isAfter(moment())
+              ? '#4481B4'
               : moment(endAt).isBefore(moment())
-              ? '#F2c9c7'
-              : '#Dffffb',
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderRadius: 4,
-            paddingHorizontal: 3,
-            paddingVertical: 2,
-            width: '5vw',
+              ? '#e6564c'
+              : '#4f9e52',
+            margin: 0,
+            padding: 0,
           }}
         >
-          {!containerStyle && (
-            <View style={{ marginRight: 2 }}>
-              {moment(startAt).isAfter(moment()) ? (
-                <Image
-                  source={{ uri: SVGS.CommingSoon }}
-                  style={{ height: 16, width: 16 }}
-                />
-              ) : moment(endAt).isBefore(moment()) ? (
-                <Image
-                  source={{ uri: SVGS.Expired }}
-                  style={{ height: 16, width: 16 }}
-                />
-              ) : (
-                <Image
-                  source={{ uri: SVGS.Active }}
-                  style={{ height: 16, width: 16 }}
-                />
-              )}
-            </View>
-          )}
-          <p
-            style={{
-              fontFamily: 'sans-serif',
-              fontSize: 10,
-              fontWeight: '600',
-              color: moment(startAt).isAfter(moment())
-                ? '#4481B4'
-                : moment(endAt).isBefore(moment())
-                ? '#e6564c'
-                : '#4f9e52',
-              margin: 0,
-              padding: 0,
-            }}
-          >
-            {moment(startAt).isAfter(moment())
-              ? 'COMING SOON'
-              : moment(endAt).isBefore(moment())
-              ? 'EXPIRED'
-              : 'ACTIVE'}
-          </p>
-        </View>
-      </Tooltip>
-    </View>
+          {moment(startAt).isAfter(moment())
+            ? 'COMING SOON'
+            : moment(endAt).isBefore(moment())
+            ? 'EXPIRED'
+            : 'ACTIVE'}
+        </p>
+      </View>
+    </Tooltip>
   );
 };
 
@@ -173,102 +172,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   const isSelected = (id: any) => {
     return selectedIds?.includes(id);
   };
-
-  // const tableHeader = (headerText: string) => {
-  //   const paddingLeft = headerText === 'Scheme Code' ? 10 : 0;
-  //   const sortByList = ['Min Qty', 'Discount', 'Free Qty', 'PTS'];
-  //   const selectAll = headerText === 'Scheme Code';
-  //   const numberList = ['PTS', 'Free Qty', 'Min Qty', 'Discount'];
-  //   let justifyContent = numberList.includes(headerText)
-  //     ? 'flex-end'
-  //     : 'flex-start';
-  //   return (
-  //     <div
-  //       style={{
-  //         display: 'flex',
-  //         flexDirection: 'row',
-  //         justifyContent: justifyContent,
-  //         paddingLeft: paddingLeft,
-  //       }}
-  //     >
-  //       <p
-  //         style={{
-  //           fontSize: '14px',
-  //           color: colors.manatee.color,
-  //           fontFamily: theme.fontConfig.bold.fontFamily,
-  //           // textAlign: textAlign,
-  //         }}
-  //       >
-  //         {sortByList.includes(headerText) ? (
-  //           <>
-  //             <div
-  //               style={{
-  //                 display: 'flex',
-  //                 flexDirection: 'row',
-  //               }}
-  //             >
-  //               {headerText}
-  //               <img
-  //                 src={SVGS.SortIcon}
-  //                 style={{ marginLeft: 7 }}
-  //                 onClick={() => {
-  //                   if (headerText === 'PTS') {
-  //                     setSortBy('ProductPrice');
-  //                   } else if (headerText === 'Min Qty') {
-  //                     setSortBy('minimumQty');
-  //                   } else if (headerText === 'Free Qty') {
-  //                     setSortBy('freeQty');
-  //                   } else if (headerText === 'Discount') {
-  //                     setSortBy('discount');
-  //                   }
-  //                   if (sortDirection === 'ASC') {
-  //                     setSortDirection('DESC');
-  //                   } else {
-  //                     setSortDirection('ASC');
-  //                   }
-  //                 }}
-  //               />
-  //             </div>
-  //           </>
-  //         ) : (
-  //           <>
-  //             {!selectAll ? (
-  //               <>{headerText}</>
-  //             ) : (
-  //               <>
-  //                 {!editIcon ? (
-  //                   <>
-  //                     <img
-  //                       src={
-  //                         selectedIds?.length > 0
-  //                           ? selectedIds?.length === schemes?.length
-  //                             ? SVGS.Checked
-  //                             : SVGS.Neutral
-  //                           : SVGS.DefaultCheck
-  //                       }
-  //                       style={{ paddingRight: 20 }}
-  //                       onClick={() => {
-  //                         let temp = schemes?.map((x: any) => x?.id);
-  //                         if (selectedIds?.length !== 0) {
-  //                           setSelectedIds([]);
-  //                         } else {
-  //                           setSelectedIds(temp);
-  //                         }
-  //                       }}
-  //                     />
-  //                     {headerText}
-  //                   </>
-  //                 ) : (
-  //                   <>{headerText}</>
-  //                 )}
-  //               </>
-  //             )}
-  //           </>
-  //         )}
-  //       </p>
-  //     </div>
-  //   );
-  // };
 
   const getSvgComponent = (icon: string) => {
     return (
@@ -576,28 +479,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
 
   const defaultColor = theme.text.primary;
   const columColors: Partial<Record<ColumnKey, string>> = {
-    poNo: theme.table.underline,
-  };
-
-  const standardHeaderStyle: React.CSSProperties = {
-    display: 'flex',
-    flexDirection: 'row',
-  };
-
-  const standardHeaderTextStyle: React.CSSProperties = {
-    fontSize: 14,
-    color: colors.manatee.color,
-    fontFamily: theme.fontConfig.bold.fontFamily,
-  };
-
-  const getValue = (original: any, field: string) => {
-    const nestedField = field.split('.');
-    if (nestedField.length > 1) {
-      return original[nestedField[0]]
-        ? original[nestedField[0]][nestedField[1]]
-        : null;
-    }
-    return original[field];
+    schemeCode: theme.table.underline,
   };
 
   const renderCell = (
@@ -718,9 +600,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               textAlign: 'right',
             }}
           >
-            {value.promotionType === SchemeTypes.BUYXGETY
-              ? value.qtyY
-              : '-'}
+            {value.promotionType === SchemeTypes.BUYXGETY ? value.qtyY : '-'}
           </p>
         );
       case 'addToCart':
@@ -754,77 +634,28 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     }
   };
 
-  const tableHeader = (headerConfig: ColumnConfig) => {
-    if (headerConfig.isAdditional) {
-      return null;
-    }
-
-    const handleSort = () => {
-      // sortByColumns(headerText);
-      setSortDirection(sortDirection === 'ASC' ? 'DESC' : 'ASC');
-    };
-
-    const headerText = headerConfig.name;
-    const paddingLeft = headerText === 'PO Number' ? 10 : 0;
-    const isSortable = !!headerConfig.sortField;
-
-    return (
-      <div style={{ ...standardHeaderStyle, paddingLeft }}>
-        <p style={standardHeaderTextStyle}>
-          {headerText}
-          {isSortable && (
-            <img
-              alt=""
-              src={SVGS.SortIcon}
-              style={{ marginLeft: 10 }}
-              onClick={handleSort}
-            />
-          )}
-        </p>
-      </div>
-    );
+  const sortByColumns = (headerText: string) => {
+    const key = Object.keys(columnConfig).find(
+      (k) => columnConfig[k as ColumnKey].name === headerText
+    ) as ColumnKey;
+    setSortBy(columnConfig[key]?.sortField || '');
   };
 
+  const handleSort = (headerText: string) => {
+    sortByColumns(headerText);
+    setSortDirection(sortDirection === 'ASC' ? 'DESC' : 'ASC');
+  };
   const columns = Object.keys(columnConfig).map((id) => {
     const key = id as ColumnKey;
     return {
       id,
-      header: () => tableHeader(columnConfig[key]),
+      header: () => tableHeader(columnConfig[key], handleSort),
       cell: (data: { row: Row }) =>
         renderCell(data, key, columColors[key] || defaultColor),
     };
   });
 
-  // const requiredColumns = isFilterSelected
-  //   ? editIcon
-  //     ? columnData.filter((x) =>
-  //         [
-  //           'Scheme Code',
-  //           'status',
-  //           'SKU Code',
-  //           'Title',
-  //           'Scheme Type',
-  //           'PTS',
-  //           'Min Qty',
-  //           'Free Qty',
-  //           'Discount',
-  //         ].includes(x.id)
-  //       )
-  //     : columnData.filter((x) =>
-  //         [
-  //           'Scheme Code',
-  //           'status',
-  //           'SKU Code',
-  //           'Title',
-  //           'Scheme Type',
-  //           'PTS',
-  //           'Min Qty',
-  //           'Free Qty',
-  //           'Discount',
-  //           'addToCart',
-  //         ].includes(x.id)
-  //       )
-  //   : editIcon
+  // const requiredColumns = editIcon
   //   ? columnData.filter((x) =>
   //       [
   //         'Scheme Code',

@@ -54,3 +54,4 @@ export * from './lib/order-cart-icon/OrderCartIcon';
 
 export * from './lib/modal/modal';
 export * from './lib/all-inclusive-table/all-inclusive-table';
+export * from './lib/all-inclusive-table-header/all-inclusive-talbe-header';
