@@ -147,7 +147,7 @@ export const OrderScreen: React.FC = () => {
         workspaceId: selectedPrincipal?.sellerId,
         body: {
           customerId: selectedPrincipal?.inviteId,
-          pageNo: pageNo,
+          pageNo: poPageNo,
           pageSize: poPageDetails,
           sortDirection: sortDirection,
           sortBy: sortBy,
@@ -156,7 +156,7 @@ export const OrderScreen: React.FC = () => {
         },
       });
     }
-  }, [selectedPrincipal, pageNo, poPageDetails, sortBy, sortDirection]);
+  }, [selectedPrincipal, poPageNo, poPageDetails, sortBy, sortDirection]);
 
   const defaultColumnObject: Iterable<any> = [
     [
@@ -388,14 +388,14 @@ export const OrderScreen: React.FC = () => {
           filter={{ listInputItemOptions: [], stringInputItemOptions: [] }}
           pagination={{
             startRecord:
-              selectedTab === 0 ? response?.data?.startRecord ?? 0 : 0,
-            endRecord: selectedTab === 0 ? response?.data?.endRecord ?? 0 : 0,
+              selectedTab === 0 ? response?.data?.startRecord ?? 0 : responsePo?.data?.startRecord ?? 0,
+            endRecord: selectedTab === 0 ? response?.data?.endRecord ?? 0 : responsePo?.data?.endRecord ?? 0,
             totalRecords:
-              selectedTab === 0 ? response?.data?.totalRecords ?? 0 : 0,
+              selectedTab === 0 ? response?.data?.totalRecords ?? 0 : responsePo?.data?.totalRecords,
             setPageNo: selectedTab === 0 ? setPageNo : setPoPageNo,
             pageNo: selectedTab === 0 ? pageNo : poPageNo,
             lastPage: Math.ceil(
-              selectedTab === 0 ? response?.data?.totalRecords / pageDetails : 0
+              selectedTab === 0 ? response?.data?.totalRecords / pageDetails ?? 0 : responsePo?.data?.totalRecords / pageDetails
             ),
             pageSize: selectedTab === 0 ? pageDetails : poPageDetails,
             setPageSize: onSelectPage,

@@ -829,8 +829,9 @@ export interface PoListOrderResponse {
   status: string;
   statusCode: number;
   poFileCount: number;
-  pageNo: number;
-  pageSize: number;
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
 }
 
 export interface PoFile {
