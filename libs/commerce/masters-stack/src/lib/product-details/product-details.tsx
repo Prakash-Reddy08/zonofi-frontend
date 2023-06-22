@@ -202,7 +202,14 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
   ];
   return (
     <>
-      <ScrollView style={styles.container}>
+      <View
+        style={{
+          padding: 20,
+          height: '80%',
+          overflow: 'scroll',
+          backgroundColor: theme.drawer.background,
+        }}
+      >
         {data.map((item) => (
           <ProductDetailsSection
             heading={item.heading}
@@ -210,29 +217,36 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
             divider={item.divider}
           />
         ))}
-      </ScrollView>
-      {!enableIcon && (
-        <View style={styles.button}>
-          <Button
-            variant={'gradient'}
-            text={'Add to Cart'}
-            onPress={() => {}}
-            gradientColors={Object.values(theme.gradientButton)}
-            textStyle={[
-              styles.buttonText,
-              { fontFamily: theme.fontConfig.semiBold.fontFamily },
-            ]}
-          />
-        </View>
-      )}
+      </View>
+      <View
+        style={{
+          padding: 20,
+          height: '10%',
+          backgroundColor: theme.drawer.background,
+        }}
+      >
+        {!enableIcon && (
+          <View style={styles.button}>
+            <Button
+              variant={'gradient'}
+              text={'Add to Cart'}
+              onPress={() => {}}
+              gradientColors={Object.values(theme.gradientButton)}
+              textStyle={[
+                styles.buttonText,
+                { fontFamily: theme.fontConfig.semiBold.fontFamily },
+              ]}
+            />
+          </View>
+        )}
+      </View>
     </>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 20,
-    height: '85vh',
+    padding: 20,
   },
   margin: { marginVertical: 25 },
   row: {
@@ -247,9 +261,9 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   button: {
-    paddingHorizontal: '2%',
-    paddingTop: '1%',
-    paddingBottom: '2%',
+    marginTop: '1%',
+    marginBottom: '2%',
+    marginHorizontal: '2%',
   },
 });
 export default ProductDetails;
