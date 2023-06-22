@@ -135,8 +135,8 @@ const WithLayout = (WrappedComponent) => (props) => {
   } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  // const isCfa = user.userType === 'CFA';
-  const isCfa = true;
+  const isCfa = user.inviteUserType === 'CFA';
+
   const renderAddWorkSpaceIcon = () => {
     return (
       <TouchableOpacity
@@ -201,7 +201,7 @@ const WithLayout = (WrappedComponent) => (props) => {
           >
             <View>
               {RenderAppSidebar(
-                screens(user.userType),
+                screens(isCfa),
                 navigation,
                 isInZonoMoney,
                 user,
@@ -255,6 +255,7 @@ type AppProps<T extends keyof AppStackParamList> = {
 
 const AppStack = createStackNavigator<AppStackParamList>();
 const AppStackWithLayout = WithLayout(() => {
+  const isCfa = useAppSelector(getUserData).inviteUserType === 'CFA';
   return (
     <View
       style={{
@@ -270,7 +271,7 @@ const AppStackWithLayout = WithLayout(() => {
           };
         }}
       >
-        {getAppStackScreens(screens)}
+        {getAppStackScreens(screens(isCfa))}
       </AppStack.Navigator>
       <RootModal />
     </View>
@@ -968,9 +969,7 @@ function Routes() {
 }
 
 const getAppStackScreens = (screens) => {
-  const userType = getUser().userType;
-
-  return screens(userType).map((prop, key) => {
+  return screens.map((prop, key) => {
     return (
       <AppStack.Screen
         key={key}
@@ -1008,8 +1007,7 @@ const RenderAppSidebar = (
 
   const [currentPath, setCurrentPath] = useState(currPath);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
-  // const isCfa = user.userType === 'CFA';
-  const isCfa = true;
+  const isCfa = user.inviteUserType === 'CFA';
 
   const renderSideBarButton = (path: string, name: string, icon: string) => {
     if (path === 'sales' && !_.isEmpty(linkedWorkSpaces)) return null;

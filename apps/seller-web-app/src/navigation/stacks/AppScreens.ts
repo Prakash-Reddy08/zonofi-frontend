@@ -32,11 +32,10 @@ import { SVGS } from '@zonofi/seller-components';
 
 const env = getConfigValue('ENV');
 
-export const screens = (userType) =>
+export const screens = (isCfa: boolean) =>
   env === Environment.PHARMAQA
-    ? true
-      ? // userType === 'CFA'
-        [
+    ? isCfa
+      ? [
           {
             path: 'invite',
             name: 'Invite',
@@ -113,6 +112,14 @@ export const screens = (userType) =>
             icon: SVGS.DivisionsTabIcon,
             component: CommerceWebApp,
             layout: '/admin',
+          },
+          {
+            path: 'productsMapping',
+            name: 'Products Mapping',
+            icon: '',
+            component: CommerceWebApp,
+            layout: '/admin',
+            hide: true,
           },
         ]
       : [
