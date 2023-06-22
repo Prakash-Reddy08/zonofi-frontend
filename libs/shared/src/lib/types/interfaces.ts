@@ -96,6 +96,7 @@ export interface ColumnConfig {
   isAdditional?: boolean;
   isActionable?: boolean;
   alignment?: string;
+  isHyperlink?: boolean;
 }
 
 export interface InputValueResult {

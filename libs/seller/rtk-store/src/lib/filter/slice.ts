@@ -17,7 +17,7 @@ export interface FiltersState {
   searchKey?: string;
   searchActive?: boolean;
   pagination?: number;
-  filtersActive?:boolean;
+  filtersActive?: boolean;
 }
 
 const initialState: FiltersState = {
@@ -37,7 +37,7 @@ const initialState: FiltersState = {
   searchKey: '',
   searchActive: false,
   pagination: 20,
-  filtersActive:false,
+  filtersActive: false,
 };
 
 export const filtersSlice = createSlice({
@@ -145,6 +145,10 @@ export const filtersSlice = createSlice({
     },
     clearAppliedFilter(state) {
       state.appliedFilters = {};
+      if (state?.filters?.searchInputItem) {
+        state.filters.searchInputItem.searchTerm = ''
+        state.filters.searchInputItem.listInputItem = {}
+      }
       if (state.filters.listInputItem) {
         state.filters.listInputItem = Object.fromEntries(
           Object.entries(state.filters.listInputItem).map(([key, value]) => [
@@ -199,7 +203,7 @@ export const filtersSlice = createSlice({
     updateSearchActive(state, action: PayloadAction<boolean>) {
       state.searchActive = action.payload;
     },
-    updateFiltersActive(state,action:PayloadAction<boolean>){
+    updateFiltersActive(state, action: PayloadAction<boolean>) {
       state.filtersActive = action.payload;
     },
     updatePaginationKey(state, action: PayloadAction<number>) {

@@ -32,9 +32,12 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   handleNavigate,
 }) => {
   const getRowCellDataMap = (orders: OrderData[]) => {
-    orders.map((item) => {
+    return orders.map((item) => {
       return {
-        textWithImage: { title: item.id, image: SVGS.Special },
+        textWithImage: {
+          title: item.id,
+          image: item.isSpecial ? <img src={SVGS.Special} /> : null,
+        },
         poNo: '-',
         orderDate: moment(item.createdAt).format('DD/MM/YYYY'),
         status: <OrderStatusTags orderStatus={item.status} inList={true} />,
@@ -44,7 +47,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         discount: getFormattedAmount(Number(item.discount)),
         invoiceQty: item.invoice.totalQty,
         invoiceAmt: getFormattedAmount(Number(item.invoice.totalAmount)),
-        download: SVGS.Download,
+        download: <img src={SVGS.Download} />,
       };
     });
   };
