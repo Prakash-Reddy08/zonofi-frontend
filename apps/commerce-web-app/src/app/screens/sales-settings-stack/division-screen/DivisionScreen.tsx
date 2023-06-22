@@ -14,6 +14,7 @@ import {
   getFiltersActive,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
+  getSearchKey,
   ListInputItemOptions,
   updatePaginationKey,
   useAppSelector,
@@ -30,15 +31,18 @@ import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 export const DivisionScreen: React.FC = () => {
   const [fetch, response] = useLazyGetDivisionsQuery();
   const [search, searchResponse] = useLazyGetDivisionsQuery();
-  const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const workspaceId = selectedPrincipal?.sellerId;
+  const cfaView = selectedPrincipal.isCfa;
+
   const [data, setData] = useState<Division[]>([]);
   const [pageNo, setPageNo] = useState(1);
   const pagination = useAppSelector(getPaginationKey);
   const [pageDetails, setPageSize] = useState(pagination);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filtersApplied, setFiltersApplied] = useState(false);
+  const searchTerm = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const isFiltersActive = useAppSelector(getFiltersActive)
+  const isFiltersActive = useAppSelector(getFiltersActive);
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -67,13 +71,13 @@ export const DivisionScreen: React.FC = () => {
 
   useEffect(() => {
     setPageNo(1);
-  }, [searchTerm,appliedFilters,pageDetails]);
+  }, [searchTerm, appliedFilters, pageDetails]);
 
   useEffect(() => {
     const selectedFilters =
       appliedFilters?.listInputItem &&
       Object.entries(appliedFilters?.listInputItem);
-    setFiltersApplied(Object.keys(appliedFilters)?.length > 0);
+
     if (selectedFilters) {
       let temp: any[] = [];
       let selectedStates: any;
@@ -107,45 +111,61 @@ export const DivisionScreen: React.FC = () => {
     );
   };
 
+  const headerRight = cfaView
+    ? ['search', 'filter', 'pagination']
+    : ['search', 'filter', 'break', 'pagination'];
+
   return (
-    <LinearGradient
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1, paddingTop: 20, height: '100vh' }}
+    <LinearGradientCard
+      colors={
+        cfaView
+          ? Object.values(theme.linearGradient)
+          : Object.values(theme.table.linearGradient)
+      }
+      cardStyle={{
+        borderRadius: 4,
+        overflow: 'hidden',
+        flex: 1,
+        marginHorizontal: 8,
+        padding: 8,
+        paddingTop: 0,
+        height: '100%',
+      }}
     >
+      <View style={{ paddingVertical: 10 }}>
+        <CustomHeader
+          left={['heading']}
+          right={headerRight}
+          heading={{ text: 'Divisions' }}
+          pagination={{
+            startRecord: response?.data?.startRecord ?? 0,
+            endRecord: response?.data?.endRecord ?? 0,
+            totalRecords: response.data?.totalRecords ?? 0,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(response?.data?.totalRecords / pageDetails),
+            setPageSize: onSelectPage,
+            pageSize: pageDetails,
+          }}
+          filter={{
+            listInputItemOptions: [ListInputItemOptions.states],
+          }}
+          search={{
+            handleKeyEnter: () => {},
+            renderSearchCard: renderSearchCard,
+            searchData: searchResponse?.data?.divisions,
+          }}
+          iconViewColor={theme.table.linearGradient.primary}
+        />
+      </View>
+      <AppliedSmartFilterView />
       <LinearGradientCard
         cardStyle={{
+          borderRadius: 4,
+          zIndex: -1,
           flex: 1,
-          width: '99%',
-          height: '98%',
-          borderRadius: 10,
-          marginHorizontal: 10,
-          marginBottom: 10,
-          marginTop: 5,
         }}
       >
-        <View style={{ zIndex: 99999 }}>
-          <CustomHeader
-            heading={'Divisions'}
-            includeFilter={true}
-            includePagination={true}
-            includeSearch={true}
-            startRecord={response.data?.startRecord ?? 0}
-            endRecord={response?.data?.endRecord ?? 0}
-            totalRecords={response?.data?.totalRecords ?? 0}
-            lastPage={Math.ceil(response?.data?.totalRecords / pageDetails)}
-            setPageNo={setPageNo}
-            pageNo={pageNo}
-            listInputItemOptions={[ListInputItemOptions.states]}
-            onSelect={onSelectPage}
-            data={searchResponse?.data?.divisions}
-            searchText={searchTerm}
-            setSearchText={setSearchTerm}
-            pageDetails={pageDetails}
-            renderSearchCard={renderSearchCard}
-            isShowSearchCard={true}
-          />
-        </View>
-        <AppliedSmartFilterView />
         {response?.isLoading ? (
           <View style={{ height: '100vh' }}>
             <View
@@ -155,23 +175,19 @@ export const DivisionScreen: React.FC = () => {
                 backgroundColor: theme.table.highlight,
                 marginHorizontal: 10,
               }}
-            ></View>
+            />
             <LoadingSpinner size={'large'} />
           </View>
+        ) : response?.data?.totalRecords > 0 ? (
+          <DivisionList data={data} />
         ) : (
-          <View style={{ height: isFiltersActive ? '85%' : '95%' }}>
-            {response?.data?.totalRecords > 0 ? (
-              <DivisionList data={data} />
-            ) : (
-              <EmptyView
-                image={SVGS.NoCFA}
-                header={'No Divisions Available.'}
-                subHeader={''}
-              />
-            )}
-          </View>
+          <EmptyView
+            image={SVGS.NoCFA}
+            header={'No Divisions Available.'}
+            subHeader={''}
+          />
         )}
       </LinearGradientCard>
-    </LinearGradient>
+    </LinearGradientCard>
   );
 };

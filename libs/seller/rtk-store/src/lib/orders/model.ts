@@ -44,6 +44,7 @@ export interface PrincipalWorkspaceDetails {
   type?: string;
   inviteId: string;
   id: string;
+  isCfa: boolean;
 }
 
 export interface CreateOrderRequest {

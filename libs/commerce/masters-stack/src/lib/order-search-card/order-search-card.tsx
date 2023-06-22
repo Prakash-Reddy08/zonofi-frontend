@@ -27,7 +27,7 @@ export interface OrderSearchCardProps {
   invoiceNo: string;
   invoiceAmt: string;
   enableDivider?: boolean;
-  navigate: (path?: string) => void;
+  handleNavigate: (id: number) => void;
 }
 
 export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
@@ -41,21 +41,12 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
   invoiceNo,
   invoiceAmt,
   enableDivider,
-  navigate,
+  handleNavigate,
 }) => {
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
-  const handleNavigate = (id: number) => {
-    dispatch(updateSearchActive(false));
-    navigate(
-      `/admin/${checkRouteType(
-        principalWorkspaceDetails?.type ?? ''
-      )}/orderDetails?oid=${id}`
-    );
-    dispatch(updateHeaderVisible(false));
-    dispatch(updateSearchActive(false));
-  };
+
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 

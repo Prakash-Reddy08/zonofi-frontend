@@ -1,4 +1,3 @@
-/* eslint-disable-next-line */
 import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
 import {
@@ -6,29 +5,30 @@ import {
   ThemeContext,
   titleTruncate,
   AllInclusiveTable,
+  ColumnKey,
+  ColumnConfig,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useLazyGetSchemeQuery,
   ProductVariants,
-  ColumnKey,
-  ColumnConfig,
+
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { CustomPopUp, SVGS } from '@zonofi/commerce-design-system';
-import AddToCart from '../add-to-cart/add-to-cart';
-
+import { AddToCart } from '@zonofi/seller-utilities';
 export interface ProductsListProps {
   data: any;
   setIsOpen: (state: boolean) => void;
   setSelectedId: (id: number) => void;
   selectedIds: number[];
   setSelectedIds: (ids: number[]) => void;
+  selectedRows: any[];
+  setSelectedRows: (row: any) => void;
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
-  filterApply: boolean;
   columnConfig: Record<ColumnKey, ColumnConfig>;
   setColumnConfig: (key: ColumnKey, value: boolean) => void;
 }
@@ -36,16 +36,6 @@ export interface ProductsListProps {
 interface Row {
   original: ProductVariants;
 }
-// type ColumnKey =
-//   | 'skuCode'
-//   | 'status'
-//   | 'productTitle'
-//   | 'pts'
-//   | 'currentStock'
-//   | 'taxCategory'
-//   | 'cfaInventory'
-//   | 'moq'
-//   | 'addToCart';
 
 export const ProductsList: React.FC<ProductsListProps> = ({
   data,
@@ -56,15 +46,17 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   setSortBy,
   sortDirection,
   setSortDirection,
-  filterApply,
+  selectedRows,
+  setSelectedRows,
   columnConfig,
-  setColumnConfig
+  setColumnConfig,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
-  const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
-  const editIcon = useAppSelector(getPrincipalWorkspaceDetails)?.type === 'S';
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const sellerWorkspaceId = selectedPrincipal?.sellerId;
+  const salesView = selectedPrincipal?.type === 'S';
+  const cfaView = selectedPrincipal.isCfa;
   const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
 
   const getTag = (tag: any, icon?: string) => {
@@ -83,7 +75,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           padding: '0px 4px',
         }}
       >
-        {icon && <img src={icon} style={{ padding: 3 }} alt=""/>}
+        {icon && <img src={icon} style={{ padding: 3 }} alt="" />}
         <span
           style={{
             fontSize: 12,
@@ -187,20 +179,20 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       </View>
     );
   };
+
   const tableHeader = (headerConfig: ColumnConfig) => {
     if (headerConfig.isAdditional) {
       return null;
     }
     const headerText = headerConfig.name;
     const paddingLeft =
-      headerText === 'Product Title' ? (editIcon ? 0 : 18) : 0;
+      headerText === 'Product Title' ? (salesView || cfaView ? 0 : 18) : 0;
     const sortByList = ['Tax Category', 'PTS'];
     const selectAll = headerText === 'SKU Code';
     const numberList = ['PTS', 'Current Stock', 'MOQ', 'Tax Category'];
     const justifyContent = numberList.includes(headerText)
       ? 'flex-start'
       : 'flex-start';
-
     return (
       <div
         style={{
@@ -240,41 +232,32 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 alt=""
               />
             </>
-          ) : (
+          ) : !selectAll ? (
+            headerText
+          ) : !(salesView || cfaView) ? (
             <>
-              {!selectAll ? (
-                <>{headerText}</>
-              ) : (
-                <>
-                  {!editIcon ? (
-                    <>
-                      <img
-                        src={
-                          selectedIds?.length > 0
-                            ? selectedIds?.length === data?.length
-                              ? SVGS.Checked
-                              : SVGS.Neutral
-                            : SVGS.DefaultCheck
-                        }
-                        style={{ paddingRight: 20, paddingLeft: 5 }}
-                        onClick={() => {
-                          const temp = data?.map((x: any) => x?.id);
-                          if (selectedIds?.length !== 0) {
-                            setSelectedIds([]);
-                          } else {
-                            setSelectedIds(temp);
-                          }
-                        }}
-                        alt=""
-                      />
-                      {headerText}
-                    </>
-                  ) : (
-                    <>{headerText}</>
-                  )}
-                </>
-              )}
+              <img
+                src={
+                  selectedIds?.length > 0
+                    ? selectedIds?.length === data?.length
+                      ? SVGS.Checked
+                      : SVGS.Neutral
+                    : SVGS.DefaultCheck
+                }
+                style={{ paddingRight: 20, paddingLeft: 5 }}
+                onClick={() => {
+                  const temp = data?.map((x: any) => x?.id);
+                  if (selectedIds?.length !== 0) {
+                    setSelectedIds([]);
+                  } else {
+                    setSelectedIds(temp);
+                  }
+                }}
+              />
+              {headerText}
             </>
+          ) : (
+            headerText
           )}
         </p>
       </div>
@@ -340,23 +323,23 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       const getValue = (value: any) => {
         switch (field) {
           case 'price':
-            return `₹${(value / 100 ?? 0).toFixed(2)}`
-          case 'enabled' :
-            return  value ? 'ACTIVE' : 'INACTIVE'
+            return `₹${(value / 100 ?? 0).toFixed(2)}`;
+          case 'enabled':
+            return value ? 'ACTIVE' : 'INACTIVE';
           case 'taxCategory.name':
             return value?.includes('_')
-            ? `${value?.split('_').slice(1)}%`
-              : value
+              ? `${value?.split('_').slice(1)}%`
+              : value;
           default:
-            return value
+            return value;
         }
-      }
+      };
 
       switch (field) {
         case '':
           return <AddToCart selectedOrder={original} />;
-        case 'cfaInventory' :
-          return '-'
+        case 'cfaInventory':
+          return '-';
         case 'name':
           return (
             <div
@@ -364,7 +347,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 display: 'flex',
                 flexDirection: 'row',
                 alignItems: 'center',
-                paddingLeft: editIcon ? 0 : 18,
+                paddingLeft: salesView ? 0 : 18,
               }}
             >
               <div
@@ -552,9 +535,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             <div style={{ display: 'flex', flexDirection: 'row' }}>
               {image}
               <div style={standardCellStyle} onClick={onClick}>
-                <p style={standardTextStyle(color)}>
-                  {getValue(value)}
-                </p>
+                <p style={standardTextStyle(color)}>{getValue(value)}</p>
               </div>
             </div>
           );
@@ -573,7 +554,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           data,
           key,
           columColors[key] || defaultColor,
-          key === 'skuCode' && !editIcon ? (
+          key === 'skuCode' && !salesView ? (
             <img
               src={
                 selectedIds?.includes(data?.row.original?.id)
@@ -583,10 +564,18 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               style={{ paddingRight: 20, paddingLeft: 5 }}
               onClick={() => {
                 selectedIds?.includes(data?.row.original?.id)
-                  ? setSelectedIds(
-                      selectedIds.filter((x) => x !== data?.row.original?.id)
-                    )
-                  : setSelectedIds([...selectedIds, data?.row.original?.id]);
+                  ? [
+                      setSelectedIds(
+                        selectedIds.filter((x) => x !== data?.row.original?.id)
+                      ),
+                      setSelectedRows(
+                        selectedIds.filter((x) => x !== data?.row.original?.id)
+                      ),
+                    ]
+                  : [
+                      setSelectedIds([...selectedIds, data?.row.original?.id]),
+                      setSelectedRows([...selectedRows, data?.row.original]),
+                    ];
               }}
               alt=""
             />
@@ -601,7 +590,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     };
   });
 
-  const requiredColumns = editIcon
+  const requiredColumns = salesView
     ? columns.filter((x) =>
         [
           'skuCode',
@@ -633,10 +622,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         height: '100%',
       }}
     >
-      <AllInclusiveTable
-        columns={requiredColumns}
-        data={data ?? []}
-      />
+      <AllInclusiveTable columns={requiredColumns} data={data ?? []} />
     </View>
   );
 };

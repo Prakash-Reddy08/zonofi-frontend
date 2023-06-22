@@ -1,10 +1,9 @@
-//@ts-nocheck
-
-import React from 'react';
+import React, { useContext } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Colors } from '../colors';
 import SummaryCard from '../SummaryCard';
 import { InvoiceSummaryCardGroupType } from '../types/enum';
+import { ThemeContext } from '@zonofi/shared';
 
 interface SummaryCardGroupProps {
   getSelectedStatusId: (selectedStatusId: string) => void;
@@ -20,6 +19,9 @@ const SummaryCardGroup: React.FC<SummaryCardGroupProps> = ({
   LoadingStatus,
   selectedStatusId,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   const getSummaryCards = (
     SummaryCards: InvoiceSummaryCardGroupType,
     Loading: { loading: boolean; error: string }
@@ -68,6 +70,7 @@ const SummaryCardGroup: React.FC<SummaryCardGroupProps> = ({
         }
       }
     }
+    return null;
   };
 
   return (

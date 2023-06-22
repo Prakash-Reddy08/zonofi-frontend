@@ -5,6 +5,7 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
+  ColumnKey,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import _ from 'lodash';
@@ -16,58 +17,71 @@ import {
   ProductVariants,
   useAppSelector,
   useGetProductsListMutation,
-  updateCreateProduct,
   ListInputItemOptions,
   StringInputItemOptions,
   getPaginationKey,
   updatePaginationKey,
   getFiltersActive,
+  useUpdateActiveOrderItemMutation,
+  updateHeaderVisible,
+  getHeaderVisibleState,
   getConfigByTableKey,
-  ColumnKey,
 } from '@zonofi/seller-rtk-store';
-import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { View, Text, StyleSheet } from 'react-native';
-import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+  CustomFooter,
+  CustomHeader,
+  EmptyView,
+  SVGS,
+} from '@zonofi/commerce-design-system';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 import {
   ProductsList,
   ProductDetailsDrawer,
   ProductSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
-import LinearGradient from 'react-native-linear-gradient';
-interface ProductsScreenProps {}
+import { ROUTES } from '../../../navigation';
+import { useNavigate } from 'react-router-dom';
 
-export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
-  const [post, submitResponse] = useGetProductsListMutation();
-  const [productSearch, productSearchResponse] = useGetProductsListMutation();
-  const [productSearchEnter, productSearchEnterResponse] = useGetProductsListMutation();
-  const [pageNo, setPageNo] = useState(1);
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [isOpen, setIsOpen] = React.useState(false);
-  const [editableView, setEditableView] = useState(false);
-  const [selectedId, setSelectedId] = useState(0);
-  const [selectedIds, setSelectedIds] = useState([]);
-  const editIcon = selectedPrincipal?.type === 'S';
-  const [molecule, setMolecule] = useState<ProductVariants[]>([]);
-  const appliedFilters = useAppSelector(getAppliedFilters);
-  const searchKey = useAppSelector(getSearchKey);
-  const [toast, setToast] = useState(false);
+export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const [post, productsResponse] = useGetProductsListMutation();
+  const [productSearch, productSearchResponse] = useGetProductsListMutation();
+  const [productSearchEnter, productSearchEnterResponse] =
+    useGetProductsListMutation();
   const pagination = useAppSelector(getPaginationKey);
-  const [pageDetails, setPageSize] = useState(pagination);
-  const [searchTerm, setSearchTerm] = useState('');
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const salesView = selectedPrincipal?.type === 'S';
+  const cfaView = selectedPrincipal.isCfa;
+
+  const searchKey = useAppSelector(getSearchKey);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+
+  const [pageNo, setPageNo] = useState(1);
+  const [pageSize, setPageSize] = useState(pagination);
+  const [showSearchCard, setShowSearchCard] = useState(true);
+  const [isOpen, setIsOpen] = React.useState(false);
+  const [selectedId, setSelectedId] = useState(0);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [productsData, setProductsData] = useState<ProductVariants[]>([]);
+  const [toast, setToast] = useState(false);
   const [skuCode, setSkuCode] = useState('');
-  const [compositionKey,setCompositionKey] = useState('')
+  const [compositionKey, setCompositionKey] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
   const [filterEmpty, setFilterEmpty] = useState(false);
   const isFiltersActive = useAppSelector(getFiltersActive);
-  const [showSearchCard, setShowSearchCard] = useState(true);
+  const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
+  const headerVisible = useAppSelector(getHeaderVisibleState);
+  const navigate = useNavigate();
+  const textStyle = {
+    fontSize: 18,
+    color: theme.text.primary,
+  };
 
   const columnConfig = useAppSelector(getConfigByTableKey('products'));
   const updateIsAdditional = (key: ColumnKey, value: boolean) => {
@@ -79,8 +93,26 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
     setPageSize(pageSize);
   };
 
+  const goBack = () => {
+    dispatch(updateHeaderVisible(true));
+    navigate(ROUTES.PRINCIPAL_ORDER_LIST);
+  };
+
+  const postAddToCartItems = () => {
+    postCart({
+      sellerWorkspaceId: selectedPrincipal?.sellerId,
+      body: {
+        customerId: selectedPrincipal?.inviteId,
+        sellerWorkspaceId: selectedPrincipal?.sellerId,
+        lines: selectedRows.map((row) => ({
+          productVariantId: row?.id,
+          quantity: row?.minOrderQty,
+        })),
+      },
+    });
+  };
+
   const getData = (filter: {
-    // facetValueIds: string[];
     inventoryFilter: string;
     stockFilter: string;
     divisionIds: string[];
@@ -90,12 +122,12 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
     const checkNewFilters =
       filter?.inventoryFilter === '' && filter?.stockFilter === '';
     if (checkNewFilters) {
-      editIcon
+      salesView
         ? post({
             workspaceId: selectedPrincipal?.sellerId,
             params: {
               pageNo: pageNo,
-              pageSize: pageDetails,
+              pageSize: pageSize,
             },
             body: {
               includeFacets: true,
@@ -110,7 +142,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             workspaceId: selectedPrincipal?.sellerId,
             params: {
               pageNo: pageNo,
-              pageSize: pageDetails,
+              pageSize: pageSize,
               customerWorkspaceId: selectedPrincipal?.customerId,
             },
             body: {
@@ -123,7 +155,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             },
           });
     } else {
-      setMolecule([]);
+      setProductsData([]);
     }
   };
 
@@ -165,20 +197,10 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
             'Stock Level'
         )
         ?.map((x) => (temp = [...temp, ...x[1]]));
-      const tempArr = temp?.map((x) => {
-        if (x?.selected) {
-          // return { facetId: x?.parentId, facetValueId: [x?.id] };
-          return x?.id;
-        } else {
-          return null;
-        }
-      });
-
       const collections = selectedCollections
         ?.filter((x) => x.selected)
         ?.map((x) => x.id);
       const finalCollections = collections?.map((x) => x?.toString());
-      // let facetFilter = finalArray?.filter((x) => !collections?.includes(x));
       const filterResult = {
         statusFilter: selectedStatus
           .filter((x) => x.selected)
@@ -192,32 +214,26 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           .filter((x) => x.selected)
           .map((x) => x.id)
           .toString(),
-        // facetValueIds: facetFilter?.filter((x) => !_.isNull(x)),
         divisionIds: selectedDivisions
           .filter((x) => x.selected)
           .map((x) => x.id),
         collectionIds: finalCollections,
       };
-      if (!editableView) {
-        getData(filterResult);
-      }
+      getData(filterResult);
     } else {
-      if (!editableView) {
-        getData({
-          // facetValueIds: [],
-          inventoryFilter: '',
-          stockFilter: '',
-          divisionIds: [],
-          statusFilter: '',
-          collectionIds: [],
-        });
-      }
+      getData({
+        inventoryFilter: '',
+        stockFilter: '',
+        divisionIds: [],
+        statusFilter: '',
+        collectionIds: [],
+      });
     }
     if (appliedFilters) {
       const composition = appliedFilters?.stringInputItem
-      ? appliedFilters?.stringInputItem[StringInputItemOptions.composition]
-      : '';
-      setCompositionKey(composition)
+        ? appliedFilters?.stringInputItem[StringInputItemOptions.composition]
+        : '';
+      setCompositionKey(composition);
       const skuCode = appliedFilters?.stringInputItem
         ? appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
         : '';
@@ -231,38 +247,35 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
     selectedPrincipal,
     pageNo,
     appliedFilters,
-    editableView,
-    pageDetails,
+    pageSize,
     skuCode,
     sortBy,
     sortDirection,
   ]);
 
-  const getProductSearch = (evenType: string) => {
+  const getProductSearch = (eventType: string) => {
     const params = {
       workspaceId: selectedPrincipal?.sellerId,
       params: {
         pageNo: 1,
-        pageSize: pageDetails,
+        pageSize: pageSize,
         customerWorkspaceId: selectedPrincipal?.customerId,
       },
       body: {
-        searchKey: searchTerm,
+        searchKey: searchKey,
         includeFacets: true,
         includeDivisions: true,
         includeCollections: true,
         includeCFAs: true,
       },
       dispatchDivisionFilter: true,
-    }
-    if (evenType === 'searchTerm') {
+    };
+    if (eventType === 'searchTerm') {
       productSearch(params);
     } else {
-      productSearchEnter(params)
+      productSearchEnter(params);
     }
-   
   };
-
 
   const handleKeyEnter = () => {
     setShowSearchCard(false);
@@ -270,24 +283,24 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   };
 
   React.useEffect(() => {
-    if (searchTerm.length === 0) {
+    if (searchKey.length === 0) {
       getProducts();
     }
-  }, [searchTerm]);
+  }, [searchKey]);
 
   useEffect(() => {
     setShowSearchCard(true);
-    editIcon
+    salesView
       ? searchKey
         ? getProductSearch('searchTerm')
         : productSearch({
             workspaceId: selectedPrincipal?.sellerId,
             params: {
               pageNo: pageNo,
-              pageSize: pageDetails,
+              pageSize: pageSize,
             },
             body: {
-              searchKey: searchTerm,
+              searchKey: searchKey,
               includeFacets: true,
               includeDivisions: true,
               includeCollections: true,
@@ -299,11 +312,11 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           workspaceId: selectedPrincipal?.sellerId,
           params: {
             pageNo: pageNo,
-            pageSize: pageDetails,
+            pageSize: pageSize,
             customerWorkspaceId: selectedPrincipal?.customerId,
           },
           body: {
-            searchKey: searchTerm,
+            searchKey: searchKey,
             includeFacets: true,
             includeDivisions: true,
             includeCollections: true,
@@ -311,11 +324,11 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
           },
           dispatchDivisionFilter: true,
         });
-  }, [searchTerm]);
+  }, [searchKey]);
 
   useEffect(() => {
     setPageNo(1);
-  }, [searchKey, appliedFilters, pageDetails]);
+  }, [searchKey, appliedFilters, pageSize]);
 
   const setResponse = (res) => {
     if (res?.data && res?.data?.products) {
@@ -331,13 +344,13 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
       const data = stateList?.map((object) => {
         return { ...object, id: object.id };
       });
-      setMolecule(data);
+      setProductsData(data);
     }
   };
 
   useEffect(() => {
-    setResponse(submitResponse);
-  }, [submitResponse]);
+    setResponse(productsResponse);
+  }, [productsResponse]);
 
   useEffect(() => {
     if (productSearchEnterResponse?.data?.products) {
@@ -350,12 +363,18 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
   }, [selectedIds]);
 
   useEffect(() => {
-    if (submitResponse?.data?.total !== 0) {
+    if (productsResponse?.data?.total !== 0) {
       setFilterEmpty(false);
     } else {
       setFilterEmpty(true);
     }
-  }, [submitResponse, appliedFilters]);
+  }, [productsResponse, appliedFilters]);
+
+  useEffect(() => {
+    if (!cartResponse?.isLoading) {
+      setToast(false);
+    }
+  }, [cartResponse]);
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -378,176 +397,186 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
     );
   };
 
+  const headerRight = cfaView
+    ? ['search', 'filter', 'pagination']
+    : ['search', 'filter', 'break', 'pagination'];
+
+  const AddSearchProductsHeader = () => {
+    return (
+      <View
+        style={[
+          styles.headerContainer,
+          {
+            backgroundColor: theme.dropDown.background,
+          },
+        ]}
+      >
+        <Pressable onPress={goBack} style={styles.headerNavigation}>
+          <Icon
+            type="ionicon"
+            name="chevron-back"
+            color={textStyle.color}
+            size={28}
+            style={styles.backIconStyle}
+          />
+          <Text
+            style={{
+              color: textStyle.color,
+              fontSize: textStyle.fontSize,
+              fontFamily: theme.fontConfig.light.fontFamily,
+            }}
+          >
+            Create Order / Search & Add Products to Cart
+          </Text>
+        </Pressable>
+      </View>
+    );
+  };
+
   return (
-    <LinearGradient
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{
-        flex: 1,
-        padding: 8,
-        paddingTop: 0,
-        overflow: 'hidden',
-      }}
-    >
+    <>
       <LinearGradientCard
-        colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+        colors={
+          cfaView
+            ? Object.values(theme.linearGradient)
+            : Object.values(theme.table.linearGradient)
+        }
         cardStyle={{
+          flex: 1,
           borderRadius: 4,
           overflow: 'hidden',
+          marginHorizontal: 8,
+          padding: 8,
+          paddingTop: 0,
           height: '100%',
         }}
       >
         <View style={{ paddingVertical: 10 }}>
           <CustomHeader
-            heading={'Products'}
-            includeFilter={true}
-            includePagination={true}
-            includeSearch={true}
-            startRecord={submitResponse?.data?.startRecord ?? 0}
-            endRecord={submitResponse?.data?.endRecord ?? 0}
-            totalRecords={submitResponse?.data?.total ?? 0}
-            setPageNo={setPageNo}
-            pageNo={pageNo}
-            lastPage={Math.ceil(submitResponse?.data?.total / pageDetails)}
-            stringInputItemOptions={[
-              StringInputItemOptions.skuCode,
-              StringInputItemOptions.composition,
-            ]}
-            listInputItemOptions={[
-              ListInputItemOptions.activeStatus,
-              ListInputItemOptions.divisions,
-              ListInputItemOptions.collections,
-              ListInputItemOptions.activeStatus,
-              ListInputItemOptions.cfaInventory,
-              ListInputItemOptions.stockLevel,
-            ]}
-            onSelect={onSelectPage}
-            data={productSearchResponse?.data?.products}
-            searchText={searchTerm}
-            setSearchText={setSearchTerm}
-            setSelectedId={setSelectedId}
-            sales={editIcon}
-            setIsOpen={setIsOpen}
-            pageDetails={pageDetails}
-            handleKeyEnter={handleKeyEnter}
-            renderSearchCard={showSearchCard && renderSearchCard}
-            isShowSearchCard={true}
+            left={['heading']}
+            right={headerRight}
+            heading={{ text: 'Products' }}
+            pagination={{
+              startRecord: productsResponse?.data?.startRecord ?? 0,
+              endRecord: productsResponse?.data?.endRecord ?? 0,
+              totalRecords: productsResponse?.data?.total ?? 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(productsResponse?.data?.total / pageSize),
+              setPageSize: onSelectPage,
+              pageSize: pageSize,
+            }}
+            filter={{
+              stringInputItemOptions: [
+                StringInputItemOptions.skuCode,
+                StringInputItemOptions.composition,
+              ],
+              listInputItemOptions: [
+                ListInputItemOptions.activeStatus,
+                ListInputItemOptions.divisions,
+                ListInputItemOptions.collections,
+                ListInputItemOptions.activeStatus,
+                ListInputItemOptions.cfaInventory,
+                ListInputItemOptions.stockLevel,
+              ],
+              sales: salesView,
+            }}
+            search={{
+              searchData: productSearchResponse?.data?.products,
+              handleKeyEnter: handleKeyEnter,
+              renderSearchCard: renderSearchCard,
+              showSearchCard: showSearchCard,
+            }}
+            iconViewColor={theme.table.linearGradient.primary}
           />
           <AppliedSmartFilterView />
         </View>
-        {submitResponse?.isLoading ? (
-          <View style={{ height: '100vh' }}>
-            <View
-              style={{
-                borderWidth: 1,
-                borderColor: theme.table.highlight,
-                backgroundColor: theme.table.highlight,
-                marginHorizontal: 10,
-              }}
-            ></View>
-            <LoadingSpinner size={'large'} />
-          </View>
-        ) : (
-          <View
-            style={{
-              height: '92%',
-              zIndex: -1,
-            }}
-          >
-            {molecule?.length > 0 && submitResponse?.data?.total > 0 ? (
-              <ProductsList
-                data={molecule ?? []}
-                setIsOpen={setIsOpen}
-                setSelectedId={setSelectedId}
-                selectedIds={selectedIds}
-                setSelectedIds={setSelectedIds}
-                setSortBy={setSortBy}
-                sortDirection={sortDirection}
-                setSortDirection={setSortDirection}
-                filterApply={Object.keys(appliedFilters)?.length > 0}
-                columnConfig={columnConfig}
-                setColumnConfig={updateIsAdditional}
+        <LinearGradientCard
+          cardStyle={{
+            borderRadius: 4,
+            zIndex: -1,
+            flex: 1,
+          }}
+        >
+          {productsResponse?.isLoading ? (
+            <View style={{ height: '100vh' }}>
+              <View
+                style={{
+                  borderWidth: 1,
+                  borderColor: theme.table.highlight,
+                  backgroundColor: theme.table.highlight,
+                  marginHorizontal: 10,
+                }}
               />
-            ) : (
-              <>
-                {filterEmpty ? (
-                  <EmptyView
-                    image={SVGS.NoProducts}
-                    header={'No products available.'}
-                    subHeader={
-                      'Kindly contact your Principal or support team to enable product catalogue.'
-                    }
-                  />
-                ) : (
-                  <EmptyView
-                    image={SVGS.NoProducts}
-                    header={'No filtered products available.'}
-                    subHeader={
-                      'Kindly contact your Principal or support team to enable product catalogue.'
-                    }
-                  />
-                )}
-              </>
-            )}
-          </View>
-        )}
-        {toast && (
-          <View
-            style={{
-              zIndex: 9999,
-              width: wp(91),
-              height: hp(7),
-              borderRadius: 6,
-              backgroundColor: theme.feed.background,
-              marginHorizontal: wp(1),
-              justifyContent: 'space-between',
-              paddingHorizontal: wp(0.5),
-              position: 'absolute',
-              bottom: 20,
-              flexDirection: 'row',
-              alignItems: 'center',
-              borderColor: '#2B355F1A',
-              borderWidth: 1,
-              shadowColor: '#000000',
-              shadowOffset: {
-                width: 0,
-                height: -2,
-              },
-              shadowOpacity: 0.2,
-              shadowRadius: 2,
-              elevation: 2,
-            }}
-          >
-            <Text
-              style={{
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-              }}
-            >{`${selectedIds.length} Products Selected`}</Text>
-            <Button
-              variant={'gradient'}
-              text={'Add to Cart'}
-              onPress={() => {}}
-              gradientColors={Object.values(theme.gradientButton)}
-              textStyle={[
-                styles.buttonText,
-                { fontFamily: theme.fontConfig.semiBold.fontFamily },
-              ]}
-              style={{
-                paddingVertical: 10,
-                borderRadius: 10,
-                paddingHorizontal: 15,
-              }}
-              icon={
-                <Icon
-                  type={'font-awesome'}
-                  name={'arrow-circle-right'}
-                  color={'white'}
-                  size={16}
-                  style={{ marginLeft: 8, marginTop: 3 }}
-                />
+              <LoadingSpinner size={'large'} />
+            </View>
+          ) : productsData?.length > 0 && productsResponse?.data?.total > 0 ? (
+            <ProductsList
+              data={productsData ?? []}
+              setIsOpen={setIsOpen}
+              setSelectedId={setSelectedId}
+              selectedIds={selectedIds}
+              setSelectedIds={setSelectedIds}
+              selectedRows={selectedRows}
+              setSelectedRows={setSelectedRows}
+              setSortBy={setSortBy}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+              columnConfig={columnConfig}
+              setColumnConfig={updateIsAdditional}
+            />
+          ) : filterEmpty ? (
+            <EmptyView
+              image={SVGS.NoProducts}
+              header={'No products available.'}
+              subHeader={
+                'Kindly contact your Principal or support team to enable product catalogue.'
               }
             />
-          </View>
+          ) : (
+            <EmptyView
+              image={SVGS.NoProducts}
+              header={'No filtered products available.'}
+              subHeader={
+                'Kindly contact your Principal or support team to enable product catalogue.'
+              }
+            />
+          )}
+        </LinearGradientCard>
+        {toast && (
+          <CustomFooter
+            left={
+              <Text
+                style={{
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                }}
+              >{`${selectedIds.length} Products Selected`}</Text>
+            }
+            right={
+              <Button
+                variant={'gradient'}
+                text={'Add to Cart'}
+                onPress={postAddToCartItems}
+                gradientColors={Object.values(theme.gradientButton)}
+                textStyle={[
+                  styles.buttonText,
+                  { fontFamily: theme.fontConfig.semiBold.fontFamily },
+                ]}
+                style={styles.button}
+                icon={
+                  <Icon
+                    type={'font-awesome'}
+                    name={'arrow-circle-right'}
+                    color={'white'}
+                    size={16}
+                    style={{ marginLeft: 8, marginTop: 3 }}
+                  />
+                }
+                isLoading={cartResponse?.isLoading}
+              />
+            }
+          />
         )}
       </LinearGradientCard>
       <ProductDetailsDrawer
@@ -555,14 +584,10 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
         closeDrawer={() => {
           setIsOpen(false);
           setSelectedId(0);
-          setEditableView(false);
-          dispatch(updateCreateProduct(false));
         }}
         selectedId={selectedId}
-        enableIcon={editIcon}
-        editableView={editableView}
       />
-    </LinearGradient>
+    </>
   );
 };
 
@@ -572,5 +597,24 @@ const styles = StyleSheet.create({
     fontSize: 16,
     textAlign: 'center',
   },
-  button: { paddingHorizontal: '2%', paddingVertical: '1%' },
+  button: {
+    paddingVertical: 10,
+    borderRadius: 10,
+    paddingHorizontal: 15,
+  },
+  headerContainer: {
+    marginVertical: 10,
+    paddingVertical: '1%',
+    borderRadius: 6,
+    flexDirection: 'row',
+  },
+  backIconStyle: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerNavigation: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    fontSize: 22,
+  },
 });

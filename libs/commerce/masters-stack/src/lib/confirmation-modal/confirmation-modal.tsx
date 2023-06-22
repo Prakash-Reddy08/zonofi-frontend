@@ -52,7 +52,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
                   marginBottom: 12,
                 }}
               >
-                Confirmation!
+                Conformation!
               </Text>
               <Text
                 style={{

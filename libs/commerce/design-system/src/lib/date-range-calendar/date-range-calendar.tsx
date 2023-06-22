@@ -17,8 +17,7 @@ export interface DateRangeCalenderProps {
   startDate: Date;
   endDate: Date;
   setDateSelectionRange: (value: { startDate: Date; endDate: Date }) => void;
-  openDialog?: boolean;
-  closeDialog?: () => void;
+  closeDialog: () => void;
 }
 
 export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
@@ -111,7 +110,7 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
           borderRadius: '4px',
           flexDirection: 'column',
           backgroundColor: theme.filter.header,
-          marginTop: 17.5,
+          // marginTop: 17.5,
           borderWidth: 1,
           borderStyle: 'solid',
           borderColor: theme.enableEdit ? 'rgb(41, 41, 51)' : '#C9CCD680',
@@ -293,9 +292,7 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
                 height: '32px',
                 borderRadius: 6,
               }}
-              onPress={() => {
-                closeDialog && closeDialog();
-              }}
+              onPress={closeDialog}
             >
               <Text
                 style={{
