@@ -252,12 +252,10 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         />
       ),
       tabView: (
-        <View style={{ marginTop: '2%' }}>
-          <ProductDetails
-            productDetails={productDetails}
-            enableIcon={enableIcon}
-          />
-        </View>
+        <ProductDetails
+          productDetails={productDetails}
+          enableIcon={enableIcon}
+        />
       ),
     },
     {
@@ -325,17 +323,19 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           </View>
         ) : (
           <>
-            <View style={{ flex: 2 }}></View>
             <View
-              style={[styles.flex, { backgroundColor: theme.drawer.header }]}
+              style={[
+                styles.flex,
+                { backgroundColor: theme.drawer.header, height: '5%' },
+              ]}
             >
               <View
                 style={{
                   display: 'flex',
                   flexDirection: 'row',
                   justifyContent: 'space-between',
-                  paddingHorizontal: '3%',
-                  marginTop: '3%',
+                  paddingHorizontal: 20,
+                  paddingTop: 10,
                 }}
               >
                 <Text
@@ -364,18 +364,9 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                 )}
               </View>
             </View>
+            <TabNavigator TabList={enableIcon ? tabs : tabs.slice(0, 2)} />
           </>
         )}
-        <View
-          style={[
-            styles.container,
-            {
-              backgroundColor: theme.drawer.background,
-            },
-          ]}
-        >
-          <TabNavigator TabList={enableIcon ? tabs : tabs.slice(0, 2)} />
-        </View>
       </Drawer>
     </Modal>
   );
@@ -388,7 +379,6 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   container: {
-    height: '78%',
     width: '100%',
   },
   drawer: {
