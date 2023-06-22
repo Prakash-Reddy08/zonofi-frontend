@@ -41,6 +41,7 @@ export interface Miscellaneous {
   };
   navigateFromChannel: string;
   headerVisible?: boolean;
+  selectedCustomer?: string;
 }
 
 export interface AppParams {
