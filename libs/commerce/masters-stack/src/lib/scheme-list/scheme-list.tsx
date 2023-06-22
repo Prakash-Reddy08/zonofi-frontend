@@ -314,7 +314,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         return tableHeader('Status');
       },
       cell: (data: { row: Row }) => {
-        console.log(data, 'schemeStatus');
         const original = data?.row.original;
         return schemeStatus(original?.startsAt, original?.endsAt, false);
       },

@@ -31,98 +31,37 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
     }
   }, [selectedFilters]);
 
+
+  const defaultValues = {
+    status: [],
+    customers: [],
+    routes: [],
+    teamMembers: [],
+    customerCode: '',
+    mobileNumber: '',
+    paymentId: '',
+    pendingAmount: { value: '0', key: 'lt' },
+  };
+
+
   const handleItemsCancellation = (key: string) => {
-    switch (key) {
-      case 'status':
-        setFilters((prevState) => ({
-          ...prevState,
-          status: [],
-        }));
-        break;
-      case 'customers':
-        setFilters((prevState) => ({
-          ...prevState,
-          customers: [],
-        }));
-        break;
-      case 'routes':
-        setFilters((prevState) => ({
-          ...prevState,
-          routes: [],
-        }));
-        break;
-      case 'teamMembers':
-        setFilters((prevState) => ({
-          ...prevState,
-          teamMembers: [],
-        }));
-        break;
-      case 'customerCode':
-        setFilters((prevState) => ({
-          ...prevState,
-          customerCode: '',
-        }));
-        break;
-      case 'mobileNumber':
-        setFilters((prevState) => ({
-          ...prevState,
-          mobileNumber: '',
-        }));
-        break;
-      case 'paymentId':
-        setFilters((prevState) => ({
-          ...prevState,
-          paymentId: '',
-        }));
-        break;
-      case 'pendingAmount':
-        setFilters((prevState) => ({
-          ...prevState,
-          pendingAmount: { value: '0', key: 'lt' },
-        }));
-        break;
-      default:
-        break;
+    if (defaultValues[key] !== undefined) {
+      setFilters((prevState) => ({
+        ...prevState,
+        [key]: defaultValues[key],
+      }));
     }
   };
+
   const handleItemCancellation = (key: string, item: InputItem) => {
-    switch (key) {
-      case 'status':
-        setFilters((prevState) => ({
-          ...prevState,
-          status: filters.status.filter(
-            (x) => x.id !== item.id && x.value !== item.value
-          ),
-        }));
-        break;
-      case 'customers':
-        setFilters((prevState) => ({
-          ...prevState,
-          customers: filters.customers.filter(
-            (x) => x.id !== item.id && x.value !== item.value
-          ),
-        }));
-        break;
-      case 'routes':
-        setFilters((prevState) => ({
-          ...prevState,
-          routes: filters.routes.filter(
-            (x) => x.id !== item.id && x.value !== item.value
-          ),
-        }));
-        break;
-      case 'teamMembers':
-        setFilters((prevState) => ({
-          ...prevState,
-          teamMembers: filters.teamMembers.filter(
-            (x) => x.id !== item.id && x.value !== item.value
-          ),
-        }));
-        break;
-      default:
-        break;
-    }
+    setFilters((prevState) => ({
+      ...prevState,
+      [key]: prevState[key].filter(
+        (x) => x.id !== item.id && x.value !== item.value
+      ),
+    }));
   };
+
 
   useEffect(() => {
     setAppliedFilters(filters);
@@ -249,7 +188,7 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
       );
     }
   };
-  const getTextFilter = (filter: filters, isArray: Boolean = false) => {
+  const getTextFilter = (filter: filters, isArray: boolean) => {
     return (
       <>
         <View style={styles.filterContainer}>
@@ -320,6 +259,7 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
     }
     return keyValue;
   };
+
   function isOperator(
     value: InputItem[] | Operator | string
   ): value is Operator {
