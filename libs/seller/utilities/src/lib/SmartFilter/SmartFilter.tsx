@@ -406,11 +406,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                   <SmartFilterSearchBar
                     placeholder={`Search ${key} Name`}
                     defaultValue={
-                      storeFilterInputs.searchInputItem.listInputItem[key]
+                      storeFilterInputs.searchInputItem.listInputItem[key] &&
+                        storeFilterInputs?.searchInputItem?.listInputItem[key]?.length > 0
                         ? storeFilterInputs?.searchInputItem.searchTerm
                         : ''
                     }
-                    containerStyles={{width: 345}}
+                    containerStyles={{ width: 345 }}
                     setSearchTerm={(value) => {
                       dispatch(
                         updateListSearchInputItem({
@@ -430,12 +431,16 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 )}
               <FlatList
                 data={
-                  storeFilterInputs.searchInputItem.searchTerm !== ''
+                  storeFilterInputs.searchInputItem.searchTerm !== '' &&
+                    storeFilterInputs?.searchInputItem?.listInputItem[key]?.length > 0
                     ? storeFilterInputs?.searchInputItem.listInputItem[key]
                     : storeFilterInputs?.listInputItem[key]
                 }
                 extraData={storeFilterInputs?.listInputItem[key]}
-                horizontal={storeFilterInputs?.searchInputItem.listInputItem[key]?.length > 3 || storeFilterInputs?.listInputItem[key]?.length > 3 ? false : true}
+                horizontal={storeFilterInputs?.searchInputItem.listInputItem[key]?.length > 3 ||
+                  storeFilterInputs?.listInputItem[key]?.length > 3
+                  ? false : true
+                }
                 renderItem={({ item }) => (
                   <SmartFilterCheckListItem
                     key={listKey}
@@ -444,15 +449,15 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                         (item) => {
                           return item?.eitherOr
                             ? {
-                                ...item,
-                                selected:
-                                  item.id === id ? !item.selected : false,
-                              }
+                              ...item,
+                              selected:
+                                item.id === id ? !item.selected : false,
+                            }
                             : {
-                                ...item,
-                                selected:
-                                  item.id === id ? isSelected : item.selected,
-                              };
+                              ...item,
+                              selected:
+                                item.id === id ? isSelected : item.selected,
+                            };
                         }
                       );
                       if (item.eitherOr) {
@@ -624,8 +629,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             highlight
               ? theme.filterButton.selected
               : baseColor
-              ? { backgroundColor: baseColor, borderColor: baseColor }
-              : theme.filterButton.unselected,
+                ? { backgroundColor: baseColor, borderColor: baseColor }
+                : theme.filterButton.unselected,
           ]}
         >
           {icon ??
