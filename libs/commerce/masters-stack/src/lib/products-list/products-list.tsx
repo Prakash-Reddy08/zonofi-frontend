@@ -590,7 +590,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     };
   });
 
-  const requiredColumns = salesView
+  const requiredColumns = salesView || cfaView
     ? columns.filter((x) =>
         [
           'skuCode',
