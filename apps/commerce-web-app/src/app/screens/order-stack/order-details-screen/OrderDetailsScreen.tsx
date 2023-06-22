@@ -39,8 +39,6 @@ export const OrderDetailsScreen: React.FC = () => {
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [isOpen, setIsOpen] = React.useState(false);
-  const [editableView, setEditableView] = useState(false);
-  const editIcon = principalWorkspaceDetails?.type === 'S';
   const orderId = parseInt(searchParams.get('oid'));
 
   const goBack = () => {
@@ -78,7 +76,10 @@ export const OrderDetailsScreen: React.FC = () => {
         status={response?.data?.status}
         tagRequired={true}
       />
-      <OrderDetailsSummary summary={response?.data} />
+      <OrderDetailsSummary
+        summary={response?.data}
+        isCfaView={principalWorkspaceDetails.isCfa}
+      />
       <LinearGradientCard
         cardStyle={{
           flex: 1,
@@ -113,11 +114,8 @@ export const OrderDetailsScreen: React.FC = () => {
         closeDrawer={() => {
           setIsOpen(false);
           setSelectedId(0);
-          setEditableView(false);
-          dispatch(updateCreateProduct(false));
         }}
         selectedId={selectedId}
-        editableView={editableView}
         includeSku={true}
       />
     </LinearGradient>

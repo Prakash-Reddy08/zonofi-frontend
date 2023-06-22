@@ -5,6 +5,7 @@ import {
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
   getToken,
+  getUserData,
   getWorkspace,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -23,8 +24,7 @@ const CommerceWebApp: React.FC = () => {
     (x) => x.id === selectedPrincipal?.id
   );
   const route = useRoute() as any;
-  // const isCfa = useAppSelector(getUserData).userType === 'CFA'
-  const isCfa = true;
+  const isCfa = useAppSelector(getUserData).inviteUserType === 'CFA';
 
   const CommerceWebApp = React.lazy(
     async () => await import('commerce-web-app/Module')

@@ -30,6 +30,7 @@ export const ROUTES = {
   CFA_SCHEMES_SCREEN: '/admin/schemes',
   CFA_DIVISIONS_SCREEN: '/admin/divisions',
   CFA_ORDER_LIST: '/admin/orders',
+  CFA_CREATE_ORDER_MAPPING: '/admin/productsMapping',
   CFA_LEDGER_SCREEN: 'admin/ledger',
   CUSTOMERS_SCREEN: 'admin/sales/customers/list',
   CFA_CUSTOMERS_SCREEN: 'admin/customers',

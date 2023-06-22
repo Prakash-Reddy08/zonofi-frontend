@@ -22,7 +22,7 @@ import ProductCfaList from '../product-cfa-list/product-cfa-list';
 import ProductDetails from '../product-details/product-details';
 import ProductOtherDetails from '../product-other-details/product-other-details';
 
- const emptyState = {
+const emptyState = {
   title: '',
   shortTitle: '',
   description: '',
@@ -55,7 +55,6 @@ import ProductOtherDetails from '../product-other-details/product-other-details'
 export interface ProductDetailsDrawerProps {
   open: boolean;
   closeDrawer: () => void;
-  editableView: boolean;
   selectedId: number;
   includeSku?: boolean;
 }

@@ -29,7 +29,7 @@ export interface CustomHeaderProps {
   right: string[];
   heading?: string;
   tabs?: {
-    tabContent: any;
+    tabContent: string[];
     setSelectedTab: (id: number) => void;
     selectedTab: number;
   };

@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -11,20 +11,19 @@ import {
   useLazyListPoOrdersQuery,
   getConfigByTableKey,
   updateColumnToggleState,
-  TrackPOColumnKey,
   ColumnKey,
+  updateHeaderVisible,
 } from '@zonofi/seller-rtk-store';
 import {
+  checkRouteType,
   Environment,
   getConfigValue,
   getFormattedAmount,
   LinearGradientCard,
   LoadingSpinner,
-  ThemeContext,
 } from '@zonofi/shared';
 import { View } from 'react-native';
 import { CustomHeader } from '@zonofi/commerce-design-system';
-import LinearGradient from 'react-native-linear-gradient';
 import _ from 'lodash';
 import {
   OrderSearchCard,
@@ -48,8 +47,6 @@ export const OrderScreen: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState(0);
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
   const [pageNo, setPageNo] = useState(1);
   const [poPageNo, setPoPageNo] = useState(1);
 
@@ -67,6 +64,15 @@ export const OrderScreen: React.FC = () => {
     setPoPageSize(pageSize);
   };
   const [sortDirection, setSortDirection] = useState('ASC');
+
+  const handleNavigate = (id: number) => {
+    navigate(
+      `/admin/${checkRouteType(
+        selectedPrincipal?.type ?? ''
+      )}/orderDetails?oid=${id}`
+    );
+    dispatch(updateHeaderVisible(false));
+  };
 
   //TODO: whole screen has to be revamped
 
@@ -151,16 +157,6 @@ export const OrderScreen: React.FC = () => {
       });
     }
   }, [selectedPrincipal, pageNo, poPageDetails, sortBy, sortDirection]);
-  const tabs = [
-    {
-      id: 0,
-      name: 'Orders',
-    },
-    {
-      id: 1,
-      name: 'Track PO',
-    },
-  ];
 
   const defaultColumnObject: Iterable<any> = [
     [
@@ -170,7 +166,7 @@ export const OrderScreen: React.FC = () => {
         isSortBy: false,
         isNumberList: false,
         type: 'entityNavigate',
-        // handleNavigate:(id: any) => {  handleNavigate(id)}
+        handleNavigate: handleNavigate,
       },
     ],
     [
@@ -340,7 +336,7 @@ export const OrderScreen: React.FC = () => {
         invoiceNo={'-'}
         invoiceAmt={'-'}
         enableDivider={true}
-        navigate={navigate}
+        handleNavigate={handleNavigate}
       />
     );
   };
@@ -359,6 +355,9 @@ export const OrderScreen: React.FC = () => {
       invoiceQty: item?.invoice?.totalQty,
     };
   });
+
+  const tabs = ['Orders', 'Track PO'];
+
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader
@@ -402,7 +401,15 @@ export const OrderScreen: React.FC = () => {
       >
         <CustomHeader
           left={['tabs']}
-          right={['search', 'filter', 'calendar', 'break', 'pagination']}
+          right={[
+            'search',
+            'filter',
+            'columns',
+            'calendar',
+            'other',
+            'pagination',
+          ]}
+          filter={{ listInputItemOptions: [], stringInputItemOptions: [] }}
           pagination={{
             startRecord:
               selectedTab === 0 ? response?.data?.startRecord ?? 0 : 0,
@@ -455,7 +462,6 @@ export const OrderScreen: React.FC = () => {
                 calculatedWidth={calculatedWidth}
                 columns={filteredColumns}
                 data={modifiedList}
-                navigate={navigate}
               />
             </View>
           )
@@ -469,7 +475,6 @@ export const OrderScreen: React.FC = () => {
               calculatedWidth={calculatedWidth}
               columns={filteredColumns}
               data={modifiedList}
-              navigate={navigate}
             />
           </View>
         ) : (

@@ -10,10 +10,12 @@ import OrderTypeTag from '../order-type-tag/order-type-tag';
 /* eslint-disable-next-line */
 export interface OrderDetailsSummaryProps {
   summary?: CreateOrderResponse;
+  isCfaView: boolean;
 }
 
 export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
   summary,
+  isCfaView,
 }) => {
   const data = () => {
     const currentTheme = useContext(ThemeContext);
@@ -24,7 +26,8 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
           <View style={{ width: '25%' }}>
             <DetailsItem
               heading={'PO Number'}
-              value={summary?.poFile?.map((x) => x?.poNumber).toString()}
+              // value={summary?.poFile?.map((x) => x?.poNumber).toString()}
+              value={''}
               textColor={'#4481B4'}
               padding={true}
               headingFont={theme.fontConfig.regular}
