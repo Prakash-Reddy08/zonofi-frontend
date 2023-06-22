@@ -20,6 +20,8 @@ import {
   StringInputItemOptions,
   getPaginationKey,
   updatePaginationKey,
+  getConfigByTableKey,
+  ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomFooter,
@@ -66,6 +68,11 @@ export const ProductsScreen: React.FC = () => {
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
   const [filterEmpty, setFilterEmpty] = useState(false);
+
+  const columnConfig = useAppSelector(getConfigByTableKey('products'));
+  const updateIsAdditional = (key: ColumnKey, value: boolean) => {
+    console.log(123);
+  };
 
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
@@ -417,7 +424,6 @@ export const ProductsScreen: React.FC = () => {
           cardStyle={{
             borderRadius: 4,
             zIndex: -1,
-            paddingHorizontal: 16,
             flex: 1,
           }}
         >
@@ -443,6 +449,8 @@ export const ProductsScreen: React.FC = () => {
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
+              columnConfig={columnConfig}
+              setColumnConfig={updateIsAdditional}
             />
           ) : filterEmpty ? (
             <EmptyView

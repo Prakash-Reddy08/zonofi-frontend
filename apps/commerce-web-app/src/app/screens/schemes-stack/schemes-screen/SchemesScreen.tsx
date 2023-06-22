@@ -425,7 +425,6 @@ export const SchemesScreen: React.FC = () => {
             flex: 1,
             borderRadius: 4,
             zIndex: -1,
-            // paddingHorizontal: 16,
           }}
         >
           {response?.isLoading ? (

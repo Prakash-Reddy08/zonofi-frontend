@@ -59,7 +59,7 @@ export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
     <View style={{ marginHorizontal: -4 }}>
       <Tag
         style={tagStyle()}
-        label={orderStatus.toUpperCase()}
+        label={orderStatus?.toUpperCase()}
         borderless={true}
         letterSpacing={true}
         truncate={inList ? 25 : undefined}
