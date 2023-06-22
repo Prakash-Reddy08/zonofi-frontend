@@ -28,8 +28,8 @@ const appTheme: AppTheme = {
       divider: colors.metallicSilver.color,
     },
     sideBar: {
-      background: colors.queenBlue.primary,
-      foreground: colors.black.color,
+      background: colors.gunMetal.teritiary,
+      foreground: colors.queenBlue.primary,
     },
     feed: {
       background: colors.darkGunmetal.color,
@@ -132,8 +132,7 @@ const appTheme: AppTheme = {
       background: colors.onyx.color,
       text: colors.white.color,
       border: colors.eerieBlack.color,
-      checkBoxUnchecked: '#BFC0C250'
-
+      checkBoxUnchecked: '#BFC0C250',
     },
     filterButton: {
       selected: {
@@ -360,8 +359,8 @@ const appTheme: AppTheme = {
       divider: colors.lavender.color,
     },
     sideBar: {
-      background: colors.blueGray.color,
-      foreground: colors.brightGray.color,
+      background: colors.steelBlue.color,
+      foreground: colors.blueGray.color,
     },
     feed: {
       background: colors.white.color,
@@ -464,7 +463,7 @@ const appTheme: AppTheme = {
       background: colors.ghostWhite.color,
       text: colors.gray.primary,
       border: colors.brightGray.secondary,
-      checkBoxUnchecked: '#BFC0C250'
+      checkBoxUnchecked: '#BFC0C250',
     },
     filterButton: {
       selected: {

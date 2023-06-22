@@ -216,9 +216,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   lastPage={lastPage}
                   setPageNo={setPageNo}
                   enable={true}
-                  onSelect={onSelect}
                   setPageSize={onSelect}
-                  pageDetails={pageDetails}
+                  pageSize={pageDetails}
                 />
               </View>
             )}
@@ -228,18 +227,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         <>
           <View style={styles.left}>
             <CustomSearchBar
-              search={search}
-              setSearch={setSearch}
-              searchText={searchText}
               data={data}
-              setSearchText={setSearchText}
-              heading={heading}
-              setSelectedId={setSelectedId}
-              onOpenDrawer={onOpenDrawer}
-              setIsSearched={setIsSearched}
-              setIsOpen={setIsOpen}
               handleKeyEnter={handleKeyEnter ? handleKeyEnter : () => {}}
-              isSearched={isSearched}
               renderSearchCard={renderSearchCard}
             />
           </View>
@@ -287,9 +276,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   lastPage={lastPage}
                   setPageNo={setPageNo}
                   enable={true}
-                  onSelect={onSelect}
                   setPageSize={onSelect}
-                  pageDetails={pageDetails}
+                  pageSize={pageDetails}
                 />
               </View>
             )}

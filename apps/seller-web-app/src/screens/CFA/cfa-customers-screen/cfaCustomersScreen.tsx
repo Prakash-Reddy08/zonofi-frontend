@@ -1,5 +1,5 @@
-import React, { useContext, useEffect, useState } from 'react';
-import LinearGradient from 'react-native-linear-gradient';
+/* eslint-disable react/jsx-no-useless-fragment */
+import React, { useContext, useState } from 'react';
 import { EmptyCustomerView, SVGS, EmptyView } from '@zonofi/seller-components';
 import {
   CustomerSearchCard,
@@ -11,34 +11,30 @@ import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 import { CustomHeader } from '@zonofi/commerce-design-system';
 import { useRoute } from '@react-navigation/native';
 import {
-  CustomerData,
-  dispatch,
   getAppliedFilters,
   getFiltersActive,
   getPrincipalWorkspaceDetails,
-  getSelectedPrincipal,
+  getSearchKey,
   getWorkspaceId,
   InputItem,
   ListInputItemOptions,
   StringInputItemOptions,
-  updatePaginationKey,
   useAppSelector,
   useGetProductsListMutation,
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
-  useLazyGetFilterDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 
 import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
 
-interface CustomersScreenProps {}
+interface cfaCustomersScreen {}
 
 interface SortBy {
   sortBy: string;
   sortDirection: string;
 }
 
-const Customers: React.FC<CustomersScreenProps> = () => {
+const cfaCustomers: React.FC<cfaCustomersScreen> = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [pageNo, setPageNo] = useState(1);
@@ -51,7 +47,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const [getCustomerList, response] = useLazyGetCustomerListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [search, setSearch] = useState(false);
-  const [searchText, setSearchText] = useState('');
+  const searchText = useAppSelector(getSearchKey);
   const [pageSize, setPageSize] = useState(20);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
@@ -61,14 +57,24 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     useLazyGetCustomerListSearchQuery();
   const [isEmptyView, setIsEmptyView] = useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
-  const [divisionFetch, divisonsResponse] = useLazyGetFilterDivisionsQuery()
+  const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const [isSearchShow, setIsSearchShow] = useState(false);
 
   const getCustDivisions = () => {
-    divisionFetch({
+    productSearch({
       workspaceId: workspaceId,
-      pageNo: pageNo,
-      dispatchDivisionFilter:true
+      params: {
+        pageNo: 1,
+        pageSize: pageSize,
+      },
+      body: {
+        searchKey: searchText,
+        includeFacets: true,
+        includeDivisions: true,
+        includeCollections: true,
+        includeCFAs: true,
+      },
+      dispatchDivisionFilter: true,
     });
   };
 
@@ -84,11 +90,13 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     if (searchText.length === 0) {
       setIsSearchShow(false);
       buildData();
+      getCustDivisions();
     }
   }, [searchText]);
 
   React.useEffect(() => {
     buildData();
+    getCustDivisions();
   }, [pageNo, pageSize, appliedFilters]);
 
   React.useEffect(() => {
@@ -97,9 +105,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     }
   }, [response]);
 
-  useEffect(() => {
-    getCustDivisions()
-  },[])
+  console.log('showSearchCard', showSearchCard);
 
   const buildData = async (sortBy?: SortBy) => {
     setIsLoading(true);
@@ -107,8 +113,6 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       workspaceId: workspaceId,
       includeCustomerGroupAssignments: 1,
       includeWorkspaceMembers: 1,
-      pageNo: pageNo,
-      pageSize: pageSize,
     };
 
     const selectedCustomers: InputItem[] =
@@ -165,6 +169,25 @@ const Customers: React.FC<CustomersScreenProps> = () => {
         onboardingStatus = 'A';
       }
     });
+
+    if (
+      !(
+        selectedCustomers?.length > 0 ||
+        selectedRoutes?.length > 0 ||
+        selectedDivisions?.length > 0 ||
+        statusCode?.length > 0 ||
+        onBoardingStatus?.length > 0 ||
+        customerCode?.length > 0 ||
+        mobileNumber?.length > 0
+      )
+    ) {
+      payloadObj = {
+        ...payloadObj,
+        pageNo: pageNo,
+        pageSize: pageSize,
+      };
+    }
+
     if (statusArray?.length > 0) {
       const regexPattern = new RegExp('true');
       isActive = regexPattern.test(statusArray.join('')) ? 1 : 0;
@@ -212,7 +235,6 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     const response = await getCustomerList(payloadObj);
 
     if (response) {
-      setSearchText('');
       setIsLoading(false);
       setStartRecord(response.data?.startRecord);
       setEndRecord(response.data?.endRecord);
@@ -254,17 +276,12 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const handleKeyEnter = () => {
     setShowSearchCard(false);
     getCustomerSearchList('keyEnter');
-    // buildData()
   };
 
   React.useEffect(() => {
     setShowSearchCard(true);
     getCustomerSearchList('searchTerm');
   }, [searchText]);
-
-  React.useEffect(() => {
-    setSearchText('');
-  }, [route.path]);
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -280,116 +297,105 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   };
 
   return (
-    <LinearGradient
-      colors={[
-        theme.table.linearGradient.primary,
-        theme.table.linearGradient.secondary,
+    <LinearGradientCard
+      cardStyle={[
+        {
+          margin: 8,
+          marginTop: 0,
+          borderRadius: 4,
+          flex: 1,
+        },
       ]}
-      start={{ y: 0.0, x: 0.0 }}
-      end={{ y: 1.0, x: 0.0 }}
-      style={{
-        flex: 1,
-        height: '100%',
-      }}
     >
-      <LinearGradientCard
-        cardStyle={[
-          {
-            margin: 8,
-            marginTop: 0,
-            borderRadius: 4,
-            flex: 1,
-          },
-        ]}
-      >
-        <View style={{ height: '8%' }}>
-          <CustomHeader
-            heading={'Customers'}
-            includeFilter={true}
-            includePagination={true}
-            includeSearch={true}
-            startRecord={startRecord}
-            endRecord={endRecord}
-            totalRecords={totalCount}
-            setPageNo={setPageNo}
-            pageNo={pageNo}
-            lastPage={Math.ceil(totalCount / pageSize)}
-            listInputItemOptions={[
+      <View style={{ height: '8%' }}>
+        <CustomHeader
+          left={['heading']}
+          right={['search', 'filter', 'pagination']}
+          heading={{ text: 'Customers' }}
+          pagination={{
+            startRecord: startRecord,
+            endRecord: endRecord,
+            totalRecords: totalCount,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(totalCount / pageSize),
+            pageSize: pageSize,
+            setPageSize: onSelectPage,
+          }}
+          filter={{
+            listInputItemOptions: [
               ListInputItemOptions.divisions,
               ListInputItemOptions.groups,
               ListInputItemOptions.customerStatus,
               ListInputItemOptions.onboardingStatus,
-            ]}
-            stringInputItemOptions={[
+            ],
+            stringInputItemOptions: [
               StringInputItemOptions.customerCode,
               StringInputItemOptions.mobileNumber,
-            ]}
-            onSelect={onSelectPage}
-            searchText={searchText}
-            setSearchText={setSearchText}
-            handleKeyEnter={handleKeyEnter}
-            handleSearch={setSearch}
-            data={customerSearchListRes?.data?.customers ?? []}
-            pageDetails={pageSize}
-            sales={editIcon}
-            renderSearchCard={showSearchCard && renderSearchCard}
-            isShowSearchCard={true}
-          />
-        </View>
-        <View style={{ height: '92%', zIndex: -1 }}>
-          <AppliedSmartFilterView />
-          {response?.isFetching ? (
-            <View style={{ flex: 1, height: '100vh' }}>
-              <ActivityIndicator
-                color={'#9295A5'}
-                animating
-                size={'large'}
-                style={{
-                  flex: 1,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
-              />
-            </View>
-          ) : (
-            <View
+            ],
+            sales: editIcon,
+          }}
+          search={{
+            handleKeyEnter: handleKeyEnter,
+            searchData: customerSearchListRes?.data?.customers ?? [],
+            renderSearchCard: renderSearchCard,
+          }}
+        />
+      </View>
+      <View style={{ height: '92%', zIndex: -1 }}>
+        <AppliedSmartFilterView />
+        {response?.isFetching ? (
+          <View style={{ flex: 1, height: '100vh' }}>
+            <ActivityIndicator
+              color={'#9295A5'}
+              animating
+              size={'large'}
               style={{
-                display: 'flex',
-                width: '100%',
-                height: '100%',
-                // maxHeight: isFiltersActive ? '85%' : '95%',
-                // minHeight: '95%',
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
               }}
-            >
-              {response?.data?.customers?.length === 0 && !isEmptyView ? (
-                <>{response?.isSuccess && <EmptyCustomerView />}</>
-              ) : (
-                <>
-                  {isEmptyView ? (
-                    <EmptyView
-                      image={SVGS.NoSearchResults}
-                      header={'No Search Results Found.'}
-                      subHeader={' '}
-                    />
-                  ) : (
-                    <CustomersData
-                      customersList={
-                        isSearchShow
-                          ? customerSearchEnterListRes?.data?.customers
-                          : response?.data?.customers
-                      }
-                      buildData={buildData}
-                      pageNo={pageNo}
-                    />
-                  )}
-                </>
-              )}
-            </View>
-          )}
-        </View>
-      </LinearGradientCard>
-    </LinearGradient>
+            />
+          </View>
+        ) : (
+          <View
+            style={{
+              display: 'flex',
+              width: '100%',
+              height: '100%',
+              // maxHeight: isFiltersActive ? '85%' : '95%',
+              // minHeight: '95%',
+            }}
+          >
+            {response?.data?.customers?.length === 0 && !isEmptyView ? (
+              <>{response?.isSuccess && <EmptyCustomerView />}</>
+            ) : (
+              <>
+                {isEmptyView ? (
+                  <EmptyView
+                    image={SVGS.NoSearchResults}
+                    header={'No Search Results Found.'}
+                    subHeader={' '}
+                  />
+                ) : (
+                  // <CustomersData
+                  //   customersList={
+                  //     isSearchShow
+                  //       ? customerSearchEnterListRes?.data?.customers
+                  //       : response?.data?.customers
+                  //   }
+                  //   buildData={buildData}
+                  //   pageNo={pageNo}
+                  // />
+                  <></>
+                )}
+              </>
+            )}
+          </View>
+        )}
+      </View>
+    </LinearGradientCard>
   );
 };
 
-export const CustomersScreen = Customers;
+export const cfaCustomersScreen = cfaCustomers;

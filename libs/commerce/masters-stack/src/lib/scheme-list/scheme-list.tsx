@@ -57,7 +57,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   const navigate = useNavigate();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const editIcon = useAppSelector(getPrincipalWorkspaceDetails)?.type === 'S';
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const salesView = selectedPrincipal?.type === 'S';
+  const cfaView = selectedPrincipal.isCfa;
 
   const getSvgComponent = (icon: string) => {
     return (
@@ -86,8 +88,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             ? item.skusX
             : item.promotionType === 'product_discount' ||
               item.promotionType === SchemeTypes.PRODUCTDISCOUNT
-              ? item.sku
-              : '-',
+            ? item.sku
+            : '-',
 
         schemeTitle: item?.name,
         textWithImage: {
@@ -101,7 +103,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               : item.promotionType === 'product_discount' ||
                 item.promotionType === SchemeTypes.PRODUCTDISCOUNT
               ? getSvgComponent(sellerSVGS.DiscountIcon)
-                : null,
+              : null,
         },
         pts: Boolean(item.pts)
           ? `₹${(Number(item.pts) / 100 ?? 0).toFixed(2)}`
@@ -112,8 +114,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           item.promotionType === SchemeTypes.BUYXGETY
             ? '-'
             : item.discountPercentage
-              ? `${item.discountPercentage}%`
-              : '-',
+            ? `${item.discountPercentage}%`
+            : '-',
         addToCart: {
           id: parseInt(
             item.promotionType === SchemeTypes.BUYXGETY ||
@@ -124,12 +126,12 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           baseUom: item.baseUom ? item.baseUom : '-',
           minOrderQty:
             item.promotionType === SchemeTypes.BUYXGETY ||
-              item.promotionType === 'buy_x_get_y'
+            item.promotionType === 'buy_x_get_y'
               ? Number(item.qtyXFrom)
               : item.minimumQty ?? 1,
           maxOrderQty:
             item.promotionType === SchemeTypes.BUYXGETY ||
-              item.promotionType === 'buy_x_get_y'
+            item.promotionType === 'buy_x_get_y'
               ? Number(item.qtyXTo)
               : item.maximumQty ?? 100,
         },
@@ -176,14 +178,14 @@ export const getToolTipMap = (scheme: Scheme) => {
   const image = isComingSoon
     ? SVGS.CommingSoon
     : isExpired
-      ? SVGS.Expired
-      : SVGS.Active;
+    ? SVGS.Expired
+    : SVGS.Active;
   const bgColor = isComingSoon ? '#99c9f0' : isExpired ? '#F2c9c7' : '#Dffffb';
   const title = isComingSoon
     ? `Starts on ${startMoment.format('Do MMMM YYYY')}`
     : isExpired
-      ? `Expired on ${endMoment.format('Do MMMM YYYY')}`
-      : `${startMoment.format('Do MMMM')} - ${endMoment.format('Do MMMM YYYY')}`;
+    ? `Expired on ${endMoment.format('Do MMMM YYYY')}`
+    : `${startMoment.format('Do MMMM')} - ${endMoment.format('Do MMMM YYYY')}`;
 
   return {
     text,

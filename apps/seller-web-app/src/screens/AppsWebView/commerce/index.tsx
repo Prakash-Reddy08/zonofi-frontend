@@ -5,31 +5,35 @@ import {
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
   getToken,
+  getUserData,
   getWorkspace,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useRoute } from '@react-navigation/native';
+import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 
-const CommerceSchemes: React.FC = () => {
+const CommerceWebApp: React.FC = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceData = useAppSelector(getWorkspace);
   const token = useAppSelector(getToken);
   const linkedWorkspace = useAppSelector(getLinkedWorkspaces)?.find(
     (x) => x.id === selectedPrincipal?.id
   );
-  const route = useRoute();
+  const route = useRoute() as any;
+  const isCfa = useAppSelector(getUserData).inviteUserType === 'CFA';
 
   const CommerceWebApp = React.lazy(
     async () => await import('commerce-web-app/Module')
   );
 
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
   return (
     <LinearGradient
+      colors={Object.values(theme.linearGradient)}
       style={{ flex: 1 }}
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
     >
       <Suspense
         fallback={
@@ -41,20 +45,19 @@ const CommerceSchemes: React.FC = () => {
         <CommerceWebApp
           token={token}
           clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
-          //@ts-ignore
           transactionType={route?.params?.salesPage ? 'S' : 'P'}
           inviteId={selectedPrincipal?.inviteId}
           principalId={selectedPrincipal?.id}
           principalWorkspaceId={
-            //@ts-ignore
-            route?.params?.salesPage
+            isCfa || route?.params?.salesPage
               ? workspaceData?.id
               : linkedWorkspace?.principalWorkspaceId
           }
+          isCfa={isCfa}
         />
       </Suspense>
     </LinearGradient>
   );
 };
 
-export default CommerceSchemes;
+export default CommerceWebApp;

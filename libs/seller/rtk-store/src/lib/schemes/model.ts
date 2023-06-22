@@ -163,7 +163,7 @@ export interface GetScheme {
   baseUom: string | null;
   boxQty: string;
   pts: number | string;
-  ptr: string;
+  ptr: number;
   mrp: number | string | null;
   upc: string;
   maximumQty: number | string;

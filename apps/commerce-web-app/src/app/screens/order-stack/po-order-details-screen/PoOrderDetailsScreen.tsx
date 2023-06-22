@@ -77,7 +77,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{ flex: 1, paddingBottom: '0.2%' }}
     >
-      <DetailsHeader value={'TNQ9Y6M2NK'} goBack={goBack} />
+      <DetailsHeader value={'TNQ9Y6M2NK'} goBack={goBack} isCfaView={false} />
       <PoOrderDetailsSummary />
       <LinearGradientCard
         cardStyle={{
@@ -94,18 +94,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
         ) : (
           <>
             <CustomHeader
-              heading={'Purchase Order Details'}
-              includeFilter={true}
-              includePagination={true}
-              includeSearch={true}
-              startRecord={0}
-              endRecord={0}
-              totalRecords={0}
-              pageNo={1}
-              lastPage={1}
-              listInputItemOptions={[]}
-              searchText={''}
-              isShowSearchCard={true}
+              heading={{ text: 'Purchase Order Details' }}
+              left={['heading']}
+              right={['search', 'filter', 'break', 'pagination']}
             />
             <PoOrderDetailsList navigate={navigate} />
           </>

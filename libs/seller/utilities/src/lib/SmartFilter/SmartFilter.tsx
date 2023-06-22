@@ -662,6 +662,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           style={{
             flexDirection: 'row',
             justifyContent: 'space-between',
+            paddingRight: 10,
           }}
         >
           <Text
@@ -723,7 +724,6 @@ const styles = StyleSheet.create({
   lightText: {
     fontSize: 12,
     fontFamily: 'Fira Sans',
-    // color: colors.white,
   },
   lightTextGrey: {
     fontSize: 12,
@@ -731,7 +731,6 @@ const styles = StyleSheet.create({
     color: colors.manatee,
   },
   container: {
-    // backgroundColor: colors.onyx,
     borderRadius: 6,
     paddingLeft: 10,
     paddingRight: 5,
@@ -744,9 +743,7 @@ const styles = StyleSheet.create({
     shadowRadius: 20,
   },
   semiBoldText: {
-    fontSize: 14,
-    // fontFamily: 'Fira Sans',
-    // color: colors.manatee,
+    fontSize: 10,
     fontWeight: '600',
     letterSpacing: 1,
     paddingTop: 10,
@@ -761,7 +758,6 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
   inputBox: {
-    // backgroundColor: '#373941',
     borderColor: '#ECF2F7',
     width: 345,
     borderRadius: 4,

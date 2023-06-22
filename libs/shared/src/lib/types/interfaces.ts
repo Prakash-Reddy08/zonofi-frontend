@@ -9,7 +9,9 @@ export interface ValidationResult {
 export type ColumnKey =
   | TrackPOColumnKey
   | OrdersColumnKey
-  | PrincipalSchemesColumnKey;
+  | PrincipalSchemesColumnKey
+  | CustomersColumnKey
+  | OrderDetailsColumnKey
 
 export type TrackPOColumnKey =
   | 'poNo'
@@ -56,7 +58,28 @@ export type PrincipalSchemesColumnKey =
   | 'moq'
   | 'addToCart';
 
-export type TableKey = 'trackPO' | 'principalOrders' | 'principalSchemes' | 'products';
+  export type CustomersColumnKey = 
+  | 'customerName'
+  | 'status'
+  | 'customerCode'
+  | 'mobileNumber'
+  | 'numberOfDivisions'
+  | 'dlNumber'
+  | 'groups'
+  | 'action' 
+  | 'gstNumber'
+
+  export type OrderDetailsColumnKey = 
+  | 'skuCode'
+  | 'productTitle'
+  | 'orderedQty'
+  | 'pts'
+  | 'orderedAmt'
+  | 'offerFree'
+  | 'invoicedItems'
+  | 'invoicedAmt'
+
+export type TableKey = 'trackPO' | 'principalOrders' | 'principalSchemes' | 'products' | 'customers' | 'orderDetails' ;
 
 export interface ColumnConfig {
   name: string;

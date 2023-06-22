@@ -13,6 +13,7 @@ import {
   getFiltersActive,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
+  getSearchKey,
   ListInputItemOptions,
   Location,
   updatePaginationKey,
@@ -40,10 +41,9 @@ export const CfaScreen: React.FC = () => {
   const [pageNo, setPageNo] = useState(1);
   const pagination = useAppSelector(getPaginationKey);
   const [pageDetails, setPageSize] = useState(pagination);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filtersApplied, setFiltersApplied] = useState(false);
+  const searchTerm = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const isFiltersActive = useAppSelector(getFiltersActive)
+  const isFiltersActive = useAppSelector(getFiltersActive);
 
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
@@ -69,7 +69,7 @@ export const CfaScreen: React.FC = () => {
     const selectedFilters =
       appliedFilters?.listInputItem &&
       Object.entries(appliedFilters?.listInputItem);
-    setFiltersApplied(Object.keys(appliedFilters)?.length > 0);
+
     if (selectedFilters) {
       let temp: any[] = [];
       let selectedStatus: any;
@@ -176,28 +176,30 @@ export const CfaScreen: React.FC = () => {
           }}
         >
           <CustomHeader
-            heading={'CFA'}
-            includeFilter={true}
-            includePagination={true}
-            includeSearch={true}
-            startRecord={response.data?.startRecord ?? 0}
-            endRecord={response?.data?.endRecord ?? 0}
-            totalRecords={response?.data?.totalRecords ?? 0}
-            setPageNo={setPageNo}
-            pageNo={pageNo}
-            lastPage={Math.ceil(response?.data?.totalRecords / pageDetails)}
-            listInputItemOptions={[
-              ListInputItemOptions.cfaStatus,
-              ListInputItemOptions.states,
-            ]}
-            onSelect={onSelectPage}
-            data={SearchResponse?.data?.cfas}
-            searchText={searchTerm}
-            setSearchText={setSearchTerm}
-            onOpenDrawer={onOpenDrawer}
-            pageDetails={pageDetails}
-            renderSearchCard={renderSearchCard}
-            isShowSearchCard={true}
+            left={['heading']}
+            right={['search', 'filter', 'break', 'pagination']}
+            heading={{ text: 'CFA' }}
+            pagination={{
+              startRecord: response?.data?.startRecord ?? 0,
+              endRecord: response?.data?.endRecord ?? 0,
+              totalRecords: response.data?.totalRecords ?? 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(response?.data?.totalRecords / pageDetails),
+              setPageSize: onSelectPage,
+              pageSize: pageDetails,
+            }}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.cfaStatus,
+                ListInputItemOptions.states,
+              ],
+            }}
+            search={{
+              handleKeyEnter: () => {},
+              renderSearchCard: renderSearchCard,
+              searchData: SearchResponse?.data?.cfas,
+            }}
           />
         </View>
         <AppliedSmartFilterView />

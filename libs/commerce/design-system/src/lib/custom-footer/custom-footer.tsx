@@ -8,7 +8,7 @@ import {
 
 /* eslint-disable-next-line */
 export interface CustomFooterProps {
-  left: string;
+  left: JSX.Element;
   right: JSX.Element;
 }
 
@@ -42,14 +42,7 @@ export const CustomFooter: React.FC<CustomFooterProps> = ({ left, right }) => {
         elevation: 2,
       }}
     >
-      <Text
-        style={{
-          color: theme.text.primary,
-          fontFamily: theme.fontConfig.bold.fontFamily,
-        }}
-      >
-        {left}
-      </Text>
+      {left}
       {right}
     </View>
   );

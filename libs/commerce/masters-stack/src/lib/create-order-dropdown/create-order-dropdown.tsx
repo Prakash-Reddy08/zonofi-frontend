@@ -12,10 +12,14 @@ import { useNavigate } from 'react-router-dom';
 
 export interface CreateOrderDropdownProps {
   uploadOrderFilePath: string;
+  searchAndOrderPath: string;
+  isCfa?: boolean;
 }
 
 export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
   uploadOrderFilePath,
+  searchAndOrderPath,
+  isCfa = false,
 }) => {
   const themeContext = useContext(ThemeContext);
   const { theme } = themeContext;
@@ -25,16 +29,18 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
     navigate(uploadOrderFilePath);
   };
   const goToProductsPage = () => {
-    navigate('/admin/principal/products')
+    navigate(searchAndOrderPath);
     dispatch(updateHeaderVisible(false));
-  }
+  };
   const [headerOpened, setHeaderOpened] = useState(false);
   return (
     <CustomPopUp
       icon={
         <>
           Create Order&nbsp;&nbsp;
-          {customizeSvg(SVGS.DropDown, { fill: colors.steelBlue.color })}
+          {customizeSvg(SVGS.DropDown, {
+            fill: isCfa ? colors.white.color : colors.steelBlue.color,
+          })}
         </>
       }
       iconStyles={{
@@ -42,19 +48,23 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
         marginHorizontal: 2,
         marginVertical: 4,
         fontFamily: theme.fontConfig.bold.fontFamily,
-        color: colors.steelBlue.color,
+        color: isCfa ? colors.white.color : colors.steelBlue.color,
         cursor: 'pointer',
         flexDirection: 'row',
         alignItems: 'baseline',
         justifyContent: 'space-between',
-        backgroundColor: headerOpened ? theme.dropDown.primary : 'inherit',
+        backgroundColor: isCfa
+          ? colors.steelBlue.color
+          : headerOpened
+          ? theme.dropDown.primary
+          : 'inherit',
         borderRadius: 4,
       }}
       event="click"
       arrow={false}
       onOpen={() => setHeaderOpened(true)}
       onClose={() => setHeaderOpened(false)}
-      position={'bottom left'}
+      position={['bottom left', 'bottom right']}
       content={
         <View
           style={{
@@ -67,7 +77,9 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
         >
           <Pressable onPress={goToProductsPage} style={[]}>
             <View style={[styles.listItem]}>
-              <>{customizeSvg(SVGS.SearchLarge, { fill: theme.text.primary })}</>
+              <>
+                {customizeSvg(SVGS.SearchLarge, { fill: theme.text.primary })}
+              </>
               <Text
                 style={[
                   styles.listText,

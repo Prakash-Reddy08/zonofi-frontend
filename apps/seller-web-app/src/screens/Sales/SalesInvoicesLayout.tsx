@@ -3,7 +3,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { SalesInvoiceScreen } from '@zonofi/seller-components';
 import { ThemeContext } from '@zonofi/shared';
 
-const SalesInvoicesLayout = () => {
+export const SalesInvoicesLayout = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (

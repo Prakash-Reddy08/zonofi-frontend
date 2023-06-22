@@ -1,5 +1,4 @@
 /* eslint-disable-next-line */
-
 import React, { useContext, useState } from 'react';
 import Drawer from 'react-modern-drawer';
 import { StyleSheet, View, Modal } from 'react-native';
@@ -25,7 +24,6 @@ import {
   TabNavigator,
   TabBarItem,
 } from '@zonofi/commerce-design-system';
-import Icon from 'react-native-easy-icon';
 import SchemeDrawerHeader from '../scheme-drawer-header/scheme-drawer-header';
 import SchemeDetails from '../scheme-details/scheme-details';
 import SchemeCfaList from '../scheme-cfa-list/scheme-cfa-list';
@@ -89,7 +87,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
         baseUom: responseXSKUs?.data[0]?.productVariants[0]?.baseUom ?? '-',
         boxQty: responseXSKUs?.data[0]?.productVariants[0]?.packingInfo ?? '-',
         pts: response?.data?.pts ?? '-',
-        ptr: responseXSKUs?.data[0]?.productVariants[0]?.PTR ?? '-',
+        ptr: responseXSKUs?.data[0]?.productVariants[0]?.PTR ?? 0,
         mrp: responseXSKUs?.data[0]?.productVariants[0]?.MRP ?? '-',
         upc: responseXSKUs?.data[0]?.productVariants[0].upcCode ?? '-',
         cfaDetails: response?.data?.cfaDetails ?? [],
