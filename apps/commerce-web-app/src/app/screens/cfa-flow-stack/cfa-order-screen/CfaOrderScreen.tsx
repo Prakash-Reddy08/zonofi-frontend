@@ -15,10 +15,12 @@ import { ROUTES } from '../../../navigation';
 import { CustomHeader } from '@zonofi/commerce-design-system';
 import {
   dispatch,
+  getAppliedFilters,
   getPrincipalWorkspaceDetails,
   updateColumnToggleState,
   useAppSelector,
   useLazyListOrdersQuery,
+  getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
@@ -33,6 +35,7 @@ export const CfaOrderScreen: React.FC = () => {
 
   const [fetch, response] = useLazyListOrdersQuery();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const columnConfig = useAppSelector(getConfigByTableKey('principalOrders'));
 
   const [selectedTab, setSelectedTab] = useState(0);
   const [pageNo, setPageNo] = useState(1);
@@ -41,7 +44,10 @@ export const CfaOrderScreen: React.FC = () => {
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const [openCalender, setOpenCalender] = useState(false);
+  const [sortBy, setSortBy] = useState('');
+  const [sortDirection, setSortDirection] = useState('ASC');
 
   const handleNavigate = (id: number) => {
     navigate(`/admin/orderDetails?oid=${id}`);
@@ -211,11 +217,24 @@ export const CfaOrderScreen: React.FC = () => {
     }
   }, [
     selectedPrincipal,
-    dateSelectionRange?.startDate,
-    dateSelectionRange?.endDate,
+    dateSelectionRange,
+    appliedFilters,
     pageNo,
     pageSize,
   ]);
+
+  React.useEffect(() => {
+    const selectedDateFilters = appliedFilters?.calendarInputItem
+      ? Object.entries(appliedFilters.calendarInputItem).flat(1)
+      : [''];
+    if (selectedDateFilters[0].length === 0) {
+      setDateSelectionRange({
+        startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+        endDate: new Date(moment().format('YYYY-MM-DD')),
+      });
+    }
+  }, [appliedFilters?.calendarInputItem]);
+
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -358,7 +377,14 @@ export const CfaOrderScreen: React.FC = () => {
           </View>
         ) : (
           <View style={{ zIndex: -1 }}>
-            <OrdersList columns={filteredColumns} data={modifiedList} />
+            <OrdersList
+              data={response?.data?.order}
+              setSortBy={setSortBy}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+              columnConfig={columnConfig}
+              handleNavigate={handleNavigate}
+            />
           </View>
         )}
       </LinearGradientCard>

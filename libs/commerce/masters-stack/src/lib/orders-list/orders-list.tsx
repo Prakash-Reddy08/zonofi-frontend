@@ -1,35 +1,69 @@
 import { OrderData } from '@zonofi/seller-rtk-store';
-import { AllInclusiveTable } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  ColumnConfig,
+  ColumnKey,
+  getFormattedAmount,
+} from '@zonofi/shared';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import './styles.css';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import { SVGS } from '@zonofi/commerce-design-system';
+import OrderStatusTags from '../order-status-tags/order-status-tags';
+import moment from 'moment';
 
 /* eslint-disable-next-line */
 export interface OrdersListProps {
-  columns: any;
   data: OrderData[];
+  setSortBy: (value: string) => void;
+  sortDirection: string;
+  setSortDirection: (value: string) => void;
+  columnConfig: Record<ColumnKey, ColumnConfig>;
+  handleNavigate: (id: number) => void;
 }
 
-export const OrdersList: React.FC<OrdersListProps> = ({ data, columns }) => {
-  return (
-    <View
-      style={[
-        styles.mainTable,
-        {
-          height: '75vh',
+export const OrdersList: React.FC<OrdersListProps> = ({
+  data,
+  setSortBy,
+  sortDirection,
+  setSortDirection,
+  columnConfig,
+  handleNavigate,
+}) => {
+  const getRowCellDataMap = (orders: OrderData[]) => {
+    return orders.map((item) => {
+      return {
+        textWithImage: {
+          title: item.id,
+          image: item.isSpecial ? <img src={SVGS.Special} /> : null,
         },
-      ]}
-    >
-      <AllInclusiveTable columns={columns} data={data ?? []} />
-    </View>
+        poNo: '-',
+        orderDate: moment(item.createdAt).format('DD/MM/YYYY'),
+        status: <OrderStatusTags orderStatus={item.status} inList={true} />,
+        coNo: '-',
+        skuCount: item.skucount,
+        totalWithTax: getFormattedAmount(Number(item.totalWithTax)),
+        discount: getFormattedAmount(Number(item.discount)),
+        invoiceQty: item.invoice.totalQty,
+        invoiceAmt: getFormattedAmount(Number(item.invoice.totalAmount)),
+        download: <img src={SVGS.Download} />,
+      };
+    });
+  };
+
+  const columns = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SVGS.sortbyIcon,
+    handleNavigate
+  );
+
+  return (
+    <AllInclusiveTable columns={columns} data={getRowCellDataMap(data ?? [])} />
   );
 };
-
-const styles = StyleSheet.create({
-  mainTable: {
-    overflow: 'scroll',
-    width: '100%',
-  },
-});
 
 export default OrdersList;

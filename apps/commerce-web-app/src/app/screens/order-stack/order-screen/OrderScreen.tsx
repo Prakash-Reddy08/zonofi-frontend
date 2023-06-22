@@ -10,8 +10,8 @@ import {
   updatePaginationKey,
   useLazyListPoOrdersQuery,
   getConfigByTableKey,
-  updateColumnToggleState,
   updateHeaderVisible,
+  getAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
@@ -20,9 +20,8 @@ import {
   getFormattedAmount,
   LinearGradientCard,
   LoadingSpinner,
-  ThemeContext,
-  ColumnKey,
 } from '@zonofi/shared';
+import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 import { View } from 'react-native';
 import { CustomHeader } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
@@ -33,7 +32,6 @@ import {
   PoOrdersList,
   SummaryCardHeader,
   generateColumns,
-  useCalculateTableWidth,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
 import { ROUTES } from '../../../navigation';
@@ -50,6 +48,7 @@ export const OrderScreen: React.FC = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [pageNo, setPageNo] = useState(1);
   const [poPageNo, setPoPageNo] = useState(1);
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const pagination = useAppSelector(getPaginationKey);
   const [pageDetails, setPageSize] = useState(pagination);
@@ -77,9 +76,9 @@ export const OrderScreen: React.FC = () => {
 
   //TODO: whole screen has to be revamped
 
-  const columnConfig = useAppSelector(getConfigByTableKey('trackPO'));
+  const columnConfig = useAppSelector(getConfigByTableKey('principalOrders'));
   // // Function to update `isAdditional` for a particular column
-  const updateIsAdditional = (key: ColumnKey, value: boolean) => {
+  const updateIsAdditional = () => {
     console.log(123);
   };
 
@@ -114,11 +113,11 @@ export const OrderScreen: React.FC = () => {
     }
   }, [
     selectedPrincipal,
-    dateSelectionRange?.startDate,
-    dateSelectionRange?.endDate,
+    dateSelectionRange,
     pageNo,
     filters,
     pageDetails,
+    appliedFilters,
   ]);
 
   useEffect(() => {
@@ -148,7 +147,7 @@ export const OrderScreen: React.FC = () => {
         workspaceId: selectedPrincipal?.sellerId,
         body: {
           customerId: selectedPrincipal?.inviteId,
-          pageNo: pageNo,
+          pageNo: poPageNo,
           pageSize: poPageDetails,
           sortDirection: sortDirection,
           sortBy: sortBy,
@@ -157,7 +156,7 @@ export const OrderScreen: React.FC = () => {
         },
       });
     }
-  }, [selectedPrincipal, pageNo, poPageDetails, sortBy, sortDirection]);
+  }, [selectedPrincipal, poPageNo, poPageDetails, sortBy, sortDirection]);
 
   const defaultColumnObject: Iterable<any> = [
     [
@@ -300,22 +299,20 @@ export const OrderScreen: React.FC = () => {
   }).newColumns;
 
   const [unfilteredColumns, setUnfilteredColumns] = React.useState(columns);
-  const filteredColumns = React.useMemo(() => {
-    // updateIsAdditional('DynamicColumn', !columnConfig['DynamicColumn'].isAdditional);
-
-    dispatch(
-      updateColumnToggleState({
-        key: 'trackPO',
-        toggleColumn: 'DynamicColumn',
-      })
-    );
-
-    console.log(unfilteredColumns, 'unfilteredColumns');
-
-    return unfilteredColumns.filter((column) => column.isVisible !== false);
-  }, [unfilteredColumns]);
 
   const env = getConfigValue('ENV');
+
+  React.useEffect(() => {
+    const selectedDateFilters = appliedFilters?.calendarInputItem
+      ? Object.entries(appliedFilters.calendarInputItem).flat(1)
+      : [''];
+    if (selectedDateFilters[0].length === 0) {
+      setDateSelectionRange({
+        startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+        endDate: new Date(moment().format('YYYY-MM-DD')),
+      });
+    }
+  }, [appliedFilters?.calendarInputItem]);
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -334,21 +331,6 @@ export const OrderScreen: React.FC = () => {
       />
     );
   };
-  const modifiedList = response?.data?.order?.map((item) => {
-    const currentObj: any = item;
-
-    return {
-      ...currentObj,
-      orderNo: { id: item.id, isSpecial: item.isSpecial },
-      poNo: item.poFile,
-      orderedDate: item.orderMetaData.createdDate,
-      skuCount: item?.orderLine?.length,
-      orderedAmt: item.total,
-      invoiceNo: item?.invoice?.invoices,
-      invoiceAmt: item?.invoice?.totalAmount,
-      invoiceQty: item?.invoice?.totalQty,
-    };
-  });
 
   const tabs = ['Orders', 'Track PO'];
 
@@ -406,14 +388,14 @@ export const OrderScreen: React.FC = () => {
           filter={{ listInputItemOptions: [], stringInputItemOptions: [] }}
           pagination={{
             startRecord:
-              selectedTab === 0 ? response?.data?.startRecord ?? 0 : 0,
-            endRecord: selectedTab === 0 ? response?.data?.endRecord ?? 0 : 0,
+              selectedTab === 0 ? response?.data?.startRecord ?? 0 : responsePo?.data?.startRecord ?? 0,
+            endRecord: selectedTab === 0 ? response?.data?.endRecord ?? 0 : responsePo?.data?.endRecord ?? 0,
             totalRecords:
-              selectedTab === 0 ? response?.data?.totalRecords ?? 0 : 0,
+              selectedTab === 0 ? response?.data?.totalRecords ?? 0 : responsePo?.data?.totalRecords,
             setPageNo: selectedTab === 0 ? setPageNo : setPoPageNo,
             pageNo: selectedTab === 0 ? pageNo : poPageNo,
             lastPage: Math.ceil(
-              selectedTab === 0 ? response?.data?.totalRecords / pageDetails : 0
+              selectedTab === 0 ? response?.data?.totalRecords / pageDetails ?? 0 : responsePo?.data?.totalRecords / pageDetails
             ),
             pageSize: selectedTab === 0 ? pageDetails : poPageDetails,
             setPageSize: onSelectPage,
@@ -445,7 +427,7 @@ export const OrderScreen: React.FC = () => {
             />,
           ]}
         />
-
+        <AppliedSmartFilterView />
         {selectedTab === 0 ? (
           response?.isFetching ? (
             <View style={{ height: '100vh' }}>
@@ -453,7 +435,14 @@ export const OrderScreen: React.FC = () => {
             </View>
           ) : (
             <View style={{ zIndex: -1 }}>
-              <OrdersList columns={filteredColumns} data={modifiedList} />
+              <OrdersList
+                data={response.data?.order}
+                setSortBy={setSortBy}
+                sortDirection={sortDirection}
+                setSortDirection={setSortDirection}
+                columnConfig={columnConfig}
+                handleNavigate={handleNavigate}
+              />
             </View>
           )
         ) : responsePo?.isFetching ? (

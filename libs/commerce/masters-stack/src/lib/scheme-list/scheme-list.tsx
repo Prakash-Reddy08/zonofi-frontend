@@ -15,8 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SVGS as sellerSVGS } from 'libs/seller/components/src/lib/Assets';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { AddToCart, useReactTableCell } from '@zonofi/seller-utilities';
-import { useNavigate } from 'react-router-dom';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 interface SchemeListProps {
   schemes: Scheme[];
   onOpenDrawer: (id: number) => void;
@@ -29,34 +28,16 @@ interface SchemeListProps {
   columnConfig: Record<ColumnKey, ColumnConfig>;
 }
 
-interface ProductQnty {
-  id: number;
-  quantity?: number;
-  baseUom: string;
-  minOrderQty: number;
-  maxOrderQty: number;
-}
-interface Row {
-  original: Scheme;
-}
-
 export const SchemesList: React.FC<SchemeListProps> = ({
   schemes,
-  onOpenDrawer,
-  selectedIds,
-  setSelectedIds,
   setSortBy,
   sortDirection,
   setSortDirection,
-  isFilterSelected,
   columnConfig,
 }) => {
-  const navigate = useNavigate();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const salesView = selectedPrincipal?.type === 'S';
-  const cfaView = selectedPrincipal.isCfa;
 
   const getSvgComponent = (icon: string) => {
     return (
@@ -136,7 +117,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     });
   };
 
-  const handleNavigate = (id: number) => {
+  const handleNavigate = () => {
     // navigate(
     //   `/admin/${checkRouteType(
     //     principalWorkspaceDetails?.type ?? ''
@@ -168,7 +149,6 @@ export const getToolTipMap = (scheme: Scheme) => {
 
   const isComingSoon = startMoment.isAfter(now);
   const isExpired = endMoment.isBefore(now);
-  const isActive = !isComingSoon && !isExpired;
 
   const text = isComingSoon ? 'COMING SOON' : isExpired ? 'EXPIRED' : 'ACTIVE';
   const color = isComingSoon ? '#4481B4' : isExpired ? '#e6564c' : '#4f9e52';

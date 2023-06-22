@@ -80,11 +80,11 @@ export const useReactTableCell = (
     data: { row: any },
     columnKey: ColumnKey,
     color: string,
-    onClick?: () => void,
     index?: number
   ) => {
     const original = data?.row.original;
-    const { field, isAdditional, alignment } = columnConfig[columnKey];
+    const { field, isAdditional, alignment, isHyperlink } =
+      columnConfig[columnKey];
 
     // const value = getValue(original, field);
     console.log(data, original, field, 'test react table');
@@ -98,7 +98,7 @@ export const useReactTableCell = (
       fontSize: 16,
       color,
       fontFamily: theme.fontConfig.regular.fontFamily,
-      textDecoration: field === 'poNo' ? 'underline' : undefined,
+      textDecoration: index === 0 && isHyperlink ? 'underline' : undefined,
     });
 
     const standardCellStyle: React.CSSProperties = {
@@ -149,7 +149,14 @@ export const useReactTableCell = (
 
       default:
         return (
-          <div style={standardCellStyle} onClick={onClick}>
+          <div
+            style={standardCellStyle}
+            onClick={
+              isHyperlink
+                ? () => handleNavigate(data?.row.original?.id)
+                : undefined
+            }
+          >
             <p style={standardTextStyle(color)}>{value}</p>
           </div>
         );
@@ -170,14 +177,7 @@ export const useReactTableCell = (
         id,
         header: () => tableHeader(columnConfig[key]),
         cell: (data: { row: any }) =>
-          renderCell(
-            data,
-            key,
-            columColors[key] || defaultColor,
-            key === 'poNo'
-              ? () => handleNavigate(data?.row.original?.number)
-              : undefined
-          ),
+          renderCell(data, key, columColors[key] || defaultColor),
       };
     } else {
       return {

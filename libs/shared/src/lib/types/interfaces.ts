@@ -11,7 +11,7 @@ export type ColumnKey =
   | OrdersColumnKey
   | PrincipalSchemesColumnKey
   | CustomersColumnKey
-  | OrderDetailsColumnKey
+  | OrderDetailsColumnKey;
 
 export type TrackPOColumnKey =
   | 'poNo'
@@ -25,15 +25,17 @@ export type TrackPOColumnKey =
   | 'DynamicColumn';
 
 export type OrdersColumnKey =
+  | 'orderNo'
   | 'poNo'
-  | 'date'
+  | 'orderDate'
+  | 'status'
+  | 'coNo'
   | 'skuCount'
   | 'orderedValue'
   | 'orderSaving'
   | 'invoiceQty'
   | 'invoiceAmt'
-  | 'download'
-  | 'DynamicColumn';
+  | 'download';
 
 export type PrincipalSchemesColumnKey =
   | 'schemeCode'
@@ -47,7 +49,7 @@ export type PrincipalSchemesColumnKey =
   | 'discount'
   | 'addToCart';
 
-  export type ProductsColumnKey =
+export type ProductsColumnKey =
   | 'skuCode'
   | 'status'
   | 'productTitle'
@@ -58,7 +60,7 @@ export type PrincipalSchemesColumnKey =
   | 'moq'
   | 'addToCart';
 
-  export type CustomersColumnKey = 
+export type CustomersColumnKey =
   | 'customerName'
   | 'status'
   | 'customerCode'
@@ -66,10 +68,10 @@ export type PrincipalSchemesColumnKey =
   | 'numberOfDivisions'
   | 'dlNumber'
   | 'groups'
-  | 'action' 
-  | 'gstNumber'
+  | 'action'
+  | 'gstNumber';
 
-  export type OrderDetailsColumnKey = 
+export type OrderDetailsColumnKey =
   | 'skuCode'
   | 'productTitle'
   | 'orderedQty'
@@ -77,9 +79,15 @@ export type PrincipalSchemesColumnKey =
   | 'orderedAmt'
   | 'offerFree'
   | 'invoicedItems'
-  | 'invoicedAmt'
+  | 'invoicedAmt';
 
-export type TableKey = 'trackPO' | 'principalOrders' | 'principalSchemes' | 'products' | 'customers' | 'orderDetails' ;
+export type TableKey =
+  | 'trackPO'
+  | 'principalOrders'
+  | 'principalSchemes'
+  | 'products'
+  | 'customers'
+  | 'orderDetails';
 
 export interface ColumnConfig {
   name: string;
@@ -88,8 +96,8 @@ export interface ColumnConfig {
   isAdditional?: boolean;
   isActionable?: boolean;
   alignment?: string;
+  isHyperlink?: boolean;
 }
-
 
 export interface InputValueResult {
   isValid: boolean;
