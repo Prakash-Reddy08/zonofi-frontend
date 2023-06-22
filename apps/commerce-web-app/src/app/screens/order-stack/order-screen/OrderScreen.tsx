@@ -11,8 +11,6 @@ import {
   useLazyListPoOrdersQuery,
   getConfigByTableKey,
   updateColumnToggleState,
-  TrackPOColumnKey,
-  ColumnKey
 } from '@zonofi/seller-rtk-store';
 import {
   Environment,
@@ -21,6 +19,7 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
+  ColumnKey
 } from '@zonofi/shared';
 import { View } from 'react-native';
 import { CustomHeader } from '@zonofi/commerce-design-system';

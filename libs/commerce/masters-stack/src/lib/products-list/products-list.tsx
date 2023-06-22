@@ -15,8 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { CustomPopUp, SVGS } from '@zonofi/commerce-design-system';
-import AddToCart from '../add-to-cart/add-to-cart';
-
+import { AddToCart } from '@zonofi/seller-utilities';
 export interface ProductsListProps {
   data: any;
   setIsOpen: (state: boolean) => void;

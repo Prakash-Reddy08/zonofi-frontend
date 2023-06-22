@@ -5,8 +5,8 @@ import {
   titleTruncate,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
+import { AddToCart } from '@zonofi/seller-utilities';
 import { StyleSheet, Text, View } from 'react-native';
-import AddToCart from '../add-to-cart/add-to-cart';
 import _ from 'lodash';
 import OfferTooltip from '../offer-tooltip/offer-tooltip';
 import { POLineData } from '@zonofi/seller-rtk-store';

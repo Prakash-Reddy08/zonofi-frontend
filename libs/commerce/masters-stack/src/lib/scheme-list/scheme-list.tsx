@@ -1,8 +1,6 @@
 import React, { useContext } from 'react';
 import moment from 'moment';
 import _ from 'lodash';
-
-
 import {
   AllInclusiveTable,
   SchemeTypes,
@@ -20,8 +18,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SVGS as sellerSVGS } from 'libs/seller/components/src/lib/Assets';
 import { SVGS } from '@zonofi/commerce-design-system';
-import AddToCart from '../add-to-cart/add-to-cart';
-
+import { AddToCart, useReactTableCell } from '@zonofi/seller-utilities';
+import { useNavigate } from 'react-router-dom';
 interface SchemeListProps {
   schemes: Scheme[];
   onOpenDrawer: (id: number) => void;
@@ -58,6 +56,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   isFilterSelected,
   columnConfig,
 }) => {
+  const navigate = useNavigate()
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const editIcon = useAppSelector(getPrincipalWorkspaceDetails)?.type === 'S';
@@ -145,15 +144,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     sortByColumns(headerText);
     setSortDirection(sortDirection === 'ASC' ? 'DESC' : 'ASC');
   };
-  const columns = Object.keys(columnConfig).map((id, i) => {
-    const key = id as PrincipalSchemesColumnKey;
-    return {
-      id,
-      header: () => tableHeader(columnConfig[key], handleSort),
-      cell: (data: { row: Row }) =>
-        renderCell(data, key, columColors[key] || defaultColor, undefined, i),
-    };
-  });
+
 
 
   const getRowCellDataMap = (schemes: Scheme[]) => {
@@ -212,6 +203,17 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       };
     });
   };
+
+  const handleNavigate = (id: number) => {
+    // navigate(
+    //   `/admin/${checkRouteType(
+    //     principalWorkspaceDetails?.type ?? ''
+    //   )}/poOrderDetails?oid=${id}`
+    // );
+    // dispatch(updateHeaderVisible(false));
+  };
+
+  const columns=  useReactTableCell( columnConfig, setSortBy, sortDirection, setSortDirection, SVGS.sortbyIcon, handleNavigate )
   return (
     <AllInclusiveTable
       columns={columns}

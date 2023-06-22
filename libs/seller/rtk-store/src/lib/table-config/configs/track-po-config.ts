@@ -1,4 +1,4 @@
-import { ColumnConfig, TrackPOColumnKey } from '../model';
+import { ColumnConfig, TrackPOColumnKey } from '@zonofi/shared';
 
 export const trackPOConfig: Record<TrackPOColumnKey, ColumnConfig> = {
   poNo: { name: 'PO Number', field: 'number' },

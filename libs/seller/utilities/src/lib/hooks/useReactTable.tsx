@@ -1,11 +1,14 @@
-import { useContext } from 'react';
-import { ColumnConfig, ColumnKey, PrincipalSchemesColumnKey } from '../types';
-import { ThemeContext } from '../contexts/ThemeContext';
-import { Tooltip } from '../tool-tip/tool-tip';
-import { TexWithImage } from '../text-with-image/text-with-image';
-
+import  React, {  useContext } from 'react';
+import { Tooltip, TexWithImage, ThemeContext,ColumnConfig, ColumnKey, PrincipalSchemesColumnKey, colors, OrdersColumnKey  } from '@zonofi/shared'
+import { AddToCart } from '../add-to-cart/add-to-cart';
+import Icon from 'react-native-easy-icon';
 export const useReactTableCell = (
-  columnConfig: Record<ColumnKey, ColumnConfig>
+  columnConfig: Record<ColumnKey, ColumnConfig>,
+  setSortBy: (value: string) => void,
+  sortDirection: string,
+  setSortDirection: (value: string) => void,
+  sortIcon: any,
+  handleNavigate: any
 ) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -25,13 +28,60 @@ export const useReactTableCell = (
   //   );
   // };
   const defaultColor = theme.text.primary;
-  const columColors: Partial<Record<PrincipalSchemesColumnKey, string>> = {
+  const columColors: Partial<Record<ColumnKey, string>> = {
     schemeCode: theme.table.underline,
+  };
+
+  const tableHeader = (headerConfig: ColumnConfig) => {
+    const {  alignment } = headerConfig;
+    if (headerConfig.isAdditional) {
+      return null;
+    }
+
+    const handleSort = () => {
+      sortByColumns(headerText);
+      setSortDirection(sortDirection === 'ASC' ? 'DESC' : 'ASC');
+    };
+
+    const headerText = headerConfig.name;
+    const paddingLeft = headerText === 'PO Number' ? 10 : 0;
+    const isSortable = !!headerConfig.sortField;
+
+    const standardHeaderStyle: React.CSSProperties = {
+      display: 'flex',
+      flexDirection: 'row',
+      justifyContent: alignment ? alignment : 'flex-start',
+
+
+    };
+  
+    const standardHeaderTextStyle: React.CSSProperties = {
+      fontSize: 14,
+      color: colors.manatee.color,
+      fontFamily: theme.fontConfig.bold.fontFamily,
+
+    };
+
+    return (
+      <div style={{ ...standardHeaderStyle, paddingLeft }}>
+        <p style={standardHeaderTextStyle}>
+          {headerText}
+          {isSortable && (
+            <img
+              alt=""
+              src={sortIcon}
+              style={{ marginLeft: 10 }}
+              onClick={handleSort}
+            />
+          )}
+        </p>
+      </div>
+    );
   };
 
   const renderCell = (
     data: { row: any },
-    columnKey: PrincipalSchemesColumnKey,
+    columnKey: ColumnKey,
     color: string,
     onClick?: () => void,
     index?: number
@@ -66,7 +116,7 @@ export const useReactTableCell = (
       case 'textWithImage':
         return <TexWithImage title={value.title} image={value.image} />;
       case 'addToCart':
-        return <AddToCa selectedOrder={value.addToCart} isScheme={true} />;
+        return <AddToCart selectedOrder={value.addToCart} isScheme={true} />;
       default:
         return (
           <div style={standardCellStyle} onClick={onClick}>
@@ -84,19 +134,39 @@ export const useReactTableCell = (
     setSortBy(columnConfig[key]?.sortField || '');
   };
 
-  const handleSort = (headerText: string) => {
-    sortByColumns(headerText);
-    setSortDirection(sortDirection === 'ASC' ? 'DESC' : 'ASC');
-  };
+
+ 
   const columns = Object.keys(columnConfig).map((id, i) => {
-    const key = id as PrincipalSchemesColumnKey;
-    return {
-      id,
-      header: () => tableHeader(columnConfig[key], handleSort),
-      cell: (data: { row: Row }) =>
-        renderCell(data, key, columColors[key] || defaultColor, undefined, i),
-    };
+    const key = id as ColumnKey;
+    if (!columnConfig[key].isActionable) {
+      return {
+        id,
+        header: () => tableHeader(columnConfig[key]),
+        cell: (data: { row: any }) =>
+          renderCell(
+            data,
+            key,
+            columColors[key] || defaultColor,
+            key === 'poNo'
+              ? () => handleNavigate(data?.row.original?.number)
+              : undefined
+          ),
+      };
+    } else {
+      return {
+        id: 'download',
+        header: () => tableHeader(columnConfig[key]),
+        cell: () => (
+          <Icon
+            type={'antdesign'}
+            name={'download'}
+            color={'#4481B4'}
+            size={16}
+          />
+        ),
+      };
+    }
   });
 
-  return {};
+  return columns;
 };
