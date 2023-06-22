@@ -293,7 +293,7 @@ export const ProductsScreen: React.FC<ProductsScreenProps> = () => {
     } else {
       productSearchEnter(params)
     }
-   
+
   };
 
 

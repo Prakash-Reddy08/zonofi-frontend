@@ -204,7 +204,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     const justifyContent = numberList.includes(headerText)
       ? 'flex-start'
       : 'flex-start';
-    console.log("data", data)
     return (
       <div
         style={{
@@ -595,7 +594,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   )
                   ]
                   : [setSelectedIds([...selectedIds, data?.row.original?.id]),
-                  setSelectedRows([...selectedIds, data?.row.original?.id])
+                  setSelectedRows([...selectedRows, data?.row.original])
                   ]
               }}
               alt=""

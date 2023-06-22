@@ -140,7 +140,6 @@ export const ProductMappingList = (props: any) => {
   };
 
   const addItemsToCart = () => {
-    console.log('data: ', data);
     const lines: any = [];
     data?.forEach((element: any) => {
       if (element?.isMapped && element?.unitQuantity !== 0) {
