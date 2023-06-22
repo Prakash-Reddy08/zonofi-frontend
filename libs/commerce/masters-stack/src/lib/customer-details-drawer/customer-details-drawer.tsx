@@ -240,69 +240,69 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     if (tax.isSuccess && tax.data) taxCategory();
   }, [tax]);
 
-  const tabs = [
-    {
-      tabOption: (focus: boolean) => (
-        <DrawerTab
-          focused={focus}
-          text="Details"
-          icon={
-            focus ? <img src={SVGS.DetailsGreen} /> : <img src={SVGS.Details} />
-          }
-        />
-      ),
-      tabView: (
-        <View style={{ marginTop: '2%' }}>
-          <CustomerDetails
-            productDetails={productDetails}
-            enableIcon={enableIcon}
-          />
-        </View>
-      ),
-    },
-    {
-      tabOption: (focus: boolean) => (
-        <DrawerTab
-          focused={focus}
-          text="Other Info"
-          icon={
-            focus ? (
-              <img src={SVGS.OtherInfoGreen} />
-            ) : (
-              <img src={SVGS.OtherInfo} />
-            )
-          }
-        />
-      ),
-      tabView: (
-        <View style={{ marginTop: '2%' }}>
-          <ProductOtherDetails
-            productDetails={productDetails}
-            enableIcon={enableIcon}
-          />
-        </View>
-      ),
-    },
-    {
-      tabOption: (focus: boolean) => (
-        <DrawerTab
-          focused={focus}
-          text="CFAs"
-          icon={focus ? <img src={SVGS.CFAGreen} /> : <img src={SVGS.CFA} />}
-        />
-      ),
-      tabView: (
-        <View style={{ marginHorizontal: '3%' }}>
-          <ProductCfaList
-            data={
-              productDetails && productDetails?.cfa ? productDetails?.cfa : []
-            }
-            isLoading={false}
-          />
-        </View>
-      ),
-    },
-  ];
+  // const tabs = [
+  //   {
+  //     tabOption: (focus: boolean) => (
+  //       <DrawerTab
+  //         focused={focus}
+  //         text="Details"
+  //         icon={
+  //           focus ? <img src={SVGS.DetailsGreen} /> : <img src={SVGS.Details} />
+  //         }
+  //       />
+  //     ),
+  //     tabView: (
+  //       <View style={{ marginTop: '2%' }}>
+  //         <CustomerDetails
+  //           productDetails={productDetails}
+  //           enableIcon={enableIcon}
+  //         />
+  //       </View>
+  //     ),
+  //   },
+  //   {
+  //     tabOption: (focus: boolean) => (
+  //       <DrawerTab
+  //         focused={focus}
+  //         text="Other Info"
+  //         icon={
+  //           focus ? (
+  //             <img src={SVGS.OtherInfoGreen} />
+  //           ) : (
+  //             <img src={SVGS.OtherInfo} />
+  //           )
+  //         }
+  //       />
+  //     ),
+  //     tabView: (
+  //       <View style={{ marginTop: '2%' }}>
+  //         <ProductOtherDetails
+  //           productDetails={productDetails}
+  //           enableIcon={enableIcon}
+  //         />
+  //       </View>
+  //     ),
+  //   },
+  //   {
+  //     tabOption: (focus: boolean) => (
+  //       <DrawerTab
+  //         focused={focus}
+  //         text="CFAs"
+  //         icon={focus ? <img src={SVGS.CFAGreen} /> : <img src={SVGS.CFA} />}
+  //       />
+  //     ),
+  //     tabView: (
+  //       <View style={{ marginHorizontal: '3%' }}>
+  //         <ProductCfaList
+  //           data={
+  //             productDetails && productDetails?.cfa ? productDetails?.cfa : []
+  //           }
+  //           isLoading={false}
+  //         />
+  //       </View>
+  //     ),
+  //   },
+  // ];
   return (
     <Modal visible={open} transparent animationType="fade">
       <Drawer
@@ -374,7 +374,11 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
             },
           ]}
         >
-          <TabNavigator TabList={enableIcon ? tabs : tabs.slice(0, 2)} />
+          <CustomerDetails
+            productDetails={productDetails}
+            enableIcon={enableIcon}
+          />
+          {/* <TabNavigator TabList={enableIcon ? tabs : tabs.slice(0, 2)} /> */}
         </View>
       </Drawer>
     </Modal>

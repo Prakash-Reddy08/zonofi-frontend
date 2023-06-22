@@ -56,83 +56,58 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
   };
   const data = [
     {
-      heading: 'Product Details',
+      heading: 'Customer Details',
       value: (
         <View>
-          <DetailsItem
-            heading={'Product Title'}
-            value={productDetails?.title}
-          />
-          <DetailsItem
-            heading={'Description'}
-            value={productDetails?.description}
-          />
+          
+         
+          
           <View style={styles.row}>
             <View style={styles.width}>
-              <DetailsItem heading={'UPC'} value={productDetails?.upc} />
+            <DetailsItem heading={'Customer Code'} value={productDetails?.hsn} />
+
             </View>
-            <DetailsItem heading={'HSN Code'} value={productDetails?.hsn} />
+            <DetailsItem heading={'Phone Number'} value={productDetails?.upc} />
+
           </View>
-          {!enableIcon && (
-            <>
-              <View style={styles.row}>
-                <View style={styles.width}>
-                  <DetailsItem
-                    heading={'Division'}
-                    list={
-                      <View style={{ flexDirection: 'row' }}>
-                        {productDetails?.division?.map((x) =>
-                          getTag(x?.name, undefined, true)
-                        )}
-                      </View>
-                    }
-                  />
-                </View>
-                {/* <ProductDetailsItem heading={'Category'} value={''} /> */}
-              </View>
-            </>
-          )}
-          <View style={{ width: '100%' }}>
-            <DetailsItem
-              heading={'Collections'}
-              list={
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-                  {productDetails?.collections?.map((x) =>
-                    x === 'New' ? getTag(x, SVGS.New) : getTag(x, SVGS.Folder)
-                  )}
-                </View>
-              }
-            />
-          </View>
+          <DetailsItem
+            heading={'Email Id'}
+            value={productDetails?.description}
+          />
+         
         </View>
       ),
       divider: true,
     },
     {
-      heading: 'Pricing & Tax',
+      heading: 'Address Details',
       value: (
         <View>
+          <DetailsItem
+            heading={'Address'}
+            value={productDetails?.description}
+          />
           <View style={styles.row}>
             <View style={styles.width}>
               <DetailsItem
-                heading={'PTS'}
+                heading={'Pincode'}
                 value={`₹${productDetails?.price}`}
               />
             </View>
             <DetailsItem
-              heading={'PTR'}
+              heading={'City'}
               value={`₹${productDetails?.PTR?.toString() ?? '-'}`}
             />
           </View>
           <View style={styles.row}>
             <View style={styles.width}>
               <DetailsItem
-                heading={'MRP'}
+                heading={'State'}
                 value={`₹${productDetails?.MRP?.toString() ?? '-'}`}
               />
             </View>
             <DetailsItem
-              heading={'Tax Category'}
+              heading={'Telephone Number'}
               value={
                 !_.isUndefined(productDetails?.taxCategoryName) &&
                 productDetails?.taxCategoryName.toString()
@@ -144,61 +119,46 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
       divider: true,
     },
     {
-      heading: 'Base Unit & Pack Size',
+      heading: 'Other Details',
       value: (
         <View>
+          
           <View style={styles.row}>
             <View style={styles.width}>
               <DetailsItem
-                heading={'Base UoM'}
-                value={productDetails?.baseUom}
+                heading={'GST Number'}
+                value={`₹${productDetails?.price}`}
               />
             </View>
             <DetailsItem
-              heading={'Pack Size'}
-              value={productDetails?.packSize.toString()}
+              heading={'CST Number'}
+              value={`₹${productDetails?.PTR?.toString() ?? '-'}`}
+            />
+          </View>
+          <View style={styles.row}>
+            <View style={styles.width}>
+              <DetailsItem
+                heading={'DL Number'}
+                value={`₹${productDetails?.MRP?.toString() ?? '-'}`}
+              />
+            </View>
+            <DetailsItem
+              heading={'DL Expiry Date'}
+              value={
+                !_.isUndefined(productDetails?.taxCategoryName) &&
+                productDetails?.taxCategoryName.toString()
+              }
             />
           </View>
           <DetailsItem
-            heading={'Box Qty'}
-            value={productDetails?.packingInfo ?? '-'}
+            heading={'Group '}
+            value={productDetails?.description}
           />
         </View>
       ),
       divider: true,
     },
-    {
-      heading: 'Facets',
-      value: (
-        <>
-          {productDetails?.facets?.map((item) => (
-            <View style={styles.row}>
-              {item?.values?.map((x) => (
-                <>
-                  <View style={styles.width}>
-                    <DetailsItem
-                      heading={'Brand Name'}
-                      value={
-                        !_.isUndefined(x?.facetValue) &&
-                        x?.facetValue.toString()
-                      }
-                    />
-                  </View>
-                  <DetailsItem
-                    heading={'Brand Code'}
-                    value={
-                      !_.isUndefined(x?.facetValueCode) &&
-                      x?.facetValueCode.toString()
-                    }
-                  />
-                </>
-              ))}
-            </View>
-          ))}
-        </>
-      ),
-      divider: false,
-    },
+   
   ];
   return (
     <>
@@ -211,7 +171,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
           />
         ))}
       </ScrollView>
-      {!enableIcon && (
+      {/* {!enableIcon && (
         <View style={styles.button}>
           <Button
             variant={'gradient'}
@@ -224,7 +184,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
             ]}
           />
         </View>
-      )}
+      )} */}
     </>
   );
 };

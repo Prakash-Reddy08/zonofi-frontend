@@ -33,6 +33,7 @@ import {
   ProductsList,
   CustomerDetailsDrawer,
   ProductSearchCard,
+  ProductDetailsDrawer,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
 
@@ -496,7 +497,7 @@ export const ProductsScreen: React.FC = () => {
           />
         )}
       </LinearGradientCard>
-      <CustomerDetailsDrawer
+      <ProductDetailsDrawer
         open={isOpen}
         closeDrawer={() => {
           setIsOpen(false);
