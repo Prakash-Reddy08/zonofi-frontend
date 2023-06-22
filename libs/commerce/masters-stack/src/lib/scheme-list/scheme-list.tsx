@@ -7,7 +7,8 @@ import {
   ThemeContext,
   ColumnConfig,
   ColumnKey,
-  PrincipalSchemesColumnKey, Tooltip,
+  PrincipalSchemesColumnKey,
+  Tooltip,
   TexWithImage,
 } from '@zonofi/shared';
 import {
@@ -42,7 +43,6 @@ interface Row {
   original: Scheme;
 }
 
-
 export const SchemesList: React.FC<SchemeListProps> = ({
   schemes,
   onOpenDrawer,
@@ -54,14 +54,10 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   isFilterSelected,
   columnConfig,
 }) => {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const editIcon = useAppSelector(getPrincipalWorkspaceDetails)?.type === 'S';
-
-  const isSelected = (id: any) => {
-    return selectedIds?.includes(id);
-  };
 
   const getSvgComponent = (icon: string) => {
     return (
@@ -77,73 +73,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       />
     );
   };
-  const defaultColor = theme.text.primary;
-  const columColors: Partial<Record<PrincipalSchemesColumnKey, string>> = {
-    schemeCode: theme.table.underline,
-  };
-
-  const renderCell = (
-    data: { row: Row },
-    columnKey: PrincipalSchemesColumnKey,
-    color: string,
-    onClick?: () => void,
-    index?: number,
-
-  ) => {
-    const original = data?.row.original;
-    const { field, isAdditional, alignment } = columnConfig[columnKey];
-
-    // const value = getValue(original, field);
-    const value: any = original[field];
-
-    if (isAdditional) {
-      return null;
-    }
-
-    const standardTextStyle = (color: string) => ({
-      fontSize: 16,
-      color,
-      fontFamily: theme.fontConfig.regular.fontFamily,
-      textDecoration: field === 'poNo' ? 'underline' : undefined,
-    });
-
-    const standardCellStyle: React.CSSProperties = {
-      display: 'flex',
-      flexDirection: 'row',
-      justifyContent: alignment ? alignment : 'flex-start',
-      paddingLeft: index === 0 ? 10 : 0,
-      alignItems: 'center',
-
-    };
-    switch (field) {
-      case 'toolTip':
-        return <Tooltip title={value.title} bgColor={value.bgColor} image={value.image} textColor={value.color} text={value.text} />;
-      case 'textWithImage':
-        return <TexWithImage title={value.title} image={value.image} />;
-      case 'addToCart':
-        return <AddToCart selectedOrder={value.addToCart} isScheme={true} />;
-      default:
-        return (
-          <div style={standardCellStyle} onClick={onClick}>
-            <p style={standardTextStyle(color)}>{value}</p>
-          </div>
-        );
-    }
-  };
-
-  const sortByColumns = (headerText: string) => {
-    const key = Object.keys(columnConfig).find(
-      (k) => columnConfig[k as ColumnKey].name === headerText
-    ) as ColumnKey;
-    setSortBy(columnConfig[key]?.sortField || '');
-  };
-
-  const handleSort = (headerText: string) => {
-    sortByColumns(headerText);
-    setSortDirection(sortDirection === 'ASC' ? 'DESC' : 'ASC');
-  };
-
-
 
   const getRowCellDataMap = (schemes: Scheme[]) => {
     const newSchemes = schemes?.filter((x) => x?.promotionType !== null);
@@ -162,15 +91,21 @@ export const SchemesList: React.FC<SchemeListProps> = ({
 
         schemeTitle: item?.name,
         textWithImage: {
-          text: item.promotionType === SchemeTypes.BUYXGETY ? 'FreeProduct' : 'Offer',
-          image: item.promotionType === SchemeTypes.BUYXGETY
-            ? getSvgComponent(sellerSVGS.FreeItemIcon)
-            : item.promotionType === 'product_discount' ||
-              item.promotionType === SchemeTypes.PRODUCTDISCOUNT
+          text:
+            item.promotionType === SchemeTypes.BUYXGETY
+              ? 'FreeProduct'
+              : 'Offer',
+          image:
+            item.promotionType === SchemeTypes.BUYXGETY
+              ? getSvgComponent(sellerSVGS.FreeItemIcon)
+              : item.promotionType === 'product_discount' ||
+                item.promotionType === SchemeTypes.PRODUCTDISCOUNT
               ? getSvgComponent(sellerSVGS.DiscountIcon)
-              : null
+                : null,
         },
-        pts: Boolean(item.pts) ? `₹${(Number(item.pts) / 100 ?? 0).toFixed(2)}` : '-',
+        pts: Boolean(item.pts)
+          ? `₹${(Number(item.pts) / 100 ?? 0).toFixed(2)}`
+          : '-',
         minQty: item?.minimumQty,
         freeQty: item.promotionType === SchemeTypes.BUYXGETY ? item.qtyY : '-',
         discount:
@@ -211,7 +146,14 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     // dispatch(updateHeaderVisible(false));
   };
 
-  const columns = useReactTableCell(columnConfig, setSortBy, sortDirection, setSortDirection, SVGS.sortbyIcon, handleNavigate)
+  const columns = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SVGS.sortbyIcon,
+    handleNavigate
+  );
   return (
     <AllInclusiveTable
       columns={columns}
@@ -229,29 +171,19 @@ export const getToolTipMap = (scheme: Scheme) => {
   const isExpired = endMoment.isBefore(now);
   const isActive = !isComingSoon && !isExpired;
 
-  const text = isComingSoon
-    ? 'COMING SOON'
-    : isExpired
-      ? 'EXPIRED'
-      : 'ACTIVE';
+  const text = isComingSoon ? 'COMING SOON' : isExpired ? 'EXPIRED' : 'ACTIVE';
   const color = isComingSoon ? '#4481B4' : isExpired ? '#e6564c' : '#4f9e52';
   const image = isComingSoon
     ? SVGS.CommingSoon
     : isExpired
       ? SVGS.Expired
       : SVGS.Active;
-  const bgColor = isComingSoon
-    ? '#99c9f0'
-    : isExpired
-      ? '#F2c9c7'
-      : '#Dffffb';
+  const bgColor = isComingSoon ? '#99c9f0' : isExpired ? '#F2c9c7' : '#Dffffb';
   const title = isComingSoon
     ? `Starts on ${startMoment.format('Do MMMM YYYY')}`
     : isExpired
       ? `Expired on ${endMoment.format('Do MMMM YYYY')}`
-      : `${startMoment.format('Do MMMM')} - ${endMoment.format(
-        'Do MMMM YYYY'
-      )}`;
+      : `${startMoment.format('Do MMMM')} - ${endMoment.format('Do MMMM YYYY')}`;
 
   return {
     text,

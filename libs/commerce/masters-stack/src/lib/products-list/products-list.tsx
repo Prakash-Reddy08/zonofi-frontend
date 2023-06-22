@@ -6,14 +6,15 @@ import {
   ThemeContext,
   titleTruncate,
   AllInclusiveTable,
+  ColumnKey,
+  ColumnConfig,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useLazyGetSchemeQuery,
   ProductVariants,
-  ColumnKey,
-  ColumnConfig,
+
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { CustomPopUp, SVGS } from '@zonofi/commerce-design-system';

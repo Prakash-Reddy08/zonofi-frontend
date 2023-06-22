@@ -13,20 +13,7 @@ export const useReactTableCell = (
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  // const getSvgComponent = (icon: string) => {
-  //   return (
-  //     <img
-  //       alt={icon}
-  //       src={icon}
-  //       style={{
-  //         marginLeft: '5px',
-  //         alignSelf: 'center',
-  //         width: 20,
-  //         height: 20,
-  //       }}
-  //     />
-  //   );
-  // };
+
   const defaultColor = theme.text.primary;
   const columColors: Partial<Record<ColumnKey, string>> = {
     schemeCode: theme.table.underline,
@@ -54,7 +41,7 @@ export const useReactTableCell = (
 
 
     };
-  
+
     const standardHeaderTextStyle: React.CSSProperties = {
       fontSize: 14,
       color: colors.manatee.color,
@@ -135,7 +122,7 @@ export const useReactTableCell = (
   };
 
 
- 
+
   const columns = Object.keys(columnConfig).map((id, i) => {
     const key = id as ColumnKey;
     if (!columnConfig[key].isActionable) {

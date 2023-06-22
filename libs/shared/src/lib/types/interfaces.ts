@@ -31,7 +31,7 @@ export type OrdersColumnKey =
   | 'invoiceQty'
   | 'invoiceAmt'
   | 'download'
-  | 'invoiceAmt2';
+  | 'DynamicColumn';
 
 export type PrincipalSchemesColumnKey =
   | 'schemeCode'
