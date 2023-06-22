@@ -93,7 +93,6 @@ export const SchemesScreen: React.FC = () => {
   const [showSearchCard, setShowSearchCard] = useState(true);
 
   const columnConfig = useAppSelector(getConfigByTableKey('principalSchemes'));
-  console.log('columnConfig: ', columnConfig);
 
   const onOpenDrawer = (id: number) => {
     setOpen(true);

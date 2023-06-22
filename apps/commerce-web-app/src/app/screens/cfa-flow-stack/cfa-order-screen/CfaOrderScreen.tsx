@@ -15,6 +15,7 @@ import { ROUTES } from '../../../navigation';
 import { CustomHeader } from '@zonofi/commerce-design-system';
 import {
   dispatch,
+  getAppliedFilters,
   getPrincipalWorkspaceDetails,
   updateColumnToggleState,
   useAppSelector,
@@ -41,6 +42,7 @@ export const CfaOrderScreen: React.FC = () => {
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const [openCalender, setOpenCalender] = useState(false);
 
   const handleNavigate = (id: number) => {
@@ -211,11 +213,24 @@ export const CfaOrderScreen: React.FC = () => {
     }
   }, [
     selectedPrincipal,
-    dateSelectionRange?.startDate,
-    dateSelectionRange?.endDate,
+    dateSelectionRange,
+    appliedFilters,
     pageNo,
     pageSize,
   ]);
+
+  React.useEffect(() => {
+    const selectedDateFilters = appliedFilters?.calendarInputItem
+      ? Object.entries(appliedFilters.calendarInputItem).flat(1)
+      : [''];
+    if (selectedDateFilters[0].length === 0) {
+      setDateSelectionRange({
+        startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+        endDate: new Date(moment().format('YYYY-MM-DD')),
+      });
+    }
+  }, [appliedFilters?.calendarInputItem]);
+
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (

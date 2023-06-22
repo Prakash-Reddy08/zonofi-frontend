@@ -12,6 +12,7 @@ import {
   getConfigByTableKey,
   updateColumnToggleState,
   updateHeaderVisible,
+  getAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
@@ -23,6 +24,7 @@ import {
   ThemeContext,
   ColumnKey,
 } from '@zonofi/shared';
+import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 import { View } from 'react-native';
 import { CustomHeader } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
@@ -50,6 +52,7 @@ export const OrderScreen: React.FC = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [pageNo, setPageNo] = useState(1);
   const [poPageNo, setPoPageNo] = useState(1);
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const pagination = useAppSelector(getPaginationKey);
   const [pageDetails, setPageSize] = useState(pagination);
@@ -114,11 +117,11 @@ export const OrderScreen: React.FC = () => {
     }
   }, [
     selectedPrincipal,
-    dateSelectionRange?.startDate,
-    dateSelectionRange?.endDate,
+    dateSelectionRange,
     pageNo,
     filters,
     pageDetails,
+    appliedFilters,
   ]);
 
   useEffect(() => {
@@ -317,6 +320,18 @@ export const OrderScreen: React.FC = () => {
 
   const env = getConfigValue('ENV');
 
+  React.useEffect(() => {
+    const selectedDateFilters = appliedFilters?.calendarInputItem
+      ? Object.entries(appliedFilters.calendarInputItem).flat(1)
+      : [''];
+    if (selectedDateFilters[0].length === 0) {
+      setDateSelectionRange({
+        startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+        endDate: new Date(moment().format('YYYY-MM-DD')),
+      });
+    }
+  }, [appliedFilters?.calendarInputItem]);
+
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
       <OrderSearchCard
@@ -445,7 +460,7 @@ export const OrderScreen: React.FC = () => {
             />,
           ]}
         />
-
+        <AppliedSmartFilterView />
         {selectedTab === 0 ? (
           response?.isFetching ? (
             <View style={{ height: '100vh' }}>
