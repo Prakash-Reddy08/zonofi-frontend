@@ -1,5 +1,4 @@
 import {
-  ColumnKey,
   ListInputItemOptions,
   ProductVariants,
   StringInputItemOptions,
@@ -17,6 +16,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
+  ColumnKey,
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
