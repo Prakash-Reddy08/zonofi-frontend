@@ -53,8 +53,8 @@ export interface ProductMappingListProps {}
 
 export const ProductMappingList = (props: any) => {
   const data = props.data;
-  var unmappedCount = props.unmappedCount;
-  var goBack = props.goBack;
+  const unmappedCount = props.unmappedCount;
+  const goBack = props.goBack;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const textStyle = {
@@ -74,16 +74,7 @@ export const ProductMappingList = (props: any) => {
   const [addingToCart, setAddingToCart] = useState(false);
   const [manualMapping, manualMappingResponse] =
     useManualProductMappingMutation();
-  const tabs = [
-    {
-      id: 0,
-      name: `All`,
-    },
-    {
-      id: 1,
-      name: `Unmapped`,
-    },
-  ];
+  const tabs = [`All`, `Unmapped`];
 
   useEffect(() => {
     if (
@@ -104,7 +95,7 @@ export const ProductMappingList = (props: any) => {
 
   const mapProductManually = (id: number) => {
     console.log('mapping manually: ', id);
-    var currentSelectedProduct;
+    let currentSelectedProduct;
     productListResponse?.data?.products.forEach((product) => {
       if (product?.productVariants[0]?.id === id) {
         currentSelectedProduct = product?.productVariants[0];
@@ -121,8 +112,8 @@ export const ProductMappingList = (props: any) => {
             distributorErpSku: activeMappingRowData?.distributorErpSku,
             distributorProductName:
               activeMappingRowData?.distributorProductName,
-            principleProductName: currentSelectedProduct.name,
-            productVariantId: currentSelectedProduct.productVariantId,
+            principleProductName: currentSelectedProduct?.name,
+            productVariantId: currentSelectedProduct?.productVariantId,
           },
         ],
       },
@@ -140,8 +131,7 @@ export const ProductMappingList = (props: any) => {
   };
 
   const addItemsToCart = () => {
-    console.log('data: ', data);
-    var lines: any = [];
+    const lines: any = [];
     data?.forEach((element: any) => {
       if (element?.isMapped && element?.unitQuantity !== 0) {
         lines.push({
@@ -151,11 +141,11 @@ export const ProductMappingList = (props: any) => {
         });
       }
     });
-    console.log('lines: ', lines);
     addToCartAPI({
       body: {
         customerId: selectedPrincipal?.inviteId,
         sellerWorkspaceId: selectedPrincipal?.sellerId,
+        source: 'upload',
         lines: lines,
       },
       sellerWorkspaceId: selectedPrincipal?.sellerId,
@@ -692,44 +682,23 @@ export const ProductMappingList = (props: any) => {
 
   return (
     <>
-      {/* <View style={[styles.filters]}> */}
       <CustomHeader
-        heading={''}
-        includeFilter={true}
-        // includePagination={true}
-        includeSearch={true}
-        includeTabs={true}
-        startRecord={1}
-        endRecord={5}
-        totalRecords={0}
-        // setPageNo={setPageNo}
-        pageNo={1}
-        lastPage={1}
-        // listInputItemOptions={[
-        //   ListInputItemOptions.divisions,
-        //   ListInputItemOptions.groups,
-        //   ListInputItemOptions.customerStatus,
-        //   ListInputItemOptions.onboardingStatus,
-        // ]}
-        // stringInputItemOptions={[
-        //   StringInputItemOptions.customerCode,
-        //   StringInputItemOptions.mobileNumber,
-        // ]}
-        // onSelect={onSelectPage}
-        searchText={'hello'}
-        isShowSearchCard={true}
-        // setSearchText={setSearchText}
-        // handleKeyEnter={handleKeyEnter}
-        // handleSearch={setSearch}
-        // data={customerSearchListRes?.data?.customers ?? []}
-        // pageDetails={pageSize}
-        // sales={editIcon}
-        // renderSearchCard={renderSearchCard}
-        setSelectedTab={setSelectedTab}
-        selectedTab={selectedTab}
-        tabContent={tabs}
+        left={['tabs']}
+        right={['search', 'filter', 'break', 'pagination']}
+        pagination={{
+          startRecord: 1,
+          endRecord: 5,
+          totalRecords: 0,
+          pageNo: 1,
+          setPageNo: (val) => {},
+          lastPage: 1,
+        }}
+        tabs={{
+          setSelectedTab: setSelectedTab,
+          selectedTab: selectedTab,
+          tabContent: tabs,
+        }}
       />
-      {/* </View> */}
       <View style={[styles.table]}>
         <ReactTable
           data={data ?? []}

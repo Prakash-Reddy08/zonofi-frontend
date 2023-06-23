@@ -14,7 +14,6 @@ const getRowStyle = ({
   if (!isExpandable && rowDepth !== 1) return {};
 
   return {
-    padding: 10,
     borderTopLeftRadius: currentRowIndex === 0 && '4px',
     borderTopRightRadius: currentRowIndex === 0 && '4px',
     borderBottomLeftRadius: currentRowIndex === totalSubRowCounts - 1 && '4px',

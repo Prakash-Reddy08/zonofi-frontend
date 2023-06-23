@@ -54,3 +54,10 @@ export * from './lib/order-cart-icon/OrderCartIcon';
 
 export * from './lib/modal/modal';
 export * from './lib/all-inclusive-table/all-inclusive-table';
+export * from './lib/tool-tip/tool-tip';
+export * from './lib/text-with-image/text-with-image';
+export * from './lib/avatar-name-status/avatar-name-status';
+export * from './lib/customer-list-status-tag/customer-list-status-tag';
+export * from './lib/customer-groups/customer-groups';
+export * from './lib/customer-list-actions/customer-list-actions';
+export * from './lib/cfa-customers-list-options/cfa-customers-list-options';

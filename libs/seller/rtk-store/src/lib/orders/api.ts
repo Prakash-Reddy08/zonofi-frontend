@@ -25,6 +25,8 @@ import {
   CheckoutOrder,
   ManualProductMappingResponse,
   ManualProductMappingRequest,
+  PoOrderDetailsRequest,
+  PoOrderDetailsResponse,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -140,17 +142,6 @@ export const ordersApi = Api.injectEndpoints({
         body: args.body,
       }),
       invalidatesTags: ['ActiveOrder'],
-      async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then(() => {
-          if (request?.body.customerId)
-            dispatch(
-              ordersApi.endpoints.getActiveOrder.initiate({
-                sellerWorkspaceId: request?.workspaceId,
-                customerInviteId: request?.body.customerId,
-              })
-            );
-        });
-      },
     }),
     UpdateActiveOrderItem: builder.mutation<
       AddItemToActiveOrderResponse,
@@ -162,22 +153,6 @@ export const ordersApi = Api.injectEndpoints({
         body: args.body,
       }),
       invalidatesTags: ['ActiveOrder'],
-      async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled
-          .then(() => {
-            // dispatch(
-            //   ordersApi.endpoints.listCart.initiate({
-            //     workspaceId: request?.sellerWorkspaceId,
-            //     body: {
-            //       customerId: request.body.customerId,
-            //     },
-            //   })
-            // );
-          })
-          .catch((x) => {
-            console.error(x);
-          });
-      },
     }),
     getLatestOrdersDetails: builder.query<
       LatestOrderDetailsResponse,
@@ -265,6 +240,19 @@ export const ordersApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
+
+    getPoOrderDetails: builder.query<
+      PoOrderDetailsResponse,
+      { params: PoOrderDetailsRequest; workspaceId: string }
+    >({
+      query(args) {
+        return {
+          url: `/commerce-v2/pofile/${args.workspaceId}`,
+          method: 'GET',
+          params: args.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -288,4 +276,5 @@ export const {
   useLazyListCartQuery,
   useCheckoutOrdersMutation,
   useManualProductMappingMutation,
+  useLazyGetPoOrderDetailsQuery,
 } = ordersApi;

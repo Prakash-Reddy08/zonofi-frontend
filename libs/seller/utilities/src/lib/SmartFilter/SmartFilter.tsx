@@ -406,11 +406,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                   <SmartFilterSearchBar
                     placeholder={`Search ${key} Name`}
                     defaultValue={
-                      storeFilterInputs.searchInputItem.listInputItem[key]
+                      storeFilterInputs.searchInputItem.listInputItem[key] &&
+                        storeFilterInputs?.searchInputItem?.listInputItem[key]?.length > 0
                         ? storeFilterInputs?.searchInputItem.searchTerm
                         : ''
                     }
-                    containerStyles={{width: 345}}
+                    containerStyles={{ width: 345 }}
                     setSearchTerm={(value) => {
                       dispatch(
                         updateListSearchInputItem({
@@ -430,12 +431,16 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 )}
               <FlatList
                 data={
-                  storeFilterInputs.searchInputItem.searchTerm !== ''
+                  storeFilterInputs.searchInputItem.searchTerm !== '' &&
+                    storeFilterInputs?.searchInputItem?.listInputItem[key]?.length > 0
                     ? storeFilterInputs?.searchInputItem.listInputItem[key]
                     : storeFilterInputs?.listInputItem[key]
                 }
                 extraData={storeFilterInputs?.listInputItem[key]}
-                horizontal={storeFilterInputs?.searchInputItem.listInputItem[key]?.length > 3 || storeFilterInputs?.listInputItem[key]?.length > 3 ? false : true}
+                horizontal={storeFilterInputs?.searchInputItem.listInputItem[key]?.length > 3 ||
+                  storeFilterInputs?.listInputItem[key]?.length > 3
+                  ? false : true
+                }
                 renderItem={({ item }) => (
                   <SmartFilterCheckListItem
                     key={listKey}
@@ -444,15 +449,15 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                         (item) => {
                           return item?.eitherOr
                             ? {
-                                ...item,
-                                selected:
-                                  item.id === id ? !item.selected : false,
-                              }
+                              ...item,
+                              selected:
+                                item.id === id ? !item.selected : false,
+                            }
                             : {
-                                ...item,
-                                selected:
-                                  item.id === id ? isSelected : item.selected,
-                              };
+                              ...item,
+                              selected:
+                                item.id === id ? isSelected : item.selected,
+                            };
                         }
                       );
                       if (item.eitherOr) {
@@ -624,8 +629,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             highlight
               ? theme.filterButton.selected
               : baseColor
-              ? { backgroundColor: baseColor, borderColor: baseColor }
-              : theme.filterButton.unselected,
+                ? { backgroundColor: baseColor, borderColor: baseColor }
+                : theme.filterButton.unselected,
           ]}
         >
           {icon ??
@@ -662,6 +667,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           style={{
             flexDirection: 'row',
             justifyContent: 'space-between',
+            paddingRight: 10,
           }}
         >
           <Text
@@ -723,7 +729,6 @@ const styles = StyleSheet.create({
   lightText: {
     fontSize: 12,
     fontFamily: 'Fira Sans',
-    // color: colors.white,
   },
   lightTextGrey: {
     fontSize: 12,
@@ -731,7 +736,6 @@ const styles = StyleSheet.create({
     color: colors.manatee,
   },
   container: {
-    // backgroundColor: colors.onyx,
     borderRadius: 6,
     paddingLeft: 10,
     paddingRight: 5,
@@ -744,9 +748,7 @@ const styles = StyleSheet.create({
     shadowRadius: 20,
   },
   semiBoldText: {
-    fontSize: 14,
-    // fontFamily: 'Fira Sans',
-    // color: colors.manatee,
+    fontSize: 10,
     fontWeight: '600',
     letterSpacing: 1,
     paddingTop: 10,
@@ -761,7 +763,6 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
   inputBox: {
-    // backgroundColor: '#373941',
     borderColor: '#ECF2F7',
     width: 345,
     borderRadius: 4,

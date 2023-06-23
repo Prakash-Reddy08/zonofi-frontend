@@ -6,38 +6,70 @@ import {
   getAppliedFilters,
   ListInputItem,
   StringInputItem,
+  CalendarInputItem,
   updateAppliedFilters,
   updateFiltersActive,
   updateListInputItem,
+  updateCalendarInputItem,
   updateStringInputItems,
   useAppSelector,
+  InputItem,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
-import _, { filter } from 'lodash';
+import _ from 'lodash';
 import React, { useContext, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import { colors } from './colors';
+interface DropDown {
+  id: string;
+  isOpen: boolean;
+}
 
 export const AppliedSmartFilterView: React.FC<any> = () => {
-  const [hover, setHover] = useState('');
   const filterInputs = useAppSelector(getAppliedFilters);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  console.log("theme", theme)
+  const [dropDown, setDropdown] = useState<DropDown>({ id: '', isOpen: false });
+  const getSelectedListItemFilters = () => {
+    const selectedValues = Object.keys(
+      filterInputs.listInputItem as ListInputItem
+    )
+      ?.map((y) => {
+        const inputs = filterInputs.listInputItem
+          ? filterInputs.listInputItem[y as never]
+          : [];
+        return inputs.filter((z: InputItem) => z.selected);
+      })
+      ?.filter((x) => x?.length > 0);
+    return selectedValues;
+  };
 
   const handleItemsCancellation = (key: string, value: string) => {
-    dispatch(
-      updateStringInputItems({
-        value: '',
-        key: key,
-      })
-    );
+    if (value === 'Applied Date') {
+      dispatch(
+        updateCalendarInputItem({
+          value: '',
+          key: '',
+        })
+      );
+    } else {
+      dispatch(
+        updateStringInputItems({
+          value: '',
+          key: key,
+        })
+      );
+    }
     dispatch(updateAppliedFilters());
   };
-  const handleItemCancellation = (key: string, id?: string) => {
-    const newValue = filterInputs.listInputItem[key]?.map((item) => {
+
+  const handleItemCancellation = (key: string, id?: string | number) => {
+    const inputItem = filterInputs.listInputItem
+      ? (filterInputs.listInputItem[key as never] as InputItem[])
+      : [];
+    const newValue = inputItem?.map((item) => {
       return {
         ...item,
         selected: !_.isUndefined(id)
@@ -55,36 +87,47 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
     );
     dispatch(updateAppliedFilters());
   };
-  const RenderStringFilter = (key, value) => {
+
+  const RenderStringFilter = (key: string, value: string) => {
     return (
       <Popup
         trigger={
-          key && (
+          key ? (
             <View style={styles.filterContainer}>
-              <View
-                style={[
-                  styles.circle,
-                  {
-                    backgroundColor: theme.filter.tick,
-                  },
-                ]}
-              >
-                <Text style={[styles.regularText, { color: colors.white }]}>
-                  {1}
-                </Text>
-              </View>
-              <Text style={[styles.regularText, { color: colors.white }]}>
+              {value === 'Applied Date' ? (
+                <View style={{ paddingHorizontal: 4 }}>
+                  <Icon
+                    name="calendar"
+                    type="antdesign"
+                    size={16}
+                    color={theme.enableEdit ? '#cfcdcc' : '#9295A5'}
+                  />
+                </View>
+              ) : (
+                <View
+                  style={[
+                    styles.circle,
+                    {
+                      backgroundColor: theme.enableEdit
+                        ? colors.white
+                        : '#6BBE4D',
+                    },
+                  ]}
+                >
+                  <Text style={[styles.regularText, { color: theme.primary }]}>
+                    {1}
+                  </Text>
+                </View>
+              )}
+              <Text style={[styles.regularText, { color: theme.text.primary }]}>
                 {key}
               </Text>
-              <div
-                onMouseEnter={() => setHover(key)}
-                onMouseLeave={() => setHover('')}
-              >
+              <div>
                 <TouchableOpacity
                   style={[
                     styles.circle,
                     {
-                      backgroundColor: colors.white,
+                      backgroundColor: '#9295A5',
                     },
                   ]}
                 >
@@ -95,35 +138,39 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                       handleItemsCancellation(key, value);
                     }}
                     size={15}
-                    color={hover === key ? theme.secondary: colors.onyx}
+                    color={colors.white}
                   />
                 </TouchableOpacity>
               </div>
             </View>
+          ) : (
+            <View />
           )
         }
         on={'click'}
         position={'bottom center'}
       >
-        {!_.isEmpty(value) && (
+        {!_.isEmpty(value) && value !== 'Applied Date' && (
           <View
             style={[
               styles.filterContainer,
-              { backgroundColor: theme.secondary  },
+              {
+                backgroundColor: theme.enableEdit
+                  ? theme.secondary
+                  : theme.primary,
+              },
+              { width: 'auto' },
             ]}
           >
-            <Text style={[styles.regularText, { color: colors.white }]}>
+            <Text style={[styles.regularText, { color: theme.text.primary }]}>
               {value}
             </Text>
-            <div
-              onMouseEnter={() => setHover(value)}
-              onMouseLeave={() => setHover('')}
-            >
+            <div>
               <TouchableOpacity
                 style={[
                   styles.circle,
                   {
-                    backgroundColor: colors.white,
+                    backgroundColor: '#9295A5',
                   },
                 ]}
               >
@@ -134,7 +181,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                     handleItemsCancellation(key, value);
                   }}
                   size={15}
-                  color={hover === value ? theme.secondary : colors.onyx}
+                  color={colors.white}
                 />
               </TouchableOpacity>
             </div>
@@ -144,56 +191,77 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
     );
   };
 
-  const getPopFilter = (listInputItem: ListInputItem) => {
+  const getPopFilter = (
+    filterInputs:
+      | ArithmeticOperatorInputItem
+      | ListInputItem
+      | StringInputItem
+      | BooleanInputItem
+      | CalendarInputItem
+  ) => {
     return (
       <>
-        {Object.keys(listInputItem).map((key) => {
+        {Object.keys(filterInputs).map((key) => {
+          console.log('filterInputs47', filterInputs);
+          const inputItem = filterInputs[key as never] as InputItem[];
           if (
-            !Array.isArray(listInputItem[key]) &&
-            listInputItem[key].length > 0
+            !Array.isArray(filterInputs[key as never]) &&
+            inputItem.length > 0
           ) {
-            return RenderStringFilter(key, listInputItem[key]);
+            return RenderStringFilter(key, filterInputs[key as never]);
           }
           try {
             return (
-              listInputItem[key]?.filter((x) => x?.selected)?.length > 0 && (
+              inputItem?.filter((x) => x?.selected)?.length > 0 && (
                 <Popup
                   trigger={
-                    listInputItem[key] && (
+                    filterInputs[key as never] && (
                       <View style={styles.filterContainer}>
                         <View
                           style={[
                             styles.circle,
                             {
-                              backgroundColor: theme.filter.tick,
+                              backgroundColor: theme.enableEdit
+                                ? colors.white
+                                : '#6BBE4D',
                             },
                           ]}
                         >
                           <Text
                             style={[
                               styles.regularText,
-                              { color: colors.white },
+                              { color: theme.primary },
                             ]}
                           >
-                            {_.size(
-                              listInputItem[key].filter((x) => x.selected)
-                            )}
+                            {_.size(inputItem.filter((x) => x.selected))}
                           </Text>
                         </View>
                         <Text
-                          style={[styles.regularText, { color: colors.white }]}
+                          style={[
+                            styles.regularText,
+                            { color: theme.text.primary },
+                          ]}
                         >
                           {key}
                         </Text>
-                        <div
-                          onMouseEnter={() => setHover(key)}
-                          onMouseLeave={() => setHover('')}
-                        >
+                        <View style={{ paddingTop: 1, marginHorizontal: 3 }}>
+                          <Icon
+                            type="font-awesome"
+                            name={
+                              dropDown?.id === key && dropDown.isOpen
+                                ? 'caret-up'
+                                : 'caret-down'
+                            }
+                            color={theme.enableEdit ? '#cfcdcc' : '#9295A5'}
+                            size={18}
+                          />
+                        </View>
+                        <div>
                           <TouchableOpacity
                             style={[
                               styles.circle,
                               {
-                                backgroundColor: colors.white,
+                                backgroundColor: '#9295A5',
                               },
                             ]}
                           >
@@ -204,9 +272,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                                 handleItemCancellation(key);
                               }}
                               size={15}
-                              color={
-                                hover === key ? theme.secondary : colors.onyx
-                              }
+                              color={colors.white}
                             />
                           </TouchableOpacity>
                         </div>
@@ -215,34 +281,39 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                   }
                   on={'click'}
                   position={'bottom center'}
+                  onOpen={() => setDropdown({ isOpen: true, id: key })}
+                  onClose={() => setDropdown({ isOpen: false, id: key })}
                 >
-                  {!_.isEmpty(listInputItem[key]) &&
-                    listInputItem[key]
+                  {!_.isEmpty(filterInputs[key as never]) &&
+                    inputItem
                       .filter((x) => x.selected)
                       .map((item) => (
                         <View
                           style={[
                             styles.filterContainer,
-                            { backgroundColor: theme?.secondary },
+                            {
+                              backgroundColor: theme.enableEdit
+                                ? theme.secondary
+                                : theme.primary,
+                              paddingHorizontal: 5,
+                              width: '100%',
+                            },
                           ]}
                         >
                           <Text
                             style={[
                               styles.regularText,
-                              { color: colors.white },
+                              { color: theme.text.primary },
                             ]}
                           >
                             {item.value}
                           </Text>
-                          <div
-                            onMouseEnter={() => setHover(item.value)}
-                            onMouseLeave={() => setHover('')}
-                          >
+                          <div>
                             <TouchableOpacity
                               style={[
                                 styles.circle,
                                 {
-                                  backgroundColor: colors.white,
+                                  backgroundColor: '#9295A5',
                                 },
                               ]}
                             >
@@ -253,11 +324,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                                   handleItemCancellation(key, item.id);
                                 }}
                                 size={15}
-                                color={
-                                  hover === item.value
-                                    ? theme.secondary
-                                    : colors.onyx
-                                }
+                                color={colors.white}
                               />
                             </TouchableOpacity>
                           </div>
@@ -274,19 +341,29 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
     );
   };
 
-  const getSelectedListItemFilters = () => {
-    const selectedValues = Object.keys(filterInputs.listInputItem)
+  const getSelectedStringInputFilters = () => {
+    const selectedValues = Object.keys(
+      filterInputs.stringInputItem as StringInputItem
+    )
       ?.map((y) => {
-        return filterInputs.listInputItem[y].filter((z) => z.selected);
+        const inputs = filterInputs.stringInputItem
+          ? filterInputs.stringInputItem[y as never]
+          : '';
+        return inputs.length > 0;
       })
-      ?.filter((x) => x?.length > 0);
+      ?.filter((x) => x !== false);
     return selectedValues;
   };
 
-  const getSelectedStringInputFilters = () => {
-    const selectedValues = Object.keys(filterInputs.stringInputItem)
+  const getSelectedCalendarInputFilters = () => {
+    const selectedValues = Object.keys(
+      filterInputs.calendarInputItem as CalendarInputItem
+    )
       ?.map((y) => {
-        return filterInputs.stringInputItem[y].length > 0;
+        const inputs = filterInputs.calendarInputItem
+          ? filterInputs.calendarInputItem[y as never]
+          : '';
+        return inputs.length > 0;
       })
       ?.filter((x) => x !== false);
     return selectedValues;
@@ -295,70 +372,104 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
   const canDisplayView = () => {
     let appliedListInputItems = [];
     let appliedStringInputItems = [];
+    let appliedCalendarInputItems = [];
     Object.keys(filterInputs).forEach((input) => {
-      if (filterInputs.listInputItem && isListInputItem(filterInputs[input])) {
+      if (
+        filterInputs.listInputItem &&
+        isListInputItem(filterInputs[input as never])
+      ) {
         appliedListInputItems = getSelectedListItemFilters();
       }
       if (
         filterInputs.listInputItem &&
-        isStringInputItem(filterInputs[input])
+        isStringInputItem(filterInputs[input as never])
       ) {
         appliedStringInputItems = getSelectedStringInputFilters();
       }
+      if (
+        filterInputs.calendarInputItem &&
+        isCalendarInputItem(filterInputs[input as never])
+      ) {
+        appliedCalendarInputItems = getSelectedCalendarInputFilters();
+      }
     });
-    const showFilters = (appliedListInputItems?.length > 0 || appliedStringInputItems.length > 0);
-    dispatch(updateFiltersActive(showFilters))
-    return showFilters
+    const showFilters =
+      appliedListInputItems?.length > 0 ||
+      appliedStringInputItems.length > 0 ||
+      appliedCalendarInputItems.length > 0;
+    dispatch(updateFiltersActive(showFilters));
+    return showFilters;
   };
+
   const FilterOptions = (
     filterInputs:
       | ArithmeticOperatorInputItem
       | ListInputItem
       | StringInputItem
       | BooleanInputItem
+      | CalendarInputItem
   ) => {
     if (filterInputs && isListInputItem(filterInputs)) {
       return getPopFilter(filterInputs);
     }
     return null;
   };
+
   return canDisplayView() ? (
-    <View style={[styles.container, { backgroundColor: theme.enableEdit ? theme.header.primary  : theme?.secondary }]}>
-      <Text style={[styles.regularText, { color: colors.white }]}>
-        Applied Filters
-      </Text>
-      {filterInputs &&
-        Object.keys(filterInputs).map((filter) => {
-          return FilterOptions(filterInputs[filter]);
-        })}
-      <TouchableOpacity
-        onPress={() => dispatch(clearAppliedFilter())}
-        style={{ position: 'absolute', right: 20 }}
+    <>
+      <View
+        style={{
+          width: '98.4%',
+          height: 1,
+          backgroundColor: theme.enableEdit
+            ? 'transparent'
+            : theme.filter.divider,
+          marginLeft: 11,
+        }}
+      />
+      <View
+        style={[
+          styles.container,
+          {
+            backgroundColor: theme.enableEdit
+              ? theme.header.primary
+              : theme.primary,
+          },
+        ]}
       >
-        <Text
-          style={{
-            color: colors.white,
-            fontSize: 12,
-            fontFamily: theme.fontConfig.bold.fontFamily,
-          }}
-        >
-          Clear All Filters
+        <Text style={[styles.regularText, { color: theme.text.primary }]}>
+          Applied Filters
         </Text>
-      </TouchableOpacity>
-    </View>
+        {filterInputs &&
+          Object.keys(filterInputs).map((filter) => {
+            return FilterOptions(filterInputs[filter as never]);
+          })}
+        <TouchableOpacity
+          onPress={() => dispatch(clearAppliedFilter())}
+          style={{ position: 'absolute', right: 20 }}
+        >
+          <Text
+            style={{
+              color: theme.enableEdit ? colors.white : '#6BBE4D',
+              fontSize: 12,
+              fontFamily: theme.fontConfig.bold.fontFamily,
+            }}
+          >
+            Clear All Filters
+          </Text>
+        </TouchableOpacity>
+      </View>
+    </>
   ) : null;
 };
 
 const styles = StyleSheet.create({
   container: {
-    paddingVertical: 10,
-    paddingHorizontal: 30,
     paddingLeft: 25,
     flexDirection: 'row',
     alignItems: 'center',
-    marginHorizontal: 10,
-    borderRadius: 4,
-    zIndex:-1,
+    height: 44,
+    zIndex: -1,
   },
   regularText: {
     fontSize: 12,
@@ -367,13 +478,14 @@ const styles = StyleSheet.create({
   },
   filterContainer: {
     borderColor: '#DFE0E0',
-    padding: 10,
+    height: 30,
     marginHorizontal: 5,
+    paddingTop: 4,
     flexDirection: 'row',
     alignContent: 'center',
     justifyContent: 'space-between',
     borderWidth: 1,
-    borderRadius: 4,
+    borderRadius: 5,
     marginLeft: '1.3%',
   },
   circle: {
@@ -392,6 +504,7 @@ export function isListInputItem(
     | ListInputItem
     | StringInputItem
     | BooleanInputItem
+    | CalendarInputItem
 ): value is ListInputItem {
   return (
     !_.isEmpty(value) &&
@@ -405,7 +518,8 @@ export function isBooleanInputItem(
     | ListInputItem
     | StringInputItem
     | BooleanInputItem
-): value is ListInputItem {
+    | CalendarInputItem
+): value is BooleanInputItem {
   return !_.isEmpty(value) && (value as BooleanInputItem) !== undefined;
 }
 
@@ -415,7 +529,8 @@ export function isArithmeticOperatorInputItem(
     | ListInputItem
     | StringInputItem
     | BooleanInputItem
-): value is ListInputItem {
+    | CalendarInputItem
+): value is ArithmeticOperatorInputItem {
   return (
     !_.isEmpty(value) && (value as ArithmeticOperatorInputItem) !== undefined
   );
@@ -427,6 +542,18 @@ export function isStringInputItem(
     | ListInputItem
     | StringInputItem
     | BooleanInputItem
-): value is ListInputItem {
+    | CalendarInputItem
+): value is StringInputItem {
   return !_.isEmpty(value) && (value as StringInputItem) !== undefined;
+}
+
+export function isCalendarInputItem(
+  value:
+    | ArithmeticOperatorInputItem
+    | ListInputItem
+    | StringInputItem
+    | BooleanInputItem
+    | CalendarInputItem
+): value is CalendarInputItem {
+  return !_.isEmpty(value) && (value as CalendarInputItem) !== undefined;
 }

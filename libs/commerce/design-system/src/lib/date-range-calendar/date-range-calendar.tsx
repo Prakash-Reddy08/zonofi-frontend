@@ -7,14 +7,17 @@ import 'react-date-range/dist/theme/default.css'; // theme css file
 import { DateRangePicker, RangeKeyDict } from 'react-date-range';
 import './style.css';
 import { colors, ThemeContext } from '@zonofi/shared';
-import { dispatch, updateAppliedFilters, updateStringInputItems } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  updateAppliedFilters,
+  updateCalendarInputItem,
+} from '@zonofi/seller-rtk-store';
 
 export interface DateRangeCalenderProps {
   startDate: Date;
   endDate: Date;
   setDateSelectionRange: (value: { startDate: Date; endDate: Date }) => void;
-  openDialog?: boolean;
-  closeDialog?: () => void;
+  closeDialog: () => void;
 }
 
 export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
@@ -47,19 +50,37 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
     });
   };
 
+
+
   const onConfirm = () => {
     setDateSelectionRange &&
       setDateSelectionRange({
         startDate: selectionRange.startDate,
         endDate: selectionRange.endDate,
       });
+    if (
+      moment(selectionRange.startDate).format('YYYY-MM-DD') !==
+      moment().subtract(30, 'days').format('YYYY-MM-DD') ||
+      moment(selectionRange.endDate).format('YYYY-MM-DD') !== moment().format('YYYY-MM-DD') 
+    ) {
       dispatch(
-        updateStringInputItems({
-          key: `${moment(selectionRange.startDate).format('DD MMMM YYYY')} - ${moment(selectionRange.endDate).format('DD MMMM YYYY')}`,
-          value: `${moment(selectionRange.startDate).format('DD MMMM YYYY')} - ${moment(selectionRange.endDate).format('DD MMMM YYYY')}`
+        updateCalendarInputItem({
+          key: `${moment(selectionRange.startDate).format(
+            'DD MMMM YYYY'
+          )} - ${moment(selectionRange.endDate).format('DD MMMM YYYY')}`,
+          value: 'Applied Date',
         })
       );
       dispatch(updateAppliedFilters());
+    } else {
+      dispatch(
+        updateCalendarInputItem({
+          key: '',
+          value: '',
+        })
+      );
+      dispatch(updateAppliedFilters());
+    }
     closeDialog && closeDialog();
   };
 
@@ -73,7 +94,7 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
           marginBottom: '5px',
           position: 'relative',
           borderRadius: 8,
-          zIndex: 42000
+          zIndex: 42000,
         },
       ]}
     >
@@ -89,7 +110,7 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
           borderRadius: '4px',
           flexDirection: 'column',
           backgroundColor: theme.filter.header,
-          marginTop: 17.5,
+          // marginTop: 17.5,
           borderWidth: 1,
           borderStyle: 'solid',
           borderColor: theme.enableEdit ? 'rgb(41, 41, 51)' : '#C9CCD680',
@@ -234,12 +255,13 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
               height: '32px',
             }}
             onPress={() => {
-              setSelectionRange(
-                {
-                  startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
-                  endDate: new Date(moment().format('YYYY-MM-DD')),
-                  key: 'selection',
-                });
+              setSelectionRange({
+                startDate: new Date(
+                  moment().subtract(30, 'days').format('YYYY-MM-DD')
+                ),
+                endDate: new Date(moment().format('YYYY-MM-DD')),
+                key: 'selection',
+              });
             }}
           >
             <Text
@@ -270,9 +292,7 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
                 height: '32px',
                 borderRadius: 6,
               }}
-              onPress={() => {
-                closeDialog && closeDialog();
-              }}
+              onPress={closeDialog}
             >
               <Text
                 style={{

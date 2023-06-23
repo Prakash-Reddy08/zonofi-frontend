@@ -13,7 +13,7 @@ import {
 import _ from 'lodash';
 import React, { useContext, useState } from 'react';
 import { View, Text } from 'react-native';
-import AddToCart from '../add-to-cart/add-to-cart';
+import { AddToCart } from '@zonofi/seller-utilities';
 import OfferTooltip from '../offer-tooltip/offer-tooltip';
 import { POLineData } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
@@ -519,7 +519,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
               width: '12vw',
             }}
           >
-            <AddToCart selectedOrder={data} />
+            <AddToCart selectedOrder={data} minWidth={150}/>
           </div>
         );
       },

@@ -1,18 +1,24 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { ColumnKey, ColumnConfig, TableKey } from './model';
-import { trackPOConfig, orderConfig } from './configs';
+import { ColumnKey, ColumnConfig, TableKey } from '@zonofi/shared';
+import { trackPOConfig, orderConfig, principalSchemeConfig, customerConfig, orderDetailsConfig, cfaCustomerConfig } from './configs';
+import { productConfig } from './configs/product-config';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
 
 interface TableConfig {
-  config: Record<TableKey, Record<ColumnKey, ColumnConfig>> | undefined;
+  config: Record<TableKey, Record<any, ColumnConfig>> | undefined;
 }
 
 export const initialTableConfigState: TableConfig = {
   config: {
     trackPO: trackPOConfig,
     principalOrders: orderConfig,
+    principalSchemes: principalSchemeConfig,
+    products: productConfig,
+    customers: customerConfig,
+    orderDetails: orderDetailsConfig,
+    cfaCustomers: cfaCustomerConfig,
   },
 };
 
@@ -35,7 +41,7 @@ export const tableConfigSlice = createSlice({
             ...state.config[key],
             [toggleColumn]: {
               ...state.config[key][toggleColumn],
-              isAdditional: !state.config[key][toggleColumn].isAdditional,
+              isAdditional: !state.config[key][toggleColumn]?.isAdditional,
             },
           },
         };

@@ -53,10 +53,28 @@ export const customersApi = Api.injectEndpoints({
     getCustomerList: builder.query<CustomerListResponse, CustomerListRequest>({
       query(params: CustomerListRequest) {
         const { workspaceId, ...paramObject } = params;
+        const param: any = _pickBy(paramObject, _identity);
+        const queryParams = Object.keys(param)
+          .map((key) => {
+            const qString: string[] = [];
+            if (Array.isArray(param[key])) {
+              //@ts-ignore
+              for (let index = 0; index < params[key].length; index++) {
+                const value = param[key][index];
+                qString.push(
+                  `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
+                );
+              }
+              return qString.join('&');
+            }
+            return `${encodeURIComponent(key)}=${encodeURIComponent(
+              param[key]
+            )}`;
+          })
+          .join('&');
         return {
-          url: `customers/${workspaceId}`,
+          url: `customers/${workspaceId}?${queryParams}`,
           method: 'GET',
-          params: paramObject,
         };
       },
       async onQueryStarted(id, { dispatch, queryFulfilled }) {

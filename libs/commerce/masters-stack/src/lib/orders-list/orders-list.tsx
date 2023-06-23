@@ -1,149 +1,72 @@
-import { SVGS } from '@zonofi/commerce-design-system';
+import { OrderData } from '@zonofi/seller-rtk-store';
 import {
-  dispatch,
-  getPrincipalWorkspaceDetails,
-  OrderData,
-  updateHeaderVisible,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
-import {
-  checkRouteType,
-  colors,
-  ThemeContext,
-  AllInclusiveTable
+  AllInclusiveTable,
+  ColumnConfig,
+  ColumnKey,
+  getFormattedAmount,
 } from '@zonofi/shared';
-import React, { useContext } from 'react';
-import { StyleSheet, View } from 'react-native';
+import React from 'react';
 import './styles.css';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import { SVGS } from '@zonofi/commerce-design-system';
+import OrderStatusTags from '../order-status-tags/order-status-tags';
+import moment from 'moment';
 
 /* eslint-disable-next-line */
 export interface OrdersListProps {
-  navigate: (path?: string) => void;
-  columns: any;
-  calculatedWidth: string;
   data: OrderData[];
+  setSortBy: (value: string) => void;
+  sortDirection: string;
+  setSortDirection: (value: string) => void;
+  columnConfig: Record<ColumnKey, ColumnConfig>;
+  handleNavigate: (id: number) => void;
 }
 
 export const OrdersList: React.FC<OrdersListProps> = ({
-  navigate,
   data,
-  columns,
-  calculatedWidth,
+  setSortBy,
+  sortDirection,
+  setSortDirection,
+  columnConfig,
+  handleNavigate,
 }) => {
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
+  const getRowCellDataMap = (orders: OrderData[]) => {
+    return orders.map((item) => {
+      return {
+        textWithImage: {
+          title: item.id,
+          image: item.isSpecial ? (
+            <img alt="special" src={SVGS.Special} />
+          ) : null,
+          isHyperLink: true,
+          navigate: handleNavigate,
+        },
+        poNo: '-',
+        orderDate: moment(item.createdAt).format('DD/MM/YYYY'),
+        status: <OrderStatusTags orderStatus={item.status} inList={true} />,
+        coNo: '-',
+        skuCount: item.skucount,
+        totalWithTax: getFormattedAmount(Number(item.totalWithTax)),
+        discount: getFormattedAmount(Number(item.discount)),
+        invoiceQty: item.invoice.totalQty,
+        invoiceAmt: getFormattedAmount(Number(item.invoice.totalAmount)),
+        download: <img alt="download" src={SVGS.Download} />,
+      };
+    });
+  };
 
-  const principalWorkspaceDetails = useAppSelector(
-    getPrincipalWorkspaceDetails
+  const columns = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SVGS.sortbyIcon,
+    handleNavigate
   );
-  const handleNavigate = (id: number) => {
-    navigate(
-      `/admin/${checkRouteType(
-        principalWorkspaceDetails?.type ?? ''
-      )}/orderDetails?oid=${id}`
-    );
-    dispatch(updateHeaderVisible(false));
-  };
-
-  const tableHeader = (headerText: string) => {
-    const renderWidth = () => {
-      switch (headerText) {
-        case 'Order No':
-          return '6vw';
-        case 'PO No.':
-          return '9vw';
-        case 'Order Date':
-          return '6vw';
-        case 'Status':
-          return '9vw';
-        case 'CO No.':
-          return '6vw';
-        case 'SKU Count':
-          return '6vw';
-        case 'Ordered Amt':
-          return '6vw';
-        case 'Invoice No.':
-          return '9vw';
-        case 'Invoice Amt':
-          return '6vw';
-        case 'Invoice Qty':
-          return '6vw';
-        default:
-          return '3vw';
-      }
-    };
-    const paddingLeft = headerText === 'Order No' ? 10 : 0;
-    const sortByList = [
-      'Order Date',
-      'SKU Count',
-      'Ordered Amt',
-      'Invoice Amt',
-      'Invoice Qty',
-    ];
-    const numberList = [
-      'SKU Count',
-      'Ordered Amt',
-      'Invoice Amt',
-      'Invoice Qty',
-      '',
-    ];
-    const justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
-
-    return (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          justifyContent: justifyContent,
-          width: renderWidth(),
-          paddingLeft,
-        }}
-      >
-        <p
-          style={{
-            fontSize: 14,
-            color: colors.manatee.color,
-            fontFamily: theme.fontConfig.bold.fontFamily,
-          }}
-        >
-          {sortByList.includes(headerText) ? (
-            <>
-              {headerText}
-              <img src={SVGS.SortIcon} style={{ marginLeft: 10 }} />
-            </>
-          ) : (
-            <>{headerText}</>
-          )}
-        </p>
-      </div>
-    );
-  };
 
   return (
-    <View
-      style={[
-        styles.mainTable,
-        {
-          height: '75vh',
-        },
-      ]}
-    >
-      <AllInclusiveTable
-        className="flex-table-2"
-        columns={columns}
-        data={data ?? []}
-      />
-    </View>
+    <AllInclusiveTable columns={columns} data={getRowCellDataMap(data ?? [])} />
   );
 };
-
-const styles = StyleSheet.create({
-  mainTable: {
-    overflow: 'scroll',
-    width: '100%',
-    // backgroundColor: 'cyan',
-    // borderColor: 'red'
-  },
-});
 
 export default OrdersList;

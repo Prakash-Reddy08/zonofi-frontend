@@ -1,12 +1,6 @@
-//@ts-nocheck
+// @ts-nocheck
 import React, { useState, useContext } from 'react';
-import {
-  Animated,
-  TouchableOpacity,
-  View,
-  Text,
-  Pressable,
-} from 'react-native';
+import { TouchableOpacity, View, Text, Pressable } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { useTheme } from 'react-native-paper';
@@ -14,7 +8,6 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
 import PrincipalDropDown from './PrincipalDropdown';
-
 import LinearGradient from 'react-native-linear-gradient';
 import {
   dispatch,
@@ -55,9 +48,6 @@ const PrincipalHeader = ({ disable = false }) => {
   const products = route.name === 'products';
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const [isSearchActive, setIsSearchActive] = useState(false);
-  const [text, setText] = useState('');
-
   const workspaceData = useAppSelector(getWorkspace);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const activePOFiles = useAppSelector(getActivePOOrderLines);
@@ -79,8 +69,6 @@ const PrincipalHeader = ({ disable = false }) => {
     });
     //@ts-ignore
     navigation.navigate(screen, params);
-    setIsSearchActive(false);
-    setText('');
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updatePaginationKey(20));
@@ -141,12 +129,12 @@ const PrincipalHeader = ({ disable = false }) => {
           fonts.bold,
           selected
             ? [
-              {
-                color: selectedColor,
-                borderBottomWidth: 2,
-                borderBottomColor: '#F39C26',
-              },
-            ]
+                {
+                  color: selectedColor,
+                  borderBottomWidth: 2,
+                  borderBottomColor: '#F39C26',
+                },
+              ]
             : styles.tab,
         ]}
       >
@@ -220,16 +208,20 @@ const PrincipalHeader = ({ disable = false }) => {
               disabled={disable}
             />
 
-            {env === Environment.PHARMAQA && <PrincipalTab
-              onPress={() =>
-                !NewAppPrincipalIds?.includes(selectedPrincipal?.sellerId)
-                  ? navigateTo('orders')
-                  : navigateTo('order')
-              }
-              selected={ordersApp}
-              text="Orders"
-              disabled={disable}
-            />}
+            {env === Environment.PHARMAQA && (
+              <PrincipalTab
+                onPress={() =>
+                  !NewAppPrincipalIds?.includes(
+                    selectedPrincipal?.principalWorkspaceId
+                  )
+                    ? navigateTo('orders')
+                    : navigateTo('order')
+                }
+                selected={ordersApp}
+                text="Orders"
+                disabled={disable}
+              />
+            )}
 
             <PrincipalTab
               onPress={() => navigateTo('claims')}

@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -10,31 +10,28 @@ import {
   updatePaginationKey,
   useLazyListPoOrdersQuery,
   getConfigByTableKey,
-  updateColumnToggleState,
-  TrackPOColumnKey,
-  ColumnKey
+  updateHeaderVisible,
+  getAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import {
+  checkRouteType,
   Environment,
   getConfigValue,
   getFormattedAmount,
   LinearGradientCard,
   LoadingSpinner,
-  ThemeContext,
 } from '@zonofi/shared';
+import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 import { View } from 'react-native';
 import { CustomHeader } from '@zonofi/commerce-design-system';
-import LinearGradient from 'react-native-linear-gradient';
-import _, { isEmpty } from 'lodash';
+import _ from 'lodash';
 import {
   OrderSearchCard,
   CreateOrderDropdown,
   OrdersList,
   PoOrdersList,
-  ProductDetailsDrawer,
   SummaryCardHeader,
   generateColumns,
-  useCalculateTableWidth,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
 import { ROUTES } from '../../../navigation';
@@ -49,10 +46,9 @@ export const OrderScreen: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState(0);
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
   const [pageNo, setPageNo] = useState(1);
   const [poPageNo, setPoPageNo] = useState(1);
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const pagination = useAppSelector(getPaginationKey);
   const [pageDetails, setPageSize] = useState(pagination);
@@ -69,12 +65,20 @@ export const OrderScreen: React.FC = () => {
   };
   const [sortDirection, setSortDirection] = useState('ASC');
 
-  const columnConfig = useAppSelector(getConfigByTableKey('trackPO'))
+  const handleNavigate = (id: number) => {
+    navigate(
+      `/admin/${checkRouteType(
+        selectedPrincipal?.type ?? ''
+      )}/orderDetails?oid=${id}`
+    );
+    dispatch(updateHeaderVisible(false));
+  };
 
+  //TODO: whole screen has to be revamped
 
-
+  const columnConfig = useAppSelector(getConfigByTableKey('principalOrders'));
   // // Function to update `isAdditional` for a particular column
-  const updateIsAdditional = (key: ColumnKey, value: boolean) => {
+  const updateIsAdditional = () => {
     console.log(123);
   };
 
@@ -89,7 +93,7 @@ export const OrderScreen: React.FC = () => {
         pageNo: pageNo,
         pageSize: pageDetails,
         sortBy: 'orderPlacedAt',
-        sortDirection: 'ASC',
+        sortDirection: 'DESC',
         includeSummary: true,
         includeInvoice: true,
         startDate: moment(dateSelectionRange?.startDate.toString()).format(
@@ -109,11 +113,11 @@ export const OrderScreen: React.FC = () => {
     }
   }, [
     selectedPrincipal,
-    dateSelectionRange?.startDate,
-    dateSelectionRange?.endDate,
+    dateSelectionRange,
     pageNo,
     filters,
     pageDetails,
+    appliedFilters,
   ]);
 
   useEffect(() => {
@@ -123,7 +127,7 @@ export const OrderScreen: React.FC = () => {
         workspaceId: selectedPrincipal.sellerId,
         transactionType: selectedPrincipal.type,
         sortBy: 'orderPlacedAt',
-        sortDirection: 'ASC',
+        sortDirection: 'DESC',
         includeSummary: true,
         includeInvoice: true,
         startDate: moment(dateSelectionRange?.startDate.toString()).format(
@@ -143,7 +147,7 @@ export const OrderScreen: React.FC = () => {
         workspaceId: selectedPrincipal?.sellerId,
         body: {
           customerId: selectedPrincipal?.inviteId,
-          pageNo: pageNo,
+          pageNo: poPageNo,
           pageSize: poPageDetails,
           sortDirection: sortDirection,
           sortBy: sortBy,
@@ -152,17 +156,7 @@ export const OrderScreen: React.FC = () => {
         },
       });
     }
-  }, [selectedPrincipal, pageNo, poPageDetails, sortBy, sortDirection]);
-  const tabs = [
-    {
-      id: 0,
-      name: 'Orders',
-    },
-    {
-      id: 1,
-      name: 'Track PO',
-    },
-  ];
+  }, [selectedPrincipal, poPageNo, poPageDetails, sortBy, sortDirection]);
 
   const defaultColumnObject: Iterable<any> = [
     [
@@ -172,7 +166,7 @@ export const OrderScreen: React.FC = () => {
         isSortBy: false,
         isNumberList: false,
         type: 'entityNavigate',
-        // handleNavigate:(id: any) => {  handleNavigate(id)}
+        handleNavigate: handleNavigate,
       },
     ],
     [
@@ -291,9 +285,9 @@ export const OrderScreen: React.FC = () => {
     { key: 'orderSavings', name: 'Order Savings' },
     { key: 'divisions', name: 'Divisions' },
     { key: 'cfa', name: 'CFA' },
-    { key: 'invoicedItems', name: 'Invoiced Items'},
-    { key: 'invoicedValue', name: 'Invoiced Value'},
-    { key: 'orderValue', name: 'Order Value'}
+    { key: 'invoicedItems', name: 'Invoiced Items' },
+    { key: 'invoicedValue', name: 'Invoiced Value' },
+    { key: 'orderValue', name: 'Order Value' },
   ];
 
   const defaultColumnMap = new Map(defaultColumnObject);
@@ -305,27 +299,20 @@ export const OrderScreen: React.FC = () => {
   }).newColumns;
 
   const [unfilteredColumns, setUnfilteredColumns] = React.useState(columns);
-  const filteredColumns = React.useMemo(() => {
-    // updateIsAdditional('invoiceAmt2', !columnConfig['invoiceAmt2'].isAdditional);
-
-    dispatch(updateColumnToggleState({
-      key: 'trackPO',
-      toggleColumn: 'invoiceAmt2'
-    }))
-
-    console.log(unfilteredColumns, 'unfilteredColumns');
-
-    return unfilteredColumns.filter((column) => column.isVisible !== false);
-  }, [unfilteredColumns]);
 
   const env = getConfigValue('ENV');
 
-  const calculatedWidth = useCalculateTableWidth(
-    defaultColumnObject,
-    actionColumns,
-    additionalColumns,
-    filteredColumns
-  ).countResult;
+  React.useEffect(() => {
+    const selectedDateFilters = appliedFilters?.calendarInputItem
+      ? Object.entries(appliedFilters.calendarInputItem).flat(1)
+      : [''];
+    if (selectedDateFilters[0].length === 0) {
+      setDateSelectionRange({
+        startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+        endDate: new Date(moment().format('YYYY-MM-DD')),
+      });
+    }
+  }, [appliedFilters?.calendarInputItem]);
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -340,30 +327,15 @@ export const OrderScreen: React.FC = () => {
         invoiceNo={'-'}
         invoiceAmt={'-'}
         enableDivider={true}
-        navigate={navigate}
+        handleNavigate={handleNavigate}
       />
     );
   };
-  const modifiedList = response?.data?.order?.map((item) => {
-    const currentObj: any = item;
 
-    return {
-      ...currentObj,
-      orderNo: { id: item.id, isSpecial: item.isSpecial },
-      poNo: item.poFile,
-      orderedDate: item.orderMetaData.createdDate,
-      skuCount: item?.orderLine?.length,
-      orderedAmt: item.total,
-      invoiceNo: item?.invoice?.invoices,
-      invoiceAmt: item?.invoice?.totalAmount,
-      invoiceQty: item?.invoice?.totalQty,
-    };
-  });
+  const tabs = ['Orders', 'Track PO'];
+
   return (
-    <LinearGradient
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ padding: 8, paddingTop: 0, height: '100%' }}
-    >
+    <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader
         heading={'Orders'}
         totalOrders={
@@ -404,46 +376,58 @@ export const OrderScreen: React.FC = () => {
         }}
       >
         <CustomHeader
-          heading={''}
-          includeFilter={true}
-          includePagination={true}
-          includeSearch={true}
-          includeTabs={true}
-          includeCalendar={true}
-          startRecord={selectedTab === 0 ? response?.data?.startRecord ?? 0 : 0}
-          endRecord={selectedTab === 0 ? response?.data?.endRecord ?? 0 : 0}
-          totalRecords={
-            selectedTab === 0 ? response?.data?.totalRecords ?? 0 : 0
-          }
-          setPageNo={setPageNo}
-          pageNo={pageNo}
-          lastPage={Math.ceil(
-            selectedTab === 0 ? response?.data?.totalRecords / pageDetails : 0
-          )}
-          listInputItemOptions={[]}
-          onSelect={onSelectPage}
-          searchText={searchText}
-          setSearchText={setSearchText}
-          setSelectedTab={setSelectedTab}
-          selectedTab={selectedTab}
-          tabContent={tabs}
-          dateSelectionRange={dateSelectionRange}
-          setDateSelectionRange={setDateSelectionRange}
-          isOpen={openCalender}
-          setIsOpen={setOpenCalender}
-          includeColumnFilter={true}
-          columns={unfilteredColumns}
-          setColumns={setUnfilteredColumns}
-          renderSearchCard={renderSearchCard}
-          data={orderSearchResponse?.data?.order}
-          isShowSearchCard={true}
+          left={['tabs']}
+          right={[
+            'search',
+            'filter',
+            'columns',
+            'calendar',
+            'other',
+            'pagination',
+          ]}
+          filter={{ listInputItemOptions: [], stringInputItemOptions: [] }}
+          pagination={{
+            startRecord:
+              selectedTab === 0 ? response?.data?.startRecord ?? 0 : responsePo?.data?.startRecord ?? 0,
+            endRecord: selectedTab === 0 ? response?.data?.endRecord ?? 0 : responsePo?.data?.endRecord ?? 0,
+            totalRecords:
+              selectedTab === 0 ? response?.data?.totalRecords ?? 0 : responsePo?.data?.totalRecords,
+            setPageNo: selectedTab === 0 ? setPageNo : setPoPageNo,
+            pageNo: selectedTab === 0 ? pageNo : poPageNo,
+            lastPage: Math.ceil(
+              selectedTab === 0 ? response?.data?.totalRecords / pageDetails ?? 0 : responsePo?.data?.totalRecords / pageDetails
+            ),
+            pageSize: selectedTab === 0 ? pageDetails : poPageDetails,
+            setPageSize: onSelectPage,
+          }}
+          tabs={{
+            setSelectedTab: setSelectedTab,
+            selectedTab: selectedTab,
+            tabContent: tabs,
+          }}
+          calendar={{
+            dateSelectionRange: dateSelectionRange,
+            setDateSelectionRange: setDateSelectionRange,
+            open: openCalender,
+            setOpen: setOpenCalender,
+          }}
+          columnsFilter={{
+            columns: unfilteredColumns,
+            setColumns: setUnfilteredColumns,
+          }}
+          search={{
+            renderSearchCard: renderSearchCard,
+            searchData: orderSearchResponse?.data?.order,
+            handleKeyEnter: () => {},
+          }}
           extraJSXElements={[
             <CreateOrderDropdown
               uploadOrderFilePath={ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING}
+              searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
             />,
           ]}
         />
-
+        <AppliedSmartFilterView />
         {selectedTab === 0 ? (
           response?.isFetching ? (
             <View style={{ height: '100vh' }}>
@@ -451,13 +435,14 @@ export const OrderScreen: React.FC = () => {
             </View>
           ) : (
             <View style={{ zIndex: -1 }}>
-                <OrdersList
-                  calculatedWidth={calculatedWidth}
-                  columns={filteredColumns}
-                  data={modifiedList}
-                  navigate={navigate}
-                />
-              {/* <OrdersList navigate={navigate} data={response?.data?.order} /> */}
+              <OrdersList
+                data={response.data?.order}
+                setSortBy={setSortBy}
+                sortDirection={sortDirection}
+                setSortDirection={setSortDirection}
+                columnConfig={columnConfig}
+                handleNavigate={handleNavigate}
+              />
             </View>
           )
         ) : responsePo?.isFetching ? (
@@ -465,31 +450,17 @@ export const OrderScreen: React.FC = () => {
             <LoadingSpinner size={'large'} />
           </View>
         ) : (
-          // eslint-disable-next-line react/jsx-no-useless-fragment
-          <>
-            {selectedTab === 0 ? (
-              <View style={{ zIndex: -1 }}>
-                <OrdersList
-                  calculatedWidth={calculatedWidth}
-                  columns={filteredColumns}
-                  data={modifiedList}
-                  navigate={navigate}
-                />
-              </View>
-            ) : (
-              <PoOrdersList
-                      navigate={navigate}
-                      data={responsePo?.data?.files}
-                      setSortBy={setSortBy}
-                      sortDirection={sortDirection}
-                      setSortDirection={setSortDirection}
-                    columnConfig={columnConfig}
-                    setColumnConfig={updateIsAdditional}
-                  />
-                )}
-          </>
+          <PoOrdersList
+            navigate={navigate}
+            data={responsePo?.data?.files}
+            setSortBy={setSortBy}
+            sortDirection={sortDirection}
+            setSortDirection={setSortDirection}
+            columnConfig={columnConfig}
+            setColumnConfig={updateIsAdditional}
+          />
         )}
       </LinearGradientCard>
-    </LinearGradient>
+    </View>
   );
 };

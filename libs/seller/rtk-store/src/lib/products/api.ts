@@ -31,23 +31,62 @@ export const productsApi = Api.injectEndpoints({
         params: args.params,
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then((response) => {
-          if (request?.dispatchDivisionFilter) {
-            const inputItems = response?.data?.divisionSummary?.map((x) => {
-              return {
-                id: x.id,
-                value: x.name,
-                selected: false,
-              };
-            });
-            dispatch(
-              addListInputItems({
-                inputItems: inputItems,
-                key: ListInputItemOptions.divisions,
-              })
-            );
-          }
-        });
+        queryFulfilled
+          .then((response) => {
+            if (request?.dispatchDivisionFilter) {
+              const inputItems = response?.data?.divisionSummary?.map((x) => {
+                return {
+                  id: x.id,
+                  value: x.name,
+                  selected: false,
+                };
+              });
+              dispatch(
+                addListInputItems({
+                  inputItems: inputItems,
+                  key: ListInputItemOptions.divisions,
+                })
+              );
+            }
+          })
+          .catch((error) => console.log(error));
+      },
+    }),
+    getCfaProductsList: builder.mutation<
+      Products,
+      {
+        params: ProductsRequestParams;
+        workspaceId: string;
+        body: ProductsRequestBody;
+        dispatchDivisionFilter?: boolean;
+      }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/products/search/customer/${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+        params: args.params,
+      }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            if (request?.dispatchDivisionFilter) {
+              const inputItems = response?.data?.divisionSummary?.map((x) => {
+                return {
+                  id: x.id,
+                  value: x.name,
+                  selected: false,
+                };
+              });
+              dispatch(
+                addListInputItems({
+                  inputItems: inputItems,
+                  key: ListInputItemOptions.divisions,
+                })
+              );
+            }
+          })
+          .catch((error) => console.log(error));
       },
     }),
     getProductsBySKUIds: builder.mutation<
@@ -109,4 +148,5 @@ export const {
   usePostProductDetailsMutation,
   useLazyGetTaxCategoryQuery,
   useAddDivisionsToProductMutation,
+  useGetCfaProductsListMutation
 } = productsApi;

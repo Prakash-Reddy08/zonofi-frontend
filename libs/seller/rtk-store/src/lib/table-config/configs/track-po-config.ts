@@ -1,6 +1,6 @@
-import { ColumnKey, ColumnConfig } from '../model';
+import { ColumnConfig, TrackPOColumnKey } from '@zonofi/shared';
 
-export const trackPOConfig: Record<ColumnKey, ColumnConfig> = {
+export const trackPOConfig: Record<TrackPOColumnKey, ColumnConfig> = {
   poNo: { name: 'PO Number', field: 'number' },
   date: {
     name: 'Order Date',
@@ -24,11 +24,11 @@ export const trackPOConfig: Record<ColumnKey, ColumnConfig> = {
     field: 'invoice.totalWithTax',
     sortField: 'invoicedAmount',
   },
-  invoiceAmt2: {
-    name: 'Invoice Amt2',
+  DynamicColumn: {
+    name: 'Dynamic Column',
     field: 'invoice.totalWithTax',
     sortField: 'invoicedAmount',
     isAdditional: true,
   },
-  download: { name: '', field: '', isActionable: true },
+  download: { name: 'Action', field: '', isActionable: true },
 };
