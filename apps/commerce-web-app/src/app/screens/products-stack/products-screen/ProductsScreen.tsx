@@ -328,7 +328,7 @@ export const ProductsScreen: React.FC = () => {
 
   useEffect(() => {
     setPageNo(1);
-  }, [searchKey, appliedFilters, pageSize]);
+  }, [searchKey, appliedFilters]);
 
   const setResponse = (res) => {
     if (res?.data && res?.data?.products) {
@@ -488,6 +488,7 @@ export const ProductsScreen: React.FC = () => {
               showSearchCard: showSearchCard,
             }}
             iconViewColor={theme.table.linearGradient.primary}
+            placeholderText='Search by SKU Code, Product Title'
           />
           <AppliedSmartFilterView />
         </View>

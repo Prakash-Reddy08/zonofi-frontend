@@ -66,6 +66,7 @@ export interface CustomHeaderProps {
   };
   extraJSXElements?: React.ReactChild[];
   iconViewColor?: string;
+  placeholderText?:string;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -80,12 +81,12 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   pagination,
   extraJSXElements,
   iconViewColor = colors.transparent.color,
+  placeholderText,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [highlight, setHighlight] = useState(false);
   const isSearchActive = useAppSelector(getSearchActive);
-  console.log(columnsFilter, 'columns filter debug')
 
   const features = [
     {
@@ -270,6 +271,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             renderSearchCard={search.renderSearchCard}
             showSearchCard={search.showSearchCard}
             viewColor={iconViewColor}
+            placeholderText={placeholderText}
           />
         ) : (
           left.map((x) => {

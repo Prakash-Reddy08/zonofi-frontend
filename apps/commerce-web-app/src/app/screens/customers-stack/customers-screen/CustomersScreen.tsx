@@ -366,6 +366,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
               searchData: customerSearchListRes?.data?.customers ?? [],
               showSearchCard: showSearchCard,
             }}
+            placeholderText='Search by Customer Code, Customer Name, Mobile Number'
           />
         </View>
         <View style={{ height: '92%', zIndex: -1 }}>
