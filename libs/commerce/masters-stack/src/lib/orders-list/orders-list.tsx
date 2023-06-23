@@ -39,7 +39,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
             <img alt="special" src={SVGS.Special} />
           ) : null,
           isHyperLink: true,
-          navigate: handleNavigate,
+          navigate: () => handleNavigate(item.id),
         },
         poNo: '-',
         orderDate: moment(item.createdAt).format('DD/MM/YYYY'),
