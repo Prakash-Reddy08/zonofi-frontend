@@ -21,9 +21,9 @@ import {
   CustomersScreen,
   CfaOrderScreen,
   SearchAndAddProductsScreen,
+  CfaUploadOrderSelectCustomerScreen
 } from '../../screens';
 import { ROUTES } from '../routes';
-import CfaUploadOrderSelectCustomerScreen from '../../screens/cfa-flow-stack/cfa-upload-order-select-customer-screen/CfaUploadOrderSelectCustomerScreen';
 
 export const AppNavigator = () => {
   return (

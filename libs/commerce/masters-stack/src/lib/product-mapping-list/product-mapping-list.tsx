@@ -55,6 +55,7 @@ export const ProductMappingList = (props: any) => {
   const data = props.data;
   const unmappedCount = props.unmappedCount;
   const goBack = props.goBack;
+  const poFileId = props.poFileId;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const textStyle = {
@@ -146,6 +147,7 @@ export const ProductMappingList = (props: any) => {
         customerId: selectedPrincipal?.inviteId,
         sellerWorkspaceId: selectedPrincipal?.sellerId,
         source: 'upload',
+        poFileId: poFileId,
         lines: lines,
       },
       sellerWorkspaceId: selectedPrincipal?.sellerId,

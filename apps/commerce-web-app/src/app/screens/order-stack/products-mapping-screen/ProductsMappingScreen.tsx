@@ -23,6 +23,7 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
   };
   const [mappingErrorMsg, setMappingErrorMsg] = useState('');
   const [unmappedCount, setUnmappedCount] = useState(0);
+  const [poFileId, setPoFileId] = useState('');
 
   useEffect(() => {
     let tempCount = 0;
@@ -39,6 +40,12 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
       );
     }
   }, [data]);
+
+  useEffect(()=>{
+    if(mappingProducts === false){
+      setPoFileId(data[0]?.poFileId);
+    }
+  },[mappingProducts])
 
   console.log('mappingProducts: ', mappingProducts);
   return (
@@ -123,6 +130,7 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
                 data={data}
                 unmappedCount={unmappedCount}
                 goBack={goBack}
+                poFileId={poFileId}
               />
             )}
           </View>
