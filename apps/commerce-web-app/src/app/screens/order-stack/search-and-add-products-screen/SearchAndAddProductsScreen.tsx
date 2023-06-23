@@ -100,7 +100,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
 
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
-    navigate(ROUTES.PRINCIPAL_ORDER_LIST);
+    navigate(-1);
   };
 
   const getData = (filter: {
