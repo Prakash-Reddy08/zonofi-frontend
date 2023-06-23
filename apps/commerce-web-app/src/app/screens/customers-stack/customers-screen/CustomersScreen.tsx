@@ -4,7 +4,6 @@ import { EmptyCustomerView, EmptyView } from '@zonofi/seller-components';
 import {
   CustomerSearchCard,
   CustomersData,
-  generateColumns,
 } from '@zonofi/commerce-masters-stack';
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';

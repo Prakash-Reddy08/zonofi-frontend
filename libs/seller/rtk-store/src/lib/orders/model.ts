@@ -570,7 +570,7 @@ export interface ListOrderRequest {
   sortDirection: string;
   startDate: string;
   endDate: string;
-  filter?: string;
+  filter?: any;
   searchKeyword?: string;
   includeSummary?: boolean;
   includeInvoice?: boolean;
