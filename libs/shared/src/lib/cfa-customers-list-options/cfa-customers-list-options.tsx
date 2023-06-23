@@ -18,24 +18,6 @@ export const CfaCustomersListOptions: React.FC<cfaCustomersListProps> = ({ navig
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
-    // <TouchableOpacity onPress={navigate}>
-    //   <Text
-    //     style={{
-    //       fontSize: 16,
-    //       color: theme?.table.underline,
-    //       ...fontConfig.default.medium,
-    //     }}
-    //   >
-    //     Place Order
-    //     <Icon
-    //       type={'font-awesome'}
-    //       name={'arrow-circle-right'}
-    //       color={theme?.table.underline}
-    //       size={12}
-    //       style={styles.placeOrderIcon}
-    //     />
-    //   </Text>
-    // </TouchableOpacity>
     <Popup
     trigger={
       <span
@@ -84,8 +66,7 @@ export const CfaCustomersListOptions: React.FC<cfaCustomersListProps> = ({ navig
     </View>
   </Pressable>
   <Pressable
-  //  onPress={goToUploadOrder}
-   
+  //  onPress={goToUploadOrder}  
    style={[]}>
     <View style={[styles.listItem]}>
       <>{customizeSvg(uploadIcon, { fill: theme.text.primary })}</>
