@@ -73,7 +73,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
     const [cfaproductSearchEnter, cfaProductSearchEnterResponse] =
       useGetCfaProductsListMutation();
 
-  
+
   const pagination = useAppSelector(getPaginationKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const searchKey = useAppSelector(getSearchKey);
@@ -113,7 +113,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
     const checkNewFilters =
       filter?.inventoryFilter === '' && filter?.stockFilter === '';
     if (checkNewFilters) {
-      const postFunc = cfaView ? post : cfaPost
+      const postFunc = cfaView ? cfaPost : post
       postFunc({
         workspaceId: selectedPrincipal?.sellerId,
         params: {
@@ -127,6 +127,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
           skuCode: skuCode,
           sortDirection: sortDirection,
           sortBy: sortBy,
+          inviteId: selectedCustomer?.id,
           ...filter,
         },
       });
@@ -243,7 +244,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
       dispatchDivisionFilter: true,
     };
     if (eventType === 'searchTerm') {
-      const productSearchFunc: any = cfaView ? cfaProductSearch : productSearch; 
+      const productSearchFunc: any = cfaView ? cfaProductSearch : productSearch;
       productSearchFunc(params);
     } else {
       const productSearchEnterFunc: any = cfaView ? cfaproductSearchEnter : productSearchEnter;
@@ -341,7 +342,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   };
 
   if(cfaView){
-    productsResponse = cfaProductsResponse 
+    productsResponse = cfaProductsResponse
   }
 
   return (
