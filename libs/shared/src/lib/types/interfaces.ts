@@ -79,7 +79,15 @@ export type CustomersColumnKey =
   | 'customerCode'
   | 'mobileNumber'
   | 'action'
-  | 'gstNumber';
+  | 'gstNumber'
+
+  export type CfaSelectCustomerColumnKey =
+  | 'customerName'
+  | 'status'
+  | 'customerCode'
+  | 'mobileNumber'
+  | 'gstNumber'
+  | 'placeOrder'
 
 export type OrderDetailsColumnKey =
   | 'skuCode'
@@ -99,7 +107,7 @@ export type TableKey =
   | 'customers'
   | 'orderDetails'
   | 'cfaCustomers'
-  ;
+  | 'cfaSelectCustomer';
 
 export interface ColumnConfig {
   name: string;

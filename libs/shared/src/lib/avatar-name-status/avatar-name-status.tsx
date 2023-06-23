@@ -64,7 +64,6 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
       style={{
         display: 'flex',
         flexDirection: 'row',
-        width: '12rem',
         alignItems: 'center',
         paddingBottom: 5,
         paddingTop: 5,

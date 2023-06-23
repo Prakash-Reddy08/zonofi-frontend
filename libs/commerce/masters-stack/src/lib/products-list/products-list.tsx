@@ -13,6 +13,8 @@ import {
   useAppSelector,
   useLazyGetSchemeQuery,
   ProductVariants,
+  getActivePOOrderLines,
+  POLineData,
 
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -248,11 +250,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 }
                 style={{ paddingRight: 20, paddingLeft: 5 }}
                 onClick={() => {
-                  const temp = data?.map((x: any) => x?.id);
+                  const temp = data?.filter((x: any) => x?.productInCart === 0 && x?.id).map((x:any ) => x?.id);
+                  const tempRow = data?.filter((x: any) => x?.productInCart === 0 && x);
                   if (selectedIds?.length !== 0) {
                     setSelectedIds([]);
+                    setSelectedRows([])
                   } else {
                     setSelectedIds(temp);
+                    setSelectedRows(tempRow)
                   }
                 }}
               />
@@ -407,7 +412,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         <div style={{ flexDirection: 'row', display: 'flex' }}>
                           {index <= 1 ? (
                             collection?.promotionType === 'buy_x_get_y_free' ||
-                            collection?.promotionType === 'product_discount' ? (
+                              collection?.promotionType === 'product_discount' ? (
                               <CustomPopUp
                                 icon={
                                   <>
@@ -438,17 +443,17 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                                   <>
                                     {getContent(
                                       schemeResponse?.data?.promotionType ??
-                                        '-',
+                                      '-',
                                       schemeResponse?.data?.name ?? '-',
                                       schemeResponse?.data?.promotionCode ??
-                                        '-',
+                                      '-',
                                       schemeResponse?.data?.skusX ?? '-',
                                       schemeResponse?.data?.pts ?? '-',
                                       schemeResponse?.data?.promotionType ===
                                         'buy_x_get_y_free'
                                         ? schemeResponse?.data?.qtyY ?? '-'
                                         : schemeResponse?.data
-                                            ?.discountPercentage ?? '-',
+                                          ?.discountPercentage ?? '-',
                                       schemeResponse?.data?.minimumQty ?? '-',
                                       '-'
                                     )}
@@ -507,21 +512,21 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                             >
                               {collection?.promotionType ===
                                 'buy_x_get_y_free' ||
-                              collection?.promotionType === 'product_discount'
+                                collection?.promotionType === 'product_discount'
                                 ? getTag(
-                                    collection?.promotionType ===
-                                      'buy_x_get_y_free'
-                                      ? 'Free Product'
-                                      : 'Offer',
-                                    collection?.promotionType ===
-                                      'buy_x_get_y_free'
-                                      ? SVGS.Free
-                                      : SVGS.offer
-                                  )
+                                  collection?.promotionType ===
+                                    'buy_x_get_y_free'
+                                    ? 'Free Product'
+                                    : 'Offer',
+                                  collection?.promotionType ===
+                                    'buy_x_get_y_free'
+                                    ? SVGS.Free
+                                    : SVGS.offer
+                                )
                                 : _.isString(collection) &&
-                                  (collection === 'New'
-                                    ? getTag(collection, SVGS.New)
-                                    : getTag(collection, SVGS.Folder))}
+                                (collection === 'New'
+                                  ? getTag(collection, SVGS.New)
+                                  : getTag(collection, SVGS.Folder))}
                             </div>
                           );
                         })}
@@ -548,75 +553,85 @@ export const ProductsList: React.FC<ProductsListProps> = ({
 
   const columns = Object.keys(columnConfig).map((id) => {
     const key = id as ColumnKey;
+
     return {
       id,
       header: () => tableHeader(columnConfig[key]),
-      cell: (data: { row: Row }) =>
-        renderCell(
-          data,
-          key,
-          columColors[key] || defaultColor,
-          key === 'skuCode' && !salesView ? (
-            <img
-              src={
-                selectedIds?.includes(data?.row.original?.id)
-                  ? SVGS.Checked
-                  : SVGS.DefaultCheck
-              }
-              style={{ paddingRight: 20, paddingLeft: 5 }}
-              onClick={() => {
-                selectedIds?.includes(data?.row.original?.id)
-                  ? [
-                      setSelectedIds(
-                        selectedIds.filter((x) => x !== data?.row.original?.id)
-                      ),
-                      setSelectedRows(
-                        selectedIds.filter((x) => x !== data?.row.original?.id)
-                      ),
-                    ]
-                  : [
-                      setSelectedIds([...selectedIds, data?.row.original?.id]),
-                      setSelectedRows([...selectedRows, data?.row.original]),
-                    ];
-              }}
-              alt=""
-            />
-          ) : null,
-          key === 'skuCode'
-            ? () => {
+      cell: (data: { row: Row }) => {
+        console.log("data", data, data?.row?.original,selectedIds)
+        return (
+          renderCell(
+            data,
+            key,
+            columColors[key] || defaultColor,
+            key === 'skuCode' && !salesView ? (
+              <img
+                src={
+                  data?.row?.original?.productInCart === 0 ?
+                    selectedIds?.includes(data?.row.original?.id)
+                      ? SVGS.Checked
+                      : SVGS.DefaultCheck
+                    :
+                    SVGS.DefaultCheck
+                }
+                style={{ paddingRight: 20, paddingLeft: 5 }}
+                onClick={() => {
+                  data?.row?.original?.productInCart === 0 ?
+                    selectedIds?.includes(data?.row.original?.id)
+                      ? [
+                        setSelectedIds(
+                          selectedIds.filter((x) => x !== data?.row.original?.id)
+                        ),
+                        setSelectedRows(
+                          selectedIds.filter((x) => x !== data?.row.original?.id)
+                        ),
+                      ]
+                      : [
+                        setSelectedIds([...selectedIds, data?.row.original?.id]),
+                        setSelectedRows([...selectedRows, data?.row.original]),
+                      ]
+                    : ''
+                }}
+                alt=""
+              />
+            ) : null,
+            key === 'skuCode'
+              ? () => {
                 setIsOpen(true);
                 setSelectedId(data.row.original.id);
               }
-            : undefined
-        ),
+              : undefined
+          )
+        )
+      }
     };
   });
 
   const requiredColumns = (salesView || cfaView) && !addProductsToCart
     ? columns.filter((x) =>
-        [
-          'skuCode',
-          'status',
-          'productTitle',
-          'pts',
-          'taxCategory',
-          'category',
-          'moq',
-          'options',
-        ].includes(x.id)
-      )
+      [
+        'skuCode',
+        'status',
+        'productTitle',
+        'pts',
+        'taxCategory',
+        'category',
+        'moq',
+        'options',
+      ].includes(x.id)
+    )
     : columns.filter((x) =>
-        [
-          'checkBox',
-          'skuCode',
-          'productTitle',
-          'pts',
-          'currentStock',
-          'cfaInventory',
-          'moq',
-          'addToCart',
-        ].includes(x.id)
-      );
+      [
+        'checkBox',
+        'skuCode',
+        'productTitle',
+        'pts',
+        'currentStock',
+        'cfaInventory',
+        'moq',
+        'addToCart',
+      ].includes(x.id)
+    );
 
   return (
     <View
