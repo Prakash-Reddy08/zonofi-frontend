@@ -99,6 +99,7 @@ export interface ProductVariants {
   promotions?: Promotion[];
   packingInfo?: any;
   upcCode?: null | string;
+  productInCart:number
 }
 
 export interface Promotion {

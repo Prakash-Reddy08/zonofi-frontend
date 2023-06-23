@@ -33,6 +33,7 @@ export const ROUTES = {
   CFA_ORDER_LIST: '/admin/orders',
   CFA_ORDER_DETAILS_SCREEN: '/admin/orderDetails',
   CFA_CREATE_ORDER_MAPPING: '/admin/productsMapping',
+  CFA_CREATE_ORDER_SELECT_CUSTOMER: '/admin/selectCustomer',
   CFA_LEDGER_SCREEN: 'admin/ledger',
   CUSTOMERS_SCREEN: 'admin/sales/customers/list',
   CFA_CUSTOMERS_SCREEN: '/admin/customers',

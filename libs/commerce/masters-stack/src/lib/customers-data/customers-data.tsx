@@ -7,6 +7,7 @@ import {
   AllInclusiveTable,
   ColumnKey,
   ColumnConfig,
+  colors,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
@@ -41,6 +42,7 @@ interface CustomerListProps {
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
   setColumnConfig: (key: ColumnKey, value: boolean) => void;
+  showPlaceOrderColumn?: boolean;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -48,6 +50,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   buildData,
   pageNo,
   columns,
+  showPlaceOrderColumn,
 }) => {
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
@@ -346,17 +349,39 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           setEditGroupModal: (val: any) => setEditGroupModal(val),
           setData: (val: any) => setData(val),
         },
-        cfaCustomersListOptions: {
+        cfaCustomersListOptions: !showPlaceOrderColumn && {
           navigate: () => {
-            dispatch(updateSelectedCustomerDetails({
-              id: item.id,
-              name: item.name
-            }))
-            navigate(`/admin/searchAndAdd`)
+            dispatch(
+              updateSelectedCustomerDetails({
+                id: item.id,
+                name: item.name,
+              })
+            );
+            navigate(`/admin/searchAndAdd`);
           },
           searchLargeIcon: SVGS.SearchLarge,
-          uploadIcon: SVGS.UploadIcon
-        }
+          uploadIcon: SVGS.UploadIcon,
+          onClickUploadFile: () => {
+            dispatch(updateSelectedCustomer("hello"));
+            navigate(`/admin/productsMapping`);
+          }
+        },
+        textWithImage: showPlaceOrderColumn && {
+          title: 'Place Order',
+          image: (
+            <Icon
+              type="font-awesome5"
+              name="arrow-circle-right"
+              size={14}
+              style={[{ color: colors.steelBlue.color, marginLeft: 6 }]}
+            />
+          ),
+          isHyperLink: true,
+          navigate: () => {
+            dispatch(updateSelectedCustomer("hello"));
+            navigate(`/admin/productsMapping`);
+          },
+        },
       };
     });
   };
