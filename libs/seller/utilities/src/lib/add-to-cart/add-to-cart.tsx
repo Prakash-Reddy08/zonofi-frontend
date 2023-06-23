@@ -200,47 +200,47 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       ) : (
         <TouchableOpacity
           onPress={async () => {
-              sendPostRequest(minOrderQty);
+            sendPostRequest(minOrderQty);
+          }}
+        >
+          <Text
+            style={{
+              fontSize: 16,
+              color: theme?.table.underline,
+              ...fontConfig.default.medium,
             }}
           >
-            <Text
-              style={{
-                fontSize: 16,
-                color: theme?.table.underline,
-                ...fontConfig.default.medium,
-              }}
-            >
-              Add to Cart
-              <Icon
-                type={'font-awesome'}
-                name={'arrow-circle-right'}
-                color={theme?.table.underline}
-                size={12}
-                style={styles.addToCartIcon}
-              />
-            </Text>
+            Add to Cart
+            <Icon
+              type={'font-awesome'}
+              name={'arrow-circle-right'}
+              color={theme?.table.underline}
+              size={12}
+              style={styles.addToCartIcon}
+            />
+          </Text>
         </TouchableOpacity>
       )}
     </View>
   ) : (
     <View style={{ flexDirection: 'column' }}>
-        <View style={styles.cartContainer}>
-          <Text
-            style={[
-              {
-                fontFamily: theme?.fontConfig.regular.fontFamily,
-                color: '#BFC0C2',
-                fontSize: 15,
-                textAlign: 'center',
-              },
-            ]}
-          >
-            {!isAllowedMultiplier && !response?.isLoading && baseUOM}
-          </Text>
-          {isAllowedQnty && response?.isLoading && (
-            <ActivityIndicator color={theme?.text.primary} size={16} />
-          )}
-          {/* {isAllowedMultiplier && (
+      <View style={styles.cartContainer}>
+        <Text
+          style={[
+            {
+              fontFamily: theme?.fontConfig.regular.fontFamily,
+              color: '#BFC0C2',
+              fontSize: 15,
+              textAlign: 'center',
+            },
+          ]}
+        >
+          {!isAllowedMultiplier && !response?.isLoading && baseUOM}
+        </Text>
+        {isAllowedQnty && response?.isLoading && (
+          <ActivityIndicator color={theme?.text.primary} size={16} />
+        )}
+        {/* {isAllowedMultiplier && (
             <Popup
               trigger={
                 <img
@@ -319,7 +319,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             onChangeText={(value) =>
               updateQuantity(selectedOrder?.id, Number(value))
             }
-              value={productInACart.toString()}
+            value={productInACart.toString()}
             style={[
               styles.inputBox,
               {
@@ -330,7 +330,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 fontSize: 14,
               },
             ]}
-              onBlur={() => sendPostRequest(productInACart)}
+            onBlur={() => sendPostRequest(productInACart)}
             onFocus={() => {
               setFocusedInputId(selectedOrder?.id);
             }}
