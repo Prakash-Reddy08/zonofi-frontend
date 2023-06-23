@@ -8,7 +8,6 @@ import {
 import { View } from 'react-native';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
 import { POLines } from '@zonofi/seller-rtk-store';
-/* eslint-disable-next-line */
 export interface PoOrderDetailsListProps {
   data: POLines[];
 }
@@ -149,8 +148,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {'-'}
-              {/* todo */}
+              {data?.sequence ?? '-'}
             </p>
           </div>
         );
@@ -260,8 +258,8 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.unitPrice
-                ? `₹ ${(Number(data?.unitPrice) / 100).toFixed(2)}`
+              {data?.proratedUnitPriceWithTax
+                ? `₹ ${(Number(data?.proratedUnitPriceWithTax) / 100).toFixed(2)}`
                 : '₹ 0.00'}
             </p>
           </div>
