@@ -3,6 +3,7 @@ import { ThemeContext } from '@zonofi/shared';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   dispatch,
+  getPrincipalWorkspaceDetails,
   getSelectedCustomer,
   updateSelectedCustomer,
   useAppSelector,
@@ -23,64 +24,80 @@ export const UploadOrderHeader: React.FC<UploadOrderHeaderProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const selectedCustomer = useAppSelector(getSelectedCustomer);
+  const isCfa = useAppSelector(getPrincipalWorkspaceDetails).isCfa;
   const textStyle = {
     fontSize: 18,
     color: theme.text.primary,
   };
+
+  const standardTextStyle = [
+    textStyle,
+    { fontFamily: theme.fontConfig.medium.fontFamily },
+  ];
+
+  const stepCompletedTextStyle = [
+    styles.completedStepTextColor,
+    {
+      fontSize: textStyle.fontSize,
+      fontFamily: theme.fontConfig.medium.fontFamily,
+    },
+  ];
+
+  const nextStepTextStyle = [
+    styles.nextStep,
+    {
+      fontSize: textStyle.fontSize,
+      fontFamily: theme.fontConfig.medium.fontFamily,
+    },
+  ];
 
   const renderProgressSteps = () => {
     let uploadOrderTextStyle;
     let productsMappingTextStyle;
     let selectCustomerTextStyle;
 
-    if (redirectToMapping) {
-      uploadOrderTextStyle = [
-        styles.completedStepTextColor,
-        {
-          fontSize: textStyle.fontSize,
-          fontFamily: theme.fontConfig.medium.fontFamily,
-        },
-      ];
-      productsMappingTextStyle = [
-        textStyle,
-        { fontFamily: theme.fontConfig.medium.fontFamily },
-      ];
+    if (isCfa) {
+      if (selectedCustomer === '') {
+        selectCustomerTextStyle = standardTextStyle;
+        uploadOrderTextStyle = nextStepTextStyle;
+        productsMappingTextStyle = nextStepTextStyle;
+      } else if (selectedCustomer !== '') {
+        if (!redirectToMapping) {
+          selectCustomerTextStyle = stepCompletedTextStyle;
+          uploadOrderTextStyle = standardTextStyle;
+          productsMappingTextStyle = nextStepTextStyle;
+        } else {
+          selectCustomerTextStyle = stepCompletedTextStyle;
+          uploadOrderTextStyle = stepCompletedTextStyle;
+          productsMappingTextStyle = standardTextStyle;
+        }
+      }
     } else {
-      uploadOrderTextStyle = [
-        textStyle,
-        { fontFamily: theme.fontConfig.medium.fontFamily },
-      ];
-      productsMappingTextStyle = [
-        styles.nextStep,
-        {
-          fontSize: textStyle.fontSize,
-          fontFamily: theme.fontConfig.medium.fontFamily,
-        },
-      ];
+      if (!redirectToMapping) {
+        uploadOrderTextStyle = standardTextStyle;
+        productsMappingTextStyle = nextStepTextStyle;
+      } else {
+        uploadOrderTextStyle = stepCompletedTextStyle;
+        productsMappingTextStyle = standardTextStyle;
+      }
     }
-    if (selectedCustomer !== '') {
-      selectCustomerTextStyle = [
-        styles.completedStepTextColor,
-        {
-          fontSize: textStyle.fontSize,
-          fontFamily: theme.fontConfig.medium.fontFamily,
-        },
-      ];
-    }
+
     return (
       <>
-        {selectedCustomer !== '' ? (
+        {isCfa && selectedCustomer !== '' ? (
+          <Icon
+            type="antdesign"
+            name="checkcircle"
+            size={20}
+            style={styles.uploadOrderIcon}
+          />
+        ) : null}
+        {isCfa && (
           <>
-            <Icon
-              type="antdesign"
-              name="checkcircle"
-              size={20}
-              style={styles.uploadOrderIcon}
-            />
             <Text style={selectCustomerTextStyle}>Select Customer</Text>
             <View style={[styles.headerProgressLine]}></View>
           </>
-        ) : null}
+        )}
         {redirectToMapping ? (
           <Icon
             type="antdesign"

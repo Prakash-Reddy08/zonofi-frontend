@@ -41,6 +41,7 @@ export const Button: React.FC<ButtonProps> = ({
   outerStyle,
   icon,
   plainColor = colors.charlestonGrey.color,
+  isLoading
 }) => {
   switch (variant) {
     case FCButtonVariants.GRADIENT:
