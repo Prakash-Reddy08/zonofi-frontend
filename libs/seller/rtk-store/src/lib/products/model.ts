@@ -142,6 +142,7 @@ export interface ProductsRequestBody {
   statusFilter?: string;
   sortDirection?: string;
   sortBy?: string;
+  inviteId?: string;
 }
 
 export interface ProductsRequestParams {
