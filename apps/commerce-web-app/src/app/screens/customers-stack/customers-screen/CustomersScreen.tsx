@@ -7,7 +7,10 @@ import {
 } from '@zonofi/commerce-masters-stack';
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
-import { AppliedSmartFilterView, useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  AppliedSmartFilterView,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import { CustomHeader, SVGS } from '@zonofi/commerce-design-system';
 import { useRoute } from '@react-navigation/native';
 import {
@@ -29,7 +32,12 @@ import {
 
 import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  SearchAndAddProductsHeader,
+  UploadOrderHeader,
+} from '@zonofi/commerce-order-stack';
+import { cfaSelectCustomerConfig } from 'libs/seller/rtk-store/src/lib/table-config/configs';
 
 interface CustomersScreenProps {}
 
@@ -38,9 +46,17 @@ interface SortBy {
   sortDirection: string;
 }
 
+interface propState {
+  parentPath?: string;
+}
+
 const Customers: React.FC<CustomersScreenProps> = () => {
+  const location = useLocation();
+  console.log(location, 'test656');
+  let parentPath = location.state && location.state.parentPath;
   const navigate = useNavigate();
-    const currentTheme = useContext(ThemeContext);
+
+  const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [pageNo, setPageNo] = useState(1);
   const route = useRoute();
@@ -73,9 +89,6 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const updateIsAdditional = (key: any, value: boolean) => {
     console.log(123);
   };
-
-
-
 
   const getCustDivisions = () => {
     divisionFetch({
@@ -297,10 +310,22 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   }
 
   const handleNavigate = () => {
+    // navigate(-1);
+  };
 
+  const isCfaOrdersToManualOrderFlow =
+    parentPath && parentPath === '/admin/orders';
+
+  console.log(cfaView && !isCfaOrdersToManualOrderFlow, 'test323');
+  let selectedConfig = columnConfig;
+  if (cfaView && isCfaOrdersToManualOrderFlow) {
+    selectedConfig = cfaSelectCustomerConfig;
+  } else {
+    selectedConfig = cfaColumnConfig;
   }
+
   const columns = useReactTableCell(
-    cfaView ? cfaColumnConfig : columnConfig,
+    selectedConfig,
     setSortBy,
     sortDirection,
     setSortDirection,
@@ -309,119 +334,137 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   );
 
   return (
-    <LinearGradient
-      colors={[
-        theme.table.linearGradient.primary,
-        theme.table.linearGradient.secondary,
-      ]}
-      start={{ y: 0.0, x: 0.0 }}
-      end={{ y: 1.0, x: 0.0 }}
-      style={{
-        flex: 1,
-        height: '100%',
-      }}
-    >
-      <LinearGradientCard
-        cardStyle={[
-          {
-            margin: 8,
-            marginTop: 0,
-            borderRadius: 4,
-            flex: 1,
-          },
-        ]}
-      >
-        <View style={{ height: '8%' }}>
-          <CustomHeader
-            left={['heading']}
-            right={['search', 'filter', 'break', 'pagination']}
-            heading={{ text: 'Customers' }}
-            pagination={{
-              startRecord: startRecord,
-              endRecord: endRecord,
-              totalRecords: totalCount,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(totalCount / pageSize),
-              pageSize: pageSize,
-              setPageSize: onSelectPage,
-            }}
-            filter={{
-              listInputItemOptions: [
-                ListInputItemOptions.divisions,
-                ListInputItemOptions.groups,
-                ListInputItemOptions.customerStatus,
-                ListInputItemOptions.onboardingStatus,
-              ],
-              stringInputItemOptions: [
-                StringInputItemOptions.customerCode,
-                StringInputItemOptions.mobileNumber,
-              ],
-              sales: editIcon,
-            }}
-            search={{
-              handleKeyEnter: handleKeyEnter,
-              renderSearchCard: renderSearchCard,
-              searchData: customerSearchListRes?.data?.customers ?? [],
-              showSearchCard: showSearchCard,
-            }}
-          />
-        </View>
-        <View style={{ height: '92%', zIndex: -1 }}>
-          <AppliedSmartFilterView />
-          {response?.isFetching ? (
-            <View style={{ flex: 1, height: '100vh' }}>
-              <ActivityIndicator
-                color={'#9295A5'}
-                animating
-                size={'large'}
-                style={{
-                  flex: 1,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
-              />
-            </View>
-          ) : (
-            <View
-              style={{
-                display: 'flex',
-                width: '100%',
-                height: '100%',
-              }}
-            >
-              {response?.data?.customers?.length === 0 && !isEmptyView ? (
-                <>{response?.isSuccess && <EmptyCustomerView />}</>
-              ) : (
-                <>
-                  {isEmptyView ? (
-                    <EmptyView
-                      image={SVGS.NoSearchResults}
-                      header={'No Search Results Found.'}
-                      subHeader={' '}
-                    />
-                  ) : (
-                    <CustomersData
-                      customersList={listData}
-                      buildData={buildData}
-                      pageNo={pageNo}
-                      columns={columns}
-                      setSortBy={setSortBy}
-                      sortDirection={sortDirection}
-                      setSortDirection={setSortDirection}
-                      columnConfig={columnConfig}
-                      setColumnConfig={updateIsAdditional}
-                      navigate={navigate}
+    <>
+      {isCfaOrdersToManualOrderFlow && (
+        <SearchAndAddProductsHeader
+          goBack={() => {
+            navigate(-1);
+          }}
+          goBackText={'Search and Add Products'}
+        />
+      )}
 
-                    />
-                  )}
-                </>
-              )}
-            </View>
-          )}
-        </View>
-      </LinearGradientCard>
-    </LinearGradient>
+      <LinearGradient
+        colors={[
+          theme.table.linearGradient.primary,
+          theme.table.linearGradient.secondary,
+        ]}
+        start={{ y: 0.0, x: 0.0 }}
+        end={{ y: 1.0, x: 0.0 }}
+        style={{
+          flex: 1,
+          height: '100%',
+        }}
+      >
+        <LinearGradientCard
+          cardStyle={[
+            {
+              margin: 8,
+              marginTop: 0,
+              borderRadius: 4,
+              flex: 1,
+            },
+          ]}
+        >
+          <View style={{ height: '8%' }}>
+            <CustomHeader
+              left={['heading']}
+              right={['search', 'filter', 'break', 'pagination']}
+              heading={{
+                text: isCfaOrdersToManualOrderFlow
+                  ? 'Find Customer & add to cart'
+                  : 'Customers',
+              }}
+              pagination={{
+                startRecord: startRecord,
+                endRecord: endRecord,
+                totalRecords: totalCount,
+                setPageNo: setPageNo,
+                pageNo: pageNo,
+                lastPage: Math.ceil(totalCount / pageSize),
+                pageSize: pageSize,
+                setPageSize: onSelectPage,
+              }}
+              filter={{
+                listInputItemOptions: [
+                  ListInputItemOptions.divisions,
+                  ListInputItemOptions.groups,
+                  ListInputItemOptions.customerStatus,
+                  ListInputItemOptions.onboardingStatus,
+                ],
+                stringInputItemOptions: [
+                  StringInputItemOptions.customerCode,
+                  StringInputItemOptions.mobileNumber,
+                ],
+                sales: editIcon,
+              }}
+              search={{
+                handleKeyEnter: handleKeyEnter,
+                renderSearchCard: renderSearchCard,
+                searchData: customerSearchListRes?.data?.customers ?? [],
+                showSearchCard: showSearchCard,
+              }}
+            />
+          </View>
+          <View style={{ height: '92%', zIndex: -1 }}>
+            <AppliedSmartFilterView />
+            {response?.isFetching ? (
+              <View style={{ flex: 1, height: '100vh' }}>
+                <ActivityIndicator
+                  color={'#9295A5'}
+                  animating
+                  size={'large'}
+                  style={{
+                    flex: 1,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}
+                />
+              </View>
+            ) : (
+              <View
+                style={{
+                  display: 'flex',
+                  width: '100%',
+                  height: '100%',
+                }}
+              >
+                {response?.data?.customers?.length === 0 && !isEmptyView ? (
+                  <>{response?.isSuccess && <EmptyCustomerView />}</>
+                ) : (
+                  <>
+                    {isEmptyView ? (
+                      <EmptyView
+                        image={SVGS.NoSearchResults}
+                        header={'No Search Results Found.'}
+                        subHeader={' '}
+                      />
+                    ) : (
+                      <CustomersData
+                        customersList={listData}
+                        buildData={buildData}
+                        pageNo={pageNo}
+                        columns={columns}
+                        setSortBy={setSortBy}
+                        sortDirection={sortDirection}
+                        setSortDirection={setSortDirection}
+                        columnConfig={columnConfig}
+                        setColumnConfig={updateIsAdditional}
+                        navigate={navigate}
+                        showPlaceOrderColumn={isCfaOrdersToManualOrderFlow}
+                        isCfaOrdersToManualOrderFlow={
+                          isCfaOrdersToManualOrderFlow
+                        }
+                      />
+                    )}
+                  </>
+                )}
+              </View>
+            )}
+          </View>
+        </LinearGradientCard>
+      </LinearGradient>
+    </>
   );
 };
 

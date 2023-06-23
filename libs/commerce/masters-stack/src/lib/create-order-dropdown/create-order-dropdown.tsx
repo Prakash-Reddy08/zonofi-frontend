@@ -8,7 +8,7 @@ import {
 } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 export interface CreateOrderDropdownProps {
   uploadOrderFilePath: string;
@@ -21,6 +21,7 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
   searchAndOrderPath,
   isCfa = false,
 }) => {
+  const location = useLocation();
   const themeContext = useContext(ThemeContext);
   const { theme } = themeContext;
   const navigate = useNavigate();
@@ -29,7 +30,7 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
     navigate(uploadOrderFilePath);
   };
   const goToProductsPage = () => {
-    navigate(searchAndOrderPath);
+    navigate(searchAndOrderPath, { state: { parentPath: location.pathname } });
     dispatch(updateHeaderVisible(false));
   };
   const [headerOpened, setHeaderOpened] = useState(false);

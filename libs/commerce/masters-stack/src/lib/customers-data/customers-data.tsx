@@ -43,6 +43,7 @@ interface CustomerListProps {
   columnConfig: Record<ColumnKey, ColumnConfig>;
   setColumnConfig: (key: ColumnKey, value: boolean) => void;
   showPlaceOrderColumn?: boolean;
+  isCfaOrdersToManualOrderFlow?: boolean;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -51,6 +52,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   pageNo,
   columns,
   showPlaceOrderColumn,
+  isCfaOrdersToManualOrderFlow,
 }) => {
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
@@ -362,9 +364,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           searchLargeIcon: SVGS.SearchLarge,
           uploadIcon: SVGS.UploadIcon,
           onClickUploadFile: () => {
-            dispatch(updateSelectedCustomer("hello"));
+            dispatch(updateSelectedCustomer('hello'));
             navigate(`/admin/productsMapping`);
-          }
+          },
         },
         textWithImage: showPlaceOrderColumn && {
           title: 'Place Order',
@@ -378,8 +380,18 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           ),
           isHyperLink: true,
           navigate: () => {
-            dispatch(updateSelectedCustomer("hello"));
-            navigate(`/admin/productsMapping`);
+            dispatch(updateSelectedCustomer('hello'));
+            if (isCfaOrdersToManualOrderFlow) {
+              dispatch(
+                updateSelectedCustomerDetails({
+                  id: item.id,
+                  name: item.name,
+                })
+              );
+              navigate(`/admin/searchAndAdd`);
+            } else {
+              navigate(`/admin/productsMapping`);
+            }
           },
         },
       };
