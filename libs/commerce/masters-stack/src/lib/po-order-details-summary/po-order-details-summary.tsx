@@ -6,7 +6,7 @@ import OrderSummary from '../order-summary/order-summary';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import { PoOrderDetailsResponse } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-/* eslint-disable-next-line */
+
 export interface PoOrderDetailsSummaryProps {
   data: PoOrderDetailsResponse;
 }
@@ -52,7 +52,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
               heading={'Ordered Via'}
               list={
                 <View style={{ marginLeft: -4 }}>
-                  <OrderTypeTag orderType={data?.importSource} />
+                  <OrderTypeTag orderType={data?.importSource ?? ''} />
                 </View>
               }
               padding={true}
@@ -62,7 +62,13 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
           <View style={{ width: '45%' }}>
             <DetailsItem
               heading={'Ordered By'}
-              value={data?.orderedBy?.userName ?? ''}
+              value={
+                data?.orderedBy?.userName
+                  ? `${data?.orderedBy?.userName} (${
+                      data?.orderedBy?.userType ?? ''
+                    })`
+                  : ''
+              }
               padding={true}
               headingFont={theme.fontConfig.regular}
               textColor={'#4481B4'}
@@ -84,14 +90,18 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
           <View style={{ width: '15%' }}>
             <DetailsItem
               heading={'Total Order Value'}
-              value={'₹ 3,50,000'}
+              value={data?.totalWithTax ? `₹ ${data?.totalWithTax}` : '-'}
               padding={true}
               valueFont={theme.fontConfig.bold}
               headingFont={theme.fontConfig.regular}
             />
             <DetailsItem
               heading={'Total Invoiced Value'}
-              value={'₹ 3,50,000'}
+              value={
+                data?.invoice?.totalWithTax
+                  ? `₹ ${data?.invoice?.totalWithTax}`
+                  : '-'
+              }
               padding={true}
               valueFont={theme.fontConfig.bold}
               headingFont={theme.fontConfig.regular}
@@ -100,7 +110,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
           <View style={{ width: '15%' }}>
             <DetailsItem
               heading={'(-) Scheme Savings'}
-              value={'₹ 3,50,000'}
+              value={data?.discount ? `₹ ${data?.discount}` : '-'}
               padding={true}
               valueFont={theme.fontConfig.bold}
               headingFont={theme.fontConfig.regular}
@@ -108,7 +118,11 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
             />
             <DetailsItem
               heading={'(-) Scheme Savings'}
-              value={'₹ 3,50,000'}
+              value={
+                data?.invoice?.totalDiscount
+                  ? `₹ ${data?.invoice?.totalDiscount}`
+                  : '-'
+              }
               padding={true}
               valueFont={theme.fontConfig.bold}
               headingFont={theme.fontConfig.regular}
@@ -118,14 +132,63 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
           <View style={{ width: '15%' }}>
             <DetailsItem
               heading={'(=) Gross Order Value'}
-              value={'₹ 3,50,000'}
+              value={
+                data?.totalWithTax && data?.discount
+                  ? `₹ ${Number(data?.totalWithTax) - Number(data?.discount)}`
+                  : '-'
+              }
               padding={true}
               valueFont={theme.fontConfig.bold}
               headingFont={theme.fontConfig.regular}
             />
             <DetailsItem
               heading={'(=) Gross Invoiced Value'}
-              value={'₹ 3,50,000'}
+              value={
+                data?.invoice?.totalWithTax && data?.invoice?.totalDiscount
+                  ? `₹ ${
+                      Number(data?.invoice?.totalWithTax) -
+                      Number(data?.invoice?.totalDiscount)
+                    }`
+                  : '-'
+              }
+              padding={true}
+              valueFont={theme.fontConfig.bold}
+              headingFont={theme.fontConfig.regular}
+            />
+          </View>
+          <View>
+            <DetailsItem
+              heading={'(+) Tax'}
+              value={data?.tax ? `₹ ${data?.tax}` : '-'}
+              padding={true}
+              valueFont={theme.fontConfig.bold}
+              headingFont={theme.fontConfig.regular}
+            />
+            <DetailsItem
+              heading={'(+) Tax'}
+              value={
+                data?.invoice?.taxAmount ? `₹ ${data?.invoice?.taxAmount}` : '-'
+              }
+              padding={true}
+              valueFont={theme.fontConfig.bold}
+              headingFont={theme.fontConfig.regular}
+            />
+          </View>
+          <View>
+            <DetailsItem
+              heading={'(=) Net Order Value'}
+              value={data?.total ? `₹ ${data?.total}` : '-'}
+              padding={true}
+              valueFont={theme.fontConfig.bold}
+              headingFont={theme.fontConfig.regular}
+            />
+            <DetailsItem
+              heading={'(=) Net Order Value'}
+              value={
+                data?.invoice?.totalAmount
+                  ? `₹ ${data?.invoice?.totalAmount}`
+                  : '-'
+              }
               padding={true}
               valueFont={theme.fontConfig.bold}
               headingFont={theme.fontConfig.regular}
@@ -133,77 +196,19 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
           </View>
           <View
             style={{
-              flexDirection: 'row',
-              width: '45%',
-              justifyContent: 'space-between',
+              justifyContent: 'flex-end',
+              width: '10%',
             }}
           >
-            <View>
-              <DetailsItem
-                heading={'(+) Tax'}
-                value={data?.totalWithTax ? `₹ ${data?.totalWithTax}`: '-'}
-                padding={true}
-                valueFont={theme.fontConfig.bold}
-                headingFont={theme.fontConfig.regular}
-              />
-              <DetailsItem
-                heading={'(+) Tax'}
-                value={data?.tax ? `₹ ${data?.tax}`: '-'}
-                padding={true}
-                valueFont={theme.fontConfig.bold}
-                headingFont={theme.fontConfig.regular}
-              />
-            </View>
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                marginRight: '25%',
-              }}
-            >
-              <View>
-                <DetailsItem
-                  heading={'(=) Net Order Value'}
-                  value={'₹ 3,50,000'}
-                  padding={true}
-                  valueFont={theme.fontConfig.bold}
-                  headingFont={theme.fontConfig.regular}
-                />
-                <DetailsItem
-                  heading={'(=) Net Order Value'}
-                  value={'₹ 50,000'}
-                  padding={true}
-                  valueFont={theme.fontConfig.bold}
-                  headingFont={theme.fontConfig.regular}
-                />
-              </View>
-              <View
-                style={{
-                  borderWidth: 1,
-                  borderColor: theme.table.highlight,
-                  backgroundColor: theme.table.highlight,
-                  marginVertical: 10,
-                  marginHorizontal: 40,
-                  height: 100,
-                }}
-              ></View>
-              <View>
-                <DetailsItem
-                  heading={'Invoiced Value'}
-                  value={data?.invoice?.totalWithTax ? `₹ ${data?.invoice?.totalWithTax}`: '₹ 0.00'}
-                  padding={true}
-                  valueFont={theme.fontConfig.bold}
-                  headingFont={theme.fontConfig.regular}
-                />
-                <DetailsItem
-                  heading={'Invoiced Qty'}
-                  value={data?.invoice?.totalQty ? `₹ ${data?.invoice?.totalQty}`: '₹ 0.00'}
-                  padding={true}
-                  valueFont={theme.fontConfig.bold}
-                  headingFont={theme.fontConfig.regular}
-                />
-              </View>
-            </View>
+            <DetailsItem
+              heading={'Invoiced Qty'}
+              value={
+                data?.invoice?.totalQty ? `₹ ${data?.invoice?.totalQty}` : '-'
+              }
+              padding={true}
+              valueFont={theme.fontConfig.bold}
+              headingFont={theme.fontConfig.regular}
+            />
           </View>
         </View>
       </View>
