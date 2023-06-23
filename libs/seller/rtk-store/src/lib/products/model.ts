@@ -148,6 +148,7 @@ export interface ProductsRequestParams {
   pageNo: number;
   pageSize: number;
   customerWorkspaceId?: string;
+  sellerWorkspaceId?: number
 }
 export interface FacetFilter {
   facetId: number;

@@ -3,6 +3,7 @@ import {
   getPrincipalWorkspaceDetails,
   useCheckoutOrdersMutation,
   useAppSelector,
+  getSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import { Button, Strings, ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
@@ -26,14 +27,20 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   const [openSuccessModal, setOpenSuccessModal] = useState(false);
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [post, response] = useCheckoutOrdersMutation();
 
   const checkout = () => {
-    post({
-      sellerWorkspaceId: selectedPrincipal?.sellerId,
-      customerId: selectedPrincipal?.inviteId,
-      poFileIds: selectedIds
-    });
+    if (selectedPrincipal) {
+      const { sellerId, isCfa, inviteId } = selectedPrincipal;
+      const customerId = isCfa ? selectedCustomer?.id : inviteId;
+
+      post({
+        sellerWorkspaceId: sellerId,
+        customerId,
+        poFileIds: selectedIds
+      });
+    }
   };
 
   useEffect(() => {

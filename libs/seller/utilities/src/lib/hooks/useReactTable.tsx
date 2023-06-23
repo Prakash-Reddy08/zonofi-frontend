@@ -5,9 +5,7 @@ import {
   ThemeContext,
   ColumnConfig,
   ColumnKey,
-  PrincipalSchemesColumnKey,
   colors,
-  OrdersColumnKey,
   AvatarNameStatus,
   CustomerListStatusTag,
   CustomerGroups,
@@ -16,7 +14,6 @@ import {
 } from '@zonofi/shared';
 import { AddToCart } from '../add-to-cart/add-to-cart';
 import Icon from 'react-native-easy-icon';
-import { Value } from 'react-native-reanimated';
 export const useReactTableCell = (
   columnConfig: Record<ColumnKey, ColumnConfig>,
   setSortBy: (value: string) => void,
@@ -113,10 +110,11 @@ export const useReactTableCell = (
       case 'cfaCustomersListOptions':
         return (
           <CfaCustomersListOptions
-          uploadIcon={value.uploadIcon}
-          searchLargeIcon={value.searchLargeIcon}
-          navigate={value.navigate} />
-        )
+            uploadIcon={value.uploadIcon}
+            searchLargeIcon={value.searchLargeIcon}
+            navigate={value.navigate}
+          />
+        );
       case 'customerListActions':
         return (
           <CustomerListActions
@@ -125,7 +123,6 @@ export const useReactTableCell = (
             useInviteViaEmailMutation={value.useInviteViaEmailMutation}
             setEditGroupModal={value.setEditGroupModal}
             setData={value.setData}
-
           />
         );
       case 'customerGroups':
@@ -151,9 +148,20 @@ export const useReactTableCell = (
           />
         );
       case 'textWithImage':
-        return <TexWithImage title={value.title} image={value.image} />;
+        return (
+          <TexWithImage
+            title={value.title}
+            image={value.image}
+            isHyperLink={value.isHyperLink}
+            navigate={value.navigate}
+          />
+        );
       case 'addToCart':
-        return value?.addToCart && <AddToCart selectedOrder={value.addToCart} isScheme={true} />;
+        return (
+          value?.addToCart && (
+            <AddToCart selectedOrder={value.addToCart} isScheme={true} />
+          )
+        );
       default:
         return (
           <div

@@ -1,3 +1,4 @@
+/* eslint-disable prefer-const */
 import {
   ListInputItemOptions,
   ProductVariants,
@@ -16,6 +17,7 @@ import {
   updatePaginationKey,
   useAppSelector,
   useGetProductsListMutation,
+  useGetCfaProductsListMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -48,16 +50,30 @@ import {
 } from '@zonofi/commerce-masters-stack';
 
 export const SearchAndAddProductsScreen: React.FC = () => {
+
+
+
+
   const navigate = useNavigate();
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const [post, productsResponse] = useGetProductsListMutation();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const cfaView = selectedPrincipal.isCfa;
+
+  let [post, productsResponse] =  useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const [productSearchEnter, productSearchEnterResponse] =
     useGetProductsListMutation();
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+    const [cfaPost, cfaProductsResponse] =  useGetCfaProductsListMutation();
+    const [cfaProductSearch, cfaProductSearchResponse] = useGetCfaProductsListMutation();
+    const [cfaproductSearchEnter, cfaProductSearchEnterResponse] =
+      useGetCfaProductsListMutation();
+
+  
   const pagination = useAppSelector(getPaginationKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const searchKey = useAppSelector(getSearchKey);
@@ -80,6 +96,8 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   const activePOFiles = useAppSelector(getActivePOOrderLines);
   const cartCount = activePOFiles?.length;
 
+
+
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
     navigate(ROUTES.PRINCIPAL_ORDER_LIST);
@@ -95,7 +113,8 @@ export const SearchAndAddProductsScreen: React.FC = () => {
     const checkNewFilters =
       filter?.inventoryFilter === '' && filter?.stockFilter === '';
     if (checkNewFilters) {
-      post({
+      const postFunc = cfaView ? post : cfaPost
+      postFunc({
         workspaceId: selectedPrincipal?.sellerId,
         params: {
           pageNo: pageNo,
@@ -224,9 +243,11 @@ export const SearchAndAddProductsScreen: React.FC = () => {
       dispatchDivisionFilter: true,
     };
     if (eventType === 'searchTerm') {
-      productSearch(params);
+      const productSearchFunc: any = cfaView ? cfaProductSearch : productSearch; 
+      productSearchFunc(params);
     } else {
-      productSearchEnter(params);
+      const productSearchEnterFunc: any = cfaView ? cfaproductSearchEnter : productSearchEnter;
+      productSearchEnterFunc(params);
     }
   };
 
@@ -286,10 +307,20 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   }, [productsResponse]);
 
   useEffect(() => {
+    setResponse(cfaProductsResponse);
+  }, [cfaProductsResponse]);
+
+  useEffect(() => {
     if (productSearchEnterResponse?.data?.products) {
       setResponse(productSearchEnterResponse);
     }
   }, [productSearchEnterResponse]);
+
+  useEffect(() => {
+    if (cfaProductSearchEnterResponse?.data?.products) {
+      setResponse(cfaProductSearchEnterResponse);
+    }
+  }, [cfaProductSearchEnterResponse]);
 
   const setResponse = (res) => {
     if (res?.data && res?.data?.products) {
@@ -308,6 +339,10 @@ export const SearchAndAddProductsScreen: React.FC = () => {
       setProductsData(data);
     }
   };
+
+  if(cfaView){
+    productsResponse = cfaProductsResponse 
+  }
 
   return (
     <>
@@ -385,7 +420,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
               ],
             }}
             search={{
-              searchData: productSearchResponse?.data?.products,
+              searchData: cfaView ? cfaProductSearchResponse?.data?.products :  productSearchResponse?.data?.products,
               handleKeyEnter: handleKeyEnter,
               renderSearchCard: renderSearchCard,
               showSearchCard: showSearchCard,
