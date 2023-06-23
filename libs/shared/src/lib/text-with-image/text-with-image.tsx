@@ -20,7 +20,7 @@ export const TexWithImage: React.FC<TexWithImageProps> = ({
   const { theme } = currentTheme;
 
   return (
-    <View>
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <TouchableOpacity
         onPress={() => {
           navigate && navigate();

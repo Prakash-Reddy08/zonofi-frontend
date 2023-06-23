@@ -11,6 +11,7 @@ import {
   dispatch,
   getPrincipalWorkspaceDetails,
   updateHeaderVisible,
+  updateSelectedCustomer,
   useAppSelector,
   useUploadOrderFileMutation,
 } from '@zonofi/seller-rtk-store';
@@ -29,6 +30,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
     useState<FileUploadOutput>();
   const [redirectToMapping, setRedirectToMapping] = useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const isCfa = selectedPrincipal.isCfa;
 
   const [mappingProducts, setMappingProducts] = useState(true);
   const navigate = useNavigate();
@@ -73,8 +75,13 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
   console.log('uploadFileResponse: ', uploadFileResponse);
 
   const goBack = () => {
-    dispatch(updateHeaderVisible(true));
-    navigate(ROUTES.PRINCIPAL_ORDER_LIST);
+    if(isCfa){
+      dispatch(updateSelectedCustomer(''));
+      navigate(ROUTES.CFA_ORDER_LIST);
+    }else{
+      dispatch(updateHeaderVisible(true));
+      navigate(ROUTES.PRINCIPAL_ORDER_LIST);
+    }
   };
 
   useEffect(() => {
