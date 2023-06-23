@@ -360,7 +360,7 @@ export const CfaOrderScreen: React.FC = () => {
           Orders
         </Text>
         <CreateOrderDropdown
-          uploadOrderFilePath={ROUTES.CFA_CREATE_ORDER_MAPPING}
+          uploadOrderFilePath={ROUTES.CFA_CREATE_ORDER_SELECT_CUSTOMER}
           searchAndOrderPath={ROUTES.CFA_CUSTOMERS_SCREEN}
           isCfa={true}
         />

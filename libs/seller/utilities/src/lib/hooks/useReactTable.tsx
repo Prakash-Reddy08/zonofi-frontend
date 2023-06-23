@@ -113,6 +113,7 @@ export const useReactTableCell = (
             uploadIcon={value.uploadIcon}
             searchLargeIcon={value.searchLargeIcon}
             navigate={value.navigate}
+            onClickUploadFile={value.onClickUploadFile}
           />
         );
       case 'customerListActions':
