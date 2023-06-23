@@ -24,6 +24,11 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
   const [mappingErrorMsg, setMappingErrorMsg] = useState('');
   const [unmappedCount, setUnmappedCount] = useState(0);
   const [poFileId, setPoFileId] = useState('');
+  const [localUploadFileResponse, setLocalUploadFileResponse] = useState([]);
+
+  useEffect(()=> {
+    setLocalUploadFileResponse(data);
+  }, [data])
 
   useEffect(() => {
     let tempCount = 0;
@@ -41,11 +46,11 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
     }
   }, [data]);
 
-  useEffect(()=>{
-    if(mappingProducts === false){
-      setPoFileId(data[0]?.poFileId);
-    }
-  },[mappingProducts])
+  // useEffect(() => {
+  //   if (mappingProducts === false) {
+  //     setPoFileId(data[0]?.poFileId);
+  //   }
+  // }, [mappingProducts]);
 
   console.log('mappingProducts: ', mappingProducts);
   return (
@@ -127,10 +132,11 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
               </>
             ) : (
               <ProductMappingList
-                data={data}
+                data={localUploadFileResponse}
                 unmappedCount={unmappedCount}
                 goBack={goBack}
                 poFileId={poFileId}
+                setLocalUploadFileResponse={setLocalUploadFileResponse}
               />
             )}
           </View>
