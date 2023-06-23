@@ -23,6 +23,7 @@ import {
   SearchAndAddProductsScreen,
 } from '../../screens';
 import { ROUTES } from '../routes';
+import CfaUploadOrderSelectCustomerScreen from '../../screens/cfa-flow-stack/cfa-upload-order-select-customer-screen/CfaUploadOrderSelectCustomerScreen';
 
 export const AppNavigator = () => {
   return (
@@ -37,6 +38,10 @@ export const AppNavigator = () => {
         <Route
           path={ROUTES.CFA_CREATE_ORDER_MAPPING}
           element={<UploadOrderProductsMappingScreen />}
+        />
+        <Route
+          path={ROUTES.CFA_CREATE_ORDER_SELECT_CUSTOMER}
+          element={<CfaUploadOrderSelectCustomerScreen />}
         />
         <Route path={ROUTES.CFA_ORDER_LIST} element={<CfaOrderScreen />} />
         <Route path={ROUTES.SALES_ORDER_LIST} element={<OrderScreen />} />

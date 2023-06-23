@@ -99,6 +99,7 @@ export interface ProductVariants {
   promotions?: Promotion[];
   packingInfo?: any;
   upcCode?: null | string;
+  productInCart:number
 }
 
 export interface Promotion {
@@ -142,12 +143,14 @@ export interface ProductsRequestBody {
   statusFilter?: string;
   sortDirection?: string;
   sortBy?: string;
+  inviteId?: string;
 }
 
 export interface ProductsRequestParams {
   pageNo: number;
   pageSize: number;
   customerWorkspaceId?: string;
+  sellerWorkspaceId?: number
 }
 export interface FacetFilter {
   facetId: number;

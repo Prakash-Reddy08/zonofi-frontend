@@ -56,7 +56,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
       style={{ flex: 1, paddingBottom: '0.2%' }}
     >
       <DetailsHeader
-        value={response?.data?.poNumber ?? 'TNQ9Y6M2NK'}
+        value={response?.data?.poNumber ?? '-'}
         goBack={goBack}
         isCfaView={false} 
       />
@@ -78,7 +78,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             <CustomHeader
               heading={{ text: 'Purchase Order Details' }}
               left={['heading']}
-              right={['search', 'filter', 'break', 'pagination']}
+              right={[]}
             />
             <PoOrderDetailsList data={response?.data?.lines ?? []} />
           </>

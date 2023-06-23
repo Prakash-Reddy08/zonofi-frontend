@@ -35,7 +35,11 @@ export const OrdersList: React.FC<OrdersListProps> = ({
       return {
         textWithImage: {
           title: item.id,
-          image: item.isSpecial ? <img alt='special' src={SVGS.Special} /> : null,
+          image: item.isSpecial ? (
+            <img alt="special" src={SVGS.Special} />
+          ) : null,
+          isHyperLink: true,
+          navigate: handleNavigate,
         },
         poNo: '-',
         orderDate: moment(item.createdAt).format('DD/MM/YYYY'),
@@ -46,7 +50,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         discount: getFormattedAmount(Number(item.discount)),
         invoiceQty: item.invoice.totalQty,
         invoiceAmt: getFormattedAmount(Number(item.invoice.totalAmount)),
-        download: <img alt='download' src={SVGS.Download} />,
+        download: <img alt="download" src={SVGS.Download} />,
       };
     });
   };

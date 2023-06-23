@@ -570,7 +570,7 @@ export interface ListOrderRequest {
   sortDirection: string;
   startDate: string;
   endDate: string;
-  filter?: string;
+  filter?: any;
   searchKeyword?: string;
   includeSummary?: boolean;
   includeInvoice?: boolean;
@@ -936,6 +936,7 @@ export interface POLines {
   orderLineId?: number;
   orderId?: number;
   proratedLinePriceWithTax?: string;
+  proratedUnitPriceWithTax?: string;
   sequence?: string | null;
   linePrice?: string;
   linePriceWithTax?: string;
@@ -987,7 +988,7 @@ export interface PoOrderDetailsResponse {
   total: string;
   totalWithTax: string;
   tax: string;
-  discount: number | null;
+  discount: string;
   orderedBy: OrderBy;
   invoice: POInvoice;
 }
@@ -999,10 +1000,10 @@ export interface OrderBy {
 }
 
 export interface POInvoice {
-  totalQty: number | string | null;
-  totalAmount: number | string | null;
-  totalDiscount: number | string | null;
-  totalAfterDiscount: number | string | null;
-  taxAmount: number | string | null;
-  totalWithTax: number | string | null;
+  totalQty: number | string;
+  totalAmount: number | string;
+  totalDiscount: number | string;
+  totalAfterDiscount: number | string;
+  taxAmount: number | string;
+  totalWithTax: number | string;
 }

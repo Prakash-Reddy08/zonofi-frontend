@@ -224,6 +224,49 @@ export const CfaOrderScreen: React.FC = () => {
   ]);
 
   React.useEffect(() => {
+    if( selectedTab === 0   ){
+
+      fetch({
+        customerWorksapceId: selectedPrincipal.customerId,
+        workspaceId: selectedPrincipal.sellerId,
+        transactionType: selectedPrincipal.type,
+        pageNo: pageNo,
+        pageSize: pageSize,
+        sortBy: 'orderPlacedAt',
+        sortDirection: 'DESC',
+        includeSummary: true,
+        includeInvoice: true,
+        startDate: moment(dateSelectionRange?.startDate.toString()).format(
+          'YYYY-MM-DD'
+        ),
+        endDate: moment(dateSelectionRange?.endDate.toString()).format(
+          'YYYY-MM-DD'
+        ),
+      });
+
+    } else {
+      fetch({
+        customerWorksapceId: selectedPrincipal.customerId,
+        workspaceId: selectedPrincipal.sellerId,
+        transactionType: selectedPrincipal.type,
+        pageNo: pageNo,
+        pageSize: pageSize,
+        sortBy: 'orderPlacedAt',
+        sortDirection: 'DESC',
+        includeSummary: true,
+        includeInvoice: true,
+        filter:'{ status: ["waitingForCNF"] }',
+        startDate: moment(dateSelectionRange?.startDate.toString()).format(
+          'YYYY-MM-DD'
+        ),
+        endDate: moment(dateSelectionRange?.endDate.toString()).format(
+          'YYYY-MM-DD'
+        ),
+      });    }
+
+  }, [ selectedTab ])
+
+  React.useEffect(() => {
     const selectedDateFilters = appliedFilters?.calendarInputItem
       ? Object.entries(appliedFilters.calendarInputItem).flat(1)
       : [''];
@@ -317,7 +360,7 @@ export const CfaOrderScreen: React.FC = () => {
           Orders
         </Text>
         <CreateOrderDropdown
-          uploadOrderFilePath={ROUTES.CFA_CREATE_ORDER_MAPPING}
+          uploadOrderFilePath={ROUTES.CFA_CREATE_ORDER_SELECT_CUSTOMER}
           searchAndOrderPath={ROUTES.CFA_CUSTOMERS_SCREEN}
           isCfa={true}
         />

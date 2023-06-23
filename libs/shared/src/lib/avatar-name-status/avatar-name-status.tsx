@@ -91,11 +91,12 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
           style={{
             fontFamily: theme.fontConfig.regular.fontFamily,
             fontSize: 16,
-            color: theme.text.primary,
             width: '12rem',
             overflow: 'hidden',
             whiteSpace: 'nowrap',
             textOverflow: 'ellipsis',
+            textDecoration: 'underline',
+            color: theme.table.underline
           }}
         >
           {titleTruncate(props.companyName ?? '-', 12)}

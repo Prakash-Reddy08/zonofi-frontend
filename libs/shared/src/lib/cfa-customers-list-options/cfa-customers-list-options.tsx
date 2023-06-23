@@ -10,11 +10,12 @@ export interface cfaCustomersListProps {
   navigate: () => void;
   searchLargeIcon: any;
   uploadIcon: any
+  onClickUploadFile: () => void;
 }
 
 
 
-export const CfaCustomersListOptions: React.FC<cfaCustomersListProps> = ({ navigate, searchLargeIcon, uploadIcon }) => {
+export const CfaCustomersListOptions: React.FC<cfaCustomersListProps> = ({ navigate, searchLargeIcon, uploadIcon, onClickUploadFile }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
@@ -66,7 +67,7 @@ export const CfaCustomersListOptions: React.FC<cfaCustomersListProps> = ({ navig
     </View>
   </Pressable>
   <Pressable
-  //  onPress={goToUploadOrder}  
+   onPress={onClickUploadFile}  
    style={[]}>
     <View style={[styles.listItem]}>
       <>{customizeSvg(uploadIcon, { fill: theme.text.primary })}</>

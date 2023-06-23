@@ -26,6 +26,8 @@ import {
   updateHeaderVisible,
   getHeaderVisibleState,
   getConfigByTableKey,
+  getActivePOOrderLines,
+  POLineData,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomFooter,
@@ -77,6 +79,7 @@ export const ProductsScreen: React.FC = () => {
   const isFiltersActive = useAppSelector(getFiltersActive);
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
   const headerVisible = useAppSelector(getHeaderVisibleState);
+  const orderLines = useAppSelector(getActivePOOrderLines)
   const navigate = useNavigate();
   const textStyle = {
     fontSize: 18,
@@ -124,36 +127,36 @@ export const ProductsScreen: React.FC = () => {
     if (checkNewFilters) {
       salesView
         ? post({
-            workspaceId: selectedPrincipal?.sellerId,
-            params: {
-              pageNo: pageNo,
-              pageSize: pageSize,
-            },
-            body: {
-              includeFacets: true,
-              includeDivisions: true,
-              skuCode: skuCode,
-              sortDirection: sortDirection,
-              sortBy: sortBy,
-              ...filter,
-            },
-          })
+          workspaceId: selectedPrincipal?.sellerId,
+          params: {
+            pageNo: pageNo,
+            pageSize: pageSize,
+          },
+          body: {
+            includeFacets: true,
+            includeDivisions: true,
+            skuCode: skuCode,
+            sortDirection: sortDirection,
+            sortBy: sortBy,
+            ...filter,
+          },
+        })
         : post({
-            workspaceId: selectedPrincipal?.sellerId,
-            params: {
-              pageNo: pageNo,
-              pageSize: pageSize,
-              customerWorkspaceId: selectedPrincipal?.customerId,
-            },
-            body: {
-              includeFacets: true,
-              includeDivisions: true,
-              skuCode: skuCode,
-              sortDirection: sortDirection,
-              sortBy: sortBy,
-              ...filter,
-            },
-          });
+          workspaceId: selectedPrincipal?.sellerId,
+          params: {
+            pageNo: pageNo,
+            pageSize: pageSize,
+            customerWorkspaceId: selectedPrincipal?.customerId,
+          },
+          body: {
+            includeFacets: true,
+            includeDivisions: true,
+            skuCode: skuCode,
+            sortDirection: sortDirection,
+            sortBy: sortBy,
+            ...filter,
+          },
+        });
     } else {
       setProductsData([]);
     }
@@ -253,6 +256,11 @@ export const ProductsScreen: React.FC = () => {
     sortDirection,
   ]);
 
+  useEffect(() => {
+    setSelectedIds([])
+    setSelectedRows([])
+  },[pageNo])
+
   const getProductSearch = (eventType: string) => {
     const params = {
       workspaceId: selectedPrincipal?.sellerId,
@@ -294,26 +302,10 @@ export const ProductsScreen: React.FC = () => {
       ? searchKey
         ? getProductSearch('searchTerm')
         : productSearch({
-            workspaceId: selectedPrincipal?.sellerId,
-            params: {
-              pageNo: pageNo,
-              pageSize: pageSize,
-            },
-            body: {
-              searchKey: searchKey,
-              includeFacets: true,
-              includeDivisions: true,
-              includeCollections: true,
-              includeCFAs: true,
-            },
-            dispatchDivisionFilter: true,
-          })
-      : productSearch({
           workspaceId: selectedPrincipal?.sellerId,
           params: {
             pageNo: pageNo,
             pageSize: pageSize,
-            customerWorkspaceId: selectedPrincipal?.customerId,
           },
           body: {
             searchKey: searchKey,
@@ -323,7 +315,23 @@ export const ProductsScreen: React.FC = () => {
             includeCFAs: true,
           },
           dispatchDivisionFilter: true,
-        });
+        })
+      : productSearch({
+        workspaceId: selectedPrincipal?.sellerId,
+        params: {
+          pageNo: pageNo,
+          pageSize: pageSize,
+          customerWorkspaceId: selectedPrincipal?.customerId,
+        },
+        body: {
+          searchKey: searchKey,
+          includeFacets: true,
+          includeDivisions: true,
+          includeCollections: true,
+          includeCFAs: true,
+        },
+        dispatchDivisionFilter: true,
+      });
   }, [searchKey]);
 
   useEffect(() => {
@@ -342,7 +350,9 @@ export const ProductsScreen: React.FC = () => {
         : [];
 
       const data = stateList?.map((object) => {
-        return { ...object, id: object.id };
+        const productInCart = orderLines.find((x: POLineData) =>
+          x?.productVariantId === (object?.id || object?.productVariantId))?.quantity || 0
+        return { ...object, id: object.id,productInCart };
       });
       setProductsData(data);
     }
@@ -373,6 +383,8 @@ export const ProductsScreen: React.FC = () => {
   useEffect(() => {
     if (!cartResponse?.isLoading) {
       setToast(false);
+      setSelectedIds([])
+      setSelectedRows([])
     }
   }, [cartResponse]);
 
