@@ -44,8 +44,6 @@ const getStylesForExpdableRow = ({
     borderTop: currentRowIndex === 0 && '1px solid #DFE0E0',
     borderBottom:
       currentRowIndex === totalSubRowCounts - 1 && '1px solid #DFE0E0',
-    width: '98%',
-    marginLeft: 15,
   };
 };
 
@@ -61,6 +59,9 @@ export const AllInclusiveTable = (props: any) => {
   const tableInstance = useReactTable({
     columns,
     data,
+    initialState: {
+      expanded: true,
+    },
     getSubRows: (row: RowData) => row.subRows,
     getCoreRowModel: getCoreRowModel(),
     getExpandedRowModel: getExpandedRowModel(),
@@ -71,7 +72,8 @@ export const AllInclusiveTable = (props: any) => {
     <div
       style={{
         height: '100%',
-        width: '100%',
+        width: isExpandable ? '96%' : '100%',
+        marginLeft: isExpandable && '2%',
         overflow: 'auto',
       }}
     >
