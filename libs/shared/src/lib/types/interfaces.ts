@@ -78,9 +78,6 @@ export type CustomersColumnKey =
   | 'status'
   | 'customerCode'
   | 'mobileNumber'
-  | 'numberOfDivisions'
-  | 'dlNumber'
-  | 'groups'
   | 'action'
   | 'gstNumber';
 

@@ -14,6 +14,7 @@ import {
   updateSelectedPrincipal,
   toggleCartModal,
   getActiveOrder,
+  getActivePOOrderLines,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../Assets';
 import CustomAvatar from '../../CustomAvatar';
@@ -40,11 +41,8 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
   const handlePress = () => setShowDropdown(!showDropdown);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const activeOrder = useAppSelector(getActiveOrder);
-  const cartCount = activeOrder?.orders?.reduce(
-    (sum, order) => sum + order.orderLine.length,
-    0
-  );
+  const activePOFiles = useAppSelector(getActivePOOrderLines);
+  const cartCount = activePOFiles?.length;
 
   return (
     <View

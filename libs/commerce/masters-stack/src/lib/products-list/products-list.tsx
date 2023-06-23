@@ -33,6 +33,7 @@ export interface ProductsListProps {
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
   setColumnConfig: (key: ColumnKey, value: boolean) => void;
+  addProductsToCart?: boolean
 }
 
 interface Row {
@@ -52,6 +53,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   setSelectedRows,
   columnConfig,
   setColumnConfig,
+  addProductsToCart
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -605,7 +607,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     };
   });
 
-  const requiredColumns = salesView || cfaView
+  const requiredColumns = (salesView || cfaView) && !addProductsToCart
     ? columns.filter((x) =>
       [
         'skuCode',

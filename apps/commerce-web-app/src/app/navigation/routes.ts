@@ -35,6 +35,6 @@ export const ROUTES = {
   CFA_CREATE_ORDER_MAPPING: '/admin/productsMapping',
   CFA_LEDGER_SCREEN: 'admin/ledger',
   CUSTOMERS_SCREEN: 'admin/sales/customers/list',
-  CFA_CUSTOMERS_SCREEN: 'admin/customers',
+  CFA_CUSTOMERS_SCREEN: '/admin/customers',
   CFA_SEARCH_AND_ADD_SCREEN: '/admin/searchAndAdd',
 };

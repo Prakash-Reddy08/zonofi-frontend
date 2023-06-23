@@ -3,11 +3,15 @@ import {
   ProductVariants,
   StringInputItemOptions,
   dispatch,
+  getActivePOOrderLines,
   getAppliedFilters,
   getConfigByTableKey,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
+  getSelectedCustomer,
+  getSelectedCustomerDetails,
+  toggleCartModal,
   updateHeaderVisible,
   updatePaginationKey,
   useAppSelector,
@@ -19,6 +23,7 @@ import {
   ColumnKey,
   LinearGradientCard,
   LoadingSpinner,
+  OrderCartIcon,
   ThemeContext,
   colors,
   highlight,
@@ -71,6 +76,9 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   const [filterEmpty, setFilterEmpty] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const activePOFiles = useAppSelector(getActivePOOrderLines);
+  const cartCount = activePOFiles?.length;
 
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
@@ -326,8 +334,14 @@ export const SearchAndAddProductsScreen: React.FC = () => {
               ...theme.fontConfig.regular,
             }}
           >
-            Create Order / Search & Add Products to Cart
+            {selectedCustomer.name} / Search & Add Products to Cart
           </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={{ marginRight: 10 }}
+          onPress={() => dispatch(toggleCartModal())}
+        >
+          <OrderCartIcon cartCount={cartCount || 0} />
         </TouchableOpacity>
       </View>
       <LinearGradientCard
@@ -416,6 +430,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
                 key: ColumnKey,
                 value: boolean
               ): void {}}
+                addProductsToCart={true}
             />
           ) : filterEmpty ? (
             <EmptyView
@@ -499,6 +514,7 @@ const styles = StyleSheet.create({
     paddingVertical: '1%',
     borderRadius: 6,
     flexDirection: 'row',
+    justifyContent: 'space-between',
     marginHorizontal: 10,
   },
   backIconStyle: {
