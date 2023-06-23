@@ -19,6 +19,7 @@ import {
   updateSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 interface SortBy {
   sortBy: string;
@@ -345,14 +346,16 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           setEditGroupModal: (val: any) => setEditGroupModal(val),
           setData: (val: any) => setData(val),
         },
-        placeOrder: {
+        cfaCustomersListOptions: {
           navigate: () => {
             dispatch(updateSelectedCustomerDetails({
               id: item.id,
               name: item.name
             }))
             navigate(`/admin/searchAndAdd`)
-          }
+          },
+          searchLargeIcon: SVGS.SearchLarge,
+          uploadIcon: SVGS.UploadIcon
         }
       };
     });

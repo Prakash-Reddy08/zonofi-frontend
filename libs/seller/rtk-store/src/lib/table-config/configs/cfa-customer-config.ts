@@ -11,18 +11,9 @@ export const cfaCustomerConfig: Record<CfaCustomersColumnKey, ColumnConfig> = {
     name: 'Mobile Number',
     field: 'mobileNumber',
   },
-  numberOfDivisions: { name: 'No. of divisions', field: 'numberOfDivisions', alignment: 'flex-end' },
-  dlNumber: {
-    name: 'DL Number',
-    field: 'dlNumber',
-  },
   gstNumber: {
     name: 'GST Number',
     field: 'gstNumber',
   },
-  groups: {
-    name: 'Groups',
-    field: 'customerGroups',
-  },
-  action: { name: '', field: 'placeOrder' },
+  action: { name: '', field: 'cfaCustomersListOptions' },
 };
