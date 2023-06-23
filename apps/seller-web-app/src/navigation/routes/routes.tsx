@@ -187,16 +187,13 @@ const WithLayout = (WrappedComponent) => (props) => {
                 justifyContent: 'space-between',
                 paddingTop: 20,
                 alignItems: 'center',
-              },
-              isCfa
-                ? { minWidth: 60 }
-                : {
-                    minWidth: 70,
-                    borderRadius: 4,
-                    marginVertical: 8,
-                    marginLeft: 10,
-                    flex: 0.07,
-                  },
+                minWidth: isCfa ? 65 : 70,
+                borderRadius: 4,
+                marginVertical: 8,
+                marginLeft: 10,
+                flex: 0.07,
+              }
+
             ]}
           >
             <View>
@@ -1021,7 +1018,7 @@ const RenderAppSidebar = (
         <View
           style={[
             {
-              width: 60,
+              width: isCfa ? 73 : 60,
               backgroundColor: currentPath.includes(path)
                 ? theme.sideBar.foreground
                 : 'transparent',
