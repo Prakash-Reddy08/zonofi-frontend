@@ -15,20 +15,11 @@ import {
   StyleSheet,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import Popup from 'reactjs-popup';
-import { SVGS } from '@zonofi/commerce-design-system';
-import {
-  ErrorVariants,
-  colors,
-  fontConfig,
-  heightPercentageToDPBoundsViewPort as hvp,
-  widthPercentageToDPBoundsViewPort as wvp,
-} from '@zonofi/shared';
-import _ from 'lodash';
+import { ErrorVariants, colors, fontConfig } from '@zonofi/shared';
+import _, { max, min } from 'lodash';
 import {
   POLineData,
   dispatch,
-  getActiveOrderLines,
   getActivePOOrderLines,
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
@@ -61,7 +52,7 @@ enum Action {
 export const AddToCart: React.FC<AddToCartProps> = ({
   selectedOrder,
   isScheme,
-  minWidth
+  minWidth,
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -78,15 +69,16 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     [orderLines, selectedOrder]
   );
 
-
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [focusedInputId, setFocusedInputId] = useState<string | null>(null);
 
-  const getDefaultValueIfNotExists = (value: number | undefined, defaultValue: number) => {
+  const getDefaultValueIfNotExists = (
+    value: number | undefined,
+    defaultValue: number
+  ) => {
     return _.isUndefined(value) || value === 0 ? defaultValue : value;
   };
-
 
   const minOrderQty = useMemo(
     () => getDefaultValueIfNotExists(selectedOrder?.minOrderQty, 1),
@@ -111,7 +103,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   const isLoading = useMemo(() => response.isLoading, [response]);
 
-
   const sendPostRequest = useCallback(
     (quantity: number) => {
       !isLoading &&
@@ -134,7 +125,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   const updateQuantity = useCallback(
     (id: string, value: number) => {
-      sendPostRequest(value);
+      !(value < minOrderQty || value > maxOrderQty) && sendPostRequest(value);
     },
     [sendPostRequest]
   );
@@ -143,13 +134,19 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     (action: Action) => {
       switch (action) {
         case Action.add:
-          return isScheme
-            ? Number(productInACart) + Number(minOrderQty)
-            : productInACart + 1;
+          return min([
+            isScheme
+              ? Number(productInACart) + Number(minOrderQty)
+              : productInACart + 1,
+            maxOrderQty,
+          ]);
         case Action.delete:
-          return isScheme
-            ? Number(productInACart) - Number(minOrderQty)
-            : productInACart - 1;
+          return max([
+            isScheme
+              ? Number(productInACart) - Number(minOrderQty)
+              : productInACart - 1,
+            minOrderQty,
+          ]);
         case Action.remove:
           return 0;
         default:
@@ -432,7 +429,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  incrementButtons: { paddingHorizontal: 10, paddingVertical: 5, backgroundColor: 'rgba(68, 129, 180, 0.05)' },
+  incrementButtons: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    backgroundColor: 'rgba(68, 129, 180, 0.05)',
+  },
 });
 
 export default AddToCart;

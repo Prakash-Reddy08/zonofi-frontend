@@ -4,6 +4,7 @@ import {
   ThemeContext,
   colors,
   customizeSvg,
+  getFormattedAmount,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
@@ -39,12 +40,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
     {
       id: 'totalOrderValue',
       header: Strings.TOTAL_ORDER_VALUE,
-      value: summary?.totalOrderValue
-        ? Strings.AMOUNT_RUPPES.replace(
-            'X',
-            (summary?.totalOrderValue).toLocaleString()
-          )
-        : '-',
+      value: getFormattedAmount(summary?.totalOrderValue),
       marked: cartType === 'unified' ? 'left' : undefined,
     },
     {
@@ -53,26 +49,19 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
         cartType === 'unified'
           ? Strings.SCHEME_SAVINGS
           : Strings.SCHEME_SAVINGS.slice(4),
-      value: summary?.totalDiscount
-        ? Strings.AMOUNT_RUPPES.replace(
-            'X',
-            summary.totalDiscount.toLocaleString()
-          )
-        : '-',
+      value: getFormattedAmount(summary?.totalDiscount),
       bold: true,
       color: colors.middleGreen.color,
     },
     {
       id: 'grossOrderNumber',
       header: Strings.GROSS_ORDER_NUMBER,
-      value: Strings.AMOUNT_RUPPES.replace('X', (100000).toLocaleString()),
+      value: getFormattedAmount(summary?.totalOrderValue),
     },
     {
       id: 'taxAdded',
       header: cartType === 'unified' ? Strings.TAX_ADDED : 'Tax (GST)',
-      value: summary?.totalTax
-        ? Strings.AMOUNT_RUPPES.replace('X', summary.totalTax.toLocaleString())
-        : '-',
+      value: getFormattedAmount(summary?.totalTax),
     },
     {
       id: 'netOrderValue',
@@ -80,7 +69,11 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
         cartType === 'unified'
           ? Strings.NET_ORDER_VALUE_EQUALS
           : Strings.NET_ORDER_VALUE_EQUALS.slice(4),
-      value: Strings.AMOUNT_RUPPES.replace('X', (75000).toLocaleString()),
+      value: getFormattedAmount(
+        (summary?.totalOrderValue ?? 0) +
+          (summary?.totalTax ?? 0) -
+          (summary?.totalDiscount ?? 0)
+      ),
       bold: true,
       color: colors.mariGold.primary,
       marked: cartType === 'mini' ? 'right' : undefined,
@@ -108,6 +101,8 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
 
     const infoData = (id: string, total?: boolean) => {
       const data = summaryData.find((x) => x.id === id);
+      const sign =
+        id === 'schemeSavings' ? '(-)' : id === 'taxAdded' ? '(+)' : '';
       return (
         <View
           style={{
@@ -137,7 +132,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
               { fontSize: 12, color: data?.color ?? theme.text.primary },
             ]}
           >
-            {data?.value}
+            {`${sign} ${data?.value}`}
           </Text>
         </View>
       );

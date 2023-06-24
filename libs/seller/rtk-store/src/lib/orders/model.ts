@@ -896,9 +896,10 @@ export interface PoProduct {
 
 export interface PoSummary {
   totalSKUCount: number;
-  totalOrderValue: string;
-  totalDiscount: string;
-  totalTax: string;
+  totalOrderValue: number;
+  totalDiscount: number;
+  totalTax: number;
+  totalItemsCount: number;
 }
 
 export interface OrderCheckoutRequest {
@@ -994,7 +995,7 @@ export interface PoOrderDetailsResponse {
 }
 
 export interface OrderBy {
-  userType: string; 
+  userType: string;
   userName: string | null;
   companyName: string | null;
 }

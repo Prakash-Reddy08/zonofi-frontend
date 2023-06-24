@@ -4,7 +4,7 @@ export const principalSchemeConfig: Record<
   PrincipalSchemesColumnKey,
   ColumnConfig
 > = {
-  schemeCode: { name: 'Scheme Code', field: 'schemeCode' },
+  schemeCode: { name: 'Scheme Code', field: 'schemeCode', isHyperlink: true },
   status: { name: 'Status', field: 'toolTip' },
   skuCode: { name: 'SKU Code', field: 'skuCode' },
   schemeTitle: { name: 'Title', field: 'schemeTitle' },

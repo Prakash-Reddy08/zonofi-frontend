@@ -1,15 +1,11 @@
 /* eslint-disable-next-line */
 import { View, StyleSheet, ScrollView, Text } from 'react-native';
 import React, { useContext } from 'react';
-import { Button, colors, ThemeContext, titleTruncate } from '@zonofi/shared';
+import { colors, ThemeContext, titleTruncate } from '@zonofi/shared';
 import DetailsItem from '../details-item/details-item';
 import ProductDetailsSection from '../product-details-section/product-details-section';
 import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
 import { SVGS } from '@zonofi/commerce-design-system';
 export interface ProductDetailsProps {
   productDetails: ProductDetailsInputData;
@@ -134,8 +130,9 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
             <DetailsItem
               heading={'Tax Category'}
               value={
-                !_.isUndefined(productDetails?.taxCategoryName) &&
-                productDetails?.taxCategoryName.toString()
+                !_.isUndefined(productDetails?.taxCategoryName)
+                  ? productDetails?.taxCategoryName.toString()
+                  : ''
               }
             />
           </View>
@@ -179,16 +176,18 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
                     <DetailsItem
                       heading={'Brand Name'}
                       value={
-                        !_.isUndefined(x?.facetValue) &&
-                        x?.facetValue.toString()
+                        !_.isUndefined(x?.facetValue)
+                          ? x?.facetValue.toString()
+                          : ''
                       }
                     />
                   </View>
                   <DetailsItem
                     heading={'Brand Code'}
                     value={
-                      !_.isUndefined(x?.facetValueCode) &&
-                      x?.facetValueCode.toString()
+                      !_.isUndefined(x?.facetValueCode)
+                        ? x?.facetValueCode.toString()
+                        : ''
                     }
                   />
                 </>
@@ -201,52 +200,22 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
     },
   ];
   return (
-    <>
-      <View
-        style={{
-          padding: 20,
-          height: '80%',
-          overflow: 'scroll',
-          backgroundColor: theme.drawer.background,
-        }}
-      >
-        {data.map((item) => (
-          <ProductDetailsSection
-            heading={item.heading}
-            value={item.value}
-            divider={item.divider}
-          />
-        ))}
-      </View>
-      <View
-        style={{
-          padding: 20,
-          height: '10%',
-          backgroundColor: theme.drawer.background,
-        }}
-      >
-        {!enableIcon && (
-          <View style={styles.button}>
-            <Button
-              variant={'gradient'}
-              text={'Add to Cart'}
-              onPress={() => {}}
-              gradientColors={Object.values(theme.gradientButton)}
-              textStyle={[
-                styles.buttonText,
-                { fontFamily: theme.fontConfig.semiBold.fontFamily },
-              ]}
-            />
-          </View>
-        )}
-      </View>
-    </>
+    <ScrollView style={styles.container}>
+      {data.map((item) => (
+        <ProductDetailsSection
+          heading={item.heading}
+          value={item.value}
+          divider={item.divider}
+        />
+      ))}
+    </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    padding: 20,
+    paddingHorizontal: 20,
+    height: '77vh',
   },
   margin: { marginVertical: 25 },
   row: {

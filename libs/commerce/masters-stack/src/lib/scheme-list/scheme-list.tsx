@@ -1,10 +1,9 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import moment from 'moment';
 import _ from 'lodash';
 import {
   AllInclusiveTable,
   SchemeTypes,
-  ThemeContext,
   ColumnConfig,
   ColumnKey,
 } from '@zonofi/shared';
@@ -16,6 +15,7 @@ import {
 import { SVGS as sellerSVGS } from 'libs/seller/components/src/lib/Assets';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+
 interface SchemeListProps {
   schemes: Scheme[];
   onOpenDrawer: (id: number) => void;
@@ -34,9 +34,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   sortDirection,
   setSortDirection,
   columnConfig,
+  onOpenDrawer,
 }) => {
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const salesView = selectedPrincipal?.type === 'S';
   const cfaView = selectedPrincipal.isCfa;
@@ -61,41 +60,59 @@ export const SchemesList: React.FC<SchemeListProps> = ({
 
     return newSchemes.map((item) => {
       const promotionType = item.promotionType;
-      const isBuyXGetY = promotionType === SchemeTypes.BUYXGETY || promotionType === 'buy_x_get_y';
-      const isProductDiscount = promotionType === 'product_discount' || promotionType === SchemeTypes.PRODUCTDISCOUNT;
-      return {
+      const isBuyXGetY =
+        promotionType === SchemeTypes.BUYXGETY ||
+        promotionType === 'buy_x_get_y';
+      const isProductDiscount =
+        promotionType === 'product_discount' ||
+        promotionType === SchemeTypes.PRODUCTDISCOUNT;
+
+      const scheme = {
+        id: item?.id,
         schemeCode: item?.id,
         toolTip: getToolTipMap(item),
         skuCode: isBuyXGetY ? item.skusX : isProductDiscount ? item.sku : '-',
         schemeTitle: item?.name,
         textWithImage: {
-          text: isBuyXGetY ? 'FreeProduct' : 'Offer',
-          image: isBuyXGetY ? getSvgComponent(sellerSVGS.FreeItemIcon) : isProductDiscount ? getSvgComponent(sellerSVGS.DiscountIcon) : null,
+          title: isBuyXGetY ? 'FreeProduct' : 'Offer',
+          image: isBuyXGetY
+            ? getSvgComponent(sellerSVGS.FreeItemIcon)
+            : isProductDiscount
+            ? getSvgComponent(sellerSVGS.DiscountIcon)
+            : null,
         },
-        pts: Boolean(item.pts) ? `₹${(Number(item.pts) / 100 ?? 0).toFixed(2)}` : '-',
+        pts: Boolean(item.pts)
+          ? `₹${(Number(item.pts) / 100 ?? 0).toFixed(2)}`
+          : '-',
         minQty: item?.minimumQty,
         freeQty: isBuyXGetY ? item.qtyY : '-',
-        discount: isBuyXGetY ? '-' : item.discountPercentage ? `${item.discountPercentage}%` : '-',
-        ...(salesView || cfaView ? {} : {
-          addToCart: {
-            id: parseInt(isBuyXGetY ? item.variantIdsX || '0' : item.productVariantIds || '0'),
-            baseUom: item.baseUom ? item.baseUom : '-',
-            minOrderQty: isBuyXGetY ? Number(item.qtyXFrom) : item.minimumQty ?? 1,
-            maxOrderQty: isBuyXGetY ? Number(item.qtyXTo) : item.maximumQty ?? 100,
-          },
-        }),
+        discount: isBuyXGetY
+          ? '-'
+          : item.discountPercentage
+          ? `${item.discountPercentage}%`
+          : '-',
       };
+
+      return salesView || cfaView
+        ? scheme
+        : {
+            ...scheme,
+            addToCart: {
+              id: JSON.parse(
+                isBuyXGetY
+                  ? item.variantIdsX ?? '[0]'
+                  : item.productVariantIds ?? '[0]'
+              )[0],
+              baseUom: item.baseUom ? item.baseUom : '-',
+              minOrderQty: isBuyXGetY
+                ? Number(item.qtyXFrom)
+                : item.minimumQty ?? 1,
+              maxOrderQty: isBuyXGetY
+                ? Number(item.qtyXTo)
+                : item.maximumQty ?? 100,
+            },
+          };
     });
-
-  };
-
-  const handleNavigate = () => {
-    // navigate(
-    //   `/admin/${checkRouteType(
-    //     principalWorkspaceDetails?.type ?? ''
-    //   )}/poOrderDetails?oid=${id}`
-    // );
-    // dispatch(updateHeaderVisible(false));
   };
 
   const columns = useReactTableCell(
@@ -103,8 +120,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.sortbyIcon,
-    handleNavigate
+    SVGS.SortIcon,
+    onOpenDrawer
   );
   return (
     <AllInclusiveTable

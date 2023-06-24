@@ -5,7 +5,6 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
-  ColumnKey,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import _ from 'lodash';
@@ -21,10 +20,7 @@ import {
   StringInputItemOptions,
   getPaginationKey,
   updatePaginationKey,
-  getFiltersActive,
   useUpdateActiveOrderItemMutation,
-  updateHeaderVisible,
-  getHeaderVisibleState,
   getConfigByTableKey,
   getActivePOOrderLines,
   POLineData,
@@ -35,7 +31,7 @@ import {
   EmptyView,
   SVGS,
 } from '@zonofi/commerce-design-system';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 import {
   ProductsList,
@@ -43,7 +39,6 @@ import {
   ProductSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
-import { ROUTES } from '../../../navigation';
 import { useNavigate } from 'react-router-dom';
 
 export const ProductsScreen: React.FC = () => {
@@ -76,29 +71,17 @@ export const ProductsScreen: React.FC = () => {
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
   const [filterEmpty, setFilterEmpty] = useState(false);
-  const isFiltersActive = useAppSelector(getFiltersActive);
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
-  const headerVisible = useAppSelector(getHeaderVisibleState);
-  const orderLines = useAppSelector(getActivePOOrderLines)
+  const orderLines = useAppSelector(getActivePOOrderLines);
   const navigate = useNavigate();
-  const textStyle = {
-    fontSize: 18,
-    color: theme.text.primary,
-  };
-
   const columnConfig = useAppSelector(getConfigByTableKey('products'));
-  const updateIsAdditional = (key: ColumnKey, value: boolean) => {
+  const updateIsAdditional = () => {
     console.log(123);
   };
 
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
-  };
-
-  const goBack = () => {
-    dispatch(updateHeaderVisible(true));
-    navigate(ROUTES.PRINCIPAL_ORDER_LIST);
   };
 
   const postAddToCartItems = () => {
@@ -113,6 +96,9 @@ export const ProductsScreen: React.FC = () => {
         })),
       },
     });
+    if (isOpen) {
+      closeDrawer();
+    }
   };
 
   const getData = (filter: {
@@ -127,36 +113,36 @@ export const ProductsScreen: React.FC = () => {
     if (checkNewFilters) {
       salesView
         ? post({
-          workspaceId: selectedPrincipal?.sellerId,
-          params: {
-            pageNo: pageNo,
-            pageSize: pageSize,
-          },
-          body: {
-            includeFacets: true,
-            includeDivisions: true,
-            skuCode: skuCode,
-            sortDirection: sortDirection,
-            sortBy: sortBy,
-            ...filter,
-          },
-        })
+            workspaceId: selectedPrincipal?.sellerId,
+            params: {
+              pageNo: pageNo,
+              pageSize: pageSize,
+            },
+            body: {
+              includeFacets: true,
+              includeDivisions: true,
+              skuCode: skuCode,
+              sortDirection: sortDirection,
+              sortBy: sortBy,
+              ...filter,
+            },
+          })
         : post({
-          workspaceId: selectedPrincipal?.sellerId,
-          params: {
-            pageNo: pageNo,
-            pageSize: pageSize,
-            customerWorkspaceId: selectedPrincipal?.customerId,
-          },
-          body: {
-            includeFacets: true,
-            includeDivisions: true,
-            skuCode: skuCode,
-            sortDirection: sortDirection,
-            sortBy: sortBy,
-            ...filter,
-          },
-        });
+            workspaceId: selectedPrincipal?.sellerId,
+            params: {
+              pageNo: pageNo,
+              pageSize: pageSize,
+              customerWorkspaceId: selectedPrincipal?.customerId,
+            },
+            body: {
+              includeFacets: true,
+              includeDivisions: true,
+              skuCode: skuCode,
+              sortDirection: sortDirection,
+              sortBy: sortBy,
+              ...filter,
+            },
+          });
     } else {
       setProductsData([]);
     }
@@ -257,9 +243,9 @@ export const ProductsScreen: React.FC = () => {
   ]);
 
   useEffect(() => {
-    setSelectedIds([])
-    setSelectedRows([])
-  },[pageNo])
+    setSelectedIds([]);
+    setSelectedRows([]);
+  }, [pageNo]);
 
   const getProductSearch = (eventType: string) => {
     const params = {
@@ -302,10 +288,26 @@ export const ProductsScreen: React.FC = () => {
       ? searchKey
         ? getProductSearch('searchTerm')
         : productSearch({
+            workspaceId: selectedPrincipal?.sellerId,
+            params: {
+              pageNo: pageNo,
+              pageSize: pageSize,
+            },
+            body: {
+              searchKey: searchKey,
+              includeFacets: true,
+              includeDivisions: true,
+              includeCollections: true,
+              includeCFAs: true,
+            },
+            dispatchDivisionFilter: true,
+          })
+      : productSearch({
           workspaceId: selectedPrincipal?.sellerId,
           params: {
             pageNo: pageNo,
             pageSize: pageSize,
+            customerWorkspaceId: selectedPrincipal?.customerId,
           },
           body: {
             searchKey: searchKey,
@@ -315,23 +317,7 @@ export const ProductsScreen: React.FC = () => {
             includeCFAs: true,
           },
           dispatchDivisionFilter: true,
-        })
-      : productSearch({
-        workspaceId: selectedPrincipal?.sellerId,
-        params: {
-          pageNo: pageNo,
-          pageSize: pageSize,
-          customerWorkspaceId: selectedPrincipal?.customerId,
-        },
-        body: {
-          searchKey: searchKey,
-          includeFacets: true,
-          includeDivisions: true,
-          includeCollections: true,
-          includeCFAs: true,
-        },
-        dispatchDivisionFilter: true,
-      });
+        });
   }, [searchKey]);
 
   useEffect(() => {
@@ -350,9 +336,12 @@ export const ProductsScreen: React.FC = () => {
         : [];
 
       const data = stateList?.map((object) => {
-        const productInCart = orderLines.find((x: POLineData) =>
-          x?.productVariantId === (object?.id || object?.productVariantId))?.quantity || 0
-        return { ...object, id: object.id,productInCart };
+        const productInCart =
+          orderLines.find(
+            (x: POLineData) =>
+              x?.productVariantId === (object?.id || object?.productVariantId)
+          )?.quantity || 0;
+        return { ...object, id: object.id, productInCart };
       });
       setProductsData(data);
     }
@@ -383,8 +372,8 @@ export const ProductsScreen: React.FC = () => {
   useEffect(() => {
     if (!cartResponse?.isLoading) {
       setToast(false);
-      setSelectedIds([])
-      setSelectedRows([])
+      setSelectedIds([]);
+      setSelectedRows([]);
     }
   }, [cartResponse]);
 
@@ -413,36 +402,10 @@ export const ProductsScreen: React.FC = () => {
     ? ['search', 'filter', 'pagination']
     : ['search', 'filter', 'break', 'pagination'];
 
-  const AddSearchProductsHeader = () => {
-    return (
-      <View
-        style={[
-          styles.headerContainer,
-          {
-            backgroundColor: theme.dropDown.background,
-          },
-        ]}
-      >
-        <Pressable onPress={goBack} style={styles.headerNavigation}>
-          <Icon
-            type="ionicon"
-            name="chevron-back"
-            color={textStyle.color}
-            size={28}
-            style={styles.backIconStyle}
-          />
-          <Text
-            style={{
-              color: textStyle.color,
-              fontSize: textStyle.fontSize,
-              fontFamily: theme.fontConfig.light.fontFamily,
-            }}
-          >
-            Create Order / Search & Add Products to Cart
-          </Text>
-        </Pressable>
-      </View>
-    );
+  const closeDrawer = () => {
+    setIsOpen(false);
+    setSelectedId(0);
+    setSelectedRows([]);
   };
 
   return (
@@ -593,10 +556,7 @@ export const ProductsScreen: React.FC = () => {
       </LinearGradientCard>
       <ProductDetailsDrawer
         open={isOpen}
-        closeDrawer={() => {
-          setIsOpen(false);
-          setSelectedId(0);
-        }}
+        closeDrawer={closeDrawer}
         selectedId={selectedId}
       />
     </>
