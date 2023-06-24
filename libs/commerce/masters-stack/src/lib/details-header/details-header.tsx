@@ -4,6 +4,7 @@ import {
   colors,
   customizeSvg,
   LinearGradientCard,
+  OrderStatusEnum,
   ThemeContext,
 } from '@zonofi/shared';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
@@ -19,6 +20,7 @@ export interface DetailsHeaderProps {
   goBack: () => void;
   status?: string;
   isCfaView: boolean;
+  onSubmit?: () => void;
 }
 
 export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
@@ -27,6 +29,7 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
   goBack,
   status,
   isCfaView,
+  onSubmit,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -106,33 +109,36 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
       </View>
       <View style={styles.right}>
         {isCfaView ? (
-          <TouchableOpacity
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              backgroundColor: colors.middleGreen.color,
-              borderRadius: 4,
-              paddingVertical: 8,
-              paddingHorizontal: 12,
-            }}
-          >
-            <Text
+          status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER ? (
+            <TouchableOpacity
               style={{
-                ...theme.fontConfig.bold,
-                fontSize: 16,
-                color: colors.white.color,
+                flexDirection: 'row',
+                alignItems: 'center',
+                backgroundColor: colors.middleGreen.color,
+                borderRadius: 4,
+                paddingVertical: 8,
+                paddingHorizontal: 12,
               }}
+              onPress={onSubmit}
             >
-              Acknowledge Order
-            </Text>
-            <Icon
-              type="material"
-              name="check-circle"
-              color={colors.white.color}
-              size={16}
-              style={{ marginLeft: 8 }}
-            />
-          </TouchableOpacity>
+              <Text
+                style={{
+                  ...theme.fontConfig.bold,
+                  fontSize: 16,
+                  color: colors.white.color,
+                }}
+              >
+                Acknowledge Order
+              </Text>
+              <Icon
+                type="material"
+                name="check-circle"
+                color={colors.white.color}
+                size={16}
+                style={{ marginLeft: 8 }}
+              />
+            </TouchableOpacity>
+          ) : null
         ) : (
           <>
             {highlightButton(
