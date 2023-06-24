@@ -95,7 +95,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
       justifyContent:
         columnKey === 'poNo' || columnKey === 'date' ? 'flex-start' : 'center',
       paddingLeft: columnKey === 'poNo' ? 10 : undefined,
-      paddingRight: columnKey === 'invoiceQty' ? 50 : undefined,
+      paddingRight: columnKey === 'invoicedQty' ? 50 : undefined,
       alignItems: 'center',
       marginLeft:
         field === 'invoiceQty' || field === 'invoiceAmt' ? 10 : undefined,

@@ -6,5 +6,4 @@ export const titleTruncate = (title: string, total: number) => {
     : title;
 };
 
-
 export const isNullOrUndefined = (value: string | number | undefined) =>  isNull(value) || isUndefined(value);
