@@ -74,7 +74,7 @@ export const ProductMappingList = (props: any) => {
   const [addingToCart, setAddingToCart] = useState(false);
   const [manualMapping, manualMappingResponse] =
     useManualProductMappingMutation();
-  const tabs = [`All`, `Unmapped`];
+  const tabs = [`All ${data.length}`, `Unmapped ${unmappedCount}`];
 
   useEffect(() => {
     if (

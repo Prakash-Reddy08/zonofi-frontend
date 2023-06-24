@@ -138,20 +138,6 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
           />
         ))}
       </ScrollView>
-      {!enableIcon && (
-        <View style={styles.button}>
-          <Button
-            variant={'gradient'}
-            text={'Add to Cart'}
-            onPress={() => {}}
-            gradientColors={Object.values(theme.gradientButton)}
-            textStyle={[
-              styles.buttonText,
-              { fontFamily: theme.fontConfig.semiBold.fontFamily },
-            ]}
-          />
-        </View>
-      )}
     </>
   );
 };

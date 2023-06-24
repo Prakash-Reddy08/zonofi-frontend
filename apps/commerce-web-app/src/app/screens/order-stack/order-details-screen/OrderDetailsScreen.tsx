@@ -1,7 +1,9 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
+  ErrorVariants,
   LinearGradientCard,
   LoadingSpinner,
+  OrderStatusEnum,
   ThemeContext,
 } from '@zonofi/shared';
 import {
@@ -10,6 +12,8 @@ import {
   useLazyGetOrderDetailQuery,
   dispatch,
   updateHeaderVisible,
+  useCreateOrUpdateOrderMutation,
+  showToast,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -35,6 +39,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const workspaceId = principalWorkspaceDetails?.sellerId;
   const cfaView = principalWorkspaceDetails.isCfa;
   const [fetch, response] = useLazyGetOrderDetailQuery();
+  const [submitOrder, submitResponse] = useCreateOrUpdateOrderMutation();
 
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
@@ -59,6 +64,41 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [workspaceId, orderId]);
 
+  const onSubmitOrder = () => {
+    submitOrder({
+      workspaceId: workspaceId,
+      body: {
+        documentDate: response.data?.documentDate,
+        status: OrderStatusEnum.APPROVED,
+        orderMetaData: response.data?.orderMetaData,
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (submitResponse.isSuccess) {
+      dispatch(
+        showToast({
+          message: `Order ${response.data?.id} updated successfully...`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+      goBack();
+    } else if (submitResponse.isError) {
+      dispatch(
+        showToast({
+          // @ts-ignore
+          message: submitResponse.error?.data?.message,
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
+  }, [submitResponse]);
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -70,6 +110,7 @@ export const OrderDetailsScreen: React.FC = () => {
         status={response?.data?.status}
         tagRequired={true}
         isCfaView={cfaView}
+        onSubmit={onSubmitOrder}
       />
       <OrderDetailsSummary summary={response?.data} isCfaView={cfaView} />
       <LinearGradientCard
