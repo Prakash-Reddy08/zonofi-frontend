@@ -56,7 +56,9 @@ export const InputField: React.FC<InputFieldProps> = ({
   const [errors, setErrors] = useState('');
   const validate = (isValid: boolean, text: string) => {
     if (!_.isUndefined(onValidate)) {
-      onValidate(isValid, text);
+      const checkMobile = !_.isNaN(Number(text[0])) === true ? text.slice(0,10) : text
+      setText(checkMobile)
+      onValidate(isValid, checkMobile);
     }
   };
 
