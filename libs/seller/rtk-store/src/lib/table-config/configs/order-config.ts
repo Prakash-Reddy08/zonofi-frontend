@@ -21,7 +21,11 @@ export const orderConfig: Record<OrdersColumnKey, ColumnConfig> = {
     field: 'discount',
     sortField: 'orderSavings',
   },
-  invoicedQty: { name: 'Invoiced Qty', field: 'invoiceQty' },
+  invoicedQty: {
+    name: 'Invoiced Qty',
+    field: 'invoiceQty',
+    sortField: 'invoicedQty',
+  },
   invoicedAmt: {
     name: 'Invoiced Amt',
     field: 'invoiceAmt',

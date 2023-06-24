@@ -18,7 +18,11 @@ export const trackPOConfig: Record<TrackPOColumnKey, ColumnConfig> = {
     field: 'discount',
     sortField: 'orderSavings',
   },
-  invoicedQty: { name: 'Invoiced Qty', field: 'invoice.totalQty' },
+  invoicedQty: {
+    name: 'Invoiced Qty',
+    field: 'invoice.totalQty',
+    sortField: 'invoicedQty',
+  },
   invoicedAmt: {
     name: 'Invoiced Amt',
     field: 'invoice.totalWithTax',

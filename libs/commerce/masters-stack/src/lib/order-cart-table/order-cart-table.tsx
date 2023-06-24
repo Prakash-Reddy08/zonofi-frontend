@@ -519,7 +519,10 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
               width: '12vw',
             }}
           >
-            <AddToCart selectedOrder={data} minWidth={150}/>
+            <AddToCart
+              selectedOrder={{ id: data.productVariantId, ...data.product }}
+              minWidth={150}
+            />
           </div>
         );
       },
@@ -608,7 +611,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
             textDecoration: 'underline',
           }}
         >
-          {row.original.divisionName}
+          {row.original.divisionName ? row.original.divisionName : '-'}
         </span>
         |{' '}
         <span
@@ -647,13 +650,9 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
   return (
     <AllInclusiveTable
       columns={columns}
-      padding={5}
       data={getModifiedOrderData(orderData) ?? []}
-      isCustomer={false}
-      navigation={() => {}}
-      excludeColumnIds={['addToCart']}
-      isExpandable={true}
       ExpandableComponent={CfaView}
+      isExpandable={true}
     />
   );
 };

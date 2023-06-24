@@ -13,6 +13,7 @@ import _ from 'lodash';
 import { Divider } from 'react-native-paper';
 import { PoSummary } from '@zonofi/seller-rtk-store';
 import CheckoutButton from '../checkout-button/checkout-button';
+import { isNullOrUndefined } from '@zonofi/seller-components';
 
 /* eslint-disable-next-line */
 export interface CartSummaryProps {
@@ -39,7 +40,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
     {
       id: 'totalOrderValue',
       header: Strings.TOTAL_ORDER_VALUE,
-      value: summary?.totalOrderValue
+      value: !isNullOrUndefined(summary?.totalOrderValue)
         ? Strings.AMOUNT_RUPPES.replace(
             'X',
             (summary?.totalOrderValue).toLocaleString()
@@ -53,10 +54,10 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
         cartType === 'unified'
           ? Strings.SCHEME_SAVINGS
           : Strings.SCHEME_SAVINGS.slice(4),
-      value: summary?.totalDiscount
+      value: !isNullOrUndefined(summary?.totalDiscount)
         ? Strings.AMOUNT_RUPPES.replace(
             'X',
-            summary.totalDiscount.toLocaleString()
+            summary?.totalDiscount.toLocaleString()
           )
         : '-',
       bold: true,
@@ -65,13 +66,13 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
     {
       id: 'grossOrderNumber',
       header: Strings.GROSS_ORDER_NUMBER,
-      value: Strings.AMOUNT_RUPPES.replace('X', (100000).toLocaleString()),
+      value: Strings.AMOUNT_RUPPES.replace('X', (summary?.grossOrderNumber).toLocaleString()),
     },
     {
       id: 'taxAdded',
       header: cartType === 'unified' ? Strings.TAX_ADDED : 'Tax (GST)',
-      value: summary?.totalTax
-        ? Strings.AMOUNT_RUPPES.replace('X', summary.totalTax.toLocaleString())
+      value: !isNullOrUndefined(summary?.totalTax)
+        ? Strings.AMOUNT_RUPPES.replace('X', summary?.totalTax.toLocaleString())
         : '-',
     },
     {
@@ -80,7 +81,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
         cartType === 'unified'
           ? Strings.NET_ORDER_VALUE_EQUALS
           : Strings.NET_ORDER_VALUE_EQUALS.slice(4),
-      value: Strings.AMOUNT_RUPPES.replace('X', (75000).toLocaleString()),
+      value: Strings.AMOUNT_RUPPES.replace('X', (summary.grossOrderValue - summary.totalTax).toLocaleString()),
       bold: true,
       color: colors.mariGold.primary,
       marked: cartType === 'mini' ? 'right' : undefined,
