@@ -13,6 +13,8 @@ import {
   useAppSelector,
   useLazyGetSchemeQuery,
   ProductVariants,
+  getActivePOOrderLines,
+  POLineData,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { CustomPopUp, SVGS } from '@zonofi/commerce-design-system';
@@ -556,6 +558,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     return <>{renderContent()}</>;
   };
 
+  const orderLines = useAppSelector(getActivePOOrderLines);
+
   const columns = Object.keys(columnConfig).map((id) => {
     const key = id as ColumnKey;
 
@@ -563,7 +567,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       id,
       header: () => tableHeader(columnConfig[key]),
       cell: (data: { row: Row }) => {
-        console.log('data', data, data?.row?.original, selectedIds);
+        const productInACart =
+          orderLines.find(
+            (x: POLineData) => x.productVariantId === data?.row?.original?.id
+          )?.quantity || 0;
+
         return renderCell(
           data,
           key,
@@ -571,7 +579,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           key === 'skuCode' && !salesView ? (
             <img
               src={
-                data?.row?.original?.productInCart === 0
+                productInACart === 0
                   ? selectedIds?.includes(data?.row.original?.id)
                     ? SVGS.Checked
                     : SVGS.DefaultCheck
@@ -579,7 +587,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               }
               style={{ paddingRight: 20, paddingLeft: 5 }}
               onClick={() => {
-                data?.row?.original?.productInCart === 0
+                productInACart === 0
                   ? selectedIds?.includes(data?.row.original?.id)
                     ? [
                         setSelectedIds(
@@ -600,7 +608,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         ]),
                         setSelectedRows([...selectedRows, data?.row.original]),
                       ]
-                  : '';
+                  : null;
               }}
               alt=""
             />
