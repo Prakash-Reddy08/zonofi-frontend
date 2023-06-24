@@ -156,7 +156,7 @@ export const OrderScreen: React.FC = () => {
         },
       });
     }
-  }, [selectedPrincipal, poPageNo, poPageDetails, sortBy, sortDirection]);
+  }, [selectedPrincipal, poPageNo, poPageDetails, sortBy, sortDirection, selectedTab]);
 
   const defaultColumnObject: Iterable<any> = [
     [

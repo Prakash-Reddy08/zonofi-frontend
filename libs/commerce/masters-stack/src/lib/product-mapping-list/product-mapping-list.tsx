@@ -55,7 +55,6 @@ export const ProductMappingList = (props: any) => {
   const data = props.data;
   const unmappedCount = props.unmappedCount;
   const goBack = props.goBack;
-  const poFileId = props.poFileId;
   const setLocalUploadFileResponse = props.setLocalUploadFileResponse;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -164,7 +163,6 @@ export const ProductMappingList = (props: any) => {
         source: 'upload',
         poFileId: poFileId,
         lines: lines,
-        poFileId: poFileId
       },
       sellerWorkspaceId: selectedPrincipal?.sellerId,
 

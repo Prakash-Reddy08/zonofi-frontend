@@ -41,7 +41,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
           isHyperLink: true,
           navigate: () => handleNavigate(item.id),
         },
-        poNo: '-',
+        poNo: item.poFile[0].poNumber,
         orderDate: moment(item.createdAt).format('DD/MM/YYYY'),
         status: <OrderStatusTags orderStatus={item.status} inList={true} />,
         coNo: '-',
