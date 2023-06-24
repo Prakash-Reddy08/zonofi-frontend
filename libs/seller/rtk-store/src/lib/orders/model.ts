@@ -749,6 +749,7 @@ export interface AddItemToActiveOrderRequest {
   sellerWorkspaceId: string;
   source?: string;
   fullFillmentLocationId?: string;
+  poFileId?: string;
   lines: Line[];
 }
 

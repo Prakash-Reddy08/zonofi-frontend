@@ -74,7 +74,8 @@ export const ProductMappingList = (props: any) => {
   const [addingToCart, setAddingToCart] = useState(false);
   const [manualMapping, manualMappingResponse] =
     useManualProductMappingMutation();
-  const tabs = [`All ${data.length}`, `Unmapped ${unmappedCount}`];
+  const tabs = [`All ${data?.length}`, `Unmapped ${unmappedCount}`];
+  const poFileId = (data && data[0]?.poFileId) ?? ''
 
   useEffect(() => {
     if (
@@ -147,8 +148,10 @@ export const ProductMappingList = (props: any) => {
         sellerWorkspaceId: selectedPrincipal?.sellerId,
         source: 'upload',
         lines: lines,
+        poFileId: poFileId
       },
       sellerWorkspaceId: selectedPrincipal?.sellerId,
+
     });
   };
 
