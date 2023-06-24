@@ -806,8 +806,8 @@ function Routes() {
       moment.tz.setDefault(workspaceData.timeZone);
     }
     if (token) {
-      getEkycData();
-      getInvoicesData();
+      // getEkycData();
+      // getInvoicesData();
     }
   }, [workspaceData?.id]);
 
