@@ -55,6 +55,8 @@ export const ProductMappingList = (props: any) => {
   const data = props.data;
   const unmappedCount = props.unmappedCount;
   const goBack = props.goBack;
+  const poFileId = props.poFileId;
+  const setLocalUploadFileResponse = props.setLocalUploadFileResponse;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const textStyle = {
@@ -93,6 +95,19 @@ export const ProductMappingList = (props: any) => {
       setAddingToCart(false);
     }
   }, [addToCartAPIResponse]);
+
+  useEffect(() => {
+    console.log("manual mapping response")
+    if(manualMappingResponse?.data?.statusCode === 200){
+      let temp = [];
+      temp = data.map((e: any)=>{
+        if(e?.id === activeMappingRowData?.id){
+          e.isMapped = true
+        }
+      })
+      setLocalUploadFileResponse(temp);
+    }
+  }, [manualMappingResponse])
 
   const mapProductManually = (id: number) => {
     console.log('mapping manually: ', id);
@@ -147,6 +162,7 @@ export const ProductMappingList = (props: any) => {
         customerId: selectedPrincipal?.inviteId,
         sellerWorkspaceId: selectedPrincipal?.sellerId,
         source: 'upload',
+        poFileId: poFileId,
         lines: lines,
         poFileId: poFileId
       },
