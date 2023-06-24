@@ -426,6 +426,7 @@ export const OrderScreen: React.FC = () => {
               searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
             />,
           ]}
+          placeholderText='Search by Order No.'
         />
         <AppliedSmartFilterView />
         {selectedTab === 0 ? (

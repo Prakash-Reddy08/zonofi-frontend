@@ -350,7 +350,7 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
             >
               <EmptyView
                 image={SVGS.NoCFA}
-                header={'No Customers records found with the search criteria. '}
+                header={'No Customers records found'}
                 subHeader={''}
                 action={{ text: 'Clear search', function: () => {} }}
               />

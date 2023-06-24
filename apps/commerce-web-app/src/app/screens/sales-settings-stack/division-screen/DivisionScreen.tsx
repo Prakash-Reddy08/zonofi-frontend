@@ -71,7 +71,7 @@ export const DivisionScreen: React.FC = () => {
 
   useEffect(() => {
     setPageNo(1);
-  }, [searchTerm, appliedFilters, pageDetails]);
+  }, [searchTerm, appliedFilters]);
 
   useEffect(() => {
     const selectedFilters =
@@ -156,6 +156,7 @@ export const DivisionScreen: React.FC = () => {
             searchData: searchResponse?.data?.divisions,
           }}
           iconViewColor={theme.table.linearGradient.primary}
+          placeholderText='Search by Division Name, Division Code'
         />
       </View>
       <AppliedSmartFilterView />

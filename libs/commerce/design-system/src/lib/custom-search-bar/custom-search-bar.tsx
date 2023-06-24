@@ -25,6 +25,7 @@ export interface CustomSearchBarProps {
   renderSearchCard?: (item: any, search: string) => JSX.Element;
   showSearchCard?: boolean;
   viewColor?: string;
+  placeholderText?:string;
 }
 
 export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
@@ -33,7 +34,9 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   renderSearchCard,
   showSearchCard = false,
   viewColor = 'transparent',
+  placeholderText,
 }) => {
+  console.log("placeholder text",placeholderText)
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -101,6 +104,8 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
               onSubmit(txt);
             }}
             ref={inputRef}
+            placeholder={placeholderText}
+            placeholderTextColor={'rgba(0,0,0,0.5)'} 
           />
         </View>
         <TouchableOpacity onPress={onCancel}>

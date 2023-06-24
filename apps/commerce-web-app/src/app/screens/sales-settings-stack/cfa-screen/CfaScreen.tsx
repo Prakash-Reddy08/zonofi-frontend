@@ -200,6 +200,7 @@ export const CfaScreen: React.FC = () => {
               renderSearchCard: renderSearchCard,
               searchData: SearchResponse?.data?.cfas,
             }}
+            placeholderText='Search by CFA Name, Mobile Number, CFA Code'
           />
         </View>
         <AppliedSmartFilterView />
@@ -229,7 +230,7 @@ export const CfaScreen: React.FC = () => {
             ) : (
               <EmptyView
                 image={SVGS.NoCFA}
-                header={'No CFAs records found with the search criteria.'}
+                header={'No CFAs records found.'}
                 subHeader={''}
               />
             )}

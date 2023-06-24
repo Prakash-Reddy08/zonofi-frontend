@@ -117,7 +117,7 @@ export const filtersSlice = createSlice({
     updateStringInputItems(
       state,
       action: PayloadAction<{
-        value: string;
+        value: string | number;
         key: string;
       }>
     ) {
