@@ -14,7 +14,6 @@ import _ from 'lodash';
 import { Divider } from 'react-native-paper';
 import { PoSummary } from '@zonofi/seller-rtk-store';
 import CheckoutButton from '../checkout-button/checkout-button';
-import { isNullOrUndefined } from '@zonofi/seller-components';
 
 /* eslint-disable-next-line */
 export interface CartSummaryProps {
