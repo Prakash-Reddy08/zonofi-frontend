@@ -1,9 +1,10 @@
 import {
   PoFile,
   PoSummary,
+  closeCartModal,
+  closeExtendedCartModal,
   dispatch,
   getExtendedCartState,
-  toggleExtendedCartModal,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { OrderImportSourceEnum, ThemeContext } from '@zonofi/shared';
@@ -32,7 +33,10 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   const { theme } = currentTheme;
 
   const showModal = useAppSelector(getExtendedCartState);
-  const closeCart = () => dispatch(toggleExtendedCartModal());
+  const closeCart = () => {
+    dispatch(closeExtendedCartModal());
+    dispatch(closeCartModal());
+  };
   const [expandedId, setExpandedId] = useState<number[]>([]);
   const [selectedTab, setSelectedTab] = useState(0);
   const [sort, setSort] = useState<{ by: string; direction: string }>({

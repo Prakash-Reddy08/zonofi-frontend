@@ -60,10 +60,10 @@ export const LedgerScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchActiveOrder({
-      sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
-      customerInviteId: principalWorkspaceDetails?.inviteId,
-    });
+    // fetchActiveOrder({
+    //   sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
+    //   customerInviteId: principalWorkspaceDetails?.inviteId,
+    // });
   }, [principalWorkspaceDetails]);
 
   useEffect(() => {

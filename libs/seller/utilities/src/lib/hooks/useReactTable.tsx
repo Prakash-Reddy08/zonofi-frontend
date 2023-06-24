@@ -26,9 +26,7 @@ export const useReactTableCell = (
   const { theme } = currentTheme;
 
   const defaultColor = theme.text.primary;
-  const columColors: Partial<Record<ColumnKey, string>> = {
-    schemeCode: theme.table.underline,
-  };
+  const linkColor = theme.table.underline;
 
   const tableHeader = (headerConfig: ColumnConfig) => {
     const { alignment } = headerConfig;
@@ -84,8 +82,6 @@ export const useReactTableCell = (
     const { field, isAdditional, alignment, isHyperlink } =
       columnConfig[columnKey];
 
-    // const value = getValue(original, field);
-    console.log(data, original, field, 'test react table');
     const value: any = original[field];
 
     if (isAdditional) {
@@ -97,6 +93,7 @@ export const useReactTableCell = (
       color,
       fontFamily: theme.fontConfig.regular.fontFamily,
       textDecoration: index === 0 && isHyperlink ? 'underline' : undefined,
+      cursor: isHyperlink ? 'pointer' : undefined,
     });
 
     const standardCellStyle: React.CSSProperties = {
@@ -158,11 +155,7 @@ export const useReactTableCell = (
           />
         );
       case 'addToCart':
-        return (
-          value?.addToCart && (
-            <AddToCart selectedOrder={value.addToCart} isScheme={true} />
-          )
-        );
+        return <AddToCart selectedOrder={value} isScheme={true} />;
       default:
         return (
           <div
@@ -193,7 +186,11 @@ export const useReactTableCell = (
         id,
         header: () => tableHeader(columnConfig[key]),
         cell: (data: { row: any }) =>
-          renderCell(data, key, columColors[key] || defaultColor),
+          renderCell(
+            data,
+            key,
+            columnConfig[key].isHyperlink ? linkColor : defaultColor
+          ),
       };
     } else {
       return {

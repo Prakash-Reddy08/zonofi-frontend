@@ -100,7 +100,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
 
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
-    navigate(ROUTES.PRINCIPAL_ORDER_LIST);
+    navigate(-1);
   };
 
   const getData = (filter: {
@@ -370,7 +370,8 @@ export const SearchAndAddProductsScreen: React.FC = () => {
               ...theme.fontConfig.regular,
             }}
           >
-            {selectedCustomer.name} / Search & Add Products to Cart
+            {[selectedCustomer.name, "Search & Add Products to Cart"].filter(Boolean).join(' / ')}
+
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
