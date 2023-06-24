@@ -10,7 +10,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { OrderImportSourceEnum, ThemeContext, colors } from '@zonofi/shared';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState, useRef } from 'react';
 import {
   StyleSheet,
   TouchableOpacity,
@@ -40,7 +40,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
+ const filterRef = useRef();
   const showModal = useAppSelector(getCartModalState);
   const closeCart = () => dispatch(toggleCartModal());
   const openExtended = () => dispatch(toggleExtendedCartModal());
@@ -115,7 +115,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
           </View>
           <Divider style={styles.divider} />
           <View style={styles.paddingH20}>
-            <CartFilters searchData={searchData} onSearch={onSearch} />
+            <CartFilters filterRef={filterRef} searchData={searchData} onSearch={onSearch} />
           </View>
           <Divider style={[styles.divider, styles.zIndexNeg]} />
           <View style={styles.zIndexNeg}>
@@ -143,6 +143,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
             setSelectedIds={setSelectedIds}
             expandedId={expandedId}
             setExpandedId={setExpandedId}
+            filterRef={filterRef}
           />
         </ScrollView>
         <View style={styles.paddingH20}>
