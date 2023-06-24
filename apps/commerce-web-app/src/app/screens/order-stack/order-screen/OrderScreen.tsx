@@ -85,7 +85,7 @@ export const OrderScreen: React.FC = () => {
   const [sortBy, setSortBy] = useState('');
   React.useEffect(() => {
     //Incase of principal login customerWorkspaceId will be empty
-    if (selectedPrincipal.sellerId) {
+    if (selectedPrincipal.sellerId && pageNo && pageDetails) {
       fetch({
         customerWorksapceId: selectedPrincipal.customerId,
         workspaceId: selectedPrincipal.sellerId,
@@ -121,7 +121,7 @@ export const OrderScreen: React.FC = () => {
   ]);
 
   useEffect(() => {
-    if (selectedPrincipal.sellerId) {
+    if (selectedPrincipal.sellerId && searchText) {
       fetchSearch({
         customerWorksapceId: selectedPrincipal.customerId,
         workspaceId: selectedPrincipal.sellerId,
@@ -142,7 +142,7 @@ export const OrderScreen: React.FC = () => {
   }, [selectedPrincipal, searchText]);
 
   useEffect(() => {
-    if (selectedPrincipal.sellerId) {
+    if (selectedPrincipal.sellerId && selectedTab === 1) {
       fetchPo({
         workspaceId: selectedPrincipal?.sellerId,
         body: {

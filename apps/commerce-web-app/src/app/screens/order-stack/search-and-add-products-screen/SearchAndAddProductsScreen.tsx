@@ -370,7 +370,8 @@ export const SearchAndAddProductsScreen: React.FC = () => {
               ...theme.fontConfig.regular,
             }}
           >
-            {selectedCustomer.name} / Search & Add Products to Cart
+            {[selectedCustomer.name, "Search & Add Products to Cart"].filter(Boolean).join(' / ')}
+
           </Text>
         </TouchableOpacity>
         <TouchableOpacity

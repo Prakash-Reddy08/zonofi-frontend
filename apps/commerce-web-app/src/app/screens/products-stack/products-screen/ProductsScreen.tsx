@@ -148,76 +148,57 @@ export const ProductsScreen: React.FC = () => {
     }
   };
 
+  const getSelectedOptions = (selectedFilter) =>
+    !_.isUndefined(selectedFilter)
+      ? selectedFilter[1].filter((x) => x.selected).map((x) => x.id)
+      : [];
+
+  const mapFiltersToResult = (selectedFilters) => {
+    const filterMapping = {
+      Divisions: 'divisionIds',
+      Status: 'statusFilter',
+      Category: 'collectionIds',
+      'CFA Inventory': 'inventoryFilter',
+      'Stock Level': 'stockFilter',
+    };
+
+    const filterResult = {
+      inventoryFilter: '',
+      stockFilter: '',
+      divisionIds: [],
+      statusFilter: '',
+      collectionIds: [],
+    };
+
+    Object.entries(filterMapping).forEach(([filterName, resultKey]) => {
+      const foundFilter = selectedFilters.find((x) => x[0] === filterName);
+      filterResult[resultKey] = getSelectedOptions(foundFilter);
+      if (typeof filterResult[resultKey] !== 'object') {
+        filterResult[resultKey] = filterResult[resultKey].toString();
+      }
+    });
+
+    return filterResult;
+  };
+
+
+
   const getProducts = () => {
     const selectedFilters =
-      appliedFilters?.listInputItem &&
-      Object.entries(appliedFilters?.listInputItem);
-    if (selectedFilters) {
-      let temp: any[] = [];
-      let selectedDivisions: any[] = [];
-      let selectedStatus: any;
-      let selectedCollections: any;
-      let selectedInventories: any[] = [];
-      let selectedStocks: any[] = [];
-      const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
-      const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
-      const findCollections = selectedFilters.find((x) => x[0] === 'Category');
-      const findInventories = selectedFilters.find(
-        (x) => x[0] === 'CFA Inventory'
-      );
-      const findStocks = selectedFilters.find((x) => x[0] === 'Stock Level');
-      selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
-      selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
-      selectedCollections = !_.isUndefined(findCollections)
-        ? findCollections[1]
-        : [];
-      selectedInventories = !_.isUndefined(findInventories)
-        ? findInventories[1]
-        : [];
-      selectedStocks = !_.isUndefined(findStocks) ? findStocks[1] : [];
+      appliedFilters?.listInputItem && Object.entries(appliedFilters?.listInputItem);
 
-      selectedFilters
-        .filter(
-          (x) =>
-            x[0] !== 'Divisions' &&
-            'Status ' &&
-            'Category' &&
-            'CFA Inventory' &&
-            'Stock Level'
-        )
-        ?.map((x) => (temp = [...temp, ...x[1]]));
-      const collections = selectedCollections
-        ?.filter((x) => x.selected)
-        ?.map((x) => x.id);
-      const finalCollections = collections?.map((x) => x?.toString());
-      const filterResult = {
-        statusFilter: selectedStatus
-          .filter((x) => x.selected)
-          .map((x) => x.id)
-          .toString(),
-        inventoryFilter: selectedInventories
-          .filter((x) => x.selected)
-          .map((x) => x.id)
-          .toString(),
-        stockFilter: selectedStocks
-          .filter((x) => x.selected)
-          .map((x) => x.id)
-          .toString(),
-        divisionIds: selectedDivisions
-          .filter((x) => x.selected)
-          .map((x) => x.id),
-        collectionIds: finalCollections,
-      };
-      getData(filterResult);
-    } else {
-      getData({
+    const filterResult = selectedFilters
+      ? mapFiltersToResult(selectedFilters)
+      : {
         inventoryFilter: '',
         stockFilter: '',
         divisionIds: [],
         statusFilter: '',
         collectionIds: [],
-      });
-    }
+      };
+
+    getData(filterResult);
+
     if (appliedFilters) {
       const composition = appliedFilters?.stringInputItem
         ? appliedFilters?.stringInputItem[StringInputItemOptions.composition]
@@ -230,8 +211,12 @@ export const ProductsScreen: React.FC = () => {
     }
   };
 
+
   useEffect(() => {
-    getProducts();
+
+    if (selectedPrincipal && pageSize && skuCode) {
+      getProducts();
+    }
   }, [
     selectedPrincipal,
     pageNo,

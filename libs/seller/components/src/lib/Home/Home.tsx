@@ -59,7 +59,6 @@ const Home = () => {
   const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
   const workspace = useAppSelector(getWorkspace);
   const [fetch, response] = useLazyGetLatestOrderQuery();
-  const [fetchActiveOrder] = useLazyGetActiveOrderQuery();
   const [pendingInvites, setPendingInvites] = useState<
     TeamInvite[] | PrincipalInvite[]
   >([]);
@@ -189,14 +188,6 @@ const Home = () => {
   useEffect(() => {
     dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
   }, []);
-  useEffect(() => {
-    if (!_.isEmpty(linkedWorkSpaces) && !selectedLinkedWorkSpace.id) {
-      fetchActiveOrder({
-        sellerWorkspaceId: selectedLinkedWorkSpace?.principalWorkspaceId,
-        customerInviteId: linkedWorkSpaces[0].inviteId,
-      });
-    }
-  }, [selectedLinkedWorkSpace, workspace]);
 
   return (
     <LinearGradient
