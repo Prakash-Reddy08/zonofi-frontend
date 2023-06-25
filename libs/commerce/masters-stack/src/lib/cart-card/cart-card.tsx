@@ -1,4 +1,5 @@
 import {
+  CustomPopUp,
   ThemeContext,
   colors,
   getFormattedAmount,
@@ -55,15 +56,52 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
               {data.product.sku}
             </Text>
           </View>
-          <Text
-            style={{
-              ...theme.fontConfig.bold,
-              fontSize: 16,
-              color: theme.text.primary,
-            }}
-          >
-            {titleTruncate(data.product.description, 20)}
-          </Text>
+          {data?.product?.description?.length < 30 ? (
+            <Text
+              style={{
+                ...theme.fontConfig.bold,
+                fontSize: 16,
+                color: theme.text.primary,
+              }}
+            >
+              {data?.product?.description ?? '-'}
+            </Text>
+          ) : (
+            <CustomPopUp
+              icon={
+                <Text
+                  style={{
+                    fontSize: 16,
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    padding: 0,
+                    margin: 0,
+                    marginBottom: 3,
+                  }}
+                >
+                  {titleTruncate(data?.product?.description ?? '-', 30)}
+                </Text>
+              }
+              arrow={true}
+              color={'#9399B0'}
+              event={'hover'}
+              content={
+                <Text
+                  style={{
+                    color: colors.white.color,
+                    fontSize: 16,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  }}
+                >
+                  {data?.product?.description}
+                </Text>
+              }
+              padding={'10px'}
+              border={{
+                borderRadius: 3,
+              }}
+            />
+          )}
           {data.promotionId !== 0 && (
             <View style={{ flexDirection: 'row' }}>
               <OfferTooltip

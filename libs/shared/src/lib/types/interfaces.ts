@@ -21,8 +21,8 @@ export type TrackPOColumnKey =
   | 'skuCount'
   | 'orderedValue'
   | 'orderSaving'
-  | 'invoiceQty'
-  | 'invoiceAmt'
+  | 'invoicedQty'
+  | 'invoicedAmt'
   | 'download'
   | 'DynamicColumn';
 
@@ -35,8 +35,8 @@ export type OrdersColumnKey =
   | 'skuCount'
   | 'orderedValue'
   | 'orderSaving'
-  | 'invoiceQty'
-  | 'invoiceAmt'
+  | 'invoicedQty'
+  | 'invoicedAmt'
   | 'download';
 
 export type PrincipalSchemesColumnKey =

@@ -16,6 +16,7 @@ export interface MiniCartAccordionProps {
   setSelectedIds: (val: string[]) => void;
   expandedId: number[];
   setExpandedId: (id: number[]) => void;
+  filterRef: any;
 }
 
 export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
@@ -25,6 +26,7 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
   setSelectedIds,
   expandedId,
   setExpandedId,
+  filterRef,
 }) => {
   const displayData: AccordionItem[] = orderData.map((item, index) => {
     return {
@@ -84,7 +86,10 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
         image={SVGS.EmptyCart}
         header="Your cart is empty"
         subHeader="Search products from the above search bar and add items to the cart"
-        action={{ text: 'Search Products', function: () => {} }}
+        action={{
+          text: 'Search Products',
+          function: () => filterRef?.current?.focus(),
+        }}
       />
     </View>
   );
