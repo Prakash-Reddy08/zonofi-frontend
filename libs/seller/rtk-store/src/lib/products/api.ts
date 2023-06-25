@@ -21,7 +21,7 @@ export const productsApi = Api.injectEndpoints({
         params: ProductsRequestParams;
         workspaceId: string;
         body: ProductsRequestBody;
-        dispatchDivisionFilter?: boolean;
+        dispatchFilter?: boolean;
       }
     >({
       query: (args) => ({
@@ -33,18 +33,38 @@ export const productsApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then((response) => {
-            if (request?.dispatchDivisionFilter) {
-              const inputItems = response?.data?.divisionSummary?.map((x) => {
-                return {
-                  id: x.id,
-                  value: x.name,
+            if (request?.dispatchFilter) {
+              const mapDataToInputItems = (
+                data: any,
+                idKey: any,
+                valueKey: any
+              ) =>
+                data?.map((x: any) => ({
+                  id: x[idKey],
+                  value: x[valueKey],
                   selected: false,
-                };
-              });
+                }));
+
+              const divisionInputItems = mapDataToInputItems(
+                response?.data?.divisionSummary,
+                'id',
+                'name'
+              );
               dispatch(
                 addListInputItems({
-                  inputItems: inputItems,
+                  inputItems: divisionInputItems,
                   key: ListInputItemOptions.divisions,
+                })
+              );
+              const cfaInputItems = mapDataToInputItems(
+                response?.data?.cfaSummary,
+                'id',
+                'supplierName'
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: cfaInputItems,
+                  key: ListInputItemOptions.cfa,
                 })
               );
             }
@@ -58,7 +78,7 @@ export const productsApi = Api.injectEndpoints({
         params: ProductsRequestParams;
         workspaceId: string;
         body: ProductsRequestBody;
-        dispatchDivisionFilter?: boolean;
+        dispatchFilter?: boolean;
       }
     >({
       query: (args) => ({
@@ -70,18 +90,38 @@ export const productsApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then((response) => {
-            if (request?.dispatchDivisionFilter) {
-              const inputItems = response?.data?.divisionSummary?.map((x) => {
-                return {
-                  id: x.id,
-                  value: x.name,
+            if (request?.dispatchFilter) {
+              const mapDataToInputItems = (
+                data: any,
+                idKey: any,
+                valueKey: any
+              ) =>
+                data?.map((x: any) => ({
+                  id: x[idKey],
+                  value: x[valueKey],
                   selected: false,
-                };
-              });
+                }));
+
+              const divisionInputItems = mapDataToInputItems(
+                response?.data?.divisionSummary,
+                'id',
+                'name'
+              );
               dispatch(
                 addListInputItems({
-                  inputItems: inputItems,
+                  inputItems: divisionInputItems,
                   key: ListInputItemOptions.divisions,
+                })
+              );
+              const cfaInputItems = mapDataToInputItems(
+                response?.data?.cfaSummary,
+                'id',
+                'supplierName'
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: cfaInputItems,
+                  key: ListInputItemOptions.cfa,
                 })
               );
             }

@@ -94,7 +94,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     divisionFetch({
       workspaceId: workspaceId,
       pageNo: pageNo,
-      dispatchDivisionFilter: true,
+      dispatchFilter: true,
     });
   };
 

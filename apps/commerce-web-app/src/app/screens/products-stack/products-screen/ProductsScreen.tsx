@@ -135,6 +135,7 @@ export const ProductsScreen: React.FC = () => {
           body: {
             includeFacets: true,
             includeDivisions: true,
+            includeCfas: true,
             skuCode: skuCode,
             sortDirection: sortDirection,
             sortBy: sortBy,
@@ -151,6 +152,7 @@ export const ProductsScreen: React.FC = () => {
           body: {
             includeFacets: true,
             includeDivisions: true,
+            includeCfas: true,
             skuCode: skuCode,
             sortDirection: sortDirection,
             sortBy: sortBy,
@@ -174,6 +176,7 @@ export const ProductsScreen: React.FC = () => {
       let selectedInventories: any[] = [];
       let selectedStocks: any[] = [];
       const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
+      const findCFA = selectedFilters.find((x) => x[0] === 'CFAs')
       const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
       const findCollections = selectedFilters.find((x) => x[0] === 'Category');
       const findInventories = selectedFilters.find(
@@ -181,6 +184,8 @@ export const ProductsScreen: React.FC = () => {
       );
       const findStocks = selectedFilters.find((x) => x[0] === 'Stock Level');
       selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
+      const selectedCFAs = !_.isUndefined(findCFA) ? findCFA[1] : [];
+
       selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
       selectedCollections = !_.isUndefined(findCollections)
         ? findCollections[1]
@@ -204,6 +209,7 @@ export const ProductsScreen: React.FC = () => {
         ?.filter((x) => x.selected)
         ?.map((x) => x.id);
       const finalCollections = collections?.map((x) => x?.toString());
+
       const filterResult = {
         statusFilter: selectedStatus
           .filter((x) => x.selected)
@@ -220,6 +226,10 @@ export const ProductsScreen: React.FC = () => {
         divisionIds: selectedDivisions
           .filter((x) => x.selected)
           .map((x) => x.id),
+        cfaIds: selectedCFAs
+          .filter((x) => x.selected)
+          .map((x) => x.id),
+
         collectionIds: finalCollections,
       };
       getData(filterResult);
@@ -246,7 +256,6 @@ export const ProductsScreen: React.FC = () => {
 
 
   useEffect(() => {
-
       getProducts();
 
   }, [
@@ -279,7 +288,7 @@ export const ProductsScreen: React.FC = () => {
         includeCollections: true,
         includeCFAs: true,
       },
-      dispatchDivisionFilter: true,
+      dispatchFilter: true,
     };
     if (eventType === 'searchTerm') {
       productSearch(params);
@@ -315,9 +324,9 @@ export const ProductsScreen: React.FC = () => {
             includeFacets: true,
             includeDivisions: true,
             includeCollections: true,
-            includeCFAs: true,
+            includeCfas: true,
           },
-          dispatchDivisionFilter: true,
+          dispatchFilter: true,
         })
       : productSearch({
         workspaceId: selectedPrincipal?.sellerId,
@@ -331,9 +340,9 @@ export const ProductsScreen: React.FC = () => {
           includeFacets: true,
           includeDivisions: true,
           includeCollections: true,
-          includeCFAs: true,
+          includeCfas: true,
         },
-        dispatchDivisionFilter: true,
+        dispatchFilter: true,
       });
   }, [searchKey]);
 
@@ -493,6 +502,7 @@ export const ProductsScreen: React.FC = () => {
                 ListInputItemOptions.activeStatus,
                 ListInputItemOptions.cfaInventory,
                 ListInputItemOptions.stockLevel,
+                ListInputItemOptions.cfa,
               ],
               sales: salesView,
             }}

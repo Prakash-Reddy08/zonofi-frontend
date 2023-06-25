@@ -241,7 +241,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
         includeCollections: true,
         includeCFAs: true,
       },
-      dispatchDivisionFilter: true,
+      dispatchFilter: true,
     };
     if (eventType === 'searchTerm') {
       const productSearchFunc: any = cfaView ? cfaProductSearch : productSearch;

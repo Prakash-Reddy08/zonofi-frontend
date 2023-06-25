@@ -39,7 +39,7 @@ export const divisionApi = Api.injectEndpoints({
         searchKey?: string;
         pageNo?: number;
         pageSize?: number;
-        dispatchDivisionFilter?:boolean;
+        dispatchFilter?: boolean;
       }
     >({
       query(arg) {
@@ -52,7 +52,7 @@ export const divisionApi = Api.injectEndpoints({
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
-          if (request?.dispatchDivisionFilter) {
+          if (request?.dispatchFilter) {
             const inputItems = response?.data?.divisions?.map((x) => {
               return {
                 id: x.id,

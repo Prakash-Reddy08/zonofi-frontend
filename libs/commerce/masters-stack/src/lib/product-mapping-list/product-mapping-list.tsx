@@ -353,9 +353,9 @@ export const ProductMappingList = (props: any) => {
         includeFacets: true,
         includeDivisions: true,
         includeCollections: true,
-        includeCFAs: true,
+        includeCfas: true,
       },
-      dispatchDivisionFilter: true,
+      dispatchFilter: true,
     });
   };
 

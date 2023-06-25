@@ -34,7 +34,7 @@ interface SortBy {
   sortDirection: string;
 }
 
-const cfaCustomers: React.FC<cfaCustomersScreen> = () => {
+const CFACustomers: React.FC<cfaCustomersScreen> = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [pageNo, setPageNo] = useState(1);
@@ -59,28 +59,6 @@ const cfaCustomers: React.FC<cfaCustomersScreen> = () => {
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const [isSearchShow, setIsSearchShow] = useState(false);
-
-  const getCustDivisions = () => {
-    productSearch({
-      workspaceId: workspaceId,
-      params: {
-        pageNo: 1,
-        pageSize: pageSize,
-      },
-      body: {
-        searchKey: searchText,
-        includeFacets: true,
-        includeDivisions: true,
-        includeCollections: true,
-        includeCFAs: true,
-      },
-      dispatchDivisionFilter: true,
-    });
-  };
-
-  const onSelectPage = (pageSize: number) => {
-    setPageSize(pageSize);
-  };
   const isFiltersActive = useAppSelector(getFiltersActive);
   React.useEffect(() => {
     setPageNo(1);
@@ -104,6 +82,29 @@ const cfaCustomers: React.FC<cfaCustomersScreen> = () => {
       setIsEmptyView(false);
     }
   }, [response]);
+
+  const getCustDivisions = () => {
+    productSearch({
+      workspaceId: workspaceId,
+      params: {
+        pageNo: 1,
+        pageSize: pageSize,
+      },
+      body: {
+        searchKey: searchText,
+        includeFacets: true,
+        includeDivisions: true,
+        includeCollections: true,
+        includeCfas: true,
+      },
+      dispatchFilter: true,
+    });
+  };
+
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+  };
+
 
   console.log('showSearchCard', showSearchCard);
 
@@ -398,4 +399,4 @@ const cfaCustomers: React.FC<cfaCustomersScreen> = () => {
   );
 };
 
-export const cfaCustomersScreen = cfaCustomers;
+export const cfaCustomersScreen = CFACustomers;

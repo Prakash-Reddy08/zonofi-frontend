@@ -8,9 +8,31 @@ export interface Products {
   totalInactive?: number;
   totalUnderPromotions?: number;
   divisionSummary: Divisions[];
+  cfaSummary: CfaSummary[];
   status?: string;
   statusCode?: number;
   input?: Input;
+}
+
+export interface CfaSummary {
+  id: string;
+  createdDate: any;
+  updatedDate?: string;
+  fulfillmentLocationCode: string;
+  physicalAddress: any;
+  supplierName: string;
+  fulfillmentAddress: any;
+  GSTNumber: string;
+  businessPan: any;
+  postalCode: any;
+  isActive: boolean;
+  workspaceId: string;
+  stateId: any;
+  country: any;
+  cityId: any;
+  phone: any;
+  email: any;
+  state: any;
 }
 
 export interface Facets {
@@ -99,7 +121,7 @@ export interface ProductVariants {
   promotions?: Promotion[];
   packingInfo?: any;
   upcCode?: null | string;
-  productInCart:number
+  productInCart: number;
 }
 
 export interface Promotion {
@@ -131,9 +153,9 @@ export interface ProductsRequestBody {
   searchKey?: string;
   // facetFilter?: FacetFilter[];
   includeDivisions?: boolean;
-  includeCFAs?: boolean;
+  includeCfas?: boolean;
   includeCollections?: boolean;
-  // divisionIdFilter?: string[];
+  divisionIdFilter?: string[];
   divisionOperator?: boolean;
   divisionIds?: string[];
   facetValueIds?: string[];

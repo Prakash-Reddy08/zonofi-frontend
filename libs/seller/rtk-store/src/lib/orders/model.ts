@@ -22,7 +22,7 @@ export interface CreateOrderResponse {
   subTotalWithTaxAmount: number;
   taxAmount: number;
   lines: LineData[];
-  poFile: OrderDetailPoFile[];
+  poFile: OrderDetailPoFile;
   facets: Facet3[];
   estimatedDeliveryDate: any;
   invoice: Invoice3;
