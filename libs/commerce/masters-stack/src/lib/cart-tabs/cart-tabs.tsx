@@ -64,7 +64,7 @@ export const CartTabs: React.FC<CartTabsProps> = ({
     const textColor =
       id === selected ? theme.text.primary : colors.gray.primary;
     return (
-      <TouchableOpacity onPress={() => onChangeTab(id)}>
+      <TouchableOpacity key={id} onPress={() => onChangeTab(id)}>
         <View
           style={[
             styles.tab,

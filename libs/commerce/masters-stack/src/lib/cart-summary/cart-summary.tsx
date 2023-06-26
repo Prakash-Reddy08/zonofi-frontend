@@ -86,6 +86,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
   ];
 
   const displayData = (
+    key: number,
     header: string,
     value: string | number,
     color?: string,
@@ -94,6 +95,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
   ) => {
     const detailsItem = () => (
       <DetailsItem
+        key={key}
         heading={header}
         value={value}
         valueFontSize={20}
@@ -146,6 +148,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
     return !_.isUndefined(marked) ? (
       marked === 'right' ? (
         <DetailsItem
+          key={key}
           heading={header}
           list={
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -200,7 +203,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
           }
         />
       ) : (
-        <View style={{ flexDirection: 'row' }}>
+        <View key={key} style={{ flexDirection: 'row' }}>
           <View
             style={{
               backgroundColor: colors.grey.color,
@@ -239,10 +242,11 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
         },
       ]}
     >
-      {summaryData.map((item) =>
+      {summaryData.map((item, index) =>
         cartType === 'unified' ||
         (cartType === 'mini' && miniCartData.includes(item.id))
           ? displayData(
+              index,
               item.header,
               item.value,
               item.color,

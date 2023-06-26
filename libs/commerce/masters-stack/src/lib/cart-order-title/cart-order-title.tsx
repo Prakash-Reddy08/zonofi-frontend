@@ -7,7 +7,7 @@ import {
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, Image } from 'react-native';
 import DetailsItem from '../details-item/details-item';
 import { SVGS, Tag } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
@@ -46,21 +46,31 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
 
   const renderArrow = (id: number, disabled: boolean) => {
     if (disabled)
-      return customizeSvg(SVGS.DownArrow, {
-        fill: colors.grey.color,
-        stroke: colors.grey.color,
-      });
+      return (
+        <img
+          src={SVGS.DownArrow}
+          style={{
+            fill: colors.grey.color,
+            stroke: colors.grey.color,
+          }}
+          alt=""
+        />
+      );
     if (expandedId.includes(id))
       return (
-        <img src={SVGS.DownArrow} style={{ transform: 'rotate(180deg)' }} />
+        <img
+          src={SVGS.DownArrow}
+          style={{ transform: 'rotate(180deg)' }}
+          alt=""
+        />
       );
-    return <img src={SVGS.DownArrow} />;
+    return <img src={SVGS.DownArrow} alt="" />;
   };
 
   const deletePopup = () => {
     return (
       <CustomPopUp
-        ref={deleteRef}
+        popupRef={deleteRef}
         icon={
           <View
             style={[
@@ -125,6 +135,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             : setSelectedIds([...selectedIds, item.id]);
         }}
         style={{ marginLeft: 24 }}
+        alt=""
       />
     );
   };
@@ -202,7 +213,9 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
                   : { fontSize: 20, lineHeight: 27 },
               ]}
             >
-              {!isNullOrUndefined(item?.number) ? `PO #${item?.number}`: 'PO #-'}
+              {!isNullOrUndefined(item?.number)
+                ? `PO #${item?.number}`
+                : 'PO #-'}
             </Text>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Text
