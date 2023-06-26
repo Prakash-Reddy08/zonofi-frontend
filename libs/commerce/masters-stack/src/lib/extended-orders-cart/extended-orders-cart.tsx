@@ -5,10 +5,12 @@ import {
   closeExtendedCartModal,
   dispatch,
   getExtendedCartState,
+  getPrincipalWorkspaceDetails,
   useAppSelector,
+  useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
-import { OrderImportSourceEnum, ThemeContext } from '@zonofi/shared';
 import React, { useContext, useEffect, useState, useRef, useCallback } from 'react';
+import { OrderImportSourceEnum, ThemeContext, highlight } from '@zonofi/shared';
 import { StyleSheet, View, ScrollView } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import CartSummary from '../cart-summary/cart-summary';
@@ -18,6 +20,7 @@ import CartFilters from '../cart-filters/cart-filters';
 import CartTabs from '../cart-tabs/cart-tabs';
 import { Modal } from 'react-bootstrap';
 import CartHeader from '../cart-header/cart-header';
+import ProductSearchCard from '../product-search-card/product-search-card';
 
 /* eslint-disable-next-line */
 export interface ExtendedOrdersCartProps {
@@ -37,6 +40,15 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     dispatch(closeExtendedCartModal());
     dispatch(closeCartModal());
   };
+  
+
+  const [productSearchEnter, productSearchEnterResponse] =
+  useGetProductsListMutation();
+  const [productSearch, productSearchResponse] = useGetProductsListMutation();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [showSearchCard, setShowSearchCard] = useState(true);
+  const [selectedId, setSelectedId] = useState(0);
+  const [searchKey, setSearchKey] = useState('');
   const [expandedId, setExpandedId] = useState<number[]>([]);
   const [selectedTab, setSelectedTab] = useState(0);
   const [sort, setSort] = useState<{ by: string; direction: string }>({
@@ -63,7 +75,6 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     (x) => x.importSource === OrderImportSourceEnum.EMAIL
   );
 
-  const [searchData, setSearchData] = useState([]);
   const getOrderData = useCallback(() => {
     if(selectedTab === 0)
        return manualOrders;
@@ -72,8 +83,63 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
 
     return emailOrders;
   }, [selectedTab]);
-  
-  const onSearch = (searchKey: string) => {};
+
+  const renderSearchCard = (item: any, searchKey: string) => {
+    return (
+      <ProductSearchCard
+        key={'extendedCart'}
+        name={highlight(item?.productVariants[0]?.name, searchKey)}
+        sku={highlight(item?.productVariants[0]?.sku, searchKey)}
+        item={item?.productVariants[0]}
+        pts={(item?.productVariants[0]?.price / 100 ?? 0)?.toFixed(2)}
+        moq={item?.productVariants[0]?.minOrderQty}
+        currentStock={item?.productVariants[0]?.stock}
+        collections={[
+          ...(item?.productVariants[0]?.promotions ?? []),
+          ...(item?.productVariants[0]?.collections ?? []),
+        ]}
+        setSelectedId={setSelectedId}
+        selectedId={item?.productVariants[0]?.id}
+        data={item?.productVariants[0]}
+      />
+    );
+  };
+
+  const getProductSearch = (eventType: string) => {
+    const params = {
+      workspaceId: selectedPrincipal?.sellerId,
+      params: {
+        pageNo: 1,
+        pageSize: 40,
+        customerWorkspaceId: selectedPrincipal?.customerId,
+      },
+      body: {
+        searchKey: searchKey,
+        includeFacets: true,
+        includeDivisions: true,
+        includeCollections: true,
+        includeCFAs: true,
+      },
+      dispatchFilter: true,
+    };
+    if (eventType === 'searchTerm') {
+      productSearch(params);
+    } else {
+      productSearchEnter(params);
+    }
+  };
+
+  const handleKeyEnter = () => {
+    setShowSearchCard(false);
+    getProductSearch('keyEnter');
+  };
+
+  React.useEffect(() => {
+    if (searchKey?.length === 0) {
+      getProductSearch('searchTerm');
+    }
+  }, [searchKey]);
+
 
   const onChangeTab = (tab: number) => {
     setSelectedTab(tab);
@@ -112,7 +178,17 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
             orderData={getOrderData()}
           />
         </View>
-        <CartFilters filterRef={filterRef} searchData={searchData} onSearch={onSearch} />
+        <CartFilters
+                key={'extendedCart'}
+                data={productSearchResponse?.data?.products}
+                handleKeyEnter={handleKeyEnter}
+                renderSearchCard={renderSearchCard}
+                showSearchCard={showSearchCard}
+                viewColor={theme.table.linearGradient.primary}
+                placeholderText={'search products'}
+                title={'products'}
+                getSearch={(text) => setSearchKey(text)}
+              />
         <View style={styles.zIndexNeg}>
           <CartTabs
             variant="separated"

@@ -26,7 +26,6 @@ import {
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import ProductSearchCardGeneric from '../product-search-card-generic/product-search-card-generic';
-// import { data } from './dummyData';
 
 const statusValues = {
   MAPPED: true,
@@ -51,20 +50,18 @@ export interface Data {
 
 /* eslint-disable-next-line */
 export interface ProductMappingListProps {
-  data: UploadOrderFileResponse[]
-  goBack: () => void
+  data: UploadOrderFileResponse[];
+  goBack: () => void;
   setUnMappedCount: (number: number) => void;
-  unMappedCount: number
-
+  unMappedCount: number;
 }
 
 export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   data,
   goBack,
   setUnMappedCount,
-  unMappedCount
+  unMappedCount,
 }) => {
-
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -86,12 +83,14 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
 
   useEffect(() => {
     if (mappedResponse) {
-      setUnMappedCount(mappedResponse?.filter((x) => !x.isMapped)?.length)
+      setUnMappedCount(mappedResponse?.filter((x) => !x.isMapped)?.length);
     }
-  }, [mappedResponse])
+  }, [mappedResponse]);
 
-  const tabs = [`All ${manualMappingResponse?.data?.records?.length}`, `Unmapped ${unMappedCount}`];
-
+  const tabs = [
+    `All ${manualMappingResponse?.data?.records?.length}`,
+    `Unmapped ${unMappedCount}`,
+  ];
 
   useEffect(() => {
     if (
@@ -116,13 +115,17 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         if (e.status === 'MAPPED') {
           const modifiedResponse = mappedResponse.map((x) => {
             if (x.id === activeMappingRowData?.id) {
-              return { ...x, isMapped: true, productVariantId: e.productVariantId }
-            } else { return x }; // Return x instead of e
-          })
+              return {
+                ...x,
+                isMapped: true,
+                productVariantId: e.productVariantId,
+              };
+            } else {
+              return x;
+            } // Return x instead of e
+          });
           setMappedResponse(modifiedResponse);
-
-        }
-        else {
+        } else {
           dispatch(
             showToast({
               canDisplay: true,
@@ -133,11 +136,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           );
         }
       });
-
     }
   }, [manualMappingResponse]);
-
-
 
   const mapProductManually = (id: number) => {
     console.log('mapping manually: ', id);
@@ -196,7 +196,6 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         lines: lines,
       },
       sellerWorkspaceId: selectedPrincipal?.sellerId,
-
     });
   };
 
@@ -727,7 +726,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   return (
     <>
       <CustomHeader
-        left={['tabs']}
+        left={['tabs', 'other']}
         right={['search', 'filter', 'break', 'pagination']}
         pagination={{
           startRecord: 1,
@@ -742,6 +741,45 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           selectedTab: selectedTab,
           tabContent: tabs,
         }}
+        extraJSXElements={[
+          unMappedCount > 0 ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Icon
+                type="ionicon"
+                name="sync-circle-outline"
+                size={16}
+                color={'#BFC0C2'}
+              />
+              <Text
+                style={{
+                  fontSize: 14,
+                  ...theme.fontConfig.italic,
+                  color: theme.text.primary,
+                }}
+              >
+                Mapping Incomplete
+              </Text>
+            </View>
+          ) : (
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Icon
+                type="antdesign"
+                name="checkcircle"
+                size={16}
+                color={'##6BBE4D'}
+              />
+              <Text
+                style={{
+                  fontSize: 14,
+                  ...theme.fontConfig.italic,
+                  color: theme.text.primary,
+                }}
+              >
+                Mapping Completed
+              </Text>
+            </View>
+          ),
+        ]}
       />
       <View style={[styles.table]}>
         <ReactTable

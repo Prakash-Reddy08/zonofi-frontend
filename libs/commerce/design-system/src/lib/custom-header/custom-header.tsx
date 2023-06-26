@@ -272,15 +272,17 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             showSearchCard={search.showSearchCard}
             viewColor={iconViewColor}
             placeholderText={placeholderText}
+            title={heading?.text ?? ''}
+            key={heading?.text ?? ''}
           />
         ) : (
-          left.map((x) => {
+          left?.map((x) => {
             return <>{features.find((item) => item.id === x)?.content}</>;
           })
         )}
       </View>
       <View style={styles.right}>
-        {right.map((x) => {
+        {right?.map((x) => {
           return <>{features.find((item) => item.id === x)?.content}</>;
         })}
       </View>

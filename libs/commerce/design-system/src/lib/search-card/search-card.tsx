@@ -24,13 +24,11 @@ export const SearchCard: React.FC<SearchCardProps> = ({
   const [isHovered, setIsHovered] = useState(false);
 
   const handlePressIn = () => {
-    console.log('hovered');
     setIsHovered(true);
   };
 
   const handlePressOut = () => {
     setIsHovered(false);
-    console.log('hoveredOut');
   };
 
   return (
@@ -61,9 +59,8 @@ export const SearchCard: React.FC<SearchCardProps> = ({
           style={{
             backgroundColor: theme?.enableEdit
               ? theme.input.border
-              : colors.gray.primary,
+              : theme.filter.divider,
             height: 1,
-            marginVertical: 10,
             marginHorizontal: 20,
           }}
         />
@@ -77,7 +74,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    width: wp(90),
+    minWidth: '100%',
     height: '100%',
     paddingHorizontal: wp(2),
     paddingVertical: hp(2),
