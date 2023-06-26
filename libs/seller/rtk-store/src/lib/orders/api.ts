@@ -1,4 +1,9 @@
-import { Api, closeCartModal } from '../../lib';
+import {
+  Api,
+  ListInputItemOptions,
+  addListInputItems,
+  closeCartModal,
+} from '../../lib';
 import _ from 'lodash';
 import {
   CreateOrderRequest,
@@ -66,6 +71,47 @@ export const ordersApi = Api.injectEndpoints({
         method: 'GET',
         params: args,
       }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            if (request?.dispatchFilters) {
+              const mapDataToInputItems = (
+                data: any,
+                idKey: any,
+                valueKey: any
+              ) =>
+                data?.map((x: any) => ({
+                  id: x[idKey],
+                  value: x[valueKey],
+                  selected: false,
+                }));
+
+              const divisionInputItems = mapDataToInputItems(
+                response?.data?.fulfillments,
+                'cfaIds',
+                'cfaName'
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: divisionInputItems,
+                  key: ListInputItemOptions.divisions,
+                })
+              );
+              const cfaInputItems = mapDataToInputItems(
+                response?.data?.divisions,
+                'divisionId',
+                'divisionName'
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: cfaInputItems,
+                  key: ListInputItemOptions.cfa,
+                })
+              );
+            }
+          })
+          .catch((error) => console.log(error));
+      },
     }),
     listPoOrders: builder.query<
       PoListOrderResponse,

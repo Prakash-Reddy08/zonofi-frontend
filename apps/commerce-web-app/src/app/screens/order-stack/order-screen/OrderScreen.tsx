@@ -12,6 +12,7 @@ import {
   getConfigByTableKey,
   updateHeaderVisible,
   getAppliedFilters,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
@@ -76,6 +77,13 @@ export const OrderScreen: React.FC = () => {
 
   const [sortBy, setSortBy] = useState('orderPlacedAt');
 
+  const getSelectedIds = (key) => {
+    const listInputItem = appliedFilters?.listInputItem;
+    const selectedFilters = listInputItem && Object.entries(listInputItem);
+    const found = selectedFilters?.find(([k]) => k === key);
+    return found ? found[1].filter((x) => x.selected).map((x) => x.id) : [];
+  };
+
   React.useEffect(() => {
     //Incase of principal login customerWorkspaceId will be empty
     if (selectedPrincipal.sellerId && pageNo && pageDetails) {
@@ -96,6 +104,14 @@ export const OrderScreen: React.FC = () => {
           'YYYY-MM-DD'
         ),
         searchKeyword: searchText,
+        dispatchFilters:
+          Object.keys(appliedFilters)?.length === 0 ? true : false,
+        divisionIds: getSelectedIds(ListInputItemOptions.divisions)
+          ?.map((id) => `divisionIds[]=${id}`)
+          .join('&'),
+        cfaIds: getSelectedIds(ListInputItemOptions.cfa)
+          ?.map((id) => `cfaIds[]=${id}`)
+          .join('&'),
         filter:
           filters.length > 0
             ? JSON.stringify({
@@ -161,10 +177,7 @@ export const OrderScreen: React.FC = () => {
   ]);
 
   React.useEffect(() => {
-    const selectedDateFilters = appliedFilters?.calendarInputItem
-      ? Object.entries(appliedFilters.calendarInputItem).flat(1)
-      : [''];
-    if (selectedDateFilters[0].length === 0) {
+    if (_.isEmpty(appliedFilters?.calendarInputItem)) {
       setDateSelectionRange({
         startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
         endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -240,7 +253,13 @@ export const OrderScreen: React.FC = () => {
             'other',
             'pagination',
           ]}
-          filter={{ listInputItemOptions: [], stringInputItemOptions: [] }}
+          filter={{
+            listInputItemOptions: [
+              ListInputItemOptions.cfa,
+              ListInputItemOptions.divisions,
+            ],
+            stringInputItemOptions: [],
+          }}
           pagination={{
             startRecord:
               selectedTab === 0
