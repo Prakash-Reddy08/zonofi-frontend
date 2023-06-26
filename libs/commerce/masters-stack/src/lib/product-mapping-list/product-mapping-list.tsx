@@ -5,6 +5,7 @@ import {
   colors,
   Modal,
   ThemeContext,
+  ErrorVariants,
 } from '@zonofi/shared';
 import { TouchableOpacity } from 'react-native';
 import { Image, StyleSheet, Text, View } from 'react-native';
@@ -16,14 +17,14 @@ import {
 } from '@zonofi/commerce-design-system';
 import {
   UploadOrderFileResponse,
+  dispatch,
   getPrincipalWorkspaceDetails,
-  getSelectedPrincipal,
+  showToast,
   useAppSelector,
   useGetProductsListMutation,
   useManualProductMappingMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
-import ProductSearchCard from '../product-search-card/product-search-card';
 import ProductSearchCardGeneric from '../product-search-card-generic/product-search-card-generic';
 // import { data } from './dummyData';
 
@@ -49,18 +50,24 @@ export interface Data {
 }
 
 /* eslint-disable-next-line */
-export interface ProductMappingListProps {}
+export interface ProductMappingListProps {
+  data: UploadOrderFileResponse[]
+  goBack: () => void
+  setUnMappedCount: (number: number) => void;
+  unMappedCount: number
 
-export const ProductMappingList = (props: any) => {
-  const data = props.data;
-  const unmappedCount = props.unmappedCount;
-  const goBack = props.goBack;
-  const setLocalUploadFileResponse = props.setLocalUploadFileResponse;
+}
+
+export const ProductMappingList: React.FC<ProductMappingListProps> = ({
+  data,
+  goBack,
+  setUnMappedCount,
+  unMappedCount
+}) => {
+
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const textStyle = {
-    color: theme.text.primary,
-  };
+
   const [fetchProductList, productListResponse] = useGetProductsListMutation();
   const [ticketModal, setTicketModal] = useState(false);
   const [proceedToCartWarningModal, setProceedToCartWarningModal] =
@@ -75,8 +82,16 @@ export const ProductMappingList = (props: any) => {
   const [addingToCart, setAddingToCart] = useState(false);
   const [manualMapping, manualMappingResponse] =
     useManualProductMappingMutation();
-  const tabs = [`All ${data?.length}`, `Unmapped ${unmappedCount}`];
-  const poFileId = (data && data[0]?.poFileId) ?? ''
+  const [mappedResponse, setMappedResponse] = useState(data);
+
+  useEffect(() => {
+    if (mappedResponse) {
+      setUnMappedCount(mappedResponse?.filter((x) => !x.isMapped)?.length)
+    }
+  }, [mappedResponse])
+
+  const tabs = [`All ${manualMappingResponse?.data?.records?.length}`, `Unmapped ${unMappedCount}`];
+
 
   useEffect(() => {
     if (
@@ -96,17 +111,33 @@ export const ProductMappingList = (props: any) => {
   }, [addToCartAPIResponse]);
 
   useEffect(() => {
-    console.log("manual mapping response")
-    if(manualMappingResponse?.data?.statusCode === 200){
-      let temp = [];
-      temp = data.map((e: any)=>{
-        if(e?.id === activeMappingRowData?.id){
-          e.isMapped = true
+    if (manualMappingResponse?.data?.statusCode === 200) {
+      manualMappingResponse?.data?.records.forEach((e) => {
+        if (e.status === 'MAPPED') {
+          const modifiedResponse = mappedResponse.map((x) => {
+            if (x.id === activeMappingRowData?.id) {
+              return { ...x, isMapped: true, productVariantId: e.productVariantId }
+            } else { return x }; // Return x instead of e
+          })
+          setMappedResponse(modifiedResponse);
+
         }
-      })
-      setLocalUploadFileResponse(temp);
+        else {
+          dispatch(
+            showToast({
+              canDisplay: true,
+              message: `Not Mapped`,
+              responseStatus: 'WARNING',
+              type: ErrorVariants.WARNING,
+            })
+          );
+        }
+      });
+
     }
-  }, [manualMappingResponse])
+  }, [manualMappingResponse]);
+
+
 
   const mapProductManually = (id: number) => {
     console.log('mapping manually: ', id);
@@ -137,7 +168,7 @@ export const ProductMappingList = (props: any) => {
   };
 
   const addToCartButton = () => {
-    if (unmappedCount > 0) {
+    if (unMappedCount > 0) {
       setProceedToCartWarningModal(!proceedToCartWarningModal);
       return;
     } else {
@@ -147,7 +178,7 @@ export const ProductMappingList = (props: any) => {
 
   const addItemsToCart = () => {
     const lines: any = [];
-    data?.forEach((element: any) => {
+    mappedResponse?.forEach((element: any) => {
       if (element?.isMapped && element?.unitQuantity !== 0) {
         lines.push({
           productVariantId: element?.productVariantId,
@@ -161,7 +192,7 @@ export const ProductMappingList = (props: any) => {
         customerId: selectedPrincipal?.inviteId,
         sellerWorkspaceId: selectedPrincipal?.sellerId,
         source: 'upload',
-        poFileId: poFileId,
+        poFileId: data[0]?.poFileId,
         lines: lines,
       },
       sellerWorkspaceId: selectedPrincipal?.sellerId,
@@ -215,7 +246,7 @@ export const ProductMappingList = (props: any) => {
                   },
                 ]}
               >
-                {`${unmappedCount} Unmapped Products`}
+                {`${unMappedCount} Unmapped Products`}
               </Text>{' '}
               for Ojaswini Kurubar. We will be in touch within 48 hours to
               resolve this.
@@ -298,7 +329,7 @@ export const ProductMappingList = (props: any) => {
                 },
               ]}
             >
-              {`${unmappedCount} products are unmapped. Do you still want to proceed to cart?`}
+              {`${unMappedCount} products are unmapped. Do you still want to proceed to cart?`}
             </Text>
           </View>
         </View>
@@ -693,10 +724,6 @@ export const ProductMappingList = (props: any) => {
     },
   ];
 
-  console.log('addToCartAPIResponse: ', addToCartAPIResponse);
-  console.log('productListResponse: ', productListResponse);
-  console.log('manualMappingResponse: ', manualMappingResponse);
-
   return (
     <>
       <CustomHeader
@@ -718,7 +745,7 @@ export const ProductMappingList = (props: any) => {
       />
       <View style={[styles.table]}>
         <ReactTable
-          data={data ?? []}
+          data={mappedResponse ?? []}
           columns={columns}
           bordered={true}
           tableStyle={{ width: '100%' }}

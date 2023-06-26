@@ -1,16 +1,19 @@
 import React, { useContext, useEffect, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { ThemeContext, Strings } from '@zonofi/shared';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { ProductMappingList } from '@zonofi/commerce-masters-stack';
+import { UploadOrderFileResponse } from '@zonofi/seller-rtk-store';
 
 export interface ProductsMappingScreenProps {
   mappingProducts: boolean;
-  data: any;
   goBack: () => void;
+  data: UploadOrderFileResponse[]
 }
 
+
+//TODO: NEED to revamp
 export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
   mappingProducts,
   data,
@@ -21,36 +24,11 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
   const textStyle = {
     color: theme.text.primary,
   };
-  const [mappingErrorMsg, setMappingErrorMsg] = useState('');
-  const [unmappedCount, setUnmappedCount] = useState(0);
-  const [poFileId, setPoFileId] = useState('');
-  const [localUploadFileResponse, setLocalUploadFileResponse] = useState([]);
 
-  useEffect(()=> {
-    setLocalUploadFileResponse(data);
-  }, [data])
+  const [unMappedCount, setUnMappedCount] = useState(0);
 
-  useEffect(() => {
-    let tempCount = 0;
-    data?.forEach((e) => {
-      if (!e.isMapped) {
-        tempCount += 1;
-      }
-    });
-    setUnmappedCount(tempCount);
-    if (tempCount > 0) {
-      setMappingErrorMsg(
-        tempCount +
-          ' products could not be matched from the uploaded file. Please find these products and manually map them.'
-      );
-    }
-  }, [data]);
 
-  // useEffect(() => {
-  //   if (mappingProducts === false) {
-  //     setPoFileId(data[0]?.poFileId);
-  //   }
-  // }, [mappingProducts]);
+
 
   console.log('mappingProducts: ', mappingProducts);
   return (
@@ -91,7 +69,7 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
             >
               {mappingProducts ? (
                 Strings.PRODUCTS_MAPPING_DESC
-              ) : mappingErrorMsg !== '' ? (
+              ) : unMappedCount > 0 ? (
                 <>
                   <Icon
                     type="antdesign"
@@ -103,7 +81,10 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
                     ]}
                   />
                   <Text style={[{ color: theme.status.danger }]}>
-                    {mappingErrorMsg}
+                      {
+                        unMappedCount +
+                        ' products could not be matched from the uploaded file. Please find these products and manually map them.'
+                      }
                   </Text>
                 </>
               ) : null}
@@ -131,12 +112,11 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
                 </Text>
               </>
             ) : (
-              <ProductMappingList
-                data={localUploadFileResponse}
-                unmappedCount={unmappedCount}
-                goBack={goBack}
-                poFileId={poFileId}
-                setLocalUploadFileResponse={setLocalUploadFileResponse}
+                <ProductMappingList
+                  data={data}
+                  goBack={goBack}
+                  unMappedCount={unMappedCount}
+                  setUnMappedCount={setUnMappedCount}
               />
             )}
           </View>
