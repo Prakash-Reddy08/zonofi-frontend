@@ -50,10 +50,6 @@ import {
 } from '@zonofi/commerce-masters-stack';
 
 export const SearchAndAddProductsScreen: React.FC = () => {
-
-
-
-
   const navigate = useNavigate();
 
   const currentTheme = useContext(ThemeContext);
@@ -63,16 +59,16 @@ export const SearchAndAddProductsScreen: React.FC = () => {
 
   const cfaView = selectedPrincipal.isCfa;
 
-  let [post, productsResponse] =  useGetProductsListMutation();
+  let [post, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const [productSearchEnter, productSearchEnterResponse] =
     useGetProductsListMutation();
 
-    const [cfaPost, cfaProductsResponse] =  useGetCfaProductsListMutation();
-    const [cfaProductSearch, cfaProductSearchResponse] = useGetCfaProductsListMutation();
-    const [cfaproductSearchEnter, cfaProductSearchEnterResponse] =
-      useGetCfaProductsListMutation();
-
+  const [cfaPost, cfaProductsResponse] = useGetCfaProductsListMutation();
+  const [cfaProductSearch, cfaProductSearchResponse] =
+    useGetCfaProductsListMutation();
+  const [cfaproductSearchEnter, cfaProductSearchEnterResponse] =
+    useGetCfaProductsListMutation();
 
   const pagination = useAppSelector(getPaginationKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -96,8 +92,6 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   const activePOFiles = useAppSelector(getActivePOOrderLines);
   const cartCount = activePOFiles?.length;
 
-
-
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
     navigate(-1);
@@ -113,7 +107,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
     const checkNewFilters =
       filter?.inventoryFilter === '' && filter?.stockFilter === '';
     if (checkNewFilters) {
-      const postFunc = cfaView ? cfaPost : post
+      const postFunc = cfaView ? cfaPost : post;
       postFunc({
         workspaceId: selectedPrincipal?.sellerId,
         params: {
@@ -130,6 +124,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
           inviteId: selectedCustomer?.id,
           ...filter,
         },
+        dispatchFilter: true,
       });
     } else {
       setProductsData([]);
@@ -247,7 +242,9 @@ export const SearchAndAddProductsScreen: React.FC = () => {
       const productSearchFunc: any = cfaView ? cfaProductSearch : productSearch;
       productSearchFunc(params);
     } else {
-      const productSearchEnterFunc: any = cfaView ? cfaproductSearchEnter : productSearchEnter;
+      const productSearchEnterFunc: any = cfaView
+        ? cfaproductSearchEnter
+        : productSearchEnter;
       productSearchEnterFunc(params);
     }
   };
@@ -341,8 +338,8 @@ export const SearchAndAddProductsScreen: React.FC = () => {
     }
   };
 
-  if(cfaView){
-    productsResponse = cfaProductsResponse
+  if (cfaView) {
+    productsResponse = cfaProductsResponse;
   }
 
   return (
@@ -370,8 +367,9 @@ export const SearchAndAddProductsScreen: React.FC = () => {
               ...theme.fontConfig.regular,
             }}
           >
-            {[selectedCustomer.name, "Search & Add Products to Cart"].filter(Boolean).join(' / ')}
-
+            {[selectedCustomer.name, 'Search & Add Products to Cart']
+              .filter(Boolean)
+              .join(' / ')}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -422,7 +420,9 @@ export const SearchAndAddProductsScreen: React.FC = () => {
               ],
             }}
             search={{
-              searchData: cfaView ? cfaProductSearchResponse?.data?.products :  productSearchResponse?.data?.products,
+              searchData: cfaView
+                ? cfaProductSearchResponse?.data?.products
+                : productSearchResponse?.data?.products,
               handleKeyEnter: handleKeyEnter,
               renderSearchCard: renderSearchCard,
               showSearchCard: showSearchCard,
@@ -467,7 +467,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
                 key: ColumnKey,
                 value: boolean
               ): void {}}
-                addProductsToCart={true}
+              addProductsToCart={true}
             />
           ) : filterEmpty ? (
             <EmptyView
