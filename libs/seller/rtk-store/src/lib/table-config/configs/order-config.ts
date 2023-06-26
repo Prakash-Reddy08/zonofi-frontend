@@ -10,26 +10,35 @@ export const orderConfig: Record<OrdersColumnKey, ColumnConfig> = {
   },
   status: { name: 'Status', field: 'status' },
   coNo: { name: 'CO No.', field: 'coNo' },
-  skuCount: { name: 'SKU Count', field: 'skuCount', sortField: 'skuCount' },
+  skuCount: {
+    name: 'SKU Count',
+    field: 'skuCount',
+    sortField: 'skuCount',
+    alignment: 'flex-end',
+  },
   orderedValue: {
     name: 'Order Value',
     field: 'totalWithTax',
     sortField: 'orderedAmount',
+    alignment: 'flex-end',
   },
   orderSaving: {
     name: 'Order Saving',
     field: 'discount',
     sortField: 'orderSavings',
+    alignment: 'flex-end',
   },
   invoicedQty: {
     name: 'Invoiced Qty',
     field: 'invoiceQty',
     sortField: 'invoicedQty',
+    alignment: 'flex-end',
   },
   invoicedAmt: {
     name: 'Invoiced Amt',
     field: 'invoiceAmt',
     sortField: 'invoicedAmount',
+    alignment: 'flex-end',
   },
   download: { name: '', field: 'download', isActionable: true },
 };

@@ -28,7 +28,7 @@ export const Tag: React.FC<TagProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const { text, ...tagStyles } = style;
+  const { text, ...tagStyles } = style ?? {};
   return (
     <View
       style={[

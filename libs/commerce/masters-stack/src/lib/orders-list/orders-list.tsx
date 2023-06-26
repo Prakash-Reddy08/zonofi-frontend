@@ -60,7 +60,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.sortbyIcon,
+    SVGS.SortIcon,
     handleNavigate
   );
 

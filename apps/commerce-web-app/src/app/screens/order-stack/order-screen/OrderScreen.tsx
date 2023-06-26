@@ -82,7 +82,11 @@ export const OrderScreen: React.FC = () => {
     console.log(123);
   };
 
-  const [sortBy, setSortBy] = useState('');
+  const [sortBy, setSortBy] = useState('orderPlacedAt');
+  useEffect(() => {
+    console.log(sortBy, 'sortBysortBysortBysortBy')
+  }, [sortBy])
+
   React.useEffect(() => {
     //Incase of principal login customerWorkspaceId will be empty
     if (selectedPrincipal.sellerId && pageNo && pageDetails) {
@@ -92,8 +96,8 @@ export const OrderScreen: React.FC = () => {
         transactionType: selectedPrincipal.type,
         pageNo: pageNo,
         pageSize: pageDetails,
-        sortBy: 'orderPlacedAt',
-        sortDirection: 'DESC',
+        sortBy: sortBy,
+        sortDirection: sortDirection,
         includeSummary: true,
         includeInvoice: true,
         startDate: moment(dateSelectionRange?.startDate.toString()).format(

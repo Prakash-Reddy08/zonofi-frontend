@@ -52,7 +52,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
               heading={'Ordered Via'}
               list={
                 <View style={{ marginLeft: -4 }}>
-                  <OrderTypeTag orderType={data?.importSource ?? ''} />
+                  <OrderTypeTag orderType={data?.importSource ?? 'manual'} />
                 </View>
               }
               padding={true}
