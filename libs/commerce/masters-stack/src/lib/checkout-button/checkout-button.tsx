@@ -4,8 +4,9 @@ import {
   useCheckoutOrdersMutation,
   useAppSelector,
   getSelectedCustomerDetails,
+  PoFile,
 } from '@zonofi/seller-rtk-store';
-import { Button, Strings, ThemeContext, colors } from '@zonofi/shared';
+import { Button, OrderImportSourceEnum, Strings, ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useState, useEffect } from 'react';
 import ConfirmationModal from '../confirmation-modal/confirmation-modal';
@@ -15,12 +16,39 @@ import CheckoutSuccessModal from '../checkout-success-modal/checkout-success-mod
 export interface CheckoutButtonProps {
   summary?: PoSummary;
   selectedIds: string[];
+  orderType?: OrderImportSourceEnum;
+  orderData?: PoFile[];
 }
 
 export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   summary,
   selectedIds,
+  orderType,
+  orderData
 }) => {
+
+  const getPOAndOrderCount = (orderType:OrderImportSourceEnum, orderData: PoFile[]) => {
+    // @ts-ignore
+    const manualOrderCounts = orderData.reduce((currentCount, item) => currentCount + (item?.lines.length ?? 0), 0);
+
+      let selectedOrderCount = 0;
+
+     orderData.forEach(order => {
+      selectedIds.forEach((id) => {
+        if(id === order.id) {
+          // @ts-ignore
+          selectedOrderCount+= (item?.lines.length ?? 0);
+        }
+      })
+     })
+
+     if(orderType === OrderImportSourceEnum.MANUAL) {
+      return  <div><strong>{`${orderType} order PO`} </strong> {`with ${manualOrderCounts} products will be checkout`}</div>
+     }
+
+     return  <div><strong>{`selected ${selectedIds.length} ${orderType} order PO`} </strong> {`with ${selectedOrderCount} products will be checkout`}</div>
+  }
+
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
@@ -82,6 +110,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
         onClose={() => setOpenConfirmationModal(false)}
         onCheckout={checkout}
         isLoading={response.isLoading}
+        confirmMessage={() => getPOAndOrderCount(orderType, orderData)}
       />
       <CheckoutSuccessModal
         open={openSuccessModal}

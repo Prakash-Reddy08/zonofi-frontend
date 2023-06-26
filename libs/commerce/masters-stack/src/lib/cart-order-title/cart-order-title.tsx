@@ -13,6 +13,7 @@ import { SVGS, Tag } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import { PoFile } from '@zonofi/seller-rtk-store';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
+import { isNullOrUndefined } from '@zonofi/seller-components';
 
 /* eslint-disable-next-line */
 export interface CartOrderTitleProps {
@@ -201,7 +202,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
                   : { fontSize: 20, lineHeight: 27 },
               ]}
             >
-              {`PO #${item?.number}`}
+              {!isNullOrUndefined(item?.number) ? `PO #${item?.number}`: 'PO #-'}
             </Text>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Text

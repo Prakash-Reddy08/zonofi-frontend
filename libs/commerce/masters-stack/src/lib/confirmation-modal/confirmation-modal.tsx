@@ -11,6 +11,7 @@ export interface ConfirmationModalProps {
   onClose: () => void;
   onCheckout: () => void;
   isLoading?: boolean;
+  confirmMessage: () => JSX.Element;
 }
 
 export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
@@ -18,6 +19,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   onClose,
   onCheckout,
   isLoading,
+  confirmMessage,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -63,8 +65,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
                   textAlign: 'center',
                 }}
               >
-                Only <strong>1 Upload order PO </strong>
-                with 8 products will check out.
+               {confirmMessage()}
               </Text>
             </View>
           </View>
