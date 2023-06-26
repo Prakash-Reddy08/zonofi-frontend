@@ -82,15 +82,23 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
     )
   ) : (
     <View style={{ height: 400 }}>
-      <EmptyView
-        image={SVGS.EmptyCart}
-        header="Your cart is empty"
-        subHeader="Search products from the above search bar and add items to the cart"
-        action={{
-          text: 'Search Products',
-          function: () => filterRef?.current?.focus(),
-        }}
-      />
+      {selectedTab === 0 ?
+        <EmptyView
+          image={SVGS.EmptyCart}
+          header="Your cart is empty"
+          subHeader="Search products from the above search bar and add items to the cart"
+          action={{
+            text: 'Search Products',
+            function: () => filterRef?.current?.focus(),
+          }}
+        />
+        :
+        <EmptyView
+          image={SVGS.EmptyCart}
+          header="Your cart is empty"
+          subHeader={ `You don't have any ${selectedTab === 1 ? 'Upload Orders' : 'Email Orders'}`}
+        />
+      }
     </View>
   );
 };
