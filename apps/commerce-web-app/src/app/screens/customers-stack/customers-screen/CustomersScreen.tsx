@@ -52,7 +52,6 @@ interface propState {
 
 const Customers: React.FC<CustomersScreenProps> = () => {
   const location = useLocation();
-  console.log(location, 'test656');
   let parentPath = location.state && location.state.parentPath;
   const navigate = useNavigate();
 
