@@ -179,6 +179,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
           />
         </View>
         <CartFilters
+                filterRef={filterRef}
                 key={'extendedCart'}
                 data={productSearchResponse?.data?.products}
                 handleKeyEnter={handleKeyEnter}
