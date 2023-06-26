@@ -10,7 +10,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { OrderImportSourceEnum, ThemeContext, colors } from '@zonofi/shared';
-import React, { useContext, useEffect, useState, useRef } from 'react';
+import React, { useContext, useEffect, useState, useRef, useMemo } from 'react';
 import {
   StyleSheet,
   TouchableOpacity,
@@ -64,17 +64,22 @@ export const MiniCart: React.FC<MiniCartProps> = ({
     { title: PoFile; data: POLineData[] }[]
   >([]);
 
-  React.useEffect(() => {
-    //TODO: TIME Being addition
-    if (selectedTab === 0 && manualOrders) {
-      setSelectedIds(manualOrders?.map(x => x.id));
+  React.useMemo(() => {
+    const manualOrdersData = cartData?.filter(
+      (x) => x.importSource === OrderImportSourceEnum.MANUAL
+    );
+    if (manualOrdersData && selectedTab === 0) {
+      setSelectedIds(manualOrdersData?.map(x => x.id));
+    } else {
+      setSelectedIds([])
     }
-  }, [selectedTab])
+  }, [selectedTab, cartData]);
 
   const onSearch = (searchKey: string) => {};
 
   const onChangeTab = (tab: number) => {
     setSelectedTab(tab);
+    setSelectedIds([]);
     setExpandedId([]);
   };
 
