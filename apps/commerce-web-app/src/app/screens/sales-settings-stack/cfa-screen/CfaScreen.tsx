@@ -199,6 +199,7 @@ export const CfaScreen: React.FC = () => {
               handleKeyEnter: () => {},
               renderSearchCard: renderSearchCard,
               searchData: SearchResponse?.data?.cfas,
+              showSearchCard:true,
             }}
             placeholderText='Search by CFA Name, Mobile Number, CFA Code'
           />
