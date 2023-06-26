@@ -22,7 +22,7 @@ export interface CreateOrderResponse {
   subTotalWithTaxAmount: number;
   taxAmount: number;
   lines: LineData[];
-  poFile: OrderDetailPoFile[];
+  poFile: OrderDetailPoFile;
   facets: Facet3[];
   estimatedDeliveryDate: any;
   invoice: Invoice3;
@@ -749,6 +749,7 @@ export interface AddItemToActiveOrderRequest {
   sellerWorkspaceId: string;
   source?: string;
   fullFillmentLocationId?: string;
+  poFileId?: string;
   lines: Line[];
 }
 
@@ -899,6 +900,8 @@ export interface PoSummary {
   totalOrderValue: number;
   totalDiscount: number;
   totalTax: number;
+  grossOrderNumber: number;
+  grossOrderValue: number;
   totalItemsCount: number;
 }
 

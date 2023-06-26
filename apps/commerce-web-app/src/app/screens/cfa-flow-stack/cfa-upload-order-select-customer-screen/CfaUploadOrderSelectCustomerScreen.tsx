@@ -81,7 +81,7 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
     divisionFetch({
       workspaceId: workspaceId,
       pageNo: pageNo,
-      dispatchDivisionFilter: true,
+      dispatchFilter: true,
     });
   };
 

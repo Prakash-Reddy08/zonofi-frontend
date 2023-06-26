@@ -55,7 +55,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     {
       id: 'orderVia',
       header: 'Ordered Via',
-      value: 'upload',
+      value: summary?.poFile?.importSource ?? "-",
     },
     {
       id: 'skuCount',

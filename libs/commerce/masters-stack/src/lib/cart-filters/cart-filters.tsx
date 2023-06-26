@@ -13,11 +13,13 @@ import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 export interface CartFiltersProps {
   searchData: any[];
   onSearch: (searchKey: string) => void;
+  filterRef: any;
 }
 
 export const CartFilters: React.FC<CartFiltersProps> = ({
   searchData,
   onSearch,
+  filterRef,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -47,6 +49,7 @@ export const CartFilters: React.FC<CartFiltersProps> = ({
         />
         <TextInput
           style={{ height: 38, fontSize: 16, lineHeight: 21, width: '90%' }}
+          ref={filterRef}
           theme={{
             colors: {
               primary: colors.transparent.color,

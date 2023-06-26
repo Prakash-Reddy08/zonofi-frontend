@@ -3,31 +3,87 @@ import { Table } from 'react-bootstrap';
 import {
   flexRender,
   getCoreRowModel,
+  getExpandedRowModel,
   useReactTable,
 } from '@tanstack/react-table';
 import { ThemeContext } from '../contexts/ThemeContext';
 
+export interface RowData {
+  subRows: any[];
+  index: number;
+  id: string;
+  getcanExpand: () => boolean;
+  depth: number;
+  getParentRow: () => any[];
+  toggleExpanded: () => void;
+  getIsExpanded(): () => boolean;
+  original: any;
+}
+
+const getStylesForExpdableRow = ({
+  isExpandable,
+  rowDepth,
+  currentRowIndex,
+  totalSubRowCounts,
+}: {
+  isExpandable: boolean;
+  rowDepth: number;
+  currentRowIndex: number;
+  totalSubRowCounts: number;
+}) => {
+  if (!isExpandable && rowDepth !== 1) return {};
+
+  return {
+    padding: 10,
+    borderTopLeftRadius: currentRowIndex === 0 && '4px',
+    borderTopRightRadius: currentRowIndex === 0 && '4px',
+    borderBottomLeftRadius: currentRowIndex === totalSubRowCounts - 1 && '4px',
+    borderBottomRightRadius: currentRowIndex === totalSubRowCounts - 1 && '4px',
+    borderLeft: '1px solid #DFE0E0',
+    borderRight: '1px solid #DFE0E0',
+    borderTop: currentRowIndex === 0 && '1px solid #DFE0E0',
+    borderBottom:
+      currentRowIndex === totalSubRowCounts - 1 && '1px solid #DFE0E0',
+  };
+};
+
 export const AllInclusiveTable = (props: any) => {
-  const { columns, data } = props;
+  const {
+    columns,
+    data,
+    ExpandableComponent = null,
+    isExpandable = false,
+  } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const tableInstance = useReactTable({
     columns,
     data,
+    initialState: {
+      expanded: true,
+    },
+    getSubRows: (row: RowData) => row.subRows,
     getCoreRowModel: getCoreRowModel(),
+    getExpandedRowModel: getExpandedRowModel(),
+    autoResetExpanded: false,
   });
 
   return (
     <div
       style={{
         height: '100%',
-        width: '100%',
+        width: isExpandable ? '96%' : '100%',
+        marginLeft: isExpandable && '2%',
         overflow: 'auto',
       }}
     >
       <Table
         className="generic-table"
-        style={{ borderSpacing: 0, width: '100%' }}
+        style={{
+          borderSpacing: 0,
+          width: '100%',
+          ...(isExpandable ? { borderCollapse: 'collapse' } : {}),
+        }}
       >
         <thead
           style={{
@@ -64,13 +120,25 @@ export const AllInclusiveTable = (props: any) => {
         <tbody>
           {tableInstance.getRowModel().rows.map((row, index) => {
             const evenRow = index % 2 === 0;
-            return (
+            return row.getCanExpand() ? (
+              <tr key={row.id}>
+                <td>
+                  <ExpandableComponent row={row} />
+                </td>
+              </tr>
+            ) : (
               <tr
                 key={row.id}
                 style={{
                   backgroundColor: evenRow
                     ? 'transparent'
                     : theme.table.secondRow,
+                  ...getStylesForExpdableRow({
+                    isExpandable,
+                    rowDepth: row.depth,
+                    currentRowIndex: row.index,
+                    totalSubRowCounts: row.getParentRow()?.subRows.length || 0,
+                  }),
                 }}
               >
                 {row.getVisibleCells().map((cell) => (

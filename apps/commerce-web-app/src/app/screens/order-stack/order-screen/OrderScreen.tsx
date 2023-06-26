@@ -156,7 +156,7 @@ export const OrderScreen: React.FC = () => {
         },
       });
     }
-  }, [selectedPrincipal, poPageNo, poPageDetails, sortBy, sortDirection]);
+  }, [selectedPrincipal, poPageNo, poPageDetails, sortBy, sortDirection, selectedTab]);
 
   const defaultColumnObject: Iterable<any> = [
     [
@@ -361,10 +361,10 @@ export const OrderScreen: React.FC = () => {
             )
           ).toString() ?? '-'
         }
-        totalInvoiceValue={
+        totalInvoicedValue={
           env === Environment.PHARMAQA ? '₹ 30,00,000.00' : '-'
         }
-        totalInvoiceQty={env === Environment.PHARMAQA ? '99,932' : '-'}
+        totalInvoicedQty={env === Environment.PHARMAQA ? '99,932' : '-'}
       />
       <LinearGradientCard
         cardStyle={{

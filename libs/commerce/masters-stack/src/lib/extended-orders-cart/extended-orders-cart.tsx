@@ -8,7 +8,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { OrderImportSourceEnum, ThemeContext } from '@zonofi/shared';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState, useRef } from 'react';
 import { StyleSheet, View, ScrollView } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import CartSummary from '../cart-summary/cart-summary';
@@ -31,7 +31,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
+  const filterRef = useRef();
   const showModal = useAppSelector(getExtendedCartState);
   const closeCart = () => {
     dispatch(closeExtendedCartModal());
@@ -94,7 +94,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
             selectedIds={selectedIds}
           />
         </View>
-        <CartFilters searchData={searchData} onSearch={onSearch} />
+        <CartFilters filterRef={filterRef} searchData={searchData} onSearch={onSearch} />
         <View style={styles.zIndexNeg}>
           <CartTabs
             variant="separated"
@@ -131,6 +131,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
             setSelectedIds={setSelectedIds}
             expandedId={expandedId}
             setExpandedId={setExpandedId}
+            filterRef={filterRef}
           />
         </View>
       </ScrollView>

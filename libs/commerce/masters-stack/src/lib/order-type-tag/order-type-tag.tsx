@@ -6,75 +6,46 @@ import {
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 
-/* eslint-disable-next-line */
 export interface OrderTypeTagProps {
   orderType: string;
 }
 
+interface OrderTypeConfig {
+  [key: string]: {
+    label: string,
+    svg: any,
+    svgRight?: any
+  }
+}
+
+const orderTypeConfig: OrderTypeConfig = {
+  [OrderImportSourceEnum.MANUAL]: { label: "Manual Order", svg: SVGS.SearchProperty },
+  [OrderImportSourceEnum.UPLOAD]: { label: "Upload Order", svg: SVGS.UploadFile, svgRight: SVGS.Info },
+  [OrderImportSourceEnum.EMAIL]: { label: "Email Order", svg: SVGS.Bot, svgRight: SVGS.Info }
+};
+
 export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({ orderType }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const config = orderTypeConfig[orderType]!;
+  const theming = theme.orderTypeTags[orderType.toLowerCase()]!
 
-  switch (orderType) {
-    case OrderImportSourceEnum.SEARCH:
-      return (
-        <Tag
-          label="Manual Order"
-          style={theme.orderTypeTags.manual}
-          iconLeft={
-            <>
-              {customizeSvg(SVGS.SearchProperty, {
-                fill: theme.orderTypeTags.manual.text,
-              })}
-            </>
-          }
-        />
-      );
-    case OrderImportSourceEnum.UPLOAD:
-      return (
-        <Tag
-          label="Upload Order"
-          style={theme.orderTypeTags.upload}
-          iconLeft={
-            <>
-              {customizeSvg(SVGS.UploadFile, {
-                fill: theme.orderTypeTags.upload.text,
-              })}
-            </>
-          }
-          iconRight={
-            <>
-              {customizeSvg(SVGS.Info, {
-                fill: theme.orderTypeTags.upload.text,
-              })}
-            </>
-          }
-        />
-      );
-    case OrderImportSourceEnum.EMAIL:
-      return (
-        <Tag
-          label="Email Order"
-          style={theme.orderTypeTags.automated}
-          iconLeft={
-            <>
-              {customizeSvg(SVGS.Bot, {
-                fill: theme.orderTypeTags.automated.text,
-              })}
-            </>
-          }
-          iconRight={
-            <>
-              {customizeSvg(SVGS.Info, {
-                fill: theme.orderTypeTags.automated.text,
-              })}
-            </>
-          }
-        />
-      );
-    default:
-      return null;
+  if (!config) {
+    return null;
   }
+
+  return (
+    <Tag
+      label={config.label}
+      style={theming}
+      iconLeft={
+        <>{customizeSvg(config.svg, { fill: theming?.text })}</>
+      }
+      iconRight={config.svgRight &&
+        <>{customizeSvg(config.svgRight, { fill: theming?.text })}</>
+      }
+    />
+  );
 };
 
 export default OrderTypeTag;
