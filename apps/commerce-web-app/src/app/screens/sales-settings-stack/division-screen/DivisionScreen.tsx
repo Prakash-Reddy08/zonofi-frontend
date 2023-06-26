@@ -154,6 +154,7 @@ export const DivisionScreen: React.FC = () => {
             handleKeyEnter: () => {},
             renderSearchCard: renderSearchCard,
             searchData: searchResponse?.data?.divisions,
+            showSearchCard:true,
           }}
           iconViewColor={theme.table.linearGradient.primary}
           placeholderText='Search by Division Name, Division Code'
