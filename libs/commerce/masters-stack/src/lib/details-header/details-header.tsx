@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: 4,
     marginTop: 10,
-    marginHorizontal: 10,
+    // marginHorizontal: 10,
     height: 56,
     alignItems: 'center',
     paddingHorizontal: 10,
