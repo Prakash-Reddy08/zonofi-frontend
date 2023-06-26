@@ -969,9 +969,20 @@ export interface ManualProductMappingRequest {
 }
 
 export interface ManualProductMappingResponse {
-  records: [];
+  records: MappingResponseRecord[];
   statusCode: number;
   message: string;
+}
+
+export interface MappingResponseRecord {
+  distributorErpSku: string;
+  distributorProductName: string;
+  productVariantId: number;
+  isMapped: boolean;
+  mappedBy: string;
+  manualMappingSync: boolean;
+  manualMappingResponse: string;
+  status: string;
 }
 
 export interface PoOrderDetailsRequest {

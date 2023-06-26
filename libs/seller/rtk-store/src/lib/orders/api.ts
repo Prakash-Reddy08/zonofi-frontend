@@ -213,7 +213,7 @@ export const ordersApi = Api.injectEndpoints({
       },
     }),
     uploadOrderFile: builder.mutation<
-      UploadOrderFileResponse,
+      UploadOrderFileResponse[],
       {
         principalWorkspaceId: string;
         params: UploadOrderFileRequest;
