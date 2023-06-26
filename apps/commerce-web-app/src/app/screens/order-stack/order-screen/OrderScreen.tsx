@@ -122,6 +122,8 @@ export const OrderScreen: React.FC = () => {
     filters,
     pageDetails,
     appliedFilters,
+    sortBy,
+    sortDirection
   ]);
 
   useEffect(() => {
