@@ -29,7 +29,7 @@ export const CartTabs: React.FC<CartTabsProps> = ({
       id === 1
         ? theme.orderTypeTags.upload
         : id === 2
-        ? theme.orderTypeTags.automated
+        ? theme.orderTypeTags.email
         : null;
 
     if (!_.isNull(badgeStyles) && count !== 0) {

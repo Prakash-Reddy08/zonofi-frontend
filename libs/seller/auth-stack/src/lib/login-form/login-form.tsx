@@ -37,11 +37,12 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   const [error, setError] = useState('');
   const [post, response] = useSendOTPMutation();
   const [locked, setLocked] = useState(false);
-
+  const [disableBtn,setDisableBtn] = useState(false)
   const onSubmit = () => {
     isMobile
       ? post({ authChannel: 'mobile', mobile: `091${value}` })
       : post({ authChannel: 'email', email: value });
+      setDisableBtn(true)
   };
 
   useEffect(() => {
@@ -72,7 +73,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   const onSubmitEditing = () => {
     onSubmit();
   }
-
+console.log("disableBtn",disableBtn)
   return (
     <View style={styles.outerContainer}>
       <View style={styles.container}>
@@ -98,6 +99,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               setLocked(false);
               setError('');
               setIsValid(isValid);
+              setDisableBtn(false)
             }}
             maxLength={isMobile ? 10 : undefined}
             width={wp(20)}
@@ -123,8 +125,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         )}
       </View>
       <Button
-        disabled={isMobile ? !isMobile && value.length === 10: (!isValid || locked)}
-        variant={((isValid && !locked) || (isMobile && value.length === 10)) ? 'gradient' : 'plain'}
+        disabled={!disableBtn && isMobile ? !isMobile && value.length === 10: (!isValid || locked)}
+        variant={!disableBtn &&  ((isValid && !locked) || (isMobile && value.length === 10)) ? 'gradient' : 'plain'}
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
         plainColor={colors.chineseWhite.primary}
         text={Strings.GENERATE_OTP}

@@ -36,7 +36,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
       header: Strings.SKU_COUNT,
       value: summary?.totalSKUCount ?? '-',
     },
-    { id: 'totalFreeItems', header: Strings.TOTAL_FREE_ITEMS, value: '300' },
+    { id: 'totalFreeItems', header: Strings.TOTAL_FREE_ITEMS, value: '-' },
     {
       id: 'totalOrderValue',
       header: Strings.TOTAL_ORDER_VALUE,

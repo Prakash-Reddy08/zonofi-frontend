@@ -53,6 +53,7 @@ export const useReactTableCell = (
       fontSize: 14,
       color: colors.manatee.color,
       fontFamily: theme.fontConfig.bold.fontFamily,
+
     };
 
     return (
@@ -94,6 +95,7 @@ export const useReactTableCell = (
       fontFamily: theme.fontConfig.regular.fontFamily,
       textDecoration: index === 0 && isHyperlink ? 'underline' : undefined,
       cursor: isHyperlink ? 'pointer' : undefined,
+
     });
 
     const standardCellStyle: React.CSSProperties = {
