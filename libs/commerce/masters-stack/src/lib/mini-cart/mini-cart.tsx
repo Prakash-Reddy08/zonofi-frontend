@@ -40,7 +40,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
- const filterRef = useRef();
+  const filterRef = useRef();
   const showModal = useAppSelector(getCartModalState);
   const closeCart = () => dispatch(toggleCartModal());
   const openExtended = () => dispatch(toggleExtendedCartModal());
@@ -75,7 +75,6 @@ export const MiniCart: React.FC<MiniCartProps> = ({
 
   const onChangeTab = (tab: number) => {
     setSelectedTab(tab);
-    setSelectedIds([]);
     setExpandedId([]);
   };
 

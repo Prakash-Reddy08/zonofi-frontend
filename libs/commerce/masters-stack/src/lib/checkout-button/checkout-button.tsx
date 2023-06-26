@@ -34,12 +34,13 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
     if (selectedPrincipal) {
       const { sellerId, isCfa, inviteId } = selectedPrincipal;
       const customerId = isCfa ? selectedCustomer?.id : inviteId;
-
-      post({
-        sellerWorkspaceId: sellerId,
-        customerId,
-        poFileIds: selectedIds
-      });
+      if (!_.isEmpty(selectedIds)) {
+        post({
+          sellerWorkspaceId: sellerId,
+          customerId,
+          poFileIds: selectedIds
+        });
+      }
     }
   };
 
@@ -53,9 +54,9 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   return (
     <>
       <Button
-        onPress={() => setOpenConfirmationModal(true)}
-        disabled={_.isUndefined(summary)}
-        variant={_.isUndefined(summary) ? 'plain' : 'gradient'}
+        onPress={() => _.isUndefined(summary) && _.isEmpty(selectedIds) ? setOpenConfirmationModal(true) : ''}
+        disabled={_.isUndefined(summary) && _.isEmpty(selectedIds)}
+        variant={_.isUndefined(summary) && _.isEmpty(selectedIds) ? 'plain' : 'gradient'}
         text={Strings.CHECKOUT}
         gradientColors={Object.values(theme.gradientFilter)}
         plainColor={theme.disabledButton.background}
