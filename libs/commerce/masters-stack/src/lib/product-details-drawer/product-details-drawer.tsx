@@ -74,7 +74,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const enableIcon = salesView || cfaView;
   const [isHovered, setIsHovered] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
-  const [addToCart] = useUpdateActiveOrderItemMutation();
+  const [addToCart, addToCartResponse] = useUpdateActiveOrderItemMutation();
 
   const orderLines = useAppSelector(getActivePOOrderLines);
 
@@ -189,8 +189,13 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         },
       });
     }
-    closeDrawer();
   };
+
+  useEffect(() => {
+    if (addToCartResponse.isSuccess) {
+      closeDrawer();
+    }
+  }, [addToCartResponse]);
 
   const tabs = [
     {
@@ -338,6 +343,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                     },
                     theme.fontConfig.bold,
                   ]}
+                  isLoading={addToCartResponse.isLoading}
                 />
               </View>
             )}

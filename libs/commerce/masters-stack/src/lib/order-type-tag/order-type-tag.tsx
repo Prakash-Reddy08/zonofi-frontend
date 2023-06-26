@@ -12,23 +12,34 @@ export interface OrderTypeTagProps {
 
 interface OrderTypeConfig {
   [key: string]: {
-    label: string,
-    svg: any,
-    svgRight?: any
-  }
+    label: string;
+    svg: any;
+    svgRight?: any;
+  };
 }
 
 const orderTypeConfig: OrderTypeConfig = {
-  [OrderImportSourceEnum.MANUAL]: { label: "Manual Order", svg: SVGS.SearchProperty },
-  [OrderImportSourceEnum.UPLOAD]: { label: "Upload Order", svg: SVGS.UploadFile, svgRight: SVGS.Info },
-  [OrderImportSourceEnum.EMAIL]: { label: "Email Order", svg: SVGS.Bot, svgRight: SVGS.Info }
+  [OrderImportSourceEnum.MANUAL]: {
+    label: 'Manual Order',
+    svg: SVGS.SearchProperty,
+  },
+  [OrderImportSourceEnum.UPLOAD]: {
+    label: 'Upload Order',
+    svg: SVGS.UploadFile,
+    svgRight: SVGS.Info,
+  },
+  [OrderImportSourceEnum.EMAIL]: {
+    label: 'Email Order',
+    svg: SVGS.Bot,
+    svgRight: SVGS.Info,
+  },
 };
 
 export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({ orderType }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const config = orderTypeConfig[orderType]!;
-  const theming = theme.orderTypeTags[orderType.toLowerCase()]!
+  const theming = theme.orderTypeTags[orderType?.toLowerCase()]!;
 
   if (!config) {
     return null;
@@ -38,11 +49,11 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({ orderType }) => {
     <Tag
       label={config.label}
       style={theming}
-      iconLeft={
-        <>{customizeSvg(config.svg, { fill: theming?.text })}</>
-      }
-      iconRight={config.svgRight &&
-        <>{customizeSvg(config.svgRight, { fill: theming?.text })}</>
+      iconLeft={<>{customizeSvg(config.svg, { fill: theming?.text })}</>}
+      iconRight={
+        config.svgRight && (
+          <>{customizeSvg(config.svgRight, { fill: theming?.text })}</>
+        )
       }
     />
   );
