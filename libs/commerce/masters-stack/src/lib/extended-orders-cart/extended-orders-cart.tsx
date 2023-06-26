@@ -44,6 +44,8 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     direction: 'ASC',
   });
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [searchData, setSearchData] = useState([]);
+
 
   const manualOrders = cartData.filter(
     (x) => x.importSource === OrderImportSourceEnum.MANUAL
@@ -55,7 +57,17 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     (x) => x.importSource === OrderImportSourceEnum.EMAIL
   );
 
-  const [searchData, setSearchData] = useState([]);
+  React.useMemo(() => {
+    const manualOrdersData = cartData?.filter(
+      (x) => x.importSource === OrderImportSourceEnum.MANUAL
+    );
+    if (manualOrdersData && selectedTab === 0) {
+      setSelectedIds(manualOrdersData?.map(x => x.id));
+    } else {
+      setSelectedIds([])
+    }
+  }, [selectedTab, cartData]);
+
 
   const onSearch = (searchKey: string) => {};
 
