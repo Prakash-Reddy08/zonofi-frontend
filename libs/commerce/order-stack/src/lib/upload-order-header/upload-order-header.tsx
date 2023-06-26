@@ -2,10 +2,8 @@ import React, { useContext } from 'react';
 import { ThemeContext } from '@zonofi/shared';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
-  dispatch,
   getPrincipalWorkspaceDetails,
-  getSelectedCustomer,
-  updateSelectedCustomer,
+  getSelectedCustomerDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
@@ -23,7 +21,7 @@ export const UploadOrderHeader: React.FC<UploadOrderHeaderProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const selectedCustomer = useAppSelector(getSelectedCustomer);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const isCfa = useAppSelector(getPrincipalWorkspaceDetails).isCfa;
   const textStyle = {
     fontSize: 18,
@@ -57,11 +55,11 @@ export const UploadOrderHeader: React.FC<UploadOrderHeaderProps> = ({
     let selectCustomerTextStyle;
 
     if (isCfa) {
-      if (selectedCustomer === '') {
+      if (selectedCustomer?.id === '') {
         selectCustomerTextStyle = standardTextStyle;
         uploadOrderTextStyle = nextStepTextStyle;
         productsMappingTextStyle = nextStepTextStyle;
-      } else if (selectedCustomer !== '') {
+      } else if (selectedCustomer?.id !== '') {
         if (!redirectToMapping) {
           selectCustomerTextStyle = stepCompletedTextStyle;
           uploadOrderTextStyle = standardTextStyle;
@@ -84,7 +82,7 @@ export const UploadOrderHeader: React.FC<UploadOrderHeaderProps> = ({
 
     return (
       <>
-        {isCfa && selectedCustomer !== '' ? (
+        {isCfa && selectedCustomer?.id !== '' ? (
           <Icon
             type="antdesign"
             name="checkcircle"
