@@ -1,5 +1,6 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { Button, Modal, ThemeContext, colors } from '@zonofi/shared';
+import { PoFile } from '@zonofi/seller-rtk-store';
+import { Button, Modal, OrderImportSourceEnum, ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Text } from 'react-native';
 import { View, Image } from 'react-native';
@@ -11,7 +12,7 @@ export interface ConfirmationModalProps {
   onClose: () => void;
   onCheckout: () => void;
   isLoading?: boolean;
-  confirmMessage: () => JSX.Element;
+  confirmMessage: JSX.Element;
 }
 
 export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
@@ -65,7 +66,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
                   textAlign: 'center',
                 }}
               >
-               {confirmMessage()}
+               {confirmMessage}
               </Text>
             </View>
           </View>

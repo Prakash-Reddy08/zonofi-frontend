@@ -38,7 +38,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
 
   const [openOptions, setOpenOptions] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
-  const deleteRef = useRef(null) as any;
+  const deleteRef = useRef();
 
   const fontSize = cartType === 'mini' ? 16 : 20;
   const font =

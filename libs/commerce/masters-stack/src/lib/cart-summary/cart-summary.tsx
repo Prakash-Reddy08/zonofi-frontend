@@ -30,7 +30,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
   summary,
   selectedIds,
   orderType,
-  orderData
+  orderData,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -252,7 +252,12 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
           : null
       )}
       {cartType === 'unified' && (
-        <CheckoutButton summary={summary} selectedIds={selectedIds ?? []} orderType={orderType} orderData={orderData} />
+        <CheckoutButton
+          summary={summary}
+          selectedIds={selectedIds ?? []}
+          orderType={orderType}
+          orderData={orderData ?? []}
+        />
       )}
     </View>
   );
