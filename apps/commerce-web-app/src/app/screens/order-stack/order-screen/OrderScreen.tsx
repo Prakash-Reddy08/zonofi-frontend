@@ -15,8 +15,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
-  Environment,
-  getConfigValue,
   getFormattedAmount,
   LinearGradientCard,
   LoadingSpinner,
@@ -31,9 +29,7 @@ import {
   OrdersList,
   PoOrdersList,
   SummaryCardHeader,
-  generateColumns,
 } from '@zonofi/commerce-masters-stack';
-import Icon from 'react-native-easy-icon';
 import { ROUTES } from '../../../navigation';
 
 export const OrderScreen: React.FC = () => {
@@ -164,148 +160,6 @@ export const OrderScreen: React.FC = () => {
     selectedTab,
   ]);
 
-  const defaultColumnObject: Iterable<any> = [
-    [
-      'orderNo',
-      {
-        name: 'Order No.',
-        isSortBy: false,
-        isNumberList: false,
-        type: 'entityNavigate',
-        handleNavigate: handleNavigate,
-      },
-    ],
-    [
-      'poNo',
-      {
-        name: 'PO No.',
-        isSortBy: false,
-        isNumberList: false,
-        type: 'entityNumber',
-      },
-    ],
-    [
-      'orderDate',
-      {
-        name: 'Order Date',
-        isSortBy: true,
-        isNumberList: false,
-        type: 'date',
-      },
-    ],
-    [
-      'status',
-      {
-        name: 'Status',
-        isSortBy: false,
-        isNumberList: false,
-        type: 'status',
-      },
-    ],
-    [
-      'coNo',
-      {
-        name: 'CO No.',
-        isSortBy: false,
-        isNumberList: false,
-        type: 'defaultFlexStart',
-      },
-    ],
-    [
-      'skuCount',
-      {
-        name: 'SKU Count',
-        isSortBy: true,
-        isNumberList: true,
-        type: 'defaultFlexEnd',
-      },
-    ],
-    [
-      'orderedAmt',
-      {
-        name: 'Ordered Amt',
-        isSortBy: false,
-        isNumberList: true,
-        type: 'defaultFlexEnd',
-      },
-    ],
-    [
-      'invNo',
-      {
-        name: 'Invoice No.',
-        isSortBy: false,
-        isNumberList: false,
-        type: 'entityNumber',
-      },
-    ],
-    [
-      'invAmt',
-      {
-        name: 'Invoice Amt',
-        isSortBy: false,
-        isNumberList: true,
-        type: 'defaultFlexEnd',
-      },
-    ],
-    [
-      'invQty',
-      {
-        name: 'Invoice Qty',
-        isSortBy: true,
-        isNumberList: true,
-        type: 'defaultFlexEnd',
-      },
-    ],
-  ];
-  const actionColumns = [
-    {
-      name: '',
-      width: '6',
-      type: 'action',
-      key: 'download',
-      render: (
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'row',
-            justifyContent: 'end',
-            width: '6vw',
-            alignItems: 'center',
-          }}
-        >
-          <Icon
-            type={'antdesign'}
-            name={'download'}
-            color={'#4481B4'}
-            size={16}
-          />
-        </div>
-      ),
-    },
-  ];
-  const additionalColumns = [
-    { key: 'subTotal', name: 'Sub Total' },
-    { key: 'orderedBy', name: 'Ordered By' },
-    { key: 'totalItems', name: 'Total Items' },
-    { key: 'totalOrderValue', name: 'Total Order Value' },
-    { key: 'orderSavings', name: 'Order Savings' },
-    { key: 'divisions', name: 'Divisions' },
-    { key: 'cfa', name: 'CFA' },
-    { key: 'invoicedItems', name: 'Invoiced Items' },
-    { key: 'invoicedValue', name: 'Invoiced Value' },
-    { key: 'orderValue', name: 'Order Value' },
-  ];
-
-  const defaultColumnMap = new Map(defaultColumnObject);
-
-  const columns = generateColumns({
-    defaultColumnMap,
-    actionColumns,
-    additionalColumns,
-  }).newColumns;
-
-  const [unfilteredColumns, setUnfilteredColumns] = React.useState(columns);
-
   React.useEffect(() => {
     const selectedDateFilters = appliedFilters?.calendarInputItem
       ? Object.entries(appliedFilters.calendarInputItem).flat(1)
@@ -374,8 +228,6 @@ export const OrderScreen: React.FC = () => {
           marginTop: 0,
           borderRadius: 4,
           flex: 1,
-          position: 'relative',
-          overflow: 'hidden',
         }}
       >
         <CustomHeader
@@ -424,8 +276,8 @@ export const OrderScreen: React.FC = () => {
             setOpen: setOpenCalender,
           }}
           columnsFilter={{
-            columns: unfilteredColumns,
-            setColumns: setUnfilteredColumns,
+            columns: [],
+            setColumns: () => {},
           }}
           search={{
             renderSearchCard: renderSearchCard,
@@ -441,13 +293,13 @@ export const OrderScreen: React.FC = () => {
           placeholderText="Search by Order No."
         />
         <AppliedSmartFilterView />
-        {selectedTab === 0 ? (
-          response?.isFetching ? (
-            <View style={{ height: '100vh' }}>
-              <LoadingSpinner size={'large'} />
-            </View>
-          ) : (
-            <View style={{ zIndex: -1 }}>
+        <View style={{ zIndex: -1, flex: 1 }}>
+          {selectedTab === 0 ? (
+            response?.isFetching ? (
+              <View style={{ height: '100vh' }}>
+                <LoadingSpinner size={'large'} />
+              </View>
+            ) : (
               <OrdersList
                 data={response.data?.order}
                 setSortBy={setSortBy}
@@ -456,22 +308,22 @@ export const OrderScreen: React.FC = () => {
                 columnConfig={columnConfig}
                 handleNavigate={handleNavigate}
               />
+            )
+          ) : responsePo?.isFetching ? (
+            <View style={{ height: '100vh' }}>
+              <LoadingSpinner size={'large'} />
             </View>
-          )
-        ) : responsePo?.isFetching ? (
-          <View style={{ height: '100vh' }}>
-            <LoadingSpinner size={'large'} />
-          </View>
-        ) : (
-          <PoOrdersList
-            navigate={navigate}
-            data={responsePo?.data?.files}
-            setSortBy={setSortBy}
-            sortDirection={sortDirection}
-            setSortDirection={setSortDirection}
-            columnConfig={poOrdersColumnConfig}
-          />
-        )}
+          ) : (
+            <PoOrdersList
+              navigate={navigate}
+              data={responsePo?.data?.files}
+              setSortBy={setSortBy}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+              columnConfig={poOrdersColumnConfig}
+            />
+          )}
+        </View>
       </LinearGradientCard>
     </View>
   );

@@ -96,9 +96,9 @@ export const ordersApi = Api.injectEndpoints({
         url: `commerce-v2/orders/${args.workspaceId}/${args.orderId}?includeInvoice=true`,
         method: 'GET',
       }),
-      transformResponse: (responseData: CreateOrderResponse[]) => {
-        return responseData[0];
-      },
+      // transformResponse: (responseData: CreateOrderResponse[]) => {
+      //   return responseData[0];
+      // },
     }),
     getCustomerMetadata: builder.query<
       CustomerMetadataResponse,
