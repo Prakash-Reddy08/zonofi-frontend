@@ -403,6 +403,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
                 searchData: customerSearchListRes?.data?.customers ?? [],
                 showSearchCard: showSearchCard,
               }}
+              placeholderText='Search by Customer Name, Customer Code, Mobile Number'
             />
           </View>
           <View style={{ height: '92%', zIndex: -1 }}>

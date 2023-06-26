@@ -513,6 +513,7 @@ export const ProductsScreen: React.FC = () => {
               showSearchCard: showSearchCard,
             }}
             iconViewColor={theme.table.linearGradient.primary}
+            placeholderText='Search by Product Name, SKU Code'
           />
           <AppliedSmartFilterView />
         </View>
