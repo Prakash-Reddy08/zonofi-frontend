@@ -75,17 +75,10 @@ export const OrderScreen: React.FC = () => {
   };
 
   //TODO: whole screen has to be revamped
-
   const columnConfig = useAppSelector(getConfigByTableKey('principalOrders'));
-  // // Function to update `isAdditional` for a particular column
-  const updateIsAdditional = () => {
-    console.log(123);
-  };
+  const poOrdersColumnConfig = useAppSelector(getConfigByTableKey('trackPO'));
 
   const [sortBy, setSortBy] = useState('orderPlacedAt');
-  useEffect(() => {
-    console.log(sortBy, 'sortBysortBysortBysortBy')
-  }, [sortBy])
 
   React.useEffect(() => {
     //Incase of principal login customerWorkspaceId will be empty
@@ -123,7 +116,7 @@ export const OrderScreen: React.FC = () => {
     pageDetails,
     appliedFilters,
     sortBy,
-    sortDirection
+    sortDirection,
   ]);
 
   useEffect(() => {
@@ -162,7 +155,14 @@ export const OrderScreen: React.FC = () => {
         },
       });
     }
-  }, [selectedPrincipal, poPageNo, poPageDetails, sortBy, sortDirection, selectedTab]);
+  }, [
+    selectedPrincipal,
+    poPageNo,
+    poPageDetails,
+    sortBy,
+    sortDirection,
+    selectedTab,
+  ]);
 
   const defaultColumnObject: Iterable<any> = [
     [
@@ -306,8 +306,6 @@ export const OrderScreen: React.FC = () => {
 
   const [unfilteredColumns, setUnfilteredColumns] = React.useState(columns);
 
-  const env = getConfigValue('ENV');
-
   React.useEffect(() => {
     const selectedDateFilters = appliedFilters?.calendarInputItem
       ? Object.entries(appliedFilters.calendarInputItem).flat(1)
@@ -320,7 +318,7 @@ export const OrderScreen: React.FC = () => {
     }
   }, [appliedFilters?.calendarInputItem]);
 
-  const renderSearchCard = (item: any, searchKey: string) => {
+  const renderSearchCard = (item: any) => {
     return (
       <OrderSearchCard
         id={item?.id}
@@ -340,37 +338,36 @@ export const OrderScreen: React.FC = () => {
 
   const tabs = ['Orders', 'Track PO'];
 
+  const summaryData = {
+    totalOrders:
+      selectedTab === 0
+        ? response?.data?.totalOrders?.toString() ?? '-'
+        : responsePo?.data?.summary?.totalSKUCount.toString() ?? '-',
+    totalOrderValue:
+      selectedTab === 0 && response?.data?.totalOrderValue
+        ? getFormattedAmount(Number(response?.data?.totalOrderValue))
+        : selectedTab === 1 && responsePo?.data?.summary?.totalOrderValue
+        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
+        : '-',
+    totalAmountSaved:
+      selectedTab === 0 && response?.data?.totalAmountSaved
+        ? getFormattedAmount(Number(response?.data?.totalAmountSaved))
+        : selectedTab === 1 && responsePo?.data?.summary?.totalDiscount
+        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
+        : '-',
+    totalInvoicedValue: '-',
+    totalInvoicedQty: '-',
+  };
+
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader
         heading={'Orders'}
-        totalOrders={
-          selectedTab === 0
-            ? response?.data?.totalOrders?.toString() ?? '-'
-            : responsePo?.data?.summary?.totalSKUCount.toString()
-        }
-        totalOrderValue={
-          getFormattedAmount(
-            Number(
-              selectedTab === 0
-                ? response?.data?.totalOrderValue
-                : responsePo?.data?.summary?.totalOrderValue
-            )
-          ).toString() ?? '-'
-        }
-        totalAmountSaved={
-          getFormattedAmount(
-            Number(
-              selectedTab === 0
-                ? response?.data?.totalAmountSaved
-                : responsePo?.data?.summary?.totalDiscount
-            )
-          ).toString() ?? '-'
-        }
-        totalInvoicedValue={
-          env === Environment.PHARMAQA ? '₹ 30,00,000.00' : '-'
-        }
-        totalInvoicedQty={env === Environment.PHARMAQA ? '99,932' : '-'}
+        totalOrders={summaryData.totalOrders}
+        totalOrderValue={summaryData.totalOrderValue}
+        totalAmountSaved={summaryData.totalAmountSaved}
+        totalInvoicedValue={summaryData.totalInvoicedValue}
+        totalInvoicedQty={summaryData.totalInvoicedQty}
       />
       <LinearGradientCard
         cardStyle={{
@@ -394,14 +391,23 @@ export const OrderScreen: React.FC = () => {
           filter={{ listInputItemOptions: [], stringInputItemOptions: [] }}
           pagination={{
             startRecord:
-              selectedTab === 0 ? response?.data?.startRecord ?? 0 : responsePo?.data?.startRecord ?? 0,
-            endRecord: selectedTab === 0 ? response?.data?.endRecord ?? 0 : responsePo?.data?.endRecord ?? 0,
+              selectedTab === 0
+                ? response?.data?.startRecord ?? 0
+                : responsePo?.data?.startRecord ?? 0,
+            endRecord:
+              selectedTab === 0
+                ? response?.data?.endRecord ?? 0
+                : responsePo?.data?.endRecord ?? 0,
             totalRecords:
-              selectedTab === 0 ? response?.data?.totalRecords ?? 0 : responsePo?.data?.totalRecords,
+              selectedTab === 0
+                ? response?.data?.totalRecords ?? 0
+                : responsePo?.data?.totalRecords,
             setPageNo: selectedTab === 0 ? setPageNo : setPoPageNo,
             pageNo: selectedTab === 0 ? pageNo : poPageNo,
             lastPage: Math.ceil(
-              selectedTab === 0 ? response?.data?.totalRecords / pageDetails ?? 0 : responsePo?.data?.totalRecords / pageDetails
+              selectedTab === 0
+                ? response?.data?.totalRecords / pageDetails ?? 0
+                : responsePo?.data?.totalRecords / pageDetails
             ),
             pageSize: selectedTab === 0 ? pageDetails : poPageDetails,
             setPageSize: onSelectPage,
@@ -432,7 +438,7 @@ export const OrderScreen: React.FC = () => {
               searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
             />,
           ]}
-          placeholderText='Search by Order No.'
+          placeholderText="Search by Order No."
         />
         <AppliedSmartFilterView />
         {selectedTab === 0 ? (
@@ -463,8 +469,7 @@ export const OrderScreen: React.FC = () => {
             setSortBy={setSortBy}
             sortDirection={sortDirection}
             setSortDirection={setSortDirection}
-            columnConfig={columnConfig}
-            setColumnConfig={updateIsAdditional}
+            columnConfig={poOrdersColumnConfig}
           />
         )}
       </LinearGradientCard>

@@ -11,9 +11,8 @@ export type ColumnKey =
   | OrdersColumnKey
   | PrincipalSchemesColumnKey
   | CustomersColumnKey
-  | OrderDetailsColumnKey 
-  | CfaCustomersColumnKey
-  ;
+  | OrderDetailsColumnKey
+  | CfaCustomersColumnKey;
 
 export type TrackPOColumnKey =
   | 'poNo'
@@ -73,21 +72,21 @@ export type CustomersColumnKey =
   | 'action'
   | 'gstNumber';
 
-  export type CfaCustomersColumnKey =
+export type CfaCustomersColumnKey =
   | 'customerName'
   | 'status'
   | 'customerCode'
   | 'mobileNumber'
   | 'action'
-  | 'gstNumber'
+  | 'gstNumber';
 
-  export type CfaSelectCustomerColumnKey =
+export type CfaSelectCustomerColumnKey =
   | 'customerName'
   | 'status'
   | 'customerCode'
   | 'mobileNumber'
   | 'gstNumber'
-  | 'placeOrder'
+  | 'placeOrder';
 
 export type OrderDetailsColumnKey =
   | 'skuCode'
@@ -454,7 +453,7 @@ export interface Theme {
   orderTypeTags: {
     reorder: TagStyle;
     upload: TagStyle;
-    automated: TagStyle;
+    email: TagStyle;
     manual: TagStyle;
   };
   orderStatusTags: {

@@ -243,7 +243,7 @@ const appTheme: AppTheme = {
         text: colors.metallicSunburst.color,
         borderRadius: 32,
       },
-      automated: {
+      email: {
         backgroundColor: colors.alabaster.color,
         borderColor: colors.milkChocolate.opacity20,
         text: colors.milkChocolate.color,
@@ -578,7 +578,7 @@ const appTheme: AppTheme = {
         text: colors.metallicSunburst.color,
         borderRadius: 32,
       },
-      automated: {
+      email: {
         backgroundColor: colors.alabaster.color,
         borderColor: colors.milkChocolate.opacity20,
         text: colors.milkChocolate.color,
