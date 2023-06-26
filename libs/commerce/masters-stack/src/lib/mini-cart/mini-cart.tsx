@@ -1,15 +1,23 @@
-import { SVGS } from '@zonofi/commerce-design-system';
+import { SVGS, CustomSearchBar } from '@zonofi/commerce-design-system';
 import {
   POLineData,
   PoFile,
   PoSummary,
   dispatch,
   getCartModalState,
+  getPrincipalWorkspaceDetails,
   toggleCartModal,
   toggleExtendedCartModal,
   useAppSelector,
+  useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
-import { OrderImportSourceEnum, ThemeContext, colors } from '@zonofi/shared';
+
+import {
+  OrderImportSourceEnum,
+  ThemeContext,
+  colors,
+  highlight,
+} from '@zonofi/shared';
 import React, { useContext, useEffect, useState, useRef } from 'react';
 import {
   StyleSheet,
@@ -27,6 +35,7 @@ import CartHeader from '../cart-header/cart-header';
 import { Divider } from 'react-native-paper';
 import MiniCartAccordion from '../mini-cart-accordion/mini-cart-accordion';
 import CheckoutButton from '../checkout-button/checkout-button';
+import ProductSearchCard from '../product-search-card/product-search-card';
 
 /* eslint-disable-next-line */
 export interface MiniCartProps {
@@ -40,12 +49,60 @@ export const MiniCart: React.FC<MiniCartProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
- const filterRef = useRef();
+  const filterRef = useRef();
   const showModal = useAppSelector(getCartModalState);
   const closeCart = () => dispatch(toggleCartModal());
+  const [productSearch, productSearchResponse] = useGetProductsListMutation();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [productSearchEnter, productSearchEnterResponse] =
+    useGetProductsListMutation();
+  const [showSearchCard, setShowSearchCard] = useState(true);
   const openExtended = () => dispatch(toggleExtendedCartModal());
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [expandedId, setExpandedId] = useState<number[]>([]);
+  const [selectedId, setSelectedId] = useState(0);
+  const [searchKey, setSearchKey] = useState('');
+
+  // useEffect(() => {
+  //   if (productSearchEnterResponse?.data?.products) {
+  //     setSearchData(productSearchEnterResponse);
+  //   }
+  // }, [productSearchEnterResponse]);
+
+  const getProductSearch = (eventType: string) => {
+    const params = {
+      workspaceId: selectedPrincipal?.sellerId,
+      params: {
+        pageNo: 1,
+        pageSize: 40,
+        customerWorkspaceId: selectedPrincipal?.customerId,
+      },
+      body: {
+        searchKey: searchKey,
+        includeFacets: true,
+        includeDivisions: true,
+        includeCollections: true,
+        includeCFAs: true,
+      },
+      dispatchFilter: true,
+    };
+    if (eventType === 'searchTerm') {
+      productSearch(params);
+    } else {
+      productSearchEnter(params);
+    }
+  };
+
+  const handleKeyEnter = () => {
+    setShowSearchCard(false);
+    getProductSearch('keyEnter');
+  };
+
+  React.useEffect(() => {
+    if (searchKey?.length === 0) {
+      getProductSearch('searchTerm');
+    }
+  }, [searchKey]);
 
   const { width, height } = Dimensions.get('window');
   const [selectedTab, setSelectedTab] = useState(0);
@@ -60,18 +117,33 @@ export const MiniCart: React.FC<MiniCartProps> = ({
     (x) => x.importSource === OrderImportSourceEnum.EMAIL
   );
 
-  const [searchData, setSearchData] = useState<
-    { title: PoFile; data: POLineData[] }[]
-  >([]);
+  const renderSearchCard = (item: any, searchKey: string) => {
+    return (
+      <ProductSearchCard
+        key={'minCart'}
+        name={highlight(item?.productVariants[0]?.name, searchKey)}
+        sku={highlight(item?.productVariants[0]?.sku, searchKey)}
+        item={item?.productVariants[0]}
+        pts={(item?.productVariants[0]?.price / 100 ?? 0)?.toFixed(2)}
+        moq={item?.productVariants[0]?.minOrderQty}
+        currentStock={item?.productVariants[0]?.stock}
+        collections={[
+          ...(item?.productVariants[0]?.promotions ?? []),
+          ...(item?.productVariants[0]?.collections ?? []),
+        ]}
+        setSelectedId={setSelectedId}
+        selectedId={item?.productVariants[0]?.id}
+        data={item?.productVariants[0]}
+      />
+    );
+  };
 
   React.useEffect(() => {
     //TODO: TIME Being addition
     if (selectedTab === 0 && manualOrders) {
-      setSelectedIds(manualOrders?.map(x => x.id));
+      setSelectedIds(manualOrders?.map((x) => x.id));
     }
-  }, [selectedTab])
-
-  const onSearch = (searchKey: string) => {};
+  }, [selectedTab]);
 
   const onChangeTab = (tab: number) => {
     setSelectedTab(tab);
@@ -115,7 +187,17 @@ export const MiniCart: React.FC<MiniCartProps> = ({
           </View>
           <Divider style={styles.divider} />
           <View style={styles.paddingH20}>
-            <CartFilters filterRef={filterRef} searchData={searchData} onSearch={onSearch} />
+              <CartFilters
+                key={'miniCart'}
+                data={productSearchResponse?.data?.products}
+                handleKeyEnter={handleKeyEnter}
+                renderSearchCard={renderSearchCard}
+                showSearchCard={showSearchCard}
+                viewColor={theme.table.linearGradient.primary}
+                placeholderText={'search products'}
+                title={'products'}
+                getSearch={(text) => setSearchKey(text)}
+              />
           </View>
           <Divider style={[styles.divider, styles.zIndexNeg]} />
           <View style={styles.zIndexNeg}>
