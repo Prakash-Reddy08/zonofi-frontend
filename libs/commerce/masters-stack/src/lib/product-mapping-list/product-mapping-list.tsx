@@ -80,12 +80,18 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const [addingToCart, setAddingToCart] = useState(false);
   const [manualMapping, manualMappingResponse] =
     useManualProductMappingMutation();
-  const [mappedResponse, setMappedResponse] = useState(data);
+  const [mappedResponse, setMappedResponse] =
+    useState<UploadOrderFileResponse[]>(data);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const [unMappedData, setUnMappedData] = useState<UploadOrderFileResponse[]>(
+    []
+  );
 
   useEffect(() => {
     if (mappedResponse) {
-      setUnMappedCount(mappedResponse?.filter((x) => !x.isMapped)?.length);
+      const unmapped = mappedResponse?.filter((x) => !x.isMapped);
+      setUnMappedCount(unmapped?.length);
+      setUnMappedData(unmapped);
     }
   }, [mappedResponse]);
 
@@ -93,6 +99,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     `All (${mappedResponse?.length})`,
     `Unmapped (${unMappedCount})`,
   ];
+
 
   useEffect(() => {
     if (
@@ -288,7 +295,6 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
               },
               { ...styles.ticketModalButton },
             ]}
-            // outerStyle={styles.addToCartOuterStyle}
           />
         </View>
       </View>
@@ -729,15 +735,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     <>
       <CustomHeader
         left={['tabs', 'other']}
-        right={['search', 'filter', 'break', 'pagination']}
-        pagination={{
-          startRecord: 1,
-          endRecord: 5,
-          totalRecords: 0,
-          pageNo: 1,
-          setPageNo: (val) => {},
-          lastPage: 1,
-        }}
+        right={[]}
         tabs={{
           setSelectedTab: setSelectedTab,
           selectedTab: selectedTab,
@@ -745,7 +743,13 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         }}
         extraJSXElements={[
           unMappedCount > 0 ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                marginLeft: 10,
+              }}
+            >
               <Icon
                 type="ionicon"
                 name="sync-circle-outline"
@@ -763,12 +767,18 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
               </Text>
             </View>
           ) : (
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                marginLeft: 10,
+              }}
+            >
               <Icon
                 type="antdesign"
                 name="checkcircle"
                 size={16}
-                color={'##6BBE4D'}
+                color={'#6BBE4D'}
               />
               <Text
                 style={{
@@ -785,7 +795,13 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       />
       <View style={[styles.table]}>
         <ReactTable
-          data={mappedResponse ?? []}
+          data={
+            selectedTab === 0
+              ? mappedResponse ?? []
+              : selectedTab === 1
+              ? unMappedData ?? []
+              : []
+          }
           columns={columns}
           bordered={true}
           tableStyle={{ width: '100%' }}

@@ -411,7 +411,7 @@ export interface OrderData {
   createdAt: string;
   updatedAt: string;
   lines: LineData[];
-  poFile: OrderDetailPoFile[];
+  poFile: OrderDetailPoFile;
   orderHistory: any[];
   discount: string;
   estimatedDeliveryDate: any;

@@ -362,6 +362,7 @@ export const OrderScreen: React.FC = () => {
             />,
           ]}
           placeholderText="Search by Order No."
+          headerType="orders"
         />
         <AppliedSmartFilterView />
         <View style={{ zIndex: -1, flex: 1 }}>

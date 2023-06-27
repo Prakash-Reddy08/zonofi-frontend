@@ -3,40 +3,60 @@ import LinearGradient from 'react-native-linear-gradient';
 import {
   ThemeContext,
   Strings,
-  // getDocumentAsync,
   Button,
   colors,
-  FileUploadOutput,
+  getFileSize,
 } from '@zonofi/shared';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
-// import {
-//   getPrincipalWorkspaceDetails,
-//   getSelectedPrincipal,
-//   useAppSelector,
-//   useUploadOrderFileMutation,
-// } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 
 export interface UploadOrderScreenProps {
   fileUploaded: boolean;
-  uploadedFileDetails: FileUploadOutput;
-  openFileSelector: ()=>void;
+  uploadedFileDetails: File;
+  openFileSelector: () => void;
   uploadFile: () => void;
+  cancelUpload: () => void;
 }
+
+const ALLOWED_MIME_TYPES = [
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'text/csv',
+  'text/plain',
+  'application/vnd.ms-excel.sheet.binary.macroEnabled.12',
+  'application/pdf',
+];
 
 export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
   fileUploaded,
   uploadedFileDetails,
   openFileSelector,
   uploadFile,
-
+  cancelUpload,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const textStyle = {
     color: theme.text.primary,
   };
+  const [error, setError] = useState('');
+  const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
+
+  useEffect(() => {
+    if (uploadedFileDetails) {
+      const fileSize = getFileSize(uploadedFileDetails.size);
+      if (fileSize.size > 5 && fileSize.unit === 'mb') {
+        setError(Strings.FILE_SIZE_EXCEEDED_ERROR);
+      } else if (!ALLOWED_MIME_TYPES.includes(uploadedFileDetails.type)) {
+        setError(Strings.INVALID_FILE_FORMAT_ERROR);
+      } else {
+        setFileSize(fileSize);
+        setError('');
+      }
+    }
+  }, [uploadedFileDetails]);
 
   return (
     <LinearGradient
@@ -103,32 +123,46 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
                 >
                   {uploadedFileDetails?.name}
                 </Text>
-                <View
-                  style={styles.flexRow}
-                >
-                  <Text
-                    style={[
-                      styles.fileTypes,
-                      {
-                        fontFamily: theme.fontConfig.italic.fontFamily,
-                      },
-                    ]}
-                  >
-                    {uploadedFileDetails?.size}
-                    {' - '}
+                <View style={styles.flexRow}>
+                  <Text style={[styles.fileTypes, theme.fontConfig.italic]}>
+                    {`${fileSize.size} ${fileSize.unit} - `}
                   </Text>
                   <Text
                     style={[
                       styles.fileTypes,
                       {
-                        fontFamily: theme.fontConfig.italic.fontFamily,
-                        color: theme.status.success,
+                        ...theme.fontConfig.italic,
+                        color: !_.isEmpty(error)
+                          ? theme.status.danger
+                          : theme.status.success,
                       },
                     ]}
                   >
-                    Uploaded
+                    {!_.isEmpty(error) ? error : `Uploaded`}
                   </Text>
                 </View>
+                <View
+                  style={{
+                    backgroundColor: !_.isEmpty(error)
+                      ? theme.status.danger
+                      : theme.status.success,
+                    height: 3,
+                    borderRadius: 5,
+                    width: 150,
+                    alignSelf: 'center',
+                    marginVertical: 10,
+                  }}
+                />
+                <Text
+                  style={{
+                    ...theme.fontConfig.bold,
+                    color: colors.steelBlue.color,
+                    fontSize: 14,
+                  }}
+                  onPress={cancelUpload}
+                >
+                  Cancel Order
+                </Text>
               </View>
             ) : (
               <TouchableOpacity
@@ -138,12 +172,6 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
                 ]}
                 onPress={openFileSelector}
               >
-                {/* <View
-                  style={[
-                    styles.fileBox,
-                    { backgroundColor: theme.dropDown.primary },
-                  ]}
-                > */}{' '}
                 <Icon
                   type="feather"
                   name="upload"
@@ -171,38 +199,26 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
                 >
                   {Strings.UPLOAD_ORDER_FILE_TYPES}
                 </Text>
-                {/* </View> */}
               </TouchableOpacity>
             )}
           </View>
-          {fileUploaded ? (
-            <Button
-              variant={'gradient'}
-              text={'Continue'}
-              onPress={uploadFile}
-              gradientColors={Object.values(theme.gradientButton)}
-              textStyle={[
-                {
-                  fontFamily: theme.fontConfig.bold.fontFamily,
-                  color: colors.white.color,
-                },
-              ]}
-              outerStyle={{}}
-            />
-          ) : (
-            <TouchableOpacity style={[styles.button]} onPress={null}>
-              <Text
-                style={[
-                  styles.buttonText,
-                  {
-                    fontFamily: theme.fontConfig.bold.fontFamily,
-                  },
-                ]}
-              >
-                Continue
-              </Text>
-            </TouchableOpacity>
-          )}
+          <Button
+            disabled={!(fileUploaded && _.isEmpty(error))}
+            variant={fileUploaded && _.isEmpty(error) ? 'gradient' : 'plain'}
+            text={'Continue'}
+            onPress={uploadFile}
+            gradientColors={Object.values(theme.gradientButton)}
+            plainColor={theme.disabledButton.background}
+            textStyle={[
+              theme.fontConfig.bold,
+              {
+                color:
+                  fileUploaded && _.isEmpty(error)
+                    ? colors.white.color
+                    : theme.disabledButton.text,
+              },
+            ]}
+          />
         </View>
       </View>
     </LinearGradient>
@@ -270,5 +286,5 @@ const styles = StyleSheet.create({
   flexRow: {
     flexDirection: 'row',
     justifyContent: 'center',
-  }
+  },
 });
