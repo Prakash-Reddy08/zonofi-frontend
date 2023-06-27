@@ -123,7 +123,7 @@ export const ProductsScreen: React.FC = () => {
     collectionIds: string[];
   }) => {
     const checkNewFilters =
-      filter?.inventoryFilter === '' && filter?.stockFilter === '';
+      filter?.inventoryFilter === '' && filter?.stockFilter === '' && compositionKey === '';
     if (checkNewFilters) {
       salesView
         ? post({

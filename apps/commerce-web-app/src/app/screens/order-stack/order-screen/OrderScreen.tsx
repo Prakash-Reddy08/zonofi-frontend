@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import moment from 'moment';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate ,useLocation} from 'react-router-dom';
 import {
   useAppSelector,
   useLazyListOrdersQuery,
@@ -35,6 +35,7 @@ import { ROUTES } from '../../../navigation';
 
 export const OrderScreen: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation()
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -61,12 +62,14 @@ export const OrderScreen: React.FC = () => {
     setPoPageSize(pageSize);
   };
   const [sortDirection, setSortDirection] = useState('ASC');
+  let selectedOrderTab = location.state && location.state.selectedTab
 
   const handleNavigate = (id: number) => {
     navigate(
       `/admin/${checkRouteType(
         selectedPrincipal?.type ?? ''
-      )}/orderDetails?oid=${id}`
+      )}/orderDetails?oid=${id}`,{
+      state: { selectedTab: selectedTab}}
     );
     dispatch(updateHeaderVisible(false));
   };
@@ -203,6 +206,12 @@ export const OrderScreen: React.FC = () => {
     );
   };
 
+  useEffect(() => {
+    if(selectedOrderTab !== null){
+      setSelectedTab(selectedOrderTab)
+    }
+  },[selectedOrderTab])
+  
   const tabs = ['Orders', 'Track PO'];
 
   const summaryData = {

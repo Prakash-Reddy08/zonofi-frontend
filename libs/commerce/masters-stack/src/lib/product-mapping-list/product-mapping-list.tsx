@@ -80,7 +80,6 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const [manualMapping, manualMappingResponse] =
     useManualProductMappingMutation();
   const [mappedResponse, setMappedResponse] = useState(data);
-
   useEffect(() => {
     if (mappedResponse) {
       setUnMappedCount(mappedResponse?.filter((x) => !x.isMapped)?.length);
@@ -88,8 +87,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   }, [mappedResponse]);
 
   const tabs = [
-    `All ${manualMappingResponse?.data?.records?.length}`,
-    `Unmapped ${unMappedCount}`,
+    `All (${mappedResponse?.length})`,
+    `Unmapped (${unMappedCount})`,
   ];
 
   useEffect(() => {
