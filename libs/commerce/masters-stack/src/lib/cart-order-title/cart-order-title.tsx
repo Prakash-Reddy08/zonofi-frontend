@@ -259,8 +259,8 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
               }}
             >
               <DetailsItem
-                heading="Mapped Products"
-                value={`${item?.skuCount ?? 0}/${item?.skuCount ?? 0}`}
+                heading="SKU Count"
+                value={`${item?.skuCount ?? 0}`}
                 textColor={colors.steelBlue.color}
                 valueFontSize={fontSize}
                 headingFont={font}
