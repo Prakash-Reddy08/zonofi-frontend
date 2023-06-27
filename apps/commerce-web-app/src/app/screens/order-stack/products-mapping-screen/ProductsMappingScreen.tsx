@@ -9,9 +9,8 @@ import { UploadOrderFileResponse } from '@zonofi/seller-rtk-store';
 export interface ProductsMappingScreenProps {
   mappingProducts: boolean;
   goBack: () => void;
-  data: UploadOrderFileResponse[]
+  data: UploadOrderFileResponse[];
 }
-
 
 //TODO: NEED to revamp
 export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
@@ -26,9 +25,6 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
   };
 
   const [unMappedCount, setUnMappedCount] = useState(0);
-
-
-
 
   console.log('mappingProducts: ', mappingProducts);
   return (
@@ -81,10 +77,8 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
                     ]}
                   />
                   <Text style={[{ color: theme.status.danger }]}>
-                      {
-                        unMappedCount +
-                        ' products could not be matched from the uploaded file. Please find these products and manually map them.'
-                      }
+                    {unMappedCount +
+                      ' products could not be matched from the uploaded file. Please find these products and manually map them.'}
                   </Text>
                 </>
               ) : null}
@@ -112,11 +106,11 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
                 </Text>
               </>
             ) : (
-                <ProductMappingList
-                  data={data}
-                  goBack={goBack}
-                  unMappedCount={unMappedCount}
-                  setUnMappedCount={setUnMappedCount}
+              <ProductMappingList
+                data={data}
+                goBack={goBack}
+                unMappedCount={unMappedCount}
+                setUnMappedCount={setUnMappedCount}
               />
             )}
           </View>

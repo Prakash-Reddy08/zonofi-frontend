@@ -11,6 +11,7 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
 import moment from 'moment';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface OrdersListProps {
@@ -41,10 +42,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
           isHyperLink: true,
           navigate: () => handleNavigate(item.id),
         },
-        poNo:
-          Array.isArray(item.poFile) && item.poFile.length > 0
-            ? item.poFile[0].poNumber
-            : '-',
+        poNo: !_.isEmpty(item?.poFile) ? item?.poFile.poNumber : '-',
         orderDate: moment(item.createdAt).format('DD/MM/YYYY'),
         status: <OrderStatusTags orderStatus={item.status} inList={true} />,
         coNo: '-',
