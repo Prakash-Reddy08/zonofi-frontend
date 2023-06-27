@@ -26,6 +26,41 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 const Principal = createStackNavigator();
+// const ProductsStack = createStackNavigator();
+
+// function ProductsStackPrinicipalScreens() {
+//   return (
+//     <ProductsStack.Navigator
+//       initialRouteName="list"
+//       screenOptions={{
+//         headerShown: false,
+//         title: 'Product List',
+//       }}
+//     >
+//       {/* here we need to pass the key in the props for status and
+//       change the component to payment invoice */}
+//       <ProductsStack.Screen name="list" component={CommerceWebApp} />
+//     </ProductsStack.Navigator>
+//   );
+// }
+
+// const OrdersStack = createStackNavigator();
+
+// function OrdersStackCatalogScreens() {
+//   return (
+//     <OrdersStack.Navigator
+//       initialRouteName="list"
+//       screenOptions={{
+//         headerShown: false,
+//         title: 'Product List',
+//       }}
+//     >
+//       {/* here we need to pass the key in the props for status and
+//       change the component to payment invoice */}
+//       <OrdersStack.Screen name="list" component={CommerceWebApp} />
+//     </OrdersStack.Navigator>
+//   );
+// }
 
 const PrincipalsNavigator = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);

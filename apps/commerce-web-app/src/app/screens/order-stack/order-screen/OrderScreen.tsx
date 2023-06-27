@@ -67,9 +67,7 @@ export const OrderScreen: React.FC = () => {
 
   const handleNavigate = (id: number) => {
     navigate(
-      `/admin/${checkRouteType(
-        selectedPrincipal?.type ?? ''
-      )}/orderDetails?oid=${id}`
+      `/admin/${checkRouteType(selectedPrincipal?.type ?? '')}/orders/${id}`
     );
     dispatch(updateHeaderVisible(false));
   };
@@ -84,8 +82,8 @@ export const OrderScreen: React.FC = () => {
 
   const [sortBy, setSortBy] = useState('orderPlacedAt');
   useEffect(() => {
-    console.log(sortBy, 'sortBysortBysortBysortBy')
-  }, [sortBy])
+    console.log(sortBy, 'sortBysortBysortBysortBy');
+  }, [sortBy]);
 
   React.useEffect(() => {
     //Incase of principal login customerWorkspaceId will be empty
@@ -123,7 +121,7 @@ export const OrderScreen: React.FC = () => {
     pageDetails,
     appliedFilters,
     sortBy,
-    sortDirection
+    sortDirection,
   ]);
 
   useEffect(() => {
@@ -162,7 +160,14 @@ export const OrderScreen: React.FC = () => {
         },
       });
     }
-  }, [selectedPrincipal, poPageNo, poPageDetails, sortBy, sortDirection, selectedTab]);
+  }, [
+    selectedPrincipal,
+    poPageNo,
+    poPageDetails,
+    sortBy,
+    sortDirection,
+    selectedTab,
+  ]);
 
   const defaultColumnObject: Iterable<any> = [
     [
@@ -394,14 +399,23 @@ export const OrderScreen: React.FC = () => {
           filter={{ listInputItemOptions: [], stringInputItemOptions: [] }}
           pagination={{
             startRecord:
-              selectedTab === 0 ? response?.data?.startRecord ?? 0 : responsePo?.data?.startRecord ?? 0,
-            endRecord: selectedTab === 0 ? response?.data?.endRecord ?? 0 : responsePo?.data?.endRecord ?? 0,
+              selectedTab === 0
+                ? response?.data?.startRecord ?? 0
+                : responsePo?.data?.startRecord ?? 0,
+            endRecord:
+              selectedTab === 0
+                ? response?.data?.endRecord ?? 0
+                : responsePo?.data?.endRecord ?? 0,
             totalRecords:
-              selectedTab === 0 ? response?.data?.totalRecords ?? 0 : responsePo?.data?.totalRecords,
+              selectedTab === 0
+                ? response?.data?.totalRecords ?? 0
+                : responsePo?.data?.totalRecords,
             setPageNo: selectedTab === 0 ? setPageNo : setPoPageNo,
             pageNo: selectedTab === 0 ? pageNo : poPageNo,
             lastPage: Math.ceil(
-              selectedTab === 0 ? response?.data?.totalRecords / pageDetails ?? 0 : responsePo?.data?.totalRecords / pageDetails
+              selectedTab === 0
+                ? response?.data?.totalRecords / pageDetails ?? 0
+                : responsePo?.data?.totalRecords / pageDetails
             ),
             pageSize: selectedTab === 0 ? pageDetails : poPageDetails,
             setPageSize: onSelectPage,
@@ -432,7 +446,7 @@ export const OrderScreen: React.FC = () => {
               searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
             />,
           ]}
-          placeholderText='Search by Order No.'
+          placeholderText="Search by Order No."
         />
         <AppliedSmartFilterView />
         {selectedTab === 0 ? (

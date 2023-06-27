@@ -17,12 +17,12 @@ import { useLinkTo } from '@react-navigation/native';
 interface principalCardProps {
   navigateTo: (screen: string, params: any) => void;
   principal: Principal;
-  summary: CustomerSummaryResponse | undefined,
+  summary: CustomerSummaryResponse | undefined;
   isLoading?: boolean;
 }
 
 export const PrincipalCard = (props: principalCardProps) => {
-  const { navigateTo, principal, summary} = props;
+  const { navigateTo, principal, summary } = props;
   const linkTo = useLinkTo();
 
   const [getCustomerSummary, response] = useLazyGetCustomerSummaryQuery();
@@ -97,7 +97,7 @@ export const PrincipalCard = (props: principalCardProps) => {
         linkTo('/admin/principal/products');
         break;
       case 'Claims':
-        linkTo('/admin/principal/claims')  
+        linkTo('/admin/principal/claims');
         break;
       default:
         break;
@@ -116,11 +116,20 @@ export const PrincipalCard = (props: principalCardProps) => {
         <Text
           style={[
             {
-              color: theme.enableEdit ?  isActive ? 'rgb(52, 183, 241)' : colors.manatee.color :  isActive ? theme.secondary : colors.manatee.color,
+              color: theme.enableEdit
+                ? isActive
+                  ? 'rgb(52, 183, 241)'
+                  : colors.manatee.color
+                : isActive
+                ? theme.secondary
+                : colors.manatee.color,
               fontFamily: theme.fontConfig.bold.fontFamily,
               textDecorationLine: 'underline',
-              textDecorationColor: theme.enableEdit ? isActive ? 'rgb(52, 183, 241)'
-              : colors.manatee.color: isActive
+              textDecorationColor: theme.enableEdit
+                ? isActive
+                  ? 'rgb(52, 183, 241)'
+                  : colors.manatee.color
+                : isActive
                 ? theme.secondary
                 : colors.manatee.color,
             },
