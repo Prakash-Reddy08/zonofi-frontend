@@ -160,17 +160,6 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             borderless={true}
           />
         )}
-        {/* {item?.ticketCreated === true && (
-          <Tag
-            style={theme.orderStatusTags.waiting}
-            label={'TICKET CREATED'}
-            letterSpacing={true}
-            borderless={true}
-            iconRight={CustomizeSvg(SVGS.Info, {
-              fill: theme.orderStatusTags.waiting.text,
-            })}
-          />
-        )} */}
       </View>
     );
   };

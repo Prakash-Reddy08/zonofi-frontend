@@ -76,9 +76,10 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
         >
           <Pressable onPress={goToProductsPage} style={[]}>
             <View style={[styles.listItem]}>
-              <>
-                {CustomizeSvg(SVGS.SearchLarge, { fill: theme.text.primary })}
-              </>
+              <CustomSvg
+                svg={SVGS.SearchLarge}
+                colors={{ fill: theme.text.primary }}
+              />
               <Text
                 style={[
                   styles.listText,
@@ -94,7 +95,10 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
           </Pressable>
           <Pressable onPress={goToUploadOrder} style={[]}>
             <View style={[styles.listItem]}>
-              <>{CustomizeSvg(SVGS.UploadIcon, { fill: theme.text.primary })}</>
+              <CustomSvg
+                svg={SVGS.UploadIcon}
+                colors={{ fill: theme.text.primary }}
+              />
               <Text
                 style={[
                   styles.listText,
