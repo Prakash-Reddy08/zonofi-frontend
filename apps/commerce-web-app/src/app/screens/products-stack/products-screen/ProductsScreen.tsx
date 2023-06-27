@@ -28,6 +28,7 @@ import {
   getConfigByTableKey,
   getActivePOOrderLines,
   POLineData,
+  getSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomFooter,
@@ -85,6 +86,8 @@ export const ProductsScreen: React.FC = () => {
     fontSize: 18,
     color: theme.text.primary,
   };
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+
 
   const columnConfig = useAppSelector(getConfigByTableKey('products'));
   const updateIsAdditional = (key: ColumnKey, value: boolean) => {
@@ -105,7 +108,7 @@ export const ProductsScreen: React.FC = () => {
     postCart({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
       body: {
-        customerId: selectedPrincipal?.inviteId,
+        customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
         sellerWorkspaceId: selectedPrincipal?.sellerId,
         lines: selectedRows.map((row) => ({
           productVariantId: row?.id,
