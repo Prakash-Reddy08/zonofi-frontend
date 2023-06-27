@@ -33,6 +33,7 @@ export interface CartFiltersProps {
   placeholderText?: string;
   title: string;
   getSearch: (text: string) => void;
+  filterRef: any;
 }
 
 export const CartFilters: React.FC<CartFiltersProps> = ({
@@ -44,6 +45,7 @@ export const CartFilters: React.FC<CartFiltersProps> = ({
   placeholderText,
   title,
   getSearch,
+  filterRef
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -56,11 +58,9 @@ export const CartFilters: React.FC<CartFiltersProps> = ({
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
   };
-
-  const inputRef = useRef(null) as any;
   useEffect(() => {
     // Focus on the input field when the component mounts
-    inputRef.current?.focus();
+    filterRef.current?.focus();
   }, []);
 
   React.useEffect(() => {
@@ -92,6 +92,7 @@ export const CartFilters: React.FC<CartFiltersProps> = ({
             color={colors.gray.primary}
           />
           <TextInput
+            ref={filterRef}
             style={{ width: '90%' }}
             theme={{
               colors: {
@@ -111,7 +112,6 @@ export const CartFilters: React.FC<CartFiltersProps> = ({
               setText(txt);
               onSubmit(txt);
             }}
-            ref={inputRef}
             placeholder={placeholderText}
             placeholderTextColor={'rgba(0,0,0,0.5)'}
           />

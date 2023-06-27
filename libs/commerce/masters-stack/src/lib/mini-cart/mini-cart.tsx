@@ -11,8 +11,15 @@ import {
   useAppSelector,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
+import React, {
+  useContext,
+  useEffect,
+  useState,
+  useRef,
+  useMemo,
+  useCallback,
+} from 'react';
 import { OrderImportSourceEnum, ThemeContext, colors, highlight } from '@zonofi/shared';
-import React, { useContext, useEffect, useState, useRef, useMemo } from 'react';
 import {
   StyleSheet,
   TouchableOpacity,
@@ -137,11 +144,25 @@ export const MiniCart: React.FC<MiniCartProps> = ({
       (x) => x.importSource === OrderImportSourceEnum.MANUAL
     );
     if (manualOrdersData && selectedTab === 0) {
-      setSelectedIds(manualOrdersData?.map(x => x.id));
+      setSelectedIds(manualOrdersData?.map((x) => x.id));
     } else {
-      setSelectedIds([])
+      setSelectedIds([]);
     }
   }, [selectedTab, cartData]);
+
+  const getOrderType = useCallback(() => {
+    if (selectedTab === 0) return OrderImportSourceEnum.MANUAL;
+    if (selectedTab === 1) return OrderImportSourceEnum.UPLOAD;
+
+    return OrderImportSourceEnum.EMAIL;
+  }, [selectedTab]);
+
+  const getOrderData = useCallback(() => {
+    if (selectedTab === 0) return manualOrders;
+    if (selectedTab === 1) return uploadOrders;
+
+    return emailOrders;
+  }, [selectedTab]);
 
   const onSearch = (searchKey: string) => {};
 
@@ -188,6 +209,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
           <Divider style={styles.divider} />
           <View style={styles.paddingH20}>
               <CartFilters
+                filterRef={filterRef}
                 key={'miniCart'}
                 data={productSearchResponse?.data?.products}
                 handleKeyEnter={handleKeyEnter}
@@ -229,7 +251,12 @@ export const MiniCart: React.FC<MiniCartProps> = ({
           />
         </ScrollView>
         <View style={styles.paddingH20}>
-          <CheckoutButton summary={cartsummary} selectedIds={selectedIds} />
+          <CheckoutButton
+            orderData={getOrderData()}
+            orderType={getOrderType()}
+            summary={cartsummary}
+            selectedIds={selectedIds}
+          />
         </View>
       </View>
       <TouchableOpacity

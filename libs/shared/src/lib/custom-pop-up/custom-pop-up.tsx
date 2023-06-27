@@ -22,7 +22,7 @@ export interface CustomPopUpProps {
   };
   onOpen?: () => void;
   onClose?: () => void;
-  ref?: any;
+  popupRef?: any;
   position?: PopupPosition | PopupPosition[];
 }
 
@@ -39,13 +39,13 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
   border,
   onOpen,
   onClose,
-  ref,
+  popupRef,
   position,
 }) => {
   return (
     <View>
       <Popup
-        ref={ref}
+        ref={popupRef}
         trigger={<View style={iconStyles}>{icon}</View>}
         on={[event]}
         position={position ?? ['bottom center', 'bottom right', 'bottom left']}
@@ -61,7 +61,7 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
         onOpen={onOpen}
         onClose={() => {
           onClose && onClose();
-          ref?.current?.close();
+          popupRef?.current?.close();
         }}
       >
         <View
