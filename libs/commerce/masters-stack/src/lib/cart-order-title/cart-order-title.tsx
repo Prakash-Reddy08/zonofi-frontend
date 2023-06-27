@@ -148,6 +148,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             : setSelectedIds([...selectedIds, item.id]);
         }}
         style={{ marginLeft: 24 }}
+
         alt=""
       />
     );

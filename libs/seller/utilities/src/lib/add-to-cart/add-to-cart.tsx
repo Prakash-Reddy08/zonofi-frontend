@@ -97,7 +97,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const isAllowedMultiplier = true;
 
   const baseUOM = useMemo(
-    () => selectedOrder?.baseUom ?? 'PCS',
+    () =>
+      !_.isUndefined(selectedOrder?.baseUom) &&
+      !_.isEmpty(selectedOrder?.baseUom)
+        ? selectedOrder?.baseUom
+        : 'Qty',
     [selectedOrder]
   );
 
@@ -229,10 +233,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               color: '#BFC0C2',
               fontSize: 15,
               textAlign: 'center',
+              marginRight: 5,
             },
           ]}
         >
-          {!isAllowedMultiplier && !response?.isLoading && baseUOM}
+          {isAllowedMultiplier && !response?.isLoading && baseUOM}
         </Text>
         {isAllowedQnty && response?.isLoading && (
           <ActivityIndicator color={theme?.text.primary} size={16} />
