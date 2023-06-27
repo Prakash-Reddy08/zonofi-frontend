@@ -30,7 +30,7 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
 }) => {
   const displayData: AccordionItem[] = orderData.map((item, index) => {
     return {
-      disabled: _.isUndefined(item.lines) || _.isEmpty(item.lines),
+      disabled: _.isUndefined(item.lines) || _.isEmpty(item.lines) || item.status === "MAPPED" || item.status === "MAPPING_FAILED",
       title: (
         <CartOrderTitle
           expandedId={expandedId}
