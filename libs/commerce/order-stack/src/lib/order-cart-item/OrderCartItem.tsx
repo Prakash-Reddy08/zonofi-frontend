@@ -12,6 +12,7 @@ import {
 import EasyIcon from 'react-native-easy-icon';
 import {
   getPrincipalWorkspaceDetails,
+  getSelectedCustomerDetails,
   OrderLine,
   useAppSelector,
   useLazyGetActiveOrderQuery,
@@ -30,13 +31,14 @@ enum Action {
 export const OrderCartItem: React.FC<OrderCartItemProps> = ({ item }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
 
   const changeQuantity = (action: Action) => {
     !response.isLoading &&
       post({
         sellerWorkspaceId: selectedPrincipal?.sellerId,
         body: {
-          customerId: selectedPrincipal?.inviteId,
+          customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
           sellerWorkspaceId: selectedPrincipal?.sellerId,
           lines: [
             {

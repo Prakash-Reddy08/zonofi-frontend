@@ -15,11 +15,13 @@ import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 export interface CheckoutSuccessModalProps {
   open: boolean;
   onClose: () => void;
+  orderCounts: number;
 }
 
 export const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
   open,
   onClose,
+  orderCounts
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -71,7 +73,7 @@ export const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
                   textAlign: 'center',
                 }}
               >
-                <strong>12 Orders </strong>
+                <strong>{orderCounts} Orders </strong>
                 has been created and submitted successfully.
               </Text>
             </View>

@@ -1,5 +1,5 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { ThemeContext, colors, customizeSvg, hash } from '@zonofi/shared';
+import { CustomSvg, ThemeContext, colors, hash } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Text, View } from 'react-native';
 
@@ -89,7 +89,10 @@ export const CartCfaHeader: React.FC<CartCfaHeaderProps> = ({
         {`| ${skuCount} SKU’s`}
       </Text>
       <View style={{ marginLeft: 16 }}>
-        <>{customizeSvg(SVGS.DeleteIcon, { fill: theme.text.primary })}</>
+        <CustomSvg
+          svg={SVGS.DeleteIcon}
+          colors={{ fill: theme.text.primary }}
+        />
       </View>
       <View
         style={[
@@ -99,12 +102,13 @@ export const CartCfaHeader: React.FC<CartCfaHeaderProps> = ({
           },
         ]}
       >
-        <>
-          {customizeSvg(SVGS.DownArrow, {
+        <CustomSvg
+          svg={SVGS.DownArrow}
+          colors={{
             fill: theme.text.primary,
             stroke: theme.text.primary,
-          })}
-        </>
+          }}
+        />
       </View>
     </View>
   );

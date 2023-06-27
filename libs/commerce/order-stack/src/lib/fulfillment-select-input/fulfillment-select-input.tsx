@@ -61,10 +61,10 @@ export const FulfillmentSelectInput: React.FC<FulfillmentSelectInputProps> = ({
                 orderMetaData: orderDetails?.orderMetaData,
                 fullFillmentLocationId: id ?? '',
               };
-        post({
-          body: payload,
-          workspaceId: principalWorkspaceDetails.sellerId,
-        });
+        // post({
+        //   body: payload,
+        //   workspaceId: principalWorkspaceDetails.sellerId,
+        // });
       }
     }
   }, [updateEffect]);

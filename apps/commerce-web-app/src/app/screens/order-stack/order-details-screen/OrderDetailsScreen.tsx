@@ -12,8 +12,9 @@ import {
   useLazyGetOrderDetailQuery,
   dispatch,
   updateHeaderVisible,
-  useCreateOrUpdateOrderMutation,
+  useUpdateOrderMutation,
   showToast,
+  getSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useSearchParams ,useLocation} from 'react-router-dom';
@@ -25,6 +26,7 @@ import {
   OrderDetailsSummary,
   ProductDetailsDrawer,
 } from '@zonofi/commerce-masters-stack';
+import { View } from 'react-native';
 
 export const OrderDetailsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -34,13 +36,15 @@ export const OrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
   const workspaceId = principalWorkspaceDetails?.sellerId;
   const cfaView = principalWorkspaceDetails.isCfa;
   const [fetch, response] = useLazyGetOrderDetailQuery();
-  const [submitOrder, submitResponse] = useCreateOrUpdateOrderMutation();
+  const [submitOrder, submitResponse] = useUpdateOrderMutation();
 
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
@@ -68,11 +72,10 @@ export const OrderDetailsScreen: React.FC = () => {
   const onSubmitOrder = () => {
     submitOrder({
       workspaceId: workspaceId,
-      body: {
-        documentDate: response.data?.documentDate,
+      body: [{
+        orderId: orderId,
         status: OrderStatusEnum.APPROVED,
-        orderMetaData: response.data?.orderMetaData,
-      },
+      }]
     });
   };
 
@@ -126,18 +129,26 @@ export const OrderDetailsScreen: React.FC = () => {
           <>
             <CustomHeader
               left={['heading']}
-              right={['search', 'filter', 'break', 'pagination']}
+              right={['search', 'filter']}
               heading={{ text: 'Order Details' }}
               filter={{ listInputItemOptions: [], stringInputItemOptions: [] }}
               search={{ handleKeyEnter: () => {} }}
             />
-            <OrderDetailsList
-              data={response?.data?.lines}
-              setSelectedId={setSelectedId}
-              selectedIds={selectedIds}
-              setSelectedIds={setSelectedIds}
-              setIsOpen={setIsOpen}
-            />
+            <View style={{ zIndex: -1, flex: 1 }}>
+              {response?.isFetching ? (
+                <View style={{ height: '100vh' }}>
+                  <LoadingSpinner size={'large'} />
+                </View>
+              ) : (
+                <OrderDetailsList
+                  data={response?.data?.lines}
+                  setSelectedId={setSelectedId}
+                  selectedIds={selectedIds}
+                  setSelectedIds={setSelectedIds}
+                  setIsOpen={setIsOpen}
+                />
+              )}
+            </View>
           </>
         )}
       </LinearGradientCard>

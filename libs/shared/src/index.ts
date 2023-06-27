@@ -1,3 +1,5 @@
+export * from './lib/custom-svg/custom-svg';
+export * from './lib/custom-svg/custom-svg';
 export * from './lib/column-filter/column-filter';
 export * from './lib/custom-accordian-list/custom-accordian-list';
 export * from './lib/custom-pop-up/custom-pop-up';

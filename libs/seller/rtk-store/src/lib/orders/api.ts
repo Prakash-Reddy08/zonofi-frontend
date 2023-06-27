@@ -180,7 +180,7 @@ export const ordersApi = Api.injectEndpoints({
     }),
     UpdateOrder: builder.mutation<
       CreateOrderResponse,
-      { body: CreateOrderRequest; workspaceId: string }
+      { body: CreateOrderRequest[]; workspaceId: string }
     >({
       query: (args) => ({
         url: `commerce-v2/orders/${args.workspaceId}`,

@@ -576,7 +576,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           data,
           key,
           columColors[key] || defaultColor,
-          key === 'skuCode' && !salesView ? (
+          key === 'skuCode' && !(salesView || cfaView) ? (
             <img
               src={
                 productInACart === 0

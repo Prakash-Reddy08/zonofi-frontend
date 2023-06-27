@@ -1,8 +1,7 @@
 import React, { useContext, useState } from 'react';
 import {
-  Button,
   colors,
-  customizeSvg,
+  CustomSvg,
   LinearGradientCard,
   OrderStatusEnum,
   ThemeContext,
@@ -48,11 +47,12 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
                 : theme.filterButton.unselected,
             ]}
           >
-            <>
-              {customizeSvg(icon, {
+            <CustomSvg
+              svg={icon}
+              colors={{
                 fill: highlight ? theme.filter.highlight : theme.filter.text,
-              })}
-            </>
+              }}
+            />
           </View>
         }
         event={'click'}

@@ -4,7 +4,7 @@ import {
   closeExtendedCartModal,
   dispatch,
 } from '@zonofi/seller-rtk-store';
-import { Strings, ThemeContext, customizeSvg } from '@zonofi/shared';
+import { CustomSvg, Strings, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 
@@ -45,7 +45,7 @@ export const CartHeader: React.FC<CartHeaderProps> = ({ cartType }) => {
           </Text>
         )}
         <TouchableOpacity style={styles.marginL} onPress={closeCart}>
-          <>{customizeSvg(SVGS.CloseIcon, { fill: theme.closeIcon })}</>
+          <CustomSvg svg={SVGS.CloseIcon} colors={{ fill: theme.closeIcon }} />
         </TouchableOpacity>
       </View>
     </View>
