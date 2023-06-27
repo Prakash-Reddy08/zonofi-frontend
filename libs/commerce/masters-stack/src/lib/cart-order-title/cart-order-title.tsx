@@ -6,8 +6,8 @@ import {
   colors,
 } from '@zonofi/shared';
 import moment from 'moment';
-import React, { useContext, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, Image } from 'react-native';
+import React, { useContext, useMemo, useRef, useState } from 'react';
+import { View, Text, TouchableOpacity } from 'react-native';
 import DetailsItem from '../details-item/details-item';
 import { SVGS, Tag } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
@@ -43,6 +43,16 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
   const fontSize = cartType === 'mini' ? 16 : 20;
   const font =
     cartType === 'mini' ? theme.fontConfig.regular : theme.fontConfig.bold;
+
+  const warningMessage = useMemo(
+    () => (
+      <Text>
+        Are you sure you what to delete this <strong>PO #{`${!isNullOrUndefined(item?.number) ? item?.number : '-'} `}</strong>
+         Order, containing <strong>{`${item?.skuCount}`} SKU’s.</strong>
+      </Text>
+    ),
+    [item]
+  );
 
   const renderArrow = (id: number, disabled: boolean) => {
     if (disabled)
@@ -285,6 +295,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
       </View>
       <DeleteWarningModal
         open={openDeleteModal}
+        warningMessage={warningMessage}
         onClose={() => setOpenDeleteModal(false)}
       />
     </>
