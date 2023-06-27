@@ -67,6 +67,7 @@ export interface CustomHeaderProps {
   extraJSXElements?: React.ReactChild[];
   iconViewColor?: string;
   placeholderText?:string;
+  headerType?: string;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -82,6 +83,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   extraJSXElements,
   iconViewColor = colors.transparent.color,
   placeholderText,
+  headerType
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -274,6 +276,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             placeholderText={placeholderText}
             title={heading?.text ?? ''}
             key={heading?.text ?? ''}
+            headerType={headerType}
           />
         ) : (
           left?.map((x) => {

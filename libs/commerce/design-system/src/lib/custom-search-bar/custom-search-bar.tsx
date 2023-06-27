@@ -34,6 +34,7 @@ export interface CustomSearchBarProps {
   placeholderText?: string;
   title: string;
   getSearch?: (text: string) => void;
+  headerType?: string;
 }
 
 export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
@@ -45,6 +46,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   placeholderText,
   title,
   getSearch,
+  headerType
 }) => {
   console.log('placeholder text', placeholderText);
   const currentTheme = useContext(ThemeContext);
@@ -85,8 +87,8 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
 
   return (
     <View style={{ position: 'relative' }}>
-      <View style={[styles.container, { backgroundColor: viewColor }]}>
-        <View style={styles.inputBox}>
+      <View style={[styles.container, { backgroundColor: viewColor, width: headerType === 'orders' ? wp(55) : wp(62)}]}>
+        <View style={[styles.inputBox, { width: headerType === 'orders' ? wp(52) : wp(59)}]}>
           <Icon
             type={'feather'}
             name={'search'}
@@ -192,7 +194,6 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    width: wp(62),
     height: 35,
     borderWidth: 1,
     borderColor: '#5281B080',
@@ -206,7 +207,6 @@ const styles = StyleSheet.create({
   inputBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    width: wp(59),
   },
   searchDropDown: {
     position: 'absolute',
