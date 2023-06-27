@@ -364,7 +364,10 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           searchLargeIcon: SVGS.SearchLarge,
           uploadIcon: SVGS.UploadIcon,
           onClickUploadFile: () => {
-            dispatch(updateSelectedCustomer('hello'));
+            dispatch(updateSelectedCustomerDetails({
+              id: item.id,
+              name: item.name,
+            }));
             navigate(`/admin/productsMapping`);
           },
         },
@@ -380,14 +383,13 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           ),
           isHyperLink: true,
           navigate: () => {
-            dispatch(updateSelectedCustomer('hello'));
+            dispatch(
+              updateSelectedCustomerDetails({
+                id: item.id,
+                name: item.name,
+              })
+            );
             if (isCfaOrdersToManualOrderFlow) {
-              dispatch(
-                updateSelectedCustomerDetails({
-                  id: item.id,
-                  name: item.name,
-                })
-              );
               navigate(`/admin/searchAndAdd`);
             } else {
               navigate(`/admin/productsMapping`);

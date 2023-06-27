@@ -255,6 +255,12 @@ export interface FulfillmentLocationResponse {
   endRecord: number;
   totalRecords: number;
   locations: FulfillmentLocation[];
+  fulfillments: Fulfillments[];
+}
+
+export interface Fulfillments {
+  cfaIds: string;
+  cfaName: string;
 }
 
 export interface FulfillmentLocation {
@@ -384,8 +390,14 @@ export interface ListOrderResponse {
   totalOrderValue?: string;
   totalAmountSaved?: string;
   fulfillmentLocations: FulfillmentLocation[];
+  divisions: DivisionSummary[];
+  fulfillments: Fulfillments[];
 }
 
+export interface DivisionSummary {
+  divisionId: string;
+  divisionName: string;
+}
 export interface OrderData {
   id: number;
   documentDate: string;
@@ -574,6 +586,9 @@ export interface ListOrderRequest {
   searchKeyword?: string;
   includeSummary?: boolean;
   includeInvoice?: boolean;
+  dispatchFilters?: boolean;
+  divisionIds?: string[];
+  cfaIds?: string[];
 }
 
 export interface PoListOrderRequest {

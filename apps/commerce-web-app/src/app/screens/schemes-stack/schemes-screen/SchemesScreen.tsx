@@ -368,7 +368,7 @@ export const SchemesScreen: React.FC = () => {
         pts={item?.pts}
         minQty={item?.minimumQty}
         maxQty={item?.maximumQty}
-        enableDivider={false}
+        enableDivider={true}
       />
     );
   };

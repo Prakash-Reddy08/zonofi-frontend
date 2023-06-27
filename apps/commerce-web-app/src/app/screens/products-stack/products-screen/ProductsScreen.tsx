@@ -417,6 +417,7 @@ export const ProductsScreen: React.FC = () => {
         selectedId={item?.productVariants[0]?.id}
         setIsOpen={setIsOpen}
         data={item?.productVariants[0]}
+        enableDivider={true}
       />
     );
   };
