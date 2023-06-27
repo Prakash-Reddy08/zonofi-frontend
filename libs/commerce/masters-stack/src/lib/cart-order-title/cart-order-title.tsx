@@ -46,16 +46,10 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
 
   const renderArrow = (id: number, disabled: boolean) => {
     if (disabled)
-      return (
-        <img
-          src={SVGS.DownArrow}
-          style={{
-            fill: colors.grey.color,
-            stroke: colors.grey.color,
-          }}
-          alt=""
-        />
-      );
+      return customizeSvg(SVGS.DownArrow, {
+        fill: colors.grey.color,
+        stroke: colors.grey.color,
+      });
     if (expandedId.includes(id))
       return (
         <img
