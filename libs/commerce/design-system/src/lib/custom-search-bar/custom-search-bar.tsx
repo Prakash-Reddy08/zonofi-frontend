@@ -66,7 +66,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   }, []);
 
   React.useEffect(() => {
-    getSearch  && getSearch(text ?? '')
+    getSearch && getSearch(text ?? '');
     text?.length === 0 && dispatch(updateSearchKey(''));
   }, [text]);
 
@@ -116,7 +116,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             }}
             ref={inputRef}
             placeholder={placeholderText}
-            placeholderTextColor={'rgba(0,0,0,0.5)'} 
+            placeholderTextColor={'rgba(0,0,0,0.5)'}
           />
         </View>
         <TouchableOpacity onPress={onCancel}>
@@ -139,7 +139,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
                 backgroundColor: theme.enableEdit
                   ? theme.table.card
                   : colors.white.color,
-                  width: wp(90),
+                width: wp(90),
               },
             ]}
           >
@@ -167,18 +167,22 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
                 />
               )
             ) : (
-              <View
-                style={{
-                  width: wp(90),
-                  height: hp(55),
-                }}
-              >
-                <EmptyView
-                  image={SVGS.NoSearchResults}
-                  header={'No Search Results Found.'}
-                  subHeader={' '}
-                />
-              </View>
+              <>
+                {text.length > 2 && (
+                  <View
+                    style={{
+                      width: wp(90),
+                      height: hp(55),
+                    }}
+                  >
+                    <EmptyView
+                      image={SVGS.NoSearchResults}
+                      header={'No Search Results Found.'}
+                      subHeader={' '}
+                    />
+                  </View>
+                )}
+              </>
             )}
           </View>
         )}

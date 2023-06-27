@@ -13,6 +13,7 @@ import {
   updateHeaderVisible,
   getAppliedFilters,
   ListInputItemOptions,
+  getSearchKey,
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
@@ -41,6 +42,8 @@ export const OrderScreen: React.FC = () => {
   });
   const [openCalender, setOpenCalender] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
+  const [showSearchCard, setShowSearchCard] = useState(true);
+  const searchTerm = useAppSelector(getSearchKey);
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [pageNo, setPageNo] = useState(1);
@@ -51,10 +54,12 @@ export const OrderScreen: React.FC = () => {
   const [pageDetails, setPageSize] = useState(pagination);
   const [poPageDetails, setPoPageSize] = useState(pagination);
   const [fetch, response] = useLazyListOrdersQuery();
+  const [fetchOrdersEnterlist, ordersEnterlistResponse] =
+    useLazyListOrdersQuery();
   const [fetchPo, responsePo] = useLazyListPoOrdersQuery();
   const [fetchSearch, orderSearchResponse] = useLazyListOrdersQuery();
   const [filters, setFilters] = useState<string[]>([]);
-  const [searchText, setSearchText] = useState('');
+  const [isSearchShow, setIsSearchShow] = useState(false);
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
@@ -85,7 +90,20 @@ export const OrderScreen: React.FC = () => {
   };
 
   React.useEffect(() => {
-    //Incase of principal login customerWorkspaceId will be empty
+    if (searchTerm.length === 0) {
+      setShowSearchCard(false);
+    }
+  }, [searchTerm]);
+
+  React.useEffect(() => {
+
+    if (orderSearchResponse?.isSuccess) {
+      setShowSearchCard(false);
+      setIsSearchShow(true);
+    }
+  }, [ordersEnterlistResponse]);
+
+  const getOrders = () => {
     if (selectedPrincipal.sellerId && pageNo && pageDetails) {
       fetch({
         customerWorksapceId: selectedPrincipal.customerId,
@@ -103,7 +121,7 @@ export const OrderScreen: React.FC = () => {
         endDate: moment(dateSelectionRange?.endDate.toString()).format(
           'YYYY-MM-DD'
         ),
-        searchKeyword: searchText,
+        searchKeyword: searchTerm,
         dispatchFilters:
           Object.keys(appliedFilters)?.length === 0 ? true : false,
         divisionIds: getSelectedIds(ListInputItemOptions.divisions)
@@ -120,6 +138,11 @@ export const OrderScreen: React.FC = () => {
             : '',
       });
     }
+  };
+
+  React.useEffect(() => {
+    //Incase of principal login customerWorkspaceId will be empty
+    getOrders();
   }, [
     selectedPrincipal,
     dateSelectionRange,
@@ -131,26 +154,45 @@ export const OrderScreen: React.FC = () => {
     sortDirection,
   ]);
 
-  useEffect(() => {
-    if (selectedPrincipal.sellerId && searchText) {
-      fetchSearch({
-        customerWorksapceId: selectedPrincipal.customerId,
-        workspaceId: selectedPrincipal.sellerId,
-        transactionType: selectedPrincipal.type,
-        sortBy: 'orderPlacedAt',
-        sortDirection: 'DESC',
-        includeSummary: true,
-        includeInvoice: true,
-        startDate: moment(dateSelectionRange?.startDate.toString()).format(
-          'YYYY-MM-DD'
-        ),
-        endDate: moment(dateSelectionRange?.endDate.toString()).format(
-          'YYYY-MM-DD'
-        ),
-        searchKeyword: searchText,
-      });
+  const handleSearch = (eventType: string) => {
+    const params = {
+      customerWorksapceId: selectedPrincipal.customerId,
+      workspaceId: selectedPrincipal.sellerId,
+      transactionType: selectedPrincipal.type,
+      sortBy: 'orderPlacedAt',
+      sortDirection: 'DESC',
+      includeSummary: true,
+      includeInvoice: true,
+      startDate: moment(dateSelectionRange?.startDate.toString()).format(
+        'YYYY-MM-DD'
+      ),
+      endDate: moment(dateSelectionRange?.endDate.toString()).format(
+        'YYYY-MM-DD'
+      ),
+      searchKeyword: searchTerm,
+    };
+    if (eventType === 'searchTerm') {
+      if (searchTerm && selectedPrincipal.sellerId) {
+        fetchSearch(params);
+      }
+    } else {
+      fetchOrdersEnterlist(params);
     }
-  }, [selectedPrincipal, searchText]);
+  };
+
+  useEffect(() => {
+    setShowSearchCard(true);
+    handleSearch('searchTerm');
+    if (searchTerm.length === 0) {
+      setIsSearchShow(false);
+    }
+  }, [searchTerm]);
+
+  const handleKeyEnter = () => {
+    setShowSearchCard(false);
+    handleSearch('keyEnter');
+    setIsSearchShow(true);
+  };
 
   useEffect(() => {
     if (selectedPrincipal.sellerId && selectedTab === 1) {
@@ -190,7 +232,7 @@ export const OrderScreen: React.FC = () => {
       <OrderSearchCard
         id={item?.id}
         date={moment(item?.documentDate).format('DD/MM/YYYY')}
-        poNo={item?.poFile?.map((x) => x?.poNo)}
+        poNo={item?.poFile?.poNo ?? ''}
         status={item?.status}
         coNo={'-'}
         skuCount={item?.orderLine?.data}
@@ -260,6 +302,7 @@ export const OrderScreen: React.FC = () => {
             ],
             stringInputItemOptions: [],
           }}
+          heading={{text: 'orders'}}
           pagination={{
             startRecord:
               selectedTab === 0
@@ -301,7 +344,8 @@ export const OrderScreen: React.FC = () => {
           search={{
             renderSearchCard: renderSearchCard,
             searchData: orderSearchResponse?.data?.order,
-            handleKeyEnter: () => {},
+            handleKeyEnter: handleKeyEnter,
+            showSearchCard: showSearchCard,
           }}
           extraJSXElements={[
             <CreateOrderDropdown
@@ -320,7 +364,10 @@ export const OrderScreen: React.FC = () => {
               </View>
             ) : (
               <OrdersList
-                data={response.data?.order}
+                data={
+                  isSearchShow
+                    ?  ordersEnterlistResponse.data?.order: response.data?.order
+                }
                 setSortBy={setSortBy}
                 sortDirection={sortDirection}
                 setSortDirection={setSortDirection}
