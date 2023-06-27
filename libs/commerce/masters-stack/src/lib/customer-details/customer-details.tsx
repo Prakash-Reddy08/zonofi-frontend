@@ -4,7 +4,6 @@ import React, { useContext } from 'react';
 import { Button, colors, ThemeContext, titleTruncate } from '@zonofi/shared';
 import DetailsItem from '../details-item/details-item';
 import ProductDetailsSection from '../product-details-section/product-details-section';
-import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import {
   heightPercentageToDP as hp,
@@ -12,69 +11,34 @@ import {
 } from 'react-native-responsive-screen';
 import { SVGS } from '@zonofi/commerce-design-system';
 export interface CustomerDetailsProps {
-  productDetails: ProductDetailsInputData;
-  enableIcon: boolean;
+  customerDetails: any;
+  enableIcon?: boolean;
 }
 
 export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
-  productDetails,
+  customerDetails,
   enableIcon,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  console.log(productDetails?.MRP, 'productDetailsDivision');
-  const getTag = (text: any, icon?: string, type?: boolean) => {
-    return (
-      <View
-        style={{
-          borderColor: type ? 'transparent' : '#DFE0E0',
-          borderWidth: 1,
-          padding: 4,
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexDirection: 'row',
-          borderRadius: 4,
-          maxWidth: 80,
-          marginRight: 15,
-          marginBottom: 8,
-          backgroundColor: type ? '#EFFBDA' : 'transparent',
-        }}
-      >
-        {icon && <img src={icon} style={{ padding: 3 }} />}
-        <Text
-          style={{
-            fontSize: 10,
-            color: type ? '#7AA049' : theme.text.primary,
-          }}
-          numberOfLines={2}
-          ellipsizeMode="tail"
-        >
-          {titleTruncate(text ?? '-', 10)}
-        </Text>
-      </View>
-    );
-  };
   const data = [
     {
       heading: 'Customer Details',
       value: (
         <View>
-          
-         
-          
           <View style={styles.row}>
             <View style={styles.width}>
-            <DetailsItem heading={'Customer Code'} value={productDetails?.hsn} />
-
+              <DetailsItem
+                heading={'Customer Code'}
+                value={customerDetails?.customerCode}
+              />
             </View>
-            <DetailsItem heading={'Phone Number'} value={productDetails?.upc} />
-
+            <DetailsItem
+              heading={'Phone Number'}
+              value={customerDetails?.phoneNumber}
+            />
           </View>
-          <DetailsItem
-            heading={'Email Id'}
-            value={productDetails?.description}
-          />
-         
+          <DetailsItem heading={'Email Id'} value={customerDetails?.emailId} />
         </View>
       ),
       divider: true,
@@ -83,35 +47,23 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
       heading: 'Address Details',
       value: (
         <View>
-          <DetailsItem
-            heading={'Address'}
-            value={productDetails?.description}
-          />
+          <DetailsItem heading={'Address'} value={customerDetails?.address} />
           <View style={styles.row}>
             <View style={styles.width}>
               <DetailsItem
                 heading={'Pincode'}
-                value={`₹${productDetails?.price}`}
+                value={customerDetails?.pincode}
               />
             </View>
-            <DetailsItem
-              heading={'City'}
-              value={`₹${productDetails?.PTR?.toString() ?? '-'}`}
-            />
+            <DetailsItem heading={'City'} value={customerDetails?.cityName} />
           </View>
           <View style={styles.row}>
             <View style={styles.width}>
-              <DetailsItem
-                heading={'State'}
-                value={`₹${productDetails?.MRP?.toString() ?? '-'}`}
-              />
+              <DetailsItem heading={'State'} value={customerDetails?.state} />
             </View>
             <DetailsItem
               heading={'Telephone Number'}
-              value={
-                !_.isUndefined(productDetails?.taxCategoryName) &&
-                productDetails?.taxCategoryName.toString()
-              }
+              value={customerDetails?.phoneNumber}
             />
           </View>
         </View>
@@ -122,43 +74,35 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
       heading: 'Other Details',
       value: (
         <View>
-          
           <View style={styles.row}>
             <View style={styles.width}>
               <DetailsItem
                 heading={'GST Number'}
-                value={`₹${productDetails?.price}`}
+                value={customerDetails?.gstNumber}
               />
             </View>
             <DetailsItem
               heading={'CST Number'}
-              value={`₹${productDetails?.PTR?.toString() ?? '-'}`}
+              value={customerDetails?.cstNumber}
             />
           </View>
           <View style={styles.row}>
             <View style={styles.width}>
               <DetailsItem
                 heading={'DL Number'}
-                value={`₹${productDetails?.MRP?.toString() ?? '-'}`}
+                value={customerDetails?.dlNumber}
               />
             </View>
             <DetailsItem
               heading={'DL Expiry Date'}
-              value={
-                !_.isUndefined(productDetails?.taxCategoryName) &&
-                productDetails?.taxCategoryName.toString()
-              }
+              value={customerDetails?.dlExpiryDate}
             />
           </View>
-          <DetailsItem
-            heading={'Group '}
-            value={productDetails?.description}
-          />
+          <DetailsItem heading={'Group'} value={customerDetails?.group} />
         </View>
       ),
       divider: true,
     },
-   
   ];
   return (
     <>
@@ -193,6 +137,7 @@ const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 20,
     height: '85vh',
+    paddingTop: '20px',
   },
   margin: { marginVertical: 25 },
   row: {

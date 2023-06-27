@@ -610,7 +610,7 @@ export interface CustomerSearchResponse {
   businessPAN: string;
   distributorCode: string;
   postalCode: string;
-  physicalAddress: string;
+  physicalAddress: any;
   token: string;
   cityId: string;
   districtId: string;
@@ -621,6 +621,12 @@ export interface CustomerSearchResponse {
   countryId: string;
   stateId: string;
   invite: Invite;
+  telephone: string;
+  CSTNumber: string | null;
+  dlNumber: string;
+  dlExpiry: string;
+  group?: any;
+  stateDetails?: any;
 }
 
 export interface Invite {
@@ -635,6 +641,7 @@ export interface Invite {
   status: string;
   createdDate: Date;
   updatedDate: Date;
+  isActive?: boolean;
 }
 
 export interface CustomerSummaryResponse {
@@ -652,10 +659,10 @@ export interface CustomerSummaryRequest {
   principalWorkspaceId: string;
 }
 
-export interface  InActiveCustomerResponse {
-  message: string,
-  success: boolean,
-  statusCode: number,
+export interface InActiveCustomerResponse {
+  message: string;
+  success: boolean;
+  statusCode: number;
 }
 export interface InActiveCustomerRequest {
   workspaceId: string;

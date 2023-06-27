@@ -1,15 +1,13 @@
 /* eslint-disable-next-line */
-import { DrawerTab, SVGS, TabNavigator } from '@zonofi/commerce-design-system';
+import { SVGS } from '@zonofi/commerce-design-system';
 import {
   getPrincipalWorkspaceDetails,
-  ProductDetailsInputData,
   useAppSelector,
-  useGetProductsBySKUIdsMutation,
-  useLazyGetDivisionsQuery,
-  useLazyGetTaxCategoryQuery,
+  useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
+  CustomerListStatusTag,
   DropDownOptions,
   LoadingSpinner,
   ThemeContext,
@@ -21,43 +19,16 @@ import { StyleSheet, View, Text, Modal } from 'react-native';
 import ProductCfaList from '../product-cfa-list/product-cfa-list';
 import CustomerDetails from '../customer-details/customer-details';
 import ProductOtherDetails from '../product-other-details/product-other-details';
-
-const emptyState = {
-  title: '',
-  shortTitle: '',
-  description: '',
-  sku: '',
-  upc: '',
-  hsn: '',
-  price: '',
-  msrp: 0,
-  sortOrder: 0,
-  minOrderQty: 0,
-  maxOrderQty: 0,
-  qtyMultiplier: 0,
-  warranty: '',
-  condition: '',
-  baseUom: '',
-  packSize: 0,
-  grossWeight: 0,
-  netWeight: 0,
-  volume: 0,
-  taxCategory: 0,
-  facets: [],
-  taxCategoryName: '',
-  division: [],
-  cfa: [],
-  collections: [],
-  MRP: '',
-  packingInfo: '',
-};
+import { flexRender } from '@tanstack/react-table';
+import Icon from 'react-native-easy-icon';
+import { any } from 'prop-types';
 
 export interface CustomerDetailsDrawer {
   open: boolean;
   closeDrawer: () => void;
-  editableView: boolean;
+  editableView?: boolean;
   selectedId: number;
-  enableIcon: boolean;
+  enableIcon?: boolean;
   includeSku?: boolean;
 }
 
@@ -70,25 +41,44 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [productDetails, setProductDetails] =
-    useState<ProductDetailsInputData>(emptyState);
-  const [productData, setProductData] =
-    useState<ProductDetailsInputData>(emptyState);
-  const [isCreate, setIsCreate] = useState(false);
-  // const [postProduct, submitPostProduct] = usePostProductDetailsMutation();
-  const [taxResponse, setTaxResponse] = useState<DropDownOptions[]>([]);
-  const [fetchTaxCategories, tax] = useLazyGetTaxCategoryQuery();
-  const [post, submitResponse] = useGetProductsBySKUIdsMutation();
-  const [isValid, setIsValid] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [customerDetails, setCustomerDetails] = useState<any>({});
+
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  // const [postDivisionsToProduct, addDivisionsToProductResponse] =
-  //   useAddDivisionsToProductMutation();
-  const [fetchDivisions] = useLazyGetDivisionsQuery();
-  const [selectedDivisions, setSelectedDivisions] = useState<string[]>([]);
-  const [initialDivisions, setInitialDivisions] = useState<DropDownOptions[]>(
-    []
-  );
   const [isHovered, setIsHovered] = useState(false);
+
+  const [getCustomerDetails] = useLazySearchCustomerQuery();
+
+  const handleGetCustomerDetails = async () => {
+    setIsLoading(true);
+    let requestObject: any = {
+      workspaceId: selectedPrincipal.sellerId,
+      inviteId: selectedId,
+    };
+    let response = await getCustomerDetails(requestObject);
+    if (response && response.isSuccess && response.data) {
+      let data = response.data;
+      setCustomerDetails({
+        customerCode: data?.distributorCode,
+        phoneNumber: data?.telephone,
+        emailId: data?.email,
+        gstNumber: data?.gstin,
+        cstNumber: data?.CSTNumber,
+        dlNumber: data?.dlNumber,
+        dlExpiryDate: data?.dlExpiry,
+        group: data?.group,
+        address: data?.physicalAddress?.address1,
+        pincode: data?.postalCode,
+        cityName: data?.cityName,
+        state: data?.stateDetails?.name,
+        customerName: data?.companyName,
+        isActive: data?.invite?.isActive,
+        status: data?.invite?.status,
+      });
+      // setCustomerName(data.companyName);
+      setIsLoading(false);
+    }
+  };
 
   const handlePressIn = () => {
     setIsHovered(true);
@@ -97,219 +87,63 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   const handlePressOut = () => {
     setIsHovered(false);
   };
-  useEffect(() => {
-    fetchTaxCategories(selectedPrincipal?.sellerId ?? '');
-  }, []);
-
-  const getData = (id: number) => {
-    console.log(id, 'order ka id');
-    if (id !== 0) {
-      if (includeSku) {
-        post({
-          workspaceId: selectedPrincipal.sellerId,
-          body: {
-            includeDivisions: true,
-            includeCollections: true,
-            includeCFAs: true,
-            skuCodes: [id.toString()],
-          },
-        });
-      } else {
-        post({
-          workspaceId: selectedPrincipal.sellerId,
-          body: {
-            productVariantIds: [id],
-            includeDivisions: true,
-            includeCollections: true,
-            includeCFAs: true,
-          },
-        });
-      }
-    } else {
-      setProductDetails(emptyState);
-    }
-  };
 
   useEffect(() => {
-    if (open) fetchDivisions({ workspaceId: selectedPrincipal.sellerId });
+    if (open) handleGetCustomerDetails();
   }, [open]);
 
-  useEffect(() => {
-    setIsValid(
-      [productData?.title, productData?.sku]?.filter((x) => _.isEmpty(x))
-        .length === 0 && productData?.taxCategory !== 0
-    );
-  }, [productData?.title, productData?.sku, productData?.taxCategory]);
+  const renderContext = (color: string, status: string, icon: any[]) => (
+    <div style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <span
+        style={{
+          fontSize: 12,
+          fontFamily: theme.fontConfig.regular.fontFamily,
+          color: color,
+          marginRight: 5,
+        }}
+      >
+        {status}
+      </span>
+      {icon?.length > 0 && (
+        <Icon type={icon[0]} name={icon[1]} size={10} color={color} />
+      )}
+    </div>
+  );
 
-  useEffect(() => {
-    getData(selectedId);
-  }, [selectedId, selectedPrincipal]);
-  useEffect(() => {
-    if (
-      submitResponse?.data &&
-      submitResponse?.data[0] &&
-      submitResponse?.data[0]?.productVariants &&
-      submitResponse?.data[0]?.productVariants[0]
-    ) {
-      const data = submitResponse?.data[0]?.productVariants[0];
-      setProductDetails({
-        title: data?.name ?? '-',
-        shortTitle: data?.shortName ?? '-',
-        description: data?.shortDescription ?? '-',
-        sku: data?.sku ?? '-',
-        hsn: data?.hsnCode ?? '-',
-        price: (data?.price / 100).toFixed(2) ?? '-',
-        // msrp: 0,
-        sortOrder: data?.sortOrder ?? 0,
-        minOrderQty: data?.minOrderQty ?? 0,
-        maxOrderQty: data?.maxOrderQty ?? 0,
-        qtyMultiplier: data?.qtyMultiplier ?? 0,
-        warranty: data?.warrentyInformation ?? '-',
-        condition: data?.condition ?? '-',
-        baseUom: data?.baseUom ?? '-',
-        packSize: data?.packSize ?? 0,
-        grossWeight: data?.grossWeight ?? 0,
-        netWeight: data?.netWeight ?? 0,
-        volume: data?.volume ?? 0,
-        taxCategory: data?.taxCategory?.id ?? 0,
-        taxCategoryName: data?.taxCategory?.name ?? '-',
-        facets: data?.facets ?? [],
-        division: data?.division ?? [],
-        collections: data?.collections ?? [],
-        cfa: data?.cfa ?? [],
-        MRP: (data?.MRP / 100).toFixed(2) ?? '-',
-        packingInfo: data?.packingInfo ?? '-',
-        upc: data?.upcCode ?? '-',
-        PTR: data?.PTR ?? 0,
-      });
-      setProductData({
-        title: data?.name ?? '-',
-        shortTitle: data?.shortName ?? '-',
-        description: data?.shortDescription ?? '-',
-        sku: data?.sku ?? '-',
-        upc: data?.ean ?? '-',
-        hsn: data?.hsnCode ?? '-',
-        price: (data?.price / 100).toFixed(2) ?? '-',
-        // msrp: 0,
-        sortOrder: data?.sortOrder ?? 0,
-        minOrderQty: data?.minOrderQty ?? 0,
-        maxOrderQty: data?.maxOrderQty ?? 0,
-        qtyMultiplier: data?.qtyMultiplier ?? 0,
-        warranty: data?.warrentyInformation ?? '-',
-        condition: data?.condition ?? '-',
-        baseUom: data?.baseUom ?? '-',
-        packSize: data?.packSize ?? 0,
-        grossWeight: data?.grossWeight ?? 0,
-        netWeight: data?.netWeight ?? 0,
-        volume: data?.volume ?? 0,
-        taxCategoryName: data?.taxCategory?.name ?? '-',
-        taxCategory: data?.taxCategory?.id ?? 0,
-        facets: data?.facets ?? [],
-        packingInfo: data?.packingInfo ?? '-',
-        PTR: data?.PTR ?? 0,
-      });
-      if (data?.division) {
-        const division = data?.division ?? [];
-        const ids = division?.map((x) => x.id);
-        setSelectedDivisions(ids);
-        setInitialDivisions(
-          division?.map((x) => {
-            return { mainText: x.name, id: x.id };
-          })
-        );
-      }
-      setIsCreate(false);
-    } else {
-      setProductData(emptyState);
-      setIsCreate(true);
-    }
-  }, [submitResponse?.data]);
-  const taxCategory = () => {
-    if (tax && tax?.data) {
-      setTaxResponse(
-        tax?.data?.taxCategory?.map((item) => {
-          return {
-            mainText: item?.name ?? '',
-            id: item?.id.toString() ?? '',
-          };
-        })
-      );
+  const getStatus = (status: string) => {
+    switch (status) {
+      case 'P':
+        return 'Invited';
+      case 'N':
+        return 'Not Invited';
+      case 'A':
+        return 'Accepted';
+      default:
+        return '';
     }
   };
-  useEffect(() => {
-    if (tax.isSuccess && tax.data) taxCategory();
-  }, [tax]);
 
-  // const tabs = [
-  //   {
-  //     tabOption: (focus: boolean) => (
-  //       <DrawerTab
-  //         focused={focus}
-  //         text="Details"
-  //         icon={
-  //           focus ? <img src={SVGS.DetailsGreen} /> : <img src={SVGS.Details} />
-  //         }
-  //       />
-  //     ),
-  //     tabView: (
-  //       <View style={{ marginTop: '2%' }}>
-  //         <CustomerDetails
-  //           productDetails={productDetails}
-  //           enableIcon={enableIcon}
-  //         />
-  //       </View>
-  //     ),
-  //   },
-  //   {
-  //     tabOption: (focus: boolean) => (
-  //       <DrawerTab
-  //         focused={focus}
-  //         text="Other Info"
-  //         icon={
-  //           focus ? (
-  //             <img src={SVGS.OtherInfoGreen} />
-  //           ) : (
-  //             <img src={SVGS.OtherInfo} />
-  //           )
-  //         }
-  //       />
-  //     ),
-  //     tabView: (
-  //       <View style={{ marginTop: '2%' }}>
-  //         <ProductOtherDetails
-  //           productDetails={productDetails}
-  //           enableIcon={enableIcon}
-  //         />
-  //       </View>
-  //     ),
-  //   },
-  //   {
-  //     tabOption: (focus: boolean) => (
-  //       <DrawerTab
-  //         focused={focus}
-  //         text="CFAs"
-  //         icon={focus ? <img src={SVGS.CFAGreen} /> : <img src={SVGS.CFA} />}
-  //       />
-  //     ),
-  //     tabView: (
-  //       <View style={{ marginHorizontal: '3%' }}>
-  //         <ProductCfaList
-  //           data={
-  //             productDetails && productDetails?.cfa ? productDetails?.cfa : []
-  //           }
-  //           isLoading={false}
-  //         />
-  //       </View>
-  //     ),
-  //   },
-  // ];
+  const renderStatus = (value: string) => {
+    const status = getStatus(value);
+    switch (value) {
+      case 'P':
+        return renderContext('#F39C26', status, ['entypo', 'back-in-time']);
+      case 'N':
+        return renderContext(theme.text.primary, status, []);
+      case 'A':
+        return renderContext('#4F9E52', status, ['antdesign', 'checkcircle']);
+      default:
+        return '';
+    }
+  };
+
   return (
     <Modal visible={open} transparent animationType="fade">
       <Drawer
         open={open}
         onClose={() => {
           closeDrawer();
-          setProductData(emptyState);
+          setCustomerDetails({});
         }}
         direction="right"
         style={{
@@ -319,7 +153,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         }}
         overlayOpacity={0.2}
       >
-        {submitResponse?.isLoading ? (
+        {isLoading ? (
           <View style={{ height: '100vh' }}>
             <LoadingSpinner size={'large'} />
           </View>
@@ -338,17 +172,28 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                   marginTop: '3%',
                 }}
               >
-                <Text
-                  style={[
-                    {
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.bold.fontFamily,
-                      fontSize: 22,
-                    },
-                  ]}
-                >
-                  {`Ojaswini Kurabar`}
+                <Text style={{ display: 'flex', flexDirection: 'column' }}>
+                  <Text
+                    style={[
+                      {
+                        color: theme.text.primary,
+                        fontFamily: theme.fontConfig.bold.fontFamily,
+                        fontSize: 22,
+                        display: 'flex',
+                        flexDirection: 'row',
+                      },
+                    ]}
+                  >
+                    <Text style={{ marginRight: '8px' }}>
+                      {customerDetails.customerName}
+                    </Text>
+                    <CustomerListStatusTag
+                      isActive={customerDetails.isActive}
+                    />
+                  </Text>
+                  <Text>{renderStatus(customerDetails.status)} </Text>
                 </Text>
+
                 {isHovered ? (
                   <img
                     src={SVGS.HoverActive}
@@ -375,8 +220,8 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           ]}
         >
           <CustomerDetails
-            productDetails={productDetails}
-            enableIcon={enableIcon}
+            customerDetails={customerDetails}
+            // enableIcon={enableIcon}
           />
           {/* <TabNavigator TabList={enableIcon ? tabs : tabs.slice(0, 2)} /> */}
         </View>
