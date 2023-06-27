@@ -10,6 +10,7 @@ import Icon from 'react-native-easy-icon';
 import {
   dispatch,
   getPrincipalWorkspaceDetails,
+  getSelectedCustomerDetails,
   updateHeaderVisible,
   updateSelectedCustomer,
   useAppSelector,
@@ -24,6 +25,7 @@ import { SearchAndAddProductsHeader, UploadOrderHeader } from '@zonofi/commerce-
 export const UploadOrderProductsMappingScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [fetch, uploadFileResponse] = useUploadOrderFileMutation();
   const [fileUploaded, setFileUploaded] = useState(false);
   const [uploadedFileDetails, setUploadedFileDetails] =
@@ -56,7 +58,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
     fetch({
       principalWorkspaceId: selectedPrincipal.sellerId,
       params: {
-        customerId: selectedPrincipal.inviteId,
+        customerId: selectedPrincipal.inviteId || selectedCustomer?.id,
         importSource: 'upload',
         parserType: 'C2D_ORDER',
       },

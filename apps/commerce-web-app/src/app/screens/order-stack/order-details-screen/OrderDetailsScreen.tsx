@@ -16,7 +16,7 @@ import {
   showToast,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { CustomHeader } from '@zonofi/commerce-design-system';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -31,8 +31,10 @@ export const OrderDetailsScreen: React.FC = () => {
   const { theme } = currentTheme;
 
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const navigate = useNavigate();
 
+  console.log(location.pathname, 'location', location.pathname.split('/'));
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
@@ -44,7 +46,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [isOpen, setIsOpen] = React.useState(false);
-  const orderId = parseInt(searchParams.get('oid'));
+  const orderId = Number(location.pathname.split('/')[4]);
 
   const goBack = () => {
     if (!cfaView) {

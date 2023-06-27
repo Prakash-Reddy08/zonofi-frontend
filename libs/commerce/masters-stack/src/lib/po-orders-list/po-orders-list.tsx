@@ -14,6 +14,7 @@ import {
   AllInclusiveTable,
   ColumnKey,
   ColumnConfig,
+  getFormattedAmount,
 } from '@zonofi/shared';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
@@ -27,7 +28,6 @@ export interface PoOrdersListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
-  setColumnConfig: (key: ColumnKey, value: boolean) => void;
 }
 
 interface Row {
@@ -41,7 +41,6 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
   sortDirection,
   setSortDirection,
   columnConfig,
-  setColumnConfig
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -105,8 +104,10 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     return (
       <div style={standardCellStyle} onClick={onClick}>
         <p style={standardTextStyle(color)}>
-          {field === 'uploadedDate'
-            ? moment(value).format('DD MMM, YYYY')
+          {['totalWithTax', 'discount', 'invoice.totalWithTax'].includes(field)
+            ? getFormattedAmount(Number(value ?? '0'))
+            : field === 'uploadedDate'
+            ? moment(value).format('DD/MM/YYYY')
             : value}
         </p>
       </div>
@@ -128,7 +129,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     );
     dispatch(updateHeaderVisible(false));
   };
-  
+
   const standardHeaderStyle: React.CSSProperties = {
     display: 'flex',
     flexDirection: 'row',

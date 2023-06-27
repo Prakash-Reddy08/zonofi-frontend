@@ -4,12 +4,12 @@ import { ThemeContext } from '@zonofi/shared';
 import SummaryCard from '../summary-card/summary-card';
 /* eslint-disable-next-line */
 export interface SummaryCardHeaderProps {
-  heading?: string;
-  totalOrders?: string;
-  totalOrderValue?: string;
-  totalAmountSaved?: string;
-  totalInvoicedValue?: string;
-  totalInvoicedQty?: string;
+  heading: string;
+  totalOrders: string;
+  totalOrderValue: string;
+  totalAmountSaved: string;
+  totalInvoicedValue: string;
+  totalInvoicedQty: string;
 }
 
 export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
@@ -65,7 +65,11 @@ export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         {cards.map((x, index) => (
           <View style={{ marginLeft: index === cards.length - 1 ? 10 : 15 }}>
-            <SummaryCard heading={x.heading} value={x?.value} color={theme.text.primary} />
+            <SummaryCard
+              heading={x.heading}
+              value={x.value}
+              color={theme.text.primary}
+            />
           </View>
         ))}
       </View>

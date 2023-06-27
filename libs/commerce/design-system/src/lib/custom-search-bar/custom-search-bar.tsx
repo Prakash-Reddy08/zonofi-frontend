@@ -1,7 +1,13 @@
 import { colors, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { FlatList, TouchableOpacity, View, StyleSheet } from 'react-native';
+import {
+  FlatList,
+  TouchableOpacity,
+  View,
+  StyleSheet,
+  Text,
+} from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
 import {
@@ -25,7 +31,9 @@ export interface CustomSearchBarProps {
   renderSearchCard?: (item: any, search: string) => JSX.Element;
   showSearchCard?: boolean;
   viewColor?: string;
-  placeholderText?:string;
+  placeholderText?: string;
+  title: string;
+  getSearch?: (text: string) => void;
 }
 
 export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
@@ -35,8 +43,10 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   showSearchCard = false,
   viewColor = 'transparent',
   placeholderText,
+  title,
+  getSearch,
 }) => {
-  console.log("placeholder text",placeholderText)
+  console.log('placeholder text', placeholderText);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -56,6 +66,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   }, []);
 
   React.useEffect(() => {
+    getSearch  && getSearch(text ?? '')
     text?.length === 0 && dispatch(updateSearchKey(''));
   }, [text]);
 
@@ -123,14 +134,26 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         !_.isEmpty(text) && (
           <View
             style={[
+              styles.searchDropDown,
               {
                 backgroundColor: theme.enableEdit
                   ? theme.table.card
                   : colors.white.color,
+                  width: wp(90),
               },
-              styles.searchDropDown,
             ]}
           >
+            {!_.isEmpty(data) && text.length > 2 && (
+              <Text
+                style={{
+                  marginTop: 15,
+                  marginLeft: 15,
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontSize: 16,
+                }}
+              >{`  Search results for ${title}`}</Text>
+            )}
             {!_.isEmpty(data) ? (
               text?.length > 2 && (
                 <FlatList
