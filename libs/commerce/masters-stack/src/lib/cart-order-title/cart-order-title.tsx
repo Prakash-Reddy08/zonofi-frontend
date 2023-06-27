@@ -1,9 +1,9 @@
 import {
   CustomPopUp,
+  CustomSvg,
   Strings,
   ThemeContext,
   colors,
-  customizeSvg,
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext, useRef, useState } from 'react';
@@ -46,10 +46,15 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
 
   const renderArrow = (id: number, disabled: boolean) => {
     if (disabled)
-      return customizeSvg(SVGS.DownArrow, {
-        fill: colors.grey.color,
-        stroke: colors.grey.color,
-      });
+      return (
+        <CustomSvg
+          svg={SVGS.DownArrow}
+          colors={{
+            fill: colors.grey.color,
+            stroke: colors.grey.color,
+          }}
+        />
+      );
     if (expandedId.includes(id))
       return (
         <img
@@ -81,13 +86,14 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             ]}
           >
             <View style={{ padding: 8 }}>
-              <>
-                {customizeSvg(SVGS.ThreeDotsHorizontal, {
+              <CustomSvg
+                svg={SVGS.ThreeDotsHorizontal}
+                colors={{
                   fill: openOptions
                     ? theme.filterButton.selected.borderColor
                     : theme.filter.text,
-                })}
-              </>
+                }}
+              />
             </View>
           </View>
         }
@@ -102,7 +108,10 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             style={{ flexDirection: 'row', padding: 16, alignItems: 'center' }}
             onPress={() => setOpenDeleteModal(true)}
           >
-            <>{customizeSvg(SVGS.DeleteIcon, { fill: theme.text.primary })}</>
+            <CustomSvg
+              svg={SVGS.DeleteIcon}
+              colors={{ fill: theme.text.primary }}
+            />
             <Text
               style={[
                 { color: theme.text.primary, ...theme.fontConfig.semiBold },
@@ -157,7 +166,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             label={'TICKET CREATED'}
             letterSpacing={true}
             borderless={true}
-            iconRight={customizeSvg(SVGS.Info, {
+            iconRight={CustomizeSvg(SVGS.Info, {
               fill: theme.orderStatusTags.waiting.text,
             })}
           />

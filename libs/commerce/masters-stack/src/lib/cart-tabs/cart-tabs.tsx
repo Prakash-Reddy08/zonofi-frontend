@@ -1,5 +1,5 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { ThemeContext, colors, customizeSvg } from '@zonofi/shared';
+import { CustomSvg, ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext } from 'react';
 import { StyleSheet } from 'react-native';
@@ -73,7 +73,7 @@ export const CartTabs: React.FC<CartTabsProps> = ({
             },
           ]}
         >
-          <>{customizeSvg(icon, { fill: textColor })}</>
+          <CustomSvg svg={icon} colors={{ fill: textColor }} />
           <Text
             style={[
               { color: textColor, ...theme.fontConfig.bold },

@@ -1,10 +1,10 @@
 import {
   CustomPopUp,
   OrderImportSourceEnum,
+  CustomSvg,
   Strings,
   ThemeContext,
   colors,
-  customizeSvg,
   getFormattedAmount,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
@@ -164,9 +164,10 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
               </Text>
               <CustomPopUp
                 icon={
-                  <>
-                    {customizeSvg(SVGS.Info, { fill: colors.steelBlue.color })}
-                  </>
+                  <CustomSvg
+                    svg={SVGS.Info}
+                    colors={{ fill: colors.steelBlue.color }}
+                  />
                 }
                 event="click"
                 arrow={true}

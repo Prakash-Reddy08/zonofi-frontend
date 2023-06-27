@@ -21,5 +21,4 @@ export * from './get-query-params';
 export * from './s3-upload';
 export * from './connectivity';
 export * from './text-highlight';
-export * from './customize-svg';
 export * from './formatted-strings';

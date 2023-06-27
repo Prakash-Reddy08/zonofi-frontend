@@ -2,10 +2,10 @@ import { SVGS, Tag } from '@zonofi/commerce-design-system';
 import {
   AllInclusiveTable,
   CustomPopUp,
+  CustomSvg,
   RowData,
   ThemeContext,
   colors,
-  customizeSvg,
   getFormattedAmount,
   hash,
   titleTruncate,
@@ -83,30 +83,6 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
   };
 
   const tableHeader = (headerText: string) => {
-    const renderWidth = () => {
-      switch (headerText) {
-        case 'SKU Code':
-          return '10vw';
-        case 'Product Title':
-          return '15vw';
-        case 'Division':
-          return '6vw';
-        case 'PTS':
-          return '4vw';
-        case 'Scheme Savings':
-          return '5vw';
-        case 'Tax (GST)':
-          return '5vw';
-        case 'MOQ':
-          return '5vw';
-        case 'Total':
-          return '5vw';
-        case 'Ordered Qty':
-          return '12vw';
-        default:
-          return '6vw';
-      }
-    };
     const paddingLeft = headerText === 'SKU Code' ? 30 : 0;
     const sortByList = ['PTS', 'Total'];
     const numberList = ['MOQ', 'Tax (GST)', 'PTS', 'Scheme Savings', 'Total'];
@@ -158,11 +134,14 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                 <CustomPopUp
                   icon={
                     <div style={{ marginLeft: 2 }}>
-                      {customizeSvg(SVGS.Info, {
-                        fill: info
-                          ? colors.steelBlue.color
-                          : colors.manatee.color,
-                      })}
+                      <CustomSvg
+                        svg={SVGS.Info}
+                        colors={{
+                          fill: info
+                            ? colors.steelBlue.color
+                            : colors.manatee.color,
+                        }}
+                      />
                     </div>
                   }
                   event="click"
@@ -232,7 +211,6 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: '10vw',
               paddingLeft: 30,
             }}
           >
@@ -261,7 +239,6 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: '15vw',
               alignItems: 'center',
             }}
           >
@@ -348,7 +325,6 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: '6vw',
               alignItems: 'center',
             }}
           >
@@ -368,7 +344,6 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-end',
-              width: '4vw',
             }}
           >
             <p
@@ -397,7 +372,6 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-end',
-              width: '5vw',
             }}
           >
             <p
@@ -408,8 +382,8 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
               }}
             >
               {`${getFormattedAmount(
-                Number(data.linePriceWithTax) - Number(data.linePrice) / 100
-              )} (18%)`}
+                (Number(data.linePriceWithTax) - Number(data.linePrice)) / 100
+              )}`}
             </p>
           </div>
         );
@@ -426,7 +400,6 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-end',
-              width: '5vw',
             }}
           >
             <p
@@ -438,8 +411,9 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
             >
               {Number(data?.linePrice) - Number(data.discountedLinePrice) > 0
                 ? `${getFormattedAmount(
-                    Number(data?.linePrice) -
-                      Number(data.discountedLinePrice) / 100
+                    (Number(data?.linePrice) -
+                      Number(data.discountedLinePrice)) /
+                      100
                   )}`
                 : '-'}
             </p>
@@ -458,7 +432,6 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-end',
-              width: '5vw',
             }}
           >
             <p
@@ -489,7 +462,6 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-end',
-              width: '5vw',
             }}
           >
             <p
@@ -516,7 +488,6 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
               display: 'flex',
               flexDirection: 'row',
               // justifyContent: 'flex-end',
-              width: '12vw',
             }}
           >
             <AddToCart

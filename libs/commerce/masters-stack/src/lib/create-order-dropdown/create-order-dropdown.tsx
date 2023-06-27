@@ -1,11 +1,6 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import { dispatch, updateHeaderVisible } from '@zonofi/seller-rtk-store';
-import {
-  CustomPopUp,
-  ThemeContext,
-  colors,
-  customizeSvg,
-} from '@zonofi/shared';
+import { CustomPopUp, CustomSvg, ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -39,9 +34,12 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
       icon={
         <>
           Create Order&nbsp;&nbsp;
-          {customizeSvg(SVGS.DropDown, {
-            fill: isCfa ? colors.white.color : colors.steelBlue.color,
-          })}
+          <CustomSvg
+            svg={SVGS.DropDown}
+            colors={{
+              fill: isCfa ? colors.white.color : colors.steelBlue.color,
+            }}
+          />
         </>
       }
       iconStyles={{
@@ -79,7 +77,7 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
           <Pressable onPress={goToProductsPage} style={[]}>
             <View style={[styles.listItem]}>
               <>
-                {customizeSvg(SVGS.SearchLarge, { fill: theme.text.primary })}
+                {CustomizeSvg(SVGS.SearchLarge, { fill: theme.text.primary })}
               </>
               <Text
                 style={[
@@ -96,7 +94,7 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
           </Pressable>
           <Pressable onPress={goToUploadOrder} style={[]}>
             <View style={[styles.listItem]}>
-              <>{customizeSvg(SVGS.UploadIcon, { fill: theme.text.primary })}</>
+              <>{CustomizeSvg(SVGS.UploadIcon, { fill: theme.text.primary })}</>
               <Text
                 style={[
                   styles.listText,

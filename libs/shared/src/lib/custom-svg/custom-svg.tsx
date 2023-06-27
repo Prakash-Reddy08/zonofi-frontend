@@ -1,10 +1,13 @@
-import { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import Parser from 'html-react-parser';
 
-export function customizeSvg(
-  svg: string,
-  colors: { fill?: string; stroke?: string }
-) {
+/* eslint-disable-next-line */
+export interface CustomSvgProps {
+  svg: string;
+  colors: { fill?: string; stroke?: string };
+}
+
+export const CustomSvg: React.FC<CustomSvgProps> = ({ svg, colors }) => {
   const [svgContent, setSvgContent] = useState('');
 
   useEffect(() => {
@@ -42,5 +45,7 @@ export function customizeSvg(
 
   const parsedSvg = useMemo(() => Parser(finalSvg), [finalSvg]);
 
-  return parsedSvg;
-}
+  return <>{parsedSvg}</>;
+};
+
+export default CustomSvg;
