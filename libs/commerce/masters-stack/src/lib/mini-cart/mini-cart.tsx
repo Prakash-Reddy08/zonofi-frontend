@@ -11,13 +11,15 @@ import {
   useAppSelector,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
-import {
-  OrderImportSourceEnum,
-  ThemeContext,
-  colors,
-  highlight,
-} from '@zonofi/shared';
-import React, { useContext, useEffect, useState, useRef, useMemo } from 'react';
+import React, {
+  useContext,
+  useEffect,
+  useState,
+  useRef,
+  useMemo,
+  useCallback,
+} from 'react';
+import { OrderImportSourceEnum, ThemeContext, colors, highlight } from '@zonofi/shared';
 import {
   StyleSheet,
   TouchableOpacity,
@@ -148,6 +150,20 @@ export const MiniCart: React.FC<MiniCartProps> = ({
     }
   }, [selectedTab, cartData]);
 
+  const getOrderType = useCallback(() => {
+    if (selectedTab === 0) return OrderImportSourceEnum.MANUAL;
+    if (selectedTab === 1) return OrderImportSourceEnum.UPLOAD;
+
+    return OrderImportSourceEnum.EMAIL;
+  }, [selectedTab]);
+
+  const getOrderData = useCallback(() => {
+    if (selectedTab === 0) return manualOrders;
+    if (selectedTab === 1) return uploadOrders;
+
+    return emailOrders;
+  }, [selectedTab]);
+
   const onSearch = (searchKey: string) => {};
 
   const onChangeTab = (tab: number) => {
@@ -192,17 +208,18 @@ export const MiniCart: React.FC<MiniCartProps> = ({
           </View>
           <Divider style={styles.divider} />
           <View style={styles.paddingH20}>
-            <CartFilters
-              key={'miniCart'}
-              data={productSearchResponse?.data?.products}
-              handleKeyEnter={handleKeyEnter}
-              renderSearchCard={renderSearchCard}
-              showSearchCard={showSearchCard}
-              viewColor={theme.table.linearGradient.primary}
-              placeholderText={'search products'}
-              title={'products'}
-              getSearch={(text) => setSearchKey(text)}
-            />
+              <CartFilters
+                filterRef={filterRef}
+                key={'miniCart'}
+                data={productSearchResponse?.data?.products}
+                handleKeyEnter={handleKeyEnter}
+                renderSearchCard={renderSearchCard}
+                showSearchCard={showSearchCard}
+                viewColor={theme.table.linearGradient.primary}
+                placeholderText={'search products'}
+                title={'products'}
+                getSearch={(text) => setSearchKey(text)}
+              />
           </View>
           <Divider style={[styles.divider, styles.zIndexNeg]} />
           <View style={styles.zIndexNeg}>
@@ -234,7 +251,12 @@ export const MiniCart: React.FC<MiniCartProps> = ({
           />
         </ScrollView>
         <View style={styles.paddingH20}>
-          <CheckoutButton summary={cartsummary} selectedIds={selectedIds} />
+          <CheckoutButton
+            orderData={getOrderData()}
+            orderType={getOrderType()}
+            summary={cartsummary}
+            selectedIds={selectedIds}
+          />
         </View>
       </View>
       <TouchableOpacity

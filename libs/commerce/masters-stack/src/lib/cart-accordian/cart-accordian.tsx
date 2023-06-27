@@ -36,6 +36,7 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
       disabled: _.isUndefined(item.lines) || _.isEmpty(item.lines),
       title: (
         <CartOrderTitle
+          key={item?.id}
           expandedId={expandedId}
           id={index}
           item={item}
@@ -46,6 +47,7 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
       ),
       content: (
         <OrderCartTable
+          key={item?.id}
           sort={sort}
           setSort={setSort}
           orderData={item.lines ?? []}

@@ -8,7 +8,6 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-  ScrollView,
 } from 'react-native';
 import Popup from 'reactjs-popup';
 import { SmartFilterAccordion } from './Accordion';
@@ -46,7 +45,7 @@ import {
   useLazyFilterCollectionListQuery,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
-import { ThemeContext, customizeSvg } from '@zonofi/shared';
+import { CustomSvg, ThemeContext } from '@zonofi/shared';
 import FilterIcon from './filter.svg';
 
 interface SmartFilterProps {
@@ -407,7 +406,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     placeholder={`Search ${key} Name`}
                     defaultValue={
                       storeFilterInputs.searchInputItem.listInputItem[key] &&
-                        storeFilterInputs?.searchInputItem?.listInputItem[key]?.length > 0
+                      storeFilterInputs?.searchInputItem?.listInputItem[key]
+                        ?.length > 0
                         ? storeFilterInputs?.searchInputItem.searchTerm
                         : ''
                     }
@@ -426,20 +426,23 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                         })
                       );
                     }}
-
                   />
                 )}
               <FlatList
                 data={
                   storeFilterInputs.searchInputItem.searchTerm !== '' &&
-                    storeFilterInputs?.searchInputItem?.listInputItem[key]?.length > 0
+                  storeFilterInputs?.searchInputItem?.listInputItem[key]
+                    ?.length > 0
                     ? storeFilterInputs?.searchInputItem.listInputItem[key]
                     : storeFilterInputs?.listInputItem[key]
                 }
                 extraData={storeFilterInputs?.listInputItem[key]}
-                horizontal={storeFilterInputs?.searchInputItem.listInputItem[key]?.length > 3 ||
+                horizontal={
+                  storeFilterInputs?.searchInputItem.listInputItem[key]
+                    ?.length > 3 ||
                   storeFilterInputs?.listInputItem[key]?.length > 3
-                  ? false : true
+                    ? false
+                    : true
                 }
                 renderItem={({ item }) => (
                   <SmartFilterCheckListItem
@@ -449,15 +452,15 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                         (item) => {
                           return item?.eitherOr
                             ? {
-                              ...item,
-                              selected:
-                                item.id === id ? !item.selected : false,
-                            }
+                                ...item,
+                                selected:
+                                  item.id === id ? !item.selected : false,
+                              }
                             : {
-                              ...item,
-                              selected:
-                                item.id === id ? isSelected : item.selected,
-                            };
+                                ...item,
+                                selected:
+                                  item.id === id ? isSelected : item.selected,
+                              };
                         }
                       );
                       if (item.eitherOr) {
@@ -520,7 +523,10 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     })
                   );
                 }}
-                style={[styles.lightText, { color: theme.text.primary, width: '100%' }]}
+                style={[
+                  styles.lightText,
+                  { color: theme.text.primary, width: '100%' },
+                ]}
               />
             </View>
           ),
@@ -629,14 +635,18 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             highlight
               ? theme.filterButton.selected
               : baseColor
-                ? { backgroundColor: baseColor, borderColor: baseColor }
-                : theme.filterButton.unselected,
+              ? { backgroundColor: baseColor, borderColor: baseColor }
+              : theme.filterButton.unselected,
           ]}
         >
-          {icon ??
-            customizeSvg(FilterIcon, {
-              fill: highlight ? theme.filter.highlight : theme.filter.text,
-            })}
+          {icon ?? (
+            <CustomSvg
+              svg={FilterIcon}
+              colors={{
+                fill: highlight ? theme.filter.highlight : theme.filter.text,
+              }}
+            />
+          )}
         </View>
       }
       on={['click']}
@@ -780,6 +790,6 @@ const styles = StyleSheet.create({
   },
   listStyle: {
     maxHeight: 125,
-    flexWrap: 'wrap'
+    flexWrap: 'wrap',
   },
 });

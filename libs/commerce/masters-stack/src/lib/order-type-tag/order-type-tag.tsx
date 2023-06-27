@@ -2,7 +2,8 @@ import { SVGS, Tag } from '@zonofi/commerce-design-system';
 import {
   OrderImportSourceEnum,
   ThemeContext,
-  customizeSvg,
+  CustomSvg,
+  TagStyle,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 
@@ -15,31 +16,36 @@ interface OrderTypeConfig {
     label: string;
     svg: any;
     svgRight?: any;
+    theme: TagStyle;
   };
 }
-
-const orderTypeConfig: OrderTypeConfig = {
-  [OrderImportSourceEnum.MANUAL]: {
-    label: 'Manual Order',
-    svg: SVGS.SearchProperty,
-  },
-  [OrderImportSourceEnum.UPLOAD]: {
-    label: 'Upload Order',
-    svg: SVGS.UploadFile,
-    svgRight: SVGS.Info,
-  },
-  [OrderImportSourceEnum.EMAIL]: {
-    label: 'Email Order',
-    svg: SVGS.Bot,
-    svgRight: SVGS.Info,
-  },
-};
 
 export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({ orderType }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const orderTypeConfig: OrderTypeConfig = {
+    [OrderImportSourceEnum.MANUAL]: {
+      label: 'Manual Order',
+      svg: SVGS.SearchProperty,
+      theme: theme.orderTypeTags.manual,
+    },
+    [OrderImportSourceEnum.UPLOAD]: {
+      label: 'Upload Order',
+      svg: SVGS.UploadFile,
+      svgRight: SVGS.Info,
+      theme: theme.orderTypeTags.upload,
+    },
+    [OrderImportSourceEnum.EMAIL]: {
+      label: 'Email Order',
+      svg: SVGS.Bot,
+      svgRight: SVGS.Info,
+      theme: theme.orderTypeTags.email,
+    },
+  };
+
   const config = orderTypeConfig[orderType]!;
-  const theming = theme.orderTypeTags[orderType?.toLowerCase()]!;
+  const theming = config.theme;
 
   if (!config) {
     return null;
@@ -49,11 +55,11 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({ orderType }) => {
     <Tag
       label={config.label}
       style={theming}
-      iconLeft={<>{customizeSvg(config.svg, { fill: theming?.text })}</>}
+      iconLeft={<CustomSvg svg={config.svg} colors={{ fill: theming?.text }} />}
       iconRight={
-        config.svgRight && (
-          <>{customizeSvg(config.svgRight, { fill: theming?.text })}</>
-        )
+        config.svgRight ? (
+          <CustomSvg svg={config.svgRight} colors={{ fill: theming?.text }} />
+        ) : undefined
       }
     />
   );

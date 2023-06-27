@@ -19,6 +19,7 @@ import {
   UploadOrderFileResponse,
   dispatch,
   getPrincipalWorkspaceDetails,
+  getSelectedCustomerDetails,
   showToast,
   useAppSelector,
   useGetProductsListMutation,
@@ -80,6 +81,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const [manualMapping, manualMappingResponse] =
     useManualProductMappingMutation();
   const [mappedResponse, setMappedResponse] = useState(data);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
 
   useEffect(() => {
     if (mappedResponse) {
@@ -148,7 +150,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       }
     });
     manualMapping({
-      inviteId: selectedPrincipal.inviteId,
+      inviteId: selectedPrincipal.inviteId || selectedCustomer?.id,
       body: {
         workspaceId: selectedPrincipal.sellerId,
         POLines: [
@@ -189,7 +191,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     });
     addToCartAPI({
       body: {
-        customerId: selectedPrincipal?.inviteId,
+        customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
         sellerWorkspaceId: selectedPrincipal?.sellerId,
         source: 'upload',
         poFileId: data[0]?.poFileId,

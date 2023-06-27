@@ -4,10 +4,17 @@ import {
   useCheckoutOrdersMutation,
   useAppSelector,
   getSelectedCustomerDetails,
+  PoFile,
 } from '@zonofi/seller-rtk-store';
-import { Button, Strings, ThemeContext, colors } from '@zonofi/shared';
+import {
+  Button,
+  OrderImportSourceEnum,
+  Strings,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useContext, useState, useEffect, useMemo } from 'react';
 import ConfirmationModal from '../confirmation-modal/confirmation-modal';
 import CheckoutSuccessModal from '../checkout-success-modal/checkout-success-modal';
 
@@ -15,12 +22,65 @@ import CheckoutSuccessModal from '../checkout-success-modal/checkout-success-mod
 export interface CheckoutButtonProps {
   summary?: PoSummary;
   selectedIds: string[];
+  orderType?: OrderImportSourceEnum;
+  orderData?: PoFile[];
 }
 
 export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   summary,
   selectedIds,
+  orderType,
+  orderData,
 }) => {
+
+  const manualOrderCounts = useMemo(
+    () =>
+      (orderData &&
+        orderData.reduce(
+          // @ts-ignore
+          (currentCount, item) => currentCount + (item?.lines.length ?? 0),
+          0
+        )) ??
+      0,
+    [orderData]
+  );
+
+  const selectedOrderCount = useMemo(() => {
+    let cnt = 0;
+    orderData &&
+      orderData.forEach((order) => {
+        selectedIds.forEach((id) => {
+          if (id === order.id) {
+            // @ts-ignore
+            cnt += order?.lines.length ?? 0;
+          }
+        });
+      });
+
+    return cnt;
+  }, [orderData, selectedIds]);
+
+  const confirmMessage = useMemo(() => {
+    if (orderType === OrderImportSourceEnum.MANUAL) {
+      return (
+        <div>
+          <strong>{`${orderType}`} order PO </strong> with{' '}
+          {`${manualOrderCounts}`} products will be checkout
+        </div>
+      );
+    }
+
+    return (
+      <div>
+        <strong>
+          {' '}
+          selected {`${selectedIds.length} ${orderType}`} order PO{' '}
+        </strong>{' '}
+        with {`${selectedOrderCount}`} products will be checkout
+      </div>
+    );
+  }, [orderType, selectedIds, manualOrderCounts, selectedOrderCount]);
+
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
@@ -37,7 +97,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
       post({
         sellerWorkspaceId: sellerId,
         customerId,
-        poFileIds: selectedIds
+        poFileIds: selectedIds,
       });
     }
   };
@@ -52,7 +112,9 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   return (
     <>
       <Button
-        onPress={() => !_.isEmpty(selectedIds) &&  setOpenConfirmationModal(true)}
+        onPress={() =>
+          !_.isEmpty(selectedIds) && setOpenConfirmationModal(true)
+        }
         disabled={_.isEmpty(selectedIds)}
         variant={_.isEmpty(selectedIds) ? 'plain' : 'gradient'}
         text={Strings.CHECKOUT}
@@ -71,7 +133,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
           },
           {
             ...theme.fontConfig.bold,
-            color: _.isUndefined(summary)
+            color: _.isEmpty(selectedIds)
               ? theme.disabledButton.text
               : colors.white.color,
           },
@@ -82,10 +144,16 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
         onClose={() => setOpenConfirmationModal(false)}
         onCheckout={checkout}
         isLoading={response.isLoading}
+        confirmMessage={confirmMessage}
       />
       <CheckoutSuccessModal
         open={openSuccessModal}
         onClose={() => setOpenSuccessModal(false)}
+        orderCounts={
+          orderType === OrderImportSourceEnum.MANUAL
+            ? manualOrderCounts
+            : selectedOrderCount
+        }
       />
     </>
   );

@@ -1,18 +1,19 @@
 import {
   CustomPopUp,
+  CustomSvg,
   Strings,
   ThemeContext,
   colors,
-  customizeSvg,
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, Image } from 'react-native';
 import DetailsItem from '../details-item/details-item';
 import { SVGS, Tag } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import { PoFile } from '@zonofi/seller-rtk-store';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
+import { isNullOrUndefined } from '@zonofi/seller-components';
 
 /* eslint-disable-next-line */
 export interface CartOrderTitleProps {
@@ -37,7 +38,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
 
   const [openOptions, setOpenOptions] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
-  const deleteRef = useRef(null) as any;
+  const deleteRef = useRef();
 
   const fontSize = cartType === 'mini' ? 16 : 20;
   const font =
@@ -45,21 +46,30 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
 
   const renderArrow = (id: number, disabled: boolean) => {
     if (disabled)
-      return customizeSvg(SVGS.DownArrow, {
-        fill: colors.grey.color,
-        stroke: colors.grey.color,
-      });
+      return (
+        <CustomSvg
+          svg={SVGS.DownArrow}
+          colors={{
+            fill: colors.grey.color,
+            stroke: colors.grey.color,
+          }}
+        />
+      );
     if (expandedId.includes(id))
       return (
-        <img src={SVGS.DownArrow} style={{ transform: 'rotate(180deg)' }} />
+        <img
+          src={SVGS.DownArrow}
+          style={{ transform: 'rotate(180deg)' }}
+          alt=""
+        />
       );
-    return <img src={SVGS.DownArrow} />;
+    return <img src={SVGS.DownArrow} alt="" />;
   };
 
   const deletePopup = () => {
     return (
       <CustomPopUp
-        ref={deleteRef}
+        popupRef={deleteRef}
         icon={
           <View
             style={[
@@ -76,13 +86,14 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             ]}
           >
             <View style={{ padding: 8 }}>
-              <>
-                {customizeSvg(SVGS.ThreeDotsHorizontal, {
+              <CustomSvg
+                svg={SVGS.ThreeDotsHorizontal}
+                colors={{
                   fill: openOptions
                     ? theme.filterButton.selected.borderColor
                     : theme.filter.text,
-                })}
-              </>
+                }}
+              />
             </View>
           </View>
         }
@@ -97,7 +108,10 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             style={{ flexDirection: 'row', padding: 16, alignItems: 'center' }}
             onPress={() => setOpenDeleteModal(true)}
           >
-            <>{customizeSvg(SVGS.DeleteIcon, { fill: theme.text.primary })}</>
+            <CustomSvg
+              svg={SVGS.DeleteIcon}
+              colors={{ fill: theme.text.primary }}
+            />
             <Text
               style={[
                 { color: theme.text.primary, ...theme.fontConfig.semiBold },
@@ -124,6 +138,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             : setSelectedIds([...selectedIds, item.id]);
         }}
         style={{ marginLeft: 24 }}
+        alt=""
       />
     );
   };
@@ -145,17 +160,6 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             borderless={true}
           />
         )}
-        {/* {item?.ticketCreated === true && (
-          <Tag
-            style={theme.orderStatusTags.waiting}
-            label={'TICKET CREATED'}
-            letterSpacing={true}
-            borderless={true}
-            iconRight={customizeSvg(SVGS.Info, {
-              fill: theme.orderStatusTags.waiting.text,
-            })}
-          />
-        )} */}
       </View>
     );
   };
@@ -201,7 +205,9 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
                   : { fontSize: 20, lineHeight: 27 },
               ]}
             >
-              {`PO #${item?.number}`}
+              {!isNullOrUndefined(item?.number)
+                ? `PO #${item?.number}`
+                : 'PO #-'}
             </Text>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Text
