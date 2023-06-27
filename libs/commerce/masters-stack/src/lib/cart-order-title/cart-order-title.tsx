@@ -7,7 +7,7 @@ import {
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext, useMemo, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, Image } from 'react-native';
 import DetailsItem from '../details-item/details-item';
 import { SVGS, Tag } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
@@ -47,8 +47,11 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
   const warningMessage = useMemo(
     () => (
       <Text>
-        Are you sure you what to delete this <strong>PO #{`${!isNullOrUndefined(item?.number) ? item?.number : '-'} `}</strong>
-         Order, containing <strong>{`${item?.skuCount}`} SKU’s.</strong>
+        Are you sure you what to delete this{' '}
+        <strong>
+          PO #{`${!isNullOrUndefined(item?.number) ? item?.number : '-'} `}
+        </strong>
+        Order, containing <strong>{`${item?.skuCount}`} SKU’s.</strong>
       </Text>
     ),
     [item]
@@ -138,19 +141,24 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
 
   const renderSelection = () => {
     return (
-      <img
-        src={
-          selectedIds?.includes(item.id) ? SVGS.CheckedBig : SVGS.UncheckedBig
-        }
-        onClick={() => {
+      <TouchableOpacity
+        onPress={() => {
           selectedIds?.includes(item.id)
             ? setSelectedIds(selectedIds.filter((x) => x !== item.id))
             : setSelectedIds([...selectedIds, item.id]);
         }}
         style={{ marginLeft: 24 }}
-
-        alt=""
-      />
+        disabled={item.status !== "ORDER_CREATED"}
+      >
+        <Image
+          source={{
+            uri: selectedIds?.includes(item.id)
+              ? SVGS.CheckedBig
+              : SVGS.UncheckedBig,
+          }}
+          style={{ width: 24, height: 24, marginTop: 20 }}
+        />
+      </TouchableOpacity>
     );
   };
 
@@ -163,7 +171,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
           marginLeft: cartType === 'mini' ? -4 : 0,
         }}
       >
-        {item?.status !== 'MAPPED' && (
+        {item?.status === 'PARSING_FAILED' && (
           <Tag
             style={theme.orderStatusTags.cancelled}
             label={'TEMPLATE NOT FOUND'}
