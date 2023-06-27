@@ -133,7 +133,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
           },
           {
             ...theme.fontConfig.bold,
-            color: _.isUndefined(summary)
+            color: _.isEmpty(selectedIds)
               ? theme.disabledButton.text
               : colors.white.color,
           },
