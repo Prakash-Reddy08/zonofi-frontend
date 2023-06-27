@@ -88,12 +88,12 @@ const SalesNavigator = () => {
     >
       <Sales.Screen
         name="customers"
-        component={CustomerStackScreen}
+        component={CommerceWebApp}
         initialParams={{
           salesPage: true,
         }}
         options={{
-          headerShown: false,
+          header: () => <SalesHeader />,
         }}
       />
       <Sales.Screen

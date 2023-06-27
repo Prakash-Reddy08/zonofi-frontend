@@ -465,7 +465,7 @@ const linking = {
             },
           },
           sales: {
-            path: 'sales',
+            path: 'catalog',
             screens: {
               orders: {
                 path: 'orders',
@@ -752,12 +752,12 @@ const linking = {
           batchlog: {
             path: '/imports/batchlog',
           },
-          products: 'products',
-          schemes: 'schemes',
-          customers: 'customers',
-          orders: 'catalog/orders',
-          invoices: 'invoices',
-          ledger: 'ledger',
+          // products: 'catalog/products',
+          // schemes: 'catalog/schemes',
+          // customers: 'catalog/customers',
+          // orders: 'catalog/orders',
+          // invoices: 'catalog/invoices',
+          // ledger: 'catalog/ledgers',
         },
       },
     },
@@ -1099,7 +1099,7 @@ const RenderAppSidebar = (
   }, [currPath, isBrowseProducts]);
 
   return screens.map((prop, key) => {
-    if (prop.layout === '/admin' && !prop.hide) {
+    if (['/admin', '/admin/catalogue'].includes(prop.layout) && !prop.hide) {
       return (
         <TouchableOpacity
           key={key}

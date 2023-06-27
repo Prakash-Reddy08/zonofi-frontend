@@ -319,7 +319,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   let selectedConfig = columnConfig;
   if (cfaView && isCfaOrdersToManualOrderFlow) {
     selectedConfig = cfaSelectCustomerConfig;
-  } else {
+  } else if (cfaView) {
     selectedConfig = cfaColumnConfig;
   }
 

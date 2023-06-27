@@ -46,7 +46,7 @@ export const CfaOrderScreen: React.FC = () => {
   const [sortDirection, setSortDirection] = useState('ASC');
 
   const handleNavigate = (id: number) => {
-    navigate(`/admin/orderDetails?oid=${id}`);
+    navigate(`/admin/catalog/orders/${id}`);
   };
 
   React.useEffect(() => {
