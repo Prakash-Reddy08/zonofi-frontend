@@ -26,6 +26,7 @@ import {
   OrderDetailsSummary,
   ProductDetailsDrawer,
 } from '@zonofi/commerce-masters-stack';
+import { View } from 'react-native';
 
 export const OrderDetailsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -127,18 +128,26 @@ export const OrderDetailsScreen: React.FC = () => {
           <>
             <CustomHeader
               left={['heading']}
-              right={['search', 'filter', 'break', 'pagination']}
+              right={['search', 'filter']}
               heading={{ text: 'Order Details' }}
               filter={{ listInputItemOptions: [], stringInputItemOptions: [] }}
               search={{ handleKeyEnter: () => {} }}
             />
-            <OrderDetailsList
-              data={response?.data?.lines}
-              setSelectedId={setSelectedId}
-              selectedIds={selectedIds}
-              setSelectedIds={setSelectedIds}
-              setIsOpen={setIsOpen}
-            />
+            <View style={{ zIndex: -1, flex: 1 }}>
+              {response?.isFetching ? (
+                <View style={{ height: '100vh' }}>
+                  <LoadingSpinner size={'large'} />
+                </View>
+              ) : (
+                <OrderDetailsList
+                  data={response?.data?.lines}
+                  setSelectedId={setSelectedId}
+                  selectedIds={selectedIds}
+                  setSelectedIds={setSelectedIds}
+                  setIsOpen={setIsOpen}
+                />
+              )}
+            </View>
           </>
         )}
       </LinearGradientCard>

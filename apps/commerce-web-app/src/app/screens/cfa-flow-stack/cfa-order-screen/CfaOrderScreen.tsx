@@ -145,17 +145,7 @@ export const CfaOrderScreen: React.FC = () => {
   const tabs = ['All', 'Waiting For Confirmation (5)'];
 
   return (
-    <View
-      style={{
-        borderRadius: 4,
-        overflow: 'hidden',
-        flex: 1,
-        marginHorizontal: 8,
-        padding: 8,
-        paddingTop: 0,
-        height: '100%',
-      }}
-    >
+    <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <View
         style={{
           flexDirection: 'row',
@@ -224,12 +214,12 @@ export const CfaOrderScreen: React.FC = () => {
           }}
         />
         <AppliedSmartFilterView />
-        {response?.isFetching ? (
-          <View style={{ height: '100vh' }}>
-            <LoadingSpinner size={'large'} />
-          </View>
-        ) : (
-          <View style={{ zIndex: -1 }}>
+        <View style={{ zIndex: -1, flex: 1 }}>
+          {response?.isFetching ? (
+            <View style={{ height: '100vh' }}>
+              <LoadingSpinner size={'large'} />
+            </View>
+          ) : (
             <OrdersList
               data={response?.data?.order}
               setSortBy={setSortBy}
@@ -238,8 +228,8 @@ export const CfaOrderScreen: React.FC = () => {
               columnConfig={columnConfig}
               handleNavigate={handleNavigate}
             />
-          </View>
-        )}
+          )}
+        </View>
       </LinearGradientCard>
     </View>
   );

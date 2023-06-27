@@ -96,7 +96,6 @@ export const OrderScreen: React.FC = () => {
   }, [searchTerm]);
 
   React.useEffect(() => {
-
     if (orderSearchResponse?.isSuccess) {
       setShowSearchCard(false);
       setIsSearchShow(true);
@@ -302,7 +301,7 @@ export const OrderScreen: React.FC = () => {
             ],
             stringInputItemOptions: [],
           }}
-          heading={{text: 'orders'}}
+          heading={{ text: 'orders' }}
           pagination={{
             startRecord:
               selectedTab === 0
@@ -366,7 +365,8 @@ export const OrderScreen: React.FC = () => {
               <OrdersList
                 data={
                   isSearchShow
-                    ?  ordersEnterlistResponse.data?.order: response.data?.order
+                    ? ordersEnterlistResponse.data?.order
+                    : response.data?.order
                 }
                 setSortBy={setSortBy}
                 sortDirection={sortDirection}
