@@ -150,7 +150,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       }
     });
     manualMapping({
-      inviteId: selectedPrincipal.inviteId,
+      inviteId: selectedPrincipal.inviteId || selectedCustomer?.id,
       body: {
         workspaceId: selectedPrincipal.sellerId,
         POLines: [
