@@ -48,14 +48,8 @@ export interface PrincipalWorkspaceDetails {
 }
 
 export interface CreateOrderRequest {
-  documentDate: string;
-  customerId?: string;
+  orderId?: number;
   status: string;
-  orderMetaData?: OrderMetaData;
-  orderLine?: any[];
-  sellerWorkspaceId?: string;
-  fullFillmentLocationId?: string;
-  customerWorkspaceId?: string;
 }
 export interface ActiveOrder {
   orders: Order[];
@@ -508,11 +502,11 @@ export interface Invoice4 {
 export interface OrderMetaData {
   id?: string;
   orderId?: string;
-  suggestedOrderNumber: string;
-  refOrderNumber?: string;
-  erpOrderNumber: string;
-  erpOrderDate: string;
-  generationType: string;
+  suggestedOrderNumber?: string;
+  refOrderNumber?: number;
+  erpOrderNumber?: string;
+  erpOrderDate?: string;
+  generationType?: string;
   isEditEventTriggered?: boolean;
   editedByUserId?: string;
   createdDate?: string;

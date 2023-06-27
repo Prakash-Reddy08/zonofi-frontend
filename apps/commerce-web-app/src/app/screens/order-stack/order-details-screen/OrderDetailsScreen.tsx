@@ -12,8 +12,9 @@ import {
   useLazyGetOrderDetailQuery,
   dispatch,
   updateHeaderVisible,
-  useCreateOrUpdateOrderMutation,
+  useUpdateOrderMutation,
   showToast,
+  getSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -33,13 +34,15 @@ export const OrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
   const workspaceId = principalWorkspaceDetails?.sellerId;
   const cfaView = principalWorkspaceDetails.isCfa;
   const [fetch, response] = useLazyGetOrderDetailQuery();
-  const [submitOrder, submitResponse] = useCreateOrUpdateOrderMutation();
+  const [submitOrder, submitResponse] = useUpdateOrderMutation();
 
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
@@ -67,11 +70,10 @@ export const OrderDetailsScreen: React.FC = () => {
   const onSubmitOrder = () => {
     submitOrder({
       workspaceId: workspaceId,
-      body: {
-        documentDate: response.data?.documentDate,
+      body: [{
+        orderId: orderId,
         status: OrderStatusEnum.APPROVED,
-        orderMetaData: response.data?.orderMetaData,
-      },
+      }]
     });
   };
 
