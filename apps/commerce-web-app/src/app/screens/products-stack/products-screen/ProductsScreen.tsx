@@ -260,8 +260,7 @@ export const ProductsScreen: React.FC = () => {
 
 
   useEffect(() => {
-    getProducts();
-
+      getProducts();
   }, [
     selectedPrincipal,
     pageNo,

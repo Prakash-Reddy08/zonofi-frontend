@@ -837,13 +837,20 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       />
       <View style={[styles.buttons]}>
         <TouchableOpacity
-          style={[styles.ticketButton]}
+          style={[
+            styles.ticketButton,
+            { borderColor: unMappedData?.length > 0 ? '#5281B0' : '#808285' },
+          ]}
           onPress={() => setTicketModal(!ticketModal)}
+          disabled={unMappedData?.length > 0 ? false : true}
         >
           <Text
             style={[
               styles.ticketButtonText,
-              { fontFamily: theme.fontConfig.semiBold.fontFamily },
+              {
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+                color: unMappedData?.length > 0 ? '#5281B0' : '#808285',
+              },
             ]}
           >
             Create Ticket for Unmapped Products

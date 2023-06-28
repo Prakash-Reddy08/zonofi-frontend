@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { CustomPopUp, SearchCard, SVGS } from '@zonofi/commerce-design-system';
-import { ThemeContext, colors, titleTruncate } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -12,6 +12,7 @@ import {
 import Parser from 'html-react-parser';
 import _ from 'lodash';
 import { AddToCart } from '@zonofi/seller-utilities';
+
 /* eslint-disable-next-line */
 export interface ProductSearchCardProps {
   name?: string;
@@ -345,7 +346,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
           }}
         >
           {!salesView ? (
-            <View style={{minWidth: 196, marginRight: -50}}>
+            <View style={{ marginRight: 50 }}>
               <AddToCart selectedOrder={data} />
             </View>
           ) : (

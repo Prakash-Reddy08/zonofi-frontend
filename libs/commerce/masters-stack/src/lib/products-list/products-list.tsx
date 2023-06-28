@@ -65,6 +65,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const cfaView = selectedPrincipal.isCfa;
   const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
 
+  console.log('');
+
   const getTag = (tag: any, icon?: string) => {
     return (
       <div
@@ -305,6 +307,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     if (isAdditional) {
       return null;
     }
+    const productInACart =
+      orderLines.find((x: POLineData) => x.productVariantId === original?.id)
+        ?.quantity || 0;
 
     const standardTextStyle = (color: string) => ({
       fontSize: 16,
@@ -373,7 +378,18 @@ export const ProductsList: React.FC<ProductsListProps> = ({
 
       switch (field) {
         case '':
-          return <AddToCart selectedOrder={original} />;
+          return (
+            <AddToCart
+              selectedOrder={original}
+              isDisabled={
+                productInACart === 0
+                  ? selectedIds?.includes(data?.row.original?.id)
+                    ? true
+                    : false
+                  : false
+              }
+            />
+          );
         case 'cfaInventory':
           return '-';
         case 'name':

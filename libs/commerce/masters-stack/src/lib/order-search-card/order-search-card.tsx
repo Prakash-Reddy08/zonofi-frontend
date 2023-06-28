@@ -1,19 +1,17 @@
 /* eslint-disable-next-line */
 import React from 'react';
 import { SearchCard } from '@zonofi/commerce-design-system';
-import { ThemeContext, colors, checkRouteType } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
   dispatch,
   getPrincipalWorkspaceDetails,
-  updateHeaderVisible,
-  UpdateProps,
   updateSearchActive,
+  updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import Parser from 'html-react-parser';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
 
 export interface OrderSearchCardProps {
@@ -79,7 +77,11 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
       right={
         <TouchableOpacity
           style={{ flexDirection: 'row', height: 20, alignItems: 'center' }}
-          onPress={() => handleNavigate(Number(id))}
+          onPress={() => {
+            handleNavigate(Number(id));
+            dispatch(updateSearchActive(false));
+            dispatch(updateSearchKey(''));
+          }}
         >
           <Text
             style={{

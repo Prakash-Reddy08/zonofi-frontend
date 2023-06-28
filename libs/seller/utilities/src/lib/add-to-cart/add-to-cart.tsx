@@ -32,15 +32,11 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 
-interface OrderLine {
-  productVariantId: string;
-  quantity: number;
-}
-
 interface AddToCartProps {
   selectedOrder?: any | undefined;
   isScheme?: boolean;
   minWidth?: string | number;
+  isDisabled?: boolean;
 }
 
 enum Action {
@@ -53,6 +49,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   selectedOrder,
   isScheme,
   minWidth,
+  isDisabled,
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -203,11 +200,16 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           onPress={async () => {
             sendPostRequest(minOrderQty);
           }}
+          disabled={isDisabled ? isDisabled : false}
         >
           <Text
             style={{
               fontSize: 16,
-              color: theme?.table.underline,
+              color: isDisabled
+                ? isDisabled
+                  ? '#808285'
+                  : theme?.table.underline
+                : theme?.table.underline,
               ...fontConfig.default.medium,
             }}
           >
@@ -215,7 +217,13 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             <Icon
               type={'font-awesome'}
               name={'arrow-circle-right'}
-              color={theme?.table.underline}
+              color={
+                isDisabled
+                  ? isDisabled
+                    ? '#808285'
+                    : theme?.table.underline
+                  : theme?.table.underline
+              }
               size={12}
               style={styles.addToCartIcon}
             />
@@ -299,9 +307,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           style={[
             styles.counterContainer,
             {
-              width: '60%',
               minWidth: minWidth ?? '',
-              justifyContent: 'space-between',
               borderColor: '#DFE0E0',
               borderWidth: 1,
             },
@@ -363,18 +369,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         </TouchableOpacity>
       </View>
 
-      <Text
-        style={[
-          styles.limitText,
-          { fontFamily: theme?.fontConfig.regular.fontFamily },
-        ]}
-      >
-        {focusedInputId === selectedOrder?.id && (
-          <>
-            Limit • {minOrderQty} - {maxOrderQty}
-          </>
-        )}
-      </Text>
+      {focusedInputId === selectedOrder?.id && (
+        <Text style={[styles.limitText, theme?.fontConfig.regular]}>
+          {`Limit • ${minOrderQty} - ${maxOrderQty}`}
+        </Text>
+      )}
     </View>
   );
 };
