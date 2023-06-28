@@ -142,7 +142,7 @@ export const CfaOrderScreen: React.FC = () => {
     );
   };
 
-  const tabs = ['All', 'Waiting For Confirmation (5)'];
+  const tabs = ['All', `Waiting For Confirmation (${response?.data?.totalRecords ?? 0})`];
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>

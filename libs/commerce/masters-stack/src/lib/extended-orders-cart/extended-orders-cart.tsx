@@ -9,7 +9,13 @@ import {
   useAppSelector,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
-import React, { useContext, useEffect, useState, useRef, useCallback } from 'react';
+import React, {
+  useContext,
+  useEffect,
+  useState,
+  useRef,
+  useCallback,
+} from 'react';
 import { OrderImportSourceEnum, ThemeContext, highlight } from '@zonofi/shared';
 import { StyleSheet, View, ScrollView } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
@@ -40,9 +46,9 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     dispatch(closeExtendedCartModal());
     dispatch(closeCartModal());
   };
-  
 
-  const [productSearchEnter, productSearchEnterResponse] = useGetProductsListMutation();
+  const [productSearchEnter, productSearchEnterResponse] =
+    useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [showSearchCard, setShowSearchCard] = useState(true);
@@ -55,17 +61,14 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     direction: 'ASC',
   });
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  
+
   const getOrderType = useCallback(() => {
-    if(selectedTab === 0)
-       return OrderImportSourceEnum.MANUAL;
-    if(selectedTab === 1)
-       return OrderImportSourceEnum.UPLOAD;
+    if (selectedTab === 0) return OrderImportSourceEnum.MANUAL;
+    if (selectedTab === 1) return OrderImportSourceEnum.UPLOAD;
 
     return OrderImportSourceEnum.EMAIL;
   }, [selectedTab]);
   const [searchData, setSearchData] = useState([]);
-
 
   const manualOrders = cartData.filter(
     (x) => x.importSource === OrderImportSourceEnum.MANUAL
@@ -78,10 +81,8 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   );
 
   const getOrderData = useCallback(() => {
-    if(selectedTab === 0)
-       return manualOrders;
-    if(selectedTab === 1)
-       return uploadOrders;
+    if (selectedTab === 0) return manualOrders;
+    if (selectedTab === 1) return uploadOrders;
 
     return emailOrders;
   }, [selectedTab]);
@@ -91,12 +92,11 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
       (x) => x.importSource === OrderImportSourceEnum.MANUAL
     );
     if (manualOrdersData && selectedTab === 0) {
-      setSelectedIds(manualOrdersData?.map(x => x.id));
+      setSelectedIds(manualOrdersData?.map((x) => x.id));
     } else {
-      setSelectedIds([])
+      setSelectedIds([]);
     }
   }, [selectedTab, cartData]);
-
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -193,17 +193,17 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
           />
         </View>
         <CartFilters
-                filterRef={filterRef}
-                key={'extendedCart'}
-                data={productSearchResponse?.data?.products}
-                handleKeyEnter={handleKeyEnter}
-                renderSearchCard={renderSearchCard}
-                showSearchCard={showSearchCard}
-                viewColor={theme.table.linearGradient.primary}
-                placeholderText={'search products'}
-                title={'products'}
-                getSearch={(text) => setSearchKey(text)}
-              />
+          filterRef={filterRef}
+          key={'extendedCart'}
+          data={productSearchResponse?.data?.products}
+          handleKeyEnter={handleKeyEnter}
+          renderSearchCard={renderSearchCard}
+          showSearchCard={showSearchCard}
+          viewColor={theme.table.linearGradient.primary}
+          placeholderText={'search products'}
+          title={'products'}
+          getSearch={(text) => setSearchKey(text)}
+        />
         <View style={styles.zIndexNeg}>
           <CartTabs
             variant="separated"

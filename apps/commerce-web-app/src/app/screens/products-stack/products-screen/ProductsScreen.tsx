@@ -280,9 +280,8 @@ export const ProductsScreen: React.FC = () => {
     const params = {
       workspaceId: selectedPrincipal?.sellerId,
       params: {
-        pageNo: 1,
-        pageSize: pageSize,
         customerWorkspaceId: selectedPrincipal?.customerId,
+        pageSize: pageSize
       },
       body: {
         searchKey: searchKey,
@@ -318,10 +317,7 @@ export const ProductsScreen: React.FC = () => {
         ? getProductSearch('searchTerm')
         : productSearch({
           workspaceId: selectedPrincipal?.sellerId,
-          params: {
-            pageNo: pageNo,
-            pageSize: pageSize,
-          },
+          params: {pageSize: pageSize},
           body: {
             searchKey: searchKey,
             includeFacets: true,
@@ -334,9 +330,8 @@ export const ProductsScreen: React.FC = () => {
       : productSearch({
         workspaceId: selectedPrincipal?.sellerId,
         params: {
-          pageNo: pageNo,
-          pageSize: pageSize,
           customerWorkspaceId: selectedPrincipal?.customerId,
+          pageSize: pageSize,
         },
         body: {
           searchKey: searchKey,
@@ -351,7 +346,7 @@ export const ProductsScreen: React.FC = () => {
 
   useEffect(() => {
     setPageNo(1);
-  }, [searchKey, appliedFilters, pageSize]);
+  }, [appliedFilters, pageSize]);
 
   const setResponse = (res) => {
     if (res?.data && res?.data?.products) {
