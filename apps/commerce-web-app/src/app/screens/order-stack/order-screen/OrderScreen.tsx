@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import moment from 'moment';
-import { useNavigate ,useLocation} from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import {
   useAppSelector,
   useLazyListOrdersQuery,
@@ -37,7 +37,7 @@ import { ROUTES } from '../../../navigation';
 
 export const OrderScreen: React.FC = () => {
   const navigate = useNavigate();
-  const location = useLocation()
+  const location = useLocation();
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -68,14 +68,16 @@ export const OrderScreen: React.FC = () => {
     setPoPageSize(pageSize);
   };
   const [sortDirection, setSortDirection] = useState('ASC');
-  const selectedOrderTab = location.state && location.state.selectedTab
+  const selectedOrderTab = location.state && location.state.selectedTab;
 
   const handleNavigate = (id: number) => {
     navigate(
       `/admin/${checkRouteType(
         selectedPrincipal?.type ?? ''
-      )}/orderDetails?oid=${id}`,{
-      state: { selectedTab: selectedTab}}
+      )}/orderDetails?oid=${id}`,
+      {
+        state: { selectedTab: selectedTab },
+      }
     );
     dispatch(updateHeaderVisible(false));
   };
@@ -84,9 +86,11 @@ export const OrderScreen: React.FC = () => {
     navigate(
       `/admin/${checkRouteType(
         selectedPrincipal?.type ?? ''
-      )}/poOrderDetails?oid=${id}`,{
-        state: { selectedTab: selectedTab}}
-      )
+      )}/poOrderDetails?oid=${id}`,
+      {
+        state: { selectedTab: selectedTab },
+      }
+    );
     dispatch(updateHeaderVisible(false));
   };
 
@@ -262,18 +266,18 @@ export const OrderScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if(selectedOrderTab !== null){
-      setSelectedTab(selectedOrderTab)
+    if (selectedOrderTab !== null) {
+      setSelectedTab(selectedOrderTab);
     }
-  },[])
-  
+  }, []);
+
   const tabs = ['Orders', 'Track PO'];
 
   const summaryData = {
     totalOrders:
       selectedTab === 0
         ? response?.data?.totalOrders?.toString() ?? '-'
-        : responsePo?.data?.summary?.totalSKUCount.toString() ?? '-',
+        : responsePo?.data?.summary?.totalSKUCount?.toString() ?? '-',
     totalOrderValue:
       selectedTab === 0 && response?.data?.totalOrderValue
         ? getFormattedAmount(Number(response?.data?.totalOrderValue))

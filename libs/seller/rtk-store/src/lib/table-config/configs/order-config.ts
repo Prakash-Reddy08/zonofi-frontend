@@ -102,19 +102,19 @@ export const orderConfig: Record<OrdersColumnKey, ColumnConfig> = {
   },
   invoicedItems: {
     name: 'Invoiced Items',
-    isVisible: true,
+    isVisible: false,
     isAdditional: true,
     field: 'invoicedItems',
   },
   invoicedValue: {
     name: 'Invoiced Value',
-    isVisible: true,
+    isVisible: false,
     isAdditional: true,
     field: 'invoicedValue',
   },
   orderValue: {
     name: 'Order Value',
-    isVisible: true,
+    isVisible: false,
     isAdditional: true,
     field: 'orderValue',
   },
