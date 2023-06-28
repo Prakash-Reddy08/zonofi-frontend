@@ -58,8 +58,9 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
   useEffect(() => {
     if (deletePOFileId && getCustomerId()) {
       fetchDeletePO({
-        poFileId: deletePOFileId,
-        params: {
+        workspaceId: selectedPrincipal.sellerId,
+        body: {
+          poFileId: deletePOFileId,
           // @ts-ignore
           customerId: getCustomerId(),
         },

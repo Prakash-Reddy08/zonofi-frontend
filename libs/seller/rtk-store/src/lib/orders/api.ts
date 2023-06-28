@@ -318,16 +318,17 @@ export const ordersApi = Api.injectEndpoints({
     deletePoOrder: builder.mutation<
       any,
       {
-        poFileId: string;
-        params: {
+        workspaceId: string;
+        body: {
+          poFileId: string;
           customerId: string;
         }
       }
     >({
       query: (args) => ({
-        url: `/commerce-v2/deletePOFile/${args.poFileId}`,
+        url: `/commerce-v2/deletePoFile/${args.workspaceId}`,
         method: 'POST',
-        params: args.params
+        body: args.body
       }),
     }),
   }),
