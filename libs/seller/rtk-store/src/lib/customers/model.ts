@@ -679,19 +679,19 @@ export interface InActiveCustomerRequest {
 }
 
 export interface CustomerDetailsData {
-  customerCode?: string;
-  phoneNumber?: string;
-  emailId?: string;
-  gstNumber?: string;
-  cstNumber?: string;
-  dlNumber?: string;
-  dlExpiryDate?: string;
-  group?: string;
-  address?: string;
-  pincode?: string;
-  cityName?: string;
-  state?: string;
-  customerName?: string;
-  isActive?: boolean;
-  status?: string;
+  customerCode: string;
+  phoneNumber: string;
+  emailId: string;
+  gstNumber: string;
+  cstNumber: string;
+  dlNumber: string;
+  dlExpiryDate: string;
+  group: string;
+  address: string;
+  pincode: string;
+  cityName: string;
+  state: string;
+  customerName: string;
+  isActive: boolean;
+  status: string;
 }
