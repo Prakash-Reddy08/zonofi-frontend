@@ -11,20 +11,21 @@ import {
   titleTruncate,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext, useState } from 'react';
-import { View, Text } from 'react-native';
+import React, { useContext, useMemo, useRef, useState } from 'react';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { AddToCart } from '@zonofi/seller-utilities';
 import OfferTooltip from '../offer-tooltip/offer-tooltip';
 import { POLineData } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
+import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
+import { isNullOrUndefined } from '@zonofi/seller-components';
 
 type Row = Omit<RowData, 'original'> & {
   original: POLineData & { subRows: POLineData[] };
 };
 
 const getModifiedOrderData = (order: POLineData[]) => {
-  const cfaNames: any = {};
-
+  const cfaNames: any = {}
   order.forEach((currentOrder) => {
     if (!cfaNames[currentOrder.divisionId]) {
       cfaNames[currentOrder.divisionId] = {
@@ -54,7 +55,10 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
+  const deleteRef = useRef();
+  const [openOptions, setOpenOptions] = useState(false);
+  const [openDeleteModal, setOpenDeleteModal] = useState(false);
+  
   const [info, setInfo] = useState(false);
 
   const getTag = (text: string) => {
@@ -81,6 +85,67 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
       />
     );
   };
+
+  const deletePopup = () => {
+    return (
+      <CustomPopUp
+        popupRef={deleteRef}
+        icon={
+          <View
+            style={[
+              {
+                marginHorizontal: 20,
+                borderRadius: 4,
+                height: 40,
+                width: 40,
+              },
+              openOptions && {
+                ...theme.filterButton.selected,
+                borderWidth: 1,
+              },
+            ]}
+          >
+            <View style={{ padding: 8 }}>
+              <CustomSvg
+                svg={SVGS.ThreeDotsHorizontal}
+                colors={{
+                  fill: openOptions
+                    ? theme.filterButton.selected.borderColor
+                    : theme.filter.text,
+                }}
+              />
+            </View>
+          </View>
+        }
+        event="click"
+        onOpen={() => setOpenOptions(true)}
+        onClose={() => setOpenOptions(false)}
+        arrow={false}
+        color={theme.primary}
+        position={['bottom right']}
+        content={
+          <TouchableOpacity
+            style={{ flexDirection: 'row', padding: 16, alignItems: 'center' }}
+            onPress={() => setOpenDeleteModal(true)}
+          >
+            <CustomSvg
+              svg={SVGS.DeleteIcon}
+              colors={{ fill: theme.text.primary }}
+            />
+            <Text
+              style={[
+                { color: theme.text.primary, ...theme.fontConfig.semiBold },
+                { fontSize: 16, lineHeight: 21, paddingLeft: 8 },
+              ]}
+            >
+              Delete  Custom Orders
+            </Text>
+          </TouchableOpacity>
+        }
+      />
+    );
+  };
+  
 
   const tableHeader = (headerText: string) => {
     const paddingLeft = headerText === 'SKU Code' ? 30 : 0;
@@ -582,7 +647,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
             textDecoration: 'underline',
           }}
         >
-          {row.original.divisionName ? row.original.divisionName : '-'}
+          {row.original.subRows[0].CFA ? row.original.subRows[0].CFA: '-'}
         </span>
         |{' '}
         <span

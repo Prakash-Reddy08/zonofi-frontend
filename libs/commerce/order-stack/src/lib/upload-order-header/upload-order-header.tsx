@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   getPrincipalWorkspaceDetails,
@@ -28,31 +28,24 @@ export const UploadOrderHeader: React.FC<UploadOrderHeaderProps> = ({
     color: theme.text.primary,
   };
 
-  const standardTextStyle = [
-    textStyle,
-    { fontFamily: theme.fontConfig.medium.fontFamily },
-  ];
+  const standardTextStyle = { ...textStyle, ...theme.fontConfig.medium };
 
-  const stepCompletedTextStyle = [
-    styles.completedStepTextColor,
-    {
-      fontSize: textStyle.fontSize,
-      fontFamily: theme.fontConfig.medium.fontFamily,
-    },
-  ];
+  const stepCompletedTextStyle = {
+    ...styles.completedStepTextColor,
+    fontSize: textStyle.fontSize,
+    ...theme.fontConfig.medium,
+  };
 
-  const nextStepTextStyle = [
-    styles.nextStep,
-    {
-      fontSize: textStyle.fontSize,
-      fontFamily: theme.fontConfig.medium.fontFamily,
-    },
-  ];
+  const nextStepTextStyle = {
+    ...styles.nextStep,
+    fontSize: textStyle.fontSize,
+    ...theme.fontConfig.medium,
+  };
 
   const renderProgressSteps = () => {
-    let uploadOrderTextStyle;
-    let productsMappingTextStyle;
-    let selectCustomerTextStyle;
+    let uploadOrderTextStyle = standardTextStyle;
+    let productsMappingTextStyle = standardTextStyle;
+    let selectCustomerTextStyle = standardTextStyle;
 
     if (isCfa) {
       if (selectedCustomer?.id === '') {
@@ -93,7 +86,7 @@ export const UploadOrderHeader: React.FC<UploadOrderHeaderProps> = ({
         {isCfa && (
           <>
             <Text style={selectCustomerTextStyle}>Select Customer</Text>
-            <View style={[styles.headerProgressLine]}></View>
+            <View style={styles.headerProgressLine}></View>
           </>
         )}
         {redirectToMapping ? (
@@ -103,9 +96,46 @@ export const UploadOrderHeader: React.FC<UploadOrderHeaderProps> = ({
             size={20}
             style={styles.uploadOrderIcon}
           />
-        ) : null}
+        ) : (
+          <View
+            style={[
+              styles.stepCircle,
+              {
+                backgroundColor: uploadOrderTextStyle.color,
+              },
+            ]}
+          >
+            <Text
+              style={{
+                color: theme.primary,
+                fontSize: 14,
+                ...theme.fontConfig.regular,
+              }}
+            >
+              1
+            </Text>
+          </View>
+        )}
         <Text style={uploadOrderTextStyle}>Upload Order</Text>
-        <View style={[styles.headerProgressLine]}></View>
+        <View style={styles.headerProgressLine}></View>
+        <View
+          style={[
+            styles.stepCircle,
+            {
+              backgroundColor: productsMappingTextStyle.color,
+            },
+          ]}
+        >
+          <Text
+            style={{
+              color: theme.primary,
+              fontSize: 14,
+              ...theme.fontConfig.regular,
+            }}
+          >
+            2
+          </Text>
+        </View>
         <Text style={productsMappingTextStyle}>Products Mapping</Text>
       </>
     );
@@ -187,6 +217,14 @@ const styles = StyleSheet.create({
   },
   completedStepTextColor: {
     color: '#6BBE4D',
+  },
+  stepCircle: {
+    height: 24,
+    width: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 5,
   },
 });
 
