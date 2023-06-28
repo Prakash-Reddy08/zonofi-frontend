@@ -42,6 +42,7 @@ import { Divider } from 'react-native-paper';
 import MiniCartAccordion from '../mini-cart-accordion/mini-cart-accordion';
 import CheckoutButton from '../checkout-button/checkout-button';
 import ProductSearchCard from '../product-search-card/product-search-card';
+import { ToastComponent } from '@zonofi/seller-components';
 
 /* eslint-disable-next-line */
 export interface MiniCartProps {
@@ -75,6 +76,8 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   //   }
   // }, [productSearchEnterResponse]);
 
+  console.log('searchKey47', searchKey)
+
   const getProductSearch = (eventType: string) => {
     const params = {
       workspaceId: selectedPrincipal?.sellerId,
@@ -105,9 +108,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   };
 
   React.useEffect(() => {
-    if (searchKey?.length === 0) {
       getProductSearch('searchTerm');
-    }
   }, [searchKey]);
 
   const { width, height } = Dimensions.get('window');
@@ -280,6 +281,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
       >
         <img src={SVGS.DrawerMarker} />
       </TouchableOpacity>
+      <ToastComponent />
     </Modal>
   );
 };

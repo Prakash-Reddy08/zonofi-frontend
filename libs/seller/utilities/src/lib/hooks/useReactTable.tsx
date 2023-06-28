@@ -15,6 +15,8 @@ import {
 import { AddToCart } from '../add-to-cart/add-to-cart';
 import Icon from 'react-native-easy-icon';
 
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+
 interface additionalColumnElement {
   key: string;
   name: string;
@@ -59,35 +61,39 @@ export const useReactTableCell = (
     };
 
     const headerText = headerConfig.name;
-    const paddingLeft = headerText === 'PO Number' ? 10 : 0;
     const isSortable = !!headerConfig.sortField;
 
-    const standardHeaderStyle: React.CSSProperties = {
-      display: 'flex',
-      flexDirection: 'row',
-      justifyContent: alignment ? alignment : 'flex-start',
-    };
-
-    const standardHeaderTextStyle: React.CSSProperties = {
-      fontSize: 14,
-      color: colors.manatee.color,
-      fontFamily: theme.fontConfig.bold.fontFamily,
-    };
-
+    const headerStyles = StyleSheet.create({
+      standardHeaderStyle: {
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: alignment ? alignment : 'flex-start',
+      },
+      standardHeaderTextStyle: {
+        fontSize: 14,
+        color: colors.manatee.color,
+        fontFamily: theme.fontConfig.bold.fontFamily,
+        whiteSpace: 'nowrap',
+        marginBlockStart: '1em',
+        marginBlockEnd: '1em',
+      },
+      sortIcon: {
+        width: 10,
+        height: 12,
+        marginLeft: 10,
+      },
+    });
     return (
-      <div style={{ ...standardHeaderStyle, paddingLeft }}>
-        <p style={standardHeaderTextStyle}>
+      <View style={headerStyles.standardHeaderStyle}>
+        <Text style={headerStyles.standardHeaderTextStyle}>
           {headerText}
           {isSortable && (
-            <img
-              alt=""
-              src={sortIcon}
-              style={{ marginLeft: 10 }}
-              onClick={handleSort}
-            />
+            <Pressable onPress={handleSort}>
+              <Image style={headerStyles.sortIcon} source={{ uri: sortIcon }} />
+            </Pressable>
           )}
-        </p>
-      </div>
+        </Text>
+      </View>
     );
   };
 
@@ -107,21 +113,26 @@ export const useReactTableCell = (
       return null;
     }
 
-    const standardTextStyle = (color: string) => ({
-      fontSize: 16,
-      color,
-      fontFamily: theme.fontConfig.regular.fontFamily,
-      textDecoration: index === 0 && isHyperlink ? 'underline' : undefined,
-      cursor: isHyperlink ? 'pointer' : undefined,
+    const cellStyles = StyleSheet.create({
+      standardCellStyle: {
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: alignment ? alignment : 'flex-start',
+        paddingLeft: index === 0 ? 10 : 0,
+        alignItems: 'center',
+      },
+      standardCellTextStyle: {
+        fontSize: 16,
+        color,
+        fontFamily: theme.fontConfig.regular.fontFamily,
+        textDecoration: index === 0 && isHyperlink ? 'underline' : undefined,
+        cursor: isHyperlink ? 'pointer' : undefined,
+        whiteSpace: 'nowrap',
+        marginBlockStart: '1em',
+        marginBlockEnd: '1em',
+      },
     });
 
-    const standardCellStyle: React.CSSProperties = {
-      display: 'flex',
-      flexDirection: 'row',
-      justifyContent: alignment ? alignment : 'flex-start',
-      paddingLeft: index === 0 ? 10 : 0,
-      alignItems: 'center',
-    };
     switch (field) {
       case 'cfaCustomersListOptions':
         return (
@@ -178,16 +189,17 @@ export const useReactTableCell = (
         return <AddToCart selectedOrder={value} isScheme={true} />;
       default:
         return (
-          <div
-            style={standardCellStyle}
-            onClick={
-              isHyperlink
-                ? () => handleNavigate(data?.row.original?.id)
-                : undefined
-            }
-          >
-            <p style={standardTextStyle(color)}>{value}</p>
-          </div>
+          <View style={cellStyles.standardCellStyle}>
+            <Pressable
+              onPress={
+                isHyperlink
+                  ? () => handleNavigate(data?.row.original?.id)
+                  : undefined
+              }
+            >
+              <Text style={cellStyles.standardCellTextStyle}>{value}</Text>
+            </Pressable>
+          </View>
         );
     }
   };

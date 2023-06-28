@@ -28,6 +28,7 @@ import CartTabs from '../cart-tabs/cart-tabs';
 import { Modal } from 'react-bootstrap';
 import CartHeader from '../cart-header/cart-header';
 import ProductSearchCard from '../product-search-card/product-search-card';
+import { ToastComponent } from '@zonofi/seller-components';
 
 /* eslint-disable-next-line */
 export interface ExtendedOrdersCartProps {
@@ -156,9 +157,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   };
 
   React.useEffect(() => {
-    if (searchKey?.length === 0) {
       getProductSearch('searchTerm');
-    }
   }, [searchKey]);
 
   const onChangeTab = (tab: number) => {
@@ -250,6 +249,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
           />
         </View>
       </ScrollView>
+      <ToastComponent/>
     </Modal>
   );
 };

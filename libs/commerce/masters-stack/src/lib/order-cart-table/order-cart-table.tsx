@@ -168,6 +168,9 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
         <div
           style={{
             fontSize: 14,
+            whiteSpace: 'nowrap',
+            marginBlockStart: '1em',
+            marginBlockEnd: '1em',
             color: colors.manatee.color,
             ...theme.fontConfig.bold,
           }}
