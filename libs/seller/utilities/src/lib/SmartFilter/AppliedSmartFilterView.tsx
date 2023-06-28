@@ -437,7 +437,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
           },
         ]}
       >
-        <Text style={[styles.regularText, { color: theme.text.primary }]}>
+        <Text style={[styles.regularText, { fontFamily: theme.fontConfig.bold.fontFamily, color: theme.text.primary }]}>
           Applied Filters
         </Text>
         {filterInputs &&

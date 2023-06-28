@@ -198,8 +198,7 @@ export const ProductsScreen: React.FC = () => {
         : [];
       selectedStocks = !_.isUndefined(findStocks) ? findStocks[1] : [];
 
-      selectedFilters
-        .filter(
+      selectedFilters?.filter(
           (x) =>
             x[0] !== 'Divisions' &&
             'Status ' &&
@@ -215,22 +214,22 @@ export const ProductsScreen: React.FC = () => {
 
       const filterResult = {
         statusFilter: selectedStatus
-          .filter((x) => x.selected)
+          ?.filter((x) => x.selected)
           .map((x) => x.id)
           .toString(),
         inventoryFilter: selectedInventories
-          .filter((x) => x.selected)
+          ?.filter((x) => x.selected)
           .map((x) => x.id)
           .toString(),
         stockFilter: selectedStocks
-          .filter((x) => x.selected)
+          ?.filter((x) => x.selected)
           .map((x) => x.id)
           .toString(),
         divisionIds: selectedDivisions
-          .filter((x) => x.selected)
+          ?.filter((x) => x.selected)
           .map((x) => x.id),
         cfaIds: selectedCFAs
-          .filter((x) => x.selected)
+          ?.filter((x) => x.selected)
           .map((x) => x.id),
 
         collectionIds: finalCollections,
