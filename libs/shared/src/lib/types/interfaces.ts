@@ -36,7 +36,17 @@ export type OrdersColumnKey =
   | 'orderSaving'
   | 'invoicedQty'
   | 'invoicedAmt'
-  | 'download';
+  | 'download'
+  | 'subTotal'
+  | 'orderedBy'
+  | 'totalItems'
+  | 'totalOrderValue'
+  | 'orderSavings'
+  | 'divisions'
+  | 'cfa'
+  | 'invoicedItems'
+  | 'invoicedValue'
+  | 'orderValue';
 
 export type PrincipalSchemesColumnKey =
   | 'schemeCode'
@@ -114,8 +124,16 @@ export interface ColumnConfig {
   sortField?: string;
   isAdditional?: boolean;
   isActionable?: boolean;
-  alignment?: "flex-start" | "flex-end" | "center" | "space-between" | "space-around" | "space-evenly" | undefined;
+  alignment?:
+    | 'flex-start'
+    | 'flex-end'
+    | 'center'
+    | 'space-between'
+    | 'space-around'
+    | 'space-evenly'
+    | undefined;
   isHyperlink?: boolean;
+  isVisible?: boolean;
 }
 
 export interface InputValueResult {

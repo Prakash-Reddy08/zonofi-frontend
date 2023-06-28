@@ -14,6 +14,7 @@ import {
   getAppliedFilters,
   ListInputItemOptions,
   getSearchKey,
+  updateColumnToggleState,
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
@@ -86,7 +87,7 @@ export const OrderScreen: React.FC = () => {
     const listInputItem = appliedFilters?.listInputItem;
     const selectedFilters = listInputItem && Object.entries(listInputItem);
     const found = selectedFilters?.find(([k]) => k === key);
-    return found ? found[1]?.filter((x) => x.selected).map((x) => x.id) : [];
+    return found ? found[1]?.filter((x) => x.selected)?.map((x) => x.id) : [];
   };
 
   React.useEffect(() => {
@@ -127,6 +128,9 @@ export const OrderScreen: React.FC = () => {
           ?.map((id) => `divisionIds[]=${id}`)
           .join('&'),
         cfaIds: getSelectedIds(ListInputItemOptions.cfa)
+          ?.map((id) => `cfaIds[]=${id}`)
+          .join('&'),
+        status: getSelectedIds(ListInputItemOptions.orderStatus)
           ?.map((id) => `cfaIds[]=${id}`)
           .join('&'),
         filter:
@@ -267,6 +271,10 @@ export const OrderScreen: React.FC = () => {
     totalInvoicedQty: '-',
   };
 
+  const additionalColumns = Object.values(columnConfig).filter(
+    (item) => item.isAdditional
+  );
+
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader
@@ -298,6 +306,7 @@ export const OrderScreen: React.FC = () => {
             listInputItemOptions: [
               ListInputItemOptions.cfa,
               ListInputItemOptions.divisions,
+              ListInputItemOptions.orderStatus,
             ],
             stringInputItemOptions: [],
           }}
@@ -337,8 +346,15 @@ export const OrderScreen: React.FC = () => {
             setOpen: setOpenCalender,
           }}
           columnsFilter={{
-            columns: [],
-            setColumns: () => {},
+            columns: additionalColumns,
+            setColumns: (val) => {
+              dispatch(
+                updateColumnToggleState({
+                  key: 'principalOrders',
+                  toggleColumn: val.key,
+                })
+              );
+            },
           }}
           search={{
             renderSearchCard: renderSearchCard,

@@ -1,15 +1,16 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { View, StyleSheet, Text } from 'react-native';
 import Popup from 'reactjs-popup';
 import { Checkbox, List, Searchbar } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { colors } from '../colors/colors';
+import { ColumnKey } from '../types';
 
 /* eslint-disable-next-line */
 export interface ColumnFilterProps {
   columns: any[];
-  setColumns?: (val: any[]) => void;
+  setColumns?: (val: { key: ColumnKey; value: boolean }) => void;
 }
 
 export const ColumnFilter: React.FC<ColumnFilterProps> = ({
@@ -21,8 +22,6 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  console.log(columns, setColumns, '453 column filter');
-
   const hanldeSearchInput = (val: any) => {
     const filtered = columns.filter((item: any) =>
       item.name.toLowerCase().includes(val.toLowerCase())
@@ -31,13 +30,13 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
     setSearchInput(val);
   };
 
-  const handleCheckBoxStatus = (itemId: string) => {
-    const old: any[] = columns;
-    old.find(
-      (val) => val.id === itemId && ((val.isVisible = !val.isVisible), true)
-    );
-    setColumns && setColumns([...old]);
+  const handleCheckBoxStatus = (itemId: ColumnKey) => {
+    setColumns && setColumns({ key: itemId, value: true });
   };
+
+  useEffect(() => {
+    setFilteredItems(columns);
+  }, [columns]);
 
   return (
     <Popup
@@ -112,7 +111,8 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
         />
         {filteredItems &&
           filteredItems.map((item: any) => {
-            const itemId = item.id;
+            const itemId = item.field;
+            console.log(item, 'column filter item');
             if (!item.isDefault) {
               return (
                 <List.Item
