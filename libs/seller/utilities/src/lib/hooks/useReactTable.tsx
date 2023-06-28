@@ -140,8 +140,8 @@ export const useReactTableCell = (
         return (
           <CustomerListActions
             rowData={value.rowData}
-            useInActiveCustomerMutation={value.useInActiveCustomerMutation}
-            useInviteViaEmailMutation={value.useInviteViaEmailMutation}
+            fetchCustomerStatus={value.fetchCustomerStatus}
+            inviteViaEmail={value.inviteViaEmail}
             setEditGroupModal={value.setEditGroupModal}
             setData={value.setData}
           />

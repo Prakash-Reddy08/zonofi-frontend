@@ -103,7 +103,7 @@ export const OrderScreen: React.FC = () => {
     const listInputItem = appliedFilters?.listInputItem;
     const selectedFilters = listInputItem && Object.entries(listInputItem);
     const found = selectedFilters?.find(([k]) => k === key);
-    return found ? found[1].filter((x) => x.selected).map((x) => x.id) : [];
+    return found ? found[1]?.filter((x) => x.selected)?.map((x) => x.id) : [];
   };
 
   React.useEffect(() => {
@@ -144,6 +144,9 @@ export const OrderScreen: React.FC = () => {
           ?.map((id) => `divisionIds[]=${id}`)
           .join('&'),
         cfaIds: getSelectedIds(ListInputItemOptions.cfa)
+          ?.map((id) => `cfaIds[]=${id}`)
+          .join('&'),
+        status: getSelectedIds(ListInputItemOptions.orderStatus)
           ?.map((id) => `cfaIds[]=${id}`)
           .join('&'),
         filter:
@@ -321,6 +324,7 @@ export const OrderScreen: React.FC = () => {
             listInputItemOptions: [
               ListInputItemOptions.cfa,
               ListInputItemOptions.divisions,
+              ListInputItemOptions.orderStatus,
             ],
             stringInputItemOptions: [],
           }}

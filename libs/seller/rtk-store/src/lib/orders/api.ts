@@ -108,6 +108,18 @@ export const ordersApi = Api.injectEndpoints({
                   key: ListInputItemOptions.cfa,
                 })
               );
+              const statusObject = response.data.status;
+              const statusInputItems = Object.entries(statusObject).map(([value, id]) => ({
+                id,
+                value,
+                selected: false,
+              }));
+              dispatch(
+                addListInputItems({
+                  inputItems: statusInputItems,
+                  key: ListInputItemOptions.orderStatus,
+                })
+              );
             }
           })
           .catch((error) => console.log(error));
@@ -306,16 +318,17 @@ export const ordersApi = Api.injectEndpoints({
     deletePoOrder: builder.mutation<
       any,
       {
-        poFileId: string;
-        params: {
+        workspaceId: string;
+        body: {
+          poFileId: string;
           customerId: string;
         }
       }
     >({
       query: (args) => ({
-        url: `/commerce-v2/deletePOFile/${args.poFileId}`,
+        url: `/commerce-v2/deletePoFile/${args.workspaceId}`,
         method: 'POST',
-        params: args.params
+        body: args.body
       }),
     }),
   }),
