@@ -14,6 +14,7 @@ import {
   getAppliedFilters,
   ListInputItemOptions,
   getSearchKey,
+  updateColumnToggleState,
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
@@ -270,6 +271,10 @@ export const OrderScreen: React.FC = () => {
     totalInvoicedQty: '-',
   };
 
+  const additionalColumns = Object.values(columnConfig).filter(
+    (item) => item.isAdditional
+  );
+
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader
@@ -341,8 +346,15 @@ export const OrderScreen: React.FC = () => {
             setOpen: setOpenCalender,
           }}
           columnsFilter={{
-            columns: [],
-            setColumns: () => {},
+            columns: additionalColumns,
+            setColumns: (val) => {
+              dispatch(
+                updateColumnToggleState({
+                  key: 'principalOrders',
+                  toggleColumn: val.key,
+                })
+              );
+            },
           }}
           search={{
             renderSearchCard: renderSearchCard,

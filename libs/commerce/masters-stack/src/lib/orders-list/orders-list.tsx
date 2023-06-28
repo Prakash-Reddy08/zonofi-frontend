@@ -32,7 +32,8 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   handleNavigate,
 }) => {
   const getRowCellDataMap = (orders: OrderData[]) => {
-    const sortedOrderByOrderId =  [...orders].sort((order1, order2) => order2.id - order1.id) ?? []; // in DESC
+    const sortedOrderByOrderId =
+      [...orders].sort((order1, order2) => order2.id - order1.id) ?? []; // in DESC
     return sortedOrderByOrderId.map((item) => {
       return {
         textWithImage: {
@@ -53,6 +54,16 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         invoiceQty: item.invoice.totalQty,
         invoiceAmt: getFormattedAmount(Number(item.invoice.totalAmount)),
         download: <img alt="download" src={SVGS.Download} />,
+        subTotal: getFormattedAmount(Number(item.subTotal)),
+        orderedBy: 'User',
+        totalItems: item.totalQuantity,
+        totalOrderValue: getFormattedAmount(Number(item.totalWithTax)),
+        orderSavings: getFormattedAmount(Number(item.discount)),
+        divisions: item.divisionIds.length,
+        cfa: 'CFA',
+        invoicedItems: item?.invoice?.invoicedItem,
+        invoicedValue: getFormattedAmount(Number(item.invoice?.totalAmount)),
+        orderValue: getFormattedAmount(Number(item.totalWithTax)),
       };
     });
   };
