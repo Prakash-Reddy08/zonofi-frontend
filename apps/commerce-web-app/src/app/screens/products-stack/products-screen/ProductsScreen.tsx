@@ -126,7 +126,7 @@ export const ProductsScreen: React.FC = () => {
     collectionIds: string[];
   }) => {
     const checkNewFilters =
-      filter?.inventoryFilter === '' && filter?.stockFilter === '' && compositionKey === '';
+      filter?.inventoryFilter === '' && filter?.stockFilter === '' && compositionKey == '';
     if (checkNewFilters) {
       salesView
         ? post({
@@ -178,6 +178,7 @@ export const ProductsScreen: React.FC = () => {
       let selectedCollections: any;
       let selectedInventories: any[] = [];
       let selectedStocks: any[] = [];
+      let selectedCFAs: any[] = []
       const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
       const findCFA = selectedFilters.find((x) => x[0] === 'CFAs')
       const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
@@ -187,8 +188,7 @@ export const ProductsScreen: React.FC = () => {
       );
       const findStocks = selectedFilters.find((x) => x[0] === 'Stock Level');
       selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
-      const selectedCFAs = !_.isUndefined(findCFA) ? findCFA[1] : [];
-
+      selectedCFAs = !_.isUndefined(findCFA) ? findCFA[1] : [];
       selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
       selectedCollections = !_.isUndefined(findCollections)
         ? findCollections[1]
@@ -205,7 +205,8 @@ export const ProductsScreen: React.FC = () => {
             'Status ' &&
             'Category' &&
             'CFA Inventory' &&
-            'Stock Level'
+            'Stock Level' &&
+            'CFAs'
         )
         ?.map((x) => (temp = [...temp, ...x[1]]));
       const collections = selectedCollections
@@ -215,22 +216,22 @@ export const ProductsScreen: React.FC = () => {
 
       const filterResult = {
         statusFilter: selectedStatus
-          .filter((x) => x.selected)
+          ?.filter((x) => x.selected)
           .map((x) => x.id)
           .toString(),
         inventoryFilter: selectedInventories
-          .filter((x) => x.selected)
+          ?.filter((x) => x.selected)
           .map((x) => x.id)
           .toString(),
         stockFilter: selectedStocks
-          .filter((x) => x.selected)
+          ?.filter((x) => x.selected)
           .map((x) => x.id)
           .toString(),
         divisionIds: selectedDivisions
-          .filter((x) => x.selected)
+          ?.filter((x) => x.selected)
           .map((x) => x.id),
         cfaIds: selectedCFAs
-          .filter((x) => x.selected)
+          ?.filter((x) => x.selected)
           .map((x) => x.id),
 
         collectionIds: finalCollections,
@@ -259,7 +260,7 @@ export const ProductsScreen: React.FC = () => {
 
 
   useEffect(() => {
-      getProducts();
+    getProducts();
 
   }, [
     selectedPrincipal,
@@ -317,7 +318,7 @@ export const ProductsScreen: React.FC = () => {
         ? getProductSearch('searchTerm')
         : productSearch({
           workspaceId: selectedPrincipal?.sellerId,
-          params: {pageSize: pageSize},
+          params: { pageSize: pageSize },
           body: {
             searchKey: searchKey,
             includeFacets: true,
