@@ -55,7 +55,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
       >
         {heading}
       </Text>
-      {value && (
+      {value ? (
         <Text
           style={[
             valueFont ?? theme.fontConfig.regular,
@@ -68,6 +68,8 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
         >
           {value}
         </Text>
+      ) : (
+        '-'
       )}
       {list && <View>{list}</View>}
     </View>

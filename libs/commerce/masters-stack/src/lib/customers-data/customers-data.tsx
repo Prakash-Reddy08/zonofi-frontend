@@ -44,6 +44,8 @@ interface CustomerListProps {
   setColumnConfig: (key: ColumnKey, value: boolean) => void;
   showPlaceOrderColumn?: boolean;
   isCfaOrdersToManualOrderFlow?: boolean;
+  setIsCustomerDetailsDrawerOpen?: (value: boolean) => void;
+  setSelectedId?: (value: number) => void;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -53,6 +55,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   columns,
   showPlaceOrderColumn,
   isCfaOrdersToManualOrderFlow,
+  setIsCustomerDetailsDrawerOpen,
+  setSelectedId,
 }) => {
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
@@ -334,6 +338,11 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           companyName: item.companyName,
           profilePic: item.profilePic,
           status: item.status,
+          onClick: () => {
+            setSelectedId && setSelectedId(item.id);
+            setIsCustomerDetailsDrawerOpen &&
+              setIsCustomerDetailsDrawerOpen(true);
+          },
         },
         customerListStatusTag: {
           isActive: item.isActive,
@@ -364,10 +373,12 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           searchLargeIcon: SVGS.SearchLarge,
           uploadIcon: SVGS.UploadIcon,
           onClickUploadFile: () => {
-            dispatch(updateSelectedCustomerDetails({
-              id: item.id,
-              name: item.name,
-            }));
+            dispatch(
+              updateSelectedCustomerDetails({
+                id: item.id,
+                name: item.name,
+              })
+            );
             navigate(`/admin/productsMapping`);
           },
         },
