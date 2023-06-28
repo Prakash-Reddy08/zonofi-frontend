@@ -84,14 +84,10 @@ export const OrderScreen: React.FC = () => {
 
   const getSelectedIds = (key) => {
     const listInputItem = appliedFilters?.listInputItem;
-    console.log('listInputItem ', appliedFilters);
     const selectedFilters = listInputItem && Object.entries(listInputItem);
     const found = selectedFilters?.find(([k]) => k === key);
-    console.log('found ', found);
     return found ? found[1]?.filter((x) => x.selected)?.map((x) => x.id) : [];
   };
-
-  console.log('listIds ', getSelectedIds(ListInputItemOptions.orderStatus));
 
   React.useEffect(() => {
     if (searchTerm.length === 0) {
