@@ -19,7 +19,12 @@ import React, {
   useMemo,
   useCallback,
 } from 'react';
-import { OrderImportSourceEnum, ThemeContext, colors, highlight } from '@zonofi/shared';
+import {
+  OrderImportSourceEnum,
+  ThemeContext,
+  colors,
+  highlight,
+} from '@zonofi/shared';
 import {
   StyleSheet,
   TouchableOpacity,
@@ -108,14 +113,20 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   const { width, height } = Dimensions.get('window');
   const [selectedTab, setSelectedTab] = useState(0);
 
-  const manualOrders = cartData.filter(
-    (x) => x.importSource === OrderImportSourceEnum.MANUAL
+  const manualOrders = useMemo(
+    () =>
+      cartData.filter((x) => x.importSource === OrderImportSourceEnum.MANUAL),
+    [cartData]
   );
-  const uploadOrders = cartData.filter(
-    (x) => x.importSource === OrderImportSourceEnum.UPLOAD
+  const uploadOrders = useMemo(
+    () =>
+      cartData.filter((x) => x.importSource === OrderImportSourceEnum.UPLOAD),
+    [cartData]
   );
-  const emailOrders = cartData.filter(
-    (x) => x.importSource === OrderImportSourceEnum.EMAIL
+  const emailOrders = useMemo(
+    () =>
+      cartData.filter((x) => x.importSource === OrderImportSourceEnum.EMAIL),
+    [cartData]
   );
 
   const renderSearchCard = (item: any, searchKey: string) => {
@@ -162,7 +173,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
     if (selectedTab === 1) return uploadOrders;
 
     return emailOrders;
-  }, [selectedTab]);
+  }, [selectedTab, cartData]);
 
   const onSearch = (searchKey: string) => {};
 
@@ -208,18 +219,18 @@ export const MiniCart: React.FC<MiniCartProps> = ({
           </View>
           <Divider style={styles.divider} />
           <View style={styles.paddingH20}>
-              <CartFilters
-                filterRef={filterRef}
-                key={'miniCart'}
-                data={productSearchResponse?.data?.products}
-                handleKeyEnter={handleKeyEnter}
-                renderSearchCard={renderSearchCard}
-                showSearchCard={showSearchCard}
-                viewColor={theme.table.linearGradient.primary}
-                placeholderText={'search products'}
-                title={'products'}
-                getSearch={(text) => setSearchKey(text)}
-              />
+            <CartFilters
+              filterRef={filterRef}
+              key={'miniCart'}
+              data={productSearchResponse?.data?.products}
+              handleKeyEnter={handleKeyEnter}
+              renderSearchCard={renderSearchCard}
+              showSearchCard={showSearchCard}
+              viewColor={theme.table.linearGradient.primary}
+              placeholderText={'search products'}
+              title={'products'}
+              getSearch={(text) => setSearchKey(text)}
+            />
           </View>
           <Divider style={[styles.divider, styles.zIndexNeg]} />
           <View style={styles.zIndexNeg}>

@@ -5,6 +5,7 @@ import React, { useContext, useRef, useState } from 'react';
 import { View } from 'react-native';
 import DetailsItem from '../details-item/details-item';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsSummaryProps {
@@ -41,7 +42,10 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     {
       id: 'poNumber',
       header: 'PO Number',
-      value: '-',
+      value:
+        (!_.isUndefined(summary?.poFile) && !_.isEmpty(summary?.poFile)
+          ? summary?.poFile.poNumber
+          : '-') ?? '-',
       color: '#4481B4',
       underline: true,
       size: isCfaView ? 1 : 2,

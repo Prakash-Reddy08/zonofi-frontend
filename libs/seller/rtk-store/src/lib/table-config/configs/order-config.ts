@@ -17,7 +17,7 @@ export const orderConfig: Record<OrdersColumnKey, ColumnConfig> = {
     alignment: 'flex-end',
   },
   orderedValue: {
-    name: 'Order Value',
+    name: 'Ordered Amt',
     field: 'totalWithTax',
     sortField: 'orderedAmount',
     alignment: 'flex-end',

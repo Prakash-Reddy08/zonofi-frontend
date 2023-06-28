@@ -345,7 +345,9 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
           }}
         >
           {!salesView ? (
-            <AddToCart selectedOrder={data} />
+            <View style={{minWidth: 196, marginRight: -50}}>
+              <AddToCart selectedOrder={data} />
+            </View>
           ) : (
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Text

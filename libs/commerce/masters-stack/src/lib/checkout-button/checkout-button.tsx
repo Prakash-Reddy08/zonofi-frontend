@@ -38,7 +38,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
       (orderData &&
         orderData.reduce(
           // @ts-ignore
-          (currentCount, item) => currentCount + (item?.lines.length ?? 0),
+          (currentCount, item) => currentCount + (item?.skuCount ?? 0),
           0
         )) ??
       0,
@@ -52,7 +52,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
         selectedIds.forEach((id) => {
           if (id === order.id) {
             // @ts-ignore
-            cnt += order?.lines.length ?? 0;
+            cnt += order?.skuCount ?? 0;
           }
         });
       });
