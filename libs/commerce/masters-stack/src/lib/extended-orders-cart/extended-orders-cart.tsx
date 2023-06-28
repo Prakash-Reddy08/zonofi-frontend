@@ -156,9 +156,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   };
 
   React.useEffect(() => {
-    if (searchKey?.length === 0) {
       getProductSearch('searchTerm');
-    }
   }, [searchKey]);
 
   const onChangeTab = (tab: number) => {

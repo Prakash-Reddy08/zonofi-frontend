@@ -41,6 +41,7 @@ interface AddToCartProps {
   selectedOrder?: any | undefined;
   isScheme?: boolean;
   minWidth?: string | number;
+  isDisabled?: boolean;
 }
 
 enum Action {
@@ -53,6 +54,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   selectedOrder,
   isScheme,
   minWidth,
+  isDisabled,
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -203,11 +205,16 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           onPress={async () => {
             sendPostRequest(minOrderQty);
           }}
+          disabled={isDisabled ? isDisabled : false}
         >
           <Text
             style={{
               fontSize: 16,
-              color: theme?.table.underline,
+              color: isDisabled
+                ? isDisabled
+                  ? '#808285'
+                  : theme?.table.underline
+                : theme?.table.underline,
               ...fontConfig.default.medium,
             }}
           >
@@ -215,7 +222,13 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             <Icon
               type={'font-awesome'}
               name={'arrow-circle-right'}
-              color={theme?.table.underline}
+              color={
+                isDisabled
+                  ? isDisabled
+                    ? '#808285'
+                    : theme?.table.underline
+                  : theme?.table.underline
+              }
               size={12}
               style={styles.addToCartIcon}
             />
