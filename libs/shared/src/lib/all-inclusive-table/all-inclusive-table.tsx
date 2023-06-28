@@ -7,6 +7,7 @@ import {
   useReactTable,
 } from '@tanstack/react-table';
 import { ThemeContext } from '../contexts/ThemeContext';
+import './styles.css';
 
 export interface RowData {
   subRows: any[];
@@ -95,7 +96,7 @@ export const AllInclusiveTable = (props: any) => {
         >
           {tableInstance.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
-              {headerGroup.headers.map((header) => (
+              {headerGroup.headers.map((header, index) => (
                 <th
                   key={header.id}
                   style={{
@@ -104,6 +105,9 @@ export const AllInclusiveTable = (props: any) => {
                     borderTop: `2px solid ${theme.table.highlight}`,
                     borderBottom: `2px solid ${theme.table.highlight}`,
                     minWidth: 100,
+                    backgroundColor: theme.dropDown.background,
+                    // position: index === 0 ? 'sticky' : 'static',
+                    // display: index === 0 ? 'flex' : 'block',
                   }}
                 >
                   {header.isPlaceholder
@@ -147,6 +151,9 @@ export const AllInclusiveTable = (props: any) => {
                     style={{
                       textAlign: 'left',
                       paddingLeft: 12,
+                      backgroundColor: evenRow
+                        ? theme.dropDown.background
+                        : theme.table.secondRow,
                     }}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}

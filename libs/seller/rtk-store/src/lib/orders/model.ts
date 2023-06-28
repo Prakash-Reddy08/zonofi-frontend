@@ -491,6 +491,7 @@ export interface OrderDetailPoFile {
 export interface Invoice3 {
   totalQty: number;
   totalAmount: number;
+  invoicedItem: number;
   invoices: Invoice4[];
 }
 export interface Invoice4 {

@@ -21,6 +21,7 @@ export interface OrdersListProps {
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
   handleNavigate: (id: number) => void;
+  additionalColumns?: any[];
 }
 
 export const OrdersList: React.FC<OrdersListProps> = ({
@@ -30,6 +31,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   setSortDirection,
   columnConfig,
   handleNavigate,
+  additionalColumns,
 }) => {
   const getRowCellDataMap = (orders: OrderData[]) => {
     return orders.map((item) => {
@@ -52,6 +54,16 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         invoiceQty: item.invoice.totalQty,
         invoiceAmt: getFormattedAmount(Number(item.invoice.totalAmount)),
         download: <img alt="download" src={SVGS.Download} />,
+        subTotal: getFormattedAmount(Number(item.subTotal)),
+        orderedBy: 'User',
+        totalItems: item.totalQuantity,
+        totalOrderValue: getFormattedAmount(Number(item.totalWithTax)),
+        orderSavings: getFormattedAmount(Number(item.discount)),
+        divisions: item.divisionIds.length,
+        cfa: 'CFA',
+        invoicedItems: item?.invoice?.invoicedItem,
+        invoicedValue: getFormattedAmount(Number(item.invoice?.totalAmount)),
+        orderValue: getFormattedAmount(Number(item.totalWithTax)),
       };
     });
   };
@@ -62,7 +74,8 @@ export const OrdersList: React.FC<OrdersListProps> = ({
     sortDirection,
     setSortDirection,
     SVGS.SortIcon,
-    handleNavigate
+    handleNavigate,
+    additionalColumns
   );
 
   return (

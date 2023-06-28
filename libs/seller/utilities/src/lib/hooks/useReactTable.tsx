@@ -14,19 +14,38 @@ import {
 } from '@zonofi/shared';
 import { AddToCart } from '../add-to-cart/add-to-cart';
 import Icon from 'react-native-easy-icon';
+
+interface additionalColumnElement {
+  key: string;
+  name: string;
+  isVisible: boolean;
+}
+
 export const useReactTableCell = (
   columnConfig: Record<ColumnKey, ColumnConfig>,
   setSortBy: (value: string) => void,
   sortDirection: string,
   setSortDirection: (value: string) => void,
   sortIcon: any,
-  handleNavigate: any
+  handleNavigate: any,
+  additionalColumns?: additionalColumnElement[]
 ) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const defaultColor = theme.text.primary;
   const linkColor = theme.table.underline;
+
+  let updatedColumnConfig = columnConfig;
+
+  additionalColumns &&
+    additionalColumns.forEach((item) => {
+      if (item.isVisible) {
+        updatedColumnConfig[item.key] = { name: item.name, field: item.key };
+      } else {
+        delete updatedColumnConfig[item.key];
+      }
+    });
 
   const tableHeader = (headerConfig: ColumnConfig) => {
     const { alignment } = headerConfig;

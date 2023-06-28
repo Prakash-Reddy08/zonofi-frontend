@@ -34,8 +34,9 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
   const handleCheckBoxStatus = (itemId: string) => {
     const old: any[] = columns;
     old.find(
-      (val) => val.id === itemId && ((val.isVisible = !val.isVisible), true)
+      (val) => val.key === itemId && ((val.isVisible = !val.isVisible), true)
     );
+    console.log(old, 'updated columns');
     setColumns && setColumns([...old]);
   };
 
@@ -112,7 +113,8 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
         />
         {filteredItems &&
           filteredItems.map((item: any) => {
-            const itemId = item.id;
+            const itemId = item.key;
+            console.log(item, 'column filter item');
             if (!item.isDefault) {
               return (
                 <List.Item
