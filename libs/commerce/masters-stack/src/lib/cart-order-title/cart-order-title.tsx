@@ -1,6 +1,7 @@
 import {
   CustomPopUp,
   CustomSvg,
+  ErrorVariants,
   Strings,
   ThemeContext,
   colors,
@@ -10,8 +11,8 @@ import React, { useContext, useMemo, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
 import DetailsItem from '../details-item/details-item';
 import { SVGS, Tag } from '@zonofi/commerce-design-system';
-import _ from 'lodash';
-import { PoFile } from '@zonofi/seller-rtk-store';
+import _, { isEmpty } from 'lodash';
+import { PoFile, dispatch, showToast, updateDeletePOFileId } from '@zonofi/seller-rtk-store';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 import { isNullOrUndefined } from '@zonofi/seller-components';
 
@@ -37,7 +38,8 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
   const { theme } = currentTheme;
 
   const [openOptions, setOpenOptions] = useState(false);
-  const [openDeleteModal, setOpenDeleteModal] = useState(false);
+  const [openWarningModal, setOpenWarningModal] = useState(false);
+
   const deleteRef = useRef();
 
   const fontSize = cartType === 'mini' ? 16 : 20;
@@ -79,6 +81,23 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
     return <img src={SVGS.DownArrow} alt="" />;
   };
 
+  const deletePOHandler = () => {
+    setOpenWarningModal(false);
+    if(isNullOrUndefined(item.id) || isEmpty(item.id)) {
+        dispatch(
+        showToast({
+          canDisplay: true,
+          message: "PO Id. should not be Null or Empty",
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    } else {
+        dispatch(updateDeletePOFileId(String(item.id)));
+    }
+
+  }
+
   const deletePopup = () => {
     return (
       <CustomPopUp
@@ -119,7 +138,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
         content={
           <TouchableOpacity
             style={{ flexDirection: 'row', padding: 16, alignItems: 'center' }}
-            onPress={() => setOpenDeleteModal(true)}
+            onPress={() => setOpenWarningModal(true)}
           >
             <CustomSvg
               svg={SVGS.DeleteIcon}
@@ -303,9 +322,10 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
         </View>
       </View>
       <DeleteWarningModal
-        open={openDeleteModal}
+        open={openWarningModal}
         warningMessage={warningMessage}
-        onClose={() => setOpenDeleteModal(false)}
+        onClose={() => setOpenWarningModal(false)}
+        deleteHandler={deletePOHandler}
       />
     </>
   );

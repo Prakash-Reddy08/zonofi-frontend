@@ -29,6 +29,7 @@ interface OrderData {
     id: string;
     name: string;
   };
+  deletePOFileId: string | null;
 }
 
 export const initialOrderState: OrderData = {
@@ -51,6 +52,7 @@ export const initialOrderState: OrderData = {
     id: '',
     name: '',
   },
+  deletePOFileId: null,
 };
 
 export const ordersSlice = createSlice({
@@ -91,6 +93,12 @@ export const ordersSlice = createSlice({
     ) {
       state.selectedCustomer = action.payload;
     },
+    updateDeletePOFileId(
+      state,
+      action: PayloadAction<string | null>
+    ) {
+      state.deletePOFileId =  action.payload;
+    }
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -137,6 +145,7 @@ export const {
   updateActiveOrder,
   updateCurrentOrderId,
   updateSelectedCustomerDetails,
+  updateDeletePOFileId,
 } = ordersSlice.actions;
 
 export const getOrdersSliceState = (rootState: RootState): OrderData =>
@@ -197,3 +206,8 @@ export const getSelectedCustomerDetails = createSelector(
   getOrdersSliceState,
   (state) => state?.selectedCustomer
 );
+
+export const getDeletePOFileId = createSelector(
+  getOrdersSliceState,
+  (state) => state?.deletePOFileId
+)
