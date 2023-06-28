@@ -32,11 +32,6 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 
-interface OrderLine {
-  productVariantId: string;
-  quantity: number;
-}
-
 interface AddToCartProps {
   selectedOrder?: any | undefined;
   isScheme?: boolean;
@@ -312,9 +307,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           style={[
             styles.counterContainer,
             {
-              width: '60%',
               minWidth: minWidth ?? '',
-              justifyContent: 'space-between',
               borderColor: '#DFE0E0',
               borderWidth: 1,
             },
@@ -376,18 +369,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         </TouchableOpacity>
       </View>
 
-      <Text
-        style={[
-          styles.limitText,
-          { fontFamily: theme?.fontConfig.regular.fontFamily },
-        ]}
-      >
-        {focusedInputId === selectedOrder?.id && (
-          <>
-            Limit • {minOrderQty} - {maxOrderQty}
-          </>
-        )}
-      </Text>
+      {focusedInputId === selectedOrder?.id && (
+        <Text style={[styles.limitText, theme?.fontConfig.regular]}>
+          {`Limit • ${minOrderQty} - ${maxOrderQty}`}
+        </Text>
+      )}
     </View>
   );
 };
