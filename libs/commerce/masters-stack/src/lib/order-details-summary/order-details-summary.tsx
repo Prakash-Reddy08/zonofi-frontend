@@ -160,14 +160,14 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
               </View>
             }
             padding={true}
-            headingFont={theme.fontConfig.regular}
+            headingFont={theme.fontConfig.bold}
           />
         ) : (
           <DetailsItem
             heading={item.header}
             value={item.value}
             padding={true}
-            headingFont={theme.fontConfig.regular}
+            headingFont={theme.fontConfig.bold}
             underline={item.underline}
             textColor={item.color}
             valueFont={bold ? theme.fontConfig.bold : theme.fontConfig.regular}

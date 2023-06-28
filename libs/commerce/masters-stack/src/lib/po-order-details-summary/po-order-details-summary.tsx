@@ -30,7 +30,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
                   : '-'
               }
               padding={true}
-              headingFont={theme.fontConfig.regular}
+              headingFont={theme.fontConfig.bold}
             />
           </View>
           <View style={{ width: '15%' }}>
@@ -56,7 +56,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
                 </View>
               }
               padding={true}
-              headingFont={theme.fontConfig.regular}
+              headingFont={theme.fontConfig.bold}
             />
           </View>
           <View style={{ width: '45%' }}>
@@ -70,7 +70,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
                   : ''
               }
               padding={true}
-              headingFont={theme.fontConfig.regular}
+              headingFont={theme.fontConfig.bold}
               textColor={'#4481B4'}
               underline={true}
             />
@@ -93,7 +93,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
               value={data?.totalWithTax ? `₹ ${data?.totalWithTax}` : '-'}
               padding={true}
               valueFont={theme.fontConfig.bold}
-              headingFont={theme.fontConfig.regular}
+              headingFont={theme.fontConfig.bold}
             />
             <DetailsItem
               heading={'Total Invoiced Value'}
@@ -104,7 +104,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
               }
               padding={true}
               valueFont={theme.fontConfig.bold}
-              headingFont={theme.fontConfig.regular}
+              headingFont={theme.fontConfig.bold}
             />
           </View>
           <View style={{ width: '15%' }}>
@@ -113,7 +113,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
               value={data?.discount ? `₹ ${data?.discount}` : '-'}
               padding={true}
               valueFont={theme.fontConfig.bold}
-              headingFont={theme.fontConfig.regular}
+              headingFont={theme.fontConfig.bold}
               textColor={'#4F9E52'}
             />
             <DetailsItem
@@ -125,7 +125,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
               }
               padding={true}
               valueFont={theme.fontConfig.bold}
-              headingFont={theme.fontConfig.regular}
+              headingFont={theme.fontConfig.bold}
               textColor={'#4F9E52'}
             />
           </View>
@@ -139,7 +139,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
               }
               padding={true}
               valueFont={theme.fontConfig.bold}
-              headingFont={theme.fontConfig.regular}
+              headingFont={theme.fontConfig.bold}
             />
             <DetailsItem
               heading={'(=) Gross Invoiced Value'}
@@ -153,7 +153,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
               }
               padding={true}
               valueFont={theme.fontConfig.bold}
-              headingFont={theme.fontConfig.regular}
+              headingFont={theme.fontConfig.bold}
             />
           </View>
           <View>
@@ -162,7 +162,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
               value={data?.tax ? `₹ ${data?.tax}` : '-'}
               padding={true}
               valueFont={theme.fontConfig.bold}
-              headingFont={theme.fontConfig.regular}
+              headingFont={theme.fontConfig.bold}
             />
             <DetailsItem
               heading={'(+) Tax'}
@@ -171,7 +171,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
               }
               padding={true}
               valueFont={theme.fontConfig.bold}
-              headingFont={theme.fontConfig.regular}
+              headingFont={theme.fontConfig.bold}
             />
           </View>
           <View>
@@ -191,7 +191,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
               }
               padding={true}
               valueFont={theme.fontConfig.bold}
-              headingFont={theme.fontConfig.regular}
+              headingFont={theme.fontConfig.bold}
             />
           </View>
           <View
@@ -207,7 +207,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
               }
               padding={true}
               valueFont={theme.fontConfig.bold}
-              headingFont={theme.fontConfig.regular}
+              headingFont={theme.fontConfig.bold}
             />
           </View>
         </View>
