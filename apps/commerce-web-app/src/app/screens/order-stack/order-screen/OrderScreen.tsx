@@ -14,6 +14,7 @@ import {
   getAppliedFilters,
   ListInputItemOptions,
   getSearchKey,
+  updateColumnToggleState,
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
@@ -34,18 +35,18 @@ import {
 } from '@zonofi/commerce-masters-stack';
 import { ROUTES } from '../../../navigation';
 
-const additionalColumnsConstant = [
-  { key: 'subTotal', name: 'Sub Total' },
-  { key: 'orderedBy', name: 'Ordered By' },
-  { key: 'totalItems', name: 'Total Items' },
-  { key: 'totalOrderValue', name: 'Total Order Value' },
-  { key: 'orderSavings', name: 'Order Savings' },
-  { key: 'divisions', name: 'Divisions' },
-  { key: 'cfa', name: 'CFA' },
-  { key: 'invoicedItems', name: 'Invoiced Items' },
-  { key: 'invoicedValue', name: 'Invoiced Value' },
-  { key: 'orderValue', name: 'Order Value' },
-];
+// const additionalColumnsConstant = [
+//   { key: 'subTotal', name: 'Sub Total' },
+//   { key: 'orderedBy', name: 'Ordered By' },
+//   { key: 'totalItems', name: 'Total Items' },
+//   { key: 'totalOrderValue', name: 'Total Order Value' },
+//   { key: 'orderSavings', name: 'Order Savings' },
+//   { key: 'divisions', name: 'Divisions' },
+//   { key: 'cfa', name: 'CFA' },
+//   { key: 'invoicedItems', name: 'Invoiced Items' },
+//   { key: 'invoicedValue', name: 'Invoiced Value' },
+//   { key: 'orderValue', name: 'Order Value' },
+// ];
 
 export const OrderScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -78,9 +79,9 @@ export const OrderScreen: React.FC = () => {
     setPageSize(pageSize);
     setPoPageSize(pageSize);
   };
-  const [additionalColumns, setAdditonalColumns] = useState(
-    additionalColumnsConstant
-  );
+  // const [additionalColumns, setAdditonalColumns] = useState(
+  //   additionalColumnsConstant
+  // );
   const [sortDirection, setSortDirection] = useState('ASC');
 
   const handleNavigate = (id: number) => {
@@ -283,6 +284,12 @@ export const OrderScreen: React.FC = () => {
     totalInvoicedQty: '-',
   };
 
+  const additionalColumns = Object.values(columnConfig).filter(
+    (item) => item.isAdditional
+  );
+
+  console.log(columnConfig, additionalColumns, 'colum config is it updating');
+
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader
@@ -354,7 +361,15 @@ export const OrderScreen: React.FC = () => {
           }}
           columnsFilter={{
             columns: additionalColumns,
-            setColumns: setAdditonalColumns,
+            setColumns: (val) => {
+              console.log(val, 'updateColumnToggleState');
+              dispatch(
+                updateColumnToggleState({
+                  key: 'principalOrders',
+                  toggleColumn: val.key,
+                })
+              );
+            },
           }}
           search={{
             renderSearchCard: renderSearchCard,

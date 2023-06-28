@@ -40,20 +40,17 @@ export const useReactTableCell = (
 
   let updatedColumnConfig = columnConfig;
 
-  additionalColumns &&
-    additionalColumns.forEach((item) => {
-      if (item.isVisible) {
-        updatedColumnConfig[item.key] = { name: item.name, field: item.key };
-      } else {
-        delete updatedColumnConfig[item.key];
-      }
-    });
+  // additionalColumns &&
+  //   additionalColumns.forEach((item) => {
+  //     if (item.isVisible) {
+  //       updatedColumnConfig[item.key] = { name: item.name, field: item.key };
+  //     } else {
+  //       delete updatedColumnConfig[item.key];
+  //     }
+  //   });
 
   const tableHeader = (headerConfig: ColumnConfig) => {
     const { alignment } = headerConfig;
-    if (headerConfig.isAdditional) {
-      return null;
-    }
 
     const handleSort = () => {
       sortByColumns(headerText);
@@ -109,10 +106,6 @@ export const useReactTableCell = (
 
     const value: any = original[field];
 
-    if (isAdditional) {
-      return null;
-    }
-
     const cellStyles = StyleSheet.create({
       standardCellStyle: {
         display: 'flex',
@@ -125,7 +118,7 @@ export const useReactTableCell = (
         fontSize: 16,
         color,
         fontFamily: theme.fontConfig.regular.fontFamily,
-        textDecoration: index === 0 && isHyperlink ? 'underline' : undefined,
+        // textDecoration: index === 0 && isHyperlink ? 'underline' : undefined,
         cursor: isHyperlink ? 'pointer' : undefined,
         whiteSpace: 'nowrap',
         marginBlockStart: '1em',
@@ -210,35 +203,38 @@ export const useReactTableCell = (
     ) as ColumnKey;
     setSortBy(columnConfig[key]?.sortField || '');
   };
-
-  const columns = Object.keys(columnConfig).map((id, i) => {
-    const key = id as ColumnKey;
-    if (!columnConfig[key].isActionable) {
-      return {
-        id,
-        header: () => tableHeader(columnConfig[key]),
-        cell: (data: { row: any }) =>
-          renderCell(
-            data,
-            key,
-            columnConfig[key].isHyperlink ? linkColor : defaultColor
+  const columns = Object.keys(columnConfig)
+    .filter((item) => columnConfig[item].isVisible)
+    .map((id, i) => {
+      const key = id as ColumnKey;
+      if (!columnConfig[key].isActionable) {
+        return {
+          id,
+          header: () => tableHeader(columnConfig[key]),
+          cell: (data: { row: any }) =>
+            renderCell(
+              data,
+              key,
+              columnConfig[key].isHyperlink ? linkColor : defaultColor
+            ),
+        };
+      } else {
+        return {
+          id: 'download',
+          header: () => tableHeader(columnConfig[key]),
+          cell: () => (
+            <Icon
+              type={'antdesign'}
+              name={'download'}
+              color={'#4481B4'}
+              size={16}
+            />
           ),
-      };
-    } else {
-      return {
-        id: 'download',
-        header: () => tableHeader(columnConfig[key]),
-        cell: () => (
-          <Icon
-            type={'antdesign'}
-            name={'download'}
-            color={'#4481B4'}
-            size={16}
-          />
-        ),
-      };
-    }
-  });
+        };
+      }
+    });
+
+  console.log(columns, columnConfig, 'columns value console');
 
   return columns;
 };

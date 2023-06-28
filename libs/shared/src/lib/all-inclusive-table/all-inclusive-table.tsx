@@ -106,8 +106,6 @@ export const AllInclusiveTable = (props: any) => {
                     borderBottom: `2px solid ${theme.table.highlight}`,
                     minWidth: 100,
                     backgroundColor: theme.dropDown.background,
-                    // position: index === 0 ? 'sticky' : 'static',
-                    // display: index === 0 ? 'flex' : 'block',
                   }}
                 >
                   {header.isPlaceholder
