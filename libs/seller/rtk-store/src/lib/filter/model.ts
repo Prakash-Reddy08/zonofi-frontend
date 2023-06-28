@@ -270,13 +270,3 @@ export interface TranslationsResponseData {
   id: number;
   parentId: number;
 }
-
-enum OrderStatus {
-MODIFYING = "Modifying",
-CANCELLED ="Cancelled",
-CONFIRMED =  "Confirmed",
-BILLED = "Billed",
-PAYMENT_AUTHORIZED =  "PaymentAuthorized",
-WAITING_FOR_CONFIRMATION = "WaitingForCNF",
-APPROVED = "Approved"
-}
