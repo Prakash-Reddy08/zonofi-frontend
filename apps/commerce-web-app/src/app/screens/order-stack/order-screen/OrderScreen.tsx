@@ -86,7 +86,7 @@ export const OrderScreen: React.FC = () => {
     const listInputItem = appliedFilters?.listInputItem;
     const selectedFilters = listInputItem && Object.entries(listInputItem);
     const found = selectedFilters?.find(([k]) => k === key);
-    return found ? found[1].filter((x) => x.selected).map((x) => x.id) : [];
+    return found ? found[1]?.filter((x) => x.selected).map((x) => x.id) : [];
   };
 
   React.useEffect(() => {

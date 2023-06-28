@@ -684,6 +684,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             style={[
               styles.semiBoldText,
               {
+                fontSize: 14,
                 color: theme.text.primary,
                 fontFamily: theme.fontConfig.bold.fontFamily,
               },
@@ -707,7 +708,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 marginRight: 6,
               }}
             >
-              Clear
+              Clear Filter
             </Text>
           </TouchableOpacity>
         </View>

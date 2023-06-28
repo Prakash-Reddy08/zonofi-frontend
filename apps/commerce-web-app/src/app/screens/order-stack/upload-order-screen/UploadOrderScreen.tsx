@@ -6,11 +6,13 @@ import {
   Button,
   colors,
   getFileSize,
+  Modal,
 } from '@zonofi/shared';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
 import _ from 'lodash';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 export interface UploadOrderScreenProps {
   fileUploaded: boolean;
@@ -43,6 +45,8 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
   };
   const [error, setError] = useState('');
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
+  const [cancelUploadWarningModal, setCancelUploadWarningModal] =
+    useState(false);
 
   useEffect(() => {
     if (uploadedFileDetails) {
@@ -57,6 +61,86 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
       }
     }
   }, [uploadedFileDetails]);
+
+  const renderCancelUploadModal = () => {
+    return (
+      <View>
+        <View style={styles.warningModalContentSectionOne}>
+          <View style={styles.warningModalIconContainer}>
+            <Image
+              source={{ uri: SVGS.WarningSymbol }}
+              style={{
+                height: 100,
+                width: 100,
+              }}
+            />
+          </View>
+          <View style={[styles.warningModalTitleContainer]}>
+            <Text
+              style={[
+                styles.warningModalTitle,
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              Warning!
+            </Text>
+          </View>
+          <View style={[styles.warningModalDescriptionContainer, {}]}>
+            <Text
+              style={[
+                styles.warningModalDescription,
+                {
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              Please wait while the order file is being uploaded. if you still
+              choose to cancel, the order will not be created.
+            </Text>
+          </View>
+        </View>
+        <View style={styles.warningModalButtonContainer}>
+          <TouchableOpacity
+            style={[styles.warningModalReturnButton]}
+            onPress={() => {
+              cancelUpload();
+              setCancelUploadWarningModal(false);
+            }}
+          >
+            <Text
+              style={[
+                styles.warningCancelButtonText,
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              Proceed to Cancel
+            </Text>
+          </TouchableOpacity>
+          <Button
+            variant={'gradient'}
+            text={'Close'}
+            onPress={() => setCancelUploadWarningModal(false)}
+            gradientColors={Object.values(theme.gradientButton)}
+            textStyle={[
+              {
+                fontFamily: theme.fontConfig.medium.fontFamily,
+                color: colors.white.color,
+              },
+              { ...styles.warningModalButton },
+            ]}
+            outerStyle={styles.warningModalButtonOuterStyle}
+          />
+        </View>
+      </View>
+    );
+  };
 
   return (
     <LinearGradient
@@ -159,7 +243,7 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
                     color: colors.steelBlue.color,
                     fontSize: 14,
                   }}
-                  onPress={cancelUpload}
+                  onPress={() => setCancelUploadWarningModal(true)}
                 >
                   Cancel Order
                 </Text>
@@ -221,6 +305,20 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
           />
         </View>
       </View>
+      <Modal
+        open={cancelUploadWarningModal}
+        onClickClose={() =>
+          setCancelUploadWarningModal(!cancelUploadWarningModal)
+        }
+        modalContent={renderCancelUploadModal()}
+        customModalStyle={{
+          width: '30%',
+          padding: '2%',
+        }}
+        customModalCloseButtonStyle={{
+          color: '#9295A5',
+        }}
+      />
     </LinearGradient>
   );
 };
@@ -286,5 +384,52 @@ const styles = StyleSheet.create({
   flexRow: {
     flexDirection: 'row',
     justifyContent: 'center',
+  },
+
+  warningModalContentSectionOne: {
+    width: '80%',
+    marginHorizontal: 'auto',
+    alignItems: 'center',
+  },
+  warningModalIconContainer: {
+    marginVertical: '5%',
+  },
+  warningModalTitleContainer: {
+    marginVertical: '3%',
+  },
+  warningModalTitle: {
+    fontSize: 26,
+  },
+  warningModalDescriptionContainer: {
+    marginVertical: '8%',
+    textAlign: 'center',
+    justifyContent: 'center',
+  },
+  warningModalDescription: {
+    fontSize: 15,
+    marginBottom: '2%',
+  },
+  warningModalButtonContainer: {
+    marginVertical: '2%',
+    fontSize: 15,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  warningModalReturnButton: {
+    width: '45%',
+    marginRight: '1%',
+    paddingVertical: '1%',
+    border: '1px solid #5281B0',
+    borderRadius: 10,
+    justifyContent: 'center',
+  },
+  warningModalButton: {
+    fontSize: 15,
+  },
+  warningModalButtonOuterStyle: {
+    width: '45%',
+  },
+  warningCancelButtonText: {
+    color: '#5281B0',
   },
 });
