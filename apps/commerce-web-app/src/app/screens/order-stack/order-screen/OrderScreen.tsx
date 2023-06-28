@@ -67,7 +67,7 @@ export const OrderScreen: React.FC = () => {
     setPoPageSize(pageSize);
   };
   const [sortDirection, setSortDirection] = useState('ASC');
-  let selectedOrderTab = location.state && location.state.selectedTab
+  const selectedOrderTab = location.state && location.state.selectedTab
 
   const handleNavigate = (id: number) => {
     navigate(
@@ -76,6 +76,16 @@ export const OrderScreen: React.FC = () => {
       )}/orderDetails?oid=${id}`,{
       state: { selectedTab: selectedTab}}
     );
+    dispatch(updateHeaderVisible(false));
+  };
+
+  const handleNavigatePo = (id: string) => {
+    navigate(
+      `/admin/${checkRouteType(
+        selectedPrincipal?.type ?? ''
+      )}/poOrderDetails?oid=${id}`,{
+        state: { selectedTab: selectedTab}}
+      )
     dispatch(updateHeaderVisible(false));
   };
 
@@ -251,7 +261,7 @@ export const OrderScreen: React.FC = () => {
     if(selectedOrderTab !== null){
       setSelectedTab(selectedOrderTab)
     }
-  },[selectedOrderTab])
+  },[])
   
   const tabs = ['Orders', 'Track PO'];
 
@@ -396,6 +406,7 @@ export const OrderScreen: React.FC = () => {
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               columnConfig={poOrdersColumnConfig}
+              handleNavigatePo={handleNavigatePo}
             />
           )}
         </View>
