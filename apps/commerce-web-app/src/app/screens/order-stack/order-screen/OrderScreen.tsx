@@ -35,19 +35,6 @@ import {
 } from '@zonofi/commerce-masters-stack';
 import { ROUTES } from '../../../navigation';
 
-// const additionalColumnsConstant = [
-//   { key: 'subTotal', name: 'Sub Total' },
-//   { key: 'orderedBy', name: 'Ordered By' },
-//   { key: 'totalItems', name: 'Total Items' },
-//   { key: 'totalOrderValue', name: 'Total Order Value' },
-//   { key: 'orderSavings', name: 'Order Savings' },
-//   { key: 'divisions', name: 'Divisions' },
-//   { key: 'cfa', name: 'CFA' },
-//   { key: 'invoicedItems', name: 'Invoiced Items' },
-//   { key: 'invoicedValue', name: 'Invoiced Value' },
-//   { key: 'orderValue', name: 'Order Value' },
-// ];
-
 export const OrderScreen: React.FC = () => {
   const navigate = useNavigate();
   const [dateSelectionRange, setDateSelectionRange] = useState({
@@ -79,9 +66,6 @@ export const OrderScreen: React.FC = () => {
     setPageSize(pageSize);
     setPoPageSize(pageSize);
   };
-  // const [additionalColumns, setAdditonalColumns] = useState(
-  //   additionalColumnsConstant
-  // );
   const [sortDirection, setSortDirection] = useState('ASC');
 
   const handleNavigate = (id: number) => {
@@ -291,8 +275,6 @@ export const OrderScreen: React.FC = () => {
     (item) => item.isAdditional
   );
 
-  console.log(columnConfig, additionalColumns, 'colum config is it updating');
-
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader
@@ -366,7 +348,6 @@ export const OrderScreen: React.FC = () => {
           columnsFilter={{
             columns: additionalColumns,
             setColumns: (val) => {
-              console.log(val, 'updateColumnToggleState');
               dispatch(
                 updateColumnToggleState({
                   key: 'principalOrders',
@@ -409,7 +390,6 @@ export const OrderScreen: React.FC = () => {
                 setSortDirection={setSortDirection}
                 columnConfig={columnConfig}
                 handleNavigate={handleNavigate}
-                additionalColumns={additionalColumns}
               />
             )
           ) : responsePo?.isFetching ? (

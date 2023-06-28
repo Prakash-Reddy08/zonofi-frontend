@@ -21,7 +21,6 @@ export interface OrdersListProps {
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
   handleNavigate: (id: number) => void;
-  additionalColumns?: any[];
 }
 
 export const OrdersList: React.FC<OrdersListProps> = ({
@@ -31,10 +30,10 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   setSortDirection,
   columnConfig,
   handleNavigate,
-  additionalColumns,
 }) => {
   const getRowCellDataMap = (orders: OrderData[]) => {
-    const sortedOrderByOrderId =  [...orders].sort((order1, order2) => order2.id - order1.id) ?? []; // in DESC
+    const sortedOrderByOrderId =
+      [...orders].sort((order1, order2) => order2.id - order1.id) ?? []; // in DESC
     return sortedOrderByOrderId.map((item) => {
       return {
         textWithImage: {
@@ -75,8 +74,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
     sortDirection,
     setSortDirection,
     SVGS.SortIcon,
-    handleNavigate,
-    additionalColumns
+    handleNavigate
   );
 
   return (

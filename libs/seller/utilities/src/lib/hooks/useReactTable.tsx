@@ -29,8 +29,7 @@ export const useReactTableCell = (
   sortDirection: string,
   setSortDirection: (value: string) => void,
   sortIcon: any,
-  handleNavigate: any,
-  additionalColumns?: additionalColumnElement[]
+  handleNavigate: any
 ) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -39,15 +38,6 @@ export const useReactTableCell = (
   const linkColor = theme.table.underline;
 
   let updatedColumnConfig = columnConfig;
-
-  // additionalColumns &&
-  //   additionalColumns.forEach((item) => {
-  //     if (item.isVisible) {
-  //       updatedColumnConfig[item.key] = { name: item.name, field: item.key };
-  //     } else {
-  //       delete updatedColumnConfig[item.key];
-  //     }
-  //   });
 
   const tableHeader = (headerConfig: ColumnConfig) => {
     const { alignment } = headerConfig;
@@ -204,7 +194,7 @@ export const useReactTableCell = (
     setSortBy(columnConfig[key]?.sortField || '');
   };
   const columns = Object.keys(columnConfig)
-    .filter((item) => columnConfig[item].isVisible)
+    .filter((item) => columnConfig[item].isVisible) //ts error need to be taken care
     .map((id, i) => {
       const key = id as ColumnKey;
       if (!columnConfig[key].isActionable) {
@@ -233,8 +223,6 @@ export const useReactTableCell = (
         };
       }
     });
-
-  console.log(columns, columnConfig, 'columns value console');
 
   return columns;
 };
