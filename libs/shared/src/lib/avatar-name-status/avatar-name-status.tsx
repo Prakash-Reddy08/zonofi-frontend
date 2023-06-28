@@ -8,7 +8,7 @@ export interface AvatarNameStatusProps {
   companyName: string;
   profilePic: string;
   status: string;
-  onClick: any;
+  onClick: () => void;
 }
 
 export function AvatarNameStatus(props: AvatarNameStatusProps) {

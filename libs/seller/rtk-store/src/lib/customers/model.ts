@@ -611,7 +611,7 @@ export interface CustomerSearchResponse {
   businessPAN: string;
   distributorCode: string;
   postalCode: string;
-  physicalAddress: any;
+  physicalAddress: { Address1: string; Address2: string };
   token: string;
   cityId: string;
   districtId: string;
@@ -626,8 +626,16 @@ export interface CustomerSearchResponse {
   CSTNumber: string | null;
   dlNumber: string;
   dlExpiry: string;
-  group?: any;
-  stateDetails?: any;
+  customerGroups: CustomerGroups[];
+  stateDetails?: {
+    id: string;
+    createdDate: string | null;
+    updatedDate: string;
+    name: string;
+    stateCode: string;
+    isoCode: string | null;
+    gstStateCode: string;
+  };
 }
 
 export interface Invite {
@@ -668,4 +676,22 @@ export interface InActiveCustomerResponse {
 export interface InActiveCustomerRequest {
   workspaceId: string;
   isActive: boolean;
+}
+
+export interface CustomerDetailsData {
+  customerCode?: string;
+  phoneNumber?: string;
+  emailId?: string;
+  gstNumber?: string;
+  cstNumber?: string;
+  dlNumber?: string;
+  dlExpiryDate?: string;
+  group?: string;
+  address?: string;
+  pincode?: string;
+  cityName?: string;
+  state?: string;
+  customerName?: string;
+  isActive?: boolean;
+  status?: string;
 }

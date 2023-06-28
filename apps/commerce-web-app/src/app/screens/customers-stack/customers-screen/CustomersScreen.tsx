@@ -309,7 +309,6 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   if (isSearchShow && response.isSuccess) {
     listData = customerSearchEnterListRes?.data?.customers;
   } else if (response.isSuccess) {
-    console.log(response, 'response', response?.data?.customers);
     listData = response?.data?.customers;
   }
 
@@ -320,7 +319,6 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const isCfaOrdersToManualOrderFlow =
     parentPath && parentPath === '/admin/orders';
 
-  console.log(cfaView && !isCfaOrdersToManualOrderFlow, 'test323');
   let selectedConfig = columnConfig;
   if (cfaView && isCfaOrdersToManualOrderFlow) {
     selectedConfig = cfaSelectCustomerConfig;
@@ -336,8 +334,6 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     SVGS.sortbyIcon,
     handleNavigate
   );
-
-  console.log(isCustomerDetailsDrawerOpen, 'isCustomerDetailsDrawerOpen');
 
   return (
     <>

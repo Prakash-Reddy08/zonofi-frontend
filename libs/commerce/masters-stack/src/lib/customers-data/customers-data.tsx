@@ -44,8 +44,8 @@ interface CustomerListProps {
   setColumnConfig: (key: ColumnKey, value: boolean) => void;
   showPlaceOrderColumn?: boolean;
   isCfaOrdersToManualOrderFlow?: boolean;
-  setIsCustomerDetailsDrawerOpen?: any;
-  setSelectedId?: any;
+  setIsCustomerDetailsDrawerOpen?: (value: boolean) => void;
+  setSelectedId?: (value: number) => void;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -339,8 +339,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           profilePic: item.profilePic,
           status: item.status,
           onClick: () => {
-            setSelectedId(item.id);
-            setIsCustomerDetailsDrawerOpen(true);
+            setSelectedId && setSelectedId(item.id);
+            setIsCustomerDetailsDrawerOpen &&
+              setIsCustomerDetailsDrawerOpen(true);
           },
         },
         customerListStatusTag: {
