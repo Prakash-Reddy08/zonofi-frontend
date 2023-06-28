@@ -66,7 +66,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         cstNumber: data?.CSTNumber,
         dlNumber: data?.dlNumber,
         dlExpiryDate: data?.dlExpiry,
-        group: data?.group,
+        group: data?.['customerGroups'],
         address: data?.physicalAddress?.address1,
         pincode: data?.postalCode,
         cityName: data?.cityName,

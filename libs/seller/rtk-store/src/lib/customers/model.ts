@@ -601,6 +601,7 @@ export interface DownloadLedgerRequest {
 }
 
 export interface CustomerSearchResponse {
+  [x: string]: any;
   id: string;
   inviteId: string;
   name: string;
