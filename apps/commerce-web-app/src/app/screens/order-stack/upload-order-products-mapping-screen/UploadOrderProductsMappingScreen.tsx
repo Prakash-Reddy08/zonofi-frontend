@@ -1,12 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import {
-  ThemeContext,
-  getDocumentAsync,
-  FileUploadOutput,
-} from '@zonofi/shared';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Icon from 'react-native-easy-icon';
+import { ThemeContext, getDocumentAsync } from '@zonofi/shared';
 import {
   dispatch,
   getPrincipalWorkspaceDetails,
@@ -20,7 +14,8 @@ import { UploadOrderScreen } from '../upload-order-screen/UploadOrderScreen';
 import { ProductsMappingScreen } from '../products-mapping-screen/ProductsMappingScreen';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../../navigation';
-import { SearchAndAddProductsHeader, UploadOrderHeader } from '@zonofi/commerce-order-stack';
+import { UploadOrderHeader } from '@zonofi/commerce-order-stack';
+import _ from 'lodash';
 
 export const UploadOrderProductsMappingScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -28,21 +23,19 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [fetch, uploadFileResponse] = useUploadOrderFileMutation();
   const [fileUploaded, setFileUploaded] = useState(false);
-  const [uploadedFileDetails, setUploadedFileDetails] =
-    useState<FileUploadOutput>();
+  const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
   const [redirectToMapping, setRedirectToMapping] = useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const isCfa = selectedPrincipal.isCfa;
-
   const [mappingProducts, setMappingProducts] = useState(true);
   const navigate = useNavigate();
 
   const openFileSelector = () => {
-    console.log('File selector opened');
     getDocumentAsync({})
-      .then((res) => {
-        console.log('res: ', res?.output);
-        setUploadedFileDetails(res?.output[0]);
+      .then((result) => {
+        console.log('res: ', result?.output);
+        const file = result?.output[0].file;
+        setUploadedFileDetails(file);
         setFileUploaded(true);
       })
       .catch((err) => {
@@ -52,9 +45,8 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
 
   const uploadFile = () => {
     setRedirectToMapping(true);
-    console.log('Called uploadFile');
     const formData = new FormData();
-    formData.append('file', uploadedFileDetails.file);
+    formData.append('file', uploadedFileDetails);
     fetch({
       principalWorkspaceId: selectedPrincipal.sellerId,
       params: {
@@ -64,6 +56,11 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
       },
       body: formData,
     });
+  };
+
+  const cancelUpload = () => {
+    setUploadedFileDetails(undefined);
+    setFileUploaded(false);
   };
 
   useEffect(() => {
@@ -77,10 +74,10 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
   console.log('uploadFileResponse: ', uploadFileResponse);
 
   const goBack = () => {
-    if(isCfa){
+    if (isCfa) {
       dispatch(updateSelectedCustomer(''));
       navigate(ROUTES.CFA_ORDER_LIST);
-    }else{
+    } else {
       dispatch(updateHeaderVisible(true));
       navigate(ROUTES.PRINCIPAL_ORDER_LIST);
     }
@@ -102,16 +99,13 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
         goBackText={'Create Order'}
         redirectToMapping={redirectToMapping}
       />
-      {/* <SearchAndAddProductsHeader
-        goBack={goBack}
-        goBackText={'Search & Add Products'}
-      /> */}
       {!redirectToMapping && (
         <UploadOrderScreen
           fileUploaded={fileUploaded}
           uploadedFileDetails={uploadedFileDetails}
           openFileSelector={openFileSelector}
           uploadFile={uploadFile}
+          cancelUpload={cancelUpload}
         />
       )}
       {redirectToMapping && (
@@ -124,5 +118,3 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
     </LinearGradient>
   );
 };
-
-const styles = StyleSheet.create({});

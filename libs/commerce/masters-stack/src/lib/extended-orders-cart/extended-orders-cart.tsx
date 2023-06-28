@@ -15,6 +15,7 @@ import React, {
   useState,
   useRef,
   useCallback,
+  useMemo,
 } from 'react';
 import { OrderImportSourceEnum, ThemeContext, highlight } from '@zonofi/shared';
 import { StyleSheet, View, ScrollView } from 'react-native';
@@ -47,8 +48,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     dispatch(closeCartModal());
   };
 
-  const [productSearchEnter, productSearchEnterResponse] =
-    useGetProductsListMutation();
+  const [productSearchEnter, productSearchEnterResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [showSearchCard, setShowSearchCard] = useState(true);
@@ -70,14 +70,21 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   }, [selectedTab]);
   const [searchData, setSearchData] = useState([]);
 
-  const manualOrders = cartData.filter(
-    (x) => x.importSource === OrderImportSourceEnum.MANUAL
+  const manualOrders = useMemo(
+    () =>
+      cartData.filter((x) => x.importSource === OrderImportSourceEnum.MANUAL),
+    [cartData]
   );
-  const uploadOrders = cartData.filter(
-    (x) => x.importSource === OrderImportSourceEnum.UPLOAD
+
+  const uploadOrders = useMemo(
+    () =>
+      cartData.filter((x) => x.importSource === OrderImportSourceEnum.UPLOAD),
+    [cartData]
   );
-  const emailOrders = cartData.filter(
-    (x) => x.importSource === OrderImportSourceEnum.EMAIL
+  const emailOrders = useMemo(
+    () =>
+      cartData.filter((x) => x.importSource === OrderImportSourceEnum.EMAIL),
+    [cartData]
   );
 
   const getOrderData = useCallback(() => {
@@ -85,7 +92,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     if (selectedTab === 1) return uploadOrders;
 
     return emailOrders;
-  }, [selectedTab]);
+  }, [selectedTab, cartData]);
 
   React.useMemo(() => {
     const manualOrdersData = cartData?.filter(
@@ -153,7 +160,6 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
       getProductSearch('searchTerm');
     }
   }, [searchKey]);
-
 
   const onChangeTab = (tab: number) => {
     setSelectedTab(tab);

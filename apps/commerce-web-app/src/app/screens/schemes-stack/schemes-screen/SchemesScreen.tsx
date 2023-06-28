@@ -176,11 +176,11 @@ export const SchemesScreen: React.FC = () => {
         ? Object.entries(appliedFilters.calendarInputItem).flat(1)
         : [''];
       const startDate =
-        selectedDateFilters[0].length === 0
+        selectedDateFilters[0]?.length === 0
           ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
           : dateSelectionRange?.startDate;
       const endDate =
-        selectedDateFilters[0].length === 0
+        selectedDateFilters[0]?.length === 0
           ? new Date(moment().format('YYYY-MM-DD'))
           : dateSelectionRange?.endDate;
 
@@ -260,7 +260,7 @@ export const SchemesScreen: React.FC = () => {
     const selectedDateFilters = appliedFilters?.calendarInputItem
       ? Object.entries(appliedFilters.calendarInputItem).flat(1)
       : [''];
-    if (selectedDateFilters[0].length === 0) {
+    if (selectedDateFilters[0]?.length === 0) {
       setDateSelectionRange({
         startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
         endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -436,7 +436,7 @@ export const SchemesScreen: React.FC = () => {
               showSearchCard: showSearchCard,
             }}
             iconViewColor={theme.table.linearGradient.primary}
-            placeholderText='Search by SKU Code, Title'
+            placeholderText="Search by SKU Code, Title"
           />
           <AppliedSmartFilterView />
         </View>
