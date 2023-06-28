@@ -84,10 +84,14 @@ export const OrderScreen: React.FC = () => {
 
   const getSelectedIds = (key) => {
     const listInputItem = appliedFilters?.listInputItem;
+    console.log('listInputItem ', appliedFilters);
     const selectedFilters = listInputItem && Object.entries(listInputItem);
     const found = selectedFilters?.find(([k]) => k === key);
-    return found ? found[1].filter((x) => x.selected).map((x) => x.id) : [];
+    console.log('found ', found);
+    return found ? found[1]?.filter((x) => x.selected)?.map((x) => x.id) : [];
   };
+
+  console.log('listIds ', getSelectedIds(ListInputItemOptions.orderStatus));
 
   React.useEffect(() => {
     if (searchTerm.length === 0) {
@@ -127,6 +131,9 @@ export const OrderScreen: React.FC = () => {
           ?.map((id) => `divisionIds[]=${id}`)
           .join('&'),
         cfaIds: getSelectedIds(ListInputItemOptions.cfa)
+          ?.map((id) => `cfaIds[]=${id}`)
+          .join('&'),
+        status: getSelectedIds(ListInputItemOptions.orderStatus)
           ?.map((id) => `cfaIds[]=${id}`)
           .join('&'),
         filter:
@@ -298,6 +305,7 @@ export const OrderScreen: React.FC = () => {
             listInputItemOptions: [
               ListInputItemOptions.cfa,
               ListInputItemOptions.divisions,
+              ListInputItemOptions.orderStatus,
             ],
             stringInputItemOptions: [],
           }}

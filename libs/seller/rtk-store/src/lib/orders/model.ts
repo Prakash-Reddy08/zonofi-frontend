@@ -583,6 +583,7 @@ export interface ListOrderRequest {
   dispatchFilters?: boolean;
   divisionIds?: string[];
   cfaIds?: string[];
+  status?: string[];
 }
 
 export interface PoListOrderRequest {

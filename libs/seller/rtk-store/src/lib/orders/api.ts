@@ -32,6 +32,7 @@ import {
   ManualProductMappingRequest,
   PoOrderDetailsRequest,
   PoOrderDetailsResponse,
+  Status,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -106,6 +107,19 @@ export const ordersApi = Api.injectEndpoints({
                 addListInputItems({
                   inputItems: cfaInputItems,
                   key: ListInputItemOptions.cfa,
+                })
+              );
+              const statusObject = response.data.status;
+              console.log('statusObject ', statusObject, Object.keys(statusObject), Object.values(statusObject))
+              const statusInputItems = Object.entries(statusObject).map(([value, id]) => ({
+                id,
+                value,
+                selected: false,
+              }));
+              dispatch(
+                addListInputItems({
+                  inputItems: statusInputItems,
+                  key: ListInputItemOptions.orderStatus,
                 })
               );
             }
@@ -309,13 +323,13 @@ export const ordersApi = Api.injectEndpoints({
         poFileId: string;
         params: {
           customerId: string;
-        }
+        };
       }
     >({
       query: (args) => ({
         url: `/commerce-v2/deletePOFile/${args.poFileId}`,
         method: 'POST',
-        params: args.params
+        params: args.params,
       }),
     }),
   }),
