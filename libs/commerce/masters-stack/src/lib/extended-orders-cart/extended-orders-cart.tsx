@@ -205,7 +205,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
           renderSearchCard={renderSearchCard}
           showSearchCard={showSearchCard}
           viewColor={theme.table.linearGradient.primary}
-          placeholderText={'search products'}
+          placeholderText={'Search by PO number, SKU, Product title'}
           title={'products'}
           getSearch={(text) => setSearchKey(text)}
         />
