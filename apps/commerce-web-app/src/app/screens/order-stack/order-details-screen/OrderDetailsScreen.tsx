@@ -17,7 +17,7 @@ import {
   getSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams ,useLocation} from 'react-router-dom';
 import { CustomHeader } from '@zonofi/commerce-design-system';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -31,7 +31,8 @@ import { View } from 'react-native';
 export const OrderDetailsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
+  const location = useLocation()
+  const selectedTab = location.state && location.state.selectedTab
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -53,7 +54,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const goBack = () => {
     if (!cfaView) {
       dispatch(updateHeaderVisible(true));
-      navigate(ROUTES.PRINCIPAL_ORDER_LIST);
+      navigate(ROUTES.PRINCIPAL_ORDER_LIST,{state:{selectedTab:selectedTab}});
     } else {
       navigate(ROUTES.CFA_ORDER_LIST);
     }

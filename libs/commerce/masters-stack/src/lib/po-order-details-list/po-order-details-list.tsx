@@ -148,7 +148,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.sequence ?? '-'}
+              {'-'}
             </p>
           </div>
         );
@@ -174,7 +174,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.product?.description ?? '-'}
+              {data?.product?.name ?? '-'}
             </p>
           </div>
         );
@@ -249,6 +249,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
               justifyContent: 'end',
               width: '6vw',
               alignItems: 'center',
+              marginLeft:10,
             }}
           >
             <p
@@ -256,6 +257,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 fontSize: 16,
                 color: theme.text.primary,
                 fontFamily: theme.fontConfig.regular.fontFamily,
+                marginLeft:10,
               }}
             >
               {data?.proratedUnitPriceWithTax

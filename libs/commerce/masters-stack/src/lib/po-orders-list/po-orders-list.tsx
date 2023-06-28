@@ -28,6 +28,7 @@ export interface PoOrdersListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
+  handleNavigatePo:(value:string) => void;
 }
 
 interface Row {
@@ -41,6 +42,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
   sortDirection,
   setSortDirection,
   columnConfig,
+  handleNavigatePo,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -107,8 +109,8 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
           {['totalWithTax', 'discount', 'invoice.totalWithTax'].includes(field)
             ? getFormattedAmount(Number(value ?? '0'))
             : field === 'uploadedDate'
-            ? moment(value).format('DD/MM/YYYY')
-            : value}
+              ? moment(value).format('DD/MM/YYYY')
+              : value}
         </p>
       </div>
     );
@@ -119,15 +121,6 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
       (k) => columnConfig[k as ColumnKey].name === headerText
     ) as ColumnKey;
     setSortBy(columnConfig[key]?.sortField || '');
-  };
-
-  const handleNavigate = (id: string) => {
-    navigate(
-      `/admin/${checkRouteType(
-        principalWorkspaceDetails?.type ?? ''
-      )}/poOrderDetails?oid=${id}`
-    );
-    dispatch(updateHeaderVisible(false));
   };
 
   const standardHeaderStyle: React.CSSProperties = {
@@ -189,7 +182,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
             key,
             columColors[key] || defaultColor,
             key === 'poNo'
-              ? () => handleNavigate(data?.row.original?.id)
+              ? () => handleNavigatePo(data?.row.original?.id)
               : undefined
           ),
       };

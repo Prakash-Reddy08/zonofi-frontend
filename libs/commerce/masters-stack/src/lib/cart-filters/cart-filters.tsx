@@ -26,7 +26,7 @@ import { EmptyView, SVGS  } from '@zonofi/commerce-design-system';
 /* eslint-disable-next-line */
 export interface CartFiltersProps {
   data?: any[];
-  handleKeyEnter: () => void;
+  handleKeyEnter?: () => void;
   renderSearchCard?: (item: any, search: string) => JSX.Element;
   showSearchCard?: boolean;
   viewColor?: string;

@@ -12,7 +12,7 @@ import {
   useLazyGetPoOrderDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { CustomHeader } from '@zonofi/commerce-design-system';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -24,6 +24,8 @@ import {
 export const PoOrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const selectedTab = location.state && location.state.selectedTab
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
@@ -34,7 +36,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
-    navigate(ROUTES.PRINCIPAL_ORDER_LIST);
+    navigate(ROUTES.PRINCIPAL_ORDER_LIST, { state: { selectedTab: selectedTab } });
   };
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -58,7 +60,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
       <DetailsHeader
         value={response?.data?.poNumber ?? '-'}
         goBack={goBack}
-        isCfaView={false} 
+        isCfaView={false}
       />
       <PoOrderDetailsSummary data={response?.data} />
       <LinearGradientCard

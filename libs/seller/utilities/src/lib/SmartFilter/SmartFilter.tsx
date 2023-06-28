@@ -759,7 +759,7 @@ const styles = StyleSheet.create({
     shadowRadius: 20,
   },
   semiBoldText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '600',
     letterSpacing: 1,
     paddingTop: 10,
