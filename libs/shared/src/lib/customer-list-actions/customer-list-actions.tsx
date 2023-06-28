@@ -8,23 +8,26 @@ import { ThemeContext } from '../contexts/ThemeContext';
 /* eslint-disable-next-line */
 export interface CustomerListActionsProps {
   rowData: any;
-  useInActiveCustomerMutation: any;
-  useInviteViaEmailMutation: any;
+  inviteViaEmail: any;
+  fetchCustomerStatus: any;
   setEditGroupModal: any;
   setData: any;
 }
 
-export function CustomerListActions(props: CustomerListActionsProps) {
-  const [inviteViaEmail, inviteResponse] = props.useInviteViaEmailMutation;
-  const [fetchCustomerStatus, customerStatusRes] =
-    props.useInActiveCustomerMutation;
+export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
+  rowData,
+  inviteViaEmail,
+  fetchCustomerStatus,
+  setEditGroupModal,
+  setData,
+}) => {
   const linkTo = useLinkTo();
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const inviteOptions = (inviteId: any, senderWorkspaceId: any) => {
-    console.log(inviteViaEmail, props,  fetchCustomerStatus, 'customer list actions')
+    console.log(inviteViaEmail,  fetchCustomerStatus, 'customer list actions')
     return (
       <div
         style={{
@@ -40,7 +43,7 @@ export function CustomerListActions(props: CustomerListActionsProps) {
       >
         <TouchableOpacity
           onPress={() =>
-            inviteViaEmail({
+            inviteViaEmail && inviteViaEmail({
               inviteId,
               senderWorkspaceId,
               reInviteType: 'EMAIL',
@@ -71,7 +74,7 @@ export function CustomerListActions(props: CustomerListActionsProps) {
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() =>
-            inviteViaEmail({
+            inviteViaEmail && inviteViaEmail({
               inviteId,
               senderWorkspaceId,
               reInviteType: 'SMS',
@@ -250,7 +253,7 @@ export function CustomerListActions(props: CustomerListActionsProps) {
                 height: '32px',
               }}
               onPress={() =>
-                fetchCustomerStatus({
+                fetchCustomerStatus && fetchCustomerStatus({
                   workspaceId: item?.id,
                   isActive: !isActive,
                 })
@@ -290,8 +293,8 @@ export function CustomerListActions(props: CustomerListActionsProps) {
             {item?.customerGroups && item?.customerGroups?.length > 0 && (
               <TouchableOpacity
                 onPress={() => {
-                  props.setEditGroupModal(true);
-                  props.setData(item);
+                  setEditGroupModal(true);
+                  setData(item);
                 }}
                 style={{
                   flexDirection: 'row',
@@ -327,7 +330,7 @@ export function CustomerListActions(props: CustomerListActionsProps) {
         marginLeft: 30,
       }}
     >
-      {renderPopOver(props.rowData)}
+      {renderPopOver(rowData)}
     </div>
   );
 }

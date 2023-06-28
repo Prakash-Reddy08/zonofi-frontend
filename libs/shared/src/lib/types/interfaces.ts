@@ -114,7 +114,7 @@ export interface ColumnConfig {
   sortField?: string;
   isAdditional?: boolean;
   isActionable?: boolean;
-  alignment?: string;
+  alignment?: "flex-start" | "flex-end" | "center" | "space-between" | "space-around" | "space-evenly" | undefined;
   isHyperlink?: boolean;
 }
 

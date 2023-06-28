@@ -76,6 +76,8 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   //   }
   // }, [productSearchEnterResponse]);
 
+  console.log('searchKey47', searchKey)
+
   const getProductSearch = (eventType: string) => {
     const params = {
       workspaceId: selectedPrincipal?.sellerId,
@@ -106,9 +108,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   };
 
   React.useEffect(() => {
-    if (searchKey?.length === 0) {
       getProductSearch('searchTerm');
-    }
   }, [searchKey]);
 
   const { width, height } = Dimensions.get('window');
@@ -228,7 +228,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
               renderSearchCard={renderSearchCard}
               showSearchCard={showSearchCard}
               viewColor={theme.table.linearGradient.primary}
-              placeholderText={'search products'}
+              placeholderText={'Search by PO number, SKU, Product title'}
               title={'products'}
               getSearch={(text) => setSearchKey(text)}
             />

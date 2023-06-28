@@ -355,8 +355,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         customerGroups: item.customerGroups,
         customerListActions: {
           rowData: item,
-          useInActiveCustomerMutation: useInActiveCustomerMutation,
-          useInviteViaEmailMutation: useInActiveCustomerMutation,
+          fetchCustomerStatus: fetchCustomerStatus,
+          inviteViaEmail: inviteViaEmail,
           setEditGroupModal: (val: any) => setEditGroupModal(val),
           setData: (val: any) => setData(val),
         },
