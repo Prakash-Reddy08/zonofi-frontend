@@ -92,7 +92,7 @@ export const orderConfig: Record<OrdersColumnKey, ColumnConfig> = {
     name: 'Divisions',
     isVisible: false,
     isAdditional: true,
-    field: 'divisons',
+    field: 'divisions',
   },
   cfa: {
     name: 'CFA',
