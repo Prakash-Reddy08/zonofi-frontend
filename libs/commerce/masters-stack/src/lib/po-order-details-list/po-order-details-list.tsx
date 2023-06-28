@@ -174,7 +174,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.product?.description ?? '-'}
+              {data?.product?.name ?? '-'}
             </p>
           </div>
         );
