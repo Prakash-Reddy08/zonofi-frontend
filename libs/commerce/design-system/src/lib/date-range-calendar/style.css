@@ -45,12 +45,17 @@
 }
 .darkModeCalenderWrapper .rdrMonthAndYearPickers {
   color: #fff !important;
+  display: none;
 }
 
 .lightModeCalenderWrapper .rdrMonthAndYearPickers {
   color: #000 !important;
+  display: none;
 }
 
+.lightModeCalenderWrapper .rdrMonthName {
+  color: #000 !important;
+}
 
 .darkModeCalenderWrapper .rdrSelected span{
   color: #4481B4 !important;

@@ -32,7 +32,8 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   handleNavigate,
 }) => {
   const getRowCellDataMap = (orders: OrderData[]) => {
-    return orders.map((item) => {
+    const sortedOrderByOrderId =  [...orders].sort((order1, order2) => order2.id - order1.id) ?? []; // in DESC
+    return sortedOrderByOrderId.map((item) => {
       return {
         textWithImage: {
           title: item.id,
