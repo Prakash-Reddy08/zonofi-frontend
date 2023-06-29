@@ -53,9 +53,6 @@ export const OrderScreen: React.FC = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const pagination = useAppSelector(getPaginationKey);
-  const [fetch, response] = useLazyListOrdersQuery();
-  const [fetchPo, responsePo] = useLazyListPoOrdersQuery();
-
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -67,15 +64,12 @@ export const OrderScreen: React.FC = () => {
   const [poPageNo, setPoPageNo] = useState(1);
   const [pageDetails, setPageSize] = useState(pagination);
   const [poPageDetails, setPoPageSize] = useState(pagination);
-<<<<<<< HEAD
   const [fetch, response] = useLazyListOrdersQuery();
   const [fetchOrdersEnterlist, ordersEnterlistResponse] =
     useLazyListOrdersQuery();
   const [fetchPo, responsePo] = useLazyListPoOrdersQuery();
   const [fetchSearch, orderSearchResponse] = useLazyListOrdersQuery();
   const [fetchPoSearch, poOrderSearchResponse] = useLazyListPoOrdersQuery()
-=======
->>>>>>> 089e62496f7550a40744f742f6c7b1989a6ae72c
   const [filters, setFilters] = useState<string[]>([]);
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortDirection, setSortDirection] = useState('ASC');
@@ -97,10 +91,6 @@ export const OrderScreen: React.FC = () => {
     }
   }, [selectedTab]);
   const columnConfig = useAppSelector(getConfigByTableKey(config));
-
-  const [fetchOrdersEnterlist, ordersEnterlistResponse] =
-    useLazyListOrdersQuery();
-  const [fetchSearch, orderSearchResponse] = useLazyListOrdersQuery();
 
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
