@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import moment from 'moment';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -15,10 +15,12 @@ import {
   ListInputItemOptions,
   getSearchKey,
   updateColumnToggleState,
+  ListOrderResponse,
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
   getFormattedAmount,
+  highlight,
   LinearGradientCard,
   LoadingSpinner,
 } from '@zonofi/shared';
@@ -35,9 +37,24 @@ import {
 } from '@zonofi/commerce-masters-stack';
 import { ROUTES } from '../../../navigation';
 
+interface PaginationValues {
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
+  lastPage: number;
+}
+
 export const OrderScreen: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+
+  const searchTerm = useAppSelector(getSearchKey);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const pagination = useAppSelector(getPaginationKey);
+  const [fetch, response] = useLazyListOrdersQuery();
+  const [fetchPo, responsePo] = useLazyListPoOrdersQuery();
+
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -45,30 +62,41 @@ export const OrderScreen: React.FC = () => {
   const [openCalender, setOpenCalender] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
   const [showSearchCard, setShowSearchCard] = useState(true);
-  const searchTerm = useAppSelector(getSearchKey);
-
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [pageNo, setPageNo] = useState(1);
   const [poPageNo, setPoPageNo] = useState(1);
-  const appliedFilters = useAppSelector(getAppliedFilters);
-
-  const pagination = useAppSelector(getPaginationKey);
   const [pageDetails, setPageSize] = useState(pagination);
   const [poPageDetails, setPoPageSize] = useState(pagination);
-  const [fetch, response] = useLazyListOrdersQuery();
-  const [fetchOrdersEnterlist, ordersEnterlistResponse] =
-    useLazyListOrdersQuery();
-  const [fetchPo, responsePo] = useLazyListPoOrdersQuery();
-  const [fetchSearch, orderSearchResponse] = useLazyListOrdersQuery();
   const [filters, setFilters] = useState<string[]>([]);
   const [isSearchShow, setIsSearchShow] = useState(false);
+  const [sortDirection, setSortDirection] = useState('ASC');
+  const [paginationValues, setPaginationValues] = useState<PaginationValues>({
+    startRecord: 0,
+    endRecord: 0,
+    totalRecords: 0,
+    lastPage: 0,
+  });
+  const [ordersListData, setOrdersListData] = useState<ListOrderResponse>();
+  const [ordersSearchData, setOrdersSearchData] = useState<ListOrderResponse>();
+
+  const selectedOrderTab = location.state && location.state.selectedTab;
+  const config = useMemo(() => {
+    if (selectedTab === 0) {
+      return 'principalOrders';
+    } else {
+      return 'trackPO';
+    }
+  }, [selectedTab]);
+  const columnConfig = useAppSelector(getConfigByTableKey(config));
+
+  const [fetchOrdersEnterlist, ordersEnterlistResponse] =
+    useLazyListOrdersQuery();
+  const [fetchSearch, orderSearchResponse] = useLazyListOrdersQuery();
+
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
     setPoPageSize(pageSize);
   };
-  const [sortDirection, setSortDirection] = useState('ASC');
-  const selectedOrderTab = location.state && location.state.selectedTab;
 
   const handleNavigate = (id: number) => {
     navigate(
@@ -95,7 +123,6 @@ export const OrderScreen: React.FC = () => {
   };
 
   //TODO: whole screen has to be revamped
-  const columnConfig = useAppSelector(getConfigByTableKey('principalOrders'));
   const poOrdersColumnConfig = useAppSelector(getConfigByTableKey('trackPO'));
 
   const [sortBy, setSortBy] = useState('orderPlacedAt');
@@ -132,10 +159,10 @@ export const OrderScreen: React.FC = () => {
         sortDirection: sortDirection,
         includeSummary: true,
         includeInvoice: true,
-        startDate: moment(dateSelectionRange?.startDate.toString()).format(
+        startDate: moment(dateSelectionRange?.startDate?.toString()).format(
           'YYYY-MM-DD'
         ),
-        endDate: moment(dateSelectionRange?.endDate.toString()).format(
+        endDate: moment(dateSelectionRange?.endDate?.toString()).format(
           'YYYY-MM-DD'
         ),
         searchKeyword: searchTerm,
@@ -183,10 +210,10 @@ export const OrderScreen: React.FC = () => {
       sortDirection: 'DESC',
       includeSummary: true,
       includeInvoice: true,
-      startDate: moment(dateSelectionRange?.startDate.toString()).format(
+      startDate: moment(dateSelectionRange?.startDate?.toString()).format(
         'YYYY-MM-DD'
       ),
-      endDate: moment(dateSelectionRange?.endDate.toString()).format(
+      endDate: moment(dateSelectionRange?.endDate?.toString()).format(
         'YYYY-MM-DD'
       ),
       searchKeyword: searchTerm,
@@ -247,18 +274,18 @@ export const OrderScreen: React.FC = () => {
     }
   }, [appliedFilters?.calendarInputItem]);
 
-  const renderSearchCard = (item: any) => {
+  const renderSearchCard = (item: any, searchKey: string) => {
     return (
       <OrderSearchCard
-        id={item?.id}
+        id={highlight(item?.id?.toString() ?? '', searchKey)}
         date={moment(item?.documentDate).format('DD/MM/YYYY')}
-        poNo={item?.poFile?.poNo ?? ''}
+        poNo={item?.poFile?.poNo ?? '-'}
         status={item?.status}
         coNo={'-'}
-        skuCount={item?.orderLine?.data}
-        orderedAmt={item?.total}
+        skuCount={item?.skucount}
+        orderedAmt={item?.total ?? '0'}
         invoiceNo={'-'}
-        invoiceAmt={'-'}
+        invoiceAmt={'0'}
         enableDivider={true}
         handleNavigate={handleNavigate}
       />
@@ -391,7 +418,9 @@ export const OrderScreen: React.FC = () => {
               searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
             />,
           ]}
-          placeholderText="Search by Order No."
+          placeholderText={
+            selectedTab === 0 ? 'Search by Order No.' : 'Search by PO No.'
+          }
           headerType="orders"
         />
         <AppliedSmartFilterView />
