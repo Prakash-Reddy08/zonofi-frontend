@@ -54,7 +54,6 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
     (count, order) => count + order.skuCount,
     0
   );
-  console.log('orderDataLinesLength ', orderDataLinesLength);
 
   return !_.isEmpty(orderData) && orderDataLinesLength ? (
     selectedTab === 0 ? (
