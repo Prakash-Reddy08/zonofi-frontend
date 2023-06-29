@@ -16,14 +16,15 @@ export type ColumnKey =
 
 export type TrackPOColumnKey =
   | 'poNo'
-  | 'date'
+  | 'orderDate'
   | 'skuCount'
   | 'orderedValue'
-  | 'orderSaving'
+  | 'discount'
   | 'invoicedQty'
-  | 'invoicedAmt'
+  | 'invoicedAmount'
   | 'download'
-  | 'DynamicColumn';
+  | 'invoicedItems'
+  | 'invoicedValue';
 
 export type OrdersColumnKey =
   | 'orderNo'

@@ -197,6 +197,7 @@ export const useReactTableCell = (
     .filter((item) => columnConfig[item]?.isVisible) //ts error need to be taken care
     .map((id, i) => {
       const key = id as ColumnKey;
+
       if (!columnConfig[key].isActionable) {
         return {
           id,

@@ -442,7 +442,7 @@ export const OrderScreen: React.FC = () => {
             setColumns: (val) => {
               dispatch(
                 updateColumnToggleState({
-                  key: 'principalOrders',
+                  key: selectedTab === 0 ? 'principalOrders' : 'trackPO',
                   toggleColumn: val.key,
                 })
               );
@@ -496,7 +496,7 @@ export const OrderScreen: React.FC = () => {
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               columnConfig={poOrdersColumnConfig}
-              handleNavigatePo={handleNavigatePo}
+              handleNavigate={handleNavigatePo}
             />
           )}
         </View>
