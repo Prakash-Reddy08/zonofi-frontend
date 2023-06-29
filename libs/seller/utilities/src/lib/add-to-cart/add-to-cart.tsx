@@ -55,6 +55,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const orderLines = useAppSelector(getActivePOOrderLines);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const [isEdit, setIsEdit] = useState(false)
 
   const productInACart = useMemo(
     () =>
@@ -65,6 +66,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       )?.quantity || 0,
     [orderLines, selectedOrder]
   );
+  const [quantity, setQuantity] = useState<Number>(Number(productInACart))
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -126,7 +128,12 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   const updateQuantity = useCallback(
     (id: string, value: number) => {
-      !(value < minOrderQty || value > maxOrderQty) && sendPostRequest(value);
+      if (value >= minOrderQty && value <= maxOrderQty) {
+        sendPostRequest(value)
+        setIsEdit(false)
+      } else {
+        sendPostRequest(Number(productInACart))
+      }
     },
     [sendPostRequest]
   );
@@ -325,9 +332,13 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           />
           <TextInput
             onChangeText={(value) =>
-              updateQuantity(selectedOrder?.id, Number(value))
+              {
+                setIsEdit(true)
+                setQuantity(Number(value))
+              }
             }
-            value={productInACart.toString()}
+            onKeyPress={(e) => e.nativeEvent.key === 'Enter' && updateQuantity(selectedOrder?.id, Number(quantity) )}
+            value={isEdit ? quantity : productInACart.toString()}
             style={[
               styles.inputBox,
               {
@@ -338,7 +349,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 fontSize: 14,
               },
             ]}
-            onBlur={() => sendPostRequest(productInACart)}
+            onBlur={() => updateQuantity(selectedOrder?.id, Number(quantity))}
             onFocus={() => {
               setFocusedInputId(selectedOrder?.id);
             }}

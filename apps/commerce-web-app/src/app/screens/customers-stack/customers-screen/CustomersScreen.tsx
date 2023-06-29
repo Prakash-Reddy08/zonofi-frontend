@@ -306,7 +306,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   };
 
   let listData = [];
-  if (isSearchShow && response.isSuccess) {
+  if (isSearchShow && customerSearchEnterListRes?.isSuccess) {
     listData = customerSearchEnterListRes?.data?.customers;
   } else if (response.isSuccess) {
     listData = response?.data?.customers;
