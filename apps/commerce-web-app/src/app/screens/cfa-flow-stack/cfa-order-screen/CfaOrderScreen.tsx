@@ -16,7 +16,7 @@ import {
   getAppliedFilters,
   getPrincipalWorkspaceDetails,
   useAppSelector,
-  useLazyListOrdersQuery,
+  useListOrdersMutation,
   getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -29,7 +29,7 @@ export const CfaOrderScreen: React.FC = () => {
 
   const navigate = useNavigate();
 
-  const [fetch, response] = useLazyListOrdersQuery();
+  const [fetch, response] = useListOrdersMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const columnConfig = useAppSelector(getConfigByTableKey('principalOrders'));
 
@@ -52,21 +52,23 @@ export const CfaOrderScreen: React.FC = () => {
   React.useEffect(() => {
     if (selectedPrincipal.sellerId) {
       fetch({
-        customerWorksapceId: selectedPrincipal.customerId,
-        workspaceId: selectedPrincipal.sellerId,
-        transactionType: selectedPrincipal.type,
-        pageNo: pageNo,
-        pageSize: pageSize,
-        sortBy: 'orderPlacedAt',
-        sortDirection: 'DESC',
-        includeSummary: true,
-        includeInvoice: true,
-        startDate: moment(dateSelectionRange?.startDate.toString()).format(
-          'YYYY-MM-DD'
-        ),
-        endDate: moment(dateSelectionRange?.endDate.toString()).format(
-          'YYYY-MM-DD'
-        ),
+        body: {
+          customerWorksapceId: selectedPrincipal.customerId,
+          workspaceId: selectedPrincipal.sellerId,
+          transactionType: selectedPrincipal.type,
+          pageNo: pageNo,
+          pageSize: pageSize,
+          sortBy: 'orderPlacedAt',
+          sortDirection: 'DESC',
+          includeSummary: true,
+          includeInvoice: true,
+          startDate: moment(dateSelectionRange?.startDate.toString()).format(
+            'YYYY-MM-DD'
+          ),
+          endDate: moment(dateSelectionRange?.endDate.toString()).format(
+            'YYYY-MM-DD'
+          ),
+        },
       });
     }
   }, [selectedPrincipal, dateSelectionRange, appliedFilters, pageNo, pageSize]);
@@ -74,40 +76,44 @@ export const CfaOrderScreen: React.FC = () => {
   React.useEffect(() => {
     if (selectedTab === 0) {
       fetch({
-        customerWorksapceId: selectedPrincipal.customerId,
-        workspaceId: selectedPrincipal.sellerId,
-        transactionType: selectedPrincipal.type,
-        pageNo: pageNo,
-        pageSize: pageSize,
-        sortBy: 'orderPlacedAt',
-        sortDirection: 'DESC',
-        includeSummary: true,
-        includeInvoice: true,
-        startDate: moment(dateSelectionRange?.startDate.toString()).format(
-          'YYYY-MM-DD'
-        ),
-        endDate: moment(dateSelectionRange?.endDate.toString()).format(
-          'YYYY-MM-DD'
-        ),
+        body: {
+          customerWorksapceId: selectedPrincipal.customerId,
+          workspaceId: selectedPrincipal.sellerId,
+          transactionType: selectedPrincipal.type,
+          pageNo: pageNo,
+          pageSize: pageSize,
+          sortBy: 'orderPlacedAt',
+          sortDirection: 'DESC',
+          includeSummary: true,
+          includeInvoice: true,
+          startDate: moment(dateSelectionRange?.startDate.toString()).format(
+            'YYYY-MM-DD'
+          ),
+          endDate: moment(dateSelectionRange?.endDate.toString()).format(
+            'YYYY-MM-DD'
+          ),
+        },
       });
     } else {
       fetch({
-        customerWorksapceId: selectedPrincipal.customerId,
-        workspaceId: selectedPrincipal.sellerId,
-        transactionType: selectedPrincipal.type,
-        pageNo: pageNo,
-        pageSize: pageSize,
-        sortBy: 'orderPlacedAt',
-        sortDirection: 'DESC',
-        includeSummary: true,
-        includeInvoice: true,
-        filter: '{ status: ["waitingForCNF"] }',
-        startDate: moment(dateSelectionRange?.startDate.toString()).format(
-          'YYYY-MM-DD'
-        ),
-        endDate: moment(dateSelectionRange?.endDate.toString()).format(
-          'YYYY-MM-DD'
-        ),
+        body: {
+          customerWorksapceId: selectedPrincipal.customerId,
+          workspaceId: selectedPrincipal.sellerId,
+          transactionType: selectedPrincipal.type,
+          pageNo: pageNo,
+          pageSize: pageSize,
+          sortBy: 'orderPlacedAt',
+          sortDirection: 'DESC',
+          includeSummary: true,
+          includeInvoice: true,
+          filterModel: { status: ['waitingForCNF'] },
+          startDate: moment(dateSelectionRange?.startDate.toString()).format(
+            'YYYY-MM-DD'
+          ),
+          endDate: moment(dateSelectionRange?.endDate.toString()).format(
+            'YYYY-MM-DD'
+          ),
+        },
       });
     }
   }, [selectedTab]);
@@ -142,7 +148,10 @@ export const CfaOrderScreen: React.FC = () => {
     );
   };
 
-  const tabs = ['All', `Waiting For Confirmation (${response?.data?.totalRecords ?? 0})`];
+  const tabs = [
+    'All',
+    `Waiting For Confirmation (${response?.data?.totalRecords ?? 0})`,
+  ];
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
@@ -215,7 +224,7 @@ export const CfaOrderScreen: React.FC = () => {
         />
         <AppliedSmartFilterView />
         <View style={{ zIndex: -1, flex: 1 }}>
-          {response?.isFetching ? (
+          {response?.isLoading ? (
             <View style={{ height: '100vh' }}>
               <LoadingSpinner size={'large'} />
             </View>
