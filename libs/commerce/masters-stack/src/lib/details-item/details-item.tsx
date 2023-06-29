@@ -68,9 +68,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
         >
           {value}
         </Text>
-      ) : (
-        '-'
-      )}
+      ) : null}
       {list && <View>{list}</View>}
     </View>
   );
