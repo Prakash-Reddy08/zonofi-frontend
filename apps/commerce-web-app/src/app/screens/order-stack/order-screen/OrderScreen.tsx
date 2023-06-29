@@ -249,6 +249,11 @@ export const OrderScreen: React.FC = () => {
     setShowSearchCard(true);
     handleSearch('searchTerm');
     if (searchTerm.length === 0) {
+      if(selectedTab === 0){
+        getOrders()
+      }else if(selectedTab === 1){
+        fetchPoList()
+      }
       setIsSearchShow(false);
     }
   }, [searchTerm]);
@@ -366,7 +371,6 @@ export const OrderScreen: React.FC = () => {
     (item) => item.isAdditional
   );
 
-  console.log("poOrderSearchResponse", poOrderSearchResponse)
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader
