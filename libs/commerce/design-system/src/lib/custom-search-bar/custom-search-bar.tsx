@@ -46,7 +46,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   placeholderText,
   title,
   getSearch,
-  headerType
+  headerType,
 }) => {
   console.log('placeholder text', placeholderText);
   const currentTheme = useContext(ThemeContext);
@@ -87,8 +87,21 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
 
   return (
     <View style={{ position: 'relative' }}>
-      <View style={[styles.container, { backgroundColor: viewColor, width: headerType === 'orders' ? wp(55) : wp(62)}]}>
-        <View style={[styles.inputBox, { width: headerType === 'orders' ? wp(52) : wp(59)}]}>
+      <View
+        style={[
+          styles.container,
+          {
+            backgroundColor: viewColor,
+            width: headerType === 'orders' ? wp(55) : wp(62),
+          },
+        ]}
+      >
+        <View
+          style={[
+            styles.inputBox,
+            { width: headerType === 'orders' ? wp(52) : wp(59) },
+          ]}
+        >
           <Icon
             type={'feather'}
             name={'search'}
@@ -145,7 +158,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
               },
             ]}
           >
-            {!_.isEmpty(data) && text.length > 2 && (
+            {/* {!_.isEmpty(data) && text.length > 2 && (
               <Text
                 style={{
                   marginTop: 15,
@@ -154,8 +167,10 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
                   fontFamily: theme.fontConfig.regular.fontFamily,
                   fontSize: 16,
                 }}
-              >{`  Search results for ${title}`}</Text>
-            )}
+              >
+                {`  Search results for ${title}`}
+              </Text>
+            )} */}
             {!_.isEmpty(data) ? (
               text?.length > 2 && (
                 <FlatList
