@@ -569,8 +569,8 @@ export interface FacetValue {
 
 export interface ListOrderRequest {
   body: {
-    workspaceId: string;
-    customerWorksapceId: string;
+    sellerWorkspaceId: string;
+    customerWorkspaceId: string;
     transactionType: string;
     pageNo?: number;
     pageSize?: number;
@@ -588,6 +588,11 @@ export interface ListOrderRequest {
       cfaIds?: string[];
       status?: string[];
     };
+    includeProductInfo?: boolean;
+    includeOrderHistory?: boolean;
+    includeOrderLineHistory?: boolean;
+    includeCFA?: boolean;
+    includeDivision?: boolean;
   };
 }
 

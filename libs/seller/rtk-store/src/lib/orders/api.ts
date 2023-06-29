@@ -86,11 +86,11 @@ export const ordersApi = Api.injectEndpoints({
                   selected: false,
                 }));
 
-              const divisionInputItems = mapDataToInputItems(
-                response?.data?.fulfillments,
-                'cfaIds',
-                'cfaName'
-              );
+                const divisionInputItems = mapDataToInputItems(
+                  response?.data?.fulfillments,
+                  'cfaIds',
+                  'cfaName'
+                )?.filter((x: any) => x.name);
               dispatch(
                 addListInputItems({
                   inputItems: divisionInputItems,

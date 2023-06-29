@@ -3,7 +3,7 @@ const CircularDependencyPlugin = require('circular-dependency-plugin');
 const webpack = require('webpack');
 const withModuleFederation = require('@nrwl/react/module-federation');
 const moduleFederationConfig = require('./module-federation.config');
-const packageJson = require('./package.json');
+const packageJson = require('../../package.json');
 
 
 const federatedWebpack = withModuleFederation({

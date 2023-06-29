@@ -72,7 +72,7 @@ export const OrderScreen: React.FC = () => {
   const [fetchPoSearch, poOrderSearchResponse] = useLazyListPoOrdersQuery();
   const [filters, setFilters] = useState<string[]>([]);
   const [isSearchShow, setIsSearchShow] = useState(false);
-  const [sortDirection, setSortDirection] = useState('ASC');
+  const [sortDirection, setSortDirection] = useState('DESC');
   const [paginationValues, setPaginationValues] = useState<PaginationValues>({
     startRecord: 0,
     endRecord: 0,
@@ -151,7 +151,7 @@ export const OrderScreen: React.FC = () => {
     if (selectedPrincipal.sellerId && pageNo && pageDetails) {
       fetch({
         body: {
-          customerWorksapceId: selectedPrincipal.customerId,
+          customerWorkspaceId: selectedPrincipal.customerId,
           workspaceId: selectedPrincipal.sellerId,
           transactionType: selectedPrincipal.type,
           pageNo: pageNo,
@@ -167,19 +167,22 @@ export const OrderScreen: React.FC = () => {
             'YYYY-MM-DD'
           ),
           searchKeyword: searchTerm,
-          dispatchFilters:
-            Object.keys(appliedFilters)?.length === 0 ? true : false,
+          dispatchFilters: Object.keys(appliedFilters)?.length === 0 ? true : false,
           filterModel: {
             divisionIds: getSelectedIds(ListInputItemOptions.divisions),
             cfaIds: getSelectedIds(ListInputItemOptions.cfa),
             status: getSelectedIds(ListInputItemOptions.orderStatus),
           },
-          filter:
-            filters.length > 0
-              ? JSON.stringify({
-                  status: filters,
-                })
-              : '',
+          filter: filters.length > 0
+            ? JSON.stringify({
+              status: filters,
+            })
+            : '',
+          includeProductInfo: true,
+          includeOrderHistory: true,
+          includeOrderLineHistory: true,
+          includeCFA: true,
+          includeDivision: true
         },
       });
     }
@@ -202,7 +205,7 @@ export const OrderScreen: React.FC = () => {
   const handleSearch = (eventType: string) => {
     const params = {
       body: {
-        customerWorksapceId: selectedPrincipal.customerId,
+        customerWorkspaceId: selectedPrincipal.customerId,
         workspaceId: selectedPrincipal.sellerId,
         transactionType: selectedPrincipal.type,
         sortBy: 'orderPlacedAt',
@@ -223,6 +226,11 @@ export const OrderScreen: React.FC = () => {
         cfaIds: getSelectedIds(ListInputItemOptions.cfa),
         status: getSelectedIds(ListInputItemOptions.orderStatus),
       },
+        includeProductInfo: true,
+        includeOrderHistory: true,
+        includeOrderLineHistory: true,
+        includeCFA: true,
+        includeDivision: true
       },
     };
     if (eventType === 'searchTerm') {

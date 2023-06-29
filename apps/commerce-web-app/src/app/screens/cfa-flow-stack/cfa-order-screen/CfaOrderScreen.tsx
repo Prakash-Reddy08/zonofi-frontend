@@ -53,7 +53,7 @@ export const CfaOrderScreen: React.FC = () => {
     if (selectedPrincipal.sellerId) {
       fetch({
         body: {
-          customerWorksapceId: selectedPrincipal.customerId,
+          customerWorkspaceId: selectedPrincipal.customerId,
           workspaceId: selectedPrincipal.sellerId,
           transactionType: selectedPrincipal.type,
           pageNo: pageNo,
@@ -77,7 +77,7 @@ export const CfaOrderScreen: React.FC = () => {
     if (selectedTab === 0) {
       fetch({
         body: {
-          customerWorksapceId: selectedPrincipal.customerId,
+          customerWorkspaceId: selectedPrincipal.customerId,
           workspaceId: selectedPrincipal.sellerId,
           transactionType: selectedPrincipal.type,
           pageNo: pageNo,
@@ -97,7 +97,7 @@ export const CfaOrderScreen: React.FC = () => {
     } else {
       fetch({
         body: {
-          customerWorksapceId: selectedPrincipal.customerId,
+          customerWorkspaceId: selectedPrincipal.customerId,
           workspaceId: selectedPrincipal.sellerId,
           transactionType: selectedPrincipal.type,
           pageNo: pageNo,

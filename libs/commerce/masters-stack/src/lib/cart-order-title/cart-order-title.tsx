@@ -12,7 +12,12 @@ import { View, Text, TouchableOpacity, Image } from 'react-native';
 import DetailsItem from '../details-item/details-item';
 import { SVGS, Tag } from '@zonofi/commerce-design-system';
 import _, { isEmpty } from 'lodash';
-import { PoFile, dispatch, showToast, updateDeletePOFileId } from '@zonofi/seller-rtk-store';
+import {
+  PoFile,
+  dispatch,
+  showToast,
+  updateDeletePOFileId,
+} from '@zonofi/seller-rtk-store';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 import { isNullOrUndefined } from '@zonofi/seller-components';
 
@@ -83,20 +88,19 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
 
   const deletePOHandler = () => {
     setOpenWarningModal(false);
-    if(isNullOrUndefined(item.id) || isEmpty(item.id)) {
-        dispatch(
+    if (isNullOrUndefined(item.id) || isEmpty(item.id)) {
+      dispatch(
         showToast({
           canDisplay: true,
-          message: "PO Id. should not be Null or Empty",
+          message: 'PO Id. should not be Null or Empty',
           responseStatus: 'WARNING',
           type: ErrorVariants.WARNING,
         })
       );
     } else {
-        dispatch(updateDeletePOFileId(String(item.id)));
+      dispatch(updateDeletePOFileId(String(item.id)));
     }
-
-  }
+  };
 
   const deletePopup = () => {
     return (
@@ -167,7 +171,10 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             : setSelectedIds([...selectedIds, item.id]);
         }}
         style={{ marginLeft: 24 }}
-        disabled={item.status !== "ORDER_CREATED"}
+        disabled={
+          item.status !== 'ORDER_CREATED' ||
+          !item.lines?.some((x) => x.status === 'ORDER_CREATED')
+        }
       >
         <Image
           source={{
