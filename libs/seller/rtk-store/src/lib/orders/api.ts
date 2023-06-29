@@ -3,6 +3,7 @@ import {
   ListInputItemOptions,
   addListInputItems,
   closeCartModal,
+  toggleCartModal
 } from '../../lib';
 import _ from 'lodash';
 import {
@@ -271,6 +272,26 @@ export const ordersApi = Api.injectEndpoints({
           method: 'POST',
           body: arg,
         };
+      },
+      invalidatesTags: ['ActiveOrder'],
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then(() => {
+            dispatch(
+              ordersApi.endpoints.listCart.initiate({
+                body: {
+                  customerId: request.customerId,
+                  includeActiveOrders: true,
+                  includeSummary: true,
+                },
+                workspaceId: request?.sellerWorkspaceId,
+              })
+            );
+            dispatch(toggleCartModal());
+          })
+          .catch((x) => {
+            console.error(x);
+          });
       },
     }),
     uploadOrderFile: builder.mutation<

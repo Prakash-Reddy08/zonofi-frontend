@@ -60,12 +60,13 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     () =>
       orderLines?.find(
         (x: POLineData) =>
-          x?.productVariantId ===
+          x?.productVariantId ==
           (selectedOrder?.id || selectedOrder?.product?.sku)
       )?.quantity || 0,
     [orderLines, selectedOrder]
   );
 
+  
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [focusedInputId, setFocusedInputId] = useState<string | null>(null);
