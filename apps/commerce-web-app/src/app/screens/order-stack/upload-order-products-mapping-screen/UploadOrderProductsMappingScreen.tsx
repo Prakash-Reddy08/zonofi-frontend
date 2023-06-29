@@ -1,10 +1,11 @@
 import React, { useContext, useEffect, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { ThemeContext, getDocumentAsync } from '@zonofi/shared';
+import { ErrorVariants, ThemeContext, getDocumentAsync } from '@zonofi/shared';
 import {
   dispatch,
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
+  showToast,
   updateHeaderVisible,
   updateSelectedCustomer,
   useAppSelector,
@@ -72,6 +73,19 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
   }, [uploadFileResponse?.isLoading]);
 
   console.log('uploadFileResponse: ', uploadFileResponse);
+
+  useEffect(() => {
+    if (uploadFileResponse?.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `${(uploadFileResponse?.error as any)?.data?.message}`,
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
+  }, [uploadFileResponse]);
 
   const goBack = () => {
     if (isCfa) {
