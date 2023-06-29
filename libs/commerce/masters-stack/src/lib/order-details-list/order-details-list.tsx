@@ -291,7 +291,9 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 color: theme.text.primary,
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
-            ></p>
+            >
+              {getFormattedAmount(Number(data?.discountedLinePriceWithTax))}
+            </p>
           </div>
         );
       },
