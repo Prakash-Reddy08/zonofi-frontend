@@ -331,15 +331,15 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     );
   };
 
-  const getRowCellDataMap = (customersList: any) => {
-    return customersList.map((item) => {
+  const getRowCellDataMap = (customersList: CustomerData[]) => {
+    return customersList.map((item: CustomerData) => {
       return {
         avatarNameStatus: {
           companyName: item.companyName,
           profilePic: item.profilePic,
           status: item.status,
           onClick: () => {
-            setSelectedId && setSelectedId(item.id);
+            setSelectedId && setSelectedId(Number(item.id));
             setIsCustomerDetailsDrawerOpen &&
               setIsCustomerDetailsDrawerOpen(true);
           },
@@ -365,7 +365,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             dispatch(
               updateSelectedCustomerDetails({
                 id: item.id,
-                name: item.name,
+                name: item.name ?? '',
               })
             );
             navigate(`/admin/searchAndAdd`);
@@ -376,7 +376,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             dispatch(
               updateSelectedCustomerDetails({
                 id: item.id,
-                name: item.name,
+                name: item.name ?? '',
               })
             );
             navigate(`/admin/productsMapping`);
@@ -397,7 +397,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             dispatch(
               updateSelectedCustomerDetails({
                 id: item.id,
-                name: item.name,
+                name: item.name ?? '',
               })
             );
             if (isCfaOrdersToManualOrderFlow) {
@@ -415,7 +415,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     <>
       <AllInclusiveTable
         columns={columns}
-        data={getRowCellDataMap(customersList) ?? []}
+        data={getRowCellDataMap(customersList ?? []) ?? []}
       />
       {inviteSuccessModal && renderModal()}
       {editGroupModal && renderAddTeamModal()}
