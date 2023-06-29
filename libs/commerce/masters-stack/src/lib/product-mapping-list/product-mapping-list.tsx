@@ -16,6 +16,7 @@ import {
   SearchBarPopUp,
 } from '@zonofi/commerce-design-system';
 import {
+  ProductVariants,
   UploadOrderFileResponse,
   dispatch,
   getPrincipalWorkspaceDetails,
@@ -37,7 +38,7 @@ const statusValues = {
   DIVISION_NOT_LINKED: 'Division is not linked',
 };
 
-export interface Data {
+interface Data {
   principalErpSku: any;
   principalProductName: any;
   distributorProductName: string;
@@ -45,8 +46,23 @@ export interface Data {
   currentStock: any;
   unitQuantity: number;
   moq: string;
-  offer_free: string;
   isMapped: boolean;
+}
+
+interface MappingData {
+  id: string;
+  distributorErpSku: string;
+  principalErpSku: string;
+  principalProductName: string;
+  distributorProductName: string;
+  isMapped: boolean;
+  poFileId: string;
+  productVariantId: number;
+  unitQuantity: number;
+  freeQty: number;
+  pts: number;
+  currentStock: number | null | string;
+  moq: number;
 }
 
 /* eslint-disable-next-line */
@@ -72,7 +88,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     useState(false);
   const [activeRowId, setActiveRowId] = useState(-1);
   const [activeMappingRowData, setActiveMappingRowData] =
-    useState<UploadOrderFileResponse>();
+    useState<MappingData>();
   const [selectedTab, setSelectedTab] = useState(0);
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
@@ -80,12 +96,34 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const [addingToCart, setAddingToCart] = useState(false);
   const [manualMapping, manualMappingResponse] =
     useManualProductMappingMutation();
-  const [mappedResponse, setMappedResponse] =
-    useState<UploadOrderFileResponse[]>(data);
+  const [mappedResponse, setMappedResponse] = useState<MappingData[]>([]);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-  const [unMappedData, setUnMappedData] = useState<UploadOrderFileResponse[]>(
-    []
-  );
+  const [unMappedData, setUnMappedData] = useState<MappingData[]>([]);
+  const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
+
+  useEffect(() => {
+    if (data) {
+      setMappedResponse(
+        data?.map((x) => {
+          return {
+            id: x.id,
+            distributorErpSku: x.distributorErpSku,
+            principalErpSku: x.principalErpSku ?? '-',
+            principalProductName: x.distributorProductName,
+            distributorProductName: x.distributorProductName,
+            isMapped: x.isMapped,
+            poFileId: x.poFileId,
+            productVariantId: x.productVariantId ?? 0,
+            unitQuantity: x.unitQuantity ?? 0,
+            freeQty: x.freeQty,
+            pts: x.pts ?? 0,
+            currentStock: x.currentStock,
+            moq: 0,
+          };
+        })
+      );
+    }
+  }, [data]);
 
   useEffect(() => {
     if (mappedResponse) {
@@ -95,7 +133,10 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     }
   }, [mappedResponse]);
 
-  const tabs = [`All (${data?.length ?? 0})`, `Unmapped (${unMappedCount})`];
+  const tabs = [
+    `All (${mappedResponse?.length ?? 0})`,
+    `Unmapped (${unMappedCount})`,
+  ];
 
   useEffect(() => {
     if (
@@ -124,6 +165,11 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
                 ...x,
                 isMapped: true,
                 productVariantId: e.productVariantId,
+                pts: (selectedProduct?.price ?? 0) / 100,
+                principalErpSku: selectedProduct?.sku ?? '',
+                principalProductName: selectedProduct?.name ?? '',
+                moq: selectedProduct?.minOrderQty ?? 0,
+                currentStock: selectedProduct?.stock ?? 'NA',
               };
             } else {
               return x;
@@ -146,12 +192,9 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
 
   const mapProductManually = (id: number) => {
     console.log('mapping manually: ', id);
-    let currentSelectedProduct;
-    productListResponse?.data?.products.forEach((product) => {
-      if (product?.productVariants[0]?.id === id) {
-        currentSelectedProduct = product?.productVariants[0];
-      }
-    });
+    const currentSelectedProduct = productListResponse.data?.products.find(
+      (products) => products.productVariants[0].id === id
+    )?.productVariants[0];
     manualMapping({
       inviteId: selectedPrincipal.inviteId || selectedCustomer?.id,
       body: {
@@ -169,6 +212,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         ],
       },
     });
+    setSelectedProduct(currentSelectedProduct);
     setActiveRowId(-1);
   };
 
@@ -665,7 +709,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       id: 'productTitle',
       Header: () => tableHeader('Product Title'),
       accessor: (data: Data) => {
-        return renderCellData(data.distributorProductName, 'productTitle');
+        return renderCellData(data.principalProductName, 'productTitle');
       },
       maxWidth: '100%',
     },
@@ -705,7 +749,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       id: 'moq',
       Header: () => tableHeader('MOQ'),
       accessor: (data: Data) => {
-        return renderCellData(0, 'moq');
+        return renderCellData(data.moq, 'moq');
       },
       maxWidth: '5%',
     },
