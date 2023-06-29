@@ -7,7 +7,7 @@ export const trackPOConfig: Record<TrackPOColumnKey, ColumnConfig> = {
     isHyperlink: true,
     isVisible: true,
   },
-  date: {
+  orderDate: {
     name: 'Order Date',
     field: 'orderDate',
     sortField: 'orderDate',
@@ -22,34 +22,32 @@ export const trackPOConfig: Record<TrackPOColumnKey, ColumnConfig> = {
   },
   orderedValue: {
     name: 'Order Value',
-    field: 'totalWithTax',
+    field: 'orderedValue',
     sortField: 'orderedAmount',
     alignment: 'flex-end',
 
     isVisible: true,
   },
-  orderSaving: {
+  discount: {
     name: 'Order Saving',
     field: 'discount',
     sortField: 'orderSavings',
     alignment: 'flex-end',
-
     isVisible: true,
   },
   invoicedQty: {
     name: 'Invoiced Qty',
-    field: 'invoice.totalQty',
+    field: 'invoicedQty',
     sortField: 'invoicedQty',
     alignment: 'flex-end',
 
     isVisible: true,
   },
-  invoicedAmt: {
+  invoicedAmount: {
     name: 'Invoiced Amt',
-    field: 'invoice.totalWithTax',
+    field: 'invoicedAmount',
     sortField: 'invoicedAmount',
     alignment: 'flex-end',
-
     isVisible: true,
   },
   download: { name: '', field: '', isActionable: true, isVisible: true },

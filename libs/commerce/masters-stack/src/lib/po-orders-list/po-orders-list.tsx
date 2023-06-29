@@ -45,130 +45,36 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
   columnConfig,
   handleNavigate,
 }) => {
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
-
-  const principalWorkspaceDetails = useAppSelector(
-    getPrincipalWorkspaceDetails
-  );
-
-  const getValue = (original: any, field: string) => {
-    const nestedField = field?.split('.');
-    if (nestedField?.length > 1) {
-      return original[nestedField[0]]
-        ? original[nestedField[0]][nestedField[1]]
-        : null;
-    }
-    return original[field];
-  };
-
-  const renderCell = (
-    data: { row: Row },
-    columnKey: ColumnKey,
-    color: string,
-    onClick?: () => void
-  ) => {
-    const original = data?.row.original;
-    const { field, isAdditional } = columnConfig[columnKey];
-    let value = getValue(original, field);
-
-    if (isAdditional) {
-      return null;
-    }
-
-    if (columnKey === 'poNo' && !value) {
-      if (original.importSource === 'upload') {
-        value = '<not available>';
-      } else {
-        value = '<manual order>';
+  const getRowCellDataMap = (orders: PoFile[]) => {
+    const sortedOrderByOrderId =
+      [...orders].sort(
+        (order1, order2) => Number(order2?.id) - Number(order1?.id)
+      ) ?? []; // in DESC
+    return sortedOrderByOrderId.map((item) => {
+      let itemNumber = item.number;
+      if (!itemNumber) {
+        if (item.importSource === 'upload') {
+          itemNumber = '<not available>';
+        } else {
+          itemNumber = '<manual order>';
+        }
       }
-    }
-
-    const standardTextStyle = (color: string) => ({
-      fontSize: 16,
-      color,
-      fontFamily: theme.fontConfig.regular.fontFamily,
-      textDecoration: columnKey === 'poNo' ? 'underline' : undefined,
+      return {
+        textWithImage: {
+          title: itemNumber,
+          isHyperLink: true,
+          navigate: () => handleNavigate(item.id),
+        },
+        orderDate: moment(item.uploadedDate).format('DD/MM/YYYY'),
+        skuCount: item.skuCount,
+        orderedValue: getFormattedAmount(Number(item.totalWithTax)),
+        discount: getFormattedAmount(Number(item.discount)),
+        invoicedAmount: getFormattedAmount(Number(item.invoice?.totalAmount)),
+        invoicedQty: item.invoice.totalQty,
+        invoicedValue: getFormattedAmount(Number(item.invoice?.totalAmount)),
+        invoicedItems: item?.invoice?.totalQty,
+      };
     });
-
-    const standardCellStyle: React.CSSProperties = {
-      display: 'flex',
-      flexDirection: 'row',
-      justifyContent:
-        columnKey === 'poNo' || columnKey === 'date' ? 'flex-start' : 'center',
-      paddingLeft: columnKey === 'poNo' ? 10 : undefined,
-      paddingRight: columnKey === 'invoicedQty' ? 50 : undefined,
-      alignItems: 'center',
-      marginLeft:
-        field === 'invoiceQty' || field === 'invoiceAmt' ? 10 : undefined,
-      cursor: columnKey === 'poNo' ? 'pointer' : undefined,
-    };
-
-    return (
-      <div style={standardCellStyle} onClick={onClick}>
-        <p style={standardTextStyle(color)}>
-          {['totalWithTax', 'discount', 'invoice.totalWithTax'].includes(field)
-            ? getFormattedAmount(Number(value ?? '0'))
-            : field === 'uploadedDate'
-            ? moment(value).format('DD/MM/YYYY')
-            : value}
-        </p>
-      </div>
-    );
-  };
-
-  const sortByColumns = (headerText: string) => {
-    const key = Object.keys(columnConfig).find(
-      (k) => columnConfig[k as ColumnKey].name === headerText
-    ) as ColumnKey;
-    setSortBy(columnConfig[key]?.sortField || '');
-  };
-
-  const standardHeaderStyle: React.CSSProperties = {
-    display: 'flex',
-    flexDirection: 'row',
-  };
-
-  const standardHeaderTextStyle: React.CSSProperties = {
-    fontSize: 14,
-    color: colors.manatee.color,
-    fontFamily: theme.fontConfig.bold.fontFamily,
-  };
-
-  const tableHeader = (headerConfig: ColumnConfig) => {
-    if (headerConfig.isAdditional) {
-      return null;
-    }
-
-    const handleSort = () => {
-      sortByColumns(headerText);
-      setSortDirection(sortDirection === 'ASC' ? 'DESC' : 'ASC');
-    };
-
-    const headerText = headerConfig.name;
-    const paddingLeft = headerText === 'PO Number' ? 10 : 0;
-    const isSortable = !!headerConfig.sortField;
-
-    return (
-      <div style={{ ...standardHeaderStyle, paddingLeft }}>
-        <p style={standardHeaderTextStyle}>
-          {headerText}
-          {isSortable && (
-            <img
-              alt=""
-              src={SVGS.SortIcon}
-              style={{ marginLeft: 10 }}
-              onClick={handleSort}
-            />
-          )}
-        </p>
-      </div>
-    );
-  };
-
-  const defaultColor = theme.text.primary;
-  const columColors: Partial<Record<ColumnKey, string>> = {
-    poNo: theme.table.underline,
   };
 
   const columns = useReactTableCell(
@@ -180,39 +86,9 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     handleNavigate
   );
 
-  // const columns = Object.keys(columnConfig).map((id) => {
-  //   const key = id as ColumnKey;
-  //   if (!columnConfig[key].isActionable) {
-  //     return {
-  //       id,
-  //       header: () => tableHeader(columnConfig[key]),
-  //       cell: (data: { row: Row }) =>
-  //         renderCell(
-  //           data,
-  //           key,
-  //           columColors[key] || defaultColor,
-  //           key === 'poNo'
-  //             ? () => handleNavigatePo(data?.row.original?.id)
-  //             : undefined
-  //         ),
-  //     };
-  //   } else {
-  //     return {
-  //       id: 'download',
-  //       header: () => tableHeader(columnConfig[key]),
-  //       cell: () => (
-  //         <Icon
-  //           type={'antdesign'}
-  //           name={'download'}
-  //           color={'#4481B4'}
-  //           size={16}
-  //         />
-  //       ),
-  //     };
-  //   }
-  // });
-
-  return <AllInclusiveTable columns={columns} data={data ?? []} />;
+  return (
+    <AllInclusiveTable columns={columns} data={getRowCellDataMap(data ?? [])} />
+  );
 };
 
 export default PoOrdersList;
