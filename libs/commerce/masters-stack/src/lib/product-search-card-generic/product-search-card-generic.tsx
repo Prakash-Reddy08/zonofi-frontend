@@ -105,7 +105,6 @@ export const ProductSearchCardGeneric: React.FC<
           {name}
         </Text>
         <View style={{ flexDirection: 'row', marginVertical: 5 }}>
-          {/* {item?.isSpecial && getTag('Special Product', SVGS.Special)} */}
           {collections &&
             collections?.map((collection: any, index: any) => {
               return (
@@ -113,56 +112,19 @@ export const ProductSearchCardGeneric: React.FC<
                   {index <= 1 ? (
                     collection?.promotionType === 'buy_x_get_y_free' ||
                     collection?.promotionType === 'product_discount' ? (
-                      <CustomPopUp
-                        icon={
-                          <>
-                            {getTag(
-                              collection?.promotionType === 'buy_x_get_y_free'
-                                ? 'Free Product'
-                                : 'Offer',
-                              collection?.promotionType === 'buy_x_get_y_free'
-                                ? SVGS.Free
-                                : SVGS.offer
-                            )}
-                          </>
-                        }
-                        arrow={true}
-                        event={'click'}
-                        // handlePopupClick={() => {
-                        //   handlePopupClick(collection?.id);
-                        // }}
-                        color={theme.tag}
-                        // arrowColor={'#00000029'}
-                        border={{
-                          borderRadius: 4,
-                        }}
-                        padding={'15px'}
-                        content={
-                          <>
-                            {/* {getContent(
-                              schemeResponse?.data?.promotionType ?? '-',
-                              schemeResponse?.data?.name ?? '-',
-                              schemeResponse?.data?.promotionCode ?? '-',
-                              schemeResponse?.data?.skusX ?? '-',
-                              schemeResponse?.data?.pts ?? '-',
-                              schemeResponse?.data?.promotionType ===
-                                'buy_x_get_y_free'
-                                ? schemeResponse?.data?.qtyY ?? '-'
-                                : schemeResponse?.data?.discountPercentage ??
-                                    '-',
-                              schemeResponse?.data?.minimumQty ?? '-',
-                              '-'
-                            )} */}
-                          </>
-                        }
-                      />
+                      getTag(
+                        collection?.promotionType === 'buy_x_get_y_free'
+                          ? 'Free Product'
+                          : 'Offer',
+                        collection?.promotionType === 'buy_x_get_y_free'
+                          ? SVGS.Free
+                          : SVGS.offer
+                      )
                     ) : (
-                      <>
-                        {_.isString(collection) &&
-                          (collection === 'New'
-                            ? getTag(collection, SVGS.New)
-                            : getTag(collection, SVGS.Folder))}
-                      </>
+                      _.isString(collection) &&
+                      (collection === 'New'
+                        ? getTag(collection, SVGS.New)
+                        : getTag(collection, SVGS.Folder))
                     )
                   ) : (
                     <></>
@@ -242,7 +204,10 @@ export const ProductSearchCardGeneric: React.FC<
           )}
         </Text>
       </View>
-      <TouchableOpacity onPress={() => buttonOnClick(id)} style={buttonStyle}>
+      <TouchableOpacity
+        onPress={() => buttonOnClick && buttonOnClick(id ?? 0)}
+        style={buttonStyle}
+      >
         <Text style={buttonTextStyle}>{buttonText}</Text>
         {buttonLogo}
       </TouchableOpacity>

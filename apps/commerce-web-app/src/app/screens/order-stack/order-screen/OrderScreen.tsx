@@ -3,7 +3,7 @@ import moment from 'moment';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   useAppSelector,
-  useLazyListOrdersQuery,
+  useListOrdersMutation,
   getPrincipalWorkspaceDetails,
   getPaginationKey,
   dispatch,
@@ -64,12 +64,12 @@ export const OrderScreen: React.FC = () => {
   const [poPageNo, setPoPageNo] = useState(1);
   const [pageDetails, setPageSize] = useState(pagination);
   const [poPageDetails, setPoPageSize] = useState(pagination);
-  const [fetch, response] = useLazyListOrdersQuery();
+  const [fetch, response] = useListOrdersMutation();
   const [fetchOrdersEnterlist, ordersEnterlistResponse] =
-    useLazyListOrdersQuery();
+    useListOrdersMutation();
   const [fetchPo, responsePo] = useLazyListPoOrdersQuery();
-  const [fetchSearch, orderSearchResponse] = useLazyListOrdersQuery();
-  const [fetchPoSearch, poOrderSearchResponse] = useLazyListPoOrdersQuery()
+  const [fetchSearch, orderSearchResponse] = useListOrdersMutation();
+  const [fetchPoSearch, poOrderSearchResponse] = useLazyListPoOrdersQuery();
   const [filters, setFilters] = useState<string[]>([]);
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortDirection, setSortDirection] = useState('ASC');
@@ -150,39 +150,37 @@ export const OrderScreen: React.FC = () => {
   const getOrders = () => {
     if (selectedPrincipal.sellerId && pageNo && pageDetails) {
       fetch({
-        customerWorksapceId: selectedPrincipal.customerId,
-        workspaceId: selectedPrincipal.sellerId,
-        transactionType: selectedPrincipal.type,
-        pageNo: pageNo,
-        pageSize: pageDetails,
-        sortBy: sortBy,
-        sortDirection: sortDirection,
-        includeSummary: true,
-        includeInvoice: true,
-        startDate: moment(dateSelectionRange?.startDate?.toString()).format(
-          'YYYY-MM-DD'
-        ),
-        endDate: moment(dateSelectionRange?.endDate?.toString()).format(
-          'YYYY-MM-DD'
-        ),
-        searchKeyword: searchTerm,
-        dispatchFilters:
-          Object.keys(appliedFilters)?.length === 0 ? true : false,
-        divisionIds: getSelectedIds(ListInputItemOptions.divisions)
-          ?.map((id) => `divisionIds[]=${id}`)
-          .join('&'),
-        cfaIds: getSelectedIds(ListInputItemOptions.cfa)
-          ?.map((id) => `cfaIds[]=${id}`)
-          .join('&'),
-        status: getSelectedIds(ListInputItemOptions.orderStatus)
-          ?.map((id) => `cfaIds[]=${id}`)
-          .join('&'),
-        filter:
-          filters.length > 0
-            ? JSON.stringify({
-              status: filters,
-            })
-            : '',
+        body: {
+          customerWorksapceId: selectedPrincipal.customerId,
+          workspaceId: selectedPrincipal.sellerId,
+          transactionType: selectedPrincipal.type,
+          pageNo: pageNo,
+          pageSize: pageDetails,
+          sortBy: sortBy,
+          sortDirection: sortDirection,
+          includeSummary: true,
+          includeInvoice: true,
+          startDate: moment(dateSelectionRange?.startDate?.toString()).format(
+            'YYYY-MM-DD'
+          ),
+          endDate: moment(dateSelectionRange?.endDate?.toString()).format(
+            'YYYY-MM-DD'
+          ),
+          searchKeyword: searchTerm,
+          dispatchFilters:
+            Object.keys(appliedFilters)?.length === 0 ? true : false,
+          filterModel: {
+            divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+            cfaIds: getSelectedIds(ListInputItemOptions.cfa),
+            status: getSelectedIds(ListInputItemOptions.orderStatus),
+          },
+          filter:
+            filters.length > 0
+              ? JSON.stringify({
+                  status: filters,
+                })
+              : '',
+        },
       });
     }
   };
@@ -203,25 +201,38 @@ export const OrderScreen: React.FC = () => {
 
   const handleSearch = (eventType: string) => {
     const params = {
-      customerWorksapceId: selectedPrincipal.customerId,
-      workspaceId: selectedPrincipal.sellerId,
-      transactionType: selectedPrincipal.type,
-      sortBy: 'orderPlacedAt',
-      sortDirection: 'DESC',
-      includeSummary: true,
-      includeInvoice: true,
-      startDate: moment(dateSelectionRange?.startDate?.toString()).format(
-        'YYYY-MM-DD'
-      ),
-      endDate: moment(dateSelectionRange?.endDate?.toString()).format(
-        'YYYY-MM-DD'
-      ),
-      searchKeyword: searchTerm,
+      body: {
+        customerWorksapceId: selectedPrincipal.customerId,
+        workspaceId: selectedPrincipal.sellerId,
+        transactionType: selectedPrincipal.type,
+        sortBy: 'orderPlacedAt',
+        sortDirection: 'DESC',
+        includeSummary: true,
+        includeInvoice: true,
+        startDate: moment(dateSelectionRange?.startDate?.toString()).format(
+          'YYYY-MM-DD'
+        ),
+        endDate: moment(dateSelectionRange?.endDate?.toString()).format(
+          'YYYY-MM-DD'
+        ),
+        searchKeyword: searchTerm,
+        dispatchFilters:
+        Object.keys(appliedFilters)?.length === 0 ? true : false,
+      filterModel: {
+        divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+        cfaIds: getSelectedIds(ListInputItemOptions.cfa),
+        status: getSelectedIds(ListInputItemOptions.orderStatus),
+      },
+      },
     };
     if (eventType === 'searchTerm') {
       if (searchTerm && selectedPrincipal.sellerId && selectedTab === 0) {
         fetchSearch(params);
-      } else if (searchTerm && selectedPrincipal.sellerId && selectedTab === 1) {
+      } else if (
+        searchTerm &&
+        selectedPrincipal.sellerId &&
+        selectedTab === 1
+      ) {
         fetchPoSearch({
           workspaceId: selectedPrincipal?.sellerId,
           body: {
@@ -232,15 +243,15 @@ export const OrderScreen: React.FC = () => {
             sortBy: sortBy,
             includeOrderInvoices: true,
             includeSummary: true,
-            searchKey: searchTerm
+            searchKey: searchTerm,
           },
-        })
+        });
       }
     } else {
       if (selectedTab === 0) {
         fetchOrdersEnterlist(params);
       } else if (selectedTab === 1) {
-        fetchPoList()
+        fetchPoList();
       }
     }
   };
@@ -278,10 +289,10 @@ export const OrderScreen: React.FC = () => {
         searchKey: searchTerm,
       },
     });
-  }
+  };
   useEffect(() => {
     if (selectedPrincipal.sellerId && selectedTab === 1) {
-      fetchPoList()
+      fetchPoList();
     }
   }, [
     selectedPrincipal,
@@ -335,8 +346,8 @@ export const OrderScreen: React.FC = () => {
         enableDivider={true}
         handleNavigate={handleNavigatePo}
       />
-    )
-  }
+    );
+  };
 
   useEffect(() => {
     if (selectedOrderTab !== null) {
@@ -349,20 +360,20 @@ export const OrderScreen: React.FC = () => {
   const summaryData = {
     totalOrders:
       selectedTab === 0
-        ? response?.data?.totalOrders?.toString() ?? '-'
-        : responsePo?.data?.summary?.totalSKUCount?.toString() ?? '-',
+        ? response?.data?.totalRecords?.toString() ?? '-'
+        : responsePo?.data?.totalRecords?.toString() ?? '-',
     totalOrderValue:
       selectedTab === 0 && response?.data?.totalOrderValue
         ? getFormattedAmount(Number(response?.data?.totalOrderValue))
         : selectedTab === 1 && responsePo?.data?.summary?.totalOrderValue
-          ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
-          : '-',
+        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
+        : '-',
     totalAmountSaved:
       selectedTab === 0 && response?.data?.totalAmountSaved
         ? getFormattedAmount(Number(response?.data?.totalAmountSaved))
         : selectedTab === 1 && responsePo?.data?.summary?.totalDiscount
-          ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
-          : '-',
+        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
+        : '-',
     totalInvoicedValue: '-',
     totalInvoicedQty: '-',
   };
@@ -446,15 +457,19 @@ export const OrderScreen: React.FC = () => {
             setColumns: (val) => {
               dispatch(
                 updateColumnToggleState({
-                  key: 'principalOrders',
+                  key: selectedTab === 0 ? 'principalOrders' : 'trackPO',
                   toggleColumn: val.key,
                 })
               );
             },
           }}
           search={{
-            renderSearchCard: selectedTab === 0 ? renderSearchCard : renderPoSearchCard,
-            searchData: selectedTab === 0 ? orderSearchResponse?.data?.order : poOrderSearchResponse?.data?.files,
+            renderSearchCard:
+              selectedTab === 0 ? renderSearchCard : renderPoSearchCard,
+            searchData:
+              selectedTab === 0
+                ? orderSearchResponse?.data?.order
+                : poOrderSearchResponse?.data?.files,
             handleKeyEnter: handleKeyEnter,
             showSearchCard: showSearchCard,
           }}
@@ -464,13 +479,15 @@ export const OrderScreen: React.FC = () => {
               searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
             />,
           ]}
-          placeholderText={selectedTab === 0 ? "Search by Order Number" : "Search by PO Number"}
+          placeholderText={
+            selectedTab === 0 ? 'Search by Order Number' : 'Search by PO Number'
+          }
           headerType="orders"
         />
         <AppliedSmartFilterView />
         <View style={{ zIndex: -1, flex: 1 }}>
           {selectedTab === 0 ? (
-            response?.isFetching ? (
+            response?.isLoading ? (
               <View style={{ height: '100vh' }}>
                 <LoadingSpinner size={'large'} />
               </View>
@@ -500,7 +517,7 @@ export const OrderScreen: React.FC = () => {
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               columnConfig={poOrdersColumnConfig}
-              handleNavigatePo={handleNavigatePo}
+              handleNavigate={handleNavigatePo}
             />
           )}
         </View>

@@ -65,16 +65,16 @@ export const ordersApi = Api.injectEndpoints({
         method: 'GET',
       }),
     }),
-    listOrders: builder.query<ListOrderResponse, ListOrderRequest>({
+    listOrders: builder.mutation<ListOrderResponse, ListOrderRequest>({
       query: (args) => ({
         url: 'commerce-v2/orders',
-        method: 'GET',
-        params: args,
+        method: 'POST',
+        body: args.body,
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then((response) => {
-            if (request?.dispatchFilters) {
+            if (request?.body?.dispatchFilters) {
               const mapDataToInputItems = (
                 data: any,
                 idKey: any,
@@ -338,7 +338,7 @@ export const {
   useAddItemsToOrderMutation,
   useGetFulfillmentLocationsQuery,
   useLazyGetFulfillmentLocationsQuery,
-  useLazyListOrdersQuery,
+  useListOrdersMutation,
   useLazyGetOrderDetailQuery,
   useCreateOrUpdateOrderMutation,
   useLazyGetCustomerMetadataQuery,

@@ -28,7 +28,6 @@ export const orderConfig: Record<OrdersColumnKey, ColumnConfig> = {
     field: 'totalWithTax',
     sortField: 'orderedAmount',
     alignment: 'flex-end',
-
     isVisible: true,
   },
   orderSaving: {

@@ -211,7 +211,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {getFormattedAmount(Number(data?.proratedUnitPriceWithTax))}
+              {getFormattedAmount(Number(data?.proratedUnitPriceWithTax) / 100)}
             </p>
           </div>
         );
@@ -265,7 +265,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {getFormattedAmount(Number(data?.proratedLinePriceWithTax))}
+              {getFormattedAmount(Number(data?.proratedLinePriceWithTax) / 100)}
             </p>
           </div>
         );
@@ -292,7 +292,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {getFormattedAmount(Number(data?.discountedLinePriceWithTax))}
+              {getFormattedAmount(Number(data?.discountedLinePriceWithTax) / 100)}
             </p>
           </div>
         );

@@ -568,23 +568,27 @@ export interface FacetValue {
 }
 
 export interface ListOrderRequest {
-  workspaceId: string;
-  customerWorksapceId: string;
-  transactionType: string;
-  pageNo?: number;
-  pageSize?: number;
-  sortBy: string;
-  sortDirection: string;
-  startDate: string;
-  endDate: string;
-  filter?: any;
-  searchKeyword?: string;
-  includeSummary?: boolean;
-  includeInvoice?: boolean;
-  dispatchFilters?: boolean;
-  divisionIds?: string[];
-  cfaIds?: string[];
-  status?: string[];
+  body: {
+    workspaceId: string;
+    customerWorksapceId: string;
+    transactionType: string;
+    pageNo?: number;
+    pageSize?: number;
+    sortBy: string;
+    sortDirection: string;
+    startDate: string;
+    endDate: string;
+    filter?: any;
+    searchKeyword?: string;
+    includeSummary?: boolean;
+    includeInvoice?: boolean;
+    dispatchFilters?: boolean;
+    filterModel?: {
+      divisionIds?: string[];
+      cfaIds?: string[];
+      status?: string[];
+    }
+  };
 }
 
 export interface PoListOrderRequest {
@@ -598,7 +602,7 @@ export interface PoListOrderRequest {
   includeInvoiceLines?: boolean;
   includeOrderInvoices?: boolean;
   includeSummary?: boolean;
-  searchKey?:string;
+  searchKey?: string;
 }
 export interface CustomerMetadataRequest {
   customerId: string;
@@ -899,12 +903,18 @@ export interface POLineData {
   promotionId: number;
   headDivisionId?: string;
   headDivisionName?: string;
+  refOrderNumber: string;
+  CFAId: string;
+  modeOfOrder: string;
+  schemeType: string;
 }
 
 export interface PoProduct {
   sku: string;
   MOQ: number;
   description: string;
+  name: string;
+  packSize: number;
 }
 
 export interface PoSummary {

@@ -69,10 +69,7 @@ const PrincipalHeader = ({ disable = false }) => {
     });
     //@ts-ignore
     navigation.navigate(screen, params);
-    dispatch(updateSearchKey(''));
-    dispatch(updateSearchActive(false));
-    dispatch(updatePaginationKey(20));
-    dispatch(clearAppliedFilter());
+    clearAllFilters();
   };
 
   React.useEffect(() => {
@@ -142,6 +139,14 @@ const PrincipalHeader = ({ disable = false }) => {
       </Text>
     </TouchableOpacity>
   );
+
+  const clearAllFilters = () => {
+    dispatch(toggleCartModal());
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
+    dispatch(updatePaginationKey(20));
+    dispatch(clearAppliedFilter());
+  };
 
   return (
     <LinearGradient
@@ -244,10 +249,7 @@ const PrincipalHeader = ({ disable = false }) => {
             />
           </View>
         </View>
-        <TouchableOpacity
-          style={{}}
-          onPress={() => dispatch(toggleCartModal())}
-        >
+        <TouchableOpacity onPress={clearAllFilters}>
           <OrderCartIcon cartCount={cartCount || 0} />
         </TouchableOpacity>
       </View>

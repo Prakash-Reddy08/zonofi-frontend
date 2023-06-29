@@ -922,7 +922,7 @@ const styles = StyleSheet.create({
   searchProductCard: {
     zIndex: 999,
     position: 'absolute',
-    top: '100%',
+    // top: '100%',
     right: 2,
     width: '40%',
     border: '1px solid #C9CCD680',
