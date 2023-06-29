@@ -45,12 +45,10 @@
 }
 .darkModeCalenderWrapper .rdrMonthAndYearPickers {
   color: #fff !important;
-  display: none;
 }
 
 .lightModeCalenderWrapper .rdrMonthAndYearPickers {
   color: #000 !important;
-  display: none;
 }
 
 .lightModeCalenderWrapper .rdrMonthName {
@@ -77,4 +75,8 @@
 
 .rdrDayPassive .rdrInRange, .rdrDayPassive .rdrStartEdge, .rdrDayPassive .rdrEndEdge, .rdrDayPassive .rdrSelected, .rdrDayPassive .rdrDayStartPreview, .rdrDayPassive .rdrDayInPreview, .rdrDayPassive .rdrDayEndPreview{
     display: none !important;
+}
+
+.drcMonthDateYearPickers {
+  display: none;
 }
