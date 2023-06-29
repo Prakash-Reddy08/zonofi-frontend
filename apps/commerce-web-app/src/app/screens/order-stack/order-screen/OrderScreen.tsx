@@ -332,7 +332,6 @@ export const OrderScreen: React.FC = () => {
       />
     )
   }
-  console.log("")
 
   useEffect(() => {
     if (selectedOrderTab !== null) {
