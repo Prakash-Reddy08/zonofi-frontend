@@ -106,7 +106,9 @@ export const CfaOrderScreen: React.FC = () => {
           sortDirection: 'DESC',
           includeSummary: true,
           includeInvoice: true,
-          filterModel: { status: ['waitingForCNF'] },
+          filterModel: {
+            status: ['SubmittedByCustomer'],
+          },
           startDate: moment(dateSelectionRange?.startDate.toString()).format(
             'YYYY-MM-DD'
           ),
