@@ -568,32 +568,34 @@ export interface FacetValue {
 }
 
 export interface ListOrderRequest {
-  body: {
+  params: {
     workspaceId: string;
     customerWorkspaceId: string;
-    transactionType: string;
+  };
+  body: {
+    sellerWorkspaceId: string;
+    customerWorkspaceId: string;
     pageNo?: number;
     pageSize?: number;
     sortBy: string;
     sortDirection: string;
     startDate: string;
     endDate: string;
-    filter?: any;
-    searchKeyword?: string;
     includeSummary?: boolean;
-    includeInvoice?: boolean;
-    dispatchFilters?: boolean;
     filterModel?: {
       divisionIds?: string[];
       cfaIds?: string[];
       status?: string[];
     };
+    searchKeyword?: string;
     includeProductInfo?: boolean;
+    includeInvoice?: boolean;
     includeOrderHistory?: boolean;
     includeOrderLineHistory?: boolean;
     includeCFA?: boolean;
     includeDivision?: boolean;
   };
+  dispatchFilters?: boolean;
 }
 
 export interface PoListOrderRequest {

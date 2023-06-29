@@ -52,10 +52,13 @@ export const CfaOrderScreen: React.FC = () => {
   React.useEffect(() => {
     if (selectedPrincipal.sellerId) {
       fetch({
-        body: {
+        params: {
           customerWorkspaceId: selectedPrincipal.customerId,
           workspaceId: selectedPrincipal.sellerId,
-          transactionType: selectedPrincipal.type,
+        },
+        body: {
+          customerWorkspaceId: selectedPrincipal.customerId,
+          sellerWorkspaceId: selectedPrincipal.sellerId,
           pageNo: pageNo,
           pageSize: pageSize,
           sortBy: 'orderPlacedAt',
@@ -76,10 +79,13 @@ export const CfaOrderScreen: React.FC = () => {
   React.useEffect(() => {
     if (selectedTab === 0) {
       fetch({
-        body: {
+        params: {
           customerWorkspaceId: selectedPrincipal.customerId,
           workspaceId: selectedPrincipal.sellerId,
-          transactionType: selectedPrincipal.type,
+        },
+        body: {
+          customerWorkspaceId: selectedPrincipal.customerId,
+          sellerWorkspaceId: selectedPrincipal.sellerId,
           pageNo: pageNo,
           pageSize: pageSize,
           sortBy: 'orderPlacedAt',
@@ -96,10 +102,13 @@ export const CfaOrderScreen: React.FC = () => {
       });
     } else {
       fetch({
-        body: {
+        params: {
           customerWorkspaceId: selectedPrincipal.customerId,
           workspaceId: selectedPrincipal.sellerId,
-          transactionType: selectedPrincipal.type,
+        },
+        body: {
+          customerWorkspaceId: selectedPrincipal.customerId,
+          sellerWorkspaceId: selectedPrincipal.sellerId,
           pageNo: pageNo,
           pageSize: pageSize,
           sortBy: 'orderPlacedAt',

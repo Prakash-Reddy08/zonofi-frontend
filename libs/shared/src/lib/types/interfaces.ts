@@ -131,8 +131,7 @@ export interface ColumnConfig {
     | 'center'
     | 'space-between'
     | 'space-around'
-    | 'space-evenly'
-    | undefined;
+    | 'space-evenly';
   isHyperlink?: boolean;
   isVisible?: boolean;
 }

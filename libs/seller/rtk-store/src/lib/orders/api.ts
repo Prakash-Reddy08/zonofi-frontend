@@ -70,11 +70,12 @@ export const ordersApi = Api.injectEndpoints({
         url: 'commerce-v2/orders',
         method: 'POST',
         body: args.body,
+        params: args.params,
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then((response) => {
-            if (request?.body?.dispatchFilters) {
+            if (request?.dispatchFilters) {
               const mapDataToInputItems = (
                 data: any,
                 idKey: any,
@@ -86,11 +87,11 @@ export const ordersApi = Api.injectEndpoints({
                   selected: false,
                 }));
 
-                const divisionInputItems = mapDataToInputItems(
-                  response?.data?.fulfillments,
-                  'cfaIds',
-                  'cfaName'
-                )?.filter((x: any) => x.name);
+              const divisionInputItems = mapDataToInputItems(
+                response?.data?.fulfillments,
+                'cfaIds',
+                'cfaName'
+              )?.filter((x: any) => x.name);
               dispatch(
                 addListInputItems({
                   inputItems: divisionInputItems,
@@ -109,11 +110,13 @@ export const ordersApi = Api.injectEndpoints({
                 })
               );
               const statusObject = response.data.status;
-              const statusInputItems = Object.entries(statusObject).map(([value, id]) => ({
-                id,
-                value,
-                selected: false,
-              }));
+              const statusInputItems = Object.entries(statusObject).map(
+                ([value, id]) => ({
+                  id,
+                  value,
+                  selected: false,
+                })
+              );
               dispatch(
                 addListInputItems({
                   inputItems: statusInputItems,
@@ -322,13 +325,13 @@ export const ordersApi = Api.injectEndpoints({
         body: {
           poFileId: string;
           customerId: string;
-        }
+        };
       }
     >({
       query: (args) => ({
         url: `/commerce-v2/deletePoFile/${args.workspaceId}`,
         method: 'POST',
-        body: args.body
+        body: args.body,
       }),
     }),
   }),
