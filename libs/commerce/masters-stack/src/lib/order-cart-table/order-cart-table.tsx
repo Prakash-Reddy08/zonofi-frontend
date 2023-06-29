@@ -11,32 +11,48 @@ import {
   titleTruncate,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext, useMemo, useRef, useState } from 'react';
+import React, { useContext, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { AddToCart } from '@zonofi/seller-utilities';
 import OfferTooltip from '../offer-tooltip/offer-tooltip';
 import { POLineData } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
-import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
-import { isNullOrUndefined } from '@zonofi/seller-components';
 
 type Row = Omit<RowData, 'original'> & {
   original: POLineData & { subRows: POLineData[] };
 };
 
 const getModifiedOrderData = (order: POLineData[]) => {
-  const cfaNames: any = {}
-  order.forEach((currentOrder) => {
-    if (!cfaNames[currentOrder.divisionId]) {
-      cfaNames[currentOrder.divisionId] = {
-        divisionName: currentOrder.divisionName,
-        divisionId: currentOrder.divisionId,
-        subRows: [{ ...currentOrder }],
-      };
-    } else {
-      cfaNames[currentOrder.divisionId].subRows.push({ ...currentOrder });
-    }
-  });
+  const cfaNames: any = {};
+  let seg = 'cfa';
+  if (_.isEmpty(order[0].CFAId)) {
+    seg = 'div';
+  }
+  if (seg === 'div') {
+    order.forEach((currentOrder) => {
+      if (!cfaNames[currentOrder.divisionId]) {
+        cfaNames[currentOrder.divisionId] = {
+          divisionName: currentOrder.divisionName,
+          divisionId: currentOrder.divisionId,
+          subRows: [{ ...currentOrder }],
+        };
+      } else {
+        cfaNames[currentOrder.divisionId].subRows.push({ ...currentOrder });
+      }
+    });
+  } else {
+    order.forEach((currentOrder) => {
+      if (!cfaNames[currentOrder.CFAId]) {
+        cfaNames[currentOrder.CFAId] = {
+          CFA: currentOrder.CFA,
+          CFAId: currentOrder.CFAId,
+          subRows: [{ ...currentOrder }],
+        };
+      } else {
+        cfaNames[currentOrder.CFAId].subRows.push({ ...currentOrder });
+      }
+    });
+  }
 
   return Object.values(cfaNames);
 };
@@ -58,7 +74,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
   const deleteRef = useRef();
   const [openOptions, setOpenOptions] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
-  
+
   const [info, setInfo] = useState(false);
 
   const getTag = (text: string) => {
@@ -138,14 +154,13 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                 { fontSize: 16, lineHeight: 21, paddingLeft: 8 },
               ]}
             >
-              Delete  Custom Orders
+              Delete Custom Orders
             </Text>
           </TouchableOpacity>
         }
       />
     );
   };
-  
 
   const tableHeader = (headerText: string) => {
     const paddingLeft = headerText === 'SKU Code' ? 30 : 0;
@@ -639,7 +654,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
               fontWeight: 'bold',
             }}
           >
-            CFA
+            {_.isEmpty(orderData[0].CFAId) ? 'DIV' : 'CFA'}
           </span>
         </div>
         <span
@@ -650,7 +665,9 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
             textDecoration: 'underline',
           }}
         >
-          {row.original.subRows[0].CFA ? row.original.subRows[0].CFA: '-'}
+          {_.isEmpty(orderData[0].CFAId)
+            ? row.original.subRows[0].divisionName
+            : row.original.subRows[0].CFA}
         </span>
         |{' '}
         <span

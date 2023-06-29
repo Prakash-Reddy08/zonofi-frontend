@@ -9,8 +9,8 @@ import {
   orderDetailsConfig,
   cfaCustomerConfig,
   cfaSelectCustomerConfig,
+  productConfig,
 } from './configs';
-import { productConfig } from './configs/product-config';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
 

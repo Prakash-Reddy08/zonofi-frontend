@@ -2,11 +2,10 @@ import React from 'react';
 import CartOrderTitle from '../cart-order-title/cart-order-title';
 import GroupedDataAccordion from '../grouped-data-accordion/grouped-data-accordion';
 import { AccordionItem, CustomAccordianList, colors } from '@zonofi/shared';
-import { FlatList, View } from 'react-native';
+import { View } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import { PoFile } from '@zonofi/seller-rtk-store';
-import CartCard from '../cart-card/cart-card';
 
 /* eslint-disable-next-line */
 export interface MiniCartAccordionProps {
@@ -55,7 +54,7 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
       <View style={{ padding: 12 }}>
         <View
           style={{
-            paddingVertical: 8,
+            padding: 12,
             borderColor: colors.grey.color,
             borderTopRightRadius: 4,
             borderBottomLeftRadius: 4,
@@ -63,11 +62,8 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
             borderWidth: 1,
           }}
         >
-          <FlatList
+          <GroupedDataAccordion
             data={orderData.flatMap((x) => x.lines ?? [])}
-            renderItem={({ item, index }) => (
-              <CartCard index={index} data={item} />
-            )}
           />
         </View>
       </View>
@@ -82,7 +78,7 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
     )
   ) : (
     <View style={{ height: 400 }}>
-      {selectedTab === 0 ?
+      {selectedTab === 0 ? (
         <EmptyView
           image={SVGS.EmptyCart}
           header="Your cart is empty"
@@ -92,13 +88,15 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
             function: () => filterRef?.current?.focus(),
           }}
         />
-        :
+      ) : (
         <EmptyView
           image={SVGS.EmptyCart}
           header="Your cart is empty"
-          subHeader={ `You don't have any ${selectedTab === 1 ? 'Upload Orders' : 'Email Orders'}`}
+          subHeader={`You don't have any ${
+            selectedTab === 1 ? 'Upload Orders' : 'Email Orders'
+          }`}
         />
-      }
+      )}
     </View>
   );
 };

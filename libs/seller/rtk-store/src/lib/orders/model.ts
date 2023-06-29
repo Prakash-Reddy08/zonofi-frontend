@@ -903,12 +903,18 @@ export interface POLineData {
   promotionId: number;
   headDivisionId?: string;
   headDivisionName?: string;
+  refOrderNumber: string;
+  CFAId: string;
+  modeOfOrder: string;
+  schemeType: string;
 }
 
 export interface PoProduct {
   sku: string;
   MOQ: number;
   description: string;
+  name: string;
+  packSize: number;
 }
 
 export interface PoSummary {
