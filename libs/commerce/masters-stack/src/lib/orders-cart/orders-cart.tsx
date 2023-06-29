@@ -84,7 +84,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
       dispatch(
         showToast({
           canDisplay: true,
-          message: `PO# ${deletePOFileId} deleted successfully`,
+          message: responseDeletePO.data.message,
           responseStatus: 'SUCCESS',
           type: ErrorVariants.SUCCESS,
         })
