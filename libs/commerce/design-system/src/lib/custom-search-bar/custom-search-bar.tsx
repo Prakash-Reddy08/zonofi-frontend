@@ -48,7 +48,6 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   getSearch,
   headerType,
 }) => {
-  console.log('placeholder text', placeholderText);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
