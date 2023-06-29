@@ -57,7 +57,13 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
     };
   });
 
-  return !_.isEmpty(orderData) ? (
+  // if all the lines are empty should show empty cart also
+  const orderDataLinesLength = orderData?.reduce(
+    (count, order) => count + order.skuCount,
+    0
+  );
+
+  return !_.isEmpty(orderData) && orderDataLinesLength ? (
     selectedTab === 0 ? (
       <OrderCartTable
         sort={sort}
@@ -75,7 +81,7 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
     )
   ) : (
     <View style={{ height: 400 }}>
-      {selectedTab === 0 ?
+      {selectedTab === 0 ? (
         <EmptyView
           image={SVGS.EmptyCart}
           header="Your cart is empty"
@@ -85,13 +91,15 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
             function: () => filterRef?.current?.focus(),
           }}
         />
-        :
+      ) : (
         <EmptyView
           image={SVGS.EmptyCart}
           header="Your cart is empty"
-          subHeader={ `You don't have any ${selectedTab === 1 ? 'Upload Orders' : 'Email Orders'}`}
+          subHeader={`You don't have any ${
+            selectedTab === 1 ? 'Upload Orders' : 'Email Orders'
+          }`}
         />
-      }
+      )}
     </View>
   );
 };
