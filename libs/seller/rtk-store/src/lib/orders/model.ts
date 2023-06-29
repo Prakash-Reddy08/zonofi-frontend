@@ -569,7 +569,7 @@ export interface FacetValue {
 
 export interface ListOrderRequest {
   body: {
-    sellerWorkspaceId: string;
+    workspaceId: string;
     customerWorkspaceId: string;
     transactionType: string;
     pageNo?: number;
