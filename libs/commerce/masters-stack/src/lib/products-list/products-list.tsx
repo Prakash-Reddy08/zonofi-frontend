@@ -199,7 +199,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     const selectAll = headerText === 'SKU Code';
     const numberList = ['PTS', 'Current Stock', 'MOQ', 'Tax Category'];
     const justifyContent = numberList.includes(headerText)
-      ? 'flex-start'
+      ? 'center'
       : 'flex-start';
     return (
       <div
@@ -304,6 +304,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     const original = data?.row.original;
     const { field, isAdditional } = columnConfig[columnKey];
     const value = getValue(original, field);
+    const numbersColumnKeys = ['pts', 'currentStock', 'cfaInventory', 'moq','taxCategory']
     if (isAdditional) {
       return null;
     }
@@ -323,6 +324,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       flexDirection: 'row',
       alignItems: 'center',
       cursor: field === 'sku' ? 'pointer' : undefined,
+      justifyContent: numbersColumnKeys.includes(columnKey) ? 'center' : 'flex-start',
+      width:'100%',
     };
 
     const renderContent = () => {
