@@ -86,20 +86,18 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   };
 
   return (
-    <View style={{ position: 'relative' }}>
+    <View style={{ position: 'relative', flex: 1}}>
       <View
         style={[
           styles.container,
           {
             backgroundColor: viewColor,
-            width: headerType === 'orders' ? wp(55) : wp(62),
           },
         ]}
       >
         <View
           style={[
             styles.inputBox,
-            { width: headerType === 'orders' ? wp(52) : wp(59) },
           ]}
         >
           <Icon
@@ -222,6 +220,8 @@ const styles = StyleSheet.create({
   inputBox: {
     flexDirection: 'row',
     alignItems: 'center',
+    flex: 1,
+    height: '100%'
   },
   searchDropDown: {
     position: 'absolute',

@@ -303,8 +303,8 @@ export const OrderScreen: React.FC = () => {
   const summaryData = {
     totalOrders:
       selectedTab === 0
-        ? response?.data?.totalOrders?.toString() ?? '-'
-        : responsePo?.data?.summary?.totalSKUCount?.toString() ?? '-',
+        ? response?.data?.totalRecords?.toString() ?? '-'
+        : responsePo?.data?.totalRecords?.toString() ?? '-',
     totalOrderValue:
       selectedTab === 0 && response?.data?.totalOrderValue
         ? getFormattedAmount(Number(response?.data?.totalOrderValue))

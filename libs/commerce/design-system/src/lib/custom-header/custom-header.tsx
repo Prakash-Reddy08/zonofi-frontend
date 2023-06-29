@@ -317,6 +317,7 @@ const styles = StyleSheet.create({
   left: {
     justifyContent: 'flex-start',
     flexDirection: 'row',
+    flex: 1
   },
   right: {
     flexDirection: 'row',
