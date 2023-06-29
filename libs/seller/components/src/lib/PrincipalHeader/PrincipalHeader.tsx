@@ -141,7 +141,6 @@ const PrincipalHeader = ({ disable = false }) => {
   );
 
   const clearAllFilters = () => {
-    dispatch(toggleCartModal());
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updatePaginationKey(20));
@@ -249,7 +248,12 @@ const PrincipalHeader = ({ disable = false }) => {
             />
           </View>
         </View>
-        <TouchableOpacity onPress={clearAllFilters}>
+        <TouchableOpacity
+          onPress={() => {
+            clearAllFilters();
+            dispatch(toggleCartModal());
+          }}
+        >
           <OrderCartIcon cartCount={cartCount || 0} />
         </TouchableOpacity>
       </View>
