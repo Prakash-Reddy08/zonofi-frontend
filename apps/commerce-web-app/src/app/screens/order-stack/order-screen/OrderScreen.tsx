@@ -34,6 +34,7 @@ import {
   OrdersList,
   PoOrdersList,
   SummaryCardHeader,
+  PoorderSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import { ROUTES } from '../../../navigation';
 
@@ -52,9 +53,6 @@ export const OrderScreen: React.FC = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const pagination = useAppSelector(getPaginationKey);
-  const [fetch, response] = useLazyListOrdersQuery();
-  const [fetchPo, responsePo] = useLazyListPoOrdersQuery();
-
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -66,6 +64,12 @@ export const OrderScreen: React.FC = () => {
   const [poPageNo, setPoPageNo] = useState(1);
   const [pageDetails, setPageSize] = useState(pagination);
   const [poPageDetails, setPoPageSize] = useState(pagination);
+  const [fetch, response] = useLazyListOrdersQuery();
+  const [fetchOrdersEnterlist, ordersEnterlistResponse] =
+    useLazyListOrdersQuery();
+  const [fetchPo, responsePo] = useLazyListPoOrdersQuery();
+  const [fetchSearch, orderSearchResponse] = useLazyListOrdersQuery();
+  const [fetchPoSearch, poOrderSearchResponse] = useLazyListPoOrdersQuery()
   const [filters, setFilters] = useState<string[]>([]);
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortDirection, setSortDirection] = useState('ASC');
@@ -87,10 +91,6 @@ export const OrderScreen: React.FC = () => {
     }
   }, [selectedTab]);
   const columnConfig = useAppSelector(getConfigByTableKey(config));
-
-  const [fetchOrdersEnterlist, ordersEnterlistResponse] =
-    useLazyListOrdersQuery();
-  const [fetchSearch, orderSearchResponse] = useLazyListOrdersQuery();
 
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
@@ -180,8 +180,8 @@ export const OrderScreen: React.FC = () => {
         filter:
           filters.length > 0
             ? JSON.stringify({
-                status: filters,
-              })
+              status: filters,
+            })
             : '',
       });
     }
@@ -219,11 +219,29 @@ export const OrderScreen: React.FC = () => {
       searchKeyword: searchTerm,
     };
     if (eventType === 'searchTerm') {
-      if (searchTerm && selectedPrincipal.sellerId) {
+      if (searchTerm && selectedPrincipal.sellerId && selectedTab === 0) {
         fetchSearch(params);
+      } else if (searchTerm && selectedPrincipal.sellerId && selectedTab === 1) {
+        fetchPoSearch({
+          workspaceId: selectedPrincipal?.sellerId,
+          body: {
+            customerId: selectedPrincipal?.inviteId,
+            pageNo: poPageNo,
+            pageSize: poPageDetails,
+            sortDirection: sortDirection,
+            sortBy: sortBy,
+            includeOrderInvoices: true,
+            includeSummary: true,
+            searchKey: searchTerm
+          },
+        })
       }
     } else {
-      fetchOrdersEnterlist(params);
+      if (selectedTab === 0) {
+        fetchOrdersEnterlist(params);
+      } else if (selectedTab === 1) {
+        fetchPoList()
+      }
     }
   };
 
@@ -241,20 +259,24 @@ export const OrderScreen: React.FC = () => {
     setIsSearchShow(true);
   };
 
+  const fetchPoList = () => {
+    fetchPo({
+      workspaceId: selectedPrincipal?.sellerId,
+      body: {
+        customerId: selectedPrincipal?.inviteId,
+        pageNo: poPageNo,
+        pageSize: poPageDetails,
+        sortDirection: sortDirection,
+        sortBy: sortBy,
+        includeOrderInvoices: true,
+        includeSummary: true,
+        searchKey: searchTerm,
+      },
+    });
+  }
   useEffect(() => {
     if (selectedPrincipal.sellerId && selectedTab === 1) {
-      fetchPo({
-        workspaceId: selectedPrincipal?.sellerId,
-        body: {
-          customerId: selectedPrincipal?.inviteId,
-          pageNo: poPageNo,
-          pageSize: poPageDetails,
-          sortDirection: sortDirection,
-          sortBy: sortBy,
-          includeOrderInvoices: true,
-          includeSummary: true,
-        },
-      });
+      fetchPoList()
     }
   }, [
     selectedPrincipal,
@@ -292,6 +314,26 @@ export const OrderScreen: React.FC = () => {
     );
   };
 
+  const renderPoSearchCard = (item: any) => {
+    return (
+      <PoorderSearchCard
+        id={item?.id}
+        orderNo={item?.number}
+        date={moment(item?.uploadedDate).format('DD/MM/YYYY')}
+        poNo={item?.poFile?.poNo ?? ''}
+        status={item?.status}
+        coNo={'-'}
+        skuCount={item?.skuCount}
+        orderedAmt={item?.total}
+        invoiceNo={'-'}
+        invoiceAmt={'-'}
+        enableDivider={true}
+        handleNavigate={handleNavigatePo}
+      />
+    )
+  }
+  console.log("")
+
   useEffect(() => {
     if (selectedOrderTab !== null) {
       setSelectedTab(selectedOrderTab);
@@ -309,14 +351,14 @@ export const OrderScreen: React.FC = () => {
       selectedTab === 0 && response?.data?.totalOrderValue
         ? getFormattedAmount(Number(response?.data?.totalOrderValue))
         : selectedTab === 1 && responsePo?.data?.summary?.totalOrderValue
-        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
-        : '-',
+          ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
+          : '-',
     totalAmountSaved:
       selectedTab === 0 && response?.data?.totalAmountSaved
         ? getFormattedAmount(Number(response?.data?.totalAmountSaved))
         : selectedTab === 1 && responsePo?.data?.summary?.totalDiscount
-        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
-        : '-',
+          ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
+          : '-',
     totalInvoicedValue: '-',
     totalInvoicedQty: '-',
   };
@@ -325,6 +367,7 @@ export const OrderScreen: React.FC = () => {
     (item) => item.isAdditional
   );
 
+  console.log("poOrderSearchResponse", poOrderSearchResponse)
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader
@@ -407,8 +450,8 @@ export const OrderScreen: React.FC = () => {
             },
           }}
           search={{
-            renderSearchCard: renderSearchCard,
-            searchData: orderSearchResponse?.data?.order,
+            renderSearchCard: selectedTab === 0 ? renderSearchCard : renderPoSearchCard,
+            searchData: selectedTab === 0 ? orderSearchResponse?.data?.order : poOrderSearchResponse?.data?.files,
             handleKeyEnter: handleKeyEnter,
             showSearchCard: showSearchCard,
           }}
@@ -418,9 +461,7 @@ export const OrderScreen: React.FC = () => {
               searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
             />,
           ]}
-          placeholderText={
-            selectedTab === 0 ? 'Search by Order No.' : 'Search by PO No.'
-          }
+          placeholderText={selectedTab === 0 ? "Search by Order Number" : "Search by PO Number"}
           headerType="orders"
         />
         <AppliedSmartFilterView />

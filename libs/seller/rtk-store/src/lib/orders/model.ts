@@ -598,6 +598,7 @@ export interface PoListOrderRequest {
   includeInvoiceLines?: boolean;
   includeOrderInvoices?: boolean;
   includeSummary?: boolean;
+  searchKey?:string;
 }
 export interface CustomerMetadataRequest {
   customerId: string;

@@ -76,7 +76,6 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   //   }
   // }, [productSearchEnterResponse]);
 
-  console.log('searchKey47', searchKey)
 
   const getProductSearch = (eventType: string) => {
     const params = {
