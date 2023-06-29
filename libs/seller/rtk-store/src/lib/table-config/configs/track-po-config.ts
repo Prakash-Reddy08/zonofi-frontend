@@ -28,11 +28,17 @@ export const trackPOConfig: Record<TrackPOColumnKey, ColumnConfig> = {
     field: 'invoice.totalWithTax',
     sortField: 'invoicedAmount',
   },
-  DynamicColumn: {
-    name: 'Dynamic Column',
-    field: 'invoice.totalWithTax',
-    sortField: 'invoicedAmount',
+  download: { name: '', field: '', isActionable: true },
+  invoicedItems: {
+    name: 'Invoiced Items',
+    isVisible: false,
     isAdditional: true,
+    field: 'invoicedItems',
   },
-  download: { name: 'Action', field: '', isActionable: true },
+  invoicedValue: {
+    name: 'Invoiced Value',
+    isVisible: false,
+    isAdditional: true,
+    field: 'invoicedValue',
+  },
 };

@@ -23,7 +23,8 @@ export type TrackPOColumnKey =
   | 'invoicedQty'
   | 'invoicedAmt'
   | 'download'
-  | 'DynamicColumn';
+  | 'invoicedItems'
+  | 'invoicedValue';
 
 export type OrdersColumnKey =
   | 'orderNo'

@@ -19,6 +19,7 @@ import {
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface PoOrdersListProps {
@@ -28,7 +29,7 @@ export interface PoOrdersListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
-  handleNavigatePo:(value:string) => void;
+  handleNavigate: (value: string) => void;
 }
 
 interface Row {
@@ -42,7 +43,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
   sortDirection,
   setSortDirection,
   columnConfig,
-  handleNavigatePo,
+  handleNavigate,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -109,8 +110,8 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
           {['totalWithTax', 'discount', 'invoice.totalWithTax'].includes(field)
             ? getFormattedAmount(Number(value ?? '0'))
             : field === 'uploadedDate'
-              ? moment(value).format('DD/MM/YYYY')
-              : value}
+            ? moment(value).format('DD/MM/YYYY')
+            : value}
         </p>
       </div>
     );
@@ -170,37 +171,46 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     poNo: theme.table.underline,
   };
 
-  const columns = Object.keys(columnConfig).map((id) => {
-    const key = id as ColumnKey;
-    if (!columnConfig[key].isActionable) {
-      return {
-        id,
-        header: () => tableHeader(columnConfig[key]),
-        cell: (data: { row: Row }) =>
-          renderCell(
-            data,
-            key,
-            columColors[key] || defaultColor,
-            key === 'poNo'
-              ? () => handleNavigatePo(data?.row.original?.id)
-              : undefined
-          ),
-      };
-    } else {
-      return {
-        id: 'download',
-        header: () => tableHeader(columnConfig[key]),
-        cell: () => (
-          <Icon
-            type={'antdesign'}
-            name={'download'}
-            color={'#4481B4'}
-            size={16}
-          />
-        ),
-      };
-    }
-  });
+  const columns = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SVGS.SortIcon,
+    handleNavigate
+  );
+
+  // const columns = Object.keys(columnConfig).map((id) => {
+  //   const key = id as ColumnKey;
+  //   if (!columnConfig[key].isActionable) {
+  //     return {
+  //       id,
+  //       header: () => tableHeader(columnConfig[key]),
+  //       cell: (data: { row: Row }) =>
+  //         renderCell(
+  //           data,
+  //           key,
+  //           columColors[key] || defaultColor,
+  //           key === 'poNo'
+  //             ? () => handleNavigatePo(data?.row.original?.id)
+  //             : undefined
+  //         ),
+  //     };
+  //   } else {
+  //     return {
+  //       id: 'download',
+  //       header: () => tableHeader(columnConfig[key]),
+  //       cell: () => (
+  //         <Icon
+  //           type={'antdesign'}
+  //           name={'download'}
+  //           color={'#4481B4'}
+  //           size={16}
+  //         />
+  //       ),
+  //     };
+  //   }
+  // });
 
   return <AllInclusiveTable columns={columns} data={data ?? []} />;
 };
