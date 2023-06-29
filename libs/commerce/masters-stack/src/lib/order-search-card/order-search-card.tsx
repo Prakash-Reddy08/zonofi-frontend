@@ -1,18 +1,17 @@
 /* eslint-disable-next-line */
 import React from 'react';
 import { SearchCard } from '@zonofi/commerce-design-system';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext, colors, getFormattedAmount } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
   dispatch,
-  getPrincipalWorkspaceDetails,
   updateSearchActive,
   updateSearchKey,
-  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
+import Parser from 'html-react-parser';
 
 export interface OrderSearchCardProps {
   id: string;
@@ -41,10 +40,6 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
   enableDivider,
   handleNavigate,
 }) => {
-  const principalWorkspaceDetails = useAppSelector(
-    getPrincipalWorkspaceDetails
-  );
-
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -60,8 +55,7 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
                 color: theme.text.primary,
               }}
             >
-              {`${id} | Order Date: ${date} | PO No: ${poNo}`}
-              {/* {Parser(`${code ?? ''}-${name ?? ''}`)} */}
+              {Parser(`${id} | Order Date: ${date} | PO No: ${poNo}`)}
             </Text>
             <OrderStatusTags orderStatus={status} inList={true} />
           </View>
@@ -71,7 +65,13 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
               fontFamily: theme.fontConfig.regular.fontFamily,
               color: theme.text.primary,
             }}
-          >{`CO No: ${coNo} | SKU Count: ${skuCount} | Ordered Amt: ${orderedAmt}| Invoice No: ${invoiceNo}| Invoice Amt: ${invoiceAmt}`}</Text>
+          >
+            {`CO No: ${coNo} | SKU Count: ${skuCount} | Ordered Amt: ${getFormattedAmount(
+              Number(orderedAmt)
+            )}| Invoice No: ${invoiceNo}| Invoice Amt: ${getFormattedAmount(
+              Number(invoiceAmt)
+            )}`}
+          </Text>
         </View>
       }
       right={
