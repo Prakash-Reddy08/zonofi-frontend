@@ -916,7 +916,7 @@ export interface POLineData {
 }
 
 export interface PoProduct {
-  sku: string;
+  sku: string | number;
   MOQ: number;
   description: string;
   name: string;
