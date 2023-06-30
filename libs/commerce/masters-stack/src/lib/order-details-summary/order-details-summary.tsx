@@ -33,7 +33,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
   const ref = useRef(null) as any;
   const [width, setWidth] = useState(0);
   const handleLayout = () => {
-    ref.current.measure((_x: any, _y: any, width: any, _height: any) => {
+    ref.current?.measure((_x: any, _y: any, width: any, _height: any) => {
       setWidth(width);
     });
   };

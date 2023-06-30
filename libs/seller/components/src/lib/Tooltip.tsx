@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
 import Popup from 'reactjs-popup';
 import Menu from './Menu';
 import ArrowUpIcon from './Icons/ArrowUpIcon';
@@ -9,9 +9,9 @@ const Tooltip = () => {
     <View>
       <Popup
         trigger={
-          <View>
+          <TouchableOpacity>
             <ArrowUpIcon />
-          </View>
+          </TouchableOpacity>
         }
         position={'top left'}
         on={['hover', 'focus']}

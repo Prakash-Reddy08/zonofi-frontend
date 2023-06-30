@@ -237,16 +237,29 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
                     marginVertical: 10,
                   }}
                 />
-                <Text
-                  style={{
-                    ...theme.fontConfig.bold,
-                    color: colors.steelBlue.color,
-                    fontSize: 14,
-                  }}
-                  onPress={() => setCancelUploadWarningModal(true)}
-                >
-                  Cancel Order
-                </Text>
+                {!_.isEmpty(error) ? (
+                  <Text
+                    style={{
+                      ...theme.fontConfig.bold,
+                      color: colors.steelBlue.color,
+                      fontSize: 14,
+                    }}
+                    onPress={() => cancelUpload()}
+                  >
+                    Reupload File
+                  </Text>
+                ) : (
+                  <Text
+                    style={{
+                      ...theme.fontConfig.bold,
+                      color: colors.steelBlue.color,
+                      fontSize: 14,
+                    }}
+                    onPress={() => setCancelUploadWarningModal(true)}
+                  >
+                    Cancel Order
+                  </Text>
+                )}
               </View>
             ) : (
               <TouchableOpacity
