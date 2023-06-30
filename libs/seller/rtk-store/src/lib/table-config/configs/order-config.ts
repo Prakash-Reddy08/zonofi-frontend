@@ -5,116 +5,98 @@ export const orderConfig: Record<OrdersColumnKey, ColumnConfig> = {
     name: 'Order No.',
     field: 'textWithImage',
     isHyperlink: true,
-    isVisible: true,
   },
-  poNo: { name: 'PO Number', field: 'poNo', isVisible: true },
+  poNo: { name: 'PO Number' },
   orderDate: {
     name: 'Order Date',
-    field: 'orderDate',
     sortField: 'orderDate',
     isVisible: true,
   },
-  status: { name: 'Status', field: 'status', isVisible: true },
-  coNo: { name: 'CO No.', field: 'coNo', isVisible: true },
+  status: { name: 'Status' },
+  coNo: { name: 'CO No.' },
   skuCount: {
     name: 'SKU Count',
-    field: 'skuCount',
+
     sortField: 'skuCount',
     alignment: 'flex-end',
-    isVisible: true,
   },
   orderedValue: {
     name: 'Ordered Amt',
-    field: 'totalWithTax',
+
     sortField: 'orderedAmount',
     alignment: 'flex-end',
-    isVisible: true,
   },
   orderSaving: {
     name: 'Order Saving',
-    field: 'discount',
+
     sortField: 'orderSavings',
     alignment: 'flex-end',
-    isVisible: true,
   },
   invoicedQty: {
     name: 'Invoiced Qty',
-    field: 'invoiceQty',
+
     sortField: 'invoicedQty',
     alignment: 'flex-end',
-    isVisible: true,
   },
   invoicedAmt: {
     name: 'Invoiced Amt',
-    field: 'invoiceAmt',
+
     sortField: 'invoicedAmount',
     alignment: 'flex-end',
-    isVisible: true,
   },
   download: {
     name: '',
-    field: 'download',
+
     isActionable: true,
-    isVisible: true,
   },
   subTotal: {
     name: 'Sub Total',
     isVisible: false,
     isAdditional: true,
-    field: 'subTotal',
   },
   orderedBy: {
     name: 'Ordered By',
     isVisible: false,
     isAdditional: true,
-    field: 'orderedBy',
   },
   totalItems: {
     name: 'Total Items',
     isVisible: false,
     isAdditional: true,
-    field: 'totalItems',
   },
   totalOrderValue: {
     name: 'Total Order Value',
     isVisible: false,
     isAdditional: true,
-    field: 'totalOrderValue',
   },
   orderSavings: {
     name: 'Order Savings',
     isVisible: false,
     isAdditional: true,
-    field: 'orderSavings',
   },
   divisions: {
     name: 'Divisions',
     isVisible: false,
     isAdditional: true,
-    field: 'divisions',
   },
   cfa: {
     name: 'CFA',
     isVisible: false,
     isAdditional: true,
-    field: 'cfa',
   },
   invoicedItems: {
     name: 'Invoiced Items',
     isVisible: false,
     isAdditional: true,
-    field: 'invoicedItems',
   },
   invoicedValue: {
     name: 'Invoiced Value',
     isVisible: false,
     isAdditional: true,
-    field: 'invoicedValue',
   },
   orderValue: {
     name: 'Order Value',
     isVisible: false,
     isAdditional: true,
-    field: 'orderValue',
   },
 };
