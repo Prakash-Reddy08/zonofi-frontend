@@ -60,6 +60,7 @@ export const SchemesScreen: React.FC = () => {
   const [sortBy, setSortBy] = useState('');
   const [skuCode, setSkuCode] = useState('');
   const isSearched = useAppSelector(getSearchActive);
+  const [isSearchShow, setIsSearchShow] = useState(false);
 
   // Redux Selector
   const tokenValue = useAppSelector(getToken);
@@ -70,19 +71,9 @@ export const SchemesScreen: React.FC = () => {
   // Custom Hooks
   const [fetch, response] = useGetAllSchemesMutation();
   const [fetchFilter, filterResponse] = useGetSchemeFilterMutation();
-
-  const [fetchSearchSchemes, searchSchemesResponse] =
-    useGetAllSchemesMutation();
+  const [fetchSearchSchemes, searchSchemesResponse] = useGetAllSchemesMutation();
   const [fetchSearchEnter, searchEnterResponse] = useGetAllSchemesMutation();
-  const [isSearchShow, setIsSearchShow] = useState(false);
-  const [postActiveOrder, postActiveOrderResponse] =
-    useUpdateActiveOrderItemMutation();
-
-  React.useEffect(() => {
-    if (searchTerm.length === 0) {
-      setIsSearchShow(false);
-    }
-  }, [searchTerm]);
+  const [postActiveOrder, postActiveOrderResponse] = useUpdateActiveOrderItemMutation();
 
   // Other Variables
   const currentTheme = useContext(ThemeContext);
@@ -93,6 +84,12 @@ export const SchemesScreen: React.FC = () => {
   const [showSearchCard, setShowSearchCard] = useState(true);
 
   const columnConfig = useAppSelector(getConfigByTableKey('principalSchemes'));
+
+  React.useEffect(() => {
+    if (searchTerm.length === 0) {
+      setIsSearchShow(false);
+    }
+  }, [searchTerm]);
 
   const onOpenDrawer = (id: number) => {
     setOpen(true);
@@ -154,97 +151,37 @@ export const SchemesScreen: React.FC = () => {
           divisionFilter: divisionFilter,
         },
         ...filter,
-        // startDate: moment(
-        //   startDate ? startDate : dateSelectionRange.startDate,
-        //   'DD/MM/YYYY'
-        // ).format('YYYY-MM-DD'),
-        // endDate: moment(
-        //   endDate ? endDate : dateSelectionRange.endDate,
-        //   'DD/MM/YYYY'
-        // ).format('YYYY-MM-DD'),
       },
     });
   };
 
   useEffect(() => {
-    if (_.isEmpty(searchTerm)) {
-      const selectedFilters =
-        appliedFilters?.listInputItem &&
-        Object.entries(appliedFilters?.listInputItem);
+    const { listInputItem, calendarInputItem, stringInputItem } = appliedFilters || {};
+    const selectedDateFilters = calendarInputItem ? Object.values(calendarInputItem).reduce((acc, curr) => acc.concat(curr), []) : [];
+    const startDate = selectedDateFilters?.[0] ? dateSelectionRange?.startDate : moment().subtract(30, 'days').toDate();
+    const endDate = selectedDateFilters?.[0] ? dateSelectionRange?.endDate : moment().toDate();
 
-      const selectedDateFilters = appliedFilters?.calendarInputItem
-        ? Object.entries(appliedFilters.calendarInputItem).flat(1)
-        : [''];
-      const startDate =
-        selectedDateFilters[0]?.length === 0
-          ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
-          : dateSelectionRange?.startDate;
-      const endDate =
-        selectedDateFilters[0]?.length === 0
-          ? new Date(moment().format('YYYY-MM-DD'))
-          : dateSelectionRange?.endDate;
+    const selectedDivisions = listInputItem?.[ListInputItemOptions.divisions]?.filter(x => x?.selected)?.map(x => x.id);
+    const selectedCFAs = listInputItem?.[ListInputItemOptions.cfa]?.filter(x => x?.selected)?.map(x => x.id);
+    const selectedStatus = listInputItem?.[ListInputItemOptions.schemeActiveStatus]?.find(x => x?.selected)?.id;
+    const selectedSchemeType = listInputItem?.[ListInputItemOptions.schemeType]?.find(x => x?.selected)?.id;
 
-      if (selectedFilters) {
-        const selectedDivisions = appliedFilters?.listInputItem[
-          ListInputItemOptions.divisions
-        ]?.filter((x) => x.selected);
-        const selectedCFAs =
-          appliedFilters?.listInputItem[ListInputItemOptions.cfa];
-        const selectedStatus =
-          appliedFilters?.listInputItem[
-            ListInputItemOptions.schemeActiveStatus
-          ];
-        const selectedSchemeType = appliedFilters?.listInputItem[
-          ListInputItemOptions.schemeType
-        ]?.find((x) => x?.selected === true)?.id;
-        const filterResult = {
-          status: selectedStatus?.find((x) => x?.selected === true)?.id,
-          promotionType: selectedSchemeType,
-        };
-
-        getData(
-          filterResult,
-          selectedDivisions?.filter((x) => x?.selected)?.map((x) => x?.id) ??
-            [],
-          selectedCFAs?.filter((x) => x?.selected).map((x) => x?.id) ?? [],
-          true,
-          startDate,
-          endDate
-        );
-        setIsFilterSelected(true);
-      } else {
-        if (!appliedFilters?.stringInputItem && !appliedFilters['SKU Code']) {
-          getData(
-            { status: '', promotionType: '' },
-            [],
-            [],
-            true,
-            startDate,
-            endDate
-          );
-        } else {
-          getData(
-            { status: '', promotionType: '' },
-            [],
-            [],
-            true,
-            startDate,
-            endDate
-          );
-        }
-      }
-      if (appliedFilters) {
-        const skuCode = appliedFilters?.stringInputItem
-          ? appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
-          : '';
-        setSkuCode(skuCode);
-      } else {
-        handleSearch('searchTerm');
-      }
+    const filterResult = {
+      status: selectedStatus,
+      promotionType: selectedSchemeType,
+    };
+    if (!listInputItem || (!stringInputItem && !appliedFilters?.['SKU Code'])) {
+      getData(filterResult, [], [], true, startDate, endDate);
+    } else {
+      getData(filterResult, selectedDivisions || [], selectedCFAs || [], true, startDate, endDate);
     }
+
+    setIsFilterSelected(true);
+
+    const skuCode = stringInputItem?.[StringInputItemOptions.skuCode] || '';
+    setSkuCode(skuCode);
   }, [
     pricipalWorkspaceDetails,
-    isSearched,
     pageNo,
     appliedFilters,
     pageDetails,
@@ -268,7 +205,7 @@ export const SchemesScreen: React.FC = () => {
     }
   }, [appliedFilters?.calendarInputItem]);
 
-  const handleSearch = (eventType: string) => {
+  const handleSearch = async (eventType: string) => {
     const params = {
       principalWorkspaceId: sellerWorkspaceId,
       params: {
@@ -277,21 +214,28 @@ export const SchemesScreen: React.FC = () => {
         searchKey: searchTerm,
       },
     };
-    if (eventType === 'searchTerm') {
-      fetchSearchSchemes(params);
-    } else {
-      const res = fetchSearchEnter(params);
-      res.then((x) => {
+
+    try {
+      if (eventType === 'searchTerm') {
+        await fetchSearchSchemes(params);
+      } else {
+        const res = await fetchSearchEnter(params);
         //@ts-ignore
-        x?.data?.promotions && setIsSearchShow(true);
-      });
+        if (res?.data?.promotions) {
+          setIsSearchShow(true);
+        }
+      }
+    } catch (error) {
+      // Handle any errors that occur during the search
+      console.error('Error occurred during search:', error);
     }
   };
 
   useEffect(() => {
-    setShowSearchCard(true);
-    handleSearch('searchTerm');
-    // handleKeyDown()
+    if (searchTerm) {
+      setShowSearchCard(true);
+      handleSearch('searchTerm');
+    }
   }, [searchTerm]);
 
   useEffect(() => {
@@ -300,64 +244,66 @@ export const SchemesScreen: React.FC = () => {
     }
   }, [searchEnterResponse]);
 
-  const addItemsToCart = () => {
-    !postActiveOrderResponse.isLoading &&
-      selectedIds.length > 0 &&
-      postActiveOrder({
-        sellerWorkspaceId: pricipalWorkspaceDetails?.sellerId,
-        body: {
-          customerId: pricipalWorkspaceDetails?.inviteId,
-          sellerWorkspaceId: pricipalWorkspaceDetails?.sellerId,
-          lines: selectedIds.map((id) => {
-            const scheme = response?.data?.promotions?.find(
-              (promotion) => promotion.id === id
-            );
-            return scheme.promotionType === 'products_percentage_discount' ||
-              scheme.promotionType === 'product_discount'
-              ? {
-                  productVariantId: Number(
-                    JSON.parse(scheme.productVariantIds)[0]
-                  ),
-                  quantity: scheme.minimumQty ?? 1,
-                }
-              : {
-                  productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]),
-                  quantity: scheme.qtyXFrom ?? 1,
-                };
-          }),
-        },
-      });
-  };
+  // const addItemsToCart = () => {
+  //   !postActiveOrderResponse.isLoading &&
+  //     selectedIds.length > 0 &&
+  //     postActiveOrder({
+  //       sellerWorkspaceId: pricipalWorkspaceDetails?.sellerId,
+  //       body: {
+  //         customerId: pricipalWorkspaceDetails?.inviteId,
+  //         sellerWorkspaceId: pricipalWorkspaceDetails?.sellerId,
+  //         lines: selectedIds.map((id) => {
+  //           const scheme = response?.data?.promotions?.find(
+  //             (promotion) => promotion.id === id
+  //           );
+  //           return scheme.promotionType === 'products_percentage_discount' ||
+  //             scheme.promotionType === 'product_discount'
+  //             ? {
+  //                 productVariantId: Number(
+  //                   JSON.parse(scheme.productVariantIds)[0]
+  //                 ),
+  //                 quantity: scheme.minimumQty ?? 1,
+  //               }
+  //             : {
+  //                 productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]),
+  //                 quantity: scheme.qtyXFrom ?? 1,
+  //               };
+  //         }),
+  //       },
+  //     });
+  // };
+
+
+  // useEffect(() => {
+  //   //TODO: Error handing and dispatch better do it in API
+  //   if (
+  //     postActiveOrderResponse?.isSuccess &&
+  //     !_.isEmpty(postActiveOrderResponse?.data?.errors)
+  //   ) {
+  //     dispatch(
+  //       showToast({
+  //         canDisplay: true,
+  //         message: `${postActiveOrderResponse?.data?.errors[0]?.msg}${postActiveOrderResponse?.data?.errors[0]?.productVariantId}`,
+  //         responseStatus: 'WARNING',
+  //         type: ErrorVariants.WARNING,
+  //       })
+  //     );
+  //   } else if (postActiveOrderResponse?.isError) {
+  //     dispatch(
+  //       showToast({
+  //         canDisplay: true,
+  //         message: `${(postActiveOrderResponse?.error as any)?.data?.message}`,
+  //         responseStatus: 'WARNING',
+  //         type: ErrorVariants.WARNING,
+  //       })
+  //     );
+  //   }
+  // }, [postActiveOrderResponse]);
 
   useEffect(() => {
     setPageNo(1);
   }, [isSearched, appliedFilters]);
 
-  useEffect(() => {
-    //TODO: Error handing and dispatch better do it in API
-    if (
-      postActiveOrderResponse?.isSuccess &&
-      !_.isEmpty(postActiveOrderResponse?.data?.errors)
-    ) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: `${postActiveOrderResponse?.data?.errors[0]?.msg}${postActiveOrderResponse?.data?.errors[0]?.productVariantId}`,
-          responseStatus: 'WARNING',
-          type: ErrorVariants.WARNING,
-        })
-      );
-    } else if (postActiveOrderResponse?.isError) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: `${(postActiveOrderResponse?.error as any)?.data?.message}`,
-          responseStatus: 'WARNING',
-          type: ErrorVariants.WARNING,
-        })
-      );
-    }
-  }, [postActiveOrderResponse]);
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -497,7 +443,7 @@ export const SchemesScreen: React.FC = () => {
               <Button
                 variant={'gradient'}
                 text={'Add to Cart'}
-                onPress={() => {}}
+                onPress={() => { }}
                 gradientColors={Object.values(theme.gradientButton)}
                 textStyle={[
                   styles.buttonText,
