@@ -3,7 +3,7 @@ import {
   ListInputItemOptions,
   addListInputItems,
   closeCartModal,
-  toggleCartModal
+  toggleCartModal,
   closeExtendedCartModal,
 } from '../../lib';
 import _ from 'lodash';
