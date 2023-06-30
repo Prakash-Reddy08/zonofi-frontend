@@ -50,7 +50,8 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   };
 
   const [productSearchEnter, productSearchEnterResponse] = useGetProductsListMutation();
-  const [productSearch, productSearchResponse] = useGetProductsListMutation();
+  
+  const [productSearch, productSearchResponse] = useGetProductsListMutation()
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [selectedId, setSelectedId] = useState(0);
@@ -61,6 +62,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     by: '',
     direction: 'ASC',
   });
+
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const getOrderType = useCallback(() => {

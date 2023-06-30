@@ -94,8 +94,6 @@ export const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
             ]}
             gradientColors={Object.values(theme.gradientFilter)}
             onPress={() => {
-              dispatch(closeExtendedCartModal());
-              dispatch(closeCartModal());
               // @ts-ignore
               navigation.navigate('principal', { screen: 'orders' });
               onClose();
