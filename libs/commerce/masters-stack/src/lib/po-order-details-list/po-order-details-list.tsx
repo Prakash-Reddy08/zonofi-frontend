@@ -260,8 +260,8 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 marginLeft:10,
               }}
             >
-              {data?.proratedUnitPriceWithTax
-                ? `₹ ${(Number(data?.proratedUnitPriceWithTax) / 100).toFixed(2)}`
+              {data?.unitPrice
+                ? `₹ ${(Number(data?.unitPrice) / 100).toFixed(2)}`
                 : '₹ 0.00'}
             </p>
           </div>
