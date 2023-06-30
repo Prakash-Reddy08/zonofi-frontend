@@ -49,7 +49,13 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
     };
   });
 
-  return !_.isEmpty(orderData) ? (
+  // if all the lines are empty should show empty cart also
+  const orderDataLinesLength = orderData?.reduce(
+    (count, order) => count + order.skuCount,
+    0
+  );
+
+  return !_.isEmpty(orderData) && orderDataLinesLength ? (
     selectedTab === 0 ? (
       <View style={{ padding: 12 }}>
         <View

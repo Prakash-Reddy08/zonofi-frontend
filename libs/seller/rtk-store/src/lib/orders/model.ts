@@ -568,27 +568,34 @@ export interface FacetValue {
 }
 
 export interface ListOrderRequest {
-  body: {
+  params: {
     workspaceId: string;
-    customerWorksapceId: string;
-    transactionType: string;
+    customerWorkspaceId: string;
+  };
+  body: {
+    sellerWorkspaceId: string;
+    customerWorkspaceId: string;
     pageNo?: number;
     pageSize?: number;
     sortBy: string;
     sortDirection: string;
     startDate: string;
     endDate: string;
-    filter?: any;
-    searchKeyword?: string;
     includeSummary?: boolean;
-    includeInvoice?: boolean;
-    dispatchFilters?: boolean;
     filterModel?: {
       divisionIds?: string[];
       cfaIds?: string[];
       status?: string[];
-    }
+    };
+    searchKeyword?: string;
+    includeProductInfo?: boolean;
+    includeInvoice?: boolean;
+    includeOrderHistory?: boolean;
+    includeOrderLineHistory?: boolean;
+    includeCFA?: boolean;
+    includeDivision?: boolean;
   };
+  dispatchFilters?: boolean;
 }
 
 export interface PoListOrderRequest {
@@ -796,49 +803,48 @@ export interface UploadOrderFileRequest {
 }
 
 export interface UploadOrderFileResponse {
-  id: string;
-  createdDate: string;
-  updatedDate: string;
-  distributorErpSku: string;
-  principalErpSku: any;
-  distributorProductName: string;
-  errorMessage: any;
   sequence: number;
-  isMapped: boolean;
-  isLocked: boolean;
-  mappedBy: string;
-  status: any;
-  manualMappingSync: boolean;
-  manualMappingResponse: string;
-  orderLineId: any;
   poFileId: string;
-  productVariantId: any;
+  distributorErpSku: string;
   boxQuantity: number;
   caseQuantity: number;
   unitQuantity: number;
   packing: string;
   freeQty: number;
-  distributorProductCode: any;
-  isDivisionCFAMappingNotExist: any;
-  divisionCode: any;
-  cfaCode: any;
-  boxPacking: any;
-  casePacking: any;
-  mrp: any;
-  ptr: any;
-  pts: any;
-  composition: any;
-  hsnCode: any;
-  category: any;
-  locked: any;
-  divisionName: any;
-  gstClassification: any;
-  conversionQty: any;
+  isDivisionCFAMappingNotExist: null;
+  distributorProductName: string;
+  isMapped: boolean;
+  manualMappingSync: boolean;
+  mappedBy: string;
+  manualMappingResponse: string;
+  status: string;
+  principalErpSku: null | string;
+  errorMessage: null;
+  distributorProductCode: null;
+  divisionCode: null | string;
+  cfaCode: null | string;
+  boxPacking: null | string;
+  casePacking: null | string;
+  mrp: null;
+  ptr: number | null;
+  pts: number | null;
+  composition: null | string;
+  hsnCode: null | string;
+  category: null | string;
+  locked: null | string;
+  divisionName: null | string;
+  gstClassification: null | string;
+  conversionQty: null;
+  currentStock: number | null | string;
+  currentStockDate: null | string;
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  isLocked: boolean;
   isNew: boolean;
   isSpecial: boolean;
   isTaxExempted: boolean;
-  currentStock: any;
-  currentStockDate: any;
+  productVariantId?: number;
 }
 export interface PoListOrderResponse {
   files: PoFile[];

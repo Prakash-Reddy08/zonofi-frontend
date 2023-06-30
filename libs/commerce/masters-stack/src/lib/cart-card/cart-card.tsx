@@ -129,7 +129,7 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
               Number(data.unitPrice) / 100
             )} | Tax: ${getFormattedAmount(
               (Number(data.linePriceWithTax) - Number(data.linePrice)) / 100
-            )} (18%) ${
+            )} ${
               Number(data?.linePrice) - Number(data.discountedLinePrice) > 0
                 ? '| Savings: '
                 : ''

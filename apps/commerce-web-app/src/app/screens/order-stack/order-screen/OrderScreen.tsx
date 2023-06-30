@@ -70,17 +70,8 @@ export const OrderScreen: React.FC = () => {
   const [fetchPo, responsePo] = useLazyListPoOrdersQuery();
   const [fetchSearch, orderSearchResponse] = useListOrdersMutation();
   const [fetchPoSearch, poOrderSearchResponse] = useLazyListPoOrdersQuery();
-  const [filters, setFilters] = useState<string[]>([]);
   const [isSearchShow, setIsSearchShow] = useState(false);
-  const [sortDirection, setSortDirection] = useState('ASC');
-  const [paginationValues, setPaginationValues] = useState<PaginationValues>({
-    startRecord: 0,
-    endRecord: 0,
-    totalRecords: 0,
-    lastPage: 0,
-  });
-  const [ordersListData, setOrdersListData] = useState<ListOrderResponse>();
-  const [ordersSearchData, setOrdersSearchData] = useState<ListOrderResponse>();
+  const [sortDirection, setSortDirection] = useState('DESC');
 
   const selectedOrderTab = location.state && location.state.selectedTab;
   const config = useMemo(() => {
@@ -123,8 +114,6 @@ export const OrderScreen: React.FC = () => {
   };
 
   //TODO: whole screen has to be revamped
-  const poOrdersColumnConfig = useAppSelector(getConfigByTableKey('trackPO'));
-
   const [sortBy, setSortBy] = useState('orderPlacedAt');
 
   const getSelectedIds = (key) => {
@@ -150,10 +139,13 @@ export const OrderScreen: React.FC = () => {
   const getOrders = () => {
     if (selectedPrincipal.sellerId && pageNo && pageDetails) {
       fetch({
-        body: {
-          customerWorksapceId: selectedPrincipal.customerId,
+        params: {
+          customerWorkspaceId: selectedPrincipal.customerId,
           workspaceId: selectedPrincipal.sellerId,
-          transactionType: selectedPrincipal.type,
+        },
+        body: {
+          customerWorkspaceId: selectedPrincipal.customerId,
+          sellerWorkspaceId: selectedPrincipal.sellerId,
           pageNo: pageNo,
           pageSize: pageDetails,
           sortBy: sortBy,
@@ -167,20 +159,17 @@ export const OrderScreen: React.FC = () => {
             'YYYY-MM-DD'
           ),
           searchKeyword: searchTerm,
-          dispatchFilters:
-            Object.keys(appliedFilters)?.length === 0 ? true : false,
           filterModel: {
             divisionIds: getSelectedIds(ListInputItemOptions.divisions),
             cfaIds: getSelectedIds(ListInputItemOptions.cfa),
             status: getSelectedIds(ListInputItemOptions.orderStatus),
           },
-          filter:
-            filters.length > 0
-              ? JSON.stringify({
-                  status: filters,
-                })
-              : '',
+          includeProductInfo: true,
+          includeCFA: true,
+          includeDivision: true,
         },
+        dispatchFilters:
+          Object.keys(appliedFilters)?.length === 0 ? true : false,
       });
     }
   };
@@ -192,7 +181,6 @@ export const OrderScreen: React.FC = () => {
     selectedPrincipal,
     dateSelectionRange,
     pageNo,
-    filters,
     pageDetails,
     appliedFilters,
     sortBy,
@@ -201,10 +189,13 @@ export const OrderScreen: React.FC = () => {
 
   const handleSearch = (eventType: string) => {
     const params = {
-      body: {
-        customerWorksapceId: selectedPrincipal.customerId,
+      params: {
+        customerWorkspaceId: selectedPrincipal.customerId,
         workspaceId: selectedPrincipal.sellerId,
-        transactionType: selectedPrincipal.type,
+      },
+      body: {
+        customerWorkspaceId: selectedPrincipal.customerId,
+        sellerWorkspaceId: selectedPrincipal.sellerId,
         sortBy: 'orderPlacedAt',
         sortDirection: 'DESC',
         includeSummary: true,
@@ -216,14 +207,16 @@ export const OrderScreen: React.FC = () => {
           'YYYY-MM-DD'
         ),
         searchKeyword: searchTerm,
-        dispatchFilters:
-        Object.keys(appliedFilters)?.length === 0 ? true : false,
-      filterModel: {
-        divisionIds: getSelectedIds(ListInputItemOptions.divisions),
-        cfaIds: getSelectedIds(ListInputItemOptions.cfa),
-        status: getSelectedIds(ListInputItemOptions.orderStatus),
+        filterModel: {
+          divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+          cfaIds: getSelectedIds(ListInputItemOptions.cfa),
+          status: getSelectedIds(ListInputItemOptions.orderStatus),
+        },
+        includeProductInfo: true,
+        includeCFA: true,
+        includeDivision: true,
       },
-      },
+      dispatchFilters: Object.keys(appliedFilters)?.length === 0 ? true : false,
     };
     if (eventType === 'searchTerm') {
       if (searchTerm && selectedPrincipal.sellerId && selectedTab === 0) {
@@ -516,7 +509,7 @@ export const OrderScreen: React.FC = () => {
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
-              columnConfig={poOrdersColumnConfig}
+              columnConfig={columnConfig}
               handleNavigate={handleNavigatePo}
             />
           )}

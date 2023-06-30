@@ -25,7 +25,7 @@ type Row = Omit<RowData, 'original'> & {
 const getModifiedOrderData = (order: POLineData[]) => {
   const cfaNames: any = {};
   let seg = 'cfa';
-  if (_.isEmpty(order[0].CFAId)) {
+  if (_.isEmpty(order[0]?.CFAId)) {
     seg = 'div';
   }
   if (seg === 'div') {
