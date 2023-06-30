@@ -19,12 +19,12 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
   useEffect(() => {
     const temp = data.reduce<{ [key: string]: POLineData[] }>((acc, x) => {
       const cfa = x.CFA;
-    if (!acc[cfa]) {
-      acc[cfa] = [];
-    }
-    acc[cfa].push(x);
-    return acc;
-  }, {});
+      if (!acc[cfa]) {
+        acc[cfa] = [];
+      }
+      acc[cfa].push(x);
+      return acc;
+    }, {});
 
     const newGroupedData = Object.entries(temp);
     setGroupedData(newGroupedData);
@@ -63,7 +63,6 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
       };
     }
   );
-
 
   return (
     <CustomAccordianList

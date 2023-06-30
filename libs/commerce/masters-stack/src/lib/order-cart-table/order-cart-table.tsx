@@ -1,6 +1,8 @@
 import { SVGS, Tag } from '@zonofi/commerce-design-system';
 import {
   AllInclusiveTable,
+  ColumnConfig,
+  ColumnKey,
   CustomPopUp,
   CustomSvg,
   RowData,
@@ -13,13 +15,14 @@ import {
 import _ from 'lodash';
 import React, { useContext, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { AddToCart } from '@zonofi/seller-utilities';
+import { AddToCart, useReactTableCell } from '@zonofi/seller-utilities';
 import OfferTooltip from '../offer-tooltip/offer-tooltip';
 import { POLineData } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
+import CartCfaHeader from '../cart-cfa-header/cart-cfa-header';
 
 type Row = Omit<RowData, 'original'> & {
-  original: POLineData & { subRows: POLineData[] };
+  original: { id: string; name: string; subRows: any[] };
 };
 
 const getModifiedOrderData = (order: POLineData[]) => {
@@ -61,13 +64,15 @@ const getModifiedOrderData = (order: POLineData[]) => {
 export interface OrderCartTableProps {
   sort: { by: string; direction: string };
   setSort: (state: { by: string; direction: string }) => void;
-  orderData: POLineData[];
+  orderData: { id: string; name: string; subRows: any[] }[];
+  columnConfig: Record<ColumnKey, ColumnConfig>;
 }
 
 export const OrderCartTable: React.FC<OrderCartTableProps> = ({
   sort,
   setSort,
   orderData,
+  columnConfig,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -282,431 +287,451 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     );
   };
 
-  const columns = [
-    {
-      id: 'sku-code',
-      header: () => tableHeader('SKU Code'),
-      cell: (dataa: { row: Row }) => {
-        const data: POLineData = dataa?.row.original;
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              paddingLeft: 30,
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                color: theme.table.underline,
-                textDecoration: 'underline',
-              }}
-            >
-              {data?.product?.sku ?? '-'}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'product-title',
-      header: () => tableHeader('Product Title'),
-      cell: (dataa: { row: Row }) => {
-        const data: POLineData = dataa.row.original;
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              alignItems: 'center',
-            }}
-          >
-            <div
-              style={{
-                justifyContent: 'space-between',
-              }}
-            >
-              {data?.product?.description?.length < 20 ? (
-                <p
-                  style={{
-                    fontSize: 16,
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                    padding: 0,
-                    margin: 0,
-                    marginBottom: 3,
-                  }}
-                >
-                  {data?.product?.description ?? '-'}
-                </p>
-              ) : (
-                <CustomPopUp
-                  icon={
-                    <p
-                      style={{
-                        fontSize: 16,
-                        color: theme.text.primary,
-                        fontFamily: theme.fontConfig.regular.fontFamily,
-                        padding: 0,
-                        margin: 0,
-                        marginBottom: 3,
-                      }}
-                    >
-                      {titleTruncate(data?.product?.description ?? '-', 20)}
-                    </p>
-                  }
-                  arrow={true}
-                  color={'#9399B0'}
-                  event={'hover'}
-                  content={
-                    <span
-                      style={{
-                        color: colors.white.color,
-                        fontSize: 16,
-                        fontFamily: theme.fontConfig.regular.fontFamily,
-                      }}
-                    >
-                      {data?.product?.description}
-                    </span>
-                  }
-                  padding={'10px'}
-                  border={{
-                    borderRadius: 3,
-                  }}
-                />
-              )}
-              <div
-                style={{
-                  flexDirection: 'row',
-                  display: 'flex',
-                }}
-              >
-                {data.promotionId !== 0 && (
-                  <OfferTooltip
-                    offerApplied={true}
-                    promotionId={data.promotionId}
-                  />
-                )}
-              </div>
-            </div>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'division',
-      header: () => tableHeader('Division'),
-      cell: (dataa: { row: Row }) => {
-        const data: POLineData = dataa.row.original;
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              alignItems: 'center',
-            }}
-          >
-            {getTag(data.divisionName)}
-          </div>
-        );
-      },
-    },
-    {
-      id: 'pts',
-      header: () => tableHeader('PTS'),
-      cell: (dataa: { row: Row }) => {
-        const data: POLineData = dataa?.row.original;
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-end',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.unitPrice
-                ? `${getFormattedAmount(Number(data?.unitPrice) / 100)}`
-                : '-'}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'tax',
-      header: () => tableHeader('Tax (GST)'),
-      cell: (dataa: { row: Row }) => {
-        const data: POLineData = dataa?.row.original;
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-end',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {`${getFormattedAmount(
-                (Number(data.linePriceWithTax) - Number(data.linePrice)) / 100
-              )}`}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'promotion',
-      header: () => tableHeader('Scheme Savings'),
-      cell: (dataa: { row: Row }) => {
-        const data: POLineData = dataa?.row.original;
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-end',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: colors.middleGreen.color,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {Number(data?.linePrice) - Number(data.discountedLinePrice) > 0
-                ? `${getFormattedAmount(
-                    (Number(data?.linePrice) -
-                      Number(data.discountedLinePrice)) /
-                      100
-                  )}`
-                : '-'}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'total',
-      header: () => tableHeader('Total'),
-      cell: (dataa: { row: Row }) => {
-        const data = dataa.row.original;
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-end',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.proratedLinePriceWithTax
-                ? `${getFormattedAmount(
-                    Number(data?.proratedLinePriceWithTax) / 100
-                  )}`
-                : '-'}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'moq',
-      header: () => tableHeader('MOQ'),
-      cell: (dataa: { row: Row }) => {
-        const data: POLineData = dataa?.row.original;
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-end',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.product?.MOQ ?? '-'}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'options',
-      header: () => tableHeader('Ordered Qty'),
-      cell: (dataa: { row: Row }) => {
-        const data = dataa?.row.original;
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              // justifyContent: 'flex-end',
-            }}
-          >
-            <AddToCart
-              selectedOrder={{ id: data.productVariantId, ...data.product }}
-              minWidth={150}
-            />
-          </div>
-        );
-      },
-    },
-  ];
+  // const columns = [
+  //   {
+  //     id: 'sku-code',
+  //     header: () => tableHeader('SKU Code'),
+  //     cell: (dataa: { row: Row }) => {
+  //       const data: POLineData = dataa?.row.original;
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             justifyContent: 'flex-start',
+  //             paddingLeft: 30,
+  //           }}
+  //         >
+  //           <p
+  //             style={{
+  //               fontSize: 16,
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //               color: theme.table.underline,
+  //               textDecoration: 'underline',
+  //             }}
+  //           >
+  //             {data?.product?.sku ?? '-'}
+  //           </p>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'product-title',
+  //     header: () => tableHeader('Product Title'),
+  //     cell: (dataa: { row: Row }) => {
+  //       const data: POLineData = dataa.row.original;
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             justifyContent: 'flex-start',
+  //             alignItems: 'center',
+  //           }}
+  //         >
+  //           <div
+  //             style={{
+  //               justifyContent: 'space-between',
+  //             }}
+  //           >
+  //             {data?.product?.description?.length < 20 ? (
+  //               <p
+  //                 style={{
+  //                   fontSize: 16,
+  //                   color: theme.text.primary,
+  //                   fontFamily: theme.fontConfig.regular.fontFamily,
+  //                   padding: 0,
+  //                   margin: 0,
+  //                   marginBottom: 3,
+  //                 }}
+  //               >
+  //                 {data?.product?.description ?? '-'}
+  //               </p>
+  //             ) : (
+  //               <CustomPopUp
+  //                 icon={
+  //                   <p
+  //                     style={{
+  //                       fontSize: 16,
+  //                       color: theme.text.primary,
+  //                       fontFamily: theme.fontConfig.regular.fontFamily,
+  //                       padding: 0,
+  //                       margin: 0,
+  //                       marginBottom: 3,
+  //                     }}
+  //                   >
+  //                     {titleTruncate(data?.product?.description ?? '-', 20)}
+  //                   </p>
+  //                 }
+  //                 arrow={true}
+  //                 color={'#9399B0'}
+  //                 event={'hover'}
+  //                 content={
+  //                   <span
+  //                     style={{
+  //                       color: colors.white.color,
+  //                       fontSize: 16,
+  //                       fontFamily: theme.fontConfig.regular.fontFamily,
+  //                     }}
+  //                   >
+  //                     {data?.product?.description}
+  //                   </span>
+  //                 }
+  //                 padding={'10px'}
+  //                 border={{
+  //                   borderRadius: 3,
+  //                 }}
+  //               />
+  //             )}
+  //             <div
+  //               style={{
+  //                 flexDirection: 'row',
+  //                 display: 'flex',
+  //               }}
+  //             >
+  //               {data.promotionId !== 0 && (
+  //                 <OfferTooltip
+  //                   offerApplied={true}
+  //                   promotionId={data.promotionId}
+  //                 />
+  //               )}
+  //             </div>
+  //           </div>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'division',
+  //     header: () => tableHeader('Division'),
+  //     cell: (dataa: { row: Row }) => {
+  //       const data: POLineData = dataa.row.original;
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             justifyContent: 'flex-start',
+  //             alignItems: 'center',
+  //           }}
+  //         >
+  //           {getTag(data.divisionName)}
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'pts',
+  //     header: () => tableHeader('PTS'),
+  //     cell: (dataa: { row: Row }) => {
+  //       const data: POLineData = dataa?.row.original;
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             justifyContent: 'flex-end',
+  //           }}
+  //         >
+  //           <p
+  //             style={{
+  //               fontSize: 16,
+  //               color: theme.text.primary,
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //             }}
+  //           >
+  //             {data?.unitPrice
+  //               ? `${getFormattedAmount(Number(data?.unitPrice) / 100)}`
+  //               : '-'}
+  //           </p>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'tax',
+  //     header: () => tableHeader('Tax (GST)'),
+  //     cell: (dataa: { row: Row }) => {
+  //       const data: POLineData = dataa?.row.original;
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             justifyContent: 'flex-end',
+  //           }}
+  //         >
+  //           <p
+  //             style={{
+  //               fontSize: 16,
+  //               color: theme.text.primary,
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //             }}
+  //           >
+  //             {`${getFormattedAmount(
+  //               (Number(data.linePriceWithTax) - Number(data.linePrice)) / 100
+  //             )}`}
+  //           </p>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'promotion',
+  //     header: () => tableHeader('Scheme Savings'),
+  //     cell: (dataa: { row: Row }) => {
+  //       const data: POLineData = dataa?.row.original;
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             justifyContent: 'flex-end',
+  //           }}
+  //         >
+  //           <p
+  //             style={{
+  //               fontSize: 16,
+  //               color: colors.middleGreen.color,
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //             }}
+  //           >
+  //             {Number(data?.linePrice) - Number(data.discountedLinePrice) > 0
+  //               ? `${getFormattedAmount(
+  //                   (Number(data?.linePrice) -
+  //                     Number(data.discountedLinePrice)) /
+  //                     100
+  //                 )}`
+  //               : '-'}
+  //           </p>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'total',
+  //     header: () => tableHeader('Total'),
+  //     cell: (dataa: { row: Row }) => {
+  //       const data = dataa.row.original;
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             justifyContent: 'flex-end',
+  //           }}
+  //         >
+  //           <p
+  //             style={{
+  //               fontSize: 16,
+  //               color: theme.text.primary,
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //             }}
+  //           >
+  //             {data?.proratedLinePriceWithTax
+  //               ? `${getFormattedAmount(
+  //                   Number(data?.proratedLinePriceWithTax) / 100
+  //                 )}`
+  //               : '-'}
+  //           </p>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'moq',
+  //     header: () => tableHeader('MOQ'),
+  //     cell: (dataa: { row: Row }) => {
+  //       const data: POLineData = dataa?.row.original;
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             justifyContent: 'flex-end',
+  //           }}
+  //         >
+  //           <p
+  //             style={{
+  //               fontSize: 16,
+  //               color: theme.text.primary,
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //             }}
+  //           >
+  //             {data?.product?.MOQ ?? '-'}
+  //           </p>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'options',
+  //     header: () => tableHeader('Ordered Qty'),
+  //     cell: (dataa: { row: Row }) => {
+  //       const data = dataa?.row.original;
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             // justifyContent: 'flex-end',
+  //           }}
+  //         >
+  //           <AddToCart
+  //             selectedOrder={{ id: data.productVariantId, ...data.product }}
+  //             minWidth={150}
+  //           />
+  //         </div>
+  //       );
+  //     },
+  //   },
+  // ];
+
+  // const CfaView = ({ row }: { row: Row }) => {
+  //   const cfaColors = [
+  //     {
+  //       background: '#E3FEFE', //light blue
+  //       darkThemeBackground: 'rgb(121 213 213)',
+  //       tagColor: '#65A49E',
+  //       tagBackground: 'rgba(101, 164, 158, 0.1)',
+  //     },
+  //     {
+  //       background: '#F6DDD4', // light brown
+  //       darkThemeBackground: 'rgb(220 187 175)',
+  //       tagColor: '#8D532F',
+  //       tagBackground: 'rgba(141, 83, 47, 0.1)',
+  //     },
+  //     {
+  //       background: '#FDF6D6', // light yellow
+  //       darkThemeBackground: 'rgb(201 189 134)',
+  //       tagColor: '#957F39',
+  //       tagBackground: 'rgb(149, 127, 57, 0.1)',
+  //     },
+  //     {
+  //       background: '#EFFBDA', // light green
+  //       tagColor: '#7AA049',
+  //       tagBackground: 'rgb(122, 160, 73, 0.1)',
+  //       darkThemeBackground: 'rgb(172 193 134)',
+  //     },
+  //   ];
+
+  //   return (
+  //     <div
+  //       style={{
+  //         boxSizing: 'border-box',
+  //         width: 'max-content',
+  //         display: 'flex',
+  //         flexDirection: 'row',
+  //         alignItems: 'center',
+  //         height: 32,
+  //         marginLeft: 15,
+  //         marginTop: 10,
+  //         backgroundColor:
+  //           theme.primary === '#000000'
+  //             ? cfaColors[row.index % cfaColors.length].darkThemeBackground
+  //             : cfaColors[row.index % cfaColors.length].background,
+  //         gap: 10,
+  //         paddingRight: 10,
+  //         borderRadius: '4px 4px 0px 0px',
+  //       }}
+  //     >
+  //       <div
+  //         style={{
+  //           height: '100%',
+  //           width: 12,
+  //           display: 'flex',
+  //           flexDirection: 'column',
+  //           justifyContent: 'center',
+  //           alignItems: 'center',
+  //           background: `${
+  //             cfaColors[row.index % cfaColors.length].tagBackground
+  //           } 0% 0% no-repeat padding-box`,
+  //         }}
+  //       >
+  //         <span
+  //           style={{
+  //             writingMode: 'vertical-rl',
+  //             transform: 'rotate(180deg)',
+  //             fontSize: 10,
+  //             fontFamily: theme.fontConfig.regular.fontFamily,
+  //             color: cfaColors[row.index % cfaColors.length].tagColor,
+  //             fontWeight: 'bold',
+  //           }}
+  //         >
+  //           {_.isEmpty(orderData[0].CFAId) ? 'DIV' : 'CFA'}
+  //         </span>
+  //       </div>
+  //       <span
+  //         style={{
+  //           fontSize: 16,
+  //           fontFamily: theme.fontConfig.regular.fontFamily,
+  //           color: theme.table.underline,
+  //           textDecoration: 'underline',
+  //         }}
+  //       >
+  //         {_.isEmpty(orderData[0].CFAId)
+  //           ? row.original.subRows[0].divisionName
+  //           : row.original.subRows[0].CFA}
+  //       </span>
+  //       |{' '}
+  //       <span
+  //         style={{
+  //           fontSize: 16,
+  //           fontFamily: theme.fontConfig.regular.fontFamily,
+  //           color: theme.text.primary,
+  //           fontWeight: 'bold',
+  //         }}
+  //       >
+  //         {row.original.subRows.length > 1
+  //           ? `${row.original.subRows.length} SKU's`
+  //           : `${row.original.subRows.length} SKU`}
+  //       </span>
+  //       <div style={{ cursor: 'pointer' }}>
+  //         <Icon type="antdesign" name="delete" color="black" size={15} />{' '}
+  //       </div>
+  //       <div
+  //         onClick={() => {
+  //           row.toggleExpanded();
+  //         }}
+  //         style={{
+  //           cursor: 'pointer',
+  //         }}
+  //       >
+  //         {row.getIsExpanded() ? (
+  //           <Icon type="antdesign" name="up" color="black" size={15} />
+  //         ) : (
+  //           <Icon type="antdesign" name="down" color="black" size={15} />
+  //         )}
+  //       </div>
+  //     </div>
+  //   );
+  // };
 
   const CfaView = ({ row }: { row: Row }) => {
-    const cfaColors = [
-      {
-        background: '#E3FEFE', //light blue
-        darkThemeBackground: 'rgb(121 213 213)',
-        tagColor: '#65A49E',
-        tagBackground: 'rgba(101, 164, 158, 0.1)',
-      },
-      {
-        background: '#F6DDD4', // light brown
-        darkThemeBackground: 'rgb(220 187 175)',
-        tagColor: '#8D532F',
-        tagBackground: 'rgba(141, 83, 47, 0.1)',
-      },
-      {
-        background: '#FDF6D6', // light yellow
-        darkThemeBackground: 'rgb(201 189 134)',
-        tagColor: '#957F39',
-        tagBackground: 'rgb(149, 127, 57, 0.1)',
-      },
-      {
-        background: '#EFFBDA', // light green
-        tagColor: '#7AA049',
-        tagBackground: 'rgb(122, 160, 73, 0.1)',
-        darkThemeBackground: 'rgb(172 193 134)',
-      },
-    ];
-
     return (
-      <div
-        style={{
-          boxSizing: 'border-box',
-          width: 'max-content',
-          display: 'flex',
-          flexDirection: 'row',
-          alignItems: 'center',
-          height: 32,
-          marginLeft: 15,
-          marginTop: 10,
-          backgroundColor:
-            theme.primary === '#000000'
-              ? cfaColors[row.index % cfaColors.length].darkThemeBackground
-              : cfaColors[row.index % cfaColors.length].background,
-          gap: 10,
-          paddingRight: 10,
-          borderRadius: '4px 4px 0px 0px',
-        }}
-      >
-        <div
-          style={{
-            height: '100%',
-            width: 12,
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: 'center',
-            background: `${
-              cfaColors[row.index % cfaColors.length].tagBackground
-            } 0% 0% no-repeat padding-box`,
-          }}
-        >
-          <span
-            style={{
-              writingMode: 'vertical-rl',
-              transform: 'rotate(180deg)',
-              fontSize: 10,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              color: cfaColors[row.index % cfaColors.length].tagColor,
-              fontWeight: 'bold',
-            }}
-          >
-            {_.isEmpty(orderData[0].CFAId) ? 'DIV' : 'CFA'}
-          </span>
-        </div>
-        <span
-          style={{
-            fontSize: 16,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            color: theme.table.underline,
-            textDecoration: 'underline',
-          }}
-        >
-          {_.isEmpty(orderData[0].CFAId)
-            ? row.original.subRows[0].divisionName
-            : row.original.subRows[0].CFA}
-        </span>
-        |{' '}
-        <span
-          style={{
-            fontSize: 16,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            color: theme.text.primary,
-            fontWeight: 'bold',
-          }}
-        >
-          {row.original.subRows.length > 1
-            ? `${row.original.subRows.length} SKU's`
-            : `${row.original.subRows.length} SKU`}
-        </span>
-        <div style={{ cursor: 'pointer' }}>
-          <Icon type="antdesign" name="delete" color="black" size={15} />{' '}
-        </div>
-        <div
-          onClick={() => {
-            row.toggleExpanded();
-          }}
-          style={{
-            cursor: 'pointer',
-          }}
-        >
-          {row.getIsExpanded() ? (
-            <Icon type="antdesign" name="up" color="black" size={15} />
-          ) : (
-            <Icon type="antdesign" name="down" color="black" size={15} />
-          )}
-        </div>
-      </div>
+      <CartCfaHeader
+        cfaName={row.original.name}
+        skuCount={row.original.subRows.length ?? 0}
+        expanded={row.getIsExpanded()}
+      />
     );
   };
 
+  const columns = useReactTableCell(
+    columnConfig,
+    (val: string) => setSort({ ...sort, by: val }),
+    sort.direction,
+    (val: string) => setSort({ ...sort, direction: val }),
+    SVGS.SortIcon,
+    () => {}
+  );
+
+  console.log(columnConfig, columns, 'OrderCartTable');
   return (
     <AllInclusiveTable
       columns={columns}
-      data={getModifiedOrderData(orderData) ?? []}
+      data={orderData}
       ExpandableComponent={CfaView}
       isExpandable={true}
     />

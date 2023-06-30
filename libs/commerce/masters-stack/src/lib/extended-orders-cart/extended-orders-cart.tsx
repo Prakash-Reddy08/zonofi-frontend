@@ -1,4 +1,5 @@
 import {
+  POLineData,
   PoFile,
   PoSummary,
   closeCartModal,
@@ -17,7 +18,12 @@ import React, {
   useCallback,
   useMemo,
 } from 'react';
-import { OrderImportSourceEnum, ThemeContext, highlight } from '@zonofi/shared';
+import {
+  ColumnConfig,
+  OrderImportSourceEnum,
+  ThemeContext,
+  highlight,
+} from '@zonofi/shared';
 import { StyleSheet, View, ScrollView } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import CartSummary from '../cart-summary/cart-summary';
@@ -34,11 +40,15 @@ import { ToastComponent } from '@zonofi/seller-components';
 export interface ExtendedOrdersCartProps {
   cartData: PoFile[];
   cartsummary?: PoSummary;
+  getGroupedLineData: (
+    lines: POLineData[]
+  ) => { id: string; name: string; subRows: any[] }[];
 }
 
 export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   cartData,
   cartsummary,
+  getGroupedLineData,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -49,7 +59,8 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     dispatch(closeCartModal());
   };
 
-  const [productSearchEnter, productSearchEnterResponse] = useGetProductsListMutation();
+  const [productSearchEnter, productSearchEnterResponse] =
+    useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [showSearchCard, setShowSearchCard] = useState(true);
@@ -157,7 +168,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   };
 
   React.useEffect(() => {
-      getProductSearch('searchTerm');
+    getProductSearch('searchTerm');
   }, [searchKey]);
 
   const onChangeTab = (tab: number) => {
@@ -246,10 +257,11 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
             expandedId={expandedId}
             setExpandedId={setExpandedId}
             filterRef={filterRef}
+            getGroupedLineData={getGroupedLineData}
           />
         </View>
       </ScrollView>
-      <ToastComponent/>
+      <ToastComponent />
     </Modal>
   );
 };

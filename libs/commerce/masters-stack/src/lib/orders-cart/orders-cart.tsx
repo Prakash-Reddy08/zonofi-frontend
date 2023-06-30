@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useContext, useEffect } from 'react';
 import MiniCart from '../mini-cart/mini-cart';
 import ExtendedOrdersCart from '../extended-orders-cart/extended-orders-cart';
 import {
@@ -11,13 +11,29 @@ import {
   useAppSelector,
   useDeletePoOrderMutation,
   useLazyListCartQuery,
+  getConfigByTableKey,
+  POLineData,
 } from '@zonofi/seller-rtk-store';
-import { ErrorVariants } from '@zonofi/shared';
+import {
+  CustomPopUp,
+  ErrorVariants,
+  ThemeContext,
+  colors,
+  getFormattedAmount,
+  hash,
+  titleTruncate,
+} from '@zonofi/shared';
+import OfferTooltip from '../offer-tooltip/offer-tooltip';
+import { Tag } from '@zonofi/commerce-design-system';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface OrdersCartProps {}
 
 export const OrdersCart: React.FC<OrdersCartProps> = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [fetch, response] = useLazyListCartQuery();
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
@@ -95,6 +111,160 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
     dispatch(updateDeletePOFileId(null));
   }, [responseDeletePO]);
 
+  const getTag = (text: string) => {
+    const tagStyles = [
+      { backgroundColor: '#DBD1F5', borderColor: '#DBD1F5', text: '#24118A' },
+      { backgroundColor: '#EFFBDA', borderColor: '#EFFBDA', text: '#7AA049' },
+      { backgroundColor: '#F6DDD4', borderColor: '#F6DDD4', text: '#A38E4E' },
+      { backgroundColor: '#DEF0FC', borderColor: '#DEF0FC', text: '#862E29' },
+      { backgroundColor: '#FDF6D6', borderColor: '#FDF6D6', text: '#5E9A75' },
+      { backgroundColor: '#F9E9D4', borderColor: '#F9E9D4', text: '#8D532F' },
+      { backgroundColor: '#F1D5D6', borderColor: '#F1D5D6', text: '#862E29' },
+      { backgroundColor: '#F1EFE6', borderColor: '#F1EFE6', text: '#A38E4E' },
+      { backgroundColor: '#DFFBEF', borderColor: '#DFFBEF', text: '#5E9A75' },
+    ];
+
+    const tagStyle = tagStyles[hash(text, tagStyles.length)];
+
+    return (
+      <Tag
+        style={{ ...tagStyle, borderRadius: 2 }}
+        label={text}
+        fontSize={10}
+        variant="small"
+      />
+    );
+  };
+
+  const getRowCellDataMap = (line: POLineData) => {
+    return {
+      productSku: line.product.sku,
+      productTitle: (
+        <div
+          style={{
+            justifyContent: 'space-between',
+          }}
+        >
+          {line?.product?.name?.length < 20 ? (
+            <p
+              style={{
+                fontSize: 16,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                padding: 0,
+                margin: 0,
+                marginBottom: 3,
+              }}
+            >
+              {line?.product?.name ?? '-'}
+            </p>
+          ) : (
+            <CustomPopUp
+              icon={
+                <p
+                  style={{
+                    fontSize: 16,
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    padding: 0,
+                    margin: 0,
+                    marginBottom: 3,
+                  }}
+                >
+                  {titleTruncate(line?.product?.name ?? '-', 20)}
+                </p>
+              }
+              arrow={true}
+              color={'#9399B0'}
+              event={'hover'}
+              content={
+                <span
+                  style={{
+                    color: colors.white.color,
+                    fontSize: 16,
+                    ...theme.fontConfig.regular,
+                  }}
+                >
+                  {line?.product?.name}
+                </span>
+              }
+              padding={'10px'}
+              border={{
+                borderRadius: 3,
+              }}
+            />
+          )}
+          <div
+            style={{
+              flexDirection: 'row',
+              display: 'flex',
+            }}
+          >
+            {line.promotionId !== 0 && (
+              <OfferTooltip
+                offerApplied={true}
+                promotionId={line.promotionId}
+              />
+            )}
+          </div>
+        </div>
+      ),
+      divisionName: getTag(line.divisionName),
+      unitPrice: line?.unitPrice
+        ? `${getFormattedAmount(Number(line?.unitPrice) / 100)}`
+        : '-',
+      tax: `${getFormattedAmount(
+        (Number(line.linePriceWithTax) - Number(line.linePrice)) / 100
+      )}`,
+      savings:
+        Number(line?.linePrice) - Number(line.discountedLinePrice) > 0
+          ? `${getFormattedAmount(
+              (Number(line?.linePrice) - Number(line.discountedLinePrice)) / 100
+            )}`
+          : '-',
+      totalPrice: line?.proratedLinePriceWithTax
+        ? `${getFormattedAmount(Number(line?.proratedLinePriceWithTax) / 100)}`
+        : '-',
+      productMOQ: line?.product?.MOQ ?? '-',
+      action: line.status === 'MAPPED' ? 'ADD TO CART' : 'FIND PRODUCT',
+    };
+  };
+
+  const getGroupedData = (lines: POLineData[]) => {
+    let seg = 'cfa';
+    if (_.isEmpty(lines[0]?.CFAId)) {
+      seg = 'div';
+    }
+
+    if (seg === 'cfa') {
+      const temp = lines.reduce<{
+        [key: string]: { id: string; name: string; subRows: any[] };
+      }>((acc, x) => {
+        const cfa = x.CFA;
+        if (!acc[cfa]) {
+          acc[cfa] = { id: x.CFAId, name: x.CFA, subRows: [] };
+        }
+        acc[cfa].subRows.push(getRowCellDataMap(x));
+        return acc;
+      }, {});
+      return Object.values(temp);
+    }
+    if (seg === 'div') {
+      const temp = lines.reduce<{
+        [key: string]: { id: string; name: string; subRows: any[] };
+      }>((acc, x) => {
+        const div = x.divisionName;
+        if (!acc[div]) {
+          acc[div] = { id: x.divisionId, name: x.divisionName, subRows: [] };
+        }
+        acc[div].subRows.push(getRowCellDataMap(x));
+        return acc;
+      }, {});
+      return Object.values(temp);
+    }
+    return [];
+  };
+
   return (
     <>
       <MiniCart
@@ -104,6 +274,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
       <ExtendedOrdersCart
         cartData={response.data?.files ?? []}
         cartsummary={response.data?.summary}
+        getGroupedLineData={getGroupedData}
       />
     </>
   );

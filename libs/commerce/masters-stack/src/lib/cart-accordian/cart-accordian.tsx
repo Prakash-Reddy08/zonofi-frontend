@@ -5,7 +5,12 @@ import CartOrderTitle from '../cart-order-title/cart-order-title';
 import OrderCartTable from '../order-cart-table/order-cart-table';
 import _ from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { PoFile } from '@zonofi/seller-rtk-store';
+import {
+  POLineData,
+  PoFile,
+  useAppSelector,
+  getConfigByTableKey,
+} from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface CartAccordianProps {
@@ -18,6 +23,9 @@ export interface CartAccordianProps {
   expandedId: number[];
   setExpandedId: (id: number[]) => void;
   filterRef: any;
+  getGroupedLineData: (
+    lines: POLineData[]
+  ) => { id: string; name: string; subRows: any[] }[];
 }
 
 export const CartAccordian: React.FC<CartAccordianProps> = ({
@@ -30,7 +38,10 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
   expandedId,
   setExpandedId,
   filterRef,
+  getGroupedLineData,
 }) => {
+  const columnConfig = useAppSelector(getConfigByTableKey('cart'));
+
   const displayData: AccordionItem[] = orderData.map((item, index) => {
     return {
       disabled: _.isUndefined(item.lines) || _.isEmpty(item.lines),
@@ -50,7 +61,8 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
           key={item?.id}
           sort={sort}
           setSort={setSort}
-          orderData={item.lines ?? []}
+          columnConfig={columnConfig}
+          orderData={getGroupedLineData(item.lines ?? [])}
         />
       ),
       selected: selectedIds.includes(item.id),
@@ -68,7 +80,8 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
       <OrderCartTable
         sort={sort}
         setSort={setSort}
-        orderData={orderData.flatMap((x) => x.lines ?? [])}
+        columnConfig={columnConfig}
+        orderData={getGroupedLineData(orderData.flatMap((x) => x.lines ?? []))}
       />
     ) : (
       <CustomAccordianList

@@ -206,7 +206,9 @@ export const useReactTableCell = (
             renderCell(
               data,
               key,
-              columnConfig[key].isHyperlink ? linkColor : defaultColor
+              columnConfig[key].color ?? columnConfig[key].isHyperlink
+                ? linkColor
+                : defaultColor
             ),
         };
       } else {

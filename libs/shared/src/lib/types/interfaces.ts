@@ -109,6 +109,17 @@ export type OrderDetailsColumnKey =
   | 'invoicedItems'
   | 'invoicedAmt';
 
+export type CartColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'division'
+  | 'pts'
+  | 'tax'
+  | 'savings'
+  | 'total'
+  | 'moq'
+  | 'action';
+
 export type TableKey =
   | 'trackPO'
   | 'principalOrders'
@@ -117,7 +128,8 @@ export type TableKey =
   | 'customers'
   | 'orderDetails'
   | 'cfaCustomers'
-  | 'cfaSelectCustomer';
+  | 'cfaSelectCustomer'
+  | 'cart';
 
 export interface ColumnConfig {
   name: string;
@@ -134,6 +146,7 @@ export interface ColumnConfig {
     | 'space-evenly';
   isHyperlink?: boolean;
   isVisible?: boolean;
+  color?: string;
 }
 
 export interface InputValueResult {
