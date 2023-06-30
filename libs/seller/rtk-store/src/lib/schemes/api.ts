@@ -66,7 +66,7 @@ export const schemesApi = Api.injectEndpoints({
 
     getScheme: builder.query<
       Scheme,
-      { principalWorkspaceId: string; id: number; dispatchFilters: boolean }
+      { principalWorkspaceId: string; id: number }
     >({
       query(arg) {
         return {
