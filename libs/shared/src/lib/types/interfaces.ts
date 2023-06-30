@@ -49,6 +49,25 @@ export type OrdersColumnKey =
   | 'invoicedValue'
   | 'orderValue';
 
+export type CfaOrdersColumnKey =
+  | 'orderNo'
+  | 'poNo'
+  | 'orderDate'
+  | 'status'
+  | 'coNo'
+  | 'skuCount'
+  | 'orderedValue'
+  | 'orderSaving'
+  | 'invoicedQty'
+  | 'invoicedAmt'
+  | 'download'
+  | 'orderedBy'
+  | 'totalItems'
+  | 'orderSavings'
+  | 'divisions'
+  | 'bouncedAmt'
+  | 'bouncedQty';
+
 export type PrincipalSchemesColumnKey =
   | 'schemeCode'
   | 'status'
@@ -117,8 +136,8 @@ export type TableKey =
   | 'customers'
   | 'orderDetails'
   | 'cfaCustomers'
-  | 'cfaSelectCustomer';
-
+  | 'cfaSelectCustomer'
+  | 'cfaOrders';
 export interface ColumnConfig {
   name: string;
   field: string;

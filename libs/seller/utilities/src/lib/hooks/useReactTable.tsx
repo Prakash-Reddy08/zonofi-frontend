@@ -194,7 +194,11 @@ export const useReactTableCell = (
     setSortBy(columnConfig[key]?.sortField || '');
   };
   const columns = Object.keys(columnConfig)
-    .filter((item) => columnConfig[item]?.isVisible) //ts error need to be taken care
+    .filter(
+      (item) =>
+        columnConfig[item]?.isVisible === undefined ||
+        columnConfig[item]?.isVisible === true
+    ) //ts error need to be taken care
     .map((id, i) => {
       const key = id as ColumnKey;
 
