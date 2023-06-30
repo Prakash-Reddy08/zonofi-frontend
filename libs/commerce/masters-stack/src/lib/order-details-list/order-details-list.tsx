@@ -211,7 +211,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {getFormattedAmount(Number(data?.proratedUnitPriceWithTax) / 100)}
+              {getFormattedAmount(Number(data?.unitPrice) / 100)}
             </p>
           </div>
         );
