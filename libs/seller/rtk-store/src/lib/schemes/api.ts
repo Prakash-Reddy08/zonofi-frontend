@@ -25,21 +25,6 @@ export const schemesApi = Api.injectEndpoints({
           body: body,
         };
       },
-    }),
-    getSchemeFilter: builder.mutation<
-      Schemes,
-      { principalWorkspaceId: string; params?: SchemesRequest }
-    >({
-      query(arg) {
-        const { params } = arg;
-        const { body, ...restParams } = params || {};
-        return {
-          url: `commerce-v2/scheme/${arg.principalWorkspaceId}`,
-          method: 'POST',
-          params: restParams,
-          body: body,
-        };
-      },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then((response) => {
@@ -78,9 +63,10 @@ export const schemesApi = Api.injectEndpoints({
           });
       },
     }),
+
     getScheme: builder.query<
       Scheme,
-      { principalWorkspaceId: string; id: number }
+      { principalWorkspaceId: string; id: number; dispatchFilters: boolean }
     >({
       query(arg) {
         return {
@@ -121,5 +107,4 @@ export const {
   useCreateProductDiscountMutation,
   useLazyGetSchemeQuery,
   useGetAllSchemesMutation,
-  useGetSchemeFilterMutation,
 } = schemesApi;

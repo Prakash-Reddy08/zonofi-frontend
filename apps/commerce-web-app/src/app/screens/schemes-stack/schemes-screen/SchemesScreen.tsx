@@ -2,7 +2,6 @@ import React, { useContext, useEffect, useState } from 'react';
 import {
   SchemesList,
   SchemeDetailsDrawer,
-  ProductSearchCard,
   SchemesSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import {
@@ -20,20 +19,15 @@ import {
   SVGS,
 } from '@zonofi/commerce-design-system';
 import {
-  ErrorVariants,
   ListInputItemOptions,
   StringInputItemOptions,
-  dispatch,
   getPrincipalWorkspaceDetails,
   getToken,
-  showToast,
   useAppSelector,
   useGetAllSchemesMutation,
-  useUpdateActiveOrderItemMutation,
   getAppliedFilters,
   getSearchKey,
   getSearchActive,
-  useGetSchemeFilterMutation,
   getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -71,7 +65,6 @@ export const SchemesScreen: React.FC = () => {
 
   // Custom Hooks
   const [fetch, response] = useGetAllSchemesMutation();
-  const [fetchFilter, filterResponse] = useGetSchemeFilterMutation();
   const [fetchSearchSchemes, searchSchemesResponse] = useGetAllSchemesMutation();
   const [fetchSearchEnter, searchEnterResponse] = useGetAllSchemesMutation();
 
@@ -103,25 +96,7 @@ export const SchemesScreen: React.FC = () => {
     setPageSize(pageSize);
   };
 
-  useFocusEffect(
-    React.useCallback(() => {
-      fetchFilter({
-        principalWorkspaceId: sellerWorkspaceId,
-        params: {
-          pageNo: pageNo,
-          pageSize: pageDetails,
-          skuCode: skuCode,
-          sortDirection: sortBy ? sortDirection : '',
-          sortBy: sortBy,
-          dispatchFilters: true,
-          body: {
-            cfaFilter: [],
-            divisionFilter: [],
-          },
-        },
-      });
-    }, [])
-  )
+
 
 
 const getData = (
@@ -148,7 +123,8 @@ const getData = (
       skuCode: skuCode,
       sortDirection: sortBy ? sortDirection : '',
       sortBy: sortBy,
-      dispatchFilters: dispatchFilters,
+      dispatchFilters:
+        Object.keys(appliedFilters)?.length === 0 ? true : false,
       body: {
         cfaFilter: cfaFilter,
         divisionFilter: divisionFilter,
