@@ -146,7 +146,8 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
       },
       dispatchFilter: true,
     };
-    if (eventType === 'searchTerm') {
+
+    if (eventType === 'searchTerm' && searchKey) {
       productSearch(params);
     } else {
       productSearchEnter(params);
@@ -159,7 +160,9 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   };
 
   React.useEffect(() => {
+    if(searchKey) {
       getProductSearch('searchTerm');
+    }
   }, [searchKey]);
 
   const onChangeTab = (tab: number) => {
