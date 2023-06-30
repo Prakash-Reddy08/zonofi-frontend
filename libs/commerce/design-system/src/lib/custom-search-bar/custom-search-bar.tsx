@@ -35,6 +35,7 @@ export interface CustomSearchBarProps {
   title: string;
   getSearch?: (text: string) => void;
   headerType?: string;
+  onCancelSearch?: () => void;
 }
 
 export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
@@ -47,6 +48,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   title,
   getSearch,
   headerType,
+  onCancelSearch,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -58,6 +60,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     setText('');
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
+    onCancelSearch && onCancelSearch();
   };
 
   const inputRef = useRef(null) as any;
