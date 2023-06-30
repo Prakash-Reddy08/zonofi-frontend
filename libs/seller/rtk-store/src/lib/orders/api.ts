@@ -4,6 +4,7 @@ import {
   addListInputItems,
   closeCartModal,
   toggleCartModal
+  closeExtendedCartModal,
 } from '../../lib';
 import _ from 'lodash';
 import {
@@ -291,6 +292,8 @@ export const ordersApi = Api.injectEndpoints({
               })
             );
             dispatch(toggleCartModal());
+            dispatch(closeExtendedCartModal());
+            dispatch(closeCartModal());
           })
           .catch((x) => {
             console.error(x);

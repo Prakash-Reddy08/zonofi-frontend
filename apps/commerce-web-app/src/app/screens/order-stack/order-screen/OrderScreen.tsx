@@ -318,7 +318,7 @@ export const OrderScreen: React.FC = () => {
         invoiceNo={'-'}
         invoiceAmt={'0'}
         enableDivider={true}
-        handleNavigate={handleNavigate}
+        handleNavigate={() => handleNavigate(item?.id?.toString())}
       />
     );
   };
