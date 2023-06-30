@@ -94,7 +94,7 @@ export const useReactTableCell = (
     const { field, isAdditional, alignment, isHyperlink } =
       columnConfig[columnKey];
 
-    const value: any = original[field];
+    const value: any = original[columnKey];
 
     const cellStyles = StyleSheet.create({
       standardCellStyle: {

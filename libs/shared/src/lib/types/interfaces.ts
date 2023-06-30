@@ -107,7 +107,7 @@ export type CfaCustomersColumnKey =
   | 'status'
   | 'customerCode'
   | 'mobileNumber'
-  | 'action'
+  | 'cfaAction'
   | 'gstNumber';
 
 export type CfaSelectCustomerColumnKey =
@@ -140,7 +140,7 @@ export type TableKey =
   | 'cfaOrders';
 export interface ColumnConfig {
   name: string;
-  field: string;
+  field?: string;
   sortField?: string;
   isAdditional?: boolean;
   isActionable?: boolean;

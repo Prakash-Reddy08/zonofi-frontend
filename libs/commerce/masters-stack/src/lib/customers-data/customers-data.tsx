@@ -334,7 +334,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const getRowCellDataMap = (customersList: CustomerData[]) => {
     return customersList.map((item: CustomerData) => {
       return {
-        avatarNameStatus: {
+        customerName: {
           companyName: item.companyName,
           profilePic: item.profilePic,
           status: item.status,
@@ -344,7 +344,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               setIsCustomerDetailsDrawerOpen(true);
           },
         },
-        customerListStatusTag: {
+        status: {
           isActive: item.isActive,
         },
         customerCode: item?.distributorCode,
@@ -353,14 +353,14 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         dlNumber: item.dlNumber,
         gstNumber: item.gstin,
         customerGroups: item.customerGroups,
-        customerListActions: {
+        action: {
           rowData: item,
           fetchCustomerStatus: fetchCustomerStatus,
           inviteViaEmail: inviteViaEmail,
           setEditGroupModal: (val: any) => setEditGroupModal(val),
           setData: (val: any) => setData(val),
         },
-        cfaCustomersListOptions: !showPlaceOrderColumn && {
+        cfaAction: {
           navigate: () => {
             dispatch(
               updateSelectedCustomerDetails({
@@ -382,7 +382,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             navigate(`/admin/productsMapping`);
           },
         },
-        textWithImage: showPlaceOrderColumn && {
+        placeOrder: {
           title: 'Place Order',
           image: (
             <Icon
