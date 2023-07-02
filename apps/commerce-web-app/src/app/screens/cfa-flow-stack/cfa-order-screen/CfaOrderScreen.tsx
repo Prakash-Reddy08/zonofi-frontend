@@ -59,8 +59,8 @@ export const CfaOrderScreen: React.FC = () => {
           workspaceId: selectedPrincipal.sellerId,
         },
         body: {
-          customerWorkspaceId: selectedPrincipal.customerId,
-          sellerWorkspaceId: selectedPrincipal.sellerId,
+          workspaceId: selectedPrincipal.sellerId,
+          customerId: selectedPrincipal.inviteId,
           pageNo: pageNo,
           pageSize: pageSize,
           sortBy: 'orderPlacedAt',
@@ -86,8 +86,8 @@ export const CfaOrderScreen: React.FC = () => {
           workspaceId: selectedPrincipal.sellerId,
         },
         body: {
-          customerWorkspaceId: selectedPrincipal.customerId,
-          sellerWorkspaceId: selectedPrincipal.sellerId,
+          workspaceId: selectedPrincipal.sellerId,
+          customerId: selectedPrincipal.inviteId,
           pageNo: pageNo,
           pageSize: pageSize,
           sortBy: 'orderPlacedAt',
@@ -109,8 +109,8 @@ export const CfaOrderScreen: React.FC = () => {
           workspaceId: selectedPrincipal.sellerId,
         },
         body: {
-          customerWorkspaceId: selectedPrincipal.customerId,
-          sellerWorkspaceId: selectedPrincipal.sellerId,
+          workspaceId: selectedPrincipal.sellerId,
+          customerId: selectedPrincipal.inviteId,
           pageNo: pageNo,
           pageSize: pageSize,
           sortBy: 'orderPlacedAt',

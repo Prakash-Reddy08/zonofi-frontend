@@ -162,10 +162,10 @@ export const useReactTableCell = (
       case 'textWithImage':
         return (
           <TexWithImage
-            title={value.title}
-            image={value.image}
-            isHyperLink={value.isHyperLink}
-            navigate={value.navigate}
+            title={value?.title}
+            image={value?.image}
+            isHyperLink={value?.isHyperLink}
+            navigate={value?.navigate}
           />
         );
       case 'addToCart':

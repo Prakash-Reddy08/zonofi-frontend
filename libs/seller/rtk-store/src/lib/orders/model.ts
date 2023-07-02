@@ -573,8 +573,8 @@ export interface ListOrderRequest {
     customerWorkspaceId: string;
   };
   body: {
-    sellerWorkspaceId: string;
-    customerWorkspaceId: string;
+    workspaceId: string;
+    customerId: string;
     pageNo?: number;
     pageSize?: number;
     sortBy: string;
