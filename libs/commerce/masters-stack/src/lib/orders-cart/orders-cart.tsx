@@ -11,7 +11,6 @@ import {
   useAppSelector,
   useDeletePoOrderMutation,
   useLazyListCartQuery,
-  getConfigByTableKey,
   POLineData,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -156,7 +155,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
                 marginBottom: 3,
               }}
             >
-              {line?.product?.name ?? '-'}
+              {!_.isEmpty(line?.product?.name) ? '-' : line.product.name ?? '-'}
             </p>
           ) : (
             <CustomPopUp
@@ -230,13 +229,8 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
     };
   };
 
-  const getGroupedData = (lines: POLineData[]) => {
-    let seg = 'cfa';
-    if (_.isEmpty(lines[0]?.CFAId)) {
-      seg = 'div';
-    }
-
-    if (seg === 'cfa') {
+  const getGroupedData = (lines: POLineData[], seg: string) => {
+    if (seg === 'CFA') {
       const temp = lines.reduce<{
         [key: string]: { id: string; name: string; subRows: any[] };
       }>((acc, x) => {
@@ -249,7 +243,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
       }, {});
       return Object.values(temp);
     }
-    if (seg === 'div') {
+    if (seg === 'DIV') {
       const temp = lines.reduce<{
         [key: string]: { id: string; name: string; subRows: any[] };
       }>((acc, x) => {
@@ -270,6 +264,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
       <MiniCart
         cartData={response.data?.files ?? []}
         cartsummary={response.data?.summary}
+        getGroupedLineData={getGroupedData}
       />
       <ExtendedOrdersCart
         cartData={response.data?.files ?? []}

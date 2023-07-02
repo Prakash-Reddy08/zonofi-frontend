@@ -12,18 +12,12 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React, {
   useContext,
-  useEffect,
   useState,
   useRef,
   useCallback,
   useMemo,
 } from 'react';
-import {
-  ColumnConfig,
-  OrderImportSourceEnum,
-  ThemeContext,
-  highlight,
-} from '@zonofi/shared';
+import { OrderImportSourceEnum, ThemeContext, highlight } from '@zonofi/shared';
 import { StyleSheet, View, ScrollView } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import CartSummary from '../cart-summary/cart-summary';
@@ -41,7 +35,8 @@ export interface ExtendedOrdersCartProps {
   cartData: PoFile[];
   cartsummary?: PoSummary;
   getGroupedLineData: (
-    lines: POLineData[]
+    lines: POLineData[],
+    segment: string
   ) => { id: string; name: string; subRows: any[] }[];
 }
 

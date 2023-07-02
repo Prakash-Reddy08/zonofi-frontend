@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   Tooltip,
   TexWithImage,
@@ -11,6 +11,8 @@ import {
   CustomerGroups,
   CustomerListActions,
   CfaCustomersListOptions,
+  CustomPopUp,
+  CustomSvg,
 } from '@zonofi/shared';
 import { AddToCart } from '../add-to-cart/add-to-cart';
 import Icon from 'react-native-easy-icon';
@@ -29,7 +31,8 @@ export const useReactTableCell = (
   sortDirection: string,
   setSortDirection: (value: string) => void,
   sortIcon: any,
-  handleNavigate: any
+  handleNavigate: any,
+  headerIcon?: any
 ) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -37,7 +40,73 @@ export const useReactTableCell = (
   const defaultColor = theme.text.primary;
   const linkColor = theme.table.underline;
 
-  let updatedColumnConfig = columnConfig;
+  const headerExtras = (headerExtra: any) => {
+    const type = headerExtra.type;
+    switch (type) {
+      case 'info':
+        const [info, setInfo] = useState(false);
+        const title = headerExtra.title;
+        const details = headerExtra.details;
+        return (
+          <CustomPopUp
+            icon={
+              <div style={{ marginLeft: 2 }}>
+                <CustomSvg
+                  svg={headerIcon}
+                  colors={{
+                    fill: info ? colors.steelBlue.color : colors.manatee.color,
+                  }}
+                />
+              </div>
+            }
+            event="click"
+            arrow={true}
+            color={theme.primary}
+            onOpen={() => setInfo(true)}
+            onClose={() => setInfo(false)}
+            content={
+              <View
+                style={[
+                  { backgroundColor: theme.primary },
+                  {
+                    padding: 16,
+                    width: 250,
+                    shadowColor: colors.black.color,
+                    shadowOpacity: 0.08,
+                    shadowRadius: 12,
+                    shadowOffset: { height: 4, width: 0 },
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    {
+                      ...theme.fontConfig.bold,
+                      color: theme.filter.text,
+                    },
+                    { letterSpacing: 1, fontSize: 10 },
+                  ]}
+                >
+                  {title}
+                </Text>
+                <Text
+                  style={{
+                    ...theme.fontConfig.regular,
+                    color: theme.text.primary,
+                    fontSize: 16,
+                    paddingTop: 12,
+                  }}
+                >
+                  {details}
+                </Text>
+              </View>
+            }
+          />
+        );
+      default:
+        return null;
+    }
+  };
 
   const tableHeader = (headerConfig: ColumnConfig) => {
     const { alignment } = headerConfig;
@@ -49,6 +118,7 @@ export const useReactTableCell = (
 
     const headerText = headerConfig.name;
     const isSortable = !!headerConfig.sortField;
+    const extraElement = headerConfig.headerExtra;
 
     const headerStyles = StyleSheet.create({
       standardHeaderStyle: {
@@ -70,6 +140,7 @@ export const useReactTableCell = (
         marginLeft: 10,
       },
     });
+
     return (
       <View style={headerStyles.standardHeaderStyle}>
         <Text style={headerStyles.standardHeaderTextStyle}>
@@ -79,6 +150,7 @@ export const useReactTableCell = (
               <Image style={headerStyles.sortIcon} source={{ uri: sortIcon }} />
             </Pressable>
           )}
+          {extraElement ? headerExtras(extraElement) : null}
         </Text>
       </View>
     );
@@ -193,6 +265,7 @@ export const useReactTableCell = (
     ) as ColumnKey;
     setSortBy(columnConfig[key]?.sortField || '');
   };
+
   const columns = Object.keys(columnConfig)
     .filter((item) => columnConfig[item]?.isVisible) //ts error need to be taken care
     .map((id, i) => {

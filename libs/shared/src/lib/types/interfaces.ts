@@ -147,6 +147,7 @@ export interface ColumnConfig {
   isHyperlink?: boolean;
   isVisible?: boolean;
   color?: string;
+  headerExtra?: { type: string; title: string; details: string };
 }
 
 export interface InputValueResult {

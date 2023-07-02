@@ -1,21 +1,12 @@
-import {
-  CustomPopUp,
-  ThemeContext,
-  colors,
-  getFormattedAmount,
-  titleTruncate,
-} from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { AddToCart } from '@zonofi/seller-utilities';
 import { StyleSheet, Text, View } from 'react-native';
 import _ from 'lodash';
-import OfferTooltip from '../offer-tooltip/offer-tooltip';
-import { POLineData } from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface CartCardProps {
   index: number;
-  data: POLineData;
+  data: any;
 }
 
 export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
@@ -53,68 +44,12 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
                 textDecorationLine: 'underline',
               }}
             >
-              {data.product.sku}
+              {data.productSku}
             </Text>
           </View>
-          {data?.product?.description?.length < 30 ? (
-            <Text
-              style={{
-                ...theme.fontConfig.bold,
-                fontSize: 16,
-                color: theme.text.primary,
-              }}
-            >
-              {data?.product?.description ?? '-'}
-            </Text>
-          ) : (
-            <CustomPopUp
-              icon={
-                <Text
-                  style={{
-                    fontSize: 16,
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                    padding: 0,
-                    margin: 0,
-                    marginBottom: 3,
-                  }}
-                >
-                  {titleTruncate(data?.product?.description ?? '-', 30)}
-                </Text>
-              }
-              arrow={true}
-              color={'#9399B0'}
-              event={'hover'}
-              content={
-                <Text
-                  style={{
-                    color: colors.white.color,
-                    fontSize: 16,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  }}
-                >
-                  {data?.product?.description}
-                </Text>
-              }
-              padding={'10px'}
-              border={{
-                borderRadius: 3,
-              }}
-            />
-          )}
-          {data.promotionId !== 0 && (
-            <View style={{ flexDirection: 'row' }}>
-              <OfferTooltip
-                offerApplied={true}
-                promotionId={data.promotionId}
-              />
-            </View>
-          )}
+          {data.productTitle}
         </View>
-        <AddToCart
-          selectedOrder={{ id: data.productVariantId, ...data.product }}
-          minWidth={150}
-        />
+        {data.action}
       </View>
       <View style={styles.row}>
         <View style={styles.rowCenter}>
@@ -125,16 +60,10 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
               fontSize: 14,
             }}
           >
-            {`PTS: ${getFormattedAmount(
-              Number(data.unitPrice) / 100
-            )} | Tax: ${getFormattedAmount(
-              (Number(data.linePriceWithTax) - Number(data.linePrice)) / 100
-            )} ${
-              Number(data?.linePrice) - Number(data.discountedLinePrice) > 0
-                ? '| Savings: '
-                : ''
+            {`PTS: ${data.unitPrice} | Tax: ${data.tax} ${
+              data.savings !== '-' ? '| Savings: ' : ''
             }`}
-            {Number(data?.linePrice) - Number(data.discountedLinePrice) > 0 && (
+            {data.savings !== '-' ? (
               <Text
                 style={{
                   ...theme.fontConfig.regular,
@@ -142,12 +71,9 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
                   fontSize: 14,
                 }}
               >
-                {`${getFormattedAmount(
-                  (Number(data?.linePrice) - Number(data.discountedLinePrice)) /
-                    100
-                )}`}
+                {`${data.savings}`}
               </Text>
-            )}
+            ) : null}
           </Text>
         </View>
         <Text
@@ -157,9 +83,7 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
             color: theme.text.primary,
           }}
         >
-          {`${getFormattedAmount(
-            Number(data?.proratedLinePriceWithTax) / 100
-          )}`}
+          {`${data.totalPrice}`}
         </Text>
       </View>
     </View>
