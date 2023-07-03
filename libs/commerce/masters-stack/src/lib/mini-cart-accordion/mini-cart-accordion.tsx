@@ -5,7 +5,7 @@ import { AccordionItem, CustomAccordianList, colors } from '@zonofi/shared';
 import { View } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
-import { PoFile } from '@zonofi/seller-rtk-store';
+import { POLineData, PoFile } from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface MiniCartAccordionProps {
@@ -16,6 +16,11 @@ export interface MiniCartAccordionProps {
   expandedId: number[];
   setExpandedId: (id: number[]) => void;
   filterRef: any;
+  getGroupedLineData: (
+    lines: POLineData[],
+    segment: string,
+    cartType: 'unified' | 'mini'
+  ) => { id: string; name: string; subRows: any[] }[];
 }
 
 export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
@@ -26,6 +31,7 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
   expandedId,
   setExpandedId,
   filterRef,
+  getGroupedLineData,
 }) => {
   const displayData: AccordionItem[] = orderData.map((item, index) => {
     return {
@@ -42,7 +48,10 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
       ),
       content: (
         <View style={{ padding: 12 }}>
-          <GroupedDataAccordion data={item.lines ?? []} />
+          <GroupedDataAccordion
+            data={item.lines ?? []}
+            getGroupedLineData={getGroupedLineData}
+          />
         </View>
       ),
       selected: selectedIds.includes(item.id),
@@ -70,6 +79,7 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
         >
           <GroupedDataAccordion
             data={orderData.flatMap((x) => x.lines ?? [])}
+            getGroupedLineData={getGroupedLineData}
           />
         </View>
       </View>

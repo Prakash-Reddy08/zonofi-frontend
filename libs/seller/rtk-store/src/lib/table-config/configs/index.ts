@@ -6,4 +6,5 @@ export * from './order-details-config';
 export * from './principal-scheme-config';
 export * from './cfa-customer-config';
 export * from './cfa-select-customer-config';
+export * from './cart-config';
 export * from './cfa-order-config';

@@ -17,7 +17,7 @@ export interface RowData {
   depth: number;
   getParentRow: () => any[];
   toggleExpanded: () => void;
-  getIsExpanded(): () => boolean;
+  getIsExpanded: () => boolean;
   original: any;
 }
 
@@ -33,18 +33,34 @@ const getStylesForExpdableRow = ({
   totalSubRowCounts: number;
 }) => {
   if (!isExpandable && rowDepth !== 1) return {};
-
-  return {
+  const allStyles = {
     padding: 10,
-    borderTopLeftRadius: currentRowIndex === 0 && '4px',
-    borderTopRightRadius: currentRowIndex === 0 && '4px',
-    borderBottomLeftRadius: currentRowIndex === totalSubRowCounts - 1 && '4px',
-    borderBottomRightRadius: currentRowIndex === totalSubRowCounts - 1 && '4px',
     borderLeft: '1px solid #DFE0E0',
     borderRight: '1px solid #DFE0E0',
-    borderTop: currentRowIndex === 0 && '1px solid #DFE0E0',
-    borderBottom:
-      currentRowIndex === totalSubRowCounts - 1 && '1px solid #DFE0E0',
+  };
+
+  const topStyles =
+    currentRowIndex === 0
+      ? {
+          borderTopLeftRadius: '4px',
+          borderTopRightRadius: '4px',
+          borderTop: '1px solid #DFE0E0',
+        }
+      : {};
+
+  const bottomStyles =
+    currentRowIndex === totalSubRowCounts - 1
+      ? {
+          borderBottomLeftRadius: '4px',
+          borderBottomRightRadius: '4px',
+          borderBottom: '1px solid #DFE0E0',
+        }
+      : {};
+
+  return {
+    ...allStyles,
+    ...topStyles,
+    ...bottomStyles,
   };
 };
 
