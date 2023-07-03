@@ -212,12 +212,10 @@ const PrincipalHeader = ({ disable = false }) => {
               disabled={disable}
             />
 
-            {env === Environment.PHARMAQA && (
+            
               <PrincipalTab
                 onPress={() =>
-                  !NewAppPrincipalIds?.includes(
-                    selectedPrincipal?.principalWorkspaceId
-                  )
+                  env === Environment.PHARMAQA
                     ? navigateTo('orders')
                     : navigateTo('order')
                 }
@@ -225,7 +223,7 @@ const PrincipalHeader = ({ disable = false }) => {
                 text="Orders"
                 disabled={disable}
               />
-            )}
+            
 
             <PrincipalTab
               onPress={() => navigateTo('claims')}

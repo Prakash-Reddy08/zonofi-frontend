@@ -264,7 +264,7 @@ const Home = () => {
               </View>
 
               {!_.isEmpty(linkedWorkSpaces) &&
-                !response?.data?.erpOrderNumber ? (
+                !response?.data?.erpOrderNumber && env === Environment.PHARMAQA ? (
                 <View>
                   <DistributorDashboard />
                 </View>
