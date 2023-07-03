@@ -8,6 +8,8 @@ import {
   getFormattedAmount,
   ReactTable,
   ThemeContext,
+  titleTruncate,
+  CustomPopUp,
 } from '@zonofi/shared';
 import moment from 'moment';
 import { View } from 'react-native';

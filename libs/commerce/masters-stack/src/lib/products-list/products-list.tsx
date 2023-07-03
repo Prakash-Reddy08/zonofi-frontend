@@ -304,7 +304,13 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     const original = data?.row.original;
     const { field, isAdditional } = columnConfig[columnKey];
     const value = getValue(original, field);
-    const numbersColumnKeys = ['pts', 'currentStock', 'cfaInventory', 'moq','taxCategory']
+    const numbersColumnKeys = [
+      'pts',
+      'currentStock',
+      'cfaInventory',
+      'moq',
+      'taxCategory',
+    ];
     if (isAdditional) {
       return null;
     }
@@ -324,8 +330,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       flexDirection: 'row',
       alignItems: 'center',
       cursor: field === 'sku' ? 'pointer' : undefined,
-      justifyContent: numbersColumnKeys.includes(columnKey) ? 'center' : 'flex-start',
-      width:'100%',
+      justifyContent: numbersColumnKeys.includes(columnKey)
+        ? 'center'
+        : 'flex-start',
+      width: '100%',
     };
 
     const renderContent = () => {
@@ -618,7 +626,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           data,
           key,
           columColors[key] || defaultColor,
-          key === 'skuCode' && !salesView ? (
+          key === 'skuCode' && !(salesView || cfaView) ? (
             <img
               src={
                 productInACart === 0

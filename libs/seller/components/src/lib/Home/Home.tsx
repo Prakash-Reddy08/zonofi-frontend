@@ -33,15 +33,16 @@ import {
   useLazyGetTeamInviteQuery,
   getEvents,
   useLazyGetLatestOrderQuery,
-  useLazyGetActiveOrderQuery,
   TeamInvite,
   useLazyGetPrincipalInviteQuery,
   PrincipalInvite,
+  updatePrincipalWorkspaceDetails,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import InviteModal from './InviteModal';
 import PendingInvite from './PendingInvite';
 import { getFiscalDates } from './helpers';
-import { Environment, ThemeContext, fontConfig, getConfigValue } from '@zonofi/shared';
+import { Environment, ThemeContext, getConfigValue } from '@zonofi/shared';
 
 import DistributorDashboard from './DistributorDashboard/DistributorDashboard';
 import ReactPlayer from 'react-player';
@@ -62,6 +63,8 @@ const Home = () => {
   const [pendingInvites, setPendingInvites] = useState<
     TeamInvite[] | PrincipalInvite[]
   >([]);
+  const isCfa = useAppSelector(getUserData).inviteUserType === 'CFA';
+
   const env = getConfigValue('ENV');
 
   function isPrincipalInvite(
@@ -128,6 +131,16 @@ const Home = () => {
           referenceNumber: 0,
         })
       );
+      dispatch(
+        updatePrincipalWorkspaceDetails({
+          sellerId: linkedWorkSpaces[0].principalWorkspaceId,
+          customerId: linkedWorkSpaces[0].clientWorkspaceId,
+          type: '',
+          inviteId: linkedWorkSpaces[0].inviteId,
+          id: linkedWorkSpaces[0].id,
+          isCfa: isCfa,
+        })
+      );
     }
   }, [workspace?.id]);
 
@@ -156,10 +169,10 @@ const Home = () => {
   const date = userPreferencesData?.selectedDateFilters
     ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
     : {
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: 'Today',
-    };
+        endDate: moment().format('DD/MM/YYYY'),
+        startDate: moment().format('DD/MM/YYYY'),
+        type: 'Today',
+      };
 
   const updateHomeFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
@@ -212,7 +225,7 @@ const Home = () => {
                   ? theme.principalCard.background
                   : theme.feed.background,
                 width: '60vw',
-                height: '99%'
+                height: '99%',
               },
             ]}
             contentContainerStyle={{
@@ -250,10 +263,14 @@ const Home = () => {
                   })}
               </View>
               <View style={styles.textView}>
-                <Text style={{
+                <Text
+                  style={{
                     color: theme.text.primary,
-                    fontFamily:theme.fontConfig.semiBold.fontFamily
-                  }}>Principal Ledger</Text>
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  }}
+                >
+                  Principal Ledger
+                </Text>
               </View>
               <View style={styles.ledger}>
                 <LedgerSummaryCard
@@ -264,7 +281,8 @@ const Home = () => {
               </View>
 
               {!_.isEmpty(linkedWorkSpaces) &&
-                !response?.data?.erpOrderNumber ? (
+              !response?.data?.erpOrderNumber &&
+              env === Environment.PHARMAQA ? (
                 <View>
                   <DistributorDashboard />
                 </View>
@@ -282,7 +300,7 @@ const Home = () => {
                 </View>
               )}
 
-              {(workspace?.isInZonoMoney ? (
+              {workspace?.isInZonoMoney ? (
                 <>
                   <View style={styles.DateSelector}>
                     <View style={styles.zonoView}>
@@ -319,14 +337,8 @@ const Home = () => {
                     ]}
                   >
                     <View style={styles.graphViewOne}>
-                      <InvoicesGraph
-                        workspaceID={workspace?.id}
-                        date={date}
-                      />
-                      <PaymentsGraph
-                        workspaceID={workspace?.id}
-                        date={date}
-                      />
+                      <InvoicesGraph workspaceID={workspace?.id} date={date} />
+                      <PaymentsGraph workspaceID={workspace?.id} date={date} />
                     </View>
                     <View style={styles.graphViewTwo}>
                       <HomeInvoiceAging
@@ -344,7 +356,7 @@ const Home = () => {
                 <View style={styles.download}>
                   <ZonoMoneyDownLoad />
                 </View>
-              ))}
+              )}
             </View>
 
             {/* </OnHoverScrollContainer> */}
@@ -379,7 +391,11 @@ const Home = () => {
               lastRefreshedDateTime={lastRefreshedDateTime}
               selectedPrincipal={selectedLinkedWorkSpace?.spaceName}
               workspaceObject={workspaceObject}
-              height={ !response?.data?.erpOrderNumber && env === Environment.PHARMAQA ? '56vh' : '88vh'}
+              height={
+                !response?.data?.erpOrderNumber && env === Environment.PHARMAQA
+                  ? '56vh'
+                  : '88vh'
+              }
             />
           </View>
         </View>
@@ -414,8 +430,8 @@ const styles = EStyleSheet.create({
       window.innerHeight <= 700
         ? '96.5%'
         : window.innerHeight <= 900
-          ? '98%'
-          : '99.5%',
+        ? '98%'
+        : '99.5%',
   },
   flexRow: {
     display: 'flex',

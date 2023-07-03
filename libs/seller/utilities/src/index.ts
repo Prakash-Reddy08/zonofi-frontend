@@ -1,3 +1,4 @@
+export * from './lib/cart-button/cart-button';
 export * from './lib/seller-utilities';
 export { default as Strings } from './lib/constants/strings';
 export * from './lib/types/enum';

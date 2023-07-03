@@ -19,7 +19,7 @@ import {
   Event,
   getChannelById,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, getConfigValue } from '@zonofi/shared';
+import { Environment, ThemeContext, getConfigValue } from '@zonofi/shared';
 
 interface PaymentTimelineItemProps {
   item: Event;
@@ -58,6 +58,7 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
 };
 const getPaymentFeed = (item: Event, addInfo: PaymentAddInfo, linkTo: any) => {
   const currentTheme = useContext(ThemeContext);
+
 
   const { theme } = currentTheme;
   return addInfo?.clientInfo?.buyer?.name ? (
@@ -124,6 +125,7 @@ const getPaymentFeed = (item: Event, addInfo: PaymentAddInfo, linkTo: any) => {
   ) : null;
 };
 const getOrderFeed = (item: Event, addInfo: OrderAddInfo, navigation: any) => {
+  const env = getConfigValue('ENV');
   const currentTheme = useContext(ThemeContext);
 
   const { theme } = currentTheme;
@@ -137,7 +139,8 @@ const getOrderFeed = (item: Event, addInfo: OrderAddInfo, navigation: any) => {
         const channelObj = getChannelById(addInfo?.channelId);
 
         if (channelObj) {
-          NewAppPrincipalIds.includes(addInfo?.principalWorkspaceId)
+          // NewAppPrincipalIds.includes(addInfo?.principalWorkspaceId) ||
+          env !== Environment.PHARMAQA 
             ? navigation.navigate('principal', {
                 screen: 'order',
                 params: {

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import MiniCart from '../mini-cart/mini-cart';
 import ExtendedOrdersCart from '../extended-orders-cart/extended-orders-cart';
 import {
@@ -11,13 +11,32 @@ import {
   useAppSelector,
   useDeletePoOrderMutation,
   useLazyListCartQuery,
+  POLineData,
+  MappingResponseRecord,
 } from '@zonofi/seller-rtk-store';
-import { ErrorVariants } from '@zonofi/shared';
+import {
+  CustomPopUp,
+  ErrorVariants,
+  ThemeContext,
+  colors,
+  getFormattedAmount,
+  hash,
+  titleTruncate,
+} from '@zonofi/shared';
+import OfferTooltip from '../offer-tooltip/offer-tooltip';
+import { Tag } from '@zonofi/commerce-design-system';
+import _ from 'lodash';
+import { AddToCart } from '@zonofi/seller-utilities';
+import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
+import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
 
 /* eslint-disable-next-line */
 export interface OrdersCartProps {}
 
 export const OrdersCart: React.FC<OrdersCartProps> = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [fetch, response] = useLazyListCartQuery();
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
@@ -95,15 +114,230 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
     dispatch(updateDeletePOFileId(null));
   }, [responseDeletePO]);
 
+  const getTag = (text: string) => {
+    const tagStyles = [
+      { backgroundColor: '#DBD1F5', borderColor: '#DBD1F5', text: '#24118A' },
+      { backgroundColor: '#EFFBDA', borderColor: '#EFFBDA', text: '#7AA049' },
+      { backgroundColor: '#F6DDD4', borderColor: '#F6DDD4', text: '#A38E4E' },
+      { backgroundColor: '#DEF0FC', borderColor: '#DEF0FC', text: '#862E29' },
+      { backgroundColor: '#FDF6D6', borderColor: '#FDF6D6', text: '#5E9A75' },
+      { backgroundColor: '#F9E9D4', borderColor: '#F9E9D4', text: '#8D532F' },
+      { backgroundColor: '#F1D5D6', borderColor: '#F1D5D6', text: '#862E29' },
+      { backgroundColor: '#F1EFE6', borderColor: '#F1EFE6', text: '#A38E4E' },
+      { backgroundColor: '#DFFBEF', borderColor: '#DFFBEF', text: '#5E9A75' },
+    ];
+
+    const tagStyle = tagStyles[hash(text, tagStyles.length)];
+
+    return (
+      <Tag
+        style={{ ...tagStyle, borderRadius: 2 }}
+        label={text}
+        fontSize={10}
+        variant="small"
+      />
+    );
+  };
+
+  const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
+  const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
+
+  const handleNavigate = (id: number) => {
+    setProductDetailsModalOpen(true);
+    setActiveProductDetailsId(id);
+  };
+
+  const getRowCellDataMap = (
+    line: POLineData,
+    cartType: 'unified' | 'mini'
+  ) => {
+    return {
+      skuCode: {
+        title: line.product.sku,
+        image: null,
+        isHyperLink: true,
+        navigate: () =>
+          handleNavigate(line.productVariantId ?? Number(line.product.sku)),
+      },
+      productTitle:
+        cartType === 'mini' ? (
+          <p
+            style={{
+              fontSize: 16,
+              color: theme.text.primary,
+              ...theme.fontConfig.bold,
+              padding: 0,
+              margin: 0,
+              marginBottom: 3,
+            }}
+          >
+            {_.isEmpty(line?.product?.description)
+              ? '-'
+              : line.product.description ?? '-'}
+          </p>
+        ) : (
+          <div
+            style={{
+              justifyContent: 'space-between',
+            }}
+          >
+            {line?.product?.description?.length < 20 ? (
+              <p
+                style={{
+                  fontSize: 16,
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  padding: 0,
+                  margin: 0,
+                  marginBottom: 3,
+                }}
+              >
+                {_.isEmpty(line?.product?.description)
+                  ? '-'
+                  : line.product.description ?? '-'}
+              </p>
+            ) : (
+              <CustomPopUp
+                icon={
+                  <p
+                    style={{
+                      fontSize: 16,
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                      padding: 0,
+                      margin: 0,
+                      marginBottom: 3,
+                    }}
+                  >
+                    {titleTruncate(line?.product?.name ?? '-', 20)}
+                  </p>
+                }
+                arrow={true}
+                color={'#9399B0'}
+                event={'hover'}
+                content={
+                  <span
+                    style={{
+                      color: colors.white.color,
+                      fontSize: 16,
+                      ...theme.fontConfig.regular,
+                    }}
+                  >
+                    {line?.product?.name}
+                  </span>
+                }
+                padding={'10px'}
+                border={{
+                  borderRadius: 3,
+                }}
+              />
+            )}
+            <div
+              style={{
+                flexDirection: 'row',
+                display: 'flex',
+              }}
+            >
+              {line.promotionId !== 0 && (
+                <OfferTooltip
+                  offerApplied={true}
+                  promotionId={line.promotionId}
+                />
+              )}
+            </div>
+          </div>
+        ),
+      division: getTag(line.divisionName),
+      pts: line?.unitPrice
+        ? `${getFormattedAmount(Number(line?.unitPrice) / 100)}`
+        : '-',
+      tax: `${getFormattedAmount(
+        (Number(line.linePriceWithTax) - Number(line.linePrice)) / 100
+      )}`,
+      savings:
+        Number(line?.linePrice) - Number(line.discountedLinePrice) > 0
+          ? `${getFormattedAmount(
+              (Number(line?.linePrice) - Number(line.discountedLinePrice)) / 100
+            )}`
+          : '-',
+      total: line?.proratedLinePriceWithTax
+        ? `${getFormattedAmount(Number(line?.proratedLinePriceWithTax) / 100)}`
+        : '-',
+      moq: line?.product?.MOQ ?? '-',
+      action:
+        line.status === 'MAPPED' ? (
+          <AddToCart
+            selectedOrder={{
+              id: line.productVariantId,
+              orderLineId: line.orderLineId,
+              ...line.product,
+            }}
+            fromCart={true}
+            minWidth={150}
+          />
+        ) : line.status === 'PRODUCT_NOT_FOUND' ? (
+          <FindAndMapProduct
+            onSelect={() => {}}
+            onCancel={() => {}}
+            onMappingSuccess={(val: MappingResponseRecord) => {}}
+          />
+        ) : null,
+    };
+  };
+
+  const getGroupedData = (
+    lines: POLineData[],
+    seg: string,
+    cartType: 'unified' | 'mini'
+  ) => {
+    if (seg === 'CFA') {
+      const temp = lines.reduce<{
+        [key: string]: { id: string; name: string; subRows: any[] };
+      }>((acc, x) => {
+        const cfa = x.CFA;
+        if (!acc[cfa]) {
+          acc[cfa] = { id: x.CFAId, name: x.CFA, subRows: [] };
+        }
+        acc[cfa].subRows.push(getRowCellDataMap(x, cartType));
+        return acc;
+      }, {});
+      return Object.values(temp);
+    }
+    if (seg === 'DIV') {
+      const temp = lines.reduce<{
+        [key: string]: { id: string; name: string; subRows: any[] };
+      }>((acc, x) => {
+        const div = x.divisionName;
+        if (!acc[div]) {
+          acc[div] = { id: x.divisionId, name: x.divisionName, subRows: [] };
+        }
+        acc[div].subRows.push(getRowCellDataMap(x, cartType));
+        return acc;
+      }, {});
+      return Object.values(temp);
+    }
+    return [];
+  };
+
   return (
     <>
       <MiniCart
         cartData={response.data?.files ?? []}
         cartsummary={response.data?.summary}
+        getGroupedLineData={getGroupedData}
       />
       <ExtendedOrdersCart
         cartData={response.data?.files ?? []}
         cartsummary={response.data?.summary}
+        getGroupedLineData={getGroupedData}
+      />
+      <ProductDetailsDrawer
+        open={productDetailsModalOpen}
+        closeDrawer={() => {
+          setProductDetailsModalOpen(false);
+          setActiveProductDetailsId(0);
+        }}
+        selectedId={activeProductDetailsId}
       />
     </>
   );

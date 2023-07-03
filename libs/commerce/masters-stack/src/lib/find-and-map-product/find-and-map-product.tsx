@@ -1,0 +1,234 @@
+import { ErrorVariants, ThemeContext, colors, highlight } from '@zonofi/shared';
+import React, { useContext, useState, useEffect } from 'react';
+import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import ProductSearchCardGeneric from '../product-search-card-generic/product-search-card-generic';
+import { SearchBarPopUp } from '@zonofi/commerce-design-system';
+import {
+  MappingData,
+  MappingResponseRecord,
+  ProductVariants,
+  dispatch,
+  getPrincipalWorkspaceDetails,
+  getSelectedCustomerDetails,
+  showToast,
+  useAppSelector,
+  useGetProductsListMutation,
+  useManualProductMappingMutation,
+} from '@zonofi/seller-rtk-store';
+
+/* eslint-disable-next-line */
+export interface FindAndMapProductProps {
+  onSelect: () => void;
+  onCancel?: () => void;
+  mappingData?: MappingData;
+  onMappingSuccess?: (val: MappingResponseRecord) => void;
+  setSelectedProduct?: (val?: ProductVariants) => void;
+}
+
+export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
+  onSelect,
+  onCancel,
+  mappingData,
+  onMappingSuccess,
+  setSelectedProduct,
+}) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
+  const [fetchProducts, productsResponse] = useGetProductsListMutation();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const [manualMapping, manualMappingResponse] =
+    useManualProductMappingMutation();
+
+  const [open, setOpen] = useState(false);
+
+  const onSubmitSearch = (searchedText: string) => {
+    fetchProducts({
+      workspaceId: selectedPrincipal?.sellerId,
+      params: {
+        customerWorkspaceId: selectedPrincipal.customerId,
+        pageNo: 1,
+        pageSize: 20,
+      },
+      body: {
+        searchKey: searchedText,
+        includeFacets: true,
+        includeDivisions: true,
+        includeCollections: true,
+        includeCfas: true,
+      },
+      dispatchFilter: true,
+    });
+  };
+
+  const mapProductManually = (id: number) => {
+    const currentSelectedProduct = productsResponse.data?.products.find(
+      (products) => products.productVariants[0].id === id
+    )?.productVariants[0];
+
+    manualMapping({
+      inviteId: selectedPrincipal.inviteId || selectedCustomer?.id,
+      body: {
+        workspaceId: selectedPrincipal.sellerId,
+        POLines: [
+          {
+            POFileId: mappingData?.poFileId,
+            POLineId: mappingData?.id,
+            distributorErpSku: mappingData?.distributorErpSku,
+            distributorProductName: mappingData?.distributorProductName,
+            principleProductName: currentSelectedProduct?.name,
+            productVariantId: currentSelectedProduct?.productVariantId,
+          },
+        ],
+      },
+    });
+
+    setSelectedProduct && setSelectedProduct(currentSelectedProduct);
+    onCancel && onCancel();
+  };
+
+  useEffect(() => {
+    if (manualMappingResponse?.data?.statusCode === 200) {
+      manualMappingResponse?.data?.records.forEach((e) => {
+        if (e.status === 'MAPPED') {
+          onMappingSuccess && onMappingSuccess(e);
+        } else {
+          dispatch(
+            showToast({
+              canDisplay: true,
+              message: `Not Mapped`,
+              responseStatus: 'WARNING',
+              type: ErrorVariants.WARNING,
+            })
+          );
+        }
+      });
+    }
+  }, [manualMappingResponse]);
+
+  return (
+    <>
+      <TouchableOpacity
+        style={styles.container}
+        onPress={() => {
+          onSelect();
+          setOpen(true);
+        }}
+      >
+        <Text
+          style={{
+            color: colors.steelBlue.color,
+            fontSize: 13,
+            ...theme.fontConfig.medium,
+          }}
+        >
+          Find Product
+        </Text>
+        <Icon
+          type="font-awesome5"
+          name="arrow-circle-right"
+          size={14}
+          style={{
+            marginLeft: 6,
+          }}
+          color={colors.steelBlue.color}
+        />
+      </TouchableOpacity>
+      {open ? (
+        <View
+          style={[
+            styles.searchProductCard,
+            { backgroundColor: theme.dropDown.background },
+          ]}
+        >
+          <View style={styles.searchProductCardHeader}>
+            <SearchBarPopUp
+              data={productsResponse?.data?.products}
+              onSearchSubmit={(value) => onSubmitSearch(value)}
+              handleKeyEnter={(value) => onSubmitSearch(value)}
+              onClickCancel={() => {
+                // onCancel && onCancel();
+                setOpen(false);
+              }}
+              renderSearchCard={(item, search) => {
+                return (
+                  <ProductSearchCardGeneric
+                    id={item?.productVariants[0]?.id}
+                    name={highlight(item?.productVariants[0]?.name, search)}
+                    sku={highlight(item?.productVariants[0]?.sku, search)}
+                    pts={(item?.productVariants[0]?.price / 100 ?? 0)?.toFixed(
+                      2
+                    )}
+                    currentStock={item?.productVariants[0]?.stock}
+                    moq={item?.productVariants[0]?.minOrderQty}
+                    collections={[
+                      ...(item?.productVariants[0]?.promotions ?? []),
+                      ...(item?.productVariants[0]?.collections ?? []),
+                    ]}
+                    buttonOnClick={mapProductManually}
+                    buttonText="Map Product"
+                    buttonTextStyle={{
+                      color: colors.steelBlue.color,
+                      fontSize: 13,
+                      ...theme.fontConfig.medium,
+                    }}
+                    buttonStyle={{
+                      // @ts-ignore
+                      cursor: 'pointer',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      marginRight: 6,
+                    }}
+                    buttonLogo={
+                      <Icon
+                        type="font-awesome5"
+                        name="arrow-circle-right"
+                        size={14}
+                        style={{
+                          marginLeft: 6,
+                        }}
+                        color={colors.steelBlue.color}
+                      />
+                    }
+                  />
+                );
+              }}
+            />
+          </View>
+        </View>
+      ) : null}
+    </>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    paddingHorizontal: 5,
+    paddingVertical: 7,
+    cursor: 'pointer',
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+  },
+  searchProductCard: {
+    position: 'absolute',
+    top: 20,
+    right: 2,
+    width: '30vw',
+    border: '1px solid #C9CCD680',
+    borderRadius: 4,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 99999,
+  },
+  searchProductCardHeader: {
+    flexDirection: 'row',
+    width: '100%',
+    alignItems: 'center',
+  },
+});
+
+export default FindAndMapProduct;

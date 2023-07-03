@@ -163,6 +163,17 @@ export type TrackPODetailsColumnKey =
   | 'invoicedItems'
   | 'invoicedValue';
 
+export type CartColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'division'
+  | 'pts'
+  | 'tax'
+  | 'savings'
+  | 'total'
+  | 'moq'
+  | 'action';
+
 export type TableKey =
   | 'trackPO'
   | 'principalOrders'
@@ -173,7 +184,8 @@ export type TableKey =
   | 'cfaCustomers'
   | 'cfaSelectCustomer'
   | 'cfaOrders'
-  | 'trackPODetails';
+  | 'trackPODetails'
+  | 'cart';
 export interface ColumnConfig {
   name: string;
   field?: string;
@@ -192,6 +204,8 @@ export interface ColumnConfig {
   isCheckboxField?: boolean;
   checkboxIcon?: string;
   handleCheckboxClick?: () => void;
+  color?: string;
+  headerExtra?: { type: string; title: string; details: string };
 }
 
 export interface InputValueResult {

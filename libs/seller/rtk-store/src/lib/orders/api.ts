@@ -93,7 +93,7 @@ export const ordersApi = Api.injectEndpoints({
                 response?.data?.fulfillments,
                 'cfaIds',
                 'cfaName'
-              )?.filter((x: any) => x.name);
+              )?.filter((x: any) => x.value);
               dispatch(
                 addListInputItems({
                   inputItems: cfaInputItems,
@@ -104,7 +104,7 @@ export const ordersApi = Api.injectEndpoints({
                 response?.data?.divisions,
                 'divisionId',
                 'divisionName'
-              )?.filter((x: any) => x.divisionName);
+              )?.filter((x: any) => x.value);
               dispatch(
                 addListInputItems({
                   inputItems: divisionInputItems,

@@ -1,13 +1,16 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import { CustomSvg, ThemeContext, colors, hash } from '@zonofi/shared';
+import _ from 'lodash';
 import React, { useContext } from 'react';
-import { Text, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 
 /* eslint-disable-next-line */
-export interface CartCfaHeaderProps {
-  cfaName: string;
+export interface CartGroupHeaderProps {
+  title: string;
   skuCount: number;
   expanded: boolean;
+  onPress?: () => void;
+  segment?: string;
 }
 
 const labelColors = [
@@ -22,18 +25,22 @@ const labelColors = [
   { background: '#DFFBEF', tagColor: '#5E9A751A', text: '#5E9A75' },
 ];
 
-export const CartCfaHeader: React.FC<CartCfaHeaderProps> = ({
-  cfaName,
+export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
+  title,
   skuCount,
   expanded,
+  onPress,
+  segment = 'CFA',
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const labelColor = labelColors[hash(cfaName, labelColors.length)];
+  const labelColor = labelColors[hash(title, labelColors.length)];
 
   return (
-    <View
+    <TouchableOpacity
+      disabled={_.isUndefined(onPress)}
+      onPress={onPress}
       style={[
         {
           backgroundColor: labelColor.background,
@@ -43,6 +50,7 @@ export const CartCfaHeader: React.FC<CartCfaHeaderProps> = ({
           borderTopLeftRadius: 4,
           borderTopRightRadius: 4,
           width: 'fit-content',
+          marginTop: 5,
         },
         !expanded && { borderBottomLeftRadius: 4, borderBottomRightRadius: 4 },
       ]}
@@ -64,7 +72,7 @@ export const CartCfaHeader: React.FC<CartCfaHeaderProps> = ({
             transform: [{ rotate: '-90deg' }],
           }}
         >
-          CFA
+          {segment}
         </Text>
       </View>
       <Text
@@ -77,7 +85,7 @@ export const CartCfaHeader: React.FC<CartCfaHeaderProps> = ({
           marginRight: 8,
         }}
       >
-        {cfaName}
+        {title}
       </Text>
       <Text
         style={{
@@ -110,8 +118,8 @@ export const CartCfaHeader: React.FC<CartCfaHeaderProps> = ({
           }}
         />
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 
-export default CartCfaHeader;
+export default CartGroupHeader;

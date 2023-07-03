@@ -10,6 +10,7 @@ import {
   cfaCustomerConfig,
   cfaSelectCustomerConfig,
   productConfig,
+  cartConfig,
   cfaOrderConfig,
   trackPODetailsConfig,
 } from './configs';
@@ -30,6 +31,7 @@ export const initialTableConfigState: TableConfig = {
     orderDetails: orderDetailsConfig,
     cfaCustomers: cfaCustomerConfig,
     cfaSelectCustomer: cfaSelectCustomerConfig,
+    cart: cartConfig,
     cfaOrders: cfaOrderConfig,
     trackPODetails: trackPODetailsConfig,
   },
