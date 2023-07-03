@@ -38,13 +38,13 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         case 'PTS':
           return '6vw';
         case 'Ordered Qty':
-          return '6vw';
+          return '9vw';
         case 'Ordered Amt':
-          return '6vw';
+          return '9vw';
         case 'Tax':
           return '6vw';
         case 'Order Saving':
-          return '6vw';
+          return '9vw';
         default:
           return '3vw';
       }

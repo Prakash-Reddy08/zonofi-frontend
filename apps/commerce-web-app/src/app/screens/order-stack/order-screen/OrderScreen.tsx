@@ -15,6 +15,7 @@ import {
   ListInputItemOptions,
   getSearchKey,
   updateColumnToggleState,
+  getCartModalState,
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
@@ -53,6 +54,7 @@ export const OrderScreen: React.FC = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const pagination = useAppSelector(getPaginationKey);
+  const cartModal = useAppSelector(getCartModalState)
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -176,7 +178,9 @@ export const OrderScreen: React.FC = () => {
 
   useFocusEffect(
     React.useCallback(() => {
-      getOrders();
+      if(!cartModal){
+        getOrders();
+      }
     }, [
       selectedPrincipal,
       dateSelectionRange,
@@ -184,6 +188,7 @@ export const OrderScreen: React.FC = () => {
       pageDetails,
       appliedFilters,
       sortDirection,
+      cartModal,
     ])
   );
 
@@ -283,7 +288,7 @@ export const OrderScreen: React.FC = () => {
     });
   };
   useEffect(() => {
-    if (selectedPrincipal.sellerId && selectedTab === 1) {
+    if (selectedPrincipal.sellerId && selectedTab === 1 && !cartModal) {
       fetchPoList();
     }
   }, [
@@ -293,6 +298,7 @@ export const OrderScreen: React.FC = () => {
     sortBy,
     sortDirection,
     selectedTab,
+    cartModal
   ]);
 
   React.useEffect(() => {

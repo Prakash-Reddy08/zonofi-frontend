@@ -43,13 +43,13 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         case 'Tax (GST)':
           return '6vw';
         case 'Ordered Qty':
-          return '6vw';
+          return '9vw';
         case 'Invoiced Items':
           return '9vw';
         case 'Ordered Amt':
-          return '6vw';
+          return '9vw';
         case 'Invoiced Amt':
-          return '6vw';
+          return '9vw';
         case 'Offer/Free':
           return '6vw';
         default:
