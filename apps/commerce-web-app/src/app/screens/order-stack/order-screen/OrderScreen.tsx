@@ -380,7 +380,6 @@ export const OrderScreen: React.FC = () => {
     (item) => item.isAdditional
   );
 
-  console.log("cartModal",cartModal)
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader
