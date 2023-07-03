@@ -46,10 +46,18 @@ export const CfaOrderScreen: React.FC = () => {
   const [openCalender, setOpenCalender] = useState(false);
   const [sortBy, setSortBy] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
+  const [wfcCount, setWFCCount] = useState(0);
 
   const handleNavigate = (id: number) => {
     navigate(`/admin/orderDetails?oid=${id}`);
   };
+
+  React.useEffect(() => {
+    getWFCOrders().unwrap().then((result) => {
+      setWFCCount(result.totalRecords)
+    });
+  }, [])
+
 
   React.useEffect(() => {
     if (selectedPrincipal.sellerId) {
@@ -103,33 +111,37 @@ export const CfaOrderScreen: React.FC = () => {
         },
       });
     } else {
-      fetch({
-        params: {
-          customerWorkspaceId: selectedPrincipal.customerId,
-          workspaceId: selectedPrincipal.sellerId,
-        },
-        body: {
-          workspaceId: selectedPrincipal.sellerId,
-          customerId: selectedPrincipal.inviteId,
-          pageNo: pageNo,
-          pageSize: pageSize,
-          sortBy: 'orderPlacedAt',
-          sortDirection: 'DESC',
-          includeSummary: true,
-          includeInvoice: true,
-          filterModel: {
-            status: ['SubmittedByCustomer'],
-          },
-          startDate: moment(dateSelectionRange?.startDate.toString()).format(
-            'YYYY-MM-DD'
-          ),
-          endDate: moment(dateSelectionRange?.endDate.toString()).format(
-            'YYYY-MM-DD'
-          ),
-        },
-      });
+      getWFCOrders();
     }
   }, [selectedTab]);
+
+  const getWFCOrders = () => {
+    return fetch({
+      params: {
+        customerWorkspaceId: selectedPrincipal.customerId,
+        workspaceId: selectedPrincipal.sellerId,
+      },
+      body: {
+        workspaceId: selectedPrincipal.sellerId,
+        customerId: selectedPrincipal.inviteId,
+        pageNo: pageNo,
+        pageSize: pageSize,
+        sortBy: 'orderPlacedAt',
+        sortDirection: 'DESC',
+        includeSummary: true,
+        includeInvoice: true,
+        filterModel: {
+          status: ['SubmittedByCustomer'],
+        },
+        startDate: moment(dateSelectionRange?.startDate.toString()).format(
+          'YYYY-MM-DD'
+        ),
+        endDate: moment(dateSelectionRange?.endDate.toString()).format(
+          'YYYY-MM-DD'
+        ),
+      },
+    });
+  }
 
   React.useEffect(() => {
     const selectedDateFilters = appliedFilters?.calendarInputItem
@@ -163,7 +175,7 @@ export const CfaOrderScreen: React.FC = () => {
 
   const tabs = [
     'All',
-    `Waiting For Approval (${response?.data?.totalRecords ?? 0})`,
+    `Waiting For Approval (${wfcCount})`,
   ];
   const additionalColumns = Object.values(columnConfig).filter(
     (item) => item.isAdditional
