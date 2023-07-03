@@ -114,7 +114,7 @@ export const OrderScreen: React.FC = () => {
   };
 
   //TODO: whole screen has to be revamped
-  const [sortBy, setSortBy] = useState('orderPlacedAt');
+  const [sortBy, setSortBy] = useState('orderDate');
 
   const getSelectedIds = (key) => {
     const listInputItem = appliedFilters?.listInputItem;
@@ -196,7 +196,7 @@ export const OrderScreen: React.FC = () => {
       body: {
         workspaceId: selectedPrincipal.sellerId,
         customerId: selectedPrincipal.inviteId,
-        sortBy: 'orderPlacedAt',
+        sortBy: 'orderDate',
         sortDirection: 'DESC',
         includeSummary: true,
         includeInvoice: true,
