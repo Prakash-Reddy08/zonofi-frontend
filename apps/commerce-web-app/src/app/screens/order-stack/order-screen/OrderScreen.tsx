@@ -379,9 +379,9 @@ export const OrderScreen: React.FC = () => {
     totalInvoicedQty: '-',
   };
 
-  const additionalColumns = Object.values(columnConfig).filter(
-    (item) => item.isAdditional
-  );
+  const additionalColumns = Object.keys(columnConfig)
+    .filter((key) => columnConfig[key].isAdditional)
+    .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>

@@ -1,5 +1,6 @@
 import { InputKeyboardType } from './enum';
 import { ValidationRule } from '../helpers/function-types';
+import { ReactElement } from 'react';
 
 export interface ValidationResult {
   error?: string;
@@ -126,7 +127,41 @@ export type OrderDetailsColumnKey =
   | 'orderedAmt'
   | 'offerFree'
   | 'invoicedItems'
-  | 'invoicedAmt';
+  | 'invoicedAmt'
+  | 'tax'
+  | 'orderSaving'
+  | 'invoicedValue'
+  | 'fulfilledOrderQuantity'
+  | 'fulFilledOrderValue'
+  | 'bouncedOrderQuantity'
+  | 'bouncedOrderValue'
+  | 'recommendedOrderValue'
+  | 'scheme'
+  | 'division'
+  | 'headerDivision'
+  | 'cfaName'
+  | 'actualNumberOfPlacedItems'
+  | 'actualValueOfPlacedItems'
+  | 'numberOfFulfilledItems'
+  | 'valueOfFulfilledItems'
+  | 'numberOfBouncedItems'
+  | 'valueOfBouncedItems';
+
+export type TrackPODetailsColumnKey =
+  | 'skuCode'
+  | 'coNo'
+  | 'productTitle'
+  | 'orderNo'
+  | 'status'
+  | 'pts'
+  | 'orderedQty'
+  | 'orderedAmt'
+  | 'tax'
+  | 'orderSaving'
+  | 'divisions'
+  | 'cfa'
+  | 'invoicedItems'
+  | 'invoicedValue';
 
 export type CartColumnKey =
   | 'skuCode'
@@ -148,9 +183,9 @@ export type TableKey =
   | 'orderDetails'
   | 'cfaCustomers'
   | 'cfaSelectCustomer'
-  | 'cart'
-  | 'cfaOrders';
-
+  | 'cfaOrders'
+  | 'trackPODetails'
+  | 'cart';
 export interface ColumnConfig {
   name: string;
   field?: string;
@@ -166,6 +201,9 @@ export interface ColumnConfig {
     | 'space-evenly';
   isHyperlink?: boolean;
   isVisible?: boolean;
+  isCheckboxField?: boolean;
+  checkboxIcon?: string;
+  handleCheckboxClick?: () => void;
   color?: string;
   headerExtra?: { type: string; title: string; details: string };
 }

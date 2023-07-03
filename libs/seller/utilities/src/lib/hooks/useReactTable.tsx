@@ -11,6 +11,7 @@ import {
   CustomerGroups,
   CustomerListActions,
   CfaCustomersListOptions,
+  CheckboxNavigate,
   CustomPopUp,
   CustomSvg,
 } from '@zonofi/shared';
@@ -26,6 +27,7 @@ export const useReactTableCell = (
   setSortDirection: (value: string) => void,
   sortIcon: any,
   handleNavigate: any,
+  checkboxData?: { checkboxIcon: string; handleCheckboxClick: () => void },
   headerIcon?: any
 ) => {
   const currentTheme = useContext(ThemeContext);
@@ -105,13 +107,18 @@ export const useReactTableCell = (
   const tableHeader = (headerConfig: ColumnConfig) => {
     const { alignment } = headerConfig;
 
+    const headerText = headerConfig.name;
+    const isSortable = !!headerConfig.sortField;
+    const isCheckboxField = headerConfig.isCheckboxField;
+    const handleCheckboxClick =
+      checkboxData && checkboxData.handleCheckboxClick;
+    const checkboxIcon = checkboxData && checkboxData.checkboxIcon;
+
     const handleSort = () => {
       sortByColumns(headerText);
       setSortDirection(sortDirection === 'ASC' ? 'DESC' : 'ASC');
     };
 
-    const headerText = headerConfig.name;
-    const isSortable = !!headerConfig.sortField;
     const extraElement = headerConfig.headerExtra;
 
     const headerStyles = StyleSheet.create({
@@ -138,6 +145,13 @@ export const useReactTableCell = (
     return (
       <View style={headerStyles.standardHeaderStyle}>
         <Text style={headerStyles.standardHeaderTextStyle}>
+          {isCheckboxField && (
+            <img
+              src={checkboxIcon}
+              style={{ paddingRight: 20, paddingLeft: 5 }}
+              onClick={() => handleCheckboxClick && handleCheckboxClick()}
+            />
+          )}
           {headerText}
           {isSortable && (
             <TouchableOpacity onPress={handleSort}>
@@ -183,6 +197,15 @@ export const useReactTableCell = (
     });
 
     switch (field) {
+      case 'checkboxNavigate':
+        return (
+          <CheckboxNavigate
+            title={value?.title}
+            image={value?.image}
+            isHyperLink={value?.isHyperLink}
+            navigate={value?.navigate}
+          />
+        );
       case 'cfaCustomersListOptions':
         return (
           <CfaCustomersListOptions
@@ -257,6 +280,7 @@ export const useReactTableCell = (
     const key = Object.keys(columnConfig).find(
       (k) => columnConfig[k as ColumnKey].name === headerText
     ) as ColumnKey;
+
     setSortBy(columnConfig[key]?.sortField || '');
   };
 
