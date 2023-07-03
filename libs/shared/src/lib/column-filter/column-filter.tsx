@@ -119,7 +119,7 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
         />
         {filteredItems &&
           filteredItems.map((item: any) => {
-            const itemId = item.field;
+            const itemId = item.key;
             return (
               <List.Item
                 title={

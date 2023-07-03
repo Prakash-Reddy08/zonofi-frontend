@@ -114,9 +114,8 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
         <EmptyView
           image={SVGS.EmptyCart}
           header="Your cart is empty"
-          subHeader={`You don't have any ${
-            selectedTab === 1 ? 'Upload Orders' : 'Email Orders'
-          }`}
+          subHeader={`You don't have any ${selectedTab === 1 ? 'Upload Orders' : 'Email Orders'
+            }`}
         />
       )}
     </View>

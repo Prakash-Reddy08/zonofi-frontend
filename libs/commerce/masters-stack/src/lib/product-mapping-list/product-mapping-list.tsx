@@ -19,6 +19,8 @@ import {
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
   openCartModal,
+  showToast,
+  toggleCartModal,
   updateHeaderVisible,
   useAppSelector,
   useGetProductsListMutation,
@@ -78,6 +80,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [unMappedData, setUnMappedData] = useState<MappingData[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
+  const [sortDirection, setSortDirection] = useState(true);
 
   useEffect(() => {
     if (data) {
@@ -165,6 +168,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       },
       sellerWorkspaceId: selectedPrincipal?.sellerId,
     });
+    dispatch(toggleCartModal())
   };
 
   const onMappingSuccess = (mappedData: MappingResponseRecord) => {
@@ -361,7 +365,6 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     );
   };
   const submitSearch = (searchedText: string) => {
-    console.log(searchedText);
     fetchProductList({
       workspaceId: selectedPrincipal?.sellerId,
       params: {
@@ -399,21 +402,29 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             <img
               src={SVGS.SortIcon}
               style={styles.sortIcon}
-              onClick={() =>
-                setMappedResponse(mappedResponse.sort((a, b) => a.pts - b.pts))
-              }
+              onClick={() => {
+                setMappedResponse(
+                  mappedResponse.sort((a, b) =>
+                    sortDirection ? a.pts - b.pts : b.pts - a.pts
+                  )
+                );
+                setSortDirection(!sortDirection);
+              }}
             />
           )}
           {headerText === 'Current Stock' && (
             <img
               src={SVGS.SortIcon}
               style={styles.sortIcon}
-              onClick={() =>
+              onClick={() => {
                 setMappedResponse(
+                  mappedResponse.sort((a, b) =>
                   //@ts-ignore
-                  mappedResponse.sort((a, b) => a.currentStock - b.currentStock)
-                )
-              }
+                    sortDirection ? a.currentStock - b.currentStock : b.currentStock - a.currentStock
+                  )
+                );
+                setSortDirection(!sortDirection);
+              }}
             />
           )}
         </Text>
@@ -559,7 +570,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     }
     if (type == 'pts') {
       return (
-        <div style={styles.tableCellContainer}>
+        <div style={{...styles.tableCellContainer,textAlign:'right'}}>
           <Text style={[{}, setTextStyle()]}>
             {value !== '-' ? `\u20B9 ${value}` : value}
           </Text>
@@ -568,13 +579,13 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     }
     if (type == 'offer_free') {
       return (
-        <div style={styles.tableCellContainerOffer}>
+        <div style={{...styles.tableCellContainerOffer,textAlign:'right'}}>
           <Text style={[{}, setTextStyle()]}>{value}</Text>
         </div>
       );
     } else {
       return (
-        <div style={styles.tableCellContainer}>
+        <div style={{...styles.tableCellContainer,textAlign:'right'}}>
           <Text style={[{}, setTextStyle()]}>{value}</Text>
         </div>
       );
@@ -620,7 +631,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       accessor: (data: Data) => {
         return renderCellData(data.currentStock, 'currentStock');
       },
-      maxWidth: '9%',
+      maxWidth: '12%',
     },
     {
       id: 'orderedQty',

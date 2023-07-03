@@ -63,3 +63,4 @@ export * from './lib/customer-list-status-tag/customer-list-status-tag';
 export * from './lib/customer-groups/customer-groups';
 export * from './lib/customer-list-actions/customer-list-actions';
 export * from './lib/cfa-customers-list-options/cfa-customers-list-options';
+export * from './lib/checkbox-navigate/checkbox-navigate';

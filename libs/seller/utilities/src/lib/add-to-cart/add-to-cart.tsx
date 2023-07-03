@@ -86,19 +86,22 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   );
 
 
-  const productInACart = useMemo(() => {
+  const product = useMemo(() => {
     const selectedOrderId = selectedOrder?.id || selectedOrder?.product?.sku;
-    const quantity =
+    const filteredProduct =
       orderLines?.find(
         (x: POLineData) =>
           x?.productVariantId == selectedOrderId &&
           (fromCart ? x.orderLineId == selectedOrder?.orderLineId : true)
-      )?.quantity || 0;
+      );
 
-    return quantity;
+    return {
+      quantity: filteredProduct?.quantity || 0,
+      importSource: filteredProduct?.modeOfOrder || 'manual'
+    };
   }, [fromCart, orderLines, selectedOrder]);
 
-  const [quantity, setQuantity] = useState<Number>(Number(productInACart));
+  const [quantity, setQuantity] = useState<Number>(Number(product.quantity));
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -146,6 +149,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           body: {
             customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
             sellerWorkspaceId: selectedPrincipal?.sellerId,
+            source: product.importSource,
             lines: [
               {
                 productVariantId: selectedOrder?.id,
@@ -164,7 +168,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         sendPostRequest(value);
         setIsEdit(false);
       } else {
-        sendPostRequest(Number(productInACart));
+        sendPostRequest(Number(product.quantity));
       }
     },
     [sendPostRequest]
@@ -176,15 +180,15 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         case Action.add:
           return min([
             isScheme
-              ? Number(productInACart) + Number(minOrderQty)
-              : productInACart + 1,
+              ? Number(product.quantity) + Number(minOrderQty)
+              : product.quantity + 1,
             maxOrderQty,
           ]);
         case Action.delete:
           return max([
             isScheme
-              ? Number(productInACart) - Number(minOrderQty)
-              : productInACart - 1,
+              ? Number(product.quantity) - Number(minOrderQty)
+              : product.quantity - 1,
             minOrderQty,
           ]);
         case Action.remove:
@@ -193,7 +197,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           throw new Error('invalid action');
       }
     },
-    [isScheme, productInACart, minOrderQty]
+    [isScheme, product.quantity, minOrderQty]
   );
 
   const changeQuantityToCart = useCallback(
@@ -243,7 +247,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     }
   }, [response]);
 
-  return productInACart === 0 ? (
+  return product.quantity === 0 ? (
     <View style={{ alignItems: 'flex-start' }}>
       {isLoading ? (
         <ActivityIndicator color={theme?.text.primary} size={20} />
@@ -384,7 +388,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               e.nativeEvent.key === 'Enter' &&
               updateQuantity(selectedOrder?.id, Number(quantity))
             }
-            value={isEdit ? quantity : productInACart.toString()}
+              value={isEdit ? quantity : product.quantity.toString()}
             style={[
               styles.inputBox,
               {

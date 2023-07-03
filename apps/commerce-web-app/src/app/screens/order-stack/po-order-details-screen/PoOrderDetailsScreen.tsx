@@ -1,5 +1,6 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
+  checkRouteType,
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
@@ -10,6 +11,8 @@ import {
   dispatch,
   updateHeaderVisible,
   useLazyGetPoOrderDetailsQuery,
+  getConfigByTableKey,
+  updateColumnToggleState,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
@@ -19,24 +22,35 @@ import {
   DetailsHeader,
   PoOrderDetailsList,
   PoOrderDetailsSummary,
+  ProductDetailsDrawer,
 } from '@zonofi/commerce-masters-stack';
 
 export const PoOrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const selectedTab = location.state && location.state.selectedTab
+  const selectedTab = location.state && location.state.selectedTab;
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
+
+  const [selectedProductId, setSelectedProductId] = useState(0);
+  const [isOpen, setIsOpen] = React.useState(false);
+
   const workspaceId = principalWorkspaceDetails?.sellerId;
+  const [sortDirection, setSortDirection] = useState('DESC');
+  const [sortBy, setSortBy] = useState('pts');
+
+  const columnConfig = useAppSelector(getConfigByTableKey('trackPODetails'));
 
   const [fetch, response] = useLazyGetPoOrderDetailsQuery();
   const orderId = searchParams.get('oid');
 
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
-    navigate(ROUTES.PRINCIPAL_ORDER_LIST, { state: { selectedTab: selectedTab } });
+    navigate(ROUTES.PRINCIPAL_ORDER_LIST, {
+      state: { selectedTab: selectedTab },
+    });
   };
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -51,6 +65,23 @@ export const PoOrderDetailsScreen: React.FC = () => {
       });
     }
   }, [workspaceId, orderId]);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const handleNavigate = (id: number) => {
+    navigate(
+      `/admin/${checkRouteType(
+        selectedPrincipal?.type ?? ''
+      )}/orderDetails?oid=${id}`,
+      {
+        state: { selectedTab: selectedTab },
+      }
+    );
+    dispatch(updateHeaderVisible(false));
+  };
+
+  const additionalColumns = Object.keys(columnConfig)
+    .filter((key) => columnConfig[key].isAdditional)
+    .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
   return (
     <LinearGradient
@@ -80,12 +111,41 @@ export const PoOrderDetailsScreen: React.FC = () => {
             <CustomHeader
               heading={{ text: 'Purchase Order Details' }}
               left={['heading']}
-              right={[]}
+              right={['columns']}
+              columnsFilter={{
+                columns: additionalColumns,
+                setColumns: (val) => {
+                  dispatch(
+                    updateColumnToggleState({
+                      key: 'trackPODetails',
+                      toggleColumn: val.key,
+                    })
+                  );
+                },
+              }}
             />
-            <PoOrderDetailsList data={response?.data?.lines ?? []} />
+            <PoOrderDetailsList
+              setSortBy={setSortBy}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+              columnConfig={columnConfig}
+              handleNavigate={handleNavigate}
+              data={response?.data?.lines ?? []}
+              setIsOpen={setIsOpen}
+              setSelectedProductId={setSelectedProductId}
+            />
           </>
         )}
       </LinearGradientCard>
+      <ProductDetailsDrawer
+        open={isOpen}
+        closeDrawer={() => {
+          setIsOpen(false);
+          setSelectedProductId(0);
+        }}
+        selectedId={selectedProductId}
+        includeSku={true}
+      />
     </LinearGradient>
   );
 };
