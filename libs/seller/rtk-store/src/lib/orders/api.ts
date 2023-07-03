@@ -159,9 +159,15 @@ export const ordersApi = Api.injectEndpoints({
         url: `commerce-v2/orders/${args.workspaceId}/${args.orderId}?includeInvoice=true`,
         method: 'GET',
       }),
-      // transformResponse: (responseData: CreateOrderResponse[]) => {
-      //   return responseData[0];
-      // },
+    }),
+    getOrderDetails: builder.mutation<
+      CreateOrderResponse,
+      { workspaceId: string; orderId: number }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/orders/details/${args.workspaceId}/${args.orderId}?includeInvoice=true`,
+        method: 'POST',
+      }),
     }),
     getCustomerMetadata: builder.query<
       CustomerMetadataResponse,
@@ -383,4 +389,5 @@ export const {
   useManualProductMappingMutation,
   useLazyGetPoOrderDetailsQuery,
   useDeletePoOrderMutation,
+  useGetOrderDetailsMutation,
 } = ordersApi;

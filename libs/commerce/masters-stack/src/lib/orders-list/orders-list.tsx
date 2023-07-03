@@ -35,7 +35,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
     return orders.map((item) => {
       return {
         orderNo: {
-          title: item.id,
+          title: item?.orderMetaData?.refOrderNumber || '<Not Available>',
           image: item.isSpecial ? (
             <img alt="special" src={SVGS.Special} />
           ) : null,

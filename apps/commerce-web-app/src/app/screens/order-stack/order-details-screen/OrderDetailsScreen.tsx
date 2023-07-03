@@ -9,7 +9,7 @@ import {
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
-  useLazyGetOrderDetailQuery,
+  useGetOrderDetailsMutation,
   dispatch,
   updateHeaderVisible,
   useUpdateOrderMutation,
@@ -45,7 +45,7 @@ export const OrderDetailsScreen: React.FC = () => {
   );
   const workspaceId = principalWorkspaceDetails?.sellerId;
   const cfaView = principalWorkspaceDetails.isCfa;
-  const [fetch, response] = useLazyGetOrderDetailQuery();
+  const [fetch, response] = useGetOrderDetailsMutation();
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
 
   const [selectedId, setSelectedId] = useState(0);
@@ -162,7 +162,7 @@ export const OrderDetailsScreen: React.FC = () => {
               }}
             />
             <View style={{ zIndex: -1, flex: 1 }}>
-              {response?.isFetching ? (
+                {response?.isLoading ? (
                 <View style={{ height: '100vh' }}>
                   <LoadingSpinner size={'large'} />
                 </View>
