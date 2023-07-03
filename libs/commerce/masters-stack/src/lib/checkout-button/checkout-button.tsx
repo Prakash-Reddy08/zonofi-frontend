@@ -32,8 +32,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   orderType,
   orderData,
 }) => {
-
-  const manualOrderCounts = useMemo(
+  const orderLinesCount = useMemo(
     () =>
       (orderData &&
         orderData.reduce(
@@ -65,7 +64,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
       return (
         <div>
           <strong>{`${orderType}`} order PO </strong> with{' '}
-          {`${manualOrderCounts}`} products will be checkout
+          {`${orderLinesCount}`} products will be checkout
         </div>
       );
     }
@@ -79,7 +78,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
         with {`${selectedOrderCount}`} products will be checkout
       </div>
     );
-  }, [orderType, selectedIds, manualOrderCounts, selectedOrderCount]);
+  }, [orderType, selectedIds, orderLinesCount, selectedOrderCount]);
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -115,8 +114,8 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
         onPress={() =>
           !_.isEmpty(selectedIds) && setOpenConfirmationModal(true)
         }
-        disabled={_.isEmpty(selectedIds)}
-        variant={_.isEmpty(selectedIds) ? 'plain' : 'gradient'}
+        disabled={_.isEmpty(selectedIds) || !orderLinesCount}
+        variant={_.isEmpty(selectedIds) || !orderLinesCount ? 'plain' : 'gradient'}
         text={Strings.CHECKOUT}
         gradientColors={Object.values(theme.gradientFilter)}
         plainColor={theme.disabledButton.background}
@@ -151,7 +150,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
         onClose={() => setOpenSuccessModal(false)}
         orderCounts={
           orderType === OrderImportSourceEnum.MANUAL
-            ? manualOrderCounts
+            ? orderLinesCount
             : selectedOrderCount
         }
       />

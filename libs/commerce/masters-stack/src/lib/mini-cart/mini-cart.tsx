@@ -104,7 +104,9 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   };
 
   React.useEffect(() => {
-    getProductSearch('searchTerm');
+    if (searchKey) {
+      getProductSearch('searchTerm');
+    }
   }, [searchKey]);
 
   const { width, height } = Dimensions.get('window');

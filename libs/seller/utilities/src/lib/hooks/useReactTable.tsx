@@ -17,13 +17,7 @@ import {
 import { AddToCart } from '../add-to-cart/add-to-cart';
 import Icon from 'react-native-easy-icon';
 
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-
-interface additionalColumnElement {
-  key: string;
-  name: string;
-  isVisible: boolean;
-}
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 export const useReactTableCell = (
   columnConfig: Record<ColumnKey, ColumnConfig>,
@@ -146,9 +140,9 @@ export const useReactTableCell = (
         <Text style={headerStyles.standardHeaderTextStyle}>
           {headerText}
           {isSortable && (
-            <Pressable onPress={handleSort}>
+            <TouchableOpacity onPress={handleSort}>
               <Image style={headerStyles.sortIcon} source={{ uri: sortIcon }} />
-            </Pressable>
+            </TouchableOpacity>
           )}
           {extraElement ? headerExtras(extraElement) : null}
         </Text>
@@ -166,7 +160,7 @@ export const useReactTableCell = (
     const { field, isAdditional, alignment, isHyperlink } =
       columnConfig[columnKey];
 
-    const value: any = original[field];
+    const value: any = original[columnKey];
 
     const cellStyles = StyleSheet.create({
       standardCellStyle: {
@@ -234,10 +228,10 @@ export const useReactTableCell = (
       case 'textWithImage':
         return (
           <TexWithImage
-            title={value.title}
-            image={value.image}
-            isHyperLink={value.isHyperLink}
-            navigate={value.navigate}
+            title={value?.title}
+            image={value?.image}
+            isHyperLink={value?.isHyperLink}
+            navigate={value?.navigate}
           />
         );
       case 'addToCart':
@@ -245,7 +239,7 @@ export const useReactTableCell = (
       default:
         return (
           <View style={cellStyles.standardCellStyle}>
-            <Pressable
+            <TouchableOpacity
               onPress={
                 isHyperlink
                   ? () => handleNavigate(data?.row.original?.id)
@@ -253,7 +247,7 @@ export const useReactTableCell = (
               }
             >
               <Text style={cellStyles.standardCellTextStyle}>{value}</Text>
-            </Pressable>
+            </TouchableOpacity>
           </View>
         );
     }
@@ -267,7 +261,11 @@ export const useReactTableCell = (
   };
 
   const columns = Object.keys(columnConfig)
-    .filter((item) => columnConfig[item]?.isVisible) //ts error need to be taken care
+    .filter(
+      (item) =>
+        columnConfig[item]?.isVisible === undefined ||
+        columnConfig[item]?.isVisible === true
+    )
     .map((id, i) => {
       const key = id as ColumnKey;
 

@@ -67,6 +67,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     by: '',
     direction: 'ASC',
   });
+
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const getOrderType = useCallback(() => {
@@ -150,7 +151,8 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
       },
       dispatchFilter: true,
     };
-    if (eventType === 'searchTerm') {
+
+    if (eventType === 'searchTerm' && searchKey) {
       productSearch(params);
     } else {
       productSearchEnter(params);
@@ -163,7 +165,9 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   };
 
   React.useEffect(() => {
-    getProductSearch('searchTerm');
+    if (searchKey) {
+      getProductSearch('searchTerm');
+    }
   }, [searchKey]);
 
   const onChangeTab = (tab: number) => {

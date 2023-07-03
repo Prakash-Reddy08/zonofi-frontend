@@ -15,7 +15,6 @@ import {
   ListInputItemOptions,
   getSearchKey,
   updateColumnToggleState,
-  ListOrderResponse,
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
@@ -37,6 +36,7 @@ import {
   PoorderSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import { ROUTES } from '../../../navigation';
+import { useFocusEffect } from '@react-navigation/native';
 
 interface PaginationValues {
   startRecord: number;
@@ -144,8 +144,8 @@ export const OrderScreen: React.FC = () => {
           workspaceId: selectedPrincipal.sellerId,
         },
         body: {
-          customerWorkspaceId: selectedPrincipal.customerId,
-          sellerWorkspaceId: selectedPrincipal.sellerId,
+          workspaceId: selectedPrincipal.sellerId,
+          customerId: selectedPrincipal.inviteId,
           pageNo: pageNo,
           pageSize: pageDetails,
           sortBy: sortBy,
@@ -174,18 +174,18 @@ export const OrderScreen: React.FC = () => {
     }
   };
 
-  React.useEffect(() => {
-    //Incase of principal login customerWorkspaceId will be empty
-    getOrders();
-  }, [
-    selectedPrincipal,
-    dateSelectionRange,
-    pageNo,
-    pageDetails,
-    appliedFilters,
-    sortBy,
-    sortDirection,
-  ]);
+  useFocusEffect(
+    React.useCallback(() => {
+      getOrders();
+    }, [
+      selectedPrincipal,
+      dateSelectionRange,
+      pageNo,
+      pageDetails,
+      appliedFilters,
+      sortDirection,
+    ])
+  );
 
   const handleSearch = (eventType: string) => {
     const params = {
@@ -194,8 +194,8 @@ export const OrderScreen: React.FC = () => {
         workspaceId: selectedPrincipal.sellerId,
       },
       body: {
-        customerWorkspaceId: selectedPrincipal.customerId,
-        sellerWorkspaceId: selectedPrincipal.sellerId,
+        workspaceId: selectedPrincipal.sellerId,
+        customerId: selectedPrincipal.inviteId,
         sortBy: 'orderPlacedAt',
         sortDirection: 'DESC',
         includeSummary: true,
@@ -248,7 +248,6 @@ export const OrderScreen: React.FC = () => {
       }
     }
   };
-
   useEffect(() => {
     setShowSearchCard(true);
     handleSearch('searchTerm');

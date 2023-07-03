@@ -438,6 +438,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   };
 
   const tableHeader = (headerText: string) => {
+    const paddingLeft = headerText === 'PTS' ? 58 : 0
     return (
       <div style={styles.tableHeaderContainer}>
         <Text
@@ -446,6 +447,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             {
               color: colors.manatee.color,
               fontFamily: theme.fontConfig.semiBold.fontFamily,
+              paddingLeft,
             },
           ]}
         >
@@ -735,7 +737,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       accessor: (data: Data) => {
         return renderCellData(data.currentStock, 'currentStock');
       },
-      maxWidth: '10%',
+      maxWidth: '9%',
     },
     {
       id: 'orderedQty',
@@ -751,7 +753,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       accessor: (data: Data) => {
         return renderCellData(data.moq, 'moq');
       },
-      maxWidth: '5%',
+      maxWidth: '4%',
     },
     {
       id: 'offer_free',
@@ -759,7 +761,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       accessor: (data: Data) => {
         return renderCellData('-', 'offer_free');
       },
-      maxWidth: '8%',
+      maxWidth: '7%',
     },
     {
       id: 'status',
