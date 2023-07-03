@@ -78,6 +78,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [unMappedData, setUnMappedData] = useState<MappingData[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
+  const [sortDirection, setSortDirection] = useState(true);
 
   useEffect(() => {
     if (data) {
@@ -361,7 +362,6 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     );
   };
   const submitSearch = (searchedText: string) => {
-    console.log(searchedText);
     fetchProductList({
       workspaceId: selectedPrincipal?.sellerId,
       params: {
@@ -399,21 +399,29 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             <img
               src={SVGS.SortIcon}
               style={styles.sortIcon}
-              onClick={() =>
-                setMappedResponse(mappedResponse.sort((a, b) => a.pts - b.pts))
-              }
+              onClick={() => {
+                setMappedResponse(
+                  mappedResponse.sort((a, b) =>
+                    sortDirection ? a.pts - b.pts : b.pts - a.pts
+                  )
+                );
+                setSortDirection(!sortDirection);
+              }}
             />
           )}
           {headerText === 'Current Stock' && (
             <img
               src={SVGS.SortIcon}
               style={styles.sortIcon}
-              onClick={() =>
+              onClick={() => {
                 setMappedResponse(
+                  mappedResponse.sort((a, b) =>
                   //@ts-ignore
-                  mappedResponse.sort((a, b) => a.currentStock - b.currentStock)
-                )
-              }
+                    sortDirection ? a.currentStock - b.currentStock : b.currentStock - a.currentStock
+                  )
+                );
+                setSortDirection(!sortDirection);
+              }}
             />
           )}
         </Text>

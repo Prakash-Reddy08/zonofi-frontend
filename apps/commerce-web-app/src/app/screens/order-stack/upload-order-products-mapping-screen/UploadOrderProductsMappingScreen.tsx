@@ -81,7 +81,6 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
     }
   }, [uploadFileResponse?.isLoading]);
 
-  console.log('uploadFileResponse: ', uploadFileResponse);
 
   useEffect(() => {
     if (uploadFileResponse?.isError) {

@@ -26,7 +26,6 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
 
   const [unMappedCount, setUnMappedCount] = useState(0);
 
-  console.log('mappingProducts: ', mappingProducts);
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
