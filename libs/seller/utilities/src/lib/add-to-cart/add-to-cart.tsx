@@ -63,7 +63,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   isScheme,
   minWidth,
   isDisabled,
-  fromCart
+  fromCart,
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -73,18 +73,17 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   const productInACart = useMemo(() => {
     const selectedOrderId = selectedOrder?.id || selectedOrder?.product?.sku;
-    const quantity = orderLines?.find(
-      (x: POLineData) =>
-        x?.productVariantId == selectedOrderId &&
-        (fromCart ? x.orderLineId == selectedOrder?.orderLineId : true)
-    )?.quantity || 0;
+    const quantity =
+      orderLines?.find(
+        (x: POLineData) =>
+          x?.productVariantId == selectedOrderId &&
+          (fromCart ? x.orderLineId == selectedOrder?.orderLineId : true)
+      )?.quantity || 0;
 
     return quantity;
   }, [fromCart, orderLines, selectedOrder]);
 
-
   const [quantity, setQuantity] = useState<Number>(Number(productInACart));
-
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;

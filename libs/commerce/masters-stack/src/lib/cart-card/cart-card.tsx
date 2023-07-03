@@ -1,8 +1,7 @@
 import { ThemeContext, colors } from '@zonofi/shared';
-import React, { useContext, useState } from 'react';
+import React, { useContext } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import _ from 'lodash';
-import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
 
 /* eslint-disable-next-line */
 export interface CartCardProps {
@@ -14,22 +13,19 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
-  const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
-
   return (
-    <>
-      <View
-        style={{
-          backgroundColor:
-            index % 2 === 0
-              ? colors.transparent.color
-              : colors.blueYonder.opacity5,
-          paddingVertical: 16,
-          paddingHorizontal: 12,
-        }}
-      >
-        <View style={styles.row}>
+    <View
+      style={{
+        backgroundColor:
+          index % 2 === 0
+            ? colors.transparent.color
+            : colors.blueYonder.opacity5,
+        paddingVertical: 16,
+        paddingHorizontal: 12,
+      }}
+    >
+      <View style={styles.row}>
+        <View>
           <View style={styles.rowCenter}>
             <Text
               style={{
@@ -46,9 +42,12 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
                 color: colors.steelBlue.color,
                 fontSize: 14,
                 textDecorationLine: 'underline',
+                //@ts-ignore
+                cursor: 'pointer',
               }}
+              onPress={data.skuCode.navigate}
             >
-              {data.productSku}
+              {data.skuCode.title}
             </Text>
           </View>
           {data.productTitle}
@@ -59,12 +58,12 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
         <View style={styles.rowCenter}>
           <Text
             style={{
-              ...theme.fontConfig.bold,
-              fontSize: 16,
-              color: theme.text.primary,
+              ...theme.fontConfig.regular,
+              color: theme.filter.text,
+              fontSize: 14,
             }}
           >
-            {`PTS: ${data.unitPrice} | Tax: ${data.tax} ${
+            {`PTS: ${data.pts} | Tax: ${data.tax} ${
               data.savings !== '-' ? '| Savings: ' : ''
             }`}
             {data.savings !== '-' ? (
@@ -87,18 +86,10 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
             color: theme.text.primary,
           }}
         >
-          {`${data.totalPrice}`}
+          {`${data.total}`}
         </Text>
       </View>
-      <ProductDetailsDrawer
-        open={productDetailsModalOpen}
-        closeDrawer={() => {
-          setProductDetailsModalOpen(false);
-          setActiveProductDetailsId(0);
-        }}
-        selectedId={activeProductDetailsId}
-      />
-    </>
+    </View>
   );
 };
 

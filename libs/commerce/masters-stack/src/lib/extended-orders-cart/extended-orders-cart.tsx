@@ -36,7 +36,8 @@ export interface ExtendedOrdersCartProps {
   cartsummary?: PoSummary;
   getGroupedLineData: (
     lines: POLineData[],
-    segment: string
+    segment: string,
+    cartType: 'unified' | 'mini'
   ) => { id: string; name: string; subRows: any[] }[];
 }
 

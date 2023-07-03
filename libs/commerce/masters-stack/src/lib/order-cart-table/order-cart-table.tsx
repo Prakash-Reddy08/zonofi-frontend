@@ -25,7 +25,8 @@ export interface OrderCartTableProps {
   columnConfig: Record<ColumnKey, ColumnConfig>;
   getGroupedLineData: (
     lines: POLineData[],
-    segment: string
+    segment: string,
+    cartType: 'unified' | 'mini'
   ) => { id: string; name: string; subRows: any[] }[];
 }
 
@@ -37,8 +38,6 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
   getGroupedLineData,
 }) => {
   let segment = 'CFA';
-  const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
-  const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
 
   const CfaView = ({ row }: { row: Row }) => {
     return (
@@ -69,22 +68,12 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
   }
 
   return (
-    <>
-      <AllInclusiveTable
-        columns={columns}
-        data={getGroupedLineData(orderData ?? [], segment)}
-        ExpandableComponent={CfaView}
-        isExpandable={true}
-      />
-      <ProductDetailsDrawer
-        open={productDetailsModalOpen}
-        closeDrawer={() => {
-          setProductDetailsModalOpen(false);
-          setActiveProductDetailsId(0);
-        }}
-        selectedId={activeProductDetailsId}
-      />
-    </>
+    <AllInclusiveTable
+      columns={columns}
+      data={getGroupedLineData(orderData ?? [], segment, 'unified')}
+      ExpandableComponent={CfaView}
+      isExpandable={true}
+    />
   );
 };
 

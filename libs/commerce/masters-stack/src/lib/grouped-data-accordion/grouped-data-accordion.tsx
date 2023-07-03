@@ -11,7 +11,8 @@ export interface GroupedDataAccordionProps {
   data: POLineData[];
   getGroupedLineData: (
     lines: POLineData[],
-    segment: string
+    segment: string,
+    cartType: 'unified' | 'mini'
   ) => { id: string; name: string; subRows: any[] }[];
 }
 
@@ -32,7 +33,7 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
   }
 
   useEffect(() => {
-    const newGroupedData = getGroupedLineData(data ?? [], segment);
+    const newGroupedData = getGroupedLineData(data ?? [], segment, 'mini');
     setGroupedData(newGroupedData);
     setExpandedIds(newGroupedData.map((_x, i) => i));
   }, [data]);

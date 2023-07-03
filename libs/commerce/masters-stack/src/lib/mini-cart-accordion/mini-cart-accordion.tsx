@@ -18,7 +18,8 @@ export interface MiniCartAccordionProps {
   filterRef: any;
   getGroupedLineData: (
     lines: POLineData[],
-    segment: string
+    segment: string,
+    cartType: 'unified' | 'mini'
   ) => { id: string; name: string; subRows: any[] }[];
 }
 

@@ -1,5 +1,6 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import { CustomSvg, ThemeContext, colors, hash } from '@zonofi/shared';
+import _ from 'lodash';
 import React, { useContext } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 
@@ -38,6 +39,7 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
 
   return (
     <TouchableOpacity
+      disabled={_.isUndefined(onPress)}
       onPress={onPress}
       style={[
         {
