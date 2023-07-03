@@ -1,4 +1,5 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext } from 'react';
+
 import { StyleSheet, Text, View, Image } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import {
@@ -6,11 +7,9 @@ import {
   updateSelectedPrincipal,
   Principal,
   CustomerSummaryResponse,
-  useLazyGetCustomerSummaryQuery,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, Avatar } from '@zonofi/shared';
-import Icon from 'react-native-easy-icon';
-import { colors, currencyFormat, fontConfig } from '@zonofi/shared';
+import { colors, currencyFormat } from '@zonofi/shared';
 import { Divider } from 'react-native-paper';
 import { useLinkTo } from '@react-navigation/native';
 
@@ -25,15 +24,13 @@ export const PrincipalCard = (props: principalCardProps) => {
   const { navigateTo, principal, summary} = props;
   const linkTo = useLinkTo();
 
-  const [getCustomerSummary, response] = useLazyGetCustomerSummaryQuery();
-
   const imageChar = (name: string) => {
     return name.replace(/[^a-zA-Z]/g, '').substring(0, 1);
   };
 
   const currentTheme = useContext(ThemeContext);
-  //@ts-ignore
   const { theme } = currentTheme;
+
   const updateSelectedPrincipalData = () => {
     dispatch(
       updateSelectedPrincipal({
@@ -83,6 +80,7 @@ export const PrincipalCard = (props: principalCardProps) => {
   };
 
   const navigateToPrincipalScreen = (screen: string) => {
+    updateSelectedPrincipalData();
     switch (screen) {
       case 'Orders':
         linkTo('/admin/principal/orders');
@@ -97,7 +95,7 @@ export const PrincipalCard = (props: principalCardProps) => {
         linkTo('/admin/principal/products');
         break;
       case 'Claims':
-        linkTo('/admin/principal/claims')  
+        linkTo('/admin/principal/claims')
         break;
       default:
         break;

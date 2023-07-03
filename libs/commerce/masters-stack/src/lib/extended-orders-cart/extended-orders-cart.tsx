@@ -1,4 +1,5 @@
 import {
+  POLineData,
   PoFile,
   PoSummary,
   closeCartModal,
@@ -11,7 +12,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React, {
   useContext,
-  useEffect,
   useState,
   useRef,
   useCallback,
@@ -34,11 +34,17 @@ import { ToastComponent } from '@zonofi/seller-components';
 export interface ExtendedOrdersCartProps {
   cartData: PoFile[];
   cartsummary?: PoSummary;
+  getGroupedLineData: (
+    lines: POLineData[],
+    segment: string,
+    cartType: 'unified' | 'mini'
+  ) => { id: string; name: string; subRows: any[] }[];
 }
 
 export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   cartData,
   cartsummary,
+  getGroupedLineData,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -49,9 +55,9 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     dispatch(closeCartModal());
   };
 
-  const [productSearchEnter, productSearchEnterResponse] = useGetProductsListMutation();
-  
-  const [productSearch, productSearchResponse] = useGetProductsListMutation()
+  const [productSearchEnter, productSearchEnterResponse] =
+    useGetProductsListMutation();
+  const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [selectedId, setSelectedId] = useState(0);
@@ -160,7 +166,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   };
 
   React.useEffect(() => {
-    if(searchKey) {
+    if (searchKey) {
       getProductSearch('searchTerm');
     }
   }, [searchKey]);
@@ -251,10 +257,11 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
             expandedId={expandedId}
             setExpandedId={setExpandedId}
             filterRef={filterRef}
+            getGroupedLineData={getGroupedLineData}
           />
         </View>
       </ScrollView>
-      <ToastComponent/>
+      <ToastComponent />
     </Modal>
   );
 };

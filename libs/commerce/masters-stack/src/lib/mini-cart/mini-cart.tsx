@@ -1,4 +1,4 @@
-import { SVGS, CustomSearchBar } from '@zonofi/commerce-design-system';
+import { SVGS } from '@zonofi/commerce-design-system';
 import {
   POLineData,
   PoFile,
@@ -13,7 +13,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React, {
   useContext,
-  useEffect,
   useState,
   useRef,
   useMemo,
@@ -48,11 +47,17 @@ import { ToastComponent } from '@zonofi/seller-components';
 export interface MiniCartProps {
   cartData: PoFile[];
   cartsummary?: PoSummary;
+  getGroupedLineData: (
+    lines: POLineData[],
+    segment: string,
+    cartType: 'unified' | 'mini'
+  ) => { id: string; name: string; subRows: any[] }[];
 }
 
 export const MiniCart: React.FC<MiniCartProps> = ({
   cartData,
   cartsummary,
+  getGroupedLineData,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -69,13 +74,6 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   const [expandedId, setExpandedId] = useState<number[]>([]);
   const [selectedId, setSelectedId] = useState(0);
   const [searchKey, setSearchKey] = useState('');
-
-  // useEffect(() => {
-  //   if (productSearchEnterResponse?.data?.products) {
-  //     setSearchData(productSearchEnterResponse);
-  //   }
-  // }, [productSearchEnterResponse]);
-
 
   const getProductSearch = (eventType: string) => {
     const params = {
@@ -177,8 +175,6 @@ export const MiniCart: React.FC<MiniCartProps> = ({
     return emailOrders;
   }, [selectedTab, cartData]);
 
-  const onSearch = (searchKey: string) => {};
-
   const onChangeTab = (tab: number) => {
     setSelectedTab(tab);
     setSelectedIds([]);
@@ -261,6 +257,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
             expandedId={expandedId}
             setExpandedId={setExpandedId}
             filterRef={filterRef}
+            getGroupedLineData={getGroupedLineData}
           />
         </ScrollView>
         <View style={styles.paddingH20}>

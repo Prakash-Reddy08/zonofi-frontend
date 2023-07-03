@@ -1,10 +1,12 @@
 import React, { useContext, useState } from 'react';
 import {
-  Pressable,
+  StyleProp,
   StyleSheet,
   Text,
+  TextStyle,
   TouchableOpacity,
   View,
+  ViewStyle,
 } from 'react-native';
 import Parser from 'html-react-parser';
 import { CustomPopUp, ThemeContext } from '@zonofi/shared';
@@ -20,10 +22,10 @@ export interface ProductSearchCardGenericProps {
   moq?: number;
   collections?: any[];
   buttonText?: string;
-  buttonTextStyle?: object;
+  buttonTextStyle?: StyleProp<TextStyle>;
   buttonOnClick?: (id: number) => void;
   buttonLogo?: JSX.Element;
-  buttonStyle?: object | [];
+  buttonStyle?: StyleProp<ViewStyle>;
 }
 
 export const ProductSearchCardGeneric: React.FC<
@@ -102,7 +104,7 @@ export const ProductSearchCardGeneric: React.FC<
             color: theme.text.primary,
           }}
         >
-          {name}
+          {Parser(name ?? '')}
         </Text>
         <View style={{ flexDirection: 'row', marginVertical: 5 }}>
           {collections &&
