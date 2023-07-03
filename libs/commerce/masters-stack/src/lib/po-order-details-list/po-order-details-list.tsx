@@ -73,6 +73,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
           display: 'flex',
           flexDirection: 'row',
           justifyContent: justifyContent,
+          alignItems:'flex-start',
           width: renderWidth(),
           paddingLeft,
         }}
@@ -82,12 +83,16 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
             fontSize: 14,
             color: colors.manatee.color,
             fontFamily: theme.fontConfig.bold.fontFamily,
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems:'flex-start',
+            justifyContent: justifyContent,
           }}
         >
           {sortByList.includes(headerText) ? (
             <>
               {headerText}
-              <img src={SVGS.SortIcon} style={{ marginLeft: 10 }} />
+              <img src={SVGS.SortIcon} style={{ marginLeft: 10,marginTop:5 }} />
             </>
           ) : (
             <>{headerText}</>
@@ -316,8 +321,8 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
             >
               {data?.proratedLinePriceWithTax
                 ? `₹ ${(
-                    Number(data?.proratedLinePriceWithTax) / 100 ?? 0
-                  ).toFixed(2)}`
+                  Number(data?.proratedLinePriceWithTax) / 100 ?? 0
+                ).toFixed(2)}`
                 : '₹ 0.00'}
             </p>
           </div>
@@ -389,7 +394,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         columns={columns}
         data={data ?? []}
         isCustomer={false}
-        navigation={() => {}}
+        navigation={() => { }}
         padding={5}
         rowBorder={true}
       />
