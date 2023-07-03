@@ -291,7 +291,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
       header: () => tableHeader('SKU Code'),
       cell: (dataa: { row: Row }) => {
         const data: POLineData = dataa?.row.original;
-        console.log("pvi: ", data)
+        console.log('pvi: ', data);
         return (
           <div
             style={{
@@ -583,7 +583,12 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
             }}
           >
             <AddToCart
-              selectedOrder={{ id: data.productVariantId, ...data.product }}
+              selectedOrder={{
+                id: data.productVariantId,
+                orderLineId: data.orderLineId,
+                ...data.product,
+              }}
+              fromCart={true}
               minWidth={150}
             />
           </div>

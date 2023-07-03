@@ -37,6 +37,7 @@ interface AddToCartProps {
   isScheme?: boolean;
   minWidth?: string | number;
   isDisabled?: boolean;
+  fromCart?: boolean;
 }
 
 enum Action {
@@ -62,6 +63,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   isScheme,
   minWidth,
   isDisabled,
+  fromCart
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -69,18 +71,21 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [isEdit, setIsEdit] = useState(false);
 
-  const productInACart = useMemo(
-    () =>
-      orderLines?.find(
-        (x: POLineData) =>
-          x?.productVariantId ==
-          (selectedOrder?.id || selectedOrder?.product?.sku)
-      )?.quantity || 0,
-    [orderLines, selectedOrder]
-  );
+  const productInACart = useMemo(() => {
+    const selectedOrderId = selectedOrder?.id || selectedOrder?.product?.sku;
+    const quantity = orderLines?.find(
+      (x: POLineData) =>
+        x?.productVariantId === selectedOrderId &&
+        (fromCart ? x.orderLineId === selectedOrder?.orderLineId : true)
+    )?.quantity || 0;
+
+    return quantity;
+  }, [fromCart, orderLines, selectedOrder]);
+
+
   const [quantity, setQuantity] = useState<Number>(Number(productInACart));
 
-  
+
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [focusedInputId, setFocusedInputId] = useState<string | null>(null);
