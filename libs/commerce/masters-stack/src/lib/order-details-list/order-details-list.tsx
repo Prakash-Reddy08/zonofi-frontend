@@ -40,6 +40,8 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           return '9vw';
         case 'PTS':
           return '6vw';
+        case 'Tax (GST)':
+          return '6vw';
         case 'Ordered Qty':
           return '6vw';
         case 'Invoiced Items':
@@ -70,8 +72,9 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
       'Ordered Amt',
       'Invoiced Amt',
       'Offer/Free',
+      'Tax (GST)'
     ];
-    let justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
+    const justifyContent = numberList.includes(headerText) ? 'flex-end' : 'flex-start';
     return (
       <div
         style={{
@@ -262,6 +265,34 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               }}
             >
               {getFormattedAmount(Number(data?.unitPrice) / 100)}
+            </p>
+          </div>
+        );
+      },
+    },
+    {
+      id: 'tax',
+      Header: () => tableHeader('Tax (GST)'),
+      accessor: (data: LineData) => {
+        return (
+          <div
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                justifyContent: 'end',
+                width: '6vw',
+            }}
+          >
+            <p
+              style={{
+                fontSize: 16,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              {`${getFormattedAmount(
+                (Number(data.linePriceWithTax) - Number(data.linePrice)) / 100
+              )}`}
             </p>
           </div>
         );
