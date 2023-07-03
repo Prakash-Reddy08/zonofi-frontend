@@ -20,6 +20,7 @@ import {
   getConfigByTableKey,
   dispatch,
   updateColumnToggleState,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
@@ -48,16 +49,24 @@ export const CfaOrderScreen: React.FC = () => {
   const [sortDirection, setSortDirection] = useState('ASC');
   const [wfcCount, setWFCCount] = useState(0);
 
+  const getSelectedIds = (key) => {
+    const listInputItem = appliedFilters?.listInputItem;
+    const selectedFilters = listInputItem && Object.entries(listInputItem);
+    const found = selectedFilters?.find(([k]) => k === key);
+    return found ? found[1]?.filter((x) => x.selected)?.map((x) => x.id) : [];
+  };
+
   const handleNavigate = (id: number) => {
     navigate(`/admin/orderDetails?oid=${id}`);
   };
 
   React.useEffect(() => {
-    getWFCOrders().unwrap().then((result) => {
-      setWFCCount(result.totalRecords)
-    });
-  }, [])
-
+    getWFCOrders()
+      .unwrap()
+      .then((result) => {
+        setWFCCount(result.totalRecords);
+      });
+  }, []);
 
   React.useEffect(() => {
     if (selectedPrincipal.sellerId) {
@@ -81,7 +90,14 @@ export const CfaOrderScreen: React.FC = () => {
           endDate: moment(dateSelectionRange?.endDate.toString()).format(
             'YYYY-MM-DD'
           ),
+          filterModel: {
+            divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+            cfaIds: getSelectedIds(ListInputItemOptions.cfa),
+            status: getSelectedIds(ListInputItemOptions.orderStatus),
+          },
         },
+        dispatchFilters:
+          Object.keys(appliedFilters)?.length === 0 ? true : false,
       });
     }
   }, [selectedPrincipal, dateSelectionRange, appliedFilters, pageNo, pageSize]);
@@ -108,7 +124,14 @@ export const CfaOrderScreen: React.FC = () => {
           endDate: moment(dateSelectionRange?.endDate.toString()).format(
             'YYYY-MM-DD'
           ),
+          filterModel: {
+            divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+            cfaIds: getSelectedIds(ListInputItemOptions.cfa),
+            status: getSelectedIds(ListInputItemOptions.orderStatus),
+          },
         },
+        dispatchFilters:
+          Object.keys(appliedFilters)?.length === 0 ? true : false,
       });
     } else {
       getWFCOrders();
@@ -141,13 +164,13 @@ export const CfaOrderScreen: React.FC = () => {
         ),
       },
     });
-  }
+  };
 
   React.useEffect(() => {
     const selectedDateFilters = appliedFilters?.calendarInputItem
       ? Object.entries(appliedFilters.calendarInputItem).flat(1)
       : [''];
-    if (selectedDateFilters[0].length === 0) {
+    if (selectedDateFilters[0]?.length === 0) {
       setDateSelectionRange({
         startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
         endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -173,10 +196,7 @@ export const CfaOrderScreen: React.FC = () => {
     );
   };
 
-  const tabs = [
-    'All',
-    `Waiting For Approval (${wfcCount})`,
-  ];
+  const tabs = ['All', `Waiting For Approval (${wfcCount})`];
   const additionalColumns = Object.values(columnConfig).filter(
     (item) => item.isAdditional
   );
@@ -222,7 +242,14 @@ export const CfaOrderScreen: React.FC = () => {
             'break',
             'pagination',
           ]}
-          filter={{ listInputItemOptions: [], stringInputItemOptions: [] }}
+          filter={{
+            listInputItemOptions: [
+              ListInputItemOptions.cfa,
+              ListInputItemOptions.divisions,
+              ListInputItemOptions.orderStatus,
+            ],
+            stringInputItemOptions: [],
+          }}
           pagination={{
             startRecord: response?.data?.startRecord ?? 0,
             endRecord: response?.data?.endRecord ?? 0,
