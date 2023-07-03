@@ -143,6 +143,7 @@ export const ProductsScreen: React.FC = () => {
               sortBy: sortBy,
               ...filter,
             },
+            dispatchFilter: true,
           })
         : post({
             workspaceId: selectedPrincipal?.sellerId,
@@ -160,6 +161,7 @@ export const ProductsScreen: React.FC = () => {
               sortBy: sortBy,
               ...filter,
             },
+            dispatchFilter: true,
           });
     } else {
       setProductsData([]);
