@@ -15,9 +15,11 @@ import {
   useUpdateOrderMutation,
   showToast,
   getSelectedCustomerDetails,
+  getConfigByTableKey,
+  updateColumnToggleState,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
-import { useNavigate, useSearchParams ,useLocation} from 'react-router-dom';
+import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { CustomHeader } from '@zonofi/commerce-design-system';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -31,8 +33,8 @@ import { View } from 'react-native';
 export const OrderDetailsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const location = useLocation()
-  const selectedTab = location.state && location.state.selectedTab
+  const location = useLocation();
+  const selectedTab = location.state && location.state.selectedTab;
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -51,10 +53,18 @@ export const OrderDetailsScreen: React.FC = () => {
   const [isOpen, setIsOpen] = React.useState(false);
   const orderId = parseInt(searchParams.get('oid'));
 
+  const [sortDirection, setSortDirection] = useState('DESC');
+
+  const [sortBy, setSortBy] = useState('pts');
+
+  const columnConfig = useAppSelector(getConfigByTableKey('orderDetails'));
+
   const goBack = () => {
     if (!cfaView) {
       dispatch(updateHeaderVisible(true));
-      navigate(ROUTES.PRINCIPAL_ORDER_LIST,{state:{selectedTab:selectedTab}});
+      navigate(ROUTES.PRINCIPAL_ORDER_LIST, {
+        state: { selectedTab: selectedTab },
+      });
     } else {
       navigate(ROUTES.CFA_ORDER_LIST);
     }
@@ -72,10 +82,12 @@ export const OrderDetailsScreen: React.FC = () => {
   const onSubmitOrder = () => {
     submitOrder({
       workspaceId: workspaceId,
-      body: [{
-        orderId: orderId,
-        status: OrderStatusEnum.APPROVED,
-      }]
+      body: [
+        {
+          orderId: orderId,
+          status: OrderStatusEnum.APPROVED,
+        },
+      ],
     });
   };
 
@@ -103,6 +115,10 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [submitResponse]);
 
+  const additionalColumns = Object.keys(columnConfig)
+    .filter((key) => columnConfig[key].isAdditional)
+    .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -129,10 +145,21 @@ export const OrderDetailsScreen: React.FC = () => {
           <>
             <CustomHeader
               left={['heading']}
-              right={['search', 'filter']}
+              right={['search', 'filter', 'columns']}
               heading={{ text: 'Order Details' }}
               filter={{ listInputItemOptions: [], stringInputItemOptions: [] }}
               search={{ handleKeyEnter: () => {} }}
+              columnsFilter={{
+                columns: additionalColumns,
+                setColumns: (val) => {
+                  dispatch(
+                    updateColumnToggleState({
+                      key: 'orderDetails',
+                      toggleColumn: val.key,
+                    })
+                  );
+                },
+              }}
             />
             <View style={{ zIndex: -1, flex: 1 }}>
               {response?.isFetching ? (
@@ -146,6 +173,14 @@ export const OrderDetailsScreen: React.FC = () => {
                   selectedIds={selectedIds}
                   setSelectedIds={setSelectedIds}
                   setIsOpen={setIsOpen}
+                  //
+                  //
+                  //
+                  setSortBy={setSortBy}
+                  sortDirection={sortDirection}
+                  setSortDirection={setSortDirection}
+                  columnConfig={columnConfig}
+                  handleNavigate={() => {}}
                 />
               )}
             </View>

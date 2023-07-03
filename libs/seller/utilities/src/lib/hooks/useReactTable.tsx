@@ -11,13 +11,12 @@ import {
   CustomerGroups,
   CustomerListActions,
   CfaCustomersListOptions,
+  CheckboxNavigate,
 } from '@zonofi/shared';
 import { AddToCart } from '../add-to-cart/add-to-cart';
 import Icon from 'react-native-easy-icon';
 
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-
-
 
 export const useReactTableCell = (
   columnConfig: Record<ColumnKey, ColumnConfig>,
@@ -25,7 +24,8 @@ export const useReactTableCell = (
   sortDirection: string,
   setSortDirection: (value: string) => void,
   sortIcon: any,
-  handleNavigate: any
+  handleNavigate: any,
+  checkboxData?: { checkboxIcon: string; handleCheckboxClick: () => void }
 ) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -36,13 +36,17 @@ export const useReactTableCell = (
   const tableHeader = (headerConfig: ColumnConfig) => {
     const { alignment } = headerConfig;
 
+    const headerText = headerConfig.name;
+    const isSortable = !!headerConfig.sortField;
+    const isCheckboxField = headerConfig.isCheckboxField;
+    const handleCheckboxClick =
+      checkboxData && checkboxData.handleCheckboxClick;
+    const checkboxIcon = checkboxData && checkboxData.checkboxIcon;
+
     const handleSort = () => {
       sortByColumns(headerText);
       setSortDirection(sortDirection === 'ASC' ? 'DESC' : 'ASC');
     };
-
-    const headerText = headerConfig.name;
-    const isSortable = !!headerConfig.sortField;
 
     const headerStyles = StyleSheet.create({
       standardHeaderStyle: {
@@ -67,6 +71,13 @@ export const useReactTableCell = (
     return (
       <View style={headerStyles.standardHeaderStyle}>
         <Text style={headerStyles.standardHeaderTextStyle}>
+          {isCheckboxField && (
+            <img
+              src={checkboxIcon}
+              style={{ paddingRight: 20, paddingLeft: 5 }}
+              onClick={() => handleCheckboxClick && handleCheckboxClick()}
+            />
+          )}
           {headerText}
           {isSortable && (
             <TouchableOpacity onPress={handleSort}>
@@ -111,6 +122,15 @@ export const useReactTableCell = (
     });
 
     switch (field) {
+      case 'checkboxNavigate':
+        return (
+          <CheckboxNavigate
+            title={value?.title}
+            image={value?.image}
+            isHyperLink={value?.isHyperLink}
+            navigate={value?.navigate}
+          />
+        );
       case 'cfaCustomersListOptions':
         return (
           <CfaCustomersListOptions
@@ -185,6 +205,7 @@ export const useReactTableCell = (
     const key = Object.keys(columnConfig).find(
       (k) => columnConfig[k as ColumnKey].name === headerText
     ) as ColumnKey;
+
     setSortBy(columnConfig[key]?.sortField || '');
   };
   const columns = Object.keys(columnConfig)
@@ -192,7 +213,7 @@ export const useReactTableCell = (
       (item) =>
         columnConfig[item]?.isVisible === undefined ||
         columnConfig[item]?.isVisible === true
-  )
+    )
     .map((id, i) => {
       const key = id as ColumnKey;
 

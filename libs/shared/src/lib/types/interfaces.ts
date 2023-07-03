@@ -1,5 +1,6 @@
 import { InputKeyboardType } from './enum';
 import { ValidationRule } from '../helpers/function-types';
+import { ReactElement } from 'react';
 
 export interface ValidationResult {
   error?: string;
@@ -126,7 +127,25 @@ export type OrderDetailsColumnKey =
   | 'orderedAmt'
   | 'offerFree'
   | 'invoicedItems'
-  | 'invoicedAmt';
+  | 'invoicedAmt'
+  | 'tax'
+  | 'orderSaving'
+  | 'invoicedValue'
+  | 'fulfilledOrderQuantity'
+  | 'fulFilledOrderValue'
+  | 'bouncedOrderQuantity'
+  | 'bouncedOrderValue'
+  | 'recommendedOrderValue'
+  | 'scheme'
+  | 'division'
+  | 'headerDivision'
+  | 'cfaName'
+  | 'actualNumberOfPlacedItems'
+  | 'actualValueOfPlacedItems'
+  | 'numberOfFulfilledItems'
+  | 'valueOfFulfilledItems'
+  | 'numberOfBouncedItems'
+  | 'valueOfBouncedItems';
 
 export type TableKey =
   | 'trackPO'
@@ -153,6 +172,9 @@ export interface ColumnConfig {
     | 'space-evenly';
   isHyperlink?: boolean;
   isVisible?: boolean;
+  isCheckboxField?: boolean;
+  checkboxIcon?: string;
+  handleCheckboxClick?: () => void;
 }
 
 export interface InputValueResult {
