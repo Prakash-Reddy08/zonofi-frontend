@@ -18,6 +18,8 @@ import {
   useAppSelector,
   useListOrdersMutation,
   getConfigByTableKey,
+  dispatch,
+  updateColumnToggleState,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
@@ -31,7 +33,7 @@ export const CfaOrderScreen: React.FC = () => {
 
   const [fetch, response] = useListOrdersMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const columnConfig = useAppSelector(getConfigByTableKey('principalOrders'));
+  const columnConfig = useAppSelector(getConfigByTableKey('cfaOrders'));
 
   const [selectedTab, setSelectedTab] = useState(0);
   const [pageNo, setPageNo] = useState(1);
@@ -57,8 +59,8 @@ export const CfaOrderScreen: React.FC = () => {
           workspaceId: selectedPrincipal.sellerId,
         },
         body: {
-          customerWorkspaceId: selectedPrincipal.customerId,
-          sellerWorkspaceId: selectedPrincipal.sellerId,
+          workspaceId: selectedPrincipal.sellerId,
+          customerId: selectedPrincipal.inviteId,
           pageNo: pageNo,
           pageSize: pageSize,
           sortBy: 'orderPlacedAt',
@@ -84,8 +86,8 @@ export const CfaOrderScreen: React.FC = () => {
           workspaceId: selectedPrincipal.sellerId,
         },
         body: {
-          customerWorkspaceId: selectedPrincipal.customerId,
-          sellerWorkspaceId: selectedPrincipal.sellerId,
+          workspaceId: selectedPrincipal.sellerId,
+          customerId: selectedPrincipal.inviteId,
           pageNo: pageNo,
           pageSize: pageSize,
           sortBy: 'orderPlacedAt',
@@ -107,8 +109,8 @@ export const CfaOrderScreen: React.FC = () => {
           workspaceId: selectedPrincipal.sellerId,
         },
         body: {
-          customerWorkspaceId: selectedPrincipal.customerId,
-          sellerWorkspaceId: selectedPrincipal.sellerId,
+          workspaceId: selectedPrincipal.sellerId,
+          customerId: selectedPrincipal.inviteId,
           pageNo: pageNo,
           pageSize: pageSize,
           sortBy: 'orderPlacedAt',
@@ -161,8 +163,11 @@ export const CfaOrderScreen: React.FC = () => {
 
   const tabs = [
     'All',
-    `Waiting For Confirmation (${response?.data?.totalRecords ?? 0})`,
+    `Waiting For Approval (${response?.data?.totalRecords ?? 0})`,
   ];
+  const additionalColumns = Object.values(columnConfig).filter(
+    (item) => item.isAdditional
+  );
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
@@ -231,6 +236,17 @@ export const CfaOrderScreen: React.FC = () => {
             renderSearchCard: renderSearchCard,
             searchData: response?.data?.order,
             handleKeyEnter: () => {},
+          }}
+          columnsFilter={{
+            columns: additionalColumns,
+            setColumns: (val) => {
+              dispatch(
+                updateColumnToggleState({
+                  key: 'cfaOrders',
+                  toggleColumn: val.key,
+                })
+              );
+            },
           }}
         />
         <AppliedSmartFilterView />

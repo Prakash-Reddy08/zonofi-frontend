@@ -144,8 +144,8 @@ export const OrderScreen: React.FC = () => {
           workspaceId: selectedPrincipal.sellerId,
         },
         body: {
-          customerWorkspaceId: selectedPrincipal.customerId,
-          sellerWorkspaceId: selectedPrincipal.sellerId,
+          workspaceId: selectedPrincipal.sellerId,
+          customerId: selectedPrincipal.inviteId,
           pageNo: pageNo,
           pageSize: pageDetails,
           sortBy: sortBy,
@@ -194,8 +194,8 @@ export const OrderScreen: React.FC = () => {
         workspaceId: selectedPrincipal.sellerId,
       },
       body: {
-        customerWorkspaceId: selectedPrincipal.customerId,
-        sellerWorkspaceId: selectedPrincipal.sellerId,
+        workspaceId: selectedPrincipal.sellerId,
+        customerId: selectedPrincipal.inviteId,
         sortBy: 'orderPlacedAt',
         sortDirection: 'DESC',
         includeSummary: true,
@@ -248,7 +248,6 @@ export const OrderScreen: React.FC = () => {
       }
     }
   };
-
   useEffect(() => {
     setShowSearchCard(true);
     handleSearch('searchTerm');

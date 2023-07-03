@@ -36,7 +36,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
       [...orders].sort((order1, order2) => order2.id - order1.id) ?? []; // in DESC
     return sortedOrderByOrderId.map((item) => {
       return {
-        textWithImage: {
+        orderNo: {
           title: item.id,
           image: item.isSpecial ? (
             <img alt="special" src={SVGS.Special} />
@@ -49,15 +49,15 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         status: <OrderStatusTags orderStatus={item.status} inList={true} />,
         coNo: '-',
         skuCount: item.skucount,
-        totalWithTax: getFormattedAmount(Number(item.totalWithTax)),
-        discount: getFormattedAmount(Number(item.discount)),
-        invoiceQty: item.invoice.totalQty,
-        invoiceAmt: getFormattedAmount(Number(item.invoice.totalAmount)),
+        orderedValue: getFormattedAmount(Number(item.totalWithTax) / 100),
+        orderSaving: getFormattedAmount(Number(item.discount)),
+        invoicedQty: item.invoice.totalQty,
+        invoicedAmt: getFormattedAmount(Number(item.invoice.totalAmount)),
         download: <img alt="download" src={SVGS.Download} />,
         subTotal: getFormattedAmount(Number(item.subTotal)),
         orderedBy: 'User',
         totalItems: item.totalQuantity,
-        totalOrderValue: getFormattedAmount(Number(item.totalWithTax)),
+        totalOrderValue: getFormattedAmount(Number(item.totalWithTax) / 100),
         orderSavings: getFormattedAmount(Number(item.discount)),
         divisions: item.divisionIds?.length,
         cfa: 'CFA',

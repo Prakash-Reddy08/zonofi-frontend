@@ -60,7 +60,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
         }
       }
       return {
-        textWithImage: {
+        poNo: {
           title: itemNumber,
           isHyperLink: true,
           navigate: () => handleNavigate(item.id),

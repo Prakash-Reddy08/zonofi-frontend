@@ -1,10 +1,6 @@
 import React, { useContext } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
-import {
-  colors,
-  ReactTable,
-  ThemeContext,
-} from '@zonofi/shared';
+import { colors, ReactTable, ThemeContext } from '@zonofi/shared';
 import { View } from 'react-native';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
 import { POLines } from '@zonofi/seller-rtk-store';
@@ -68,7 +64,9 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
       'Tax',
       'Order Saving',
     ];
-    const justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
+    const justifyContent = numberList.includes(headerText)
+      ? 'end'
+      : 'flex-start';
     return (
       <div
         style={{
