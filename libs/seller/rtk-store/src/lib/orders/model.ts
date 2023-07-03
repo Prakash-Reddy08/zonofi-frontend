@@ -573,8 +573,8 @@ export interface ListOrderRequest {
     customerWorkspaceId: string;
   };
   body: {
-    sellerWorkspaceId: string;
-    customerWorkspaceId: string;
+    workspaceId: string;
+    customerId: string;
     pageNo?: number;
     pageSize?: number;
     sortBy: string;
@@ -916,7 +916,7 @@ export interface POLineData {
 }
 
 export interface PoProduct {
-  sku: string;
+  sku: string | number;
   MOQ: number;
   description: string;
   name: string;

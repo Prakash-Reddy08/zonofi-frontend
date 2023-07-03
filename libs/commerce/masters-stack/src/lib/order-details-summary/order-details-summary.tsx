@@ -1,5 +1,5 @@
 import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
-import { getFormattedAmount, ThemeContext } from '@zonofi/shared';
+import { getFormattedAmount, LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext, useRef, useState } from 'react';
 import { View } from 'react-native';
@@ -101,7 +101,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
       header: '(=) Gross Order Value',
       value: getFormattedAmount(
         Number(summary?.subTotalWithTaxAmount ?? '0') -
-          Number(summary?.discount ?? '0')
+        Number(summary?.discount ?? '0')
       ),
       bold: true,
     },
@@ -189,22 +189,31 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
         padding: 10,
       }}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        {upperSection
-          .filter((x) => (!isCfaView ? x.id !== 'distributor' : x))
-          .map((item) => displayData(item))}
-      </View>
-      <View
-        style={{
-          height: 1,
-          backgroundColor: theme.table.highlight,
-          marginVertical: 6,
-          marginHorizontal: 10,
-        }}
-      />
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        {lowerSection.map((item) => displayData(item))}
-      </View>
+      {
+        width === 0 ?
+          (
+            <LoadingSpinner size={'large'} />
+          )
+          :
+          <>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              {upperSection
+                .filter((x) => (!isCfaView ? x.id !== 'distributor' : x))
+                .map((item) => displayData(item))}
+            </View>
+            <View
+              style={{
+                height: 1,
+                backgroundColor: theme.table.highlight,
+                marginVertical: 6,
+                marginHorizontal: 10,
+              }}
+            />
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              {lowerSection.map((item) => displayData(item))}
+            </View>
+          </>
+      }
     </View>
   );
 };

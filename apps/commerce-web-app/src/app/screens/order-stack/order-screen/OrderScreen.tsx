@@ -144,8 +144,8 @@ export const OrderScreen: React.FC = () => {
           workspaceId: selectedPrincipal.sellerId,
         },
         body: {
-          customerWorkspaceId: selectedPrincipal.customerId,
-          sellerWorkspaceId: selectedPrincipal.sellerId,
+          workspaceId: selectedPrincipal.sellerId,
+          customerId: selectedPrincipal.inviteId,
           pageNo: pageNo,
           pageSize: pageDetails,
           sortBy: sortBy,
@@ -194,8 +194,8 @@ export const OrderScreen: React.FC = () => {
         workspaceId: selectedPrincipal.sellerId,
       },
       body: {
-        customerWorkspaceId: selectedPrincipal.customerId,
-        sellerWorkspaceId: selectedPrincipal.sellerId,
+        workspaceId: selectedPrincipal.sellerId,
+        customerId: selectedPrincipal.inviteId,
         sortBy: 'orderPlacedAt',
         sortDirection: 'DESC',
         includeSummary: true,
@@ -248,11 +248,15 @@ export const OrderScreen: React.FC = () => {
       }
     }
   };
-
   useEffect(() => {
     setShowSearchCard(true);
     handleSearch('searchTerm');
     if (searchTerm.length === 0) {
+      if(selectedTab === 0){
+        getOrders()
+      }else if(selectedTab === 1){
+        fetchPoList()
+      }
       setIsSearchShow(false);
     }
   }, [searchTerm]);
@@ -292,10 +296,7 @@ export const OrderScreen: React.FC = () => {
   ]);
 
   React.useEffect(() => {
-    const selectedDateFilters = appliedFilters?.calendarInputItem
-      ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
-      : [''];
-    if (_.isEmpty(selectedDateFilters)) {
+    if (_.isEmpty(appliedFilters)) {
       setDateSelectionRange({
         startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
         endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -373,7 +374,6 @@ export const OrderScreen: React.FC = () => {
     (item) => item.isAdditional
   );
 
-  console.log('poOrderSearchResponse', poOrderSearchResponse);
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader
@@ -471,9 +471,7 @@ export const OrderScreen: React.FC = () => {
               searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
             />,
           ]}
-          placeholderText={
-            selectedTab === 0 ? 'Search by Order Number' : 'Search by PO Number'
-          }
+          placeholderText={'Search by Order Number, PO Number and Company Order Number'}
           headerType="orders"
         />
         <AppliedSmartFilterView />

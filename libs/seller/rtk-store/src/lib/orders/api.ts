@@ -3,6 +3,7 @@ import {
   ListInputItemOptions,
   addListInputItems,
   closeCartModal,
+  toggleCartModal,
   closeExtendedCartModal,
 } from '../../lib';
 import _ from 'lodash';
@@ -88,26 +89,26 @@ export const ordersApi = Api.injectEndpoints({
                   selected: false,
                 }));
 
-              const divisionInputItems = mapDataToInputItems(
+              const cfaInputItems = mapDataToInputItems(
                 response?.data?.fulfillments,
                 'cfaIds',
                 'cfaName'
               )?.filter((x: any) => x.name);
               dispatch(
                 addListInputItems({
-                  inputItems: divisionInputItems,
-                  key: ListInputItemOptions.divisions,
+                  inputItems: cfaInputItems,
+                  key: ListInputItemOptions.cfa,
                 })
               );
-              const cfaInputItems = mapDataToInputItems(
+              const divisionInputItems = mapDataToInputItems(
                 response?.data?.divisions,
                 'divisionId',
                 'divisionName'
-              );
+              )?.filter((x: any) => x.divisionName);
               dispatch(
                 addListInputItems({
-                  inputItems: cfaInputItems,
-                  key: ListInputItemOptions.cfa,
+                  inputItems: divisionInputItems,
+                  key: ListInputItemOptions.divisions,
                 })
               );
               const statusObject = response.data.status;
@@ -290,6 +291,7 @@ export const ordersApi = Api.injectEndpoints({
                 workspaceId: request?.sellerWorkspaceId,
               })
             );
+            dispatch(toggleCartModal());
             dispatch(closeExtendedCartModal());
             dispatch(closeCartModal());
           })
