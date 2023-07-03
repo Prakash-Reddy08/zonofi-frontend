@@ -845,6 +845,7 @@ export interface UploadOrderFileResponse {
   isSpecial: boolean;
   isTaxExempted: boolean;
   productVariantId?: number;
+  MOQ?: number;
 }
 export interface PoListOrderResponse {
   files: PoFile[];
