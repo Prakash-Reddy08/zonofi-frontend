@@ -6,6 +6,7 @@ import OrderCartTable from '../order-cart-table/order-cart-table';
 import _ from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { PoFile } from '@zonofi/seller-rtk-store';
+import GroupedDataAccordion from '../grouped-data-accordion/grouped-data-accordion';
 
 /* eslint-disable-next-line */
 export interface CartAccordianProps {
@@ -46,12 +47,9 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
         />
       ),
       content: (
-        <OrderCartTable
-          key={item?.id}
-          sort={sort}
-          setSort={setSort}
-          orderData={item.lines ?? []}
-        />
+        <View style={{ padding: 12 }}>
+          <GroupedDataAccordion data={item.lines ?? []} />
+        </View>
       ),
       selected: selectedIds.includes(item.id),
     };
@@ -95,9 +93,8 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
         <EmptyView
           image={SVGS.EmptyCart}
           header="Your cart is empty"
-          subHeader={`You don't have any ${
-            selectedTab === 1 ? 'Upload Orders' : 'Email Orders'
-          }`}
+          subHeader={`You don't have any ${selectedTab === 1 ? 'Upload Orders' : 'Email Orders'
+            }`}
         />
       )}
     </View>
