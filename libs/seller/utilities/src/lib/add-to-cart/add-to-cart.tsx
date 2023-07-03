@@ -88,16 +88,15 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   const product = useMemo(() => {
     const selectedOrderId = selectedOrder?.id || selectedOrder?.product?.sku;
-    const filteredProduct =
-      orderLines?.find(
-        (x: POLineData) =>
-          x?.productVariantId == selectedOrderId &&
-          (fromCart ? x.orderLineId == selectedOrder?.orderLineId : true)
-      );
+    const filteredProduct = orderLines?.find(
+      (x: POLineData) =>
+        x?.productVariantId == selectedOrderId &&
+        (fromCart ? x.orderLineId == selectedOrder?.orderLineId : true)
+    );
 
     return {
       quantity: filteredProduct?.quantity || 0,
-      importSource: filteredProduct?.modeOfOrder || 'manual'
+      importSource: filteredProduct?.modeOfOrder || 'manual',
     };
   }, [fromCart, orderLines, selectedOrder]);
 
@@ -162,13 +161,43 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     [isLoading, post, selectedPrincipal, selectedOrder]
   );
 
+  const showLimitExceedWarning = (
+    qty: number,
+    minOrderQty: number,
+    maxOrderQty: number,
+    isEdit: boolean | null = null
+  ) => {
+    if (qty <= minOrderQty) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `Product quantity can't be decreased as it is below or equals to MOQ (${minOrderQty})`,
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    } else if (qty >= maxOrderQty) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `Product quantity can't be increased as it is above or equals to maximum quantity (${maxOrderQty}) allowed`,
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
+    if(isEdit !== null) {
+      setIsEdit(false);
+    }
+  };
+
   const updateQuantity = useCallback(
     (id: string, value: number) => {
       if (value >= minOrderQty && value <= maxOrderQty) {
         sendPostRequest(value);
         setIsEdit(false);
       } else {
-        sendPostRequest(Number(product.quantity));
+        showLimitExceedWarning(value, minOrderQty, maxOrderQty, isEdit);
       }
     },
     [sendPostRequest]
@@ -202,7 +231,15 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   const changeQuantityToCart = useCallback(
     (action: Action) => {
-      sendPostRequest(getQuantity(action));
+      const currentQuantity = getQuantity(action);
+      if (
+        action === Action.remove ||
+        (product.quantity > minOrderQty && product.quantity < maxOrderQty)
+      ) {
+        sendPostRequest(currentQuantity);
+      } else {
+        showLimitExceedWarning(product.quantity, minOrderQty, maxOrderQty);
+      }
     },
     [getQuantity, sendPostRequest]
   );
