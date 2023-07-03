@@ -15,6 +15,7 @@ import {
   ListInputItemOptions,
   getSearchKey,
   updateColumnToggleState,
+  getCartModalState,
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
@@ -53,6 +54,7 @@ export const OrderScreen: React.FC = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const pagination = useAppSelector(getPaginationKey);
+  const cartModal = useAppSelector(getCartModalState)
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -114,7 +116,7 @@ export const OrderScreen: React.FC = () => {
   };
 
   //TODO: whole screen has to be revamped
-  const [sortBy, setSortBy] = useState('orderPlacedAt');
+  const [sortBy, setSortBy] = useState('orderDate');
 
   const getSelectedIds = (key) => {
     const listInputItem = appliedFilters?.listInputItem;
@@ -176,7 +178,9 @@ export const OrderScreen: React.FC = () => {
 
   useFocusEffect(
     React.useCallback(() => {
-      getOrders();
+      if(!cartModal){
+        getOrders();
+      }
     }, [
       selectedPrincipal,
       dateSelectionRange,
@@ -184,6 +188,7 @@ export const OrderScreen: React.FC = () => {
       pageDetails,
       appliedFilters,
       sortDirection,
+      cartModal,
     ])
   );
 
@@ -196,7 +201,7 @@ export const OrderScreen: React.FC = () => {
       body: {
         workspaceId: selectedPrincipal.sellerId,
         customerId: selectedPrincipal.inviteId,
-        sortBy: 'orderPlacedAt',
+        sortBy: 'orderDate',
         sortDirection: 'DESC',
         includeSummary: true,
         includeInvoice: true,
@@ -283,7 +288,7 @@ export const OrderScreen: React.FC = () => {
     });
   };
   useEffect(() => {
-    if (selectedPrincipal.sellerId && selectedTab === 1) {
+    if (selectedPrincipal.sellerId && selectedTab === 1 && !cartModal) {
       fetchPoList();
     }
   }, [
@@ -293,6 +298,7 @@ export const OrderScreen: React.FC = () => {
     sortBy,
     sortDirection,
     selectedTab,
+    cartModal
   ]);
 
   React.useEffect(() => {
@@ -373,9 +379,9 @@ export const OrderScreen: React.FC = () => {
     totalInvoicedQty: '-',
   };
 
-  const additionalColumns = Object.values(columnConfig).filter(
-    (item) => item.isAdditional
-  );
+  const additionalColumns = Object.keys(columnConfig)
+    .filter((key) => columnConfig[key].isAdditional)
+    .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>

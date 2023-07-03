@@ -31,6 +31,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { DeleteWarningModal } from '@zonofi/commerce-masters-stack';
 
 interface AddToCartProps {
   selectedOrder?: any | undefined;
@@ -70,6 +71,20 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const orderLines = useAppSelector(getActivePOOrderLines);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [isEdit, setIsEdit] = useState(false);
+  const [openWarningModal, setOpenWarningModal] = useState(false);
+  
+  const warningMessage = useMemo(
+    () => (
+      <Text>
+        Are you sure you what to delete this product{' '}
+        <strong>
+          {`${ selectedOrder?.sku ?? selectedOrder?.product?.sku ?? '-'} `}
+        </strong>
+      </Text>
+    ),
+    []
+  );
+
 
   const product = useMemo(() => {
     const selectedOrderId = selectedOrder?.id || selectedOrder?.product?.sku;
@@ -402,7 +417,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         </View>
         <TouchableOpacity
           onPress={() => {
-            changeQuantityToCart(Action.remove);
+            setOpenWarningModal(true)
           }}
           style={{ width: '20%', alignItems: 'center' }}
         >
@@ -420,6 +435,12 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           {`Limit • ${minOrderQty} - ${maxOrderQty}`}
         </Text>
       )}
+      <DeleteWarningModal
+        open={openWarningModal}
+        warningMessage={warningMessage}
+        onClose={() => setOpenWarningModal(false)}
+        deleteHandler={() => changeQuantityToCart(Action.remove)}
+      />
     </View>
   );
 };

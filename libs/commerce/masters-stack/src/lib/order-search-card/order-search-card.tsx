@@ -55,7 +55,7 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
                 color: theme.text.primary,
               }}
             >
-              {Parser(`${id} | Order Date: ${date} | PO No: ${poNo}`)}
+              {Parser(`${id} | Order Date: ${date} | PO No: ${poNo} | `)}
             </Text>
             <OrderStatusTags orderStatus={status} inList={true} />
           </View>
@@ -68,7 +68,7 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
           >
             {`CO No: ${coNo} | SKU Count: ${skuCount} | Ordered Amt: ${getFormattedAmount(
               Number(orderedAmt)
-            )}| Invoice No: ${invoiceNo}| Invoice Amt: ${getFormattedAmount(
+            )} | Invoice No: ${invoiceNo} | Invoice Amt: ${getFormattedAmount(
               Number(invoiceAmt)
             )}`}
           </Text>
