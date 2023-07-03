@@ -46,11 +46,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
   handleNavigate,
 }) => {
   const getRowCellDataMap = (orders: PoFile[]) => {
-    const sortedOrderByOrderId =
-      [...orders].sort(
-        (order1, order2) => Number(order2?.id) - Number(order1?.id)
-      ) ?? []; // in DESC
-    return sortedOrderByOrderId.map((item) => {
+    return orders.map((item) => {
       let itemNumber = item.number;
       if (!itemNumber) {
         if (item.importSource === 'upload') {

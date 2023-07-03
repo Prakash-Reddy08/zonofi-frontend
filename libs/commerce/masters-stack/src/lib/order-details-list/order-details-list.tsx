@@ -5,6 +5,8 @@ import {
   getFormattedAmount,
   ReactTable,
   ThemeContext,
+  titleTruncate,
+  CustomPopUp,
 } from '@zonofi/shared';
 import moment from 'moment';
 import { View } from 'react-native';
@@ -38,6 +40,8 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           return '9vw';
         case 'PTS':
           return '6vw';
+        case 'Tax (GST)':
+          return '6vw';
         case 'Ordered Qty':
           return '6vw';
         case 'Invoiced Items':
@@ -68,15 +72,16 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
       'Ordered Amt',
       'Invoiced Amt',
       'Offer/Free',
+      'Tax (GST)'
     ];
-    let justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
+    const justifyContent = numberList.includes(headerText) ? 'flex-end' : 'flex-start';
     return (
       <div
         style={{
           display: 'flex',
           flexDirection: 'row',
           justifyContent: justifyContent,
-          alignItems:'flex-start',
+          alignItems: 'flex-start',
           width: renderWidth(),
         }}
       >
@@ -87,14 +92,17 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             fontFamily: theme.fontConfig.bold.fontFamily,
             display: 'flex',
             flexDirection: 'row',
-            alignItems:'flex-start',
+            alignItems: 'flex-start',
             justifyContent: justifyContent,
           }}
         >
           {sortByList.includes(headerText) ? (
             <>
               {headerText}
-              <img src={SVGS.SortIcon} style={{ marginLeft: 10 ,marginTop:5}} />
+              <img
+                src={SVGS.SortIcon}
+                style={{ marginLeft: 10, marginTop: 5 }}
+              />
             </>
           ) : (
             <>
@@ -183,15 +191,55 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               width: '9vw',
             }}
           >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.productVariant?.translations[0]?.name ?? '-'}
-            </p>
+            {data?.productVariant?.translations[0]?.name.length < 20 ? (
+              <p
+                style={{
+                  fontSize: 16,
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                }}
+              >
+                {data?.productVariant?.translations[0]?.name ?? '-'}
+              </p>
+            ) : (
+              <CustomPopUp
+                icon={
+                  <p
+                    style={{
+                      fontSize: 16,
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                      padding: 0,
+                      margin: 0,
+                      marginBottom: 3,
+                    }}
+                  >
+                    {titleTruncate(
+                      data?.productVariant?.translations[0]?.name ?? '-',
+                      20
+                    )}
+                  </p>
+                }
+                arrow={true}
+                color={'#9399B0'}
+                event={'hover'}
+                content={
+                  <span
+                    style={{
+                      color: colors.white.color,
+                      fontSize: 16,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                    }}
+                  >
+                    {data?.productVariant?.translations[0]?.name}
+                  </span>
+                }
+                padding={'10px'}
+                border={{
+                  borderRadius: 3,
+                }}
+              />
+            )}
           </div>
         );
       },
@@ -217,6 +265,34 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               }}
             >
               {getFormattedAmount(Number(data?.unitPrice) / 100)}
+            </p>
+          </div>
+        );
+      },
+    },
+    {
+      id: 'tax',
+      Header: () => tableHeader('Tax (GST)'),
+      accessor: (data: LineData) => {
+        return (
+          <div
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                justifyContent: 'end',
+                width: '6vw',
+            }}
+          >
+            <p
+              style={{
+                fontSize: 16,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              {`${getFormattedAmount(
+                (Number(data.linePriceWithTax) - Number(data.linePrice)) / 100
+              )}`}
             </p>
           </div>
         );
@@ -297,7 +373,9 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {getFormattedAmount(Number(data?.discountedLinePriceWithTax) / 100)}
+              {getFormattedAmount(
+                Number(data?.discountedLinePriceWithTax) / 100
+              )}
             </p>
           </div>
         );

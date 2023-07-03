@@ -845,6 +845,7 @@ export interface UploadOrderFileResponse {
   isSpecial: boolean;
   isTaxExempted: boolean;
   productVariantId?: number;
+  MOQ?: number;
 }
 export interface PoListOrderResponse {
   files: PoFile[];
@@ -1049,4 +1050,20 @@ export interface POInvoice {
   totalAfterDiscount: number | string;
   taxAmount: number | string;
   totalWithTax: number | string;
+}
+
+export interface MappingData {
+  id: string;
+  distributorErpSku: string;
+  principalErpSku: string;
+  principalProductName: string;
+  distributorProductName: string;
+  isMapped: boolean;
+  poFileId: string;
+  productVariantId: number;
+  unitQuantity: number;
+  freeQty: number;
+  pts: number;
+  currentStock: number | null | string;
+  moq: number;
 }
