@@ -120,7 +120,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             freeQty: x.freeQty,
             pts: x.pts ?? 0,
             currentStock: x.currentStock,
-            moq: 0,
+            moq: x.MOQ ?? 0,
           };
         })
       );
