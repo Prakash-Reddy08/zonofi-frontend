@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, useContext } from 'react';
 import Icon from 'react-native-easy-icon';
 import {
   FlatList,
+  ScrollView,
   StyleSheet,
   Switch,
   Text,
@@ -83,7 +84,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   const [requiredKeys, setRequiredKeys] = useState<string[]>([]);
   const [listKey, setListKey] = useState(1);
   const optionOnlyKeyList = ['Scheme Status', 'Scheme Type'];
-
+  const scrollViewRef = useRef() as any;
   useEffect(() => {
     setRequiredKeys([
       ...(listInputItemOptions ?? []),
@@ -411,7 +412,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                         ? storeFilterInputs?.searchInputItem.searchTerm
                         : ''
                     }
-                    containerStyles={{ width: 345 }}
+                    containerStyles={{ width: 416 }}
                     setSearchTerm={(value) => {
                       dispatch(
                         updateListSearchInputItem({
@@ -437,12 +438,11 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     : storeFilterInputs?.listInputItem[key]
                 }
                 extraData={storeFilterInputs?.listInputItem[key]}
-                horizontal={
-                  storeFilterInputs?.searchInputItem.listInputItem[key]
-                    ?.length > 3 ||
-                  storeFilterInputs?.listInputItem[key]?.length > 3
-                    ? false
-                    : true
+                numColumns={ storeFilterInputs?.searchInputItem.listInputItem[key]
+                  ?.length > 3 ||
+                storeFilterInputs?.listInputItem[key]?.length > 3
+                  ? 2
+                  : 3
                 }
                 renderItem={({ item }) => (
                   <SmartFilterCheckListItem
@@ -474,9 +474,15 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                       );
                     }}
                     listItem={item}
+                    containerStyle={{width: storeFilterInputs?.searchInputItem.listInputItem[key]
+                      ?.length > 3 ||
+                    storeFilterInputs?.listInputItem[key]?.length > 3
+                      ? '50%'
+                      : 'auto'}}
                   />
                 )}
                 style={styles.listStyle}
+                // contentContainerStyle={styles.contentStyle}
               />
             </>
           ),
@@ -506,6 +512,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 styles.inputBox,
                 {
                   borderColor: theme.enableEdit ? '#3e414a' : '#cdd7fa',
+                  width: 416
                 },
               ]}
             >
@@ -712,7 +719,18 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             </Text>
           </TouchableOpacity>
         </View>
-        <SmartFilterAccordion list={accordionList()} />
+        <ScrollView
+          ref={scrollViewRef}
+          showsVerticalScrollIndicator={true}
+          style={{
+            height: 'auto',
+            maxHeight: 450,
+            paddingTop: 10,
+            flexDirection: 'column',
+          }}
+        >
+          <SmartFilterAccordion list={accordionList()} />
+        </ScrollView>
         <View style={{ paddingRight: 10 }}>
           <SmartFilterGradiantButton
             colors={Object.values(theme.gradientFilter)}
@@ -751,8 +769,8 @@ const styles = StyleSheet.create({
     paddingLeft: 10,
     paddingRight: 5,
     paddingVertical: 15,
-    width: 367,
     borderWidth: 1,
+    minWidth: 443,
     borderStyle: 'solid',
     shadowColor: '#0000000A',
     shadowOffset: { width: 0, height: 0 },
@@ -775,7 +793,7 @@ const styles = StyleSheet.create({
   },
   inputBox: {
     borderColor: '#ECF2F7',
-    width: 345,
+    width: 443,
     borderRadius: 4,
     borderWidth: 0.5,
     padding: 10,

@@ -302,7 +302,10 @@ export const OrderScreen: React.FC = () => {
   ]);
 
   React.useEffect(() => {
-    if (_.isEmpty(appliedFilters?.calendarInputItem)) {
+    const selectedDateFilters = appliedFilters?.calendarInputItem
+      ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
+      : [''];
+    if (_.isEmpty(selectedDateFilters)) {
       setDateSelectionRange({
         startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
         endDate: new Date(moment().format('YYYY-MM-DD')),

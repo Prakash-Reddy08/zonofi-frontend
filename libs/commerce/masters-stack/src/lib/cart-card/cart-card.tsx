@@ -123,7 +123,12 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
             )}
           </View>
           <AddToCart
-            selectedOrder={{ id: data.productVariantId, ...data.product }}
+            selectedOrder={{
+              id: data.productVariantId,
+              orderLineId: data.orderLineId,
+              ...data.product,
+            }}
+            fromCart={true}
             minWidth={150}
           />
         </View>
