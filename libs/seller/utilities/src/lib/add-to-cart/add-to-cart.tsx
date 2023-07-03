@@ -272,6 +272,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           type: ErrorVariants.SUCCESS,
         })
       );
+      setOpenWarningModal(false)
     } else if (response?.isError) {
       dispatch(
         showToast({
