@@ -17,6 +17,7 @@ import { AddToCart } from '@zonofi/seller-utilities';
 import OfferTooltip from '../offer-tooltip/offer-tooltip';
 import { POLineData } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
+import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
 
 type Row = Omit<RowData, 'original'> & {
   original: POLineData & { subRows: POLineData[] };
@@ -75,6 +76,8 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
   const [openOptions, setOpenOptions] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
 
+  const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
+  const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
   const [info, setInfo] = useState(false);
 
   const getTag = (text: string) => {
@@ -288,6 +291,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
       header: () => tableHeader('SKU Code'),
       cell: (dataa: { row: Row }) => {
         const data: POLineData = dataa?.row.original;
+        console.log('pvi: ', data);
         return (
           <div
             style={{
@@ -303,6 +307,11 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 color: theme.table.underline,
                 textDecoration: 'underline',
+                cursor: 'pointer',
+              }}
+              onClick={() => {
+                setProductDetailsModalOpen(true);
+                setActiveProductDetailsId(Number(data?.product?.sku));
               }}
             >
               {data?.product?.sku ?? '-'}
@@ -574,7 +583,12 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
             }}
           >
             <AddToCart
-              selectedOrder={{ id: data.productVariantId, ...data.product }}
+              selectedOrder={{
+                id: data.productVariantId,
+                orderLineId: data.orderLineId,
+                ...data.product,
+              }}
+              fromCart={true}
               minWidth={150}
             />
           </div>
@@ -704,12 +718,22 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
   };
 
   return (
-    <AllInclusiveTable
-      columns={columns}
-      data={getModifiedOrderData(orderData) ?? []}
-      ExpandableComponent={CfaView}
-      isExpandable={true}
-    />
+    <>
+      <AllInclusiveTable
+        columns={columns}
+        data={getModifiedOrderData(orderData) ?? []}
+        ExpandableComponent={CfaView}
+        isExpandable={true}
+      />
+      <ProductDetailsDrawer
+        open={productDetailsModalOpen}
+        closeDrawer={() => {
+          setProductDetailsModalOpen(false);
+          setActiveProductDetailsId(0);
+        }}
+        selectedId={activeProductDetailsId}
+      />
+    </>
   );
 };
 

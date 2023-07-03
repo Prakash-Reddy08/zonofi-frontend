@@ -3,6 +3,7 @@ import {
   ListInputItemOptions,
   addListInputItems,
   closeCartModal,
+  toggleCartModal,
   closeExtendedCartModal,
 } from '../../lib';
 import _ from 'lodash';
@@ -290,6 +291,7 @@ export const ordersApi = Api.injectEndpoints({
                 workspaceId: request?.sellerWorkspaceId,
               })
             );
+            dispatch(toggleCartModal());
             dispatch(closeExtendedCartModal());
             dispatch(closeCartModal());
           })

@@ -37,6 +37,7 @@ interface AddToCartProps {
   isScheme?: boolean;
   minWidth?: string | number;
   isDisabled?: boolean;
+  fromCart?: boolean;
 }
 
 enum Action {
@@ -45,28 +46,45 @@ enum Action {
   delete = 'delete',
 }
 
+const isProductDeleted = (response: any): boolean => {
+  if (response?.originalArgs) {
+    const deletedLines = !_.isEmpty(response?.originalArgs.body.lines)
+      ? response?.originalArgs.body.lines
+      : null;
+
+    return deletedLines && deletedLines[0]?.quantity === 0 ? true : false;
+  }
+
+  return false;
+};
+
 export const AddToCart: React.FC<AddToCartProps> = ({
   selectedOrder,
   isScheme,
   minWidth,
   isDisabled,
+  fromCart
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const orderLines = useAppSelector(getActivePOOrderLines);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-  const [isEdit, setIsEdit] = useState(false)
+  const [isEdit, setIsEdit] = useState(false);
 
-  const productInACart = useMemo(
-    () =>
-      orderLines?.find(
-        (x: POLineData) =>
-          x?.productVariantId ===
-          (selectedOrder?.id || selectedOrder?.product?.sku)
-      )?.quantity || 0,
-    [orderLines, selectedOrder]
-  );
-  const [quantity, setQuantity] = useState<Number>(Number(productInACart))
+  const productInACart = useMemo(() => {
+    const selectedOrderId = selectedOrder?.id || selectedOrder?.product?.sku;
+    const quantity = orderLines?.find(
+      (x: POLineData) =>
+        x?.productVariantId == selectedOrderId &&
+        (fromCart ? x.orderLineId == selectedOrder?.orderLineId : true)
+    )?.quantity || 0;
+
+    return quantity;
+  }, [fromCart, orderLines, selectedOrder]);
+
+
+  const [quantity, setQuantity] = useState<Number>(Number(productInACart));
+
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -129,10 +147,10 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const updateQuantity = useCallback(
     (id: string, value: number) => {
       if (value >= minOrderQty && value <= maxOrderQty) {
-        sendPostRequest(value)
-        setIsEdit(false)
+        sendPostRequest(value);
+        setIsEdit(false);
       } else {
-        sendPostRequest(Number(productInACart))
+        sendPostRequest(Number(productInACart));
       }
     },
     [sendPostRequest]
@@ -172,7 +190,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   );
 
   useEffect(() => {
-    //TODO: Error handing and dispatch better do it in API
     if (
       response?.isSuccess &&
       response?.data?.errors &&
@@ -184,6 +201,20 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           message: `${response?.data?.errors[0]?.msg}${response?.data?.errors[0]?.productVariantId}`,
           responseStatus: 'WARNING',
           type: ErrorVariants.WARNING,
+        })
+      );
+    } else if (
+      response?.isSuccess &&
+      response?.data?.errors &&
+      _.isEmpty(response?.data?.errors) &&
+      isProductDeleted(response)
+    ) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Product removed from the cart successfully!',
+          responseStatus: 'SUCCESS',
+          type: ErrorVariants.SUCCESS,
         })
       );
     } else if (response?.isError) {
@@ -331,13 +362,14 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             style={styles.incrementButtons}
           />
           <TextInput
-            onChangeText={(value) =>
-              {
-                setIsEdit(true)
-                setQuantity(Number(value))
-              }
+            onChangeText={(value) => {
+              setIsEdit(true);
+              setQuantity(Number(value));
+            }}
+            onKeyPress={(e) =>
+              e.nativeEvent.key === 'Enter' &&
+              updateQuantity(selectedOrder?.id, Number(quantity))
             }
-            onKeyPress={(e) => e.nativeEvent.key === 'Enter' && updateQuantity(selectedOrder?.id, Number(quantity) )}
             value={isEdit ? quantity : productInACart.toString()}
             style={[
               styles.inputBox,
