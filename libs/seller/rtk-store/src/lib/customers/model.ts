@@ -377,6 +377,7 @@ export interface CustomerListRequest {
   workspaceId: string;
   searchKey?: string;
   status?: boolean;
+  isActive?:boolean;
 }
 export interface CustomerSearchListRequest {
   workspaceId: string;

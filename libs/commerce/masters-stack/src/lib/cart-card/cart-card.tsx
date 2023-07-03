@@ -1,7 +1,8 @@
 import { ThemeContext, colors } from '@zonofi/shared';
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import _ from 'lodash';
+import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
 
 /* eslint-disable-next-line */
 export interface CartCardProps {
@@ -13,19 +14,22 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
+  const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
+  const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
+
   return (
-    <View
-      style={{
-        backgroundColor:
-          index % 2 === 0
-            ? colors.transparent.color
-            : colors.blueYonder.opacity5,
-        paddingVertical: 16,
-        paddingHorizontal: 12,
-      }}
-    >
-      <View style={styles.row}>
-        <View>
+    <>
+      <View
+        style={{
+          backgroundColor:
+            index % 2 === 0
+              ? colors.transparent.color
+              : colors.blueYonder.opacity5,
+          paddingVertical: 16,
+          paddingHorizontal: 12,
+        }}
+      >
+        <View style={styles.row}>
           <View style={styles.rowCenter}>
             <Text
               style={{
@@ -55,9 +59,9 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
         <View style={styles.rowCenter}>
           <Text
             style={{
-              ...theme.fontConfig.regular,
-              color: theme.filter.text,
-              fontSize: 14,
+              ...theme.fontConfig.bold,
+              fontSize: 16,
+              color: theme.text.primary,
             }}
           >
             {`PTS: ${data.unitPrice} | Tax: ${data.tax} ${
@@ -86,7 +90,15 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
           {`${data.totalPrice}`}
         </Text>
       </View>
-    </View>
+      <ProductDetailsDrawer
+        open={productDetailsModalOpen}
+        closeDrawer={() => {
+          setProductDetailsModalOpen(false);
+          setActiveProductDetailsId(0);
+        }}
+        selectedId={activeProductDetailsId}
+      />
+    </>
   );
 };
 

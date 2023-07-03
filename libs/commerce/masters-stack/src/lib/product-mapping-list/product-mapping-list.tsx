@@ -15,8 +15,11 @@ import {
   MappingResponseRecord,
   ProductVariants,
   UploadOrderFileResponse,
+  dispatch,
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
+  openCartModal,
+  updateHeaderVisible,
   useAppSelector,
   useGetProductsListMutation,
   useUpdateActiveOrderItemMutation,
@@ -118,6 +121,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       !addToCartAPIResponse?.isUninitialized &&
       addToCartAPIResponse?.isSuccess
     ) {
+      dispatch(openCartModal());
+      dispatch(updateHeaderVisible(true));
       goBack();
     }
   }, [addToCartAPIResponse]);
@@ -335,7 +340,11 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           </TouchableOpacity>
           <Button
             variant={'gradient'}
-            text={addingToCart ? 'Please wait...' : 'Proceed to Cart'}
+            text={
+              addToCartAPIResponse?.isLoading
+                ? 'Please wait...'
+                : 'Proceed to Cart'
+            }
             onPress={addItemsToCart}
             gradientColors={Object.values(theme.gradientButton)}
             textStyle={[
@@ -386,6 +395,27 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           ]}
         >
           {headerText}
+          {headerText === 'PTS' && (
+            <img
+              src={SVGS.SortIcon}
+              style={styles.sortIcon}
+              onClick={() =>
+                setMappedResponse(mappedResponse.sort((a, b) => a.pts - b.pts))
+              }
+            />
+          )}
+          {headerText === 'Current Stock' && (
+            <img
+              src={SVGS.SortIcon}
+              style={styles.sortIcon}
+              onClick={() =>
+                setMappedResponse(
+                  //@ts-ignore
+                  mappedResponse.sort((a, b) => a.currentStock - b.currentStock)
+                )
+              }
+            />
+          )}
         </Text>
       </div>
     );
@@ -529,7 +559,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     }
     if (type == 'pts') {
       return (
-        <div style={styles.tableCellContainerOffer}>
+        <div style={styles.tableCellContainer}>
           <Text style={[{}, setTextStyle()]}>
             {value !== '-' ? `\u20B9 ${value}` : value}
           </Text>
@@ -757,7 +787,9 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         </TouchableOpacity>
         <Button
           variant={'gradient'}
-          text={addingToCart ? 'Please wait...' : 'Add to Cart'}
+          text={
+            addToCartAPIResponse?.isLoading ? 'Please wait...' : 'Add to Cart'
+          }
           onPress={addToCartButton}
           gradientColors={Object.values(theme.gradientButton)}
           textStyle={[
@@ -809,6 +841,8 @@ const styles = StyleSheet.create({
   },
   tableHeader: {
     fontSize: 14,
+    display: 'flex',
+    flexWrap: 'nowrap',
   },
   tableCellContainer: {
     paddingLeft: '5%',
@@ -876,6 +910,10 @@ const styles = StyleSheet.create({
   cfaIcon: {
     color: 'red',
     marginLeft: 6,
+  },
+  sortIcon: {
+    marginLeft: 10,
+    cursor: 'pointer',
   },
   ticketModalContentSectionOne: {
     width: '80%',

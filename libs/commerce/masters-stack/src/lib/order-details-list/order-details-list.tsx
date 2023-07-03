@@ -76,6 +76,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           display: 'flex',
           flexDirection: 'row',
           justifyContent: justifyContent,
+          alignItems:'flex-start',
           width: renderWidth(),
         }}
       >
@@ -84,12 +85,16 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             fontSize: 14,
             color: colors.manatee.color,
             fontFamily: theme.fontConfig.bold.fontFamily,
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems:'flex-start',
+            justifyContent: justifyContent,
           }}
         >
           {sortByList.includes(headerText) ? (
             <>
               {headerText}
-              <img src={SVGS.SortIcon} style={{ marginLeft: 10 }} />
+              <img src={SVGS.SortIcon} style={{ marginLeft: 10 ,marginTop:5}} />
             </>
           ) : (
             <>

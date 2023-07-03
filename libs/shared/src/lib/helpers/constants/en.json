@@ -708,5 +708,6 @@
   "TAX_ADDED": "(+) Tax",
   "NET_ORDER_VALUE_EQUALS": "(=) Net Order Value",
   "CHECKOUT": "Check Out",
-  "CLOSE_CART": "Close Cart"
+  "CLOSE_CART": "Close Cart",
+  "UPLOAD_ORDER_FILE_ALREADY_USED": "This order file is already used. Please re-upload the new file."
 }
