@@ -156,7 +156,8 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
         title: line.product.sku,
         image: null,
         isHyperLink: true,
-        navigate: () => handleNavigate(Number(line.product.sku)),
+        navigate: () =>
+          handleNavigate(line.productVariantId ?? Number(line.product.sku)),
       },
       productTitle:
         cartType === 'mini' ? (

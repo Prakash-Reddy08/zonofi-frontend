@@ -85,7 +85,6 @@ export const ProductsScreen: React.FC = () => {
   };
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
 
-
   const columnConfig = useAppSelector(getConfigByTableKey('products'));
   const updateIsAdditional = (key: ColumnKey, value: boolean) => {
     console.log(123);
@@ -119,6 +118,7 @@ export const ProductsScreen: React.FC = () => {
     inventoryFilter: string;
     stockFilter: string;
     divisionIds: string[];
+    cfaIds?: string[];
     statusFilter: string;
     collectionIds: string[];
   }) => {
@@ -143,6 +143,8 @@ export const ProductsScreen: React.FC = () => {
               sortBy: sortBy,
               ...filter,
             },
+            dispatchFilter:
+              _.isEmpty(filter?.divisionIds) && _.isEmpty(filter?.cfaIds),
           })
         : post({
             workspaceId: selectedPrincipal?.sellerId,
@@ -160,6 +162,8 @@ export const ProductsScreen: React.FC = () => {
               sortBy: sortBy,
               ...filter,
             },
+            dispatchFilter:
+              _.isEmpty(filter?.divisionIds) && _.isEmpty(filter?.cfaIds),
           });
     } else {
       setProductsData([]);
@@ -239,6 +243,7 @@ export const ProductsScreen: React.FC = () => {
         inventoryFilter: '',
         stockFilter: '',
         divisionIds: [],
+        cfaIds: [],
         statusFilter: '',
         collectionIds: [],
       });
@@ -288,7 +293,6 @@ export const ProductsScreen: React.FC = () => {
         includeCollections: true,
         includeCFAs: true,
       },
-      dispatchFilter: true,
     };
     if (eventType === 'searchTerm') {
       productSearch(params);
@@ -319,7 +323,6 @@ export const ProductsScreen: React.FC = () => {
                   includeCollections: true,
                   includeCfas: true,
                 },
-                dispatchFilter: true,
               })
           : productSearch({
               workspaceId: selectedPrincipal?.sellerId,
@@ -334,7 +337,6 @@ export const ProductsScreen: React.FC = () => {
                 includeCollections: true,
                 includeCfas: true,
               },
-              dispatchFilter: true,
             });
       }
     }, [searchKey])
