@@ -12,6 +12,7 @@ import {
   useDeletePoOrderMutation,
   useLazyListCartQuery,
   POLineData,
+  MappingResponseRecord,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
@@ -25,6 +26,8 @@ import {
 import OfferTooltip from '../offer-tooltip/offer-tooltip';
 import { Tag } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
+import { AddToCart } from '@zonofi/seller-utilities';
+import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 
 /* eslint-disable-next-line */
 export interface OrdersCartProps {}
@@ -225,7 +228,20 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
         ? `${getFormattedAmount(Number(line?.proratedLinePriceWithTax) / 100)}`
         : '-',
       productMOQ: line?.product?.MOQ ?? '-',
-      action: line.status === 'MAPPED' ? 'ADD TO CART' : 'FIND PRODUCT',
+      action:
+        line.status === 'MAPPED' ? (
+          <AddToCart
+            selectedOrder={{ id: line.productVariantId, ...line.product }}
+          />
+        ) : line.status === 'PRODUCT_NOT_FOUND' ? (
+          <FindAndMapProduct
+            onSelect={() => {}}
+            onCancel={() => {}}
+            onMappingSuccess={(val: MappingResponseRecord) => {}}
+          />
+        ) : (
+          ''
+        ),
     };
   };
 

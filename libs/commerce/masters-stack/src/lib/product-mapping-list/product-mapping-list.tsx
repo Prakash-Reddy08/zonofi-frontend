@@ -5,29 +5,23 @@ import {
   colors,
   Modal,
   ThemeContext,
-  ErrorVariants,
 } from '@zonofi/shared';
 import { TouchableOpacity } from 'react-native';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { CustomHeader, SVGS } from '@zonofi/commerce-design-system';
 import {
-  CustomHeader,
-  SVGS,
-  SearchBarPopUp,
-} from '@zonofi/commerce-design-system';
-import {
+  MappingData,
+  MappingResponseRecord,
   ProductVariants,
   UploadOrderFileResponse,
-  dispatch,
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
-  showToast,
   useAppSelector,
   useGetProductsListMutation,
-  useManualProductMappingMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
-import ProductSearchCardGeneric from '../product-search-card-generic/product-search-card-generic';
+import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 
 const statusValues = {
   MAPPED: true,
@@ -47,22 +41,6 @@ interface Data {
   unitQuantity: number;
   moq: string;
   isMapped: boolean;
-}
-
-interface MappingData {
-  id: string;
-  distributorErpSku: string;
-  principalErpSku: string;
-  principalProductName: string;
-  distributorProductName: string;
-  isMapped: boolean;
-  poFileId: string;
-  productVariantId: number;
-  unitQuantity: number;
-  freeQty: number;
-  pts: number;
-  currentStock: number | null | string;
-  moq: number;
 }
 
 /* eslint-disable-next-line */
@@ -86,7 +64,6 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const [ticketModal, setTicketModal] = useState(false);
   const [proceedToCartWarningModal, setProceedToCartWarningModal] =
     useState(false);
-  const [activeRowId, setActiveRowId] = useState(-1);
   const [activeMappingRowData, setActiveMappingRowData] =
     useState<MappingData>();
   const [selectedTab, setSelectedTab] = useState(0);
@@ -94,8 +71,6 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [addingToCart, setAddingToCart] = useState(false);
-  const [manualMapping, manualMappingResponse] =
-    useManualProductMappingMutation();
   const [mappedResponse, setMappedResponse] = useState<MappingData[]>([]);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [unMappedData, setUnMappedData] = useState<MappingData[]>([]);
@@ -155,67 +130,6 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     }
   }, [addToCartAPIResponse]);
 
-  useEffect(() => {
-    if (manualMappingResponse?.data?.statusCode === 200) {
-      manualMappingResponse?.data?.records.forEach((e) => {
-        if (e.status === 'MAPPED') {
-          const modifiedResponse = mappedResponse.map((x) => {
-            if (x.id === activeMappingRowData?.id) {
-              return {
-                ...x,
-                isMapped: true,
-                productVariantId: e.productVariantId,
-                pts: (selectedProduct?.price ?? 0) / 100,
-                principalErpSku: selectedProduct?.sku ?? '',
-                principalProductName: selectedProduct?.name ?? '',
-                moq: selectedProduct?.minOrderQty ?? 0,
-                currentStock: selectedProduct?.stock ?? 'NA',
-              };
-            } else {
-              return x;
-            } // Return x instead of e
-          });
-          setMappedResponse(modifiedResponse);
-        } else {
-          dispatch(
-            showToast({
-              canDisplay: true,
-              message: `Not Mapped`,
-              responseStatus: 'WARNING',
-              type: ErrorVariants.WARNING,
-            })
-          );
-        }
-      });
-    }
-  }, [manualMappingResponse]);
-
-  const mapProductManually = (id: number) => {
-    console.log('mapping manually: ', id);
-    const currentSelectedProduct = productListResponse.data?.products.find(
-      (products) => products.productVariants[0].id === id
-    )?.productVariants[0];
-    manualMapping({
-      inviteId: selectedPrincipal.inviteId || selectedCustomer?.id,
-      body: {
-        workspaceId: selectedPrincipal.sellerId,
-        POLines: [
-          {
-            POFileId: activeMappingRowData?.poFileId,
-            POLineId: activeMappingRowData?.id,
-            distributorErpSku: activeMappingRowData?.distributorErpSku,
-            distributorProductName:
-              activeMappingRowData?.distributorProductName,
-            principleProductName: currentSelectedProduct?.name,
-            productVariantId: currentSelectedProduct?.productVariantId,
-          },
-        ],
-      },
-    });
-    setSelectedProduct(currentSelectedProduct);
-    setActiveRowId(-1);
-  };
-
   const addToCartButton = () => {
     if (unMappedCount > 0) {
       setProceedToCartWarningModal(!proceedToCartWarningModal);
@@ -246,6 +160,26 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       },
       sellerWorkspaceId: selectedPrincipal?.sellerId,
     });
+  };
+
+  const onMappingSuccess = (mappedData: MappingResponseRecord) => {
+    const modifiedResponse = mappedResponse.map((x) => {
+      if (x.id === activeMappingRowData?.id) {
+        return {
+          ...x,
+          isMapped: true,
+          productVariantId: mappedData.productVariantId,
+          pts: (selectedProduct?.price ?? 0) / 100,
+          principalErpSku: selectedProduct?.sku ?? '',
+          principalProductName: selectedProduct?.name ?? '',
+          moq: selectedProduct?.minOrderQty ?? 0,
+          currentStock: selectedProduct?.stock ?? 'NA',
+        };
+      } else {
+        return x;
+      } // Return x instead of e
+    });
+    setMappedResponse(modifiedResponse);
   };
 
   const renderTicketModal = () => {
@@ -438,7 +372,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   };
 
   const tableHeader = (headerText: string) => {
-    const paddingLeft = headerText === 'PTS' ? 58 : 0
+    const paddingLeft = headerText === 'PTS' ? 58 : 0;
     return (
       <div style={styles.tableHeaderContainer}>
         <Text
@@ -514,93 +448,12 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     if (type === 'status') {
       if (value === statusValues.FIND_PRODUCT) {
         return (
-          <div style={styles.tableCellContainerStatus}>
-            <Text
-              onPress={() => {
-                setActiveRowId(index);
-                setActiveMappingRowData(currentRowData);
-              }}
-              style={[setTextStyle()]}
-            >
-              Find Product
-            </Text>
-            <Icon
-              type="font-awesome5"
-              name="arrow-circle-right"
-              size={14}
-              style={[
-                styles.findProductIcon,
-                { color: colors.steelBlue.color },
-              ]}
-              onPress={() => {
-                setActiveRowId(index);
-                setActiveMappingRowData(currentRowData);
-              }}
-            />
-            {activeRowId == index && (
-              <View
-                style={[
-                  styles.searchProductCard,
-                  { backgroundColor: theme.dropDown.background },
-                ]}
-              >
-                <View style={styles.searchProductCardHeader}>
-                  <SearchBarPopUp
-                    data={productListResponse?.data?.products}
-                    onSearchSubmit={(value) => submitSearch(value)}
-                    handleKeyEnter={(value) => submitSearch(value)}
-                    onClickCancel={() => setActiveRowId(-1)}
-                    renderSearchCard={(item, search) => {
-                      console.log('item: ', item);
-                      return (
-                        <ProductSearchCardGeneric
-                          id={item?.productVariants[0]?.id}
-                          name={item?.productVariants[0]?.name}
-                          sku={item?.productVariants[0]?.sku}
-                          pts={(
-                            item?.productVariants[0]?.price / 100 ?? 0
-                          )?.toFixed(2)}
-                          currentStock={item?.productVariants[0]?.stock}
-                          moq={item?.productVariants[0]?.minOrderQty}
-                          collections={[
-                            ...(item?.productVariants[0]?.promotions ?? []),
-                            ...(item?.productVariants[0]?.collections ?? []),
-                          ]}
-                          buttonOnClick={mapProductManually}
-                          buttonText="Map Product"
-                          buttonTextStyle={{
-                            color: colors.steelBlue.color,
-                            cursor: 'pointer',
-                            fontFamily: theme.fontConfig.medium.fontFamily,
-                            fontSize: 13,
-                          }}
-                          buttonStyle={[
-                            styles.findProductIcon,
-                            {
-                              color: colors.steelBlue.color,
-                              flexDirection: 'row',
-                              alignItems: 'center',
-                            },
-                          ]}
-                          buttonLogo={
-                            <Icon
-                              type="font-awesome5"
-                              name="arrow-circle-right"
-                              size={14}
-                              style={[
-                                styles.findProductIcon,
-                                { color: colors.steelBlue.color },
-                              ]}
-                            />
-                          }
-                        />
-                      );
-                    }}
-                  />
-                </View>
-              </View>
-            )}
-          </div>
+          <FindAndMapProduct
+            onSelect={() => setActiveMappingRowData(currentRowData)}
+            mappingData={activeMappingRowData}
+            setSelectedProduct={setSelectedProduct}
+            onMappingSuccess={onMappingSuccess}
+          />
         );
       }
       if (value == statusValues.MAPPED) {

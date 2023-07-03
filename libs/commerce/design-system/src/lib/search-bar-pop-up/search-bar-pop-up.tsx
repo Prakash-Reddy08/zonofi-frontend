@@ -47,7 +47,7 @@ export const SearchBarPopUp: React.FC<SearchBarPopUpProps> = ({
   const onCancel = () => {
     setText('');
   };
-  const inputRef = useRef(null);
+  const inputRef = useRef(null) as any;
 
   useEffect(() => {
     // Focus on the input field when the component mounts

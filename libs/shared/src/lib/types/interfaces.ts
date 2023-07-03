@@ -150,6 +150,7 @@ export type TableKey =
   | 'cfaSelectCustomer'
   | 'cart'
   | 'cfaOrders';
+
 export interface ColumnConfig {
   name: string;
   field?: string;

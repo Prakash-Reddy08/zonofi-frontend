@@ -1050,3 +1050,19 @@ export interface POInvoice {
   taxAmount: number | string;
   totalWithTax: number | string;
 }
+
+export interface MappingData {
+  id: string;
+  distributorErpSku: string;
+  principalErpSku: string;
+  principalProductName: string;
+  distributorProductName: string;
+  isMapped: boolean;
+  poFileId: string;
+  productVariantId: number;
+  unitQuantity: number;
+  freeQty: number;
+  pts: number;
+  currentStock: number | null | string;
+  moq: number;
+}
