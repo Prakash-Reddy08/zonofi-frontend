@@ -173,9 +173,6 @@ export const OrderDetailsScreen: React.FC = () => {
                   selectedIds={selectedIds}
                   setSelectedIds={setSelectedIds}
                   setIsOpen={setIsOpen}
-                  //
-                  //
-                  //
                   setSortBy={setSortBy}
                   sortDirection={sortDirection}
                   setSortDirection={setSortDirection}

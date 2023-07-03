@@ -129,7 +129,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               columnConfig={columnConfig}
-              //
               handleNavigate={handleNavigate}
               data={response?.data?.lines ?? []}
               setIsOpen={setIsOpen}
