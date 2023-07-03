@@ -18,7 +18,6 @@ export const CheckboxNavigate: React.FC<CheckboxNavigateProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  console.log(title, image, navigate, isHyperLink, 'checkbox navigate');
 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>

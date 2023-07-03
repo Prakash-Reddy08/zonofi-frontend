@@ -32,7 +32,6 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
   };
 
   const handleCheckBoxStatus = (itemId: ColumnKey) => {
-    console.log(itemId, 'handleCheckboxstatus');
     setColumns && setColumns({ key: itemId, value: true });
   };
 

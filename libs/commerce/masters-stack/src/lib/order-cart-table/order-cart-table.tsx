@@ -58,6 +58,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     (val: string) => setSort({ ...sort, direction: val }),
     SVGS.SortIcon,
     () => {},
+    { checkboxIcon: '', handleCheckboxClick: () => {} },
     SVGS.Info
   );
 
