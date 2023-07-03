@@ -24,6 +24,7 @@ import {
   getSelectedCustomerDetails,
   openCartModal,
   showToast,
+  toggleCartModal,
   updateHeaderVisible,
   useAppSelector,
   useGetProductsListMutation,
@@ -254,6 +255,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       },
       sellerWorkspaceId: selectedPrincipal?.sellerId,
     });
+    dispatch(toggleCartModal())
   };
 
   const renderTicketModal = () => {
@@ -716,7 +718,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     }
     if (type == 'pts') {
       return (
-        <div style={styles.tableCellContainer}>
+        <div style={{...styles.tableCellContainer,textAlign:'right'}}>
           <Text style={[{}, setTextStyle()]}>
             {value !== '-' ? `\u20B9 ${value}` : value}
           </Text>
@@ -725,13 +727,13 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     }
     if (type == 'offer_free') {
       return (
-        <div style={styles.tableCellContainerOffer}>
+        <div style={{...styles.tableCellContainerOffer,textAlign:'right'}}>
           <Text style={[{}, setTextStyle()]}>{value}</Text>
         </div>
       );
     } else {
       return (
-        <div style={styles.tableCellContainer}>
+        <div style={{...styles.tableCellContainer,textAlign:'right'}}>
           <Text style={[{}, setTextStyle()]}>{value}</Text>
         </div>
       );
@@ -777,7 +779,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       accessor: (data: Data) => {
         return renderCellData(data.currentStock, 'currentStock');
       },
-      maxWidth: '9%',
+      maxWidth: '12%',
     },
     {
       id: 'orderedQty',
