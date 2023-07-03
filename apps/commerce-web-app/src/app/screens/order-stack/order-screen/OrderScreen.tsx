@@ -471,9 +471,7 @@ export const OrderScreen: React.FC = () => {
               searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
             />,
           ]}
-          placeholderText={
-            selectedTab === 0 ? 'Search by Order Number' : 'Search by PO Number'
-          }
+          placeholderText={'Search by Order Number, PO Number and Company Order Number'}
           headerType="orders"
         />
         <AppliedSmartFilterView />
