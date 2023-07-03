@@ -570,22 +570,29 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     }
     if (type == 'pts') {
       return (
-        <div style={{...styles.tableCellContainer,textAlign:'right'}}>
+        <div style={{...styles.tableCellContainer,textAlign:'center' }}>
           <Text style={[{}, setTextStyle()]}>
             {value !== '-' ? `\u20B9 ${value}` : value}
           </Text>
         </div>
       );
     }
+    if (type === 'currentStock') {
+      return (
+        <div style={{...styles.tableCellContainer, textAlign:'center', marginLeft: 45}}>
+        <Text style={[{}, setTextStyle()]}>{value}</Text>
+      </div>
+      )
+    }
     if (type == 'offer_free') {
       return (
-        <div style={{...styles.tableCellContainerOffer,textAlign:'right'}}>
+        <div style={{...styles.tableCellContainerOffer, textAlign:'center'}}>
           <Text style={[{}, setTextStyle()]}>{value}</Text>
         </div>
       );
     } else {
       return (
-        <div style={{...styles.tableCellContainer,textAlign:'right'}}>
+        <div style={styles.tableCellContainer}>
           <Text style={[{}, setTextStyle()]}>{value}</Text>
         </div>
       );
@@ -623,7 +630,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       accessor: (data: Data) => {
         return renderCellData(data.pts, 'pts');
       },
-      maxWidth: '100%',
+      maxWidth: '22%',
     },
     {
       id: 'currentStock',
@@ -647,7 +654,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       accessor: (data: Data) => {
         return renderCellData(data.moq, 'moq');
       },
-      maxWidth: '4%',
+      maxWidth: '5%',
     },
     {
       id: 'offer_free',
