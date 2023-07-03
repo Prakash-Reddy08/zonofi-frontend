@@ -147,6 +147,22 @@ export type OrderDetailsColumnKey =
   | 'numberOfBouncedItems'
   | 'valueOfBouncedItems';
 
+export type TrackPODetailsColumnKey =
+  | 'skuCode'
+  | 'coNo'
+  | 'productTitle'
+  | 'orderNo'
+  | 'status'
+  | 'pts'
+  | 'orderedQty'
+  | 'orderedAmt'
+  | 'tax'
+  | 'orderSaving'
+  | 'divisions'
+  | 'cfa'
+  | 'invoicedItems'
+  | 'invoicedValue';
+
 export type TableKey =
   | 'trackPO'
   | 'principalOrders'
@@ -156,7 +172,8 @@ export type TableKey =
   | 'orderDetails'
   | 'cfaCustomers'
   | 'cfaSelectCustomer'
-  | 'cfaOrders';
+  | 'cfaOrders'
+  | 'trackPODetails';
 export interface ColumnConfig {
   name: string;
   field?: string;
