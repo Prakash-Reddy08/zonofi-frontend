@@ -1,10 +1,6 @@
 {
   "name": "zonofi",
-<<<<<<< HEAD
-  "version": "0.1.0",
-=======
   "version": "0.0.5",
->>>>>>> e2994f5f59089e9231e28c91278e49e862a147c1
   "license": "MIT",
   "scripts": {
     "start": "nx serve",
