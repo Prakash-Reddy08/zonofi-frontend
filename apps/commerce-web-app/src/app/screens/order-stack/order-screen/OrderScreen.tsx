@@ -25,13 +25,12 @@ import {
   LinearGradientCard,
   LoadingSpinner,
 } from '@zonofi/shared';
-import { AppliedSmartFilterView, tableConfigSelector } from '@zonofi/seller-utilities';
-import { View } from 'react-native';
 import {
-  CustomHeader,
-  EmptyView,
-  SVGS,
-} from '@zonofi/commerce-design-system';
+  AppliedSmartFilterView,
+  tableConfigSelector,
+} from '@zonofi/seller-utilities';
+import { View } from 'react-native';
+import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import {
   OrderSearchCard,
@@ -59,7 +58,7 @@ export const OrderScreen: React.FC = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const pagination = useAppSelector(getPaginationKey);
-  const cartModal = useAppSelector(getCartModalState)
+  const cartModal = useAppSelector(getCartModalState);
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -259,9 +258,9 @@ export const OrderScreen: React.FC = () => {
     handleSearch('searchTerm');
     if (searchTerm.length === 0) {
       if (selectedTab === 0) {
-        getOrders()
+        getOrders();
       } else if (selectedTab === 1) {
-        fetchPoList()
+        fetchPoList();
       }
       setIsSearchShow(false);
     }
@@ -299,7 +298,7 @@ export const OrderScreen: React.FC = () => {
     sortBy,
     sortDirection,
     selectedTab,
-    cartModal
+    cartModal,
   ]);
 
   useEffect(() => {
@@ -359,8 +358,8 @@ export const OrderScreen: React.FC = () => {
 
   useEffect(() => {
     if (
-      (!_.isEmpty(ordersEnterlistResponse?.data?.order) ||
-        !_.isEmpty(response?.data?.order)) ||
+      !_.isEmpty(ordersEnterlistResponse?.data?.order) ||
+      !_.isEmpty(response?.data?.order) ||
       !_.isEmpty(responsePo?.data?.files)
     ) {
       setFilterEmpty(false);
@@ -372,14 +371,14 @@ export const OrderScreen: React.FC = () => {
     poOrderSearchResponse,
     responsePo,
     appliedFilters,
-    response
+    response,
   ]);
 
   // clear the applied filters on unmount
   useFocusEffect(
     React.useCallback(() => {
       return () => {
-        dispatch(clearAppliedFilter())
+        dispatch(clearAppliedFilter());
       };
     }, [])
   );
@@ -395,21 +394,27 @@ export const OrderScreen: React.FC = () => {
       selectedTab === 0 && response?.data?.totalOrderValue
         ? getFormattedAmount(Number(response?.data?.totalOrderValue))
         : selectedTab === 1 && responsePo?.data?.summary?.totalOrderValue
-          ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
-          : '-',
+        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
+        : '-',
     totalAmountSaved:
       selectedTab === 0 && response?.data?.totalAmountSaved
         ? getFormattedAmount(Number(response?.data?.totalAmountSaved))
         : selectedTab === 1 && responsePo?.data?.summary?.totalDiscount
-          ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
-          : '-',
+        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
+        : '-',
     totalInvoicedValue: '-',
     totalInvoicedQty: '-',
   };
 
-  const additionalColumns = Object.keys(orderColumnConfig)
-    .filter((key) => orderColumnConfig[key].isAdditional)
-    .map((filteredKey) => ({ ...orderColumnConfig[filteredKey], key: filteredKey }));
+  const selectedColumnConfig =
+    selectedTab === 0 ? orderColumnConfig : trackPoColumnConfig;
+
+  const additionalColumns = Object.keys(selectedColumnConfig)
+    .filter((key) => selectedColumnConfig[key].isAdditional)
+    .map((filteredKey) => ({
+      ...selectedColumnConfig[filteredKey],
+      key: filteredKey,
+    }));
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
@@ -486,7 +491,7 @@ export const OrderScreen: React.FC = () => {
             setColumns: (val) => {
               dispatch(
                 updateColumnToggleState({
-                  key: selectedTab === 0 ? 'principalOrders' : 'trackPO',
+                  key: selectedTab === 0 ? 'customerOrders' : 'trackPO',
                   toggleColumn: val.key,
                 })
               );
@@ -502,13 +507,21 @@ export const OrderScreen: React.FC = () => {
             handleKeyEnter: handleKeyEnter,
             showSearchCard: showSearchCard,
           }}
-          extraJSXElements = {selectedPrincipal.type === "P" ? [
-            <CreateOrderDropdown
-              uploadOrderFilePath={ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING}
-              searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
-            />,
-          ] : null}
-          placeholderText={'Search by Order Number, PO Number and Company Order Number'}
+          extraJSXElements={
+            selectedPrincipal.type === 'P'
+              ? [
+                  <CreateOrderDropdown
+                    uploadOrderFilePath={
+                      ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING
+                    }
+                    searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
+                  />,
+                ]
+              : null
+          }
+          placeholderText={
+            'Search by Order Number, PO Number and Company Order Number'
+          }
           headerType="orders"
         />
         <AppliedSmartFilterView />
@@ -518,9 +531,9 @@ export const OrderScreen: React.FC = () => {
               <View style={{ height: '100vh' }}>
                 <LoadingSpinner size={'large'} />
               </View>
-            ) : (!_.isEmpty(ordersEnterlistResponse?.data?.order) ||
-              !_.isEmpty(response?.data?.order)) ?
-              (<OrdersList
+            ) : !_.isEmpty(ordersEnterlistResponse?.data?.order) ||
+              !_.isEmpty(response?.data?.order) ? (
+              <OrdersList
                 data={
                   isSearchShow
                     ? ordersEnterlistResponse.data?.order
@@ -531,40 +544,43 @@ export const OrderScreen: React.FC = () => {
                 setSortDirection={setSortDirection}
                 columnConfig={orderColumnConfig}
                 handleNavigate={handleNavigate}
-              />) : (
-                <EmptyView
-                  image={SVGS.NoProducts}
-                  header={!filterEmpty ?
-                    'Sorry, we couldn’t find any orders.' :
-                    'No matching orders for the applied filter.'
-                  }
-                  subHeader={''}
-                />
-              ))
-            : responsePo?.isFetching ? (
-              <View style={{ height: '100vh' }}>
-                <LoadingSpinner size={'large'} />
-              </View>
-            ) : !_.isEmpty(responsePo?.data?.files) ? (
-              <PoOrdersList
-                navigate={navigate}
-                data={responsePo?.data?.files}
-                setSortBy={setSortBy}
-                sortDirection={sortDirection}
-                setSortDirection={setSortDirection}
-                columnConfig={trackPoColumnConfig}
-                handleNavigate={handleNavigatePo}
               />
             ) : (
               <EmptyView
                 image={SVGS.NoProducts}
-                header={!filterEmpty ?
-                  'Sorry, we couldn’t find any Track PO’s.' :
-                  'No matching track PO’s for the applied filter'}
+                header={
+                  !filterEmpty
+                    ? 'Sorry, we couldn’t find any orders.'
+                    : 'No matching orders for the applied filter.'
+                }
                 subHeader={''}
               />
             )
-          }
+          ) : responsePo?.isFetching ? (
+            <View style={{ height: '100vh' }}>
+              <LoadingSpinner size={'large'} />
+            </View>
+          ) : !_.isEmpty(responsePo?.data?.files) ? (
+            <PoOrdersList
+              navigate={navigate}
+              data={responsePo?.data?.files}
+              setSortBy={setSortBy}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+              columnConfig={trackPoColumnConfig}
+              handleNavigate={handleNavigatePo}
+            />
+          ) : (
+            <EmptyView
+              image={SVGS.NoProducts}
+              header={
+                !filterEmpty
+                  ? 'Sorry, we couldn’t find any Track PO’s.'
+                  : 'No matching track PO’s for the applied filter'
+              }
+              subHeader={''}
+            />
+          )}
         </View>
       </LinearGradientCard>
     </View>
