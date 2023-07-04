@@ -17,10 +17,16 @@ import {
   getSelectedCustomerDetails,
   getConfigByTableKey,
   updateColumnToggleState,
+  getAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
-import { CustomHeader } from '@zonofi/commerce-design-system';
+import {
+  CustomHeader,
+  EmptyView,
+  SVGS,
+} from '@zonofi/commerce-design-system';
+import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   DetailsHeader,
@@ -34,6 +40,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const location = useLocation();
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedTab = location.state && location.state.selectedTab;
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -56,6 +63,8 @@ export const OrderDetailsScreen: React.FC = () => {
   const [sortDirection, setSortDirection] = useState('DESC');
 
   const [sortBy, setSortBy] = useState('pts');
+  const [filterEmpty, setFilterEmpty] = useState(false);
+
 
   const columnConfig = useAppSelector(getConfigByTableKey('orderDetails'));
 
@@ -115,6 +124,14 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [submitResponse]);
 
+  useEffect(() => {
+    if (!_.isEmpty(response?.data?.lines)) {
+      setFilterEmpty(false);
+    } else {
+      setFilterEmpty(true);
+    }
+  }, [response, appliedFilters]);
+
   const additionalColumns = Object.keys(columnConfig)
     .filter((key) => columnConfig[key].isAdditional)
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
@@ -148,7 +165,7 @@ export const OrderDetailsScreen: React.FC = () => {
               right={['search', 'filter', 'columns']}
               heading={{ text: 'Order Details' }}
               filter={{ listInputItemOptions: [], stringInputItemOptions: [] }}
-              search={{ handleKeyEnter: () => {} }}
+              search={{ handleKeyEnter: () => { } }}
               columnsFilter={{
                 columns: additionalColumns,
                 setColumns: (val) => {
@@ -162,11 +179,11 @@ export const OrderDetailsScreen: React.FC = () => {
               }}
             />
             <View style={{ zIndex: -1, flex: 1 }}>
-                {response?.isLoading ? (
+              {response?.isLoading ? (
                 <View style={{ height: '100vh' }}>
                   <LoadingSpinner size={'large'} />
                 </View>
-              ) : (
+              ) : !_.isEmpty(response?.data?.lines) ? (
                 <OrderDetailsList
                   data={response?.data?.lines}
                   setSelectedId={setSelectedId}
@@ -177,7 +194,16 @@ export const OrderDetailsScreen: React.FC = () => {
                   sortDirection={sortDirection}
                   setSortDirection={setSortDirection}
                   columnConfig={columnConfig}
-                  handleNavigate={() => {}}
+                  handleNavigate={() => { }}
+                />
+              ) : (
+                <EmptyView
+                  image={SVGS.NoProducts}
+                  header={!filterEmpty ?
+                    'Sorry, we couldn’t find any orders.' :
+                    'No matching orders for the applied filter.'
+                  }
+                  subHeader={''}
                 />
               )}
             </View>

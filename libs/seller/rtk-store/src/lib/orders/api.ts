@@ -335,6 +335,19 @@ export const ordersApi = Api.injectEndpoints({
       }),
     }),
 
+    getTrackPODetails: builder.mutation<
+      PoOrderDetailsResponse,
+      { workspaceId: string; orderId: string }
+    >({
+      query: (args) => ({
+        url: `/commerce-v2/pofile/${args.workspaceId}`,
+        method: 'POST',
+        body: {
+          pofileId: args.orderId,
+        },
+      }),
+    }),
+
     getPoOrderDetails: builder.query<
       PoOrderDetailsResponse,
       { params: PoOrderDetailsRequest; workspaceId: string }
@@ -390,4 +403,5 @@ export const {
   useLazyGetPoOrderDetailsQuery,
   useDeletePoOrderMutation,
   useGetOrderDetailsMutation,
+  useGetTrackPODetailsMutation,
 } = ordersApi;

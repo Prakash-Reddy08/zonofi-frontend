@@ -53,15 +53,17 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         invoicedAmt: getFormattedAmount(Number(item.invoice.totalAmount)),
         download: <img alt="download" src={SVGS.Download} />,
         subTotal: getFormattedAmount(Number(item.subTotal)),
-        orderedBy: 'User',
+        orderedBy: item.customer?.firstName || '-',
         totalItems: item.totalQuantity,
         totalOrderValue: getFormattedAmount(Number(item.totalWithTax) / 100),
         orderSavings: getFormattedAmount(Number(item.discount)),
-        divisions: item.divisionIds?.length,
-        cfa: 'CFA',
+        cfa: item.orderMetaData?.cfa,
         invoicedItems: item?.invoice?.invoicedItem,
         invoicedValue: getFormattedAmount(Number(item.invoice?.totalAmount)),
         orderValue: getFormattedAmount(Number(item.totalWithTax)),
+        divisions: item?.orderMetaData?.divisionName || '-',
+        bouncedQty: '-',
+        bouncedAmt: '-',
       };
     });
   };
