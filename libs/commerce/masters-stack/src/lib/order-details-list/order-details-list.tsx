@@ -89,6 +89,26 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         ),
         invoicedItems: item?.invoice?.totalQty,
         invoicedAmt: item?.invoice?.totalAmount,
+        orderSaving: `${getFormattedAmount(
+          (Number(item.linePriceWithTax) -
+            Number(item.discountedLinePriceWithTax)) /
+            100
+        )}`,
+        invoicedValue: getFormattedAmount(Number(item?.invoice?.totalAmount)),
+        fulfilledOrderQuantity: item?.invoice.totalQty || '-',
+        fulfilledOrderValue: getFormattedAmount(
+          Number(item?.invoice?.totalAmount)
+        ),
+        bouncedOrderQuantity: item?.quantity - (item?.invoice?.totalQty || 0),
+        recommendedOrderValue: '-',
+        scheme: '-',
+        division: item?.orderLineMetaData?.divisionName,
+        headerDivision: item?.orderLineMetaData?.headDivisionName,
+        cfaName: item?.orderLineMetaData?.cfa,
+        actualNumberOfPlacedItems: item?.quantity || '-',
+        numberOfFulfilledItems: item?.invoice?.totalItems || '-',
+        numberOfBouncedItems: item?.quantity - (item?.invoice.totalItems || 0),
+        valueOfBouncedItems: getFormattedAmount(Number(item?.linePriceWithTax)),
       };
     });
   };
