@@ -462,6 +462,9 @@ const linking = {
               products: {
                 path: 'products',
               },
+              searchAndAdd: {
+                path: 'searchAndAdd',
+              },
             },
           },
           sales: {

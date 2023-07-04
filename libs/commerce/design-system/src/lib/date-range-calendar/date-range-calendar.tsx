@@ -200,6 +200,10 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
               ? 'darkModeCalenderWrapper'
               : 'lightModeCalenderWrapper'
           }
+          classNames={{
+            monthAndYearPickers: 'drcMonthDateYearPickers'
+          }
+        }
         />
         <View
           style={{

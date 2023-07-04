@@ -138,7 +138,7 @@ const OrdersAppWebView = () => {
   if (channelType === 'P') {
     payload = {
       ...payload,
-      customerWorksapceId: linkedWorkspace?.clientWorkspaceId ?? '',
+      customerWorkspaceId: linkedWorkspace?.clientWorkspaceId ?? '',
     };
   } else {
     payload = { ...payload, customerGroupId: channel?.customerGroupId };

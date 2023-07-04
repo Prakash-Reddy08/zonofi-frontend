@@ -2,13 +2,13 @@ import React, { useEffect, useRef, useState, useContext } from 'react';
 import Icon from 'react-native-easy-icon';
 import {
   FlatList,
+  ScrollView,
   StyleSheet,
   Switch,
   Text,
   TextInput,
   TouchableOpacity,
   View,
-  ScrollView,
 } from 'react-native';
 import Popup from 'reactjs-popup';
 import { SmartFilterAccordion } from './Accordion';
@@ -46,7 +46,7 @@ import {
   useLazyFilterCollectionListQuery,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
-import { ThemeContext, customizeSvg } from '@zonofi/shared';
+import { CustomSvg, ThemeContext } from '@zonofi/shared';
 import FilterIcon from './filter.svg';
 
 interface SmartFilterProps {
@@ -84,7 +84,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   const [requiredKeys, setRequiredKeys] = useState<string[]>([]);
   const [listKey, setListKey] = useState(1);
   const optionOnlyKeyList = ['Scheme Status', 'Scheme Type'];
-
+  const scrollViewRef = useRef() as any;
   useEffect(() => {
     setRequiredKeys([
       ...(listInputItemOptions ?? []),
@@ -407,11 +407,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     placeholder={`Search ${key} Name`}
                     defaultValue={
                       storeFilterInputs.searchInputItem.listInputItem[key] &&
-                        storeFilterInputs?.searchInputItem?.listInputItem[key]?.length > 0
+                      storeFilterInputs?.searchInputItem?.listInputItem[key]
+                        ?.length > 0
                         ? storeFilterInputs?.searchInputItem.searchTerm
                         : ''
                     }
-                    containerStyles={{ width: 345 }}
+                    containerStyles={{ width: 416 }}
                     setSearchTerm={(value) => {
                       dispatch(
                         updateListSearchInputItem({
@@ -426,20 +427,22 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                         })
                       );
                     }}
-
                   />
                 )}
               <FlatList
                 data={
                   storeFilterInputs.searchInputItem.searchTerm !== '' &&
-                    storeFilterInputs?.searchInputItem?.listInputItem[key]?.length > 0
+                  storeFilterInputs?.searchInputItem?.listInputItem[key]
+                    ?.length > 0
                     ? storeFilterInputs?.searchInputItem.listInputItem[key]
                     : storeFilterInputs?.listInputItem[key]
                 }
                 extraData={storeFilterInputs?.listInputItem[key]}
-                horizontal={storeFilterInputs?.searchInputItem.listInputItem[key]?.length > 3 ||
-                  storeFilterInputs?.listInputItem[key]?.length > 3
-                  ? false : true
+                numColumns={ storeFilterInputs?.searchInputItem.listInputItem[key]
+                  ?.length > 3 ||
+                storeFilterInputs?.listInputItem[key]?.length > 3
+                  ? 2
+                  : 3
                 }
                 renderItem={({ item }) => (
                   <SmartFilterCheckListItem
@@ -449,15 +452,15 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                         (item) => {
                           return item?.eitherOr
                             ? {
-                              ...item,
-                              selected:
-                                item.id === id ? !item.selected : false,
-                            }
+                                ...item,
+                                selected:
+                                  item.id === id ? !item.selected : false,
+                              }
                             : {
-                              ...item,
-                              selected:
-                                item.id === id ? isSelected : item.selected,
-                            };
+                                ...item,
+                                selected:
+                                  item.id === id ? isSelected : item.selected,
+                              };
                         }
                       );
                       if (item.eitherOr) {
@@ -471,9 +474,15 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                       );
                     }}
                     listItem={item}
+                    containerStyle={{width: storeFilterInputs?.searchInputItem.listInputItem[key]
+                      ?.length > 3 ||
+                    storeFilterInputs?.listInputItem[key]?.length > 3
+                      ? '50%'
+                      : 'auto'}}
                   />
                 )}
                 style={styles.listStyle}
+                // contentContainerStyle={styles.contentStyle}
               />
             </>
           ),
@@ -503,6 +512,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 styles.inputBox,
                 {
                   borderColor: theme.enableEdit ? '#3e414a' : '#cdd7fa',
+                  width: 416
                 },
               ]}
             >
@@ -520,7 +530,10 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     })
                   );
                 }}
-                style={[styles.lightText, { color: theme.text.primary, width: '100%' }]}
+                style={[
+                  styles.lightText,
+                  { color: theme.text.primary, width: '100%' },
+                ]}
               />
             </View>
           ),
@@ -629,14 +642,18 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             highlight
               ? theme.filterButton.selected
               : baseColor
-                ? { backgroundColor: baseColor, borderColor: baseColor }
-                : theme.filterButton.unselected,
+              ? { backgroundColor: baseColor, borderColor: baseColor }
+              : theme.filterButton.unselected,
           ]}
         >
-          {icon ??
-            customizeSvg(FilterIcon, {
-              fill: highlight ? theme.filter.highlight : theme.filter.text,
-            })}
+          {icon ?? (
+            <CustomSvg
+              svg={FilterIcon}
+              colors={{
+                fill: highlight ? theme.filter.highlight : theme.filter.text,
+              }}
+            />
+          )}
         </View>
       }
       on={['click']}
@@ -674,6 +691,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             style={[
               styles.semiBoldText,
               {
+                fontSize: 14,
                 color: theme.text.primary,
                 fontFamily: theme.fontConfig.bold.fontFamily,
               },
@@ -697,11 +715,22 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 marginRight: 6,
               }}
             >
-              Clear
+              Clear Filter
             </Text>
           </TouchableOpacity>
         </View>
-        <SmartFilterAccordion list={accordionList()} />
+        <ScrollView
+          ref={scrollViewRef}
+          showsVerticalScrollIndicator={true}
+          style={{
+            height: 'auto',
+            maxHeight: 450,
+            paddingTop: 10,
+            flexDirection: 'column',
+          }}
+        >
+          <SmartFilterAccordion list={accordionList()} />
+        </ScrollView>
         <View style={{ paddingRight: 10 }}>
           <SmartFilterGradiantButton
             colors={Object.values(theme.gradientFilter)}
@@ -740,15 +769,15 @@ const styles = StyleSheet.create({
     paddingLeft: 10,
     paddingRight: 5,
     paddingVertical: 15,
-    width: 367,
     borderWidth: 1,
+    minWidth: 443,
     borderStyle: 'solid',
     shadowColor: '#0000000A',
     shadowOffset: { width: 0, height: 0 },
     shadowRadius: 20,
   },
   semiBoldText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '600',
     letterSpacing: 1,
     paddingTop: 10,
@@ -764,7 +793,7 @@ const styles = StyleSheet.create({
   },
   inputBox: {
     borderColor: '#ECF2F7',
-    width: 345,
+    width: 443,
     borderRadius: 4,
     borderWidth: 0.5,
     padding: 10,
@@ -780,6 +809,6 @@ const styles = StyleSheet.create({
   },
   listStyle: {
     maxHeight: 125,
-    flexWrap: 'wrap'
+    flexWrap: 'wrap',
   },
 });

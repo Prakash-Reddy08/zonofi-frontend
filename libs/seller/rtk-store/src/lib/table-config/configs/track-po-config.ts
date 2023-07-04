@@ -1,38 +1,62 @@
 import { ColumnConfig, TrackPOColumnKey } from '@zonofi/shared';
 
 export const trackPOConfig: Record<TrackPOColumnKey, ColumnConfig> = {
-  poNo: { name: 'PO Number', field: 'number' },
-  date: {
+  poNo: {
+    name: 'PO Number',
+    field: 'textWithImage',
+    isHyperlink: true,
+  },
+  orderDate: {
     name: 'Order Date',
-    field: 'uploadedDate',
+    field: 'orderDate',
     sortField: 'orderDate',
   },
-  skuCount: { name: 'SKU Count', field: 'skuCount', sortField: 'skuCount' },
+
+  status: {
+    name: 'Status',
+  },
+  skuCount: {
+    name: 'SKU Count',
+    field: 'skuCount',
+    sortField: 'skuCount',
+    alignment: 'flex-end',
+  },
   orderedValue: {
     name: 'Order Value',
-    field: 'totalWithTax',
+    field: 'orderedValue',
     sortField: 'orderedAmount',
+    alignment: 'flex-end',
   },
-  orderSaving: {
+  discount: {
     name: 'Order Saving',
     field: 'discount',
     sortField: 'orderSavings',
+    alignment: 'flex-end',
   },
   invoicedQty: {
     name: 'Invoiced Qty',
-    field: 'invoice.totalQty',
+    field: 'invoicedQty',
     sortField: 'invoicedQty',
+    alignment: 'flex-end',
   },
-  invoicedAmt: {
+  invoicedAmount: {
     name: 'Invoiced Amt',
-    field: 'invoice.totalWithTax',
+    field: 'invoicedAmount',
     sortField: 'invoicedAmount',
+    alignment: 'flex-end',
   },
-  DynamicColumn: {
-    name: 'Dynamic Column',
-    field: 'invoice.totalWithTax',
-    sortField: 'invoicedAmount',
+  download: { name: '', field: '', isActionable: true, isVisible: true },
+  invoicedItems: {
+    name: 'Invoiced Items',
+    isVisible: false,
     isAdditional: true,
+    field: 'invoicedItems',
   },
-  download: { name: 'Action', field: '', isActionable: true },
+  invoicedValue: {
+    name: 'Invoiced Value',
+    isVisible: false,
+    isAdditional: true,
+    field: 'invoicedValue',
+  },
+
 };

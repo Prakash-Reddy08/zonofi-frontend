@@ -1,10 +1,11 @@
 import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
-import { getFormattedAmount, ThemeContext } from '@zonofi/shared';
+import { getFormattedAmount, LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext, useRef, useState } from 'react';
 import { View } from 'react-native';
 import DetailsItem from '../details-item/details-item';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsSummaryProps {
@@ -32,7 +33,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
   const ref = useRef(null) as any;
   const [width, setWidth] = useState(0);
   const handleLayout = () => {
-    ref.current.measure((_x: any, _y: any, width: any, _height: any) => {
+    ref.current?.measure((_x: any, _y: any, width: any, _height: any) => {
       setWidth(width);
     });
   };
@@ -41,7 +42,10 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     {
       id: 'poNumber',
       header: 'PO Number',
-      value: '-',
+      value:
+        (!_.isUndefined(summary?.poFile) && !_.isEmpty(summary?.poFile)
+          ? summary?.poFile.poNumber
+          : '-') ?? '-',
       color: '#4481B4',
       underline: true,
       size: isCfaView ? 1 : 2,
@@ -97,7 +101,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
       header: '(=) Gross Order Value',
       value: getFormattedAmount(
         Number(summary?.subTotalWithTaxAmount ?? '0') -
-          Number(summary?.discount ?? '0')
+        Number(summary?.discount ?? '0')
       ),
       bold: true,
     },
@@ -156,14 +160,14 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
               </View>
             }
             padding={true}
-            headingFont={theme.fontConfig.regular}
+            headingFont={theme.fontConfig.bold}
           />
         ) : (
           <DetailsItem
             heading={item.header}
             value={item.value}
             padding={true}
-            headingFont={theme.fontConfig.regular}
+            headingFont={theme.fontConfig.bold}
             underline={item.underline}
             textColor={item.color}
             valueFont={bold ? theme.fontConfig.bold : theme.fontConfig.regular}
@@ -185,22 +189,31 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
         padding: 10,
       }}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        {upperSection
-          .filter((x) => (!isCfaView ? x.id !== 'distributor' : x))
-          .map((item) => displayData(item))}
-      </View>
-      <View
-        style={{
-          height: 1,
-          backgroundColor: theme.table.highlight,
-          marginVertical: 6,
-          marginHorizontal: 10,
-        }}
-      />
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        {lowerSection.map((item) => displayData(item))}
-      </View>
+      {
+        width === 0 ?
+          (
+            <LoadingSpinner size={'large'} />
+          )
+          :
+          <>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              {upperSection
+                .filter((x) => (!isCfaView ? x.id !== 'distributor' : x))
+                .map((item) => displayData(item))}
+            </View>
+            <View
+              style={{
+                height: 1,
+                backgroundColor: theme.table.highlight,
+                marginVertical: 6,
+                marginHorizontal: 10,
+              }}
+            />
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              {lowerSection.map((item) => displayData(item))}
+            </View>
+          </>
+      }
     </View>
   );
 };

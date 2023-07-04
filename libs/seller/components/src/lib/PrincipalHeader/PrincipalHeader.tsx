@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useEffect } from 'react';
 import { TouchableOpacity, View, Text, Pressable } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
@@ -17,22 +17,22 @@ import {
   useAppSelector,
   getWorkspace,
   getLinkedWorkspaces,
-  toggleCartModal,
   updateChannelNavigation,
-  getActiveOrder,
   updateSearchActive,
   updatePaginationKey,
   clearAppliedFilter,
-  getActivePOOrderLines,
+  getPrincipalWorkspaceDetails,
+  useLazyListCartQuery,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
   Environment,
   getConfigValue,
-  OrderCartIcon,
   ThemeContext,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
+import { CartButton } from '@zonofi/seller-utilities';
 
 const PrincipalHeader = ({ disable = false }) => {
   const theme1 = useTheme() as any;
@@ -50,9 +50,24 @@ const PrincipalHeader = ({ disable = false }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceData = useAppSelector(getWorkspace);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
-  const activePOFiles = useAppSelector(getActivePOOrderLines);
-  const cartCount = activePOFiles?.length;
   const env = getConfigValue('ENV');
+
+  const principalWorkspaceDetails = useAppSelector(
+    getPrincipalWorkspaceDetails
+  );
+  const [fetch, response] = useLazyListCartQuery();
+  const isCfa = useAppSelector(getUserData).inviteUserType === 'CFA';
+
+  useEffect(() => {
+    fetch({
+      workspaceId: principalWorkspaceDetails.sellerId,
+      body: {
+        customerId: principalWorkspaceDetails.inviteId,
+        includeActiveOrders: true,
+        includeSummary: true,
+      },
+    });
+  }, [principalWorkspaceDetails]);
 
   React.useEffect(() => {
     dispatch(updateChannelNavigation(''));
@@ -69,10 +84,7 @@ const PrincipalHeader = ({ disable = false }) => {
     });
     //@ts-ignore
     navigation.navigate(screen, params);
-    dispatch(updateSearchKey(''));
-    dispatch(updateSearchActive(false));
-    dispatch(updatePaginationKey(20));
-    dispatch(clearAppliedFilter());
+    clearAllFilters();
   };
 
   React.useEffect(() => {
@@ -85,6 +97,16 @@ const PrincipalHeader = ({ disable = false }) => {
           principalWorkspaceId: linkedWorkSpaces[0].principalWorkspaceId,
           spaceName: linkedWorkSpaces[0].spaceName,
           workspaceId: linkedWorkSpaces[0]?.clientWorkspaceId,
+        })
+      );
+      dispatch(
+        updatePrincipalWorkspaceDetails({
+          sellerId: linkedWorkSpaces[0].principalWorkspaceId,
+          customerId: linkedWorkSpaces[0].clientWorkspaceId,
+          type: '',
+          inviteId: linkedWorkSpaces[0].inviteId,
+          id: linkedWorkSpaces[0].id,
+          isCfa: isCfa,
         })
       );
     }
@@ -143,6 +165,13 @@ const PrincipalHeader = ({ disable = false }) => {
     </TouchableOpacity>
   );
 
+  const clearAllFilters = () => {
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
+    dispatch(updatePaginationKey(20));
+    dispatch(clearAppliedFilter());
+  };
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -191,9 +220,7 @@ const PrincipalHeader = ({ disable = false }) => {
               />
             </View>
           )}
-
           <View style={styles.tabView}>
-            {/* <View style={{}}> */}
             <PrincipalTab
               onPress={() => navigateTo('products')}
               selected={products}
@@ -208,21 +235,16 @@ const PrincipalHeader = ({ disable = false }) => {
               disabled={disable}
             />
 
-            {env === Environment.PHARMAQA && (
-              <PrincipalTab
-                onPress={() =>
-                  !NewAppPrincipalIds?.includes(
-                    selectedPrincipal?.principalWorkspaceId
-                  )
-                    ? navigateTo('orders')
-                    : navigateTo('order')
-                }
-                selected={ordersApp}
-                text="Orders"
-                disabled={disable}
-              />
-            )}
-
+            <PrincipalTab
+              onPress={() =>
+                env === Environment.PHARMAQA
+                  ? navigateTo('orders')
+                  : navigateTo('order')
+              }
+              selected={ordersApp}
+              text="Orders"
+              disabled={disable}
+            />
             <PrincipalTab
               onPress={() => navigateTo('claims')}
               selected={route.name === 'claims'}
@@ -244,12 +266,12 @@ const PrincipalHeader = ({ disable = false }) => {
             />
           </View>
         </View>
-        <TouchableOpacity
-          style={{}}
-          onPress={() => dispatch(toggleCartModal())}
-        >
-          <OrderCartIcon cartCount={cartCount || 0} />
-        </TouchableOpacity>
+        <CartButton
+          navigateToUploadOrderFilePath={() => navigateTo('productsMapping')}
+          navigateToSearchAndOrderPath={() => navigateTo('searchAndAdd')}
+          summary={response?.data?.summary}
+          isLoading={response?.isFetching}
+        />
       </View>
     </LinearGradient>
   );

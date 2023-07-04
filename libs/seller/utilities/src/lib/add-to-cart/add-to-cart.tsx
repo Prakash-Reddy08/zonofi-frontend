@@ -31,16 +31,14 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-
-interface OrderLine {
-  productVariantId: string;
-  quantity: number;
-}
+import { DeleteWarningModal } from '@zonofi/commerce-masters-stack';
 
 interface AddToCartProps {
   selectedOrder?: any | undefined;
   isScheme?: boolean;
   minWidth?: string | number;
+  isDisabled?: boolean;
+  fromCart?: boolean;
 }
 
 enum Action {
@@ -49,25 +47,60 @@ enum Action {
   delete = 'delete',
 }
 
+const isProductDeleted = (response: any): boolean => {
+  if (response?.originalArgs) {
+    const deletedLines = !_.isEmpty(response?.originalArgs.body.lines)
+      ? response?.originalArgs.body.lines
+      : null;
+
+    return deletedLines && deletedLines[0]?.quantity === 0 ? true : false;
+  }
+
+  return false;
+};
+
 export const AddToCart: React.FC<AddToCartProps> = ({
   selectedOrder,
   isScheme,
   minWidth,
+  isDisabled,
+  fromCart,
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const orderLines = useAppSelector(getActivePOOrderLines);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-
-  const productInACart = useMemo(
-    () =>
-      orderLines?.find(
-        (x: POLineData) =>
-          x?.productVariantId ===
-          (selectedOrder?.id || selectedOrder?.product?.sku)
-      )?.quantity || 0,
-    [orderLines, selectedOrder]
+  const [isEdit, setIsEdit] = useState(false);
+  const [openWarningModal, setOpenWarningModal] = useState(false);
+  
+  const warningMessage = useMemo(
+    () => (
+      <Text>
+        Are you sure you what to delete this product{' '}
+        <strong>
+          {`${ selectedOrder?.sku ?? selectedOrder?.product?.sku ?? '-'} `}
+        </strong>
+      </Text>
+    ),
+    []
   );
+
+
+  const product = useMemo(() => {
+    const selectedOrderId = selectedOrder?.id || selectedOrder?.product?.sku;
+    const filteredProduct = orderLines?.find(
+      (x: POLineData) =>
+        x?.productVariantId == selectedOrderId &&
+        (fromCart ? x.orderLineId == selectedOrder?.orderLineId : true)
+    );
+
+    return {
+      quantity: filteredProduct?.quantity || 0,
+      importSource: filteredProduct?.modeOfOrder || 'manual',
+    };
+  }, [fromCart, orderLines, selectedOrder]);
+
+  const [quantity, setQuantity] = useState<Number>(Number(product.quantity));
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -81,7 +114,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   };
 
   const minOrderQty = useMemo(
-    () => getDefaultValueIfNotExists(selectedOrder?.minOrderQty, 1),
+    () => getDefaultValueIfNotExists(selectedOrder?.minOrderQty ?? selectedOrder?.MOQ, 1),
     [selectedOrder]
   );
   const maxOrderQty = useMemo(
@@ -97,7 +130,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const isAllowedMultiplier = true;
 
   const baseUOM = useMemo(
-    () => selectedOrder?.baseUom ?? 'PCS',
+    () =>
+      !_.isUndefined(selectedOrder?.baseUom) &&
+      !_.isEmpty(selectedOrder?.baseUom)
+        ? selectedOrder?.baseUom
+        : 'Qty',
     [selectedOrder]
   );
 
@@ -111,6 +148,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           body: {
             customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
             sellerWorkspaceId: selectedPrincipal?.sellerId,
+            source: product.importSource,
             lines: [
               {
                 productVariantId: selectedOrder?.id,
@@ -123,9 +161,44 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     [isLoading, post, selectedPrincipal, selectedOrder]
   );
 
+  const showLimitExceedWarning = (
+    qty: number,
+    minOrderQty: number,
+    maxOrderQty: number,
+    isEdit: boolean | null = null
+  ) => {
+    if (qty <= minOrderQty) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `Product quantity can't be decreased as it is below or equals to MOQ (${minOrderQty})`,
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    } else if (qty >= maxOrderQty) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `Product quantity can't be increased as it is above or equals to maximum quantity (${maxOrderQty}) allowed`,
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
+    if(isEdit !== null) {
+      setIsEdit(false);
+    }
+  };
+
   const updateQuantity = useCallback(
     (id: string, value: number) => {
-      !(value < minOrderQty || value > maxOrderQty) && sendPostRequest(value);
+      if (value >= minOrderQty && value <= maxOrderQty) {
+        sendPostRequest(value);
+        setIsEdit(false);
+      } else {
+        showLimitExceedWarning(value, minOrderQty, maxOrderQty, isEdit);
+      }
     },
     [sendPostRequest]
   );
@@ -136,15 +209,15 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         case Action.add:
           return min([
             isScheme
-              ? Number(productInACart) + Number(minOrderQty)
-              : productInACart + 1,
+              ? Number(product.quantity) + Number(minOrderQty)
+              : product.quantity + 1,
             maxOrderQty,
           ]);
         case Action.delete:
           return max([
             isScheme
-              ? Number(productInACart) - Number(minOrderQty)
-              : productInACart - 1,
+              ? Number(product.quantity) - Number(minOrderQty)
+              : product.quantity - 1,
             minOrderQty,
           ]);
         case Action.remove:
@@ -153,18 +226,25 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           throw new Error('invalid action');
       }
     },
-    [isScheme, productInACart, minOrderQty]
+    [isScheme, product.quantity, minOrderQty]
   );
 
   const changeQuantityToCart = useCallback(
     (action: Action) => {
-      sendPostRequest(getQuantity(action));
+      const currentQuantity = getQuantity(action);
+      if (
+        action === Action.remove ||
+        (product.quantity > minOrderQty && product.quantity < maxOrderQty)
+      ) {
+        sendPostRequest(currentQuantity);
+      } else {
+        showLimitExceedWarning(product.quantity, minOrderQty, maxOrderQty);
+      }
     },
     [getQuantity, sendPostRequest]
   );
 
   useEffect(() => {
-    //TODO: Error handing and dispatch better do it in API
     if (
       response?.isSuccess &&
       response?.data?.errors &&
@@ -178,6 +258,21 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           type: ErrorVariants.WARNING,
         })
       );
+    } else if (
+      response?.isSuccess &&
+      response?.data?.errors &&
+      _.isEmpty(response?.data?.errors) &&
+      isProductDeleted(response)
+    ) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Product removed from the cart successfully!',
+          responseStatus: 'SUCCESS',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+      setOpenWarningModal(false)
     } else if (response?.isError) {
       dispatch(
         showToast({
@@ -190,7 +285,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     }
   }, [response]);
 
-  return productInACart === 0 ? (
+  return product.quantity === 0 ? (
     <View style={{ alignItems: 'flex-start' }}>
       {isLoading ? (
         <ActivityIndicator color={theme?.text.primary} size={20} />
@@ -199,11 +294,16 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           onPress={async () => {
             sendPostRequest(minOrderQty);
           }}
+          disabled={isDisabled ? isDisabled : false}
         >
           <Text
             style={{
               fontSize: 16,
-              color: theme?.table.underline,
+              color: isDisabled
+                ? isDisabled
+                  ? '#808285'
+                  : theme?.table.underline
+                : theme?.table.underline,
               ...fontConfig.default.medium,
             }}
           >
@@ -211,7 +311,13 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             <Icon
               type={'font-awesome'}
               name={'arrow-circle-right'}
-              color={theme?.table.underline}
+              color={
+                isDisabled
+                  ? isDisabled
+                    ? '#808285'
+                    : theme?.table.underline
+                  : theme?.table.underline
+              }
               size={12}
               style={styles.addToCartIcon}
             />
@@ -229,10 +335,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               color: '#BFC0C2',
               fontSize: 15,
               textAlign: 'center',
+              marginRight: 5,
             },
           ]}
         >
-          {!isAllowedMultiplier && !response?.isLoading && baseUOM}
+          {isAllowedMultiplier && !response?.isLoading && baseUOM}
         </Text>
         {isAllowedQnty && response?.isLoading && (
           <ActivityIndicator color={theme?.text.primary} size={16} />
@@ -294,9 +401,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           style={[
             styles.counterContainer,
             {
-              width: '60%',
               minWidth: minWidth ?? '',
-              justifyContent: 'space-between',
               borderColor: '#DFE0E0',
               borderWidth: 1,
             },
@@ -313,10 +418,15 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             style={styles.incrementButtons}
           />
           <TextInput
-            onChangeText={(value) =>
-              updateQuantity(selectedOrder?.id, Number(value))
+            onChangeText={(value) => {
+              setIsEdit(true);
+              setQuantity(Number(value));
+            }}
+            onKeyPress={(e) =>
+              e.nativeEvent.key === 'Enter' &&
+              updateQuantity(selectedOrder?.id, Number(quantity))
             }
-            value={productInACart.toString()}
+              value={isEdit ? quantity : product.quantity.toString()}
             style={[
               styles.inputBox,
               {
@@ -327,7 +437,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 fontSize: 14,
               },
             ]}
-            onBlur={() => sendPostRequest(productInACart)}
+            onBlur={() => updateQuantity(selectedOrder?.id, Number(quantity))}
             onFocus={() => {
               setFocusedInputId(selectedOrder?.id);
             }}
@@ -345,7 +455,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         </View>
         <TouchableOpacity
           onPress={() => {
-            changeQuantityToCart(Action.remove);
+            setOpenWarningModal(true)
           }}
           style={{ width: '20%', alignItems: 'center' }}
         >
@@ -358,18 +468,17 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         </TouchableOpacity>
       </View>
 
-      <Text
-        style={[
-          styles.limitText,
-          { fontFamily: theme?.fontConfig.regular.fontFamily },
-        ]}
-      >
-        {focusedInputId === selectedOrder?.id && (
-          <>
-            Limit • {minOrderQty} - {maxOrderQty}
-          </>
-        )}
-      </Text>
+      {focusedInputId === selectedOrder?.id && (
+        <Text style={[styles.limitText, theme?.fontConfig.regular]}>
+          {`Limit • ${minOrderQty} - ${maxOrderQty}`}
+        </Text>
+      )}
+      <DeleteWarningModal
+        open={openWarningModal}
+        warningMessage={warningMessage}
+        onClose={() => setOpenWarningModal(false)}
+        deleteHandler={() => changeQuantityToCart(Action.remove)}
+      />
     </View>
   );
 };

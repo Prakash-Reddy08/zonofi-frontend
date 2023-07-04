@@ -70,10 +70,10 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       const scheme = {
         id: item?.id,
         schemeCode: item?.id,
-        toolTip: getToolTipMap(item),
+        status: getToolTipMap(item),
         skuCode: isBuyXGetY ? item.skusX : isProductDiscount ? item.sku : '-',
         schemeTitle: item?.name,
-        textWithImage: {
+        schemeType: {
           title: isBuyXGetY ? 'FreeProduct' : 'Offer',
           image: isBuyXGetY
             ? getSvgComponent(sellerSVGS.FreeItemIcon)

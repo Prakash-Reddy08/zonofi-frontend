@@ -1,7 +1,7 @@
-import React, { useContext } from "react";
-import { View, Text } from "react-native";
-import Icon from "react-native-easy-icon";
-import { ThemeContext } from "../contexts/ThemeContext";
+import React, { useContext } from 'react';
+import { View, Text } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { ThemeContext } from '../contexts/ThemeContext';
 
 /* eslint-disable-next-line */
 export interface CustomerListStatusTagProps {
@@ -10,7 +10,7 @@ export interface CustomerListStatusTagProps {
 
 export function CustomerListStatusTag(props: CustomerListStatusTagProps) {
   const currentTheme = useContext(ThemeContext);
-  const  { theme } = currentTheme
+  const { theme } = currentTheme;
 
   const getStatusTag = (isActive: boolean) => {
     const color = isActive ? '#00C17F' : '#C93532';
@@ -45,18 +45,20 @@ export function CustomerListStatusTag(props: CustomerListStatusTagProps) {
     //           marginLeft: 30,
     //         }}
     //       >
-            <span
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
-                fontWeight: 500,
-                color: theme.text.primary,
-                textAlign: 'center',
-              }}
-            >
-              {getStatusTag(props.isActive)}
-            </span>
-          // </div>
+    <span
+      style={{
+        fontFamily: theme.fontConfig.regular.fontFamily,
+        fontSize: 14,
+        fontWeight: 500,
+        color: theme.text.primary,
+        textAlign: 'center',
+        display: 'flex',
+        alignItems: 'flex-end',
+      }}
+    >
+      {getStatusTag(props.isActive)}
+    </span>
+    // </div>
   );
 }
 

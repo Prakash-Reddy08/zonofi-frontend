@@ -16,8 +16,11 @@ import {
   getAppliedFilters,
   getPrincipalWorkspaceDetails,
   useAppSelector,
-  useLazyListOrdersQuery,
+  useListOrdersMutation,
   getConfigByTableKey,
+  dispatch,
+  updateColumnToggleState,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
@@ -29,9 +32,9 @@ export const CfaOrderScreen: React.FC = () => {
 
   const navigate = useNavigate();
 
-  const [fetch, response] = useLazyListOrdersQuery();
+  const [fetch, response] = useListOrdersMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const columnConfig = useAppSelector(getConfigByTableKey('principalOrders'));
+  const columnConfig = useAppSelector(getConfigByTableKey('cfaOrders'));
 
   const [selectedTab, setSelectedTab] = useState(0);
   const [pageNo, setPageNo] = useState(1);
@@ -44,79 +47,130 @@ export const CfaOrderScreen: React.FC = () => {
   const [openCalender, setOpenCalender] = useState(false);
   const [sortBy, setSortBy] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
+  const [wfcCount, setWFCCount] = useState(0);
+
+  const getSelectedIds = (key) => {
+    const listInputItem = appliedFilters?.listInputItem;
+    const selectedFilters = listInputItem && Object.entries(listInputItem);
+    const found = selectedFilters?.find(([k]) => k === key);
+    return found ? found[1]?.filter((x) => x.selected)?.map((x) => x.id) : [];
+  };
 
   const handleNavigate = (id: number) => {
     navigate(`/admin/catalog/orders/${id}`);
   };
 
   React.useEffect(() => {
+    getWFCOrders()
+      .unwrap()
+      .then((result) => {
+        setWFCCount(result.totalRecords);
+      });
+  }, []);
+
+  React.useEffect(() => {
     if (selectedPrincipal.sellerId) {
       fetch({
-        customerWorksapceId: selectedPrincipal.customerId,
-        workspaceId: selectedPrincipal.sellerId,
-        transactionType: selectedPrincipal.type,
-        pageNo: pageNo,
-        pageSize: pageSize,
-        sortBy: 'orderPlacedAt',
-        sortDirection: 'DESC',
-        includeSummary: true,
-        includeInvoice: true,
-        startDate: moment(dateSelectionRange?.startDate.toString()).format(
-          'YYYY-MM-DD'
-        ),
-        endDate: moment(dateSelectionRange?.endDate.toString()).format(
-          'YYYY-MM-DD'
-        ),
+        params: {
+          customerWorkspaceId: selectedPrincipal.customerId,
+          workspaceId: selectedPrincipal.sellerId,
+        },
+        body: {
+          workspaceId: selectedPrincipal.sellerId,
+          customerId: selectedPrincipal.inviteId,
+          pageNo: pageNo,
+          pageSize: pageSize,
+          sortBy: 'orderPlacedAt',
+          sortDirection: 'DESC',
+          includeSummary: true,
+          includeInvoice: true,
+          startDate: moment(dateSelectionRange?.startDate.toString()).format(
+            'YYYY-MM-DD'
+          ),
+          endDate: moment(dateSelectionRange?.endDate.toString()).format(
+            'YYYY-MM-DD'
+          ),
+          filterModel: {
+            divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+            cfaIds: getSelectedIds(ListInputItemOptions.cfa),
+            status: getSelectedIds(ListInputItemOptions.orderStatus),
+          },
+        },
+        dispatchFilters:
+          Object.keys(appliedFilters)?.length === 0 ? true : false,
       });
     }
-  }, [selectedPrincipal, dateSelectionRange, appliedFilters, pageNo, pageSize]);
+  }, [selectedPrincipal]);
 
   React.useEffect(() => {
     if (selectedTab === 0) {
       fetch({
-        customerWorksapceId: selectedPrincipal.customerId,
-        workspaceId: selectedPrincipal.sellerId,
-        transactionType: selectedPrincipal.type,
-        pageNo: pageNo,
-        pageSize: pageSize,
-        sortBy: 'orderPlacedAt',
-        sortDirection: 'DESC',
-        includeSummary: true,
-        includeInvoice: true,
-        startDate: moment(dateSelectionRange?.startDate.toString()).format(
-          'YYYY-MM-DD'
-        ),
-        endDate: moment(dateSelectionRange?.endDate.toString()).format(
-          'YYYY-MM-DD'
-        ),
+        params: {
+          customerWorkspaceId: selectedPrincipal.customerId,
+          workspaceId: selectedPrincipal.sellerId,
+        },
+        body: {
+          workspaceId: selectedPrincipal.sellerId,
+          customerId: selectedPrincipal.inviteId,
+          pageNo: pageNo,
+          pageSize: pageSize,
+          sortBy: 'orderPlacedAt',
+          sortDirection: 'DESC',
+          includeSummary: true,
+          includeInvoice: true,
+          startDate: moment(dateSelectionRange?.startDate.toString()).format(
+            'YYYY-MM-DD'
+          ),
+          endDate: moment(dateSelectionRange?.endDate.toString()).format(
+            'YYYY-MM-DD'
+          ),
+          filterModel: {
+            divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+            cfaIds: getSelectedIds(ListInputItemOptions.cfa),
+            status: getSelectedIds(ListInputItemOptions.orderStatus),
+          },
+        },
+        dispatchFilters:
+          Object.keys(appliedFilters)?.length === 0 ? true : false,
       });
     } else {
-      fetch({
-        customerWorksapceId: selectedPrincipal.customerId,
+      getWFCOrders();
+    }
+  }, [selectedTab, dateSelectionRange, appliedFilters, pageNo, pageSize]);
+
+  const getWFCOrders = () => {
+    return fetch({
+      params: {
+        customerWorkspaceId: selectedPrincipal.customerId,
         workspaceId: selectedPrincipal.sellerId,
-        transactionType: selectedPrincipal.type,
+      },
+      body: {
+        workspaceId: selectedPrincipal.sellerId,
+        customerId: selectedPrincipal.inviteId,
         pageNo: pageNo,
         pageSize: pageSize,
         sortBy: 'orderPlacedAt',
         sortDirection: 'DESC',
         includeSummary: true,
         includeInvoice: true,
-        filter: '{ status: ["waitingForCNF"] }',
+        filterModel: {
+          status: ['SubmittedByCustomer'],
+        },
         startDate: moment(dateSelectionRange?.startDate.toString()).format(
           'YYYY-MM-DD'
         ),
         endDate: moment(dateSelectionRange?.endDate.toString()).format(
           'YYYY-MM-DD'
         ),
-      });
-    }
-  }, [selectedTab]);
+      },
+    });
+  };
 
   React.useEffect(() => {
     const selectedDateFilters = appliedFilters?.calendarInputItem
       ? Object.entries(appliedFilters.calendarInputItem).flat(1)
       : [''];
-    if (selectedDateFilters[0].length === 0) {
+    if (selectedDateFilters[0]?.length === 0) {
       setDateSelectionRange({
         startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
         endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -142,20 +196,13 @@ export const CfaOrderScreen: React.FC = () => {
     );
   };
 
-  const tabs = ['All', 'Waiting For Confirmation (5)'];
+  const tabs = ['All', `Waiting For Approval (${wfcCount})`];
+  const additionalColumns = Object.keys(columnConfig)
+    .filter((key) => columnConfig[key].isAdditional)
+    .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
   return (
-    <View
-      style={{
-        borderRadius: 4,
-        overflow: 'hidden',
-        flex: 1,
-        marginHorizontal: 8,
-        padding: 8,
-        paddingTop: 0,
-        height: '100%',
-      }}
-    >
+    <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <View
         style={{
           flexDirection: 'row',
@@ -195,7 +242,14 @@ export const CfaOrderScreen: React.FC = () => {
             'break',
             'pagination',
           ]}
-          filter={{ listInputItemOptions: [], stringInputItemOptions: [] }}
+          filter={{
+            listInputItemOptions: [
+              ListInputItemOptions.cfa,
+              ListInputItemOptions.divisions,
+              ListInputItemOptions.orderStatus,
+            ],
+            stringInputItemOptions: [],
+          }}
           pagination={{
             startRecord: response?.data?.startRecord ?? 0,
             endRecord: response?.data?.endRecord ?? 0,
@@ -222,14 +276,25 @@ export const CfaOrderScreen: React.FC = () => {
             searchData: response?.data?.order,
             handleKeyEnter: () => {},
           }}
+          columnsFilter={{
+            columns: additionalColumns,
+            setColumns: (val) => {
+              dispatch(
+                updateColumnToggleState({
+                  key: 'cfaOrders',
+                  toggleColumn: val.key,
+                })
+              );
+            },
+          }}
         />
         <AppliedSmartFilterView />
-        {response?.isFetching ? (
-          <View style={{ height: '100vh' }}>
-            <LoadingSpinner size={'large'} />
-          </View>
-        ) : (
-          <View style={{ zIndex: -1 }}>
+        <View style={{ zIndex: -1, flex: 1 }}>
+          {response?.isLoading ? (
+            <View style={{ height: '100vh' }}>
+              <LoadingSpinner size={'large'} />
+            </View>
+          ) : (
             <OrdersList
               data={response?.data?.order}
               setSortBy={setSortBy}
@@ -238,8 +303,8 @@ export const CfaOrderScreen: React.FC = () => {
               columnConfig={columnConfig}
               handleNavigate={handleNavigate}
             />
-          </View>
-        )}
+          )}
+        </View>
       </LinearGradientCard>
     </View>
   );

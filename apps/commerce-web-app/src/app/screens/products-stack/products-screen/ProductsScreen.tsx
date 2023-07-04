@@ -7,7 +7,7 @@ import {
   ThemeContext,
   ColumnKey,
 } from '@zonofi/shared';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
 import _ from 'lodash';
 import {
   dispatch,
@@ -21,13 +21,12 @@ import {
   StringInputItemOptions,
   getPaginationKey,
   updatePaginationKey,
-  getFiltersActive,
   useUpdateActiveOrderItemMutation,
   updateHeaderVisible,
-  getHeaderVisibleState,
   getConfigByTableKey,
   getActivePOOrderLines,
   POLineData,
+  getSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomFooter,
@@ -45,6 +44,7 @@ import {
 import Icon from 'react-native-easy-icon';
 import { ROUTES } from '../../../navigation';
 import { useNavigate } from 'react-router-dom';
+import { useFocusEffect } from '@react-navigation/native';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -76,15 +76,14 @@ export const ProductsScreen: React.FC = () => {
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
   const [filterEmpty, setFilterEmpty] = useState(false);
-  const isFiltersActive = useAppSelector(getFiltersActive);
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
-  const headerVisible = useAppSelector(getHeaderVisibleState);
-  const orderLines = useAppSelector(getActivePOOrderLines)
+  const orderLines = useAppSelector(getActivePOOrderLines);
   const navigate = useNavigate();
   const textStyle = {
     fontSize: 18,
     color: theme.text.primary,
   };
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
 
   const columnConfig = useAppSelector(getConfigByTableKey('products'));
   const updateIsAdditional = (key: ColumnKey, value: boolean) => {
@@ -105,7 +104,7 @@ export const ProductsScreen: React.FC = () => {
     postCart({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
       body: {
-        customerId: selectedPrincipal?.inviteId,
+        customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
         sellerWorkspaceId: selectedPrincipal?.sellerId,
         lines: selectedRows.map((row) => ({
           productVariantId: row?.id,
@@ -119,11 +118,16 @@ export const ProductsScreen: React.FC = () => {
     inventoryFilter: string;
     stockFilter: string;
     divisionIds: string[];
+    cfaIds?: string[];
     statusFilter: string;
     collectionIds: string[];
-  }) => {
+  },
+  composition:string,
+  ) => {
     const checkNewFilters =
-      filter?.inventoryFilter === '' && filter?.stockFilter === '';
+      filter?.inventoryFilter === '' &&
+      filter?.stockFilter === '' &&
+      composition == '';
     if (checkNewFilters) {
       salesView
         ? post({
@@ -141,6 +145,8 @@ export const ProductsScreen: React.FC = () => {
             sortBy: sortBy,
             ...filter,
           },
+          dispatchFilter:
+            _.isEmpty(filter?.divisionIds) && _.isEmpty(filter?.cfaIds),
         })
         : post({
           workspaceId: selectedPrincipal?.sellerId,
@@ -158,6 +164,8 @@ export const ProductsScreen: React.FC = () => {
             sortBy: sortBy,
             ...filter,
           },
+          dispatchFilter:
+            _.isEmpty(filter?.divisionIds) && _.isEmpty(filter?.cfaIds),
         });
     } else {
       setProductsData([]);
@@ -168,6 +176,17 @@ export const ProductsScreen: React.FC = () => {
     const selectedFilters =
       appliedFilters?.listInputItem &&
       Object.entries(appliedFilters?.listInputItem);
+    let composition = ''
+    if (appliedFilters) {
+       composition = appliedFilters?.stringInputItem
+        ? appliedFilters?.stringInputItem[StringInputItemOptions.composition]
+        : '';
+      setCompositionKey(composition);
+      const skuCode = appliedFilters?.stringInputItem
+        ? appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
+        : '';
+      setSkuCode(skuCode);
+    }
     if (selectedFilters) {
       let temp: any[] = [];
       let selectedDivisions: any[] = [];
@@ -175,8 +194,9 @@ export const ProductsScreen: React.FC = () => {
       let selectedCollections: any;
       let selectedInventories: any[] = [];
       let selectedStocks: any[] = [];
+      let selectedCFAs: any[] = [];
       const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
-      const findCFA = selectedFilters.find((x) => x[0] === 'CFAs')
+      const findCFA = selectedFilters.find((x) => x[0] === 'CFAs');
       const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
       const findCollections = selectedFilters.find((x) => x[0] === 'Category');
       const findInventories = selectedFilters.find(
@@ -184,8 +204,7 @@ export const ProductsScreen: React.FC = () => {
       );
       const findStocks = selectedFilters.find((x) => x[0] === 'Stock Level');
       selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
-      const selectedCFAs = !_.isUndefined(findCFA) ? findCFA[1] : [];
-
+      selectedCFAs = !_.isUndefined(findCFA) ? findCFA[1] : [];
       selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
       selectedCollections = !_.isUndefined(findCollections)
         ? findCollections[1]
@@ -196,13 +215,14 @@ export const ProductsScreen: React.FC = () => {
       selectedStocks = !_.isUndefined(findStocks) ? findStocks[1] : [];
 
       selectedFilters
-        .filter(
+        ?.filter(
           (x) =>
             x[0] !== 'Divisions' &&
             'Status ' &&
             'Category' &&
             'CFA Inventory' &&
-            'Stock Level'
+            'Stock Level' &&
+            'CFAs'
         )
         ?.map((x) => (temp = [...temp, ...x[1]]));
       const collections = selectedCollections
@@ -212,74 +232,62 @@ export const ProductsScreen: React.FC = () => {
 
       const filterResult = {
         statusFilter: selectedStatus
-          .filter((x) => x.selected)
+          ?.filter((x) => x.selected)
           .map((x) => x.id)
           .toString(),
         inventoryFilter: selectedInventories
-          .filter((x) => x.selected)
+          ?.filter((x) => x.selected)
           .map((x) => x.id)
           .toString(),
         stockFilter: selectedStocks
-          .filter((x) => x.selected)
+          ?.filter((x) => x.selected)
           .map((x) => x.id)
           .toString(),
         divisionIds: selectedDivisions
-          .filter((x) => x.selected)
+          ?.filter((x) => x.selected)
           .map((x) => x.id),
-        cfaIds: selectedCFAs
-          .filter((x) => x.selected)
-          .map((x) => x.id),
+        cfaIds: selectedCFAs?.filter((x) => x.selected).map((x) => x.id),
 
         collectionIds: finalCollections,
       };
-      getData(filterResult);
+      getData(filterResult,composition);
     } else {
       getData({
         inventoryFilter: '',
         stockFilter: '',
         divisionIds: [],
+        cfaIds: [],
         statusFilter: '',
         collectionIds: [],
-      });
-    }
-    if (appliedFilters) {
-      const composition = appliedFilters?.stringInputItem
-        ? appliedFilters?.stringInputItem[StringInputItemOptions.composition]
-        : '';
-      setCompositionKey(composition);
-      const skuCode = appliedFilters?.stringInputItem
-        ? appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
-        : '';
-      setSkuCode(skuCode);
+      },composition);
     }
   };
 
-
-  useEffect(() => {
+  useFocusEffect(
+    useCallback(() => {
       getProducts();
-
-  }, [
-    selectedPrincipal,
-    pageNo,
-    appliedFilters,
-    pageSize,
-    skuCode,
-    sortBy,
-    sortDirection,
-  ]);
+    }, [
+      selectedPrincipal,
+      pageNo,
+      appliedFilters,
+      pageSize,
+      skuCode,
+      sortBy,
+      sortDirection,
+    ])
+  );
 
   useEffect(() => {
-    setSelectedIds([])
-    setSelectedRows([])
-  }, [pageNo])
+    setSelectedIds([]);
+    setSelectedRows([]);
+  }, [pageNo]);
 
   const getProductSearch = (eventType: string) => {
     const params = {
       workspaceId: selectedPrincipal?.sellerId,
       params: {
-        pageNo: 1,
-        pageSize: pageSize,
         customerWorkspaceId: selectedPrincipal?.customerId,
+        pageSize: pageSize,
       },
       body: {
         searchKey: searchKey,
@@ -288,7 +296,6 @@ export const ProductsScreen: React.FC = () => {
         includeCollections: true,
         includeCFAs: true,
       },
-      dispatchFilter: true,
     };
     if (eventType === 'searchTerm') {
       productSearch(params);
@@ -302,53 +309,45 @@ export const ProductsScreen: React.FC = () => {
     getProductSearch('keyEnter');
   };
 
-  React.useEffect(() => {
-    if (searchKey.length === 0) {
-      getProducts();
-    }
-  }, [searchKey]);
-
-  useEffect(() => {
-    setShowSearchCard(true);
-    salesView
-      ? searchKey
-        ? getProductSearch('searchTerm')
-        : productSearch({
-          workspaceId: selectedPrincipal?.sellerId,
-          params: {
-            pageNo: pageNo,
-            pageSize: pageSize,
-          },
-          body: {
-            searchKey: searchKey,
-            includeFacets: true,
-            includeDivisions: true,
-            includeCollections: true,
-            includeCfas: true,
-          },
-          dispatchFilter: true,
-        })
-      : productSearch({
-        workspaceId: selectedPrincipal?.sellerId,
-        params: {
-          pageNo: pageNo,
-          pageSize: pageSize,
-          customerWorkspaceId: selectedPrincipal?.customerId,
-        },
-        body: {
-          searchKey: searchKey,
-          includeFacets: true,
-          includeDivisions: true,
-          includeCollections: true,
-          includeCfas: true,
-        },
-        dispatchFilter: true,
-      });
-  }, [searchKey]);
+  useFocusEffect(
+    useCallback(() => {
+      if (searchKey) {
+        setShowSearchCard(true);
+        salesView
+          ? searchKey
+            ? getProductSearch('searchTerm')
+            : productSearch({
+              workspaceId: selectedPrincipal?.sellerId,
+              params: { pageSize: pageSize },
+              body: {
+                searchKey: searchKey,
+                includeFacets: true,
+                includeDivisions: true,
+                includeCollections: true,
+                includeCfas: true,
+              },
+            })
+          : productSearch({
+            workspaceId: selectedPrincipal?.sellerId,
+            params: {
+              customerWorkspaceId: selectedPrincipal?.customerId,
+              pageSize: pageSize,
+            },
+            body: {
+              searchKey: searchKey,
+              includeFacets: true,
+              includeDivisions: true,
+              includeCollections: true,
+              includeCfas: true,
+            },
+          });
+      }
+    }, [searchKey])
+  );
 
   useEffect(() => {
     setPageNo(1);
-  }, [searchKey, appliedFilters, pageSize]);
+  }, [appliedFilters, pageSize]);
 
   const setResponse = (res) => {
     if (res?.data && res?.data?.products) {
@@ -362,8 +361,11 @@ export const ProductsScreen: React.FC = () => {
         : [];
 
       const data = stateList?.map((object) => {
-        const productInCart = orderLines.find((x: POLineData) =>
-          x?.productVariantId === (object?.id || object?.productVariantId))?.quantity || 0
+        const productInCart =
+          orderLines.find(
+            (x: POLineData) =>
+              x?.productVariantId === (object?.id || object?.productVariantId)
+          )?.quantity || 0;
         return { ...object, id: object.id, productInCart };
       });
       setProductsData(data);
@@ -395,8 +397,8 @@ export const ProductsScreen: React.FC = () => {
   useEffect(() => {
     if (!cartResponse?.isLoading) {
       setToast(false);
-      setSelectedIds([])
-      setSelectedRows([])
+      setSelectedIds([]);
+      setSelectedRows([]);
     }
   }, [cartResponse]);
 
@@ -512,8 +514,10 @@ export const ProductsScreen: React.FC = () => {
               handleKeyEnter: handleKeyEnter,
               renderSearchCard: renderSearchCard,
               showSearchCard: showSearchCard,
+              onCancelSearch: getProducts,
             }}
             iconViewColor={theme.table.linearGradient.primary}
+            placeholderText="Search by Product Name, SKU Code"
           />
           <AppliedSmartFilterView />
         </View>

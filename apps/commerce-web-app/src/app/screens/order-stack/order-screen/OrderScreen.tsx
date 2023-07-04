@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import moment from 'moment';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import {
   useAppSelector,
-  useLazyListOrdersQuery,
+  useListOrdersMutation,
   getPrincipalWorkspaceDetails,
   getPaginationKey,
   dispatch,
@@ -13,16 +13,21 @@ import {
   updateHeaderVisible,
   getAppliedFilters,
   ListInputItemOptions,
+  getSearchKey,
+  updateColumnToggleState,
+  getCartModalState,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
   getFormattedAmount,
+  highlight,
   LinearGradientCard,
   LoadingSpinner,
 } from '@zonofi/shared';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 import { View } from 'react-native';
-import { CustomHeader } from '@zonofi/commerce-design-system';
+import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import {
   OrderSearchCard,
@@ -30,143 +35,261 @@ import {
   OrdersList,
   PoOrdersList,
   SummaryCardHeader,
+  PoorderSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import { ROUTES } from '../../../navigation';
+import { useFocusEffect } from '@react-navigation/native';
+
+interface PaginationValues {
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
+  lastPage: number;
+}
 
 export const OrderScreen: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const searchTerm = useAppSelector(getSearchKey);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const pagination = useAppSelector(getPaginationKey);
+  const cartModal = useAppSelector(getCartModalState);
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
   const [openCalender, setOpenCalender] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
-
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [showSearchCard, setShowSearchCard] = useState(true);
   const [pageNo, setPageNo] = useState(1);
   const [poPageNo, setPoPageNo] = useState(1);
-  const appliedFilters = useAppSelector(getAppliedFilters);
-
-  const pagination = useAppSelector(getPaginationKey);
   const [pageDetails, setPageSize] = useState(pagination);
   const [poPageDetails, setPoPageSize] = useState(pagination);
-  const [fetch, response] = useLazyListOrdersQuery();
+  const [fetch, response] = useListOrdersMutation();
+  const [fetchOrdersEnterlist, ordersEnterlistResponse] =
+    useListOrdersMutation();
   const [fetchPo, responsePo] = useLazyListPoOrdersQuery();
-  const [fetchSearch, orderSearchResponse] = useLazyListOrdersQuery();
-  const [filters, setFilters] = useState<string[]>([]);
-  const [searchText, setSearchText] = useState('');
+  const [fetchSearch, orderSearchResponse] = useListOrdersMutation();
+  const [fetchPoSearch, poOrderSearchResponse] = useLazyListPoOrdersQuery();
+  const [isSearchShow, setIsSearchShow] = useState(false);
+  const [sortDirection, setSortDirection] = useState('DESC');
+  const [filterEmpty, setFilterEmpty] = useState(false);
+
+  const selectedOrderTab = location.state && location.state.selectedTab;
+  const config = useMemo(() => {
+    if (selectedTab === 0) {
+      return 'principalOrders';
+    } else {
+      return 'trackPO';
+    }
+  }, [selectedTab]);
+  const columnConfig = useAppSelector(getConfigByTableKey(config));
+
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
     setPoPageSize(pageSize);
   };
-  const [sortDirection, setSortDirection] = useState('ASC');
 
   const handleNavigate = (id: number) => {
     navigate(
-      `/admin/${checkRouteType(selectedPrincipal?.type ?? '')}/orders/${id}`
+      `/admin/${checkRouteType(selectedPrincipal?.type ?? '')}/orders/${id}`,
+      {
+        state: { selectedTab: selectedTab },
+      }
+    );
+    dispatch(updateHeaderVisible(false));
+  };
+
+  const handleNavigatePo = (id: string) => {
+    navigate(
+      `/admin/${checkRouteType(
+        selectedPrincipal?.type ?? ''
+      )}/poOrderDetails?oid=${id}`,
+      {
+        state: { selectedTab: selectedTab },
+      }
     );
     dispatch(updateHeaderVisible(false));
   };
 
   //TODO: whole screen has to be revamped
-  const columnConfig = useAppSelector(getConfigByTableKey('principalOrders'));
-  const poOrdersColumnConfig = useAppSelector(getConfigByTableKey('trackPO'));
-
-  const [sortBy, setSortBy] = useState('orderPlacedAt');
-  useEffect(() => {
-    console.log(sortBy, 'sortBysortBysortBysortBy');
-  }, [sortBy]);
+  const [sortBy, setSortBy] = useState('orderDate');
 
   const getSelectedIds = (key) => {
     const listInputItem = appliedFilters?.listInputItem;
     const selectedFilters = listInputItem && Object.entries(listInputItem);
     const found = selectedFilters?.find(([k]) => k === key);
-    return found ? found[1].filter((x) => x.selected).map((x) => x.id) : [];
+    return found ? found[1]?.filter((x) => x.selected)?.map((x) => x.id) : [];
   };
 
   React.useEffect(() => {
-    //Incase of principal login customerWorkspaceId will be empty
+    if (searchTerm.length === 0) {
+      setShowSearchCard(false);
+    }
+  }, [searchTerm]);
+
+  React.useEffect(() => {
+    if (orderSearchResponse?.isSuccess) {
+      setShowSearchCard(false);
+      setIsSearchShow(true);
+    }
+  }, [ordersEnterlistResponse]);
+
+  const getOrders = () => {
     if (selectedPrincipal.sellerId && pageNo && pageDetails) {
       fetch({
-        customerWorksapceId: selectedPrincipal.customerId,
-        workspaceId: selectedPrincipal.sellerId,
-        transactionType: selectedPrincipal.type,
-        pageNo: pageNo,
-        pageSize: pageDetails,
-        sortBy: sortBy,
-        sortDirection: sortDirection,
-        includeSummary: true,
-        includeInvoice: true,
-        startDate: moment(dateSelectionRange?.startDate.toString()).format(
-          'YYYY-MM-DD'
-        ),
-        endDate: moment(dateSelectionRange?.endDate.toString()).format(
-          'YYYY-MM-DD'
-        ),
-        searchKeyword: searchText,
+        params: {
+          customerWorkspaceId: selectedPrincipal.customerId,
+          workspaceId: selectedPrincipal.sellerId,
+        },
+        body: {
+          workspaceId: selectedPrincipal.sellerId,
+          customerId: selectedPrincipal.inviteId,
+          pageNo: pageNo,
+          pageSize: pageDetails,
+          sortBy: sortBy,
+          sortDirection: sortDirection,
+          includeSummary: true,
+          includeInvoice: true,
+          startDate: moment(dateSelectionRange?.startDate?.toString()).format(
+            'YYYY-MM-DD'
+          ),
+          endDate: moment(dateSelectionRange?.endDate?.toString()).format(
+            'YYYY-MM-DD'
+          ),
+          searchKeyword: searchTerm,
+          filterModel: {
+            divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+            cfaIds: getSelectedIds(ListInputItemOptions.cfa),
+            status: getSelectedIds(ListInputItemOptions.orderStatus),
+          },
+          includeProductInfo: true,
+          includeCFA: true,
+          includeDivision: true,
+        },
         dispatchFilters:
           Object.keys(appliedFilters)?.length === 0 ? true : false,
-        divisionIds: getSelectedIds(ListInputItemOptions.divisions)
-          ?.map((id) => `divisionIds[]=${id}`)
-          .join('&'),
-        cfaIds: getSelectedIds(ListInputItemOptions.cfa)
-          ?.map((id) => `cfaIds[]=${id}`)
-          .join('&'),
-        filter:
-          filters.length > 0
-            ? JSON.stringify({
-                status: filters,
-              })
-            : '',
       });
     }
-  }, [
-    selectedPrincipal,
-    dateSelectionRange,
-    pageNo,
-    filters,
-    pageDetails,
-    appliedFilters,
-    sortBy,
-    sortDirection,
-  ]);
+  };
 
-  useEffect(() => {
-    if (selectedPrincipal.sellerId && searchText) {
-      fetchSearch({
-        customerWorksapceId: selectedPrincipal.customerId,
+  useFocusEffect(
+    React.useCallback(() => {
+      if (!cartModal) {
+        getOrders();
+      }
+    }, [
+      selectedPrincipal,
+      dateSelectionRange,
+      pageNo,
+      pageDetails,
+      appliedFilters,
+      sortDirection,
+      cartModal,
+    ])
+  );
+
+  const handleSearch = (eventType: string) => {
+    const params = {
+      params: {
+        customerWorkspaceId: selectedPrincipal.customerId,
         workspaceId: selectedPrincipal.sellerId,
-        transactionType: selectedPrincipal.type,
-        sortBy: 'orderPlacedAt',
+      },
+      body: {
+        workspaceId: selectedPrincipal.sellerId,
+        customerId: selectedPrincipal.inviteId,
+        sortBy: 'orderDate',
         sortDirection: 'DESC',
         includeSummary: true,
         includeInvoice: true,
-        startDate: moment(dateSelectionRange?.startDate.toString()).format(
+        startDate: moment(dateSelectionRange?.startDate?.toString()).format(
           'YYYY-MM-DD'
         ),
-        endDate: moment(dateSelectionRange?.endDate.toString()).format(
+        endDate: moment(dateSelectionRange?.endDate?.toString()).format(
           'YYYY-MM-DD'
         ),
-        searchKeyword: searchText,
-      });
-    }
-  }, [selectedPrincipal, searchText]);
-
-  useEffect(() => {
-    if (selectedPrincipal.sellerId && selectedTab === 1) {
-      fetchPo({
-        workspaceId: selectedPrincipal?.sellerId,
-        body: {
-          customerId: selectedPrincipal?.inviteId,
-          pageNo: poPageNo,
-          pageSize: poPageDetails,
-          sortDirection: sortDirection,
-          sortBy: sortBy,
-          includeOrderInvoices: true,
-          includeSummary: true,
+        searchKeyword: searchTerm,
+        filterModel: {
+          divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+          cfaIds: getSelectedIds(ListInputItemOptions.cfa),
+          status: getSelectedIds(ListInputItemOptions.orderStatus),
         },
-      });
+        includeProductInfo: true,
+        includeCFA: true,
+        includeDivision: true,
+      },
+      dispatchFilters: Object.keys(appliedFilters)?.length === 0 ? true : false,
+    };
+    if (eventType === 'searchTerm') {
+      if (searchTerm && selectedPrincipal.sellerId && selectedTab === 0) {
+        fetchSearch(params);
+      } else if (
+        searchTerm &&
+        selectedPrincipal.sellerId &&
+        selectedTab === 1
+      ) {
+        fetchPoSearch({
+          workspaceId: selectedPrincipal?.sellerId,
+          body: {
+            customerId: selectedPrincipal?.inviteId,
+            pageNo: poPageNo,
+            pageSize: poPageDetails,
+            sortDirection: sortDirection,
+            sortBy: sortBy,
+            includeOrderInvoices: true,
+            includeSummary: true,
+            searchKey: searchTerm,
+          },
+        });
+      }
+    } else {
+      if (selectedTab === 0) {
+        fetchOrdersEnterlist(params);
+      } else if (selectedTab === 1) {
+        fetchPoList();
+      }
+    }
+  };
+  useEffect(() => {
+    setShowSearchCard(true);
+    handleSearch('searchTerm');
+    if (searchTerm.length === 0) {
+      if (selectedTab === 0) {
+        getOrders();
+      } else if (selectedTab === 1) {
+        fetchPoList();
+      }
+      setIsSearchShow(false);
+    }
+  }, [searchTerm]);
+
+  const handleKeyEnter = () => {
+    setShowSearchCard(false);
+    handleSearch('keyEnter');
+    setIsSearchShow(true);
+  };
+
+  const fetchPoList = () => {
+    fetchPo({
+      workspaceId: selectedPrincipal?.sellerId,
+      body: {
+        customerId: selectedPrincipal?.inviteId,
+        pageNo: poPageNo,
+        pageSize: poPageDetails,
+        sortDirection: sortDirection,
+        sortBy: sortBy,
+        includeOrderInvoices: true,
+        includeSummary: true,
+        searchKey: searchTerm,
+      },
+    });
+  };
+  useEffect(() => {
+    if (selectedPrincipal.sellerId && selectedTab === 1 && !cartModal) {
+      fetchPoList();
     }
   }, [
     selectedPrincipal,
@@ -175,10 +298,14 @@ export const OrderScreen: React.FC = () => {
     sortBy,
     sortDirection,
     selectedTab,
+    cartModal,
   ]);
 
   React.useEffect(() => {
-    if (_.isEmpty(appliedFilters?.calendarInputItem)) {
+    const selectedDateFilters = appliedFilters?.calendarInputItem
+      ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
+      : [''];
+    if (_.isEmpty(selectedDateFilters)) {
       setDateSelectionRange({
         startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
         endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -186,31 +313,83 @@ export const OrderScreen: React.FC = () => {
     }
   }, [appliedFilters?.calendarInputItem]);
 
-  const renderSearchCard = (item: any) => {
+  const renderSearchCard = (item: any, searchKey: string) => {
     return (
       <OrderSearchCard
-        id={item?.id}
+        id={highlight(item?.id?.toString() ?? '', searchKey)}
         date={moment(item?.documentDate).format('DD/MM/YYYY')}
-        poNo={item?.poFile?.map((x) => x?.poNo)}
+        poNo={item?.poFile?.poNo ?? '-'}
         status={item?.status}
         coNo={'-'}
-        skuCount={item?.orderLine?.data}
+        skuCount={item?.skucount}
+        orderedAmt={item?.total ?? '0'}
+        invoiceNo={'-'}
+        invoiceAmt={'0'}
+        enableDivider={true}
+        handleNavigate={() => handleNavigate(item?.id?.toString())}
+      />
+    );
+  };
+
+  const renderPoSearchCard = (item: any) => {
+    return (
+      <PoorderSearchCard
+        id={item?.id}
+        orderNo={item?.number}
+        date={moment(item?.uploadedDate).format('DD/MM/YYYY')}
+        poNo={item?.poFile?.poNo ?? ''}
+        status={item?.status}
+        coNo={'-'}
+        skuCount={item?.skuCount}
         orderedAmt={item?.total}
         invoiceNo={'-'}
         invoiceAmt={'-'}
         enableDivider={true}
-        handleNavigate={handleNavigate}
+        handleNavigate={handleNavigatePo}
       />
     );
   };
+
+  useEffect(() => {
+    if (selectedOrderTab !== null) {
+      setSelectedTab(selectedOrderTab);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (
+      !_.isEmpty(ordersEnterlistResponse?.data?.order) ||
+      !_.isEmpty(response?.data?.order) ||
+      !_.isEmpty(responsePo?.data?.files)
+    ) {
+      setFilterEmpty(false);
+    } else {
+      setFilterEmpty(true);
+    }
+  }, [
+    orderSearchResponse,
+    poOrderSearchResponse,
+    responsePo,
+    appliedFilters,
+    response,
+  ]);
+
+  // clear the applied filters on unmount
+  useFocusEffect(
+    React.useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+      };
+    }, [])
+  );
 
   const tabs = ['Orders', 'Track PO'];
 
   const summaryData = {
     totalOrders:
       selectedTab === 0
-        ? response?.data?.totalOrders?.toString() ?? '-'
-        : responsePo?.data?.summary?.totalSKUCount.toString() ?? '-',
+        ? response?.data?.totalRecords?.toString() ?? '-'
+        : responsePo?.data?.totalRecords?.toString() ?? '-',
     totalOrderValue:
       selectedTab === 0 && response?.data?.totalOrderValue
         ? getFormattedAmount(Number(response?.data?.totalOrderValue))
@@ -226,6 +405,10 @@ export const OrderScreen: React.FC = () => {
     totalInvoicedValue: '-',
     totalInvoicedQty: '-',
   };
+
+  const additionalColumns = Object.keys(columnConfig)
+    .filter((key) => columnConfig[key].isAdditional)
+    .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
@@ -258,9 +441,11 @@ export const OrderScreen: React.FC = () => {
             listInputItemOptions: [
               ListInputItemOptions.cfa,
               ListInputItemOptions.divisions,
+              ListInputItemOptions.orderStatus,
             ],
             stringInputItemOptions: [],
           }}
+          heading={{ text: 'orders' }}
           pagination={{
             startRecord:
               selectedTab === 0
@@ -296,13 +481,25 @@ export const OrderScreen: React.FC = () => {
             setOpen: setOpenCalender,
           }}
           columnsFilter={{
-            columns: [],
-            setColumns: () => {},
+            columns: additionalColumns,
+            setColumns: (val) => {
+              dispatch(
+                updateColumnToggleState({
+                  key: selectedTab === 0 ? 'principalOrders' : 'trackPO',
+                  toggleColumn: val.key,
+                })
+              );
+            },
           }}
           search={{
-            renderSearchCard: renderSearchCard,
-            searchData: orderSearchResponse?.data?.order,
-            handleKeyEnter: () => {},
+            renderSearchCard:
+              selectedTab === 0 ? renderSearchCard : renderPoSearchCard,
+            searchData:
+              selectedTab === 0
+                ? orderSearchResponse?.data?.order
+                : poOrderSearchResponse?.data?.files,
+            handleKeyEnter: handleKeyEnter,
+            showSearchCard: showSearchCard,
           }}
           extraJSXElements={[
             <CreateOrderDropdown
@@ -310,37 +507,66 @@ export const OrderScreen: React.FC = () => {
               searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
             />,
           ]}
-          placeholderText="Search by Order No."
+          placeholderText={
+            'Search by Order Number, PO Number and Company Order Number'
+          }
+          headerType="orders"
         />
         <AppliedSmartFilterView />
         <View style={{ zIndex: -1, flex: 1 }}>
           {selectedTab === 0 ? (
-            response?.isFetching ? (
+            response?.isLoading ? (
               <View style={{ height: '100vh' }}>
                 <LoadingSpinner size={'large'} />
               </View>
-            ) : (
+            ) : !_.isEmpty(ordersEnterlistResponse?.data?.order) ||
+              !_.isEmpty(response?.data?.order) ? (
               <OrdersList
-                data={response.data?.order}
+                data={
+                  isSearchShow
+                    ? ordersEnterlistResponse.data?.order
+                    : response.data?.order
+                }
                 setSortBy={setSortBy}
                 sortDirection={sortDirection}
                 setSortDirection={setSortDirection}
                 columnConfig={columnConfig}
                 handleNavigate={handleNavigate}
               />
+            ) : (
+              <EmptyView
+                image={SVGS.NoProducts}
+                header={
+                  !filterEmpty
+                    ? 'Sorry, we couldn’t find any orders.'
+                    : 'No matching orders for the applied filter.'
+                }
+                subHeader={''}
+              />
             )
           ) : responsePo?.isFetching ? (
             <View style={{ height: '100vh' }}>
               <LoadingSpinner size={'large'} />
             </View>
-          ) : (
+          ) : !_.isEmpty(responsePo?.data?.files) ? (
             <PoOrdersList
               navigate={navigate}
               data={responsePo?.data?.files}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
-              columnConfig={poOrdersColumnConfig}
+              columnConfig={columnConfig}
+              handleNavigate={handleNavigatePo}
+            />
+          ) : (
+            <EmptyView
+              image={SVGS.NoProducts}
+              header={
+                !filterEmpty
+                  ? 'Sorry, we couldn’t find any Track PO’s.'
+                  : 'No matching track PO’s for the applied filter'
+              }
+              subHeader={''}
             />
           )}
         </View>

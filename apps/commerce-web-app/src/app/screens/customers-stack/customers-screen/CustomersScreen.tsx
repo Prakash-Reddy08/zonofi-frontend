@@ -4,6 +4,7 @@ import { EmptyCustomerView, EmptyView } from '@zonofi/seller-components';
 import {
   CustomerSearchCard,
   CustomersData,
+  CustomerDetailsDrawer,
 } from '@zonofi/commerce-masters-stack';
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
@@ -62,6 +63,10 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [totalCount, setTotalCount] = useState(0);
   const [startRecord, setStartRecord] = useState(0);
+  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
+    useState(false);
+  const [selectedId, setSelectedId] = useState(0);
+
   const [endRecord, setEndRecord] = useState(0);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [getCustomerList, response] = useLazyGetCustomerListQuery();
@@ -301,10 +306,9 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   };
 
   let listData = [];
-  if (isSearchShow && response.isSuccess) {
+  if (isSearchShow && customerSearchEnterListRes?.isSuccess) {
     listData = customerSearchEnterListRes?.data?.customers;
   } else if (response.isSuccess) {
-    console.log(response, 'response', response?.data?.customers);
     listData = response?.data?.customers;
   }
 
@@ -315,7 +319,6 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const isCfaOrdersToManualOrderFlow =
     parentPath && parentPath === '/admin/orders';
 
-  console.log(cfaView && !isCfaOrdersToManualOrderFlow, 'test323');
   let selectedConfig = columnConfig;
   if (cfaView && isCfaOrdersToManualOrderFlow) {
     selectedConfig = cfaSelectCustomerConfig;
@@ -403,6 +406,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
                 searchData: customerSearchListRes?.data?.customers ?? [],
                 showSearchCard: showSearchCard,
               }}
+              placeholderText="Search by Customer Name, Customer Code, Mobile Number"
             />
           </View>
           <View style={{ height: '92%', zIndex: -1 }}>
@@ -454,6 +458,10 @@ const Customers: React.FC<CustomersScreenProps> = () => {
                         isCfaOrdersToManualOrderFlow={
                           isCfaOrdersToManualOrderFlow
                         }
+                        setSelectedId={setSelectedId}
+                        setIsCustomerDetailsDrawerOpen={(val) =>
+                          setIsCustomerDetailsDrawerOpen(true)
+                        }
                       />
                     )}
                   </>
@@ -463,6 +471,11 @@ const Customers: React.FC<CustomersScreenProps> = () => {
           </View>
         </LinearGradientCard>
       </LinearGradient>
+      <CustomerDetailsDrawer
+        open={isCustomerDetailsDrawerOpen}
+        closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
+        selectedId={selectedId}
+      />
     </>
   );
 };

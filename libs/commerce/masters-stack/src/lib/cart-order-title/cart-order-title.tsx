@@ -1,18 +1,25 @@
 import {
   CustomPopUp,
+  CustomSvg,
+  ErrorVariants,
   Strings,
   ThemeContext,
   colors,
-  customizeSvg,
 } from '@zonofi/shared';
 import moment from 'moment';
-import React, { useContext, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import React, { useContext, useMemo, useRef, useState } from 'react';
+import { View, Text, TouchableOpacity, Image } from 'react-native';
 import DetailsItem from '../details-item/details-item';
 import { SVGS, Tag } from '@zonofi/commerce-design-system';
-import _ from 'lodash';
-import { PoFile } from '@zonofi/seller-rtk-store';
+import _, { isEmpty } from 'lodash';
+import {
+  PoFile,
+  dispatch,
+  showToast,
+  updateDeletePOFileId,
+} from '@zonofi/seller-rtk-store';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
+import { isNullOrUndefined } from '@zonofi/seller-components';
 
 /* eslint-disable-next-line */
 export interface CartOrderTitleProps {
@@ -36,30 +43,69 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
   const { theme } = currentTheme;
 
   const [openOptions, setOpenOptions] = useState(false);
-  const [openDeleteModal, setOpenDeleteModal] = useState(false);
-  const deleteRef = useRef(null) as any;
+  const [openWarningModal, setOpenWarningModal] = useState(false);
+
+  const deleteRef = useRef();
 
   const fontSize = cartType === 'mini' ? 16 : 20;
   const font =
     cartType === 'mini' ? theme.fontConfig.regular : theme.fontConfig.bold;
 
+  const warningMessage = useMemo(
+    () => (
+      <Text>
+        Are you sure you what to delete this{' '}
+        <strong>
+          PO #{`${!isNullOrUndefined(item?.number) ? item?.number : '-'} `}
+        </strong>
+        Order, containing <strong>{`${item?.skuCount}`} SKU’s.</strong>
+      </Text>
+    ),
+    [item]
+  );
+
   const renderArrow = (id: number, disabled: boolean) => {
     if (disabled)
-      return customizeSvg(SVGS.DownArrow, {
-        fill: colors.grey.color,
-        stroke: colors.grey.color,
-      });
+      return (
+        <CustomSvg
+          svg={SVGS.DownArrow}
+          colors={{
+            fill: colors.grey.color,
+            stroke: colors.grey.color,
+          }}
+        />
+      );
     if (expandedId.includes(id))
       return (
-        <img src={SVGS.DownArrow} style={{ transform: 'rotate(180deg)' }} />
+        <img
+          src={SVGS.DownArrow}
+          style={{ transform: 'rotate(180deg)' }}
+          alt=""
+        />
       );
-    return <img src={SVGS.DownArrow} />;
+    return <img src={SVGS.DownArrow} alt="" />;
+  };
+
+  const deletePOHandler = () => {
+    setOpenWarningModal(false);
+    if (isNullOrUndefined(item.id) || isEmpty(item.id)) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'PO Id. should not be Null or Empty',
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    } else {
+      dispatch(updateDeletePOFileId(String(item.id)));
+    }
   };
 
   const deletePopup = () => {
     return (
       <CustomPopUp
-        ref={deleteRef}
+        popupRef={deleteRef}
         icon={
           <View
             style={[
@@ -76,13 +122,14 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             ]}
           >
             <View style={{ padding: 8 }}>
-              <>
-                {customizeSvg(SVGS.ThreeDotsHorizontal, {
+              <CustomSvg
+                svg={SVGS.ThreeDotsHorizontal}
+                colors={{
                   fill: openOptions
                     ? theme.filterButton.selected.borderColor
                     : theme.filter.text,
-                })}
-              </>
+                }}
+              />
             </View>
           </View>
         }
@@ -95,9 +142,12 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
         content={
           <TouchableOpacity
             style={{ flexDirection: 'row', padding: 16, alignItems: 'center' }}
-            onPress={() => setOpenDeleteModal(true)}
+            onPress={() => setOpenWarningModal(true)}
           >
-            <>{customizeSvg(SVGS.DeleteIcon, { fill: theme.text.primary })}</>
+            <CustomSvg
+              svg={SVGS.DeleteIcon}
+              colors={{ fill: theme.text.primary }}
+            />
             <Text
               style={[
                 { color: theme.text.primary, ...theme.fontConfig.semiBold },
@@ -114,17 +164,27 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
 
   const renderSelection = () => {
     return (
-      <img
-        src={
-          selectedIds?.includes(item.id) ? SVGS.CheckedBig : SVGS.UncheckedBig
-        }
-        onClick={() => {
+      <TouchableOpacity
+        onPress={() => {
           selectedIds?.includes(item.id)
             ? setSelectedIds(selectedIds.filter((x) => x !== item.id))
             : setSelectedIds([...selectedIds, item.id]);
         }}
         style={{ marginLeft: 24 }}
-      />
+        disabled={
+          item.status !== 'ORDER_CREATED' ||
+          !item.lines?.some((x) => x.status === 'ORDER_CREATED')
+        }
+      >
+        <Image
+          source={{
+            uri: selectedIds?.includes(item.id)
+              ? SVGS.CheckedBig
+              : SVGS.UncheckedBig,
+          }}
+          style={{ width: 24, height: 24, marginTop: 20 }}
+        />
+      </TouchableOpacity>
     );
   };
 
@@ -137,7 +197,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
           marginLeft: cartType === 'mini' ? -4 : 0,
         }}
       >
-        {item?.status !== 'MAPPED' && (
+        {item?.status === 'PARSING_FAILED' && (
           <Tag
             style={theme.orderStatusTags.cancelled}
             label={'TEMPLATE NOT FOUND'}
@@ -145,17 +205,6 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             borderless={true}
           />
         )}
-        {/* {item?.ticketCreated === true && (
-          <Tag
-            style={theme.orderStatusTags.waiting}
-            label={'TICKET CREATED'}
-            letterSpacing={true}
-            borderless={true}
-            iconRight={customizeSvg(SVGS.Info, {
-              fill: theme.orderStatusTags.waiting.text,
-            })}
-          />
-        )} */}
       </View>
     );
   };
@@ -201,7 +250,9 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
                   : { fontSize: 20, lineHeight: 27 },
               ]}
             >
-              {`PO #${item?.number}`}
+              {!isNullOrUndefined(item?.number)
+                ? `PO #${item?.number}`
+                : 'PO #-'}
             </Text>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Text
@@ -242,8 +293,8 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
               }}
             >
               <DetailsItem
-                heading="Mapped Products"
-                value={`${item?.skuCount ?? 0}/${item?.skuCount ?? 0}`}
+                heading="SKU Count"
+                value={`${item?.skuCount ?? 0}`}
                 textColor={colors.steelBlue.color}
                 valueFontSize={fontSize}
                 headingFont={font}
@@ -278,8 +329,10 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
         </View>
       </View>
       <DeleteWarningModal
-        open={openDeleteModal}
-        onClose={() => setOpenDeleteModal(false)}
+        open={openWarningModal}
+        warningMessage={warningMessage}
+        onClose={() => setOpenWarningModal(false)}
+        deleteHandler={deletePOHandler}
       />
     </>
   );

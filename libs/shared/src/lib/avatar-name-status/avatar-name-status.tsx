@@ -1,5 +1,5 @@
 /* eslint-disable-next-line */
-import  React, { useContext } from 'react';
+import React, { useContext } from 'react';
 import { Avatar } from '../avatar/avatar';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { titleTruncate } from '../helpers';
@@ -8,6 +8,7 @@ export interface AvatarNameStatusProps {
   companyName: string;
   profilePic: string;
   status: string;
+  onClick: () => void;
 }
 
 export function AvatarNameStatus(props: AvatarNameStatusProps) {
@@ -95,8 +96,9 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
             whiteSpace: 'nowrap',
             textOverflow: 'ellipsis',
             textDecoration: 'underline',
-            color: theme.table.underline
+            color: theme.table.underline,
           }}
+          onClick={() => props.onClick()}
         >
           {titleTruncate(props.companyName ?? '-', 12)}
         </span>

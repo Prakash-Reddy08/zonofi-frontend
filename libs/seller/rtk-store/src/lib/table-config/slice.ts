@@ -1,8 +1,19 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { ColumnKey, ColumnConfig, TableKey } from '@zonofi/shared';
-import { trackPOConfig, orderConfig, principalSchemeConfig, customerConfig, orderDetailsConfig, cfaCustomerConfig, cfaSelectCustomerConfig } from './configs';
-import { productConfig } from './configs/product-config';
+import {
+  trackPOConfig,
+  orderConfig,
+  principalSchemeConfig,
+  customerConfig,
+  orderDetailsConfig,
+  cfaCustomerConfig,
+  cfaSelectCustomerConfig,
+  productConfig,
+  cartConfig,
+  cfaOrderConfig,
+  trackPODetailsConfig,
+} from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
 
@@ -20,6 +31,9 @@ export const initialTableConfigState: TableConfig = {
     orderDetails: orderDetailsConfig,
     cfaCustomers: cfaCustomerConfig,
     cfaSelectCustomer: cfaSelectCustomerConfig,
+    cart: cartConfig,
+    cfaOrders: cfaOrderConfig,
+    trackPODetails: trackPODetailsConfig,
   },
 };
 
@@ -42,16 +56,20 @@ export const tableConfigSlice = createSlice({
             ...state.config[key],
             [toggleColumn]: {
               ...state.config[key][toggleColumn],
-              isAdditional: !state.config[key][toggleColumn]?.isAdditional,
+              isVisible: !state.config[key][toggleColumn]?.isVisible,
             },
           },
         };
       }
     },
+    resetTableConfig: () => {
+      return { ...initialTableConfigState };
+    },
   },
 });
 
-export const { updateColumnToggleState } = tableConfigSlice.actions;
+export const { updateColumnToggleState, resetTableConfig } =
+  tableConfigSlice.actions;
 
 export const getTableConfigState = (rootState: RootState): TableConfig =>
   rootState[TABLE_CONFIG_FEATURE_KEY];

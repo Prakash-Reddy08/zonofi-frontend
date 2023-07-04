@@ -1,3 +1,8 @@
+export * from './lib/details-item/details-item';
+export * from './lib/tag/tag';
+export * from './lib/offer-tooltip/offer-tooltip';
+export * from './lib/custom-svg/custom-svg';
+export * from './lib/custom-svg/custom-svg';
 export * from './lib/column-filter/column-filter';
 export * from './lib/custom-accordian-list/custom-accordian-list';
 export * from './lib/custom-pop-up/custom-pop-up';
@@ -61,3 +66,5 @@ export * from './lib/customer-list-status-tag/customer-list-status-tag';
 export * from './lib/customer-groups/customer-groups';
 export * from './lib/customer-list-actions/customer-list-actions';
 export * from './lib/cfa-customers-list-options/cfa-customers-list-options';
+export * from './lib/checkbox-navigate/checkbox-navigate';
+export * from './lib/text-with-offer-tooltip/text-with-offer-tooltip';

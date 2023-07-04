@@ -11,6 +11,7 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
 import moment from 'moment';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface OrdersListProps {
@@ -33,27 +34,36 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   const getRowCellDataMap = (orders: OrderData[]) => {
     return orders.map((item) => {
       return {
-        textWithImage: {
-          title: item.id,
+        orderNo: {
+          title: item?.orderMetaData?.refOrderNumber || '<Not Available>',
           image: item.isSpecial ? (
             <img alt="special" src={SVGS.Special} />
           ) : null,
           isHyperLink: true,
           navigate: () => handleNavigate(item.id),
         },
-        poNo:
-          Array.isArray(item.poFile) && item.poFile.length > 0
-            ? item.poFile[0].poNumber
-            : '-',
+        poNo: !_.isEmpty(item?.poFile) ? item?.poFile.poNumber : '-',
         orderDate: moment(item.createdAt).format('DD/MM/YYYY'),
         status: <OrderStatusTags orderStatus={item.status} inList={true} />,
         coNo: '-',
         skuCount: item.skucount,
-        totalWithTax: getFormattedAmount(Number(item.totalWithTax)),
-        discount: getFormattedAmount(Number(item.discount)),
-        invoiceQty: item.invoice.totalQty,
-        invoiceAmt: getFormattedAmount(Number(item.invoice.totalAmount)),
+        orderedValue: getFormattedAmount(Number(item.totalWithTax) / 100),
+        orderSaving: getFormattedAmount(Number(item.discount)),
+        invoicedQty: item.invoice.totalQty,
+        invoicedAmt: getFormattedAmount(Number(item.invoice.totalAmount)),
         download: <img alt="download" src={SVGS.Download} />,
+        subTotal: getFormattedAmount(Number(item.subTotal)),
+        orderedBy: item.createdBy || '-',
+        totalItems: item.totalQuantity,
+        totalOrderValue: getFormattedAmount(Number(item.totalWithTax) / 100),
+        orderSavings: getFormattedAmount(Number(item.discount)),
+        cfa: item.orderMetaData?.cfa,
+        invoicedItems: item?.invoice?.invoicedItem,
+        invoicedValue: getFormattedAmount(Number(item.invoice?.totalAmount)),
+        orderValue: getFormattedAmount(Number(item.totalWithTax)),
+        divisions: item?.orderMetaData?.divisionName || '-',
+        bouncedQty: '-',
+        bouncedAmt: '-',
       };
     });
   };

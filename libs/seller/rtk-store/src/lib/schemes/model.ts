@@ -37,6 +37,7 @@ export interface SchemesRequest {
     cfaFilter?: string[];
     divisionFilter?: string[];
   };
+
 }
 
 export interface Schemes {

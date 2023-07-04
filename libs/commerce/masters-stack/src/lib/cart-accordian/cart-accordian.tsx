@@ -5,7 +5,12 @@ import CartOrderTitle from '../cart-order-title/cart-order-title';
 import OrderCartTable from '../order-cart-table/order-cart-table';
 import _ from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { PoFile } from '@zonofi/seller-rtk-store';
+import {
+  POLineData,
+  PoFile,
+  useAppSelector,
+  getConfigByTableKey,
+} from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface CartAccordianProps {
@@ -18,6 +23,12 @@ export interface CartAccordianProps {
   expandedId: number[];
   setExpandedId: (id: number[]) => void;
   filterRef: any;
+  getGroupedLineData: (
+    lines: POLineData[],
+    segment: string,
+    cartType: 'unified' | 'mini',
+    poFileId: string
+  ) => { id: string; name: string; subRows: any[] }[];
 }
 
 export const CartAccordian: React.FC<CartAccordianProps> = ({
@@ -30,12 +41,16 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
   expandedId,
   setExpandedId,
   filterRef,
+  getGroupedLineData,
 }) => {
+  const columnConfig = useAppSelector(getConfigByTableKey('cart'));
+
   const displayData: AccordionItem[] = orderData.map((item, index) => {
     return {
       disabled: _.isUndefined(item.lines) || _.isEmpty(item.lines),
       title: (
         <CartOrderTitle
+          key={item?.id}
           expandedId={expandedId}
           id={index}
           item={item}
@@ -45,22 +60,37 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
         />
       ),
       content: (
-        <OrderCartTable
-          sort={sort}
-          setSort={setSort}
-          orderData={item.lines ?? []}
-        />
+        <View style={{ marginVertical: 5 }}>
+          <OrderCartTable
+            key={item?.id}
+            sort={sort}
+            setSort={setSort}
+            columnConfig={columnConfig!}
+            orderData={item.lines ?? []}
+            poFileId={item.id}
+            getGroupedLineData={getGroupedLineData}
+          />
+        </View>
       ),
       selected: selectedIds.includes(item.id),
     };
   });
 
-  return !_.isEmpty(orderData) ? (
+  // if all the lines are empty should show empty cart also
+  const orderDataLinesLength = orderData?.reduce(
+    (count, order) => count + order.skuCount,
+    0
+  );
+
+  return !_.isEmpty(orderData) && orderDataLinesLength ? (
     selectedTab === 0 ? (
       <OrderCartTable
         sort={sort}
         setSort={setSort}
+        columnConfig={columnConfig!}
         orderData={orderData.flatMap((x) => x.lines ?? [])}
+        poFileId={orderData[0].id}
+        getGroupedLineData={getGroupedLineData}
       />
     ) : (
       <CustomAccordianList
@@ -73,15 +103,25 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
     )
   ) : (
     <View style={{ height: 400 }}>
-      <EmptyView
-        image={SVGS.EmptyCart}
-        header="Your cart is empty"
-        subHeader="Search products from the above search bar and add items to the cart"
-        action={{
-          text: 'Search Products',
-          function: () => filterRef?.current?.focus(),
-        }}
-      />
+      {selectedTab === 0 ? (
+        <EmptyView
+          image={SVGS.EmptyCart}
+          header="Your cart is empty"
+          subHeader="Search products from the above search bar and add items to the cart"
+          action={{
+            text: 'Search Products',
+            function: () => filterRef?.current?.focus(),
+          }}
+        />
+      ) : (
+        <EmptyView
+          image={SVGS.EmptyCart}
+          header="Your cart is empty"
+          subHeader={`You don't have any ${
+            selectedTab === 1 ? 'Upload Orders' : 'Email Orders'
+          }`}
+        />
+      )}
     </View>
   );
 };
