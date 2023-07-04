@@ -360,7 +360,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 ...theme.fontConfig.bold,
                 color: (item?.cartCount ? colors.steelBlue.color : colors.philippineGrey.color),
                 marginLeft: 5,
-                fontSize: 16
+                fontSize: 16,
+                marginBottom:5,
               }}
             >
               {item?.cartCount || 0}
