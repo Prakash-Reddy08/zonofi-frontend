@@ -147,11 +147,23 @@ export const useReactTableCell = (
       <View style={headerStyles.standardHeaderStyle}>
         <Text style={headerStyles.standardHeaderTextStyle}>
           {isCheckboxField && (
-            <img
-              src={checkboxIcon}
-              style={{ paddingRight: 20, paddingLeft: 5 }}
-              onClick={() => handleCheckboxClick && handleCheckboxClick()}
-            />
+            <TouchableOpacity
+              onPress={() => {
+                handleCheckboxClick && handleCheckboxClick();
+              }}
+              style={{
+                paddingRight: 20,
+                paddingLeft: 5,
+              }}
+            >
+              <Image
+                source={{ uri: checkboxIcon }}
+                style={{
+                  height: 15,
+                  width: 15,
+                }}
+              />
+            </TouchableOpacity>
           )}
           {headerText}
           {isSortable && (
