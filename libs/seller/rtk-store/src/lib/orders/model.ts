@@ -994,6 +994,10 @@ export interface POLines {
     divisionId?: string;
     name?: string;
   };
+  invoices?: {
+    invoicedItem: number;
+    totalAmount: number;
+  }
 }
 
 export interface ManualProductMappingRequest {
