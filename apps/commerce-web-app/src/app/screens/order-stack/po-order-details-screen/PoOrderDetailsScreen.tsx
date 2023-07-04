@@ -10,7 +10,7 @@ import {
   useAppSelector,
   dispatch,
   updateHeaderVisible,
-  useLazyGetPoOrderDetailsQuery,
+  useGetTrackPODetailsMutation,
   getConfigByTableKey,
   updateColumnToggleState,
   getAppliedFilters,
@@ -68,9 +68,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
     if (workspaceId && orderId) {
       fetch({
         workspaceId: workspaceId,
-        params: {
-          pofileId: orderId,
-        },
+        orderId: orderId,
       });
     }
   }, [workspaceId, orderId]);
