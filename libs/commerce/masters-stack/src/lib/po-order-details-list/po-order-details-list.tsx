@@ -75,6 +75,11 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         orderedAmt: getFormattedAmount(Number(item?.proratedLinePriceWithTax)),
         tax: getFormattedAmount(Number(item?.taxAmount)),
         orderSaving: getFormattedAmount(Number(item?.discount)),
+        divisions: item?.divisionName || '-',
+        cfa: item?.CFA || '-',
+        invoicedItems: item?.invoices?.invoicedItem || '-',
+        invoicedValue: item?.invoices?.totalAmount || '-'
+
       };
     });
   };
