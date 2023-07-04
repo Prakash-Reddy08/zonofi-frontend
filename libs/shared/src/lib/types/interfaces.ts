@@ -125,7 +125,6 @@ export type OrderDetailsColumnKey =
   | 'orderedQty'
   | 'pts'
   | 'orderedAmt'
-  | 'offerFree'
   | 'invoicedItems'
   | 'invoicedAmt'
   | 'tax'

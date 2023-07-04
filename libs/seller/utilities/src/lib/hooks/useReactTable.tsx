@@ -14,6 +14,7 @@ import {
   CheckboxNavigate,
   CustomPopUp,
   CustomSvg,
+  TextWidthOfferTooltip,
 } from '@zonofi/shared';
 import { AddToCart } from '../add-to-cart/add-to-cart';
 import Icon from 'react-native-easy-icon';
@@ -259,6 +260,13 @@ export const useReactTableCell = (
         );
       case 'addToCart':
         return <AddToCart selectedOrder={value} isScheme={true} />;
+      case 'textWidOfferTooltip': {
+        console.log('value -> ', value);
+        return <TextWidthOfferTooltip
+                 text={value?.text}
+                 promotionId={value?.promotionId}
+                />
+      }
       default:
         return (
           <View style={cellStyles.standardCellStyle}>

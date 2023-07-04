@@ -75,15 +75,18 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             setSelectedId(Number(item?.productVariant?.sku));
           },
         },
-        productTitle: item?.productVariant?.translations[0]?.name ?? '-',
+        productTitle: {
+          text: item?.productVariant?.translations[0]?.name ?? '-',
+          promotionId: item?.promotionId,
+        },
         pts: getFormattedAmount(Number(item?.unitPrice) / 100),
+        tax: `${getFormattedAmount(
+          (Number(item.linePriceWithTax) - Number(item.linePrice)) / 100
+        )}`,
         orderedQty: item?.quantity,
         orderedAmt: getFormattedAmount(
           Number(item?.proratedLinePriceWithTax) / 100
         ),
-        offer:
-          getFormattedAmount(Number(item?.discountedLinePriceWithTax) / 100) ||
-          '-',
         invoicedItems: item?.invoice?.totalQty,
         invoicedAmt: item?.invoice?.totalAmount,
       };
