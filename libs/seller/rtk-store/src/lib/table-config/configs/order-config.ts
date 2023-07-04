@@ -44,11 +44,7 @@ export const orderConfig: Record<OrdersColumnKey, ColumnConfig> = {
     sortField: 'invoicedAmount',
     alignment: 'flex-end',
   },
-  download: {
-    name: '',
 
-    isActionable: true,
-  },
   subTotal: {
     name: 'Sub Total',
     isVisible: false,
@@ -98,5 +94,11 @@ export const orderConfig: Record<OrdersColumnKey, ColumnConfig> = {
     name: 'Order Value',
     isVisible: false,
     isAdditional: true,
+  },
+
+  download: {
+    name: '',
+
+    isActionable: true,
   },
 };

@@ -38,10 +38,7 @@ export const cfaOrderConfig: Record<CfaOrdersColumnKey, ColumnConfig> = {
     sortField: 'invoicedAmount',
     alignment: 'flex-end',
   },
-  download: {
-    name: '',
-    isActionable: true,
-  },
+
   orderedBy: {
     name: 'Ordered By',
     isVisible: false,
@@ -72,5 +69,9 @@ export const cfaOrderConfig: Record<CfaOrdersColumnKey, ColumnConfig> = {
     name: 'Divisions',
     isVisible: false,
     isAdditional: true,
+  },
+  download: {
+    name: '',
+    isActionable: true,
   },
 };

@@ -70,6 +70,7 @@ export const AllInclusiveTable = (props: any) => {
     data,
     ExpandableComponent = null,
     isExpandable = false,
+    wrapperClassName,
   } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -93,6 +94,7 @@ export const AllInclusiveTable = (props: any) => {
         marginLeft: isExpandable && '2%',
         overflow: 'auto',
       }}
+      className={wrapperClassName}
     >
       <Table
         className="generic-table"
