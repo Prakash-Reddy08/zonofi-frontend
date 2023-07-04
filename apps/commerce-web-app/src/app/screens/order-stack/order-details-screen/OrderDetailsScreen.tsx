@@ -142,7 +142,7 @@ export const OrderDetailsScreen: React.FC = () => {
       style={{ flex: 1, marginHorizontal: 10 }}
     >
       <DetailsHeader
-        value={response?.data?.id?.toString()}
+        value={response?.data?.orderMetaData?.refOrderNumber.toString()}
         goBack={goBack}
         status={response?.data?.status}
         tagRequired={true}
