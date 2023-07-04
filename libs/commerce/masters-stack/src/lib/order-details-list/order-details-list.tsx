@@ -75,17 +75,40 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             setSelectedId(Number(item?.productVariant?.sku));
           },
         },
-        productTitle: item?.productVariant?.translations[0]?.name ?? '-',
+        productTitle: {
+          text: item?.productVariant?.translations[0]?.name ?? '-',
+          promotionId: item?.promotionId,
+        },
         pts: getFormattedAmount(Number(item?.unitPrice) / 100),
+        tax: `${getFormattedAmount(
+          (Number(item.linePriceWithTax) - Number(item.linePrice)) / 100
+        )}`,
         orderedQty: item?.quantity,
         orderedAmt: getFormattedAmount(
           Number(item?.proratedLinePriceWithTax) / 100
         ),
-        offer:
-          getFormattedAmount(Number(item?.discountedLinePriceWithTax) / 100) ||
-          '-',
         invoicedItems: item?.invoice?.totalQty,
         invoicedAmt: item?.invoice?.totalAmount,
+        orderSaving: `${getFormattedAmount(
+          (Number(item.linePriceWithTax) -
+            Number(item.discountedLinePriceWithTax)) /
+            100
+        )}`,
+        invoicedValue: getFormattedAmount(Number(item?.invoice?.totalAmount)),
+        fulfilledOrderQuantity: item?.invoice.totalQty || '-',
+        fulfilledOrderValue: getFormattedAmount(
+          Number(item?.invoice?.totalAmount)
+        ),
+        bouncedOrderQuantity: item?.quantity - (item?.invoice?.totalQty || 0),
+        recommendedOrderValue: '-',
+        scheme: '-',
+        division: item?.orderLineMetaData?.divisionName,
+        headerDivision: item?.orderLineMetaData?.headDivisionName,
+        cfaName: item?.orderLineMetaData?.cfa,
+        actualNumberOfPlacedItems: item?.quantity || '-',
+        numberOfFulfilledItems: item?.invoice?.totalItems || '-',
+        numberOfBouncedItems: item?.quantity - (item?.invoice.totalItems || 0),
+        valueOfBouncedItems: getFormattedAmount(Number(item?.linePriceWithTax)),
       };
     });
   };

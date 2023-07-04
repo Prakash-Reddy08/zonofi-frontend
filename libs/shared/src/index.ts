@@ -64,3 +64,4 @@ export * from './lib/customer-groups/customer-groups';
 export * from './lib/customer-list-actions/customer-list-actions';
 export * from './lib/cfa-customers-list-options/cfa-customers-list-options';
 export * from './lib/checkbox-navigate/checkbox-navigate';
+export * from './lib/text-with-offer-tooltip/text-with-offer-tooltip';

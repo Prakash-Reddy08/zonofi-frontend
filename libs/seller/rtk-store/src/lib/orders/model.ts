@@ -460,6 +460,12 @@ export interface LineData {
   totalLi: number;
   discounts: any[];
   invoice: InvoiceData;
+  promotionId?: number;
+  orderLineMetaData?: {
+    cfa?: string;
+    divisionName: string;
+    headDivisionName: string;
+  };
 }
 
 export interface CustomFieldsDataList {
@@ -997,7 +1003,7 @@ export interface POLines {
   invoices?: {
     invoicedItem: number;
     totalAmount: number;
-  }
+  };
 }
 
 export interface ManualProductMappingRequest {

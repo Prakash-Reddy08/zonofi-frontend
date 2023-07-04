@@ -100,7 +100,7 @@ export const CfaOrderScreen: React.FC = () => {
           Object.keys(appliedFilters)?.length === 0 ? true : false,
       });
     }
-  }, [selectedPrincipal, dateSelectionRange, appliedFilters, pageNo, pageSize]);
+  }, [selectedPrincipal]);
 
   React.useEffect(() => {
     if (selectedTab === 0) {
@@ -136,7 +136,7 @@ export const CfaOrderScreen: React.FC = () => {
     } else {
       getWFCOrders();
     }
-  }, [selectedTab]);
+  }, [selectedTab, dateSelectionRange, appliedFilters, pageNo, pageSize]);
 
   const getWFCOrders = () => {
     return fetch({

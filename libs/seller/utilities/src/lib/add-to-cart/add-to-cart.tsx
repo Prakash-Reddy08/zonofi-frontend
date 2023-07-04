@@ -114,7 +114,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   };
 
   const minOrderQty = useMemo(
-    () => getDefaultValueIfNotExists(selectedOrder?.minOrderQty, 1),
+    () => getDefaultValueIfNotExists(selectedOrder?.minOrderQty ?? selectedOrder?.MOQ, 1),
     [selectedOrder]
   );
   const maxOrderQty = useMemo(
