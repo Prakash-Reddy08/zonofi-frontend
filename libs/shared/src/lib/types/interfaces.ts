@@ -11,6 +11,8 @@ export type ColumnKey =
   | TrackPOColumnKey
   | OrdersColumnKey
   | PrincipalSchemesColumnKey
+  | CustomerSchemesColumnKey
+  | CFASchemesColumnKey
   | CustomersColumnKey
   | OrderDetailsColumnKey
   | CfaCustomersColumnKey;
@@ -70,6 +72,29 @@ export type CfaOrdersColumnKey =
   | 'bouncedQty';
 
 export type PrincipalSchemesColumnKey =
+  | 'schemeCode'
+  | 'status'
+  | 'skuCode'
+  | 'schemeTitle'
+  | 'schemeType'
+  | 'pts'
+  | 'minQty'
+  | 'freeQty'
+  | 'discount';
+
+export type CFASchemesColumnKey =
+  | 'schemeCode'
+  | 'status'
+  | 'skuCode'
+  | 'schemeTitle'
+  | 'schemeType'
+  | 'pts'
+  | 'minQty'
+  | 'freeQty'
+  | 'discount'
+  | 'addToCart';
+
+export type CustomerSchemesColumnKey =
   | 'schemeCode'
   | 'status'
   | 'skuCode'
@@ -178,6 +203,8 @@ export type TableKey =
   | 'trackPO'
   | 'principalOrders'
   | 'principalSchemes'
+  | 'customerSchemes'
+  | 'cfaSchemes'
   | 'products'
   | 'customers'
   | 'orderDetails'

@@ -3,6 +3,7 @@ import { CustomHeader, SVGS } from '@zonofi/commerce-design-system';
 import { UploadOrderHeader } from '@zonofi/commerce-order-stack';
 import {
   AppliedSmartFilterView,
+  tableConfigSelector,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
 import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
@@ -70,7 +71,7 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
   const [divisionFetch, divisonsResponse] = useLazyGetFilterDivisionsQuery();
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortBy, setSortBy] = useState('');
-  const columnConfig = useAppSelector(getConfigByTableKey('customers'));
+  const columnConfig = tableConfigSelector('customers');
   const cfaSelectCustomerConfig = useAppSelector(getConfigByTableKey('cfaSelectCustomer'));
   const [sortDirection, setSortDirection] = useState('ASC');
   const updateIsAdditional = (key: any, value: boolean) => {
