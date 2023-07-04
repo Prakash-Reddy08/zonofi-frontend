@@ -23,7 +23,7 @@ import {
   ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { AppliedSmartFilterView, tableConfigSelector } from '@zonofi/seller-utilities';
+import { AppliedSmartFilterView, UseTableConfigSelector } from '@zonofi/seller-utilities';
 import { useNavigate } from 'react-router-dom';
 
 export const CfaOrderScreen: React.FC = () => {
@@ -34,7 +34,7 @@ export const CfaOrderScreen: React.FC = () => {
 
   const [fetch, response] = useListOrdersMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const columnConfig = tableConfigSelector('orders');
+  const columnConfig = UseTableConfigSelector('orders');
 
   const [selectedTab, setSelectedTab] = useState(0);
   const [pageNo, setPageNo] = useState(1);

@@ -27,7 +27,7 @@ import {
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
-  tableConfigSelector,
+  UseTableConfigSelector,
 } from '@zonofi/seller-utilities';
 import { View } from 'react-native';
 import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -82,7 +82,7 @@ export const OrderScreen: React.FC = () => {
 
   const selectedOrderTab = location.state && location.state.selectedTab;
 
-  const orderColumnConfig = tableConfigSelector('orders');
+  const orderColumnConfig = UseTableConfigSelector('orders');
   const trackPoColumnConfig = useAppSelector(getConfigByTableKey('trackPO'));
 
   const onSelectPage = (pageSize: number) => {
