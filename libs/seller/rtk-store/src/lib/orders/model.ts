@@ -459,6 +459,7 @@ export interface LineData {
   totalLi: number;
   discounts: any[];
   invoice: InvoiceData;
+  promotionId?: number;
 }
 
 export interface CustomFieldsDataList {
