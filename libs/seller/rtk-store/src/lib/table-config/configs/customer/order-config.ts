@@ -1,6 +1,6 @@
-import { ColumnConfig, OrdersColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CustomerOrdersColumnKey } from '@zonofi/shared';
 
-export const orderConfig: Record<OrdersColumnKey, ColumnConfig> = {
+export const customerOrderConfig: Record<CustomerOrdersColumnKey, ColumnConfig> = {
   orderNo: {
     name: 'Order No.',
     field: 'textWithImage',

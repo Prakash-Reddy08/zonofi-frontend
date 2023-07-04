@@ -289,15 +289,16 @@ export const useReactTableCell = (
       default:
         return (
           <View style={cellStyles.standardCellStyle}>
-            <TouchableOpacity
+            <Text
               onPress={
                 isHyperlink
                   ? () => handleNavigate(data?.row.original?.id)
                   : undefined
               }
+              style={cellStyles.standardCellTextStyle}
             >
-              <Text style={cellStyles.standardCellTextStyle}>{value}</Text>
-            </TouchableOpacity>
+              {value}
+            </Text>
           </View>
         );
     }
