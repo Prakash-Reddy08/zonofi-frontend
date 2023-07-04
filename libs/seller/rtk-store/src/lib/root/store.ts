@@ -41,15 +41,6 @@ const rootReducer = (state: any, action: any) => {
   return appReducer(state, action);
 };
 
-const checkVersionMiddleware = (store: any) => (next: any) => (action: any) => {
-  const appVersion = getAppVersion(store.getState());
-  const version = process.env.VERSION;
-  if (version && appVersion !== version) {
-    store.dispatch(updateAppVersion(version));
-    store.dispatch(resetTableConfig());
-  }
-  return next(action);
-};
 
 const pReducer = persistReducer(persistConfig, rootReducer);
 
@@ -59,7 +50,7 @@ const reduxStore = configureStore({
     gDM({
       immutableCheck: false,
       serializableCheck: false,
-    }).concat([Api.middleware, checkVersionMiddleware]),
+    }).concat(Api.middleware),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

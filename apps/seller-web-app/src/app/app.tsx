@@ -14,7 +14,7 @@ import {
   isWeb,
   ThemeContextProvider,
 } from '@zonofi/shared';
-import { persistor, store } from '@zonofi/seller-rtk-store';
+import { dispatch, getAppVersion, persistor, resetTableConfig, store, updateAppVersion } from '@zonofi/seller-rtk-store';
 import { bugsnagService } from '@zonofi/seller-utilities';
 
 const entireScreenWidth = Dimensions.get('window').width;
@@ -30,7 +30,20 @@ window.onerror = (msg, url, lineNo, columnNo, error) => {
   });
 };
 
+
+
 export default () => {
+
+  React.useEffect(() => {
+    const appVersion = getAppVersion(store.getState());
+    const version = process.env.VERSION;
+    if (version && appVersion !== version) {
+      dispatch(updateAppVersion(version));
+      dispatch(resetTableConfig());
+    }
+  }, []);
+
+
   return (
     <SharedDataProvider>
       <Suspense fallback={null}>
