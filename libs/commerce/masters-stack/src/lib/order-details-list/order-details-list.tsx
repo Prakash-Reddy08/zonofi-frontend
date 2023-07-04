@@ -1,5 +1,5 @@
 import React from 'react';
-import { SVGS } from '@zonofi/commerce-design-system';
+import { SVGS } from '../../../../design-system/src/lib/assets';
 import {
   AllInclusiveTable,
   ColumnConfig,
