@@ -340,7 +340,7 @@ export const useReactTableCell = (
           isActionable: true,
           header: () => tableHeader(columnConfig[key]),
           cell: () => (
-            <Text style={{ textAlign: 'center' }}>
+            <Text style={{ display: 'flex', justifyContent: 'center' }}>
               <Icon
                 type={'antdesign'}
                 name={'download'}
