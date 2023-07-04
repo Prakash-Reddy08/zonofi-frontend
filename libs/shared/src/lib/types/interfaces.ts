@@ -9,7 +9,8 @@ export interface ValidationResult {
 
 export type ColumnKey =
   | TrackPOColumnKey
-  | OrdersColumnKey
+  | CustomerOrdersColumnKey
+  | PrincipalOrdersColumnKey
   | PrincipalSchemesColumnKey
   | CustomerSchemesColumnKey
   | CFASchemesColumnKey
@@ -30,7 +31,30 @@ export type TrackPOColumnKey =
   | 'invoicedItems'
   | 'invoicedValue';
 
-export type OrdersColumnKey =
+export type PrincipalOrdersColumnKey =
+  | 'orderNo'
+  | 'poNo'
+  | 'orderDate'
+  | 'status'
+  | 'coNo'
+  | 'skuCount'
+  | 'orderedValue'
+  | 'orderSaving'
+  | 'invoicedQty'
+  | 'invoicedAmt'
+  | 'download'
+  | 'subTotal'
+  | 'orderedBy'
+  | 'totalItems'
+  | 'totalOrderValue'
+  | 'orderSavings'
+  | 'divisions'
+  | 'cfa'
+  | 'invoicedItems'
+  | 'invoicedValue'
+  | 'orderValue';
+
+export type CustomerOrdersColumnKey =
   | 'orderNo'
   | 'poNo'
   | 'orderDate'
@@ -202,6 +226,7 @@ export type CartColumnKey =
 export type TableKey =
   | 'trackPO'
   | 'principalOrders'
+  | 'customerOrders'
   | 'principalSchemes'
   | 'customerSchemes'
   | 'cfaSchemes'
