@@ -277,21 +277,27 @@ export const useReactTableCell = (
           <TextWidthOfferTooltip
             text={value?.text}
             promotionId={value?.promotionId}
+            fetchScheme={value.fetchScheme}
+            offerAppliedImage={value.offerAppliedImage}
+            offerMissedImage={value.offerMissedImage}
+            offer={value.offer}
+            isLoading={value.isLoading}
           />
         );
       }
       default:
         return (
           <View style={cellStyles.standardCellStyle}>
-            <TouchableOpacity
+            <Text
               onPress={
                 isHyperlink
                   ? () => handleNavigate(data?.row.original?.id)
                   : undefined
               }
+              style={cellStyles.standardCellTextStyle}
             >
-              <Text style={cellStyles.standardCellTextStyle}>{value}</Text>
-            </TouchableOpacity>
+              {value}
+            </Text>
           </View>
         );
     }

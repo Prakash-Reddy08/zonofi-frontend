@@ -1,0 +1,84 @@
+import { View, Text, StyleSheet } from 'react-native';
+import React, { useContext } from 'react';
+import _ from 'lodash';
+import { Font } from '../types';
+import { ThemeContext } from '../contexts/ThemeContext';
+
+/* eslint-disable-next-line */
+export interface DetailsItemProps {
+  heading: string;
+  value?: string | number;
+  list?: JSX.Element;
+  headingFont?: Font;
+  valueFont?: Font;
+  textColor?: string;
+  headingFontSize?: number;
+  valueFontSize?: number;
+  padding?: boolean;
+  headingColor?: string;
+  underline?: boolean;
+}
+
+export const DetailsItem: React.FC<DetailsItemProps> = ({
+  heading,
+  value,
+  list,
+  headingFont,
+  valueFont,
+  textColor,
+  headingFontSize,
+  valueFontSize,
+  padding,
+  headingColor,
+  underline = false,
+}) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  return (
+    <View
+      style={[
+        styles.container,
+        {
+          marginVertical: padding ? 8 : 16,
+        },
+      ]}
+    >
+      <Text
+        style={[
+          headingFont ?? theme.fontConfig.bold,
+          {
+            color: headingColor ?? theme.text.primary,
+            paddingBottom: padding ? 0 : 6,
+            fontSize: headingFontSize ?? 12,
+          },
+          _.isUndefined(headingColor) && { opacity: 0.4 },
+        ]}
+      >
+        {heading}
+      </Text>
+      {value ? (
+        <Text
+          style={[
+            valueFont ?? theme.fontConfig.regular,
+            {
+              color: textColor ?? theme.text.primary,
+              fontSize: valueFontSize ?? 16,
+              textDecorationLine: underline ? 'underline' : 'none',
+            },
+          ]}
+        >
+          {value}
+        </Text>
+      ) : null}
+      {list && <View>{list}</View>}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    justifyContent: 'center',
+    marginHorizontal: 10,
+  },
+});
+export default DetailsItem;

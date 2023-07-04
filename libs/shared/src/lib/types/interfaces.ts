@@ -611,3 +611,33 @@ export interface Theme {
     firaSansRegular: Font;
   };
 }
+
+export interface Scheme {
+  startsAt: string | Date;
+  endsAt: string | Date;
+  couponCode: any;
+  perCustomerUsageLimit: any;
+  name: string;
+  enabled: boolean;
+  promotionCode: string | null;
+  promotionType: string;
+  skusX: string;
+  skusY: string;
+  pts: number;
+  upc: string;
+  discountPercentage: number;
+  sku: string;
+  baseUom?: string;
+  variantIdsX: string;
+  variantIdsY: string;
+  id: number;
+  qtyX?: string;
+  qtyY?: string;
+  minimumQty: number;
+  productVariantIds?: string;
+  title: string;
+  qtyXFrom?: string;
+  qtyXTo?: string;
+  cfaDetails?: any[];
+  maximumQty: number;
+}

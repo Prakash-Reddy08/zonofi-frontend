@@ -19,7 +19,8 @@ export interface MiniCartAccordionProps {
   getGroupedLineData: (
     lines: POLineData[],
     segment: string,
-    cartType: 'unified' | 'mini'
+    cartType: 'unified' | 'mini',
+    poFileId: string
   ) => { id: string; name: string; subRows: any[] }[];
 }
 
@@ -49,6 +50,7 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
       content: (
         <View style={{ padding: 12 }}>
           <GroupedDataAccordion
+            poFileId={item.id}
             data={item.lines ?? []}
             getGroupedLineData={getGroupedLineData}
           />
@@ -78,6 +80,7 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
           }}
         >
           <GroupedDataAccordion
+            poFileId={orderData[0].id}
             data={orderData.flatMap((x) => x.lines ?? [])}
             getGroupedLineData={getGroupedLineData}
           />

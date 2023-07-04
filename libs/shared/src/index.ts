@@ -1,3 +1,6 @@
+export * from './lib/details-item/details-item';
+export * from './lib/tag/tag';
+export * from './lib/offer-tooltip/offer-tooltip';
 export * from './lib/custom-svg/custom-svg';
 export * from './lib/custom-svg/custom-svg';
 export * from './lib/column-filter/column-filter';

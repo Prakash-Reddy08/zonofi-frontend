@@ -50,14 +50,19 @@ export interface MiniCartProps {
   getGroupedLineData: (
     lines: POLineData[],
     segment: string,
-    cartType: 'unified' | 'mini'
+    cartType: 'unified' | 'mini',
+    poFileId: string
   ) => { id: string; name: string; subRows: any[] }[];
+  selectedTab: number;
+  setSelectedTab: (id: number) => void;
 }
 
 export const MiniCart: React.FC<MiniCartProps> = ({
   cartData,
   cartsummary,
   getGroupedLineData,
+  selectedTab,
+  setSelectedTab,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -66,13 +71,9 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   const closeCart = () => dispatch(toggleCartModal());
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [productSearchEnter, productSearchEnterResponse] =
-    useGetProductsListMutation();
-  const [showSearchCard, setShowSearchCard] = useState(true);
   const openExtended = () => dispatch(toggleExtendedCartModal());
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [expandedId, setExpandedId] = useState<number[]>([]);
-  const [selectedId, setSelectedId] = useState(0);
   const [searchKey, setSearchKey] = useState('');
 
   const getProductSearch = (eventType: string) => {
@@ -94,14 +95,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
     };
     if (eventType === 'searchTerm') {
       productSearch(params);
-    } else {
-      productSearchEnter(params);
     }
-  };
-
-  const handleKeyEnter = () => {
-    setShowSearchCard(false);
-    getProductSearch('keyEnter');
   };
 
   React.useEffect(() => {
@@ -111,7 +105,6 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   }, [searchKey]);
 
   const { width, height } = Dimensions.get('window');
-  const [selectedTab, setSelectedTab] = useState(0);
 
   const manualOrders = useMemo(
     () =>
@@ -143,7 +136,6 @@ export const MiniCart: React.FC<MiniCartProps> = ({
           ...(item?.productVariants[0]?.promotions ?? []),
           ...(item?.productVariants[0]?.collections ?? []),
         ]}
-        setSelectedId={setSelectedId}
         selectedId={item?.productVariants[0]?.id}
         data={item?.productVariants[0]}
       />
@@ -193,7 +185,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
         bottom: 0,
         left: 0,
         right: 0,
-        zIndex: 1055,
+        zIndex: 99,
         backdropFilter: 'blur(10px)',
         backgroundColor: colors.eerieBlack.opacity40,
       }}
@@ -221,12 +213,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
               filterRef={filterRef}
               key={'miniCart'}
               data={productSearchResponse?.data?.products}
-              handleKeyEnter={handleKeyEnter}
               renderSearchCard={renderSearchCard}
-              showSearchCard={showSearchCard}
-              viewColor={theme.table.linearGradient.primary}
-              placeholderText={'Search by PO number, SKU, Product title'}
-              title={'products'}
               getSearch={(text) => setSearchKey(text)}
             />
           </View>

@@ -26,6 +26,7 @@ export interface CreateOrderResponse {
   facets: Facet3[];
   estimatedDeliveryDate: any;
   invoice: Invoice3;
+  divisions?: any;
 }
 
 export interface Facet3 {
@@ -967,7 +968,7 @@ export interface POLines {
   distributorErpSku?: string;
   distributorProductName?: string;
   principleProductName?: string;
-  productVariantId?: string;
+  productVariantId?: number;
   sku?: string;
   status?: string;
   skuName?: string;
@@ -1069,15 +1070,16 @@ export interface POInvoice {
 export interface MappingData {
   id: string;
   distributorErpSku: string;
-  principalErpSku: string;
-  principalProductName: string;
+  principalErpSku?: string;
+  principalProductName?: string;
   distributorProductName: string;
-  isMapped: boolean;
+  isMapped?: boolean;
   poFileId: string;
-  productVariantId: number;
-  unitQuantity: number;
-  freeQty: number;
+  productVariantId?: number;
+  unitQuantity?: number;
+  freeQty?: number;
   pts: number;
-  currentStock: number | null | string;
-  moq: number;
+  currentStock: number | string;
+  moq?: number;
+  source?: string;
 }
