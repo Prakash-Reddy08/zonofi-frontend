@@ -109,7 +109,8 @@ export type CfaCustomersColumnKey =
   | 'customerCode'
   | 'mobileNumber'
   | 'cfaAction'
-  | 'gstNumber';
+  | 'gstNumber'
+  | 'inCart';
 
 export type CfaSelectCustomerColumnKey =
   | 'customerName'

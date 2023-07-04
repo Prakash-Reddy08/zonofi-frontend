@@ -202,7 +202,6 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
     return (
       <>
         {Object.keys(filterInputs).map((key) => {
-          console.log('filterInputs47', filterInputs);
           const inputItem = filterInputs[key as never] as InputItem[];
           if (
             !Array.isArray(filterInputs[key as never]) &&
