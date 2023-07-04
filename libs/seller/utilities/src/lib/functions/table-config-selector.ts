@@ -27,7 +27,15 @@ export const tableConfigSelector = (screen: string) => {
     } else {
       configKey = 'customerSchemes';
     }
-  } 
+  } else if (screen === 'orders') {
+    if (loginType === 'principal') {
+      configKey = 'principalOrders';
+    } else if (loginType === 'cfa') {
+      configKey = 'cfaOrders';
+    } else {
+      configKey = 'customerOrders';
+    }
+  }
   // else if (screen === 'customers') {
   //   if (loginType === 'principal') {
   //     configKey = 'principalCustomers';
@@ -36,6 +44,9 @@ export const tableConfigSelector = (screen: string) => {
   //   }
   // }
 
+  console.log("loginType: ", loginType)
+  //@ts-ignore
+  console.log("configKey: ", configKey)
   //@ts-ignore
   config = useAppSelector(getConfigByTableKey(configKey));
 

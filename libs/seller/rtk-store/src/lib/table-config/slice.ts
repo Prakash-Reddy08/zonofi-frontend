@@ -3,7 +3,6 @@ import { RootState } from '../root';
 import { ColumnKey, ColumnConfig, TableKey } from '@zonofi/shared';
 import {
   trackPOConfig,
-  orderConfig,
   principalSchemeConfig,
   cfaSchemeConfig,
   customerSchemeConfig,
@@ -15,6 +14,8 @@ import {
   cartConfig,
   cfaOrderConfig,
   trackPODetailsConfig,
+  customerOrderConfig,
+  principalOrderConfig,
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
@@ -26,7 +27,9 @@ interface TableConfig {
 export const initialTableConfigState: TableConfig = {
   config: {
     trackPO: trackPOConfig,
-    principalOrders: orderConfig,
+    principalOrders: principalOrderConfig,
+    customerOrders: customerOrderConfig,
+    cfaOrders: cfaOrderConfig,
     principalSchemes: principalSchemeConfig,
     cfaSchemes: cfaSchemeConfig,
     customerSchemes: customerSchemeConfig,
@@ -36,7 +39,6 @@ export const initialTableConfigState: TableConfig = {
     cfaCustomers: cfaCustomerConfig,
     cfaSelectCustomer: cfaSelectCustomerConfig,
     cart: cartConfig,
-    cfaOrders: cfaOrderConfig,
     trackPODetails: trackPODetailsConfig,
   },
 };

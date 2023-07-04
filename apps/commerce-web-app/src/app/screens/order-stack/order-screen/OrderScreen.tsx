@@ -25,7 +25,7 @@ import {
   LinearGradientCard,
   LoadingSpinner,
 } from '@zonofi/shared';
-import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
+import { AppliedSmartFilterView, tableConfigSelector } from '@zonofi/seller-utilities';
 import { View } from 'react-native';
 import {
   CustomHeader,
@@ -82,14 +82,9 @@ export const OrderScreen: React.FC = () => {
   const [filterEmpty, setFilterEmpty] = useState(false);
 
   const selectedOrderTab = location.state && location.state.selectedTab;
-  const config = useMemo(() => {
-    if (selectedTab === 0) {
-      return 'principalOrders';
-    } else {
-      return 'trackPO';
-    }
-  }, [selectedTab]);
-  const columnConfig = useAppSelector(getConfigByTableKey(config));
+
+  const orderColumnConfig = tableConfigSelector('orders');
+  const trackPoColumnConfig = useAppSelector(getConfigByTableKey('trackPO'));
 
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
@@ -131,13 +126,13 @@ export const OrderScreen: React.FC = () => {
     return found ? found[1]?.filter((x) => x.selected)?.map((x) => x.id) : [];
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (searchTerm.length === 0) {
       setShowSearchCard(false);
     }
   }, [searchTerm]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (orderSearchResponse?.isSuccess) {
       setShowSearchCard(false);
       setIsSearchShow(true);
@@ -307,7 +302,7 @@ export const OrderScreen: React.FC = () => {
     cartModal
   ]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const selectedDateFilters = appliedFilters?.calendarInputItem
       ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
       : [''];
@@ -412,9 +407,9 @@ export const OrderScreen: React.FC = () => {
     totalInvoicedQty: '-',
   };
 
-  const additionalColumns = Object.keys(columnConfig)
-    .filter((key) => columnConfig[key].isAdditional)
-    .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
+  const additionalColumns = Object.keys(orderColumnConfig)
+    .filter((key) => orderColumnConfig[key].isAdditional)
+    .map((filteredKey) => ({ ...orderColumnConfig[filteredKey], key: filteredKey }));
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
@@ -534,7 +529,7 @@ export const OrderScreen: React.FC = () => {
                 setSortBy={setSortBy}
                 sortDirection={sortDirection}
                 setSortDirection={setSortDirection}
-                columnConfig={columnConfig}
+                columnConfig={orderColumnConfig}
                 handleNavigate={handleNavigate}
               />) : (
                 <EmptyView
@@ -557,7 +552,7 @@ export const OrderScreen: React.FC = () => {
                 setSortBy={setSortBy}
                 sortDirection={sortDirection}
                 setSortDirection={setSortDirection}
-                columnConfig={columnConfig}
+                columnConfig={trackPoColumnConfig}
                 handleNavigate={handleNavigatePo}
               />
             ) : (

@@ -1,4 +1,3 @@
-export * from './order-config';
 export * from './track-po-config';
 export * from './product-config';
 export * from './customer-config';
@@ -6,7 +5,6 @@ export * from './order-details-config';
 export * from './cfa-customer-config';
 export * from './cfa-select-customer-config';
 export * from './cart-config';
-export * from './cfa-order-config';
 export * from './track-po-details-config';
 export * from './customer';
 export * from './principal';
