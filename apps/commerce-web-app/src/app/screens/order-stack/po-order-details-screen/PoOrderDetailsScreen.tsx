@@ -50,9 +50,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
   const columnConfig = useAppSelector(getConfigByTableKey('trackPODetails'));
 
-  const [fetch, response] = useLazyGetPoOrderDetailsQuery();
+  const [fetch, response] = useGetTrackPODetailsMutation();
   const [filterEmpty, setFilterEmpty] = useState(false);
-
+  
   const orderId = searchParams.get('oid');
 
   const goBack = () => {
