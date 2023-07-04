@@ -10,7 +10,7 @@ import {
   useAppSelector,
   dispatch,
   updateHeaderVisible,
-  useLazyGetPoOrderDetailsQuery,
+  useGetTrackPODetailsMutation,
   getConfigByTableKey,
   updateColumnToggleState,
 } from '@zonofi/seller-rtk-store';
@@ -43,7 +43,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
   const columnConfig = useAppSelector(getConfigByTableKey('trackPODetails'));
 
-  const [fetch, response] = useLazyGetPoOrderDetailsQuery();
+  const [fetch, response] = useGetTrackPODetailsMutation();
   const orderId = searchParams.get('oid');
 
   const goBack = () => {
@@ -59,9 +59,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
     if (workspaceId && orderId) {
       fetch({
         workspaceId: workspaceId,
-        params: {
-          pofileId: orderId,
-        },
+        orderId: orderId,
       });
     }
   }, [workspaceId, orderId]);
