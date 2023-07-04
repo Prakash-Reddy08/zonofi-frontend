@@ -22,9 +22,11 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
             : colors.blueYonder.opacity5,
         paddingVertical: 16,
         paddingHorizontal: 12,
+        flexDirection: 'row',
+        justifyContent: 'space-between',
       }}
     >
-      <View style={styles.row}>
+      <View style={styles.column}>
         <View>
           <View style={styles.rowCenter}>
             <Text
@@ -52,15 +54,13 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
           </View>
           {data.productTitle}
         </View>
-        {data.action}
-      </View>
-      <View style={styles.row}>
         <View style={styles.rowCenter}>
           <Text
             style={{
               ...theme.fontConfig.regular,
               color: theme.filter.text,
               fontSize: 14,
+              marginTop: 5
             }}
           >
             {`PTS: ${data.pts} | Tax: ${data.tax} ${
@@ -79,6 +79,9 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
             ) : null}
           </Text>
         </View>
+      </View>
+      <View style={styles.addToCart}>
+        {data.action}
         <Text
           style={{
             ...theme.fontConfig.bold,
@@ -104,6 +107,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
+  column: {
+    flexDirection: 'column',
+  },
+  addToCart: {
+    flexDirection: 'column',
+    textAlign: 'center'
+  },
 });
 
 export default CartCard;
