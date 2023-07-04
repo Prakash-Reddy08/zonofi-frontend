@@ -31,19 +31,7 @@ window.onerror = (msg, url, lineNo, columnNo, error) => {
 };
 
 
-
 export default () => {
-
-  React.useEffect(() => {
-    const appVersion = getAppVersion(store.getState());
-    const version = process.env.VERSION;
-    if (version && appVersion !== version) {
-      dispatch(updateAppVersion(version));
-      dispatch(resetTableConfig());
-    }
-  }, []);
-
-
   return (
     <SharedDataProvider>
       <Suspense fallback={null}>

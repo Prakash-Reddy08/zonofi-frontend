@@ -68,8 +68,9 @@ export const tableConfigSlice = createSlice({
         };
       }
     },
-    resetTableConfig: () => {
-      return { ...initialTableConfigState };
+
+    resetTableConfig: (state) => {
+      Object.assign(state, initialTableConfigState);
     },
   },
 });
@@ -84,3 +85,5 @@ export const getConfigByTableKey = (tableKey: TableKey) =>
   createSelector(getTableConfigState, (tableConfigState) =>
     tableConfigState.config ? tableConfigState.config[tableKey] : undefined
   );
+
+
