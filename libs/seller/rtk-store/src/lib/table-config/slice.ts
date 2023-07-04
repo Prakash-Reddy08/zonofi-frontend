@@ -62,10 +62,14 @@ export const tableConfigSlice = createSlice({
         };
       }
     },
+    resetTableConfig: () => {
+      return { ...initialTableConfigState };
+    },
   },
 });
 
-export const { updateColumnToggleState } = tableConfigSlice.actions;
+export const { updateColumnToggleState, resetTableConfig } =
+  tableConfigSlice.actions;
 
 export const getTableConfigState = (rootState: RootState): TableConfig =>
   rootState[TABLE_CONFIG_FEATURE_KEY];

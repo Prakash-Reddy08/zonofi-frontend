@@ -58,4 +58,5 @@ export const trackPOConfig: Record<TrackPOColumnKey, ColumnConfig> = {
     isAdditional: true,
     field: 'invoicedValue',
   },
+
 };

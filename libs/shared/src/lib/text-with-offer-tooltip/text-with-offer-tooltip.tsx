@@ -1,7 +1,6 @@
 import { View, Text, TouchableOpacity } from 'react-native';
 import React, { useContext } from 'react';
 import { ThemeContext } from '../contexts/ThemeContext';
- // eslint-disable-next-line
 import { OfferTooltip } from '@zonofi/commerce-masters-stack';
 
 interface Props {
