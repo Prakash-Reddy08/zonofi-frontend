@@ -6,12 +6,10 @@ import {
   RowData,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useState } from 'react';
+import React from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { POLineData } from '@zonofi/seller-rtk-store';
 import CartGroupHeader from '../cart-group-header/cart-group-header';
-import Icon from 'react-native-easy-icon';
-import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
 
 type Row = Omit<RowData, 'original'> & {
   original: { id: string; name: string; subRows: any[] };
@@ -23,10 +21,12 @@ export interface OrderCartTableProps {
   setSort: (state: { by: string; direction: string }) => void;
   orderData: POLineData[];
   columnConfig: Record<ColumnKey, ColumnConfig>;
+  poFileId: string;
   getGroupedLineData: (
     lines: POLineData[],
     segment: string,
-    cartType: 'unified' | 'mini'
+    cartType: 'unified' | 'mini',
+    poFileId: string
   ) => { id: string; name: string; subRows: any[] }[];
 }
 
@@ -35,6 +35,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
   setSort,
   orderData,
   columnConfig,
+  poFileId,
   getGroupedLineData,
 }) => {
   let segment = 'CFA';
@@ -71,7 +72,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
   return (
     <AllInclusiveTable
       columns={columns}
-      data={getGroupedLineData(orderData ?? [], segment, 'unified')}
+      data={getGroupedLineData(orderData ?? [], segment, 'unified', poFileId)}
       ExpandableComponent={CfaView}
       isExpandable={true}
     />

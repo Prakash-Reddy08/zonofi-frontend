@@ -16,6 +16,7 @@ import {
   getSearchKey,
   updateColumnToggleState,
   getCartModalState,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
@@ -378,6 +379,15 @@ export const OrderScreen: React.FC = () => {
     appliedFilters,
     response
   ]);
+
+  // clear the applied filters on unmount
+  useFocusEffect(
+    React.useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter())
+      };
+    }, [])
+  );
 
   const tabs = ['Orders', 'Track PO'];
 

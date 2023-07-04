@@ -9,15 +9,18 @@ import _ from 'lodash';
 /* eslint-disable-next-line */
 export interface GroupedDataAccordionProps {
   data: POLineData[];
+  poFileId: string;
   getGroupedLineData: (
     lines: POLineData[],
     segment: string,
-    cartType: 'unified' | 'mini'
+    cartType: 'unified' | 'mini',
+    poFileId: string
   ) => { id: string; name: string; subRows: any[] }[];
 }
 
 export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
   data,
+  poFileId,
   getGroupedLineData,
 }) => {
   const [groupedData, setGroupedData] = useState<
@@ -33,7 +36,12 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
   }
 
   useEffect(() => {
-    const newGroupedData = getGroupedLineData(data ?? [], segment, 'mini');
+    const newGroupedData = getGroupedLineData(
+      data ?? [],
+      segment,
+      'mini',
+      poFileId
+    );
     setGroupedData(newGroupedData);
     setExpandedIds(newGroupedData.map((_x, i) => i));
   }, [data]);

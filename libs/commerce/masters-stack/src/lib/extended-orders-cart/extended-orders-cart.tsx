@@ -37,14 +37,19 @@ export interface ExtendedOrdersCartProps {
   getGroupedLineData: (
     lines: POLineData[],
     segment: string,
-    cartType: 'unified' | 'mini'
+    cartType: 'unified' | 'mini',
+    poFileId: string
   ) => { id: string; name: string; subRows: any[] }[];
+  selectedTab: number;
+  setSelectedTab: (id: number) => void;
 }
 
 export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   cartData,
   cartsummary,
   getGroupedLineData,
+  selectedTab,
+  setSelectedTab,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -55,15 +60,10 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     dispatch(closeCartModal());
   };
 
-  const [productSearchEnter, productSearchEnterResponse] =
-    useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [showSearchCard, setShowSearchCard] = useState(true);
-  const [selectedId, setSelectedId] = useState(0);
   const [searchKey, setSearchKey] = useState('');
   const [expandedId, setExpandedId] = useState<number[]>([]);
-  const [selectedTab, setSelectedTab] = useState(0);
   const [sort, setSort] = useState<{ by: string; direction: string }>({
     by: '',
     direction: 'ASC',
@@ -77,7 +77,6 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
 
     return OrderImportSourceEnum.EMAIL;
   }, [selectedTab]);
-  const [searchData, setSearchData] = useState([]);
 
   const manualOrders = useMemo(
     () =>
@@ -128,7 +127,6 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
           ...(item?.productVariants[0]?.promotions ?? []),
           ...(item?.productVariants[0]?.collections ?? []),
         ]}
-        setSelectedId={setSelectedId}
         selectedId={item?.productVariants[0]?.id}
         data={item?.productVariants[0]}
       />
@@ -155,14 +153,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
 
     if (eventType === 'searchTerm' && searchKey) {
       productSearch(params);
-    } else {
-      productSearchEnter(params);
     }
-  };
-
-  const handleKeyEnter = () => {
-    setShowSearchCard(false);
-    getProductSearch('keyEnter');
   };
 
   React.useEffect(() => {
@@ -189,7 +180,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
         bottom: 0,
         left: 0,
         right: 0,
-        zIndex: 1055,
+        zIndex: 99,
       }}
     >
       <ScrollView
@@ -212,12 +203,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
           filterRef={filterRef}
           key={'extendedCart'}
           data={productSearchResponse?.data?.products}
-          handleKeyEnter={handleKeyEnter}
           renderSearchCard={renderSearchCard}
-          showSearchCard={showSearchCard}
-          viewColor={theme.table.linearGradient.primary}
-          placeholderText={'Search by PO number, SKU, Product title'}
-          title={'products'}
           getSearch={(text) => setSearchKey(text)}
         />
         <View style={styles.zIndexNeg}>

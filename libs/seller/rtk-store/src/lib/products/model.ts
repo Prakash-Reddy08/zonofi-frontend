@@ -94,7 +94,7 @@ export interface ProductVariants {
   name: string;
   shortName: string;
   shortDescription: null;
-  productVariantId: string;
+  productVariantId: number;
   ean: string;
   erpId: any;
   saleUOM: string;
@@ -172,7 +172,7 @@ export interface ProductsRequestParams {
   pageNo?: number;
   pageSize?: number;
   customerWorkspaceId?: string;
-  sellerWorkspaceId?: number
+  sellerWorkspaceId?: number;
 }
 export interface FacetFilter {
   facetId: number;
