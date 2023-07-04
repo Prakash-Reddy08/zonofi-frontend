@@ -121,50 +121,52 @@ export const ProductsScreen: React.FC = () => {
     cfaIds?: string[];
     statusFilter: string;
     collectionIds: string[];
-  }) => {
+  },
+  composition:string,
+  ) => {
     const checkNewFilters =
       filter?.inventoryFilter === '' &&
       filter?.stockFilter === '' &&
-      compositionKey == '';
+      composition == '';
     if (checkNewFilters) {
       salesView
         ? post({
-            workspaceId: selectedPrincipal?.sellerId,
-            params: {
-              pageNo: pageNo,
-              pageSize: pageSize,
-            },
-            body: {
-              includeFacets: true,
-              includeDivisions: true,
-              includeCfas: true,
-              skuCode: skuCode,
-              sortDirection: sortDirection,
-              sortBy: sortBy,
-              ...filter,
-            },
-            dispatchFilter:
-              _.isEmpty(filter?.divisionIds) && _.isEmpty(filter?.cfaIds),
-          })
+          workspaceId: selectedPrincipal?.sellerId,
+          params: {
+            pageNo: pageNo,
+            pageSize: pageSize,
+          },
+          body: {
+            includeFacets: true,
+            includeDivisions: true,
+            includeCfas: true,
+            skuCode: skuCode,
+            sortDirection: sortDirection,
+            sortBy: sortBy,
+            ...filter,
+          },
+          dispatchFilter:
+            _.isEmpty(filter?.divisionIds) && _.isEmpty(filter?.cfaIds),
+        })
         : post({
-            workspaceId: selectedPrincipal?.sellerId,
-            params: {
-              pageNo: pageNo,
-              pageSize: pageSize,
-              customerWorkspaceId: selectedPrincipal?.customerId,
-            },
-            body: {
-              includeFacets: true,
-              includeDivisions: true,
-              includeCfas: true,
-              skuCode: skuCode,
-              sortDirection: sortDirection,
-              sortBy: sortBy,
-              ...filter,
-            },
-            dispatchFilter:
-              _.isEmpty(filter?.divisionIds) && _.isEmpty(filter?.cfaIds),
-          });
+          workspaceId: selectedPrincipal?.sellerId,
+          params: {
+            pageNo: pageNo,
+            pageSize: pageSize,
+            customerWorkspaceId: selectedPrincipal?.customerId,
+          },
+          body: {
+            includeFacets: true,
+            includeDivisions: true,
+            includeCfas: true,
+            skuCode: skuCode,
+            sortDirection: sortDirection,
+            sortBy: sortBy,
+            ...filter,
+          },
+          dispatchFilter:
+            _.isEmpty(filter?.divisionIds) && _.isEmpty(filter?.cfaIds),
+        });
     } else {
       setProductsData([]);
     }
@@ -174,6 +176,17 @@ export const ProductsScreen: React.FC = () => {
     const selectedFilters =
       appliedFilters?.listInputItem &&
       Object.entries(appliedFilters?.listInputItem);
+    let composition = ''
+    if (appliedFilters) {
+       composition = appliedFilters?.stringInputItem
+        ? appliedFilters?.stringInputItem[StringInputItemOptions.composition]
+        : '';
+      setCompositionKey(composition);
+      const skuCode = appliedFilters?.stringInputItem
+        ? appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
+        : '';
+      setSkuCode(skuCode);
+    }
     if (selectedFilters) {
       let temp: any[] = [];
       let selectedDivisions: any[] = [];
@@ -237,7 +250,7 @@ export const ProductsScreen: React.FC = () => {
 
         collectionIds: finalCollections,
       };
-      getData(filterResult);
+      getData(filterResult,composition);
     } else {
       getData({
         inventoryFilter: '',
@@ -246,17 +259,7 @@ export const ProductsScreen: React.FC = () => {
         cfaIds: [],
         statusFilter: '',
         collectionIds: [],
-      });
-    }
-    if (appliedFilters) {
-      const composition = appliedFilters?.stringInputItem
-        ? appliedFilters?.stringInputItem[StringInputItemOptions.composition]
-        : '';
-      setCompositionKey(composition);
-      const skuCode = appliedFilters?.stringInputItem
-        ? appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
-        : '';
-      setSkuCode(skuCode);
+      },composition);
     }
   };
 
@@ -314,22 +317,8 @@ export const ProductsScreen: React.FC = () => {
           ? searchKey
             ? getProductSearch('searchTerm')
             : productSearch({
-                workspaceId: selectedPrincipal?.sellerId,
-                params: { pageSize: pageSize },
-                body: {
-                  searchKey: searchKey,
-                  includeFacets: true,
-                  includeDivisions: true,
-                  includeCollections: true,
-                  includeCfas: true,
-                },
-              })
-          : productSearch({
               workspaceId: selectedPrincipal?.sellerId,
-              params: {
-                customerWorkspaceId: selectedPrincipal?.customerId,
-                pageSize: pageSize,
-              },
+              params: { pageSize: pageSize },
               body: {
                 searchKey: searchKey,
                 includeFacets: true,
@@ -337,7 +326,21 @@ export const ProductsScreen: React.FC = () => {
                 includeCollections: true,
                 includeCfas: true,
               },
-            });
+            })
+          : productSearch({
+            workspaceId: selectedPrincipal?.sellerId,
+            params: {
+              customerWorkspaceId: selectedPrincipal?.customerId,
+              pageSize: pageSize,
+            },
+            body: {
+              searchKey: searchKey,
+              includeFacets: true,
+              includeDivisions: true,
+              includeCollections: true,
+              includeCfas: true,
+            },
+          });
       }
     }, [searchKey])
   );

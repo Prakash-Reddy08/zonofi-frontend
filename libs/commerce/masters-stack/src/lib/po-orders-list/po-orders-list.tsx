@@ -68,7 +68,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
         invoicedAmount: getFormattedAmount(Number(item.invoice?.totalAmount)),
         invoicedQty: item.invoice.totalQty,
         invoicedValue: getFormattedAmount(Number(item.invoice?.totalAmount)),
-        invoicedItems: item?.invoice?.totalQty,
+        invoicedItems: item?.invoice?.totalItems,
       };
     });
   };

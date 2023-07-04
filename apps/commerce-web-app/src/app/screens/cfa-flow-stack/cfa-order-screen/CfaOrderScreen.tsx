@@ -100,7 +100,7 @@ export const CfaOrderScreen: React.FC = () => {
           Object.keys(appliedFilters)?.length === 0 ? true : false,
       });
     }
-  }, [selectedPrincipal, dateSelectionRange, appliedFilters, pageNo, pageSize]);
+  }, [selectedPrincipal]);
 
   React.useEffect(() => {
     if (selectedTab === 0) {
@@ -136,7 +136,7 @@ export const CfaOrderScreen: React.FC = () => {
     } else {
       getWFCOrders();
     }
-  }, [selectedTab]);
+  }, [selectedTab, dateSelectionRange, appliedFilters, pageNo, pageSize]);
 
   const getWFCOrders = () => {
     return fetch({
@@ -197,9 +197,9 @@ export const CfaOrderScreen: React.FC = () => {
   };
 
   const tabs = ['All', `Waiting For Approval (${wfcCount})`];
-  const additionalColumns = Object.values(columnConfig).filter(
-    (item) => item.isAdditional
-  );
+  const additionalColumns = Object.keys(columnConfig)
+    .filter((key) => columnConfig[key].isAdditional)
+    .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>

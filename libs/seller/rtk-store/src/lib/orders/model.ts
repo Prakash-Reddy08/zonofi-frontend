@@ -421,6 +421,7 @@ export interface OrderData {
   skucount: number;
   divisionIds: null[];
   divisionNames: null[];
+  customer: { firstName: string };
 }
 
 export interface LineData {
@@ -514,6 +515,8 @@ export interface OrderMetaData {
   createdDate?: string;
   updatedDate?: string;
   eventTimestamp?: string;
+  divisionName?: string;
+  cfa?: string;
 }
 
 // export interface OrderHistory {
@@ -888,6 +891,7 @@ export interface InvoiceData {
   totalAfterDiscount?: number;
   taxAmount?: number;
   totalWithTax?: number;
+  totalItems: number;
 }
 
 export interface POLineData {
@@ -991,6 +995,10 @@ export interface POLines {
     divisionId?: string;
     name?: string;
   };
+  invoices?: {
+    invoicedItem: number;
+    totalAmount: number;
+  }
 }
 
 export interface ManualProductMappingRequest {

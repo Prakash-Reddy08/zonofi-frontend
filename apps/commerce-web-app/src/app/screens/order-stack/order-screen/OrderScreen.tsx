@@ -26,7 +26,11 @@ import {
 } from '@zonofi/shared';
 import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 import { View } from 'react-native';
-import { CustomHeader } from '@zonofi/commerce-design-system';
+import {
+  CustomHeader,
+  EmptyView,
+  SVGS,
+} from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import {
   OrderSearchCard,
@@ -74,6 +78,7 @@ export const OrderScreen: React.FC = () => {
   const [fetchPoSearch, poOrderSearchResponse] = useLazyListPoOrdersQuery();
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortDirection, setSortDirection] = useState('DESC');
+  const [filterEmpty, setFilterEmpty] = useState(false);
 
   const selectedOrderTab = location.state && location.state.selectedTab;
   const config = useMemo(() => {
@@ -178,7 +183,7 @@ export const OrderScreen: React.FC = () => {
 
   useFocusEffect(
     React.useCallback(() => {
-      if(!cartModal){
+      if (!cartModal) {
         getOrders();
       }
     }, [
@@ -257,9 +262,9 @@ export const OrderScreen: React.FC = () => {
     setShowSearchCard(true);
     handleSearch('searchTerm');
     if (searchTerm.length === 0) {
-      if(selectedTab === 0){
+      if (selectedTab === 0) {
         getOrders()
-      }else if(selectedTab === 1){
+      } else if (selectedTab === 1) {
         fetchPoList()
       }
       setIsSearchShow(false);
@@ -356,6 +361,24 @@ export const OrderScreen: React.FC = () => {
     }
   }, []);
 
+  useEffect(() => {
+    if (
+      (!_.isEmpty(ordersEnterlistResponse?.data?.order) ||
+        !_.isEmpty(response?.data?.order)) ||
+      !_.isEmpty(responsePo?.data?.files)
+    ) {
+      setFilterEmpty(false);
+    } else {
+      setFilterEmpty(true);
+    }
+  }, [
+    orderSearchResponse,
+    poOrderSearchResponse,
+    responsePo,
+    appliedFilters,
+    response
+  ]);
+
   const tabs = ['Orders', 'Track PO'];
 
   const summaryData = {
@@ -367,14 +390,14 @@ export const OrderScreen: React.FC = () => {
       selectedTab === 0 && response?.data?.totalOrderValue
         ? getFormattedAmount(Number(response?.data?.totalOrderValue))
         : selectedTab === 1 && responsePo?.data?.summary?.totalOrderValue
-        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
-        : '-',
+          ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
+          : '-',
     totalAmountSaved:
       selectedTab === 0 && response?.data?.totalAmountSaved
         ? getFormattedAmount(Number(response?.data?.totalAmountSaved))
         : selectedTab === 1 && responsePo?.data?.summary?.totalDiscount
-        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
-        : '-',
+          ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
+          : '-',
     totalInvoicedValue: '-',
     totalInvoicedQty: '-',
   };
@@ -490,8 +513,9 @@ export const OrderScreen: React.FC = () => {
               <View style={{ height: '100vh' }}>
                 <LoadingSpinner size={'large'} />
               </View>
-            ) : (
-              <OrdersList
+            ) : (!_.isEmpty(ordersEnterlistResponse?.data?.order) ||
+              !_.isEmpty(response?.data?.order)) ?
+              (<OrdersList
                 data={
                   isSearchShow
                     ? ordersEnterlistResponse.data?.order
@@ -502,23 +526,40 @@ export const OrderScreen: React.FC = () => {
                 setSortDirection={setSortDirection}
                 columnConfig={columnConfig}
                 handleNavigate={handleNavigate}
+              />) : (
+                <EmptyView
+                  image={SVGS.NoProducts}
+                  header={!filterEmpty ?
+                    'Sorry, we couldn’t find any orders.' :
+                    'No matching orders for the applied filter.'
+                  }
+                  subHeader={''}
+                />
+              ))
+            : responsePo?.isFetching ? (
+              <View style={{ height: '100vh' }}>
+                <LoadingSpinner size={'large'} />
+              </View>
+            ) : !_.isEmpty(responsePo?.data?.files) ? (
+              <PoOrdersList
+                navigate={navigate}
+                data={responsePo?.data?.files}
+                setSortBy={setSortBy}
+                sortDirection={sortDirection}
+                setSortDirection={setSortDirection}
+                columnConfig={columnConfig}
+                handleNavigate={handleNavigatePo}
+              />
+            ) : (
+              <EmptyView
+                image={SVGS.NoProducts}
+                header={!filterEmpty ?
+                  'Sorry, we couldn’t find any Track PO’s.' :
+                  'No matching track PO’s for the applied filter'}
+                subHeader={''}
               />
             )
-          ) : responsePo?.isFetching ? (
-            <View style={{ height: '100vh' }}>
-              <LoadingSpinner size={'large'} />
-            </View>
-          ) : (
-            <PoOrdersList
-              navigate={navigate}
-              data={responsePo?.data?.files}
-              setSortBy={setSortBy}
-              sortDirection={sortDirection}
-              setSortDirection={setSortDirection}
-              columnConfig={columnConfig}
-              handleNavigate={handleNavigatePo}
-            />
-          )}
+          }
         </View>
       </LinearGradientCard>
     </View>
