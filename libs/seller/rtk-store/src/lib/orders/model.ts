@@ -26,6 +26,7 @@ export interface CreateOrderResponse {
   facets: Facet3[];
   estimatedDeliveryDate: any;
   invoice: Invoice3;
+  divisions?: any;
 }
 
 export interface Facet3 {
