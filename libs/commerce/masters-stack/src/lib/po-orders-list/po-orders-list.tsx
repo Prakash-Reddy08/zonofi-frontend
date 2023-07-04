@@ -20,6 +20,7 @@ import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import OrderStatusTags from '../order-status-tags/order-status-tags';
 
 /* eslint-disable-next-line */
 export interface PoOrdersListProps {
@@ -69,6 +70,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
         invoicedQty: item.invoice.totalQty,
         invoicedValue: getFormattedAmount(Number(item.invoice?.totalAmount)),
         invoicedItems: item?.invoice?.totalItems,
+        status: <OrderStatusTags orderStatus={item.status} inList={true} />,
       };
     });
   };
