@@ -261,11 +261,12 @@ export const useReactTableCell = (
       case 'addToCart':
         return <AddToCart selectedOrder={value} isScheme={true} />;
       case 'textWidOfferTooltip': {
-        console.log('value -> ', value);
-        return <TextWidthOfferTooltip
-                 text={value?.text}
-                 promotionId={value?.promotionId}
-                />
+        return (
+          <TextWidthOfferTooltip
+            text={value?.text}
+            promotionId={value?.promotionId}
+          />
+        );
       }
       default:
         return (
