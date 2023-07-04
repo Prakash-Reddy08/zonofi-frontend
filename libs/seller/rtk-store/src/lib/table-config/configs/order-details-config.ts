@@ -8,8 +8,10 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
   },
   productTitle: {
     name: 'Product Title',
+    field: 'textWidOfferTooltip',
   },
-  pts: { name: 'PTS', alignment: 'flex-end', sortField: 'pts' },
+  pts: { name: 'PTS', sortField: 'pts' },
+  tax: { name: 'Tax (GST)' },
   orderedQty: {
     name: 'Ordered Qty',
     alignment: 'flex-end',
@@ -19,11 +21,6 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
     name: 'Ordered Amt',
     alignment: 'flex-end',
     sortField: 'orderedAmt',
-  },
-  offerFree: {
-    name: 'Offer/Free',
-    alignment: 'flex-end',
-    sortField: 'offerFree',
   },
   invoicedItems: {
     name: 'Invoiced Items',
@@ -119,10 +116,5 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
     name: 'Value Of Bounced Items',
     isAdditional: true,
     isVisible: false,
-  },
-  tax: {
-    name: 'Tax',
-    isAdditional: true,
-    isVisible: false,
-  },
+  }
 };

@@ -20,6 +20,7 @@ export type ColumnKey =
 export type TrackPOColumnKey =
   | 'poNo'
   | 'orderDate'
+  | 'status'
   | 'skuCount'
   | 'orderedValue'
   | 'discount'
@@ -150,7 +151,6 @@ export type OrderDetailsColumnKey =
   | 'orderedQty'
   | 'pts'
   | 'orderedAmt'
-  | 'offerFree'
   | 'invoicedItems'
   | 'invoicedAmt'
   | 'tax'

@@ -5,50 +5,45 @@ export const trackPOConfig: Record<TrackPOColumnKey, ColumnConfig> = {
     name: 'PO Number',
     field: 'textWithImage',
     isHyperlink: true,
-    isVisible: true,
   },
   orderDate: {
     name: 'Order Date',
     field: 'orderDate',
     sortField: 'orderDate',
-    isVisible: true,
+  },
+
+  status: {
+    name: 'Status',
   },
   skuCount: {
     name: 'SKU Count',
     field: 'skuCount',
     sortField: 'skuCount',
     alignment: 'flex-end',
-    isVisible: true,
   },
   orderedValue: {
     name: 'Order Value',
     field: 'orderedValue',
     sortField: 'orderedAmount',
     alignment: 'flex-end',
-
-    isVisible: true,
   },
   discount: {
     name: 'Order Saving',
     field: 'discount',
     sortField: 'orderSavings',
     alignment: 'flex-end',
-    isVisible: true,
   },
   invoicedQty: {
     name: 'Invoiced Qty',
     field: 'invoicedQty',
     sortField: 'invoicedQty',
     alignment: 'flex-end',
-
-    isVisible: true,
   },
   invoicedAmount: {
     name: 'Invoiced Amt',
     field: 'invoicedAmount',
     sortField: 'invoicedAmount',
     alignment: 'flex-end',
-    isVisible: true,
   },
   download: { name: '', field: '', isActionable: true, isVisible: true },
   invoicedItems: {
@@ -63,4 +58,5 @@ export const trackPOConfig: Record<TrackPOColumnKey, ColumnConfig> = {
     isAdditional: true,
     field: 'invoicedValue',
   },
+
 };
