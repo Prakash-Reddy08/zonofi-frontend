@@ -192,8 +192,7 @@ const WithLayout = (WrappedComponent) => (props) => {
                 marginVertical: 8,
                 marginLeft: 10,
                 flex: 0.07,
-              }
-
+              },
             ]}
           >
             <View>
@@ -462,6 +461,9 @@ const linking = {
               },
               products: {
                 path: 'products',
+              },
+              searchAndAdd: {
+                path: 'searchAndAdd',
               },
             },
           },
@@ -1075,7 +1077,7 @@ const RenderAppSidebar = (
       routes: [{ name: 'principal' }],
     });
     navigation.reset({
-      routes: []
+      routes: [],
     });
 
     if (`${prop.path}` === 'invites') {

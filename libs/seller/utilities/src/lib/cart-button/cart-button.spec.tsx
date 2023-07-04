@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
 
-import CartCfaHeader from './cart-cfa-header';
+import CartButton from './cart-button';
 
-describe('CartCfaHeader', () => {
+describe('CartButton', () => {
   it('should render successfully', () => {
-    const { baseElement } = render(<CartCfaHeader />);
+    const { baseElement } = render(<CartButton />);
     expect(baseElement).toBeTruthy();
   });
 });

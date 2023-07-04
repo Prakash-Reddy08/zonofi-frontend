@@ -1,5 +1,6 @@
 import { InputKeyboardType } from './enum';
 import { ValidationRule } from '../helpers/function-types';
+import { ReactElement } from 'react';
 
 export interface ValidationResult {
   error?: string;
@@ -11,20 +12,20 @@ export type ColumnKey =
   | OrdersColumnKey
   | PrincipalSchemesColumnKey
   | CustomersColumnKey
-  | OrderDetailsColumnKey 
-  | CfaCustomersColumnKey
-  ;
+  | OrderDetailsColumnKey
+  | CfaCustomersColumnKey;
 
 export type TrackPOColumnKey =
   | 'poNo'
-  | 'date'
+  | 'orderDate'
   | 'skuCount'
   | 'orderedValue'
-  | 'orderSaving'
+  | 'discount'
   | 'invoicedQty'
-  | 'invoicedAmt'
+  | 'invoicedAmount'
   | 'download'
-  | 'DynamicColumn';
+  | 'invoicedItems'
+  | 'invoicedValue';
 
 export type OrdersColumnKey =
   | 'orderNo'
@@ -37,7 +38,36 @@ export type OrdersColumnKey =
   | 'orderSaving'
   | 'invoicedQty'
   | 'invoicedAmt'
-  | 'download';
+  | 'download'
+  | 'subTotal'
+  | 'orderedBy'
+  | 'totalItems'
+  | 'totalOrderValue'
+  | 'orderSavings'
+  | 'divisions'
+  | 'cfa'
+  | 'invoicedItems'
+  | 'invoicedValue'
+  | 'orderValue';
+
+export type CfaOrdersColumnKey =
+  | 'orderNo'
+  | 'poNo'
+  | 'orderDate'
+  | 'status'
+  | 'coNo'
+  | 'skuCount'
+  | 'orderedValue'
+  | 'orderSaving'
+  | 'invoicedQty'
+  | 'invoicedAmt'
+  | 'download'
+  | 'orderedBy'
+  | 'totalItems'
+  | 'orderSavings'
+  | 'divisions'
+  | 'bouncedAmt'
+  | 'bouncedQty';
 
 export type PrincipalSchemesColumnKey =
   | 'schemeCode'
@@ -73,21 +103,21 @@ export type CustomersColumnKey =
   | 'action'
   | 'gstNumber';
 
-  export type CfaCustomersColumnKey =
+export type CfaCustomersColumnKey =
   | 'customerName'
   | 'status'
   | 'customerCode'
   | 'mobileNumber'
-  | 'action'
-  | 'gstNumber'
+  | 'cfaAction'
+  | 'gstNumber';
 
-  export type CfaSelectCustomerColumnKey =
+export type CfaSelectCustomerColumnKey =
   | 'customerName'
   | 'status'
   | 'customerCode'
   | 'mobileNumber'
   | 'gstNumber'
-  | 'placeOrder'
+  | 'placeOrder';
 
 export type OrderDetailsColumnKey =
   | 'skuCode'
@@ -97,7 +127,52 @@ export type OrderDetailsColumnKey =
   | 'orderedAmt'
   | 'offerFree'
   | 'invoicedItems'
-  | 'invoicedAmt';
+  | 'invoicedAmt'
+  | 'tax'
+  | 'orderSaving'
+  | 'invoicedValue'
+  | 'fulfilledOrderQuantity'
+  | 'fulFilledOrderValue'
+  | 'bouncedOrderQuantity'
+  | 'bouncedOrderValue'
+  | 'recommendedOrderValue'
+  | 'scheme'
+  | 'division'
+  | 'headerDivision'
+  | 'cfaName'
+  | 'actualNumberOfPlacedItems'
+  | 'actualValueOfPlacedItems'
+  | 'numberOfFulfilledItems'
+  | 'valueOfFulfilledItems'
+  | 'numberOfBouncedItems'
+  | 'valueOfBouncedItems';
+
+export type TrackPODetailsColumnKey =
+  | 'skuCode'
+  | 'coNo'
+  | 'productTitle'
+  | 'orderNo'
+  | 'status'
+  | 'pts'
+  | 'orderedQty'
+  | 'orderedAmt'
+  | 'tax'
+  | 'orderSaving'
+  | 'divisions'
+  | 'cfa'
+  | 'invoicedItems'
+  | 'invoicedValue';
+
+export type CartColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'division'
+  | 'pts'
+  | 'tax'
+  | 'savings'
+  | 'total'
+  | 'moq'
+  | 'action';
 
 export type TableKey =
   | 'trackPO'
@@ -107,16 +182,30 @@ export type TableKey =
   | 'customers'
   | 'orderDetails'
   | 'cfaCustomers'
-  | 'cfaSelectCustomer';
-
+  | 'cfaSelectCustomer'
+  | 'cfaOrders'
+  | 'trackPODetails'
+  | 'cart';
 export interface ColumnConfig {
   name: string;
-  field: string;
+  field?: string;
   sortField?: string;
   isAdditional?: boolean;
   isActionable?: boolean;
-  alignment?: string;
+  alignment?:
+    | 'flex-start'
+    | 'flex-end'
+    | 'center'
+    | 'space-between'
+    | 'space-around'
+    | 'space-evenly';
   isHyperlink?: boolean;
+  isVisible?: boolean;
+  isCheckboxField?: boolean;
+  checkboxIcon?: string;
+  handleCheckboxClick?: () => void;
+  color?: string;
+  headerExtra?: { type: string; title: string; details: string };
 }
 
 export interface InputValueResult {
@@ -454,7 +543,7 @@ export interface Theme {
   orderTypeTags: {
     reorder: TagStyle;
     upload: TagStyle;
-    automated: TagStyle;
+    email: TagStyle;
     manual: TagStyle;
   };
   orderStatusTags: {

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   colors,
   ColumnFilter,
+  ColumnKey,
   CustomPopUp,
   Pagination,
   ThemeContext,
@@ -40,7 +41,7 @@ export interface CustomHeaderProps {
   };
   columnsFilter?: {
     columns: any[];
-    setColumns: (value: any[]) => void;
+    setColumns?: (val: { key: ColumnKey; value: boolean }) => void;
   };
   calendar?: {
     open: boolean;
@@ -63,10 +64,12 @@ export interface CustomHeaderProps {
     handleKeyEnter: () => void;
     renderSearchCard?: (item: any, search: string) => JSX.Element;
     showSearchCard?: boolean;
+    onCancelSearch?: () => void;
   };
   extraJSXElements?: React.ReactChild[];
   iconViewColor?: string;
-  placeholderText?:string;
+  placeholderText?: string;
+  headerType?: string;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -82,6 +85,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   extraJSXElements,
   iconViewColor = colors.transparent.color,
   placeholderText,
+  headerType,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -272,15 +276,19 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             showSearchCard={search.showSearchCard}
             viewColor={iconViewColor}
             placeholderText={placeholderText}
+            title={heading?.text ?? ''}
+            key={heading?.text ?? ''}
+            headerType={headerType}
+            onCancelSearch={search.onCancelSearch}
           />
         ) : (
-          left.map((x) => {
+          left?.map((x) => {
             return <>{features.find((item) => item.id === x)?.content}</>;
           })
         )}
       </View>
       <View style={styles.right}>
-        {right.map((x) => {
+        {right?.map((x) => {
           return <>{features.find((item) => item.id === x)?.content}</>;
         })}
       </View>
@@ -311,6 +319,7 @@ const styles = StyleSheet.create({
   left: {
     justifyContent: 'flex-start',
     flexDirection: 'row',
+    flex: 1
   },
   right: {
     flexDirection: 'row',

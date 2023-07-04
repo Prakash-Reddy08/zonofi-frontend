@@ -151,6 +151,7 @@ export const CfaScreen: React.FC = () => {
         status={item?.isActive ?? '-'}
         onOpenDrawer={onOpenDrawer}
         id={item?.id}
+        enableDivider={true}
       />
     );
   };

@@ -170,28 +170,12 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
         <>
           {productDetails?.facets?.map((item) => (
             <View style={styles.row}>
-              {item?.values?.map((x) => (
-                <>
-                  <View style={styles.width}>
-                    <DetailsItem
-                      heading={'Brand Name'}
-                      value={
-                        !_.isUndefined(x?.facetValue)
-                          ? x?.facetValue.toString()
-                          : ''
-                      }
-                    />
-                  </View>
-                  <DetailsItem
-                    heading={'Brand Code'}
-                    value={
-                      !_.isUndefined(x?.facetValueCode)
-                        ? x?.facetValueCode.toString()
-                        : ''
-                    }
-                  />
-                </>
-              ))}
+              <View style={styles.width}>
+                <DetailsItem
+                  heading={item?.name}
+                  value={item?.values?.map((x) => (!_.isUndefined(x?.facetValue) ? x?.facetValue.toString(): ''))[0]}
+                />
+              </View>
             </View>
           ))}
         </>

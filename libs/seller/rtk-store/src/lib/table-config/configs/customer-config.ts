@@ -1,4 +1,4 @@
-import {  ColumnConfig, CustomersColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CustomersColumnKey } from '@zonofi/shared';
 
 export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
   customerName: { name: 'Customer Name', field: 'avatarNameStatus' },
@@ -6,19 +6,16 @@ export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
     name: 'Status',
     field: 'customerListStatusTag',
   },
-  customerCode: { name: 'Customer Code', field: 'customerCode' },
+  customerCode: { name: 'Customer Code' },
   mobileNumber: {
     name: 'Mobile Number',
-    field: 'mobileNumber',
   },
-  numberOfDivisions: { name: 'No. of divisions', field: 'numberOfDivisions', alignment: 'flex-end' },
+  numberOfDivisions: { name: 'No. of divisions', alignment: 'flex-end' },
   dlNumber: {
     name: 'DL Number',
-    field: 'dlNumber',
   },
   gstNumber: {
     name: 'GST Number',
-    field: 'gstNumber',
   },
   groups: {
     name: 'Groups',

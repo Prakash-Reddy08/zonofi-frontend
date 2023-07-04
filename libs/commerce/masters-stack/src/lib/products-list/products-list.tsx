@@ -65,6 +65,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const cfaView = selectedPrincipal.isCfa;
   const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
 
+  console.log('');
+
   const getTag = (tag: any, icon?: string) => {
     return (
       <div
@@ -197,7 +199,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     const selectAll = headerText === 'SKU Code';
     const numberList = ['PTS', 'Current Stock', 'MOQ', 'Tax Category'];
     const justifyContent = numberList.includes(headerText)
-      ? 'flex-start'
+      ? 'center'
       : 'flex-start';
     return (
       <div
@@ -302,9 +304,19 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     const original = data?.row.original;
     const { field, isAdditional } = columnConfig[columnKey];
     const value = getValue(original, field);
+    const numbersColumnKeys = [
+      'pts',
+      'currentStock',
+      'cfaInventory',
+      'moq',
+      'taxCategory',
+    ];
     if (isAdditional) {
       return null;
     }
+    const productInACart =
+      orderLines.find((x: POLineData) => x.productVariantId === original?.id)
+        ?.quantity || 0;
 
     const standardTextStyle = (color: string) => ({
       fontSize: 16,
@@ -318,6 +330,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       flexDirection: 'row',
       alignItems: 'center',
       cursor: field === 'sku' ? 'pointer' : undefined,
+      justifyContent: numbersColumnKeys.includes(columnKey)
+        ? 'center'
+        : 'flex-start',
+      width: '100%',
     };
 
     const renderContent = () => {
@@ -339,7 +355,30 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           case 'price':
             return `₹${(value / 100 ?? 0).toFixed(2)}`;
           case 'enabled':
-            return value ? 'ACTIVE' : 'INACTIVE';
+            return (
+              <>
+                {cfaView ? (
+                  <p
+                    style={{
+                      fontSize: 10,
+                      color: value ? '#00C17F' : '#E85B49',
+                      backgroundColor: value ? '#64E6BA1A' : '#E85B491A',
+                      fontFamily: theme.fontConfig.semiBold.fontFamily,
+                      padding: 4,
+                      flexDirection: 'row',
+                      borderRadius: 4,
+                      letterSpacing: 1,
+                    }}
+                  >
+                    {value ? 'ACTIVE' : 'INACTIVE'}
+                  </p>
+                ) : value ? (
+                  'ACTIVE'
+                ) : (
+                  'INACTIVE'
+                )}
+              </>
+            );
           case 'taxCategory.name':
             return value?.includes('_')
               ? `${value?.split('_').slice(1)}%`
@@ -351,7 +390,18 @@ export const ProductsList: React.FC<ProductsListProps> = ({
 
       switch (field) {
         case '':
-          return <AddToCart selectedOrder={original} />;
+          return (
+            <AddToCart
+              selectedOrder={original}
+              isDisabled={
+                productInACart === 0
+                  ? selectedIds?.includes(data?.row.original?.id)
+                    ? true
+                    : false
+                  : false
+              }
+            />
+          );
         case 'cfaInventory':
           return '-';
         case 'name':
@@ -576,7 +626,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           data,
           key,
           columColors[key] || defaultColor,
-          key === 'skuCode' && !salesView ? (
+          key === 'skuCode' && !(salesView || cfaView) ? (
             <img
               src={
                 productInACart === 0

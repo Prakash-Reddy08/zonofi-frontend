@@ -1,169 +1,220 @@
-import { ThemeContext, colors } from '@zonofi/shared';
+import { colors, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext, useState } from 'react';
-import { View, StyleSheet, Text, SectionList } from 'react-native';
+import React, { useContext, useEffect, useRef, useState } from 'react';
+import {
+  FlatList,
+  TouchableOpacity,
+  View,
+  StyleSheet,
+  Text,
+} from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
-import ProductSearchCard from '../product-search-card/product-search-card';
-import OrderTypeTag from '../order-type-tag/order-type-tag';
-import moment from 'moment';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
+import {
+  dispatch,
+  getSearchKey,
+  updateSearchActive,
+  updateSearchKey,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { EmptyView, SVGS  } from '@zonofi/commerce-design-system';
 
 /* eslint-disable-next-line */
 export interface CartFiltersProps {
-  searchData: any[];
-  onSearch: (searchKey: string) => void;
+  data?: any[];
+  handleKeyEnter?: () => void;
+  renderSearchCard?: (item: any, search: string) => JSX.Element;
+  showSearchCard?: boolean;
+  viewColor?: string;
+  placeholderText?: string;
+  title: string;
+  getSearch: (text: string) => void;
   filterRef: any;
 }
 
 export const CartFilters: React.FC<CartFiltersProps> = ({
-  searchData,
-  onSearch,
-  filterRef,
+  data,
+  handleKeyEnter,
+  renderSearchCard,
+  showSearchCard = false,
+  viewColor = 'transparent',
+  placeholderText,
+  title,
+  getSearch,
+  filterRef
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const [text, setText] = useState('');
+  const getSearchText = useAppSelector(getSearchKey);
+  const [text, setText] = useState(getSearchText);
+
+  const onCancel = () => {
+    setText('');
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
+  };
+  useEffect(() => {
+    // Focus on the input field when the component mounts
+    filterRef.current?.focus();
+  }, []);
+
+  React.useEffect(() => {
+    getSearch && getSearch(text ?? '')
+  }, [text]);
+
+  const onSubmit = (searchText: string) => {
+    if (searchText.length > 2) {
+      // dispatch(updateSearchKey(searchText));
+      // dispatch(updateSearchActive(true));
+    }
+  };
+
+  const handleKeyDown = (e: any) => {
+    if (e.nativeEvent.key === 'Enter') {
+      handleKeyEnter();
+    }
+  };
 
   return (
-    <View>
-      <View
-        style={[
-          styles.row,
-          { backgroundColor: theme.primary },
-          {
-            borderRadius: 4,
-            paddingVertical: 9,
-            paddingHorizontal: 15,
-            marginVertical: 9,
-            height: 38,
-          },
-        ]}
-      >
-        <Icon
-          type={'feather'}
-          name={'search'}
-          size={16}
-          color={colors.gray.primary}
-        />
-        <TextInput
-          style={{ height: 38, fontSize: 16, lineHeight: 21, width: '90%' }}
-          ref={filterRef}
-          theme={{
-            colors: {
-              primary: colors.transparent.color,
-              text: theme.text.primary,
-              accent: colors.transparent.color,
-              background: colors.transparent.color,
-            },
-            fonts: {
-              regular: theme.fontConfig.semiBold,
-            },
-          }}
-          underlineColor={colors.transparent.color}
-          value={text}
-          onChangeText={(txt) => {
-            setText(txt);
-            onSearch(txt);
-          }}
-          placeholder="Search by PO number, SKU, Product title"
-          placeholderTextColor={colors.eerieBlack.opacity25}
-        />
-      </View>
-      {!_.isEmpty(text) && text.length > 2 && !_.isElement(searchData) && (
-        <View
-          style={[
-            { backgroundColor: theme.accordian.closeTitleBackground },
-            {
-              position: 'absolute',
-              marginTop: 40,
-              borderRadius: 6,
-              shadowColor: '#000000',
-              shadowOffset: {
-                width: 0,
-                height: 3,
+    <View style={{ position: 'relative' }}>
+      <View style={[styles.container, { backgroundColor: viewColor }]}>
+        <View style={styles.inputBox}>
+          <Icon
+            type={'feather'}
+            name={'search'}
+            size={20}
+            style={{ marginRight: 10 }}
+            color={colors.gray.primary}
+          />
+          <TextInput
+            ref={filterRef}
+            style={{ width: '90%' }}
+            theme={{
+              colors: {
+                primary: colors.transparent.color,
+                text: theme.text.primary,
+                accent: colors.transparent.color,
+                background: colors.transparent.color,
               },
-              shadowOpacity: 0.29,
-              shadowRadius: 10,
-              elevation: 3,
-              width: '100%',
-              height: hp(45),
-            },
-          ]}
-        >
-          <SectionList
-            sections={searchData}
-            renderItem={({ item, index }) => (
-              <ProductSearchCard
-                key={index}
-                name={item.product}
-                sku={item.skuCode}
-                pts={item.price}
-                moq={item.moq}
-                enableDivider={true}
-              />
-            )}
-            renderSectionHeader={({ section: { title } }) => (
-              <View
-                style={[
-                  { backgroundColor: theme.accordian.openTitleBackground },
-                  {
-                    paddingVertical: 12,
-                    paddingHorizontal: 15,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    { ...theme.fontConfig.bold, color: theme.text.primary },
-                    { fontSize: 12, lineHeight: 21 },
-                  ]}
-                >
-                  {title.title}
-                </Text>
-                <Text
-                  style={[
-                    {
-                      ...theme.fontConfig.regular,
-                      color: theme.text.primary,
-                    },
-                    { fontSize: 12, lineHeight: 21 },
-                  ]}
-                >
-                  {` | Created on ${moment(title.createdDate).format(
-                    'DD/MM/YYYY, hh:mm A'
-                  )} | `}
-                </Text>
-                <OrderTypeTag orderType={title.orderType} />
-              </View>
-            )}
+              fonts: {
+                regular: { fontFamily: theme.fontConfig.semiBold.fontFamily },
+              },
+            }}
+            underlineColor={colors.transparent.color}
+            value={text}
+            onKeyPress={handleKeyDown}
+            onChangeText={(txt) => {
+              setText(txt);
+              onSubmit(txt);
+            }}
+            placeholder={placeholderText}
+            placeholderTextColor={'rgba(0,0,0,0.5)'}
           />
         </View>
-      )}
+        <TouchableOpacity onPress={onCancel}>
+          <Icon
+            type={'antdesign'}
+            name={'close'}
+            color={theme.text.primary}
+            size={20}
+          />
+        </TouchableOpacity>
+      </View>
+      {showSearchCard &&
+        renderSearchCard &&
+        !_.isUndefined(text) &&
+        !_.isEmpty(text) && (
+          <View
+            style={[
+              {
+                backgroundColor: theme.enableEdit
+                  ? theme.table.card
+                  : colors.white.color,
+              },
+              styles.searchDropDown,
+            ]}
+          >
+            {!_.isEmpty(data) && text.length > 2 && (
+              <Text
+                style={{
+                  marginTop: 15,
+                  marginLeft: 15,
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontSize: 16,
+                }}
+              >{`  Search results for ${title}`}</Text>
+            )}
+            {!_.isEmpty(data) ? (
+              text?.length > 2 && (
+                <FlatList
+                  data={data}
+                  renderItem={({ item }) => renderSearchCard(item, text)}
+                  scrollEnabled={true}
+                  nestedScrollEnabled={true}
+                  contentContainerStyle={{
+                    maxHeight: hp(30),
+                  }}
+                />
+              )
+            ) : (
+              <View
+                style={{
+                  width: '100%',
+                  height: hp(55),
+                }}
+              >
+                <EmptyView
+                  image={SVGS.NoSearchResults}
+                  header={'No Search Results Found.'}
+                  subHeader={' '}
+                />
+              </View>
+            )}
+          </View>
+        )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  paddingV16: { paddingVertical: 16 },
-  icon: {
-    paddingVertical: 9,
-    borderRadius: 6,
-    paddingHorizontal: 15,
-    marginHorizontal: 7,
+  container: {
+    width: '100%',
+    marginVertical: 8,
+    height: 35,
     borderWidth: 1,
+    borderColor: '#5281B080',
+    flexDirection: 'row',
+    borderRadius: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  inputBox: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: '95%',
+  },
+  searchDropDown: {
+    position: 'absolute',
+    marginTop: 40,
+    borderRadius: 6,
+    shadowColor: '#000000',
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    width: '100%',
+    shadowOpacity: 0.29,
+    shadowRadius: 10,
+    elevation: 3,
   },
 });
 

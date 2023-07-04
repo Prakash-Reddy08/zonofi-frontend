@@ -40,7 +40,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
         const inputs = filterInputs.listInputItem
           ? filterInputs.listInputItem[y as never]
           : [];
-        return inputs.filter((z: InputItem) => z.selected);
+        return inputs?.filter((z: InputItem) => z.selected);
       })
       ?.filter((x) => x?.length > 0);
     return selectedValues;
@@ -206,7 +206,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
           const inputItem = filterInputs[key as never] as InputItem[];
           if (
             !Array.isArray(filterInputs[key as never]) &&
-            inputItem.length > 0
+            inputItem?.length > 0
           ) {
             return RenderStringFilter(key, filterInputs[key as never]);
           }
@@ -437,7 +437,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
           },
         ]}
       >
-        <Text style={[styles.regularText, { color: theme.text.primary }]}>
+        <Text style={[styles.regularText, { fontFamily: theme.fontConfig.bold.fontFamily, color: theme.text.primary }]}>
           Applied Filters
         </Text>
         {filterInputs &&

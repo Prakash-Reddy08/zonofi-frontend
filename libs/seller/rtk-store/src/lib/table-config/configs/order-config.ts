@@ -1,44 +1,102 @@
 import { ColumnConfig, OrdersColumnKey } from '@zonofi/shared';
 
 export const orderConfig: Record<OrdersColumnKey, ColumnConfig> = {
-  orderNo: { name: 'Order No.', field: 'textWithImage', isHyperlink: true },
-  poNo: { name: 'PO Number', field: 'poNo' },
+  orderNo: {
+    name: 'Order No.',
+    field: 'textWithImage',
+    isHyperlink: true,
+  },
+  poNo: { name: 'PO Number' },
   orderDate: {
     name: 'Order Date',
-    field: 'orderDate',
     sortField: 'orderDate',
+    isVisible: true,
   },
-  status: { name: 'Status', field: 'status' },
-  coNo: { name: 'CO No.', field: 'coNo' },
+  status: { name: 'Status' },
+  coNo: { name: 'CO No.' },
   skuCount: {
     name: 'SKU Count',
-    field: 'skuCount',
+
     sortField: 'skuCount',
     alignment: 'flex-end',
   },
   orderedValue: {
-    name: 'Order Value',
-    field: 'totalWithTax',
+    name: 'Ordered Amt',
+
     sortField: 'orderedAmount',
     alignment: 'flex-end',
   },
   orderSaving: {
     name: 'Order Saving',
-    field: 'discount',
+
     sortField: 'orderSavings',
     alignment: 'flex-end',
   },
   invoicedQty: {
     name: 'Invoiced Qty',
-    field: 'invoiceQty',
+
     sortField: 'invoicedQty',
     alignment: 'flex-end',
   },
   invoicedAmt: {
     name: 'Invoiced Amt',
-    field: 'invoiceAmt',
+
     sortField: 'invoicedAmount',
     alignment: 'flex-end',
   },
-  download: { name: '', field: 'download', isActionable: true },
+  download: {
+    name: '',
+
+    isActionable: true,
+  },
+  subTotal: {
+    name: 'Sub Total',
+    isVisible: false,
+    isAdditional: true,
+  },
+  orderedBy: {
+    name: 'Ordered By',
+    isVisible: false,
+    isAdditional: true,
+  },
+  totalItems: {
+    name: 'Total Items',
+    isVisible: false,
+    isAdditional: true,
+  },
+  totalOrderValue: {
+    name: 'Total Order Value',
+    isVisible: false,
+    isAdditional: true,
+  },
+  orderSavings: {
+    name: 'Order Savings',
+    isVisible: false,
+    isAdditional: true,
+  },
+  divisions: {
+    name: 'Divisions',
+    isVisible: false,
+    isAdditional: true,
+  },
+  cfa: {
+    name: 'CFA',
+    isVisible: false,
+    isAdditional: true,
+  },
+  invoicedItems: {
+    name: 'Invoiced Items',
+    isVisible: false,
+    isAdditional: true,
+  },
+  invoicedValue: {
+    name: 'Invoiced Value',
+    isVisible: false,
+    isAdditional: true,
+  },
+  orderValue: {
+    name: 'Order Value',
+    isVisible: false,
+    isAdditional: true,
+  },
 };

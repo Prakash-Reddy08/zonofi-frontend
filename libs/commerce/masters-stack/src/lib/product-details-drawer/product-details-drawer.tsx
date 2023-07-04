@@ -1,4 +1,3 @@
-/* eslint-disable-next-line */
 import { DrawerTab, SVGS, TabNavigator } from '@zonofi/commerce-design-system';
 import {
   getActivePOOrderLines,
@@ -7,7 +6,6 @@ import {
   ProductDetailsInputData,
   useAppSelector,
   useGetProductsBySKUIdsMutation,
-  useLazyGetTaxCategoryQuery,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import { Button, colors, LoadingSpinner, ThemeContext } from '@zonofi/shared';
@@ -18,6 +16,7 @@ import { StyleSheet, View, Text, Modal } from 'react-native';
 import ProductCfaList from '../product-cfa-list/product-cfa-list';
 import ProductDetails from '../product-details/product-details';
 import ProductOtherDetails from '../product-other-details/product-other-details';
+import { AddToCart } from '@zonofi/seller-utilities';
 
 const emptyState = {
   title: '',
@@ -66,7 +65,6 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const { theme } = currentTheme;
   const [productDetails, setProductDetails] =
     useState<ProductDetailsInputData>(emptyState);
-  const [fetchTaxCategories, tax] = useLazyGetTaxCategoryQuery();
   const [post, submitResponse] = useGetProductsBySKUIdsMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const salesView = selectedPrincipal?.type === 'S';
@@ -74,7 +72,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const enableIcon = salesView || cfaView;
   const [isHovered, setIsHovered] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
-  const [addToCart] = useUpdateActiveOrderItemMutation();
+  const [addToCart, addToCartResponse] = useUpdateActiveOrderItemMutation();
 
   const orderLines = useAppSelector(getActivePOOrderLines);
 
@@ -96,9 +94,6 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const handlePressOut = () => {
     setIsHovered(false);
   };
-  useEffect(() => {
-    fetchTaxCategories(selectedPrincipal?.sellerId ?? '');
-  }, []);
 
   const getData = (id: number) => {
     console.log(id, 'order ka id');
@@ -189,7 +184,6 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         },
       });
     }
-    closeDrawer();
   };
 
   const tabs = [
@@ -317,30 +311,59 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
               TabList={salesView ? tabs : tabs.slice(0, 2)}
               setSelectedTab={setSelectedTab}
             />
-            {!salesView && selectedTab !== 2 && productInACart === 0 && (
-              <View style={{ paddingHorizontal: 20 }}>
-                <Button
-                  onPress={onSubmit}
-                  variant="gradient"
-                  text={'Add to Cart'}
-                  gradientColors={Object.values(theme.gradientFilter)}
-                  outerStyle={{ marginVertical: 8 }}
+            {!(salesView || cfaView) &&
+              submitResponse.data &&
+              selectedTab !== 2 &&
+              (productInACart === 0 ? (
+                <View style={{ paddingHorizontal: 20 }}>
+                  <Button
+                    onPress={onSubmit}
+                    variant="gradient"
+                    text={'Add to Cart'}
+                    gradientColors={Object.values(theme.gradientFilter)}
+                    outerStyle={{ marginVertical: 8 }}
+                    style={{
+                      paddingVertical: 16,
+                      paddingHorizontal: 40,
+                      borderRadius: 6,
+                    }}
+                    textStyle={[
+                      {
+                        fontSize: 16,
+                        textAlign: 'center',
+                        color: colors.white.color,
+                      },
+                      theme.fontConfig.bold,
+                    ]}
+                    isLoading={addToCartResponse.isLoading}
+                  />
+                </View>
+              ) : (
+                <View
                   style={{
-                    paddingVertical: 16,
-                    paddingHorizontal: 40,
-                    borderRadius: 6,
+                    paddingVertical: 20,
+                    paddingHorizontal: 20,
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexDirection: 'row',
                   }}
-                  textStyle={[
-                    {
+                >
+                  <Text
+                    style={{
+                      ...theme.fontConfig.semiBold,
                       fontSize: 16,
-                      textAlign: 'center',
-                      color: colors.white.color,
-                    },
-                    theme.fontConfig.bold,
-                  ]}
-                />
-              </View>
-            )}
+                      color: theme.text.primary,
+                    }}
+                  >
+                    Product added to cart
+                  </Text>
+                  <View style={{ marginRight: 20 }}>
+                    <AddToCart
+                      selectedOrder={submitResponse.data[0].productVariants[0]}
+                    />
+                  </View>
+                </View>
+              ))}
           </View>
         )}
       </Drawer>

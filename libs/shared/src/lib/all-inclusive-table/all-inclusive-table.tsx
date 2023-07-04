@@ -7,6 +7,7 @@ import {
   useReactTable,
 } from '@tanstack/react-table';
 import { ThemeContext } from '../contexts/ThemeContext';
+import './styles.css';
 
 export interface RowData {
   subRows: any[];
@@ -16,7 +17,7 @@ export interface RowData {
   depth: number;
   getParentRow: () => any[];
   toggleExpanded: () => void;
-  getIsExpanded(): () => boolean;
+  getIsExpanded: () => boolean;
   original: any;
 }
 
@@ -32,18 +33,34 @@ const getStylesForExpdableRow = ({
   totalSubRowCounts: number;
 }) => {
   if (!isExpandable && rowDepth !== 1) return {};
-
-  return {
+  const allStyles = {
     padding: 10,
-    borderTopLeftRadius: currentRowIndex === 0 && '4px',
-    borderTopRightRadius: currentRowIndex === 0 && '4px',
-    borderBottomLeftRadius: currentRowIndex === totalSubRowCounts - 1 && '4px',
-    borderBottomRightRadius: currentRowIndex === totalSubRowCounts - 1 && '4px',
     borderLeft: '1px solid #DFE0E0',
     borderRight: '1px solid #DFE0E0',
-    borderTop: currentRowIndex === 0 && '1px solid #DFE0E0',
-    borderBottom:
-      currentRowIndex === totalSubRowCounts - 1 && '1px solid #DFE0E0',
+  };
+
+  const topStyles =
+    currentRowIndex === 0
+      ? {
+          borderTopLeftRadius: '4px',
+          borderTopRightRadius: '4px',
+          borderTop: '1px solid #DFE0E0',
+        }
+      : {};
+
+  const bottomStyles =
+    currentRowIndex === totalSubRowCounts - 1
+      ? {
+          borderBottomLeftRadius: '4px',
+          borderBottomRightRadius: '4px',
+          borderBottom: '1px solid #DFE0E0',
+        }
+      : {};
+
+  return {
+    ...allStyles,
+    ...topStyles,
+    ...bottomStyles,
   };
 };
 
@@ -95,7 +112,7 @@ export const AllInclusiveTable = (props: any) => {
         >
           {tableInstance.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
-              {headerGroup.headers.map((header) => (
+              {headerGroup.headers.map((header, index) => (
                 <th
                   key={header.id}
                   style={{
@@ -104,6 +121,7 @@ export const AllInclusiveTable = (props: any) => {
                     borderTop: `2px solid ${theme.table.highlight}`,
                     borderBottom: `2px solid ${theme.table.highlight}`,
                     minWidth: 100,
+                    backgroundColor: theme.dropDown.background,
                   }}
                 >
                   {header.isPlaceholder
@@ -147,6 +165,9 @@ export const AllInclusiveTable = (props: any) => {
                     style={{
                       textAlign: 'left',
                       paddingLeft: 12,
+                      backgroundColor: evenRow
+                        ? theme.dropDown.background
+                        : theme.table.secondRow,
                     }}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}

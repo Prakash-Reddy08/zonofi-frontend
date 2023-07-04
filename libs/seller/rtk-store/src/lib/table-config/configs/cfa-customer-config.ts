@@ -1,4 +1,4 @@
-import {  CfaCustomersColumnKey, ColumnConfig } from '@zonofi/shared';
+import { CfaCustomersColumnKey, ColumnConfig } from '@zonofi/shared';
 
 export const cfaCustomerConfig: Record<CfaCustomersColumnKey, ColumnConfig> = {
   customerName: { name: 'Customer Name', field: 'avatarNameStatus' },
@@ -6,7 +6,7 @@ export const cfaCustomerConfig: Record<CfaCustomersColumnKey, ColumnConfig> = {
     name: 'Status',
     field: 'customerListStatusTag',
   },
-  customerCode: { name: 'Customer Code', field: 'customerCode' },
+  customerCode: { name: 'Customer Code' },
   mobileNumber: {
     name: 'Mobile Number',
     field: 'mobileNumber',
@@ -14,6 +14,7 @@ export const cfaCustomerConfig: Record<CfaCustomersColumnKey, ColumnConfig> = {
   gstNumber: {
     name: 'GST Number',
     field: 'gstNumber',
+    isVisible: true,
   },
-  action: { name: '', field: 'cfaCustomersListOptions' },
+  cfaAction: { name: '', field: 'cfaCustomersListOptions' },
 };

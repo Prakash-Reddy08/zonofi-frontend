@@ -9,15 +9,24 @@ import {
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
-  useLazyGetOrderDetailQuery,
+  useGetOrderDetailsMutation,
   dispatch,
   updateHeaderVisible,
-  useCreateOrUpdateOrderMutation,
+  useUpdateOrderMutation,
   showToast,
+  getSelectedCustomerDetails,
+  getConfigByTableKey,
+  updateColumnToggleState,
+  getAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { CustomHeader } from '@zonofi/commerce-design-system';
+import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
+import {
+  CustomHeader,
+  EmptyView,
+  SVGS,
+} from '@zonofi/commerce-design-system';
+import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   DetailsHeader,
@@ -25,31 +34,46 @@ import {
   OrderDetailsSummary,
   ProductDetailsDrawer,
 } from '@zonofi/commerce-masters-stack';
+import { View } from 'react-native';
 
 export const OrderDetailsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
+  const location = useLocation();
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const selectedTab = location.state && location.state.selectedTab;
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
 
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
   const workspaceId = principalWorkspaceDetails?.sellerId;
   const cfaView = principalWorkspaceDetails.isCfa;
-  const [fetch, response] = useLazyGetOrderDetailQuery();
-  const [submitOrder, submitResponse] = useCreateOrUpdateOrderMutation();
+  const [fetch, response] = useGetOrderDetailsMutation();
+  const [submitOrder, submitResponse] = useUpdateOrderMutation();
 
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [isOpen, setIsOpen] = React.useState(false);
   const orderId = parseInt(searchParams.get('oid'));
 
+  const [sortDirection, setSortDirection] = useState('DESC');
+
+  const [sortBy, setSortBy] = useState('pts');
+  const [filterEmpty, setFilterEmpty] = useState(false);
+
+
+  const columnConfig = useAppSelector(getConfigByTableKey('orderDetails'));
+
   const goBack = () => {
     if (!cfaView) {
       dispatch(updateHeaderVisible(true));
-      navigate(ROUTES.PRINCIPAL_ORDER_LIST);
+      navigate(ROUTES.PRINCIPAL_ORDER_LIST, {
+        state: { selectedTab: selectedTab },
+      });
     } else {
       navigate(ROUTES.CFA_ORDER_LIST);
     }
@@ -67,11 +91,12 @@ export const OrderDetailsScreen: React.FC = () => {
   const onSubmitOrder = () => {
     submitOrder({
       workspaceId: workspaceId,
-      body: {
-        documentDate: response.data?.documentDate,
-        status: OrderStatusEnum.APPROVED,
-        orderMetaData: response.data?.orderMetaData,
-      },
+      body: [
+        {
+          orderId: orderId,
+          status: OrderStatusEnum.APPROVED,
+        },
+      ],
     });
   };
 
@@ -99,6 +124,18 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [submitResponse]);
 
+  useEffect(() => {
+    if (!_.isEmpty(response?.data?.lines)) {
+      setFilterEmpty(false);
+    } else {
+      setFilterEmpty(true);
+    }
+  }, [response, appliedFilters]);
+
+  const additionalColumns = Object.keys(columnConfig)
+    .filter((key) => columnConfig[key].isAdditional)
+    .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -125,18 +162,51 @@ export const OrderDetailsScreen: React.FC = () => {
           <>
             <CustomHeader
               left={['heading']}
-              right={['search', 'filter', 'break', 'pagination']}
+              right={['search', 'filter', 'columns']}
               heading={{ text: 'Order Details' }}
               filter={{ listInputItemOptions: [], stringInputItemOptions: [] }}
-              search={{ handleKeyEnter: () => {} }}
+              search={{ handleKeyEnter: () => { } }}
+              columnsFilter={{
+                columns: additionalColumns,
+                setColumns: (val) => {
+                  dispatch(
+                    updateColumnToggleState({
+                      key: 'orderDetails',
+                      toggleColumn: val.key,
+                    })
+                  );
+                },
+              }}
             />
-            <OrderDetailsList
-              data={response?.data?.lines}
-              setSelectedId={setSelectedId}
-              selectedIds={selectedIds}
-              setSelectedIds={setSelectedIds}
-              setIsOpen={setIsOpen}
-            />
+            <View style={{ zIndex: -1, flex: 1 }}>
+              {response?.isLoading ? (
+                <View style={{ height: '100vh' }}>
+                  <LoadingSpinner size={'large'} />
+                </View>
+              ) : !_.isEmpty(response?.data?.lines) ? (
+                <OrderDetailsList
+                  data={response?.data?.lines}
+                  setSelectedId={setSelectedId}
+                  selectedIds={selectedIds}
+                  setSelectedIds={setSelectedIds}
+                  setIsOpen={setIsOpen}
+                  setSortBy={setSortBy}
+                  sortDirection={sortDirection}
+                  setSortDirection={setSortDirection}
+                  columnConfig={columnConfig}
+                  handleNavigate={() => { }}
+                />
+              ) : (
+                <EmptyView
+                  image={SVGS.NoProducts}
+                  header={!filterEmpty ?
+                    'Sorry, we couldn’t find any orders.' :
+                    'No matching orders for the applied filter.'
+                  }
+                  subHeader={''}
+                />
+              )}
+            </View>
           </>
         )}
       </LinearGradientCard>

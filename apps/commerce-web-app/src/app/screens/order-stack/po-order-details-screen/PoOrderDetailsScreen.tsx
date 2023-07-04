@@ -1,5 +1,6 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
+  checkRouteType,
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
@@ -9,32 +10,56 @@ import {
   useAppSelector,
   dispatch,
   updateHeaderVisible,
-  useLazyGetPoOrderDetailsQuery,
+  useGetTrackPODetailsMutation,
+  getConfigByTableKey,
+  updateColumnToggleState,
+  getAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { CustomHeader } from '@zonofi/commerce-design-system';
+import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   DetailsHeader,
   PoOrderDetailsList,
   PoOrderDetailsSummary,
+  ProductDetailsDrawer,
 } from '@zonofi/commerce-masters-stack';
+import {
+  CustomHeader,
+  EmptyView,
+  SVGS,
+} from '@zonofi/commerce-design-system';
+import _ from 'lodash';
 
 export const PoOrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const selectedTab = location.state && location.state.selectedTab;
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
-  const workspaceId = principalWorkspaceDetails?.sellerId;
 
-  const [fetch, response] = useLazyGetPoOrderDetailsQuery();
+  const [selectedProductId, setSelectedProductId] = useState(0);
+  const [isOpen, setIsOpen] = React.useState(false);
+
+  const workspaceId = principalWorkspaceDetails?.sellerId;
+  const [sortDirection, setSortDirection] = useState('DESC');
+  const [sortBy, setSortBy] = useState('pts');
+
+  const columnConfig = useAppSelector(getConfigByTableKey('trackPODetails'));
+
+  const [fetch, response] = useGetTrackPODetailsMutation();
+  const [filterEmpty, setFilterEmpty] = useState(false);
+  
   const orderId = searchParams.get('oid');
 
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
-    navigate(ROUTES.PRINCIPAL_ORDER_LIST);
+    navigate(ROUTES.PRINCIPAL_ORDER_LIST, {
+      state: { selectedTab: selectedTab },
+    });
   };
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -43,12 +68,35 @@ export const PoOrderDetailsScreen: React.FC = () => {
     if (workspaceId && orderId) {
       fetch({
         workspaceId: workspaceId,
-        params: {
-          pofileId: orderId,
-        },
+        orderId: orderId,
       });
     }
   }, [workspaceId, orderId]);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const handleNavigate = (id: number) => {
+    navigate(
+      `/admin/${checkRouteType(
+        selectedPrincipal?.type ?? ''
+      )}/orderDetails?oid=${id}`,
+      {
+        state: { selectedTab: selectedTab },
+      }
+    );
+    dispatch(updateHeaderVisible(false));
+  };
+
+  useEffect(() => {
+    if (!_.isEmpty(response?.data?.lines)) {
+      setFilterEmpty(false);
+    } else {
+      setFilterEmpty(true);
+    }
+  }, [response, appliedFilters]);
+
+  const additionalColumns = Object.keys(columnConfig)
+    .filter((key) => columnConfig[key].isAdditional)
+    .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
   return (
     <LinearGradient
@@ -58,7 +106,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
       <DetailsHeader
         value={response?.data?.poNumber ?? '-'}
         goBack={goBack}
-        isCfaView={false} 
+        isCfaView={false}
       />
       <PoOrderDetailsSummary data={response?.data} />
       <LinearGradientCard
@@ -78,12 +126,51 @@ export const PoOrderDetailsScreen: React.FC = () => {
             <CustomHeader
               heading={{ text: 'Purchase Order Details' }}
               left={['heading']}
-              right={[]}
+              right={['columns']}
+              columnsFilter={{
+                columns: additionalColumns,
+                setColumns: (val) => {
+                  dispatch(
+                    updateColumnToggleState({
+                      key: 'trackPODetails',
+                      toggleColumn: val.key,
+                    })
+                  );
+                },
+              }}
             />
-            <PoOrderDetailsList data={response?.data?.lines ?? []} />
+            {
+              !_.isEmpty(response?.data?.lines) ?
+                <PoOrderDetailsList
+                  setSortBy={setSortBy}
+                  sortDirection={sortDirection}
+                  setSortDirection={setSortDirection}
+                  columnConfig={columnConfig}
+                  handleNavigate={handleNavigate}
+                  data={response?.data?.lines ?? []}
+                  setIsOpen={setIsOpen}
+                  setSelectedProductId={setSelectedProductId}
+                /> : (
+                  <EmptyView
+                    image={SVGS.NoProducts}
+                    header={filterEmpty ?
+                      'Sorry, we couldn’t find any Track PO’s.' :
+                      'No matching track PO’s for the applied filter'}
+                    subHeader={''}
+                  />
+                )}
           </>
         )}
       </LinearGradientCard>
+      <ProductDetailsDrawer
+        open={isOpen}
+        closeDrawer={() => {
+          setIsOpen(false);
+          setSelectedProductId(0);
+        }}
+        selectedId={selectedProductId}
+        includeSku={true}
+      />
     </LinearGradient>
   );
 };

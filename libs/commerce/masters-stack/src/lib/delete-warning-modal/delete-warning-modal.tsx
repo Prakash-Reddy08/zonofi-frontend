@@ -9,11 +9,15 @@ import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 export interface DeleteWarningModalProps {
   open: boolean;
   onClose: () => void;
+  warningMessage: JSX.Element;
+  deleteHandler: () => void;
 }
 
 export const DeleteWarningModal: React.FC<DeleteWarningModalProps> = ({
   open,
   onClose,
+  warningMessage,
+  deleteHandler,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -59,9 +63,7 @@ export const DeleteWarningModal: React.FC<DeleteWarningModalProps> = ({
                   textAlign: 'center',
                 }}
               >
-                Are you sure you what to delete this{' '}
-                <strong>PO #38D8F4238D8F4249</strong>
-                Order, containing <strong>50 SKU’s.</strong>
+                {warningMessage}
               </Text>
             </View>
           </View>
@@ -108,7 +110,7 @@ export const DeleteWarningModal: React.FC<DeleteWarningModalProps> = ({
                 { fontSize: 16, color: colors.white.color },
               ]}
               plainColor={theme.status.danger}
-              onPress={() => {}}
+              onPress={() => deleteHandler()}
               isLoading={false}
             />
           </View>

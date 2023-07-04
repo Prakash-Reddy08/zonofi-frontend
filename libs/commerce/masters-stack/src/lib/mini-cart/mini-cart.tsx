@@ -5,12 +5,25 @@ import {
   PoSummary,
   dispatch,
   getCartModalState,
+  getPrincipalWorkspaceDetails,
   toggleCartModal,
   toggleExtendedCartModal,
   useAppSelector,
+  useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
-import { OrderImportSourceEnum, ThemeContext, colors } from '@zonofi/shared';
-import React, { useContext, useEffect, useState, useRef, useMemo } from 'react';
+import React, {
+  useContext,
+  useState,
+  useRef,
+  useMemo,
+  useCallback,
+} from 'react';
+import {
+  OrderImportSourceEnum,
+  ThemeContext,
+  colors,
+  highlight,
+} from '@zonofi/shared';
 import {
   StyleSheet,
   TouchableOpacity,
@@ -27,55 +40,140 @@ import CartHeader from '../cart-header/cart-header';
 import { Divider } from 'react-native-paper';
 import MiniCartAccordion from '../mini-cart-accordion/mini-cart-accordion';
 import CheckoutButton from '../checkout-button/checkout-button';
+import ProductSearchCard from '../product-search-card/product-search-card';
+import { ToastComponent } from '@zonofi/seller-components';
 
 /* eslint-disable-next-line */
 export interface MiniCartProps {
   cartData: PoFile[];
   cartsummary?: PoSummary;
+  getGroupedLineData: (
+    lines: POLineData[],
+    segment: string,
+    cartType: 'unified' | 'mini'
+  ) => { id: string; name: string; subRows: any[] }[];
 }
 
 export const MiniCart: React.FC<MiniCartProps> = ({
   cartData,
   cartsummary,
+  getGroupedLineData,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const filterRef = useRef();
   const showModal = useAppSelector(getCartModalState);
   const closeCart = () => dispatch(toggleCartModal());
+  const [productSearch, productSearchResponse] = useGetProductsListMutation();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [productSearchEnter, productSearchEnterResponse] =
+    useGetProductsListMutation();
+  const [showSearchCard, setShowSearchCard] = useState(true);
   const openExtended = () => dispatch(toggleExtendedCartModal());
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [expandedId, setExpandedId] = useState<number[]>([]);
+  const [selectedId, setSelectedId] = useState(0);
+  const [searchKey, setSearchKey] = useState('');
+
+  const getProductSearch = (eventType: string) => {
+    const params = {
+      workspaceId: selectedPrincipal?.sellerId,
+      params: {
+        pageNo: 1,
+        pageSize: 40,
+        customerWorkspaceId: selectedPrincipal?.customerId,
+      },
+      body: {
+        searchKey: searchKey,
+        includeFacets: true,
+        includeDivisions: true,
+        includeCollections: true,
+        includeCFAs: true,
+      },
+      dispatchFilter: true,
+    };
+    if (eventType === 'searchTerm') {
+      productSearch(params);
+    } else {
+      productSearchEnter(params);
+    }
+  };
+
+  const handleKeyEnter = () => {
+    setShowSearchCard(false);
+    getProductSearch('keyEnter');
+  };
+
+  React.useEffect(() => {
+    if (searchKey) {
+      getProductSearch('searchTerm');
+    }
+  }, [searchKey]);
 
   const { width, height } = Dimensions.get('window');
   const [selectedTab, setSelectedTab] = useState(0);
 
-  const manualOrders = cartData.filter(
-    (x) => x.importSource === OrderImportSourceEnum.MANUAL
+  const manualOrders = useMemo(
+    () =>
+      cartData.filter((x) => x.importSource === OrderImportSourceEnum.MANUAL),
+    [cartData]
   );
-  const uploadOrders = cartData.filter(
-    (x) => x.importSource === OrderImportSourceEnum.UPLOAD
+  const uploadOrders = useMemo(
+    () =>
+      cartData.filter((x) => x.importSource === OrderImportSourceEnum.UPLOAD),
+    [cartData]
   );
-  const emailOrders = cartData.filter(
-    (x) => x.importSource === OrderImportSourceEnum.EMAIL
+  const emailOrders = useMemo(
+    () =>
+      cartData.filter((x) => x.importSource === OrderImportSourceEnum.EMAIL),
+    [cartData]
   );
 
-  const [searchData, setSearchData] = useState<
-    { title: PoFile; data: POLineData[] }[]
-  >([]);
+  const renderSearchCard = (item: any, searchKey: string) => {
+    return (
+      <ProductSearchCard
+        key={'minCart'}
+        name={highlight(item?.productVariants[0]?.name, searchKey)}
+        sku={highlight(item?.productVariants[0]?.sku, searchKey)}
+        item={item?.productVariants[0]}
+        pts={(item?.productVariants[0]?.price / 100 ?? 0)?.toFixed(2)}
+        moq={item?.productVariants[0]?.minOrderQty}
+        currentStock={item?.productVariants[0]?.stock}
+        collections={[
+          ...(item?.productVariants[0]?.promotions ?? []),
+          ...(item?.productVariants[0]?.collections ?? []),
+        ]}
+        setSelectedId={setSelectedId}
+        selectedId={item?.productVariants[0]?.id}
+        data={item?.productVariants[0]}
+      />
+    );
+  };
 
   React.useMemo(() => {
     const manualOrdersData = cartData?.filter(
       (x) => x.importSource === OrderImportSourceEnum.MANUAL
     );
     if (manualOrdersData && selectedTab === 0) {
-      setSelectedIds(manualOrdersData?.map(x => x.id));
+      setSelectedIds(manualOrdersData?.map((x) => x.id));
     } else {
-      setSelectedIds([])
+      setSelectedIds([]);
     }
   }, [selectedTab, cartData]);
 
-  const onSearch = (searchKey: string) => {};
+  const getOrderType = useCallback(() => {
+    if (selectedTab === 0) return OrderImportSourceEnum.MANUAL;
+    if (selectedTab === 1) return OrderImportSourceEnum.UPLOAD;
+
+    return OrderImportSourceEnum.EMAIL;
+  }, [selectedTab]);
+
+  const getOrderData = useCallback(() => {
+    if (selectedTab === 0) return manualOrders;
+    if (selectedTab === 1) return uploadOrders;
+
+    return emailOrders;
+  }, [selectedTab, cartData]);
 
   const onChangeTab = (tab: number) => {
     setSelectedTab(tab);
@@ -119,7 +217,18 @@ export const MiniCart: React.FC<MiniCartProps> = ({
           </View>
           <Divider style={styles.divider} />
           <View style={styles.paddingH20}>
-            <CartFilters filterRef={filterRef} searchData={searchData} onSearch={onSearch} />
+            <CartFilters
+              filterRef={filterRef}
+              key={'miniCart'}
+              data={productSearchResponse?.data?.products}
+              handleKeyEnter={handleKeyEnter}
+              renderSearchCard={renderSearchCard}
+              showSearchCard={showSearchCard}
+              viewColor={theme.table.linearGradient.primary}
+              placeholderText={'Search by PO number, SKU, Product title'}
+              title={'products'}
+              getSearch={(text) => setSearchKey(text)}
+            />
           </View>
           <Divider style={[styles.divider, styles.zIndexNeg]} />
           <View style={styles.zIndexNeg}>
@@ -148,10 +257,16 @@ export const MiniCart: React.FC<MiniCartProps> = ({
             expandedId={expandedId}
             setExpandedId={setExpandedId}
             filterRef={filterRef}
+            getGroupedLineData={getGroupedLineData}
           />
         </ScrollView>
         <View style={styles.paddingH20}>
-          <CheckoutButton summary={cartsummary} selectedIds={selectedIds} />
+          <CheckoutButton
+            orderData={getOrderData()}
+            orderType={getOrderType()}
+            summary={cartsummary}
+            selectedIds={selectedIds}
+          />
         </View>
       </View>
       <TouchableOpacity
@@ -164,6 +279,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
       >
         <img src={SVGS.DrawerMarker} />
       </TouchableOpacity>
+      <ToastComponent />
     </Modal>
   );
 };

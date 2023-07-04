@@ -44,6 +44,8 @@ interface CustomerListProps {
   setColumnConfig: (key: ColumnKey, value: boolean) => void;
   showPlaceOrderColumn?: boolean;
   isCfaOrdersToManualOrderFlow?: boolean;
+  setIsCustomerDetailsDrawerOpen?: (value: boolean) => void;
+  setSelectedId?: (value: number) => void;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -53,6 +55,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   columns,
   showPlaceOrderColumn,
   isCfaOrdersToManualOrderFlow,
+  setIsCustomerDetailsDrawerOpen,
+  setSelectedId,
 }) => {
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
@@ -327,15 +331,20 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     );
   };
 
-  const getRowCellDataMap = (customersList: any) => {
-    return customersList.map((item) => {
+  const getRowCellDataMap = (customersList: CustomerData[]) => {
+    return customersList.map((item: CustomerData) => {
       return {
-        avatarNameStatus: {
+        customerName: {
           companyName: item.companyName,
           profilePic: item.profilePic,
           status: item.status,
+          onClick: () => {
+            setSelectedId && setSelectedId(Number(item.id));
+            setIsCustomerDetailsDrawerOpen &&
+              setIsCustomerDetailsDrawerOpen(true);
+          },
         },
-        customerListStatusTag: {
+        status: {
           isActive: item.isActive,
         },
         customerCode: item?.distributorCode,
@@ -344,19 +353,19 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         dlNumber: item.dlNumber,
         gstNumber: item.gstin,
         customerGroups: item.customerGroups,
-        customerListActions: {
+        action: {
           rowData: item,
-          useInActiveCustomerMutation: useInActiveCustomerMutation,
-          useInviteViaEmailMutation: useInActiveCustomerMutation,
+          fetchCustomerStatus: fetchCustomerStatus,
+          inviteViaEmail: inviteViaEmail,
           setEditGroupModal: (val: any) => setEditGroupModal(val),
           setData: (val: any) => setData(val),
         },
-        cfaCustomersListOptions: !showPlaceOrderColumn && {
+        cfaAction: {
           navigate: () => {
             dispatch(
               updateSelectedCustomerDetails({
                 id: item.id,
-                name: item.name,
+                name: item.name ?? '',
               })
             );
             navigate(`/admin/searchAndAdd`);
@@ -364,11 +373,16 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           searchLargeIcon: SVGS.SearchLarge,
           uploadIcon: SVGS.UploadIcon,
           onClickUploadFile: () => {
-            dispatch(updateSelectedCustomer('hello'));
+            dispatch(
+              updateSelectedCustomerDetails({
+                id: item.id,
+                name: item.name ?? '',
+              })
+            );
             navigate(`/admin/productsMapping`);
           },
         },
-        textWithImage: showPlaceOrderColumn && {
+        placeOrder: {
           title: 'Place Order',
           image: (
             <Icon
@@ -380,14 +394,13 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           ),
           isHyperLink: true,
           navigate: () => {
-            dispatch(updateSelectedCustomer('hello'));
+            dispatch(
+              updateSelectedCustomerDetails({
+                id: item.id,
+                name: item.name ?? '',
+              })
+            );
             if (isCfaOrdersToManualOrderFlow) {
-              dispatch(
-                updateSelectedCustomerDetails({
-                  id: item.id,
-                  name: item.name,
-                })
-              );
               navigate(`/admin/searchAndAdd`);
             } else {
               navigate(`/admin/productsMapping`);
@@ -402,7 +415,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     <>
       <AllInclusiveTable
         columns={columns}
-        data={getRowCellDataMap(customersList) ?? []}
+        data={getRowCellDataMap(customersList ?? []) ?? []}
       />
       {inviteSuccessModal && renderModal()}
       {editGroupModal && renderAddTeamModal()}

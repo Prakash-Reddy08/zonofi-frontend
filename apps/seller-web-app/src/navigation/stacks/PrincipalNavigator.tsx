@@ -115,6 +115,14 @@ const PrincipalsNavigator = () => {
             options={{ headerShown: headerState }}
           />
           <Principal.Screen
+            name="searchAndAdd"
+            component={CommerceWebApp}
+            initialParams={{
+              appId: 'ORDAPP01',
+            }}
+            options={{ headerShown: headerState }}
+          />
+          <Principal.Screen
             name="claims"
             component={ClaimsAppWebView}
             initialParams={{

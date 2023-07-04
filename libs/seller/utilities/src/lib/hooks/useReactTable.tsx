@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   Tooltip,
   TexWithImage,
@@ -11,16 +11,24 @@ import {
   CustomerGroups,
   CustomerListActions,
   CfaCustomersListOptions,
+  CheckboxNavigate,
+  CustomPopUp,
+  CustomSvg,
 } from '@zonofi/shared';
 import { AddToCart } from '../add-to-cart/add-to-cart';
 import Icon from 'react-native-easy-icon';
+
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+
 export const useReactTableCell = (
   columnConfig: Record<ColumnKey, ColumnConfig>,
   setSortBy: (value: string) => void,
   sortDirection: string,
   setSortDirection: (value: string) => void,
   sortIcon: any,
-  handleNavigate: any
+  handleNavigate: any,
+  checkboxData?: { checkboxIcon: string; handleCheckboxClick: () => void },
+  headerIcon?: any
 ) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -28,48 +36,131 @@ export const useReactTableCell = (
   const defaultColor = theme.text.primary;
   const linkColor = theme.table.underline;
 
+  const headerExtras = (headerExtra: any) => {
+    const type = headerExtra.type;
+    switch (type) {
+      case 'info':
+        const [info, setInfo] = useState(false);
+        const title = headerExtra.title;
+        const details = headerExtra.details;
+        return (
+          <CustomPopUp
+            icon={
+              <div style={{ marginLeft: 2 }}>
+                <CustomSvg
+                  svg={headerIcon}
+                  colors={{
+                    fill: info ? colors.steelBlue.color : colors.manatee.color,
+                  }}
+                />
+              </div>
+            }
+            event="click"
+            arrow={true}
+            color={theme.primary}
+            onOpen={() => setInfo(true)}
+            onClose={() => setInfo(false)}
+            content={
+              <View
+                style={[
+                  { backgroundColor: theme.primary },
+                  {
+                    padding: 16,
+                    width: 250,
+                    shadowColor: colors.black.color,
+                    shadowOpacity: 0.08,
+                    shadowRadius: 12,
+                    shadowOffset: { height: 4, width: 0 },
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    {
+                      ...theme.fontConfig.bold,
+                      color: theme.filter.text,
+                    },
+                    { letterSpacing: 1, fontSize: 10 },
+                  ]}
+                >
+                  {title}
+                </Text>
+                <Text
+                  style={{
+                    ...theme.fontConfig.regular,
+                    color: theme.text.primary,
+                    fontSize: 16,
+                    paddingTop: 12,
+                  }}
+                >
+                  {details}
+                </Text>
+              </View>
+            }
+          />
+        );
+      default:
+        return null;
+    }
+  };
+
   const tableHeader = (headerConfig: ColumnConfig) => {
     const { alignment } = headerConfig;
-    if (headerConfig.isAdditional) {
-      return null;
-    }
+
+    const headerText = headerConfig.name;
+    const isSortable = !!headerConfig.sortField;
+    const isCheckboxField = headerConfig.isCheckboxField;
+    const handleCheckboxClick =
+      checkboxData && checkboxData.handleCheckboxClick;
+    const checkboxIcon = checkboxData && checkboxData.checkboxIcon;
 
     const handleSort = () => {
       sortByColumns(headerText);
       setSortDirection(sortDirection === 'ASC' ? 'DESC' : 'ASC');
     };
 
-    const headerText = headerConfig.name;
-    const paddingLeft = headerText === 'PO Number' ? 10 : 0;
-    const isSortable = !!headerConfig.sortField;
+    const extraElement = headerConfig.headerExtra;
 
-    const standardHeaderStyle: React.CSSProperties = {
-      display: 'flex',
-      flexDirection: 'row',
-      justifyContent: alignment ? alignment : 'flex-start',
-    };
-
-    const standardHeaderTextStyle: React.CSSProperties = {
-      fontSize: 14,
-      color: colors.manatee.color,
-      fontFamily: theme.fontConfig.bold.fontFamily,
-
-    };
+    const headerStyles = StyleSheet.create({
+      standardHeaderStyle: {
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: alignment ? alignment : 'flex-start',
+      },
+      standardHeaderTextStyle: {
+        fontSize: 14,
+        color: colors.manatee.color,
+        fontFamily: theme.fontConfig.bold.fontFamily,
+        whiteSpace: 'nowrap',
+        marginBlockStart: '1em',
+        marginBlockEnd: '1em',
+      },
+      sortIcon: {
+        width: 10,
+        height: 12,
+        marginLeft: 10,
+      },
+    });
 
     return (
-      <div style={{ ...standardHeaderStyle, paddingLeft }}>
-        <p style={standardHeaderTextStyle}>
-          {headerText}
-          {isSortable && (
+      <View style={headerStyles.standardHeaderStyle}>
+        <Text style={headerStyles.standardHeaderTextStyle}>
+          {isCheckboxField && (
             <img
-              alt=""
-              src={sortIcon}
-              style={{ marginLeft: 10 }}
-              onClick={handleSort}
+              src={checkboxIcon}
+              style={{ paddingRight: 20, paddingLeft: 5 }}
+              onClick={() => handleCheckboxClick && handleCheckboxClick()}
             />
           )}
-        </p>
-      </div>
+          {headerText}
+          {isSortable && (
+            <TouchableOpacity onPress={handleSort}>
+              <Image style={headerStyles.sortIcon} source={{ uri: sortIcon }} />
+            </TouchableOpacity>
+          )}
+          {extraElement ? headerExtras(extraElement) : null}
+        </Text>
+      </View>
     );
   };
 
@@ -83,29 +174,38 @@ export const useReactTableCell = (
     const { field, isAdditional, alignment, isHyperlink } =
       columnConfig[columnKey];
 
-    const value: any = original[field];
+    const value: any = original[columnKey];
 
-    if (isAdditional) {
-      return null;
-    }
-
-    const standardTextStyle = (color: string) => ({
-      fontSize: 16,
-      color,
-      fontFamily: theme.fontConfig.regular.fontFamily,
-      textDecoration: index === 0 && isHyperlink ? 'underline' : undefined,
-      cursor: isHyperlink ? 'pointer' : undefined,
-
+    const cellStyles = StyleSheet.create({
+      standardCellStyle: {
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: alignment ? alignment : 'flex-start',
+        paddingLeft: index === 0 ? 10 : 0,
+        alignItems: 'center',
+      },
+      standardCellTextStyle: {
+        fontSize: 16,
+        color,
+        fontFamily: theme.fontConfig.regular.fontFamily,
+        // textDecoration: index === 0 && isHyperlink ? 'underline' : undefined,
+        cursor: isHyperlink ? 'pointer' : undefined,
+        whiteSpace: 'nowrap',
+        marginBlockStart: '1em',
+        marginBlockEnd: '1em',
+      },
     });
 
-    const standardCellStyle: React.CSSProperties = {
-      display: 'flex',
-      flexDirection: 'row',
-      justifyContent: alignment ? alignment : 'flex-start',
-      paddingLeft: index === 0 ? 10 : 0,
-      alignItems: 'center',
-    };
     switch (field) {
+      case 'checkboxNavigate':
+        return (
+          <CheckboxNavigate
+            title={value?.title}
+            image={value?.image}
+            isHyperLink={value?.isHyperLink}
+            navigate={value?.navigate}
+          />
+        );
       case 'cfaCustomersListOptions':
         return (
           <CfaCustomersListOptions
@@ -119,8 +219,8 @@ export const useReactTableCell = (
         return (
           <CustomerListActions
             rowData={value.rowData}
-            useInActiveCustomerMutation={value.useInActiveCustomerMutation}
-            useInviteViaEmailMutation={value.useInviteViaEmailMutation}
+            fetchCustomerStatus={value.fetchCustomerStatus}
+            inviteViaEmail={value.inviteViaEmail}
             setEditGroupModal={value.setEditGroupModal}
             setData={value.setData}
           />
@@ -135,6 +235,7 @@ export const useReactTableCell = (
             companyName={value.companyName}
             profilePic={value.profilePic}
             status={value.status}
+            onClick={value.onClick}
           />
         );
       case 'toolTip':
@@ -150,26 +251,27 @@ export const useReactTableCell = (
       case 'textWithImage':
         return (
           <TexWithImage
-            title={value.title}
-            image={value.image}
-            isHyperLink={value.isHyperLink}
-            navigate={value.navigate}
+            title={value?.title}
+            image={value?.image}
+            isHyperLink={value?.isHyperLink}
+            navigate={value?.navigate}
           />
         );
       case 'addToCart':
         return <AddToCart selectedOrder={value} isScheme={true} />;
       default:
         return (
-          <div
-            style={standardCellStyle}
-            onClick={
-              isHyperlink
-                ? () => handleNavigate(data?.row.original?.id)
-                : undefined
-            }
-          >
-            <p style={standardTextStyle(color)}>{value}</p>
-          </div>
+          <View style={cellStyles.standardCellStyle}>
+            <TouchableOpacity
+              onPress={
+                isHyperlink
+                  ? () => handleNavigate(data?.row.original?.id)
+                  : undefined
+              }
+            >
+              <Text style={cellStyles.standardCellTextStyle}>{value}</Text>
+            </TouchableOpacity>
+          </View>
         );
     }
   };
@@ -178,37 +280,47 @@ export const useReactTableCell = (
     const key = Object.keys(columnConfig).find(
       (k) => columnConfig[k as ColumnKey].name === headerText
     ) as ColumnKey;
+
     setSortBy(columnConfig[key]?.sortField || '');
   };
 
-  const columns = Object.keys(columnConfig).map((id, i) => {
-    const key = id as ColumnKey;
-    if (!columnConfig[key].isActionable) {
-      return {
-        id,
-        header: () => tableHeader(columnConfig[key]),
-        cell: (data: { row: any }) =>
-          renderCell(
-            data,
-            key,
-            columnConfig[key].isHyperlink ? linkColor : defaultColor
+  const columns = Object.keys(columnConfig)
+    .filter(
+      (item) =>
+        columnConfig[item]?.isVisible === undefined ||
+        columnConfig[item]?.isVisible === true
+    )
+    .map((id, i) => {
+      const key = id as ColumnKey;
+
+      if (!columnConfig[key].isActionable) {
+        return {
+          id,
+          header: () => tableHeader(columnConfig[key]),
+          cell: (data: { row: any }) =>
+            renderCell(
+              data,
+              key,
+              columnConfig[key].color ?? columnConfig[key].isHyperlink
+                ? linkColor
+                : defaultColor
+            ),
+        };
+      } else {
+        return {
+          id: 'download',
+          header: () => tableHeader(columnConfig[key]),
+          cell: () => (
+            <Icon
+              type={'antdesign'}
+              name={'download'}
+              color={'#4481B4'}
+              size={16}
+            />
           ),
-      };
-    } else {
-      return {
-        id: 'download',
-        header: () => tableHeader(columnConfig[key]),
-        cell: () => (
-          <Icon
-            type={'antdesign'}
-            name={'download'}
-            color={'#4481B4'}
-            size={16}
-          />
-        ),
-      };
-    }
-  });
+        };
+      }
+    });
 
   return columns;
 };

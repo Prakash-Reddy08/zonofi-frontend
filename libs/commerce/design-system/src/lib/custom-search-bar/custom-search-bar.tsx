@@ -1,7 +1,13 @@
 import { colors, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { FlatList, TouchableOpacity, View, StyleSheet } from 'react-native';
+import {
+  FlatList,
+  TouchableOpacity,
+  View,
+  StyleSheet,
+  Text,
+} from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
 import {
@@ -25,7 +31,11 @@ export interface CustomSearchBarProps {
   renderSearchCard?: (item: any, search: string) => JSX.Element;
   showSearchCard?: boolean;
   viewColor?: string;
-  placeholderText?:string;
+  placeholderText?: string;
+  title: string;
+  getSearch?: (text: string) => void;
+  headerType?: string;
+  onCancelSearch?: () => void;
 }
 
 export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
@@ -35,8 +45,11 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   showSearchCard = false,
   viewColor = 'transparent',
   placeholderText,
+  title,
+  getSearch,
+  headerType,
+  onCancelSearch,
 }) => {
-  console.log("placeholder text",placeholderText)
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -47,6 +60,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     setText('');
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
+    onCancelSearch && onCancelSearch();
   };
 
   const inputRef = useRef(null) as any;
@@ -56,6 +70,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   }, []);
 
   React.useEffect(() => {
+    getSearch && getSearch(text ?? '');
     text?.length === 0 && dispatch(updateSearchKey(''));
   }, [text]);
 
@@ -73,9 +88,20 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   };
 
   return (
-    <View style={{ position: 'relative' }}>
-      <View style={[styles.container, { backgroundColor: viewColor }]}>
-        <View style={styles.inputBox}>
+    <View style={{ position: 'relative', flex: 1}}>
+      <View
+        style={[
+          styles.container,
+          {
+            backgroundColor: viewColor,
+          },
+        ]}
+      >
+        <View
+          style={[
+            styles.inputBox,
+          ]}
+        >
           <Icon
             type={'feather'}
             name={'search'}
@@ -105,7 +131,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             }}
             ref={inputRef}
             placeholder={placeholderText}
-            placeholderTextColor={'rgba(0,0,0,0.5)'} 
+            placeholderTextColor={'rgba(0,0,0,0.5)'}
           />
         </View>
         <TouchableOpacity onPress={onCancel}>
@@ -123,14 +149,28 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         !_.isEmpty(text) && (
           <View
             style={[
+              styles.searchDropDown,
               {
                 backgroundColor: theme.enableEdit
                   ? theme.table.card
                   : colors.white.color,
+                width: wp(90),
               },
-              styles.searchDropDown,
             ]}
           >
+            {/* {!_.isEmpty(data) && text.length > 2 && (
+              <Text
+                style={{
+                  marginTop: 15,
+                  marginLeft: 15,
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontSize: 16,
+                }}
+              >
+                {`  Search results for ${title}`}
+              </Text>
+            )} */}
             {!_.isEmpty(data) ? (
               text?.length > 2 && (
                 <FlatList
@@ -144,18 +184,22 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
                 />
               )
             ) : (
-              <View
-                style={{
-                  width: wp(90),
-                  height: hp(55),
-                }}
-              >
-                <EmptyView
-                  image={SVGS.NoSearchResults}
-                  header={'No Search Results Found.'}
-                  subHeader={' '}
-                />
-              </View>
+              <>
+                {text.length > 2 && (
+                  <View
+                    style={{
+                      width: wp(90),
+                      height: hp(55),
+                    }}
+                  >
+                    <EmptyView
+                      image={SVGS.NoSearchResults}
+                      header={'No Search Results Found.'}
+                      subHeader={' '}
+                    />
+                  </View>
+                )}
+              </>
             )}
           </View>
         )}
@@ -165,7 +209,6 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    width: wp(62),
     height: 35,
     borderWidth: 1,
     borderColor: '#5281B080',
@@ -179,7 +222,8 @@ const styles = StyleSheet.create({
   inputBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    width: wp(59),
+    flex: 1,
+    height: '100%'
   },
   searchDropDown: {
     position: 'absolute',

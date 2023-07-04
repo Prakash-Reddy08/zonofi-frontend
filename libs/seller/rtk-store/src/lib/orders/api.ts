@@ -1,4 +1,11 @@
-import { Api, closeCartModal } from '../../lib';
+import {
+  Api,
+  ListInputItemOptions,
+  addListInputItems,
+  closeCartModal,
+  toggleCartModal,
+  closeExtendedCartModal,
+} from '../../lib';
 import _ from 'lodash';
 import {
   CreateOrderRequest,
@@ -60,12 +67,68 @@ export const ordersApi = Api.injectEndpoints({
         method: 'GET',
       }),
     }),
-    listOrders: builder.query<ListOrderResponse, ListOrderRequest>({
+    listOrders: builder.mutation<ListOrderResponse, ListOrderRequest>({
       query: (args) => ({
         url: 'commerce-v2/orders',
-        method: 'GET',
-        params: args,
+        method: 'POST',
+        body: args.body,
+        params: args.params,
       }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            if (request?.dispatchFilters) {
+              const mapDataToInputItems = (
+                data: any,
+                idKey: any,
+                valueKey: any
+              ) =>
+                data?.map((x: any) => ({
+                  id: x[idKey],
+                  value: x[valueKey],
+                  selected: false,
+                }));
+
+              const cfaInputItems = mapDataToInputItems(
+                response?.data?.fulfillments,
+                'cfaIds',
+                'cfaName'
+              )?.filter((x: any) => x.value);
+              dispatch(
+                addListInputItems({
+                  inputItems: cfaInputItems,
+                  key: ListInputItemOptions.cfa,
+                })
+              );
+              const divisionInputItems = mapDataToInputItems(
+                response?.data?.divisions,
+                'divisionId',
+                'divisionName'
+              )?.filter((x: any) => x.value);
+              dispatch(
+                addListInputItems({
+                  inputItems: divisionInputItems,
+                  key: ListInputItemOptions.divisions,
+                })
+              );
+              const statusObject = response.data.status;
+              const statusInputItems = Object.entries(statusObject).map(
+                ([value, id]) => ({
+                  id,
+                  value,
+                  selected: false,
+                })
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: statusInputItems,
+                  key: ListInputItemOptions.orderStatus,
+                })
+              );
+            }
+          })
+          .catch((error) => console.log(error));
+      },
     }),
     listPoOrders: builder.query<
       PoListOrderResponse,
@@ -96,9 +159,15 @@ export const ordersApi = Api.injectEndpoints({
         url: `commerce-v2/orders/${args.workspaceId}/${args.orderId}?includeInvoice=true`,
         method: 'GET',
       }),
-      transformResponse: (responseData: CreateOrderResponse[]) => {
-        return responseData[0];
-      },
+    }),
+    getOrderDetails: builder.mutation<
+      CreateOrderResponse,
+      { workspaceId: string; orderId: number }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/orders/details/${args.workspaceId}/${args.orderId}?includeInvoice=true`,
+        method: 'POST',
+      }),
     }),
     getCustomerMetadata: builder.query<
       CustomerMetadataResponse,
@@ -134,7 +203,7 @@ export const ordersApi = Api.injectEndpoints({
     }),
     UpdateOrder: builder.mutation<
       CreateOrderResponse,
-      { body: CreateOrderRequest; workspaceId: string }
+      { body: CreateOrderRequest[]; workspaceId: string }
     >({
       query: (args) => ({
         url: `commerce-v2/orders/${args.workspaceId}`,
@@ -214,6 +283,28 @@ export const ordersApi = Api.injectEndpoints({
           body: arg,
         };
       },
+      invalidatesTags: ['ActiveOrder'],
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then(() => {
+            dispatch(
+              ordersApi.endpoints.listCart.initiate({
+                body: {
+                  customerId: request.customerId,
+                  includeActiveOrders: true,
+                  includeSummary: true,
+                },
+                workspaceId: request?.sellerWorkspaceId,
+              })
+            );
+            dispatch(toggleCartModal());
+            dispatch(closeExtendedCartModal());
+            dispatch(closeCartModal());
+          })
+          .catch((x) => {
+            console.error(x);
+          });
+      },
     }),
     uploadOrderFile: builder.mutation<
       UploadOrderFileResponse[],
@@ -244,6 +335,19 @@ export const ordersApi = Api.injectEndpoints({
       }),
     }),
 
+    getTrackPODetails: builder.mutation<
+      PoOrderDetailsResponse,
+      { workspaceId: string; orderId: string }
+    >({
+      query: (args) => ({
+        url: `/commerce-v2/pofile/${args.workspaceId}`,
+        method: 'POST',
+        body: {
+          pofileId: args.orderId,
+        },
+      }),
+    }),
+
     getPoOrderDetails: builder.query<
       PoOrderDetailsResponse,
       { params: PoOrderDetailsRequest; workspaceId: string }
@@ -256,6 +360,23 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
     }),
+
+    deletePoOrder: builder.mutation<
+      any,
+      {
+        workspaceId: string;
+        body: {
+          poFileId: string;
+          customerId: string;
+        };
+      }
+    >({
+      query: (args) => ({
+        url: `/commerce-v2/deletePoFile/${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
   }),
 });
 
@@ -263,7 +384,7 @@ export const {
   useAddItemsToOrderMutation,
   useGetFulfillmentLocationsQuery,
   useLazyGetFulfillmentLocationsQuery,
-  useLazyListOrdersQuery,
+  useListOrdersMutation,
   useLazyGetOrderDetailQuery,
   useCreateOrUpdateOrderMutation,
   useLazyGetCustomerMetadataQuery,
@@ -280,4 +401,7 @@ export const {
   useCheckoutOrdersMutation,
   useManualProductMappingMutation,
   useLazyGetPoOrderDetailsQuery,
+  useDeletePoOrderMutation,
+  useGetOrderDetailsMutation,
+  useGetTrackPODetailsMutation,
 } = ordersApi;

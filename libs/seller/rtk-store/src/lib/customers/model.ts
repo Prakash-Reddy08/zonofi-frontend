@@ -377,6 +377,7 @@ export interface CustomerListRequest {
   workspaceId: string;
   searchKey?: string;
   status?: boolean;
+  isActive?:boolean;
 }
 export interface CustomerSearchListRequest {
   workspaceId: string;
@@ -601,6 +602,7 @@ export interface DownloadLedgerRequest {
 }
 
 export interface CustomerSearchResponse {
+  [x: string]: any;
   id: string;
   inviteId: string;
   name: string;
@@ -610,7 +612,7 @@ export interface CustomerSearchResponse {
   businessPAN: string;
   distributorCode: string;
   postalCode: string;
-  physicalAddress: string;
+  physicalAddress: { Address1: string; Address2: string };
   token: string;
   cityId: string;
   districtId: string;
@@ -621,6 +623,20 @@ export interface CustomerSearchResponse {
   countryId: string;
   stateId: string;
   invite: Invite;
+  telephone: string;
+  CSTNumber: string | null;
+  dlNumber: string;
+  dlExpiry: string;
+  customerGroups: CustomerGroups[];
+  stateDetails?: {
+    id: string;
+    createdDate: string | null;
+    updatedDate: string;
+    name: string;
+    stateCode: string;
+    isoCode: string | null;
+    gstStateCode: string;
+  };
 }
 
 export interface Invite {
@@ -635,6 +651,7 @@ export interface Invite {
   status: string;
   createdDate: Date;
   updatedDate: Date;
+  isActive?: boolean;
 }
 
 export interface CustomerSummaryResponse {
@@ -652,12 +669,30 @@ export interface CustomerSummaryRequest {
   principalWorkspaceId: string;
 }
 
-export interface  InActiveCustomerResponse {
-  message: string,
-  success: boolean,
-  statusCode: number,
+export interface InActiveCustomerResponse {
+  message: string;
+  success: boolean;
+  statusCode: number;
 }
 export interface InActiveCustomerRequest {
   workspaceId: string;
   isActive: boolean;
+}
+
+export interface CustomerDetailsData {
+  customerCode: string;
+  phoneNumber: string;
+  emailId: string;
+  gstNumber: string;
+  cstNumber: string;
+  dlNumber: string;
+  dlExpiryDate: string;
+  group: string;
+  address: string;
+  pincode: string;
+  cityName: string;
+  state: string;
+  customerName: string;
+  isActive: boolean;
+  status: string;
 }

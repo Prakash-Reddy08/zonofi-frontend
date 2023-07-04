@@ -1,9 +1,10 @@
 import {
   CustomPopUp,
+  OrderImportSourceEnum,
+  CustomSvg,
   Strings,
   ThemeContext,
   colors,
-  customizeSvg,
   getFormattedAmount,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
@@ -12,7 +13,7 @@ import DetailsItem from '../details-item/details-item';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import { Divider } from 'react-native-paper';
-import { PoSummary } from '@zonofi/seller-rtk-store';
+import { PoFile, PoSummary } from '@zonofi/seller-rtk-store';
 import CheckoutButton from '../checkout-button/checkout-button';
 
 /* eslint-disable-next-line */
@@ -20,12 +21,16 @@ export interface CartSummaryProps {
   cartType: 'unified' | 'mini';
   summary?: PoSummary;
   selectedIds?: string[];
+  orderType?: OrderImportSourceEnum;
+  orderData?: PoFile[];
 }
 
 export const CartSummary: React.FC<CartSummaryProps> = ({
   cartType,
   summary,
   selectedIds,
+  orderType,
+  orderData,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -36,7 +41,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
       header: Strings.SKU_COUNT,
       value: summary?.totalSKUCount ?? '-',
     },
-    { id: 'totalFreeItems', header: Strings.TOTAL_FREE_ITEMS, value: '300' },
+    { id: 'totalFreeItems', header: Strings.TOTAL_FREE_ITEMS, value: '-' },
     {
       id: 'totalOrderValue',
       header: Strings.TOTAL_ORDER_VALUE,
@@ -81,6 +86,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
   ];
 
   const displayData = (
+    key: number,
     header: string,
     value: string | number,
     color?: string,
@@ -89,6 +95,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
   ) => {
     const detailsItem = () => (
       <DetailsItem
+        key={key}
         heading={header}
         value={value}
         valueFontSize={20}
@@ -141,6 +148,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
     return !_.isUndefined(marked) ? (
       marked === 'right' ? (
         <DetailsItem
+          key={key}
           heading={header}
           list={
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -156,9 +164,10 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
               </Text>
               <CustomPopUp
                 icon={
-                  <>
-                    {customizeSvg(SVGS.Info, { fill: colors.steelBlue.color })}
-                  </>
+                  <CustomSvg
+                    svg={SVGS.Info}
+                    colors={{ fill: colors.steelBlue.color }}
+                  />
                 }
                 event="click"
                 arrow={true}
@@ -195,7 +204,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
           }
         />
       ) : (
-        <View style={{ flexDirection: 'row' }}>
+        <View key={key} style={{ flexDirection: 'row' }}>
           <View
             style={{
               backgroundColor: colors.grey.color,
@@ -234,10 +243,11 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
         },
       ]}
     >
-      {summaryData.map((item) =>
+      {summaryData.map((item, index) =>
         cartType === 'unified' ||
         (cartType === 'mini' && miniCartData.includes(item.id))
           ? displayData(
+              index,
               item.header,
               item.value,
               item.color,
@@ -247,7 +257,12 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
           : null
       )}
       {cartType === 'unified' && (
-        <CheckoutButton summary={summary} selectedIds={selectedIds ?? []} />
+        <CheckoutButton
+          summary={summary}
+          selectedIds={selectedIds ?? []}
+          orderType={orderType}
+          orderData={orderData ?? []}
+        />
       )}
     </View>
   );

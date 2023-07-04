@@ -1,15 +1,16 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { View, StyleSheet, Text } from 'react-native';
 import Popup from 'reactjs-popup';
 import { Checkbox, List, Searchbar } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { colors } from '../colors/colors';
+import { ColumnKey } from '../types';
 
 /* eslint-disable-next-line */
 export interface ColumnFilterProps {
   columns: any[];
-  setColumns?: (val: any[]) => void;
+  setColumns?: (val: { key: ColumnKey; value: boolean }) => void;
 }
 
 export const ColumnFilter: React.FC<ColumnFilterProps> = ({
@@ -17,27 +18,33 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
   setColumns,
 }) => {
   const [searchInput, setSearchInput] = useState('');
-  const [filteredItems, setFilteredItems] = useState(columns);
+  const [initialColumns, setInitialColumns] = useState(columns);
+  const [filteredItems, setFilteredItems] = useState([]);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
-  console.log(columns, setColumns, '453 column filter');
 
   const hanldeSearchInput = (val: any) => {
     const filtered = columns.filter((item: any) =>
       item.name.toLowerCase().includes(val.toLowerCase())
     );
-    setFilteredItems(filtered);
+    setFilteredItems(filtered); // ts error needs to be taken care
     setSearchInput(val);
   };
 
-  const handleCheckBoxStatus = (itemId: string) => {
-    const old: any[] = columns;
-    old.find(
-      (val) => val.id === itemId && ((val.isVisible = !val.isVisible), true)
-    );
-    setColumns && setColumns([...old]);
+  const handleCheckBoxStatus = (itemId: ColumnKey) => {
+    setColumns && setColumns({ key: itemId, value: true });
   };
+
+  useEffect(() => {
+    const filtered = initialColumns.filter((item: any) =>
+      item.name.toLowerCase().includes(searchInput.toLowerCase())
+    );
+    setFilteredItems(filtered); // ts error needs to be taken care
+  }, [initialColumns]);
+
+  useEffect(() => {
+    setInitialColumns(columns);
+  }, [columns]);
 
   return (
     <Popup
@@ -112,38 +119,35 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
         />
         {filteredItems &&
           filteredItems.map((item: any) => {
-            const itemId = item.id;
-            if (!item.isDefault) {
-              return (
-                <List.Item
-                  title={
-                    <Text
-                      style={[
-                        {
-                          color: theme.text.primary,
-                          display: 'flex',
-                          alignItems: 'center',
-                        },
-                      ]}
-                    >
-                      {item.name}
-                    </Text>
-                  }
-                  left={() => (
-                    <Checkbox
-                      color={theme.secondary}
-                      disabled={item.isDefault}
-                      uncheckedColor={theme.columnFilter.checkBoxUnchecked}
-                      status={item.isVisible ? 'checked' : 'unchecked'}
-                      onPress={() => {
-                        handleCheckBoxStatus(itemId);
-                      }}
-                    />
-                  )}
-                />
-              );
-            }
-            return undefined;
+            const itemId = item.key;
+            return (
+              <List.Item
+                title={
+                  <Text
+                    style={[
+                      {
+                        color: theme.text.primary,
+                        display: 'flex',
+                        alignItems: 'center',
+                      },
+                    ]}
+                  >
+                    {item.name}
+                  </Text>
+                }
+                left={() => (
+                  <Checkbox
+                    color={theme.secondary}
+                    disabled={item.isDefault}
+                    uncheckedColor={theme.columnFilter.checkBoxUnchecked}
+                    status={item.isVisible ? 'checked' : 'unchecked'}
+                    onPress={() => {
+                      handleCheckBoxStatus(itemId);
+                    }}
+                  />
+                )}
+              />
+            );
           })}
       </View>
     </Popup>

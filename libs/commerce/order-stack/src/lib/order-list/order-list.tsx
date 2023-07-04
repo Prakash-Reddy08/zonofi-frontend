@@ -107,10 +107,10 @@ export const OrderList: React.FC<OrderListProps> = ({
                     switch (headerText) {
                       case 'Order Date': {
                           if (sortByOrderDate === 'ASC') {
-                            handleSortBy('DESC', 'orderPlacedAt');
+                            handleSortBy('DESC', 'orderDate');
                             setSortByOrderDate('DESC');
                           } else {
-                            handleSortBy('ASC', 'orderPlacedAt');
+                            handleSortBy('ASC', 'orderDate');
                             setSortByOrderDate('ASC');
                           }
                           break;

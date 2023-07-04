@@ -1,11 +1,11 @@
 import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
-import { getFormattedAmount, ThemeContext } from '@zonofi/shared';
+import { getFormattedAmount, LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext, useRef, useState } from 'react';
 import { View } from 'react-native';
 import DetailsItem from '../details-item/details-item';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
-import { isArray } from 'lodash';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsSummaryProps {
@@ -33,7 +33,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
   const ref = useRef(null) as any;
   const [width, setWidth] = useState(0);
   const handleLayout = () => {
-    ref.current.measure((_x: any, _y: any, width: any, _height: any) => {
+    ref.current?.measure((_x: any, _y: any, width: any, _height: any) => {
       setWidth(width);
     });
   };
@@ -42,7 +42,10 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     {
       id: 'poNumber',
       header: 'PO Number',
-      value: '-',
+      value:
+        (!_.isUndefined(summary?.poFile) && !_.isEmpty(summary?.poFile)
+          ? summary?.poFile.poNumber
+          : '-') ?? '-',
       color: '#4481B4',
       underline: true,
       size: isCfaView ? 1 : 2,
@@ -50,12 +53,14 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     {
       id: 'orderDate',
       header: 'Order Date',
-      value: moment(summary?.documentDate).format('DD/MM/YYYY') ?? '-',
+      value: summary?.documentDate
+        ? moment(summary?.documentDate).format('DD/MM/YYYY')
+        : '-',
     },
     {
       id: 'orderVia',
       header: 'Ordered Via',
-      value: summary?.poFile?.importSource ?? "manual",
+      value: summary?.poFile?.importSource ?? 'manual',
     },
     {
       id: 'skuCount',
@@ -77,13 +82,17 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     {
       id: 'totalOrderValue',
       header: 'Total Order Value',
-      value: getFormattedAmount(Number(summary?.subTotalWithTaxAmount)),
+      value: summary?.subTotalWithTaxAmount
+        ? getFormattedAmount(Number(summary?.subTotalWithTaxAmount))
+        : '-',
       bold: true,
     },
     {
       id: 'schemeSavings',
       header: '(-) Scheme Savings',
-      value: getFormattedAmount(Number(summary?.discount)),
+      value: summary?.discount
+        ? getFormattedAmount(Number(summary?.discount))
+        : '-',
       color: '#4F9E52',
       bold: true,
     },
@@ -91,32 +100,37 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
       id: 'grossOrderValue',
       header: '(=) Gross Order Value',
       value: getFormattedAmount(
-        Number(summary?.subTotalWithTaxAmount) - Number(summary?.discount)
+        Number(summary?.subTotalWithTaxAmount ?? '0') -
+        Number(summary?.discount ?? '0')
       ),
       bold: true,
     },
     {
       id: 'tax',
       header: '(+) Tax',
-      value: getFormattedAmount(Number(summary?.taxAmount)),
+      value: summary?.taxAmount
+        ? getFormattedAmount(Number(summary?.taxAmount))
+        : '-',
       bold: true,
     },
     {
       id: 'netOrderValue',
       header: '(=) Net Order Value',
-      value: getFormattedAmount(Number(summary?.totalWithTax)),
+      value: summary?.totalWithTax
+        ? getFormattedAmount(Number(summary?.totalWithTax))
+        : '-',
       bold: true,
     },
     {
       id: 'invoicedItems',
       header: 'Invoiced Items',
-      value: `${summary?.invoice?.totalQty} Of ${summary?.skucount}`,
+      value: `${summary?.invoice?.totalQty ?? 0} Of ${summary?.skucount ?? 0}`,
       bold: true,
     },
     {
       id: 'invoicedAmt',
       header: 'Invoiced Value',
-      value: '₹ 2,50,000',
+      value: '-',
       bold: true,
     },
   ];
@@ -146,14 +160,14 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
               </View>
             }
             padding={true}
-            headingFont={theme.fontConfig.regular}
+            headingFont={theme.fontConfig.bold}
           />
         ) : (
           <DetailsItem
             heading={item.header}
             value={item.value}
             padding={true}
-            headingFont={theme.fontConfig.regular}
+            headingFont={theme.fontConfig.bold}
             underline={item.underline}
             textColor={item.color}
             valueFont={bold ? theme.fontConfig.bold : theme.fontConfig.regular}
@@ -175,22 +189,31 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
         padding: 10,
       }}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        {upperSection
-          .filter((x) => (!isCfaView ? x.id !== 'distributor' : x))
-          .map((item) => displayData(item))}
-      </View>
-      <View
-        style={{
-          height: 1,
-          backgroundColor: theme.table.highlight,
-          marginVertical: 6,
-          marginHorizontal: 10,
-        }}
-      />
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        {lowerSection.map((item) => displayData(item))}
-      </View>
+      {
+        width === 0 ?
+          (
+            <LoadingSpinner size={'large'} />
+          )
+          :
+          <>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              {upperSection
+                .filter((x) => (!isCfaView ? x.id !== 'distributor' : x))
+                .map((item) => displayData(item))}
+            </View>
+            <View
+              style={{
+                height: 1,
+                backgroundColor: theme.table.highlight,
+                marginVertical: 6,
+                marginHorizontal: 10,
+              }}
+            />
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              {lowerSection.map((item) => displayData(item))}
+            </View>
+          </>
+      }
     </View>
   );
 };

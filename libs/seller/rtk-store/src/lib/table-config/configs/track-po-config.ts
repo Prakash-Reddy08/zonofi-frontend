@@ -1,38 +1,66 @@
 import { ColumnConfig, TrackPOColumnKey } from '@zonofi/shared';
 
 export const trackPOConfig: Record<TrackPOColumnKey, ColumnConfig> = {
-  poNo: { name: 'PO Number', field: 'number' },
-  date: {
-    name: 'Order Date',
-    field: 'uploadedDate',
-    sortField: 'orderDate',
+  poNo: {
+    name: 'PO Number',
+    field: 'textWithImage',
+    isHyperlink: true,
+    isVisible: true,
   },
-  skuCount: { name: 'SKU Count', field: 'skuCount', sortField: 'skuCount' },
+  orderDate: {
+    name: 'Order Date',
+    field: 'orderDate',
+    sortField: 'orderDate',
+    isVisible: true,
+  },
+  skuCount: {
+    name: 'SKU Count',
+    field: 'skuCount',
+    sortField: 'skuCount',
+    alignment: 'flex-end',
+    isVisible: true,
+  },
   orderedValue: {
     name: 'Order Value',
-    field: 'totalWithTax',
+    field: 'orderedValue',
     sortField: 'orderedAmount',
+    alignment: 'flex-end',
+
+    isVisible: true,
   },
-  orderSaving: {
+  discount: {
     name: 'Order Saving',
     field: 'discount',
     sortField: 'orderSavings',
+    alignment: 'flex-end',
+    isVisible: true,
   },
   invoicedQty: {
     name: 'Invoiced Qty',
-    field: 'invoice.totalQty',
+    field: 'invoicedQty',
     sortField: 'invoicedQty',
+    alignment: 'flex-end',
+
+    isVisible: true,
   },
-  invoicedAmt: {
+  invoicedAmount: {
     name: 'Invoiced Amt',
-    field: 'invoice.totalWithTax',
+    field: 'invoicedAmount',
     sortField: 'invoicedAmount',
+    alignment: 'flex-end',
+    isVisible: true,
   },
-  DynamicColumn: {
-    name: 'Dynamic Column',
-    field: 'invoice.totalWithTax',
-    sortField: 'invoicedAmount',
+  download: { name: '', field: '', isActionable: true, isVisible: true },
+  invoicedItems: {
+    name: 'Invoiced Items',
+    isVisible: false,
     isAdditional: true,
+    field: 'invoicedItems',
   },
-  download: { name: 'Action', field: '', isActionable: true },
+  invoicedValue: {
+    name: 'Invoiced Value',
+    isVisible: false,
+    isAdditional: true,
+    field: 'invoicedValue',
+  },
 };

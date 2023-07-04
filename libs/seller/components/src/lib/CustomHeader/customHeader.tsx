@@ -225,11 +225,12 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         </>
       ) : (
         <>
-          <View style={styles.left}>
+          <View style={[styles.left]}>
             <CustomSearchBar
               data={data}
               handleKeyEnter={handleKeyEnter ? handleKeyEnter : () => {}}
               renderSearchCard={renderSearchCard}
+              title={heading}
             />
           </View>
           <View style={styles.right}>
@@ -308,6 +309,7 @@ const styles = StyleSheet.create({
   },
   left: {
     justifyContent: 'flex-start',
+
     flexDirection: 'row',
   },
   right: {
