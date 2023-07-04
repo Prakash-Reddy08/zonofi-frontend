@@ -1,19 +1,18 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   AllInclusiveTable,
-  colors,
   ColumnConfig,
   ColumnKey,
   getFormattedAmount,
-  ReactTable,
-  ThemeContext,
-  titleTruncate,
-  CustomPopUp,
 } from '@zonofi/shared';
-import moment from 'moment';
-import { Image, Pressable, View } from 'react-native';
-import { LineData } from '@zonofi/seller-rtk-store';
+import { Image, View } from 'react-native';
+import {
+  LineData,
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+  useLazyGetSchemeQuery,
+} from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 
@@ -43,8 +42,17 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   columnConfig,
   handleNavigate,
 }) => {
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [fetch, response] = useLazyGetSchemeQuery();
+
+  const fetchScheme = (id: number) => {
+    if (id !== 0) {
+      fetch({
+        principalWorkspaceId: selectedPrincipal.sellerId,
+        id: id,
+      });
+    }
+  };
 
   const getRowCellDataMap = (orderItems: LineData[]) => {
     const sortedOrderByOrderId =
@@ -89,6 +97,23 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         productTitle: {
           text: item?.productVariant?.translations[0]?.name ?? '-',
           promotionId: item?.promotionId,
+          fetchScheme: fetchScheme,
+          offer: response?.data,
+          isLoading: response.isFetching,
+          offerAppliedImage: (
+            <Image
+              source={{
+                uri: SVGS.DoubleTick,
+              }}
+            />
+          ),
+          offerMissedImage: (
+            <Image
+              source={{
+                uri: SVGS.Danger,
+              }}
+            />
+          ),
         },
         pts: getFormattedAmount(Number(item?.unitPrice) / 100),
         tax: `${getFormattedAmount(

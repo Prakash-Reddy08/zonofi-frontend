@@ -5,7 +5,6 @@ export * from './lib/checkout-success-modal/checkout-success-modal';
 export * from './lib/confirmation-modal/confirmation-modal';
 export * from './lib/checkout-button/checkout-button';
 export * from './lib/orders-cart/orders-cart';
-export * from './lib/offer-tooltip/offer-tooltip';
 export * from './lib/cart-group-header/cart-group-header';
 export * from './lib/cart-card/cart-card';
 export * from './lib/grouped-data-accordion/grouped-data-accordion';

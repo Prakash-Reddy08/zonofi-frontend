@@ -139,6 +139,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
                   backgroundColor: colors.royalOrange.color,
                   position: 'absolute',
                   right: 10,
+                  top: 1,
                 }}
               >
                 <Text

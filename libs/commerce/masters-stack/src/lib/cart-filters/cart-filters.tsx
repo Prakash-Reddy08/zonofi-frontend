@@ -1,6 +1,6 @@
 import { colors, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   FlatList,
   TouchableOpacity,
@@ -10,42 +10,23 @@ import {
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
-import {
-  dispatch,
-  getSearchKey,
-  updateSearchActive,
-  updateSearchKey,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
-import { EmptyView, SVGS  } from '@zonofi/commerce-design-system';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { getSearchKey, useAppSelector } from '@zonofi/seller-rtk-store';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 
 /* eslint-disable-next-line */
 export interface CartFiltersProps {
   data?: any[];
-  handleKeyEnter?: () => void;
   renderSearchCard?: (item: any, search: string) => JSX.Element;
-  showSearchCard?: boolean;
-  viewColor?: string;
-  placeholderText?: string;
-  title: string;
   getSearch: (text: string) => void;
   filterRef: any;
 }
 
 export const CartFilters: React.FC<CartFiltersProps> = ({
   data,
-  handleKeyEnter,
   renderSearchCard,
-  showSearchCard = false,
-  viewColor = 'transparent',
-  placeholderText,
-  title,
   getSearch,
-  filterRef
+  filterRef,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -55,8 +36,6 @@ export const CartFilters: React.FC<CartFiltersProps> = ({
 
   const onCancel = () => {
     setText('');
-    dispatch(updateSearchKey(''));
-    dispatch(updateSearchActive(false));
   };
   useEffect(() => {
     // Focus on the input field when the component mounts
@@ -64,25 +43,17 @@ export const CartFilters: React.FC<CartFiltersProps> = ({
   }, []);
 
   React.useEffect(() => {
-    getSearch && getSearch(text ?? '')
+    getSearch && getSearch(text ?? '');
   }, [text]);
-
-  const onSubmit = (searchText: string) => {
-    if (searchText.length > 2) {
-      // dispatch(updateSearchKey(searchText));
-      // dispatch(updateSearchActive(true));
-    }
-  };
-
-  const handleKeyDown = (e: any) => {
-    if (e.nativeEvent.key === 'Enter') {
-      handleKeyEnter();
-    }
-  };
 
   return (
     <View style={{ position: 'relative' }}>
-      <View style={[styles.container, { backgroundColor: viewColor }]}>
+      <View
+        style={[
+          styles.container,
+          { backgroundColor: theme.table.linearGradient.primary },
+        ]}
+      >
         <View style={styles.inputBox}>
           <Icon
             type={'feather'}
@@ -107,12 +78,10 @@ export const CartFilters: React.FC<CartFiltersProps> = ({
             }}
             underlineColor={colors.transparent.color}
             value={text}
-            onKeyPress={handleKeyDown}
             onChangeText={(txt) => {
               setText(txt);
-              onSubmit(txt);
             }}
-            placeholder={placeholderText}
+            placeholder={'Search by PO number, SKU, Product title'}
             placeholderTextColor={'rgba(0,0,0,0.5)'}
           />
         </View>
@@ -125,59 +94,56 @@ export const CartFilters: React.FC<CartFiltersProps> = ({
           />
         </TouchableOpacity>
       </View>
-      {showSearchCard &&
-        renderSearchCard &&
-        !_.isUndefined(text) &&
-        !_.isEmpty(text) && (
-          <View
-            style={[
-              {
-                backgroundColor: theme.enableEdit
-                  ? theme.table.card
-                  : colors.white.color,
-              },
-              styles.searchDropDown,
-            ]}
-          >
-            {!_.isEmpty(data) && text.length > 2 && (
-              <Text
-                style={{
-                  marginTop: 15,
-                  marginLeft: 15,
-                  color: theme.text.primary,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  fontSize: 16,
+      {renderSearchCard && !_.isUndefined(text) && !_.isEmpty(text) && (
+        <View
+          style={[
+            {
+              backgroundColor: theme.enableEdit
+                ? theme.table.card
+                : colors.white.color,
+            },
+            styles.searchDropDown,
+          ]}
+        >
+          {!_.isEmpty(data) && text.length > 2 && (
+            <Text
+              style={{
+                marginTop: 15,
+                marginLeft: 15,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 16,
+              }}
+            >{`  Search results for Products`}</Text>
+          )}
+          {!_.isEmpty(data) ? (
+            text?.length > 2 && (
+              <FlatList
+                data={data}
+                renderItem={({ item }) => renderSearchCard(item, text)}
+                scrollEnabled={true}
+                nestedScrollEnabled={true}
+                contentContainerStyle={{
+                  maxHeight: hp(30),
                 }}
-              >{`  Search results for ${title}`}</Text>
-            )}
-            {!_.isEmpty(data) ? (
-              text?.length > 2 && (
-                <FlatList
-                  data={data}
-                  renderItem={({ item }) => renderSearchCard(item, text)}
-                  scrollEnabled={true}
-                  nestedScrollEnabled={true}
-                  contentContainerStyle={{
-                    maxHeight: hp(30),
-                  }}
-                />
-              )
-            ) : (
-              <View
-                style={{
-                  width: '100%',
-                  height: hp(55),
-                }}
-              >
-                <EmptyView
-                  image={SVGS.NoSearchResults}
-                  header={'No Search Results Found.'}
-                  subHeader={' '}
-                />
-              </View>
-            )}
-          </View>
-        )}
+              />
+            )
+          ) : (
+            <View
+              style={{
+                width: '100%',
+                height: hp(55),
+              }}
+            >
+              <EmptyView
+                image={SVGS.NoSearchResults}
+                header={'No Search Results Found.'}
+                subHeader={' '}
+              />
+            </View>
+          )}
+        </View>
+      )}
     </View>
   );
 };

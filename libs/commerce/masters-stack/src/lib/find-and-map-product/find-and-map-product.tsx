@@ -1,4 +1,10 @@
-import { ErrorVariants, ThemeContext, colors, highlight } from '@zonofi/shared';
+import {
+  ErrorVariants,
+  LoadingSpinner,
+  ThemeContext,
+  colors,
+  highlight,
+} from '@zonofi/shared';
 import React, { useContext, useState, useEffect } from 'react';
 import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -15,6 +21,7 @@ import {
   useAppSelector,
   useGetProductsListMutation,
   useManualProductMappingMutation,
+  useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
@@ -24,6 +31,7 @@ export interface FindAndMapProductProps {
   mappingData?: MappingData;
   onMappingSuccess?: (val: MappingResponseRecord) => void;
   setSelectedProduct?: (val?: ProductVariants) => void;
+  fromCart?: boolean;
 }
 
 export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
@@ -32,6 +40,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
   mappingData,
   onMappingSuccess,
   setSelectedProduct,
+  fromCart = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -41,6 +50,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [manualMapping, manualMappingResponse] =
     useManualProductMappingMutation();
+  const [addToCart, addToCartResponse] = useUpdateActiveOrderItemMutation();
 
   const [open, setOpen] = useState(false);
 
@@ -63,50 +73,75 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
     });
   };
 
-  const mapProductManually = (id: number) => {
+  const mapProductManually = async (id: number) => {
     const currentSelectedProduct = productsResponse.data?.products.find(
       (products) => products.productVariants[0].id === id
     )?.productVariants[0];
 
-    manualMapping({
-      inviteId: selectedPrincipal.inviteId || selectedCustomer?.id,
-      body: {
-        workspaceId: selectedPrincipal.sellerId,
-        POLines: [
-          {
-            POFileId: mappingData?.poFileId,
-            POLineId: mappingData?.id,
-            distributorErpSku: mappingData?.distributorErpSku,
-            distributorProductName: mappingData?.distributorProductName,
-            principleProductName: currentSelectedProduct?.name,
-            productVariantId: currentSelectedProduct?.productVariantId,
-          },
-        ],
-      },
-    });
+    if (currentSelectedProduct) {
+      manualMapping({
+        inviteId: selectedPrincipal.inviteId || selectedCustomer?.id,
+        body: {
+          workspaceId: selectedPrincipal.sellerId,
+          POLines: [
+            {
+              POFileId: mappingData?.poFileId,
+              POLineId: mappingData?.id,
+              distributorErpSku: mappingData?.distributorErpSku,
+              distributorProductName: mappingData?.distributorProductName,
+              principleProductName: currentSelectedProduct?.name,
+              productVariantId: currentSelectedProduct?.productVariantId,
+            },
+          ],
+        },
+      });
 
+      if (fromCart) {
+        addToCart({
+          sellerWorkspaceId: selectedPrincipal.sellerId,
+          body: {
+            customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
+            sellerWorkspaceId: selectedPrincipal?.sellerId,
+            source: mappingData?.source,
+            poFileId: mappingData?.poFileId,
+            lines: [
+              {
+                productVariantId: currentSelectedProduct?.productVariantId,
+                quantity: currentSelectedProduct?.minOrderQty,
+                poFileLineId: mappingData?.id,
+              },
+            ],
+          },
+        });
+      }
+    }
     setSelectedProduct && setSelectedProduct(currentSelectedProduct);
     onCancel && onCancel();
   };
 
   useEffect(() => {
-    if (manualMappingResponse?.data?.statusCode === 200) {
-      manualMappingResponse?.data?.records.forEach((e) => {
-        if (e.status === 'MAPPED') {
-          onMappingSuccess && onMappingSuccess(e);
-        } else {
-          dispatch(
-            showToast({
-              canDisplay: true,
-              message: `Not Mapped`,
-              responseStatus: 'WARNING',
-              type: ErrorVariants.WARNING,
-            })
-          );
-        }
-      });
+    if (
+      manualMappingResponse.isSuccess &&
+      (!fromCart || (fromCart && addToCartResponse.isSuccess))
+    ) {
+      if (manualMappingResponse?.data?.statusCode === 200) {
+        manualMappingResponse?.data?.records.forEach((e) => {
+          if (e.status === 'MAPPED') {
+            onMappingSuccess && onMappingSuccess(e);
+          } else {
+            dispatch(
+              showToast({
+                canDisplay: true,
+                message: `Not Mapped`,
+                responseStatus: 'WARNING',
+                type: ErrorVariants.WARNING,
+              })
+            );
+          }
+        });
+      }
     }
-  }, [manualMappingResponse]);
+  }, [manualMappingResponse, addToCartResponse]);
 
   return (
     <>
@@ -117,24 +152,30 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
           setOpen(true);
         }}
       >
-        <Text
-          style={{
-            color: colors.steelBlue.color,
-            fontSize: 13,
-            ...theme.fontConfig.medium,
-          }}
-        >
-          Find Product
-        </Text>
-        <Icon
-          type="font-awesome5"
-          name="arrow-circle-right"
-          size={14}
-          style={{
-            marginLeft: 6,
-          }}
-          color={colors.steelBlue.color}
-        />
+        {manualMappingResponse.isLoading && addToCartResponse.isLoading ? (
+          <LoadingSpinner size={'small'} />
+        ) : (
+          <>
+            <Text
+              style={{
+                color: colors.steelBlue.color,
+                fontSize: 13,
+                ...theme.fontConfig.medium,
+              }}
+            >
+              Find Product
+            </Text>
+            <Icon
+              type="font-awesome5"
+              name="arrow-circle-right"
+              size={14}
+              style={{
+                marginLeft: 6,
+              }}
+              color={colors.steelBlue.color}
+            />
+          </>
+        )}
       </TouchableOpacity>
       {open ? (
         <View
@@ -149,7 +190,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
               onSearchSubmit={(value) => onSubmitSearch(value)}
               handleKeyEnter={(value) => onSubmitSearch(value)}
               onClickCancel={() => {
-                // onCancel && onCancel();
+                onCancel && onCancel();
                 setOpen(false);
               }}
               renderSearchCard={(item, search) => {

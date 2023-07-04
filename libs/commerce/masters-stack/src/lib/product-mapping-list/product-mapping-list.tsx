@@ -98,7 +98,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             unitQuantity: x.unitQuantity ?? 0,
             freeQty: x.freeQty,
             pts: x.pts ?? 0,
-            currentStock: x.currentStock,
+            currentStock: x.currentStock ?? 0,
             moq: x.MOQ ?? 0,
           };
         })
@@ -168,7 +168,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       },
       sellerWorkspaceId: selectedPrincipal?.sellerId,
     });
-    dispatch(toggleCartModal())
+    dispatch(toggleCartModal());
   };
 
   const onMappingSuccess = (mappedData: MappingResponseRecord) => {
@@ -419,8 +419,10 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
               onClick={() => {
                 setMappedResponse(
                   mappedResponse.sort((a, b) =>
-                  //@ts-ignore
-                    sortDirection ? a.currentStock - b.currentStock : b.currentStock - a.currentStock
+                    //@ts-ignore
+                    sortDirection
+                      ? Number(a.currentStock) - Number(b.currentStock)
+                      : Number(b.currentStock) - Number(a.currentStock)
                   )
                 );
                 setSortDirection(!sortDirection);
@@ -570,7 +572,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     }
     if (type == 'pts') {
       return (
-        <div style={{...styles.tableCellContainer,textAlign:'center' }}>
+        <div style={{ ...styles.tableCellContainer, textAlign: 'center' }}>
           <Text style={[{}, setTextStyle()]}>
             {value !== '-' ? `\u20B9 ${value}` : value}
           </Text>
@@ -579,14 +581,20 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     }
     if (type === 'currentStock') {
       return (
-        <div style={{...styles.tableCellContainer, textAlign:'center', marginLeft: 45}}>
-        <Text style={[{}, setTextStyle()]}>{value}</Text>
-      </div>
-      )
+        <div
+          style={{
+            ...styles.tableCellContainer,
+            textAlign: 'center',
+            marginLeft: 45,
+          }}
+        >
+          <Text style={[{}, setTextStyle()]}>{value}</Text>
+        </div>
+      );
     }
     if (type == 'offer_free') {
       return (
-        <div style={{...styles.tableCellContainerOffer, textAlign:'center'}}>
+        <div style={{ ...styles.tableCellContainerOffer, textAlign: 'center' }}>
           <Text style={[{}, setTextStyle()]}>{value}</Text>
         </div>
       );

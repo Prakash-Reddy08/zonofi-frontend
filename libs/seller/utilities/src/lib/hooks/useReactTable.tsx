@@ -277,6 +277,11 @@ export const useReactTableCell = (
           <TextWidthOfferTooltip
             text={value?.text}
             promotionId={value?.promotionId}
+            fetchScheme={value.fetchScheme}
+            offerAppliedImage={value.offerAppliedImage}
+            offerMissedImage={value.offerMissedImage}
+            offer={value.offer}
+            isLoading={value.isLoading}
           />
         );
       }

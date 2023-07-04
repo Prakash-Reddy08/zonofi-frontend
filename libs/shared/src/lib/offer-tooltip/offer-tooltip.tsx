@@ -1,46 +1,38 @@
-import { SVGS, Tag } from '@zonofi/commerce-design-system';
-import {
-  Button,
-  CustomPopUp,
-  LoadingSpinner,
-  SchemeTypes,
-  ThemeContext,
-  colors,
-  getFormattedAmount,
-} from '@zonofi/shared';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { Text, View } from 'react-native';
 import DetailsItem from '../details-item/details-item';
-import {
-  getPrincipalWorkspaceDetails,
-  useLazyGetSchemeQuery,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '../contexts/ThemeContext';
+import { colors } from '../colors/colors';
+import { getFormattedAmount } from '../helpers';
+import { Button } from '../button/button';
+import { LoadingSpinner } from '../loading-spinner/loading-spinner';
+import { Scheme, SchemeTypes } from '../types';
+import CustomPopUp from '../custom-pop-up/custom-pop-up';
+import Tag from '../tag/tag';
 
 /* eslint-disable-next-line */
 export interface OfferTooltipProps {
   offerApplied: boolean;
   promotionId: number;
+  fetchScheme: (id: number) => void;
+  offer?: Scheme;
+  offerAppliedImage: any;
+  offerMissedImage: any;
+  isLoading?: boolean;
 }
 
 export const OfferTooltip: React.FC<OfferTooltipProps> = ({
   offerApplied,
   promotionId,
+  fetchScheme,
+  offer,
+  offerAppliedImage,
+  offerMissedImage,
+  isLoading = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [highlight, setHighlight] = useState(false);
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [fetch, response] = useLazyGetSchemeQuery();
-
-  const fetchScheme = () => {
-    if (promotionId !== 0) {
-      fetch({
-        principalWorkspaceId: selectedPrincipal.sellerId,
-        id: promotionId,
-      });
-    }
-  };
 
   const tagStyle = {
     text: offerApplied ? theme.status.success : theme.status.danger,
@@ -52,7 +44,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
       : theme.status.background.danger,
     borderRadius: 2,
   };
-  const icon = offerApplied ? SVGS.DoubleTick : SVGS.Danger;
+  const icon = offerApplied ? offerAppliedImage : offerMissedImage;
   const text = offerApplied ? 'Offer Applied' : 'Offer Missed';
 
   const offerAppliedView = () => (
@@ -63,7 +55,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
           { fontSize: 12, paddingVertical: 16 },
         ]}
       >
-        {response.data?.title}
+        {offer?.title}
       </Text>
       <View
         style={{
@@ -75,21 +67,21 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
         <View style={{ marginLeft: -10 }}>
           <DetailsItem
             heading="Scheme Code"
-            value={response.data?.promotionCode ?? ''}
+            value={offer?.promotionCode ?? ''}
             headingColor={theme.text.primary}
             headingFontSize={10}
             valueFontSize={12}
           />
           <DetailsItem
             heading="PTS"
-            value={getFormattedAmount(response.data?.pts)}
+            value={getFormattedAmount(offer?.pts)}
             headingColor={theme.text.primary}
             headingFontSize={10}
             valueFontSize={12}
           />
           <DetailsItem
             heading="Min Qty"
-            value={response.data?.minimumQty ?? 0}
+            value={offer?.minimumQty ?? 0}
             headingColor={theme.text.primary}
             headingFontSize={10}
             valueFontSize={12}
@@ -99,9 +91,9 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
           <DetailsItem
             heading="SKU Code"
             value={
-              response.data?.promotionType === SchemeTypes.BUYXGETY
-                ? response.data.skusX
-                : response.data?.sku
+              offer?.promotionType === SchemeTypes.BUYXGETY
+                ? offer.skusX
+                : offer?.sku
             }
             headingColor={theme.text.primary}
             headingFontSize={10}
@@ -109,14 +101,14 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
           />
           <DetailsItem
             heading={
-              response.data?.promotionType === SchemeTypes.BUYXGETY
+              offer?.promotionType === SchemeTypes.BUYXGETY
                 ? 'Free Qty'
                 : 'Discount'
             }
             value={
-              response.data?.promotionType === SchemeTypes.BUYXGETY
-                ? response.data.skusY
-                : `%{response.data?.discountPercentage??0}%`
+              offer?.promotionType === SchemeTypes.BUYXGETY
+                ? offer.skusY
+                : `%{offer?.discountPercentage??0}%`
             }
             headingColor={theme.text.primary}
             headingFontSize={10}
@@ -124,7 +116,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
           />
           <DetailsItem
             heading="Max Qty"
-            value={response.data?.maximumQty}
+            value={offer?.maximumQty}
             headingColor={theme.text.primary}
             headingFontSize={10}
             valueFontSize={12}
@@ -177,7 +169,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
         },
       ]}
     >
-      {response.isFetching ? (
+      {isLoading ? (
         <LoadingSpinner size={'small'} />
       ) : (
         <>
@@ -189,7 +181,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
           >
             {offerApplied
               ? `SCHEME APPLIED - ${
-                  response.data?.promotionType === SchemeTypes.BUYXGETY
+                  offer?.promotionType === SchemeTypes.BUYXGETY
                     ? 'FREE PRODUCT'
                     : 'DISCOUNT'
                 }`
@@ -208,7 +200,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
           <Tag
             style={tagStyle}
             label={text}
-            iconRight={<img src={icon} />}
+            iconRight={icon}
             fontSize={10}
             variant="small"
           />
@@ -218,7 +210,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
       arrow={true}
       color={theme.primary}
       onOpen={() => {
-        fetchScheme();
+        fetchScheme(promotionId);
         setHighlight(true);
       }}
       onClose={() => setHighlight(false)}
