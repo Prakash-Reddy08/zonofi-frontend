@@ -507,12 +507,12 @@ export const OrderScreen: React.FC = () => {
             handleKeyEnter: handleKeyEnter,
             showSearchCard: showSearchCard,
           }}
-          extraJSXElements={[
+          extraJSXElements = {selectedPrincipal.type === "P" ? [
             <CreateOrderDropdown
               uploadOrderFilePath={ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING}
               searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
             />,
-          ]}
+          ] : null}
           placeholderText={'Search by Order Number, PO Number and Company Order Number'}
           headerType="orders"
         />

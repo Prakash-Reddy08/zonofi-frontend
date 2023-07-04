@@ -67,7 +67,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         promotionType === 'product_discount' ||
         promotionType === SchemeTypes.PRODUCTDISCOUNT;
 
-      const scheme = {
+      return {
         id: item?.id,
         schemeCode: item?.id,
         status: getToolTipMap(item),
@@ -91,27 +91,21 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           : item.discountPercentage
           ? `${item.discountPercentage}%`
           : '-',
+        addToCart: {
+          id: JSON.parse(
+            isBuyXGetY
+              ? item.variantIdsX ?? '[0]'
+              : item.productVariantIds ?? '[0]'
+          )[0],
+          baseUom: item.baseUom ? item.baseUom : '-',
+          minOrderQty: isBuyXGetY
+            ? Number(item.qtyXFrom)
+            : item.minimumQty ?? 1,
+          maxOrderQty: isBuyXGetY
+            ? Number(item.qtyXTo)
+            : item.maximumQty ?? 100,
+        },
       };
-
-      return salesView || cfaView
-        ? scheme
-        : {
-            ...scheme,
-            addToCart: {
-              id: JSON.parse(
-                isBuyXGetY
-                  ? item.variantIdsX ?? '[0]'
-                  : item.productVariantIds ?? '[0]'
-              )[0],
-              baseUom: item.baseUom ? item.baseUom : '-',
-              minOrderQty: isBuyXGetY
-                ? Number(item.qtyXFrom)
-                : item.minimumQty ?? 1,
-              maxOrderQty: isBuyXGetY
-                ? Number(item.qtyXTo)
-                : item.maximumQty ?? 100,
-            },
-          };
     });
   };
 
