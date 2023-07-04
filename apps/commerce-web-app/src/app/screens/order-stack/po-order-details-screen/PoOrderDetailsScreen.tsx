@@ -13,10 +13,10 @@ import {
   useGetTrackPODetailsMutation,
   getConfigByTableKey,
   updateColumnToggleState,
+  getAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
-import { CustomHeader } from '@zonofi/commerce-design-system';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   DetailsHeader,
@@ -24,11 +24,18 @@ import {
   PoOrderDetailsSummary,
   ProductDetailsDrawer,
 } from '@zonofi/commerce-masters-stack';
+import {
+  CustomHeader,
+  EmptyView,
+  SVGS,
+} from '@zonofi/commerce-design-system';
+import _ from 'lodash';
 
 export const PoOrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedTab = location.state && location.state.selectedTab;
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
@@ -44,6 +51,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const columnConfig = useAppSelector(getConfigByTableKey('trackPODetails'));
 
   const [fetch, response] = useGetTrackPODetailsMutation();
+  const [filterEmpty, setFilterEmpty] = useState(false);
+  
   const orderId = searchParams.get('oid');
 
   const goBack = () => {
@@ -76,6 +85,14 @@ export const PoOrderDetailsScreen: React.FC = () => {
     );
     dispatch(updateHeaderVisible(false));
   };
+
+  useEffect(() => {
+    if (!_.isEmpty(response?.data?.lines)) {
+      setFilterEmpty(false);
+    } else {
+      setFilterEmpty(true);
+    }
+  }, [response, appliedFilters]);
 
   const additionalColumns = Object.keys(columnConfig)
     .filter((key) => columnConfig[key].isAdditional)
@@ -122,16 +139,26 @@ export const PoOrderDetailsScreen: React.FC = () => {
                 },
               }}
             />
-            <PoOrderDetailsList
-              setSortBy={setSortBy}
-              sortDirection={sortDirection}
-              setSortDirection={setSortDirection}
-              columnConfig={columnConfig}
-              handleNavigate={handleNavigate}
-              data={response?.data?.lines ?? []}
-              setIsOpen={setIsOpen}
-              setSelectedProductId={setSelectedProductId}
-            />
+            {
+              !_.isEmpty(response?.data?.lines) ?
+                <PoOrderDetailsList
+                  setSortBy={setSortBy}
+                  sortDirection={sortDirection}
+                  setSortDirection={setSortDirection}
+                  columnConfig={columnConfig}
+                  handleNavigate={handleNavigate}
+                  data={response?.data?.lines ?? []}
+                  setIsOpen={setIsOpen}
+                  setSelectedProductId={setSelectedProductId}
+                /> : (
+                  <EmptyView
+                    image={SVGS.NoProducts}
+                    header={filterEmpty ?
+                      'Sorry, we couldn’t find any Track PO’s.' :
+                      'No matching track PO’s for the applied filter'}
+                    subHeader={''}
+                  />
+                )}
           </>
         )}
       </LinearGradientCard>
