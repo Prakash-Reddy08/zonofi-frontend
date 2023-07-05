@@ -27,7 +27,6 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
   const { theme } = currentTheme;
 
   const inviteOptions = (inviteId: any, senderWorkspaceId: any) => {
-    console.log(inviteViaEmail,  fetchCustomerStatus, 'customer list actions')
     return (
       <div
         style={{
