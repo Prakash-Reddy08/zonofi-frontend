@@ -139,6 +139,14 @@ const PrincipalsNavigator = () => {
             options={{
               headerShown: headerState,
               header: () => <PrincipalHeader />,
+              }}
+            />
+            <Principal.Screen
+              name="orderDetails"
+              component={CommerceWebApp}
+              options={{
+                headerShown: false,
+
             }}
           />
           <Principal.Screen

@@ -299,9 +299,9 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
         line.status === 'MAPPED' || line.status === 'ORDER_CREATED' ? (
           <AddToCart
             selectedOrder={{
-              id: line.productVariantId,
+              id: line.productVariantId || line.product.sku,
               orderLineId: line.orderLineId,
-              ...line.product,
+              //...line.product,
             }}
             fromCart={true}
             minWidth={150}
@@ -371,6 +371,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
         cartData={response.data?.files ?? []}
         cartsummary={response.data?.summary}
         getGroupedLineData={getGroupedData}
+        poFileId={response.data?.files.flatMap(x => x.id)[0] ?? ''}
         selectedTab={selectedTab}
         setSelectedTab={setSelectedTab}
       />

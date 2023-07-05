@@ -238,7 +238,11 @@ const Customers: React.FC<CustomersScreenProps> = () => {
         sortDirection: sortBy?.sortDirection,
       };
     }
-
+    if(cfaView){
+      payloadObj={
+        ...payloadObj,includeCartCount:1
+      }
+    }
     const response = await getCustomerList(payloadObj);
 
     if (response) {

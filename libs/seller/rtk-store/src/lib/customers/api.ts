@@ -53,7 +53,7 @@ export const customersApi = Api.injectEndpoints({
     getCustomerList: builder.query<CustomerListResponse, CustomerListRequest>({
       query(params: CustomerListRequest) {
         const { workspaceId, ...paramObject } = params;
-        const param: any = _pickBy(paramObject, _identity);
+        const param: any = paramObject
         const queryParams = Object.keys(param)
           .map((key) => {
             const qString: string[] = [];
