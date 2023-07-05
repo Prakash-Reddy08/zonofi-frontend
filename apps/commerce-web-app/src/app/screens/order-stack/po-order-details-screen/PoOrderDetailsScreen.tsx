@@ -49,7 +49,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const [fetch, response] = useGetTrackPODetailsMutation();
   const [filterEmpty, setFilterEmpty] = useState(false);
 
-  const orderId = location.pathname.split('/')[4];
+  const orderId = location.pathname.split('/')[5];
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
     navigate(ROUTES.PRINCIPAL_ORDER_LIST, {

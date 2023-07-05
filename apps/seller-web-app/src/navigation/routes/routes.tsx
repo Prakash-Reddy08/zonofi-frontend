@@ -435,7 +435,10 @@ const linking = {
                 path: 'order',
               },
               orderDetails: {
-                path: 'orderDetails',
+                path: 'orders/:id',
+              },
+              poOrderDetails: {
+                path: 'orders/pofiles/:id',
               },
               schemes: {
                 path: 'schemes',
@@ -761,7 +764,7 @@ const linking = {
           products: 'catalog/products',
           schemes: 'catalog/schemes',
           customers: 'customers',
-          orders: 'orders',
+          // orders: 'orders',
           invoices: 'invoices',
           ledger: 'ledgers',
           divisions: 'divisions',

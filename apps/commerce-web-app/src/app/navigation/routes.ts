@@ -2,7 +2,7 @@ export const ROUTES = {
   PRINCIPAL_ORDER_LIST: '/admin/principal/orders',
   PRINCIPAL_ORDER_CREATE_ORDER_MAPPING: '/admin/principal/productsMapping',
   PRINCIPAL_ORDER_DETAILS_SCREEN: '/admin/principal/orders/:id',
-  PRINCIPAL_PO_ORDER_DETAILS_SCREEN: '/admin/principal/track-po/:id',
+  PRINCIPAL_PO_ORDER_DETAILS_SCREEN: '/admin/principal/orders/pofiles/:id',
   PRINCIPAL_PRODUCTS_SCREEN: '/admin/principal/products',
   PRINCIPAL_SCHEMES_SCREEN: '/admin/principal/schemes',
   PRINCIPAL_LEDGER_SCREEN: '/admin/principal/ledger',
