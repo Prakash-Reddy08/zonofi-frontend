@@ -15,6 +15,7 @@ import {
   CustomPopUp,
   CustomSvg,
   TextWidthOfferTooltip,
+  ProductDeletePopUp,
 } from '@zonofi/shared';
 import { AddToCart } from '../add-to-cart/add-to-cart';
 import Icon from 'react-native-easy-icon';
@@ -29,14 +30,16 @@ export const useReactTableCell = (
   sortIcon: any,
   handleNavigate: any,
   checkboxData?: { checkboxIcon: string; handleCheckboxClick: () => void },
-  headerIcon?: any
+  headerIcon?: any,
+  SVGS?: any
 ) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
+
   const defaultColor = theme.text.primary;
   const linkColor = theme.table.underline;
-
+  
   const headerExtras = (headerExtra: any) => {
     const type = headerExtra.type;
     switch (type) {
@@ -100,6 +103,11 @@ export const useReactTableCell = (
             }
           />
         );
+      case 'kababMenu':
+        return (
+          <ProductDeletePopUp handleClick={headerExtra.handleClick} SVGS={SVGS} />
+        )
+
       default:
         return null;
     }
@@ -127,6 +135,7 @@ export const useReactTableCell = (
         display: 'flex',
         flexDirection: 'row',
         justifyContent: alignment ? alignment : 'flex-start',
+        alignItems: 'center',
       },
       standardHeaderTextStyle: {
         fontSize: 14,
@@ -171,8 +180,11 @@ export const useReactTableCell = (
               <Image style={headerStyles.sortIcon} source={{ uri: sortIcon }} />
             </TouchableOpacity>
           )}
-          {extraElement ? headerExtras(extraElement) : null}
         </Text>
+        {extraElement && (
+          <Text>{headerExtras(extraElement)}</Text>
+        )}
+   
       </View>
     );
   };

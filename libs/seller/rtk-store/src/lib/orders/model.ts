@@ -1083,3 +1083,10 @@ export interface MappingData {
   moq?: number;
   source?: string;
 }
+
+export interface DeletePoFileRequest {
+  workspaceId: string;
+  poFileLineIds: string[];
+  poFileId: string;
+  customerId: string;
+}

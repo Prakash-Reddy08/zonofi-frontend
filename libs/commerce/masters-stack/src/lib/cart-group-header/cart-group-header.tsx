@@ -1,8 +1,18 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { CustomSvg, ThemeContext, colors, hash } from '@zonofi/shared';
+import { CustomSvg, ErrorVariants, ThemeContext, colors, hash } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext } from 'react';
+import React, { useContext, useMemo, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
+import {
+  POLineData,
+  dispatch,
+  getPrincipalWorkspaceDetails,
+  showToast,
+  useAppSelector,
+  useDeletePoFileMutation,
+  useUpdateActiveOrderItemMutation,
+} from '@zonofi/seller-rtk-store';
+import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 
 /* eslint-disable-next-line */
 export interface CartGroupHeaderProps {
@@ -11,6 +21,10 @@ export interface CartGroupHeaderProps {
   expanded: boolean;
   onPress?: () => void;
   segment?: string;
+  item: POLineData;
+  data: POLineData[];
+  poFileId: string;
+  selectedTab: number;
 }
 
 const labelColors = [
@@ -31,16 +45,123 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
   expanded,
   onPress,
   segment = 'CFA',
+  item,
+  data,
+  poFileId,
+  selectedTab,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
+  const [deletePoFile, deletePoFileRes] = useDeletePoFileMutation();
+  const [openWarningModal, setOpenWarningModal] = useState(false);
   const labelColor = labelColors[hash(title, labelColors.length)];
+  const [post, response] = useUpdateActiveOrderItemMutation();
+
+  const isProductDeleted = (response: any): boolean => {
+    if (response?.originalArgs) {
+      const deletedLines = !_.isEmpty(response?.originalArgs.body.lines)
+        ? response?.originalArgs.body.lines
+        : null;
+  
+      return deletedLines && deletedLines[0]?.quantity === 0 ? true : false;
+    }
+    return false;
+  };
+
+  React.useEffect(() => {
+    if (
+      response?.isSuccess &&
+      response?.data?.errors &&
+      !_.isEmpty(response?.data?.errors)
+    ) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `${response?.data?.errors[0]?.msg}${response?.data?.errors[0]?.productVariantId}`,
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    } else if (
+      response?.isSuccess &&
+      response?.data?.errors &&
+      _.isEmpty(response?.data?.errors) &&
+      isProductDeleted(response)
+    ) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Products removed from the cart successfully!',
+          responseStatus: 'SUCCESS',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+      setOpenWarningModal(false)
+    } else if (response?.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `${(response?.error as any)?.data?.message}`,
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
+  }, [response]);
+
+  const product = useMemo(() => {
+    const selectedOrderIds = data.flatMap(x=> x.id) || data.flatMap(x=> x.product.sku);
+    const orderLineIds = data.flatMap(x=> x.orderLineId)
+    const filteredProduct = data?.find(
+      (x: POLineData) =>
+        selectedOrderIds.includes(x?.productVariantId?.toString()) &&
+        orderLineIds.includes(x.orderLineId)
+    );
+
+    return {
+      quantity: filteredProduct?.quantity || 0,
+      importSource: filteredProduct?.modeOfOrder || 'manual',
+    };
+  }, [data]);
+
+  const warningMessage = useMemo(
+    () => (
+      <Text>
+        Are you sure you what to delete this{' '}
+        <strong>PO #{`${item?.orderId ?? '-'} `}</strong>
+        Order, containing <strong>{`${skuCount}`} SKU’s.</strong>
+      </Text>
+    ),
+    [item]
+  );
+  const onDeletePoFile = () => {
+    deletePoFile({
+      workspaceId: selectedPrincipal.sellerId,
+      poFileLineIds: data?.flatMap((x) => x.id),
+      poFileId: poFileId,
+      customerId: selectedPrincipal?.inviteId || item?.id,
+    });
+  };
+
+  const onDeleteManualOrders = () => {
+    post({
+      sellerWorkspaceId: selectedPrincipal?.sellerId,
+      body: {
+        customerId: selectedPrincipal?.inviteId || item?.id,
+        sellerWorkspaceId: selectedPrincipal?.sellerId,
+        source: product.importSource,
+        lines: data?.flatMap((x) => ({
+          productVariantId: x?.productVariantId,
+          quantity: 0,
+        })),
+      },
+    });
+  };
 
   return (
-    <TouchableOpacity
-      disabled={_.isUndefined(onPress)}
-      onPress={onPress}
+    <View
       style={[
         {
           backgroundColor: labelColor.background,
@@ -55,70 +176,86 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
         !expanded && { borderBottomLeftRadius: 4, borderBottomRightRadius: 4 },
       ]}
     >
-      <View
-        style={{
-          backgroundColor: labelColor.tagColor,
-          alignItems: 'center',
-          justifyContent: 'center',
-          height: 32,
-          borderTopLeftRadius: 4,
-        }}
+      <TouchableOpacity
+        disabled={_.isUndefined(onPress)}
+        onPress={onPress}
+        style={{ flexDirection: 'row', alignItems: 'center', marginRight: 16 }}
       >
+        <View
+          style={{
+            backgroundColor: labelColor.tagColor,
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: 32,
+            borderTopLeftRadius: 4,
+          }}
+        >
+          <Text
+            style={{
+              ...theme.fontConfig.bold,
+              fontSize: 8,
+              color: labelColor.text,
+              transform: [{ rotate: '-90deg' }],
+            }}
+          >
+            {segment}
+          </Text>
+        </View>
         <Text
           style={{
             ...theme.fontConfig.bold,
-            fontSize: 8,
-            color: labelColor.text,
-            transform: [{ rotate: '-90deg' }],
+            fontSize: 12,
+            color: colors.steelBlue.color,
+            textDecorationLine: 'underline',
+            marginLeft: 4,
+            marginRight: 8,
           }}
         >
-          {segment}
+          {title}
         </Text>
-      </View>
-      <Text
-        style={{
-          ...theme.fontConfig.bold,
-          fontSize: 12,
-          color: colors.steelBlue.color,
-          textDecorationLine: 'underline',
-          marginLeft: 4,
-          marginRight: 8,
-        }}
-      >
-        {title}
-      </Text>
-      <Text
-        style={{
-          ...theme.fontConfig.bold,
-          color: theme.text.primary,
-          fontSize: 12,
-        }}
-      >
-        {`| ${skuCount} SKU’s`}
-      </Text>
-      <View style={{ marginLeft: 16 }}>
+        <Text
+          style={{
+            ...theme.fontConfig.bold,
+            color: theme.text.primary,
+            fontSize: 12,
+          }}
+        >
+          {`| ${skuCount} SKU’s`}
+        </Text>
+      </TouchableOpacity>
+      <TouchableOpacity onPress={() => setOpenWarningModal(true)}>
         <CustomSvg
           svg={SVGS.DeleteIcon}
           colors={{ fill: theme.text.primary }}
         />
-      </View>
-      <View
-        style={[
-          { marginHorizontal: 16 },
-          expanded && {
-            transform: [{ rotate: '180deg' }],
-          },
-        ]}
-      >
-        <CustomSvg
-          svg={SVGS.DownArrow}
-          colors={{
-            fill: theme.text.primary,
-            stroke: theme.text.primary,
-          }}
-        />
-      </View>
-    </TouchableOpacity>
+      </TouchableOpacity>
+      <TouchableOpacity disabled={_.isUndefined(onPress)} onPress={onPress}>
+        <View
+          style={[
+            { marginHorizontal: 16 },
+            expanded && {
+              transform: [{ rotate: '180deg' }],
+            },
+          ]}
+        >
+          <CustomSvg
+            svg={SVGS.DownArrow}
+            colors={{
+              fill: theme.text.primary,
+              stroke: theme.text.primary,
+            }}
+          />
+        </View>
+      </TouchableOpacity>
+      <DeleteWarningModal
+        open={openWarningModal}
+        warningMessage={warningMessage}
+        onClose={() => setOpenWarningModal(false)}
+        deleteHandler={() =>
+          selectedTab === 0 ? onDeleteManualOrders() : onDeletePoFile()
+        }
+      />
+    </View>
   );
 };
 
