@@ -434,6 +434,9 @@ const linking = {
               order: {
                 path: 'order',
               },
+              orderDetails: {
+                path: 'orderDetails',
+              },
               schemes: {
                 path: 'schemes',
               },
