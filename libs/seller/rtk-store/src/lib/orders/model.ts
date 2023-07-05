@@ -1086,7 +1086,7 @@ export interface MappingData {
 
 export interface DeletePoFileRequest {
   workspaceId: string;
-  poFileLineIds: string[];
+  poFileLineIds?: string[];
   poFileId: string;
   customerId: string;
 }
