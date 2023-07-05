@@ -35,6 +35,7 @@ interface userPreferenceState {
   paymentPreferences: PaymentPreferences;
   toast: Toast;
   customerBankDetails: CustomerBankDetails[];
+  version: string;
 }
 
 export const initialUserPreferenceState: userPreferenceState = {
@@ -168,6 +169,7 @@ export const initialUserPreferenceState: userPreferenceState = {
       accountNumber: '',
     },
   ],
+  version: '',
 };
 
 export const userPreferenceSlice = createSlice({
@@ -204,6 +206,9 @@ export const userPreferenceSlice = createSlice({
     },
     updateBankDetails(state, action: PayloadAction<CustomerBankDetails[]>) {
       state.customerBankDetails = action.payload;
+    },
+    updateAppVersion(state, action: PayloadAction<string>) {
+      state.version = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -248,6 +253,7 @@ export const {
   updateSelectedPreferences,
   updatePaymentPreferences,
   updateBankDetails,
+  updateAppVersion,
 } = userPreferenceSlice.actions;
 
 const getUserPreferenceState = (rootState: RootState): userPreferenceState =>
@@ -283,4 +289,8 @@ export const getThreadsLastRefreshedDateTime = createSelector(
 export const getUserPreferencesState = createSelector(
   getUserPreferenceState,
   (state) => state
+);
+export const getAppVersion = createSelector(
+  getUserPreferenceState,
+  (state) => state.version
 );

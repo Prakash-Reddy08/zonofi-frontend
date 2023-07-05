@@ -8,15 +8,12 @@ import appReducer from './appReducer';
 import { channelsSlice } from '../channels';
 import { kycSlice } from '../kyc';
 import { inviteSlice } from '../invite';
-import {
-  getAppVersion,
-  miscellaneousSlice,
-  updateAppVersion,
-} from '../miscellaneous';
+import { getAppVersion, updateAppVersion } from '../user-preference';
 import { mediaSlice } from '../media';
 import { TypedUseSelectorHook, useSelector } from 'react-redux';
 import { userPreferenceSlice } from '../user-preference';
 import { resetTableConfig, tableConfigSlice } from '../table-config';
+import { miscellaneousSlice } from '../miscellaneous';
 
 const persistConfig = {
   key: 'root',
@@ -32,6 +29,7 @@ const persistConfig = {
     tableConfigSlice.name,
   ],
   blacklist: ['messagesData', miscellaneousSlice.name, Api.reducerPath],
+  timeout: 10000, // for example, 10 seconds
 };
 
 const rootReducer = (state: any, action: any) => {
@@ -41,6 +39,17 @@ const rootReducer = (state: any, action: any) => {
   return appReducer(state, action);
 };
 
+const checkVersionMiddleware = (store: any) => (next: any) => (action: any) => {
+  const result = next(action);
+  const appVersion = getAppVersion(store.getState());
+  const version = process.env.VERSION;
+  if (version && appVersion !== version) {
+    console.log('versionUpdated', version);
+    store.dispatch(updateAppVersion(version));
+    store.dispatch(resetTableConfig());
+  }
+  return result;
+};
 
 const pReducer = persistReducer(persistConfig, rootReducer);
 
@@ -50,7 +59,7 @@ const reduxStore = configureStore({
     gDM({
       immutableCheck: false,
       serializableCheck: false,
-    }).concat(Api.middleware),
+    }).concat([Api.middleware, checkVersionMiddleware]),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

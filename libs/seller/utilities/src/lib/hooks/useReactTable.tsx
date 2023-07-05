@@ -196,6 +196,7 @@ export const useReactTableCell = (
         justifyContent: alignment ? alignment : 'flex-start',
         paddingLeft: index === 0 ? 10 : 0,
         alignItems: 'center',
+        paddingRight: alignment === 'flex-end' ? '8px' : 0, //added to offset render from divider line incase of actions
       },
       standardCellTextStyle: {
         fontSize: 16,
@@ -288,15 +289,16 @@ export const useReactTableCell = (
       default:
         return (
           <View style={cellStyles.standardCellStyle}>
-            <TouchableOpacity
+            <Text
               onPress={
                 isHyperlink
                   ? () => handleNavigate(data?.row.original?.id)
                   : undefined
               }
+              style={cellStyles.standardCellTextStyle}
             >
-              <Text style={cellStyles.standardCellTextStyle}>{value}</Text>
-            </TouchableOpacity>
+              {value}
+            </Text>
           </View>
         );
     }
@@ -335,14 +337,17 @@ export const useReactTableCell = (
       } else {
         return {
           id: 'download',
+          isActionable: true,
           header: () => tableHeader(columnConfig[key]),
           cell: () => (
-            <Icon
-              type={'antdesign'}
-              name={'download'}
-              color={'#4481B4'}
-              size={16}
-            />
+            <Text style={{ display: 'flex', justifyContent: 'center' }}>
+              <Icon
+                type={'antdesign'}
+                name={'download'}
+                color={'#4481B4'}
+                size={16}
+              />
+            </Text>
           ),
         };
       }

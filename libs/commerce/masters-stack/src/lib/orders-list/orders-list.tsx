@@ -78,7 +78,11 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   );
 
   return (
-    <AllInclusiveTable columns={columns} data={getRowCellDataMap(data ?? [])} />
+    <AllInclusiveTable
+      wrapperClassName="fixActionColumn"
+      columns={columns}
+      data={getRowCellDataMap(data ?? [])}
+    />
   );
 };
 

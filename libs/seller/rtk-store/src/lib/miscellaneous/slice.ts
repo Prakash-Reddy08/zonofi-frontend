@@ -24,7 +24,6 @@ export const initialMiscellaneousState: Miscellaneous = {
   navigateFromChannel: '',
   headerVisible: true,
   selectedCustomer: '',
-  version: '',
 };
 
 export const miscellaneousSlice = createSlice({
@@ -109,9 +108,6 @@ export const miscellaneousSlice = createSlice({
     updateSelectedCustomer(state, action: PayloadAction<string>) {
       state.selectedCustomer = action.payload;
     },
-    updateAppVersion(state, action: PayloadAction<string>) {
-      state.version = action.payload;
-    },
   },
 });
 
@@ -133,7 +129,6 @@ export const {
   updateChannelNavigation,
   updateHeaderVisible,
   updateSelectedCustomer,
-  updateAppVersion,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -201,7 +196,3 @@ export const getSelectedCustomer = createSelector(
   (state) => state.selectedCustomer
 );
 
-export const getAppVersion = createSelector(
-  getMiscellaneousSliceState,
-  (state) => state.version
-);

@@ -9,8 +9,11 @@ export interface ValidationResult {
 
 export type ColumnKey =
   | TrackPOColumnKey
-  | OrdersColumnKey
+  | CustomerOrdersColumnKey
+  | PrincipalOrdersColumnKey
   | PrincipalSchemesColumnKey
+  | CustomerSchemesColumnKey
+  | CFASchemesColumnKey
   | CustomersColumnKey
   | OrderDetailsColumnKey
   | CfaCustomersColumnKey;
@@ -28,7 +31,30 @@ export type TrackPOColumnKey =
   | 'invoicedItems'
   | 'invoicedValue';
 
-export type OrdersColumnKey =
+export type PrincipalOrdersColumnKey =
+  | 'orderNo'
+  | 'poNo'
+  | 'orderDate'
+  | 'status'
+  | 'coNo'
+  | 'skuCount'
+  | 'orderedValue'
+  | 'orderSaving'
+  | 'invoicedQty'
+  | 'invoicedAmt'
+  | 'download'
+  | 'subTotal'
+  | 'orderedBy'
+  | 'totalItems'
+  | 'totalOrderValue'
+  | 'orderSavings'
+  | 'divisions'
+  | 'cfa'
+  | 'invoicedItems'
+  | 'invoicedValue'
+  | 'orderValue';
+
+export type CustomerOrdersColumnKey =
   | 'orderNo'
   | 'poNo'
   | 'orderDate'
@@ -71,6 +97,29 @@ export type CfaOrdersColumnKey =
   | 'bouncedQty';
 
 export type PrincipalSchemesColumnKey =
+  | 'schemeCode'
+  | 'status'
+  | 'skuCode'
+  | 'schemeTitle'
+  | 'schemeType'
+  | 'pts'
+  | 'minQty'
+  | 'freeQty'
+  | 'discount';
+
+export type CFASchemesColumnKey =
+  | 'schemeCode'
+  | 'status'
+  | 'skuCode'
+  | 'schemeTitle'
+  | 'schemeType'
+  | 'pts'
+  | 'minQty'
+  | 'freeQty'
+  | 'discount'
+  | 'addToCart';
+
+export type CustomerSchemesColumnKey =
   | 'schemeCode'
   | 'status'
   | 'skuCode'
@@ -178,7 +227,10 @@ export type CartColumnKey =
 export type TableKey =
   | 'trackPO'
   | 'principalOrders'
+  | 'customerOrders'
   | 'principalSchemes'
+  | 'customerSchemes'
+  | 'cfaSchemes'
   | 'products'
   | 'customers'
   | 'orderDetails'

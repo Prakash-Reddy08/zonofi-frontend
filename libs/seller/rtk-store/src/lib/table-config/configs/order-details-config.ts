@@ -38,7 +38,7 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
     isVisible: false,
   },
   invoicedValue: {
-    name: 'Ivoiced Value',
+    name: 'Invoiced Value',
     isAdditional: true,
     isVisible: false,
   },
@@ -116,5 +116,5 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
     name: 'Value Of Bounced Items',
     isAdditional: true,
     isVisible: false,
-  }
+  },
 };
