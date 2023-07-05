@@ -116,7 +116,7 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
     const orderLineIds = data.flatMap(x=> x.orderLineId)
     const filteredProduct = data?.find(
       (x: POLineData) =>
-        selectedOrderIds.includes(x?.productVariantId.toString()) &&
+        selectedOrderIds.includes(x?.productVariantId?.toString()) &&
         orderLineIds.includes(x.orderLineId)
     );
 
@@ -153,7 +153,7 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
         sellerWorkspaceId: selectedPrincipal?.sellerId,
         source: product.importSource,
         lines: data?.flatMap((x) => ({
-          productVariantId: x.productVariantId,
+          productVariantId: x?.productVariantId,
           quantity: 0,
         })),
       },
