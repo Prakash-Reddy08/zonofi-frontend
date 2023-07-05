@@ -77,7 +77,6 @@
       "@zonofi/seller-design-system": [
         "libs/seller/design-system/src/index.ts"
       ],
-      "@zonofi/seller-helpers": ["libs/seller/helpers/src/index.ts"],
       "@zonofi/seller-home-stack": ["libs/seller/home-stack/src/index.ts"],
       "@zonofi/seller-onboarding-stack": [
         "libs/seller/onboarding-stack/src/index.ts"
