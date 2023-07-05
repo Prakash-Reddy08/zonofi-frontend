@@ -112,18 +112,19 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
   }, [response]);
 
   const product = useMemo(() => {
-    const selectedOrderId = item?.id || item?.product?.sku;
+    const selectedOrderIds = data.flatMap(x=> x.id) || data.flatMap(x=> x.product.sku);
+    const orderLineIds = data.flatMap(x=> x.orderLineId)
     const filteredProduct = data?.find(
       (x: POLineData) =>
-        x?.productVariantId == selectedOrderId &&
-        x.orderLineId == item?.orderLineId
+        selectedOrderIds.includes(x?.productVariantId.toString()) &&
+        orderLineIds.includes(x.orderLineId)
     );
 
     return {
       quantity: filteredProduct?.quantity || 0,
       importSource: filteredProduct?.modeOfOrder || 'manual',
     };
-  }, [data, item]);
+  }, [data]);
 
   const warningMessage = useMemo(
     () => (

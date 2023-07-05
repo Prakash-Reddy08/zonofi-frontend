@@ -49,7 +49,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   cartData,
   cartsummary,
   getGroupedLineData,
-  poFileId
+  poFileId,
   selectedTab,
   setSelectedTab,
 }) => {
