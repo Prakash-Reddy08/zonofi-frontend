@@ -134,13 +134,73 @@ export const ordersApi = Api.injectEndpoints({
     }),
     listPoOrders: builder.mutation<
       PoListOrderResponse,
-      { body: PoListOrderRequest; workspaceId: string }
+      {
+        body: PoListOrderRequest;
+        workspaceId: string;
+        dispatchFilters?: boolean;
+      }
     >({
       query: (args) => ({
         url: `commerce-v2/trackPoFiles/${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            if (request?.dispatchFilters) {
+              const mapDataToInputItems = (
+                data: any,
+                idKey: any,
+                valueKey: any
+              ) =>
+                data?.map((x: any) => ({
+                  id: x[idKey],
+                  value: x[valueKey],
+                  selected: false,
+                }));
+
+              const divisionInputItems = mapDataToInputItems(
+                response?.data?.summary?.divisions,
+                'id',
+                'name'
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: divisionInputItems,
+                  key: ListInputItemOptions.divisions,
+                })
+              );
+
+              const cfaInputItems = mapDataToInputItems(
+                response?.data?.summary?.cfas,
+                'fullFillmentLocationId',
+                'cfaName'
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: cfaInputItems,
+                  key: ListInputItemOptions.cfa,
+                })
+              );
+
+              const statusInputItems = response?.data?.summary?.orderStates
+                .split(',')
+                .map((status) => ({
+                  id: status,
+                  value: status,
+                  selected: false,
+                }));
+              dispatch(
+                addListInputItems({
+                  inputItems: statusInputItems,
+                  key: ListInputItemOptions.orderStatus,
+                })
+              );
+            }
+          })
+          .catch((error) => console.log(error));
+      },
     }),
     listCart: builder.query<
       PoListOrderResponse,
@@ -239,19 +299,16 @@ export const ordersApi = Api.injectEndpoints({
       }),
       providesTags: ['ActiveOrder'],
     }),
-    deletePoFile: builder.mutation<
-    DeletePoFileResponse,
-    DeletePoFileRequest
-  >({
-    query: (args) => {
-      const {workspaceId, ...otherParams} = args
-      return ({
-        url: `commerce-v2/poFile/${workspaceId}`,
-        method: 'DELETE',
-        body: otherParams,
-      })
-    },
-    invalidatesTags: ['ActiveOrder'],
+    deletePoFile: builder.mutation<DeletePoFileResponse, DeletePoFileRequest>({
+      query: (args) => {
+        const { workspaceId, ...otherParams } = args;
+        return {
+          url: `commerce-v2/poFile/${workspaceId}`,
+          method: 'DELETE',
+          body: otherParams,
+        };
+      },
+      invalidatesTags: ['ActiveOrder'],
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then(() => {
@@ -271,7 +328,7 @@ export const ordersApi = Api.injectEndpoints({
             console.error(x);
           });
       },
-  }),
+    }),
     UpdateOrder: builder.mutation<
       CreateOrderResponse,
       { body: CreateOrderRequest[]; workspaceId: string }
