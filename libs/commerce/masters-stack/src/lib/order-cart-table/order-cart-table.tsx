@@ -57,8 +57,8 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     const orderLineIds = orderData.flatMap(x=> x.orderLineId)
     const filteredProduct = orderData?.find(
       (x: POLineData) =>
-        selectedOrderIds.includes(x?.productVariantId.toString()) &&
-        orderLineIds.includes(x.orderLineId)
+        selectedOrderIds.includes(x?.productVariantId?.toString()) &&
+        orderLineIds?.includes(x?.orderLineId)
     );
 
     return {
@@ -72,7 +72,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
       const deletedLines = !_.isEmpty(response?.originalArgs.body.lines)
         ? response?.originalArgs.body.lines
         : null;
-  
+
       return deletedLines && deletedLines[0]?.quantity === 0 ? true : false;
     }
     return false;
@@ -88,7 +88,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     ),
     []
   );
-  
+
   const onDeleteManualOrders = () => {
     post({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
@@ -103,7 +103,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
       },
     });
   };
-  
+
   React.useEffect(() => {
     if (
       response?.isSuccess &&
