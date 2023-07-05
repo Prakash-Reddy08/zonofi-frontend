@@ -23,6 +23,7 @@ export interface CartAccordianProps {
   expandedId: number[];
   setExpandedId: (id: number[]) => void;
   filterRef: any;
+  poFileId: string;
   getGroupedLineData: (
     lines: POLineData[],
     segment: string,
@@ -41,6 +42,7 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
   expandedId,
   setExpandedId,
   filterRef,
+  poFileId,
   getGroupedLineData,
 }) => {
   const columnConfig = useAppSelector(getConfigByTableKey('cart'));
@@ -65,9 +67,12 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
             key={item?.id}
             sort={sort}
             setSort={setSort}
-            columnConfig={columnConfig!}
-            orderData={item.lines ?? []}
             poFileId={item.id}
+            item={item}
+            columnConfig={columnConfig!}
+            skuCount={orderDataLinesLength}         
+            orderData={item.lines ?? []}
+            selectedTab={selectedTab}
             getGroupedLineData={getGroupedLineData}
           />
         </View>
@@ -91,6 +96,9 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
         orderData={orderData.flatMap((x) => x.lines ?? [])}
         poFileId={orderData[0].id}
         getGroupedLineData={getGroupedLineData}
+        skuCount={orderDataLinesLength}
+        item={orderData[0]}
+        selectedTab={selectedTab}
       />
     ) : (
       <CustomAccordianList

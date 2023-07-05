@@ -34,6 +34,8 @@ import {
   ManualProductMappingRequest,
   PoOrderDetailsRequest,
   PoOrderDetailsResponse,
+  DeletePoFileRequest,
+  DeletePoFileResponse,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -130,14 +132,14 @@ export const ordersApi = Api.injectEndpoints({
           .catch((error) => console.log(error));
       },
     }),
-    listPoOrders: builder.query<
+    listPoOrders: builder.mutation<
       PoListOrderResponse,
       { body: PoListOrderRequest; workspaceId: string }
     >({
       query: (args) => ({
         url: `commerce-v2/trackPoFiles/${args.workspaceId}`,
-        method: 'GET',
-        params: args.body,
+        method: 'POST',
+        body: args.body,
       }),
     }),
     listCart: builder.query<
@@ -162,12 +164,17 @@ export const ordersApi = Api.injectEndpoints({
     }),
     getOrderDetails: builder.mutation<
       CreateOrderResponse,
-      { workspaceId: string; orderId: number, dispatchFilters: boolean, body: any }
+      {
+        workspaceId: string;
+        orderId: number;
+        dispatchFilters: boolean;
+        body: any;
+      }
     >({
       query: (args) => ({
         url: `commerce-v2/orders/details/${args.workspaceId}/${args.orderId}?includeInvoice=true`,
         method: 'POST',
-        body: args.body
+        body: args.body,
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
@@ -232,6 +239,39 @@ export const ordersApi = Api.injectEndpoints({
       }),
       providesTags: ['ActiveOrder'],
     }),
+    deletePoFile: builder.mutation<
+    DeletePoFileResponse,
+    DeletePoFileRequest
+  >({
+    query: (args) => {
+      const {workspaceId, ...otherParams} = args
+      return ({
+        url: `commerce-v2/poFile/${workspaceId}`,
+        method: 'DELETE',
+        body: otherParams,
+      })
+    },
+    invalidatesTags: ['ActiveOrder'],
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then(() => {
+            dispatch(
+              ordersApi.endpoints.listCart.initiate({
+                body: {
+                  customerId: request.customerId,
+                  includeActiveOrders: true,
+                  includeSummary: true,
+                },
+                workspaceId: request?.workspaceId,
+              })
+            );
+            //dispatch(closeCartModal());
+          })
+          .catch((x) => {
+            console.error(x);
+          });
+      },
+  }),
     UpdateOrder: builder.mutation<
       CreateOrderResponse,
       { body: CreateOrderRequest[]; workspaceId: string }
@@ -295,7 +335,7 @@ export const ordersApi = Api.injectEndpoints({
                 workspaceId: request?.sellerWorkspaceId,
               })
             );
-            dispatch(closeCartModal());
+            //dispatch(closeCartModal());
           })
           .catch((x) => {
             console.error(x);
@@ -328,9 +368,9 @@ export const ordersApi = Api.injectEndpoints({
                 workspaceId: request?.sellerWorkspaceId,
               })
             );
-            dispatch(toggleCartModal());
-            dispatch(closeExtendedCartModal());
-            dispatch(closeCartModal());
+            // dispatch(toggleCartModal());
+            // dispatch(closeExtendedCartModal());
+            // dispatch(closeCartModal());
           })
           .catch((x) => {
             console.error(x);
@@ -427,7 +467,7 @@ export const {
   useUpdateActiveOrderItemMutation,
   useSumbitCartOrderMutation,
   useUploadOrderFileMutation,
-  useLazyListPoOrdersQuery,
+  useListPoOrdersMutation,
   useLazyListCartQuery,
   useCheckoutOrdersMutation,
   useManualProductMappingMutation,
@@ -435,4 +475,5 @@ export const {
   useDeletePoOrderMutation,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
+  useDeletePoFileMutation,
 } = ordersApi;

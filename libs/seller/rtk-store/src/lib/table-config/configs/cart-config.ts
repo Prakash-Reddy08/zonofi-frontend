@@ -26,5 +26,7 @@ export const cartConfig: Record<CartColumnKey, ColumnConfig> = {
         'When any scheme is applied MOQ displays scheme related values.\n  Incase if any scheme isn’t applicable product MOQ will be displayed',
     },
   },
-  action: { name: 'Ordered Qty' },
+  action: { 
+    name: 'Ordered Qty'
+  },
 };

@@ -8,7 +8,7 @@ import {
   getPaginationKey,
   dispatch,
   updatePaginationKey,
-  useLazyListPoOrdersQuery,
+  useListPoOrdersMutation,
   getConfigByTableKey,
   updateHeaderVisible,
   getAppliedFilters,
@@ -71,9 +71,9 @@ export const OrderScreen: React.FC = () => {
   const [fetch, response] = useListOrdersMutation();
   const [fetchOrdersEnterlist, ordersEnterlistResponse] =
     useListOrdersMutation();
-  const [fetchPo, responsePo] = useLazyListPoOrdersQuery();
+  const [fetchPo, responsePo] = useListPoOrdersMutation();
   const [fetchSearch, orderSearchResponse] = useListOrdersMutation();
-  const [fetchPoSearch, poOrderSearchResponse] = useLazyListPoOrdersQuery();
+  const [fetchPoSearch, poOrderSearchResponse] = useListPoOrdersMutation();
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortDirection, setSortDirection] = useState('DESC');
   const [filterEmpty, setFilterEmpty] = useState(false);
@@ -237,7 +237,6 @@ export const OrderScreen: React.FC = () => {
             pageSize: poPageDetails,
             sortDirection: sortDirection,
             sortBy: sortBy,
-            includeOrderInvoices: true,
             includeSummary: true,
             searchKey: searchTerm,
           },
@@ -279,7 +278,6 @@ export const OrderScreen: React.FC = () => {
         pageSize: poPageDetails,
         sortDirection: sortDirection,
         sortBy: sortBy,
-        includeOrderInvoices: true,
         includeSummary: true,
         searchKey: searchTerm,
       },
@@ -554,7 +552,7 @@ export const OrderScreen: React.FC = () => {
                 subHeader={''}
               />
             )
-          ) : responsePo?.isFetching ? (
+          ) : responsePo?.isLoading ? (
             <View style={{ height: '100vh' }}>
               <LoadingSpinner size={'large'} />
             </View>

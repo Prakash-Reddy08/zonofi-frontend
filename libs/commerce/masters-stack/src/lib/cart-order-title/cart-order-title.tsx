@@ -11,7 +11,7 @@ import React, { useContext, useMemo, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
 import DetailsItem from '../details-item/details-item';
 import { SVGS, Tag } from '@zonofi/commerce-design-system';
-import _, { isEmpty } from 'lodash';
+import _ from 'lodash';
 import {
   PoFile,
   dispatch,
@@ -19,7 +19,6 @@ import {
   updateDeletePOFileId,
 } from '@zonofi/seller-rtk-store';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
-import { isNullOrUndefined } from '@zonofi/seller-components';
 
 /* eslint-disable-next-line */
 export interface CartOrderTitleProps {
@@ -50,6 +49,9 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
   const fontSize = cartType === 'mini' ? 16 : 20;
   const font =
     cartType === 'mini' ? theme.fontConfig.regular : theme.fontConfig.bold;
+
+  const isNullOrUndefined = (value: string | number | undefined) =>
+    _.isNull(value) || _.isUndefined(value);
 
   const warningMessage = useMemo(
     () => (
@@ -88,7 +90,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
 
   const deletePOHandler = () => {
     setOpenWarningModal(false);
-    if (isNullOrUndefined(item.id) || isEmpty(item.id)) {
+    if (isNullOrUndefined(item.id) || _.isEmpty(item.id)) {
       dispatch(
         showToast({
           canDisplay: true,
@@ -165,7 +167,8 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
   const renderSelection = () => {
     return (
       <TouchableOpacity
-        onPress={() => {
+        onPress={(e) => {
+          e.stopPropagation();
           selectedIds?.includes(item.id)
             ? setSelectedIds(selectedIds.filter((x) => x !== item.id))
             : setSelectedIds([...selectedIds, item.id]);

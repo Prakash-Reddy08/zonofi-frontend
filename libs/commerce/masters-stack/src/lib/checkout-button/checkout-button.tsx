@@ -35,52 +35,45 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
 }) => {
   const orderLinesCount = useMemo(
     () =>
-      (orderData &&
-        orderData.reduce(
-          // @ts-ignore
+      orderData?.reduce(
+        (currentCount, item) => currentCount + (item.skuCount ?? 0),
+        0
+      ) ?? 0,
+    [orderData]
+  );
+
+  const manualOrderCount = useMemo(
+    () =>
+      (orderType === OrderImportSourceEnum.MANUAL &&
+        orderData?.reduce(
           (currentCount, item) => currentCount + (item?.skuCount ?? 0),
           0
         )) ??
       0,
-    [orderData]
+    [orderData, orderType]
   );
 
+  // this is calculating selected order lines for  email or upload order
   const selectedOrderCount = useMemo(() => {
     let cnt = 0;
-    orderData &&
+    orderType !== OrderImportSourceEnum.MANUAL && orderData &&
       orderData.forEach((order) => {
         selectedIds.forEach((id) => {
           if (id === order.id) {
-            // @ts-ignore
             cnt += order?.skuCount ?? 0;
           }
         });
       });
 
     return cnt;
-  }, [orderData, selectedIds]);
-
-  useEffect(() => {
-   localStorage.setItem(`${orderType}`, orderType === OrderImportSourceEnum.MANUAL ? String(orderLinesCount) : String(selectedOrderCount))
-  },[orderType, orderData, selectedIds])
-
-   // clear the storage after unmount
-   useFocusEffect(
-    React.useCallback(() => {
-      return () => {
-        localStorage.removeItem(OrderImportSourceEnum.MANUAL);
-        localStorage.removeItem(OrderImportSourceEnum.UPLOAD);
-        localStorage.removeItem(OrderImportSourceEnum.EMAIL);
-      };
-    }, [])
-  );
+  }, [orderData, selectedIds, orderType]);
 
   const confirmMessage = useMemo(() => {
     if (orderType === OrderImportSourceEnum.MANUAL) {
       return (
         <div>
           <strong>{`${orderType}`} order PO </strong> with{' '}
-          {`${orderLinesCount}`} products will be checkout
+          {`${manualOrderCount}`} products will be checkout
         </div>
       );
     }
@@ -94,7 +87,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
         with {`${selectedOrderCount}`} products will be checkout
       </div>
     );
-  }, [orderType, selectedIds, orderLinesCount, selectedOrderCount]);
+  }, [orderType, selectedIds, manualOrderCount, selectedOrderCount]);
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -124,6 +117,29 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
     }
   }, [response]);
 
+  useEffect(() => {
+    if (selectedOrderCount  || manualOrderCount) {
+      console.log('order counts => ', selectedOrderCount, manualOrderCount);
+      localStorage.setItem(
+        `${orderType}`,
+        orderType === OrderImportSourceEnum.MANUAL
+          ? String(manualOrderCount)
+          : String(selectedOrderCount)
+      );
+    }
+  }, [orderType, orderData, selectedIds]);
+
+  // clear the storage after unmount
+  useFocusEffect(
+    React.useCallback(() => {
+      return () => {
+        localStorage.removeItem(OrderImportSourceEnum.MANUAL);
+        localStorage.removeItem(OrderImportSourceEnum.UPLOAD);
+        localStorage.removeItem(OrderImportSourceEnum.EMAIL);
+      };
+    }, [])
+  );
+
   return (
     <>
       <Button
@@ -131,7 +147,9 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
           !_.isEmpty(selectedIds) && setOpenConfirmationModal(true)
         }
         disabled={_.isEmpty(selectedIds) || !orderLinesCount}
-        variant={_.isEmpty(selectedIds) || !orderLinesCount ? 'plain' : 'gradient'}
+        variant={
+          _.isEmpty(selectedIds) || !orderLinesCount ? 'plain' : 'gradient'
+        }
         text={Strings.CHECKOUT}
         gradientColors={Object.values(theme.gradientFilter)}
         plainColor={theme.disabledButton.background}
@@ -164,9 +182,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
       <CheckoutSuccessModal
         open={openSuccessModal}
         onClose={() => setOpenSuccessModal(false)}
-        orderCounts={
-           Number(localStorage.getItem(`${orderType}`))
-        }
+        orderCounts={Number(localStorage.getItem(`${orderType}`))}
       />
     </>
   );
