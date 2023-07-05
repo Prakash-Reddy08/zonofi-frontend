@@ -251,6 +251,26 @@ export const ordersApi = Api.injectEndpoints({
         body: otherParams,
       })
     },
+    invalidatesTags: ['ActiveOrder'],
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then(() => {
+            dispatch(
+              ordersApi.endpoints.listCart.initiate({
+                body: {
+                  customerId: request.customerId,
+                  includeActiveOrders: true,
+                  includeSummary: true,
+                },
+                workspaceId: request?.workspaceId,
+              })
+            );
+            //dispatch(closeCartModal());
+          })
+          .catch((x) => {
+            console.error(x);
+          });
+      },
   }),
     UpdateOrder: builder.mutation<
       CreateOrderResponse,
@@ -315,7 +335,7 @@ export const ordersApi = Api.injectEndpoints({
                 workspaceId: request?.sellerWorkspaceId,
               })
             );
-            dispatch(closeCartModal());
+            //dispatch(closeCartModal());
           })
           .catch((x) => {
             console.error(x);
@@ -348,9 +368,9 @@ export const ordersApi = Api.injectEndpoints({
                 workspaceId: request?.sellerWorkspaceId,
               })
             );
-            dispatch(toggleCartModal());
-            dispatch(closeExtendedCartModal());
-            dispatch(closeCartModal());
+            // dispatch(toggleCartModal());
+            // dispatch(closeExtendedCartModal());
+            // dispatch(closeCartModal());
           })
           .catch((x) => {
             console.error(x);

@@ -299,7 +299,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
         line.status === 'MAPPED' || line.status === 'ORDER_CREATED' ? (
           <AddToCart
             selectedOrder={{
-              id: line.productVariantId,
+              id: line.productVariantId || line.product.sku,
               orderLineId: line.orderLineId,
               //...line.product,
             }}
