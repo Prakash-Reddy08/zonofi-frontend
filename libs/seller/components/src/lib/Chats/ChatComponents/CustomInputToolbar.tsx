@@ -7,7 +7,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { Send } from 'react-native-gifted-chat';
 import CustomComposer from './CustomComposer';
 import { withTheme } from 'react-native-paper';
-import { isWeb } from '@zonofi/seller-helpers';
+import { isWeb } from '@zonofi/shared';
 import CustomSendButton from './CustomSendButton';
 
 const InputToolbar = (props) => {

@@ -1,13 +1,11 @@
 import React from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import moment from 'moment';
-//todo
 import Icon from 'react-native-easy-icon';
 import MonthlyTab from './MonthlyTab';
-import { AnalyticsService } from '@zonofi/seller-helpers';
+import { AnalyticsService } from '@zonofi/seller-utilities';
 
 const DayTab = (props) => {
   const {

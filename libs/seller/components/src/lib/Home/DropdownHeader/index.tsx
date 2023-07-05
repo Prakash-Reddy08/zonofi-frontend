@@ -18,8 +18,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../Assets';
 import CustomAvatar from '../../CustomAvatar';
-import { imageTitle } from '@zonofi/seller-helpers';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, imageTitle } from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { CheckCircleIcon, CircleIcon } from '../../Icons';
 import _ from 'lodash';

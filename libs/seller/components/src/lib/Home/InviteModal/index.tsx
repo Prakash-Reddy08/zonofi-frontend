@@ -1,13 +1,5 @@
-import React, { useState } from 'react';
-import {
-  Alert,
-  Modal,
-  StyleSheet,
-  Text,
-  Pressable,
-  View,
-  TouchableOpacity,
-} from 'react-native';
+import React from 'react';
+import { Modal, StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import {
   getWorkspaceId,
   useAcceptPrincipalInviteMutation,
@@ -17,7 +9,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
-import { Api } from '@zonofi/seller-helpers';
 import _ from 'lodash';
 
 interface InviteModalProps {
@@ -48,9 +39,9 @@ const InviteModal: React.FC<InviteModalProps> = ({
         type === 'TeamInvite'
           ? await acceptTeamInvite(inviteId).unwrap()
           : await acceptPrincipalTeamInvite({
-            inviteId: inviteId,
-            workspaceId: workspaceId,
-          }).unwrap();
+              inviteId: inviteId,
+              workspaceId: workspaceId,
+            }).unwrap();
 
       if (response.success) {
         console.log(response, 'Success Accept');

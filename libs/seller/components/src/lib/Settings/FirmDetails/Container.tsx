@@ -1,11 +1,10 @@
 import { AlertMessage } from '../../AlertMessage';
 import {
   isValidEmail,
-  isValidGST,
   isValidName,
   isValidPostcode,
   isValidState,
-} from '@zonofi/seller-helpers';
+} from '@zonofi/seller-utilities';
 import React, { useState, useEffect } from 'react';
 import FirmDetails from './FirmDetails';
 import {

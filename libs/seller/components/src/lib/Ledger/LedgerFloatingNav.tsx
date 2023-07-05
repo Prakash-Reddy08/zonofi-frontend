@@ -3,9 +3,10 @@ import { useLinkTo } from '@react-navigation/native';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { FloatingAction } from 'react-native-floating-action';
-import { AnalyticsService, envConfig } from '@zonofi/seller-helpers';
+import { getConfigValue } from '@zonofi/shared';
+import { AnalyticsService } from '@zonofi/seller-utilities';
 
-const APP_ENV = envConfig.getConfigValue('ENV');
+const APP_ENV = getConfigValue('ENV');
 const LedgerFloatingNav = (props) => {
   const [floatingIcon, setFloatingIcon] = useState(false);
   const theme: any = useTheme();

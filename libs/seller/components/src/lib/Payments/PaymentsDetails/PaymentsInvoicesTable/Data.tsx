@@ -1,15 +1,9 @@
 import React from 'react';
 import { Colors } from '../../colors';
 import { STRINGS } from '../../strings';
-//todo
 import moment from 'moment-timezone';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Pressable, Text, View } from 'react-native';
-
-// removed seller store
-
-// import { InvoicesEntity } from '@zonofi/seller-store';
 import { SVGS } from '../../../Assets';
 import { useNavigation } from '@react-navigation/native';
 import {
@@ -17,13 +11,13 @@ import {
   InvoicePaymentSummaryStatus,
   getInvoicePaymentStatusAsset,
 } from '../../../Invoices';
-import { currencyFormat } from '@zonofi/seller-helpers';
-import { Theme } from '@zonofi/shared';
+import { Theme, currencyFormat } from '@zonofi/shared';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.
  * @information Header - For Column Header & Accessor renders the cells under that columns.
  * */
+
 export const Columns = (paymentId: string, theme: Theme) => [
   {
     id: 'invoiceDate',

@@ -5,26 +5,9 @@ import { Button, useTheme } from 'react-native-paper';
 import { useLinkTo } from '@react-navigation/native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Header from './Header';
-import ChannelsList from './ChannelsList';
-import { isWeb, createUUID } from '@zonofi/seller-helpers';
+import { isWeb, createUUID } from '@zonofi/seller-utilities';
 import _isEmpty from 'lodash/isEmpty';
 import moment from 'moment';
-
-// removed seller store
-
-// import {
-//   dispatch,
-//   userOperations,
-//   channelsOperations,
-//   messagesOperations,
-//   mediaOperations,
-//   UserModel,
-//   sessionOperations,
-//   channelModel,
-//   workspacesOperations,
-//   groupOperations,
-// } from '@zonofi/seller-store';
-import { Api } from '@zonofi/seller-helpers';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 
@@ -206,27 +189,27 @@ const ForwardContainer = (props) => {
           };
         }
 
-        const response = await Api.post('images/copy', params);
-        // console.log('response in upload images', params, response);
-        // console.log('media itm', newMessage.data.items);
+        //   const response = await Api.post('images/copy', params);
+        //   // console.log('response in upload images', params, response);
+        //   // console.log('media itm', newMessage.data.items);
 
-        if (response) {
-          // dispatch(
-          //   messagesOperations.addChannelMessages({
-          //     channelID,
-          //     messages: [newMessage],
-          //     updateCount: true,
-          //   })
-          // );
-        }
-      } else {
-        // dispatch(
-        //   messagesOperations.addChannelMessages({
-        //     channelID,
-        //     messages: [newMessage],
-        //     updateCount: true,
-        //   })
-        // );
+        //   if (response) {
+        //     // dispatch(
+        //     //   messagesOperations.addChannelMessages({
+        //     //     channelID,
+        //     //     messages: [newMessage],
+        //     //     updateCount: true,
+        //     //   })
+        //     // );
+        //   }
+        // } else {
+        //   // dispatch(
+        //   //   messagesOperations.addChannelMessages({
+        //   //     channelID,
+        //   //     messages: [newMessage],
+        //   //     updateCount: true,
+        //   //   })
+        //   // );
       }
 
       // forwardMessages.push(newMessage);

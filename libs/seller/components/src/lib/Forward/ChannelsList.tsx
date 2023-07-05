@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Text, ScrollView, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import { isWeb } from '@zonofi/seller-helpers';
+import { isWeb } from '@zonofi/shared';
 import WorkspaceContainer from '../Workspace/WorkspaceContainer';
 
 const isWebPlatform = isWeb();

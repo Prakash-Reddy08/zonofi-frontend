@@ -1,15 +1,15 @@
 import React from 'react';
 import { Text, View, TouchableOpacity, ScrollView } from 'react-native';
-//todo
 import Popup from 'reactjs-popup';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { GridIcon } from '../Icons';
 import { useLinkTo } from '@react-navigation/native';
-import { isWeb, envConfig, AnalyticsService } from '@zonofi/seller-helpers';
+import { getConfigValue } from '@zonofi/shared';
+import { AnalyticsService } from '@zonofi/seller-utilities';
 
-const APP_ENV = envConfig.getConfigValue('ENV');
+const APP_ENV = getConfigValue('ENV');
 const GridNav = (props) => {
   const theme = useTheme();
   const linkTo = useLinkTo();

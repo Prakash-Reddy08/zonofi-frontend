@@ -1,4 +1,4 @@
-//@ts-nocheck
+// @ts-nocheck
 import React, { useState, useEffect } from 'react';
 import {
   Text,
@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { isWeb } from '@zonofi/seller-helpers';
+import { isWeb } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { BlurView } from '../../BlurView';
 

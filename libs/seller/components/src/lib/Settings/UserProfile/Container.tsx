@@ -1,7 +1,6 @@
 import { AlertMessage } from '../../AlertMessage';
-import { isValidEmail, isValidName } from '@zonofi/seller-helpers';
+import { isValidEmail, isValidName } from '@zonofi/seller-utilities';
 import React, { useState, useEffect } from 'react';
-
 import UserProfile from './UserProfile';
 
 const Container = (props) => {

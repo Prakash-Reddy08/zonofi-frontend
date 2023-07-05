@@ -2,8 +2,7 @@ import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
 import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { currencyFormat } from '@zonofi/seller-helpers';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, currencyFormat } from '@zonofi/shared';
 
 interface ReceivingPaymentsSummaryProps {
   summaryData: any;

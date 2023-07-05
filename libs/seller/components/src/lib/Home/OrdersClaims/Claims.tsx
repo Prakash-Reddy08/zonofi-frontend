@@ -1,4 +1,3 @@
-//@ts-nocheck
 import Icon from 'react-native-easy-icon';
 import { useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
@@ -9,9 +8,8 @@ import LinearGradient from 'react-native-linear-gradient';
 import { Card, BannerVariants, CardVariants, FooterVariants } from './Card';
 import { getClaimType } from '../helpers';
 import { ClaimsVariants } from '../types/enum';
-import { currencyFormat, titleTruncate } from '@zonofi/seller-helpers';
 import { useLazyGetLatestClaimQuery } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, currencyFormat, titleTruncate } from '@zonofi/shared';
 
 interface ClaimsProps {
   selectedPrincipal: any;
@@ -553,6 +551,7 @@ export const Claims: React.FC<ClaimsProps> = ({
   const getEmptyState = () => {
     if (_.isEmpty(selectedPrincipal?.principalWorkspaceId)) {
       return true;
+      // @ts-ignore
     } else if (claimsState?.isLoading) {
       return false;
     } else {
@@ -572,6 +571,7 @@ export const Claims: React.FC<ClaimsProps> = ({
       isLoading={response?.isLoading}
       isEmpty={getEmptyState()}
       navigateToDetails={() =>
+        // @ts-ignore
         navigation.navigate('principal', {
           screen: 'claims',
           params: {

@@ -1,22 +1,18 @@
-//@ts-nocheck
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import moment from 'moment';
-import React, { useEffect } from 'react';
+import React from 'react';
 import { StyleSheet, View, Text } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Card, BannerVariants, CardVariants, FooterVariants } from './Card';
-import { useLinkTo, useNavigation } from '@react-navigation/native';
-import { currencyFormat, envConfig } from '@zonofi/seller-helpers';
+import { useNavigation } from '@react-navigation/native';
 import {
   OrderGenerationTypeEnum,
   OrderStatus,
   OrderVariants,
 } from '../types/enum';
-import {
-  useLazyGetLatestOrderQuery,
-  getAllChannels,
-} from '@zonofi/seller-rtk-store';
+import { getAllChannels } from '@zonofi/seller-rtk-store';
+import { currencyFormat, getConfigValue } from '@zonofi/shared';
 
 interface OrdersProps {
   latestOrderResponse: any;
@@ -59,7 +55,7 @@ export const Orders: React.FC<OrdersProps> = ({
       case OrderStatus.BILLED:
         return OrderVariants.BILLED;
       default:
-        return;
+        return OrderVariants.ACTIVE;
     }
   };
 
@@ -394,9 +390,9 @@ export const Orders: React.FC<OrdersProps> = ({
       );
     }
   };
-  const NewAppPrincipalIds: string[] = envConfig
-    .getConfigValue('NEW_COMMERCE_APP_PIDs')
-    ?.split(',');
+  const NewAppPrincipalIds: string[] = getConfigValue(
+    'NEW_COMMERCE_APP_PIDs'
+  )?.split(',');
 
   return (
     <Card

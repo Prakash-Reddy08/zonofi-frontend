@@ -1,24 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { View, ScrollView } from 'react-native';
-import {
-  ThreadMembers as Members,
-  GroupThread,
-  IssueThread,
-} from './ThreadsSearchSections';
-
-// removed seller store
-
-// import { threadOperations, userOperations } from '@zonofi/seller-store';
-import { connect } from 'react-redux';
-import { isWeb } from '@zonofi/seller-helpers';
+import { isWeb } from '@zonofi/shared';
 
 const ThreadSearchAll = (props) => {
   const [searchThread, setSearchThread] = useState();
   // const {
   //   threadSearch,
-    // getMemberSearch,
-    // user,
-    // createSingleThread,
+  // getMemberSearch,
+  // user,
+  // createSingleThread,
   //   setThreadSearch,
   //   threadChannels,
   // } = props;
@@ -76,17 +66,4 @@ const ThreadSearchAll = (props) => {
   );
 };
 
-const mapStateToProps = (props) => {
-  // let user = userOperations.getUser();
-
-  // return {
-  //   user,
-  // };
-};
-
-const mapDispatchToProps = {
-  // getMemberSearch: threadOperations.getMemberSearch,
-  // createSingleThread: threadOperations.createSingleThread,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(ThreadSearchAll);
+export default ThreadSearchAll;

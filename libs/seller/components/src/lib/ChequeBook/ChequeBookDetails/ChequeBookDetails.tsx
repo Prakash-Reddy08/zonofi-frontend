@@ -1,34 +1,14 @@
 import React, { useEffect, useState, useRef } from 'react';
-import {
-  Text,
-  TouchableOpacity,
-  View,
-  BackHandler,
-  Animated,
-} from 'react-native';
+import { View, BackHandler } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import { useLinkTo } from '@react-navigation/native';
 import { connect } from 'react-redux';
 import moment from 'moment';
 import _groupBy from 'lodash/groupBy';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { DatePickerModal } from 'react-native-paper-dates';
-
-// removed seller store
-
-// import {
-//   chequeBookOperations,
-//   userOperations,
-//   workspacesOperations,
-//   linkedWorkspacesOperations,
-//   downloadsOperations,
-// } from '@zonofi/seller-store';
 import _ from 'lodash';
 import DateRangeTab from './DateRangeTab';
-import Header from './header';
-import SearchView from './SearchView';
-import ListView from './ListView';
-import { AnalyticsService } from '@zonofi/seller-helpers';
+import { AnalyticsService } from '@zonofi/seller-utilities';
 
 export const statusType = [
   { name: 'Active', type: 'A' },
