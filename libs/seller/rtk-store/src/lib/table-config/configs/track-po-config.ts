@@ -45,7 +45,6 @@ export const trackPOConfig: Record<TrackPOColumnKey, ColumnConfig> = {
     sortField: 'invoicedAmount',
     alignment: 'flex-end',
   },
-  download: { name: '', field: '', isActionable: true, isVisible: true },
   invoicedItems: {
     name: 'Invoiced Items',
     isVisible: false,
@@ -58,4 +57,5 @@ export const trackPOConfig: Record<TrackPOColumnKey, ColumnConfig> = {
     isAdditional: true,
     field: 'invoicedValue',
   },
+  download: { name: '', field: '', isActionable: true, isVisible: true },
 };

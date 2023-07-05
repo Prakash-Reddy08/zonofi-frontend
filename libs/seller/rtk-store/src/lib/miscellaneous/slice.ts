@@ -105,9 +105,9 @@ export const miscellaneousSlice = createSlice({
     updateHeaderVisible(state, action: PayloadAction<boolean>) {
       state.headerVisible = action.payload;
     },
-    updateSelectedCustomer(state, action: PayloadAction<string>){
+    updateSelectedCustomer(state, action: PayloadAction<string>) {
       state.selectedCustomer = action.payload;
-    }
+    },
   },
 });
 
@@ -194,4 +194,5 @@ export const getHeaderVisibleState = createSelector(
 export const getSelectedCustomer = createSelector(
   getMiscellaneousSliceState,
   (state) => state.selectedCustomer
-)
+);
+

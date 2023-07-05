@@ -53,7 +53,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         invoicedAmt: getFormattedAmount(Number(item.invoice.totalAmount)),
         download: <img alt="download" src={SVGS.Download} />,
         subTotal: getFormattedAmount(Number(item.subTotal)),
-        orderedBy: item.customer?.firstName || '-',
+        orderedBy: item.createdBy || '-',
         totalItems: item.totalQuantity,
         totalOrderValue: getFormattedAmount(Number(item.totalWithTax) / 100),
         orderSavings: getFormattedAmount(Number(item.discount)),
@@ -78,7 +78,11 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   );
 
   return (
-    <AllInclusiveTable columns={columns} data={getRowCellDataMap(data ?? [])} />
+    <AllInclusiveTable
+      wrapperClassName="fixActionColumn"
+      columns={columns}
+      data={getRowCellDataMap(data ?? [])}
+    />
   );
 };
 

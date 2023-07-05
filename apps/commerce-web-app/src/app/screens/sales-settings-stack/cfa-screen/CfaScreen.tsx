@@ -140,6 +140,7 @@ export const CfaScreen: React.FC = () => {
   };
 
   const renderSearchCard = (item: any, searchKey: string) => {
+    console.log("item",item)
     return (
       <CfaSearchCard
         name={highlight(item?.supplierName, searchKey)}

@@ -16,5 +16,10 @@ export const cfaCustomerConfig: Record<CfaCustomersColumnKey, ColumnConfig> = {
     field: 'gstNumber',
     isVisible: true,
   },
+  inCart: {
+    name: 'In Cart',
+    field: 'textWithImage',
+    isVisible: true,
+  },
   cfaAction: { name: '', field: 'cfaCustomersListOptions' },
 };

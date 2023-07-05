@@ -3,8 +3,9 @@ import { RootState } from '../root';
 import { ColumnKey, ColumnConfig, TableKey } from '@zonofi/shared';
 import {
   trackPOConfig,
-  orderConfig,
   principalSchemeConfig,
+  cfaSchemeConfig,
+  customerSchemeConfig,
   customerConfig,
   orderDetailsConfig,
   cfaCustomerConfig,
@@ -13,6 +14,8 @@ import {
   cartConfig,
   cfaOrderConfig,
   trackPODetailsConfig,
+  customerOrderConfig,
+  principalOrderConfig,
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
@@ -24,15 +27,18 @@ interface TableConfig {
 export const initialTableConfigState: TableConfig = {
   config: {
     trackPO: trackPOConfig,
-    principalOrders: orderConfig,
+    principalOrders: principalOrderConfig,
+    customerOrders: customerOrderConfig,
+    cfaOrders: cfaOrderConfig,
     principalSchemes: principalSchemeConfig,
+    cfaSchemes: cfaSchemeConfig,
+    customerSchemes: customerSchemeConfig,
     products: productConfig,
     customers: customerConfig,
     orderDetails: orderDetailsConfig,
     cfaCustomers: cfaCustomerConfig,
     cfaSelectCustomer: cfaSelectCustomerConfig,
     cart: cartConfig,
-    cfaOrders: cfaOrderConfig,
     trackPODetails: trackPODetailsConfig,
   },
 };
@@ -62,10 +68,15 @@ export const tableConfigSlice = createSlice({
         };
       }
     },
+
+    resetTableConfig: (state) => {
+      Object.assign(state, initialTableConfigState);
+    },
   },
 });
 
-export const { updateColumnToggleState } = tableConfigSlice.actions;
+export const { updateColumnToggleState, resetTableConfig } =
+  tableConfigSlice.actions;
 
 export const getTableConfigState = (rootState: RootState): TableConfig =>
   rootState[TABLE_CONFIG_FEATURE_KEY];
@@ -74,3 +85,5 @@ export const getConfigByTableKey = (tableKey: TableKey) =>
   createSelector(getTableConfigState, (tableConfigState) =>
     tableConfigState.config ? tableConfigState.config[tableKey] : undefined
   );
+
+

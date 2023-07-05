@@ -18,14 +18,13 @@ import {
   getConfigByTableKey,
   updateColumnToggleState,
   getAppliedFilters,
+  addListInputItems,
+  ListInputItemOptions,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
-import {
-  CustomHeader,
-  EmptyView,
-  SVGS,
-} from '@zonofi/commerce-design-system';
+import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -35,6 +34,8 @@ import {
   ProductDetailsDrawer,
 } from '@zonofi/commerce-masters-stack';
 import { View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
 
 export const OrderDetailsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -65,6 +66,24 @@ export const OrderDetailsScreen: React.FC = () => {
   const [sortBy, setSortBy] = useState('pts');
   const [filterEmpty, setFilterEmpty] = useState(false);
 
+  const invoiceFilterItems = [
+    { id: 'invoiced', value: 'Invoiced', selected: false, eitherOr: true },
+    { id: 'notInvoiced', value: 'Not Invoiced', selected: false, eitherOr: true },
+  ];
+
+  const schemeFilterItems = [
+    { id: 'Applied', value: 'Applied', selected: false, eitherOr: true },
+    { id: 'NotApplied', value: 'Not Applied', selected: false, eitherOr: true },
+  ];
+
+  const getSelectedIds = (key) => {
+    const listInputItem = appliedFilters?.listInputItem ?? {};
+    return (
+      listInputItem[key]
+        ?.filter((filter) => filter.selected)
+        ?.map((filter) => filter.id) ?? []
+    );
+  };
 
   const columnConfig = useAppSelector(getConfigByTableKey('orderDetails'));
 
@@ -84,9 +103,37 @@ export const OrderDetailsScreen: React.FC = () => {
       fetch({
         workspaceId: workspaceId,
         orderId: orderId,
+        dispatchFilters:
+          Object.keys(appliedFilters)?.length === 0 ? true : false,
+        body: {
+          filter: {
+            ...(!_.isEmpty(getSelectedIds(ListInputItemOptions.scheme))
+              ? { scheme: getSelectedIds(ListInputItemOptions.scheme)[0] }
+              : {}),
+            ...(!_.isEmpty(getSelectedIds(ListInputItemOptions.invoice))
+              ? { invoice: getSelectedIds(ListInputItemOptions.invoice)[0] }
+              : {}),
+            divisions: getSelectedIds(ListInputItemOptions.divisions),
+          },
+        },
       });
     }
-  }, [workspaceId, orderId]);
+  }, [workspaceId, orderId, appliedFilters]);
+
+  useEffect(() => {
+    dispatch(
+      addListInputItems({
+        inputItems: invoiceFilterItems,
+        key: ListInputItemOptions.invoice,
+      })
+    );
+    dispatch(
+      addListInputItems({
+        inputItems: schemeFilterItems,
+        key: ListInputItemOptions.scheme,
+      })
+    );
+  }, []);
 
   const onSubmitOrder = () => {
     submitOrder({
@@ -132,6 +179,15 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [response, appliedFilters]);
 
+  // clear the applied filters on unmount
+  useFocusEffect(
+    React.useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+      };
+    }, [])
+  );
+
   const additionalColumns = Object.keys(columnConfig)
     .filter((key) => columnConfig[key].isAdditional)
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
@@ -164,8 +220,15 @@ export const OrderDetailsScreen: React.FC = () => {
               left={['heading']}
               right={['search', 'filter', 'columns']}
               heading={{ text: 'Order Details' }}
-              filter={{ listInputItemOptions: [], stringInputItemOptions: [] }}
-              search={{ handleKeyEnter: () => { } }}
+              filter={{
+                listInputItemOptions: [
+                  ListInputItemOptions.invoice,
+                  ListInputItemOptions.scheme,
+                  ListInputItemOptions.divisions,
+                ],
+                stringInputItemOptions: [],
+              }}
+              search={{ handleKeyEnter: () => {} }}
               columnsFilter={{
                 columns: additionalColumns,
                 setColumns: (val) => {
@@ -178,6 +241,7 @@ export const OrderDetailsScreen: React.FC = () => {
                 },
               }}
             />
+            <AppliedSmartFilterView />
             <View style={{ zIndex: -1, flex: 1 }}>
               {response?.isLoading ? (
                 <View style={{ height: '100vh' }}>
@@ -194,14 +258,15 @@ export const OrderDetailsScreen: React.FC = () => {
                   sortDirection={sortDirection}
                   setSortDirection={setSortDirection}
                   columnConfig={columnConfig}
-                  handleNavigate={() => { }}
+                  handleNavigate={() => {}}
                 />
               ) : (
                 <EmptyView
                   image={SVGS.NoProducts}
-                  header={!filterEmpty ?
-                    'Sorry, we couldn’t find any orders.' :
-                    'No matching orders for the applied filter.'
+                  header={
+                    !filterEmpty
+                      ? 'Sorry, we couldn’t find any orders.'
+                      : 'No matching orders for the applied filter.'
                   }
                   subHeader={''}
                 />

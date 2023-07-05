@@ -12,23 +12,25 @@ import {
   useDeletePoOrderMutation,
   useLazyListCartQuery,
   POLineData,
-  MappingResponseRecord,
+  useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
   ErrorVariants,
+  OfferTooltip,
+  Tag,
   ThemeContext,
   colors,
   getFormattedAmount,
   hash,
   titleTruncate,
 } from '@zonofi/shared';
-import OfferTooltip from '../offer-tooltip/offer-tooltip';
-import { Tag } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import { AddToCart } from '@zonofi/seller-utilities';
 import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
+import { SVGS } from '@zonofi/commerce-design-system';
+import { Image } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface OrdersCartProps {}
@@ -42,6 +44,11 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [fetchDeletePO, responseDeletePO] = useDeletePoOrderMutation();
   const deletePOFileId = useAppSelector(getDeletePOFileId);
+  const [getScheme, schemeResponse] = useLazyGetSchemeQuery();
+
+  const [selectedTab, setSelectedTab] = useState(0);
+  const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
+  const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
 
   const getCustomerId = () => {
     let customerId = null;
@@ -139,17 +146,24 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
     );
   };
 
-  const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
-  const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
-
   const handleNavigate = (id: number) => {
     setProductDetailsModalOpen(true);
     setActiveProductDetailsId(id);
   };
 
+  const fetchScheme = (id: number) => {
+    if (id !== 0) {
+      getScheme({
+        principalWorkspaceId: selectedPrincipal.sellerId,
+        id: id,
+      });
+    }
+  };
+
   const getRowCellDataMap = (
     line: POLineData,
-    cartType: 'unified' | 'mini'
+    cartType: 'unified' | 'mini',
+    poFileId: string
   ) => {
     return {
       skuCode: {
@@ -209,7 +223,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
                       marginBottom: 3,
                     }}
                   >
-                    {titleTruncate(line?.product?.name ?? '-', 20)}
+                    {titleTruncate(line?.product?.description ?? '-', 20)}
                   </p>
                 }
                 arrow={true}
@@ -223,7 +237,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
                       ...theme.fontConfig.regular,
                     }}
                   >
-                    {line?.product?.name}
+                    {line?.product?.description}
                   </span>
                 }
                 padding={'10px'}
@@ -242,6 +256,23 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
                 <OfferTooltip
                   offerApplied={true}
                   promotionId={line.promotionId}
+                  fetchScheme={fetchScheme}
+                  offerAppliedImage={
+                    <Image
+                      source={{
+                        uri: SVGS.DoubleTick,
+                      }}
+                    />
+                  }
+                  offerMissedImage={
+                    <Image
+                      source={{
+                        uri: SVGS.Danger,
+                      }}
+                    />
+                  }
+                  offer={schemeResponse.data}
+                  isLoading={schemeResponse.isFetching}
                 />
               )}
             </div>
@@ -265,7 +296,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
         : '-',
       moq: line?.product?.MOQ ?? '-',
       action:
-        line.status === 'MAPPED' ? (
+        line.status === 'MAPPED' || line.status === 'ORDER_CREATED' ? (
           <AddToCart
             selectedOrder={{
               id: line.productVariantId,
@@ -275,20 +306,28 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
             fromCart={true}
             minWidth={150}
           />
-        ) : line.status === 'PRODUCT_NOT_FOUND' ? (
+        ) : (
           <FindAndMapProduct
             onSelect={() => {}}
-            onCancel={() => {}}
-            onMappingSuccess={(val: MappingResponseRecord) => {}}
+            mappingData={{
+              id: line.id,
+              poFileId: poFileId,
+              distributorErpSku: line.product.sku.toString(),
+              distributorProductName: line.product.description,
+              pts: Number(line.unitPrice),
+              source: line.modeOfOrder,
+              currentStock: line.quantity,
+            }}
           />
-        ) : null,
+        ),
     };
   };
 
   const getGroupedData = (
     lines: POLineData[],
     seg: string,
-    cartType: 'unified' | 'mini'
+    cartType: 'unified' | 'mini',
+    poFileId: string
   ) => {
     if (seg === 'CFA') {
       const temp = lines.reduce<{
@@ -298,7 +337,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
         if (!acc[cfa]) {
           acc[cfa] = { id: x.CFAId, name: x.CFA, subRows: [] };
         }
-        acc[cfa].subRows.push(getRowCellDataMap(x, cartType));
+        acc[cfa].subRows.push(getRowCellDataMap(x, cartType, poFileId));
         return acc;
       }, {});
       return Object.values(temp);
@@ -311,7 +350,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
         if (!acc[div]) {
           acc[div] = { id: x.divisionId, name: x.divisionName, subRows: [] };
         }
-        acc[div].subRows.push(getRowCellDataMap(x, cartType));
+        acc[div].subRows.push(getRowCellDataMap(x, cartType, poFileId));
         return acc;
       }, {});
       return Object.values(temp);
@@ -325,12 +364,16 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
         cartData={response.data?.files ?? []}
         cartsummary={response.data?.summary}
         getGroupedLineData={getGroupedData}
+        selectedTab={selectedTab}
+        setSelectedTab={setSelectedTab}
       />
       <ExtendedOrdersCart
         cartData={response.data?.files ?? []}
         cartsummary={response.data?.summary}
         getGroupedLineData={getGroupedData}
         poFileId={response.data?.files.flatMap(x => x.id)[0] ?? ''}
+        selectedTab={selectedTab}
+        setSelectedTab={setSelectedTab}
       />
       <ProductDetailsDrawer
         open={productDetailsModalOpen}

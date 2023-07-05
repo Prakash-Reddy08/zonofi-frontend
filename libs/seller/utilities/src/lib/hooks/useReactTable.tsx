@@ -156,11 +156,23 @@ export const useReactTableCell = (
       <View style={headerStyles.standardHeaderStyle}>
         <Text style={headerStyles.standardHeaderTextStyle}>
           {isCheckboxField && (
-            <img
-              src={checkboxIcon}
-              style={{ paddingRight: 20, paddingLeft: 5 }}
-              onClick={() => handleCheckboxClick && handleCheckboxClick()}
-            />
+            <TouchableOpacity
+              onPress={() => {
+                handleCheckboxClick && handleCheckboxClick();
+              }}
+              style={{
+                paddingRight: 20,
+                paddingLeft: 5,
+              }}
+            >
+              <Image
+                source={{ uri: checkboxIcon }}
+                style={{
+                  height: 15,
+                  width: 15,
+                }}
+              />
+            </TouchableOpacity>
           )}
           {headerText}
           {isSortable && (
@@ -196,6 +208,7 @@ export const useReactTableCell = (
         justifyContent: alignment ? alignment : 'flex-start',
         paddingLeft: index === 0 ? 10 : 0,
         alignItems: 'center',
+        paddingRight: alignment === 'flex-end' ? '8px' : 0, //added to offset render from divider line incase of actions
       },
       standardCellTextStyle: {
         fontSize: 16,
@@ -273,26 +286,31 @@ export const useReactTableCell = (
       case 'addToCart':
         return <AddToCart selectedOrder={value} isScheme={true} />;
       case 'textWidOfferTooltip': {
-        console.log('value -> ', value);
         return (
           <TextWidthOfferTooltip
             text={value?.text}
             promotionId={value?.promotionId}
+            fetchScheme={value.fetchScheme}
+            offerAppliedImage={value.offerAppliedImage}
+            offerMissedImage={value.offerMissedImage}
+            offer={value.offer}
+            isLoading={value.isLoading}
           />
         );
       }
       default:
         return (
           <View style={cellStyles.standardCellStyle}>
-            <TouchableOpacity
+            <Text
               onPress={
                 isHyperlink
                   ? () => handleNavigate(data?.row.original?.id)
                   : undefined
               }
+              style={cellStyles.standardCellTextStyle}
             >
-              <Text style={cellStyles.standardCellTextStyle}>{value}</Text>
-            </TouchableOpacity>
+              {value}
+            </Text>
           </View>
         );
     }
@@ -331,14 +349,17 @@ export const useReactTableCell = (
       } else {
         return {
           id: 'download',
+          isActionable: true,
           header: () => tableHeader(columnConfig[key]),
           cell: () => (
-            <Icon
-              type={'antdesign'}
-              name={'download'}
-              color={'#4481B4'}
-              size={16}
-            />
+            <Text style={{ display: 'flex', justifyContent: 'center' }}>
+              <Icon
+                type={'antdesign'}
+                name={'download'}
+                color={'#4481B4'}
+                size={16}
+              />
+            </Text>
           ),
         };
       }

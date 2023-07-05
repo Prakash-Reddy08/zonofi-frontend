@@ -12,8 +12,6 @@ import { Text } from 'react-native';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { POLineData, PoFile, dispatch, getPrincipalWorkspaceDetails, showToast, useAppSelector, useUpdateActiveOrderItemMutation } from '@zonofi/seller-rtk-store';
 import CartGroupHeader from '../cart-group-header/cart-group-header';
-import Icon from 'react-native-easy-icon';
-import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
 import { DeleteWarningModal } from '@zonofi/commerce-masters-stack';
 
 type Row = Omit<RowData, 'original'> & {
@@ -33,7 +31,8 @@ export interface OrderCartTableProps {
   getGroupedLineData: (
     lines: POLineData[],
     segment: string,
-    cartType: 'unified' | 'mini'
+    cartType: 'unified' | 'mini',
+    poFileId: string
   ) => { id: string; name: string; subRows: any[] }[];
 }
 
@@ -197,7 +196,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     <>
       <AllInclusiveTable
         columns={columns}
-        data={getGroupedLineData(orderData ?? [], segment, 'unified')}
+        data={getGroupedLineData(orderData ?? [], segment, 'unified', poFileId)}
         ExpandableComponent={CfaView}
         isExpandable={true}
       />

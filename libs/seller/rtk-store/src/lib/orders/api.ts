@@ -163,12 +163,43 @@ export const ordersApi = Api.injectEndpoints({
     }),
     getOrderDetails: builder.mutation<
       CreateOrderResponse,
-      { workspaceId: string; orderId: number }
+      { workspaceId: string; orderId: number, dispatchFilters: boolean, body: any }
     >({
       query: (args) => ({
         url: `commerce-v2/orders/details/${args.workspaceId}/${args.orderId}?includeInvoice=true`,
         method: 'POST',
+        body: args.body
       }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            if (request?.dispatchFilters) {
+              const mapDataToInputItems = (
+                data: any,
+                idKey: any,
+                valueKey: any
+              ) =>
+                data?.map((x: any) => ({
+                  id: x[idKey],
+                  value: x[valueKey],
+                  selected: false,
+                }));
+
+              const divisionInputItems = mapDataToInputItems(
+                response?.data?.divisions,
+                'divisionId',
+                'divisionName'
+              )?.filter((x: any) => x.value);
+              dispatch(
+                addListInputItems({
+                  inputItems: divisionInputItems,
+                  key: ListInputItemOptions.divisions,
+                })
+              );
+            }
+          })
+          .catch((error) => console.log(error));
+      },
     }),
     getCustomerMetadata: builder.query<
       CustomerMetadataResponse,

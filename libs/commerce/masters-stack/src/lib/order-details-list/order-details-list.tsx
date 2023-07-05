@@ -1,20 +1,20 @@
-import React, { useContext } from 'react';
-import { SVGS } from '@zonofi/commerce-design-system';
+import React from 'react';
+import { SVGS } from '../../../../design-system/src/lib/assets';
 import {
   AllInclusiveTable,
-  colors,
   ColumnConfig,
   ColumnKey,
   getFormattedAmount,
-  ReactTable,
-  ThemeContext,
-  titleTruncate,
-  CustomPopUp,
 } from '@zonofi/shared';
-import moment from 'moment';
-import { View } from 'react-native';
-import { LineData } from '@zonofi/seller-rtk-store';
+import { Image, View } from 'react-native';
+import {
+  LineData,
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+  useLazyGetSchemeQuery,
+} from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import { TouchableOpacity } from 'react-native-gesture-handler';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsListProps {
@@ -42,8 +42,17 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   columnConfig,
   handleNavigate,
 }) => {
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [fetch, response] = useLazyGetSchemeQuery();
+
+  const fetchScheme = (id: number) => {
+    if (id !== 0) {
+      fetch({
+        principalWorkspaceId: selectedPrincipal.sellerId,
+        id: id,
+      });
+    }
+  };
 
   const getRowCellDataMap = (orderItems: LineData[]) => {
     const sortedOrderByOrderId =
@@ -55,19 +64,29 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         skuCode: {
           title: item?.productVariant?.sku ?? '-',
           image: (
-            <img
-              src={
-                selectedIds?.includes(item?.id)
-                  ? SVGS.Checked
-                  : SVGS.DefaultCheck
-              }
-              style={{ paddingRight: 20, paddingLeft: 5 }}
-              onClick={() => {
+            <TouchableOpacity
+              onPress={() => {
                 selectedIds?.includes(item?.id)
                   ? setSelectedIds(selectedIds.filter((x) => x !== item?.id))
                   : setSelectedIds([...selectedIds, item?.id]);
               }}
-            />
+              style={{
+                paddingRight: 20,
+                paddingLeft: 5,
+              }}
+            >
+              <Image
+                source={{
+                  uri: selectedIds?.includes(item?.id)
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck,
+                }}
+                style={{
+                  height: 15,
+                  width: 15,
+                }}
+              />
+            </TouchableOpacity>
           ),
           isHyperLink: true,
           navigate: () => {
@@ -78,6 +97,23 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         productTitle: {
           text: item?.productVariant?.translations[0]?.name ?? '-',
           promotionId: item?.promotionId,
+          fetchScheme: fetchScheme,
+          offer: response?.data,
+          isLoading: response.isFetching,
+          offerAppliedImage: (
+            <Image
+              source={{
+                uri: SVGS.DoubleTick,
+              }}
+            />
+          ),
+          offerMissedImage: (
+            <Image
+              source={{
+                uri: SVGS.Danger,
+              }}
+            />
+          ),
         },
         pts: getFormattedAmount(Number(item?.unitPrice) / 100),
         tax: `${getFormattedAmount(
@@ -87,8 +123,28 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         orderedAmt: getFormattedAmount(
           Number(item?.proratedLinePriceWithTax) / 100
         ),
-        invoicedItems: item?.invoice?.totalQty,
-        invoicedAmt: item?.invoice?.totalAmount,
+        invoicedItems: item?.invoice?.totalQty || 0,
+        invoicedAmt: item?.invoice?.totalAmount || '-',
+        orderSaving: `${getFormattedAmount(
+          (Number(item.linePriceWithTax) -
+            Number(item.discountedLinePriceWithTax)) /
+            100
+        )}`,
+        invoicedValue: getFormattedAmount(Number(item?.invoice?.totalAmount)),
+        fulfilledOrderQuantity: item?.invoice?.totalQty || '-',
+        fulfilledOrderValue: getFormattedAmount(
+          Number(item?.invoice?.totalAmount)
+        ),
+        bouncedOrderQuantity: item?.quantity - (item?.invoice?.totalQty || 0),
+        recommendedOrderValue: '-',
+        scheme: '-',
+        division: item?.orderLineMetaData?.divisionName,
+        headerDivision: item?.orderLineMetaData?.headDivisionName,
+        cfaName: item?.orderLineMetaData?.cfa,
+        actualNumberOfPlacedItems: item?.quantity || '-',
+        numberOfFulfilledItems: item?.invoice?.totalItems || '-',
+        numberOfBouncedItems: item?.quantity - (item?.invoice?.totalItems || 0),
+        valueOfBouncedItems: getFormattedAmount(Number(item?.linePriceWithTax)),
       };
     });
   };

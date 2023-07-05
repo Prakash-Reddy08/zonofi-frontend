@@ -9,8 +9,11 @@ export interface ValidationResult {
 
 export type ColumnKey =
   | TrackPOColumnKey
-  | OrdersColumnKey
+  | CustomerOrdersColumnKey
+  | PrincipalOrdersColumnKey
   | PrincipalSchemesColumnKey
+  | CustomerSchemesColumnKey
+  | CFASchemesColumnKey
   | CustomersColumnKey
   | OrderDetailsColumnKey
   | CfaCustomersColumnKey;
@@ -28,7 +31,30 @@ export type TrackPOColumnKey =
   | 'invoicedItems'
   | 'invoicedValue';
 
-export type OrdersColumnKey =
+export type PrincipalOrdersColumnKey =
+  | 'orderNo'
+  | 'poNo'
+  | 'orderDate'
+  | 'status'
+  | 'coNo'
+  | 'skuCount'
+  | 'orderedValue'
+  | 'orderSaving'
+  | 'invoicedQty'
+  | 'invoicedAmt'
+  | 'download'
+  | 'subTotal'
+  | 'orderedBy'
+  | 'totalItems'
+  | 'totalOrderValue'
+  | 'orderSavings'
+  | 'divisions'
+  | 'cfa'
+  | 'invoicedItems'
+  | 'invoicedValue'
+  | 'orderValue';
+
+export type CustomerOrdersColumnKey =
   | 'orderNo'
   | 'poNo'
   | 'orderDate'
@@ -79,6 +105,29 @@ export type PrincipalSchemesColumnKey =
   | 'pts'
   | 'minQty'
   | 'freeQty'
+  | 'discount';
+
+export type CFASchemesColumnKey =
+  | 'schemeCode'
+  | 'status'
+  | 'skuCode'
+  | 'schemeTitle'
+  | 'schemeType'
+  | 'pts'
+  | 'minQty'
+  | 'freeQty'
+  | 'discount'
+  | 'addToCart';
+
+export type CustomerSchemesColumnKey =
+  | 'schemeCode'
+  | 'status'
+  | 'skuCode'
+  | 'schemeTitle'
+  | 'schemeType'
+  | 'pts'
+  | 'minQty'
+  | 'freeQty'
   | 'discount'
   | 'addToCart';
 
@@ -110,7 +159,8 @@ export type CfaCustomersColumnKey =
   | 'customerCode'
   | 'mobileNumber'
   | 'cfaAction'
-  | 'gstNumber';
+  | 'gstNumber'
+  | 'inCart';
 
 export type CfaSelectCustomerColumnKey =
   | 'customerName'
@@ -177,7 +227,10 @@ export type CartColumnKey =
 export type TableKey =
   | 'trackPO'
   | 'principalOrders'
+  | 'customerOrders'
   | 'principalSchemes'
+  | 'customerSchemes'
+  | 'cfaSchemes'
   | 'products'
   | 'customers'
   | 'orderDetails'
@@ -583,4 +636,34 @@ export interface Theme {
     condensedSemiBold: Font;
     firaSansRegular: Font;
   };
+}
+
+export interface Scheme {
+  startsAt: string | Date;
+  endsAt: string | Date;
+  couponCode: any;
+  perCustomerUsageLimit: any;
+  name: string;
+  enabled: boolean;
+  promotionCode: string | null;
+  promotionType: string;
+  skusX: string;
+  skusY: string;
+  pts: number;
+  upc: string;
+  discountPercentage: number;
+  sku: string;
+  baseUom?: string;
+  variantIdsX: string;
+  variantIdsY: string;
+  id: number;
+  qtyX?: string;
+  qtyY?: string;
+  minimumQty: number;
+  productVariantIds?: string;
+  title: string;
+  qtyXFrom?: string;
+  qtyXTo?: string;
+  cfaDetails?: any[];
+  maximumQty: number;
 }

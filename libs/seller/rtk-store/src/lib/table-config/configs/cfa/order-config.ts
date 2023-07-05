@@ -1,6 +1,6 @@
-import { ColumnConfig, OrdersColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CfaOrdersColumnKey } from '@zonofi/shared';
 
-export const orderConfig: Record<OrdersColumnKey, ColumnConfig> = {
+export const cfaOrderConfig: Record<CfaOrdersColumnKey, ColumnConfig> = {
   orderNo: {
     name: 'Order No.',
     field: 'textWithImage',
@@ -10,52 +10,47 @@ export const orderConfig: Record<OrdersColumnKey, ColumnConfig> = {
   orderDate: {
     name: 'Order Date',
     sortField: 'orderDate',
-    isVisible: true,
   },
   status: { name: 'Status' },
   coNo: { name: 'CO No.' },
   skuCount: {
     name: 'SKU Count',
-
     sortField: 'skuCount',
     alignment: 'flex-end',
   },
   orderedValue: {
     name: 'Ordered Amt',
-
     sortField: 'orderedAmount',
     alignment: 'flex-end',
   },
   orderSaving: {
     name: 'Order Saving',
-
     sortField: 'orderSavings',
     alignment: 'flex-end',
   },
   invoicedQty: {
     name: 'Invoiced Qty',
-
     sortField: 'invoicedQty',
     alignment: 'flex-end',
   },
   invoicedAmt: {
     name: 'Invoiced Amt',
-
     sortField: 'invoicedAmount',
     alignment: 'flex-end',
   },
-  download: {
-    name: '',
 
-    isActionable: true,
-  },
-  subTotal: {
-    name: 'Sub Total',
+  orderedBy: {
+    name: 'Ordered By',
     isVisible: false,
     isAdditional: true,
   },
-  orderedBy: {
-    name: 'Ordered By',
+  bouncedQty: {
+    name: 'Bounced Qty',
+    isVisible: false,
+    isAdditional: true,
+  },
+  bouncedAmt: {
+    name: 'Bounced Amt',
     isVisible: false,
     isAdditional: true,
   },
@@ -64,11 +59,7 @@ export const orderConfig: Record<OrdersColumnKey, ColumnConfig> = {
     isVisible: false,
     isAdditional: true,
   },
-  totalOrderValue: {
-    name: 'Total Order Value',
-    isVisible: false,
-    isAdditional: true,
-  },
+
   orderSavings: {
     name: 'Order Savings',
     isVisible: false,
@@ -79,24 +70,8 @@ export const orderConfig: Record<OrdersColumnKey, ColumnConfig> = {
     isVisible: false,
     isAdditional: true,
   },
-  cfa: {
-    name: 'CFA',
-    isVisible: false,
-    isAdditional: true,
-  },
-  invoicedItems: {
-    name: 'Invoiced Items',
-    isVisible: false,
-    isAdditional: true,
-  },
-  invoicedValue: {
-    name: 'Invoiced Value',
-    isVisible: false,
-    isAdditional: true,
-  },
-  orderValue: {
-    name: 'Order Value',
-    isVisible: false,
-    isAdditional: true,
+  download: {
+    name: '',
+    isActionable: true,
   },
 };

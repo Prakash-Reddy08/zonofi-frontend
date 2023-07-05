@@ -27,7 +27,8 @@ export interface CartAccordianProps {
   getGroupedLineData: (
     lines: POLineData[],
     segment: string,
-    cartType: 'unified' | 'mini'
+    cartType: 'unified' | 'mini',
+    poFileId: string
   ) => { id: string; name: string; subRows: any[] }[];
 }
 
@@ -66,7 +67,7 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
             key={item?.id}
             sort={sort}
             setSort={setSort}
-            poFileId={poFileId}
+            poFileId={item.id}
             item={item}
             columnConfig={columnConfig!}
             skuCount={orderDataLinesLength}         
@@ -93,8 +94,8 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
         setSort={setSort}
         columnConfig={columnConfig!}
         orderData={orderData.flatMap((x) => x.lines ?? [])}
+        poFileId={orderData[0].id}
         getGroupedLineData={getGroupedLineData}
-        poFileId={poFileId}
         skuCount={orderDataLinesLength}
         item={orderData[0]}
         selectedTab={selectedTab}
@@ -124,8 +125,9 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
         <EmptyView
           image={SVGS.EmptyCart}
           header="Your cart is empty"
-          subHeader={`You don't have any ${selectedTab === 1 ? 'Upload Orders' : 'Email Orders'
-            }`}
+          subHeader={`You don't have any ${
+            selectedTab === 1 ? 'Upload Orders' : 'Email Orders'
+          }`}
         />
       )}
     </View>

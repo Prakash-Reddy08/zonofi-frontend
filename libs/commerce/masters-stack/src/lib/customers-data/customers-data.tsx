@@ -353,6 +353,35 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         dlNumber: item.dlNumber,
         gstNumber: item.gstin,
         customerGroups: item.customerGroups,
+        inCart: {
+          title: (
+            <Text
+              style={{
+                ...theme.fontConfig.bold,
+                color: (item?.cartCount ? colors.steelBlue.color : colors.philippineGrey.color),
+                marginLeft: 5,
+                fontSize: 16,
+                marginBottom:5,
+              }}
+            >
+              {item?.cartCount || 0}
+            </Text>
+          ),
+          image: (
+            <Icon
+              type="antdesign"
+              name="shoppingcart"
+              size={18}
+              style={{
+                ...theme.fontConfig.bold,
+                color: (item?.cartCount ? colors.steelBlue.color : colors.philippineGrey.color),
+                marginLeft: 2,
+              }}
+            />
+          ),
+          isHyperLink: true,
+          navigate: () => { },
+        },
         action: {
           rowData: item,
           fetchCustomerStatus: fetchCustomerStatus,
