@@ -163,12 +163,17 @@ export const ordersApi = Api.injectEndpoints({
     }),
     getOrderDetails: builder.mutation<
       CreateOrderResponse,
-      { workspaceId: string; orderId: number, dispatchFilters: boolean, body: any }
+      {
+        workspaceId: string;
+        orderId: number;
+        dispatchFilters: boolean;
+        body: any;
+      }
     >({
       query: (args) => ({
         url: `commerce-v2/orders/details/${args.workspaceId}/${args.orderId}?includeInvoice=true`,
         method: 'POST',
-        body: args.body
+        body: args.body,
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
