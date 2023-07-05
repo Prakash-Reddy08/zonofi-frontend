@@ -139,7 +139,7 @@ export const ordersApi = Api.injectEndpoints({
       query: (args) => ({
         url: `commerce-v2/trackPoFiles/${args.workspaceId}`,
         method: 'POST',
-        params: args.body,
+        body: args.body,
       }),
     }),
     listCart: builder.query<
