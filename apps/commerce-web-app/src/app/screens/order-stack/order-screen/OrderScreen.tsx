@@ -103,9 +103,7 @@ export const OrderScreen: React.FC = () => {
 
   const handleNavigatePo = (id: string) => {
     navigate(
-      `/admin/${checkRouteType(
-        selectedPrincipal?.type ?? ''
-      )}/poOrderDetails?oid=${id}`,
+      `/admin/${checkRouteType(selectedPrincipal?.type ?? '')}/track-po/${id}`,
       {
         state: { selectedTab: selectedTab },
       }

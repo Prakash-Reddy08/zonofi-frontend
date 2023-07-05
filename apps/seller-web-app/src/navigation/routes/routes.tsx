@@ -467,69 +467,69 @@ const linking = {
               },
             },
           },
-          sales: {
-            path: 'catalog',
-            screens: {
-              orders: {
-                path: 'orders',
-              },
-              products: {
-                path: 'products',
-              },
-              invoices: {
-                path: 'invoices',
-              },
-              ledgers: {
-                path: 'ledgers',
-                screens: { details: { path: 'details' } },
-              },
-              customers: {
-                path: 'customers',
-                screens: {
-                  list: {
-                    path: 'list',
-                  },
-                  profile: {
-                    path: 'profile',
-                  },
-                  ledger: {
-                    path: 'ledger',
-                  },
-                  invoice: {
-                    path: 'invoice',
-                  },
-                  transaction: {
-                    path: 'transaction',
-                  },
-                  accountDetails: {
-                    path: 'accountDetails',
-                  },
-                },
-              },
-              schemes: {
-                path: 'schemes',
-              },
-              createScheme: {
-                path: 'createScheme',
-              },
-              settings: {
-                path: 'settings',
-                screens: {
-                  cfa: { path: 'cfa' },
-                  division: { path: 'division' },
-                  configSettings: {
-                    path: 'configSettings',
-                    screens: {
-                      workspace: { path: 'workspace' },
-                      divisions: { path: 'divisions' },
-                      customersGroups: { path: 'customersGroups' },
-                      customers: { path: 'customers' },
-                    },
-                  },
-                },
-              },
-            },
-          },
+          // sales: {
+          //   path: 'catalog',
+          //   screens: {
+          //     orders: {
+          //       path: 'orders',
+          //     },
+          //     products: {
+          //       path: 'products',
+          //     },
+          //     invoices: {
+          //       path: 'invoices',
+          //     },
+          //     ledgers: {
+          //       path: 'ledgers',
+          //       screens: { details: { path: 'details' } },
+          //     },
+          //     customers: {
+          //       path: 'customers',
+          //       screens: {
+          //         list: {
+          //           path: 'list',
+          //         },
+          //         profile: {
+          //           path: 'profile',
+          //         },
+          //         ledger: {
+          //           path: 'ledger',
+          //         },
+          //         invoice: {
+          //           path: 'invoice',
+          //         },
+          //         transaction: {
+          //           path: 'transaction',
+          //         },
+          //         accountDetails: {
+          //           path: 'accountDetails',
+          //         },
+          //       },
+          //     },
+          //     schemes: {
+          //       path: 'schemes',
+          //     },
+          //     createScheme: {
+          //       path: 'createScheme',
+          //     },
+          //     settings: {
+          //       path: 'settings',
+          //       screens: {
+          //         cfa: { path: 'cfa' },
+          //         division: { path: 'division' },
+          //         configSettings: {
+          //           path: 'configSettings',
+          //           screens: {
+          //             workspace: { path: 'workspace' },
+          //             divisions: { path: 'divisions' },
+          //             customersGroups: { path: 'customersGroups' },
+          //             customers: { path: 'customers' },
+          //           },
+          //         },
+          //       },
+          //     },
+          //   },
+          // },
           app: {
             path: 'channels/chat/app',
           },
@@ -755,12 +755,13 @@ const linking = {
           batchlog: {
             path: '/imports/batchlog',
           },
-          // products: 'catalog/products',
-          // schemes: 'catalog/schemes',
-          // customers: 'catalog/customers',
-          // orders: 'catalog/orders',
-          // invoices: 'catalog/invoices',
-          // ledger: 'catalog/ledgers',
+          products: 'catalog/products',
+          schemes: 'catalog/schemes',
+          customers: 'customers',
+          orders: 'orders',
+          invoices: 'invoices',
+          ledger: 'ledgers',
+          divisions: 'divisions',
         },
       },
     },
@@ -768,7 +769,7 @@ const linking = {
   getStateFromPath(path, config) {
     // You can perform own checks on the path
     console.log('in get state from path', path, config);
-    let redirectPaths = {
+    const redirectPaths = {
       '/channels': '/admin/channels',
       '/chat': '/admin/channels/chat',
       '/admin/chat': '/admin/channels/chat',

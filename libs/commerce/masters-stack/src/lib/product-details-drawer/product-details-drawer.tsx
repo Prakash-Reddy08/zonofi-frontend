@@ -96,7 +96,6 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   };
 
   const getData = (id: number) => {
-    console.log(id, 'order ka id');
     if (id !== 0) {
       if (includeSku) {
         post({
