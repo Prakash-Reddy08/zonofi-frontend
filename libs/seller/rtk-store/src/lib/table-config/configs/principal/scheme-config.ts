@@ -29,5 +29,4 @@ export const principalSchemeConfig: Record<
     sortField: 'discount',
     alignment: 'flex-end',
   },
-  addToCart: { name: '', field: 'addToCart' },
 };

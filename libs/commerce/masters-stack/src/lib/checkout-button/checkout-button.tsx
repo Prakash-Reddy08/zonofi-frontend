@@ -17,6 +17,7 @@ import _ from 'lodash';
 import React, { useContext, useState, useEffect, useMemo } from 'react';
 import ConfirmationModal from '../confirmation-modal/confirmation-modal';
 import CheckoutSuccessModal from '../checkout-success-modal/checkout-success-modal';
+import { useFocusEffect } from '@react-navigation/native';
 
 /* eslint-disable-next-line */
 export interface CheckoutButtonProps {
@@ -58,6 +59,21 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
 
     return cnt;
   }, [orderData, selectedIds]);
+
+  useEffect(() => {
+   localStorage.setItem(`${orderType}`, orderType === OrderImportSourceEnum.MANUAL ? String(orderLinesCount) : String(selectedOrderCount))
+  },[orderType, orderData, selectedIds])
+
+   // clear the storage after unmount
+   useFocusEffect(
+    React.useCallback(() => {
+      return () => {
+        localStorage.removeItem(OrderImportSourceEnum.MANUAL);
+        localStorage.removeItem(OrderImportSourceEnum.UPLOAD);
+        localStorage.removeItem(OrderImportSourceEnum.EMAIL);
+      };
+    }, [])
+  );
 
   const confirmMessage = useMemo(() => {
     if (orderType === OrderImportSourceEnum.MANUAL) {
@@ -149,9 +165,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
         open={openSuccessModal}
         onClose={() => setOpenSuccessModal(false)}
         orderCounts={
-          orderType === OrderImportSourceEnum.MANUAL
-            ? orderLinesCount
-            : selectedOrderCount
+           Number(localStorage.getItem(`${orderType}`))
         }
       />
     </>

@@ -33,7 +33,7 @@ import {
 import moment from 'moment';
 import { View, StyleSheet, Text } from 'react-native';
 import _ from 'lodash';
-import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
+import { AppliedSmartFilterView, UseTableConfigSelector } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import { useFocusEffect } from '@react-navigation/native';
 
@@ -76,7 +76,7 @@ export const SchemesScreen: React.FC = () => {
   const hasPromotions = response?.data?.promotions.length > 0;
   const [showSearchCard, setShowSearchCard] = useState(true);
 
-  const columnConfig = useAppSelector(getConfigByTableKey('principalSchemes'));
+  const columnConfig = UseTableConfigSelector("schemes");
 
   React.useEffect(() => {
     if (searchTerm.length === 0) {
@@ -320,7 +320,7 @@ export const SchemesScreen: React.FC = () => {
               showSearchCard: showSearchCard,
             }}
             iconViewColor={theme.table.linearGradient.primary}
-            placeholderText="Search by SKU Code, Title"
+            placeholderText="Search by Scheme Code, SKU Code, Title"
           />
           <AppliedSmartFilterView />
         </View>

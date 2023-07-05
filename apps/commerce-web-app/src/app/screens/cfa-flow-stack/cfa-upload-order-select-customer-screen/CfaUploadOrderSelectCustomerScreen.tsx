@@ -3,6 +3,7 @@ import { CustomHeader, SVGS } from '@zonofi/commerce-design-system';
 import { UploadOrderHeader } from '@zonofi/commerce-order-stack';
 import {
   AppliedSmartFilterView,
+  UseTableConfigSelector,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
 import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
