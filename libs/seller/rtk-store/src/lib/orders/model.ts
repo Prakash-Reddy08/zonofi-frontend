@@ -858,7 +858,7 @@ export interface UploadOrderFileResponse {
   isSpecial: boolean;
   isTaxExempted: boolean;
   productVariantId?: number;
-  MOQ?: number;
+  minQty?: number;
 }
 export interface PoListOrderResponse {
   files: PoFile[];
@@ -1086,7 +1086,7 @@ export interface MappingData {
   freeQty?: number;
   pts: number;
   currentStock: number | string;
-  moq?: number;
+  minQty?: number;
   source?: string;
 }
 
