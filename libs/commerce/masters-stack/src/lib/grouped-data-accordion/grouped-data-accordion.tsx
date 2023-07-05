@@ -9,6 +9,8 @@ import _ from 'lodash';
 /* eslint-disable-next-line */
 export interface GroupedDataAccordionProps {
   data: POLineData[];
+  poFileId: string;
+  selectedTab: number,
   getGroupedLineData: (
     lines: POLineData[],
     segment: string,
@@ -18,7 +20,9 @@ export interface GroupedDataAccordionProps {
 
 export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
   data,
+  poFileId,
   getGroupedLineData,
+  selectedTab,
 }) => {
   const [groupedData, setGroupedData] = useState<
     { id: string; name: string; subRows: any[] }[]
@@ -46,7 +50,11 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
           skuCount={item.subRows.length}
           expanded={expandedIds.includes(index)}
           segment={segment}
-        />
+          item={data[index]}
+          poFileId={poFileId}
+          data={data} 
+          selectedTab={selectedTab}        
+          />
       ),
       content: (
         <View

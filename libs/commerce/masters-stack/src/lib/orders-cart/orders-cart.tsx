@@ -330,6 +330,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
         cartData={response.data?.files ?? []}
         cartsummary={response.data?.summary}
         getGroupedLineData={getGroupedData}
+        poFileId={response.data?.files.flatMap(x => x.id)[0] ?? ''}
       />
       <ProductDetailsDrawer
         open={productDetailsModalOpen}

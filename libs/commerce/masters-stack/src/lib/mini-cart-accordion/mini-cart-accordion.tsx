@@ -50,6 +50,8 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
         <View style={{ padding: 12 }}>
           <GroupedDataAccordion
             data={item.lines ?? []}
+            poFileId={item.id}
+            selectedTab={selectedTab}
             getGroupedLineData={getGroupedLineData}
           />
         </View>
@@ -78,8 +80,10 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
           }}
         >
           <GroupedDataAccordion
+            poFileId={orderData.flatMap((x) => x.id)[0]}
             data={orderData.flatMap((x) => x.lines ?? [])}
             getGroupedLineData={getGroupedLineData}
+            selectedTab={selectedTab}           
           />
         </View>
       </View>

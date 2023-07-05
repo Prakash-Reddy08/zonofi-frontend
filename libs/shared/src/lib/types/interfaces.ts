@@ -205,7 +205,7 @@ export interface ColumnConfig {
   checkboxIcon?: string;
   handleCheckboxClick?: () => void;
   color?: string;
-  headerExtra?: { type: string; title: string; details: string };
+  headerExtra?: { type: string; title: string; details: string, handleClick?: React.Dispatch<React.SetStateAction<boolean>>};
 }
 
 export interface InputValueResult {

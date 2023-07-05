@@ -1076,3 +1076,10 @@ export interface MappingData {
   currentStock: number | null | string;
   moq: number;
 }
+
+export interface DeletePoFileRequest {
+  workspaceId: string;
+  poFileLineIds: string[];
+  poFileId: string;
+  customerId: string;
+}

@@ -34,6 +34,7 @@ import { ToastComponent } from '@zonofi/seller-components';
 export interface ExtendedOrdersCartProps {
   cartData: PoFile[];
   cartsummary?: PoSummary;
+  poFileId: string;  
   getGroupedLineData: (
     lines: POLineData[],
     segment: string,
@@ -45,6 +46,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   cartData,
   cartsummary,
   getGroupedLineData,
+  poFileId
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -258,6 +260,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
             setExpandedId={setExpandedId}
             filterRef={filterRef}
             getGroupedLineData={getGroupedLineData}
+            poFileId={poFileId}
           />
         </View>
       </ScrollView>

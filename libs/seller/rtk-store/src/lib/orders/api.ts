@@ -34,6 +34,7 @@ import {
   ManualProductMappingRequest,
   PoOrderDetailsRequest,
   PoOrderDetailsResponse,
+  DeletePoFileRequest
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -201,6 +202,19 @@ export const ordersApi = Api.injectEndpoints({
       }),
       providesTags: ['ActiveOrder'],
     }),
+    deletePoFile: builder.mutation<
+    string,
+    DeletePoFileRequest
+  >({
+    query: (args) => {
+      const {workspaceId, ...otherParams} = args
+      return ({
+        url: `commerce-v2/poFile/${workspaceId}`,
+        method: 'DELETE',
+        body: otherParams,
+      })
+    },
+  }),
     UpdateOrder: builder.mutation<
       CreateOrderResponse,
       { body: CreateOrderRequest[]; workspaceId: string }
@@ -404,4 +418,5 @@ export const {
   useDeletePoOrderMutation,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
+  useDeletePoFileMutation,
 } = ordersApi;
