@@ -59,7 +59,14 @@ export const OrderDetailsScreen: React.FC = () => {
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [isOpen, setIsOpen] = React.useState(false);
-  const orderId = Number(location.pathname.split('/')[4]);
+  let orderId: number;
+  if (cfaView) {
+    console.log('I am here ', location.pathname.split('/')[3]);
+
+    orderId = Number(location.pathname.split('/')[3]);
+  } else {
+    orderId = Number(location.pathname.split('/')[4]);
+  }
 
   const [sortDirection, setSortDirection] = useState('DESC');
 

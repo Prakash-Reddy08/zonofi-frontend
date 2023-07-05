@@ -764,7 +764,11 @@ const linking = {
           products: 'catalog/products',
           schemes: 'catalog/schemes',
           customers: 'customers',
-          // orders: 'orders',
+          orders: { path: 'orders' },
+          orderDetails: {
+            path: 'orders/:id',
+          },
+
           invoices: 'invoices',
           ledger: 'ledgers',
           divisions: 'divisions',

@@ -23,7 +23,10 @@ import {
   ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { AppliedSmartFilterView, UseTableConfigSelector } from '@zonofi/seller-utilities';
+import {
+  AppliedSmartFilterView,
+  UseTableConfigSelector,
+} from '@zonofi/seller-utilities';
 import { useNavigate } from 'react-router-dom';
 
 export const CfaOrderScreen: React.FC = () => {
@@ -57,7 +60,7 @@ export const CfaOrderScreen: React.FC = () => {
   };
 
   const handleNavigate = (id: number) => {
-    navigate(`/admin/catalog/orders/${id}`);
+    navigate(`/admin/orders/${id}`);
   };
 
   React.useEffect(() => {
