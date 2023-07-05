@@ -87,8 +87,9 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
           type: ErrorVariants.SUCCESS,
         })
       );
-    } else {
-      setOpenWarningModal(false);
+    } else if (deletePoFileRes?.isSuccess &&
+      deletePoFileRes?.data?.success &&
+      _.isEmpty(deletePoFileRes?.data?.success)) {
       dispatch(
         showToast({
           canDisplay: true,
