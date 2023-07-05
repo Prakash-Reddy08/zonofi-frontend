@@ -1,19 +1,10 @@
 import React, { useState } from 'react';
 import { colors, Pagination, ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  // TextInput,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
-import { SmartFilter } from '@zonofi/seller-utilities';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { SmartFilter } from '@zonofi/seller-design-system';
 
 import {
   CustomSearchBar,

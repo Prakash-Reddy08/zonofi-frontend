@@ -1,5 +1,4 @@
-import { getToast, hideToast } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-utilities';
+import { getToast, hideToast, useAppSelector } from '@zonofi/seller-rtk-store';
 import { colors } from '@zonofi/shared';
 import { ErrorVariants, Strings } from '@zonofi/zono-money-helpers';
 import React from 'react';
@@ -8,6 +7,7 @@ import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { useDispatch } from 'react-redux';
 import { fontConfig } from '../fonts/fonts';
 import { Snackbar } from '@zonofi/zono-money-design-system';
+
 /* eslint-disable-next-line */
 export interface ToastComponentProps {}
 

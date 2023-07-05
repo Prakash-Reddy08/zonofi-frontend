@@ -35,7 +35,7 @@ import {
 } from '@zonofi/commerce-masters-stack';
 import { View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
+import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
 
 export const OrderDetailsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -68,7 +68,12 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const invoiceFilterItems = [
     { id: 'invoiced', value: 'Invoiced', selected: false, eitherOr: true },
-    { id: 'notInvoiced', value: 'Not Invoiced', selected: false, eitherOr: true },
+    {
+      id: 'notInvoiced',
+      value: 'Not Invoiced',
+      selected: false,
+      eitherOr: true,
+    },
   ];
 
   const schemeFilterItems = [

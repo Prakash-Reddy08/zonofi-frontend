@@ -1,8 +1,13 @@
 import React, { useContext } from 'react';
-import { View, TextInput, StyleSheet, StyleProp, ViewStyle } from 'react-native';
-import { colors } from './colors';
+import {
+  View,
+  TextInput,
+  StyleSheet,
+  StyleProp,
+  ViewStyle,
+} from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 
 interface SearchBarProps {
   placeholder: string;
@@ -20,11 +25,20 @@ export const SmartFilterSearchBar: React.FC<SearchBarProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
-    <View style={[styles.container, { backgroundColor: theme.filter.input,  borderColor: theme.enableEdit ? '#3e414a' : '#cdd7fa' }, containerStyles ]}>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: theme.filter.input,
+          borderColor: theme.enableEdit ? '#3e414a' : '#cdd7fa',
+        },
+        containerStyles,
+      ]}
+    >
       <TextInput
         defaultValue={defaultValue}
         placeholder={placeholder}
-        placeholderTextColor={colors.manatee}
+        placeholderTextColor={colors.manatee.color}
         autoFocus
         returnKeyType="search"
         style={[
@@ -39,7 +53,12 @@ export const SmartFilterSearchBar: React.FC<SearchBarProps> = ({
           setSearchTerm(e.target.value);
         }}
       />
-      <Icon type="material" name="search" color={colors.manatee} size={20} />
+      <Icon
+        type="material"
+        name="search"
+        color={colors.manatee.color}
+        size={20}
+      />
     </View>
   );
 };

@@ -15,19 +15,19 @@ import {
   useAppSelector,
   InputItem,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
-import { colors } from './colors';
+
 interface DropDown {
   id: string;
   isOpen: boolean;
 }
 
-export const AppliedSmartFilterView: React.FC<any> = () => {
+export const AppliedSmartFilterView: React.FC = () => {
   const filterInputs = useAppSelector(getAppliedFilters);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -109,7 +109,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                     styles.circle,
                     {
                       backgroundColor: theme.enableEdit
-                        ? colors.white
+                        ? colors.white.color
                         : '#6BBE4D',
                     },
                   ]}
@@ -138,7 +138,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                       handleItemsCancellation(key, value);
                     }}
                     size={15}
-                    color={colors.white}
+                    color={colors.white.color}
                   />
                 </TouchableOpacity>
               </div>
@@ -181,7 +181,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                     handleItemsCancellation(key, value);
                   }}
                   size={15}
-                  color={colors.white}
+                  color={colors.white.color}
                 />
               </TouchableOpacity>
             </div>
@@ -221,7 +221,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                             styles.circle,
                             {
                               backgroundColor: theme.enableEdit
-                                ? colors.white
+                                ? colors.white.color
                                 : '#6BBE4D',
                             },
                           ]}
@@ -271,7 +271,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                                 handleItemCancellation(key);
                               }}
                               size={15}
-                              color={colors.white}
+                              color={colors.white.color}
                             />
                           </TouchableOpacity>
                         </div>
@@ -323,7 +323,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
                                   handleItemCancellation(key, item.id);
                                 }}
                                 size={15}
-                                color={colors.white}
+                                color={colors.white.color}
                               />
                             </TouchableOpacity>
                           </div>
@@ -436,7 +436,15 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
           },
         ]}
       >
-        <Text style={[styles.regularText, { fontFamily: theme.fontConfig.bold.fontFamily, color: theme.text.primary }]}>
+        <Text
+          style={[
+            styles.regularText,
+            {
+              fontFamily: theme.fontConfig.bold.fontFamily,
+              color: theme.text.primary,
+            },
+          ]}
+        >
           Applied Filters
         </Text>
         {filterInputs &&
@@ -449,7 +457,7 @@ export const AppliedSmartFilterView: React.FC<any> = () => {
         >
           <Text
             style={{
-              color: theme.enableEdit ? colors.white : '#6BBE4D',
+              color: theme.enableEdit ? colors.white.color : '#6BBE4D',
               fontSize: 12,
               fontFamily: theme.fontConfig.bold.fontFamily,
             }}

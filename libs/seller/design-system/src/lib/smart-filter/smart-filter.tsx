@@ -11,12 +11,7 @@ import {
   View,
 } from 'react-native';
 import Popup from 'reactjs-popup';
-import { SmartFilterAccordion } from './Accordion';
-import { colors } from './colors';
-import { SmartFilterGradiantButton } from './GradiantButton';
-import { SmartFilterSearchBar } from './SearchBar';
 import _ from 'lodash';
-import { SmartFilterCheckListItem } from './CheckListItem';
 import {
   getWorkspaceId,
   useLazyFilterHierarchyListQuery,
@@ -46,8 +41,12 @@ import {
   useLazyFilterCollectionListQuery,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
-import { CustomSvg, ThemeContext } from '@zonofi/shared';
-import FilterIcon from './filter.svg';
+import { CustomSvg, ThemeContext, colors } from '@zonofi/shared';
+import { SmartFilterAccordion } from '../smart-filter-accordian/smart-filter-accordian';
+import { Button } from '../button/button';
+import { SmartFilterSearchBar } from '../smart-filter-search-bar/smart-filter-search-bar';
+import { SmartFilterCheckListItem } from '../smart-filter-check-list-item/smart-filter-check-list-item';
+import { Z_SVGS } from '../assets';
 
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -438,11 +437,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     : storeFilterInputs?.listInputItem[key]
                 }
                 extraData={storeFilterInputs?.listInputItem[key]}
-                numColumns={ storeFilterInputs?.searchInputItem.listInputItem[key]
-                  ?.length > 3 ||
-                storeFilterInputs?.listInputItem[key]?.length > 3
-                  ? 2
-                  : 3
+                numColumns={
+                  storeFilterInputs?.searchInputItem.listInputItem[key]
+                    ?.length > 3 ||
+                  storeFilterInputs?.listInputItem[key]?.length > 3
+                    ? 2
+                    : 3
                 }
                 renderItem={({ item }) => (
                   <SmartFilterCheckListItem
@@ -474,11 +474,14 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                       );
                     }}
                     listItem={item}
-                    containerStyle={{width: storeFilterInputs?.searchInputItem.listInputItem[key]
-                      ?.length > 3 ||
-                    storeFilterInputs?.listInputItem[key]?.length > 3
-                      ? '50%'
-                      : 'auto'}}
+                    containerStyle={{
+                      width:
+                        storeFilterInputs?.searchInputItem.listInputItem[key]
+                          ?.length > 3 ||
+                        storeFilterInputs?.listInputItem[key]?.length > 3
+                          ? '50%'
+                          : 'auto',
+                    }}
                   />
                 )}
                 style={styles.listStyle}
@@ -512,7 +515,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 styles.inputBox,
                 {
                   borderColor: theme.enableEdit ? '#3e414a' : '#cdd7fa',
-                  width: 416
+                  width: 416,
                 },
               ]}
             >
@@ -648,7 +651,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
         >
           {icon ?? (
             <CustomSvg
-              svg={FilterIcon}
+              svg={Z_SVGS.Filter}
               colors={{
                 fill: highlight ? theme.filter.highlight : theme.filter.text,
               }}
@@ -732,8 +735,9 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           <SmartFilterAccordion list={accordionList()} />
         </ScrollView>
         <View style={{ paddingRight: 10 }}>
-          <SmartFilterGradiantButton
-            colors={Object.values(theme.gradientFilter)}
+          <Button
+            variant="gradient"
+            gradientColors={Object.values(theme.gradientFilter)}
             text={'Apply Filter'}
             onPress={() => {
               dispatch(updateAppliedFilters());
@@ -762,7 +766,7 @@ const styles = StyleSheet.create({
   lightTextGrey: {
     fontSize: 12,
     fontFamily: 'Fira Sans',
-    color: colors.manatee,
+    color: colors.manatee.color,
   },
   container: {
     borderRadius: 6,
@@ -786,7 +790,7 @@ const styles = StyleSheet.create({
   paymentIncludeText: {
     fontSize: 12,
     fontFamily: 'Fira Sans',
-    color: colors.manatee,
+    color: colors.manatee.color,
     fontWeight: '300',
     paddingTop: 10,
     paddingBottom: 10,
@@ -805,7 +809,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     padding: 10,
     marginBottom: 10,
-    color: colors.white,
+    color: colors.white.color,
   },
   listStyle: {
     maxHeight: 125,

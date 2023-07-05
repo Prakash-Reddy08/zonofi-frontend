@@ -17,13 +17,13 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useListOrdersMutation,
-  getConfigByTableKey,
   dispatch,
   updateColumnToggleState,
   ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { AppliedSmartFilterView, UseTableConfigSelector } from '@zonofi/seller-utilities';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
 import { useNavigate } from 'react-router-dom';
 
 export const CfaOrderScreen: React.FC = () => {

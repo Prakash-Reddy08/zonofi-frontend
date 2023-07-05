@@ -56,7 +56,7 @@ import {
   downloadText,
   getCSVDocumentAsync,
 } from '@zonofi/shared';
-import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
+import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
 
 interface PaymentsScreenProps {}
 

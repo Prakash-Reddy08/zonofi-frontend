@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { View, ActivityIndicator } from 'react-native';
-import { Colors } from './colors';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import ZonoMoneyHeader from '../ZonoMoney/ZonoMoneyHeader';
@@ -33,8 +32,6 @@ import {
   ArithmeticOperatorInputOptions,
   getOutStandingCustomers,
 } from '@zonofi/seller-rtk-store';
-import _isUndefined from 'lodash/isUndefined';
-import _ from 'lodash';
 import {
   ReminderMethodModal,
   ReminderFrequencyModal,
@@ -51,9 +48,8 @@ import {
   LinearGradientCard,
   ThemeContext,
 } from '@zonofi/shared';
-import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
+import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
 import { CustomHeader } from '../CustomHeader/customHeader';
- 
 import CustomerSearchCard from './customerSearchCard/customerSearchCard';
 
 const Customers = () => {
@@ -128,10 +124,10 @@ const Customers = () => {
   };
 
   React.useEffect(() => {
-    return () => { 
-      setSearchText('')
-    }
-  },[])
+    return () => {
+      setSearchText('');
+    };
+  }, []);
 
   useEffect(() => {
     isAllCustomersTab

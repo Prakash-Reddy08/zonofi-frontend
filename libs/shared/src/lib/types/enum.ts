@@ -342,3 +342,14 @@ export enum OrderImportSourceEnum {
   SEARCH = 'search',
   MANUAL = 'manual',
 }
+
+export enum FilterType {
+  TODAY = 'Today',
+  YESTERDAY = 'Yesterday',
+  THIS_WEEK = 'This Week',
+  THIS_MONTH = 'This Month',
+  THIS_QUARTER = 'This Quarter',
+  THIS_FINANCIAL_YEAR = 'This Year',
+  SELECT_DATE_RANGE = 'Date Range',
+  SELECT_DATE = 'Select Date',
+}

@@ -10,10 +10,10 @@ import {
   FilterType,
   getDateFilters,
   SelectedDateFilterType,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { getFormattedDate, useAppSelector } from '@zonofi/seller-utilities';
 import moment from 'moment';
-import { colors, fontConfig, Strings } from '@zonofi/shared';
+import { colors, fontConfig, getFormattedDate, Strings } from '@zonofi/shared';
 import { DatePickerModal } from '../date-picker-modal/date-picker-modal';
 
 /* eslint-disable-next-line */

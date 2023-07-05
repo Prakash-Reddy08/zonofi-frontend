@@ -35,7 +35,7 @@ import {
   SVGS,
 } from '@zonofi/commerce-design-system';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
-import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
+import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
 import {
   ProductsList,
   ProductDetailsDrawer,
@@ -114,15 +114,16 @@ export const ProductsScreen: React.FC = () => {
     });
   };
 
-  const getData = (filter: {
-    inventoryFilter: string;
-    stockFilter: string;
-    divisionIds: string[];
-    cfaIds?: string[];
-    statusFilter: string;
-    collectionIds: string[];
-  },
-  composition:string,
+  const getData = (
+    filter: {
+      inventoryFilter: string;
+      stockFilter: string;
+      divisionIds: string[];
+      cfaIds?: string[];
+      statusFilter: string;
+      collectionIds: string[];
+    },
+    composition: string
   ) => {
     const checkNewFilters =
       filter?.inventoryFilter === '' &&
@@ -131,42 +132,42 @@ export const ProductsScreen: React.FC = () => {
     if (checkNewFilters) {
       salesView
         ? post({
-          workspaceId: selectedPrincipal?.sellerId,
-          params: {
-            pageNo: pageNo,
-            pageSize: pageSize,
-          },
-          body: {
-            includeFacets: true,
-            includeDivisions: true,
-            includeCfas: true,
-            skuCode: skuCode,
-            sortDirection: sortDirection,
-            sortBy: sortBy,
-            ...filter,
-          },
-          dispatchFilter:
-            _.isEmpty(filter?.divisionIds) && _.isEmpty(filter?.cfaIds),
-        })
+            workspaceId: selectedPrincipal?.sellerId,
+            params: {
+              pageNo: pageNo,
+              pageSize: pageSize,
+            },
+            body: {
+              includeFacets: true,
+              includeDivisions: true,
+              includeCfas: true,
+              skuCode: skuCode,
+              sortDirection: sortDirection,
+              sortBy: sortBy,
+              ...filter,
+            },
+            dispatchFilter:
+              _.isEmpty(filter?.divisionIds) && _.isEmpty(filter?.cfaIds),
+          })
         : post({
-          workspaceId: selectedPrincipal?.sellerId,
-          params: {
-            pageNo: pageNo,
-            pageSize: pageSize,
-            customerWorkspaceId: selectedPrincipal?.customerId,
-          },
-          body: {
-            includeFacets: true,
-            includeDivisions: true,
-            includeCfas: true,
-            skuCode: skuCode,
-            sortDirection: sortDirection,
-            sortBy: sortBy,
-            ...filter,
-          },
-          dispatchFilter:
-            _.isEmpty(filter?.divisionIds) && _.isEmpty(filter?.cfaIds),
-        });
+            workspaceId: selectedPrincipal?.sellerId,
+            params: {
+              pageNo: pageNo,
+              pageSize: pageSize,
+              customerWorkspaceId: selectedPrincipal?.customerId,
+            },
+            body: {
+              includeFacets: true,
+              includeDivisions: true,
+              includeCfas: true,
+              skuCode: skuCode,
+              sortDirection: sortDirection,
+              sortBy: sortBy,
+              ...filter,
+            },
+            dispatchFilter:
+              _.isEmpty(filter?.divisionIds) && _.isEmpty(filter?.cfaIds),
+          });
     } else {
       setProductsData([]);
     }
@@ -176,9 +177,9 @@ export const ProductsScreen: React.FC = () => {
     const selectedFilters =
       appliedFilters?.listInputItem &&
       Object.entries(appliedFilters?.listInputItem);
-    let composition = ''
+    let composition = '';
     if (appliedFilters) {
-       composition = appliedFilters?.stringInputItem
+      composition = appliedFilters?.stringInputItem
         ? appliedFilters?.stringInputItem[StringInputItemOptions.composition]
         : '';
       setCompositionKey(composition);
@@ -250,16 +251,19 @@ export const ProductsScreen: React.FC = () => {
 
         collectionIds: finalCollections,
       };
-      getData(filterResult,composition);
+      getData(filterResult, composition);
     } else {
-      getData({
-        inventoryFilter: '',
-        stockFilter: '',
-        divisionIds: [],
-        cfaIds: [],
-        statusFilter: '',
-        collectionIds: [],
-      },composition);
+      getData(
+        {
+          inventoryFilter: '',
+          stockFilter: '',
+          divisionIds: [],
+          cfaIds: [],
+          statusFilter: '',
+          collectionIds: [],
+        },
+        composition
+      );
     }
   };
 
@@ -317,8 +321,22 @@ export const ProductsScreen: React.FC = () => {
           ? searchKey
             ? getProductSearch('searchTerm')
             : productSearch({
+                workspaceId: selectedPrincipal?.sellerId,
+                params: { pageSize: pageSize },
+                body: {
+                  searchKey: searchKey,
+                  includeFacets: true,
+                  includeDivisions: true,
+                  includeCollections: true,
+                  includeCfas: true,
+                },
+              })
+          : productSearch({
               workspaceId: selectedPrincipal?.sellerId,
-              params: { pageSize: pageSize },
+              params: {
+                customerWorkspaceId: selectedPrincipal?.customerId,
+                pageSize: pageSize,
+              },
               body: {
                 searchKey: searchKey,
                 includeFacets: true,
@@ -326,21 +344,7 @@ export const ProductsScreen: React.FC = () => {
                 includeCollections: true,
                 includeCfas: true,
               },
-            })
-          : productSearch({
-            workspaceId: selectedPrincipal?.sellerId,
-            params: {
-              customerWorkspaceId: selectedPrincipal?.customerId,
-              pageSize: pageSize,
-            },
-            body: {
-              searchKey: searchKey,
-              includeFacets: true,
-              includeDivisions: true,
-              includeCollections: true,
-              includeCfas: true,
-            },
-          });
+            });
       }
     }, [searchKey])
   );

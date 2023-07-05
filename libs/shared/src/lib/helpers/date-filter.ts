@@ -1,8 +1,8 @@
-import { FilterType } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import moment from 'moment';
-import { getCurrentFinancialYearDates } from './fiscal-year';
 import { getFormattedDate } from './formatted-strings';
+import { FilterType } from '../types';
+import { getCurrentFinancialYearDates } from './fiscal-year';
 
 export const getSelectedDates = (
   type: string,

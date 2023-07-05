@@ -1,23 +1,19 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { CustomHeader, SVGS } from '@zonofi/commerce-design-system';
 import { UploadOrderHeader } from '@zonofi/commerce-order-stack';
-import {
-  AppliedSmartFilterView,
-  UseTableConfigSelector,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
 import { EmptyCustomerView, EmptyView } from '@zonofi/seller-components';
 import {
   CustomerSearchCard,
   CustomersData,
-  generateColumns,
 } from '@zonofi/commerce-masters-stack';
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import { useRoute } from '@react-navigation/native';
 import {
-    dispatch,
+  dispatch,
   getAppliedFilters,
   getConfigByTableKey,
   getFiltersActive,
@@ -29,7 +25,6 @@ import {
   StringInputItemOptions,
   updateSelectedCustomer,
   useAppSelector,
-  useGetProductsListMutation,
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
   useLazyGetFilterDivisionsQuery,
@@ -72,7 +67,9 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortBy, setSortBy] = useState('');
   const columnConfig = useAppSelector(getConfigByTableKey('customers'));
-  const cfaSelectCustomerConfig = useAppSelector(getConfigByTableKey('cfaSelectCustomer'));
+  const cfaSelectCustomerConfig = useAppSelector(
+    getConfigByTableKey('cfaSelectCustomer')
+  );
   const [sortDirection, setSortDirection] = useState('ASC');
   const updateIsAdditional = (key: any, value: boolean) => {
     console.log(123);
@@ -308,7 +305,7 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
   );
 
   const goBack = () => {
-    dispatch(updateSelectedCustomer(""));
+    dispatch(updateSelectedCustomer(''));
     navigate(ROUTES.CFA_ORDER_LIST);
   };
 

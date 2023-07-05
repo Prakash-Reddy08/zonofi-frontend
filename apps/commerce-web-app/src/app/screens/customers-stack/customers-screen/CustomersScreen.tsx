@@ -8,10 +8,8 @@ import {
 } from '@zonofi/commerce-masters-stack';
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
-import {
-  AppliedSmartFilterView,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import { CustomHeader, SVGS } from '@zonofi/commerce-design-system';
 import { useRoute } from '@react-navigation/native';
 import {
@@ -25,7 +23,6 @@ import {
   ListInputItemOptions,
   StringInputItemOptions,
   useAppSelector,
-  useGetProductsListMutation,
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
   useLazyGetFilterDivisionsQuery,
@@ -34,10 +31,7 @@ import {
 import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
-import {
-  SearchAndAddProductsHeader,
-  UploadOrderHeader,
-} from '@zonofi/commerce-order-stack';
+import { SearchAndAddProductsHeader } from '@zonofi/commerce-order-stack';
 import { cfaSelectCustomerConfig } from 'libs/seller/rtk-store/src/lib/table-config/configs';
 
 interface CustomersScreenProps {}
@@ -238,10 +232,11 @@ const Customers: React.FC<CustomersScreenProps> = () => {
         sortDirection: sortBy?.sortDirection,
       };
     }
-    if(cfaView){
-      payloadObj={
-        ...payloadObj,includeCartCount:1
-      }
+    if (cfaView) {
+      payloadObj = {
+        ...payloadObj,
+        includeCartCount: 1,
+      };
     }
     const response = await getCustomerList(payloadObj);
 

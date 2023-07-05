@@ -11,7 +11,7 @@ import { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { SmartFilter } from '@zonofi/seller-utilities';
+import { SmartFilter } from '@zonofi/seller-design-system';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
 import DateRangeCalendar from '../date-range-calendar/date-range-calendar';
 import {
@@ -319,7 +319,7 @@ const styles = StyleSheet.create({
   left: {
     justifyContent: 'flex-start',
     flexDirection: 'row',
-    flex: 1
+    flex: 1,
   },
   right: {
     flexDirection: 'row',

@@ -6,9 +6,8 @@ import {
   ViewStyle,
   StyleProp,
 } from 'react-native';
-import { colors } from './colors';
 import Icon from 'react-native-easy-icon';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 
 interface CheckListItemProps {
   listItem: {
@@ -55,7 +54,7 @@ export const SmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
         <Icon
           type="material"
           name="circle"
-          color={colors.chineseBlack}
+          color={colors.chineseBlack.color}
           size={20}
           style={{ paddingRight: 10 }}
         />

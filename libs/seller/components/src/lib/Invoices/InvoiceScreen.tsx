@@ -54,7 +54,7 @@ import {
   LinearGradientCard,
   ThemeContext,
 } from '@zonofi/shared';
-import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
+import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
 
 interface SelectState {
   value: string;

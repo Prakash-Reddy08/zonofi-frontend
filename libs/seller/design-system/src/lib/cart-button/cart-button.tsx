@@ -15,13 +15,13 @@ import {
   LoadingSpinner,
   ThemeContext,
   colors,
+  getFormattedAmount,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useRef, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
-import { getFormattedAmount } from '../assits';
 
 /* eslint-disable-next-line */
 export interface CartButtonProps {

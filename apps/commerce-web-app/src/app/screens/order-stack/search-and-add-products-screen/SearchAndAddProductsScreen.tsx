@@ -10,7 +10,6 @@ import {
   getPaginationKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
-  getSelectedCustomer,
   getSelectedCustomerDetails,
   toggleCartModal,
   updateHeaderVisible,
@@ -32,7 +31,6 @@ import {
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { View, StyleSheet, TouchableOpacity, Text } from 'react-native';
-import { ROUTES } from '../../../navigation';
 import { useNavigate } from 'react-router-dom';
 import Icon from 'react-native-easy-icon';
 import {
@@ -42,7 +40,7 @@ import {
   SVGS,
 } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
-import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
+import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
 import {
   ProductDetailsDrawer,
   ProductSearchCard,
