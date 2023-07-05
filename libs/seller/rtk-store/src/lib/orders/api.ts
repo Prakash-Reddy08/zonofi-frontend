@@ -130,13 +130,13 @@ export const ordersApi = Api.injectEndpoints({
           .catch((error) => console.log(error));
       },
     }),
-    listPoOrders: builder.query<
+    listPoOrders: builder.mutation<
       PoListOrderResponse,
       { body: PoListOrderRequest; workspaceId: string }
     >({
       query: (args) => ({
         url: `commerce-v2/trackPoFiles/${args.workspaceId}`,
-        method: 'GET',
+        method: 'POST',
         params: args.body,
       }),
     }),
@@ -427,7 +427,7 @@ export const {
   useUpdateActiveOrderItemMutation,
   useSumbitCartOrderMutation,
   useUploadOrderFileMutation,
-  useLazyListPoOrdersQuery,
+  useListPoOrdersMutation,
   useLazyListCartQuery,
   useCheckoutOrdersMutation,
   useManualProductMappingMutation,
