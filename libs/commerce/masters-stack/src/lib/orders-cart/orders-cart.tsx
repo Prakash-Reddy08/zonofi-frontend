@@ -301,7 +301,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
             selectedOrder={{
               id: line.productVariantId,
               orderLineId: line.orderLineId,
-              ...line.product,
+              //...line.product,
             }}
             fromCart={true}
             minWidth={150}
