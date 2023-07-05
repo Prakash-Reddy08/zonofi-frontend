@@ -3,13 +3,16 @@ import {
   AllInclusiveTable,
   ColumnConfig,
   ColumnKey,
+  ErrorVariants,
   RowData,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React from 'react';
+import React, { useMemo, useState } from 'react';
+import { Text } from 'react-native';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { POLineData } from '@zonofi/seller-rtk-store';
+import { POLineData, PoFile, dispatch, getPrincipalWorkspaceDetails, showToast, useAppSelector, useUpdateActiveOrderItemMutation } from '@zonofi/seller-rtk-store';
 import CartGroupHeader from '../cart-group-header/cart-group-header';
+import { DeleteWarningModal } from '@zonofi/commerce-masters-stack';
 
 type Row = Omit<RowData, 'original'> & {
   original: { id: string; name: string; subRows: any[] };
@@ -22,6 +25,9 @@ export interface OrderCartTableProps {
   orderData: POLineData[];
   columnConfig: Record<ColumnKey, ColumnConfig>;
   poFileId: string;
+  selectedTab: number;
+  item: PoFile;
+  skuCount: number;
   getGroupedLineData: (
     lines: POLineData[],
     segment: string,
@@ -35,10 +41,109 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
   setSort,
   orderData,
   columnConfig,
-  poFileId,
   getGroupedLineData,
+  poFileId,
+  selectedTab,
+  skuCount,
+  item
 }) => {
   let segment = 'CFA';
+  const [openWarningModal, setOpenWarningModal] = useState(false);
+  const [post, response] = useUpdateActiveOrderItemMutation();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const product = useMemo(() => {
+    const selectedOrderIds = orderData.flatMap(x=> x.id) || orderData.flatMap(x=> x.product.sku);
+    const orderLineIds = orderData.flatMap(x=> x.orderLineId)
+    const filteredProduct = orderData?.find(
+      (x: POLineData) =>
+        selectedOrderIds.includes(x?.productVariantId.toString()) &&
+        orderLineIds.includes(x.orderLineId)
+    );
+
+    return {
+      quantity: filteredProduct?.quantity || 0,
+      importSource: filteredProduct?.modeOfOrder || 'manual',
+    };
+  }, [orderData]);
+
+  const isProductDeleted = (response: any): boolean => {
+    if (response?.originalArgs) {
+      const deletedLines = !_.isEmpty(response?.originalArgs.body.lines)
+        ? response?.originalArgs.body.lines
+        : null;
+  
+      return deletedLines && deletedLines[0]?.quantity === 0 ? true : false;
+    }
+    return false;
+  };
+
+  const warningMessage = useMemo(
+    () => (
+      <Text>
+        Are you sure you what to delete this{' '}
+        <strong>PO #{`${item.number ?? '-'} `}</strong>
+        Order, containing <strong>{`${skuCount}`} SKU’s.</strong>
+      </Text>
+    ),
+    []
+  );
+  
+  const onDeleteManualOrders = () => {
+    post({
+      sellerWorkspaceId: selectedPrincipal?.sellerId,
+      body: {
+        customerId: selectedPrincipal?.inviteId || orderData[0]?.id,
+        sellerWorkspaceId: selectedPrincipal?.sellerId,
+        source: product.importSource,
+        lines: orderData?.flatMap((x) => ({
+          productVariantId: x.productVariantId,
+          quantity: 0,
+        })),
+      },
+    });
+  };
+  
+  React.useEffect(() => {
+    if (
+      response?.isSuccess &&
+      response?.data?.errors &&
+      !_.isEmpty(response?.data?.errors)
+    ) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `${response?.data?.errors[0]?.msg}${response?.data?.errors[0]?.productVariantId}`,
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    } else if (
+      response?.isSuccess &&
+      response?.data?.errors &&
+      _.isEmpty(response?.data?.errors) &&
+      isProductDeleted(response)
+    ) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Products removed from the cart successfully!',
+          responseStatus: 'SUCCESS',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+      setOpenWarningModal(false)
+    } else if (response?.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `${(response?.error as any)?.data?.message}`,
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
+  }, [response]);
 
   const CfaView = ({ row }: { row: Row }) => {
     return (
@@ -48,19 +153,37 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
         expanded={row.getIsExpanded()}
         onPress={() => row.toggleExpanded()}
         segment={segment}
+        item={orderData[0]}
+        data={orderData}
+        poFileId={poFileId}
+        selectedTab={selectedTab}
       />
     );
   };
 
+
   const columns = useReactTableCell(
-    columnConfig,
+    {
+      ...columnConfig,
+      action: {
+        ...columnConfig?.action,
+        alignment: 'space-between',
+        headerExtra: {
+          type: 'kababMenu',
+          title: '...',
+          details: '',
+          handleClick: setOpenWarningModal,
+        },
+      },
+    },
     (val: string) => setSort({ ...sort, by: val }),
     sort.direction,
     (val: string) => setSort({ ...sort, direction: val }),
     SVGS.SortIcon,
     () => {},
     { checkboxIcon: '', handleCheckboxClick: () => {} },
-    SVGS.Info
+    SVGS.Info,
+    SVGS
   );
 
   if (!_.isEmpty(orderData[0]?.CFAId)) {
@@ -70,12 +193,20 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
   }
 
   return (
-    <AllInclusiveTable
-      columns={columns}
-      data={getGroupedLineData(orderData ?? [], segment, 'unified', poFileId)}
-      ExpandableComponent={CfaView}
-      isExpandable={true}
-    />
+    <>
+      <AllInclusiveTable
+        columns={columns}
+        data={getGroupedLineData(orderData ?? [], segment, 'unified', poFileId)}
+        ExpandableComponent={CfaView}
+        isExpandable={true}
+      />
+      <DeleteWarningModal
+        open={openWarningModal}
+        warningMessage={warningMessage}
+        onClose={() => setOpenWarningModal(false)}
+        deleteHandler={onDeleteManualOrders}
+      />
+    </>
   );
 };
 
