@@ -1,5 +1,11 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { CustomSvg, ErrorVariants, ThemeContext, colors, hash } from '@zonofi/shared';
+import {
+  CustomSvg,
+  ErrorVariants,
+  ThemeContext,
+  colors,
+  hash,
+} from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useMemo, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -64,11 +70,35 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
       const deletedLines = !_.isEmpty(response?.originalArgs.body.lines)
         ? response?.originalArgs.body.lines
         : null;
-  
+
       return deletedLines && deletedLines[0]?.quantity === 0 ? true : false;
     }
     return false;
   };
+
+  React.useEffect(() => {
+    if (deletePoFileRes?.isSuccess && deletePoFileRes.data.success) {
+      setOpenWarningModal(false);
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Po File removed from the cart successfully!',
+          responseStatus: 'SUCCESS',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+    } else {
+      setOpenWarningModal(false);
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `${deletePoFileRes?.data?.message}`,
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
+  }, [deletePoFileRes]);
 
   React.useEffect(() => {
     if (
@@ -76,6 +106,7 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
       response?.data?.errors &&
       !_.isEmpty(response?.data?.errors)
     ) {
+      setOpenWarningModal(false);
       dispatch(
         showToast({
           canDisplay: true,
@@ -98,8 +129,9 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
           type: ErrorVariants.SUCCESS,
         })
       );
-      setOpenWarningModal(false)
+      setOpenWarningModal(false);
     } else if (response?.isError) {
+      setOpenWarningModal(false);
       dispatch(
         showToast({
           canDisplay: true,
@@ -112,8 +144,9 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
   }, [response]);
 
   const product = useMemo(() => {
-    const selectedOrderIds = data.flatMap(x=> x.id) || data.flatMap(x=> x.product.sku);
-    const orderLineIds = data.flatMap(x=> x.orderLineId)
+    const selectedOrderIds =
+      data.flatMap((x) => x.id) || data.flatMap((x) => x.product.sku);
+    const orderLineIds = data.flatMap((x) => x.orderLineId);
     const filteredProduct = data?.find(
       (x: POLineData) =>
         selectedOrderIds.includes(x?.productVariantId?.toString()) &&

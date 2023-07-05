@@ -1090,3 +1090,8 @@ export interface DeletePoFileRequest {
   poFileId: string;
   customerId: string;
 }
+
+export interface DeletePoFileResponse {
+  success: boolean;
+  message: string;
+}

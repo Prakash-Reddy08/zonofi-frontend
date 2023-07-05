@@ -34,7 +34,8 @@ import {
   ManualProductMappingRequest,
   PoOrderDetailsRequest,
   PoOrderDetailsResponse,
-  DeletePoFileRequest
+  DeletePoFileRequest,
+  DeletePoFileResponse,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -234,7 +235,7 @@ export const ordersApi = Api.injectEndpoints({
       providesTags: ['ActiveOrder'],
     }),
     deletePoFile: builder.mutation<
-    string,
+    DeletePoFileResponse,
     DeletePoFileRequest
   >({
     query: (args) => {
