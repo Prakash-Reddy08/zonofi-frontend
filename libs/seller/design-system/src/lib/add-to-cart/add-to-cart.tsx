@@ -51,10 +51,6 @@ enum Action {
   delete = 'delete',
 }
 
-const isProductDeleted = (response: any): boolean => {
-  return response?.originalArgs.body.lines[0]?.quantity === 0;
-};
-
 export const AddToCart: React.FC<AddToCartProps> = ({
   selectedOrder,
   isScheme,
@@ -159,36 +155,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     },
     [isLoading, post, selectedPrincipal, selectedOrder]
   );
-
-  const showLimitExceedWarning = (
-    qty: number,
-    minOrderQty: number,
-    maxOrderQty: number,
-    isEdit: boolean | null = null
-  ) => {
-    if (qty <= minOrderQty) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: `Product quantity can't be decreased as it is below or equals to MOQ (${minOrderQty})`,
-          responseStatus: 'WARNING',
-          type: ErrorVariants.WARNING,
-        })
-      );
-    } else if (qty >= maxOrderQty) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: `Product quantity can't be increased as it is above or equals to maximum quantity (${maxOrderQty}) allowed`,
-          responseStatus: 'WARNING',
-          type: ErrorVariants.WARNING,
-        })
-      );
-    }
-    if (isEdit !== null) {
-      setIsEdit(false);
-    }
-  };
 
   const updateQuantity = useCallback(
     (id: string, value: number) => {
