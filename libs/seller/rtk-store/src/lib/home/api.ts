@@ -36,10 +36,11 @@ export const homeApi = Api.injectEndpoints({
     }),
     getLatestOrder: builder.query<OrderResponse, OrderRequest>({
       query(params: OrderRequest) {
+        const {workspaceId, ...otherParams}= params
         return {
-          url: `commerce-v2/orders/view/latest`,
+          url: `commerce-v2/orders/view/latest/${workspaceId}`,
           method: 'GET',
-          params: params,
+          params: otherParams,
         };
       },
       transformResponse: (responseData: OrderResponse[]) => {

@@ -12,7 +12,7 @@ import {
   OrderVariants,
 } from '../types/enum';
 import { getAllChannels } from '@zonofi/seller-rtk-store';
-import { currencyFormat, getConfigValue } from '@zonofi/shared';
+import { Environment, currencyFormat, getConfigValue } from '@zonofi/shared';
 
 interface OrdersProps {
   latestOrderResponse: any;
@@ -30,6 +30,8 @@ export const Orders: React.FC<OrdersProps> = ({
   const channelID = getAllChannels()?.find(
     (x) => x?.appId === 'ORDAPP01' && x?.workspaceId === workspaceId
   )?.id;
+
+  const env = getConfigValue('ENV');
 
   const order = latestOrderResponse?.data
     ? latestOrderResponse?.data
@@ -408,7 +410,8 @@ export const Orders: React.FC<OrdersProps> = ({
       isLoading={latestOrderResponse?.isLoading}
       isEmpty={getEmptyState()}
       navigateToDetails={() =>
-        NewAppPrincipalIds.includes(selectedPrincipal?.principalWorkspaceId)
+        // NewAppPrincipalIds.includes(selectedPrincipal?.principalWorkspaceId) &&
+        env !== Environment.PHARMAQA
           ? // @ts-ignore
             navigation.navigate('principal', {
               screen: 'order',

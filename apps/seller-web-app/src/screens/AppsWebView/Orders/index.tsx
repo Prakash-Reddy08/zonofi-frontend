@@ -125,7 +125,7 @@ const OrdersAppWebView = () => {
   }, [response]);
 
   const webviewUrl = `${APPS_ENDPOINT}orders/index.html`;
-  //const webviewUrl = 'http://localhost:3000/apps/orders/index.html';
+  // const webviewUrl = 'http://localhost:3000/apps/orders/index.html';
 
   let payload: any = {
     token: accessToken,
@@ -141,6 +141,15 @@ const OrdersAppWebView = () => {
     };
   } else {
     payload = { ...payload, customerGroupId: channel?.customerGroupId };
+  }
+  if (!_.isUndefined(orderId)) {
+    payload = {
+    ...payload,
+    view: 'activities',
+    orderId: orderId,
+    inviteId: selectedPrincipal.inviteId,
+    workspaceId: selectedPrincipal.principalWorkspaceId,
+    userWorkspaceId: selectedPrincipal.clientWorkspaceId}
   }
 
   if (salesPage) {
@@ -221,7 +230,7 @@ const OrdersAppWebView = () => {
 
   let URL;
   if (orderId) {
-    URL = `${webviewUrl}?view=details&sellerWorkspaceId=${payload.sellerWorkspaceId}&orderId=${orderId}&token=${accessToken}&isWeb=true&mode=${mode}`;
+    URL = `${webviewUrl}?isWeb=true&mode=${mode}`;
   } else {
     URL = `${webviewUrl}?${queryParams}&timeStamp=${timeStamp}&isWeb=true&mode=${mode}`;
   }

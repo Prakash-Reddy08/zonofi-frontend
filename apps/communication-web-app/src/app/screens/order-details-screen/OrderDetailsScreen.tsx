@@ -90,6 +90,7 @@ export const OrderDetailsScreen: React.FC = () => {
       )
       .join('&');
   };
+  // const webviewUrl = `http://localhost:3000/orders/index.html?${queryParams}&isWeb=true`;
 
   const webviewUrl = `${getConfigValue(
     'APPS_ENDPOINT'

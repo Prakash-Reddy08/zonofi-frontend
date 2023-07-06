@@ -11,6 +11,7 @@ import { useNavigate } from 'react-router-dom';
 import { useNavigation } from '@react-navigation/native';
 import { COMMUNICATION_WEB_APP_ROUTES } from '@zonofi/shared';
 import { dispatch, updateChannelNavigation } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 
 export const ClaimCard = (props) => {
   const { currentMessage } = props;
@@ -117,7 +118,13 @@ export const ClaimCard = (props) => {
                 { color: '#9295a5', letterSpacing: 1.2 },
               ]}
             >
-              {moment(new Date(currentMessage.createdAt)).format('hh:mm A')}
+              {!_.isEmpty(
+                currentMessage.claimSubmissionDate
+              )
+                ? moment(new Date(currentMessage.claimSubmissionDate)).format(
+                    'hh:mm A'
+                  )
+                : ''}
             </Text>
           </View>
           <View style={{ flex: 0.9 }}>
