@@ -180,7 +180,11 @@ export const OrderScreen: React.FC = () => {
   useFocusEffect(
     React.useCallback(() => {
       if (!cartModal) {
-        getOrders();
+        if (selectedTab === 0) {
+          getOrders();
+        } else if (selectedTab === 1) {
+          fetchPoList();
+        }
       }
     }, [
       selectedPrincipal,
@@ -190,6 +194,7 @@ export const OrderScreen: React.FC = () => {
       appliedFilters,
       sortDirection,
       cartModal,
+      selectedTab,
     ])
   );
 
@@ -283,22 +288,17 @@ export const OrderScreen: React.FC = () => {
         sortBy: sortBy,
         includeSummary: true,
         searchKey: searchTerm,
+        orderStates: getSelectedIds(ListInputItemOptions.orderStatus).join(','),
+        ...(getSelectedIds(ListInputItemOptions.cfa)?.length
+          ? {
+              filterBy: 'cfa',
+              filterParams: getSelectedIds(ListInputItemOptions.cfa),
+            }
+          : {}),
       },
+      dispatchFilters: Object.keys(appliedFilters)?.length === 0 ? true : false,
     });
   };
-  useEffect(() => {
-    if (selectedPrincipal.sellerId && selectedTab === 1 && !cartModal) {
-      fetchPoList();
-    }
-  }, [
-    selectedPrincipal,
-    poPageNo,
-    poPageDetails,
-    sortBy,
-    sortDirection,
-    selectedTab,
-    cartModal,
-  ]);
 
   useEffect(() => {
     const selectedDateFilters = appliedFilters?.calendarInputItem
@@ -373,14 +373,13 @@ export const OrderScreen: React.FC = () => {
     response,
   ]);
 
-  // clear the applied filters on unmount
-  useFocusEffect(
-    React.useCallback(() => {
-      return () => {
-        dispatch(clearAppliedFilter());
-      };
-    }, [])
-  );
+  //clear the applied filters on tab-change & unmount
+  useEffect(() => {
+    dispatch(clearAppliedFilter());
+    return () => {
+      dispatch(clearAppliedFilter());
+    }
+  }, [selectedTab]);
 
   const tabs = ['Orders', 'Track PO'];
 

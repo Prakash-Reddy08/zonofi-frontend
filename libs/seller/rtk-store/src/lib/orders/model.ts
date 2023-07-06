@@ -620,6 +620,9 @@ export interface PoListOrderRequest {
   includeOrderInvoices?: boolean;
   includeSummary?: boolean;
   searchKey?: string;
+  orderStates?: string;
+  filterBy?: string;
+  filterParams?: string;
 }
 export interface CustomerMetadataRequest {
   customerId: string;
@@ -943,6 +946,9 @@ export interface PoSummary {
   grossOrderNumber: number;
   grossOrderValue: number;
   totalItemsCount: number;
+  divisions: { id: string; name: string }[];
+  cfas: { cfaName: string; fullFillmentLocationId: string }[];
+  orderStates: string;
 }
 
 export interface OrderCheckoutRequest {
@@ -1086,7 +1092,7 @@ export interface MappingData {
 
 export interface DeletePoFileRequest {
   workspaceId: string;
-  poFileLineIds: string[];
+  poFileLineIds?: string[];
   poFileId: string;
   customerId: string;
 }
