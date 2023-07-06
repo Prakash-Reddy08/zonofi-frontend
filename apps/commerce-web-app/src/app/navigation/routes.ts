@@ -38,4 +38,10 @@ export const ROUTES = {
   CUSTOMERS_SCREEN: 'admin/sales/customers/list',
   CFA_CUSTOMERS_SCREEN: '/admin/customers',
   CFA_SEARCH_AND_ADD_SCREEN: '/admin/searchAndAdd',
+  CFA_PLACE_UPLOAD_ORDER_CUSTOMERS_SCREEN:
+    '/admin/place-order/customers/upload',
+  CFA_PLACE_MANUAL_ORDER_CUSTOMERS_SCREEN:
+    '/admin/place-order/customers/manual',
+  CFA_PLACE_UPLOAD_ORDER_UPLOAD_SCREEN:
+    '/admin/place-order/customers/upload-file',
 };

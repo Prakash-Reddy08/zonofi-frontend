@@ -224,8 +224,8 @@ export const CfaOrderScreen: React.FC = () => {
           Orders
         </Text>
         <CreateOrderDropdown
-          uploadOrderFilePath={ROUTES.CFA_CREATE_ORDER_SELECT_CUSTOMER}
-          searchAndOrderPath={ROUTES.CFA_CUSTOMERS_SCREEN}
+          uploadOrderFilePath={ROUTES.CFA_PLACE_UPLOAD_ORDER_CUSTOMERS_SCREEN}
+          searchAndOrderPath={ROUTES.CFA_PLACE_MANUAL_ORDER_CUSTOMERS_SCREEN}
           isCfa={true}
         />
       </View>
