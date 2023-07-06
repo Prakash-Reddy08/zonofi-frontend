@@ -29,5 +29,4 @@ export const cfaSchemeConfig: Record<
     sortField: 'discount',
     alignment: 'flex-end',
   },
-  addToCart: { name: '', field: 'addToCart' },
 };

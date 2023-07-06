@@ -9,7 +9,7 @@ import {
 import { TouchableOpacity } from 'react-native';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { CustomHeader, SVGS } from '@zonofi/commerce-design-system';
+import { SVGS } from '@zonofi/commerce-design-system';
 import {
   MappingData,
   MappingResponseRecord,
@@ -19,7 +19,6 @@ import {
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
   openCartModal,
-  showToast,
   toggleCartModal,
   updateHeaderVisible,
   useAppSelector,
@@ -27,6 +26,7 @@ import {
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
+import { CustomHeader } from '@zonofi/seller-design-system';
 
 const statusValues = {
   MAPPED: true,

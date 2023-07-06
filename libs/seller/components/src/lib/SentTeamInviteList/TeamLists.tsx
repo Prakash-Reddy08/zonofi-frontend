@@ -1,10 +1,9 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import CustomAvatar from '../CustomAvatar';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { imageTitle } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
+import { imageTitle } from '@zonofi/shared';
 
 const TeamLists = ({ item }) => {
   const theme = useTheme() as any;

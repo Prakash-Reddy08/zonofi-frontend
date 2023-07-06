@@ -6,7 +6,7 @@ import {
 } from '@zonofi/shared';
 import React, { useState, useEffect, useContext } from 'react';
 import _ from 'lodash';
-import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
   getAppliedFilters,
@@ -28,7 +28,10 @@ import {
   CfaList,
   CfaSearchCard,
 } from '@zonofi/commerce-masters-stack';
-import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 
 export const CfaScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
@@ -140,7 +143,7 @@ export const CfaScreen: React.FC = () => {
   };
 
   const renderSearchCard = (item: any, searchKey: string) => {
-    console.log("item",item)
+    console.log('item', item);
     return (
       <CfaSearchCard
         name={highlight(item?.supplierName, searchKey)}
@@ -201,9 +204,9 @@ export const CfaScreen: React.FC = () => {
               handleKeyEnter: () => {},
               renderSearchCard: renderSearchCard,
               searchData: SearchResponse?.data?.cfas,
-              showSearchCard:true,
+              showSearchCard: true,
             }}
-            placeholderText='Search by CFA Name, Mobile Number, CFA Code'
+            placeholderText="Search by CFA Name, Mobile Number, CFA Code"
           />
         </View>
         <AppliedSmartFilterView />

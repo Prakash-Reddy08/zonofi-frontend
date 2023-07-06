@@ -1,5 +1,5 @@
-import { CustomPopUp, SVGS } from '@zonofi/commerce-design-system';
-import { CustomSvg, ThemeContext } from '@zonofi/shared';
+import { SVGS } from '@zonofi/commerce-design-system';
+import { CustomSvg, ThemeContext, CustomPopUp } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -52,7 +52,7 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
       event={'click'}
       arrow={false}
       color={theme.tag}
-      handlePopupClick={() => onclick(id)}
+      onOpen={() => onclick(id)}
       onClose={() => setHighlight(false)}
       border={{
         borderRadius: 4,

@@ -1,19 +1,28 @@
-import { getToast, hideToast } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-utilities';
-import { colors } from '@zonofi/shared';
-import { ErrorVariants, Strings } from '@zonofi/zono-money-helpers';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
-import { useDispatch } from 'react-redux';
-import { fontConfig } from '../fonts/fonts';
 import { Snackbar } from '@zonofi/zono-money-design-system';
+import {
+  dispatch,
+  getToast,
+  hideToast,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import {
+  ErrorVariants,
+  Strings,
+  colors,
+  fontConfig,
+  isWeb,
+} from '@zonofi/shared';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+
+const isWebPlatform = isWeb();
+
 /* eslint-disable-next-line */
 export interface ToastComponentProps {}
 
 export const ToastComponent: React.FC<ToastComponentProps> = () => {
   const toast = useAppSelector(getToast);
-  const dispatch = useDispatch();
 
   const variantToColors = (variant: string) => {
     switch (variant) {
@@ -49,20 +58,39 @@ export const ToastComponent: React.FC<ToastComponentProps> = () => {
         dispatch(hideToast());
       }}
     >
-      <View style={[styles.container]}>
-        <View style={styles.leftContainer}>
-          <Text style={styles.headerText}>{toast.message}</Text>
-          <Text style={styles.bodyText}>{toast.responseStatus}</Text>
+      {isWebPlatform ? (
+        <View style={styles.webContainer}>
+          <View style={styles.wrapper}>
+            <View style={styles.textView}>
+              <Text style={styles.headerText}>{toast?.responseStatus}</Text>
+              <Text style={styles.bodyText}>{toast?.message}</Text>
+            </View>
+            <View style={styles.dismissView}>
+              <Text
+                onPress={() => dispatch(hideToast())}
+                style={styles.dimissText}
+              >
+                DISMISS
+              </Text>
+            </View>
+          </View>
         </View>
-        <TouchableOpacity
-          style={styles.rightContainer}
-          onPress={() => {
-            dispatch(hideToast());
-          }}
-        >
-          <Text style={styles.dimissText}>{Strings.DISMISS}</Text>
-        </TouchableOpacity>
-      </View>
+      ) : (
+        <View style={styles.container}>
+          <View style={styles.leftContainer}>
+            <Text style={styles.headerText}>{toast.message}</Text>
+            <Text style={styles.bodyText}>{toast.responseStatus}</Text>
+          </View>
+          <TouchableOpacity
+            style={styles.rightContainer}
+            onPress={() => {
+              dispatch(hideToast());
+            }}
+          >
+            <Text style={styles.dimissText}>{Strings.DISMISS}</Text>
+          </TouchableOpacity>
+        </View>
+      )}
     </Snackbar>
   );
 };
@@ -73,6 +101,14 @@ const styles = StyleSheet.create({
     flex: 0,
     alignItems: 'center',
     padding: wp(2),
+  },
+  webContainer: {
+    // marginBottom: 22,
+    // marginLeft: 'auto',
+    // marginRight: 20,
+    borderRadius: 4,
+    width: 492,
+    height: 60,
   },
   leftContainer: {
     flexDirection: 'column',
@@ -102,5 +138,17 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
     color: colors.zonoWhite.color,
     ...fontConfig.default.bold,
+  },
+  wrapper: {
+    flex: 1,
+    flexDirection: 'row',
+  },
+  textView: {
+    flexBasis: '70%',
+  },
+  dismissView: {
+    marginLeft: 'auto',
+    marginRight: 12,
+    justifyContent: 'center',
   },
 });

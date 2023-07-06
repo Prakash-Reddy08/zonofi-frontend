@@ -2,9 +2,9 @@ import React from 'react';
 import { TouchableOpacity, View, StatusBar, StyleSheet } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
-
 import CustomAvatar from '../CustomAvatar';
-import { imageTitle } from '@zonofi/seller-helpers';
+import { imageTitle } from '@zonofi/shared';
+
 const WorkspaceHeader = (props) => {
   const navigation = useNavigation();
   const { user } = props;

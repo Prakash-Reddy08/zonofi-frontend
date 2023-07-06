@@ -1,5 +1,4 @@
-import { Tag } from '@zonofi/commerce-design-system';
-import { OrderStatusEnum, ThemeContext } from '@zonofi/shared';
+import { OrderStatusEnum, ThemeContext, Tag } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View } from 'react-native';
 

@@ -1,30 +1,14 @@
-import React, { useEffect, useState } from 'react';
-import {
-  FlatList,
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-} from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, TextInput, TouchableOpacity } from 'react-native';
 import { connect } from 'react-redux';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import { Button, useTheme } from 'react-native-paper';
 import _differenceBy from 'lodash/differenceBy';
-
-// removed seller store
-
-// import {
-//   channelsOperations,
-//   invitesOperations,
-//   userOperations,
-//   threadOperations,
-// } from '@zonofi/seller-store';
 import Header from './header';
-import MembersList from './MembersList';
-import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 import { useLinkTo } from '@react-navigation/native';
+import { isWeb } from '@zonofi/shared';
+import { AnalyticsService } from '@zonofi/seller-utilities';
 
 const AddMember = (props) => {
   const {
@@ -299,9 +283,7 @@ const mapStateToProps = ({}, props) => {
   // let members = channelMembers?.members?.map((member: any) => {
   //   return member.user;
   // });
-
   // let addMembersList = _differenceBy(teamMembersAndAllCustomers, members, 'id');
-
   // return {
   //   addMembersList,
   //   user,

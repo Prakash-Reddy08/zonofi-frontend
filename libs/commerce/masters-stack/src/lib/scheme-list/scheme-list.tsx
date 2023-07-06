@@ -1,6 +1,5 @@
 import React from 'react';
 import moment from 'moment';
-import _ from 'lodash';
 import {
   AllInclusiveTable,
   SchemeTypes,
@@ -12,7 +11,6 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { SVGS as sellerSVGS } from 'libs/seller/components/src/lib/Assets';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 
@@ -76,9 +74,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         schemeType: {
           title: isBuyXGetY ? 'FreeProduct' : 'Offer',
           image: isBuyXGetY
-            ? getSvgComponent(sellerSVGS.FreeItemIcon)
+            ? getSvgComponent(SVGS.Free)
             : isProductDiscount
-            ? getSvgComponent(sellerSVGS.DiscountIcon)
+            ? getSvgComponent(SVGS.offer)
             : null,
         },
         pts: Boolean(item.pts)

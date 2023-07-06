@@ -16,9 +16,8 @@ import {
   updateReminderSelectionById,
   ReminderRecord,
 } from '@zonofi/seller-rtk-store';
-import { currencyFormat } from '@zonofi/seller-helpers';
 import moment from 'moment-timezone';
-import { ReactTable } from '@zonofi/shared';
+import { ReactTable, currencyFormat } from '@zonofi/shared';
 
 const ManageReminders = ({ imageChar, setShowReminderMethod }) => {
   const customerState = useAppSelector(getCustomerState);

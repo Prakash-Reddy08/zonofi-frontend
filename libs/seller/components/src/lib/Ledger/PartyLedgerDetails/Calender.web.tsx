@@ -1,24 +1,18 @@
 // @ts-nocheck
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import moment from 'moment';
 import { Text } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme, Button } from 'react-native-paper';
-//todo
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import 'react-date-range/dist/styles.css'; // main style file
 import 'react-date-range/dist/theme/default.css'; // theme css file
-//todo
 import { DateRangePicker } from 'react-date-range';
 import './style.css';
-import { AnalyticsService, envConfig } from '@zonofi/seller-helpers';
-
-// removed seller store
-
-// import { getSelectedPrincipal, useAppSelector } from '@zonofi/seller-store';
 import { getSelectedPrincipal, useAppSelector } from '@zonofi/seller-rtk-store';
+import { getConfigValue } from '@zonofi/shared';
+import { AnalyticsService } from '@zonofi/seller-utilities';
 
 const Calendar = (props) => {
   const theme = useTheme();
@@ -36,14 +30,13 @@ const Calendar = (props) => {
   );
   const [selectedStartDate, setSelectedStartDate] = useState(props.startDate);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const jnjPrincipalWorkspaceIds: string[] = envConfig
-    .getConfigValue('JNJ_PRINCIPAL_IDs')
-    ?.split(',');
-  const jnjJanCutOffEnabled: boolean = envConfig.getConfigValue(
-    'JNJ_CUTOFF_JAN_ENABLED'
+  const jnjPrincipalWorkspaceIds: string[] =
+    getConfigValue('JNJ_PRINCIPAL_IDs')?.split(',');
+  const jnjJanCutOffEnabled: boolean = Boolean(
+    getConfigValue('JNJ_CUTOFF_JAN_ENABLED')
   );
 
-  const cutOffDate = envConfig.getConfigValue('JNJ_CUTOFF_DATE');
+  const cutOffDate = getConfigValue('JNJ_CUTOFF_DATE');
 
   const [selectionRange, setSelectionRange] = useState({
     startDate: props.startDate,

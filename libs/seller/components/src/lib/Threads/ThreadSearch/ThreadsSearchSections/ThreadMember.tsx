@@ -1,9 +1,8 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import CustomAvatar from '../../../CustomAvatar';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { imageTitle, isWeb } from '@zonofi/seller-helpers';
+import { imageTitle, isWeb } from '@zonofi/shared';
 import { useLinkTo } from '@react-navigation/native';
 
 const Members = (props) => {

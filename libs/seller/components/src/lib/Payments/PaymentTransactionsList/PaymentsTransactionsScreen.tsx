@@ -24,7 +24,6 @@ import { paymentStatuses } from '../helpers';
 import { Strings } from '../constants';
 import UploadPaymentsFloatingNav from './UploadPaymentsFloatingNav';
 import { AlertMessage } from '../../AlertMessage';
-import { DocumentPickerWeb as DocumentPicker } from '@zonofi/seller-helpers';
 import { TabledUploadHistory } from '../../UploadHistoryTable';
 import ZonoMoneyHeader from '../../ZonoMoney/ZonoMoneyHeader';
 import _groupBy from 'lodash/groupBy';
@@ -52,8 +51,12 @@ import {
   useLazyGetPaymentDetailsQuery,
   useUploadCSVFileMutation,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, downloadText } from '@zonofi/shared';
-import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
+import {
+  ThemeContext,
+  downloadText,
+  getCSVDocumentAsync,
+} from '@zonofi/shared';
+import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
 
 interface PaymentsScreenProps {}
 
@@ -173,7 +176,9 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
 
   const handlePaymentUpload = async () => {
     const fileUploadResult = await pickPaymentDocuments();
+    // @ts-ignore
     if (fileUploadResult.type !== 'fail') {
+      // @ts-ignore
       let files = await getModfiedPaymentsData(fileUploadResult.output);
       files.forEach(async (file) => {
         await uploadPayments({
@@ -228,7 +233,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
   };
 
   const pickPaymentDocuments = async () => {
-    let result = await DocumentPicker.getCSVDocumentAsync({
+    let result = await getCSVDocumentAsync({
       type: 'text/csv',
       multiple: false,
       convertHeaderToCamelCase: true,

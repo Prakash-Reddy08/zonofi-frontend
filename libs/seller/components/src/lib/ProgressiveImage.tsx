@@ -2,12 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { View, ActivityIndicator, Text, Pressable, Image } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
-
-// removed seller store
-
-// import { dispatch, mediaOperations } from '@zonofi/seller-store';
-import { isWeb, mediaService, FastImage } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
+import { FastImage } from '@zonofi/shared';
 
 const ProgressiveImage = (props) => {
   const { containerStyle, imageStyle, mediaID } = props;
@@ -26,11 +22,9 @@ const ProgressiveImage = (props) => {
       // async function checkInFileStorageAndDownload() {
       //   mediaService.getDownloadUrlAndHeaders(mediaItem, onSuccess, onError);
       // }
-
       // if (isWeb() && mediaItem) {
       //   mediaService.downloadMediaWeb(mediaItem, onSuccessWeb, onError);
       // }
-
       // if (!isWeb()) {
       //   checkInFileStorageAndDownload();
       // }

@@ -38,7 +38,7 @@ import {
   ListInputItemOptions,
   ArithmeticOperatorInputOptions,
 } from '@zonofi/seller-rtk-store';
-import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
+import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
 import { ThemeContext } from '@zonofi/shared';
 
 const ReceivingPaymentsScreen: React.FC = () => {
@@ -585,7 +585,7 @@ const styles = EStyleSheet.create({
     width: '98.5%',
     marginTop: 10,
     marginLeft: 10,
-    borderRadius:'4px',
+    borderRadius: '4px',
   },
   datePickerContainer: {
     marginTop: 30,

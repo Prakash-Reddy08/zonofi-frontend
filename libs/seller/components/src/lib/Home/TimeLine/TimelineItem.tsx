@@ -4,7 +4,6 @@ import { SVGS } from '../../Assets';
 import moment from 'moment';
 import { useLinkTo, useNavigation } from '@react-navigation/native';
 import { getClaimType, getPaymentMode, toTitleCase } from '../helpers';
-import { titleTruncate, currencyFormat } from '@zonofi/seller-helpers';
 import { AlertMessage } from '../../AlertMessage';
 import { OrderStatus, OrderVariants } from '../types/enum';
 import {
@@ -19,7 +18,13 @@ import {
   Event,
   getChannelById,
 } from '@zonofi/seller-rtk-store';
-import { Environment, ThemeContext, getConfigValue } from '@zonofi/shared';
+import {
+  Environment,
+  ThemeContext,
+  getConfigValue,
+  titleTruncate,
+  currencyFormat,
+} from '@zonofi/shared';
 
 interface PaymentTimelineItemProps {
   item: Event;
@@ -58,7 +63,6 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
 };
 const getPaymentFeed = (item: Event, addInfo: PaymentAddInfo, linkTo: any) => {
   const currentTheme = useContext(ThemeContext);
-
 
   const { theme } = currentTheme;
   return addInfo?.clientInfo?.buyer?.name ? (
@@ -140,7 +144,7 @@ const getOrderFeed = (item: Event, addInfo: OrderAddInfo, navigation: any) => {
 
         if (channelObj) {
           // NewAppPrincipalIds.includes(addInfo?.principalWorkspaceId) ||
-          env !== Environment.PHARMAQA 
+          env !== Environment.PHARMAQA
             ? navigation.navigate('principal', {
                 screen: 'order',
                 params: {

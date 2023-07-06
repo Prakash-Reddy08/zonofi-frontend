@@ -1,6 +1,6 @@
 import React from 'react';
-import { CustomPopUp, SearchCard, SVGS } from '@zonofi/commerce-design-system';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { SVGS } from '@zonofi/commerce-design-system';
+import { ThemeContext, colors, CustomPopUp } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -11,7 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import Parser from 'html-react-parser';
 import _ from 'lodash';
-import { AddToCart } from '@zonofi/seller-utilities';
+import { AddToCart, SearchCard } from '@zonofi/seller-design-system';
 
 /* eslint-disable-next-line */
 export interface ProductSearchCardProps {
@@ -222,11 +222,10 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
                           }
                           arrow={true}
                           event={'click'}
-                          handlePopupClick={() => {
+                          onOpen={() => {
                             handlePopupClick(collection?.id);
                           }}
                           color={theme.tag}
-                          arrowColor={'#00000029'}
                           border={{
                             borderRadius: 4,
                           }}

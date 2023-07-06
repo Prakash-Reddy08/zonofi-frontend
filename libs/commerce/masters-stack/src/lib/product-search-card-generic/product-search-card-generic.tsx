@@ -9,7 +9,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import Parser from 'html-react-parser';
-import { CustomPopUp, ThemeContext } from '@zonofi/shared';
+import { CustomPopUp, LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 
@@ -26,6 +26,7 @@ export interface ProductSearchCardGenericProps {
   buttonOnClick?: (id: number) => void;
   buttonLogo?: JSX.Element;
   buttonStyle?: StyleProp<ViewStyle>;
+  isLoading?: boolean;
 }
 
 export const ProductSearchCardGeneric: React.FC<
@@ -43,6 +44,7 @@ export const ProductSearchCardGeneric: React.FC<
   buttonOnClick,
   buttonLogo,
   buttonStyle,
+  isLoading,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -206,13 +208,17 @@ export const ProductSearchCardGeneric: React.FC<
           )}
         </Text>
       </View>
-      <TouchableOpacity
-        onPress={() => buttonOnClick && buttonOnClick(id ?? 0)}
-        style={buttonStyle}
-      >
-        <Text style={buttonTextStyle}>{buttonText}</Text>
-        {buttonLogo}
-      </TouchableOpacity>
+      {isLoading ? (
+        <LoadingSpinner size={'small'} />
+      ) : (
+        <TouchableOpacity
+          onPress={() => buttonOnClick && buttonOnClick(id ?? 0)}
+          style={buttonStyle}
+        >
+          <Text style={buttonTextStyle}>{buttonText}</Text>
+          {buttonLogo}
+        </TouchableOpacity>
+      )}
     </div>
   );
 };

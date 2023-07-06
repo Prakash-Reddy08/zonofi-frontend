@@ -27,10 +27,11 @@ import {
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
-  UseTableConfigSelector,
-} from '@zonofi/seller-utilities';
+  CustomHeader,
+} from '@zonofi/seller-design-system';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import { View } from 'react-native';
-import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import {
   OrderSearchCard,

@@ -1,15 +1,15 @@
 import React, { useContext } from 'react';
-import { Colors } from '../colors';
 import moment from 'moment-timezone';
 import _ from 'lodash';
-import { currencyFormat } from '@zonofi/seller-helpers';
 import { SVGS } from '../../Assets';
 import { Pressable } from 'react-native';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, currencyFormat } from '@zonofi/shared';
+
 /**
  * @description Each Column has three items, an Id, Header & Accessor.
  * @information Header - For Column Header & Accessor renders the cells under that columns.
  * */
+
 export const Columns = (sortDirection, setSortDirection) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;

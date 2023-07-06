@@ -7,6 +7,7 @@ import {
   AllInclusiveTable,
   ColumnKey,
   ColumnConfig,
+  CustomPopUp,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -17,8 +18,8 @@ import {
   POLineData,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import { CustomPopUp, SVGS } from '@zonofi/commerce-design-system';
-import { AddToCart } from '@zonofi/seller-utilities';
+import { SVGS } from '@zonofi/commerce-design-system';
+import { AddToCart } from '@zonofi/seller-design-system';
 
 export interface ProductsListProps {
   data: any;
@@ -436,7 +437,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   }
                   arrow={true}
                   color={'#9399B0'}
-                  arrowColor={'#9399B0'}
                   event={'hover'}
                   content={
                     <span
@@ -487,11 +487,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                                 }
                                 arrow={true}
                                 event={'click'}
-                                handlePopupClick={() => {
+                                onOpen={() => {
                                   handlePopupClick(collection?.id);
                                 }}
                                 color={theme.tag}
-                                arrowColor={'#00000029'}
                                 border={{
                                   borderRadius: 4,
                                 }}

@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import CustomAvatar from '../CustomAvatar';
-import { imageTitle } from '@zonofi/seller-helpers';
+import { imageTitle } from '@zonofi/shared';
 
 export default (props) => {
   const theme = useTheme() as any;
@@ -15,7 +15,7 @@ export default (props) => {
     <Text style={styles.infoBox}> {`${id}     |     ${members} members`} </Text>
   );
 
-  const date = new Date()
+  const date = new Date();
 
   const renderSingleCustomer = (customer, index) => {
     const companyName = customer?.inviteDetails?.companyName ?? '';

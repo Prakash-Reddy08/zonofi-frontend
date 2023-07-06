@@ -28,9 +28,8 @@ import {
   useRegenerateTokenMutation,
 } from '@zonofi/seller-rtk-store';
 import { AlertMessage } from '@zonofi/seller-components';
-import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 import { createUUID } from '@zonofi/seller-utilities';
-import { getConfigValue } from '@zonofi/shared';
+import { downloadPdf, downloadText, getConfigValue } from '@zonofi/shared';
 
 const APPS_ENDPOINT = getConfigValue('APPS_ENDPOINT');
 
@@ -245,9 +244,9 @@ const OrdersAppWebView = () => {
       response.data;
 
     if (type === 'pdf') {
-      DocumentDownloaderWeb.downloadPdf(response.data, `${refId}.${type}`);
+      downloadPdf(response.data, `${refId}.${type}`);
     } else {
-      DocumentDownloaderWeb.downloadText(response.data, `${refId}.${type}`);
+      downloadText(response.data, `${refId}.${type}`);
     }
     setIsLoading(false);
     // downloadOrder({
@@ -321,26 +320,5 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
   },
 });
-
-// const mapStateToProps = ({}, props) => {
-//   let id = route?.params?.id ?? '';
-//   let getPendingOrderDownloadTasks =
-//     downloadsOperations.getPendingOrderDownloadTasks(id);
-//   let downloadedFiles = downloadsOperations.getAllDownloads();
-//   let user = userOperations.getUser();
-//   // @ts-ignore
-//   let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-//   // console.log('pendingLedgerDownloadTasks', getPendingOrderDownloadTasks);
-//   return {
-//     getPendingOrderDownloadTasks,
-//     downloadedFiles,
-//     id,
-//     workspaceData,
-//   };
-// };
-// const mapDispatchToProps = {
-//   downloadOrder: downloadsOperations.createDownloadTask,
-//   logout: userOperations.logout,
-// };
 
 export default OrdersAppWebView;

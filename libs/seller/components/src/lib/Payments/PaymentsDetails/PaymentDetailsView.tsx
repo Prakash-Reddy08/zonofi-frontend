@@ -1,19 +1,16 @@
 import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { Colors } from '../colors';
-import { isWeb } from '@zonofi/seller-helpers';
 import { getMapOfPaymentsModeCode } from '../helpers';
-//todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { PaymentModeCode } from '../types/enums';
 import { PaymentModeObj } from '../constants';
 import { PaymentSettleMentStatusEnum } from '../types/enums';
 import _ from 'lodash';
 import { RecordDetails } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, isWeb } from '@zonofi/shared';
 
 interface PaymentDetailsViewProps {
   recordDetails: RecordDetails;

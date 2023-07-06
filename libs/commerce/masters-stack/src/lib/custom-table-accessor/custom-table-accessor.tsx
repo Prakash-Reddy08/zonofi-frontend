@@ -1,9 +1,15 @@
 /* eslint-disable react/jsx-no-useless-fragment */
 import React, { useContext } from 'react';
 import Popup from 'reactjs-popup';
-import { ThemeContext, colors, Avatar, titleTruncate } from '@zonofi/shared';
+import {
+  ThemeContext,
+  colors,
+  Avatar,
+  titleTruncate,
+  CustomPopUp,
+} from '@zonofi/shared';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
-import { CustomPopUp, SVGS } from '@zonofi/commerce-design-system';
+import { SVGS } from '@zonofi/commerce-design-system';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import { View, Text } from 'react-native';
@@ -418,7 +424,7 @@ export function TableAccessor(props: TableAccessorProps) {
               justifyContent: 'flex-start',
               // width: `${width}vw`,
               paddingLeft: 10,
-              cursor: 'pointer'
+              cursor: 'pointer',
             }}
             onClick={() => {
               handleNavigate(value?.id);
@@ -465,7 +471,6 @@ export function TableAccessor(props: TableAccessorProps) {
                     event={'click'}
                     arrow={true}
                     color={'#9399B0'}
-                    arrowColor={'#9399B0'}
                     content={
                       <span
                         style={{
