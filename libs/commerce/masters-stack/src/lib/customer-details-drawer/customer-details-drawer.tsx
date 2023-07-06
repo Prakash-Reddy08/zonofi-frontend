@@ -4,6 +4,7 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useLazySearchCustomerQuery,
+  getWorkspaceId
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -27,7 +28,7 @@ export interface CustomerDetailsDrawer {
   open: boolean;
   closeDrawer: () => void;
   editableView?: boolean;
-  selectedId: number;
+  selectedId: string;
   enableIcon?: boolean;
   includeSku?: boolean;
 }
@@ -43,6 +44,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   const { theme } = currentTheme;
   const [isLoading, setIsLoading] = useState(true);
   const [customerDetails, setCustomerDetails] = useState<any>({});
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [isHovered, setIsHovered] = useState(false);
@@ -52,8 +54,9 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   const handleGetCustomerDetails = async () => {
     setIsLoading(true);
     let requestObject: any = {
-      workspaceId: selectedPrincipal.sellerId,
+      workspaceId: workspaceId,
       inviteId: selectedId,
+      includeInactive:true,
     };
     let response = await getCustomerDetails(requestObject);
     if (response && response.isSuccess && response.data) {

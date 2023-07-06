@@ -59,7 +59,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const [startRecord, setStartRecord] = useState(0);
   const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
     useState(false);
-  const [selectedId, setSelectedId] = useState(0);
+  const [selectedId, setSelectedId] = useState('');
 
   const [endRecord, setEndRecord] = useState(0);
   const appliedFilters = useAppSelector(getAppliedFilters);

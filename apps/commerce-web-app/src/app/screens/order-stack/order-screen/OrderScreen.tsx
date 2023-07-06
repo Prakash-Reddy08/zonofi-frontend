@@ -317,7 +317,7 @@ export const OrderScreen: React.FC = () => {
       <OrderSearchCard
         id={highlight(item?.id?.toString() ?? '', searchKey)}
         date={moment(item?.documentDate).format('DD/MM/YYYY')}
-        poNo={item?.poFile?.poNo ?? '-'}
+        poNo={item?.poFile?.poNumber ?? '-'}
         status={item?.status}
         coNo={'-'}
         skuCount={item?.skucount}
@@ -336,7 +336,7 @@ export const OrderScreen: React.FC = () => {
         id={item?.id}
         orderNo={item?.number}
         date={moment(item?.uploadedDate).format('DD/MM/YYYY')}
-        poNo={item?.poFile?.poNo ?? ''}
+        poNo={item?.number?? ''}
         status={item?.status}
         coNo={'-'}
         skuCount={item?.skuCount}
