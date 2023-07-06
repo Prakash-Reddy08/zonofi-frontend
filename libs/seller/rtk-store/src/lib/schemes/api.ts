@@ -1,4 +1,3 @@
-import _ from 'lodash';
 import { Api } from '../api';
 import { ListInputItemOptions, addListInputItems } from '../filter';
 import {

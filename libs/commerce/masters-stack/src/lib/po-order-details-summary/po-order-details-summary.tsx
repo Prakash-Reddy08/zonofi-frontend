@@ -1,7 +1,6 @@
 import React, { useContext } from 'react';
-import { ThemeContext, getFormattedAmount } from '@zonofi/shared';
+import { ThemeContext, getFormattedAmount, DetailsItem } from '@zonofi/shared';
 import { View } from 'react-native';
-import DetailsItem from '../details-item/details-item';
 import OrderSummary from '../order-summary/order-summary';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import { PoOrderDetailsResponse } from '@zonofi/seller-rtk-store';
@@ -91,7 +90,10 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
           <View style={{ width: '15%' }}>
             <DetailsItem
               heading={'Total Order Value'}
-              value={getFormattedAmount(Number(data?.total) - Number(isFinite(Number(data?.discount)) ? data?.discount: 0))}
+              value={getFormattedAmount(
+                Number(data?.total) -
+                  Number(isFinite(Number(data?.discount)) ? data?.discount : 0)
+              )}
               padding={true}
               valueFont={theme.fontConfig.bold}
               headingFont={theme.fontConfig.bold}
@@ -115,7 +117,14 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
             />
             <DetailsItem
               heading={'(-) Scheme Savings'}
-              value={getFormattedAmount(Number(data?.invoice?.totalAmount) - Number(isFinite(Number(data?.invoice?.totalAfterDiscount)) ? data?.invoice?.totalAfterDiscount : 0)) }
+              value={getFormattedAmount(
+                Number(data?.invoice?.totalAmount) -
+                  Number(
+                    isFinite(Number(data?.invoice?.totalAfterDiscount))
+                      ? data?.invoice?.totalAfterDiscount
+                      : 0
+                  )
+              )}
               padding={true}
               valueFont={theme.fontConfig.bold}
               headingFont={theme.fontConfig.bold}
@@ -132,7 +141,9 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
             />
             <DetailsItem
               heading={'(=) Gross Invoiced Value'}
-              value={getFormattedAmount(Number(data?.invoice?.totalAfterDiscount))}
+              value={getFormattedAmount(
+                Number(data?.invoice?.totalAfterDiscount)
+              )}
               padding={true}
               valueFont={theme.fontConfig.bold}
               headingFont={theme.fontConfig.bold}
@@ -178,7 +189,11 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
           >
             <DetailsItem
               heading={'Invoiced Qty'}
-              value={isFinite(Number(data?.invoice?.totalQty)) ? data?.invoice?.totalQty : '0'}
+              value={
+                isFinite(Number(data?.invoice?.totalQty))
+                  ? data?.invoice?.totalQty
+                  : '0'
+              }
               padding={true}
               valueFont={theme.fontConfig.bold}
               headingFont={theme.fontConfig.bold}

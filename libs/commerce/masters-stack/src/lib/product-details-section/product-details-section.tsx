@@ -6,7 +6,7 @@ import { Divider } from 'react-native-paper';
 export interface ProductDetailsSectionProps {
   heading: string;
   divider?: boolean;
-  value: JSX.Element;
+  value?: JSX.Element | JSX.Element[];
 }
 
 export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({

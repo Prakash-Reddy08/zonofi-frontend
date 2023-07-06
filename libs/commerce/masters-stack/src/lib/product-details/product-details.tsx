@@ -1,8 +1,12 @@
 /* eslint-disable-next-line */
-import { View, StyleSheet, ScrollView, Text } from 'react-native';
+import { View, StyleSheet, ScrollView, Text, Image } from 'react-native';
 import React, { useContext } from 'react';
-import { colors, ThemeContext, titleTruncate } from '@zonofi/shared';
-import DetailsItem from '../details-item/details-item';
+import {
+  colors,
+  ThemeContext,
+  titleTruncate,
+  DetailsItem,
+} from '@zonofi/shared';
 import ProductDetailsSection from '../product-details-section/product-details-section';
 import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -19,7 +23,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   console.log(productDetails?.MRP, 'productDetailsDivision');
-  const getTag = (text: any, icon?: string, type?: boolean) => {
+  const getTag = (text: string, icon?: string, type?: boolean) => {
     return (
       <View
         style={{
@@ -36,7 +40,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           backgroundColor: type ? '#EFFBDA' : 'transparent',
         }}
       >
-        {icon && <img src={icon} style={{ padding: 3 }} />}
+        {icon && <Image source={{ uri: icon }} style={{ padding: 3 }} />}
         <Text
           style={{
             fontSize: 10,
@@ -70,23 +74,21 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
             <DetailsItem heading={'HSN Code'} value={productDetails?.hsn} />
           </View>
           {!enableIcon && (
-            <>
-              <View style={styles.row}>
-                <View style={styles.width}>
-                  <DetailsItem
-                    heading={'Division'}
-                    list={
-                      <View style={{ flexDirection: 'row' }}>
-                        {productDetails?.division?.map((x) =>
-                          getTag(x?.name, undefined, true)
-                        )}
-                      </View>
-                    }
-                  />
-                </View>
-                {/* <ProductDetailsItem heading={'Category'} value={''} /> */}
+            <View style={styles.row}>
+              <View style={styles.width}>
+                <DetailsItem
+                  heading={'Division'}
+                  list={
+                    <View style={{ flexDirection: 'row' }}>
+                      {productDetails?.division?.map((x) =>
+                        getTag(x?.name, undefined, true)
+                      )}
+                    </View>
+                  }
+                />
               </View>
-            </>
+              {/* <ProductDetailsItem heading={'Category'} value={''} /> */}
+            </View>
           )}
           <View style={{ width: '100%' }}>
             <DetailsItem
@@ -166,20 +168,20 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
     },
     {
       heading: 'Facets',
-      value: (
-        <>
-          {productDetails?.facets?.map((item) => (
-            <View style={styles.row}>
-              <View style={styles.width}>
-                <DetailsItem
-                  heading={item?.name}
-                  value={item?.values?.map((x) => (!_.isUndefined(x?.facetValue) ? x?.facetValue.toString(): ''))[0]}
-                />
-              </View>
-            </View>
-          ))}
-        </>
-      ),
+      value: productDetails?.facets?.map((item) => (
+        <View style={styles.row}>
+          <View style={styles.width}>
+            <DetailsItem
+              heading={item?.name}
+              value={
+                item?.values?.map((x) =>
+                  !_.isUndefined(x?.facetValue) ? x?.facetValue.toString() : ''
+                )[0]
+              }
+            />
+          </View>
+        </View>
+      )),
       divider: false,
     },
   ];
