@@ -85,9 +85,9 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
     if (deletePOFileId && getCustomerId()) {
       fetchDeletePO({
         workspaceId: selectedPrincipal.sellerId,
-          poFileId: deletePOFileId,
-          // @ts-ignore
-          customerId: getCustomerId(),
+        poFileId: deletePOFileId,
+        // @ts-ignore
+        customerId: getCustomerId(),
       });
     }
   }, [deletePOFileId]);
@@ -316,6 +316,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
               source: line.modeOfOrder,
               currentStock: line.quantity,
             }}
+            fromCart={true}
           />
         ),
     };

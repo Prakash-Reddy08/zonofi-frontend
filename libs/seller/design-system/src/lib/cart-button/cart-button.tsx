@@ -250,6 +250,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
                   alignItems: 'center',
                   borderTopRightRadius: 19,
                   borderBottomRightRadius: 19,
+                  justifyContent: 'center',
                 },
                 open && { backgroundColor: colors.steelBlue.color },
               ]}
@@ -258,7 +259,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
                 type="antdesign"
                 name={open ? 'caretup' : 'caretdown'}
                 color={colors.white.color}
-                size={12}
+                size={10}
               />
             </View>
           }

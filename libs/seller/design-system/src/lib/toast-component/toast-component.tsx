@@ -59,7 +59,7 @@ export const ToastComponent: React.FC<ToastComponentProps> = () => {
       }}
     >
       {isWebPlatform ? (
-        <View style={styles.container}>
+        <View style={styles.webContainer}>
           <View style={styles.wrapper}>
             <View style={styles.textView}>
               <Text style={styles.headerText}>{toast?.responseStatus}</Text>
@@ -96,21 +96,20 @@ export const ToastComponent: React.FC<ToastComponentProps> = () => {
 };
 
 const styles = StyleSheet.create({
-  container: isWebPlatform
-    ? {
-        flexDirection: 'row',
-        flex: 0,
-        alignItems: 'center',
-        padding: wp(2),
-      }
-    : {
-        marginBottom: 22,
-        marginLeft: 'auto',
-        marginRight: 20,
-        borderRadius: 4,
-        width: '492rem',
-        height: '60rem',
-      },
+  container: {
+    flexDirection: 'row',
+    flex: 0,
+    alignItems: 'center',
+    padding: wp(2),
+  },
+  webContainer: {
+    // marginBottom: 22,
+    // marginLeft: 'auto',
+    // marginRight: 20,
+    borderRadius: 4,
+    width: 492,
+    height: 60,
+  },
   leftContainer: {
     flexDirection: 'column',
     justifyContent: 'flex-start',
