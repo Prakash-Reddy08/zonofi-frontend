@@ -175,7 +175,6 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
         }}
         style={{ marginLeft: 24 }}
         disabled={
-          item.status !== 'ORDER_CREATED' ||
           !item.lines?.some((x) => x.status === 'ORDER_CREATED')
         }
       >
