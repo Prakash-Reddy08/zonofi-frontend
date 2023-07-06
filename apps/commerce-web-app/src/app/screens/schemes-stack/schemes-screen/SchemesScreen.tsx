@@ -313,7 +313,7 @@ export const SchemesScreen: React.FC = () => {
                 ListInputItemOptions.schemeActiveStatus,
                 ListInputItemOptions.schemeType,
                 ListInputItemOptions.divisions,
-                ListInputItemOptions.cfa,
+                // ListInputItemOptions.cfa,
               ],
               stringInputItemOptions: [StringInputItemOptions.skuCode],
             }}

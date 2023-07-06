@@ -20,11 +20,13 @@ import { AddToCart } from '@zonofi/seller-design-system';
 export interface SchemeDetailsProps {
   schemeDetails: GetScheme;
   isPrincipal: boolean;
+  isCfa: boolean;
 }
 
 export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
   schemeDetails,
   isPrincipal,
+  isCfa,
 }) => {
   const getSelectedDay = (date: string) => {
     const DATE = date?.split('T')[0];
@@ -213,14 +215,14 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
               <SchemeDetailsItem
                 heading={
                   schemeDetails?.promotionType === 'product_discount' ||
-                  schemeDetails?.promotionType ===
+                    schemeDetails?.promotionType ===
                     'products_percentage_discount'
                     ? 'Discount'
                     : 'Free Qty'
                 }
                 value={
                   schemeDetails?.promotionType === 'product_discount' ||
-                  schemeDetails?.promotionType ===
+                    schemeDetails?.promotionType ===
                     'products_percentage_discount'
                     ? `${schemeDetails?.discountPercentage}%`
                     : schemeDetails?.freeQty?.toString() + ' PCS'
@@ -336,7 +338,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
           />
         ))}
       </ScrollView>
-      {!isPrincipal &&
+      {!isPrincipal && !isCfa &&
         (productInACart === 0 ? (
           <View style={styles.button}>
             <Button

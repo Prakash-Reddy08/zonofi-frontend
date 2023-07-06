@@ -20,6 +20,7 @@ import {
 import SchemeDrawerHeader from '../scheme-drawer-header/scheme-drawer-header';
 import SchemeDetails from '../scheme-details/scheme-details';
 import SchemeCfaList from '../scheme-cfa-list/scheme-cfa-list';
+import { useRoute } from '@react-navigation/native';
 
 export interface SchemeDetailsDrawerProps {
   open: boolean;
@@ -40,6 +41,8 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
+  const route = useRoute();
+  const cfaView = principalWorkspaceDetails.isCfa;
 
   React.useEffect(() => {
     //TODO : Clean up needed
@@ -124,6 +127,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
             <SchemeDetails
               schemeDetails={data}
               isPrincipal={principalWorkspaceDetails.type === 'S'}
+              isCfa={cfaView} 
             />
           )}
         </View>
@@ -193,7 +197,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
             ) : (
               <View style={{ marginTop: '2%' }}>
                 {data && (
-                  <SchemeDetails schemeDetails={data} isPrincipal={false} />
+                  <SchemeDetails schemeDetails={data} isPrincipal={false}  isCfa={cfaView} />
                 )}
               </View>
             )}

@@ -18,7 +18,7 @@ import { SVGS } from '../assets';
 export interface SearchBarPopUpProps {
   data?: any;
   handleKeyEnter: (text: string) => void;
-  renderSearchCard?: (item: any, search: string) => JSX.Element;
+  renderSearchCard: (item: any, search: string) => JSX.Element;
   onClickCancel: (value: any) => void;
   onSearchSubmit: (text: string) => void;
 }
