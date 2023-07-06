@@ -27,7 +27,7 @@ import {
   InputItem,
   ListInputItemOptions,
   StringInputItemOptions,
-  updateSelectedCustomer,
+  updateSelectedCustomerDetails,
   useAppSelector,
   useGetProductsListMutation,
   useLazyGetCustomerListQuery,
@@ -308,7 +308,10 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
   );
 
   const goBack = () => {
-    dispatch(updateSelectedCustomer(""));
+    dispatch(updateSelectedCustomerDetails({
+      id: '',
+      name: ''
+    }));
     navigate(ROUTES.CFA_ORDER_LIST);
   };
 

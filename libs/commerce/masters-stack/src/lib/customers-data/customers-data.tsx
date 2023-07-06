@@ -16,7 +16,6 @@ import {
   useInviteViaEmailMutation,
   useInActiveCustomerMutation,
   dispatch,
-  updateSelectedCustomer,
   updateSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';

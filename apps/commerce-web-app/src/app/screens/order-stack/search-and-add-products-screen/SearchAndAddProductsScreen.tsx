@@ -10,7 +10,6 @@ import {
   getPaginationKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
-  getSelectedCustomer,
   getSelectedCustomerDetails,
   toggleCartModal,
   updateHeaderVisible,

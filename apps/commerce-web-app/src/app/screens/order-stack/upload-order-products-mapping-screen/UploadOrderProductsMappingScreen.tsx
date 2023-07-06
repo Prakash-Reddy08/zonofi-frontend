@@ -13,7 +13,7 @@ import {
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
   updateHeaderVisible,
-  updateSelectedCustomer,
+  updateSelectedCustomerDetails,
   useAppSelector,
   useUploadOrderFileMutation,
 } from '@zonofi/seller-rtk-store';
@@ -81,7 +81,6 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
     }
   }, [uploadFileResponse?.isLoading]);
 
-
   useEffect(() => {
     if (uploadFileResponse?.isError) {
       setRedirectToMapping(false);
@@ -91,7 +90,12 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
 
   const goBack = () => {
     if (isCfa) {
-      dispatch(updateSelectedCustomer(''));
+      dispatch(
+        updateSelectedCustomerDetails({
+          id: '',
+          name: '',
+        })
+      );
       navigate(ROUTES.CFA_ORDER_LIST);
     } else {
       dispatch(updateHeaderVisible(true));
