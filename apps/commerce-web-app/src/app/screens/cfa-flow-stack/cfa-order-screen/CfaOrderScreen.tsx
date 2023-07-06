@@ -12,10 +12,6 @@ import {
 import React, { useContext, useState, useEffect } from 'react';
 import { View, Text } from 'react-native';
 import { ROUTES } from '../../../navigation';
-<<<<<<< HEAD
-import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
-=======
->>>>>>> 0dbcd08b090e06097d2ff6d9e7f5071588faa22c
 import {
   getAppliedFilters,
   getPrincipalWorkspaceDetails,
