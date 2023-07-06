@@ -148,7 +148,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
       <TouchableOpacity
         style={styles.container}
         onPress={() => {
-          onSelect();
+          onSelect && onSelect();
           setOpen(true);
         }}
       >
