@@ -42,6 +42,7 @@ interface AddToCartProps {
   isScheme?: boolean;
   minWidth?: string | number;
   isDisabled?: boolean;
+  defaultMOQ?: number;
   fromCart?: boolean;
 }
 
@@ -57,6 +58,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   minWidth,
   isDisabled,
   fromCart,
+  defaultMOQ,
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -81,10 +83,12 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     const selectedOrderId = selectedOrder?.id || selectedOrder?.product?.sku;
     const filteredProduct = orderLines?.find(
       (x: POLineData) =>
-        x?.productVariantId == selectedOrderId &&
-        (fromCart ? x.orderLineId == selectedOrder?.orderLineId : true)
+        (x?.productVariantId == selectedOrderId || x.product.sku == selectedOrderId) &&
+        (fromCart
+          ? (x.orderLineId == selectedOrder?.orderLineId || (
+            x.id === selectedOrder?.poFileLineId || x.id === selectedOrder?.orderLineId))
+          : true)
     );
-
     return {
       quantity: filteredProduct?.quantity || 0,
       importSource: filteredProduct?.modeOfOrder || 'manual',
@@ -143,11 +147,15 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           body: {
             customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
             sellerWorkspaceId: selectedPrincipal?.sellerId,
+            poFileId: selectedOrder.poFileId,
             source: product.importSource,
             lines: [
               {
                 productVariantId: selectedOrder?.id,
                 quantity: quantity,
+                ...(selectedOrder?.poFileLineId !== undefined && {
+                  poFileLineId: selectedOrder.poFileLineId,
+                }),
               },
             ],
           },
@@ -167,7 +175,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     (action: Action) => {
       switch (action) {
         case Action.add:
-          return Number(product.quantity) + 1
+          return Number(product.quantity) + 1;
         case Action.delete:
           return Number(product.quantity) - 1;
         case Action.remove:
@@ -234,7 +242,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       ) : (
         <TouchableOpacity
           onPress={async () => {
-            sendPostRequest(minOrderQty);
+              sendPostRequest(defaultMOQ ? defaultMOQ : minOrderQty);
           }}
           disabled={isDisabled ? isDisabled : false}
         >

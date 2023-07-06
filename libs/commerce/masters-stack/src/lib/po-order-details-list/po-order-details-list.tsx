@@ -60,7 +60,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         coNo: '-',
         productTitle: item?.product?.name ?? '-',
         orderNo: {
-          title: item?.orderId,
+          title: item?.refOrderNumber,
           isHyperLink: true,
           navigate: () => item?.orderId && handleNavigate(item.orderId),
         },
