@@ -72,7 +72,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         pts: getFormattedAmount(Number(item?.unitPrice)),
 
         orderedQty: item?.quantity,
-        orderedAmt: getFormattedAmount(Number(item?.proratedLinePriceWithTax)),
+        orderedAmt: getFormattedAmount(Number(item?.linePrice)),
         tax: getFormattedAmount(Number(item?.taxAmount)),
         orderSaving: getFormattedAmount(Number(item?.discount)),
         divisions: item?.divisionName || '-',
