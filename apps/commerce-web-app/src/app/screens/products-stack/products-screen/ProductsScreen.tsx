@@ -27,6 +27,7 @@ import {
   getActivePOOrderLines,
   POLineData,
   getSelectedCustomerDetails,
+  Products,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, StyleSheet } from 'react-native';
@@ -60,6 +61,7 @@ export const ProductsScreen: React.FC = () => {
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
 
+  const [activeResponse, setActiveResponse] = useState<Products>();
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
   const [showSearchCard, setShowSearchCard] = useState(true);
@@ -371,6 +373,7 @@ export const ProductsScreen: React.FC = () => {
         return { ...object, id: object.id, productInCart };
       });
       setProductsData(data);
+      setActiveResponse(res?.data);
     }
   };
 
@@ -454,12 +457,12 @@ export const ProductsScreen: React.FC = () => {
             right={headerRight}
             heading={{ text: 'Products' }}
             pagination={{
-              startRecord: productsResponse?.data?.startRecord ?? 0,
-              endRecord: productsResponse?.data?.endRecord ?? 0,
-              totalRecords: productsResponse?.data?.total ?? 0,
+              startRecord: activeResponse?.startRecord ?? 0,
+              endRecord: activeResponse?.endRecord ?? 0,
+              totalRecords: activeResponse?.total ?? 0,
               setPageNo: setPageNo,
               pageNo: pageNo,
-              lastPage: Math.ceil(productsResponse?.data?.total / pageSize),
+              lastPage: Math.ceil(activeResponse?.total / pageSize),
               setPageSize: onSelectPage,
               pageSize: pageSize,
             }}

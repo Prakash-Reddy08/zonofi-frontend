@@ -112,18 +112,20 @@ export const SearchBarPopUp: React.FC<SearchBarPopUpProps> = ({
           </Text>
         </View>
       </View>
-      {!_.isEmpty(text) && (
-        <View
-          style={[
-            styles.emptyBox,
-            {
-              backgroundColor: theme.enableEdit
-                ? theme.table.card
-                : colors.white.color,
-            },
-          ]}
-        >
-          {!_.isUndefined(text) && text?.length > 2 && renderSearchCard && (
+      {!_.isEmpty(text) &&
+        text?.length > 2 &&
+        !_.isEmpty(data) &&
+        renderSearchCard && (
+          <View
+            style={[
+              styles.emptyBox,
+              {
+                backgroundColor: theme.enableEdit
+                  ? theme.table.card
+                  : colors.white.color,
+              },
+            ]}
+          >
             <FlatList
               data={data}
               renderItem={({ item }) => renderSearchCard(item, text)}
@@ -133,10 +135,9 @@ export const SearchBarPopUp: React.FC<SearchBarPopUpProps> = ({
                 maxHeight: hp(30),
               }}
             />
-          )}
-        </View>
-      )}
-      {_.isEmpty(data) && !_.isEmpty(text) && (
+          </View>
+        )}
+      {!_.isEmpty(text) && _.isEmpty(data) && (
         <View
           style={[
             styles.emptyBox,

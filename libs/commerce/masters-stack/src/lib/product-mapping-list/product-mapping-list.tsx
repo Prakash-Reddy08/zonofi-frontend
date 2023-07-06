@@ -44,7 +44,7 @@ interface Data {
   pts: any;
   currentStock: any;
   unitQuantity: number;
-  moq: string;
+  minQty: number;
   isMapped: boolean;
 }
 
@@ -99,7 +99,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             freeQty: x.freeQty,
             pts: x.pts ?? 0,
             currentStock: x.currentStock ?? 0,
-            moq: x.MOQ ?? 0,
+            minQty: x.minQty ?? 0,
           };
         })
       );
@@ -181,7 +181,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           pts: (selectedProduct?.price ?? 0) / 100,
           principalErpSku: selectedProduct?.sku ?? '',
           principalProductName: selectedProduct?.name ?? '',
-          moq: selectedProduct?.minOrderQty ?? 0,
+          minQty: selectedProduct?.minOrderQty ?? 0,
           currentStock: selectedProduct?.stock ?? 'NA',
         };
       } else {
@@ -656,14 +656,14 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       },
       maxWidth: '8%',
     },
-    {
-      id: 'moq',
-      Header: () => tableHeader('MOQ'),
-      accessor: (data: Data) => {
-        return renderCellData(data.moq, 'moq');
-      },
-      maxWidth: '5%',
-    },
+    // {
+    //   id: 'moq',
+    //   Header: () => tableHeader('MOQ'),
+    //   accessor: (data: Data) => {
+    //     return renderCellData(data.minQty, 'moq');
+    //   },
+    //   maxWidth: '5%',
+    // },
     {
       id: 'offer_free',
       Header: () => tableHeader('Offer / Free'),
