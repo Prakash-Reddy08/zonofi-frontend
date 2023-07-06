@@ -340,12 +340,12 @@ export const customersApi = Api.injectEndpoints({
     }),
     searchCustomer: builder.query<
       CustomerSearchResponse,
-      { workspaceId: string; inviteId: string }
+      { workspaceId: string; inviteId: string; IncludeInactive: boolean }
     >({
       query(arg) {
         return {
           url: `customer/search/${arg.workspaceId}`,
-          params: { inviteId: arg.inviteId },
+          params: { inviteId: arg.inviteId, IncludeInactive: arg.IncludeInactive },
           method: 'GET',
         };
       },

@@ -56,6 +56,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     let requestObject: any = {
       workspaceId: workspaceId,
       inviteId: selectedId,
+      IncludeInactive:true,
     };
     let response = await getCustomerDetails(requestObject);
     if (response && response.isSuccess && response.data) {

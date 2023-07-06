@@ -269,7 +269,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           <Button
             variant={'gradient'}
             text={'Proceed to Cart with Mapped Products'}
-            onPress={() => {}}
+            onPress={() => { }}
             gradientColors={Object.values(theme.gradientButton)}
             textStyle={[
               {
@@ -592,6 +592,32 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         </div>
       );
     }
+    if (type === 'orderedQty') {
+      return (
+        <div
+          style={{
+            ...styles.tableCellContainer,
+            textAlign: 'center',
+            marginLeft: 45,
+          }}
+        >
+          <Text style={[{}, setTextStyle()]}>{value}</Text>
+        </div>
+      );
+    }
+    if (type === 'moq') {
+      return (
+        <div
+          style={{
+            ...styles.tableCellContainer,
+            textAlign: 'center',
+            marginLeft: 45,
+          }}
+        >
+          <Text style={[{}, setTextStyle()]}>{value}</Text>
+        </div>
+      );
+    }
     if (type == 'offer_free') {
       return (
         <div style={{ ...styles.tableCellContainerOffer, textAlign: 'center' }}>
@@ -660,7 +686,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       id: 'moq',
       Header: () => tableHeader('MOQ'),
       accessor: (data: Data) => {
-        return renderCellData(data.moq, 'moq');
+        return renderCellData(data?.moq, 'moq');
       },
       maxWidth: '5%',
     },
@@ -750,8 +776,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             selectedTab === 0
               ? mappedResponse ?? []
               : selectedTab === 1
-              ? unMappedData ?? []
-              : []
+                ? unMappedData ?? []
+                : []
           }
           columns={columns}
           bordered={true}
@@ -768,7 +794,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           bodyStyle={{ padding: 0, margin: 0 }}
           padding={0}
           isCustomer={false}
-          navigation={() => {}}
+          navigation={() => { }}
           rowBorder={true}
         />
       </View>
