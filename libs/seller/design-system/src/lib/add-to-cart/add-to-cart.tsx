@@ -70,11 +70,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       <Text>
         Are you sure you what to delete this product{' '}
         <strong>
-          {`${selectedOrder?.sku ?? selectedOrder?.product?.sku ?? '-'} `}
+          {`${selectedOrder?.id ?? '-'} `}
         </strong>
       </Text>
     ),
-    []
+    [selectedOrder]
   );
 
   const product = useMemo(() => {
