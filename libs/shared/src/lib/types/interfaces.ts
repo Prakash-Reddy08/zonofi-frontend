@@ -117,7 +117,6 @@ export type CFASchemesColumnKey =
   | 'minQty'
   | 'freeQty'
   | 'discount'
-  | 'addToCart';
 
 export type CustomerSchemesColumnKey =
   | 'schemeCode'
