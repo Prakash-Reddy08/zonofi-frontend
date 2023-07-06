@@ -32,6 +32,11 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
     alignment: 'flex-end',
     sortField: 'invoicedAmt',
   },
+  erpOrderNumber: {
+    name: 'ERP Order No',
+    isAdditional: true,
+    isVisible: false,
+  },
   orderSaving: {
     name: 'Order Saving',
     isAdditional: true,

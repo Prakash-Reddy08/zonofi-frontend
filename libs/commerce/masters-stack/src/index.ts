@@ -45,7 +45,6 @@ export * from './lib/product-cfa-list/product-cfa-list';
 export * from './lib/product-other-details/product-other-details';
 export * from './lib/product-details-section/product-details-section';
 export * from './lib/product-details/product-details';
-export * from './lib/details-item/details-item';
 export * from './lib/product-details-drawer/product-details-drawer';
 export * from './lib/products-list/products-list';
 export * from './lib/principal-selection';

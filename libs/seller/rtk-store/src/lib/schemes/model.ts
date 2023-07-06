@@ -1,4 +1,4 @@
-import { ProductVariants } from "../products";
+import { ProductVariants } from '../products';
 
 export interface CreateBuyXGetYRequest {
   name: string;
@@ -39,7 +39,6 @@ export interface SchemesRequest {
     cfaFilter?: string[];
     divisionFilter?: string[];
   };
-
 }
 
 export interface Schemes {
@@ -84,8 +83,8 @@ export interface SchemeDivision {
 }
 
 export interface Scheme {
-  startsAt: string | Date;
-  endsAt: string | Date;
+  startsAt: string;
+  endsAt: string;
   couponCode: any;
   perCustomerUsageLimit: any;
   name: string;
@@ -111,6 +110,10 @@ export interface Scheme {
   qtyXTo?: string;
   cfaDetails?: SchemeCfa[];
   maximumQty: number;
+  slabs: Slab[];
+  packSize: number;
+  ptr: number;
+  mrp: number;
 }
 
 export interface Schemes {
@@ -147,9 +150,9 @@ export interface CreateSchemeInputs {
 
 export interface GetScheme {
   productVariantId: number;
-  selectedOrder:  ProductVariants;
-  startsAt: string | Date;
-  endsAt: string | Date;
+  selectedOrder: ProductVariants;
+  startsAt: string;
+  endsAt: string;
   couponCode: null;
   perCustomerUsageLimit: string | null;
   name: string;
@@ -174,6 +177,15 @@ export interface GetScheme {
   maximumQty: number | string;
   freeQty?: string;
   cfaDetails: SchemeCfa[];
-  schemeMinQty: number | string | null;
-  schemeMaxQty: number | string | null;
+  schemeMinQty: number;
+  schemeMaxQty: number;
+  isExclusive: boolean;
+}
+
+export interface Slab {
+  code: string;
+  args: {
+    name: string;
+    value: number | string;
+  }[];
 }

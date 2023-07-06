@@ -9,7 +9,7 @@ import _ from 'lodash';
 /* eslint-disable-next-line */
 export interface GroupedDataAccordionProps {
   data: POLineData[];
-  selectedTab: number,
+  selectedTab: number;
   poFileId: string;
   getGroupedLineData: (
     lines: POLineData[],
@@ -26,26 +26,35 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
   selectedTab,
 }) => {
   const [groupedData, setGroupedData] = useState<
-    { id: string; name: string; subRows: any[] }[]
+    { id: string; name: string; split: string; subRows: any[] }[]
   >([]);
   const [expandedIds, setExpandedIds] = useState<number[]>([]);
-  let segment = 'CFA';
-
-  if (!_.isEmpty(data[0]?.CFAId)) {
-    segment = 'CFA';
-  } else {
-    segment = 'DIV';
-  }
+  const divisionGroup = data.filter(
+    (x) => !_.isNull(x.divisionName) && !_.isEmpty(x.divisionName)
+  );
+  const cfaGroup = data.filter((x) => !divisionGroup.includes(x));
 
   useEffect(() => {
-    const newGroupedData = getGroupedLineData(
-      data ?? [],
-      segment,
+    const divisionGroupedData = getGroupedLineData(
+      divisionGroup,
+      'DIV',
       'mini',
       poFileId
+    ).map((x) => {
+      return { ...x, split: 'DIV' };
+    });
+    const cfaGroupedData = getGroupedLineData(
+      cfaGroup,
+      'CFA',
+      'mini',
+      poFileId
+    ).map((x) => {
+      return { ...x, split: 'CFA' };
+    });
+    setGroupedData([...divisionGroupedData, ...cfaGroupedData]);
+    setExpandedIds(
+      [...divisionGroupedData, ...cfaGroupedData].map((_x, i) => i)
     );
-    setGroupedData(newGroupedData);
-    setExpandedIds(newGroupedData.map((_x, i) => i));
   }, [data]);
 
   const displayData: AccordionItem[] = groupedData.map((item, index) => {
@@ -55,12 +64,12 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
           title={item.name}
           skuCount={item.subRows.length}
           expanded={expandedIds.includes(index)}
-          segment={segment}
+          segment={item.split}
           item={data[index]}
           poFileId={poFileId}
-          data={data} 
-          selectedTab={selectedTab}        
-          />
+          data={data}
+          selectedTab={selectedTab}
+        />
       ),
       content: (
         <View

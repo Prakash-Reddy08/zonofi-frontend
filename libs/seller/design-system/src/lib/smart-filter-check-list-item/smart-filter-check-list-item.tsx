@@ -54,7 +54,7 @@ export const SmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
         <Icon
           type="material"
           name="circle"
-          color={colors.chineseBlack.color}
+          color={'#4481B480'}
           size={20}
           style={{ paddingRight: 10 }}
         />

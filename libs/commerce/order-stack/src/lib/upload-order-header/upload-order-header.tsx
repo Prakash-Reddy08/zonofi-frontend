@@ -75,35 +75,35 @@ export const UploadOrderHeader: React.FC<UploadOrderHeaderProps> = ({
 
     return (
       <>
-        {isCfa && selectedCustomer?.id !== '' ? (
-          <Icon
-            type="antdesign"
-            name="checkcircle"
-            size={20}
-            style={styles.uploadOrderIcon}
-          />
-        ) : (
-          <View
-            style={[
-              styles.stepCircle,
-              {
-                backgroundColor: uploadOrderTextStyle.color,
-              },
-            ]}
-          >
-            <Text
-              style={{
-                color: theme.primary,
-                fontSize: 14,
-                ...theme.fontConfig.regular,
-              }}
-            >
-              1
-            </Text>
-          </View>
-        )}
         {isCfa && (
           <>
+            {selectedCustomer?.id !== '' ? (
+              <Icon
+                type="antdesign"
+                name="checkcircle"
+                size={20}
+                style={styles.uploadOrderIcon}
+              />
+            ) : (
+              <View
+                style={[
+                  styles.stepCircle,
+                  {
+                    backgroundColor: uploadOrderTextStyle.color,
+                  },
+                ]}
+              >
+                <Text
+                  style={{
+                    color: theme.primary,
+                    fontSize: 14,
+                    ...theme.fontConfig.regular,
+                  }}
+                >
+                  1
+                </Text>
+              </View>
+            )}
             <Text style={selectCustomerTextStyle}>Select Customer</Text>
             <View style={styles.headerProgressLine}></View>
           </>

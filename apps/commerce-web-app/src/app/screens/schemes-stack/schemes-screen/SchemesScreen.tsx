@@ -26,7 +26,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { View, StyleSheet, Text } from 'react-native';
-import _ from 'lodash';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import { useFocusEffect } from '@react-navigation/native';

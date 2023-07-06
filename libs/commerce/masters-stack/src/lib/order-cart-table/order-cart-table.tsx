@@ -7,15 +7,23 @@ import {
   RowData,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Text } from 'react-native';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { POLineData, PoFile, dispatch, getPrincipalWorkspaceDetails, showToast, useAppSelector, useUpdateActiveOrderItemMutation } from '@zonofi/seller-rtk-store';
+import {
+  POLineData,
+  PoFile,
+  dispatch,
+  getPrincipalWorkspaceDetails,
+  showToast,
+  useAppSelector,
+  useUpdateActiveOrderItemMutation,
+} from '@zonofi/seller-rtk-store';
 import CartGroupHeader from '../cart-group-header/cart-group-header';
 import { DeleteWarningModal } from '@zonofi/commerce-masters-stack';
 
 type Row = Omit<RowData, 'original'> & {
-  original: { id: string; name: string; subRows: any[] };
+  original: { id: string; name: string; split: string; subRows: any[] };
 };
 
 /* eslint-disable-next-line */
@@ -45,16 +53,43 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
   poFileId,
   selectedTab,
   skuCount,
-  item
+  item,
 }) => {
-  let segment = 'CFA';
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [post, response] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [groupedData, setGroupedData] = useState<
+    { id: string; name: string; split: string; subRows: any[] }[]
+  >([]);
+  const divisionGroup = orderData.filter(
+    (x) => !_.isNull(x.divisionName) && !_.isEmpty(x.divisionName)
+  );
+  const cfaGroup = orderData.filter((x) => !divisionGroup.includes(x));
+
+  useEffect(() => {
+    const divisionGroupedData = getGroupedLineData(
+      divisionGroup,
+      'DIV',
+      'unified',
+      poFileId
+    ).map((x) => {
+      return { ...x, split: 'DIV' };
+    });
+    const cfaGroupedData = getGroupedLineData(
+      cfaGroup,
+      'CFA',
+      'unified',
+      poFileId
+    ).map((x) => {
+      return { ...x, split: 'CFA' };
+    });
+    setGroupedData([...divisionGroupedData, ...cfaGroupedData]);
+  }, [orderData]);
 
   const product = useMemo(() => {
-    const selectedOrderIds = orderData.flatMap(x=> x.id) || orderData.flatMap(x=> x.product.sku);
-    const orderLineIds = orderData.flatMap(x=> x.orderLineId)
+    const selectedOrderIds =
+      orderData.flatMap((x) => x.id) || orderData.flatMap((x) => x.product.sku);
+    const orderLineIds = orderData.flatMap((x) => x.orderLineId);
     const filteredProduct = orderData?.find(
       (x: POLineData) =>
         selectedOrderIds.includes(x?.productVariantId?.toString()) &&
@@ -132,7 +167,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
           type: ErrorVariants.SUCCESS,
         })
       );
-      setOpenWarningModal(false)
+      setOpenWarningModal(false);
     } else if (response?.isError) {
       dispatch(
         showToast({
@@ -152,7 +187,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
         skuCount={row.original.subRows.length ?? 0}
         expanded={row.getIsExpanded()}
         onPress={() => row.toggleExpanded()}
-        segment={segment}
+        segment={row.original.split}
         item={orderData[0]}
         data={orderData}
         poFileId={poFileId}
@@ -160,7 +195,6 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
       />
     );
   };
-
 
   const columns = useReactTableCell(
     {
@@ -186,17 +220,11 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     SVGS
   );
 
-  if (!_.isEmpty(orderData[0]?.CFAId)) {
-    segment = 'CFA';
-  } else {
-    segment = 'DIV';
-  }
-
   return (
     <>
       <AllInclusiveTable
         columns={columns}
-        data={getGroupedLineData(orderData ?? [], segment, 'unified', poFileId)}
+        data={groupedData}
         ExpandableComponent={CfaView}
         isExpandable={true}
       />

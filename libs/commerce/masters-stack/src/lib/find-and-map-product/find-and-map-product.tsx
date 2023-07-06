@@ -26,7 +26,7 @@ import {
 
 /* eslint-disable-next-line */
 export interface FindAndMapProductProps {
-  onSelect: () => void;
+  onSelect?: () => void;
   onCancel?: () => void;
   mappingData?: MappingData;
   onMappingSuccess?: (val: MappingResponseRecord) => void;
@@ -150,7 +150,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
       <TouchableOpacity
         style={styles.container}
         onPress={() => {
-          onSelect();
+          onSelect && onSelect();
           setOpen(true);
         }}
       >

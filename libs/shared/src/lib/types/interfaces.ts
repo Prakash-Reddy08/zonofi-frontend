@@ -194,7 +194,8 @@ export type OrderDetailsColumnKey =
   | 'numberOfFulfilledItems'
   | 'valueOfFulfilledItems'
   | 'numberOfBouncedItems'
-  | 'valueOfBouncedItems';
+  | 'valueOfBouncedItems'
+  | 'erpOrderNumber';
 
 export type TrackPODetailsColumnKey =
   | 'skuCode'
