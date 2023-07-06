@@ -1,12 +1,11 @@
-import { Text, View, StyleSheet } from 'react-native';
-import React, { useContext, useEffect, useState } from 'react';
+import { View, StyleSheet } from 'react-native';
+import React, { useContext, useState } from 'react';
 import {
   LoadingSpinner,
   ThemeContext,
   LinearGradientCard,
 } from '@zonofi/shared';
 import { v4 } from 'uuid';
-
 import {
   useAppSelector,
   Hierarchy,
@@ -17,7 +16,6 @@ import {
   getSearchActive,
   getSearchKey,
 } from '@zonofi/seller-rtk-store';
-
 import {
   WorkspaceList,
   ConfigSettingsDrawer,
@@ -25,10 +23,8 @@ import {
 import moment from 'moment';
 import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
-import {
-  CustomHeader,
-  CustomHeaderProps,
-} from '@zonofi/commerce-design-system';
+import { CustomHeader, CustomHeaderProps } from '@zonofi/seller-design-system';
+
 interface workspaceData {
   id: string;
   moduleName: string;

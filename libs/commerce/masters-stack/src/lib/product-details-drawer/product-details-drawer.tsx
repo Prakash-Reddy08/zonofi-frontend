@@ -16,7 +16,7 @@ import { StyleSheet, View, Text, Modal } from 'react-native';
 import ProductCfaList from '../product-cfa-list/product-cfa-list';
 import ProductDetails from '../product-details/product-details';
 import ProductOtherDetails from '../product-other-details/product-other-details';
-import { AddToCart } from '@zonofi/seller-utilities';
+import { AddToCart } from '@zonofi/seller-design-system';
 
 const emptyState = {
   title: '',

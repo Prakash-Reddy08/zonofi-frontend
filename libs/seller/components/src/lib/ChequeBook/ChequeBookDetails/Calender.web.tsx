@@ -9,7 +9,7 @@ import 'react-date-range/dist/styles.css'; // main style file
 import 'react-date-range/dist/theme/default.css'; // theme css file
 import { DateRangePicker } from 'react-date-range';
 import './style.css';
-import { AnalyticsService } from '@zonofi/seller-helpers';
+import { AnalyticsService } from '@zonofi/seller-utilities';
 
 const Calendar = (props) => {
   const theme = useTheme();

@@ -1,6 +1,5 @@
 import React from 'react';
 import { SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import {
@@ -9,17 +8,8 @@ import {
   useLinkBuilder,
 } from '@react-navigation/native';
 import { DrawerContentScrollView, DrawerItem } from '@react-navigation/drawer';
-
-// removed seller store
-
-// import {
-//   dispatch,
-//   workspacesOperations,
-//   sessionOperations,
-// } from '@zonofi/seller-store';
 import CustomAvatar from '../CustomAvatar';
-import { isWeb, imageTitle } from '@zonofi/seller-helpers';
-// import codePush from 'react-native-code-push';
+import { isWeb, imageTitle } from '@zonofi/shared';
 
 const isWebPlatform = isWeb();
 
@@ -103,7 +93,8 @@ export default ({ workspaceTitle, ...drawerProps }) => {
             >
               <TouchableOpacity
                 style={styles.workspaceIconView}
-                onPress={() => {}
+                onPress={
+                  () => {}
                   // dispatch(workspacesOperations.switchWorkspace(id))
                 }
               >

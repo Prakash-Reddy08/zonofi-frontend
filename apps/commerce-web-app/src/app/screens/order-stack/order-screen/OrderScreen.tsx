@@ -27,10 +27,11 @@ import {
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
-  UseTableConfigSelector,
-} from '@zonofi/seller-utilities';
+  CustomHeader,
+} from '@zonofi/seller-design-system';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import { View } from 'react-native';
-import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import {
   OrderSearchCard,
@@ -316,7 +317,7 @@ export const OrderScreen: React.FC = () => {
       <OrderSearchCard
         id={highlight(item?.id?.toString() ?? '', searchKey)}
         date={moment(item?.documentDate).format('DD/MM/YYYY')}
-        poNo={item?.poFile?.poNo ?? '-'}
+        poNo={item?.poFile?.poNumber ?? '-'}
         status={item?.status}
         coNo={'-'}
         skuCount={item?.skucount}
@@ -335,7 +336,7 @@ export const OrderScreen: React.FC = () => {
         id={item?.id}
         orderNo={item?.number}
         date={moment(item?.uploadedDate).format('DD/MM/YYYY')}
-        poNo={item?.poFile?.poNo ?? ''}
+        poNo={item?.number?? ''}
         status={item?.status}
         coNo={'-'}
         skuCount={item?.skuCount}

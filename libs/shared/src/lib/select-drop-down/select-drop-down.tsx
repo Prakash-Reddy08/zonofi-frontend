@@ -113,7 +113,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   };
 
   useEffect(() => {
-    setValue(options.filter((x) => selectedItem.includes(x.id)));
+    setValue(options?.filter((x) => selectedItem.includes(x.id)));
   }, [selectedItem]);
 
   useEffect(() => {
@@ -325,7 +325,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
                 },
               ]}
             >
-              {!_.isUndefined(value[0]) ? value[0].mainText : ''}
+             {!_.isUndefined(value) && Object.keys(value).length > 0 ? value[0].mainText : ''}
             </Text>
           </View>
           //   <TextInput

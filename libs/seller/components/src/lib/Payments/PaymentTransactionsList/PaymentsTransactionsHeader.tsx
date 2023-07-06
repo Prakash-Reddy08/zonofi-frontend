@@ -9,10 +9,9 @@ import DateFilterPickerModal from './DateFilter/DateFilterPickerModal';
 import { PaymentsDateFilterOption } from '../types/enums';
 import { Colors } from '../colors';
 import { Text } from 'react-native-paper';
-import { useNavigation } from '@react-navigation/native';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { FileDownload, FilterIcon } from '../../Icons';
-import { SmartFilter } from '@zonofi/seller-utilities';
+import { SmartFilter } from '@zonofi/seller-design-system';
 
 import {
   ArithmeticOperatorInputOptions,
@@ -431,7 +430,7 @@ const styles = EStyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: '5%',
-    borderRadius:'4px',
+    borderRadius: '4px',
   },
   searchBarActionView: {
     flexDirection: 'row',

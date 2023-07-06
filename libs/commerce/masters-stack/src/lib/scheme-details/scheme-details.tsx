@@ -1,5 +1,4 @@
 /* eslint-disable-next-line */
-
 import React, { useContext, useMemo } from 'react';
 import { View, StyleSheet, ScrollView, Text, Image } from 'react-native';
 import SchemeDetailsItem from '../scheme-details-item/scheme-details-item';
@@ -15,7 +14,7 @@ import {
 import _ from 'lodash';
 import { Button, ThemeContext, colors } from '@zonofi/shared';
 import SchemeDetailsSection from '../scheme-details-section/scheme-details-section';
-import { SVGS } from 'libs/seller/components/src/lib/Assets';
+import { SVGS } from '@zonofi/commerce-design-system';
 import moment from 'moment';
 import { AddToCart } from '@zonofi/seller-utilities';
 
@@ -119,7 +118,12 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
                   : 'Discount'}
               </Text>
               <Image
-                source={{ uri: SVGS?.FreeItemIcon }}
+                source={{
+                  uri:
+                    schemeDetails?.promotionType === 'buy_x_get_y_free'
+                      ? SVGS.Free
+                      : SVGS.offer,
+                }}
                 style={{
                   marginRight: 8,
                   marginTop: 2,

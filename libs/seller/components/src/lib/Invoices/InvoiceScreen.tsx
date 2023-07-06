@@ -10,7 +10,6 @@ import {
   InvoiceSummaryCardGroupType,
 } from './types/enum';
 import { mapInitialIdToSummaryStatus } from './helpers/helpers';
-//todo
 import moment from 'moment-timezone';
 import { useLinkTo, useRoute, useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
@@ -18,7 +17,6 @@ import InvoiceDateCalendarModal from './InvoiceDateCalendarModal';
 import { SVGS } from '../Assets';
 import useInvoicePage from './custom-hooks/getInvoiceScreen';
 import UploadInvoicesFloatingNav from './UploadInvoicesFloatingNav';
-import { DocumentPickerWeb as DocumentPicker } from '@zonofi/seller-helpers';
 import { TabledUploadHistory } from '../UploadHistoryTable';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { UploadInvoiceKeyMapper } from './types/constants';
@@ -50,14 +48,19 @@ import {
   getAppliedFilters,
   ArithmeticOperatorInputOptions,
 } from '@zonofi/seller-rtk-store';
-import { downloadText, LinearGradientCard, ThemeContext } from '@zonofi/shared';
-import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
+import {
+  downloadText,
+  getCSVDocumentAsync,
+  LinearGradientCard,
+  ThemeContext,
+} from '@zonofi/shared';
+import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
 
 interface SelectState {
   value: string;
   selected: boolean;
 }
-interface InvoiceScreenProps { }
+interface InvoiceScreenProps {}
 
 const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -382,15 +385,15 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
       _.isEmpty(newTableData)
         ? false
         : newTableData
-          .map((x) => {
-            const filteredValue = selectState.find((y) => y.value === x.id);
-            if (filteredValue && filteredValue.selected) {
-              return true;
-            } else {
-              return false;
-            }
-          })
-          .every((x) => x)
+            .map((x) => {
+              const filteredValue = selectState.find((y) => y.value === x.id);
+              if (filteredValue && filteredValue.selected) {
+                return true;
+              } else {
+                return false;
+              }
+            })
+            .every((x) => x)
     );
     setData(newTableData);
   }, [selectState]);
@@ -398,8 +401,10 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
   const handlePaymentInvoiceUpload = async () => {
     const fileUploadResult = await pickPaymentInvoiceDocuments();
     const notAllowedStatuses = ['PRPD', 'PAID'];
+    // @ts-ignore
     if (fileUploadResult.type !== 'fail') {
       if (
+        // @ts-ignore
         fileUploadResult.output.some((file: { data: any[] }) =>
           file.data.some((d) => notAllowedStatuses.includes(d.invoiceStatus))
         )
@@ -409,6 +414,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
           'Please upload invoices which are not paid yet'
         );
       } else {
+        // @ts-ignore
         fileUploadResult.output.forEach(async (file) => {
           await uploadInvoices({
             workspaceId: workspaceId,
@@ -435,7 +441,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
   };
 
   const pickPaymentInvoiceDocuments = async () => {
-    let result = await DocumentPicker.getCSVDocumentAsync({
+    let result = await getCSVDocumentAsync({
       type: 'text/csv',
       multiple: false,
       convertHeaderToCamelCase: true,
@@ -506,32 +512,32 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
         .map((x) => x.id);
     const pendingAmount =
       filters?.arithmeticOperatorInputItem &&
-        filters?.arithmeticOperatorInputItem[
-          ArithmeticOperatorInputOptions.pendingPayment
-        ]?.value === 0 &&
-        filters?.arithmeticOperatorInputItem[
-          ArithmeticOperatorInputOptions.pendingPayment
-        ]?.operator === 'lt'
+      filters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.pendingPayment
+      ]?.value === 0 &&
+      filters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.pendingPayment
+      ]?.operator === 'lt'
         ? ''
         : filters?.arithmeticOperatorInputItem
-          ? filters?.arithmeticOperatorInputItem[
+        ? filters?.arithmeticOperatorInputItem[
             ArithmeticOperatorInputOptions.pendingPayment
           ]?.value.toString()
-          : '';
+        : '';
     const pendingAmountOperation =
       filters?.arithmeticOperatorInputItem &&
-        filters?.arithmeticOperatorInputItem[
-          ArithmeticOperatorInputOptions.pendingPayment
-        ]?.value === 0 &&
-        filters?.arithmeticOperatorInputItem[
-          ArithmeticOperatorInputOptions.pendingPayment
-        ]?.operator === 'lt'
+      filters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.pendingPayment
+      ]?.value === 0 &&
+      filters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.pendingPayment
+      ]?.operator === 'lt'
         ? ''
         : filters?.arithmeticOperatorInputItem
-          ? filters?.arithmeticOperatorInputItem[
+        ? filters?.arithmeticOperatorInputItem[
             ArithmeticOperatorInputOptions.pendingPayment
           ]?.operator
-          : '';
+        : '';
     setPageNo(1);
     setCustomerCode(customerCode);
     setCustomerIds(customerIds);
@@ -846,7 +852,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
             position: 'relative',
             zIndex: 0,
             marginLeft: 10,
-            marginTop: 5
+            marginTop: 5,
           }}
         >
           <TabledInvoice
@@ -854,9 +860,14 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
             loadingStatus={fetchInvoiceRecordsLoading}
             tableData={data}
             refreshSearchText={refreshSearchText}
-            openCalendarSearch={() => setOpenCalendarSearch(!openCalendarSearch)}
+            openCalendarSearch={() =>
+              setOpenCalendarSearch(!openCalendarSearch)
+            }
             getSortingDirection={(sortingDirection, columnId) =>
-              setSortValue({ sortDirection: sortingDirection, sortBy: columnId })
+              setSortValue({
+                sortDirection: sortingDirection,
+                sortBy: columnId,
+              })
             }
             searchDate={searchDate}
             setSearchDate={setSearchDate}
@@ -1052,7 +1063,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     borderRadius: 20,
-    marginLeft: 10
+    marginLeft: 10,
   },
   invoiceTable: {
     overflow: 'scroll',

@@ -5,12 +5,13 @@ import {
   LinearGradientCard,
   OrderStatusEnum,
   ThemeContext,
+  CustomPopUp,
 } from '@zonofi/shared';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
 import DownloadButton from '../download-button/download-button';
-import { CustomPopUp, SVGS } from '@zonofi/commerce-design-system';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 /* eslint-disable-next-line */
 export interface DetailsHeaderProps {
@@ -58,8 +59,7 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
         event={'click'}
         arrow={true}
         color={'#9399B0'}
-        arrowColor={'#9399B0'}
-        handlePopupClick={() => setHighlight(true)}
+        onOpen={() => setHighlight(true)}
         onClose={() => setHighlight(false)}
         padding={'10px'}
         border={{

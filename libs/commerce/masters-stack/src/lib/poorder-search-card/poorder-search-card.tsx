@@ -1,6 +1,6 @@
 /* eslint-disable-next-line */
 import React from 'react';
-import { SearchCard } from '@zonofi/commerce-design-system';
+import { SearchCard } from '@zonofi/seller-design-system';
 import { ThemeContext, colors } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
@@ -14,10 +14,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
 
-
 export interface PoorderSearchCardProps {
   id: string;
-  orderNo:string;
+  orderNo: string;
   date: string;
   poNo: any;
   status: string;
@@ -62,7 +61,7 @@ export const PoorderSearchCard: React.FC<PoorderSearchCardProps> = ({
                 color: theme.text.primary,
               }}
             >
-              {`${orderNo} | Order Date: ${date} | PO No: ${poNo ?? '-'} | `}
+              {`${id} | Order Date: ${date} | PO No: ${poNo ?? '-'} | `}
               {/* {Parser(`${code ?? ''}-${name ?? ''}`)} */}
             </Text>
             <OrderStatusTags orderStatus={status} inList={true} />
@@ -106,7 +105,6 @@ export const PoorderSearchCard: React.FC<PoorderSearchCardProps> = ({
       enableDivider={enableDivider}
     />
   );
-}
-
+};
 
 export default PoorderSearchCard;

@@ -1,6 +1,6 @@
 /* eslint-disable-next-line */
 import React from 'react';
-import { SearchCard } from '@zonofi/commerce-design-system';
+import { SearchCard } from '@zonofi/seller-design-system';
 import { ThemeContext, colors, getFormattedAmount } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';

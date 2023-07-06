@@ -16,7 +16,6 @@ import {
   useInviteViaEmailMutation,
   useInActiveCustomerMutation,
   dispatch,
-  updateSelectedCustomer,
   updateSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
@@ -45,7 +44,7 @@ interface CustomerListProps {
   showPlaceOrderColumn?: boolean;
   isCfaOrdersToManualOrderFlow?: boolean;
   setIsCustomerDetailsDrawerOpen?: (value: boolean) => void;
-  setSelectedId?: (value: number) => void;
+  setSelectedId?: (value: string) => void;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -333,13 +332,14 @@ export const CustomersData: React.FC<CustomerListProps> = ({
 
   const getRowCellDataMap = (customersList: CustomerData[]) => {
     return customersList.map((item: CustomerData) => {
+      console.log("item",item)
       return {
         customerName: {
           companyName: item.companyName,
           profilePic: item.profilePic,
           status: item.status,
           onClick: () => {
-            setSelectedId && setSelectedId(Number(item.id));
+            setSelectedId && setSelectedId(item?.id);
             setIsCustomerDetailsDrawerOpen &&
               setIsCustomerDetailsDrawerOpen(true);
           },

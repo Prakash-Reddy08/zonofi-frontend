@@ -1,37 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { Text, View, TouchableOpacity, Platform, Modal } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { connect } from 'react-redux';
 import moment from 'moment-timezone';
-import axios from 'axios';
-import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
 import _isEmpty from 'lodash/isEmpty';
 import UploadView from './UploadView';
 import Header from './header';
-import RenderTableList from './RenderTableList';
 import DateInput from './DatePicker';
-import RenderUploadLogModal from './RenderUploadLogModal';
-
-// removed seller store
-
-// import {
-//   userOperations,
-//   dispatch,
-//   workspacesOperations,
-//   invoicesOperations,
-// } from '@zonofi/seller-store';
-import {
-  DocumentPickerWeb as DocumentPicker,
-  DocumentDownloader,
-  envConfig,
-} from '@zonofi/seller-helpers';
-import NoInvoices from './NoInvoices';
 import SubHeader from './SubHeader';
 import { useLinkTo } from '@react-navigation/native';
 import { BlurView } from '../BlurView';
+import { getConfigValue, getJSONDocumentAsync } from '@zonofi/shared';
 
-const API_ENDPOINT = envConfig.getConfigValue('API_ENDPOINT');
+const API_ENDPOINT = getConfigValue('API_ENDPOINT');
 
 const Invoices = (props) => {
   // const {
@@ -294,12 +275,12 @@ const Invoices = (props) => {
   };
 
   const pickDocuments = async () => {
-    let result = await DocumentPicker.getJSONDocumentAsync({
+    let result = await getJSONDocumentAsync({
       type: '.json',
       multiple: true,
     });
     console.log('pick image result', result);
-
+    // @ts-ignore
     return result.output;
   };
 
@@ -700,31 +681,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = () => {
-  // const user = userOperations.getUser();
-  // //@ts-ignore
-  // const workspaceData = workspacesOperations.getWorkspaceById(
-  //   user.workspaceId
-  // ) as any;
-  // const isGSTCredentialProvided = !_isEmpty(
-  //   workspaceData?.businessDetails?.gstPortalUserName
-  // );
-
-  // return {
-    // //@ts-ignore
-    // invoicesList: invoicesOperations.getAllInvoices(),
-    // //@ts-ignore
-    // progressInvoices: invoicesOperations.getAllProgressInvoices(),
-    // user,
-    // isGSTCredentialProvided,
-  // };
-};
-
-const mapDispatchToProps = {
-  // getInvoicesList: invoicesOperations.getInvoicesFromServer,
-  // uploadInvoices: invoicesOperations.uploadInvoices,
-  // getAuthorizationToken: invoicesOperations.getAuthorizationToken,
-  // getUploadInvoiceHistory: invoicesOperations.getUploadInvoiceHistoryFromServer,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(Invoices);
+export default Invoices;

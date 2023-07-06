@@ -9,8 +9,8 @@ import {
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Appbar, useTheme } from 'react-native-paper';
 import CustomAvatar from '../CustomAvatar';
-import { isWeb, imageTitle, titleTruncate } from '@zonofi/seller-helpers';
 import Icon from 'react-native-easy-icon';
+import { imageTitle, isWeb, titleTruncate } from '@zonofi/shared';
 
 export default (props) => {
   const {

@@ -1,7 +1,6 @@
-import { currencyFormat } from '@zonofi/seller-helpers';
+import { currencyFormat } from '@zonofi/shared';
 import React from 'react';
 import { Text, View } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 const Summaryinfo = ({ label, amount, textLabel, balance }) => {

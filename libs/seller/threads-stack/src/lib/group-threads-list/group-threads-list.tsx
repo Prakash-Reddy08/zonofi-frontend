@@ -2,17 +2,16 @@ import React, { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { CustomAvatar } from '@zonofi/seller-threads-stack';
-import { imageTitle } from '@zonofi/seller-helpers';
-import { colors } from '@zonofi/shared';
+import { colors, imageTitle } from '@zonofi/shared';
 import {
   SearchedThreadResponse,
   dispatch,
   selectChannelInfo,
   ChannelType,
+  GroupThread,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
-import {  ThemeContext } from '@zonofi/shared';
-
+import { ThemeContext } from '@zonofi/shared';
 
 interface GroupThreadListProps {
   searchedThreadData: SearchedThreadResponse;
@@ -25,12 +24,12 @@ const GroupThreadList: React.FC<GroupThreadListProps> = ({
   const [, setSearchParams] = useSearchParams();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const renderThreadChannelName = (el) => {
+  const renderThreadChannelName = (el: GroupThread) => {
     return (
       <Text
         numberOfLines={1}
         ellipsizeMode="tail"
-        style={[ {  color: theme.text.primary } ,styles.titleTextStyle]}
+        style={[{ color: theme.text.primary }, styles.titleTextStyle]}
       >
         {el.channelName ? el?.channelName : 'Unknown'}
       </Text>
@@ -40,7 +39,7 @@ const GroupThreadList: React.FC<GroupThreadListProps> = ({
   const handleRedirectToGroup = (channelId: string) => {
     if (channelId) {
       setThreadSearch('');
-      dispatch(selectChannelInfo( {id:channelId,type:ChannelType.Thread}));
+      dispatch(selectChannelInfo({ id: channelId, type: ChannelType.Thread }));
       setSearchParams({ threadChannelID: channelId });
     }
   };
@@ -59,7 +58,11 @@ const GroupThreadList: React.FC<GroupThreadListProps> = ({
             marginTop: 3,
           }}
         >
-          <Text style={[styles.groupHeaderTextWeb,  {  color: theme.text.primary } ]}>Group threads</Text>
+          <Text
+            style={[styles.groupHeaderTextWeb, { color: theme.text.primary }]}
+          >
+            Group threads
+          </Text>
 
           <Text style={styles.groupHeaderLineWeb}></Text>
         </View>

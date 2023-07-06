@@ -4,8 +4,7 @@ import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Styles } from './index.styles';
 import { FloatingTextInput } from '../FloatingTextInput';
-import { isWeb } from '@zonofi/seller-helpers';
-import { ThemeContext, fontConfig } from '@zonofi/shared';
+import { ThemeContext, fontConfig, isWeb } from '@zonofi/shared';
 
 const LABEL_FONT_SIZE = isWeb() ? 18 : 16;
 
@@ -35,7 +34,7 @@ export default (props) => {
             fonts.semiBold,
             {
               color: theme.enableEdit ? 'rgb(52, 52, 60)' : theme.input.label,
-              marginRight: 10
+              marginRight: 10,
             },
           ]}
         >

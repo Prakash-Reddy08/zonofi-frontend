@@ -13,7 +13,6 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { ActivityIndicator } from 'react-native-paper';
 import { colors } from '../colors/colors';
-import { fontConfig } from '../fonts/fonts';
 
 /* eslint-disable-next-line */
 export interface ButtonProps {

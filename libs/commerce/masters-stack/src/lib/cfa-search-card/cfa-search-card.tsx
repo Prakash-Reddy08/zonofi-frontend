@@ -1,6 +1,6 @@
 /* eslint-disable-next-line */
 import React from 'react';
-import { SearchCard } from '@zonofi/commerce-design-system';
+import { SearchCard } from '@zonofi/seller-design-system';
 import { ThemeContext, colors } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
@@ -42,7 +42,9 @@ export const CfaSearchCard: React.FC<CfaSearchCardProps> = ({
           justifyContent: 'center',
           borderRadius: 4,
           width: 80,
-          backgroundColor: type ? 'rgba(100, 230, 186, 0.1)' : 'rgba(232, 91, 73, 0.1)',
+          backgroundColor: type
+            ? 'rgba(100, 230, 186, 0.1)'
+            : 'rgba(232, 91, 73, 0.1)',
           flexDirection: 'row',
         }}
       >
@@ -64,7 +66,13 @@ export const CfaSearchCard: React.FC<CfaSearchCardProps> = ({
     <SearchCard
       left={
         <View>
-          <Text style={{ fontSize: 16, paddingBottom: 8, color: theme.text.primary }}>
+          <Text
+            style={{
+              fontSize: 16,
+              paddingBottom: 8,
+              color: theme.text.primary,
+            }}
+          >
             {Parser(`${code ?? ''}-${name ?? ''}`)}
           </Text>
           <View style={{ marginVertical: 5 }}>
@@ -101,7 +109,7 @@ export const CfaSearchCard: React.FC<CfaSearchCardProps> = ({
       }
       right={
         <TouchableOpacity
-          style={{ flexDirection: 'row',  height: 20, alignItems: 'center' }}
+          style={{ flexDirection: 'row', height: 20, alignItems: 'center' }}
           onPress={() => {
             //@ts-ignore
             onOpenDrawer({

@@ -24,12 +24,9 @@ import {
   PoOrderDetailsSummary,
   ProductDetailsDrawer,
 } from '@zonofi/commerce-masters-stack';
-import {
-  CustomHeader,
-  EmptyView,
-  SVGS,
-} from '@zonofi/commerce-design-system';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
+import { CustomHeader } from '@zonofi/seller-design-system';
 
 export const PoOrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -52,7 +49,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
   const [fetch, response] = useGetTrackPODetailsMutation();
   const [filterEmpty, setFilterEmpty] = useState(false);
-  
+
   const orderId = searchParams.get('oid');
 
   const goBack = () => {
@@ -139,26 +136,28 @@ export const PoOrderDetailsScreen: React.FC = () => {
                 },
               }}
             />
-            {
-              !_.isEmpty(response?.data?.lines) ?
-                <PoOrderDetailsList
-                  setSortBy={setSortBy}
-                  sortDirection={sortDirection}
-                  setSortDirection={setSortDirection}
-                  columnConfig={columnConfig}
-                  handleNavigate={handleNavigate}
-                  data={response?.data?.lines ?? []}
-                  setIsOpen={setIsOpen}
-                  setSelectedProductId={setSelectedProductId}
-                /> : (
-                  <EmptyView
-                    image={SVGS.NoProducts}
-                    header={filterEmpty ?
-                      'Sorry, we couldn’t find any Track PO’s.' :
-                      'No matching track PO’s for the applied filter'}
-                    subHeader={''}
-                  />
-                )}
+            {!_.isEmpty(response?.data?.lines) ? (
+              <PoOrderDetailsList
+                setSortBy={setSortBy}
+                sortDirection={sortDirection}
+                setSortDirection={setSortDirection}
+                columnConfig={columnConfig}
+                handleNavigate={handleNavigate}
+                data={response?.data?.lines ?? []}
+                setIsOpen={setIsOpen}
+                setSelectedProductId={setSelectedProductId}
+              />
+            ) : (
+              <EmptyView
+                image={SVGS.NoProducts}
+                header={
+                  filterEmpty
+                    ? 'Sorry, we couldn’t find any Track PO’s.'
+                    : 'No matching track PO’s for the applied filter'
+                }
+                subHeader={''}
+              />
+            )}
           </>
         )}
       </LinearGradientCard>
