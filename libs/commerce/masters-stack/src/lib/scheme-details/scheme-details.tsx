@@ -16,7 +16,7 @@ import { Button, ThemeContext, colors } from '@zonofi/shared';
 import SchemeDetailsSection from '../scheme-details-section/scheme-details-section';
 import { SVGS } from '@zonofi/commerce-design-system';
 import moment from 'moment';
-import { AddToCart } from '@zonofi/seller-utilities';
+import { AddToCart } from '@zonofi/seller-design-system';
 
 export interface SchemeDetailsProps {
   schemeDetails: any;
