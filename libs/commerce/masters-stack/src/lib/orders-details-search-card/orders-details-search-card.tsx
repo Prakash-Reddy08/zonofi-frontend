@@ -1,17 +1,10 @@
 /* eslint-disable-next-line */
 import React from 'react';
-import { SearchCard } from '@zonofi/commerce-design-system';
-import { ThemeContext, colors, getFormattedAmount } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
-import Icon from 'react-native-easy-icon';
-import {
-  dispatch,
-  updateSearchActive,
-  updateSearchKey,
-} from '@zonofi/seller-rtk-store';
-import OrderStatusTags from '../order-status-tags/order-status-tags';
+import { View, Text } from 'react-native';
 import Parser from 'html-react-parser';
+import { SearchCard } from '@zonofi/seller-design-system';
 
 export interface OrdersDetailsSearchCardProps {
   id: string;
