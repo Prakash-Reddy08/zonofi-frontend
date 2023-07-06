@@ -3,8 +3,9 @@ import moment from 'moment';
 import Strings from './constants/strings';
 import { currencyFormat, roundedCurrencyFormat } from './currency-formatter';
 
-export const getFormattedAmount = (amt?: number | null) => {
-  if (!_.isUndefined(amt) && !_.isNull(amt)) {
+export const getFormattedAmount = (amt?: number | null ) => {
+ 
+  if (!_.isUndefined(amt) && !_.isNull(amt) && _.isFinite(amt)) {
     if (!Number.isInteger(amt)) {
       return currencyFormat.format(amt);
     } else {
