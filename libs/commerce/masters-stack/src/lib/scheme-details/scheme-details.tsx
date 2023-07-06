@@ -1,13 +1,11 @@
 /* eslint-disable-next-line */
-
 import React, { useContext } from 'react';
 import { View, StyleSheet, ScrollView, Text, Image } from 'react-native';
 import SchemeDetailsItem from '../scheme-details-item/scheme-details-item';
-import { Scheme, GetScheme } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { Button, ThemeContext, colors } from '@zonofi/shared';
 import SchemeDetailsSection from '../scheme-details-section/scheme-details-section';
-import { SVGS } from 'libs/seller/components/src/lib/Assets';
+import { SVGS } from '@zonofi/commerce-design-system';
 import moment from 'moment';
 
 export interface SchemeDetailsProps {
@@ -27,7 +25,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
       return '';
     }
   };
-  console.log('promotionType', schemeDetails?.promotionType )
+  console.log('promotionType', schemeDetails?.promotionType);
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -36,7 +34,10 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
       heading: 'Scheme Details',
       value: (
         <View>
-          <SchemeDetailsItem heading={'Product Title'} value={schemeDetails?.name} />
+          <SchemeDetailsItem
+            heading={'Product Title'}
+            value={schemeDetails?.name}
+          />
           <View style={styles.offerbox}>
             <Text
               style={[styles.text, { fontFamily: 'Segoe-UI-Bold', width: 250 }]}
@@ -76,7 +77,12 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
                   : 'Discount'}
               </Text>
               <Image
-                source={{ uri: SVGS?.FreeItemIcon }}
+                source={{
+                  uri:
+                    schemeDetails?.promotionType === 'buy_x_get_y_free'
+                      ? SVGS.Free
+                      : SVGS.offer,
+                }}
                 style={{
                   marginRight: 8,
                   marginTop: 2,
@@ -164,16 +170,16 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
             <View style={styles.container3}>
               <SchemeDetailsItem
                 heading={
+                  schemeDetails?.promotionType === 'product_discount' ||
                   schemeDetails?.promotionType ===
-                  'product_discount' || schemeDetails?.promotionType ===
-                  'products_percentage_discount'
+                    'products_percentage_discount'
                     ? 'Discount'
                     : 'Free Qty'
                 }
                 value={
+                  schemeDetails?.promotionType === 'product_discount' ||
                   schemeDetails?.promotionType ===
-                  'product_discount' || schemeDetails?.promotionType ===
-                  'products_percentage_discount'
+                    'products_percentage_discount'
                     ? `${schemeDetails?.discountPercentage}%`
                     : schemeDetails?.freeQty?.toString() + ' PCS'
                 }
@@ -215,7 +221,11 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
             <View style={styles.width}>
               <SchemeDetailsItem
                 heading={'PTR'}
-                value={schemeDetails?.ptr ? `₹ ${(Number(schemeDetails?.ptr) / 100 ?? 0).toFixed(2)}` : '-'}
+                value={
+                  schemeDetails?.ptr
+                    ? `₹ ${(Number(schemeDetails?.ptr) / 100 ?? 0).toFixed(2)}`
+                    : '-'
+                }
               />
             </View>
             <View style={styles.width}>

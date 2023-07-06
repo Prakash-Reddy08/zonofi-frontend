@@ -1,11 +1,9 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-//todo
 import CustomAvatar from '../../CustomAvatar';
-import { imageTitle } from '@zonofi/seller-helpers';
+import { imageTitle } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 
 const ThreadsMembersList = (props) => {

@@ -3,7 +3,6 @@ import { View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { FloatingTextInput } from '../../FloatingTextInput';
-import { isWeb } from '@zonofi/seller-helpers';
 import { getMapOfPaymentsMode, getMapOfPaymentsModeCode } from '../helpers';
 import { PaymentMode, PaymentModeCode } from '../types/enums';
 import moment from 'moment-timezone';
@@ -14,7 +13,7 @@ import SelectDropDown from './selectDropDown';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { RecordDetails } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, isWeb } from '@zonofi/shared';
 
 interface PaymentRecordsDetailsProps {
   recordDetails: RecordDetails;

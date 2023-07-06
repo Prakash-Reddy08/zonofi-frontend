@@ -5,12 +5,13 @@ import {
   Strings,
   ThemeContext,
   colors,
+  Tag,
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext, useMemo, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
 import DetailsItem from '../details-item/details-item';
-import { SVGS, Tag } from '@zonofi/commerce-design-system';
+import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import {
   PoFile,

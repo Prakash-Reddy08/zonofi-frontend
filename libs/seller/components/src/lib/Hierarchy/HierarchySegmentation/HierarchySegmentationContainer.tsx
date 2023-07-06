@@ -4,29 +4,18 @@ import { useTheme, Button } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
-import { connect } from 'react-redux';
 import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 import Header from '../header';
 import _isEmpty from 'lodash/isEmpty';
 import HierarchySegmentationLevel from './HierarchySegmentationLevel';
-
-// removed seller store
-
-// import {
-//   userOperations,
-//   workspacesOperations,
-//   hierarchyOperations,
-// } from '@zonofi/seller-store';
-
 import HierarchyTextInput from './HierarchyTextInput';
-import { isWeb } from '@zonofi/seller-helpers';
 import {
   getWorkspace,
   useAppSelector,
   useCreateHierarchyMutation,
   useLazyGetHierarchyListQuery,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
+import { ThemeContext, LinearGradientCard, isWeb } from '@zonofi/shared';
 
 const HierarchySegmentationContainer = () => {
   const theme2 = useTheme() as any;
@@ -45,8 +34,7 @@ const HierarchySegmentationContainer = () => {
   const linkTo = useLinkTo();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  
-  
+
   useEffect(() => {
     Keyboard.addListener('keyboardDidShow', onKeyboardDidShow);
     Keyboard.addListener('keyboardDidHide', onKeyboardDidHide);

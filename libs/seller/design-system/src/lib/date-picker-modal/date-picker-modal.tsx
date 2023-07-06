@@ -7,12 +7,12 @@ import {
 import { DatePickerModalData } from '../date-picker-modal-data/date-picker-modal-data';
 import { DatePickerModal as RNDatePickerModal } from 'react-native-paper-dates';
 import { useDispatch } from 'react-redux';
-import { getSelectedDates, useAppSelector } from '@zonofi/seller-utilities';
 import {
   FilterType,
   getDateFilters,
   SelectedDateFilterType,
   updateDateFilter,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Button } from '../button/button';
 import { fontConfig } from '../fonts/fonts';
@@ -25,7 +25,7 @@ import {
 } from '@gorhom/bottom-sheet';
 //TO-DO
 // import { BlurView } from '@react-native-community/blur';
-import { Strings } from '@zonofi/shared';
+import { Strings, getSelectedDates } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface DatePickerModalProps {

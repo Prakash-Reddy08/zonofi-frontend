@@ -1,12 +1,11 @@
 import React, { useContext } from 'react';
 import { View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { Colors } from '../colors';
 import Popup from 'reactjs-popup';
 import DateFilterPickerModal from '../../Payments/PaymentTransactionsList/DateFilter/DateFilterPickerModal';
 import { PaymentsDateFilterOption } from '../../Payments/types/enums';
 import { DateRangePicker } from '../../Invoices';
-import { SmartFilter } from '@zonofi/seller-utilities';
+import { SmartFilter } from '@zonofi/seller-design-system';
 
 import {
   ArithmeticOperatorInputOptions,
@@ -102,7 +101,7 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     width: '55%',
     zIndex: -1,
-    borderRadius:'4px',
+    borderRadius: '4px',
   },
 });
 

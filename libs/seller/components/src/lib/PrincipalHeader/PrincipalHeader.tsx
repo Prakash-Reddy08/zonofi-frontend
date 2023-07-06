@@ -32,7 +32,7 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
-import { CartButton } from '@zonofi/seller-utilities';
+import { CartButton } from '@zonofi/seller-design-system';
 
 const PrincipalHeader = ({ disable = false }) => {
   const theme1 = useTheme() as any;

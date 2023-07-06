@@ -4,12 +4,9 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { EmptyStateView } from '../../ZonoMoneyCustomers';
 import { SVGS } from '../../Assets';
 import _ from 'lodash';
-
 import { InvoiceAgingCode, InvoiceAging as aging } from '../types/enum';
-import { currencyFormat } from '@zonofi/seller-helpers';
-import moment from 'moment';
 import { useLazyGetInvoiceAgingGraphDataQuery } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, currencyFormat } from '@zonofi/shared';
 
 export interface InvoiceAgingProps {
   workspaceID: string;

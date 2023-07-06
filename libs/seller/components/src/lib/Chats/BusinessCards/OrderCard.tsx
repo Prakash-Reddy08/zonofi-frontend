@@ -6,8 +6,9 @@ import Icon from 'react-native-easy-icon';
 import moment from 'moment';
 import { useLinkTo } from '@react-navigation/native';
 import CustomAvatar from '../../CustomAvatar';
-import { imageTitle, isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 import ProgressiveDocuments from '../../ProgressiveDocuments';
+import { imageTitle, isWeb } from '@zonofi/shared';
+import { AnalyticsService } from '@zonofi/seller-utilities';
 
 const OrderCard = (props) => {
   const linkTo = useLinkTo();

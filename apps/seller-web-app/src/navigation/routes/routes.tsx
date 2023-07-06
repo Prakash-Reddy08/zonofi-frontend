@@ -21,7 +21,6 @@ import {
   Tooltip,
   AcceptTeamInvite,
 } from '@zonofi/seller-components';
-import _isEmpty from 'lodash/isEmpty';
 import RootModal from '../RootModal';
 import {
   NavigationService,
@@ -44,7 +43,6 @@ import {
   getAllSessionData,
   getAllWorkspaces,
   getBrowseProductsStatus,
-  getChannelsCount,
   getCurrentWorkspaceId,
   getIsAuthenticated,
   getIsInZonoMoney,
@@ -61,7 +59,6 @@ import {
   unreadMessegeCountChannel,
   updateSearchActive,
   updateSearchKey,
-  updateBrowseProducts,
   useAppSelector,
   useLazyGetInvoiceListQuery,
   useLazyGetKycDetailsQuery,
@@ -75,6 +72,7 @@ import {
   colors,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
+import { OrdersCart } from '@zonofi/commerce-masters-stack';
 
 const env = getConfigValue('ENV');
 const isPharma = env === Environment.PHARMAQA;
@@ -962,6 +960,7 @@ function Routes() {
             )}
           </Stack.Navigator>
         </View>
+        <OrdersCart />
       </NavigationContainer>
     </View>
   );

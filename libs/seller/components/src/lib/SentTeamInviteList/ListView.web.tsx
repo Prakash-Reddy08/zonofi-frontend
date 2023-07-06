@@ -12,10 +12,9 @@ import Popup from 'reactjs-popup';
 import { useTheme, Snackbar, TouchableRipple } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { CustomAvatar } from '../Threads/Web';
-import { imageTitle, isWeb } from '@zonofi/seller-helpers';
 import { GroupOperations } from '../GroupOperations';
 import { BlurView } from '../BlurView';
-import { ThemeContext, Avatar } from '@zonofi/shared';
+import { ThemeContext, Avatar, isWeb, imageTitle } from '@zonofi/shared';
 
 const ACCEPTED = 'A';
 const PENDING = 'P';
@@ -98,7 +97,12 @@ export default (props) => {
 
   const renderCustomerGroup = (customerGroup, index) => {
     return (
-      <View style={[styles.customerGroupViewStyle,{backgroundColor:theme.primary}]}>
+      <View
+        style={[
+          styles.customerGroupViewStyle,
+          { backgroundColor: theme.primary },
+        ]}
+      >
         <Text
           style={[
             fonts.semiBold,
@@ -151,9 +155,12 @@ export default (props) => {
         transparent={true}
       >
         <BlurView />
-        <View style={[styles.Modal,{backgroundColor:theme.primary}]}>
+        <View style={[styles.Modal, { backgroundColor: theme.primary }]}>
           <TouchableOpacity
-            style={[styles.iconViewStyle,{backgroundColor:theme?.teamList?.button?.secondary}]}
+            style={[
+              styles.iconViewStyle,
+              { backgroundColor: theme?.teamList?.button?.secondary },
+            ]}
             onPress={() => setShowModal(false)}
           >
             <Icon

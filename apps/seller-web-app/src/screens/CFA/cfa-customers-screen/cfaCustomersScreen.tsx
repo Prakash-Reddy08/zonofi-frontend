@@ -1,14 +1,9 @@
 /* eslint-disable react/jsx-no-useless-fragment */
 import React, { useContext, useState } from 'react';
 import { EmptyCustomerView, SVGS, EmptyView } from '@zonofi/seller-components';
-import {
-  CustomerSearchCard,
-  CustomersData,
-} from '@zonofi/commerce-masters-stack';
+import { CustomerSearchCard } from '@zonofi/commerce-masters-stack';
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
-import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
-import { CustomHeader } from '@zonofi/commerce-design-system';
 import { useRoute } from '@react-navigation/native';
 import {
   getAppliedFilters,
@@ -24,8 +19,11 @@ import {
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
-
 import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
+import {
+  CustomHeader,
+  AppliedSmartFilterView,
+} from '@zonofi/seller-design-system';
 
 interface cfaCustomersScreen {}
 
@@ -104,7 +102,6 @@ const CFACustomers: React.FC<cfaCustomersScreen> = () => {
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
   };
-
 
   console.log('showSearchCard', showSearchCard);
 

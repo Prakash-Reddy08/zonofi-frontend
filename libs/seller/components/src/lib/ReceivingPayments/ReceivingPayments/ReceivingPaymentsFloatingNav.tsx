@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useTheme } from 'react-native-paper';
 import { FloatingAction } from 'react-native-floating-action';
-import { AnalyticsService } from '@zonofi/seller-helpers';
+import { AnalyticsService } from '@zonofi/seller-utilities';
 import { SVGS } from '../../Assets';
 
 const ReceivingPaymentsFloatingNav = (props) => {

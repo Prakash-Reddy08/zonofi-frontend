@@ -5,7 +5,8 @@ import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getTransactionType } from '../DatePicker';
-import { currencyFormat } from '@zonofi/seller-helpers';
+import { currencyFormat } from '@zonofi/shared';
+
 const CustomerLedgerTable = (props) => {
   const { data } = props;
 

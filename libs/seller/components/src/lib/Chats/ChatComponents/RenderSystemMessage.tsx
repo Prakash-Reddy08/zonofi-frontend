@@ -3,12 +3,11 @@ import { View, Text, Platform } from 'react-native';
 import { SystemMessage } from '../SystemMessage';
 import _ from 'lodash';
 import moment from 'moment';
-import { isWeb } from '@zonofi/seller-helpers';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-
 import OrderCard from '../BusinessCards/OrderCard';
 import ClaimCard from '../BusinessCards/ClaimCard';
+import { isWeb } from '@zonofi/shared';
 
 export const RenderSystemMessage = (props) => {
   const { user, navigation, channelItem, activeToolBar, modeType } = props;

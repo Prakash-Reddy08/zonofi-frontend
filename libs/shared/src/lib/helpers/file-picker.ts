@@ -11,7 +11,10 @@ export const filePickerWeb = () => {
   };
 };
 
-const getJSONDocumentAsync = async ({ type = '*/*', multiple = false }) => {
+export const getJSONDocumentAsync = async ({
+  type = '*/*',
+  multiple = false,
+}) => {
   const input = document.createElement('input');
   input.style.display = 'none';
   input.setAttribute('type', 'file');
@@ -63,6 +66,7 @@ const getJSONDocumentAsync = async ({ type = '*/*', multiple = false }) => {
     input.dispatchEvent(event);
   });
 };
+
 export const getDocumentAsync = async ({ type = '*/*', multiple = false }) => {
   const input = document.createElement('input');
   input.style.display = 'none';

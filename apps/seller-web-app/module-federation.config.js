@@ -20,7 +20,6 @@ module.exports = {
         'react-native-easy-icon',
         'react-native-masked-text',
         'react-native-config',
-        '@zonofi/seller-helpers',
         '@zonofi/seller-rtk-store',
         '@zonofi/shared',
         '@reduxjs/toolkit',

@@ -2,9 +2,8 @@ import React, { useEffect, useState, useContext } from 'react';
 import { Text, Pressable, View, StatusBar, TextInput } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Appbar, useTheme } from 'react-native-paper';
-import { isWeb } from '@zonofi/seller-helpers';
 import Icon from 'react-native-easy-icon';
-import { ThemeContext, fontConfig } from '@zonofi/shared';
+import { ThemeContext, fontConfig, isWeb } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 
 export default (props) => {
@@ -119,7 +118,7 @@ export default (props) => {
                       style={[
                         theme2.fonts.regular,
                         theme2.fontSize.p3,
-                        { color: theme2.colors.white},
+                        { color: theme2.colors.white },
                       ]}
                     >
                       CANCEL

@@ -2,7 +2,6 @@ import React, { useContext, useEffect, useState } from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../../../Assets';
 import LinearGradient from 'react-native-linear-gradient';
-import { DashboardColors } from '../../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { CollectionColumns, DueColumns, DepositedColumns } from './Data';
 import moment from 'moment-timezone';
@@ -34,7 +33,7 @@ import _ from 'lodash';
 import Card from '../../../DayBook/ViewAll/Card';
 import { SendTemplateModal } from '../../../ZonoMoneyCustomers/Reminders';
 import { ThemeContext, downloadText, LinearGradientCard } from '@zonofi/shared';
-import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
+import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
 
 interface SelectState {
   value: string;
@@ -590,7 +589,7 @@ const ViewAllTableData = () => {
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{padding: 8, paddingTop: 0, height: '100%'}}
+      style={{ padding: 8, paddingTop: 0, height: '100%' }}
     >
       <View style={styles.header}>
         <Header
@@ -617,147 +616,151 @@ const ViewAllTableData = () => {
           isDownload={isDownload}
           disableDownload={data?.length > 0}
         />
-      </View> 
+      </View>
+      <View
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          height: route?.name === 'due' ? '10%' : 40,
+          ...(route?.name === 'due' ? { minHeight: 95 } : {}),
+        }}
+      >
+        {route?.name === 'due' && (
+          <View style={styles.summaryCard}>
+            <Card
+              title={'Customers'}
+              amount={summary.customerCount ?? 0}
+              color={theme.status.neutral}
+            />
+            <Card
+              title={'Invoices Due'}
+              amount={summary.totalInvoices ?? 0}
+              color={theme.status.danger}
+            />
+            <Card
+              title={'Total Amount'}
+              amount={summary.totalInvoicesAmount ?? 0}
+              color={theme.status.success}
+            />
+            <Card
+              title={'Paid'}
+              amount={summary.totalPaidInvoiceAmount ?? 0}
+              color={theme.status.neutral}
+            />
+            <Card
+              title={'Unpaid'}
+              amount={summary.totalUnpaidInvoiceAmount ?? 0}
+              color={theme.status.danger}
+            />
+          </View>
+        )}
         <View
-          style={{
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'center',
-            height: route?.name === 'due' ? '10%' : 40,
-            ...(route?.name === 'due' ? { minHeight: 95 } : {}),
-          }}
+          style={[
+            styles.pagination,
+            { width: route?.name === 'due' ? '15%' : '100%' },
+          ]}
         >
-          {route?.name === 'due' && (
-            <View style={styles.summaryCard}>
-              <Card
-                title={'Customers'}
-                amount={summary.customerCount ?? 0}
-                color={theme.status.neutral}
-              />
-              <Card
-                title={'Invoices Due'}
-                amount={summary.totalInvoices ?? 0}
-                color={theme.status.danger}
-              />
-              <Card
-                title={'Total Amount'}
-                amount={summary.totalInvoicesAmount ?? 0}
-                color={theme.status.success}
-              />
-              <Card
-                title={'Paid'}
-                amount={summary.totalPaidInvoiceAmount ?? 0}
-                color={theme.status.neutral}
-              />
-              <Card
-                title={'Unpaid'}
-                amount={summary.totalUnpaidInvoiceAmount ?? 0}
-                color={theme.status.danger}
-              />
+          <Text
+            style={{
+              fontFamily: 'Fira Sans',
+              fontSize: 14,
+              color: theme.text.primary,
+              marginRight: 10,
+              marginBottom: 2,
+            }}
+          >
+            {recordRanges.startRecord} - {recordRanges.endRecord} of{' '}
+            {recordRanges.totalRecords}
+          </Text>
+          <TouchableOpacity onPress={previosPage}>
+            <img
+              src={
+                pageNo > 1
+                  ? SVGS.LeftArrowCircleIconActive
+                  : SVGS.LeftArrowCircleIcon
+              }
+              style={{ marginRight: '0.3rem', width: '90%' }}
+            />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={nextPage}>
+            <img
+              src={
+                pageNo < recordRanges.totalRecords / pageLimit
+                  ? SVGS.RightArrowCircleIconActive
+                  : SVGS.RightArrowCircleIcon
+              }
+              style={{ marginRight: '0.3rem', width: '90%' }}
+            />
+          </TouchableOpacity>
+        </View>
+      </View>
+      {route.name === 'due' && <AppliedSmartFilterView />}
+      <LinearGradientCard
+        cardStyle={{
+          marginTop: 0,
+          borderRadius: 4,
+          flex: 1,
+          position: 'relative',
+          overflow: 'hidden',
+        }}
+      >
+        <View
+          style={[
+            styles.detailsContainer,
+            {
+              height:
+                route.name === 'due'
+                  ? selectedFilters
+                    ? '67%'
+                    : '74%'
+                  : '87%',
+            },
+          ]}
+        >
+          {!isLoading ? (
+            <TableData
+              Columns={Columns}
+              selectAllCheckBoxState={selectAllCheckBoxState}
+              data={data}
+              isLoading={isLoading}
+              setSelectState={setSelectState}
+              getAllIds={getAllIds}
+              selected={allSelected}
+              setSelected={setAllSelected}
+              routeName={route.name}
+            />
+          ) : (
+            <View style={{ marginTop: '21%' }}>
+              <ActivityIndicator size="large" color="#fff" />
             </View>
           )}
-          <View
-            style={[
-              styles.pagination,
-              { width: route?.name === 'due' ? '15%' : '100%' },
-            ]}
-          >
-            <Text
-              style={{
-                fontFamily: 'Fira Sans',
-                fontSize: 14,
-                color: theme.text.primary,
-                marginRight: 10,
-                marginBottom: 2,
-              }}
-            >
-              {recordRanges.startRecord} - {recordRanges.endRecord} of{' '}
-              {recordRanges.totalRecords}
-            </Text>
-            <TouchableOpacity onPress={previosPage}>
-              <img
-                src={
-                  pageNo > 1
-                    ? SVGS.LeftArrowCircleIconActive
-                    : SVGS.LeftArrowCircleIcon
-                }
-                style={{ marginRight: '0.3rem', width: '90%' }}
-              />
-            </TouchableOpacity>
-            <TouchableOpacity onPress={nextPage}>
-              <img
-                src={
-                  pageNo < recordRanges.totalRecords / pageLimit
-                    ? SVGS.RightArrowCircleIconActive
-                    : SVGS.RightArrowCircleIcon
-                }
-                style={{ marginRight: '0.3rem', width: '90%' }}
-              />
-            </TouchableOpacity>
-          </View>
         </View>
-        {route.name === 'due' && <AppliedSmartFilterView />}
-        <LinearGradientCard
-          cardStyle={{
-            marginTop: 0,
-            borderRadius: 4,
-            flex: 1,
-            position: 'relative',
-            overflow: 'hidden',
-          }}
-        >
-          <View
-            style={[
-              styles.detailsContainer,
-              {
-                height:
-                  route.name === 'due' ? (selectedFilters ? '67%' : '74%') : '87%',
-              },
-            ]}
-          >
-            {!isLoading ? (
-              <TableData
-                Columns={Columns}
-                selectAllCheckBoxState={selectAllCheckBoxState}
-                data={data}
-                isLoading={isLoading}
-                setSelectState={setSelectState}
-                getAllIds={getAllIds}
-                selected={allSelected}
-                setSelected={setAllSelected}
-                routeName={route.name}
-              />
-            ) : (
-              <View style={{ marginTop: '21%' }}>
-                <ActivityIndicator size="large" color="#fff" />
-              </View>
-            )}
-          </View>
-          {openDateRangePickerModal && (
-            <DateRangePickerModal
-              openDialog={openDateRangePickerModal}
-              closeDialog={() => setOpenDateRangePickerModal(false)}
-              getRangeDates={(fromDate, toDate) => {
-                // console.log(fromDate, toDate, 'date');
-                setDate({
-                  startDate: fromDate,
-                  endDate: toDate,
-                });
-                setPageNo(1);
-              }}
-            />
-          )}
-          {showTemplateModal && (
-            <SendTemplateModal
-              showTemplateModal={showTemplateModal}
-              setShowTemplateModal={setShowTemplateModal}
-              sendSMS={sendSMS}
-              getSMSTemplate={getCommunicationMessageData}
-              isTemplateLoading={isTemplateLoading}
-              body={templateBody}
-            />
-          )}
-        </LinearGradientCard>
+        {openDateRangePickerModal && (
+          <DateRangePickerModal
+            openDialog={openDateRangePickerModal}
+            closeDialog={() => setOpenDateRangePickerModal(false)}
+            getRangeDates={(fromDate, toDate) => {
+              // console.log(fromDate, toDate, 'date');
+              setDate({
+                startDate: fromDate,
+                endDate: toDate,
+              });
+              setPageNo(1);
+            }}
+          />
+        )}
+        {showTemplateModal && (
+          <SendTemplateModal
+            showTemplateModal={showTemplateModal}
+            setShowTemplateModal={setShowTemplateModal}
+            sendSMS={sendSMS}
+            getSMSTemplate={getCommunicationMessageData}
+            isTemplateLoading={isTemplateLoading}
+            body={templateBody}
+          />
+        )}
+      </LinearGradientCard>
     </LinearGradient>
   );
 };
