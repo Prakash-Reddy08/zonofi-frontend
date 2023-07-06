@@ -115,20 +115,19 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             />
           ),
         },
-        pts: getFormattedAmount(Number(item?.unitPrice) / 100),
+        pts: getFormattedAmount(Number(item?.unitPrice)),
         tax: `${getFormattedAmount(
-          (Number(item.linePriceWithTax) - Number(item.linePrice)) / 100
+          (Number(item.linePriceWithTax) - Number(item.linePrice))
         )}`,
         orderedQty: item?.quantity,
         orderedAmt: getFormattedAmount(
-          Number(item?.proratedLinePriceWithTax) / 100
+          Number(item?.proratedLinePriceWithTax)
         ),
         invoicedItems: item?.invoice?.totalQty || 0,
         invoicedAmt: item?.invoice?.totalAmount || '-',
         orderSaving: `${getFormattedAmount(
           (Number(item.linePriceWithTax) -
-            Number(item.discountedLinePriceWithTax)) /
-            100
+            Number(item.discountedLinePriceWithTax))
         )}`,
         invoicedValue: getFormattedAmount(Number(item?.invoice?.totalAmount)),
         fulfilledOrderQuantity: item?.invoice?.totalQty || '-',

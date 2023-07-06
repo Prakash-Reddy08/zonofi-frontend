@@ -9,7 +9,7 @@ import {
   showToast,
   updateDeletePOFileId,
   useAppSelector,
-  useDeletePoOrderMutation,
+  useDeletePoFileMutation,
   useLazyListCartQuery,
   POLineData,
   useLazyGetSchemeQuery,
@@ -42,7 +42,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [fetch, response] = useLazyListCartQuery();
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-  const [fetchDeletePO, responseDeletePO] = useDeletePoOrderMutation();
+  const [fetchDeletePO, responseDeletePO] = useDeletePoFileMutation();
   const deletePOFileId = useAppSelector(getDeletePOFileId);
   const [getScheme, schemeResponse] = useLazyGetSchemeQuery();
 
@@ -85,11 +85,9 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
     if (deletePOFileId && getCustomerId()) {
       fetchDeletePO({
         workspaceId: selectedPrincipal.sellerId,
-        body: {
           poFileId: deletePOFileId,
           // @ts-ignore
           customerId: getCustomerId(),
-        },
       });
     }
   }, [deletePOFileId]);
@@ -299,7 +297,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
         line.status === 'MAPPED' || line.status === 'ORDER_CREATED' ? (
           <AddToCart
             selectedOrder={{
-              id: line.productVariantId,
+              id: line.productVariantId || line.product.sku,
               orderLineId: line.orderLineId,
               //...line.product,
             }}
