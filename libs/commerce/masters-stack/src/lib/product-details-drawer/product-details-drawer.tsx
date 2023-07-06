@@ -81,7 +81,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
       orderLines?.find(
         (x: POLineData) =>
           submitResponse?.data &&
-          x?.productVariantId === submitResponse?.data[0]?.productVariants[0].id
+          x?.productVariantId === submitResponse?.data[0]?.productVariants[0]?.id
       )?.quantity || 0,
 
     [orderLines, submitResponse]
@@ -341,11 +341,14 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
               ) : (
                 <View
                   style={{
-                    paddingVertical: 20,
+                    paddingBottom: 10,
                     paddingHorizontal: 20,
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     flexDirection: 'row',
+                    borderTopWidth: 1,
+                    borderStyle: 'solid',
+                    borderColor: theme.enableEdit ? 'rgb(41, 41, 51)' : '#C9CCD680',
                   }}
                 >
                   <Text
