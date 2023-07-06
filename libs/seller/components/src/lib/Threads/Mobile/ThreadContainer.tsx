@@ -1,23 +1,5 @@
-// @ts-nocheck
-import React, { useState, useEffect } from 'react';
-import { View, FlatList, TextInput } from 'react-native';
-import { connect } from 'react-redux';
-
-// removed seller store
-
-// import {
-//   userOperations,
-//   threadOperations,
-//   pubnubOperations,
-//   dispatch,
-// } from '@zonofi/seller-store';
-import { isWeb } from '@zonofi/seller-helpers';
-import ThreadsHeader from './ThreadsHeader';
-import ThreadsItem from './ThreadsItem';
-import { ActivityIndicator } from 'react-native-paper';
-import LinearGradient from 'react-native-linear-gradient';
-import CreateNewThread from './CreateNewThread';
-import Icon from 'react-native-easy-icon';
+import React, { useState } from 'react';
+import { View } from 'react-native';
 
 const ThreadContainer = (props) => {
   const [isloading, setIsLoading] = useState(false);
@@ -228,22 +210,4 @@ const ThreadContainer = (props) => {
   );
 };
 
-const mapStateToProps = (props) => {
-  // let { sessionData } = props;
-  // let user = userOperations.getUser();
-  // let page = threadOperations.getTotalRecordsThreads();
-  // console.log('user maps', user, sessionData);
-  // //@ts-ignore
-  // let threadChannels = threadOperations.getAllThreads();
-  // return {
-  //   user,
-  //   threadChannels,
-  //   page,
-  // };
-};
-
-const mapDispatchToProps = {
-  // getThreadsFromServer: threadOperations.getThreadsFromServer,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(ThreadContainer);
+export default ThreadContainer;

@@ -1,38 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import {
-  FlatList,
-  Text,
-  TouchableOpacity,
-  View,
-  Pressable,
-} from 'react-native';
-import { useTheme } from 'react-native-paper';
-import { connect } from 'react-redux';
+import React from 'react';
+import { View } from 'react-native';
 import _ from 'lodash';
-//todo
-import Icon from 'react-native-easy-icon';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { useLinkTo, useNavigation } from '@react-navigation/native';
-//todo
-import ReactNativeParallaxHeader from 'react-native-parallax-header';
-
-// removed seller store
-
-// import {
-//   channelsOperations,
-//   userOperations,
-//   workspacesOperations,
-//   threadOperations,
-// } from '@zonofi/seller-store';
-import Header from './header';
-import ChannelMemberItem from './ChannelMemberItem';
-import RenderWebAction from './RenderWebActions';
-import CustomAvatar from '../CustomAvatar';
-import { imageTitle, titleTruncate, isWeb } from '@zonofi/seller-helpers';
-import RenderWebOptions from './RenderWebOptions';
-import MobileActionModal from '../MobileActionModal';
-import LinearGradient from 'react-native-linear-gradient';
 
 const STATUS_BAR_HEIGHT = 0;
 const HEADER_HEIGHT = 68;
@@ -773,7 +742,7 @@ const ChannelDetails = (props) => {
   //     )}
   //   </View>
   // );
-  return <View />
+  return <View />;
 };
 
 const styles = EStyleSheet.create({
@@ -884,7 +853,7 @@ const mapStateToProps = ({}, props) => {
   //   id,
   //   workspaceData,
   // };
-  return null
+  return null;
 };
 
 const mapDispatchToProps = {
@@ -896,4 +865,4 @@ const mapDispatchToProps = {
 };
 
 // export default connect(mapStateToProps, mapDispatchToProps)(ChannelDetails);
-export default ChannelDetails
+export default ChannelDetails;

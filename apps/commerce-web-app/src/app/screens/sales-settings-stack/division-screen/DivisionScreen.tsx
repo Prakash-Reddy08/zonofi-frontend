@@ -6,7 +6,7 @@ import {
 } from '@zonofi/shared';
 import React, { useState, useEffect, useContext } from 'react';
 import _ from 'lodash';
-import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
   Division,
@@ -20,13 +20,15 @@ import {
   useAppSelector,
   useLazyGetDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
-import LinearGradient from 'react-native-linear-gradient';
 import {
   DivisionList,
   DivisionSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import { View } from 'react-native';
-import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 
 export const DivisionScreen: React.FC = () => {
   const [fetch, response] = useLazyGetDivisionsQuery();
@@ -154,10 +156,10 @@ export const DivisionScreen: React.FC = () => {
             handleKeyEnter: () => {},
             renderSearchCard: renderSearchCard,
             searchData: searchResponse?.data?.divisions,
-            showSearchCard:true,
+            showSearchCard: true,
           }}
           iconViewColor={theme.table.linearGradient.primary}
-          placeholderText='Search by Division Name, Division Code'
+          placeholderText="Search by Division Name, Division Code"
         />
       </View>
       <AppliedSmartFilterView />

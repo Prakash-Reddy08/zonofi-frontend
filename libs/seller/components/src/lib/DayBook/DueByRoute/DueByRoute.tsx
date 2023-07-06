@@ -8,7 +8,6 @@ import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 import { useNavigation } from '@react-navigation/native';
 import { getFiscalDates } from '../helpers/helpers';
 import moment from 'moment';
-import { currencyFormat } from '@zonofi/seller-helpers';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import {
   useLazyGetDueSellersByRoutesQuery,
@@ -16,7 +15,7 @@ import {
   getDateFilters,
   SelectedDateFilterType,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, currencyFormat } from '@zonofi/shared';
 
 const COLORS = [
   '#46917C',

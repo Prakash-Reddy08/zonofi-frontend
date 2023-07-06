@@ -1,7 +1,4 @@
-/* eslint-disable prefer-const */
-//@ts-nocheck
-
-// removed seller store
+// @ts-nocheck
 import React, { useState, useRef, useEffect } from 'react';
 import { BackHandler, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -11,7 +8,6 @@ import {
   useNavigation,
 } from '@react-navigation/native';
 import IframeComm from 'react-iframe-comm';
-import { connect } from 'react-redux';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
 import {
@@ -19,20 +15,19 @@ import {
   store,
   getAllTokens,
   getAllChannels,
-  updateUserTokens,
   logOut,
   getWorkspaceId,
   getSelectedPrincipalAccount,
   useAppSelector,
-  getUser,
   getLinkedWorkspaces,
   getToken,
   Api,
 } from '@zonofi/seller-rtk-store';
 import { AlertMessage } from '@zonofi/seller-components';
-import { createUUID, envConfig } from '@zonofi/seller-helpers';
+import { getConfigValue } from '@zonofi/shared';
+import { createUUID } from '@zonofi/seller-utilities';
 
-const APPS_ENDPOINT = envConfig.getConfigValue('APPS_ENDPOINT');
+const APPS_ENDPOINT = getConfigValue('APPS_ENDPOINT');
 
 const ClaimsAppWebView = (props) => {
   const linkTo = useLinkTo();

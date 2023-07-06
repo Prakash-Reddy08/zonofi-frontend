@@ -23,10 +23,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _ from 'lodash';
-import {
-  CustomHeader,
-  CustomHeaderProps,
-} from '@zonofi/commerce-design-system';
+import { CustomHeader } from '@zonofi/seller-design-system';
 import { CustomerSearchCard } from '@zonofi/commerce-masters-stack';
 
 interface Data {

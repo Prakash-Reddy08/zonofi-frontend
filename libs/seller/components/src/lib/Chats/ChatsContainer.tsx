@@ -1,38 +1,6 @@
-//@ts-nocheck
-import React, { useState, useEffect } from 'react';
-import { Dimensions, InteractionManager, BackHandler } from 'react-native';
 import _isEmpty from 'lodash/isEmpty';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import {
-  useIsFocused,
-  useLinkTo,
-  useNavigation,
-  useRoute,
-} from '@react-navigation/native';
-
-// removed seller store
-
-// import {
-//   channelsOperations,
-//   messagesOperations,
-//   userOperations,
-//   sessionOperations,
-//   threadOperations,
-// } from '@zonofi/seller-store';
 import LinearGradient from 'react-native-linear-gradient';
-import { bindActionCreators } from 'redux';
-import { connect } from 'react-redux';
-import Conversation from './Conversation';
-import ChatHeader from './ChatHeader';
-
-import {
-  pubnub,
-  isWeb,
-  PubNubHistoryManager,
-  NavigationService,
-  RouteName,
-  ThreadTypesEnum,
-} from '@zonofi/seller-helpers';
+import React from 'react';
 
 const ChatsContainer = (props) => {
   // console.log('props in chat', props);
@@ -426,67 +394,67 @@ const ChatsContainer = (props) => {
 };
 
 // const mapStateToProps = ({ channelsData }, props) => {
-  // // console.log('prp', props?.route?.name);
-  // const channelID = props.channelID ?? '';
+// // console.log('prp', props?.route?.name);
+// const channelID = props.channelID ?? '';
 
-  // if (
-  //   props.isThreadChannel ||
-  //   props?.route?.name == RouteName.Threads ||
-  //   props?.route.name == RouteName.ThreadDetails ||
-  //   props?.route.name == RouteName.ThreadsChat
-  // ) {
-  //   const thread = threadOperations.getThreadsById(channelID) || {};
+// if (
+//   props.isThreadChannel ||
+//   props?.route?.name == RouteName.Threads ||
+//   props?.route.name == RouteName.ThreadDetails ||
+//   props?.route.name == RouteName.ThreadsChat
+// ) {
+//   const thread = threadOperations.getThreadsById(channelID) || {};
 
-  //   const channel = {
-  //     ...thread,
-  //     channelName: thread?.channelName,
-  //     latestMessageId: thread?.latestMessageId,
-  //     latestMessageTime: thread?.latestMessageTime,
-  //     latestSentMessageTime: thread?.latestSentMessageTime,
-  //     membersCount: thread?.membersCount?.count,
-  //     textMessage: thread?.textMessage,
-  //   };
-  //   return {
-  //     messages: messagesOperations
-  //       .getMessagesByChannelID(channel.id)
-  //       .map((message) => {
-  //         return {
-  //           ...message,
-  //           user: { ...message?.user, _id: message?.user?.id },
-  //         };
-  //       }),
-  //     channel,
-  //     user: userOperations.getUser(),
-  //     threadsData: threadOperations.getAllThreads(),
-  //   };
-  // } else {
-  //   const channel =
-  //     channelsOperations.getChannelById(channelID, channelsData.channels) || {};
-  //   const m = messagesOperations.getMessagesByChannelID(channel.id);
-  //   const messages = messagesOperations
-  //     .getMessagesByChannelID(channel.id)
-  //     .map((message) => {
-  //       return {
-  //         ...message,
-  //         user: { ...message?.user, _id: message?.user?.id },
-  //       };
-  //     });
-  //   console.log('Messages :-', m, channel.id, messages);
+//   const channel = {
+//     ...thread,
+//     channelName: thread?.channelName,
+//     latestMessageId: thread?.latestMessageId,
+//     latestMessageTime: thread?.latestMessageTime,
+//     latestSentMessageTime: thread?.latestSentMessageTime,
+//     membersCount: thread?.membersCount?.count,
+//     textMessage: thread?.textMessage,
+//   };
+//   return {
+//     messages: messagesOperations
+//       .getMessagesByChannelID(channel.id)
+//       .map((message) => {
+//         return {
+//           ...message,
+//           user: { ...message?.user, _id: message?.user?.id },
+//         };
+//       }),
+//     channel,
+//     user: userOperations.getUser(),
+//     threadsData: threadOperations.getAllThreads(),
+//   };
+// } else {
+//   const channel =
+//     channelsOperations.getChannelById(channelID, channelsData.channels) || {};
+//   const m = messagesOperations.getMessagesByChannelID(channel.id);
+//   const messages = messagesOperations
+//     .getMessagesByChannelID(channel.id)
+//     .map((message) => {
+//       return {
+//         ...message,
+//         user: { ...message?.user, _id: message?.user?.id },
+//       };
+//     });
+//   console.log('Messages :-', m, channel.id, messages);
 
-  //   return {
-  //     messages: messagesOperations
-  //       .getMessagesByChannelID(channel.id)
-  //       .map((message) => {
-  //         return {
-  //           ...message,
-  //           user: { ...message?.user, _id: message?.user?.id },
-  //         };
-  //       }),
-  //     channel,
-  //     user: userOperations.getUser(),
-  //     threadsData: threadOperations.getAllThreads(),
-  //   };
-  // }
+//   return {
+//     messages: messagesOperations
+//       .getMessagesByChannelID(channel.id)
+//       .map((message) => {
+//         return {
+//           ...message,
+//           user: { ...message?.user, _id: message?.user?.id },
+//         };
+//       }),
+//     channel,
+//     user: userOperations.getUser(),
+//     threadsData: threadOperations.getAllThreads(),
+//   };
+// }
 // };
 
 function mapDispatchToProps(dispatch) {
@@ -502,4 +470,4 @@ function mapDispatchToProps(dispatch) {
   // );
 }
 
-export default connect(null, mapDispatchToProps)(ChatsContainer);
+export default ChatsContainer;

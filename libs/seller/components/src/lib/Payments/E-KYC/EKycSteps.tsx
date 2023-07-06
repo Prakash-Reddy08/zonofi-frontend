@@ -1,9 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { isWeb } from '@zonofi/seller-helpers';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-//todo
 import StepIndicator from 'react-native-step-indicator';
 import {
   UserActive,
@@ -13,6 +10,7 @@ import {
   FileIncomplete,
 } from '../../Icons';
 import { useTheme } from 'react-native-paper';
+import { isWeb } from '@zonofi/shared';
 
 const isWebPlatform = isWeb();
 const customStyles = (colors: any) => {

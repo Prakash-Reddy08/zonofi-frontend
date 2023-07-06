@@ -1,8 +1,7 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { View } from 'react-native';
 import { StackActions } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { connect } from 'react-redux';
 import { HomeLayout, ChatsLayout } from '../../screens';
 import _isEmpty from 'lodash/isEmpty';
 import {
@@ -12,7 +11,7 @@ import {
   ThreadsIcon,
   CustomersIcon,
 } from '@zonofi/seller-components';
-import { AnalyticsService } from '@zonofi/seller-helpers';
+import { AnalyticsService } from '@zonofi/seller-utilities';
 import {
   CustomersTabNavigator,
   LedgerTabNavigator,
@@ -185,7 +184,7 @@ const TabNavigator = (props: any) => {
         name="Customers"
         component={CustomersTabNavigator}
         listeners={{
-          tabPress: (e) => { },
+          tabPress: (e) => {},
         }}
         options={() => {
           return {
@@ -205,13 +204,4 @@ const TabNavigator = (props: any) => {
   );
 };
 
-const mapStateToTabProps = (state: any) => {
-  const { userData } = state;
-
-  return {
-    user: {},
-
-  };
-};
-
-export const ConnectTabNavigator = connect(mapStateToTabProps)(TabNavigator);
+export const ConnectTabNavigator = TabNavigator;

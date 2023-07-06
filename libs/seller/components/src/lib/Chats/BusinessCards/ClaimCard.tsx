@@ -5,12 +5,8 @@ import { useTheme } from 'react-native-paper';
 import moment from 'moment';
 import { useLinkTo } from '@react-navigation/native';
 import CustomAvatar from '../../CustomAvatar';
-import { imageTitle, isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 import Icon from 'react-native-easy-icon';
-
-// removed seller store
-
-// import { useAppSelector, getSelectedPrincipal } from '@zonofi/seller-store';
+import { AnalyticsService, imageTitle, isWeb } from '@zonofi/seller-utilities';
 
 const ClaimCard = (props) => {
   const linkTo = useLinkTo();

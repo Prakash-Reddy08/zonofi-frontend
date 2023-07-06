@@ -1,20 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { connect } from 'react-redux';
-import moment from 'moment';
-import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
-import { getToday } from './util';
-import Events from './Events';
+import React from 'react';
 import { View } from 'react-native';
-
-// removed seller store
-
-// import {
-//   sessionOperations,
-//   eventsOperations,
-//   userOperations,
-//   workspacesOperations,
-//   dispatch,
-// } from '@zonofi/seller-store';
+import { isWeb } from '@zonofi/shared';
 
 const isWebPlatform = isWeb();
 
@@ -131,26 +117,4 @@ const Container = (props) => {
   );
 };
 
-const mapStateToProps = (props) => {
-  // const { sessionData } = props;
-  // const user = userOperations.getUser();
-  // const workspaceId = user?.workspaceId ?? '';
-  // const events = eventsOperations.getAllEventsInWorkspace({ workspaceId });
-  // //@ts-ignore
-  // const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  // return {
-  //   spaceName: workspaceData?.spaceName ?? '',
-  //   workspaceId,
-  //   events,
-  //   isLoading: eventsOperations.isLoading(),
-  //   monthCount: eventsOperations.getMonthCount(),
-  //   eventsMounted: sessionData?.session?.eventsMounted ?? 0,
-  // };
-};
-
-const mapDispatchToProps = {
-  // getEventsFromServer: eventsOperations.getEventsFromServer,
-  // getEventsSummaryFromServer: eventsOperations.getEventsSummaryFromServer,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(Container);
+export default Container;

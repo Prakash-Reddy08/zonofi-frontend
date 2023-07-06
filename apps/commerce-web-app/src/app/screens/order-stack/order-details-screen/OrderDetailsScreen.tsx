@@ -27,7 +27,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
-import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -39,8 +39,10 @@ import {
 } from '@zonofi/commerce-masters-stack';
 import { View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
-import moment from 'moment';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 
 export const OrderDetailsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -77,7 +79,12 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const invoiceFilterItems = [
     { id: 'invoiced', value: 'Invoiced', selected: false, eitherOr: true },
-    { id: 'notInvoiced', value: 'Not Invoiced', selected: false, eitherOr: true },
+    {
+      id: 'notInvoiced',
+      value: 'Not Invoiced',
+      selected: false,
+      eitherOr: true,
+    },
   ];
 
   const schemeFilterItems = [

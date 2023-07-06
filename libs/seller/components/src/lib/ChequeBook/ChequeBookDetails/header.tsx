@@ -4,7 +4,8 @@ import { Appbar, useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
 import CustomAvatar from '../../CustomAvatar';
-import { imageTitle, AnalyticsService } from '@zonofi/seller-helpers';
+import { imageTitle } from '@zonofi/shared';
+import { AnalyticsService } from '@zonofi/seller-utilities';
 
 export default (props) => {
   const {

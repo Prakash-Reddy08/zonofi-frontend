@@ -12,20 +12,26 @@ import {
 import React, { useContext, useState, useEffect } from 'react';
 import { View, Text } from 'react-native';
 import { ROUTES } from '../../../navigation';
+<<<<<<< HEAD
 import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
+=======
+>>>>>>> 0dbcd08b090e06097d2ff6d9e7f5071588faa22c
 import {
   getAppliedFilters,
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useListOrdersMutation,
-  getConfigByTableKey,
   dispatch,
   updateColumnToggleState,
   ListInputItemOptions,
   getSearchKey,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { AppliedSmartFilterView, UseTableConfigSelector } from '@zonofi/seller-utilities';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 

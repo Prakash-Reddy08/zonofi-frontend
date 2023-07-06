@@ -1,6 +1,5 @@
 import React, { useContext, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { SVGS as NewSVGS } from '@zonofi/commerce-design-system';
 import { DashboardColors } from '../../colors';
 import moment from 'moment-timezone';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -20,7 +19,6 @@ import {
   updateInviteId,
   useAppSelector,
   useLazyGetCustomerListQuery,
-  useLazyGetCustomerListSearchQuery,
   useLazyGetCustomerPartyAccountQuery,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors } from '@zonofi/shared';
@@ -38,16 +36,16 @@ export const CollectionColumns = () => {
   const [getCustomerPartyAccount] = useLazyGetCustomerPartyAccountQuery();
   const [getCustomerList] = useLazyGetCustomerListQuery();
   const customerState = useAppSelector(getCustomerState);
-  const theadStyles = { 
+  const theadStyles = {
     fontSize: 14,
     color: colors.manatee.color,
-    fontFamily: theme.fontConfig.bold.fontFamily
+    fontFamily: theme.fontConfig.bold.fontFamily,
   };
   const tbodyCellStyles = {
     fontSize: 16,
     color: theme.text.primary,
     fontFamily: theme.fontConfig.regular.fontFamily,
-  }
+  };
 
   const handleClickCustomer = async (inviteId) => {
     dispatch(updateInviteId(inviteId));
@@ -99,7 +97,9 @@ export const CollectionColumns = () => {
               handleClickCustomer(data.inviteId);
             }}
           >
-            <span style={{...tbodyCellStyles}}>{data?.customerCode ?? ''}</span>
+            <span style={{ ...tbodyCellStyles }}>
+              {data?.customerCode ?? ''}
+            </span>
           </Pressable>
         );
       },
@@ -128,10 +128,12 @@ export const CollectionColumns = () => {
               style={{
                 color: theme.text.primary,
                 textAlign: 'left',
-                ...tbodyCellStyles
+                ...tbodyCellStyles,
               }}
             >
-              <span style={{ borderBottom: '1px solid white', ...tbodyCellStyles }}>
+              <span
+                style={{ borderBottom: '1px solid white', ...tbodyCellStyles }}
+              >
                 {_.trim(data?.customerName) ?? '-'}
               </span>
             </div>
@@ -161,10 +163,10 @@ export const CollectionColumns = () => {
       },
       accessor: (data) => {
         return (
-          <Pressable
-            onPress={() => navigateDetailPage(data.id, data.inviteId)}
-          >
-            <span style={{ borderBottom: '1px solid white', ...tbodyCellStyles }}>
+          <Pressable onPress={() => navigateDetailPage(data.id, data.inviteId)}>
+            <span
+              style={{ borderBottom: '1px solid white', ...tbodyCellStyles }}
+            >
               {data?.paymentRefCode ?? ''}
             </span>
           </Pressable>
@@ -210,7 +212,9 @@ export const CollectionColumns = () => {
       accessor: (data) => {
         return (
           <Text style={[tbodyCellStyles, { marginRight: 20 }]}>
-            {data?.amountPaid ? `₹ ${(Number(data?.amountPaid) / 100 ?? 0).toFixed(2)}` : '₹ 0.00'}
+            {data?.amountPaid
+              ? `₹ ${(Number(data?.amountPaid) / 100 ?? 0).toFixed(2)}`
+              : '₹ 0.00'}
           </Text>
         );
       },
@@ -285,26 +289,28 @@ export const DueColumns = (setSort, sortBy) => {
   };
 
   const getSvgComponent = () => {
-    return  <img
+    return (
+      <img
         alt=""
-        src={NewSVGS.SortIcon}
+        src={SVGS.SortByIcon}
         style={{
           marginLeft: '5px',
           marginTop: '5px',
         }}
       />
+    );
   };
 
-  const theadStyles = { 
+  const theadStyles = {
     fontSize: 14,
     color: colors.manatee.color,
-    fontFamily: theme.fontConfig.bold.fontFamily
+    fontFamily: theme.fontConfig.bold.fontFamily,
   };
   const tbodyCellStyles = {
     fontSize: 16,
     color: theme.text.primary,
     fontFamily: theme.fontConfig.regular.fontFamily,
-  }
+  };
 
   return [
     {
@@ -317,7 +323,7 @@ export const DueColumns = (setSort, sortBy) => {
                 theadStyles,
                 {
                   marginLeft: 5,
-                  ...theadStyles
+                  ...theadStyles,
                 },
               ]}
             >
@@ -369,9 +375,10 @@ export const DueColumns = (setSort, sortBy) => {
       },
       accessor: (data) => {
         return (
-          <Pressable
-            onPress={() => navigateDetailPage(data.id, data.inviteId)}>
-            <span style={{ borderBottom: '1px solid white', ...tbodyCellStyles}}>
+          <Pressable onPress={() => navigateDetailPage(data.id, data.inviteId)}>
+            <span
+              style={{ borderBottom: '1px solid white', ...tbodyCellStyles }}
+            >
               {data?.docNumber ?? ''}
             </span>
           </Pressable>
@@ -420,7 +427,9 @@ export const DueColumns = (setSort, sortBy) => {
               handleClickCustomer(data.inviteId);
             }}
           >
-            <span style={{ borderBottom: '1px solid white', ...tbodyCellStyles }}>
+            <span
+              style={{ borderBottom: '1px solid white', ...tbodyCellStyles }}
+            >
               {_.trim(data?.customerName) ?? ''}
             </span>
           </Pressable>
@@ -432,9 +441,7 @@ export const DueColumns = (setSort, sortBy) => {
       id: 'invoiceAmount',
       Header: () => {
         return (
-          <Text style={[theadStyles, { marginRight: 20 }]}>
-            Invoice Amount
-          </Text>
+          <Text style={[theadStyles, { marginRight: 20 }]}>Invoice Amount</Text>
         );
       },
       accessor: (data) => {
@@ -447,9 +454,9 @@ export const DueColumns = (setSort, sortBy) => {
               },
             ]}
           >
-              {data?.invoiceAmount
-                ? `₹ ${Number(data?.invoiceAmount / 100 ?? 0).toFixed(2)}`
-                : '0.00'}
+            {data?.invoiceAmount
+              ? `₹ ${Number(data?.invoiceAmount / 100 ?? 0).toFixed(2)}`
+              : '0.00'}
           </Text>
         );
       },
@@ -465,9 +472,9 @@ export const DueColumns = (setSort, sortBy) => {
       accessor: (data) => {
         return (
           <Text style={[tbodyCellStyles, { marginRight: 20 }]}>
-              {data?.paidAmount
-                ? `₹ ${(Number(data?.paidAmount) / 100 ?? 0).toFixed(2)}`
-                : '0.00'}
+            {data?.paidAmount
+              ? `₹ ${(Number(data?.paidAmount) / 100 ?? 0).toFixed(2)}`
+              : '0.00'}
           </Text>
         );
       },
@@ -527,16 +534,16 @@ export const DepositedColumns = () => {
   const [getCustomerList] = useLazyGetCustomerListQuery();
   const customerState = useAppSelector(getCustomerState);
 
-  const theadStyles = { 
+  const theadStyles = {
     fontSize: 14,
     color: colors.manatee.color,
-    fontFamily: theme.fontConfig.bold.fontFamily
+    fontFamily: theme.fontConfig.bold.fontFamily,
   };
   const tbodyCellStyles = {
-      fontSize: 16,
-      color: theme.text.primary,
-      fontFamily: theme.fontConfig.regular.fontFamily,
-  }
+    fontSize: 16,
+    color: theme.text.primary,
+    fontFamily: theme.fontConfig.regular.fontFamily,
+  };
   const handleClickCustomer = async (inviteId) => {
     dispatch(updateInviteId(inviteId));
     await getCustomerList({
@@ -645,7 +652,9 @@ export const DepositedColumns = () => {
               handleClickCustomer(data.inviteId);
             }}
           >
-            <span style={{ borderBottom: '1px solid white', ...tbodyCellStyles }}>
+            <span
+              style={{ borderBottom: '1px solid white', ...tbodyCellStyles }}
+            >
               {_.trim(data?.customerName) ?? ''}
             </span>
           </Pressable>
@@ -660,10 +669,10 @@ export const DepositedColumns = () => {
       },
       accessor: (data) => {
         return (
-          <Pressable
-            onPress={() => navigateDetailPage(data.id, data.inviteId)}
-          >
-            <span style={{ borderBottom: '1px solid white', ...tbodyCellStyles }}>
+          <Pressable onPress={() => navigateDetailPage(data.id, data.inviteId)}>
+            <span
+              style={{ borderBottom: '1px solid white', ...tbodyCellStyles }}
+            >
               {data?.paymentRefCode ?? ''}
             </span>
           </Pressable>
@@ -679,8 +688,8 @@ export const DepositedColumns = () => {
       accessor: (data) => {
         return (
           <Text style={[tbodyCellStyles, { marginRight: 20 }]}>
-              {data?.amountPaid 
-              ? `₹ ${(Number(data?.amountPaid) / 100 ?? 0).toFixed(2)}` 
+            {data?.amountPaid
+              ? `₹ ${(Number(data?.amountPaid) / 100 ?? 0).toFixed(2)}`
               : '₹ 0.00'}
           </Text>
         );

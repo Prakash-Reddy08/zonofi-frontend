@@ -8,7 +8,7 @@ import { Colors } from './colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import moment from 'moment-timezone';
-import { isWeb } from '@zonofi/seller-helpers';
+import { isWeb } from '@zonofi/shared';
 import { useLazyGetBatchesListQuery } from '@zonofi/seller-rtk-store';
 
 interface UploadHistoryTableProps {

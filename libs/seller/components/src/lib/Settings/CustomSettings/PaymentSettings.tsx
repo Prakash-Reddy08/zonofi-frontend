@@ -1,11 +1,10 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Text, View, StyleSheet, ScrollView } from 'react-native';
-import { isWeb } from '@zonofi/seller-helpers';
 import { SVGS } from '../../Assets';
 import { AddBankButton } from './AddBankButton';
 import { AccountDetailsCard, PreferenceSelectionCard } from '../../Settings';
 import _ from 'lodash';
-import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
+import { ThemeContext, LinearGradientCard, isWeb } from '@zonofi/shared';
 import { Payment, BankIcon, CreditCard, User, BhimUpi } from '../../Icons';
 import {
   getUserPreferencesState,
@@ -100,7 +99,9 @@ export const PaymentSettings: React.FC = () => {
             Payment receiving preferences
           </Text>
         </View>
-        <Text style={[styles.subText, { color: theme.input.label, marginLeft: 7}]}>
+        <Text
+          style={[styles.subText, { color: theme.input.label, marginLeft: 7 }]}
+        >
           Configure Payment Receiving Methods For Your Firm
         </Text>
         <View style={styles.preferenceView}>

@@ -12,12 +12,7 @@ import {
   LoadingSpinner,
   ThemeContext,
 } from '@zonofi/shared';
-import {
-  CustomFooter,
-  CustomHeader,
-  EmptyView,
-  SVGS,
-} from '@zonofi/commerce-design-system';
+import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   ListInputItemOptions,
   StringInputItemOptions,
@@ -28,14 +23,17 @@ import {
   getAppliedFilters,
   getSearchKey,
   getSearchActive,
-  getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { View, StyleSheet, Text } from 'react-native';
 import _ from 'lodash';
-import { AppliedSmartFilterView, UseTableConfigSelector } from '@zonofi/seller-utilities';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import { useFocusEffect } from '@react-navigation/native';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 
 export const SchemesScreen: React.FC = () => {
   // State Hooks
@@ -65,7 +63,8 @@ export const SchemesScreen: React.FC = () => {
 
   // Custom Hooks
   const [fetch, response] = useGetAllSchemesMutation();
-  const [fetchSearchSchemes, searchSchemesResponse] = useGetAllSchemesMutation();
+  const [fetchSearchSchemes, searchSchemesResponse] =
+    useGetAllSchemesMutation();
   const [fetchSearchEnter, searchEnterResponse] = useGetAllSchemesMutation();
 
   // Other Variables
@@ -76,7 +75,7 @@ export const SchemesScreen: React.FC = () => {
   const hasPromotions = response?.data?.promotions.length > 0;
   const [showSearchCard, setShowSearchCard] = useState(true);
 
-  const columnConfig = UseTableConfigSelector("schemes");
+  const columnConfig = UseTableConfigSelector('schemes');
 
   React.useEffect(() => {
     if (searchTerm.length === 0) {
@@ -107,8 +106,6 @@ export const SchemesScreen: React.FC = () => {
       });
     }
   }, [appliedFilters?.calendarInputItem]);
-
-
 
   const getData = (
     filter: {
@@ -153,15 +150,27 @@ export const SchemesScreen: React.FC = () => {
   };
 
   const setSchemeFilters = () => {
-    const { listInputItem, calendarInputItem, stringInputItem } = appliedFilters || {};
-    const selectedDateFilters = calendarInputItem ? Object.values(calendarInputItem).reduce((acc, curr) => acc.concat(curr), []) : [];
-    const startDate = selectedDateFilters?.[0] ? dateSelectionRange?.startDate : moment().subtract(30, 'days').toDate();
-    const endDate = selectedDateFilters?.[0] ? dateSelectionRange?.endDate : moment().toDate();
+    const { listInputItem, calendarInputItem, stringInputItem } =
+      appliedFilters || {};
+    const selectedDateFilters = calendarInputItem
+      ? Object.values(calendarInputItem).reduce(
+          (acc, curr) => acc.concat(curr),
+          []
+        )
+      : [];
+    const startDate = selectedDateFilters?.[0]
+      ? dateSelectionRange?.startDate
+      : moment().subtract(30, 'days').toDate();
+    const endDate = selectedDateFilters?.[0]
+      ? dateSelectionRange?.endDate
+      : moment().toDate();
 
-    const selectedDivisions = getSelectedIds(ListInputItemOptions.divisions)
-    const selectedCFAs = getSelectedIds(ListInputItemOptions.cfa)
-    const selectedStatus = getSelectedIds(ListInputItemOptions.schemeActiveStatus)
-    const selectedSchemeType = getSelectedIds(ListInputItemOptions.schemeType)
+    const selectedDivisions = getSelectedIds(ListInputItemOptions.divisions);
+    const selectedCFAs = getSelectedIds(ListInputItemOptions.cfa);
+    const selectedStatus = getSelectedIds(
+      ListInputItemOptions.schemeActiveStatus
+    );
+    const selectedSchemeType = getSelectedIds(ListInputItemOptions.schemeType);
 
     const filterResult = {
       status: selectedStatus,
@@ -170,18 +179,25 @@ export const SchemesScreen: React.FC = () => {
     if (!listInputItem || (!stringInputItem && !appliedFilters?.['SKU Code'])) {
       getData(filterResult, [], [], true, startDate, endDate);
     } else {
-      getData(filterResult, selectedDivisions || [], selectedCFAs || [], true, startDate, endDate);
+      getData(
+        filterResult,
+        selectedDivisions || [],
+        selectedCFAs || [],
+        true,
+        startDate,
+        endDate
+      );
     }
 
     setIsFilterSelected(true);
 
     const skuCode = stringInputItem?.[StringInputItemOptions.skuCode] || '';
     setSkuCode(skuCode);
-  }
+  };
 
   useFocusEffect(
     React.useCallback(() => {
-      setSchemeFilters()
+      setSchemeFilters();
     }, [
       pricipalWorkspaceDetails,
       pageNo,
@@ -194,8 +210,6 @@ export const SchemesScreen: React.FC = () => {
       tokenValue,
     ]) // dependencies
   );
-
-
 
   const handleSearch = async (eventType: string) => {
     const params = {
@@ -236,12 +250,9 @@ export const SchemesScreen: React.FC = () => {
     }
   }, [searchEnterResponse]);
 
-
-
   useEffect(() => {
     setPageNo(1);
   }, [isSearched, appliedFilters]);
-
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -381,7 +392,7 @@ export const SchemesScreen: React.FC = () => {
               <Button
                 variant={'gradient'}
                 text={'Add to Cart'}
-                onPress={() => { }}
+                onPress={() => {}}
                 gradientColors={Object.values(theme.gradientButton)}
                 textStyle={[
                   styles.buttonText,

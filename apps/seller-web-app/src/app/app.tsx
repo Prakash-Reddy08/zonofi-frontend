@@ -14,7 +14,7 @@ import {
   isWeb,
   ThemeContextProvider,
 } from '@zonofi/shared';
-import { dispatch, getAppVersion, persistor, resetTableConfig, store, updateAppVersion } from '@zonofi/seller-rtk-store';
+import { persistor, store } from '@zonofi/seller-rtk-store';
 import { bugsnagService } from '@zonofi/seller-utilities';
 
 const entireScreenWidth = Dimensions.get('window').width;
@@ -29,7 +29,6 @@ window.onerror = (msg, url, lineNo, columnNo, error) => {
     error,
   });
 };
-
 
 export default () => {
   return (

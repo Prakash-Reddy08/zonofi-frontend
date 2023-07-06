@@ -6,10 +6,9 @@ import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import _flatMap from 'lodash/flatMap';
 import _compact from 'lodash/compact';
-
+import { AnalyticsService } from '@zonofi/seller-utilities';
 import { voucherType as VOUCHERTYPE } from '../../Ledger/voucherType';
 import { statusType } from './ChequeBookDetails';
-import { AnalyticsService } from '@zonofi/seller-helpers';
 
 const getStatusStyle = (paymentStatus) => {
   switch (paymentStatus) {
