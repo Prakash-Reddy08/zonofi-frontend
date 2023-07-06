@@ -28,13 +28,13 @@ import CartTabs from '../cart-tabs/cart-tabs';
 import { Modal } from 'react-bootstrap';
 import CartHeader from '../cart-header/cart-header';
 import ProductSearchCard from '../product-search-card/product-search-card';
-import { ToastComponent } from '@zonofi/seller-components';
+// import { ToastComponent } from '@zonofi/seller-design-system';
 
 /* eslint-disable-next-line */
 export interface ExtendedOrdersCartProps {
   cartData: PoFile[];
   cartsummary?: PoSummary;
-  poFileId: string;  
+  poFileId: string;
   getGroupedLineData: (
     lines: POLineData[],
     segment: string,
@@ -250,7 +250,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
           />
         </View>
       </ScrollView>
-      <ToastComponent />
+      {/* <ToastComponent /> */}
     </Modal>
   );
 };

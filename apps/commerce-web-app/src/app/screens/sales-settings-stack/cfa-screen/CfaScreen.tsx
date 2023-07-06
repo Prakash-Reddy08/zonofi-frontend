@@ -6,7 +6,7 @@ import {
 } from '@zonofi/shared';
 import React, { useState, useEffect, useContext } from 'react';
 import _ from 'lodash';
-import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
   getAppliedFilters,
@@ -28,7 +28,10 @@ import {
   CfaList,
   CfaSearchCard,
 } from '@zonofi/commerce-masters-stack';
-import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 
 export const CfaScreen: React.FC = () => {
   const [open, setOpen] = useState(false);

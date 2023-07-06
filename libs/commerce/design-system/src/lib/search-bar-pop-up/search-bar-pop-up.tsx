@@ -10,18 +10,7 @@ import {
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
-import //   dispatch,
-//   getSearchActive,
-//   getSearchKey,
-//   UpdateProps,
-//   updateSearchActive,
-//   updateSearchKey,
-//   useAppSelector,
-'@zonofi/seller-rtk-store';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import EmptyView from '../empty-view/empty-view';
 import { SVGS } from '../assets';
 

@@ -11,8 +11,8 @@ import { Strings, getDocumentAsync, titleTruncate } from '../helpers';
 import { FileUploadOutput } from '../types';
 import { UploadToS3 } from '../helpers';
 import { ProgressBar } from 'react-native-paper';
-import { CustomPopUp } from '@zonofi/shared';
 import _ from 'lodash';
+import CustomPopUp from '../custom-pop-up/custom-pop-up';
 
 /* eslint-disable-next-line */
 export interface UploadOptionProps {

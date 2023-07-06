@@ -1,3 +1,8 @@
+import ArrowDown from './pngs/arrowDown.png';
+import ArrowUp from './pngs/arrowUp.png';
+import ManKind from './pngs/mankind.png';
+import People from './pngs/people.png';
+
 import DownloadCircle from './svgs/downloadCircle.svg';
 import CheckBoxGreen from './svgs/checkboxGreen.svg';
 import CheckBox from './svgs/checkbox.svg';
@@ -31,8 +36,6 @@ import File from './svgs/File.svg';
 import FileGreen from './svgs/FileGreen.svg';
 import UserOutline from './svgs/UserOutline.svg';
 import UserOutlineGreen from './svgs/UserOutlineGreen.svg';
-import ArrowDown from './pngs/arrowDown.png';
-import ArrowUp from './pngs/arrowUp.png';
 import DetailsGreen from './svgs/DetailsGreen.svg';
 import Details from './svgs/Details.svg';
 import OtherInfoGreen from './svgs/OtherInfoGreen.svg';
@@ -60,7 +63,6 @@ import CreateIcon from './svgs/createIcon.svg';
 import Expired from './svgs/expired.svg';
 import CommingSoon from './svgs/commingSoon.svg';
 import Active from './svgs/active.svg';
-import ManKind from './pngs/mankind.png';
 import Filters from './svgs/filter.svg';
 import NoProducts from './svgs/NoProducts.svg';
 import FilterBlue from './svgs/filterBlue.svg';
@@ -199,4 +201,5 @@ export const PNGS = {
   ArrowDown: ArrowDown,
   ArrowUp: ArrowUp,
   ManKind: ManKind,
+  People: People,
 };

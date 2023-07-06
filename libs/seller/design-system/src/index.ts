@@ -1,3 +1,6 @@
+export * from './lib/search-card/search-card';
+export * from './lib/delete-warning-modal/delete-warning-modal';
+export * from './lib/add-to-cart/add-to-cart';
 export * from './lib/applied-smart-filter-view/applied-smart-filter-view';
 export * from './lib/cart-button/cart-button';
 export * from './lib/switch-tabs/switch-tabs';

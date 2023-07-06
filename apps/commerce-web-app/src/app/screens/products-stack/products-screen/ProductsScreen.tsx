@@ -28,14 +28,12 @@ import {
   POLineData,
   getSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
+import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { View, Text, StyleSheet } from 'react-native';
 import {
-  CustomFooter,
+  AppliedSmartFilterView,
   CustomHeader,
-  EmptyView,
-  SVGS,
-} from '@zonofi/commerce-design-system';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
-import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
+} from '@zonofi/seller-design-system';
 import {
   ProductsList,
   ProductDetailsDrawer,
@@ -431,38 +429,6 @@ export const ProductsScreen: React.FC = () => {
   const headerRight = cfaView
     ? ['search', 'filter', 'pagination']
     : ['search', 'filter', 'break', 'pagination'];
-
-  const AddSearchProductsHeader = () => {
-    return (
-      <View
-        style={[
-          styles.headerContainer,
-          {
-            backgroundColor: theme.dropDown.background,
-          },
-        ]}
-      >
-        <Pressable onPress={goBack} style={styles.headerNavigation}>
-          <Icon
-            type="ionicon"
-            name="chevron-back"
-            color={textStyle.color}
-            size={28}
-            style={styles.backIconStyle}
-          />
-          <Text
-            style={{
-              color: textStyle.color,
-              fontSize: textStyle.fontSize,
-              fontFamily: theme.fontConfig.light.fontFamily,
-            }}
-          >
-            Create Order / Search & Add Products to Cart
-          </Text>
-        </Pressable>
-      </View>
-    );
-  };
 
   return (
     <>

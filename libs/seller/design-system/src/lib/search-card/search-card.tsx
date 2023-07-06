@@ -5,9 +5,9 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { Divider } from 'react-native-paper';
-import { ThemeContext, colors } from '@zonofi/shared';
-/* eslint-disable-next-line */
+import { ThemeContext } from '@zonofi/shared';
 
+/* eslint-disable-next-line */
 export interface SearchCardProps {
   left: JSX.Element;
   right?: JSX.Element;
@@ -43,7 +43,9 @@ export const SearchCard: React.FC<SearchCardProps> = ({
             styles.container,
             {
               backgroundColor: theme?.enableEdit
-                ? isHovered ? theme.header.primary : theme.table.card 
+                ? isHovered
+                  ? theme.header.primary
+                  : theme.table.card
                 : isHovered
                 ? '#53799F0D'
                 : 'white',

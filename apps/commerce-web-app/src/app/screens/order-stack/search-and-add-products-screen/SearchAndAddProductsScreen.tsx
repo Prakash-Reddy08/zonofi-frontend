@@ -33,14 +33,12 @@ import React, { useContext, useEffect, useState } from 'react';
 import { View, StyleSheet, TouchableOpacity, Text } from 'react-native';
 import { useNavigate } from 'react-router-dom';
 import Icon from 'react-native-easy-icon';
-import {
-  CustomFooter,
-  CustomHeader,
-  EmptyView,
-  SVGS,
-} from '@zonofi/commerce-design-system';
+import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
-import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import {
   ProductDetailsDrawer,
   ProductSearchCard,

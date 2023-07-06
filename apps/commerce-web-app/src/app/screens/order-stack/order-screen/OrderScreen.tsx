@@ -25,10 +25,13 @@ import {
   LinearGradientCard,
   LoadingSpinner,
 } from '@zonofi/shared';
-import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import { View } from 'react-native';
-import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import {
   OrderSearchCard,

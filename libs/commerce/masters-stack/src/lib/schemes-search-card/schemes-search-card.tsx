@@ -1,5 +1,5 @@
 import React from 'react';
-import { SearchCard } from '@zonofi/commerce-design-system';
+import { SearchCard } from '@zonofi/seller-design-system';
 import { ThemeContext, Tooltip } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text } from 'react-native';

@@ -21,10 +21,8 @@ import CustomAvatar from '../../CustomAvatar';
 import { ThemeContext, imageTitle } from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { CheckCircleIcon, CircleIcon } from '../../Icons';
-import _ from 'lodash';
-import { CartButton } from '@zonofi/seller-utilities';
+import { CartButton } from '@zonofi/seller-design-system';
 import { useLinkTo } from '@react-navigation/native';
-import { OrdersCart } from '@zonofi/commerce-masters-stack';
 
 interface DropdownHeaderProps {
   linkedWorkSpaces?: any[];
@@ -60,156 +58,153 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
   const linkTo = useLinkTo();
 
   return (
-    <>
-      <View
-        style={[
-          {
-            backgroundColor: theme.dropDown.background,
-          },
-          styles.container,
-        ]}
-      >
-        <View style={styles.accordian}>
-          <Pressable
-            style={styles.dropDownContainer}
-            disabled={disableDropDown}
-            onPress={() => {
-              handlePress();
-            }}
-          >
-            <View style={styles.title}>
-              <CustomAvatar
-                style={styles.avatar}
-                userName={
-                  disableDropDown
-                    ? customerName
-                    : selectedLinkedWorkSpace?.spaceName
-                }
-                source={''}
-                title={imageTitle(
-                  disableDropDown
-                    ? customerName
-                    : selectedLinkedWorkSpace?.spaceName,
-                  1
-                )}
-              />
-              <Text
-                style={[styles.selectedText, { color: theme.text.secondary }]}
-              >
-                {disableDropDown
+    <View
+      style={[
+        {
+          backgroundColor: theme.dropDown.background,
+        },
+        styles.container,
+      ]}
+    >
+      <View style={styles.accordian}>
+        <Pressable
+          style={styles.dropDownContainer}
+          disabled={disableDropDown}
+          onPress={() => {
+            handlePress();
+          }}
+        >
+          <View style={styles.title}>
+            <CustomAvatar
+              style={styles.avatar}
+              userName={
+                disableDropDown
                   ? customerName
-                  : selectedLinkedWorkSpace?.spaceName}
-              </Text>
-
-              {!disableDropDown && (
-                <img src={SVGS.DropdownIcon} height={10} width={17} />
+                  : selectedLinkedWorkSpace?.spaceName
+              }
+              source={''}
+              title={imageTitle(
+                disableDropDown
+                  ? customerName
+                  : selectedLinkedWorkSpace?.spaceName,
+                1
               )}
-            </View>
-          </Pressable>
-          <CartButton
-            navigateToUploadOrderFilePath={() =>
-              linkTo('/admin/principal/productsMapping')
-            }
-            navigateToSearchAndOrderPath={() =>
-              linkTo('/admin/principal/searchAndAdd')
-            }
-            summary={response?.data?.summary}
-            isLoading={response?.isFetching}
-          />
-        </View>
-        {showDropdown && linkedWorkSpaces?.length > 0 && (
-          <View style={styles.dropDownList}>
-            <ScrollView
-              showsHorizontalScrollIndicator={false}
-              keyboardShouldPersistTaps="always"
-              nestedScrollEnabled={true}
-              style={[
-                styles.dropDown,
-                {
-                  backgroundColor: theme.dropDown.background,
-                },
-              ]}
+            />
+            <Text
+              style={[styles.selectedText, { color: theme.text.secondary }]}
             >
-              {linkedWorkSpaces?.map((item, index) => {
-                return (
-                  <TouchableOpacity
-                    key={index}
-                    style={[styles.dropDownListStyle]}
-                    onPress={() => {
-                      dispatch(
-                        updateSelectedPrincipal({
-                          customerName: item.spaceName,
-                          id: item.id,
-                          inviteId: item.inviteId,
-                          principalWorkspaceId: item.principalWorkspaceId,
-                          spaceName: item.spaceName,
-                          workspaceId: item.clientWorkspaceId,
-                        })
-                      );
-                      dispatch(
-                        updatePrincipalWorkspaceDetails({
-                          sellerId: item.principalWorkspaceId,
-                          customerId: item.clientWorkspaceId,
-                          type: '',
-                          inviteId: item.inviteId,
-                          id: item.id,
-                          isCfa: isCfa,
-                        })
-                      );
-                      handlePress();
-                    }}
+              {disableDropDown
+                ? customerName
+                : selectedLinkedWorkSpace?.spaceName}
+            </Text>
+
+            {!disableDropDown && (
+              <img src={SVGS.DropdownIcon} height={10} width={17} />
+            )}
+          </View>
+        </Pressable>
+        <CartButton
+          navigateToUploadOrderFilePath={() =>
+            linkTo('/admin/principal/productsMapping')
+          }
+          navigateToSearchAndOrderPath={() =>
+            linkTo('/admin/principal/searchAndAdd')
+          }
+          summary={response?.data?.summary}
+          isLoading={response?.isFetching}
+        />
+      </View>
+      {showDropdown && linkedWorkSpaces?.length > 0 && (
+        <View style={styles.dropDownList}>
+          <ScrollView
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="always"
+            nestedScrollEnabled={true}
+            style={[
+              styles.dropDown,
+              {
+                backgroundColor: theme.dropDown.background,
+              },
+            ]}
+          >
+            {linkedWorkSpaces?.map((item, index) => {
+              return (
+                <TouchableOpacity
+                  key={index}
+                  style={[styles.dropDownListStyle]}
+                  onPress={() => {
+                    dispatch(
+                      updateSelectedPrincipal({
+                        customerName: item.spaceName,
+                        id: item.id,
+                        inviteId: item.inviteId,
+                        principalWorkspaceId: item.principalWorkspaceId,
+                        spaceName: item.spaceName,
+                        workspaceId: item.clientWorkspaceId,
+                      })
+                    );
+                    dispatch(
+                      updatePrincipalWorkspaceDetails({
+                        sellerId: item.principalWorkspaceId,
+                        customerId: item.clientWorkspaceId,
+                        type: '',
+                        inviteId: item.inviteId,
+                        id: item.id,
+                        isCfa: isCfa,
+                      })
+                    );
+                    handlePress();
+                  }}
+                >
+                  <View
+                    style={[
+                      {
+                        flexDirection: 'row',
+                        width: '89%',
+                      },
+                    ]}
                   >
-                    <View
+                    <CustomAvatar
+                      style={styles.avatar}
+                      userName={item.spaceName}
+                      source={item.icon ?? ''}
+                      title={imageTitle(item.spaceName, 1)}
+                    />
+                    <Text
                       style={[
+                        styles.selectedText,
                         {
-                          flexDirection: 'row',
-                          width: '89%',
+                          width: '72%',
+                          fontSize: 12,
+                          marginTop: 2,
+                          marginRight: 2,
+                          color: theme.text.secondary,
+                          fontFamily: theme.fontConfig.bold.fontFamily,
                         },
                       ]}
                     >
-                      <CustomAvatar
-                        style={styles.avatar}
-                        userName={item.spaceName}
-                        source={item.icon ?? ''}
-                        title={imageTitle(item.spaceName, 1)}
-                      />
-                      <Text
-                        style={[
-                          styles.selectedText,
-                          {
-                            width: '72%',
-                            fontSize: 12,
-                            marginTop: 2,
-                            marginRight: 2,
-                            color: theme.text.secondary,
-                            fontFamily: theme.fontConfig.bold.fontFamily,
-                          },
-                        ]}
-                      >
-                        {item.spaceName}
-                      </Text>
+                      {item.spaceName}
+                    </Text>
+                  </View>
+                  {selectedLinkedWorkSpace?.id === item.id ? (
+                    <View
+                      style={{
+                        backgroundColor: theme.text.primary,
+                        borderRadius: 100,
+                      }}
+                    >
+                      <CheckCircleIcon />
                     </View>
-                    {selectedLinkedWorkSpace?.id === item.id ? (
-                      <View
-                        style={{
-                          backgroundColor: theme.text.primary,
-                          borderRadius: 100,
-                        }}
-                      >
-                        <CheckCircleIcon />
-                      </View>
-                    ) : (
-                      <CircleIcon />
-                    )}
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-          </View>
-        )}
-      </View>
-      <OrdersCart />
-    </>
+                  ) : (
+                    <CircleIcon />
+                  )}
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        </View>
+      )}
+    </View>
   );
 };
 

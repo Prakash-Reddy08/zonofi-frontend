@@ -102,6 +102,7 @@ import CheckUnselected from './svgs/checkbox.svg';
 import CheckSelected from './svgs/checkboxGreen.svg';
 import Verified from './svgs/verified.svg';
 import NoSearchResults from './svgs/NoSearchResults.svg';
+import WarningSymbol from './svgs/warning.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -208,4 +209,5 @@ export const Z_SVGS = {
   CheckSelected: CheckSelected,
   Verified: Verified,
   NoSearchResults: NoSearchResults,
+  WarningSymbol: WarningSymbol,
 };

@@ -1,9 +1,10 @@
-import { SVGS, Tag } from '@zonofi/commerce-design-system';
+import { SVGS } from '@zonofi/commerce-design-system';
 import {
   OrderImportSourceEnum,
   ThemeContext,
   CustomSvg,
   TagStyle,
+  Tag,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 

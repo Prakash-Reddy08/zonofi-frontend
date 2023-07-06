@@ -11,7 +11,6 @@ import {
 import React, { useContext, useState } from 'react';
 import { View, Text } from 'react-native';
 import { ROUTES } from '../../../navigation';
-import { CustomHeader } from '@zonofi/commerce-design-system';
 import {
   getAppliedFilters,
   getPrincipalWorkspaceDetails,
@@ -23,7 +22,10 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
-import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import { useNavigate } from 'react-router-dom';
 
 export const CfaOrderScreen: React.FC = () => {

@@ -1,10 +1,12 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { CustomHeader, SVGS } from '@zonofi/commerce-design-system';
+import { EmptyView, PNGS, SVGS } from '@zonofi/commerce-design-system';
 import { UploadOrderHeader } from '@zonofi/commerce-order-stack';
-import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
-import { EmptyCustomerView, EmptyView } from '@zonofi/seller-components';
 import {
   CustomerSearchCard,
   CustomersData,
@@ -389,31 +391,34 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
               }}
             >
               {response?.data?.customers?.length === 0 && !isEmptyView ? (
-                <>{response?.isSuccess && <EmptyCustomerView />}</>
+                response?.isSuccess && (
+                  <EmptyView
+                    image={PNGS.People}
+                    header={'No customers added'}
+                    subHeader={' '}
+                    action={{ text: 'Add Customer', function: () => {} }}
+                  />
+                )
+              ) : isEmptyView ? (
+                <EmptyView
+                  image={SVGS.NoSearchResults}
+                  header={'No Search Results Found.'}
+                  subHeader={' '}
+                />
               ) : (
-                <>
-                  {isEmptyView ? (
-                    <EmptyView
-                      image={SVGS.NoSearchResults}
-                      header={'No Search Results Found.'}
-                      subHeader={' '}
-                    />
-                  ) : (
-                    <CustomersData
-                      customersList={listData}
-                      buildData={buildData}
-                      pageNo={pageNo}
-                      columns={columns}
-                      setSortBy={setSortBy}
-                      sortDirection={sortDirection}
-                      setSortDirection={setSortDirection}
-                      columnConfig={columnConfig}
-                      setColumnConfig={updateIsAdditional}
-                      navigate={navigate}
-                      showPlaceOrderColumn={true}
-                    />
-                  )}
-                </>
+                <CustomersData
+                  customersList={listData}
+                  buildData={buildData}
+                  pageNo={pageNo}
+                  columns={columns}
+                  setSortBy={setSortBy}
+                  sortDirection={sortDirection}
+                  setSortDirection={setSortDirection}
+                  columnConfig={columnConfig}
+                  setColumnConfig={updateIsAdditional}
+                  navigate={navigate}
+                  showPlaceOrderColumn={true}
+                />
               )}
             </View>
           )}

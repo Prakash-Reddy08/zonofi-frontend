@@ -12,12 +12,7 @@ import {
   LoadingSpinner,
   ThemeContext,
 } from '@zonofi/shared';
-import {
-  CustomFooter,
-  CustomHeader,
-  EmptyView,
-  SVGS,
-} from '@zonofi/commerce-design-system';
+import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   ListInputItemOptions,
   StringInputItemOptions,
@@ -35,7 +30,10 @@ import _ from 'lodash';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import { useFocusEffect } from '@react-navigation/native';
-import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 
 export const SchemesScreen: React.FC = () => {
   // State Hooks

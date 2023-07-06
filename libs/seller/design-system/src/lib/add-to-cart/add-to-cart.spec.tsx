@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
 
-import CustomHeader from './custom-header';
+import AddToCart from './add-to-cart';
 
-describe('CustomHeader', () => {
+describe('AddToCart', () => {
   it('should render successfully', () => {
-    const { baseElement } = render(<CustomHeader />);
+    const { baseElement } = render(<AddToCart />);
     expect(baseElement).toBeTruthy();
   });
 });

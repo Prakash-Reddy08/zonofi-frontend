@@ -1,12 +1,8 @@
 import React from 'react';
-import { clearAppliedFilter, dispatch } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+import { Text, View, Image } from 'react-native';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
 export interface EmptyViewProps {
@@ -34,7 +30,13 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
         }}
       >
         <View>
-          <img src={image} width={50} height={56} />
+          <Image
+            source={{ uri: image }}
+            style={{
+              width: 64,
+              height: 56,
+            }}
+          />
         </View>
         <View
           style={{

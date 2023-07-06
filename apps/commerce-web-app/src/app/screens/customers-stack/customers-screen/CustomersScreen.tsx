@@ -1,6 +1,5 @@
 /* eslint-disable react/jsx-no-useless-fragment */
 import React, { useContext, useState, useEffect } from 'react';
-import { EmptyCustomerView, EmptyView } from '@zonofi/seller-components';
 import {
   CustomerSearchCard,
   CustomersData,
@@ -8,9 +7,12 @@ import {
 } from '@zonofi/commerce-masters-stack';
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
-import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { CustomHeader, SVGS } from '@zonofi/commerce-design-system';
+import { EmptyView, PNGS, SVGS } from '@zonofi/commerce-design-system';
 import { useRoute } from '@react-navigation/native';
 import {
   getAppliedFilters,
@@ -27,12 +29,10 @@ import {
   useLazyGetCustomerListSearchQuery,
   useLazyGetFilterDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
-
 import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SearchAndAddProductsHeader } from '@zonofi/commerce-order-stack';
-import { cfaSelectCustomerConfig } from 'libs/seller/rtk-store/src/lib/table-config/configs';
 
 interface CustomersScreenProps {}
 
@@ -83,6 +83,9 @@ const Customers: React.FC<CustomersScreenProps> = () => {
   const [sortBy, setSortBy] = useState('');
   const columnConfig = useAppSelector(getConfigByTableKey('customers'));
   const cfaColumnConfig = useAppSelector(getConfigByTableKey('cfaCustomers'));
+  const cfaSelectCustomerConfig = useAppSelector(
+    getConfigByTableKey('cfaSelectCustomer')
+  );
   const [sortDirection, setSortDirection] = useState('ASC');
   const updateIsAdditional = (key: any, value: boolean) => {
     console.log(123);
@@ -432,38 +435,39 @@ const Customers: React.FC<CustomersScreenProps> = () => {
                 }}
               >
                 {response?.data?.customers?.length === 0 && !isEmptyView ? (
-                  <>{response?.isSuccess && <EmptyCustomerView />}</>
+                  response?.isSuccess && (
+                    <EmptyView
+                      image={PNGS.People}
+                      header={'No customers added'}
+                      subHeader={' '}
+                      action={{ text: 'Add Customer', function: () => {} }}
+                    />
+                  )
+                ) : isEmptyView ? (
+                  <EmptyView
+                    image={SVGS.NoSearchResults}
+                    header={'No Search Results Found.'}
+                    subHeader={' '}
+                  />
                 ) : (
-                  <>
-                    {isEmptyView ? (
-                      <EmptyView
-                        image={SVGS.NoSearchResults}
-                        header={'No Search Results Found.'}
-                        subHeader={' '}
-                      />
-                    ) : (
-                      <CustomersData
-                        customersList={listData}
-                        buildData={buildData}
-                        pageNo={pageNo}
-                        columns={columns}
-                        setSortBy={setSortBy}
-                        sortDirection={sortDirection}
-                        setSortDirection={setSortDirection}
-                        columnConfig={columnConfig}
-                        setColumnConfig={updateIsAdditional}
-                        navigate={navigate}
-                        showPlaceOrderColumn={isCfaOrdersToManualOrderFlow}
-                        isCfaOrdersToManualOrderFlow={
-                          isCfaOrdersToManualOrderFlow
-                        }
-                        setSelectedId={setSelectedId}
-                        setIsCustomerDetailsDrawerOpen={(val) =>
-                          setIsCustomerDetailsDrawerOpen(true)
-                        }
-                      />
-                    )}
-                  </>
+                  <CustomersData
+                    customersList={listData}
+                    buildData={buildData}
+                    pageNo={pageNo}
+                    columns={columns}
+                    setSortBy={setSortBy}
+                    sortDirection={sortDirection}
+                    setSortDirection={setSortDirection}
+                    columnConfig={columnConfig}
+                    setColumnConfig={updateIsAdditional}
+                    navigate={navigate}
+                    showPlaceOrderColumn={isCfaOrdersToManualOrderFlow}
+                    isCfaOrdersToManualOrderFlow={isCfaOrdersToManualOrderFlow}
+                    setSelectedId={setSelectedId}
+                    setIsCustomerDetailsDrawerOpen={(val) =>
+                      setIsCustomerDetailsDrawerOpen(true)
+                    }
+                  />
                 )}
               </View>
             )}

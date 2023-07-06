@@ -1,4 +1,3 @@
-import { ThemeContext } from 'libs/shared/src/lib/contexts/ThemeContext';
 import React, {
   useCallback,
   useContext,
@@ -15,7 +14,12 @@ import {
   StyleSheet,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { ErrorVariants, colors, fontConfig } from '@zonofi/shared';
+import {
+  ErrorVariants,
+  ThemeContext,
+  colors,
+  fontConfig,
+} from '@zonofi/shared';
 import _, { max, min } from 'lodash';
 import {
   POLineData,
@@ -31,7 +35,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { DeleteWarningModal } from '@zonofi/commerce-masters-stack';
+import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 
 interface AddToCartProps {
   selectedOrder?: any | undefined;
@@ -72,19 +76,18 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [isEdit, setIsEdit] = useState(false);
   const [openWarningModal, setOpenWarningModal] = useState(false);
-  
+
   const warningMessage = useMemo(
     () => (
       <Text>
         Are you sure you what to delete this product{' '}
         <strong>
-          {`${ selectedOrder?.sku ?? selectedOrder?.product?.sku ?? '-'} `}
+          {`${selectedOrder?.sku ?? selectedOrder?.product?.sku ?? '-'} `}
         </strong>
       </Text>
     ),
     []
   );
-
 
   const product = useMemo(() => {
     const selectedOrderId = selectedOrder?.id || selectedOrder?.product?.sku;
@@ -100,7 +103,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     };
   }, [fromCart, orderLines, selectedOrder]);
 
-  const [quantity, setQuantity] = useState<Number>(Number(product.quantity));
+  const [quantity, setQuantity] = useState<number>(Number(product.quantity));
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -114,7 +117,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   };
 
   const minOrderQty = useMemo(
-    () => getDefaultValueIfNotExists(selectedOrder?.minOrderQty ?? selectedOrder?.MOQ, 1),
+    () =>
+      getDefaultValueIfNotExists(
+        selectedOrder?.minOrderQty ?? selectedOrder?.MOQ,
+        1
+      ),
     [selectedOrder]
   );
   const maxOrderQty = useMemo(
@@ -186,7 +193,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         })
       );
     }
-    if(isEdit !== null) {
+    if (isEdit !== null) {
       setIsEdit(false);
     }
   };
@@ -272,7 +279,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           type: ErrorVariants.SUCCESS,
         })
       );
-      setOpenWarningModal(false)
+      setOpenWarningModal(false);
     } else if (response?.isError) {
       dispatch(
         showToast({
@@ -426,7 +433,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               e.nativeEvent.key === 'Enter' &&
               updateQuantity(selectedOrder?.id, Number(quantity))
             }
-              value={isEdit ? quantity : product.quantity.toString()}
+            value={isEdit ? quantity : product.quantity.toString()}
             style={[
               styles.inputBox,
               {
@@ -455,7 +462,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         </View>
         <TouchableOpacity
           onPress={() => {
-            setOpenWarningModal(true)
+            setOpenWarningModal(true);
           }}
           style={{ width: '20%', alignItems: 'center' }}
         >

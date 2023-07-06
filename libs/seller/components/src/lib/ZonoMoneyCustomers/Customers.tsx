@@ -48,8 +48,10 @@ import {
   LinearGradientCard,
   ThemeContext,
 } from '@zonofi/shared';
-import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
-import { CustomHeader } from '../CustomHeader/customHeader';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import CustomerSearchCard from './customerSearchCard/customerSearchCard';
 
 const Customers = () => {
@@ -644,33 +646,34 @@ const Customers = () => {
         >
           <View style={[styles.detailsContainer, { height: '95%' }]}>
             <CustomHeader
-              heading={'Customers'}
-              includeFilter={true}
-              includePagination={true}
-              includeSearch={true}
-              startRecord={startRecord}
-              endRecord={endRecord}
-              totalRecords={totalCount}
-              setPageNo={setPageNo}
-              pageNo={pageNo}
-              lastPage={Math.ceil(totalCount / pageSize)}
-              listInputItemOptions={[
-                ListInputItemOptions.divisions,
-                ListInputItemOptions.groups,
-              ]}
-              stringInputItemOptions={[
-                StringInputItemOptions.customerCode,
-                StringInputItemOptions.mobileNumber,
-              ]}
-              onSelect={onSelectPage}
-              searchText={searchText}
-              setSearchText={setSearchText}
-              handleKeyEnter={handleKeyEnter}
-              handleSearch={setSearch}
-              data={customerSearchListRes?.data?.customers ?? []}
-              pageDetails={pageSize}
-              sales={false}
-              renderSearchCard={renderSearchCard}
+              left={['heading']}
+              right={['search', 'filter', 'break', 'pagination']}
+              heading={{ text: 'Customers' }}
+              pagination={{
+                startRecord: startRecord,
+                endRecord: endRecord,
+                totalRecords: totalCount,
+                setPageNo: setPageNo,
+                pageNo: pageNo,
+                lastPage: Math.ceil(totalCount / pageSize),
+                setPageSize: onSelectPage,
+                pageSize: pageSize,
+              }}
+              filter={{
+                listInputItemOptions: [
+                  ListInputItemOptions.divisions,
+                  ListInputItemOptions.groups,
+                ],
+                stringInputItemOptions: [
+                  StringInputItemOptions.customerCode,
+                  StringInputItemOptions.mobileNumber,
+                ],
+              }}
+              search={{
+                handleKeyEnter: handleKeyEnter,
+                searchData: customerSearchListRes?.data?.customers ?? [],
+                renderSearchCard: renderSearchCard,
+              }}
             />
             <AppliedSmartFilterView />
             {isLoading ? (
