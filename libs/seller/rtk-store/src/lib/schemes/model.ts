@@ -1,3 +1,5 @@
+import { ProductVariants } from "../products";
+
 export interface CreateBuyXGetYRequest {
   name: string;
   enabled: boolean;
@@ -144,6 +146,8 @@ export interface CreateSchemeInputs {
 }
 
 export interface GetScheme {
+  productVariantId: number;
+  selectedOrder:  ProductVariants;
   startsAt: string | Date;
   endsAt: string | Date;
   couponCode: null;
