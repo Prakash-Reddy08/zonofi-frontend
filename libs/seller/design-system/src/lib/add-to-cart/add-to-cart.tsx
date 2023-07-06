@@ -52,15 +52,7 @@ enum Action {
 }
 
 const isProductDeleted = (response: any): boolean => {
-  if (response?.originalArgs) {
-    const deletedLines = !_.isEmpty(response?.originalArgs.body.lines)
-      ? response?.originalArgs.body.lines
-      : null;
-
-    return deletedLines && deletedLines[0]?.quantity === 0 ? true : false;
-  }
-
-  return false;
+  return response?.originalArgs.body.lines[0]?.quantity === 0;
 };
 
 export const AddToCart: React.FC<AddToCartProps> = ({
@@ -200,12 +192,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   const updateQuantity = useCallback(
     (id: string, value: number) => {
-      if (value >= minOrderQty && value <= maxOrderQty) {
-        sendPostRequest(value);
-        setIsEdit(false);
-      } else {
-        showLimitExceedWarning(value, minOrderQty, maxOrderQty, isEdit);
-      }
+      sendPostRequest(value);
     },
     [sendPostRequest]
   );
@@ -214,19 +201,9 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     (action: Action) => {
       switch (action) {
         case Action.add:
-          return min([
-            isScheme
-              ? Number(product.quantity) + Number(minOrderQty)
-              : product.quantity + 1,
-            maxOrderQty,
-          ]);
+          return Number(product.quantity) + 1
         case Action.delete:
-          return max([
-            isScheme
-              ? Number(product.quantity) - Number(minOrderQty)
-              : product.quantity - 1,
-            minOrderQty,
-          ]);
+          return Number(product.quantity) - 1;
         case Action.remove:
           return 0;
         default:
@@ -238,15 +215,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   const changeQuantityToCart = useCallback(
     (action: Action) => {
-      const currentQuantity = getQuantity(action);
-      if (
-        action === Action.remove ||
-        (product.quantity > minOrderQty && product.quantity < maxOrderQty)
-      ) {
-        sendPostRequest(currentQuantity);
-      } else {
-        showLimitExceedWarning(product.quantity, minOrderQty, maxOrderQty);
-      }
+      sendPostRequest(getQuantity(action));
     },
     [getQuantity, sendPostRequest]
   );
@@ -267,9 +236,9 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       );
     } else if (
       response?.isSuccess &&
-      response?.data?.errors &&
       _.isEmpty(response?.data?.errors) &&
-      isProductDeleted(response)
+      response?.originalArgs &&
+      response?.originalArgs?.body.lines[0]?.quantity === 0
     ) {
       dispatch(
         showToast({
@@ -429,6 +398,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               setIsEdit(true);
               setQuantity(Number(value));
             }}
+              editable={!isLoading}
             onKeyPress={(e) =>
               e.nativeEvent.key === 'Enter' &&
               updateQuantity(selectedOrder?.id, Number(quantity))
@@ -439,8 +409,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               {
                 color: theme?.text.primary,
                 backgroundColor: theme?.addToCart?.input,
-                borderColor: colors.venetianRed.color,
-                borderWidth: !response?.isLoading && isAllowedQnty ? 0 : 0.2,
                 fontSize: 14,
               },
             ]}
