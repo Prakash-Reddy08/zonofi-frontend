@@ -104,6 +104,8 @@ import Verified from './svgs/verified.svg';
 import NoSearchResults from './svgs/NoSearchResults.svg';
 import WarningSymbol from './svgs/warning.svg';
 
+import TourIntro from './pngs/tourIntro.png';
+
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
   ZonoMoneyIconActive: Zono_Money_Icon_Active,
@@ -210,4 +212,8 @@ export const Z_SVGS = {
   Verified: Verified,
   NoSearchResults: NoSearchResults,
   WarningSymbol: WarningSymbol,
+};
+
+export const Z_PNGS = {
+  TourIntro: TourIntro,
 };

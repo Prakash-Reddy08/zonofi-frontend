@@ -23,6 +23,7 @@ export const initialMiscellaneousState: Miscellaneous = {
   retryPolicies: {},
   navigateFromChannel: '',
   headerVisible: true,
+  runTour: true,
 };
 
 export const miscellaneousSlice = createSlice({
@@ -104,6 +105,9 @@ export const miscellaneousSlice = createSlice({
     updateHeaderVisible(state, action: PayloadAction<boolean>) {
       state.headerVisible = action.payload;
     },
+    updateRunTour(state, action: PayloadAction<boolean>){
+      state.runTour = action.payload;
+    }
   },
 });
 
@@ -124,6 +128,7 @@ export const {
   updateRetryPolicy,
   updateChannelNavigation,
   updateHeaderVisible,
+  updateRunTour
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -185,3 +190,8 @@ export const getHeaderVisibleState = createSelector(
   getMiscellaneousSliceState,
   (state) => state?.headerVisible
 );
+
+export const getTourState = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state?.runTour
+)

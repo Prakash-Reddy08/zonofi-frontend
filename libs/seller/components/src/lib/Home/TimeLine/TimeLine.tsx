@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { MutableRefObject, useContext, useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { TimelineItem } from './TimelineItem';
@@ -17,6 +17,7 @@ export interface TimeLineProps {
   selectedPrincipal?: string;
   workspaceObject: {};
   height?: string;
+  tourRef?: MutableRefObject<any>;
 }
 
 export const TimeLine: React.FC<TimeLineProps> = ({
@@ -27,6 +28,7 @@ export const TimeLine: React.FC<TimeLineProps> = ({
   workspaceObject,
   events,
   height,
+  tourRef
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -95,6 +97,7 @@ export const TimeLine: React.FC<TimeLineProps> = ({
           height: height ? height : '100vh',
         },
       ]}
+      ref={tourRef}
     >
       <Text style={[styles.headingText, { color: theme.text.primary }]}>
         Feeds

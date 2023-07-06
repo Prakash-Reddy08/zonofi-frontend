@@ -43,6 +43,7 @@ export interface Miscellaneous {
   headerVisible?: boolean;
   selectedCustomer?: string;
   version?: string;
+  runTour?: boolean;
 }
 
 export interface AppParams {
