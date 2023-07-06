@@ -1,12 +1,22 @@
 /* eslint-disable-next-line */
-import React, { useContext } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { View, StyleSheet, ScrollView, Text, Image } from 'react-native';
 import SchemeDetailsItem from '../scheme-details-item/scheme-details-item';
+import {
+  Scheme,
+  GetScheme,
+  useAppSelector,
+  getActivePOOrderLines,
+  POLineData,
+  useUpdateActiveOrderItemMutation,
+  getPrincipalWorkspaceDetails,
+} from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { Button, ThemeContext, colors } from '@zonofi/shared';
 import SchemeDetailsSection from '../scheme-details-section/scheme-details-section';
 import { SVGS } from '@zonofi/commerce-design-system';
 import moment from 'moment';
+import { AddToCart } from '@zonofi/seller-design-system';
 
 export interface SchemeDetailsProps {
   schemeDetails: any;
@@ -25,10 +35,41 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
       return '';
     }
   };
-  console.log('promotionType', schemeDetails?.promotionType);
+
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [addToCart, addToCartResponse] = useUpdateActiveOrderItemMutation();
+  const orderLines = useAppSelector(getActivePOOrderLines);
+
+  const onSubmit = () => {
+    addToCart({
+      sellerWorkspaceId: selectedPrincipal.sellerId,
+      body: {
+        sellerWorkspaceId: selectedPrincipal.sellerId,
+        customerId: selectedPrincipal.inviteId,
+        lines: [
+          {
+            productVariantId: schemeDetails?.productVariantId,
+            quantity: schemeDetails?.schemeMinQty,
+          },
+        ],
+      },
+    });
+  };
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const productInACart = useMemo(
+    () =>
+      orderLines?.find(
+        (x: POLineData) =>
+          schemeDetails?.productVariantId &&
+          x?.productVariantId === schemeDetails?.productVariantId
+      )?.quantity || 0,
+
+    [orderLines, schemeDetails]
+  );
+
   const data = [
     {
       heading: 'Scheme Details',
@@ -295,18 +336,53 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
         ))}
       </ScrollView>
       {!isPrincipal && (
-        <View style={styles.button}>
-          <Button
-            variant={'gradient'}
-            text={'Add to Cart'}
-            onPress={() => {}}
-            gradientColors={Object.values(theme.gradientButton)}
-            textStyle={[
-              styles.buttonText,
-              { fontFamily: theme.fontConfig.semiBold.fontFamily },
-            ]}
-          />
-        </View>
+        <>
+          {productInACart === 0 ? (
+            <View style={styles.button}>
+              <Button
+                variant={'gradient'}
+                text={'Add to Cart'}
+                onPress={() => onSubmit()}
+                gradientColors={Object.values(theme.gradientButton)}
+                textStyle={[
+                  styles.buttonText,
+                  { fontFamily: theme.fontConfig.semiBold.fontFamily },
+                ]}
+                isLoading={addToCartResponse.isLoading}
+              />
+            </View>
+          ) : (
+            <View
+              style={{
+                paddingBottom: 10,
+                shadowColor: '#0000000D',
+                shadowOpacity: 0.5,
+                shadowOffset: { width: 0, height: 2 },
+                shadowRadius: 4,
+                borderTopWidth: 1,
+                borderStyle: 'solid',
+                borderColor: theme.enableEdit ? 'rgb(41, 41, 51)' : '#C9CCD680',
+                paddingHorizontal: 20,
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexDirection: 'row',
+              }}
+            >
+              <Text
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  fontSize: 16,
+                  color: theme.text.primary,
+                }}
+              >
+                Scheme Product added to cart
+              </Text>
+              <View style={{ marginRight: 20 }}>
+                <AddToCart selectedOrder={schemeDetails?.selectedOrder} />
+              </View>
+            </View>
+          )}
+        </>
       )}
     </>
   );
