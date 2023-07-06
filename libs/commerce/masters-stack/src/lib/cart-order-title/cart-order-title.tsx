@@ -6,11 +6,11 @@ import {
   ThemeContext,
   colors,
   Tag,
+  DetailsItem,
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext, useMemo, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
-import DetailsItem from '../details-item/details-item';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import {
@@ -175,9 +175,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             : setSelectedIds([...selectedIds, item.id]);
         }}
         style={{ marginLeft: 24 }}
-        disabled={
-          !item.lines?.some((x) => x.status === 'ORDER_CREATED')
-        }
+        disabled={!item.lines?.some((x) => x.status === 'ORDER_CREATED')}
       >
         <Image
           source={{
@@ -296,8 +294,12 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
               }}
             >
               <DetailsItem
-                heading="SKU Count"
-                value={`${item?.skuCount ?? 0}`}
+                heading="Mapped Products"
+                value={`${
+                  item?.lines?.filter(
+                    (x) => x.status === 'MAPPED' || x.status === 'ORDER_CREATED'
+                  ).length ?? 0
+                }/${item?.skuCount ?? 0}`}
                 textColor={colors.steelBlue.color}
                 valueFontSize={fontSize}
                 headingFont={font}

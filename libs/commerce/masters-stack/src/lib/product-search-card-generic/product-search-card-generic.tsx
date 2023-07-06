@@ -27,6 +27,7 @@ export interface ProductSearchCardGenericProps {
   buttonLogo?: JSX.Element;
   buttonStyle?: StyleProp<ViewStyle>;
   isLoading?: boolean;
+  selectedId?:number;
 }
 
 export const ProductSearchCardGeneric: React.FC<
@@ -45,6 +46,7 @@ export const ProductSearchCardGeneric: React.FC<
   buttonLogo,
   buttonStyle,
   isLoading,
+  selectedId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -208,7 +210,7 @@ export const ProductSearchCardGeneric: React.FC<
           )}
         </Text>
       </View>
-      {isLoading ? (
+      {(isLoading && selectedId === id) ? (
         <LoadingSpinner size={'small'} />
       ) : (
         <TouchableOpacity

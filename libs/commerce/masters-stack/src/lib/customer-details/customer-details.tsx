@@ -1,17 +1,10 @@
 /* eslint-disable-next-line */
-import { View, StyleSheet, ScrollView, Text } from 'react-native';
-import React, { useContext } from 'react';
-import { Button, colors, ThemeContext, titleTruncate } from '@zonofi/shared';
+import { View, StyleSheet, ScrollView } from 'react-native';
+import React from 'react';
+import { colors, DetailsItem } from '@zonofi/shared';
 import { CustomerDetailsData } from '@zonofi/seller-rtk-store';
-
-import DetailsItem from '../details-item/details-item';
 import ProductDetailsSection from '../product-details-section/product-details-section';
-import _ from 'lodash';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
-import { SVGS } from '@zonofi/commerce-design-system';
+
 export interface CustomerDetailsProps {
   customerDetails: CustomerDetailsData;
   enableIcon?: boolean;
@@ -21,8 +14,6 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
   customerDetails,
   enableIcon,
 }) => {
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
   const data = [
     {
       heading: 'Customer Details',

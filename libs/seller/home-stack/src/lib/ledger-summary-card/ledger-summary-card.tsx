@@ -1,4 +1,3 @@
-import { PartyLedgerDetailsHeader } from '@zonofi/seller-components';
 import { colors } from '@zonofi/seller-design-system';
 import { useLazyGetPrincipalLedgerBalanceQuery } from '@zonofi/seller-rtk-store';
 import {

@@ -276,7 +276,9 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
             </div>
           </div>
         ),
-      division: getTag(line.divisionName),
+      division: !_.isEmpty(line.divisionName)
+        ? getTag(line.divisionName)
+        : null,
       pts: line?.unitPrice
         ? `${getFormattedAmount(Number(line?.unitPrice) / 100)}`
         : '-',
@@ -306,7 +308,6 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
           />
         ) : (
           <FindAndMapProduct
-            onSelect={() => {}}
             mappingData={{
               id: line.id,
               poFileId: poFileId,

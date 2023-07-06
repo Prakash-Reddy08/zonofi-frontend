@@ -134,6 +134,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         fulfilledOrderValue: getFormattedAmount(
           Number(item?.invoice?.totalAmount)
         ),
+        erpOrderNumber: item?.erpOrderNumber,
         bouncedOrderQuantity: item?.quantity - (item?.invoice?.totalQty || 0),
         recommendedOrderValue: '-',
         scheme: '-',
