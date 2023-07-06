@@ -1,4 +1,4 @@
-import { Text, View, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import React, { useState, useEffect, useContext } from 'react';
 import {
   LoadingSpinner,
@@ -28,9 +28,12 @@ import {
 } from '@zonofi/commerce-sales-settings-stack';
 import moment from 'moment';
 import _ from 'lodash';
-import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { DivisionSearchCard } from '@zonofi/commerce-masters-stack';
-import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 
 interface DivisionData {
   id: string;

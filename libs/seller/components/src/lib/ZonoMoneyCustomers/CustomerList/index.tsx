@@ -1,7 +1,6 @@
 import React, { useContext, useState } from 'react';
 import { Colors } from '../colors';
 import CustomAvatar from '../../CustomAvatar';
-import { imageTitle } from '@zonofi/seller-helpers';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import { useNavigation, useLinkTo } from '@react-navigation/native';
@@ -15,8 +14,6 @@ import {
   updateInviteId,
   dispatch,
 } from '@zonofi/seller-rtk-store';
-
-//todo
 import moment from 'moment-timezone';
 import { GroupOperations } from '../../GroupOperations';
 import { BlurView } from '../../BlurView';
@@ -28,7 +25,7 @@ import {
   getOutStandingCustomers,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, imageTitle } from '@zonofi/shared';
 
 const CustomerList = (props: any) => {
   const currentTheme = useContext(ThemeContext);

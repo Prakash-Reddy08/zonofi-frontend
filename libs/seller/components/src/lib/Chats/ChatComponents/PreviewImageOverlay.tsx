@@ -11,16 +11,11 @@ import Icon from 'react-native-easy-icon';
 import { connect } from 'react-redux';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { isWeb, imageTitle, titleTruncate } from '@zonofi/seller-helpers';
 import ProgressiveImage from '../../ProgressiveImage';
 import CustomAvatar from '../../CustomAvatar';
 import { useLinkTo } from '@react-navigation/native';
-
-// removed seller store
-
-// import { sessionOperations, mediaOperations } from '@zonofi/seller-store';
-import PreviewImageWrapper from './PreviewImageWrapper';
 import { BlurView } from '../../BlurView';
+import { imageTitle, isWeb, titleTruncate } from '@zonofi/shared';
 
 const isWebPlatform = isWeb();
 const width = Dimensions.get('window').width;

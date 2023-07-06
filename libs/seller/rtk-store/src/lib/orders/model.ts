@@ -620,6 +620,9 @@ export interface PoListOrderRequest {
   includeOrderInvoices?: boolean;
   includeSummary?: boolean;
   searchKey?: string;
+  orderStates?: string;
+  filterBy?: string;
+  filterParams?: string;
 }
 export interface CustomerMetadataRequest {
   customerId: string;
@@ -855,7 +858,7 @@ export interface UploadOrderFileResponse {
   isSpecial: boolean;
   isTaxExempted: boolean;
   productVariantId?: number;
-  MOQ?: number;
+  minQty?: number;
 }
 export interface PoListOrderResponse {
   files: PoFile[];
@@ -943,6 +946,9 @@ export interface PoSummary {
   grossOrderNumber: number;
   grossOrderValue: number;
   totalItemsCount: number;
+  divisions: { id: string; name: string }[];
+  cfas: { cfaName: string; fullFillmentLocationId: string }[];
+  orderStates: string;
 }
 
 export interface OrderCheckoutRequest {
@@ -1080,7 +1086,7 @@ export interface MappingData {
   freeQty?: number;
   pts: number;
   currentStock: number | string;
-  moq?: number;
+  minQty?: number;
   source?: string;
 }
 

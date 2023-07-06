@@ -1,12 +1,9 @@
-//@ts-nocheck
-
+// @ts-nocheck
 import React from 'react';
-//todo
 import { useTable, useFilters, usePagination, useSortBy } from 'react-table';
-//todo
 import { Table, Container, Row, Col } from 'react-bootstrap';
 import './style.css';
-import { AnalyticsService } from '@zonofi/seller-helpers';
+import { AnalyticsService } from '@zonofi/seller-utilities';
 
 function LedgerTable({
   columns,

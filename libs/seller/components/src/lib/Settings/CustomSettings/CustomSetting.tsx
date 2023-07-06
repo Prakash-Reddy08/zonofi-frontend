@@ -1,14 +1,12 @@
 import React, { useContext } from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTheme, Button } from 'react-native-paper';
-import { isWeb } from '@zonofi/seller-helpers';
 import { CheckBox } from '../../Icons';
 import { CheckBoxGreen } from '../../Icons';
 import { Email } from '../../Icons';
-import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
+import { ThemeContext, LinearGradientCard, isWeb } from '@zonofi/shared';
 
 const isWebPlatform = isWeb();
 const TEXT_INPUT_SIZE = 20;
@@ -71,7 +69,7 @@ export default (props) => {
   };
   return (
     <>
-     <LinearGradientCard cardStyle={styles.modalContent}>
+      <LinearGradientCard cardStyle={styles.modalContent}>
         <View style={styles.labelView}>
           <Text style={[fonts.reglar, styles.label]}>
             <Email height="29" width="29" />
@@ -80,7 +78,10 @@ export default (props) => {
             style={[
               fonts.reglar,
               styles.label,
-              { marginLeft: isWeb() ? '0.8%' : '2%', color: theme.text.primary },
+              {
+                marginLeft: isWeb() ? '0.8%' : '2%',
+                color: theme.text.primary,
+              },
             ]}
           >
             Communication Preferences

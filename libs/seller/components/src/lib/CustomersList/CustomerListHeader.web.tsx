@@ -1,10 +1,9 @@
 import { Appbar, useTheme } from 'react-native-paper';
 import React, { useContext } from 'react';
 import { Pressable, StatusBar, View } from 'react-native';
-import { isWeb } from '@zonofi/seller-helpers';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, isWeb } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 
 export const CustomersListHeaderWeb = (props) => {
@@ -24,9 +23,12 @@ export const CustomersListHeaderWeb = (props) => {
       end={{ y: 0.0, x: 0.0 }}
     >
       <View
-        style={[styles.mainView, { backgroundColor: theme.header.primary, width: '100%' }]}
+        style={[
+          styles.mainView,
+          { backgroundColor: theme.header.primary, width: '100%' },
+        ]}
       >
-        <StatusBar backgroundColor={theme.header.primary }/>
+        <StatusBar backgroundColor={theme.header.primary} />
 
         <View
           style={{

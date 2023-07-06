@@ -23,10 +23,7 @@ import {
 import { useLazyGetCustomersGroupsQuery } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _ from 'lodash';
-import {
-  CustomHeader,
-  CustomHeaderProps,
-} from '@zonofi/commerce-design-system';
+import { CustomHeader, CustomHeaderProps } from '@zonofi/seller-design-system';
 
 interface Data {
   id: string;

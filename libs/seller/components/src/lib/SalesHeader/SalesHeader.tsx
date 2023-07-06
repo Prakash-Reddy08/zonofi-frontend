@@ -14,7 +14,7 @@ import { useNavigation, useRoute, useLinkTo } from '@react-navigation/native';
 import { SVGS } from '../Assets';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { SmartFilter } from '@zonofi/seller-utilities';
+import { SmartFilter } from '@zonofi/seller-design-system';
 
 import LinearGradient from 'react-native-linear-gradient';
 import { SalesInvoiceDateFilter } from '@zonofi/seller-components';
@@ -222,16 +222,15 @@ const SalesHeader = ({ disable = false }) => {
               )}
               {disable ? (
                 <View style={[styles.tabView, { width: '50rem' }]}>
-                  {tab('Customers', customers, () => { }, disable)}
-                  {tab('Ledgers', ledger, () => { }, disable)}
-                  {tab('Orders', ordersApp, () => { }, disable)}
-                  {tab('Invoices', invoices, () => { }, disable)}
-                  {tab('Products', products, () => { }, disable)}
-                  {tab('Schemes', schemesApp, () => { }, disable)}
+                  {tab('Customers', customers, () => {}, disable)}
+                  {tab('Ledgers', ledger, () => {}, disable)}
+                  {tab('Orders', ordersApp, () => {}, disable)}
+                  {tab('Invoices', invoices, () => {}, disable)}
+                  {tab('Products', products, () => {}, disable)}
+                  {tab('Schemes', schemesApp, () => {}, disable)}
                 </View>
               ) : (
                 <View style={styles.tabView}>
-
                   {tab('Customers', customers, () => {
                     navigateTo('customers');
                   })}
@@ -262,18 +261,14 @@ const SalesHeader = ({ disable = false }) => {
                 flexDirection: 'row',
                 alignItems: 'center',
               }}
-            >
-
-            </View>
+            ></View>
           ) : products ? (
             <View
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
               }}
-            >
-
-            </View>
+            ></View>
           ) : invoices ? (
             <View
               style={{
@@ -375,7 +370,7 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     borderRadius: 4,
     margin: 8,
-    padding: 15
+    padding: 15,
   },
   text: {
     fontSize: 12,

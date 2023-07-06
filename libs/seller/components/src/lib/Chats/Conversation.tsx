@@ -1,40 +1,14 @@
 import React, { useState } from 'react';
-import { View, Platform, Text } from 'react-native';
+import { View, Platform } from 'react-native';
 
-import moment from 'moment';
-import { GiftedChat } from 'react-native-gifted-chat';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import {
-  createUUID,
-  isWeb,
-  DocumentDownloader,
-  ResizeImages,
-  DocumentPickerMobile,
-  mediaService,
-  AnalyticsService,
-  envConfig,
-  DocumentPickerWeb,
-} from '@zonofi/seller-helpers';
-import CustomInputToolbar from './ChatComponents/CustomInputToolbar';
-import MobileActionModal from '../MobileActionModal';
 import { useTheme } from 'react-native-paper';
-// import ImagePicker from 'react-native-image-crop-picker';
-import ImageModal from './ChatComponents/ImageModal';
-
-// removed seller store
-
-// import { mediaOperations } from '@zonofi/seller-store';
-import PreviewImageOverlay from './ChatComponents/PreviewImageOverlay';
 import { useLinkTo } from '@react-navigation/native';
-import DocumentPreview from './ChatComponents/DocumentPreview';
-import LoadEarlier from './ChatComponents/LoadEarlier';
-import ChatMessage from './ChatComponents/ChatMessage';
-import ChatFooter from './ChatComponents/ChatFooter';
-import ThreadAvtar from './ThreadAvtar';
+import { getConfigValue, isWeb } from '@zonofi/shared';
 
-const env = envConfig.getConfigValue('ENV');
+const env = getConfigValue('ENV');
 const Conversation = (props) => {
   const theme = useTheme();
   const linkTo = useLinkTo();
@@ -496,8 +470,8 @@ const Conversation = (props) => {
     //       mediaItem.mimeType
     //     );
     //   };
-      // const onError = () => {};
-      // mediaService.downloadMediaWeb(mediaItem, onSuccess, onError);
+    // const onError = () => {};
+    // mediaService.downloadMediaWeb(mediaItem, onSuccess, onError);
     // }
   };
   const handleDeleteImage = (image) => {
@@ -536,9 +510,9 @@ const Conversation = (props) => {
       className="tooltipBoundary"
       style={{
         flex: 1,
-      }} 
+      }}
     >
-     {/* <GiftedChat
+      {/* <GiftedChat
         messages={
           messages?.length > 0
             ? messages.filter((m) => m.storageStatus !== 'DEL2')

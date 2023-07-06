@@ -5,6 +5,8 @@ import {
   LoadingSpinner,
   OrderStatusEnum,
   ThemeContext,
+  highlight,
+  getFormattedAmount
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -21,10 +23,11 @@ import {
   addListInputItems,
   ListInputItemOptions,
   clearAppliedFilter,
+  getSearchKey
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
-import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -32,10 +35,15 @@ import {
   OrderDetailsList,
   OrderDetailsSummary,
   ProductDetailsDrawer,
+  OrdersDetailsSearchCard
 } from '@zonofi/commerce-masters-stack';
 import { View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
+import moment from 'moment';
 
 export const OrderDetailsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -47,13 +55,15 @@ export const OrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
 
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-
+  const searchTerm = useAppSelector(getSearchKey);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
   const workspaceId = principalWorkspaceDetails?.sellerId;
   const cfaView = principalWorkspaceDetails.isCfa;
   const [fetch, response] = useGetOrderDetailsMutation();
+  const [fetchSearch, searchResponse] = useGetOrderDetailsMutation();
+  const [fetchOrdersEnterlist, ordersEnterlistResponse] = useGetOrderDetailsMutation();
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
 
   const [selectedId, setSelectedId] = useState(0);
@@ -69,6 +79,8 @@ export const OrderDetailsScreen: React.FC = () => {
   }
 
   const [sortDirection, setSortDirection] = useState('DESC');
+  const [showSearchCard, setShowSearchCard] = useState(true);
+  const [isSearchShow, setIsSearchShow] = useState(false);
 
   const [sortBy, setSortBy] = useState('pts');
   const [filterEmpty, setFilterEmpty] = useState(false);
@@ -99,6 +111,29 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const columnConfig = useAppSelector(getConfigByTableKey('orderDetails'));
 
+
+  const renderSearchCard = (item: any, searchKey: string) => {
+    return (
+      <OrdersDetailsSearchCard
+        id={highlight(item?.productVariant?.sku?.toString() ?? '', searchKey)}
+        date={moment(item?.createdAt).format('DD/MM/YYYY')}
+        title={highlight(item?.productVariant?.translations[0]?.name?.toString() ?? '',searchKey)}
+        pts={getFormattedAmount(Number(item?.unitPrice) / 100)}
+        tax={getFormattedAmount(
+          (Number(item.linePriceWithTax) - Number(item.linePrice)) / 100
+        )}
+        orderedAmt={getFormattedAmount(
+          Number(item?.proratedLinePriceWithTax) / 100
+        )}
+        orderedQty={item?.quantity}
+        invoicedItems={item?.invoice?.totalQty || 0}
+        invoiceAmt={item?.invoice?.totalAmount || '-'}
+        enableDivider={true}
+        handleNavigate={() => {}}
+      />
+    );
+  };
+
   const goBack = () => {
     if (!cfaView) {
       dispatch(updateHeaderVisible(true));
@@ -110,27 +145,45 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   };
 
+  const fetchOrders = (eventType: string) => {
+    const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
+    const selectedInvoice = getSelectedIds(ListInputItemOptions.invoice)[0];
+    const divisions = getSelectedIds(ListInputItemOptions.divisions);
+
+    const filter = {
+      ...(selectedScheme ? { scheme: selectedScheme } : {}),
+      ...(selectedInvoice ? { invoice: selectedInvoice } : {}),
+      divisions,
+    };
+
+    const body = {
+      filter,
+      searchKey: searchTerm,
+    };
+
+    const fetchOptions = {
+      workspaceId,
+      orderId,
+      dispatchFilters: Object.keys(appliedFilters).length === 0,
+      body,
+    };
+
+    if (eventType === 'keyEnter') {
+      fetchOrdersEnterlist(fetchOptions);
+    } else {
+      const fetchFunction = eventType === 'searchTerm' && searchTerm ? fetchSearch : fetch;
+      setShowSearchCard(true)
+      fetchFunction(fetchOptions);
+    }
+  };
+
+
+
   React.useEffect(() => {
     if (workspaceId && orderId) {
-      fetch({
-        workspaceId: workspaceId,
-        orderId: orderId,
-        dispatchFilters:
-          Object.keys(appliedFilters)?.length === 0 ? true : false,
-        body: {
-          filter: {
-            ...(!_.isEmpty(getSelectedIds(ListInputItemOptions.scheme))
-              ? { scheme: getSelectedIds(ListInputItemOptions.scheme)[0] }
-              : {}),
-            ...(!_.isEmpty(getSelectedIds(ListInputItemOptions.invoice))
-              ? { invoice: getSelectedIds(ListInputItemOptions.invoice)[0] }
-              : {}),
-            divisions: getSelectedIds(ListInputItemOptions.divisions),
-          },
-        },
-      });
+      fetchOrders('searchTerm')
     }
-  }, [workspaceId, orderId, appliedFilters]);
+  }, [workspaceId, orderId, appliedFilters, searchTerm]);
 
   useEffect(() => {
     dispatch(
@@ -200,6 +253,25 @@ export const OrderDetailsScreen: React.FC = () => {
     }, [])
   );
 
+  useEffect(() => {
+    if (searchTerm.length === 0) {
+      setShowSearchCard(false);
+    }
+  }, [searchTerm]);
+
+  useEffect(() => {
+    if (ordersEnterlistResponse?.isSuccess) {
+      setShowSearchCard(false);
+      setIsSearchShow(true);
+    }
+  }, [ordersEnterlistResponse]);
+
+  const handleKeyEnter = () => {
+    setShowSearchCard(false);
+    fetchOrders('keyEnter')
+    setIsSearchShow(true);
+  };
+
   const additionalColumns = Object.keys(columnConfig)
     .filter((key) => columnConfig[key].isAdditional)
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
@@ -240,7 +312,12 @@ export const OrderDetailsScreen: React.FC = () => {
                 ],
                 stringInputItemOptions: [],
               }}
-              search={{ handleKeyEnter: () => {} }}
+              search={{
+                renderSearchCard: renderSearchCard,
+                searchData: searchResponse?.data?.lines,
+                handleKeyEnter: () => { handleKeyEnter() },
+                showSearchCard: showSearchCard
+              }}
               columnsFilter={{
                 columns: additionalColumns,
                 setColumns: (val) => {
@@ -261,7 +338,10 @@ export const OrderDetailsScreen: React.FC = () => {
                 </View>
               ) : !_.isEmpty(response?.data?.lines) ? (
                 <OrderDetailsList
-                  data={response?.data?.lines}
+                  data={isSearchShow ?
+                    ordersEnterlistResponse?.data?.lines :
+                    response?.data?.lines
+                  }
                   setSelectedId={setSelectedId}
                   selectedIds={selectedIds}
                   setSelectedIds={setSelectedIds}
@@ -270,7 +350,7 @@ export const OrderDetailsScreen: React.FC = () => {
                   sortDirection={sortDirection}
                   setSortDirection={setSortDirection}
                   columnConfig={columnConfig}
-                  handleNavigate={() => {}}
+                  handleNavigate={() => { }}
                 />
               ) : (
                 <EmptyView

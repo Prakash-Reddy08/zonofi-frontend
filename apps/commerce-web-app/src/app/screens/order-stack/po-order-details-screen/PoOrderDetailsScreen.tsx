@@ -24,8 +24,9 @@ import {
   PoOrderDetailsSummary,
   ProductDetailsDrawer,
 } from '@zonofi/commerce-masters-stack';
-import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
+import { CustomHeader } from '@zonofi/seller-design-system';
 
 export const PoOrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();

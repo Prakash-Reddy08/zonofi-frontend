@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   View,
-  Pressable,
   ActivityIndicator,
   Text,
   TextInput,
@@ -12,10 +11,9 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
 import moment from 'moment';
 import Popup from 'reactjs-popup';
-import { AnalyticsService } from '@zonofi/seller-helpers';
+import { AnalyticsService } from '@zonofi/seller-utilities';
 import Calendar from './Calender.web';
 import RenderFilterOption from './RenderFilterOption';
-import { PrincipalHeader } from '../../PrincipalHeader';
 
 export default (props) => {
   const {

@@ -1,10 +1,10 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
-import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
+import { isWeb } from '@zonofi/shared';
+import { AnalyticsService } from '@zonofi/seller-utilities';
 
 const isWebPlatform = isWeb();
 interface Props {

@@ -26,7 +26,7 @@ import {
   titleTruncate,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import { AddToCart } from '@zonofi/seller-utilities';
+import { AddToCart } from '@zonofi/seller-design-system';
 import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -85,9 +85,9 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
     if (deletePOFileId && getCustomerId()) {
       fetchDeletePO({
         workspaceId: selectedPrincipal.sellerId,
-          poFileId: deletePOFileId,
-          // @ts-ignore
-          customerId: getCustomerId(),
+        poFileId: deletePOFileId,
+        // @ts-ignore
+        customerId: getCustomerId(),
       });
     }
   }, [deletePOFileId]);
@@ -316,6 +316,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
               source: line.modeOfOrder,
               currentStock: line.quantity,
             }}
+            fromCart={true}
           />
         ),
     };
@@ -369,7 +370,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
         cartData={response.data?.files ?? []}
         cartsummary={response.data?.summary}
         getGroupedLineData={getGroupedData}
-        poFileId={response.data?.files.flatMap(x => x.id)[0] ?? ''}
+        poFileId={response.data?.files.flatMap((x) => x.id)[0] ?? ''}
         selectedTab={selectedTab}
         setSelectedTab={setSelectedTab}
       />

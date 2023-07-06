@@ -14,10 +14,10 @@ import {
 import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { isWeb, imageTitle, titleTruncate } from '@zonofi/seller-helpers';
 import CustomAvatar from '../../CustomAvatar';
 import PreviewImageWrapper from './PreviewImageWrapper';
 import { BlurView } from '../../BlurView';
+import { imageTitle, isWeb, titleTruncate } from '@zonofi/shared';
 
 const isWebPlatform = isWeb();
 const width = Dimensions.get('window').width;
@@ -59,7 +59,7 @@ const ImageModal = (props) => {
     return () => {
       //@ts-ignore
       Keyboard.removeListener('keyboardDidShow', onKeyboardDidShow);
-       //@ts-ignore
+      //@ts-ignore
       Keyboard.removeListener('keyboardDidHide', onKeyboardDidHide);
     };
   }, []);

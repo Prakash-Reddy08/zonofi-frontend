@@ -1,14 +1,10 @@
 import React from 'react';
 import { View, TouchableOpacity, Dimensions, StyleSheet } from 'react-native';
-//todo
-import MapView, { Marker } from 'react-native-maps';
+import MapView from 'react-native-maps';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
-
-import { isWeb } from '@zonofi/seller-helpers';
-
+import { isWeb } from '@zonofi/shared';
 import { mapStyle } from './MapStyle';
-import { PNGS } from '../Assets';
 
 const isWebPlatform = isWeb();
 

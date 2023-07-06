@@ -65,6 +65,8 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
   React.useEffect(() => {
     if (response?.data && responseXSKUs?.data) {
       setData({
+        productVariantId: responseXSKUs?.data[0]?.productVariants[0]?.id,
+        selectedOrder: responseXSKUs?.data[0]?.productVariants[0],
         name: response?.data?.title,
         startsAt: response?.data?.startsAt ?? '-',
         endsAt: response?.data?.endsAt ?? '-',

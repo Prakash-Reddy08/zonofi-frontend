@@ -1,13 +1,5 @@
-import React, { useEffect, useState, useRef } from 'react';
-import {
-  SectionList,
-  Text,
-  TouchableOpacity,
-  View,
-  BackHandler,
-  Dimensions,
-  Animated,
-} from 'react-native';
+import React, { useState, useRef } from 'react';
+import { View } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import { useLinkTo, useIsFocused } from '@react-navigation/native';
 import { connect } from 'react-redux';
@@ -16,29 +8,7 @@ import _groupBy from 'lodash/groupBy';
 import _orderBy from 'lodash/orderBy';
 import _uniq from 'lodash/uniq';
 import EStyleSheet from 'react-native-extended-stylesheet';
-
-import Header from './header';
-import LedgerDetailsListView from './LedgerDetailsListView.web';
-import ClearingTransactionHeader from './ClearingTransactionHeader.web';
-import ClearingTransactionView from './ClearingTransactionView.web';
-
-// removed seller store
-
-// import {
-//   downloadsOperations,
-//   getSelectedPrincipal,
-//   ledgerOperations,
-//   linkedWorkspacesOperations,
-//   useAppSelector,
-//   userOperations,
-//   workspacesOperations,
-// } from '@zonofi/seller-store';
-import {
-  DocumentDownloader as DocumentDownloaderWeb,
-  envConfig,
-} from '@zonofi/seller-helpers';
-
-// import {voucherType} from '../voucherType';
+import { getConfigValue } from '@zonofi/shared';
 
 // const voucherType = [
 //   {name: 'Purchase Invoice', type: 'PI'},
@@ -78,10 +48,9 @@ const LedgerDetails = (props) => {
     ? moment(date).endOf('month').toDate()
     : new Date();
 
-  const jnjPrincipalWorkspaceIds: string[] = envConfig
-    .getConfigValue('JNJ_PRINCIPAL_IDs')
-    ?.split(',');
-  const cutOffDate = envConfig.getConfigValue('JNJ_CUTOFF_DATE');
+  const jnjPrincipalWorkspaceIds: string[] =
+    getConfigValue('JNJ_PRINCIPAL_IDs')?.split(',');
+  const cutOffDate = getConfigValue('JNJ_CUTOFF_DATE');
   // const selectedPrincipal = useAppSelector(getSelectedPrincipal);
 
   // let monthStartDate = new Date();
@@ -120,8 +89,8 @@ const LedgerDetails = (props) => {
   // } else {
   //   isShowHeader = true;
   // }
-  const jnjJanCutOffEnabled: boolean = envConfig.getConfigValue(
-    'JNJ_CUTOFF_JAN_ENABLED'
+  const jnjJanCutOffEnabled: boolean = Boolean(
+    getConfigValue('JNJ_CUTOFF_JAN_ENABLED')
   );
 
   const getInitialDates = () => {
@@ -140,7 +109,6 @@ const LedgerDetails = (props) => {
     //   setStartDate(getInitialStartDate);
     //   setEndDate(getInitialEndDate);
     // }
-
     // if (
     //   selectedPrincipal?.principalWorkspaceId &&
     //   jnjPrincipalWorkspaceIds?.includes(
@@ -245,29 +213,29 @@ const LedgerDetails = (props) => {
   //   const fromDate = moment(startDate).format('DD/MM/YYYY');
   //   const toDate = moment(endDate).format('DD/MM/YYYY');
 
-    // const response = await downloadLedger({
-    //   workspaceId: workspaceData.id,
-    //   downloadContentType: type,
-    //   partyWorkspaceId,
-    //   fromDate,
-    //   toDate,
-      // pageNo,
-      // pageSize: 5,
-    // });
-    // const signUrlResponse = await downloadSignedUrlLedger({
-    //   destination: 'workspaces',
-    //   contentType: type,
-    //   method: 'get',
-    //   workspaceId: workspaceData.id,
-    //   fileName: `/${response?.id}.${type}`,
-    // });
-    // setTimeout(() => {
-    //   DocumentDownloaderWeb.downloadFile(
-    //     signUrlResponse.presignedUrl,
-    //     `${response?.id}.${type}`,
-    //     type
-    //   );
-    // }, 1000);
+  // const response = await downloadLedger({
+  //   workspaceId: workspaceData.id,
+  //   downloadContentType: type,
+  //   partyWorkspaceId,
+  //   fromDate,
+  //   toDate,
+  // pageNo,
+  // pageSize: 5,
+  // });
+  // const signUrlResponse = await downloadSignedUrlLedger({
+  //   destination: 'workspaces',
+  //   contentType: type,
+  //   method: 'get',
+  //   workspaceId: workspaceData.id,
+  //   fileName: `/${response?.id}.${type}`,
+  // });
+  // setTimeout(() => {
+  //   DocumentDownloaderWeb.downloadFile(
+  //     signUrlResponse.presignedUrl,
+  //     `${response?.id}.${type}`,
+  //     type
+  //   );
+  // }, 1000);
   //   setIsDownload(false);
   // };
 
@@ -556,13 +524,11 @@ const mapStateToProps = ({}, props) => {
   // //     voucherTypes.push(voucher);
   // //   }
   // // }
-
   // let linkedWorkSpaceData =
   //   // @ts-ignore
   //   linkedWorkspacesOperations.getLinkedWorkspaceById(id);
   // let pendingLedgerDownloadTasks =
   //   downloadsOperations.getPendingLedgerDownloadTasks(id);
-
   // // @ts-ignore
   // let downloadedFiles = downloadsOperations.getAllDownloads();
   // // console.log('pendingLedgerDownloadTasks', pendingLedgerDownloadTasks);

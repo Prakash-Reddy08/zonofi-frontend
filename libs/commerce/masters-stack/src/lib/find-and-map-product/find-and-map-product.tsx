@@ -233,6 +233,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
                         color={colors.steelBlue.color}
                       />
                     }
+                    isLoading={manualMappingResponse.isLoading}
                   />
                 );
               }}

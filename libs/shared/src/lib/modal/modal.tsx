@@ -7,8 +7,8 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
+import { ThemeContext } from '../contexts/ThemeContext';
 
 export interface ModalProps {
   open: boolean;

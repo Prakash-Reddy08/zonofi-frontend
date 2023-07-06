@@ -14,7 +14,7 @@ import {
   ListInputItemOptions,
   StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
-import { SmartFilter } from '@zonofi/seller-utilities';
+import { SmartFilter } from '@zonofi/seller-design-system';
 import { ThemeContext } from '@zonofi/shared';
 
 const Header = ({

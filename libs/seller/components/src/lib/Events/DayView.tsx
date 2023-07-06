@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Pressable, FlatList } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
-import { isWeb } from '@zonofi/seller-helpers';
+import { isWeb } from '@zonofi/shared';
 import Item from './Item';
 
 import { getToday, populateDates } from './util';

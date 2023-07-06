@@ -12,7 +12,6 @@ import LocationHeader from './LocationHeader';
 import LocationFooter from './LocationFooter';
 import LocationMapView from './LocationMapView';
 import LocationSearchModal from './LocationSearchModal';
-import { isWeb, envConfig } from '@zonofi/seller-helpers';
 import { SuccessWorkspace } from '../SuccessWorkspace';
 import { BlurView } from '../BlurView';
 import {
@@ -21,8 +20,9 @@ import {
   useCreateWorkspaceMutation,
   writeSessionData,
 } from '@zonofi/seller-rtk-store';
+import { getConfigValue, isWeb } from '@zonofi/shared';
 
-const GOOGLE_API_KEY = envConfig.getConfigValue('GOOGLE_API_KEY');
+const GOOGLE_API_KEY = getConfigValue('GOOGLE_API_KEY');
 const isWebPlatform = isWeb();
 
 const Location = (props) => {

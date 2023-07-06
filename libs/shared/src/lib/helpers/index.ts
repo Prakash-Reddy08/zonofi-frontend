@@ -22,3 +22,4 @@ export * from './s3-upload';
 export * from './connectivity';
 export * from './text-highlight';
 export * from './formatted-strings';
+export * from './date-filter';

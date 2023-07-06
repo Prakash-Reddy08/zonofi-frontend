@@ -16,7 +16,7 @@ import { StyleSheet, View, Text, Modal } from 'react-native';
 import ProductCfaList from '../product-cfa-list/product-cfa-list';
 import ProductDetails from '../product-details/product-details';
 import ProductOtherDetails from '../product-other-details/product-other-details';
-import { AddToCart } from '@zonofi/seller-utilities';
+import { AddToCart } from '@zonofi/seller-design-system';
 
 const emptyState = {
   title: '',
@@ -81,7 +81,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
       orderLines?.find(
         (x: POLineData) =>
           submitResponse?.data &&
-          x?.productVariantId === submitResponse?.data[0]?.productVariants[0].id
+          x?.productVariantId === submitResponse?.data[0]?.productVariants[0]?.id
       )?.quantity || 0,
 
     [orderLines, submitResponse]
@@ -340,11 +340,14 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
               ) : (
                 <View
                   style={{
-                    paddingVertical: 20,
+                    paddingBottom: 10,
                     paddingHorizontal: 20,
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     flexDirection: 'row',
+                    borderTopWidth: 1,
+                    borderStyle: 'solid',
+                    borderColor: theme.enableEdit ? 'rgb(41, 41, 51)' : '#C9CCD680',
                   }}
                 >
                   <Text

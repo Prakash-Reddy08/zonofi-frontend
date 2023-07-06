@@ -1,11 +1,9 @@
 import React from 'react';
 import { Text, View, ActivityIndicator } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-//todo
 import Icon from 'react-native-easy-icon';
-import { isWeb } from '@zonofi/seller-helpers';
+import { isWeb } from '@zonofi/shared';
 
 const isWebPlatform = isWeb();
 

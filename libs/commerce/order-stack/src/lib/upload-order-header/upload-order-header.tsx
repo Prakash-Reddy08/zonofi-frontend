@@ -82,7 +82,26 @@ export const UploadOrderHeader: React.FC<UploadOrderHeaderProps> = ({
             size={20}
             style={styles.uploadOrderIcon}
           />
-        ) : null}
+        ) : (
+          <View
+            style={[
+              styles.stepCircle,
+              {
+                backgroundColor: uploadOrderTextStyle.color,
+              },
+            ]}
+          >
+            <Text
+              style={{
+                color: theme.primary,
+                fontSize: 14,
+                ...theme.fontConfig.regular,
+              }}
+            >
+              1
+            </Text>
+          </View>
+        )}
         {isCfa && (
           <>
             <Text style={selectCustomerTextStyle}>Select Customer</Text>
@@ -112,7 +131,7 @@ export const UploadOrderHeader: React.FC<UploadOrderHeaderProps> = ({
                 ...theme.fontConfig.regular,
               }}
             >
-              1
+              {isCfa ? 2 : 1}
             </Text>
           </View>
         )}
@@ -133,7 +152,7 @@ export const UploadOrderHeader: React.FC<UploadOrderHeaderProps> = ({
               ...theme.fontConfig.regular,
             }}
           >
-            2
+            {isCfa ? 3 : 2}
           </Text>
         </View>
         <Text style={productsMappingTextStyle}>Products Mapping</Text>
@@ -165,7 +184,9 @@ export const UploadOrderHeader: React.FC<UploadOrderHeaderProps> = ({
             fontFamily: theme.fontConfig.light.fontFamily,
           }}
         >
-          {goBackText}
+          {isCfa && selectedCustomer?.id !== ''
+            ? selectedCustomer?.name
+            : goBackText}
         </Text>
       </Pressable>
       <View style={styles.headerProgress}>{renderProgressSteps()}</View>
@@ -186,14 +207,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   headerNavigation: {
-    width: '15%',
+    width: '20%',
     flexDirection: 'row',
     alignItems: 'center',
     fontSize: 22,
   },
   headerProgress: {
     flexDirection: 'row',
-    width: '70%',
+    width: '60%',
     alignItems: 'center',
     justifyContent: 'center',
     fontSize: 22,

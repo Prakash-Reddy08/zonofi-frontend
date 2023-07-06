@@ -3,7 +3,6 @@ import { View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { Colors } from '../colors';
-import { currencyFormat, isWeb } from '@zonofi/seller-helpers';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { InvoiceArrow } from '../../Icons';
 import moment from 'moment-timezone';
@@ -11,7 +10,7 @@ import { getFitlerSelectionOptionQueryParamCode } from '../helpers/helpers';
 import { PaymentInvoicesStatusParamCode } from '../types/enum';
 import { SVGS } from '../../Assets';
 import { BillDetail, Invoice } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, currencyFormat, isWeb } from '@zonofi/shared';
 
 interface InvoiceMainDetailsProps {
   data: Invoice;
