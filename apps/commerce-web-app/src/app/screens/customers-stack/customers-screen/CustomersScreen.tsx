@@ -39,6 +39,7 @@ import {
   UploadOrderHeader,
 } from '@zonofi/commerce-order-stack';
 import { cfaSelectCustomerConfig } from 'libs/seller/rtk-store/src/lib/table-config/configs';
+import { ROUTES } from '../../../navigation';
 
 interface CustomersScreenProps {}
 
@@ -238,10 +239,11 @@ const Customers: React.FC<CustomersScreenProps> = () => {
         sortDirection: sortBy?.sortDirection,
       };
     }
-    if(cfaView){
-      payloadObj={
-        ...payloadObj,includeCartCount:1
-      }
+    if (cfaView) {
+      payloadObj = {
+        ...payloadObj,
+        includeCartCount: 1,
+      };
     }
     const response = await getCustomerList(payloadObj);
 
@@ -344,7 +346,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
       {isCfaOrdersToManualOrderFlow && (
         <SearchAndAddProductsHeader
           goBack={() => {
-            navigate(-1);
+            navigate(ROUTES.CFA_ORDER_LIST);
           }}
           goBackText={'Search and Add Products'}
         />
@@ -466,6 +468,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
                         setIsCustomerDetailsDrawerOpen={(val) =>
                           setIsCustomerDetailsDrawerOpen(true)
                         }
+                        routes={ROUTES}
                       />
                     )}
                   </>

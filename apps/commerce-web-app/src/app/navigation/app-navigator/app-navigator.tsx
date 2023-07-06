@@ -138,12 +138,21 @@ export const AppNavigator = () => {
           path={ROUTES.CFA_PLACE_UPLOAD_ORDER_CUSTOMERS_SCREEN}
           element={<CfaUploadOrderSelectCustomerScreen />}
         />
+
+        <Route
+          path={ROUTES.CFA_PLACE_UPLOAD_ORDER_UPLOAD_SCREEN}
+          element={<UploadOrderProductsMappingScreen />}
+        />
         <Route
           path={ROUTES.SEARCH_AND_ADD_SCREEN}
           element={<SearchAndAddProductsScreen />}
         />
         <Route
           path={ROUTES.CFA_SEARCH_AND_ADD_SCREEN}
+          element={<SearchAndAddProductsScreen />}
+        />
+        <Route
+          path={ROUTES.CFA_PLACE_MANUAL_ORDER_PRODUCTS_SCREEN}
           element={<SearchAndAddProductsScreen />}
         />
       </Routes>

@@ -46,6 +46,11 @@ interface CustomerListProps {
   isCfaOrdersToManualOrderFlow?: boolean;
   setIsCustomerDetailsDrawerOpen?: (value: boolean) => void;
   setSelectedId?: (value: number) => void;
+  routes?: {
+    CFA_PLACE_UPLOAD_ORDER_UPLOAD_SCREEN: string;
+    CFA_PLACE_MANUAL_ORDER_PRODUCTS_SCREEN: string;
+    [key: string]: string;
+  };
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -57,6 +62,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   isCfaOrdersToManualOrderFlow,
   setIsCustomerDetailsDrawerOpen,
   setSelectedId,
+  routes,
 }) => {
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
@@ -358,10 +364,12 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             <Text
               style={{
                 ...theme.fontConfig.bold,
-                color: (item?.cartCount ? colors.steelBlue.color : colors.philippineGrey.color),
+                color: item?.cartCount
+                  ? colors.steelBlue.color
+                  : colors.philippineGrey.color,
                 marginLeft: 5,
                 fontSize: 16,
-                marginBottom:5,
+                marginBottom: 5,
               }}
             >
               {item?.cartCount || 0}
@@ -374,13 +382,15 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               size={18}
               style={{
                 ...theme.fontConfig.bold,
-                color: (item?.cartCount ? colors.steelBlue.color : colors.philippineGrey.color),
+                color: item?.cartCount
+                  ? colors.steelBlue.color
+                  : colors.philippineGrey.color,
                 marginLeft: 2,
               }}
             />
           ),
           isHyperLink: true,
-          navigate: () => { },
+          navigate: () => {},
         },
         action: {
           rowData: item,
@@ -397,7 +407,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 name: item.name ?? '',
               })
             );
-            navigate(`/admin/searchAndAdd`);
+            routes && navigate(routes.CFA_PLACE_MANUAL_ORDER_PRODUCTS_SCREEN);
           },
           searchLargeIcon: SVGS.SearchLarge,
           uploadIcon: SVGS.UploadIcon,
@@ -408,7 +418,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 name: item.name ?? '',
               })
             );
-            navigate(`/admin/productsMapping`);
+            routes &&
+              navigate(`${routes.CFA_PLACE_UPLOAD_ORDER_UPLOAD_SCREEN}`);
           },
         },
         placeOrder: {
@@ -430,9 +441,11 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               })
             );
             if (isCfaOrdersToManualOrderFlow) {
-              navigate(`/admin/searchAndAdd`);
+              routes &&
+                navigate(`${routes.CFA_PLACE_MANUAL_ORDER_PRODUCTS_SCREEN}`);
             } else {
-              navigate(`/admin/productsMapping`);
+              routes &&
+                navigate(`${routes.CFA_PLACE_UPLOAD_ORDER_UPLOAD_SCREEN}`);
             }
           },
         },

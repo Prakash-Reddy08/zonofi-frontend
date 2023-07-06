@@ -43,5 +43,6 @@ export const ROUTES = {
   CFA_PLACE_MANUAL_ORDER_CUSTOMERS_SCREEN:
     '/admin/place-order/customers/manual',
   CFA_PLACE_UPLOAD_ORDER_UPLOAD_SCREEN:
-    '/admin/place-order/customers/upload-file',
+    '/admin/place-order/customers/upload/map-products',
+  CFA_PLACE_MANUAL_ORDER_PRODUCTS_SCREEN: '/admin/place-order/products/manual',
 };

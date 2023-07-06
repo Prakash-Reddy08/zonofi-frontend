@@ -94,7 +94,11 @@ export const SearchAndAddProductsScreen: React.FC = () => {
 
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
-    navigate(-1);
+    if (cfaView) {
+      navigate(ROUTES.CFA_ORDER_LIST);
+    } else {
+      navigate(-1);
+    }
   };
 
   const getData = (filter: {
