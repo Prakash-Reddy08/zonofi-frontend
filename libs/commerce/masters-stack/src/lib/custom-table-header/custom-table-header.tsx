@@ -1,6 +1,6 @@
-import React, { ReactNode, useContext } from 'react';
+import React, { useContext } from 'react';
 import { ThemeContext, colors } from '@zonofi/shared';
-import { SVGS } from 'libs/commerce/design-system/src/lib/assets';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 interface TableHeaderProps {
   key: any;
@@ -36,9 +36,7 @@ export function TableCustomHeader({
         {isSortBy ? (
           <>
             {name}
-            <img
-             src={SVGS.SortIcon}
-              style={{ marginLeft: 10 }} />
+            <img src={SVGS.SortIcon} style={{ marginLeft: 10 }} />
           </>
         ) : (
           <>{name}</>
