@@ -13,7 +13,6 @@ module.exports = {
         '@react-navigation/native',
         '@react-navigation/stack',
         'react-native-responsive-screen',
-        'query-string',
         '@react-navigation/elements',
         'react-native-safe-area-context',
         'react-native-extended-stylesheet',
