@@ -315,13 +315,13 @@ export const OrderScreen: React.FC = () => {
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
       <OrderSearchCard
-        id={highlight(item?.id?.toString() ?? '', searchKey)}
+        id={highlight(item?.orderMetaData?.refOrderNumber?.toString() ?? '', searchKey)}
         date={moment(item?.documentDate).format('DD/MM/YYYY')}
         poNo={item?.poFile?.poNumber ?? '-'}
         status={item?.status}
-        coNo={'-'}
+        coNo={item?.orderMetaData?.erpOrderNumber ?? '-'}
         skuCount={item?.skucount}
-        orderedAmt={item?.total ?? '0'}
+        orderedAmt={item?.totalWithTax ?? '0'}
         invoiceNo={'-'}
         invoiceAmt={'0'}
         enableDivider={true}

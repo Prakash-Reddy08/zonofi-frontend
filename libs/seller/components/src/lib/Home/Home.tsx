@@ -46,6 +46,7 @@ import {
   getUserData,
   getTourState,
   updateRunTour,
+  getSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
 import InviteModal from './InviteModal';
 import PendingInvite from './PendingInvite';
@@ -76,6 +77,7 @@ const Home = () => {
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
   const workspace = useAppSelector(getWorkspace);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [fetch, response] = useLazyGetLatestOrderQuery();
   const [pendingInvites, setPendingInvites] = useState<
     TeamInvite[] | PrincipalInvite[]
@@ -207,6 +209,7 @@ const Home = () => {
 
   const loadOrders = () => {
     const payload = {
+      workspaceId: selectedPrincipal?.principalWorkspaceId,
       sellerWorkspaceId: selectedLinkedWorkSpace?.principalWorkspaceId,
       customerId: selectedLinkedWorkSpace?.inviteId,
       requestedTotalItems: 1,

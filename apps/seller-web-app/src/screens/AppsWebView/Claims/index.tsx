@@ -42,17 +42,17 @@ const ClaimsAppWebView = (props) => {
   );
   const tokens = getAllTokens(store.getState());
 
-  let linkedWorkspaceId = linkedWorkspace?.id;
-  let claimId = props?.route?.params?.claimId;
-  let workspaceId = useAppSelector(getWorkspaceId);
+  const linkedWorkspaceId = linkedWorkspace?.id;
+  const claimId = props?.route?.params?.claimId;
+  const workspaceId = useAppSelector(getWorkspaceId);
 
-  let inviteId = selectedPrincipal?.inviteId;
+  const inviteId = selectedPrincipal?.inviteId;
 
-  let channel = getAllChannels()?.find(
+  const channel = getAllChannels()?.find(
     (x) => x.linkedWorkspaceId === linkedWorkspaceId && x.appId === 'CLMAPP01'
   );
   const accessToken = getToken(store.getState());
-  let channelType = channel?.linkedWorkspaceId === '' ? 'C' : 'P';
+  const channelType = channel?.linkedWorkspaceId === '' ? 'C' : 'P';
   const [show, setShow] = useState(true);
   const navigation = useNavigation();
   const [index, setIndex] = useState(1);
@@ -108,6 +108,10 @@ const ClaimsAppWebView = (props) => {
     userWorkspaceId: workspaceId,
   };
 
+  if (!_.isUndefined(claimId) && claimId !== null) {
+    payload = {...payload, claimId, view: 'activities'}
+  }
+
   const params = _pickBy(payload, _identity);
 
   const queryParams = Object.keys(params)
@@ -161,14 +165,7 @@ const ClaimsAppWebView = (props) => {
     await AsyncStorage.setItem('modeType', type);
   };
 
-  let URL;
-  URL = `${webviewUrl}`;
-  if (claimId && claimId !== 'null') {
-    URL = `${webviewUrl}?view=activities&claimId=${claimId}&token=${tokens.token}&inviteId=${inviteId}&workspaceId=${workspaceId}&userWorkspaceId=${workspaceId}&isWeb=true`;
-  } else {
-    URL = `${webviewUrl}?${queryParams}&isWeb=true`;
-  }
-
+  const URL = `${webviewUrl}?${queryParams}&isWeb=true`;
   // console.log('QUERY PARAMS', queryParams);
   // console.log('URL -- ', URL);
   // console.log('URL Props -- ', props);

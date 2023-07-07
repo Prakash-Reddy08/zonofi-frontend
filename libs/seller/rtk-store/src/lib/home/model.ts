@@ -56,6 +56,7 @@ export interface OrderRequest {
   customerId: string;
   requestedTotalItems?: number;
   orderIds?: number;
+  workspaceId: string;
 }
 
 export interface OrderResponse {

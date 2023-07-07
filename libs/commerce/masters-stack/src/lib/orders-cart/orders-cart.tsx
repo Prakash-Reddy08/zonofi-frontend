@@ -301,10 +301,12 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
             selectedOrder={{
               id: line.productVariantId || line.product.sku,
               orderLineId: line.orderLineId,
-              //...line.product,
+              poFileLineId: line.id,
+              poFileId: poFileId
             }}
             fromCart={true}
             minWidth={150}
+            defaultMOQ={line?.product?.MOQ}
           />
         ) : (
           <FindAndMapProduct
