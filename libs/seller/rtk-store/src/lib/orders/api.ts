@@ -465,13 +465,20 @@ export const ordersApi = Api.injectEndpoints({
 
     getTrackPODetails: builder.mutation<
       PoOrderDetailsResponse,
-      { workspaceId: string; orderId: string }
+      {
+        workspaceId: string;
+        orderId: string;
+        sortDirection: string;
+        sortBy: string;
+      }
     >({
       query: (args) => ({
         url: `/commerce-v2/pofile/${args.workspaceId}`,
         method: 'POST',
         body: {
           pofileId: args.orderId,
+          sortDirection: args.sortDirection,
+          sortBy: args.sortBy,
         },
       }),
     }),

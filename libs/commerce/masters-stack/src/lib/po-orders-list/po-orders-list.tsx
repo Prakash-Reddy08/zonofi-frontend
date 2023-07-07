@@ -56,6 +56,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
           itemNumber = '<manual order>';
         }
       }
+
       return {
         poNo: {
           title: itemNumber,

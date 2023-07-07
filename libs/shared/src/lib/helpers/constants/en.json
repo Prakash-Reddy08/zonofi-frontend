@@ -704,7 +704,7 @@
   "SKU_COUNT": "SKU Count",
   "TOTAL_FREE_ITEMS": "Total Free Items",
   "SCHEME_SAVINGS": "(-) Scheme Savings",
-  "GROSS_ORDER_NUMBER": "(=) Gross Order Number",
+  "GROSS_ORDER_NUMBER": "(=) Gross Order Value",
   "TAX_ADDED": "(+) Tax",
   "NET_ORDER_VALUE_EQUALS": "(=) Net Order Value",
   "CHECKOUT": "Check Out",
