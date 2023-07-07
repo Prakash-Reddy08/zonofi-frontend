@@ -90,10 +90,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
           <View style={{ width: '15%' }}>
             <DetailsItem
               heading={'Total Order Value'}
-              value={getFormattedAmount(
-                Number(data?.total) -
-                  Number(isFinite(Number(data?.discount)) ? data?.discount : 0)
-              )}
+              value={getFormattedAmount(Number(data?.total))}
               padding={true}
               valueFont={theme.fontConfig.bold}
               headingFont={theme.fontConfig.bold}
@@ -134,7 +131,9 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
           <View style={{ width: '15%' }}>
             <DetailsItem
               heading={'(=) Gross Order Value'}
-              value={getFormattedAmount(Number(data?.total))}
+              value={getFormattedAmount(
+                Number(data?.total) - Number(data?.discount)
+              )}
               padding={true}
               valueFont={theme.fontConfig.bold}
               headingFont={theme.fontConfig.bold}
@@ -168,7 +167,11 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
           <View>
             <DetailsItem
               heading={'(=) Net Order Value'}
-              value={getFormattedAmount(Number(data?.totalWithTax))}
+              value={getFormattedAmount(
+                Number(data?.total) -
+                  Number(data?.discount) +
+                  Number(data?.invoice?.taxAmount)
+              )}
               padding={true}
               valueFont={theme.fontConfig.bold}
               headingFont={theme.fontConfig.regular}
