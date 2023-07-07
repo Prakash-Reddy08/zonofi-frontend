@@ -75,7 +75,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
     if (orderType === OrderImportSourceEnum.MANUAL) {
       return (
         <div>
-          <strong>{`${orderType}`} order PO </strong> with{' '}
+          <strong>Manual order PO </strong> with{' '}
           {`${manualOrderCount}`} products will be checkout
         </div>
       );
@@ -122,7 +122,6 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
 
   useEffect(() => {
     if (selectedOrderCount  || manualOrderCount) {
-      console.log('order counts => ', selectedOrderCount, manualOrderCount);
       localStorage.setItem(
         `${orderType}`,
         orderType === OrderImportSourceEnum.MANUAL
