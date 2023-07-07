@@ -7,6 +7,7 @@ import {
   PoFile,
   toggleCartModal,
   dispatch,
+  toggleExtendedCartModal,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -186,6 +187,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
         onClose={() => {
           setOpenSuccessModal(false)
           dispatch(toggleCartModal())
+          dispatch(toggleExtendedCartModal())
         }}
         orderCounts={Number(localStorage.getItem(`${orderType}`))}
       />
