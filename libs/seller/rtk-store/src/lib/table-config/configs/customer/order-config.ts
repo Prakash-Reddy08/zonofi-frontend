@@ -92,6 +92,7 @@ export const customerOrderConfig: Record<CustomerOrdersColumnKey, ColumnConfig> 
   },
   orderValue: {
     name: 'Order Value',
+    sortField: 'orderedAmount',
     isVisible: false,
     isAdditional: true,
   },
