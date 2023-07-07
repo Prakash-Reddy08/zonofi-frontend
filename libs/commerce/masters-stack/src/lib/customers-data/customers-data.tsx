@@ -17,6 +17,7 @@ import {
   useInActiveCustomerMutation,
   dispatch,
   updateSelectedCustomerDetails,
+  openCartModal,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -380,7 +381,15 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             />
           ),
           isHyperLink: true,
-          navigate: () => { },
+          navigate: () => {
+            dispatch(
+              updateSelectedCustomerDetails({
+                id: item.id,
+                name: item.name ?? '',
+              })
+            );
+            dispatch(openCartModal())
+           },
         },
         action: {
           rowData: item,
@@ -392,7 +401,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         cfaAction: {
           navigate: () => {
             dispatch(
-              updateSelectedCustomerDetails({
+              ({
                 id: item.id,
                 name: item.name ?? '',
               })
