@@ -21,26 +21,22 @@ export const TexWithImage: React.FC<TexWithImageProps> = ({
 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-      <TouchableOpacity
-        onPress={() => {
-          navigate && navigate();
+      <Text
+        onPress={() => navigate && navigate()}
+        style={{
+          ...(isHyperLink
+            ? {
+                color: theme.table.underline,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                textDecorationLine: 'underline',
+                cursor: 'pointer',
+              }
+            : {}),
         }}
       >
-        <Text
-          style={{
-            ...(isHyperLink
-              ? {
-                  color: theme.table.underline,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  textDecorationLine: 'underline',
-                  cursor: 'pointer',
-                }
-              : {}),
-          }}
-        >
-          {title}
-        </Text>
-      </TouchableOpacity>
+        {title}
+      </Text>
+
       {image}
     </View>
   );

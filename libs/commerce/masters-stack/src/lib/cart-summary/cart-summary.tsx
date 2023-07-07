@@ -61,7 +61,8 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
     {
       id: 'grossOrderNumber',
       header: Strings.GROSS_ORDER_NUMBER,
-      value: getFormattedAmount(summary?.totalOrderValue),
+      //@ts-ignore
+      value: getFormattedAmount(summary?.totalOrderValue - summary?.totalDiscount),
     },
     {
       id: 'taxAdded',

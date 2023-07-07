@@ -17,6 +17,7 @@ import {
   UploadOrderFileResponse,
   dispatch,
   getPrincipalWorkspaceDetails,
+  getSearchKey,
   getSelectedCustomerDetails,
   openCartModal,
   toggleCartModal,
@@ -81,6 +82,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const [unMappedData, setUnMappedData] = useState<MappingData[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
   const [sortDirection, setSortDirection] = useState(true);
+  const searchTerm = useAppSelector(getSearchKey);
+  const [filteredData, setFilteredData] = useState<MappingData[]>([]);
 
   useEffect(() => {
     if (data) {
@@ -708,15 +711,55 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     },
   ];
 
+  useEffect(() => {
+    //@ts-ignore
+    let searchterm: string = searchTerm?.toLowerCase();
+    if (searchterm !== '') {
+      if (selectedTab === 0) {
+        setFilteredData(
+          mappedResponse.filter((item) => {
+            return (
+              item.principalErpSku?.includes(searchterm) ||
+              item.principalProductName?.toLowerCase()?.includes(searchterm) ||
+              item.distributorProductName.toLowerCase().includes(searchterm)
+            );
+          })
+        );
+      } else {
+        setFilteredData(
+          unMappedData.filter((item) => {
+            return (
+              item.principalErpSku?.includes(searchterm) ||
+              item.principalProductName?.toLowerCase()?.includes(searchterm) ||
+              item.distributorProductName.toLowerCase().includes(searchterm)
+            );
+          })
+        );
+      }
+    } else {
+      if (selectedTab === 0) {
+        setFilteredData(mappedResponse);
+      } else {
+        setFilteredData(unMappedData);
+      }
+    }
+  }, [searchTerm, mappedResponse, unMappedData, selectedTab]);
+
   return (
     <>
       <CustomHeader
         left={['tabs', 'other']}
-        right={[]}
+        right={['search']}
         tabs={{
           setSelectedTab: setSelectedTab,
           selectedTab: selectedTab,
           tabContent: tabs,
+        }}
+        search={{
+          searchData: [],
+          handleKeyEnter: () => {},
+          showSearchCard: false,
+          onCancelSearch: () => {},
         }}
         extraJSXElements={[
           unMappedCount > 0 ? (
@@ -773,11 +816,12 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       <View style={[styles.table]}>
         <ReactTable
           data={
-            selectedTab === 0
-              ? mappedResponse ?? []
-              : selectedTab === 1
-                ? unMappedData ?? []
-                : []
+            filteredData ?? []
+            // selectedTab === 0
+            //   ? mappedResponse ?? []
+            //   : selectedTab === 1
+            //   ? unMappedData ?? []
+            //   : []
           }
           columns={columns}
           bordered={true}

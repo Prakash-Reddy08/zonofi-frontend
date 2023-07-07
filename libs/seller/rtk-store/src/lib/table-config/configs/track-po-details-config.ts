@@ -31,7 +31,7 @@ export const trackPODetailsConfig: Record<
   orderedQty: {
     name: 'Ordered Qty',
     alignment: 'flex-end',
-    sortField: 'orderedQty',
+    sortField: 'orderedQuantity',
   },
   orderedAmt: {
     name: 'Ordered Amt',
@@ -47,7 +47,7 @@ export const trackPODetailsConfig: Record<
   orderSaving: {
     name: 'Order Saving',
     alignment: 'flex-end',
-    sortField: 'orderSaving',
+    sortField: 'orderSavings',
   },
 
   divisions: {
