@@ -101,20 +101,22 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
             </Text>
 
             {!disableDropDown && (
-              <img src={SVGS.DropdownIcon} height={10} width={17} />
+              <img src={SVGS.DropdownIcon} height={10} width={17} alt="" />
             )}
           </View>
         </Pressable>
-        <CartButton
-          navigateToUploadOrderFilePath={() =>
-            linkTo('/admin/principal/productsMapping')
-          }
-          navigateToSearchAndOrderPath={() =>
-            linkTo('/admin/principal/searchAndAdd')
-          }
-          summary={response?.data?.summary}
-          isLoading={response?.isFetching}
-        />
+        {!isCfa ? (
+          <CartButton
+            navigateToUploadOrderFilePath={() =>
+              linkTo('/admin/principal/productsMapping')
+            }
+            navigateToSearchAndOrderPath={() =>
+              linkTo('/admin/principal/searchAndAdd')
+            }
+            summary={response?.data?.summary}
+            isLoading={response?.isFetching}
+          />
+        ) : null}
       </View>
       {showDropdown && linkedWorkSpaces?.length > 0 && (
         <View style={styles.dropDownList}>

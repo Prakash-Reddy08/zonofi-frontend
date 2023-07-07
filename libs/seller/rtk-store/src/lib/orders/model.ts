@@ -1101,3 +1101,25 @@ export interface DeletePoFileResponse {
   success: boolean;
   message: string;
 }
+
+export interface CartPOFileDisplayData {
+  poFileLineId: string;
+  importSource: string;
+  productId: number;
+  orderLineId: number;
+  skuCode: {
+    title: string | number;
+    image: null;
+    isHyperLink: boolean;
+    navigate: () => void;
+  };
+  productTitle: JSX.Element;
+  division: JSX.Element | string;
+  pts: string;
+  tax: string;
+  savings: string;
+  total: string;
+  moq: number;
+  quantity: number;
+  action: JSX.Element;
+}

@@ -5,7 +5,11 @@ import { AccordionItem, CustomAccordianList, colors } from '@zonofi/shared';
 import { View } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
-import { POLineData, PoFile } from '@zonofi/seller-rtk-store';
+import {
+  CartPOFileDisplayData,
+  POLineData,
+  PoFile,
+} from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface MiniCartAccordionProps {
@@ -21,7 +25,7 @@ export interface MiniCartAccordionProps {
     segment: string,
     cartType: 'unified' | 'mini',
     poFileId: string
-  ) => { id: string; name: string; subRows: any[] }[];
+  ) => { id: string; name: string; subRows: CartPOFileDisplayData[] }[];
 }
 
 export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
@@ -84,7 +88,7 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
             poFileId={orderData[0].id}
             data={orderData.flatMap((x) => x.lines ?? [])}
             getGroupedLineData={getGroupedLineData}
-            selectedTab={selectedTab}           
+            selectedTab={selectedTab}
           />
         </View>
       </View>

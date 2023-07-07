@@ -3,8 +3,6 @@ import { ColumnConfig, TrackPOColumnKey } from '@zonofi/shared';
 export const trackPOConfig: Record<TrackPOColumnKey, ColumnConfig> = {
   poNo: {
     name: 'PO Number',
-    field: 'textWithImage',
-    isHyperlink: true,
   },
   orderDate: {
     name: 'Order Date',

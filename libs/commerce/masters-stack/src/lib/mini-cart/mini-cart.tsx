@@ -1,5 +1,6 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
+  CartPOFileDisplayData,
   POLineData,
   PoFile,
   PoSummary,
@@ -52,7 +53,7 @@ export interface MiniCartProps {
     segment: string,
     cartType: 'unified' | 'mini',
     poFileId: string
-  ) => { id: string; name: string; subRows: any[] }[];
+  ) => { id: string; name: string; subRows: CartPOFileDisplayData[] }[];
   selectedTab: number;
   setSelectedTab: (id: number) => void;
 }
@@ -240,7 +241,12 @@ export const MiniCart: React.FC<MiniCartProps> = ({
           </View>
           <Divider style={[styles.divider, styles.zIndexNeg]} />
         </View>
-        <ScrollView style={styles.zIndexNeg}>
+        <ScrollView
+          style={styles.zIndexNeg}
+          nestedScrollEnabled={true}
+          scrollEnabled={true}
+          bounces={false}
+        >
           <MiniCartAccordion
             orderData={
               selectedTab === 0

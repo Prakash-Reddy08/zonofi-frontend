@@ -24,7 +24,6 @@ import {
   ColumnKey,
   LinearGradientCard,
   LoadingSpinner,
-  OrderCartIcon,
   ThemeContext,
   colors,
   highlight,
@@ -368,12 +367,12 @@ export const SearchAndAddProductsScreen: React.FC = () => {
               .join(' / ')}
           </Text>
         </TouchableOpacity>
-        <TouchableOpacity
+        {/* <TouchableOpacity
           style={{ marginRight: 10 }}
           onPress={() => dispatch(toggleCartModal())}
         >
           <OrderCartIcon cartCount={cartCount || 0} />
-        </TouchableOpacity>
+        </TouchableOpacity> */}
       </View>
       <LinearGradientCard
         cardStyle={{

@@ -11,6 +11,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Text } from 'react-native';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
+  CartPOFileDisplayData,
   POLineData,
   PoFile,
   dispatch,
@@ -23,7 +24,12 @@ import CartGroupHeader from '../cart-group-header/cart-group-header';
 import { DeleteWarningModal } from '@zonofi/commerce-masters-stack';
 
 type Row = Omit<RowData, 'original'> & {
-  original: { id: string; name: string; split: string; subRows: any[] };
+  original: {
+    id: string;
+    name: string;
+    split: string;
+    subRows: CartPOFileDisplayData[];
+  };
 };
 
 /* eslint-disable-next-line */
@@ -41,7 +47,7 @@ export interface OrderCartTableProps {
     segment: string,
     cartType: 'unified' | 'mini',
     poFileId: string
-  ) => { id: string; name: string; subRows: any[] }[];
+  ) => { id: string; name: string; subRows: CartPOFileDisplayData[] }[];
 }
 
 export const OrderCartTable: React.FC<OrderCartTableProps> = ({
@@ -59,7 +65,12 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
   const [post, response] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [groupedData, setGroupedData] = useState<
-    { id: string; name: string; split: string; subRows: any[] }[]
+    {
+      id: string;
+      name: string;
+      split: string;
+      subRows: CartPOFileDisplayData[];
+    }[]
   >([]);
   const divisionGroup = orderData.filter(
     (x) => !_.isNull(x.divisionName) && !_.isEmpty(x.divisionName)
@@ -189,7 +200,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
         onPress={() => row.toggleExpanded()}
         segment={row.original.split}
         item={orderData[0]}
-        data={orderData}
+        data={row.original.subRows}
         poFileId={poFileId}
         selectedTab={selectedTab}
       />
