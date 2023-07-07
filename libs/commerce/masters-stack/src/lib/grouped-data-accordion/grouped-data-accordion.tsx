@@ -34,10 +34,37 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
     }[]
   >([]);
   const [expandedIds, setExpandedIds] = useState<number[]>([]);
-  const divisionGroup = data.filter(
-    (x) => !_.isNull(x.divisionName) && !_.isEmpty(x.divisionName)
-  );
-  const cfaGroup = data.filter((x) => !divisionGroup.includes(x));
+  const divisionGroup: POLineData[] = [], cfaGroup: POLineData[] = [], discardedGroup: POLineData[] = [];
+
+  data.forEach(x => {
+    const isCFAValid = !_.isNil(x.CFA) && !_.isEmpty(x.CFA);
+    const isDivisionValid = !_.isNil(x.divisionName) && !_.isEmpty(x.divisionName);
+    if (isCFAValid) {
+      cfaGroup.push(x);
+    } else if (isDivisionValid) {
+      divisionGroup.push(x);
+    } else {
+      discardedGroup.push(x);
+    }
+  });
+
+
+  data.forEach(x => {
+    const isCFAValid = !(_.isNull(x.CFA) || _.isEmpty(x.CFA));
+    const isDivisionValid = !(_.isNull(x.divisionName) || _.isEmpty(x.divisionName));
+
+    if (isCFAValid && isDivisionValid) {
+      divisionGroup.push(x);
+      cfaGroup.push(x);
+    } else if (isCFAValid) {
+      cfaGroup.push(x);
+    } else if (isDivisionValid) {
+      divisionGroup.push(x);
+    } else {
+      discardedGroup.push(x);
+    }
+  });
+
 
   useEffect(() => {
     const divisionGroupedData = getGroupedLineData(
@@ -56,9 +83,19 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
     ).map((x) => {
       return { ...x, split: 'CFA' };
     });
-    setGroupedData([...divisionGroupedData, ...cfaGroupedData]);
+
+    const discardedGroupData = getGroupedLineData(
+      discardedGroup,
+      'TBD',
+      'mini',
+      poFileId
+    ).map((x) => {
+      return { ...x, split: 'TBD' };
+    });
+    setGroupedData([...divisionGroupedData, ...cfaGroupedData, ...discardedGroupData]);
+
     setExpandedIds(
-      [...divisionGroupedData, ...cfaGroupedData].map((_x, i) => i)
+      [...divisionGroupedData, ...cfaGroupedData, ...discardedGroupData].map((_x, i) => i)
     );
   }, [data]);
 

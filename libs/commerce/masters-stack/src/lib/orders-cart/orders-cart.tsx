@@ -330,47 +330,53 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
   };
 
   const getGroupedData = (
-    lines: POLineData[],
+    lines: any[],
     seg: string,
     cartType: 'unified' | 'mini',
     poFileId: string
   ) => {
-    if (seg === 'CFA') {
-      const temp = lines.reduce<{
-        [key: string]: {
-          id: string;
-          name: string;
-          subRows: CartPOFileDisplayData[];
-        };
-      }>((acc, x) => {
-        const cfa = x.CFA;
-        if (!acc[cfa]) {
-          acc[cfa] = { id: x.CFAId, name: x.CFA, subRows: [] };
-        }
-        acc[cfa].subRows.push(getRowCellDataMap(x, cartType, poFileId));
-        return acc;
-      }, {});
-      return Object.values(temp);
+    let key: string, id: string | number, name: string;
+    switch (seg) {
+      case 'CFA':
+        key = 'CFA';
+        id = 'CFAId';
+        name = 'CFA';
+        break;
+      case 'DIV':
+        key = 'divisionName';
+        id = 'divisionId';
+        name = 'divisionName';
+        break;
+      case 'TBD':
+        key = 'TBD';
+        id = 'divisionId';
+        name = 'To Be Added';
+        break;
+      default:
+        return [];
     }
-    if (seg === 'DIV') {
-      const temp = lines.reduce<{
-        [key: string]: {
-          id: string;
-          name: string;
-          subRows: CartPOFileDisplayData[];
+
+    const temp = lines.reduce<{
+      [key: string]: {
+        id: string;
+        name: string;
+        subRows: CartPOFileDisplayData[];
+      };
+    }>((acc: any, x: any, currentIndex: any) => {
+      if (!acc[x[key]]) {
+        acc[x[key]] = {
+          id: seg === 'TBD' ? currentIndex.toString() : x[id],
+          name: x[name] ?? 'To Be Added',
+          subRows: []
         };
-      }>((acc, x) => {
-        const div = x.divisionName;
-        if (!acc[div]) {
-          acc[div] = { id: x.divisionId, name: x.divisionName, subRows: [] };
-        }
-        acc[div].subRows.push(getRowCellDataMap(x, cartType, poFileId));
-        return acc;
-      }, {});
-      return Object.values(temp);
-    }
-    return [];
+      }
+      acc[x[key]].subRows.push(getRowCellDataMap(x, cartType, poFileId));
+      return acc;
+    }, {});
+
+    return Object.values(temp);
   };
+
 
   return (
     <>

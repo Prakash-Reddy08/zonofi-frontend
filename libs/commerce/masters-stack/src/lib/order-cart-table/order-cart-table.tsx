@@ -72,11 +72,19 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
       subRows: CartPOFileDisplayData[];
     }[]
   >([]);
-  const divisionGroup = orderData.filter(
-    (x) => !_.isNull(x.divisionName) && !_.isEmpty(x.divisionName)
-  );
-  const cfaGroup = orderData.filter((x) => !divisionGroup.includes(x));
+  const divisionGroup: POLineData[] = [], cfaGroup: POLineData[] = [], discardedGroup: POLineData[] = [];
 
+  orderData.forEach(x => {
+    const isCFAValid = !_.isNil(x.CFA) && !_.isEmpty(x.CFA);
+    const isDivisionValid = !_.isNil(x.divisionName) && !_.isEmpty(x.divisionName);
+    if (isCFAValid) {
+      cfaGroup.push(x);
+    } else if (isDivisionValid) {
+      divisionGroup.push(x);
+    } else {
+      discardedGroup.push(x);
+    }
+  });
   useEffect(() => {
     const divisionGroupedData = getGroupedLineData(
       divisionGroup,
@@ -94,7 +102,17 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     ).map((x) => {
       return { ...x, split: 'CFA' };
     });
-    setGroupedData([...divisionGroupedData, ...cfaGroupedData]);
+
+    const discardedGroupData = getGroupedLineData(
+      discardedGroup,
+      'TBD',
+      'mini',
+      poFileId
+    ).map((x) => {
+      return { ...x, split: 'TBD' };
+    });
+
+    setGroupedData([...divisionGroupedData, ...cfaGroupedData, ...discardedGroupData]);
   }, [orderData]);
 
   const product = useMemo(() => {
