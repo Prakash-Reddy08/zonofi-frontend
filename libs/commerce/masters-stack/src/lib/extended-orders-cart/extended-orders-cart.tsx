@@ -80,22 +80,32 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     return OrderImportSourceEnum.EMAIL;
   }, [selectedTab]);
 
-  const manualOrders = useMemo(
-    () =>
-      cartData.filter((x) => x.importSource === OrderImportSourceEnum.MANUAL),
-    [cartData]
-  );
+  const manualOrders = useMemo(() => {
+    let manualData = cartData.filter(
+      (x) => x.importSource === OrderImportSourceEnum.MANUAL
+    );
+    return manualData.sort((a, b) => {
+      return b.uploadedDate.localeCompare(a.uploadedDate);
+    });
+  }, [cartData]);
+  useMemo(() => {}, [cartData]);
 
-  const uploadOrders = useMemo(
-    () =>
-      cartData.filter((x) => x.importSource === OrderImportSourceEnum.UPLOAD),
-    [cartData]
-  );
-  const emailOrders = useMemo(
-    () =>
-      cartData.filter((x) => x.importSource === OrderImportSourceEnum.EMAIL),
-    [cartData]
-  );
+  const uploadOrders = useMemo(() => {
+    let uploadData = cartData.filter(
+      (x) => x.importSource === OrderImportSourceEnum.UPLOAD
+    );
+    return uploadData.sort((a, b) => {
+      return b.uploadedDate.localeCompare(a.uploadedDate);
+    });
+  }, [cartData]);
+  const emailOrders = useMemo(() => {
+    let emailData = cartData.filter(
+      (x) => x.importSource === OrderImportSourceEnum.EMAIL
+    );
+    return emailData.sort((a, b) => {
+      return b.uploadedDate.localeCompare(a.uploadedDate);
+    });
+  }, [cartData]);
 
   const getOrderData = useCallback(() => {
     if (selectedTab === 0) return manualOrders;
