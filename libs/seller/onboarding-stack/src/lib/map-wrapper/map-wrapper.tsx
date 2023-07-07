@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   footer: {
-    marginHorizontal: wp(20),
+    marginHorizontal: wp(25),
     justifyContent: 'center',
   },
   buttonText: {
@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 12,
     bottom: 8,
-    width: 120,
+    width: 140,
     borderRadius: 6,
   },
   resetText: {

@@ -127,10 +127,11 @@ export const OrderScreen: React.FC = () => {
   };
 
   useEffect(() => {
+    setPageNo(1)
     if (searchTerm.length === 0) {
       setShowSearchCard(false);
     }
-  }, [searchTerm]);
+  }, [searchTerm,appliedFilters]);
 
   useEffect(() => {
     if (orderSearchResponse?.isSuccess) {
@@ -321,7 +322,7 @@ export const OrderScreen: React.FC = () => {
         status={item?.status}
         coNo={item?.orderMetaData?.erpOrderNumber ?? '-'}
         skuCount={item?.skucount}
-        orderedAmt={item?.totalWithTax ?? '0'}
+        orderedAmt={item?.subTotalWithTaxAmount ?? '0'}
         invoiceNo={'-'}
         invoiceAmt={'0'}
         enableDivider={true}

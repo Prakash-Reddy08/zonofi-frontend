@@ -326,6 +326,9 @@ export const OrderDetailsScreen: React.FC = () => {
                   );
                 },
               }}
+              placeholderText={
+                'Search by Order Number, PO Number and Company Order Number'
+              }
             />
             <AppliedSmartFilterView />
             <View style={{ zIndex: -1, flex: 1 }}>

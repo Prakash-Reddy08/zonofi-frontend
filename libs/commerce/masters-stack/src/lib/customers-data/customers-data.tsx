@@ -17,6 +17,7 @@ import {
   useInActiveCustomerMutation,
   dispatch,
   updateSelectedCustomerDetails,
+  openCartModal,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -332,7 +333,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
 
   const getRowCellDataMap = (customersList: CustomerData[]) => {
     return customersList.map((item: CustomerData) => {
-      console.log("item",item)
       return {
         customerName: {
           companyName: item.companyName,
@@ -361,7 +361,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 color: (item?.cartCount ? colors.steelBlue.color : colors.philippineGrey.color),
                 marginLeft: 5,
                 fontSize: 16,
-                marginBottom:5,
+                marginBottom: 5,
               }}
             >
               {item?.cartCount || 0}
@@ -380,7 +380,15 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             />
           ),
           isHyperLink: true,
-          navigate: () => { },
+          navigate: () => {
+            dispatch(
+              updateSelectedCustomerDetails({
+                id: item.id,
+                name: item.name ?? '',
+              })
+            );
+            dispatch(openCartModal())
+          },
         },
         action: {
           rowData: item,
