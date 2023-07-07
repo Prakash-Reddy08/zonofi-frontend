@@ -75,6 +75,19 @@ const CustomerStackScreen = () => {
   );
 };
 
+const ProductStackScreen = () => {
+  return (
+    <InovicesStack.Navigator
+      screenOptions={{
+        headerShown: false,
+      }}
+    >
+      <InovicesStack.Screen name="schemes" component={CommerceWebApp} />
+      <InovicesStack.Screen name="products" component={CommerceWebApp} />
+    </InovicesStack.Navigator>
+  );
+};
+
 const SalesNavigator = () => {
   const channels = useAppSelector(getAllChannels);
   const orderId = channels?.filter((el) => el?.appId === 'ORDAPP01');

@@ -44,6 +44,7 @@ import {
   ProductSearchCard,
   ProductsList,
 } from '@zonofi/commerce-masters-stack';
+import { ROUTES } from '../../../navigation';
 
 export const SearchAndAddProductsScreen: React.FC = () => {
   const navigate = useNavigate();
