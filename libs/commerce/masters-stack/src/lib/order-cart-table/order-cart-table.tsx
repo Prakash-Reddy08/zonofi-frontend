@@ -75,8 +75,14 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
   const divisionGroup: POLineData[] = [], cfaGroup: POLineData[] = [], discardedGroup: POLineData[] = [];
 
   orderData.forEach(x => {
-    const isCFAValid = !_.isNil(x.CFA) && !_.isEmpty(x.CFA);
-    const isDivisionValid = !_.isNil(x.divisionName) && !_.isEmpty(x.divisionName);
+    const isCFAValid =
+      (!_.isNil(x.CFAId) && !_.isEmpty(x.CFAId)) ||
+      (!_.isNil(x.CFA) && !_.isEmpty(x.CFA));
+
+    const isDivisionValid =
+      (!_.isNil(x.divisionId) && !_.isEmpty(x.divisionId)) ||
+      (_.isNil(x.divisionName) && !_.isEmpty(x.divisionName));
+
     if (isCFAValid) {
       cfaGroup.push(x);
     } else if (isDivisionValid) {

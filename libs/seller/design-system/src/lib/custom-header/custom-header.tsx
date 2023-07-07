@@ -295,7 +295,7 @@ console.log("search",search?.searchData)
 
 const styles = StyleSheet.create({
   container: {
-    height: 50,
+    height: 30,
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
