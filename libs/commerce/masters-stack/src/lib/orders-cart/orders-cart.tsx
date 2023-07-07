@@ -13,6 +13,7 @@ import {
   useLazyListCartQuery,
   POLineData,
   useLazyGetSchemeQuery,
+  CartPOFileDisplayData,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
@@ -82,12 +83,12 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
   }, [selectedPrincipal, selectedCustomer]);
 
   useEffect(() => {
-    if (deletePOFileId && getCustomerId()) {
+    const customerId = getCustomerId();
+    if (deletePOFileId && !_.isNull(customerId)) {
       fetchDeletePO({
         workspaceId: selectedPrincipal.sellerId,
         poFileId: deletePOFileId,
-        // @ts-ignore
-        customerId: getCustomerId(),
+        customerId: customerId,
       });
     }
   }, [deletePOFileId]);
@@ -164,12 +165,16 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
     poFileId: string
   ) => {
     return {
+      poFileLineId: line.id,
+      importSource: line.modeOfOrder,
+      productId: line.productVariantId || Number(line.product.sku),
+      orderLineId: line.orderLineId,
       skuCode: {
         title: line.product.sku,
         image: null,
         isHyperLink: true,
         navigate: () =>
-          handleNavigate(line.productVariantId ?? Number(line.product.sku)),
+          handleNavigate(line.productVariantId || Number(line.product.sku)),
       },
       productTitle:
         cartType === 'mini' ? (
@@ -276,9 +281,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
             </div>
           </div>
         ),
-      division: !_.isEmpty(line.divisionName)
-        ? getTag(line.divisionName)
-        : null,
+      division: !_.isEmpty(line.divisionName) ? getTag(line.divisionName) : '-',
       pts: line?.unitPrice
         ? `${getFormattedAmount(Number(line?.unitPrice) / 100)}`
         : '-',
@@ -294,7 +297,8 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
       total: line?.proratedLinePriceWithTax
         ? `${getFormattedAmount(Number(line?.proratedLinePriceWithTax) / 100)}`
         : '-',
-      moq: line?.product?.MOQ ?? '-',
+      moq: line?.product?.MOQ ?? 0,
+      quantity: line.quantity,
       action:
         line.status === 'MAPPED' || line.status === 'ORDER_CREATED' ? (
           <AddToCart
@@ -302,7 +306,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
               id: line.productVariantId || line.product.sku,
               orderLineId: line.orderLineId,
               poFileLineId: line.id,
-              poFileId: poFileId
+              poFileId: poFileId,
             }}
             fromCart={true}
             minWidth={150}
@@ -333,7 +337,11 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
   ) => {
     if (seg === 'CFA') {
       const temp = lines.reduce<{
-        [key: string]: { id: string; name: string; subRows: any[] };
+        [key: string]: {
+          id: string;
+          name: string;
+          subRows: CartPOFileDisplayData[];
+        };
       }>((acc, x) => {
         const cfa = x.CFA;
         if (!acc[cfa]) {
@@ -346,7 +354,11 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
     }
     if (seg === 'DIV') {
       const temp = lines.reduce<{
-        [key: string]: { id: string; name: string; subRows: any[] };
+        [key: string]: {
+          id: string;
+          name: string;
+          subRows: CartPOFileDisplayData[];
+        };
       }>((acc, x) => {
         const div = x.divisionName;
         if (!acc[div]) {

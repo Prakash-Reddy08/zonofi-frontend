@@ -1,4 +1,5 @@
 import {
+  CartPOFileDisplayData,
   POLineData,
   PoFile,
   PoSummary,
@@ -40,7 +41,7 @@ export interface ExtendedOrdersCartProps {
     segment: string,
     cartType: 'unified' | 'mini',
     poFileId: string
-  ) => { id: string; name: string; subRows: any[] }[];
+  ) => { id: string; name: string; subRows: CartPOFileDisplayData[] }[];
   selectedTab: number;
   setSelectedTab: (id: number) => void;
 }

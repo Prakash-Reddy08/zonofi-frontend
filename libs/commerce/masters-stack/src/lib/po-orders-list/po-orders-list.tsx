@@ -1,26 +1,17 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { PoFile } from '@zonofi/seller-rtk-store';
 import {
-  dispatch,
-  PoFile,
-  getPrincipalWorkspaceDetails,
-  updateHeaderVisible,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
-import {
-  checkRouteType,
-  colors,
-  ThemeContext,
   AllInclusiveTable,
   ColumnKey,
   ColumnConfig,
   getFormattedAmount,
+  ThemeContext,
 } from '@zonofi/shared';
 import moment from 'moment';
-import Icon from 'react-native-easy-icon';
-import _ from 'lodash';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
+import OrderTypeTag from '../order-type-tag/order-type-tag';
 
 /* eslint-disable-next-line */
 export interface PoOrdersListProps {
@@ -33,10 +24,6 @@ export interface PoOrdersListProps {
   handleNavigate: (value: string) => void;
 }
 
-interface Row {
-  original: PoFile;
-}
-
 export const PoOrdersList: React.FC<PoOrdersListProps> = ({
   navigate,
   data,
@@ -46,6 +33,9 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
   columnConfig,
   handleNavigate,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   const getRowCellDataMap = (orders: PoFile[]) => {
     return orders.map((item) => {
       let itemNumber = item.number;
@@ -58,11 +48,25 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
       }
 
       return {
-        poNo: {
-          title: itemNumber,
-          isHyperLink: true,
-          navigate: () => handleNavigate(item.id),
-        },
+        poNo: (
+          <>
+            <p
+              style={{
+                fontSize: 16,
+                color: theme.table.underline,
+                ...theme.fontConfig.regular,
+                padding: 0,
+                margin: 0,
+                marginBottom: 3,
+                textDecorationLine: 'underline',
+              }}
+              onClick={() => handleNavigate(item.id)}
+            >
+              {itemNumber}
+            </p>
+            <OrderTypeTag orderType={item.importSource} />
+          </>
+        ),
         orderDate: moment(item.uploadedDate).format('DD/MM/YYYY'),
         skuCount: item.skuCount,
         orderedValue: getFormattedAmount(Number(item.totalWithTax)),

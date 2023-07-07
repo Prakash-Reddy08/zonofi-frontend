@@ -289,13 +289,8 @@ export const OrderScreen: React.FC = () => {
         sortBy: sortBy,
         includeSummary: true,
         searchKey: searchTerm,
-        orderStates: getSelectedIds(ListInputItemOptions.orderStatus).join(','),
-        ...(getSelectedIds(ListInputItemOptions.cfa)?.length
-          ? {
-              filterBy: 'cfa',
-              filterParams: getSelectedIds(ListInputItemOptions.cfa),
-            }
-          : {}),
+        orderStates: getSelectedIds(ListInputItemOptions.orderStatus),
+       filterParams: [...getSelectedIds(ListInputItemOptions.cfa), ...getSelectedIds(ListInputItemOptions.divisions)],
       },
       dispatchFilters: Object.keys(appliedFilters)?.length === 0 ? true : false,
     });

@@ -10,6 +10,7 @@ import {
   PoFile,
   useAppSelector,
   getConfigByTableKey,
+  CartPOFileDisplayData,
 } from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
@@ -29,7 +30,7 @@ export interface CartAccordianProps {
     segment: string,
     cartType: 'unified' | 'mini',
     poFileId: string
-  ) => { id: string; name: string; subRows: any[] }[];
+  ) => { id: string; name: string; subRows: CartPOFileDisplayData[] }[];
 }
 
 export const CartAccordian: React.FC<CartAccordianProps> = ({
@@ -70,7 +71,7 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
             poFileId={item.id}
             item={item}
             columnConfig={columnConfig!}
-            skuCount={orderDataLinesLength}         
+            skuCount={orderDataLinesLength}
             orderData={item.lines ?? []}
             selectedTab={selectedTab}
             getGroupedLineData={getGroupedLineData}

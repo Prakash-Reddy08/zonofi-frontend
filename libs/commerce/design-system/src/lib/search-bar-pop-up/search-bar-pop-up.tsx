@@ -19,7 +19,7 @@ export interface SearchBarPopUpProps {
   data?: any;
   handleKeyEnter: (text: string) => void;
   renderSearchCard: (item: any, search: string) => JSX.Element;
-  onClickCancel: (value: any) => void;
+  onClickCancel: () => void;
   onSearchSubmit: (text: string) => void;
 }
 
@@ -66,18 +66,6 @@ export const SearchBarPopUp: React.FC<SearchBarPopUpProps> = ({
             color={colors.gray.primary}
           />
           <TextInput
-            // theme={{
-            //   colors: {
-            //     primary: colors.transparent.color,
-            //     text: theme.text.primary,
-            //     accent: colors.transparent.color,
-            //     background: colors.transparent.color,
-            //   },
-            //   fonts: {
-            //     regular: { fontFamily: theme.fontConfig.semiBold.fontFamily },
-            //   },
-            // }}
-            // underlineColor={colors.transparent.color}
             style={{ width: '100%' }}
             value={text}
             onKeyPress={handleKeyDown}
@@ -85,7 +73,6 @@ export const SearchBarPopUp: React.FC<SearchBarPopUpProps> = ({
               setText(txt);
               onSubmit(txt);
             }}
-            onSubmitEditing={() => {}}
             ref={inputRef}
           />
           <TouchableOpacity onPress={onCancel}>
@@ -131,6 +118,7 @@ export const SearchBarPopUp: React.FC<SearchBarPopUpProps> = ({
               renderItem={({ item }) => renderSearchCard(item, text)}
               scrollEnabled={true}
               nestedScrollEnabled={true}
+              bounces={false}
               contentContainerStyle={{
                 maxHeight: hp(30),
               }}

@@ -5,7 +5,7 @@ import {
   colors,
   highlight,
 } from '@zonofi/shared';
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useContext, useState, useEffect, useRef } from 'react';
 import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import ProductSearchCardGeneric from '../product-search-card-generic/product-search-card-generic';
@@ -23,6 +23,8 @@ import {
   useManualProductMappingMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
+import { Modal } from 'react-bootstrap';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
 export interface FindAndMapProductProps {
@@ -51,9 +53,33 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
   const [manualMapping, manualMappingResponse] =
     useManualProductMappingMutation();
   const [addToCart, addToCartResponse] = useUpdateActiveOrderItemMutation();
-  const [selectedId,setSelectedId] = useState(0)
+  const [selectedId, setSelectedId] = useState(0);
 
   const [open, setOpen] = useState(false);
+  const ref = useRef(undefined) as any;
+  const [position, setPosition] = useState({ top: 0, left: 0, width: 0 });
+
+  const toggleSearch = (): void => {
+    open ? setOpen(false) : openSearch();
+  };
+
+  const openSearch = (): void => {
+    if (ref && ref.current) {
+      ref?.current?.measure(
+        (
+          _fx: number,
+          _fy: number,
+          w: number,
+          h: number,
+          px: number,
+          py: number
+        ) => {
+          setPosition({ top: py + h - 40, left: px, width: w });
+        }
+      );
+    }
+    setOpen(true);
+  };
 
   const onSubmitSearch = (searchedText: string) => {
     fetchProducts({
@@ -75,7 +101,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
   };
 
   const mapProductManually = async (id: number) => {
-    setSelectedId(id)
+    setSelectedId(id);
     const currentSelectedProduct = productsResponse.data?.products.find(
       (products) => products.productVariants[0].id === id
     )?.productVariants[0];
@@ -148,10 +174,11 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
   return (
     <>
       <TouchableOpacity
+        ref={ref}
         style={styles.container}
         onPress={() => {
           onSelect && onSelect();
-          setOpen(true);
+          toggleSearch();
         }}
       >
         {manualMappingResponse.isLoading && addToCartResponse.isLoading ? (
@@ -179,11 +206,30 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
           </>
         )}
       </TouchableOpacity>
-      {open ? (
+      <Modal
+        show={open}
+        onHide={() => setOpen(false)}
+        fullscreen
+        centered
+        style={{
+          position: 'fixed',
+          top: 0,
+          bottom: 0,
+          left: 0,
+          right: 0,
+          zIndex: 99,
+        }}
+      >
         <View
           style={[
             styles.searchProductCard,
-            { backgroundColor: theme.dropDown.background },
+            {
+              backgroundColor: theme.dropDown.background,
+              position: 'absolute',
+              top: position.top + 20,
+              left: position.left + position.width - wp(35),
+              zIndex: 99,
+            },
           ]}
         >
           <View style={styles.searchProductCardHeader}>
@@ -193,7 +239,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
               handleKeyEnter={(value) => onSubmitSearch(value)}
               onClickCancel={() => {
                 onCancel && onCancel();
-                setOpen(false);
+                toggleSearch();
               }}
               renderSearchCard={(item, search) => {
                 return (
@@ -243,7 +289,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
             />
           </View>
         </View>
-      ) : null}
+      </Modal>
     </>
   );
 };
@@ -261,13 +307,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 20,
     right: 2,
-    width: '40vw',
+    width: wp(35),
     border: '1px solid #C9CCD680',
     borderRadius: 4,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    zIndex: 99999,
+    // zIndex: 99999,
   },
   searchProductCardHeader: {
     flexDirection: 'row',

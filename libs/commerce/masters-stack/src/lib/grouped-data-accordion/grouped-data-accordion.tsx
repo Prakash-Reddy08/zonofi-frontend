@@ -3,7 +3,7 @@ import { AccordionItem, CustomAccordianList, colors } from '@zonofi/shared';
 import CartGroupHeader from '../cart-group-header/cart-group-header';
 import { FlatList, View } from 'react-native';
 import CartCard from '../cart-card/cart-card';
-import { POLineData } from '@zonofi/seller-rtk-store';
+import { CartPOFileDisplayData, POLineData } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 
 /* eslint-disable-next-line */
@@ -16,7 +16,7 @@ export interface GroupedDataAccordionProps {
     segment: string,
     cartType: 'unified' | 'mini',
     poFileId: string
-  ) => { id: string; name: string; subRows: any[] }[];
+  ) => { id: string; name: string; subRows: CartPOFileDisplayData[] }[];
 }
 
 export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
@@ -26,7 +26,12 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
   selectedTab,
 }) => {
   const [groupedData, setGroupedData] = useState<
-    { id: string; name: string; split: string; subRows: any[] }[]
+    {
+      id: string;
+      name: string;
+      split: string;
+      subRows: CartPOFileDisplayData[];
+    }[]
   >([]);
   const [expandedIds, setExpandedIds] = useState<number[]>([]);
   const divisionGroup = data.filter(
@@ -67,7 +72,7 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
           segment={item.split}
           item={data[index]}
           poFileId={poFileId}
-          data={data}
+          data={item.subRows}
           selectedTab={selectedTab}
         />
       ),
@@ -83,6 +88,9 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
           }}
         >
           <FlatList
+            nestedScrollEnabled={true}
+            scrollEnabled={true}
+            bounces={false}
             data={item.subRows}
             renderItem={({ item, index }) => (
               <CartCard index={index} data={item} />

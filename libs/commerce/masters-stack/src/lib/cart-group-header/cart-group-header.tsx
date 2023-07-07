@@ -17,6 +17,7 @@ import {
   useAppSelector,
   useDeletePoFileMutation,
   useUpdateActiveOrderItemMutation,
+  CartPOFileDisplayData,
 } from '@zonofi/seller-rtk-store';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 
@@ -28,7 +29,7 @@ export interface CartGroupHeaderProps {
   onPress?: () => void;
   segment?: string;
   item: POLineData;
-  data: POLineData[];
+  data: CartPOFileDisplayData[];
   poFileId: string;
   selectedTab: number;
 }
@@ -87,9 +88,11 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
           type: ErrorVariants.SUCCESS,
         })
       );
-    } else if (deletePoFileRes?.isSuccess &&
+    } else if (
+      deletePoFileRes?.isSuccess &&
       deletePoFileRes?.data?.success &&
-      _.isEmpty(deletePoFileRes?.data?.success)) {
+      _.isEmpty(deletePoFileRes?.data?.success)
+    ) {
       dispatch(
         showToast({
           canDisplay: true,
@@ -145,18 +148,17 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
   }, [response]);
 
   const product = useMemo(() => {
-    const selectedOrderIds =
-      data.flatMap((x) => x.id) || data.flatMap((x) => x.product.sku);
-    const orderLineIds = data.flatMap((x) => x.orderLineId);
+    const selectedOrderIds = data.map((x) => x.productId);
+    const orderLineIds = data.map((x) => x.orderLineId);
     const filteredProduct = data?.find(
-      (x: POLineData) =>
-        selectedOrderIds.includes(x?.productVariantId?.toString()) &&
+      (x: CartPOFileDisplayData) =>
+        selectedOrderIds.includes(x?.productId) &&
         orderLineIds.includes(x.orderLineId)
     );
 
     return {
       quantity: filteredProduct?.quantity || 0,
-      importSource: filteredProduct?.modeOfOrder || 'manual',
+      importSource: filteredProduct?.importSource || 'manual',
     };
   }, [data]);
 
@@ -168,12 +170,12 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
         Order, containing <strong>{`${skuCount}`} SKU’s.</strong>
       </Text>
     ),
-    [item]
+    [item, skuCount]
   );
   const onDeletePoFile = () => {
     deletePoFile({
       workspaceId: selectedPrincipal.sellerId,
-      poFileLineIds: data?.flatMap((x) => x.id),
+      poFileLineIds: data?.map((x) => x.poFileLineId),
       poFileId: poFileId,
       customerId: selectedPrincipal?.inviteId || item?.id,
     });
@@ -187,7 +189,7 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
         sellerWorkspaceId: selectedPrincipal?.sellerId,
         source: product.importSource,
         lines: data?.flatMap((x) => ({
-          productVariantId: x?.productVariantId,
+          productVariantId: x?.productId,
           quantity: 0,
         })),
       },
