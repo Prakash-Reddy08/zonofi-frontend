@@ -47,6 +47,7 @@ import {
   getTourState,
   updateRunTour,
   getSelectedPrincipal,
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import InviteModal from './InviteModal';
 import PendingInvite from './PendingInvite';
@@ -78,6 +79,9 @@ const Home = () => {
   const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
   const workspace = useAppSelector(getWorkspace);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const principalWorkspaceDetails = useAppSelector(
+    getPrincipalWorkspaceDetails
+  );
   const [fetch, response] = useLazyGetLatestOrderQuery();
   const [pendingInvites, setPendingInvites] = useState<
     TeamInvite[] | PrincipalInvite[]
@@ -113,6 +117,7 @@ const Home = () => {
   const tour2 = useRef(null);
   const tour3 = useRef(null);
   const tour4 = useRef(null);
+  const tour5 = useRef(null);
   const runTour = useAppSelector(getTourState);
   const [tourSteps, setTourSteps] = useState<Step[]>();
 
@@ -170,17 +175,43 @@ const Home = () => {
           Strings.TOUR_INTRO_STEP_1
         ),
         placement: 'bottom-start',
+        locale: {
+          back: 'Previous',
+        },
       },
       {
         target: tour2.current,
         content: renderTooltipContent('Ledger', Strings.TOUR_INTRO_STEP_2),
+        locale: {
+          back: 'Previous',
+        },
       },
       {
         target: tour3.current,
         content: renderTooltipContent('Feeds', Strings.TOUR_INTRO_STEP_3),
+        locale: {
+          back: 'Previous',
+        },
         floaterProps: {
           placement: 'left-start',
         },
+      },
+      {
+        target: tour4.current,
+        content: renderTooltipContent(
+          'Product discovery and Place order',
+          Strings.TOUR_INTRO_STEP_4
+        ),
+        locale: {
+          back: 'Previous',
+        },
+      },
+      {
+        target: tour5.current,
+        content: renderTooltipContent(
+          'Add products to Cart',
+          Strings.TOUR_INTRO_STEP_5
+        ),
         locale: {
           last: (
             <Text
@@ -344,34 +375,35 @@ const Home = () => {
       end={{ y: 1.0, x: 0.0 }}
       style={styles.linearGradientStyle}
     >
-      <Joyride
-        run={runTour}
-        steps={tourSteps}
-        continuous
-        hideCloseButton
-        showSkipButton
-        disableScrolling
-        debug
-        styles={{
-          options: {
-            zIndex: 50000,
-            primaryColor: '#22415A',
-          },
-        }}
-        callback={(data) => {
-          console.log('data: ', data);
-          if (data.action === 'reset') {
-            dispatch(updateRunTour(false));
-          }
-        }}
-      />
+      {!principalWorkspaceDetails?.isCfa ? (
+        <Joyride
+          run={runTour}
+          steps={tourSteps}
+          continuous
+          disableScrolling
+          debug
+          styles={{
+            options: {
+              zIndex: 50000,
+              primaryColor: '#22415A',
+            },
+          }}
+          callback={(data) => {
+            console.log('data: ', data);
+            if (data.action === 'reset') {
+              dispatch(updateRunTour(false));
+            }
+          }}
+        />
+      ) : null}
       <View style={styles.container}>
         <DropdownHeader
           linkedWorkSpaces={linkedWorkSpaces}
           selectedLinkedWorkSpace={selectedLinkedWorkSpace}
           disableDropDown={_.isEmpty(linkedWorkSpaces)}
           customerName={workspace?.spaceName}
-          tourRef={tour1}
+          tourRefPrincipal={tour1}
+          tourRefCart={tour5}
         />
         <View style={styles.scrollContainer}>
           <ScrollView
@@ -444,7 +476,7 @@ const Home = () => {
               !response?.isError &&
               env === Environment.PHARMAQA ? (
                 <View>
-                  <DistributorDashboard />
+                  <DistributorDashboard tourRef={tour4} />
                 </View>
               ) : (
                 <View style={styles.OrdersClaims}>
