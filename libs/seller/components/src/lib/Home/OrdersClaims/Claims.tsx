@@ -570,6 +570,7 @@ export const Claims: React.FC<ClaimsProps> = ({
       footerVariant={getFooterVariant(ClaimType)}
       isLoading={response?.isLoading}
       isEmpty={getEmptyState()}
+      isClaim={true}
       navigateToDetails={() =>
         // @ts-ignore
         navigation.navigate('principal', {

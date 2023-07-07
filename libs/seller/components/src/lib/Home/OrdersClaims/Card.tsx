@@ -7,6 +7,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { SVGS } from '../../Assets';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 import { ThemeContext } from '@zonofi/shared';
+import { ClaimEmptyState } from './ClaimEmptyStateView';
 
 interface CardProps {
   variant: CardVariants;
@@ -34,6 +35,7 @@ interface CardProps {
   isLoading?: boolean;
   isEmpty?: boolean;
   navigateToDetails: () => void;
+  isClaim?: boolean;
 }
 
 export enum CardVariants {
@@ -65,6 +67,7 @@ export const Card: React.FC<CardProps> = ({
   isLoading = false,
   isEmpty = false,
   navigateToDetails,
+  isClaim = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -73,12 +76,12 @@ export const Card: React.FC<CardProps> = ({
     let headerRight = '';
 
     if (type === CardVariants.ORDERS) {
-      headerLeft = 'Latest Orders';
+      headerLeft = 'Latest Order';
       if (!isEmpty) {
         headerRight = 'Order Number';
       }
-    } else if (type == CardVariants.CLAIMS) {
-      headerLeft = 'Latest Claim';
+    } else if (type === CardVariants.CLAIMS) {
+      headerLeft = 'Latest Return';
       if (!isEmpty) {
         headerRight = 'Claims Number';
       }
@@ -414,12 +417,16 @@ export const Card: React.FC<CardProps> = ({
         </LinearGradient>
       )}
       {isEmpty ? (
-        <View style={styles.emptyState}>
-          <EmptyStateView
+        isClaim ? (
+          <ClaimEmptyState />
+        ) : (
+          <View style={styles.emptyState}>
+            <EmptyStateView
             link={SVGS.WarningSymbol}
             title={'At this moment, there is no data.'}
           />
         </View>
+        )
       ) : (
         <View
           style={{
