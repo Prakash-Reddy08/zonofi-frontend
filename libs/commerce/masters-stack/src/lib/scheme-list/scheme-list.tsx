@@ -124,11 +124,11 @@ export const SchemesList: React.FC<SchemeListProps> = ({
 
 export const getToolTipMap = (scheme: Scheme) => {
   const now = moment();
-  const startMoment = moment(scheme.startsAt);
-  const endMoment = moment(scheme.endsAt);
+  const startMoment = moment(scheme?.startsAt);
+  const endMoment = moment(scheme?.endsAt);
 
-  const isComingSoon = startMoment.isAfter(now);
-  const isExpired = endMoment.isBefore(now);
+  const isComingSoon = startMoment?.isAfter(now);
+  const isExpired = endMoment?.isBefore(now);
 
   const text = isComingSoon ? 'COMING SOON' : isExpired ? 'EXPIRED' : 'ACTIVE';
   const color = isComingSoon ? '#4481B4' : isExpired ? '#e6564c' : '#4f9e52';
@@ -139,10 +139,10 @@ export const getToolTipMap = (scheme: Scheme) => {
     : SVGS.Active;
   const bgColor = isComingSoon ? '#99c9f0' : isExpired ? '#F2c9c7' : '#Dffffb';
   const title = isComingSoon
-    ? `Starts on ${startMoment.format('Do MMMM YYYY')}`
+    ? `Starts on ${startMoment?.format('Do MMMM YYYY')}`
     : isExpired
-    ? `Expired on ${endMoment.format('Do MMMM YYYY')}`
-    : `${startMoment.format('Do MMMM')} - ${endMoment.format('Do MMMM YYYY')}`;
+    ? `Expired on ${endMoment?.format('Do MMMM YYYY')}`
+    : `${startMoment?.format('Do MMMM')} - ${endMoment?.format('Do MMMM YYYY')}`;
 
   return {
     text,

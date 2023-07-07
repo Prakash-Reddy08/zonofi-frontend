@@ -11,6 +11,7 @@ export interface SchemeDrawerHeaderProps {
   schemeName: string;
   startsAt: Date | string | undefined;
   endsAt: Date | string | undefined;
+  schemeDetails: Scheme | undefined;
 }
 
 export const SchemeDrawerHeader: React.FC<SchemeDrawerHeaderProps> = ({
@@ -18,6 +19,7 @@ export const SchemeDrawerHeader: React.FC<SchemeDrawerHeaderProps> = ({
   schemeName,
   startsAt,
   endsAt,
+  schemeDetails,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -52,7 +54,7 @@ export const SchemeDrawerHeader: React.FC<SchemeDrawerHeaderProps> = ({
         >
           {schemeName}
         </Text>
-        {/* {startsAt && endsAt && getToolTip()} */}
+        {schemeDetails && getToolTip(schemeDetails)}
       </View>
       {isHovered ? (
         <img
