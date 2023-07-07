@@ -43,7 +43,7 @@ export const MapWrapperTooltip: React.FC<{
         style={{
           position: 'absolute',
           backgroundColor: '#F7F9FD',
-          width: 175,
+          width: 190,
           borderRadius: 6,
           opacity: opacityAnim,
         }}

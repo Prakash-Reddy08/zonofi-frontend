@@ -188,9 +188,10 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
           >
             <SchemeDrawerHeader
               closeDrawer={onClose}
-              schemeName={response?.data?.name || ''}
+              schemeName={response?.data?.sku[0] || ''}
               startsAt={response?.data?.startsAt}
               endsAt={response?.data?.endsAt}
+              schemeDetails={response?.data}
             />
             {principalWorkspaceDetails.type === 'S' ? (
               <TabNavigator TabList={tabs} />

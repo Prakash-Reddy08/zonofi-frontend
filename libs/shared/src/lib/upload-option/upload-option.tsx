@@ -240,7 +240,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
           </View>
         </View>
       )}
-      {loading && (
+      {loading && percentCompleted > 0 && (
         <ProgressBar
           progress={percentCompleted}
           style={{

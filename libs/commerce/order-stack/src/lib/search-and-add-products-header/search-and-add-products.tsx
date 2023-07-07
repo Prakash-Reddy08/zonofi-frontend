@@ -37,6 +37,7 @@ export const SearchAndAddProductsHeader: React.FC<SearchAndAddProductsHeaderProp
           style={styles.backIconStyle}
         />
         <Text
+          numberOfLines={1}
           style={{
             color: textStyle.color,
             fontSize: textStyle.fontSize,
@@ -63,7 +64,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   headerNavigation: {
-    width: '15%',
     flexDirection: 'row',
     alignItems: 'center',
     fontSize: 22,
