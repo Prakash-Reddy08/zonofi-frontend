@@ -79,9 +79,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             ? getSvgComponent(SVGS.offer)
             : null,
         },
-        pts: Boolean(item.pts)
-          ? `₹${(Number(item.pts) / 100 ?? 0).toFixed(2)}`
-          : '-',
+        pts: item.pts ? `₹${(Number(item.pts) / 100 ?? 0).toFixed(2)}` : '-',
         minQty: item?.minimumQty,
         freeQty: isBuyXGetY ? item.qtyY : '-',
         discount: isBuyXGetY
@@ -90,6 +88,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           ? `${item.discountPercentage}%`
           : '-',
         addToCart: {
+          enabled: !moment(item.endsAt).isBefore(moment()),
           id: JSON.parse(
             isBuyXGetY
               ? item.variantIdsX ?? '[0]'

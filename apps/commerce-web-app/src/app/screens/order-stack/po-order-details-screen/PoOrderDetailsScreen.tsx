@@ -66,9 +66,11 @@ export const PoOrderDetailsScreen: React.FC = () => {
       fetch({
         workspaceId: workspaceId,
         orderId: orderId,
+        sortDirection: sortDirection,
+        sortBy: sortBy,
       });
     }
-  }, [workspaceId, orderId]);
+  }, [workspaceId, orderId, sortDirection, fetch, sortBy]);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   const handleNavigate = (id: number) => {

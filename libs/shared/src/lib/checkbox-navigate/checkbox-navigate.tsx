@@ -21,26 +21,23 @@ export const CheckboxNavigate: React.FC<CheckboxNavigateProps> = ({
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       {image}
-      <TouchableOpacity
+      <Text
         onPress={() => {
           navigate && navigate();
         }}
+        style={{
+          ...(isHyperLink
+            ? {
+                color: theme.table.underline,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                textDecorationLine: 'underline',
+                cursor: 'pointer',
+              }
+            : {}),
+        }}
       >
-        <Text
-          style={{
-            ...(isHyperLink
-              ? {
-                  color: theme.table.underline,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  textDecorationLine: 'underline',
-                  cursor: 'pointer',
-                }
-              : {}),
-          }}
-        >
-          {title}
-        </Text>
-      </TouchableOpacity>
+        {title}
+      </Text>
     </View>
   );
 };

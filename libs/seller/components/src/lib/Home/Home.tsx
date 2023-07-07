@@ -1,5 +1,11 @@
-import React, { useState, useEffect, useContext } from 'react';
-import { View, Text, ScrollView } from 'react-native';
+import React, {
+  useState,
+  useEffect,
+  useContext,
+  useRef,
+  useCallback,
+} from 'react';
+import { View, Text, ScrollView, Image } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import { TimeLine } from './TimeLine/TimeLine';
@@ -38,15 +44,26 @@ import {
   PrincipalInvite,
   updatePrincipalWorkspaceDetails,
   getUserData,
+  getTourState,
+  updateRunTour,
   getSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
 import InviteModal from './InviteModal';
 import PendingInvite from './PendingInvite';
 import { getFiscalDates } from './helpers';
-import { Environment, ThemeContext, getConfigValue } from '@zonofi/shared';
+import {
+  Button,
+  Environment,
+  Strings,
+  ThemeContext,
+  colors,
+  getConfigValue,
+} from '@zonofi/shared';
 
 import DistributorDashboard from './DistributorDashboard/DistributorDashboard';
 import ReactPlayer from 'react-player';
+import Joyride, { Step } from 'react-joyride';
+import { Z_PNGS } from '@zonofi/seller-design-system';
 
 const Home = () => {
   const currentTheme = useContext(ThemeContext);
@@ -66,6 +83,121 @@ const Home = () => {
     TeamInvite[] | PrincipalInvite[]
   >([]);
   const isCfa = useAppSelector(getUserData).inviteUserType === 'CFA';
+
+  const renderTooltipContent = (title: string, description: string) => {
+    return (
+      <View style={{ flexDirection: 'column' }}>
+        <Text
+          style={{
+            fontFamily: theme.fontConfig.medium.fontFamily,
+            fontSize: 18,
+            paddingBottom: 15,
+            textAlign: 'left',
+          }}
+        >
+          {title}
+        </Text>
+        <Text
+          style={{
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            textAlign: 'left',
+          }}
+        >
+          {description}
+        </Text>
+      </View>
+    );
+  };
+
+  const tour1 = useRef(null);
+  const tour2 = useRef(null);
+  const tour3 = useRef(null);
+  const tour4 = useRef(null);
+  const runTour = useAppSelector(getTourState);
+  const [tourSteps, setTourSteps] = useState<Step[]>();
+
+  useEffect(() => {
+    setTourSteps([
+      {
+        target: 'body',
+        content: (
+          <View>
+            <Image
+              source={{ uri: Z_PNGS.TourIntro }}
+              style={{ width: 337, height: 171 }}
+            />
+            <Text
+              style={{
+                fontFamily: theme.fontConfig.medium.fontFamily,
+                fontSize: 18,
+                paddingTop: 15,
+                textAlign: 'left',
+              }}
+            >
+              Welcome, {workspace?.spaceName}
+            </Text>
+            <Text
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                paddingTop: 15,
+                textAlign: 'left',
+              }}
+            >
+              {Strings.TOUR_INTRO_TITLE}
+            </Text>
+          </View>
+        ),
+        locale: {
+          skip: <strong aria-label="skip">Skip</strong>,
+          next: (
+            <Text
+              style={{
+                fontFamily: theme.fontConfig.medium.fontFamily,
+                color: colors.white.color,
+              }}
+            >
+              Let's Go!
+            </Text>
+          ),
+        },
+        placement: 'center',
+        disableBeacon: true,
+      },
+      {
+        target: tour1.current,
+        content: renderTooltipContent(
+          'Principal Selection',
+          Strings.TOUR_INTRO_STEP_1
+        ),
+        placement: 'bottom-start',
+      },
+      {
+        target: tour2.current,
+        content: renderTooltipContent('Ledger', Strings.TOUR_INTRO_STEP_2),
+      },
+      {
+        target: tour3.current,
+        content: renderTooltipContent('Feeds', Strings.TOUR_INTRO_STEP_3),
+        floaterProps: {
+          placement: 'left-start',
+        },
+        locale: {
+          last: (
+            <Text
+              style={{
+                fontFamily: theme.fontConfig.medium.fontFamily,
+                color: colors.white.color,
+              }}
+            >
+              Done
+            </Text>
+          ),
+        },
+      },
+    ]);
+
+    // setRunTour(true);
+  }, []);
 
   const env = getConfigValue('ENV');
 
@@ -212,12 +344,34 @@ const Home = () => {
       end={{ y: 1.0, x: 0.0 }}
       style={styles.linearGradientStyle}
     >
+      <Joyride
+        run={runTour}
+        steps={tourSteps}
+        continuous
+        hideCloseButton
+        showSkipButton
+        disableScrolling
+        debug
+        styles={{
+          options: {
+            zIndex: 50000,
+            primaryColor: '#22415A',
+          },
+        }}
+        callback={(data) => {
+          console.log('data: ', data);
+          if (data.action === 'reset') {
+            dispatch(updateRunTour(false));
+          }
+        }}
+      />
       <View style={styles.container}>
         <DropdownHeader
           linkedWorkSpaces={linkedWorkSpaces}
           selectedLinkedWorkSpace={selectedLinkedWorkSpace}
           disableDropDown={_.isEmpty(linkedWorkSpaces)}
           customerName={workspace?.spaceName}
+          tourRef={tour1}
         />
         <View style={styles.scrollContainer}>
           <ScrollView
@@ -265,26 +419,29 @@ const Home = () => {
                     );
                   })}
               </View>
-              <View style={styles.textView}>
-                <Text
-                  style={{
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.semiBold.fontFamily,
-                  }}
-                >
-                  Principal Ledger
-                </Text>
-              </View>
-              <View style={styles.ledger}>
-                <LedgerSummaryCard
-                  linkedWorkspaceID={selectedLinkedWorkSpace?.id}
-                  workSpaceId={workspace?.id}
-                  isLandingPage={!response?.data?.erpOrderNumber}
-                />
+              <View ref={tour2}>
+                <View style={styles.textView}>
+                  <Text
+                    style={{
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.semiBold.fontFamily,
+                    }}
+                  >
+                    Principal Ledger
+                  </Text>
+                </View>
+                <View style={styles.ledger}>
+                  <LedgerSummaryCard
+                    linkedWorkspaceID={selectedLinkedWorkSpace?.id}
+                    workSpaceId={workspace?.id}
+                    isLandingPage={!response?.data?.erpOrderNumber}
+                  />
+                </View>
               </View>
 
               {!_.isEmpty(linkedWorkSpaces) &&
-                !response?.data?.erpOrderNumber && !response?.isError &&
+              !response?.data?.erpOrderNumber &&
+              !response?.isError &&
               env === Environment.PHARMAQA ? (
                 <View>
                   <DistributorDashboard />
@@ -389,6 +546,7 @@ const Home = () => {
               </View>
             )}
             <TimeLine
+              tourRef={tour3}
               workSpaceId={workspace?.id}
               events={events}
               lastRefreshedDateTime={lastRefreshedDateTime}

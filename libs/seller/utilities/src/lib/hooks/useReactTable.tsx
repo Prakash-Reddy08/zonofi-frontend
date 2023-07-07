@@ -195,8 +195,7 @@ export const useReactTableCell = (
     index?: number
   ) => {
     const original = data?.row.original;
-    const { field, isAdditional, alignment, isHyperlink } =
-      columnConfig[columnKey];
+    const { field, alignment, isHyperlink } = columnConfig[columnKey];
 
     const value: any = original[columnKey];
 
@@ -283,7 +282,9 @@ export const useReactTableCell = (
           />
         );
       case 'addToCart':
-        return <AddToCart selectedOrder={value} isScheme={true} />;
+        return value.enabled ? (
+          <AddToCart selectedOrder={value} isScheme={true} />
+        ) : null;
       case 'textWidOfferTooltip': {
         return (
           <TextWidthOfferTooltip
@@ -340,9 +341,8 @@ export const useReactTableCell = (
             renderCell(
               data,
               key,
-              columnConfig[key].color ?? columnConfig[key].isHyperlink
-                ? linkColor
-                : defaultColor
+              columnConfig[key].color ??
+                (columnConfig[key].isHyperlink ? linkColor : defaultColor)
             ),
         };
       } else {
