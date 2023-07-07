@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { MutableRefObject, useContext } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import StepIndicator from 'react-native-step-indicator';
@@ -55,7 +55,11 @@ const customStyles = {
   currentStepLabelColor: '#4285F4',
 };
 
-const StepIndicatorComponent = () => {
+export interface StepIndicatorComponentProps{
+  tourRef: MutableRefObject<any>;
+}
+
+const StepIndicatorComponent = ({tourRef}: StepIndicatorComponentProps) => {
   const currentTheme = useContext(ThemeContext);
 
   const { theme } = currentTheme;
@@ -130,7 +134,7 @@ const StepIndicatorComponent = () => {
   };
 
   return (
-    <View style={{ flex: 1, paddingLeft: 5 }}>
+    <View style={{ flex: 1, paddingLeft: 5 }} ref={tourRef}>
       <StepIndicator
         customStyles={customStyles}
         currentPosition={0}
