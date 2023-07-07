@@ -6,7 +6,7 @@ import {
   OrderStatusEnum,
   ThemeContext,
   highlight,
-  getFormattedAmount
+  getFormattedAmount,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -23,7 +23,7 @@ import {
   addListInputItems,
   ListInputItemOptions,
   clearAppliedFilter,
-  getSearchKey
+  getSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
@@ -35,7 +35,7 @@ import {
   OrderDetailsList,
   OrderDetailsSummary,
   ProductDetailsDrawer,
-  OrdersDetailsSearchCard
+  OrdersDetailsSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import { View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -63,7 +63,8 @@ export const OrderDetailsScreen: React.FC = () => {
   const cfaView = principalWorkspaceDetails.isCfa;
   const [fetch, response] = useGetOrderDetailsMutation();
   const [fetchSearch, searchResponse] = useGetOrderDetailsMutation();
-  const [fetchOrdersEnterlist, ordersEnterlistResponse] = useGetOrderDetailsMutation();
+  const [fetchOrdersEnterlist, ordersEnterlistResponse] =
+    useGetOrderDetailsMutation();
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
 
   const [selectedId, setSelectedId] = useState(0);
@@ -104,13 +105,15 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const columnConfig = useAppSelector(getConfigByTableKey('orderDetails'));
 
-
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
       <OrdersDetailsSearchCard
         id={highlight(item?.productVariant?.sku?.toString() ?? '', searchKey)}
         date={moment(item?.createdAt).format('DD/MM/YYYY')}
-        title={highlight(item?.productVariant?.translations[0]?.name?.toString() ?? '',searchKey)}
+        title={highlight(
+          item?.productVariant?.translations[0]?.name?.toString() ?? '',
+          searchKey
+        )}
         pts={getFormattedAmount(Number(item?.unitPrice) / 100)}
         tax={getFormattedAmount(
           (Number(item.linePriceWithTax) - Number(item.linePrice)) / 100
@@ -164,17 +167,16 @@ export const OrderDetailsScreen: React.FC = () => {
     if (eventType === 'keyEnter') {
       fetchOrdersEnterlist(fetchOptions);
     } else {
-      const fetchFunction = eventType === 'searchTerm' && searchTerm ? fetchSearch : fetch;
-      setShowSearchCard(true)
+      const fetchFunction =
+        eventType === 'searchTerm' && searchTerm ? fetchSearch : fetch;
+      setShowSearchCard(true);
       fetchFunction(fetchOptions);
     }
   };
 
-
-
   React.useEffect(() => {
     if (workspaceId && orderId) {
-      fetchOrders('searchTerm')
+      fetchOrders('searchTerm');
     }
   }, [workspaceId, orderId, appliedFilters, searchTerm]);
 
@@ -261,7 +263,7 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const handleKeyEnter = () => {
     setShowSearchCard(false);
-    fetchOrders('keyEnter')
+    fetchOrders('keyEnter');
     setIsSearchShow(true);
   };
 
@@ -308,8 +310,10 @@ export const OrderDetailsScreen: React.FC = () => {
               search={{
                 renderSearchCard: renderSearchCard,
                 searchData: searchResponse?.data?.lines,
-                handleKeyEnter: () => { handleKeyEnter() },
-                showSearchCard: showSearchCard
+                handleKeyEnter: () => {
+                  handleKeyEnter();
+                },
+                showSearchCard: showSearchCard,
               }}
               columnsFilter={{
                 columns: additionalColumns,
@@ -331,9 +335,10 @@ export const OrderDetailsScreen: React.FC = () => {
                 </View>
               ) : !_.isEmpty(response?.data?.lines) ? (
                 <OrderDetailsList
-                  data={isSearchShow ?
-                    ordersEnterlistResponse?.data?.lines :
-                    response?.data?.lines
+                  data={
+                    isSearchShow
+                      ? ordersEnterlistResponse?.data?.lines
+                      : response?.data?.lines
                   }
                   setSelectedId={setSelectedId}
                   selectedIds={selectedIds}
@@ -343,7 +348,7 @@ export const OrderDetailsScreen: React.FC = () => {
                   sortDirection={sortDirection}
                   setSortDirection={setSortDirection}
                   columnConfig={columnConfig}
-                  handleNavigate={() => { }}
+                  handleNavigate={() => {}}
                 />
               ) : (
                 <EmptyView
