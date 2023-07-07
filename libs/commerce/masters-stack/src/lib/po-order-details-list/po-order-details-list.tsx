@@ -72,14 +72,13 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         pts: getFormattedAmount(Number(item?.unitPrice)),
 
         orderedQty: item?.quantity,
-        orderedAmt: getFormattedAmount(Number(item?.linePrice)),
+        orderedAmt: getFormattedAmount(Number(item?.linePriceWithTax)),
         tax: getFormattedAmount(Number(item?.taxAmount)),
         orderSaving: getFormattedAmount(Number(item?.discount)),
         divisions: item?.divisionName || '-',
         cfa: item?.CFA || '-',
         invoicedItems: item?.invoices?.invoicedItem || '-',
-        invoicedValue: item?.invoices?.totalAmount || '-'
-
+        invoicedValue: item?.invoices?.totalAmount || '-',
       };
     });
   };
