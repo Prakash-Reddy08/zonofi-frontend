@@ -38,7 +38,7 @@ export const homeApi = Api.injectEndpoints({
       query(params: OrderRequest) {
         const {workspaceId, ...otherParams}= params
         return {
-          url: `commerce-v2/orders/view/latest/${workspaceId}`,
+          url: `commerce-v2/orders/view/latest/${otherParams.sellerWorkspaceId}`,
           method: 'GET',
           params: otherParams,
         };

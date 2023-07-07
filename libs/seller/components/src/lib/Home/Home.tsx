@@ -410,7 +410,7 @@ const Home = () => {
             style={[
               styles.flexColumn,
               {
-                backgroundColor: !response?.data?.erpOrderNumber
+                backgroundColor: !response?.data?.id
                   ? theme.principalCard.background
                   : theme.feed.background,
                 width: '60vw',
@@ -466,13 +466,13 @@ const Home = () => {
                   <LedgerSummaryCard
                     linkedWorkspaceID={selectedLinkedWorkSpace?.id}
                     workSpaceId={workspace?.id}
-                    isLandingPage={!response?.data?.erpOrderNumber}
+                    isLandingPage={!response?.data?.id}
                   />
                 </View>
               </View>
 
               {!_.isEmpty(linkedWorkSpaces) &&
-              !response?.data?.erpOrderNumber &&
+                !response?.data?.id &&
               !response?.isError &&
               env === Environment.PHARMAQA ? (
                 <View>
@@ -554,7 +554,7 @@ const Home = () => {
             {/* </OnHoverScrollContainer> */}
           </ScrollView>
           <View style={styles.timeline}>
-            {!response?.data?.erpOrderNumber && env === Environment.PHARMAQA && (
+            {!response?.data?.id && env === Environment.PHARMAQA && (
               <View
                 style={[
                   styles.videoContainer,
@@ -585,7 +585,7 @@ const Home = () => {
               selectedPrincipal={selectedLinkedWorkSpace?.spaceName}
               workspaceObject={workspaceObject}
               height={
-                !response?.data?.erpOrderNumber && env === Environment.PHARMAQA
+                !response?.data?.id && env === Environment.PHARMAQA
                   ? '56vh'
                   : '88vh'
               }
