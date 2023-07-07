@@ -188,11 +188,11 @@ export const CfaOrderScreen: React.FC = () => {
       <OrderSearchCard
         id={highlight(item?.id?.toString() ?? '', searchKey)}
         date={moment(item?.documentDate).format('DD/MM/YYYY')}
-        poNo={!_.isEmpty(item?.poFile) ? item?.poFile.poNumber : '-'}
+        poNo={!_.isEmpty(item?.poFile?.poNumber) ? item?.poFile?.poNumber : '-'}
         status={item?.status}
         coNo={'-'}
         skuCount={item?.skucount}
-        orderedAmt={item?.total ?? '0'}
+        orderedAmt={item?.subTotalWithTaxAmount ?? '0'}
         invoiceNo={'-'}
         invoiceAmt={'0'}
         enableDivider={true}
@@ -213,6 +213,7 @@ export const CfaOrderScreen: React.FC = () => {
   }, [searchTerm])
 
   useEffect(() => {
+    setPageNo(1)
     if (searchTerm.length === 0) {
       setShowSearchCard(false);
     }
@@ -220,6 +221,8 @@ export const CfaOrderScreen: React.FC = () => {
 
   useEffect(() => {
     if (ordersEnterlistResponse?.isSuccess) {
+      setPageNo(pageNo)
+      setPageSize(pageSize)
       setShowSearchCard(false);
       setIsSearchShow(true);
     }
