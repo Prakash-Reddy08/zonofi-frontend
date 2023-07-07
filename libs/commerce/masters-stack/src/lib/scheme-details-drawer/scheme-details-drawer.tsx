@@ -1,16 +1,9 @@
 /* eslint-disable-next-line */
 import React, { useContext, useState } from 'react';
 import Drawer from 'react-modern-drawer';
-import { StyleSheet, View, Modal } from 'react-native';
+import { View, Modal, Image } from 'react-native';
 import 'react-modern-drawer/dist/index.css';
-import {
-  colors,
-  fontConfig,
-  LoadingSpinner,
-  ThemeContext,
-} from '@zonofi/shared';
-import _ from 'lodash';
-import { useRoute } from '@react-navigation/native';
+import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
@@ -27,6 +20,7 @@ import {
 import SchemeDrawerHeader from '../scheme-drawer-header/scheme-drawer-header';
 import SchemeDetails from '../scheme-details/scheme-details';
 import SchemeCfaList from '../scheme-cfa-list/scheme-cfa-list';
+import { useRoute } from '@react-navigation/native';
 
 export interface SchemeDetailsDrawerProps {
   open: boolean;
@@ -48,6 +42,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
     getPrincipalWorkspaceDetails
   );
   const route = useRoute();
+  const cfaView = principalWorkspaceDetails.isCfa;
 
   React.useEffect(() => {
     //TODO : Clean up needed
@@ -93,8 +88,11 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
         mrp: responseXSKUs?.data[0]?.productVariants[0]?.MRP ?? '-',
         upc: responseXSKUs?.data[0]?.productVariants[0].upcCode ?? '-',
         cfaDetails: response?.data?.cfaDetails ?? [],
-        schemeMinQty:response?.data?.minimumQty ?? '-',
-        schemeMaxQty:response?.data?.maximumQty ?? '-',
+        schemeMinQty: response?.data?.minimumQty ?? 0,
+        schemeMaxQty: response?.data?.maximumQty ?? 0,
+        isExclusive:
+          response.data?.slabs[0].args.find((x) => x.name === 'type')?.value ===
+          '2',
       });
     }
   }, [response, responseXSKUs]);
@@ -115,7 +113,11 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
           focused={focus}
           text="Details"
           icon={
-            focus ? <img src={SVGS.DetailsGreen} /> : <img src={SVGS.Details} />
+            focus ? (
+              <Image source={{ uri: SVGS.DetailsGreen }} />
+            ) : (
+              <Image source={{ uri: SVGS.Details }} />
+            )
           }
         />
       ),
@@ -125,6 +127,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
             <SchemeDetails
               schemeDetails={data}
               isPrincipal={principalWorkspaceDetails.type === 'S'}
+              isCfa={cfaView} 
             />
           )}
         </View>
@@ -135,7 +138,13 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
         <DrawerTab
           focused={focus}
           text="CFAs"
-          icon={focus ? <img src={SVGS.CFAGreen} /> : <img src={SVGS.CFA} />}
+          icon={
+            focus ? (
+              <Image source={{ uri: SVGS.CFAGreen }} />
+            ) : (
+              <Image source={{ uri: SVGS.CFA }} />
+            )
+          }
         />
       ),
       tabView: (
@@ -183,78 +192,20 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
               startsAt={response?.data?.startsAt}
               endsAt={response?.data?.endsAt}
             />
-            {
-              <>
-                {principalWorkspaceDetails.type === 'S' ? (
-                  <TabNavigator TabList={tabs} />
-                ) : (
-                  <View style={{ marginTop: '2%' }}>
-                    {data && (
-                      <SchemeDetails schemeDetails={data} isPrincipal={false} />
-                    )}
-                  </View>
+            {principalWorkspaceDetails.type === 'S' ? (
+              <TabNavigator TabList={tabs} />
+            ) : (
+              <View style={{ marginTop: '2%' }}>
+                {data && (
+                  <SchemeDetails schemeDetails={data} isPrincipal={false}  isCfa={cfaView} />
                 )}
-              </>
-            }
+              </View>
+            )}
           </View>
         )}
       </Drawer>
     </Modal>
   );
 };
-
-const styles = StyleSheet.create({
-  drawer: {
-    width: '35%',
-    flex: 1,
-    height: '100%',
-    paddingVertical: '2%',
-  },
-  button: {
-    paddingVertical: '2%',
-    borderRadius: 4,
-    width: '30%',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  buttonText: {
-    ...fontConfig.default.bold,
-    fontSize: 16,
-  },
-  text: {
-    ...fontConfig.default.regular,
-    fontSize: 14,
-    color: colors.manatee.color,
-  },
-  boldText: {
-    ...fontConfig.default.bold,
-    fontSize: 16,
-    color: colors.white.color,
-  },
-  regularText: {
-    ...fontConfig.default.regular,
-    fontSize: 12,
-    color: colors.manatee.color,
-    lineHeight: 19,
-    paddingVertical: '1%',
-  },
-  buttonContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: '2%',
-  },
-  rowCenter: { flexDirection: 'row', alignItems: 'center' },
-  borderStyle: {
-    borderColor: colors.onyx.color,
-    borderWidth: 1,
-    borderRadius: 6,
-  },
-  divider: {
-    backgroundColor: colors.manatee.opacity20,
-    height: 1,
-  },
-  padding: { paddingHorizontal: '3%', paddingVertical: '2%' },
-});
 
 export default SchemeDetailsDrawer;

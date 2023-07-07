@@ -6,10 +6,10 @@ import {
   ThemeContext,
   colors,
   getFormattedAmount,
+  DetailsItem,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
-import DetailsItem from '../details-item/details-item';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import { Divider } from 'react-native-paper';

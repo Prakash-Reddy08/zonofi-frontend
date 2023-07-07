@@ -3,13 +3,12 @@ import React, { useContext, useMemo } from 'react';
 import { View, StyleSheet, ScrollView, Text, Image } from 'react-native';
 import SchemeDetailsItem from '../scheme-details-item/scheme-details-item';
 import {
-  Scheme,
-  GetScheme,
   useAppSelector,
   getActivePOOrderLines,
   POLineData,
   useUpdateActiveOrderItemMutation,
   getPrincipalWorkspaceDetails,
+  GetScheme,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { Button, ThemeContext, colors } from '@zonofi/shared';
@@ -19,15 +18,17 @@ import moment from 'moment';
 import { AddToCart } from '@zonofi/seller-design-system';
 
 export interface SchemeDetailsProps {
-  schemeDetails: any;
+  schemeDetails: GetScheme;
   isPrincipal: boolean;
+  isCfa: boolean;
 }
 
 export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
   schemeDetails,
   isPrincipal,
+  isCfa,
 }) => {
-  const getSelectedDay = (date: any) => {
+  const getSelectedDay = (date: string) => {
     const DATE = date?.split('T')[0];
     if (!_.isUndefined(DATE)) {
       return `${moment(date, 'YYYY-MM-DD').format('Do MMM, YYYY')}`;
@@ -86,8 +87,8 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
               {schemeDetails?.promotionType ===
                 'products_percentage_discount' ||
               schemeDetails?.promotionType === 'product_discount'
-                ? `For every ${schemeDetails?.minimumQty} you will get ${schemeDetails?.discountPercentage}% discount`
-                : `For every ${schemeDetails?.minimumQty} Pcs you will get ${schemeDetails?.freeQty} Pcs free`}
+                ? `For every ${schemeDetails?.schemeMinQty} you will get ${schemeDetails?.discountPercentage}% discount`
+                : `For every ${schemeDetails?.schemeMinQty} Pcs you will get ${schemeDetails?.freeQty} Pcs free`}
             </Text>
           </View>
           <View style={[styles.container2]}>
@@ -131,9 +132,11 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
                   height: 15,
                 }}
               />
-              <View style={styles.box}>
-                <Text style={styles.text2}>EXCLUSIVE</Text>
-              </View>
+              {schemeDetails.isExclusive ? (
+                <View style={styles.box}>
+                  <Text style={styles.text2}>EXCLUSIVE</Text>
+                </View>
+              ) : null}
             </View>
           </View>
           <View
@@ -212,14 +215,14 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
               <SchemeDetailsItem
                 heading={
                   schemeDetails?.promotionType === 'product_discount' ||
-                  schemeDetails?.promotionType ===
+                    schemeDetails?.promotionType ===
                     'products_percentage_discount'
                     ? 'Discount'
                     : 'Free Qty'
                 }
                 value={
                   schemeDetails?.promotionType === 'product_discount' ||
-                  schemeDetails?.promotionType ===
+                    schemeDetails?.promotionType ===
                     'products_percentage_discount'
                     ? `${schemeDetails?.discountPercentage}%`
                     : schemeDetails?.freeQty?.toString() + ' PCS'
@@ -335,55 +338,52 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
           />
         ))}
       </ScrollView>
-      {!isPrincipal && (
-        <>
-          {productInACart === 0 ? (
-            <View style={styles.button}>
-              <Button
-                variant={'gradient'}
-                text={'Add to Cart'}
-                onPress={() => onSubmit()}
-                gradientColors={Object.values(theme.gradientButton)}
-                textStyle={[
-                  styles.buttonText,
-                  { fontFamily: theme.fontConfig.semiBold.fontFamily },
-                ]}
-                isLoading={addToCartResponse.isLoading}
-              />
-            </View>
-          ) : (
-            <View
+      {!isPrincipal && !isCfa &&
+        (productInACart === 0 ? (
+          <View style={styles.button}>
+            <Button
+              variant={'gradient'}
+              text={'Add to Cart'}
+              onPress={() => onSubmit()}
+              gradientColors={Object.values(theme.gradientButton)}
+              textStyle={[
+                styles.buttonText,
+                { fontFamily: theme.fontConfig.semiBold.fontFamily },
+              ]}
+              isLoading={addToCartResponse.isLoading}
+            />
+          </View>
+        ) : (
+          <View
+            style={{
+              paddingBottom: 10,
+              shadowColor: '#0000000D',
+              shadowOpacity: 0.5,
+              shadowOffset: { width: 0, height: 2 },
+              shadowRadius: 4,
+              borderTopWidth: 1,
+              borderStyle: 'solid',
+              borderColor: theme.enableEdit ? 'rgb(41, 41, 51)' : '#C9CCD680',
+              paddingHorizontal: 20,
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexDirection: 'row',
+            }}
+          >
+            <Text
               style={{
-                paddingBottom: 10,
-                shadowColor: '#0000000D',
-                shadowOpacity: 0.5,
-                shadowOffset: { width: 0, height: 2 },
-                shadowRadius: 4,
-                borderTopWidth: 1,
-                borderStyle: 'solid',
-                borderColor: theme.enableEdit ? 'rgb(41, 41, 51)' : '#C9CCD680',
-                paddingHorizontal: 20,
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexDirection: 'row',
+                ...theme.fontConfig.semiBold,
+                fontSize: 16,
+                color: theme.text.primary,
               }}
             >
-              <Text
-                style={{
-                  ...theme.fontConfig.semiBold,
-                  fontSize: 16,
-                  color: theme.text.primary,
-                }}
-              >
-                Scheme Product added to cart
-              </Text>
-              <View style={{ marginRight: 20 }}>
-                <AddToCart selectedOrder={schemeDetails?.selectedOrder} />
-              </View>
+              Scheme Product added to cart
+            </Text>
+            <View style={{ marginRight: 20 }}>
+              <AddToCart selectedOrder={schemeDetails?.selectedOrder} />
             </View>
-          )}
-        </>
-      )}
+          </View>
+        ))}
     </>
   );
 };

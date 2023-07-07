@@ -1,9 +1,13 @@
 import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
-import { getFormattedAmount, LoadingSpinner, ThemeContext } from '@zonofi/shared';
+import {
+  getFormattedAmount,
+  LoadingSpinner,
+  ThemeContext,
+  DetailsItem,
+} from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext, useRef, useState } from 'react';
 import { View } from 'react-native';
-import DetailsItem from '../details-item/details-item';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import _, { isFinite } from 'lodash';
 
@@ -82,7 +86,9 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     {
       id: 'totalOrderValue',
       header: 'Total Order Value',
-      value: getFormattedAmount(Number(summary?.total) - Number(isFinite(Number(summary?.discount)) ? summary?.discount : 0)),
+      value: getFormattedAmount(
+        Number(summary?.subTotal) + Number(summary?.discount)
+      ),
       bold: true,
     },
     {
@@ -113,7 +119,11 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     {
       id: 'invoicedItems',
       header: 'Invoiced Items',
-      value: `${isFinite(Number(summary?.invoice?.totalQty)) ? summary?.invoice?.totalQty : 0} Of ${isFinite(Number(summary?.skucount)) ? summary?.skucount : 0}`,
+      value: `${
+        isFinite(Number(summary?.invoice?.totalQty))
+          ? summary?.invoice?.totalQty
+          : 0
+      } Of ${isFinite(Number(summary?.skucount)) ? summary?.skucount : 0}`,
       bold: true,
     },
     {
@@ -178,31 +188,28 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
         padding: 10,
       }}
     >
-      {
-        width === 0 ?
-          (
-            <LoadingSpinner size={'large'} />
-          )
-          :
-          <>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              {upperSection
-                .filter((x) => (!isCfaView ? x.id !== 'distributor' : x))
-                .map((item) => displayData(item))}
-            </View>
-            <View
-              style={{
-                height: 1,
-                backgroundColor: theme.table.highlight,
-                marginVertical: 6,
-                marginHorizontal: 10,
-              }}
-            />
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              {lowerSection.map((item) => displayData(item))}
-            </View>
-          </>
-      }
+      {width === 0 ? (
+        <LoadingSpinner size={'large'} />
+      ) : (
+        <>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            {upperSection
+              .filter((x) => (!isCfaView ? x.id !== 'distributor' : x))
+              .map((item) => displayData(item))}
+          </View>
+          <View
+            style={{
+              height: 1,
+              backgroundColor: theme.table.highlight,
+              marginVertical: 6,
+              marginHorizontal: 10,
+            }}
+          />
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            {lowerSection.map((item) => displayData(item))}
+          </View>
+        </>
+      )}
     </View>
   );
 };

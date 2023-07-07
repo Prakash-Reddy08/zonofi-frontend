@@ -1000,6 +1000,7 @@ export interface POLines {
   CFA?: null;
   divisionName?: string;
   headDivisionName?: string;
+  refOrderNumber?: string;
   product?: {
     sku?: string;
     description?: string;
