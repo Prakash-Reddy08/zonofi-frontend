@@ -333,7 +333,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
 
   const getRowCellDataMap = (customersList: CustomerData[]) => {
     return customersList.map((item: CustomerData) => {
-      console.log("item", item)
       return {
         customerName: {
           companyName: item.companyName,
