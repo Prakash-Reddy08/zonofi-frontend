@@ -170,7 +170,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
               Close
             </Text>
           </TouchableOpacity>
-          <Button
+          {/* <Button
             variant={'gradient'}
             text={'Proceed to Order'}
             onPress={() => {
@@ -186,7 +186,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
               { ...styles.warningModalButton },
             ]}
             outerStyle={styles.warningModalButtonOuterStyle}
-          />
+          /> */}
         </View>
       </View>
     );
@@ -264,12 +264,12 @@ const styles = StyleSheet.create({
     marginVertical: '2%',
     fontSize: 15,
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
   },
   warningModalReturnButton: {
-    width: '45%',
+    width: '80%',
     marginRight: '1%',
-    paddingVertical: '1%',
+    paddingVertical: 12,
     border: '1px solid #5281B0',
     borderRadius: 10,
     justifyContent: 'center',

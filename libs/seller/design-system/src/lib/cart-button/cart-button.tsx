@@ -18,7 +18,7 @@ import {
   getFormattedAmount,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext, useRef, useState } from 'react';
+import React, { MutableRefObject, useContext, useRef, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
@@ -29,6 +29,7 @@ export interface CartButtonProps {
   navigateToSearchAndOrderPath: () => void;
   summary?: PoSummary;
   isLoading: boolean;
+  tourRef?: MutableRefObject<any>;
 }
 
 export const CartButton: React.FC<CartButtonProps> = ({
@@ -36,6 +37,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
   navigateToSearchAndOrderPath,
   summary,
   isLoading,
+  tourRef
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -100,7 +102,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
   };
 
   return (
-    <TouchableOpacity onPress={onPress}>
+    <TouchableOpacity onPress={onPress} ref={tourRef}>
       <LinearGradient
         colors={Object.values(theme.gradientFilter)}
         start={{ x: 0, y: 0 }}

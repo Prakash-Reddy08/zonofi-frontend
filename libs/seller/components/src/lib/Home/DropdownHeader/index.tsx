@@ -29,14 +29,16 @@ interface DropdownHeaderProps {
   selectedLinkedWorkSpace: SelectedPrincipal;
   disableDropDown?: boolean;
   customerName?: string;
-  tourRef?: MutableRefObject<any>;
+  tourRefPrincipal?: MutableRefObject<any>;
+  tourRefCart?: MutableRefObject<any>;
 }
 const DropdownHeader: React.FC<DropdownHeaderProps> = ({
   linkedWorkSpaces,
   selectedLinkedWorkSpace,
   disableDropDown,
   customerName,
-  tourRef,
+  tourRefPrincipal,
+  tourRefCart,
 }) => {
   const [showDropdown, setShowDropdown] = React.useState(false);
   const handlePress = () => setShowDropdown(!showDropdown);
@@ -76,7 +78,7 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
             handlePress();
           }}
         >
-          <View style={styles.title} ref={tourRef}>
+          <View style={styles.title} ref={tourRefPrincipal}>
             <CustomAvatar
               style={styles.avatar}
               userName={

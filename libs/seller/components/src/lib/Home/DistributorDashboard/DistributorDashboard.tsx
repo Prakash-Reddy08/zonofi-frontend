@@ -1,5 +1,5 @@
 import { Strings, ThemeContext } from "@zonofi/shared";
-import React, { useContext } from "react";
+import React, { MutableRefObject, useContext } from "react";
 import {
   Text,
   TouchableOpacity,
@@ -12,7 +12,11 @@ import { useLinkTo } from "@react-navigation/native";
 import StepIndicatorComponent from "../OrderStatusSteps/StepIndicatorComponent";
 import { Divider } from "react-native-paper";
 
-const DistributorDashboard = ({}) => {
+export interface DistributorDashboardProps{
+  tourRef: MutableRefObject<any>;
+}
+
+const DistributorDashboard = ({tourRef}:DistributorDashboardProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -111,7 +115,7 @@ const DistributorDashboard = ({}) => {
             styles.StepIndicatorView,
           ]}
         >
-          <StepIndicatorComponent />
+          <StepIndicatorComponent tourRef={tourRef} />
           <img
             src={PNGS.SearchDirectory}
             height={200}
