@@ -620,9 +620,8 @@ export interface PoListOrderRequest {
   includeOrderInvoices?: boolean;
   includeSummary?: boolean;
   searchKey?: string;
-  orderStates?: string;
-  filterBy?: string;
-  filterParams?: string;
+  orderStates?: string[];
+  filterParams?: string[];
 }
 export interface CustomerMetadataRequest {
   customerId: string;
