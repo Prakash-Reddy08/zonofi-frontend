@@ -326,10 +326,10 @@ export const OrderScreen: React.FC = () => {
     );
   };
 
-  const renderPoSearchCard = (item: any) => {
+  const renderPoSearchCard = (item: any, searchKey: string) => {
     return (
       <PoorderSearchCard
-        id={item?.id}
+        id={highlight(item?.number?.toString() ?? '', searchKey)}
         orderNo={item?.number}
         date={moment(item?.uploadedDate).format('DD/MM/YYYY')}
         poNo={item?.number?? ''}

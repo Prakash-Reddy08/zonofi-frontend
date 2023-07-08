@@ -70,10 +70,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const warningMessage = useMemo(
     () => (
       <Text>
-        Are you sure you what to delete this product{' '}
-        <strong>
-          {`${selectedOrder?.id ?? '-'} `}
-        </strong>
+        Are you sure you what to delete this product
       </Text>
     ),
     [selectedOrder]
@@ -203,7 +200,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       dispatch(
         showToast({
           canDisplay: true,
-          message: `${response?.data?.errors[0]?.msg}${response?.data?.errors[0]?.productVariantId}`,
+          message: `${response?.data?.errors[0]?.msg}`,
           responseStatus: 'WARNING',
           type: ErrorVariants.WARNING,
         })
@@ -417,11 +414,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         </TouchableOpacity>
       </View>
 
-      {focusedInputId === selectedOrder?.id && (
+        {/* {focusedInputId === selectedOrder?.id && (
         <Text style={[styles.limitText, theme?.fontConfig.regular]}>
           {`Limit • ${minOrderQty} - ${maxOrderQty}`}
         </Text>
-      )}
+      )} */}
       <DeleteWarningModal
         open={openWarningModal}
         warningMessage={warningMessage}

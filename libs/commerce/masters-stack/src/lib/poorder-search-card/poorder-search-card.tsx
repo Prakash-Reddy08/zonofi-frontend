@@ -7,12 +7,11 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
   dispatch,
-  getPrincipalWorkspaceDetails,
   updateSearchActive,
   updateSearchKey,
-  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
+import Parser from 'html-react-parser';
 
 export interface PoorderSearchCardProps {
   id: string;
@@ -43,9 +42,6 @@ export const PoorderSearchCard: React.FC<PoorderSearchCardProps> = ({
   enableDivider,
   handleNavigate,
 }) => {
-  const principalWorkspaceDetails = useAppSelector(
-    getPrincipalWorkspaceDetails
-  );
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -61,7 +57,7 @@ export const PoorderSearchCard: React.FC<PoorderSearchCardProps> = ({
                 color: theme.text.primary,
               }}
             >
-              {`${id} | Order Date: ${date} | PO No: ${poNo ?? '-'} | `}
+              {Parser(`${id} | Order Date: ${date} | PO No: ${poNo ?? '-'} | `)}
               {/* {Parser(`${code ?? ''}-${name ?? ''}`)} */}
             </Text>
             <OrderStatusTags orderStatus={status} inList={true} />

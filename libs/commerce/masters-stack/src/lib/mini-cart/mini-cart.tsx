@@ -108,7 +108,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   const { width, height } = Dimensions.get('window');
 
   const manualOrders = useMemo(() => {
-    let manualData = cartData.filter(
+    const manualData = cartData.filter(
       (x) => x.importSource === OrderImportSourceEnum.MANUAL
     );
     return manualData.sort((a, b) => {
@@ -118,7 +118,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   useMemo(() => {}, [cartData]);
 
   const uploadOrders = useMemo(() => {
-    let uploadData = cartData.filter(
+    const uploadData = cartData.filter(
       (x) => x.importSource === OrderImportSourceEnum.UPLOAD
     );
     return uploadData.sort((a, b) => {
@@ -126,7 +126,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
     });
   }, [cartData]);
   const emailOrders = useMemo(() => {
-    let emailData = cartData.filter(
+    const emailData = cartData.filter(
       (x) => x.importSource === OrderImportSourceEnum.EMAIL
     );
     return emailData.sort((a, b) => {

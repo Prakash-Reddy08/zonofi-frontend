@@ -8,6 +8,8 @@ import {
   toggleCartModal,
   dispatch,
   toggleExtendedCartModal,
+  closeExtendedCartModal,
+  closeCartModal,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -59,7 +61,8 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   // this is calculating selected order lines for  email or upload order
   const selectedOrderCount = useMemo(() => {
     let cnt = 0;
-    orderType !== OrderImportSourceEnum.MANUAL && orderData &&
+    orderType !== OrderImportSourceEnum.MANUAL &&
+      orderData &&
       orderData.forEach((order) => {
         selectedIds.forEach((id) => {
           if (id === order.id) {
@@ -75,8 +78,8 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
     if (orderType === OrderImportSourceEnum.MANUAL) {
       return (
         <div>
-          <strong>Manual order PO </strong> with{' '}
-          {`${manualOrderCount}`} products will be checkout
+          <strong>Manual order PO </strong> with {`${manualOrderCount}`}{' '}
+          products will be checkout
         </div>
       );
     }
@@ -121,7 +124,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   }, [response]);
 
   useEffect(() => {
-    if (selectedOrderCount  || manualOrderCount) {
+    if (selectedOrderCount || manualOrderCount) {
       localStorage.setItem(
         `${orderType}`,
         orderType === OrderImportSourceEnum.MANUAL
@@ -184,11 +187,14 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
       <CheckoutSuccessModal
         open={openSuccessModal}
         onClose={() => {
-          setOpenSuccessModal(false)
-          dispatch(toggleCartModal())
-          dispatch(toggleExtendedCartModal())
+          setOpenSuccessModal(false);
+          dispatch(closeExtendedCartModal());
+          dispatch(closeCartModal());
         }}
-        orderCounts={Number(localStorage.getItem(`${orderType}`))}
+        orderCounts={
+          response?.data?.orders?.length ??
+          Number(localStorage.getItem(`${orderType}`))
+        }
       />
     </>
   );
