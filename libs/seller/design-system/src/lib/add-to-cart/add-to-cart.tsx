@@ -205,6 +205,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           type: ErrorVariants.WARNING,
         })
       );
+      setOpenWarningModal(false);
     } else if (
       response?.isSuccess &&
       _.isEmpty(response?.data?.errors) &&
@@ -229,6 +230,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           type: ErrorVariants.WARNING,
         })
       );
+      setOpenWarningModal(false);
     }
   }, [response]);
 
