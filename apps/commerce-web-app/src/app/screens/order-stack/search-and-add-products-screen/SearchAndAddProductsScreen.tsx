@@ -4,20 +4,19 @@ import {
   ProductVariants,
   StringInputItemOptions,
   dispatch,
-  getActivePOOrderLines,
   getAppliedFilters,
   getConfigByTableKey,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
   getSelectedCustomerDetails,
-  toggleCartModal,
   updateHeaderVisible,
   updatePaginationKey,
   useAppSelector,
   useGetProductsListMutation,
   useGetCfaProductsListMutation,
   useUpdateActiveOrderItemMutation,
+  useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -36,6 +35,7 @@ import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import {
   AppliedSmartFilterView,
+  CartButton,
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import {
@@ -84,8 +84,21 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   const [selectedIds, setSelectedIds] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-  const activePOFiles = useAppSelector(getActivePOOrderLines);
-  const cartCount = activePOFiles?.length;
+  const [fetch, response] = useLazyListCartQuery();
+
+  const principalWorkspaceDetails = useAppSelector(
+    getPrincipalWorkspaceDetails
+  );
+  useEffect(() => {
+    fetch({
+      workspaceId: principalWorkspaceDetails.sellerId,
+      body: {
+        customerId: principalWorkspaceDetails.inviteId || selectedCustomer?.id,
+        includeActiveOrders: true,
+        includeSummary: true,
+      },
+    });
+  }, [principalWorkspaceDetails]);
 
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
@@ -339,6 +352,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
     productsResponse = cfaProductsResponse;
   }
 
+
   return (
     <>
       <View
@@ -367,14 +381,16 @@ export const SearchAndAddProductsScreen: React.FC = () => {
             {[selectedCustomer.name, 'Search & Add Products to Cart']
               .filter(Boolean)
               .join(' / ')}
+
           </Text>
         </TouchableOpacity>
-        {/* <TouchableOpacity
-          style={{ marginRight: 10 }}
-          onPress={() => dispatch(toggleCartModal())}
-        >
-          <OrderCartIcon cartCount={cartCount || 0} />
-        </TouchableOpacity> */}
+        <View style={{ paddingHorizontal: 10 }}>
+          <CartButton
+            summary={response?.data?.summary}
+            isLoading={response?.isFetching}
+          />
+        </View>
+
       </View>
       <LinearGradientCard
         cardStyle={{

@@ -25,8 +25,8 @@ import LinearGradient from 'react-native-linear-gradient';
 
 /* eslint-disable-next-line */
 export interface CartButtonProps {
-  navigateToUploadOrderFilePath: () => void;
-  navigateToSearchAndOrderPath: () => void;
+  navigateToUploadOrderFilePath?: () => void;
+  navigateToSearchAndOrderPath?: () => void;
   summary?: PoSummary;
   isLoading: boolean;
   tourRef?: MutableRefObject<any>;
@@ -37,7 +37,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
   navigateToSearchAndOrderPath,
   summary,
   isLoading,
-  tourRef
+  tourRef,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -59,13 +59,13 @@ export const CartButton: React.FC<CartButtonProps> = ({
   const goToUploadOrder = () => {
     dispatch(updateHeaderVisible(false));
     ref.current?.close();
-    navigateToUploadOrderFilePath();
+    navigateToUploadOrderFilePath && navigateToUploadOrderFilePath();
   };
 
   const goToProductsPage = () => {
     dispatch(updateHeaderVisible(false));
     ref.current?.close();
-    navigateToSearchAndOrderPath();
+    navigateToSearchAndOrderPath && navigateToSearchAndOrderPath();
   };
 
   const displayItem = (
@@ -109,7 +109,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
         end={{ x: 1, y: 0 }}
         style={{
           height: 35,
-          width: 85,
+          width: navigateToSearchAndOrderPath && navigateToUploadOrderFilePath ? 85 : 65,
           borderRadius: 19,
           flexDirection: 'row',
           alignItems: 'center',
@@ -233,17 +233,14 @@ export const CartButton: React.FC<CartButtonProps> = ({
             </View>
           }
         />
-        <View
+        {navigateToSearchAndOrderPath && navigateToUploadOrderFilePath && <><View
           style={{
             backgroundColor: colors.white.color,
             width: 1,
             height: 33,
-          }}
-        />
-        <CustomPopUp
-          popupRef={ref}
-          icon={
-            <View
+          }} /><CustomPopUp
+            popupRef={ref}
+            icon={<View
               style={[
                 {
                   height: 33,
@@ -261,16 +258,13 @@ export const CartButton: React.FC<CartButtonProps> = ({
                 type="antdesign"
                 name={open ? 'caretup' : 'caretdown'}
                 color={colors.white.color}
-                size={10}
-              />
-            </View>
-          }
-          event="click"
-          arrow={true}
-          onOpen={() => setOpen(true)}
-          onClose={() => setOpen(false)}
-          content={
-            <View
+                size={10} />
+            </View>}
+            event="click"
+            arrow={true}
+            onOpen={() => setOpen(true)}
+            onClose={() => setOpen(false)}
+            content={<View
               style={{
                 backgroundColor: theme.dropDown.background,
                 borderWidth: 1,
@@ -279,6 +273,8 @@ export const CartButton: React.FC<CartButtonProps> = ({
                 borderStyle: 'solid',
               }}
             >
+
+
               <TouchableOpacity
                 onPress={goToProductsPage}
                 style={{
@@ -294,8 +290,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
                   type="antdesign"
                   name="search1"
                   color={theme.text.primary}
-                  size={16}
-                />
+                  size={16} />
                 <Text
                   style={{
                     color: theme.text.primary,
@@ -322,8 +317,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
                   type="antdesign"
                   name="upload"
                   color={theme.text.primary}
-                  size={16}
-                />
+                  size={16} />
                 <Text
                   style={{
                     color: theme.text.primary,
@@ -335,9 +329,8 @@ export const CartButton: React.FC<CartButtonProps> = ({
                   Upload File
                 </Text>
               </TouchableOpacity>
-            </View>
-          }
-        />
+
+            </View>} /></>}
       </LinearGradient>
     </TouchableOpacity>
   );
