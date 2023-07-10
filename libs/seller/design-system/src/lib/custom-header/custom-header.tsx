@@ -90,7 +90,6 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   const { theme } = currentTheme;
   const [highlight, setHighlight] = useState(false);
   const isSearchActive = useAppSelector(getSearchActive);
-console.log("search",search?.searchData)
   const features = [
     {
       id: 'heading',
@@ -295,7 +294,7 @@ console.log("search",search?.searchData)
 
 const styles = StyleSheet.create({
   container: {
-    height: 30,
+    height: 50,
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',

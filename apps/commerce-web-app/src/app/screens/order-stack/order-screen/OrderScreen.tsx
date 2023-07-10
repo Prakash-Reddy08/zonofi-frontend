@@ -17,6 +17,8 @@ import {
   updateColumnToggleState,
   getCartModalState,
   clearAppliedFilter,
+  updateSearchKey,
+  updateSearchActive,
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
@@ -101,6 +103,8 @@ export const OrderScreen: React.FC = () => {
         state: { selectedTab: selectedTab },
       }
     );
+    dispatch(updateSearchKey(''))
+    dispatch(updateSearchActive(false))
     dispatch(updateHeaderVisible(false));
   };
 
@@ -113,6 +117,8 @@ export const OrderScreen: React.FC = () => {
         state: { selectedTab: selectedTab },
       }
     );
+    dispatch(updateSearchKey(''))
+    dispatch(updateSearchActive(false))
     dispatch(updateHeaderVisible(false));
   };
 
@@ -179,8 +185,8 @@ export const OrderScreen: React.FC = () => {
   };
 
   const tabDependencies = {
-    0: [selectedPrincipal, dateSelectionRange, pageNo, pageDetails, sortDirection],
-    1: [selectedPrincipal, dateSelectionRange, poPageNo, poPageDetails, sortDirection]
+    0: [selectedPrincipal, dateSelectionRange, pageNo, pageDetails, sortDirection, appliedFilters],
+    1: [selectedPrincipal, dateSelectionRange, poPageNo, poPageDetails, sortDirection, appliedFilters]
   };
   useFocusEffect(
     React.useCallback(() => {
@@ -191,23 +197,6 @@ export const OrderScreen: React.FC = () => {
         fetchPoList();
       }
     }, [cartModal, selectedTab, ...tabDependencies[selectedTab]])
-  );
-
-  useFocusEffect(
-    React.useCallback(() => {
-      if (
-        !cartModal &&
-        appliedFilters &&
-        Object.keys(appliedFilters).length !== 0
-      ) {
-        if (!cartModal && selectedTab === 0) {
-          getOrders();
-        }
-        if (!cartModal && selectedTab === 1) {
-          fetchPoList();
-        }
-      }
-    }, [cartModal, selectedTab, appliedFilters, ...tabDependencies[selectedTab]])
   );
 
   const handleSearch = (eventType: string) => {
@@ -469,13 +458,13 @@ export const OrderScreen: React.FC = () => {
             totalRecords:
               selectedTab === 0
                 ? response?.data?.totalRecords ?? 0
-                : responsePo?.data?.totalRecords,
+                : responsePo?.data?.totalRecords ?? 0,
             setPageNo: selectedTab === 0 ? setPageNo : setPoPageNo,
             pageNo: selectedTab === 0 ? pageNo : poPageNo,
             lastPage: Math.ceil(
               selectedTab === 0
                 ? response?.data?.totalRecords / pageDetails ?? 0
-                : responsePo?.data?.totalRecords / pageDetails
+                : responsePo?.data?.totalRecords / pageDetails ?? 0
             ),
             pageSize: selectedTab === 0 ? pageDetails : poPageDetails,
             setPageSize: onSelectPage,

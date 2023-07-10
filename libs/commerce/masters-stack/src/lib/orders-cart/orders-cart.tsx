@@ -47,7 +47,6 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
   const deletePOFileId = useAppSelector(getDeletePOFileId);
   const [getScheme, schemeResponse] = useLazyGetSchemeQuery();
 
-  const [selectedTab, setSelectedTab] = useState(0);
   const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
   const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
 
@@ -367,7 +366,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
         acc[x[key]] = {
           id: seg === 'TBD' ? currentIndex.toString() : x[id],
           name: x[name] ?? 'To Be Added',
-          subRows: []
+          subRows: [],
         };
       }
       acc[x[key]].subRows.push(getRowCellDataMap(x, cartType, poFileId));
@@ -377,23 +376,17 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
     return Object.values(temp);
   };
 
-
   return (
     <>
       <MiniCart
         cartData={response.data?.files ?? []}
         cartsummary={response.data?.summary}
         getGroupedLineData={getGroupedData}
-        selectedTab={selectedTab}
-        setSelectedTab={setSelectedTab}
       />
       <ExtendedOrdersCart
         cartData={response.data?.files ?? []}
         cartsummary={response.data?.summary}
         getGroupedLineData={getGroupedData}
-        poFileId={response.data?.files.flatMap((x) => x.id)[0] ?? ''}
-        selectedTab={selectedTab}
-        setSelectedTab={setSelectedTab}
       />
       <ProductDetailsDrawer
         open={productDetailsModalOpen}

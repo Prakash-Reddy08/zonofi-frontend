@@ -665,10 +665,9 @@ const styles = EStyleSheet.create({
   OrdersClaims: {
     display: 'flex',
     flexDirection: 'row',
-    height: '35vh',
+    justifyContent: 'space-between',
     width: '100%',
     marginTop: '4.5%',
-    minHeight: '230rem',
   },
   download: {
     display: 'flex',

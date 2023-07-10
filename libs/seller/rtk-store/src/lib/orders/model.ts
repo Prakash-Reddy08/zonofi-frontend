@@ -831,7 +831,7 @@ export interface UploadOrderFileResponse {
   manualMappingResponse: string;
   status: string;
   principalErpSku: null | string;
-  errorMessage: null;
+  errorMessage?: string;
   distributorProductCode: null;
   divisionCode: null | string;
   cfaCode: null | string;
@@ -1000,6 +1000,7 @@ export interface POLines {
   divisionName?: string;
   headDivisionName?: string;
   refOrderNumber?: string;
+  principalErpSku?: string;
   product?: {
     sku?: string;
     description?: string;
@@ -1088,6 +1089,7 @@ export interface MappingData {
   currentStock: number | string;
   minQty?: number;
   source?: string;
+  mappingErrorMessage?: string;
 }
 
 export interface DeletePoFileRequest {

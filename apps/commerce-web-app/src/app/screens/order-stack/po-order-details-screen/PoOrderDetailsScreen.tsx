@@ -14,6 +14,7 @@ import {
   getConfigByTableKey,
   updateColumnToggleState,
   getAppliedFilters,
+  useLazyDownloadPODetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
@@ -27,6 +28,8 @@ import {
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import { CustomHeader } from '@zonofi/seller-design-system';
+import { saveAs } from 'file-saver';
+
 
 export const PoOrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -48,6 +51,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const columnConfig = useAppSelector(getConfigByTableKey('trackPODetails'));
 
   const [fetch, response] = useGetTrackPODetailsMutation();
+  const [download, downloadResponse] = useLazyDownloadPODetailsQuery();
   const [filterEmpty, setFilterEmpty] = useState(false);
 
   const orderId = searchParams.get('oid');
@@ -73,6 +77,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
   }, [workspaceId, orderId, sortDirection, fetch, sortBy]);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
+
+
   const handleNavigate = (id: number) => {
     navigate(
       `/admin/${checkRouteType(
@@ -97,6 +103,19 @@ export const PoOrderDetailsScreen: React.FC = () => {
     .filter((key) => columnConfig[key].isAdditional)
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
+  React.useEffect(() => {
+    if (downloadResponse?.isSuccess) {
+      const blob = new Blob([downloadResponse?.data], { type: 'text/csv' });
+      const filename = `${response?.data?.pofileId}.csv`;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+  }, [downloadResponse])
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -106,6 +125,10 @@ export const PoOrderDetailsScreen: React.FC = () => {
         value={response?.data?.poNumber ?? '-'}
         goBack={goBack}
         isCfaView={false}
+        onSubmit={() => download({
+          workspaceId: workspaceId,
+          poFileId: response?.data?.pofileId
+        })}
       />
       <PoOrderDetailsSummary data={response?.data} />
       <LinearGradientCard

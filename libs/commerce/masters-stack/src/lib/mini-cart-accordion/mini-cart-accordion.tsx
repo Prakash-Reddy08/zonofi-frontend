@@ -1,7 +1,12 @@
 import React from 'react';
 import CartOrderTitle from '../cart-order-title/cart-order-title';
 import GroupedDataAccordion from '../grouped-data-accordion/grouped-data-accordion';
-import { AccordionItem, CustomAccordianList, colors } from '@zonofi/shared';
+import {
+  AccordionItem,
+  CustomAccordianList,
+  OrderImportSourceEnum,
+  colors,
+} from '@zonofi/shared';
 import { View } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
@@ -9,12 +14,13 @@ import {
   CartPOFileDisplayData,
   POLineData,
   PoFile,
+  getSelectedCartTab,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface MiniCartAccordionProps {
   orderData: PoFile[];
-  selectedTab: number;
   selectedIds: string[];
   setSelectedIds: (val: string[]) => void;
   expandedId: number[];
@@ -30,7 +36,6 @@ export interface MiniCartAccordionProps {
 
 export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
   orderData,
-  selectedTab,
   selectedIds,
   setSelectedIds,
   expandedId,
@@ -38,6 +43,8 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
   filterRef,
   getGroupedLineData,
 }) => {
+  const selectedTab = useAppSelector(getSelectedCartTab);
+
   const displayData: AccordionItem[] = orderData.map((item, index) => {
     return {
       disabled: _.isUndefined(item.lines) || _.isEmpty(item.lines),
@@ -56,7 +63,6 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
           <GroupedDataAccordion
             poFileId={item.id}
             data={item.lines ?? []}
-            selectedTab={selectedTab}
             getGroupedLineData={getGroupedLineData}
           />
         </View>
@@ -72,7 +78,7 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
   );
 
   return !_.isEmpty(orderData) && orderDataLinesLength ? (
-    selectedTab === 0 ? (
+    selectedTab === OrderImportSourceEnum.MANUAL ? (
       <View style={{ padding: 12 }}>
         <View
           style={{
@@ -88,7 +94,6 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
             poFileId={orderData[0].id}
             data={orderData.flatMap((x) => x.lines ?? [])}
             getGroupedLineData={getGroupedLineData}
-            selectedTab={selectedTab}
           />
         </View>
       </View>
@@ -103,7 +108,7 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
     )
   ) : (
     <View style={{ height: 400 }}>
-      {selectedTab === 0 ? (
+      {selectedTab === OrderImportSourceEnum.MANUAL ? (
         <EmptyView
           image={SVGS.EmptyCart}
           header="Your cart is empty"
@@ -118,7 +123,9 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
           image={SVGS.EmptyCart}
           header="Your cart is empty"
           subHeader={`You don't have any ${
-            selectedTab === 1 ? 'Upload Orders' : 'Email Orders'
+            selectedTab === OrderImportSourceEnum.UPLOAD
+              ? 'Upload Orders'
+              : 'Email Orders'
           }`}
         />
       )}

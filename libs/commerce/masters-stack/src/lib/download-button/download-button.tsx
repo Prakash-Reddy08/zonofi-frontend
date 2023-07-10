@@ -1,18 +1,20 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import { CustomSvg, ThemeContext, CustomPopUp } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
-import { View, StyleSheet, Text } from 'react-native';
+import { View, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
 export interface DownloadButtonProps {
   id: number;
   fromTable?: boolean;
+  onSubmit?: () => void;
 }
 
 export const DownloadButton: React.FC<DownloadButtonProps> = ({
   id,
   fromTable = false,
+  onSubmit
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -60,7 +62,7 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
       padding={'15px'}
       content={
         <View>
-          <View style={{ flexDirection: 'row' }}>
+          <TouchableOpacity onPress={onSubmit} style={{ flexDirection: 'row' }}>
             <Icon
               type={'antdesign'}
               name={'download'}
@@ -77,7 +79,7 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
             >
               Order Summary
             </Text>
-          </View>
+          </TouchableOpacity>
         </View>
       }
     />

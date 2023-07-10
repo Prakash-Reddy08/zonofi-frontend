@@ -44,7 +44,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         },
         poNo: !_.isEmpty(item?.poFile) ? item?.poFile.poNumber : '-',
         orderDate: moment(item.createdAt).format('DD/MM/YYYY'),
-        status: <OrderStatusTags orderStatus={item.status} inList={true} />,
+        status: <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />,
         coNo: '-',
         skuCount: item.skucount,
         orderedValue: getFormattedAmount(Number(item.totalWithTax)),
@@ -67,6 +67,17 @@ export const OrdersList: React.FC<OrdersListProps> = ({
       };
     });
   };
+
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case "SUBMITTEDBYCUSTOMER":
+        return "SUBMITTED"
+      case "APPROVED":
+        return "APPROVED BY CFA"
+      default:
+        return status;
+    }
+  }
 
   const columns = useReactTableCell(
     columnConfig,

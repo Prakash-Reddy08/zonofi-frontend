@@ -1,4 +1,8 @@
-import { AccordionItem, CustomAccordianList } from '@zonofi/shared';
+import {
+  AccordionItem,
+  CustomAccordianList,
+  OrderImportSourceEnum,
+} from '@zonofi/shared';
 import React from 'react';
 import { View } from 'react-native';
 import CartOrderTitle from '../cart-order-title/cart-order-title';
@@ -11,6 +15,7 @@ import {
   useAppSelector,
   getConfigByTableKey,
   CartPOFileDisplayData,
+  getSelectedCartTab,
 } from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
@@ -18,13 +23,11 @@ export interface CartAccordianProps {
   orderData: PoFile[];
   sort: { by: string; direction: string };
   setSort: (state: { by: string; direction: string }) => void;
-  selectedTab: number;
   selectedIds: string[];
   setSelectedIds: (val: string[]) => void;
   expandedId: number[];
   setExpandedId: (id: number[]) => void;
   filterRef: any;
-  poFileId: string;
   getGroupedLineData: (
     lines: POLineData[],
     segment: string,
@@ -37,16 +40,15 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
   orderData,
   sort,
   setSort,
-  selectedTab,
   selectedIds,
   setSelectedIds,
   expandedId,
   setExpandedId,
   filterRef,
-  poFileId,
   getGroupedLineData,
 }) => {
   const columnConfig = useAppSelector(getConfigByTableKey('cart'));
+  const selectedTab = useAppSelector(getSelectedCartTab);
 
   const displayData: AccordionItem[] = orderData.map((item, index) => {
     return {
@@ -73,7 +75,6 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
             columnConfig={columnConfig!}
             skuCount={orderDataLinesLength}
             orderData={item.lines ?? []}
-            selectedTab={selectedTab}
             getGroupedLineData={getGroupedLineData}
           />
         </View>
@@ -89,7 +90,7 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
   );
 
   return !_.isEmpty(orderData) && orderDataLinesLength ? (
-    selectedTab === 0 ? (
+    selectedTab === OrderImportSourceEnum.MANUAL ? (
       <OrderCartTable
         sort={sort}
         setSort={setSort}
@@ -99,7 +100,6 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
         getGroupedLineData={getGroupedLineData}
         skuCount={orderDataLinesLength}
         item={orderData[0]}
-        selectedTab={selectedTab}
       />
     ) : (
       <CustomAccordianList
@@ -112,7 +112,7 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
     )
   ) : (
     <View style={{ height: 400 }}>
-      {selectedTab === 0 ? (
+      {selectedTab === OrderImportSourceEnum.MANUAL ? (
         <EmptyView
           image={SVGS.EmptyCart}
           header="Your cart is empty"
@@ -127,7 +127,9 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
           image={SVGS.EmptyCart}
           header="Your cart is empty"
           subHeader={`You don't have any ${
-            selectedTab === 1 ? 'Upload Orders' : 'Email Orders'
+            selectedTab === OrderImportSourceEnum.UPLOAD
+              ? 'Upload Orders'
+              : 'Email Orders'
           }`}
         />
       )}

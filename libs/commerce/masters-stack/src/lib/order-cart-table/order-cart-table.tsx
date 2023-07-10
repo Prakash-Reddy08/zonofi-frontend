@@ -39,7 +39,6 @@ export interface OrderCartTableProps {
   orderData: POLineData[];
   columnConfig: Record<ColumnKey, ColumnConfig>;
   poFileId: string;
-  selectedTab: number;
   item: PoFile;
   skuCount: number;
   getGroupedLineData: (
@@ -57,7 +56,6 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
   columnConfig,
   getGroupedLineData,
   poFileId,
-  selectedTab,
   skuCount,
   item,
 }) => {
@@ -72,9 +70,11 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
       subRows: CartPOFileDisplayData[];
     }[]
   >([]);
-  const divisionGroup: POLineData[] = [], cfaGroup: POLineData[] = [], discardedGroup: POLineData[] = [];
+  const divisionGroup: POLineData[] = [],
+    cfaGroup: POLineData[] = [],
+    discardedGroup: POLineData[] = [];
 
-  orderData.forEach(x => {
+  orderData.forEach((x) => {
     const isCFAValid =
       (!_.isNil(x.CFAId) && !_.isEmpty(x.CFAId)) ||
       (!_.isNil(x.CFA) && !_.isEmpty(x.CFA));
@@ -118,7 +118,11 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
       return { ...x, split: 'TBD' };
     });
 
-    setGroupedData([...divisionGroupedData, ...cfaGroupedData, ...discardedGroupData]);
+    setGroupedData([
+      ...divisionGroupedData,
+      ...cfaGroupedData,
+      ...discardedGroupData,
+    ]);
   }, [orderData]);
 
   const product = useMemo(() => {
@@ -226,7 +230,6 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
         item={orderData[0]}
         data={row.original.subRows}
         poFileId={poFileId}
-        selectedTab={selectedTab}
       />
     );
   };

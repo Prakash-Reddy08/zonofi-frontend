@@ -54,7 +54,6 @@ export const OrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const searchTerm = useAppSelector(getSearchKey);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
@@ -211,7 +210,7 @@ export const OrderDetailsScreen: React.FC = () => {
     if (submitResponse.isSuccess) {
       dispatch(
         showToast({
-          message: `Order ${response.data?.id} updated successfully...`,
+          message: `Order ${response.data?.orderMetaData?.refOrderNumber} updated successfully...`,
           type: ErrorVariants.SUCCESS,
           canDisplay: true,
           responseStatus: 'Success',
@@ -251,6 +250,7 @@ export const OrderDetailsScreen: React.FC = () => {
   useEffect(() => {
     if (searchTerm.length === 0) {
       setShowSearchCard(false);
+      setIsSearchShow(false);
     }
   }, [searchTerm]);
 
