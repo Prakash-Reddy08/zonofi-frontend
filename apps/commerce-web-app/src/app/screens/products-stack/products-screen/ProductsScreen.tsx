@@ -480,7 +480,7 @@ export const ProductsScreen: React.FC = () => {
                 ListInputItemOptions.stockLevel,
                 ListInputItemOptions.cfa,
               ],
-              sales: salesView,
+              sales: (salesView || cfaView),
             }}
             search={{
               searchData: productSearchResponse?.data?.products,
