@@ -1,5 +1,11 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { CustomSvg, ThemeContext, colors } from '@zonofi/shared';
+import { getSelectedCartTab, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  CustomSvg,
+  OrderImportSourceEnum,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext } from 'react';
 import { StyleSheet } from 'react-native';
@@ -10,25 +16,25 @@ export interface CartTabsProps {
   variant: 'continuous' | 'separated';
   uploadOrders: number;
   emailOrders: number;
-  selected: number;
-  onChangeTab: (id: number) => void;
+  onChangeTab: (id: OrderImportSourceEnum) => void;
 }
 
 export const CartTabs: React.FC<CartTabsProps> = ({
   variant,
   uploadOrders,
   emailOrders,
-  selected,
   onChangeTab,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const countBadge = (count: number, id: number) => {
+  const selectedTab = useAppSelector(getSelectedCartTab);
+
+  const countBadge = (count: number, id: OrderImportSourceEnum) => {
     const badgeStyles =
-      id === 1
+      id === OrderImportSourceEnum.UPLOAD
         ? theme.orderTypeTags.upload
-        : id === 2
+        : id === OrderImportSourceEnum.EMAIL
         ? theme.orderTypeTags.email
         : null;
 
@@ -50,19 +56,33 @@ export const CartTabs: React.FC<CartTabsProps> = ({
   };
 
   const tabDetails = [
-    { icon: SVGS.SearchPropertyLarge, title: 'Manual Order' },
-    { icon: SVGS.UploadFileLarge, title: 'Upload Order', total: uploadOrders },
-    { icon: SVGS.BotLarge, title: 'Email Order', total: emailOrders },
+    {
+      icon: SVGS.SearchPropertyLarge,
+      title: 'Manual Order',
+      type: OrderImportSourceEnum.MANUAL,
+    },
+    {
+      icon: SVGS.UploadFileLarge,
+      title: 'Upload Order',
+      total: uploadOrders,
+      type: OrderImportSourceEnum.UPLOAD,
+    },
+    {
+      icon: SVGS.BotLarge,
+      title: 'Email Order',
+      total: emailOrders,
+      type: OrderImportSourceEnum.EMAIL,
+    },
   ];
 
   const tabButton = (
-    id: number,
+    id: OrderImportSourceEnum,
     icon: string,
     title: string,
     totalOrders?: number
   ) => {
     const textColor =
-      id === selected ? theme.text.primary : colors.gray.primary;
+      id === selectedTab ? theme.text.primary : colors.gray.primary;
     return (
       <TouchableOpacity key={id} onPress={() => onChangeTab(id)}>
         <View
@@ -86,7 +106,7 @@ export const CartTabs: React.FC<CartTabsProps> = ({
           </Text>
           {totalOrders ? countBadge(totalOrders, id) : null}
         </View>
-        <View style={id === selected && styles.selectedHighlight} />
+        <View style={id === selectedTab && styles.selectedHighlight} />
       </TouchableOpacity>
     );
   };
@@ -101,8 +121,8 @@ export const CartTabs: React.FC<CartTabsProps> = ({
         { backgroundColor: theme.primary },
       ]}
     >
-      {tabDetails.map((tab, index) =>
-        tabButton(index, tab.icon, tab.title, tab.total)
+      {tabDetails.map((tab) =>
+        tabButton(tab.type, tab.icon, tab.title, tab.total)
       )}
     </View>
   );

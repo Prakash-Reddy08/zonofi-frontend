@@ -3,6 +3,7 @@ import { RootState } from '../root';
 import { AppParams, Miscellaneous, ChannelType } from './model';
 import { EventType, Notification } from '@notifee/react-native';
 import moment from 'moment';
+import { OrderImportSourceEnum } from '@zonofi/shared';
 
 export const SLICE_FEATURE_KEY = 'miscellaneous';
 
@@ -24,6 +25,7 @@ export const initialMiscellaneousState: Miscellaneous = {
   navigateFromChannel: '',
   headerVisible: true,
   runTour: true,
+  selectedCartTab: OrderImportSourceEnum.MANUAL,
 };
 
 export const miscellaneousSlice = createSlice({
@@ -105,9 +107,12 @@ export const miscellaneousSlice = createSlice({
     updateHeaderVisible(state, action: PayloadAction<boolean>) {
       state.headerVisible = action.payload;
     },
-    updateRunTour(state, action: PayloadAction<boolean>){
+    updateRunTour(state, action: PayloadAction<boolean>) {
       state.runTour = action.payload;
-    }
+    },
+    updateCartTab(state, action: PayloadAction<OrderImportSourceEnum>) {
+      state.selectedCartTab = action.payload;
+    },
   },
 });
 
@@ -128,7 +133,8 @@ export const {
   updateRetryPolicy,
   updateChannelNavigation,
   updateHeaderVisible,
-  updateRunTour
+  updateRunTour,
+  updateCartTab,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -194,4 +200,9 @@ export const getHeaderVisibleState = createSelector(
 export const getTourState = createSelector(
   getMiscellaneousSliceState,
   (state) => state?.runTour
-)
+);
+
+export const getSelectedCartTab = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.selectedCartTab
+);

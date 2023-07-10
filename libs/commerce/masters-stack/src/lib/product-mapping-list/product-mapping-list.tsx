@@ -5,6 +5,7 @@ import {
   colors,
   Modal,
   ThemeContext,
+  OrderImportSourceEnum,
 } from '@zonofi/shared';
 import { TouchableOpacity } from 'react-native';
 import { Image, StyleSheet, Text, View } from 'react-native';
@@ -20,34 +21,13 @@ import {
   getSearchKey,
   getSelectedCustomerDetails,
   openCartModal,
-  toggleCartModal,
+  updateCartTab,
   updateHeaderVisible,
   useAppSelector,
-  useGetProductsListMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 import { CustomHeader } from '@zonofi/seller-design-system';
-
-const statusValues = {
-  MAPPED: true,
-  FIND_PRODUCT: false,
-  PRODUCT_NOT_FOUND: 'Product not found',
-  CFA_NOT_FOUND: 'CFA not found',
-  PRODUCT_LOCKED: 'Product locked',
-  DIVISION_NOT_LINKED: 'Division is not linked',
-};
-
-interface Data {
-  principalErpSku: any;
-  principalProductName: any;
-  distributorProductName: string;
-  pts: any;
-  currentStock: any;
-  unitQuantity: number;
-  minQty: number;
-  isMapped: boolean;
-}
 
 /* eslint-disable-next-line */
 export interface ProductMappingListProps {
@@ -65,8 +45,6 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
-  const [fetchProductList, productListResponse] = useGetProductsListMutation();
   const [ticketModal, setTicketModal] = useState(false);
   const [proceedToCartWarningModal, setProceedToCartWarningModal] =
     useState(false);
@@ -76,7 +54,6 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [addingToCart, setAddingToCart] = useState(false);
   const [mappedResponse, setMappedResponse] = useState<MappingData[]>([]);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [unMappedData, setUnMappedData] = useState<MappingData[]>([]);
@@ -93,7 +70,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             id: x.id,
             distributorErpSku: x.distributorErpSku,
             principalErpSku: x.principalErpSku ?? '-',
-            principalProductName: x.distributorProductName,
+            principalProductName: x.isMapped ? x.distributorProductName : '-',
             distributorProductName: x.distributorProductName,
             isMapped: x.isMapped,
             poFileId: x.poFileId,
@@ -103,6 +80,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             pts: x.pts ?? 0,
             currentStock: x.currentStock ?? 0,
             minQty: x.minQty ?? 0,
+            mappingErrorMessage: x?.errorMessage,
           };
         })
       );
@@ -127,17 +105,10 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       !addToCartAPIResponse?.isUninitialized &&
       addToCartAPIResponse?.isSuccess
     ) {
+      dispatch(updateCartTab(OrderImportSourceEnum.UPLOAD));
       dispatch(openCartModal());
       dispatch(updateHeaderVisible(true));
       goBack();
-    }
-  }, [addToCartAPIResponse]);
-
-  useEffect(() => {
-    if (addToCartAPIResponse?.isLoading) {
-      setAddingToCart(true);
-    } else {
-      setAddingToCart(false);
     }
   }, [addToCartAPIResponse]);
 
@@ -171,7 +142,6 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       },
       sellerWorkspaceId: selectedPrincipal?.sellerId,
     });
-    dispatch(toggleCartModal());
   };
 
   const onMappingSuccess = (mappedData: MappingResponseRecord) => {
@@ -272,7 +242,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           <Button
             variant={'gradient'}
             text={'Proceed to Cart with Mapped Products'}
-            onPress={() => { }}
+            onPress={() => {}}
             gradientColors={Object.values(theme.gradientButton)}
             textStyle={[
               {
@@ -367,24 +337,6 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       </View>
     );
   };
-  const submitSearch = (searchedText: string) => {
-    fetchProductList({
-      workspaceId: selectedPrincipal?.sellerId,
-      params: {
-        customerWorkspaceId: selectedPrincipal.customerId,
-        pageNo: 1,
-        pageSize: 20,
-      },
-      body: {
-        searchKey: searchedText,
-        includeFacets: true,
-        includeDivisions: true,
-        includeCollections: true,
-        includeCfas: true,
-      },
-      dispatchFilter: true,
-    });
-  };
 
   const tableHeader = (headerText: string) => {
     const paddingLeft = headerText === 'PTS' ? 58 : 0;
@@ -413,6 +365,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
                 );
                 setSortDirection(!sortDirection);
               }}
+              alt=""
             />
           )}
           {headerText === 'Current Stock' && (
@@ -430,6 +383,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
                 );
                 setSortDirection(!sortDirection);
               }}
+              alt=""
             />
           )}
         </Text>
@@ -438,17 +392,16 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   };
 
   const renderCellData = (
-    value: any,
+    value: boolean | string | number,
     type: string,
-    index = 0,
-    currentRowData?: any
+    currentRowData?: MappingData
   ) => {
-    if (value == null) {
+    if (value === null) {
       value = '-';
     }
     const setTextStyle = () => {
       if (type === 'skuCode') {
-        if (value == '-') {
+        if (value === '-') {
           return null;
         }
         return {
@@ -457,32 +410,19 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           textDecoration: 'underline',
         };
       } else if (type === 'status') {
-        if (value === statusValues.MAPPED) {
+        if (currentRowData?.isMapped) {
           return {
             color: theme.status.success,
             fontFamily: theme.fontConfig.medium.fontFamily,
             fontSize: 13,
           };
-        } else if (value === statusValues.FIND_PRODUCT) {
+        } else {
           return {
-            color: colors.steelBlue.color,
+            color: theme.status.danger,
             cursor: 'pointer',
             fontFamily: theme.fontConfig.medium.fontFamily,
             fontSize: 13,
           };
-        } else if (
-          value == statusValues.PRODUCT_NOT_FOUND ||
-          value == statusValues.PRODUCT_LOCKED ||
-          value == statusValues.DIVISION_NOT_LINKED ||
-          value == statusValues.CFA_NOT_FOUND
-        ) {
-          return {
-            color: 'red',
-            fontFamily: theme.fontConfig.medium.fontFamily,
-            fontSize: 13,
-          };
-        } else {
-          return {};
         }
       } else {
         return {
@@ -492,20 +432,10 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       }
     };
     if (type === 'status') {
-      if (value === statusValues.FIND_PRODUCT) {
-        return (
-          <FindAndMapProduct
-            onSelect={() => setActiveMappingRowData(currentRowData)}
-            mappingData={activeMappingRowData}
-            setSelectedProduct={setSelectedProduct}
-            onMappingSuccess={onMappingSuccess}
-          />
-        );
-      }
-      if (value == statusValues.MAPPED) {
+      if (currentRowData?.isMapped) {
         return (
           <div style={styles.tableCellContainerStatus}>
-            <Text style={[{}, setTextStyle()]}>Mapped</Text>
+            <Text style={setTextStyle()}>Mapped</Text>
             <Icon
               type="antdesign"
               name="checkcircle"
@@ -514,70 +444,32 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             />
           </div>
         );
-      }
-      if (value == statusValues.CFA_NOT_FOUND) {
+      } else if (
+        currentRowData?.mappingErrorMessage === 'Product is not available.'
+      ) {
+        return (
+          <FindAndMapProduct
+            onSelect={() => setActiveMappingRowData(currentRowData)}
+            mappingData={activeMappingRowData}
+            setSelectedProduct={setSelectedProduct}
+            onMappingSuccess={onMappingSuccess}
+          />
+        );
+      } else {
         return (
           <div style={styles.tableCellContainerStatus}>
-            <Text style={[{}, setTextStyle()]}>{value}</Text>
-            <Icon
-              type="feather"
-              name="user-x"
-              size={15}
-              style={styles.cfaIcon}
-            />
+            <Text style={setTextStyle()}>
+              {currentRowData?.mappingErrorMessage}
+            </Text>
           </div>
         );
       }
-      if (value == statusValues.PRODUCT_NOT_FOUND) {
-        return (
-          <div style={styles.tableCellContainerStatus}>
-            <Text style={[{}, setTextStyle()]}>{value}</Text>
-            <Icon
-              type="material-community"
-              name="file-cancel-outline"
-              size={15}
-              style={styles.cfaIcon}
-            />
-          </div>
-        );
-      }
-      if (value == statusValues.PRODUCT_LOCKED) {
-        return (
-          <div style={styles.tableCellContainerStatus}>
-            <Text style={[{}, setTextStyle()]}>{value}</Text>
-            <Icon
-              type="material-community"
-              name="file-lock-outline"
-              size={15}
-              style={styles.cfaIcon}
-            />
-          </div>
-        );
-      }
-      if (value == statusValues.DIVISION_NOT_LINKED) {
-        return (
-          <div style={styles.tableCellContainerStatus}>
-            <Text style={[{}, setTextStyle()]}>{value}</Text>
-            <Icon
-              type="font-awesome"
-              name="unlink"
-              size={15}
-              style={styles.cfaIcon}
-            />
-          </div>
-        );
-      }
-      return (
-        <div style={styles.tableCellContainerStatus}>
-          <Text style={[{}, setTextStyle()]}>{value}</Text>
-        </div>
-      );
     }
-    if (type == 'pts') {
+    if (type === 'pts') {
       return (
         <div style={{ ...styles.tableCellContainer, textAlign: 'center' }}>
-          <Text style={[{}, setTextStyle()]}>
-            {value !== '-' ? `\u20B9 ${value}` : value}
+          <Text style={setTextStyle()}>
+            {value !== 0 ? `\u20B9 ${value}` : '-'}
           </Text>
         </div>
       );
@@ -591,7 +483,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             marginLeft: 45,
           }}
         >
-          <Text style={[{}, setTextStyle()]}>{value}</Text>
+          <Text style={setTextStyle()}>{value !== 0 ? value : '-'}</Text>
         </div>
       );
     }
@@ -604,7 +496,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             marginLeft: 45,
           }}
         >
-          <Text style={[{}, setTextStyle()]}>{value}</Text>
+          <Text style={setTextStyle()}>{value}</Text>
         </div>
       );
     }
@@ -617,46 +509,45 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             marginLeft: 45,
           }}
         >
-          <Text style={[{}, setTextStyle()]}>{value}</Text>
+          <Text style={setTextStyle()}>{value}</Text>
         </div>
       );
     }
-    if (type == 'offer_free') {
+    if (type === 'offer_free') {
       return (
         <div style={{ ...styles.tableCellContainerOffer, textAlign: 'center' }}>
-          <Text style={[{}, setTextStyle()]}>{value}</Text>
-        </div>
-      );
-    } else {
-      return (
-        <div style={styles.tableCellContainer}>
-          <Text style={[{}, setTextStyle()]}>{value}</Text>
+          <Text style={setTextStyle()}>{value}</Text>
         </div>
       );
     }
+    return (
+      <div style={styles.tableCellContainer}>
+        <Text style={setTextStyle()}>{value}</Text>
+      </div>
+    );
   };
 
   const columns = [
     {
       id: 'skuCode',
       Header: () => tableHeader('SKU Code'),
-      accessor: (data: Data) => {
-        return renderCellData(data.principalErpSku, 'skuCode');
+      accessor: (data: MappingData) => {
+        return renderCellData(data.principalErpSku ?? '-', 'skuCode');
       },
       maxWidth: '100%',
     },
     {
       id: 'productTitle',
       Header: () => tableHeader('Product Title'),
-      accessor: (data: Data) => {
-        return renderCellData(data.principalProductName, 'productTitle');
+      accessor: (data: MappingData) => {
+        return renderCellData(data.principalProductName ?? '-', 'productTitle');
       },
       maxWidth: '100%',
     },
     {
       id: 'dtProductTitle',
       Header: () => tableHeader('DT Product Title'),
-      accessor: (data: Data) => {
+      accessor: (data: MappingData) => {
         return renderCellData(data.distributorProductName, 'dtProductTitle');
       },
       maxWidth: '100%',
@@ -664,7 +555,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     {
       id: 'pts',
       Header: () => tableHeader('PTS'),
-      accessor: (data: Data) => {
+      accessor: (data: MappingData) => {
         return renderCellData(data.pts, 'pts');
       },
       maxWidth: '22%',
@@ -672,7 +563,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     {
       id: 'currentStock',
       Header: () => tableHeader('Current Stock'),
-      accessor: (data: Data) => {
+      accessor: (data: MappingData) => {
         return renderCellData(data.currentStock, 'currentStock');
       },
       maxWidth: '12%',
@@ -680,15 +571,15 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     {
       id: 'orderedQty',
       Header: () => tableHeader('Ordered Qty'),
-      accessor: (data: Data) => {
-        return renderCellData(data.unitQuantity, 'orderedQty');
+      accessor: (data: MappingData) => {
+        return renderCellData(data.unitQuantity ?? 0, 'orderedQty');
       },
       maxWidth: '8%',
     },
     // {
     //   id: 'moq',
     //   Header: () => tableHeader('MOQ'),
-    //   accessor: (data: Data) => {
+    //   accessor: (data: MappingData) => {
     //     return renderCellData(data.minQty, 'moq');
     //   },
     //   maxWidth: '5%',
@@ -696,7 +587,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     {
       id: 'offer_free',
       Header: () => tableHeader('Offer / Free'),
-      accessor: (data: Data) => {
+      accessor: (data: MappingData) => {
         return renderCellData('-', 'offer_free');
       },
       maxWidth: '7%',
@@ -704,16 +595,15 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     {
       id: 'status',
       Header: () => tableHeader(''),
-      accessor: (data: Data, index: number) => {
-        return renderCellData(data.isMapped, 'status', index, data);
+      accessor: (data: MappingData) => {
+        return renderCellData(data.isMapped ?? false, 'status', data);
       },
       maxWidth: '100%',
     },
   ];
 
   useEffect(() => {
-    //@ts-ignore
-    let searchterm: string = searchTerm?.toLowerCase();
+    const searchterm: string = searchTerm?.toLowerCase() ?? '';
     if (searchterm !== '') {
       if (selectedTab === 0) {
         setFilteredData(
@@ -815,14 +705,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       />
       <View style={[styles.table]}>
         <ReactTable
-          data={
-            filteredData ?? []
-            // selectedTab === 0
-            //   ? mappedResponse ?? []
-            //   : selectedTab === 1
-            //   ? unMappedData ?? []
-            //   : []
-          }
+          data={filteredData ?? []}
           columns={columns}
           bordered={true}
           tableStyle={{ width: '100%' }}
@@ -838,7 +721,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           bodyStyle={{ padding: 0, margin: 0 }}
           padding={0}
           isCustomer={false}
-          navigation={() => { }}
+          navigation={() => {}}
           rowBorder={true}
         />
       </View>
@@ -882,16 +765,23 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           </Text>
         </TouchableOpacity>
         <Button
-          variant={'gradient'}
+          disabled={mappedResponse.length === unMappedCount}
+          variant={
+            mappedResponse.length === unMappedCount ? 'plain' : 'gradient'
+          }
           text={
             addToCartAPIResponse?.isLoading ? 'Please wait...' : 'Add to Cart'
           }
           onPress={addToCartButton}
           gradientColors={Object.values(theme.gradientButton)}
+          plainColor={theme.disabledButton.background}
           textStyle={[
             {
               fontFamily: theme.fontConfig.semiBold.fontFamily,
-              color: colors.white.color,
+              color:
+                mappedResponse.length === unMappedCount
+                  ? theme.disabledButton.text
+                  : colors.white.color,
             },
           ]}
           outerStyle={styles.addToCartOuterStyle}
@@ -984,7 +874,7 @@ const styles = StyleSheet.create({
   },
   tableCellContainerStatus: {
     paddingLeft: '5%',
-    paddingRight: '5%',
+    paddingRight: 10,
     paddingTop: '7%',
     paddingBottom: '7%',
     textAlign: 'right',
