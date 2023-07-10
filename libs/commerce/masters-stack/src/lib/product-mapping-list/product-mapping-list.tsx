@@ -12,6 +12,7 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
+  ErrorVariants,
   MappingData,
   MappingResponseRecord,
   ProductVariants,
@@ -21,6 +22,7 @@ import {
   getSearchKey,
   getSelectedCustomerDetails,
   openCartModal,
+  showToast,
   updateCartTab,
   updateHeaderVisible,
   useAppSelector,
@@ -109,6 +111,15 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       dispatch(openCartModal());
       dispatch(updateHeaderVisible(true));
       goBack();
+    } else if (addToCartAPIResponse.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'There are no mapped products',
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
     }
   }, [addToCartAPIResponse]);
 
@@ -765,23 +776,16 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           </Text>
         </TouchableOpacity>
         <Button
-          disabled={mappedResponse.length === unMappedCount}
-          variant={
-            mappedResponse.length === unMappedCount ? 'plain' : 'gradient'
-          }
+          variant={'gradient'}
           text={
             addToCartAPIResponse?.isLoading ? 'Please wait...' : 'Add to Cart'
           }
           onPress={addToCartButton}
           gradientColors={Object.values(theme.gradientButton)}
-          plainColor={theme.disabledButton.background}
           textStyle={[
             {
               fontFamily: theme.fontConfig.semiBold.fontFamily,
-              color:
-                mappedResponse.length === unMappedCount
-                  ? theme.disabledButton.text
-                  : colors.white.color,
+              color: colors.white.color,
             },
           ]}
           outerStyle={styles.addToCartOuterStyle}
