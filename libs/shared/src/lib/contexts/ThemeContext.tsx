@@ -287,6 +287,15 @@ const appTheme: AppTheme = {
       openTitleBackground: colors.chineseBlack.color,
       closeTitleBackground: colors.darkGunmetal.color,
     },
+    orderClaims: {
+      header: {
+        background: colors.ghostWhite.color
+      },
+      card: {
+        background: colors.white.primary,
+        border: colors.white.quaternary
+      }
+    },
     fontConfig: {
       bold: {
         fontFamily: 'FiraSans-Bold',
@@ -624,6 +633,15 @@ const appTheme: AppTheme = {
     accordian: {
       openTitleBackground: colors.chineseWhite.opacity40,
       closeTitleBackground: colors.white.color,
+    },
+    orderClaims: {
+      header: {
+        background: colors.ghostWhite.color
+      },
+      card: {
+        background: colors.white.primary,
+        border: colors.white.quaternary
+      }
     },
     fontConfig: {
       bold: {

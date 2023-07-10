@@ -6,7 +6,7 @@ import { StyleSheet, Text, View, ActivityIndicator } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { SVGS } from '../../Assets';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import { ClaimEmptyState } from './ClaimEmptyStateView';
 
 interface CardProps {
@@ -71,6 +71,7 @@ export const Card: React.FC<CardProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
   const renderHeader = (type) => {
     let headerLeft = '';
     let headerRight = '';
@@ -88,8 +89,13 @@ export const Card: React.FC<CardProps> = ({
     }
 
     return (
-      <View style={[styles.header, { backgroundColor: theme.graphs.header }]}>
-        <View style={{ paddingLeft: '4%' }}>
+      <View
+        style={[
+          styles.header,
+          { backgroundColor: theme.orderClaims.header.background },
+        ]}
+      >
+        <View>
           <Text
             style={[
               styles.headerLeft,
@@ -109,7 +115,7 @@ export const Card: React.FC<CardProps> = ({
           />
           {leftTag}
         </View>
-        <View style={{ paddingRight: '4%', width: '50%' }}>
+        <View>
           <Text
             style={[
               styles.headerRight,
@@ -172,7 +178,7 @@ export const Card: React.FC<CardProps> = ({
     const currentTheme = useContext(ThemeContext);
     const { theme } = currentTheme;
     return (
-      <View>
+      <View style={styles.infoContainer}>
         <Text
           style={[
             styles.headingText,
@@ -388,7 +394,13 @@ export const Card: React.FC<CardProps> = ({
 
   return (
     <View
-      style={[styles.container, { backgroundColor: theme.graphs.background }]}
+      style={[
+        styles.container,
+        {
+          backgroundColor: theme.orderClaims.card.background,
+          borderColor: theme.orderClaims.card.border,
+        },
+      ]}
     >
       {renderHeader(variant)}
       {!_.isUndefined(banner) && (
@@ -422,18 +434,13 @@ export const Card: React.FC<CardProps> = ({
         ) : (
           <View style={styles.emptyState}>
             <EmptyStateView
-            link={SVGS.WarningSymbol}
-            title={'At this moment, there is no data.'}
-          />
-        </View>
+              link={SVGS.WarningSymbol}
+              title={'At this moment, there is no data.'}
+            />
+          </View>
         )
       ) : (
-        <View
-          style={{
-            justifyContent: 'space-between',
-            height: _.isUndefined(banner) ? '80%' : '74%',
-          }}
-        >
+        <View>
           {!isLoading ? (
             <View style={styles.detailsContainer}>
               <View style={styles.detailsColumn}>
@@ -471,26 +478,25 @@ export const Card: React.FC<CardProps> = ({
 const styles = StyleSheet.create({
   container: {
     borderRadius: 6,
-    width: '49.2%',
+    width: '49%',
     height: '100%',
-    marginRight: '1.5%',
-    paddingBottom: '1%',
+    borderWidth: 1
   },
   header: {
     width: '100%',
-    height: '20%',
+    minHeight: 50,
     flexDirection: 'row',
     justifyContent: 'space-between',
     borderTopLeftRadius: 6,
     borderTopRightRadius: 6,
     alignItems: 'center',
+    paddingHorizontal: 15,
   },
   headerLeft: {
     fontWeight: 'bold',
     fontSize: 16,
   },
   highLight: {
-    height: 2,
     marginTop: '3%',
   },
   headerRight: {
@@ -498,7 +504,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   title: {
-    letterSpacing: 1.2,
     opacity: 0.8,
   },
   info: {
@@ -508,10 +513,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     flexDirection: 'row',
-    paddingHorizontal: '5%',
+    paddingHorizontal: 15,
     paddingVertical: '1%',
     width: '100%',
-    height: '65%',
   },
   detailsColumn: {
     width: '40%',
@@ -520,7 +524,6 @@ const styles = StyleSheet.create({
   },
   headingText: {
     fontSize: 12,
-    letterSpacing: 1.2,
     opacity: 0.7,
   },
   valueText: {
@@ -529,14 +532,12 @@ const styles = StyleSheet.create({
   },
   footer: {
     width: '92%',
-    minHeight: '20%',
     borderWidth: 1,
     borderRadius: 5,
     justifyContent: 'center',
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'center',
-    marginBottom: '2%',
     // borderColor: '#292A31',
     paddingVertical: '1%',
   },
@@ -544,8 +545,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: '5%',
-    paddingVertical: '1%',
+    minHeight: 25,
+    paddingHorizontal: 15,
   },
   bannerText: {
     fontSize: 10,
@@ -559,7 +560,6 @@ const styles = StyleSheet.create({
   ordersFooterHeading: {
     fontSize: 10,
     opacity: 0.7,
-    letterSpacing: 1,
   },
   ordersFooterContent: {
     fontWeight: 'bold',
@@ -594,6 +594,9 @@ const styles = StyleSheet.create({
   emptyState: {
     justifyContent: 'center',
     alignItems: 'center',
-    height: '84%',
   },
+  infoContainer: {
+    flex: 1,
+    justifyContent: 'space-around'
+  }
 });

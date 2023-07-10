@@ -623,6 +623,15 @@ export interface Theme {
       borderColor: string;
     };
   };
+  orderClaims: {
+    header: {
+      background: string;
+    },
+    card: {
+      background: string;
+      border: string;
+    }
+  }
   fontConfig: {
     bold: Font;
     semiBold: Font;
