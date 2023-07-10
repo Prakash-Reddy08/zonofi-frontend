@@ -178,25 +178,36 @@ export const OrderScreen: React.FC = () => {
     }
   };
 
+  const tabDependencies = {
+    0: [selectedPrincipal, dateSelectionRange, pageNo, pageDetails, sortDirection],
+    1: [selectedPrincipal, dateSelectionRange, poPageNo, poPageDetails, sortDirection]
+  };
   useFocusEffect(
     React.useCallback(() => {
-      if (!cartModal) {
-        if (selectedTab === 0) {
+      if (!cartModal && selectedTab === 0) {
+        getOrders();
+      }
+      if (!cartModal && selectedTab === 1) {
+        fetchPoList();
+      }
+    }, [cartModal, selectedTab, ...tabDependencies[selectedTab]])
+  );
+
+  useFocusEffect(
+    React.useCallback(() => {
+      if (
+        !cartModal &&
+        appliedFilters &&
+        Object.keys(appliedFilters).length !== 0
+      ) {
+        if (!cartModal && selectedTab === 0) {
           getOrders();
-        } else if (selectedTab === 1) {
+        }
+        if (!cartModal && selectedTab === 1) {
           fetchPoList();
         }
       }
-    }, [
-      selectedPrincipal,
-      dateSelectionRange,
-      pageNo,
-      pageDetails,
-      appliedFilters,
-      sortDirection,
-      cartModal,
-      selectedTab,
-    ])
+    }, [cartModal, selectedTab, appliedFilters, ...tabDependencies[selectedTab]])
   );
 
   const handleSearch = (eventType: string) => {
@@ -262,7 +273,7 @@ export const OrderScreen: React.FC = () => {
   useEffect(() => {
     setShowSearchCard(true);
     handleSearch('searchTerm');
-    if (searchTerm.length === 0) {
+    if (searchTerm.length) {
       if (selectedTab === 0) {
         getOrders();
       } else if (selectedTab === 1) {

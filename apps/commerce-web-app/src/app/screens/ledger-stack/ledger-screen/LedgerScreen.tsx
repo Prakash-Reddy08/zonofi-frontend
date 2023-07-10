@@ -26,6 +26,7 @@ import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
 import { View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 
 export const LedgerScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -92,31 +93,34 @@ export const LedgerScreen: React.FC = () => {
     setOpenModal(false);
   };
 
-  useEffect(() => {
-    const payload = {
-      sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
-      startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
-      endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
-      pageSize: pageSize,
-      pageNo: pageNo,
-    };
-    const summaryPayload = {
-      sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
-      startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
-      endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
-      includeOpeningBalance: true,
-    };
-    if (selectedCustomer) {
-      fetch({ ...payload, inviteId: selectedCustomer?.id });
-      fetchSummary({ ...summaryPayload, inviteId: selectedCustomer?.id });
-    } else {
-      fetch({ ...payload, inviteId: principalWorkspaceDetails?.inviteId });
-      fetchSummary({
-        ...summaryPayload,
-        inviteId: principalWorkspaceDetails?.inviteId,
-      });
-    }
-  }, [selectedCustomer, dateSelectionRange, pageNo, principalWorkspaceDetails]);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      const payload = {
+        sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
+        startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
+        endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
+        pageSize: pageSize,
+        pageNo: pageNo,
+      };
+      const summaryPayload = {
+        sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
+        startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
+        endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
+        includeOpeningBalance: true,
+      };
+      if (selectedCustomer) {
+        fetch({ ...payload, inviteId: selectedCustomer?.id });
+        fetchSummary({ ...summaryPayload, inviteId: selectedCustomer?.id });
+      } else {
+        fetch({ ...payload, inviteId: principalWorkspaceDetails?.inviteId });
+        fetchSummary({
+          ...summaryPayload,
+          inviteId: principalWorkspaceDetails?.inviteId,
+        });
+      }
+    }, [selectedCustomer, dateSelectionRange, pageNo, principalWorkspaceDetails])
+  );
 
   useEffect(() => {
     if (summaryResponse?.isSuccess && summaryResponse?.data)

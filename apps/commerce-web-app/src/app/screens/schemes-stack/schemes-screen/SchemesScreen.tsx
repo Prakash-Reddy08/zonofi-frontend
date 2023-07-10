@@ -221,15 +221,18 @@ export const SchemesScreen: React.FC = () => {
     };
 
     try {
-      if (eventType === 'searchTerm') {
-        await fetchSearchSchemes(params);
-      } else {
-        const res = await fetchSearchEnter(params);
-        //@ts-ignore
-        if (res?.data?.promotions) {
-          setIsSearchShow(true);
+      if (searchTerm) {
+        if (eventType === 'searchTerm') {
+          await fetchSearchSchemes(params);
+        } else {
+          const res = await fetchSearchEnter(params);
+          //@ts-ignore
+          if (res?.data?.promotions) {
+            setIsSearchShow(true);
+          }
         }
       }
+
     } catch (error) {
       // Handle any errors that occur during the search
       console.error('Error occurred during search:', error);
