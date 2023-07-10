@@ -117,15 +117,9 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
             borderWidth: 1,
           }}
         >
-          <FlatList
-            nestedScrollEnabled={true}
-            scrollEnabled={true}
-            bounces={false}
-            data={item.subRows}
-            renderItem={({ item, index }) => (
-              <CartCard index={index} data={item} />
-            )}
-          />
+          {item.subRows.map((item, index) => (
+            <CartCard index={index} data={item} />
+          ))}
         </View>
       ),
     };
