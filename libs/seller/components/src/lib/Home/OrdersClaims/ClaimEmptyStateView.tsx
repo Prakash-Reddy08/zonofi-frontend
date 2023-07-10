@@ -51,6 +51,9 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     flex: 1,
+    alignItems: 'center',
+    minHeight: 200,
+    padding: 20
   },
   imgContainer: {
     width: '50%',
@@ -58,8 +61,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   textContainer: {
+    textAlign: 'center',
     height: '90%',
-    padding: '10%',
     flexDirection: 'column',
     justifyContent: 'center',
     alignItems: 'center',
@@ -74,7 +77,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   button: {
-    height: '30%',
+    height: '25%',
     width: '100%',
   },
 });

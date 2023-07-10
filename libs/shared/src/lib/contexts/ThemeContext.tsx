@@ -289,10 +289,10 @@ const appTheme: AppTheme = {
     },
     orderClaims: {
       header: {
-        background: colors.ghostWhite.color
+        background: colors.gunMetal.teritiary
       },
       card: {
-        background: colors.white.primary,
+        background: colors.eerieBlack.color,
         border: colors.white.quaternary
       }
     },

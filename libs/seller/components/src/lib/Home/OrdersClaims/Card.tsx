@@ -118,9 +118,10 @@ export const Card: React.FC<CardProps> = ({
         <View>
           <Text
             style={[
-              styles.headerRight,
               styles.title,
+              styles.headingText,
               {
+                textAlign: 'right',
                 color: theme.text.primary,
                 fontFamily: theme.fontConfig.regular.fontFamily,
               },
@@ -134,7 +135,6 @@ export const Card: React.FC<CardProps> = ({
                 <Text
                   style={[
                     styles.headerRight,
-                    styles.info,
                     {
                       color: theme.text.primary,
                       fontFamily: theme.fontConfig.regular.fontFamily,
@@ -152,7 +152,6 @@ export const Card: React.FC<CardProps> = ({
               <Text
                 style={[
                   styles.headerRight,
-                  styles.info,
                   {
                     color: theme.text.primary,
                     fontFamily: theme.fontConfig.regular.fontFamily,
@@ -255,138 +254,140 @@ export const Card: React.FC<CardProps> = ({
     const { theme } = currentTheme;
     if (!_.isEmpty(footer)) {
       return (
-        <View
-          style={[
-            styles.footer,
-            {
-              backgroundColor:
-                type === FooterVariants.FAILURE
-                  ? '#392926'
-                  : theme.linearGradient.primary,
-              borderColor: theme.graphs.footer,
-            },
-          ]}
-        >
-          {footer.length === 1 ? (
-            _.isUndefined(footer[0].icon) ? (
-              <View>
-                <Text
-                  style={[
-                    styles.ordersFooterHeading,
-                    {
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.light.fontFamily,
-                    },
-                  ]}
-                >
-                  {footer[0].heading}
-                </Text>
-                <Text
-                  style={[
-                    styles.ordersFooterContent,
-                    {
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.medium.fontFamily,
-                    },
-                  ]}
-                >
-                  {footer[0].value}
-                </Text>
-              </View>
-            ) : (
-              <View style={styles.claimsFooterContainer}>
-                <View
-                  style={{
-                    width: '10%',
-                    justifyContent: 'center',
-                  }}
-                >
-                  {footer[0].icon}
-                </View>
-                {_.isString(footer[0].value) ? (
+        <View style={styles.footerRoot}>
+          <View
+            style={[
+              styles.footer,
+              {
+                backgroundColor:
+                  type === FooterVariants.FAILURE
+                    ? '#392926'
+                    : theme.linearGradient.primary,
+                borderColor: theme.graphs.footer,
+              },
+            ]}
+          >
+            {footer.length === 1 ? (
+              _.isUndefined(footer[0].icon) ? (
+                <View>
                   <Text
                     style={[
-                      styles.claimsFooterContent,
+                      styles.ordersFooterHeading,
                       {
                         color: theme.text.primary,
-                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        fontFamily: theme.fontConfig.light.fontFamily,
+                      },
+                    ]}
+                  >
+                    {footer[0].heading}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.ordersFooterContent,
+                      {
+                        color: theme.text.primary,
+                        fontFamily: theme.fontConfig.medium.fontFamily,
                       },
                     ]}
                   >
                     {footer[0].value}
                   </Text>
-                ) : (
-                  footer[0].value
-                )}
-              </View>
-            )
-          ) : (
-            <View style={styles.orderFooterContainer}>
-              <View>
-                <Text
-                  style={[
-                    styles.ordersFooterHeading,
-                    {
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.light.fontFamily,
-                    },
-                  ]}
-                >
-                  {footer[0].heading}
-                </Text>
-                <Text
-                  style={[
-                    styles.ordersFooterContent,
-                    {
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.medium.fontFamily,
-                    },
-                  ]}
-                >
-                  {footer[0].value}
-                </Text>
-              </View>
-              <Icon
-                type={'antdesign'}
-                name="arrowright"
-                color={theme.text.primary}
-                size={18}
-              />
-              <View>
-                <Text
-                  style={[
-                    styles.ordersFooterHeading,
-                    {
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.light.fontFamily,
-                    },
-                  ]}
-                >
-                  {footer[1].heading}
-                </Text>
-                {_.isString(footer[1].value) ? (
-                  <Text
-                    style={[
-                      [
-                        styles.ordersFooterContent,
+                </View>
+              ) : (
+                <View style={styles.claimsFooterContainer}>
+                  <View
+                    style={{
+                      width: '10%',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    {footer[0].icon}
+                  </View>
+                  {_.isString(footer[0].value) ? (
+                    <Text
+                      style={[
+                        styles.claimsFooterContent,
                         {
                           color: theme.text.primary,
-                          fontFamily: theme.fontConfig.medium.fontFamily,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
                         },
-                      ],
-                      !_.isUndefined(footer[1].color) && {
-                        color: footer[1].color,
+                      ]}
+                    >
+                      {footer[0].value}
+                    </Text>
+                  ) : (
+                    footer[0].value
+                  )}
+                </View>
+              )
+            ) : (
+              <View style={styles.orderFooterContainer}>
+                <View>
+                  <Text
+                    style={[
+                      styles.ordersFooterHeading,
+                      {
+                        color: theme.text.primary,
+                        fontFamily: theme.fontConfig.light.fontFamily,
                       },
                     ]}
                   >
-                    {footer[1].value}
+                    {footer[0].heading}
                   </Text>
-                ) : (
-                  footer[1].value
-                )}
+                  <Text
+                    style={[
+                      styles.ordersFooterContent,
+                      {
+                        color: theme.text.primary,
+                        fontFamily: theme.fontConfig.medium.fontFamily,
+                      },
+                    ]}
+                  >
+                    {footer[0].value}
+                  </Text>
+                </View>
+                <Icon
+                  type={'antdesign'}
+                  name="arrowright"
+                  color={theme.text.primary}
+                  size={18}
+                />
+                <View>
+                  <Text
+                    style={[
+                      styles.ordersFooterHeading,
+                      {
+                        color: theme.text.primary,
+                        fontFamily: theme.fontConfig.light.fontFamily,
+                      },
+                    ]}
+                  >
+                    {footer[1].heading}
+                  </Text>
+                  {_.isString(footer[1].value) ? (
+                    <Text
+                      style={[
+                        [
+                          styles.ordersFooterContent,
+                          {
+                            color: theme.text.primary,
+                            fontFamily: theme.fontConfig.medium.fontFamily,
+                          },
+                        ],
+                        !_.isUndefined(footer[1].color) && {
+                          color: footer[1].color,
+                        },
+                      ]}
+                    >
+                      {footer[1].value}
+                    </Text>
+                  ) : (
+                    footer[1].value
+                  )}
+                </View>
               </View>
-            </View>
-          )}
+            )}
+          </View>
         </View>
       );
     }
@@ -403,14 +404,14 @@ export const Card: React.FC<CardProps> = ({
       ]}
     >
       {renderHeader(variant)}
-      {!_.isUndefined(banner) && (
+      {/* {!_.isUndefined(banner) && (
         <LinearGradient
           colors={getBannerColors(banner.variant)}
           start={{ x: 0, y: 0.5 }}
           end={{ x: 1, y: 1 }}
           style={styles.bannerStyle}
         >
-          <Text style={[styles.bannerText, { color: theme.text.primary }]}>
+          <Text style={[styles.bannerText]}>
             {banner.textLeft}
           </Text>
           {banner.textRight && (
@@ -418,7 +419,7 @@ export const Card: React.FC<CardProps> = ({
               style={[
                 styles.bannerText,
                 {
-                  color: theme.text.primary,
+                  
                   fontFamily: theme.fontConfig.regular.fontFamily,
                 },
               ]}
@@ -427,7 +428,7 @@ export const Card: React.FC<CardProps> = ({
             </Text>
           )}
         </LinearGradient>
-      )}
+      )} */}
       {isEmpty ? (
         isClaim ? (
           <ClaimEmptyState />
@@ -440,7 +441,7 @@ export const Card: React.FC<CardProps> = ({
           </View>
         )
       ) : (
-        <View>
+        <View style={styles.detailsRoot}>
           {!isLoading ? (
             <View style={styles.detailsContainer}>
               <View style={styles.detailsColumn}>
@@ -480,7 +481,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     width: '49%',
     height: '100%',
-    borderWidth: 1
+    borderWidth: 1,
   },
   header: {
     width: '100%',
@@ -498,10 +499,13 @@ const styles = StyleSheet.create({
   },
   highLight: {
     marginTop: '3%',
+    height: 2
   },
   headerRight: {
     textAlign: 'right',
-    fontSize: 12,
+    fontWeight: 'bold',
+    fontSize: 14,
+    paddingRight: 5
   },
   title: {
     opacity: 0.8,
@@ -514,8 +518,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     paddingHorizontal: 15,
-    paddingVertical: '1%',
     width: '100%',
+    minHeight: 100,
+    marginTop: 'auto'
   },
   detailsColumn: {
     width: '40%',
@@ -531,15 +536,14 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   footer: {
-    width: '92%',
+    width: '100%',
     borderWidth: 1,
     borderRadius: 5,
     justifyContent: 'center',
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'center',
-    // borderColor: '#292A31',
-    paddingVertical: '1%',
+    paddingVertical: 10
   },
   bannerStyle: {
     flexDirection: 'row',
@@ -550,6 +554,7 @@ const styles = StyleSheet.create({
   },
   bannerText: {
     fontSize: 10,
+    color: colors.white.color
   },
   subHeaderRight: {
     flexDirection: 'row',
@@ -596,7 +601,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   infoContainer: {
+    paddingBottom: 15
+  },
+  footerRoot: {
+    width: '100%',
+    paddingHorizontal: 15,
+    minHeight: 50,
+    marginBottom: 'auto'
+  },
+  detailsRoot: {
     flex: 1,
-    justifyContent: 'space-around'
   }
 });
