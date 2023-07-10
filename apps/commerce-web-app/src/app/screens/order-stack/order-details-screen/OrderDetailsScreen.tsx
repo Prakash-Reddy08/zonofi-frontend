@@ -251,6 +251,7 @@ export const OrderDetailsScreen: React.FC = () => {
   useEffect(() => {
     if (searchTerm.length === 0) {
       setShowSearchCard(false);
+      setIsSearchShow(false);
     }
   }, [searchTerm]);
 

@@ -17,6 +17,8 @@ import {
   updateColumnToggleState,
   getCartModalState,
   clearAppliedFilter,
+  updateSearchKey,
+  updateSearchActive,
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
@@ -101,6 +103,8 @@ export const OrderScreen: React.FC = () => {
         state: { selectedTab: selectedTab },
       }
     );
+    dispatch(updateSearchKey(''))
+    dispatch(updateSearchActive(false))
     dispatch(updateHeaderVisible(false));
   };
 
@@ -113,6 +117,8 @@ export const OrderScreen: React.FC = () => {
         state: { selectedTab: selectedTab },
       }
     );
+    dispatch(updateSearchKey(''))
+    dispatch(updateSearchActive(false))
     dispatch(updateHeaderVisible(false));
   };
 
