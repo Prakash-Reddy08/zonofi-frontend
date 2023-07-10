@@ -147,7 +147,7 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
               'To enable reordering, simply select an item from the below.'
             )}
             {/* {highlightButton(SVGS.OrderHistory, 1)} */}
-            <DownloadButton id={0} />
+            <DownloadButton onSubmit={onSubmit} id={0} />
           </>
         )}
       </View>
