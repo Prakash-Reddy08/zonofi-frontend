@@ -252,6 +252,8 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   React.useEffect(() => {
     if (searchKey.length === 0) {
       getProducts();
+    }else{
+      getProductSearch('searchTerm');
     }
   }, [searchKey]);
 

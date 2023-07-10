@@ -186,7 +186,7 @@ export const CfaOrderScreen: React.FC = () => {
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
       <OrderSearchCard
-        id={highlight(item?.id?.toString() ?? '', searchKey)}
+        id={highlight(item?.orderMetaData?.refOrderNumber?.toString() ?? '', searchKey)}
         date={moment(item?.documentDate).format('DD/MM/YYYY')}
         poNo={!_.isEmpty(item?.poFile?.poNumber) ? item?.poFile?.poNumber : '-'}
         status={item?.status}
