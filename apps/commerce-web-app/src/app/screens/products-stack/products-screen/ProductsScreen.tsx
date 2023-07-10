@@ -28,6 +28,7 @@ import {
   POLineData,
   getSelectedCustomerDetails,
   Products,
+  updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, StyleSheet } from 'react-native';
@@ -49,10 +50,8 @@ export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const [post, productsResponse] = useGetProductsListMutation();
+  const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
-  const [productSearchEnter, productSearchEnterResponse] =
-    useGetProductsListMutation();
   const pagination = useAppSelector(getPaginationKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const salesView = selectedPrincipal?.type === 'S';
@@ -131,7 +130,7 @@ export const ProductsScreen: React.FC = () => {
       composition == '';
     if (checkNewFilters) {
       salesView
-        ? post({
+        ? fetchProducts({
             workspaceId: selectedPrincipal?.sellerId,
             params: {
               pageNo: pageNo,
@@ -149,7 +148,7 @@ export const ProductsScreen: React.FC = () => {
             dispatchFilter:
               _.isEmpty(filter?.divisionIds) && _.isEmpty(filter?.cfaIds),
           })
-        : post({
+        : fetchProducts({
             workspaceId: selectedPrincipal?.sellerId,
             params: {
               pageNo: pageNo,
@@ -157,6 +156,7 @@ export const ProductsScreen: React.FC = () => {
               customerWorkspaceId: selectedPrincipal?.customerId,
             },
             body: {
+              searchKey: searchKey,
               includeFacets: true,
               includeDivisions: true,
               includeCfas: true,
@@ -304,7 +304,7 @@ export const ProductsScreen: React.FC = () => {
     if (eventType === 'searchTerm') {
       productSearch(params);
     } else {
-      productSearchEnter(params);
+      fetchProducts(params);
     }
   };
 
@@ -312,6 +312,24 @@ export const ProductsScreen: React.FC = () => {
     setShowSearchCard(false);
     getProductSearch('keyEnter');
   };
+
+  const cancelSearch = () => {
+    const params = {
+      workspaceId: selectedPrincipal?.sellerId,
+      params: {
+        customerWorkspaceId: selectedPrincipal?.customerId,
+        pageSize: pageSize,
+      },
+      body: {
+        searchKey: "",
+        includeFacets: true,
+        includeDivisions: true,
+        includeCollections: true,
+        includeCFAs: true,
+      },
+    };
+    fetchProducts(params);
+  }
 
   useFocusEffect(
     useCallback(() => {
@@ -382,12 +400,6 @@ export const ProductsScreen: React.FC = () => {
   }, [productsResponse]);
 
   useEffect(() => {
-    if (productSearchEnterResponse?.data?.products) {
-      setResponse(productSearchEnterResponse);
-    }
-  }, [productSearchEnterResponse]);
-
-  useEffect(() => {
     selectedIds.length > 0 ? setToast(true) : setToast(false);
   }, [selectedIds]);
 
@@ -428,6 +440,8 @@ export const ProductsScreen: React.FC = () => {
       />
     );
   };
+
+  console.log('productsData: ', productsData);
 
   const headerRight = cfaView
     ? ['search', 'filter', 'pagination']
@@ -480,14 +494,14 @@ export const ProductsScreen: React.FC = () => {
                 ListInputItemOptions.stockLevel,
                 ListInputItemOptions.cfa,
               ],
-              sales: (salesView || cfaView),
+              sales: salesView || cfaView,
             }}
             search={{
               searchData: productSearchResponse?.data?.products,
               handleKeyEnter: handleKeyEnter,
               renderSearchCard: renderSearchCard,
               showSearchCard: showSearchCard,
-              onCancelSearch: getProducts,
+              onCancelSearch: cancelSearch,       
             }}
             iconViewColor={theme.table.linearGradient.primary}
             placeholderText="Search by Product Name, SKU Code"
