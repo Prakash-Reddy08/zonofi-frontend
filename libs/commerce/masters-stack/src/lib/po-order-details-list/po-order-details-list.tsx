@@ -51,7 +51,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
       return {
         skuCode: {
           title: item?.sku,
-          isHyperlink: true,
+          isHyperLink: true,
           navigate: () => {
             setIsOpen(true);
             setSelectedProductId(Number(item?.sku));
@@ -72,7 +72,9 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         pts: getFormattedAmount(Number(item?.unitPrice)),
 
         orderedQty: item?.quantity,
-        orderedAmt: getFormattedAmount(Number(item?.linePriceWithTax)),
+        orderedAmt: item?.linePriceWithTax
+          ? getFormattedAmount(Number(item?.linePriceWithTax))
+          : '₹ 0', // added to handle case when null is coming from backend
         tax: getFormattedAmount(Number(item?.taxAmount)),
         orderSaving: getFormattedAmount(Number(item?.discount)),
         divisions: item?.divisionName || '-',
