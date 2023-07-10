@@ -172,10 +172,13 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     (action: Action) => {
       switch (action) {
         case Action.add:
+          setQuantity(Number(product.quantity) + 1)
           return Number(product.quantity) + 1;
         case Action.delete:
+          setQuantity(Number(product.quantity) - 1)
           return Number(product.quantity) - 1;
         case Action.remove:
+          setQuantity(0)
           return 0;
         default:
           throw new Error('invalid action');
