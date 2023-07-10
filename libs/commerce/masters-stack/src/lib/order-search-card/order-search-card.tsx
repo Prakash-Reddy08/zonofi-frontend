@@ -55,7 +55,7 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
                 color: theme.text.primary,
               }}
             >
-              {Parser(`${id} | Order Date: ${date} | PO No: ${poNo} | `)}
+              {Parser(`${id} | Order Date: ${date} | `)}
             </Text>
             <OrderStatusTags orderStatus={status} inList={true} />
           </View>

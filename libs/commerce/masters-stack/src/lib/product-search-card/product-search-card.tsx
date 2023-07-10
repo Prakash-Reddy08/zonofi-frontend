@@ -48,7 +48,8 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = selectedPrincipal?.sellerId;
   const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
-  const salesView = selectedPrincipal?.type === 'S' || selectedPrincipal.isCfa;
+  const salesView = selectedPrincipal?.type === 'S'
+  const cfaView = selectedPrincipal.isCfa;
   let additionalOffers: any = [];
   additionalOffers = collections?.slice(2);
 
@@ -206,7 +207,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
                   <div style={{ flexDirection: 'row', display: 'flex' }}>
                     {index <= 1 ? (
                       collection?.promotionType === 'buy_x_get_y_free' ||
-                      collection?.promotionType === 'product_discount' ? (
+                        collection?.promotionType === 'product_discount' ? (
                         <CustomPopUp
                           icon={
                             <>
@@ -242,7 +243,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
                                   'buy_x_get_y_free'
                                   ? schemeResponse?.data?.qtyY ?? '-'
                                   : schemeResponse?.data?.discountPercentage ??
-                                      '-',
+                                  '-',
                                 schemeResponse?.data?.minimumQty ?? '-',
                                 '-'
                               )}
@@ -303,19 +304,19 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
                           key={index}
                         >
                           {collection?.promotionType === 'buy_x_get_y_free' ||
-                          collection?.promotionType === 'product_discount'
+                            collection?.promotionType === 'product_discount'
                             ? getTag(
-                                collection?.promotionType === 'buy_x_get_y_free'
-                                  ? 'Free Product'
-                                  : 'Offer',
-                                collection?.promotionType === 'buy_x_get_y_free'
-                                  ? SVGS.Free
-                                  : SVGS.offer
-                              )
+                              collection?.promotionType === 'buy_x_get_y_free'
+                                ? 'Free Product'
+                                : 'Offer',
+                              collection?.promotionType === 'buy_x_get_y_free'
+                                ? SVGS.Free
+                                : SVGS.offer
+                            )
                             : _.isString(collection) &&
-                              (collection === 'New'
-                                ? getTag(collection, SVGS.New)
-                                : getTag(collection, SVGS.Folder))}
+                            (collection === 'New'
+                              ? getTag(collection, SVGS.New)
+                              : getTag(collection, SVGS.Folder))}
                         </div>
                       );
                     })}
@@ -337,38 +338,40 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
         </View>
       }
       right={
-        <TouchableOpacity
-          style={{ flexDirection: 'row', height: 20, alignItems: 'center' }}
-          onPress={() => {
-            selectedId && setSelectedId && setSelectedId(selectedId);
-            setIsOpen && setIsOpen(true);
-          }}
-        >
-          {!salesView ? (
+        <>
+          {(!salesView) ? (
             <View style={{ marginRight: 50 }}>
               <AddToCart selectedOrder={data} />
             </View>
           ) : (
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Text
-                style={{
-                  color: colors.steelBlue.color,
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
-                  fontSize: 12,
-                }}
-              >
-                View Details
-              </Text>
-              <Icon
-                type={'font-awesome'}
-                name={'arrow-circle-right'}
-                color={colors.steelBlue.color}
-                size={12}
-                style={{ marginLeft: 8, marginTop: 3 }}
-              />
-            </View>
+            <TouchableOpacity
+              style={{ flexDirection: 'row', height: 20, alignItems: 'center' }}
+              onPress={() => {
+                selectedId && setSelectedId && setSelectedId(selectedId);
+                setIsOpen && setIsOpen(true);
+              }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Text
+                  style={{
+                    color: colors.steelBlue.color,
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                    fontSize: 12,
+                  }}
+                >
+                  View Details
+                </Text>
+                <Icon
+                  type={'font-awesome'}
+                  name={'arrow-circle-right'}
+                  color={colors.steelBlue.color}
+                  size={12}
+                  style={{ marginLeft: 8, marginTop: 3 }}
+                />
+              </View>
+            </TouchableOpacity>
           )}
-        </TouchableOpacity>
+        </>
       }
       enableDivider={enableDivider}
     />
