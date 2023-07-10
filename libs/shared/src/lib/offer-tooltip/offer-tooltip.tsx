@@ -201,8 +201,8 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
             style={tagStyle}
             label={text}
             iconRight={icon}
-            fontSize={10}
-            variant="small"
+            fontSize={14}
+            variant="default"
           />
         </View>
       }

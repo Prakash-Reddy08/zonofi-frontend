@@ -34,7 +34,7 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import { Image } from 'react-native';
 
 /* eslint-disable-next-line */
-export interface OrdersCartProps {}
+export interface OrdersCartProps { }
 
 export const OrdersCart: React.FC<OrdersCartProps> = () => {
   const currentTheme = useContext(ThemeContext);
@@ -164,6 +164,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
     cartType: 'unified' | 'mini',
     poFileId: string
   ) => {
+    const discount = Number(line?.linePrice) - Number(line.discountedLinePrice)
     return {
       poFileLineId: line.id,
       importSource: line.modeOfOrder,
@@ -255,16 +256,17 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
                 display: 'flex',
               }}
             >
-              {line.promotionId !== 0 && (
+              {discount !== 0 && (
                 <OfferTooltip
                   offerApplied={true}
-                  promotionId={line.promotionId}
+                  promotionId={discount}
                   fetchScheme={fetchScheme}
                   offerAppliedImage={
                     <Image
                       source={{
                         uri: SVGS.DoubleTick,
                       }}
+                      style={{height:14,width:14}}
                     />
                   }
                   offerMissedImage={
@@ -272,6 +274,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
                       source={{
                         uri: SVGS.Danger,
                       }}
+                      style={{height:14,width:14}}
                     />
                   }
                   offer={schemeResponse.data}

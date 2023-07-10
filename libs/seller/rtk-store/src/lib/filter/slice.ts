@@ -159,6 +159,9 @@ export const filtersSlice = createSlice({
           ])
         );
       }
+      if (state.filters.calendarInputItem) {
+        state.filters.calendarInputItem = {}
+      }
       if (state.filters.stringInputItem) {
         state.filters.stringInputItem = Object.fromEntries(
           Object.keys(state.filters.stringInputItem).map((key) => [key, ''])
