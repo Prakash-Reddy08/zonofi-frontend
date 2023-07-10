@@ -118,30 +118,29 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         pts: getFormattedAmount(Number(item?.unitPrice)),
         tax: `${getFormattedAmount(
           Number(item.linePriceWithTax) - Number(item.linePrice)
-        )}`,
+        )} (${item.taxLines ? item.taxLines[0]?.taxCategory : ''})`,
         orderedQty: item?.quantity,
-        orderedAmt: getFormattedAmount(Number(item?.linePriceWithTax)),
-        invoicedItems: item?.invoice?.totalQty || 0,
-        invoicedAmt: item?.invoice?.totalAmount || '-',
+        orderedAmt: getFormattedAmount(Number(item?.linePrice)),
+        invoicedItems: item?.invoiceLineSummary?.invoicedItem || 0,
+        invoicedAmt: item?.invoiceLineSummary?.totalAmount || '-',
         orderSaving: `${getFormattedAmount(
-          Number(item.linePriceWithTax) -
-            Number(item.discountedLinePriceWithTax)
+          Number(item?.linePrice) - Number(item?.discountedLinePrice)
         )}`,
-        invoicedValue: getFormattedAmount(Number(item?.invoice?.totalAmount)),
-        fulfilledOrderQuantity: item?.invoice?.totalQty || '-',
+        invoicedValue: getFormattedAmount(Number(item?.invoiceLineSummary?.totalAmount)),
+        fulfilledOrderQuantity: item?.invoiceLineSummary?.totalQty || '-',
         fulfilledOrderValue: getFormattedAmount(
-          Number(item?.invoice?.totalAmount)
+          Number(item?.invoiceLineSummary?.totalAmount)
         ),
         erpOrderNumber: item?.erpOrderNumber,
-        bouncedOrderQuantity: item?.quantity - (item?.invoice?.totalQty || 0),
+        bouncedOrderQuantity: item?.quantity - (item?.invoiceLineSummary?.totalQty || 0),
         recommendedOrderValue: '-',
         scheme: '-',
-        division: item?.orderLineMetaData?.divisionName,
+        division: item?.divisionName,
         headerDivision: item?.orderLineMetaData?.headDivisionName,
         cfaName: item?.orderLineMetaData?.cfa,
         actualNumberOfPlacedItems: item?.quantity || '-',
-        numberOfFulfilledItems: item?.invoice?.totalItems || '-',
-        numberOfBouncedItems: item?.quantity - (item?.invoice?.totalItems || 0),
+        numberOfFulfilledItems: item?.invoiceLineSummary?.invoicedItem || '-',
+        numberOfBouncedItems: item?.quantity - (item?.invoiceLineSummary?.invoicedItem || 0),
         valueOfBouncedItems: getFormattedAmount(Number(item?.linePriceWithTax)),
       };
     });

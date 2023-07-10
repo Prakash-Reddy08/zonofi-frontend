@@ -154,6 +154,9 @@ export const OrderDetailsScreen: React.FC = () => {
     const body = {
       filter,
       searchKey: searchTerm,
+      includeInvoice: true,
+      includeTax: true,
+      includePromotions: true
     };
 
     const fetchOptions = {
