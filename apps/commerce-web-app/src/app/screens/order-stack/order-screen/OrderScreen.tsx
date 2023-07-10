@@ -475,13 +475,13 @@ export const OrderScreen: React.FC = () => {
             totalRecords:
               selectedTab === 0
                 ? response?.data?.totalRecords ?? 0
-                : responsePo?.data?.totalRecords,
+                : responsePo?.data?.totalRecords ?? 0,
             setPageNo: selectedTab === 0 ? setPageNo : setPoPageNo,
             pageNo: selectedTab === 0 ? pageNo : poPageNo,
             lastPage: Math.ceil(
               selectedTab === 0
                 ? response?.data?.totalRecords / pageDetails ?? 0
-                : responsePo?.data?.totalRecords / pageDetails
+                : responsePo?.data?.totalRecords / pageDetails ?? 0
             ),
             pageSize: selectedTab === 0 ? pageDetails : poPageDetails,
             setPageSize: onSelectPage,

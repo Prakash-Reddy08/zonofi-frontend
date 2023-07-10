@@ -257,7 +257,7 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
                     }}
                     onPress={() => setCancelUploadWarningModal(true)}
                   >
-                    Cancel Order
+                      Cancel Upload
                   </Text>
                 )}
               </View>

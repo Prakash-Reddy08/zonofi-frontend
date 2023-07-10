@@ -9,7 +9,6 @@ import _ from 'lodash';
 /* eslint-disable-next-line */
 export interface GroupedDataAccordionProps {
   data: POLineData[];
-  selectedTab: number;
   poFileId: string;
   getGroupedLineData: (
     lines: POLineData[],
@@ -23,7 +22,6 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
   data,
   poFileId,
   getGroupedLineData,
-  selectedTab,
 }) => {
   const [groupedData, setGroupedData] = useState<
     {
@@ -39,7 +37,6 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
     discardedGroup: POLineData[] = [];
 
   data.forEach((x) => {
-
     const isCFAValid =
       (!_.isNil(x.CFAId) && !_.isEmpty(x.CFAId)) ||
       (!_.isNil(x.CFA) && !_.isEmpty(x.CFA));
@@ -107,7 +104,6 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
           item={data[index]}
           poFileId={poFileId}
           data={item.subRows}
-          selectedTab={selectedTab}
         />
       ),
       content: (
@@ -121,15 +117,9 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
             borderWidth: 1,
           }}
         >
-          <FlatList
-            nestedScrollEnabled={true}
-            scrollEnabled={true}
-            bounces={false}
-            data={item.subRows}
-            renderItem={({ item, index }) => (
-              <CartCard index={index} data={item} />
-            )}
-          />
+          {item.subRows.map((item, index) => (
+            <CartCard index={index} data={item} />
+          ))}
         </View>
       ),
     };

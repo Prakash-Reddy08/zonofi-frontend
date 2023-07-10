@@ -1,5 +1,5 @@
 import { EventType, Notification } from '@notifee/react-native';
-import { FilterInputs } from '../filter';
+import { OrderImportSourceEnum } from '@zonofi/shared';
 
 export enum ChannelType {
   Channel = 'channel',
@@ -44,6 +44,7 @@ export interface Miscellaneous {
   selectedCustomer?: string;
   version?: string;
   runTour?: boolean;
+  selectedCartTab: OrderImportSourceEnum;
 }
 
 export interface AppParams {

@@ -70,7 +70,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const warningMessage = useMemo(
     () => (
       <Text>
-        Are you sure you what to delete this product
+        Are you sure you want to delete this product
       </Text>
     ),
     [selectedOrder]

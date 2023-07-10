@@ -8,6 +8,8 @@ import {
   dispatch,
   getExtendedCartState,
   getPrincipalWorkspaceDetails,
+  getSelectedCartTab,
+  updateCartTab,
   useAppSelector,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
@@ -23,7 +25,6 @@ import { StyleSheet, View, ScrollView } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import CartSummary from '../cart-summary/cart-summary';
 import CartAccordian from '../cart-accordian/cart-accordian';
-import _ from 'lodash';
 import CartFilters from '../cart-filters/cart-filters';
 import CartTabs from '../cart-tabs/cart-tabs';
 import { Modal } from 'react-bootstrap';
@@ -35,24 +36,18 @@ import { ToastComponent } from '@zonofi/seller-design-system';
 export interface ExtendedOrdersCartProps {
   cartData: PoFile[];
   cartsummary?: PoSummary;
-  poFileId: string;
   getGroupedLineData: (
     lines: POLineData[],
     segment: string,
     cartType: 'unified' | 'mini',
     poFileId: string
   ) => { id: string; name: string; subRows: CartPOFileDisplayData[] }[];
-  selectedTab: number;
-  setSelectedTab: (id: number) => void;
 }
 
 export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   cartData,
   cartsummary,
   getGroupedLineData,
-  poFileId,
-  selectedTab,
-  setSelectedTab,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -65,6 +60,8 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
 
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedTab = useAppSelector(getSelectedCartTab);
+
   const [searchKey, setSearchKey] = useState('');
   const [expandedId, setExpandedId] = useState<number[]>([]);
   const [sort, setSort] = useState<{ by: string; direction: string }>({
@@ -74,25 +71,17 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
-  const getOrderType = useCallback(() => {
-    if (selectedTab === 0) return OrderImportSourceEnum.MANUAL;
-    if (selectedTab === 1) return OrderImportSourceEnum.UPLOAD;
-
-    return OrderImportSourceEnum.EMAIL;
-  }, [selectedTab]);
-
   const manualOrders = useMemo(() => {
-    let manualData = cartData.filter(
+    const manualData = cartData.filter(
       (x) => x.importSource === OrderImportSourceEnum.MANUAL
     );
     return manualData.sort((a, b) => {
       return b.uploadedDate.localeCompare(a.uploadedDate);
     });
   }, [cartData]);
-  useMemo(() => {}, [cartData]);
 
   const uploadOrders = useMemo(() => {
-    let uploadData = cartData.filter(
+    const uploadData = cartData.filter(
       (x) => x.importSource === OrderImportSourceEnum.UPLOAD
     );
     return uploadData.sort((a, b) => {
@@ -100,7 +89,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     });
   }, [cartData]);
   const emailOrders = useMemo(() => {
-    let emailData = cartData.filter(
+    const emailData = cartData.filter(
       (x) => x.importSource === OrderImportSourceEnum.EMAIL
     );
     return emailData.sort((a, b) => {
@@ -109,9 +98,8 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   }, [cartData]);
 
   const getOrderData = useCallback(() => {
-    if (selectedTab === 0) return manualOrders;
-    if (selectedTab === 1) return uploadOrders;
-
+    if (selectedTab === OrderImportSourceEnum.MANUAL) return manualOrders;
+    if (selectedTab === OrderImportSourceEnum.UPLOAD) return uploadOrders;
     return emailOrders;
   }, [selectedTab, cartData]);
 
@@ -119,7 +107,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     const manualOrdersData = cartData?.filter(
       (x) => x.importSource === OrderImportSourceEnum.MANUAL
     );
-    if (manualOrdersData && selectedTab === 0) {
+    if (manualOrdersData && selectedTab === OrderImportSourceEnum.MANUAL) {
       setSelectedIds(manualOrdersData?.map((x) => x.id));
     } else {
       setSelectedIds([]);
@@ -175,8 +163,8 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     }
   }, [searchKey]);
 
-  const onChangeTab = (tab: number) => {
-    setSelectedTab(tab);
+  const onChangeTab = (tab: OrderImportSourceEnum) => {
+    dispatch(updateCartTab(tab));
     setSelectedIds([]);
     setExpandedId([]);
   };
@@ -208,7 +196,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
             cartType="unified"
             summary={cartsummary}
             selectedIds={selectedIds}
-            orderType={getOrderType()}
+            orderType={selectedTab}
             orderData={getOrderData()}
           />
         </View>
@@ -224,7 +212,6 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
             variant="separated"
             uploadOrders={uploadOrders.length}
             emailOrders={emailOrders.length}
-            selected={selectedTab}
             onChangeTab={onChangeTab}
           />
         </View>
@@ -242,22 +229,20 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
         >
           <CartAccordian
             orderData={
-              selectedTab === 0
+              selectedTab === OrderImportSourceEnum.MANUAL
                 ? manualOrders
-                : selectedTab === 1
+                : selectedTab === OrderImportSourceEnum.UPLOAD
                 ? uploadOrders
                 : emailOrders
             }
             sort={sort}
             setSort={setSort}
-            selectedTab={selectedTab}
             selectedIds={selectedIds}
             setSelectedIds={setSelectedIds}
             expandedId={expandedId}
             setExpandedId={setExpandedId}
             filterRef={filterRef}
             getGroupedLineData={getGroupedLineData}
-            poFileId={poFileId}
           />
         </View>
       </ScrollView>

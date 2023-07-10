@@ -2,6 +2,7 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import {
   CustomSvg,
   ErrorVariants,
+  OrderImportSourceEnum,
   ThemeContext,
   colors,
   hash,
@@ -18,6 +19,7 @@ import {
   useDeletePoFileMutation,
   useUpdateActiveOrderItemMutation,
   CartPOFileDisplayData,
+  getSelectedCartTab,
 } from '@zonofi/seller-rtk-store';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 
@@ -31,7 +33,6 @@ export interface CartGroupHeaderProps {
   item: POLineData;
   data: CartPOFileDisplayData[];
   poFileId: string;
-  selectedTab: number;
 }
 
 const labelColors = [
@@ -55,7 +56,6 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
   item,
   data,
   poFileId,
-  selectedTab,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -65,6 +65,7 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const labelColor = labelColors[hash(title, labelColors.length)];
   const [post, response] = useUpdateActiveOrderItemMutation();
+  const selectedTab = useAppSelector(getSelectedCartTab);
 
   const isProductDeleted = (response: any): boolean => {
     if (response?.originalArgs) {
@@ -288,7 +289,9 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
         warningMessage={warningMessage}
         onClose={() => setOpenWarningModal(false)}
         deleteHandler={() =>
-          selectedTab === 0 ? onDeleteManualOrders() : onDeletePoFile()
+          selectedTab === OrderImportSourceEnum.MANUAL
+            ? onDeleteManualOrders()
+            : onDeletePoFile()
         }
       />
     </View>
