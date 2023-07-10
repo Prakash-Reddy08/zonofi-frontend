@@ -190,8 +190,8 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
                 ]}
               >
                 <Icon
-                  type="feather"
-                  name="upload"
+                  type="antdesign"
+                  name="file1"
                   color={textStyle.color}
                   size={24}
                   style={styles.uploadIcon}
@@ -257,7 +257,7 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
                     }}
                     onPress={() => setCancelUploadWarningModal(true)}
                   >
-                      Cancel Upload
+                    Cancel Upload
                   </Text>
                 )}
               </View>
