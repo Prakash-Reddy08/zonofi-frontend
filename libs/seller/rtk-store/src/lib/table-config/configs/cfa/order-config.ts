@@ -28,6 +28,9 @@ export const cfaOrderConfig: Record<CfaOrdersColumnKey, ColumnConfig> = {
     sortField: 'orderSavings',
     alignment: 'flex-end',
   },
+  invoiceNo: {
+    name: 'Invoice No.',
+  },
   invoicedQty: {
     name: 'Invoiced Qty',
     sortField: 'invoicedQty',
