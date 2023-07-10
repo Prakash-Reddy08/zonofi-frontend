@@ -137,7 +137,7 @@ export const OrderScreen: React.FC = () => {
     if (searchTerm.length === 0) {
       setShowSearchCard(false);
     }
-  }, [searchTerm,appliedFilters]);
+  }, [searchTerm, appliedFilters]);
 
   useEffect(() => {
     if (orderSearchResponse?.isSuccess) {
@@ -278,15 +278,10 @@ export const OrderScreen: React.FC = () => {
   };
   useEffect(() => {
     setShowSearchCard(true);
-    handleSearch('searchTerm');
-    if (searchTerm.length) {
-      if (selectedTab === 0) {
-        getOrders();
-      } else if (selectedTab === 1) {
-        fetchPoList();
-      }
-      setIsSearchShow(false);
+    if (searchTerm) {
+      handleSearch('searchTerm');
     }
+    setIsSearchShow(false);
   }, [searchTerm]);
 
   const handleKeyEnter = () => {
@@ -307,7 +302,7 @@ export const OrderScreen: React.FC = () => {
         includeSummary: true,
         searchKey: searchTerm,
         orderStates: getSelectedIds(ListInputItemOptions.orderStatus),
-       filterParams: [...getSelectedIds(ListInputItemOptions.cfa), ...getSelectedIds(ListInputItemOptions.divisions)],
+        filterParams: [...getSelectedIds(ListInputItemOptions.cfa), ...getSelectedIds(ListInputItemOptions.divisions)],
       },
       dispatchFilters: Object.keys(appliedFilters)?.length === 0 ? true : false,
     });
@@ -349,7 +344,7 @@ export const OrderScreen: React.FC = () => {
         id={highlight(item?.number?.toString() ?? '', searchKey)}
         orderNo={item?.number}
         date={moment(item?.uploadedDate).format('DD/MM/YYYY')}
-        poNo={item?.number?? ''}
+        poNo={item?.number ?? ''}
         status={item?.status}
         coNo={'-'}
         skuCount={item?.skuCount}
@@ -405,14 +400,14 @@ export const OrderScreen: React.FC = () => {
       selectedTab === 0 && response?.data?.totalOrderValue
         ? getFormattedAmount(Number(response?.data?.totalOrderValue))
         : selectedTab === 1 && responsePo?.data?.summary?.totalOrderValue
-        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
-        : '-',
+          ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
+          : '-',
     totalAmountSaved:
       selectedTab === 0 && response?.data?.totalAmountSaved
         ? getFormattedAmount(Number(response?.data?.totalAmountSaved))
         : selectedTab === 1 && responsePo?.data?.summary?.totalDiscount
-        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
-        : '-',
+          ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
+          : '-',
     totalInvoicedValue: '-',
     totalInvoicedQty: '-',
   };
@@ -521,13 +516,13 @@ export const OrderScreen: React.FC = () => {
           extraJSXElements={
             selectedPrincipal.type === 'P'
               ? [
-                  <CreateOrderDropdown
-                    uploadOrderFilePath={
-                      ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING
-                    }
-                    searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
-                  />,
-                ]
+                <CreateOrderDropdown
+                  uploadOrderFilePath={
+                    ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING
+                  }
+                  searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
+                />,
+              ]
               : null
           }
           placeholderText={
