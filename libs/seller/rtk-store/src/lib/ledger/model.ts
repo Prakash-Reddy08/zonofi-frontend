@@ -159,6 +159,7 @@ export interface LedgerDownloadRequest {
   partyWorkspaceId: string;
   fromDate: string;
   toDate: string;
+  workspaceId: string
 }
 
 export interface signedUrlRequest {

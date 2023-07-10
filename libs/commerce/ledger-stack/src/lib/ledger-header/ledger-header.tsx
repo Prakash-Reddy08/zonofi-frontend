@@ -2,6 +2,7 @@ import { Calendar } from '@zonofi/commerce-design-system';
 import {
   Customer,
   CustomerRecordsEntity,
+  PrincipalLedgerResponse,
   getPrincipalWorkspaceDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -13,9 +14,10 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
-import { View } from 'react-native';
+import { TextInput, TouchableOpacity, View } from 'react-native';
 import LedgerDropDown from '../ledger-drop-down/ledger-drop-down';
 import LedgerSummaryCard from '../ledger-summary-card/ledger-summary-card';
+import LedgerFilterOptions from '../ledger-filter-options/ledger-filter-options';
 
 /* eslint-disable-next-line */
 export interface LedgerHeaderProps {
@@ -29,7 +31,7 @@ export interface LedgerHeaderProps {
   pageNo: number;
   setPageNo?: (value: number) => void;
   lastPage: number;
-  summaryData: Customer;
+  summaryData: PrincipalLedgerResponse;
 }
 
 export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
@@ -65,7 +67,7 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
       heading: 'Debited',
       value: Strings.AMOUNT_RUPPES.replace(
         'X',
-        (summaryData?.totalDebit ?? 0).toLocaleString()
+        (summaryData?.debitAmount ?? 0).toLocaleString()
       ),
       color: theme.status.neutral,
     },
@@ -73,7 +75,7 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
       heading: 'Credited',
       value: Strings.AMOUNT_RUPPES.replace(
         'X',
-        (summaryData?.totalCredit ?? 0).toLocaleString()
+        (summaryData?.creditAmount ?? 0).toLocaleString()
       ),
       color: theme.status.success,
     },
@@ -121,21 +123,33 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
         />
       )}
       <LedgerSummaryCard data={summary} />
-      <View style={{ marginRight: 5, alignItems: 'flex-end' }}>
-        <Calendar
-          startDate={dateSelectionRange?.startDate ?? new Date()}
-          endDate={dateSelectionRange?.endDate ?? new Date()}
-          setDateSelectionRange={setDateSelectionRange}
-          setDateRange={setIsDateRange}
-        />
-        <Pagination
-          startRecord={startRecord}
-          endRecord={endRecord}
-          totalRecords={totalRecords}
-          pageNo={pageNo}
-          lastPage={lastPage}
-          setPageNo={setPageNo}
-        />
+
+      <View
+        style={{
+          marginRight: 5,
+          alignItems: 'flex-end',
+          flexDirection: 'column',
+        }}
+      >
+        <LedgerFilterOptions />
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{marginRight: 10}}>
+          <Pagination
+            startRecord={startRecord}
+            endRecord={endRecord}
+            totalRecords={totalRecords}
+            pageNo={pageNo}
+            lastPage={lastPage}
+            setPageNo={setPageNo}
+          />
+          </View>
+          <Calendar
+            startDate={dateSelectionRange?.startDate ?? new Date()}
+            endDate={dateSelectionRange?.endDate ?? new Date()}
+            setDateSelectionRange={setDateSelectionRange}
+            setDateRange={setIsDateRange}
+          />
+        </View>
       </View>
     </View>
   );

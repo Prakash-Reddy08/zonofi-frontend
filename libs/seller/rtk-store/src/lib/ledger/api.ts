@@ -98,13 +98,14 @@ export const ledgerApi = Api.injectEndpoints({
     }),
     getLedgerDownload: builder.query<
       LedgerDownloadResponse,
-      { workspaceId: string; params: LedgerDownloadRequest }
+      LedgerDownloadRequest
     >({
       query(arg) {
+        const { workspaceId, ...otherParams} = arg
         return {
           url: `ledgers/download/${arg.workspaceId}`,
           method: 'GET',
-          params: arg.params,
+          params: otherParams,
         };
       },
     }),
@@ -117,6 +118,17 @@ export const ledgerApi = Api.injectEndpoints({
           url: `ledger/claims/view/latest`,
           method: 'GET',
           params: arg,
+        };
+      },
+    }),
+    downloadPresignedUrl: builder.query<
+      Blob,
+      {presignedUrl: string}
+    >({
+      query(args) {
+        return {
+          url: `${args.presignedUrl}`,
+          method: 'GET',
         };
       },
     }),
@@ -147,5 +159,6 @@ export const {
   useGetPartyAccountLedgerDetailsQuery,
   useLazyGetPartyAccountLedgerDetailsQuery,
   useGetLatestClaimQuery,
+  useLazyDownloadPresignedUrlQuery
   // useLazyGetLatestClaimQuery,
 } = ledgerApi;
