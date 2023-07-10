@@ -840,130 +840,133 @@ function Routes() {
 
   const isUserDetailsVisible = !isPharma && !user?.firstName;
   const isTeamInviteScreenVisible = !isPharma && user?.teamInviteId;
-
-  return (
-    <View
-      style={{
-        flex: 1,
-        backgroundColor: 'black',
-      }}
-    >
-      <NavigationContainer
-        //@ts-ignore
-        linking={linking}
-        ref={navigatorRef}
-        onReady={() => {
-          routeNameRef.current = NavigationService.getCurrentRoute().name;
-        }}
-        onStateChange={() => {
-          const previousRouteName = routeNameRef.current;
-          const currentRouteName = NavigationService.getCurrentRoute().name;
-          if (previousRouteName !== currentRouteName) {
-            AnalyticsService.pageView({
-              pathname: currentRouteName,
-              location: window.location,
-            });
-          }
-          // Save the current route name for later comparision
-          routeNameRef.current = currentRouteName;
+  if (!isPharma) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: 'black',
         }}
       >
-        <View style={{ flex: 1, width: '100%', height: '100%' }}>
-          <Stack.Navigator
-            initialRouteName="AuthStack"
-            screenOptions={{
-              headerShown: false,
-              animationEnabled: false,
-            }}
-          >
-            {isLoginScreenVisible ? (
-              isPharma ? (
-                <Stack.Screen
-                  name="AuthStack"
-                  component={OnboardingNavigator}
-                />
-              ) : (
-                <>
+        <NavigationContainer
+          //@ts-ignore
+          linking={linking}
+          ref={navigatorRef}
+          onReady={() => {
+            routeNameRef.current = NavigationService.getCurrentRoute().name;
+          }}
+          onStateChange={() => {
+            const previousRouteName = routeNameRef.current;
+            const currentRouteName = NavigationService.getCurrentRoute().name;
+            if (previousRouteName !== currentRouteName) {
+              AnalyticsService.pageView({
+                pathname: currentRouteName,
+                location: window.location,
+              });
+            }
+            // Save the current route name for later comparision
+            routeNameRef.current = currentRouteName;
+          }}
+        >
+          <View style={{ flex: 1, width: '100%', height: '100%' }}>
+            <Stack.Navigator
+              initialRouteName="AuthStack"
+              screenOptions={{
+                headerShown: false,
+                animationEnabled: false,
+              }}
+            >
+              {isLoginScreenVisible ? (
+                isPharma ? (
                   <Stack.Screen
                     name="AuthStack"
-                    component={CreateLoginStackNavigator}
-                  />
-                  {isOnBoarding && (
-                    <Stack.Screen
-                      name="OnBoarding"
-                      component={CreateOnBoardingStackNavigator}
-                    />
-                  )}
-                </>
-              )
-            ) : !(workSpacesPresentInStore && !isSuccess) ? (
-              <>
-                {isUserDetailsVisible ? (
-                  <Stack.Screen
-                    name="userDetails"
-                    component={UserDetailsLayout}
+                    component={OnboardingNavigator}
                   />
                 ) : (
                   <>
-                    {!isTeamInviteScreenVisible ? (
+                    <Stack.Screen
+                      name="AuthStack"
+                      component={CreateLoginStackNavigator}
+                    />
+                    {isOnBoarding && (
                       <Stack.Screen
-                        name="CreateWorkspace"
-                        component={CreateWorkspaceStackNavigator}
+                        name="OnBoarding"
+                        component={CreateOnBoardingStackNavigator}
                       />
-                    ) : (
-                      <>
-                        <Stack.Screen
-                          name="TeamInvite"
-                          component={AcceptTeamInvite}
-                          options={{
-                            animationEnabled: true,
-                            headerShown: false,
-                          }}
-                        />
-                        <Stack.Screen
-                          name="TeamInviteSuccess"
-                          component={SuccessInviteLayout}
-                          options={{
-                            animationEnabled: true,
-                            headerShown: false,
-                          }}
-                        />
-                      </>
                     )}
                   </>
-                )}
-              </>
-            ) : (
-              <>
-                {!isOnBoardingSuccess ? (
-                  <Stack.Screen
-                    name="App"
-                    options={{
-                      animationEnabled: false,
-                      headerShown: false,
-                    }}
-                    component={AppStackNavigator}
-                  />
-                ) : (
-                  <Stack.Screen
-                    name="SuccessScreen"
-                    component={SuccessScreen}
-                  />
-                )}
-                {!isPharma && (
-                  <Stack.Screen
-                    name="CreateWorkspace"
-                    component={CreateWorkspaceStackNavigator}
-                  />
-                )}
-              </>
-            )}
-          </Stack.Navigator>
-        </View>
-        <OrdersCart />
-      </NavigationContainer>
-    </View>
-  );
+                )
+              ) : !(workSpacesPresentInStore && !isSuccess) ? (
+                <>
+                  {isUserDetailsVisible ? (
+                    <Stack.Screen
+                      name="userDetails"
+                      component={UserDetailsLayout}
+                    />
+                  ) : (
+                    <>
+                      {!isTeamInviteScreenVisible ? (
+                        <Stack.Screen
+                          name="CreateWorkspace"
+                          component={CreateWorkspaceStackNavigator}
+                        />
+                      ) : (
+                        <>
+                          <Stack.Screen
+                            name="TeamInvite"
+                            component={AcceptTeamInvite}
+                            options={{
+                              animationEnabled: true,
+                              headerShown: false,
+                            }}
+                          />
+                          <Stack.Screen
+                            name="TeamInviteSuccess"
+                            component={SuccessInviteLayout}
+                            options={{
+                              animationEnabled: true,
+                              headerShown: false,
+                            }}
+                          />
+                        </>
+                      )}
+                    </>
+                  )}
+                </>
+              ) : (
+                <>
+                  {!isOnBoardingSuccess ? (
+                    <Stack.Screen
+                      name="App"
+                      options={{
+                        animationEnabled: false,
+                        headerShown: false,
+                      }}
+                      component={AppStackNavigator}
+                    />
+                  ) : (
+                    <Stack.Screen
+                      name="SuccessScreen"
+                      component={SuccessScreen}
+                    />
+                  )}
+                  {!isPharma && (
+                    <Stack.Screen
+                      name="CreateWorkspace"
+                      component={CreateWorkspaceStackNavigator}
+                    />
+                  )}
+                </>
+              )}
+            </Stack.Navigator>
+          </View>
+          <OrdersCart />
+        </NavigationContainer>
+      </View>
+    );
+  } else {
+    return <PharmaRoutes />;
+  }
 }
 
 const getAppStackScreens = (screens) => {
