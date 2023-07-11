@@ -167,7 +167,7 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
     () => (
       <Text>
         Are you sure you what to delete this{' '}
-        <strong>PO #{`${item?.orderId ?? '-'} `}</strong>
+        <strong>PO? #{`${item?.orderId ?? '-'} `}</strong>
         Order, containing <strong>{`${skuCount}`} SKU’s.</strong>
       </Text>
     ),

@@ -5,7 +5,7 @@ import React from 'react';
 import { StyleSheet, View, Text } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Card, BannerVariants, CardVariants, FooterVariants } from './Card';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useLinkTo } from '@react-navigation/native';
 import {
   OrderGenerationTypeEnum,
   OrderStatus,
@@ -26,6 +26,7 @@ export const Orders: React.FC<OrdersProps> = ({
   selectedPrincipal,
 }) => {
   const navigation = useNavigation();
+  const linkTo = useLinkTo()
 
   const channelID = getAllChannels()?.find(
     (x) => x?.appId === 'ORDAPP01' && x?.workspaceId === workspaceId
@@ -422,16 +423,8 @@ export const Orders: React.FC<OrdersProps> = ({
                 mode: 'new',
               },
             })
-          : // @ts-ignore
-            navigation.navigate('principal', {
-              screen: 'orders',
-              params: {
-                id: `${channelID}`,
-                orderId: `${order.id}`,
-                appId: 'ORDAPP01',
-                mode: 'new',
-              },
-            })
+          : 
+            linkTo(`/admin/principal/orderDetails?oid=${order.id}`)
       }
     />
   );

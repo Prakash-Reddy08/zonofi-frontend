@@ -16,3 +16,8 @@ export const voucherType = [
   { name: 'Due Payment', type: 'DP' },
   { name: 'Awaiting Payment', type: 'AP' },
 ];
+
+export const downloadType = [
+  {name: 'Download Pdf', type: 'pdf'},
+  {name: 'Download CSV', type: 'csv'},
+]

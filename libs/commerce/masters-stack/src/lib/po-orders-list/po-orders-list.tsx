@@ -1,4 +1,5 @@
 import React, { useContext } from 'react';
+import {Text , TouchableOpacity, View} from 'react-native'
 import { SVGS } from '@zonofi/commerce-design-system';
 import { PoFile } from '@zonofi/seller-rtk-store';
 import {
@@ -49,8 +50,8 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
 
       return {
         poNo: (
-          <>
-            <p
+          <TouchableOpacity>
+            <Text
               style={{
                 fontSize: 16,
                 color: theme.table.underline,
@@ -60,12 +61,12 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
                 marginBottom: 3,
                 textDecorationLine: 'underline',
               }}
-              onClick={() => handleNavigate(item.id)}
+              onPress={() => handleNavigate(item.id)}
             >
               {itemNumber}
-            </p>
+            </Text>
             <OrderTypeTag orderType={item.importSource} />
-          </>
+          </TouchableOpacity>
         ),
         orderDate: moment(item.uploadedDate).format('DD/MM/YYYY'),
         skuCount: item.skuCount,

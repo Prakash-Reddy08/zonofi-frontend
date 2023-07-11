@@ -473,7 +473,7 @@ export interface LineData {
   totalLi: number;
   discounts: any[];
   invoice: InvoiceData;
-  promotionId?: number;
+  promotionIds?: string[];
   orderLineMetaData?: {
     cfa?: string;
     divisionName: string;
@@ -986,6 +986,7 @@ export interface POLineData {
   CFAId: string;
   modeOfOrder: string;
   schemeType: string;
+  taxCategory?: string;
 }
 
 export interface PoProduct {

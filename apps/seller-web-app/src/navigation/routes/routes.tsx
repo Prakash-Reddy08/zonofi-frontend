@@ -273,7 +273,7 @@ const AppStackWithLayout = WithLayout(() => {
 });
 
 export const AppStackNavigator = (props: AppProps<'home'>) => {
-  const { navigation, route } = props;
+  const { navigation, route } = props || {};
   const linkTo = useLinkTo();
   const channelCount = unreadMessegeCountChannel();
   const threadCount = unreadMessageCountThread();
@@ -842,6 +842,7 @@ function Routes() {
   const isTeamInviteScreenVisible = !isPharma && user?.teamInviteId;
 
   return (
+    //TODO: BLUNDER Things are there
     <View
       style={{
         flex: 1,
@@ -853,21 +854,25 @@ function Routes() {
         linking={linking}
         ref={navigatorRef}
         onReady={() => {
-          routeNameRef.current = NavigationService.getCurrentRoute().name;
+          if (routeNameRef)
+            routeNameRef.current = NavigationService.getCurrentRoute().name;
         }}
         onStateChange={() => {
-          const previousRouteName = routeNameRef.current;
-          const currentRouteName = NavigationService.getCurrentRoute().name;
+          const previousRouteName = routeNameRef?.current;
+          const currentRouteName = NavigationService?.getCurrentRoute()?.name;
           if (previousRouteName !== currentRouteName) {
             AnalyticsService.pageView({
               pathname: currentRouteName,
               location: window.location,
             });
           }
-          // Save the current route name for later comparision
-          routeNameRef.current = currentRouteName;
+          // Save the current route name for later comparison
+          if (routeNameRef) {
+            routeNameRef.current = currentRouteName;
+          }
         }}
       >
+
         <View style={{ flex: 1, width: '100%', height: '100%' }}>
           <Stack.Navigator
             initialRouteName="AuthStack"
@@ -898,14 +903,14 @@ function Routes() {
               )
             ) : !(workSpacesPresentInStore && !isSuccess) ? (
               <>
-                {isUserDetailsVisible ? (
+                  {isUserDetailsVisible && !isPharma ? (
                   <Stack.Screen
                     name="userDetails"
                     component={UserDetailsLayout}
                   />
                 ) : (
                   <>
-                    {!isTeamInviteScreenVisible ? (
+                        {!isTeamInviteScreenVisible && !isPharma ? (
                       <Stack.Screen
                         name="CreateWorkspace"
                         component={CreateWorkspaceStackNavigator}
@@ -971,8 +976,8 @@ const getAppStackScreens = (screens) => {
     return (
       <AppStack.Screen
         key={key}
-        name={prop.path}
-        component={prop.component}
+        name={prop?.path}
+        component={prop?.component}
         options={{
           animationEnabled: false,
           headerShown: false,

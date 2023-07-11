@@ -103,8 +103,11 @@ import CheckSelected from './svgs/checkboxGreen.svg';
 import Verified from './svgs/verified.svg';
 import NoSearchResults from './svgs/NoSearchResults.svg';
 import WarningSymbol from './svgs/warning.svg';
-
 import TourIntro from './pngs/tourIntro.png';
+import DoubleTick from './svgs/double_tick.svg';
+import Danger from './svgs/danger.svg';
+import Free from './svgs/Free.svg';
+import Offer from './svgs/offer.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -212,6 +215,10 @@ export const Z_SVGS = {
   Verified: Verified,
   NoSearchResults: NoSearchResults,
   WarningSymbol: WarningSymbol,
+  DoubleTick: DoubleTick,
+  Danger: Danger,
+  Free: Free,
+  Offer: Offer,
 };
 
 export const Z_PNGS = {
