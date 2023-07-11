@@ -3,7 +3,7 @@ import React from 'react';
 import { SearchCard } from '@zonofi/seller-design-system';
 import { ThemeContext, colors, getFormattedAmount } from '@zonofi/shared';
 import { useContext } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
   dispatch,
@@ -75,35 +75,57 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
         </View>
       }
       right={
-        <TouchableOpacity
-          style={{ flexDirection: 'row', height: 20, alignItems: 'center' }}
-          onPress={() => {
-            handleNavigate(Number(id));
-            dispatch(updateSearchActive(false));
-            dispatch(updateSearchKey(''));
-          }}
-        >
-          <Text
-            style={{
-              color: colors.steelBlue.color,
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-              fontSize: 12,
+        <View style={styles.right}>
+          <TouchableOpacity
+            style={{ flexDirection: 'row', height: 20, alignItems: 'center' }}
+            onPress={() => {
+              handleNavigate(Number(id));
+              dispatch(updateSearchActive(false));
+              dispatch(updateSearchKey(''));
             }}
           >
-            View Details
-          </Text>
-          <Icon
-            type={'font-awesome'}
-            name={'arrow-circle-right'}
-            color={colors.steelBlue.color}
-            size={12}
-            style={{ marginLeft: 8, marginTop: 3 }}
-          />
-        </TouchableOpacity>
+            <Text
+              style={{
+                color: colors.steelBlue.color,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+                fontSize: 12,
+              }}
+            >
+              View Details
+            </Text>
+            <Icon
+              type={'font-awesome'}
+              name={'arrow-circle-right'}
+              color={colors.steelBlue.color}
+              size={12}
+              style={{ marginLeft: 8, marginTop: 3 }}
+            />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={{ flexDirection: 'row', height: 20, alignItems: 'center' }}
+            onPress={() => {
+              // download Todo
+            }}
+          >
+            <Icon
+              type={'antdesign'}
+              name={'download'}
+              color={colors.steelBlue.color}
+              size={16}
+            />
+          </TouchableOpacity>
+        </View>
       }
       enableDivider={enableDivider}
     />
   );
 };
+
+const styles = StyleSheet.create({
+  right: {
+    gap: 20,
+    flexDirection: 'row',
+  },
+});
 
 export default OrderSearchCard;
