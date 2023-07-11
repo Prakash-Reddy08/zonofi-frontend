@@ -1,29 +1,50 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { CustomSvg, ThemeContext, CustomPopUp } from '@zonofi/shared';
-import React, { useContext, useState } from 'react';
-import { View, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { CustomSvg, ThemeContext, CustomPopUp, colors } from '@zonofi/shared';
+import React, { useContext, useState, useRef } from 'react';
+import { FlatList } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  ScrollView,
+} from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { Divider } from 'react-native-paper';
+import { InVoiceItem } from './invoice-item';
+import { isEmpty } from 'lodash';
 
 /* eslint-disable-next-line */
 export interface DownloadButtonProps {
   id: number;
   fromTable?: boolean;
   onSubmit?: () => void;
+  isOrderDetails?: boolean;
+  invoiceIds?: string[];
+  iconColor?: string
 }
 
 export const DownloadButton: React.FC<DownloadButtonProps> = ({
   id,
   fromTable = false,
-  onSubmit
+  onSubmit,
+  isOrderDetails,
+  invoiceIds,
+  iconColor
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [highlight, setHighlight] = useState(false);
+  
   const onclick = (id: number) => {
     setHighlight(true);
   };
+
+  const popupRef = useRef<any>();
+
   return (
     <CustomPopUp
+      popupRef={popupRef}
       icon={
         <View
           style={[
@@ -61,12 +82,28 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
       }}
       padding={'15px'}
       content={
-        <View>
-          <TouchableOpacity onPress={onSubmit} style={{ flexDirection: 'row' }}>
+        <View style={styles.containtContainer}>
+          <Text
+            style={{
+              color: '#808285',
+              height: 16,
+              letterSpacing: 2,
+              fontSize: 16,
+            }}
+          >
+            Download
+          </Text>
+          <TouchableOpacity
+            onPress={() => {
+              onSubmit && onSubmit();
+              // popupRef?.current?.close();
+            }}
+            style={{ flexDirection: 'row', marginVertical: 20, alignItems: 'center' }}
+          >
             <Icon
               type={'antdesign'}
               name={'download'}
-              color={theme.text.primary}
+              color={iconColor ?? theme.text.primary}
               size={16}
               style={{ marginRight: 5 }}
             />
@@ -80,6 +117,24 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
               Order Summary
             </Text>
           </TouchableOpacity>
+          {isOrderDetails && Array.isArray(invoiceIds) && !isEmpty(invoiceIds) && (
+            <>
+              <Divider
+                style={{
+                  backgroundColor: colors.chineseWhite.color,
+                  height: 1,
+                }}
+              />
+
+              <FlatList
+                showsVerticalScrollIndicator={false}
+                data={invoiceIds}
+                renderItem={({item}) => {
+                  return <InVoiceItem invoiceId={item} />;
+                }}
+              />
+            </>
+          )}
         </View>
       }
     />
@@ -87,6 +142,9 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
 };
 
 const styles = StyleSheet.create({
+  containtContainer: {
+    paddingLeft: 10,
+  },
   button: {
     paddingVertical: 9,
     borderRadius: 6,

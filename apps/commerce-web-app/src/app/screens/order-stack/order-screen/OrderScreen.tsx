@@ -19,6 +19,7 @@ import {
   clearAppliedFilter,
   updateSearchKey,
   updateSearchActive,
+  useLazyDownloadOrderDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
@@ -34,7 +35,7 @@ import {
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import { View } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import _ from 'lodash';
+import _, { uniqueId } from 'lodash';
 import {
   OrderSearchCard,
   CreateOrderDropdown,
@@ -45,6 +46,7 @@ import {
 } from '@zonofi/commerce-masters-stack';
 import { ROUTES } from '../../../navigation';
 import { useFocusEffect } from '@react-navigation/native';
+import { v4 as uuid } from 'uuid';
 
 interface PaginationValues {
   startRecord: number;
@@ -79,6 +81,8 @@ export const OrderScreen: React.FC = () => {
   const [fetchPo, responsePo] = useListPoOrdersMutation();
   const [fetchSearch, orderSearchResponse] = useListOrdersMutation();
   const [fetchPoSearch, poOrderSearchResponse] = useListPoOrdersMutation();
+  const [downloadOrderDetails, downloadOrderDetailsResponse] = useLazyDownloadOrderDetailsQuery();
+
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortDirection, setSortDirection] = useState('DESC');
   const [filterEmpty, setFilterEmpty] = useState(false);
@@ -345,6 +349,7 @@ export const OrderScreen: React.FC = () => {
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
       <OrderSearchCard
+       key={item?.id}
         id={highlight(
           item?.orderMetaData?.refOrderNumber?.toString() ?? '',
           searchKey
@@ -359,6 +364,7 @@ export const OrderScreen: React.FC = () => {
         invoiceAmt={'0'}
         enableDivider={true}
         handleNavigate={() => handleNavigate(item?.id?.toString())}
+        orderId={item?.id}
       />
     );
   };

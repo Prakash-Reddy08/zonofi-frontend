@@ -105,7 +105,7 @@ export const customerOrderConfig: Record<
 
   download: {
     name: '',
-
+    isComponent: true,
     isActionable: true,
   },
 };

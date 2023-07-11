@@ -1248,6 +1248,14 @@ export interface CartPOFileDisplayData {
   action: JSX.Element;
 }
 
+export interface DownloadOrderInvoiceRequest {
+  invoiceIds: string[];
+  downloadType: string;
+  downloadFormat: string;
+  startDate: string;
+  endDate: string;
+}
+
 export interface TrackPODetailsRequest {
   workspaceId: string;
   pofileId: string;
