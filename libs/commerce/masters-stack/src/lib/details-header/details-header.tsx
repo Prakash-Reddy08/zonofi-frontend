@@ -123,7 +123,7 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
       </View>
       <View style={styles.right}>
         {isCfaView ? (
-          status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER ? (
+          status === OrderStatusEnum.SUBMITTED || status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER ? (
             <TouchableOpacity
               style={{
                 flexDirection: 'row',
