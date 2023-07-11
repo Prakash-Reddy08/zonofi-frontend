@@ -321,7 +321,7 @@ export const ProductsScreen: React.FC = () => {
         pageSize: pageSize,
       },
       body: {
-        searchKey: "",
+        searchKey: '',
         includeFacets: true,
         includeDivisions: true,
         includeCollections: true,
@@ -329,7 +329,7 @@ export const ProductsScreen: React.FC = () => {
       },
     };
     fetchProducts(params);
-  }
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -501,7 +501,7 @@ export const ProductsScreen: React.FC = () => {
               handleKeyEnter: handleKeyEnter,
               renderSearchCard: renderSearchCard,
               showSearchCard: showSearchCard,
-              onCancelSearch: cancelSearch,       
+              onCancelSearch: cancelSearch,
             }}
             iconViewColor={theme.table.linearGradient.primary}
             placeholderText="Search by Product Name, SKU Code"

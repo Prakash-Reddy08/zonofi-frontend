@@ -1,6 +1,6 @@
 import { colors, ThemeContext } from '@zonofi/shared';
-import _ from 'lodash';
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import _, { debounce } from 'lodash';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, TouchableOpacity, View, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
@@ -81,6 +81,14 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     }
   };
 
+  const functionDebounce = debounce((txt) => {
+    dispatch(updateSearchKey(txt));
+    dispatch(updateSearchActive(true));
+  }, 400);
+  const handleChange = (txt: string) => {
+    functionDebounce(txt);
+  };
+
   return (
     <View style={{ position: 'relative', flex: 1 }}>
       <View
@@ -113,12 +121,9 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
               },
             }}
             underlineColor={colors.transparent.color}
-            value={text}
+            // value={text}
             onKeyPress={handleKeyDown}
-            onChangeText={(txt) => {
-              setText(txt);
-              onSubmit(txt);
-            }}
+            onChangeText={handleChange}
             ref={inputRef}
             placeholder={placeholderText}
             placeholderTextColor={'rgba(0,0,0,0.5)'}
@@ -135,8 +140,8 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       </View>
       {showSearchCard &&
         renderSearchCard &&
-        !_.isUndefined(text) &&
-        !_.isEmpty(text) && (
+        !_.isUndefined(getSearchText) &&
+        !_.isEmpty(getSearchText) && (
           <View
             style={[
               styles.searchDropDown,
@@ -162,7 +167,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
               </Text>
             )} */}
             {!_.isEmpty(data)
-              ? text?.length > 2 && (
+              ? getSearchText?.length > 2 && (
                   <FlatList
                     data={data}
                     renderItem={({ item }) => renderSearchCard(item, text)}
@@ -173,7 +178,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
                     }}
                   />
                 )
-              : text.length > 2 && (
+              : getSearchText.length > 2 && (
                   <View
                     style={{
                       width: wp(90),
