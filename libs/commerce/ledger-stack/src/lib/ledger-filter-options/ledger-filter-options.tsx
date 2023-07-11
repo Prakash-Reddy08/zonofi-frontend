@@ -64,16 +64,16 @@ export const LedgerFilterOptions: React.FC<LedgerFilterOptionsProps> = () => {
 
   const onFilterSelection = (item: { name: string; type: string }) => {
     const oldSelectedFilter = new Map(selectedFilter);
-    if (oldSelectedFilter.get(`${item.type}`)) {
-      oldSelectedFilter.delete(`${item.type}`);
+    if (oldSelectedFilter.get(`${item?.type}`)) {
+      oldSelectedFilter.delete(`${item?.type}`);
     } else {
-      oldSelectedFilter.set(`${item.type}`, item.name);
+      oldSelectedFilter.set(`${item?.type}`, item?.name);
     }
     setSelectedFilter(oldSelectedFilter);
   };
 
   const onSearch = (text: string) => {
-    if (text.length > 2) {
+    if (text?.length > 2) {
       dispatch(updateLedgerSearchKey(text));
     } else {
       dispatch(updateLedgerSearchKey(''));
