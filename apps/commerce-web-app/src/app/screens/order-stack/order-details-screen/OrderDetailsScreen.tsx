@@ -274,6 +274,17 @@ export const OrderDetailsScreen: React.FC = () => {
     .filter((key) => columnConfig[key].isAdditional)
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'SUBMITTEDBYCUSTOMER':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
+      default:
+        return status;
+    }
+  };
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -282,7 +293,7 @@ export const OrderDetailsScreen: React.FC = () => {
       <DetailsHeader
         value={response?.data?.refOrderNumber}
         goBack={goBack}
-        status={response?.data?.status}
+        status={getStatus(response?.data?.status)}
         tagRequired={true}
         isCfaView={cfaView}
         onSubmit={onSubmitOrder}
