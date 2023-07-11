@@ -118,7 +118,23 @@ const Home = () => {
   const tour3 = useRef(null);
   const tour4 = useRef(null);
   const tour5 = useRef(null);
-  const runTour = useAppSelector(getTourState);
+  // const runTour = useAppSelector(getTourState);
+
+  const [runTour, useRunTour] = useState(useAppSelector(getTourState));
+
+  useEffect(() => {
+    if (!response?.isUninitialized) {
+      if (response?.isSuccess) {
+        !_.isEmpty(linkedWorkSpaces) &&
+        !response?.data?.id &&
+        !response?.isError &&
+        env === Environment.PHARMAQA
+          ? useRunTour(true)
+          : useRunTour(false);
+      }
+    }
+  }, [response, linkedWorkSpaces]);
+
   const [tourSteps, setTourSteps] = useState<Step[]>();
 
   useEffect(() => {
@@ -223,6 +239,10 @@ const Home = () => {
               Done
             </Text>
           ),
+          back: 'Previous',
+        },
+        floaterProps: {
+          placement: 'left-start',
         },
       },
     ]);
@@ -382,18 +402,18 @@ const Home = () => {
           continuous
           disableScrolling
           debug
+          showProgress
           styles={{
             options: {
               zIndex: 50000,
               primaryColor: '#22415A',
             },
           }}
-          callback={(data) => {
-            console.log('data: ', data);
-            if (data.action === 'reset') {
-              dispatch(updateRunTour(false));
-            }
-          }}
+          // callback={(data) => {
+          //   if (data.action === 'reset') {
+          //     dispatch(updateRunTour(false));
+          //   }
+          // }}
         />
       ) : null}
       <View style={styles.container}>
@@ -472,7 +492,7 @@ const Home = () => {
               </View>
 
               {!_.isEmpty(linkedWorkSpaces) &&
-                !response?.data?.id &&
+              !response?.data?.id &&
               !response?.isError &&
               env === Environment.PHARMAQA ? (
                 <View>
