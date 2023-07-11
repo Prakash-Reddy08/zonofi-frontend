@@ -156,7 +156,7 @@ export const OrderDetailsScreen: React.FC = () => {
       searchKey: searchTerm,
       includeInvoice: true,
       includeTax: true,
-      includePromotions: true
+      includePromotions: true,
     };
 
     const fetchOptions = {
@@ -280,7 +280,7 @@ export const OrderDetailsScreen: React.FC = () => {
       style={{ flex: 1, marginHorizontal: 10 }}
     >
       <DetailsHeader
-        value={response?.data?.orderMetaData?.refOrderNumber.toString()}
+        value={response?.data?.refOrderNumber}
         goBack={goBack}
         status={response?.data?.status}
         tagRequired={true}

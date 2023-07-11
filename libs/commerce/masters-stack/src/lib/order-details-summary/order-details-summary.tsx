@@ -1,4 +1,4 @@
-import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
+import { CreateOrderResponse, OrderedUserType } from '@zonofi/seller-rtk-store';
 import {
   getFormattedAmount,
   LoadingSpinner,
@@ -41,7 +41,11 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
       setWidth(width);
     });
   };
-
+  const orderedUserTypeLookup: { [key: string]: string } = {
+    C: 'Customer',
+    CFA: 'CFA',
+    Sales: 'Sales',
+  };
   const upperSection: SummaryItem[] = [
     {
       id: 'poNumber',
@@ -75,12 +79,15 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     {
       id: 'orderedBy',
       header: 'Ordered By',
-      value: summary?.createdBy ?? '-',
+      value: orderedUserTypeLookup[summary?.userType || ''] || '-',
       color: '#4481B4',
       underline: true,
       size: 2,
     },
   ];
+
+
+
 
   const lowerSection: SummaryItem[] = [
     {

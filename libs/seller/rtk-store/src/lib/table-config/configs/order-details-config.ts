@@ -37,6 +37,11 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
     isAdditional: true,
     isVisible: false,
   },
+  CO: {
+    name: 'CO',
+    isAdditional: true,
+    isVisible: false,
+  },
   orderSaving: {
     name: 'Order Saving',
     isAdditional: true,
@@ -82,16 +87,16 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
     isAdditional: true,
     isVisible: false,
   },
-  headerDivision: {
-    name: 'Header Division',
-    isAdditional: true,
-    isVisible: false,
-  },
-  cfaName: {
-    name: 'CFA Name',
-    isAdditional: true,
-    isVisible: false,
-  },
+  // headerDivision: {
+  //   name: 'Header Division',
+  //   isAdditional: true,
+  //   isVisible: false,
+  // },
+  // cfaName: {
+  //   name: 'CFA Name',
+  //   isAdditional: true,
+  //   isVisible: false,
+  // },
   actualNumberOfPlacedItems: {
     name: 'Actual Number Of Placed Items',
     isAdditional: true,
