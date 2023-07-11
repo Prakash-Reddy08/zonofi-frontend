@@ -1185,3 +1185,11 @@ export interface CartPOFileDisplayData {
   quantity: number;
   action: JSX.Element;
 }
+
+export interface DownloadOrderInvoiceRequest {
+  invoiceIds: string[];
+  downloadType: string;
+  downloadFormat: string;
+  startDate: string;
+  endDate: string;
+}

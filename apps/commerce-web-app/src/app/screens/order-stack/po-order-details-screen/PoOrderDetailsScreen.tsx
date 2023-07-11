@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState, useMemo } from 'react';
 import {
   checkRouteType,
   LinearGradientCard,
@@ -116,6 +116,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
     }
   }, [downloadResponse])
 
+  const isDownLoading = useMemo(() => downloadResponse.isLoading || downloadResponse.isFetching, [downloadResponse])
+  
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -123,9 +125,10 @@ export const PoOrderDetailsScreen: React.FC = () => {
     >
       <DetailsHeader
         value={response?.data?.poNumber ?? '-'}
+        isDownloading={isDownLoading}
         goBack={goBack}
         isCfaView={false}
-        onSubmit={() => download({
+        onDownload={() => download({
           workspaceId: workspaceId,
           poFileId: response?.data?.pofileId
         })}
