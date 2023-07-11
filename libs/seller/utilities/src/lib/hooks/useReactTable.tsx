@@ -14,10 +14,9 @@ import {
   CheckboxNavigate,
   CustomPopUp,
   CustomSvg,
-  TextWidthOfferTooltip,
   ProductDeletePopUp,
 } from '@zonofi/shared';
-import { AddToCart } from '@zonofi/seller-design-system';
+import { AddToCart, TextWithOffer } from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
 
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -287,15 +286,7 @@ export const useReactTableCell = (
         ) : null;
       case 'textWidOfferTooltip': {
         return (
-          <TextWidthOfferTooltip
-            text={value?.text}
-            promotionId={value?.promotionId}
-            fetchScheme={value.fetchScheme}
-            offerAppliedImage={value.offerAppliedImage}
-            offerMissedImage={value.offerMissedImage}
-            offer={value.offer}
-            isLoading={value.isLoading}
-          />
+          <TextWithOffer text={value?.text} promotionId={value?.promotionId} />
         );
       }
       default:

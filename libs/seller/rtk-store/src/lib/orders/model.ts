@@ -473,7 +473,7 @@ export interface LineData {
   totalLi: number;
   discounts: any[];
   invoice: InvoiceData;
-  promotionId?: number;
+  promotionIds?: string[];
   orderLineMetaData?: {
     cfa?: string;
     divisionName: string;
