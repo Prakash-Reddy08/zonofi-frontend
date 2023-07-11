@@ -40,6 +40,7 @@ export type PrincipalOrdersColumnKey =
   | 'skuCount'
   | 'orderedValue'
   | 'orderSaving'
+  | 'invoiceNo'
   | 'invoicedQty'
   | 'invoicedAmt'
   | 'download'
@@ -63,6 +64,7 @@ export type CustomerOrdersColumnKey =
   | 'skuCount'
   | 'orderedValue'
   | 'orderSaving'
+  | 'invoiceNo'
   | 'invoicedQty'
   | 'invoicedAmt'
   | 'download'
@@ -86,6 +88,7 @@ export type CfaOrdersColumnKey =
   | 'skuCount'
   | 'orderedValue'
   | 'orderSaving'
+  | 'invoiceNo'
   | 'invoicedQty'
   | 'invoicedAmt'
   | 'download'
@@ -116,7 +119,7 @@ export type CFASchemesColumnKey =
   | 'pts'
   | 'minQty'
   | 'freeQty'
-  | 'discount'
+  | 'discount';
 
 export type CustomerSchemesColumnKey =
   | 'schemeCode'
@@ -258,7 +261,12 @@ export interface ColumnConfig {
   checkboxIcon?: string;
   handleCheckboxClick?: () => void;
   color?: string;
-  headerExtra?: { type: string; title: string; details: string, handleClick?: React.Dispatch<React.SetStateAction<boolean>>};
+  headerExtra?: {
+    type: string;
+    title: string;
+    details: string;
+    handleClick?: React.Dispatch<React.SetStateAction<boolean>>;
+  };
 }
 
 export interface InputValueResult {
@@ -626,12 +634,12 @@ export interface Theme {
   orderClaims: {
     header: {
       background: string;
-    },
+    };
     card: {
       background: string;
       border: string;
-    }
-  }
+    };
+  };
   fontConfig: {
     bold: Font;
     semiBold: Font;

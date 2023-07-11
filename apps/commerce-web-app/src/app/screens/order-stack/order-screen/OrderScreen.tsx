@@ -92,6 +92,7 @@ export const OrderScreen: React.FC = () => {
     dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
     setPoPageSize(pageSize);
+    setPageNo(1);
   };
 
   const handleNavigate = (id: number) => {
@@ -103,8 +104,8 @@ export const OrderScreen: React.FC = () => {
         state: { selectedTab: selectedTab },
       }
     );
-    dispatch(updateSearchKey(''))
-    dispatch(updateSearchActive(false))
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
     dispatch(updateHeaderVisible(false));
   };
 
@@ -117,8 +118,8 @@ export const OrderScreen: React.FC = () => {
         state: { selectedTab: selectedTab },
       }
     );
-    dispatch(updateSearchKey(''))
-    dispatch(updateSearchActive(false))
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
     dispatch(updateHeaderVisible(false));
   };
 
@@ -133,11 +134,11 @@ export const OrderScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    setPageNo(1)
+    setPageNo(1);
     if (searchTerm.length === 0) {
       setShowSearchCard(false);
     }
-  }, [searchTerm,appliedFilters]);
+  }, [searchTerm, appliedFilters]);
 
   useEffect(() => {
     if (orderSearchResponse?.isSuccess) {
@@ -185,8 +186,22 @@ export const OrderScreen: React.FC = () => {
   };
 
   const tabDependencies = {
-    0: [selectedPrincipal, dateSelectionRange, pageNo, pageDetails, sortDirection, appliedFilters],
-    1: [selectedPrincipal, dateSelectionRange, poPageNo, poPageDetails, sortDirection, appliedFilters]
+    0: [
+      selectedPrincipal,
+      dateSelectionRange,
+      pageNo,
+      pageDetails,
+      sortDirection,
+      appliedFilters,
+    ],
+    1: [
+      selectedPrincipal,
+      dateSelectionRange,
+      poPageNo,
+      poPageDetails,
+      sortDirection,
+      appliedFilters,
+    ],
   };
   useFocusEffect(
     React.useCallback(() => {
@@ -290,7 +305,10 @@ export const OrderScreen: React.FC = () => {
         includeSummary: true,
         searchKey: searchTerm,
         orderStates: getSelectedIds(ListInputItemOptions.orderStatus),
-       filterParams: [...getSelectedIds(ListInputItemOptions.cfa), ...getSelectedIds(ListInputItemOptions.divisions)],
+        filterParams: [
+          ...getSelectedIds(ListInputItemOptions.cfa),
+          ...getSelectedIds(ListInputItemOptions.divisions),
+        ],
       },
       dispatchFilters: Object.keys(appliedFilters)?.length === 0 ? true : false,
     });
@@ -311,7 +329,10 @@ export const OrderScreen: React.FC = () => {
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
       <OrderSearchCard
-        id={highlight(item?.orderMetaData?.refOrderNumber?.toString() ?? '', searchKey)}
+        id={highlight(
+          item?.orderMetaData?.refOrderNumber?.toString() ?? '',
+          searchKey
+        )}
         date={moment(item?.documentDate).format('DD/MM/YYYY')}
         poNo={item?.poFile?.poNumber ?? '-'}
         status={item?.status}
@@ -332,7 +353,7 @@ export const OrderScreen: React.FC = () => {
         id={highlight(item?.number?.toString() ?? '', searchKey)}
         orderNo={item?.number}
         date={moment(item?.uploadedDate).format('DD/MM/YYYY')}
-        poNo={item?.number?? ''}
+        poNo={item?.number ?? ''}
         status={item?.status}
         coNo={'-'}
         skuCount={item?.skuCount}
@@ -374,7 +395,7 @@ export const OrderScreen: React.FC = () => {
     dispatch(clearAppliedFilter());
     return () => {
       dispatch(clearAppliedFilter());
-    }
+    };
   }, [selectedTab]);
 
   const tabs = ['Orders', 'Track PO'];

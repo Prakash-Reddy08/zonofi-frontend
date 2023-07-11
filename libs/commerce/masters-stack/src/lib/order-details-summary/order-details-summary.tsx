@@ -86,7 +86,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     {
       id: 'totalOrderValue',
       header: 'Total Order Value',
-      value: getFormattedAmount(Number(summary?.subTotal)),
+      value: getFormattedAmount(Number(summary?.subTotal) + Number(summary?.discount)),
       bold: true,
     },
     {
@@ -100,7 +100,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
       id: 'grossOrderValue',
       header: '(=) Gross Order Value',
       value: getFormattedAmount(
-        Number(summary?.subTotal) - Number(summary?.discount)
+        Number(summary?.subTotal)
       ),
       bold: true,
     },
@@ -113,7 +113,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     {
       id: 'netOrderValue',
       header: '(=) Net Order Value',
-      value: getFormattedAmount(Number(summary?.totalWithTax)),
+      value: getFormattedAmount(Number(summary?.subTotalWithTax)),
       bold: true,
     },
     {
