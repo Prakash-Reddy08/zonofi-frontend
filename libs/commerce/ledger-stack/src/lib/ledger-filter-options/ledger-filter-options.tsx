@@ -6,8 +6,8 @@ import {
   StyleSheet,
   TouchableOpacity,
   TextInput,
-  Image,
 } from 'react-native';
+import axios from 'axios';
 import {
   ErrorVariants,
   Strings,
@@ -18,6 +18,7 @@ import {
   widthPercentageToDPBoundsViewPort as wvp,
   colors,
   fontConfig,
+  downloadFile
 } from '@zonofi/shared';
 // import Share from 'react-native-share';
 // import RNFetchBlob from 'rn-fetch-blob';
@@ -51,12 +52,12 @@ export const LedgerFilterOptions: React.FC<LedgerFilterOptionsProps> = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [fetchSignedUrl, responseSignedUrl] = useGetLedgerSignUrlMutation();
-  const [fetchLedgerDownload, fetchLedgerDownloadRes] =
+  const [fetchLedgerDownload] =
     useLazyGetLedgerDownloadQuery();
   const [fetch] = useLazyDownloadPresignedUrlQuery();
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [searchText, setSearchText] = React.useState('');
-  const [downloadFile, setDownloadFile] = useState(false);
+  const [getDownloadFile, setDownloadFile] = useState(false);
   const [shareFile, setShareFile] = useState(false);
   const ledgerListLength = useAppSelector(getListLength);
   const dateRange = useAppSelector(getLedgerDateRange);
@@ -71,44 +72,6 @@ export const LedgerFilterOptions: React.FC<LedgerFilterOptionsProps> = () => {
     setSelectedFilter(oldSelectedFilter);
   };
 
-  const downloadPresignedUrl = (
-    url: string
-    // setLoading: (state: boolean) => void
-  ) => {
-    // const { config, fs } = RNFetchBlob;
-    // const RootDir = fs.dirs.DownloadDir;
-    // const options = {
-    //   fileCache: true,
-    //   addAndroidDownloads: {
-        // path: RootDir + '/' + selectedPrincipal?.id,
-        // description: 'downloading file...',
-        // notification: true,
-        // useDownloadManager: true,
-    //   },
-    // };
-    requestPermission();
-    // config(options)
-    //   .fetch('GET', url)
-    //   .then((resp) => {
-    //     return resp.readFile('base64');
-    //   })
-    //   .then(async (resp: any) => {
-
-    const response = fetch({ presignedUrl: url});
-    response?.then((x) => {
-      // if (shareFile) {
-      //   const base64Data = `data:application/pdf;base64,` + x.data?.text;
-      //   Share.open({ url: base64Data });
-      // }
-      setShareFile(false);
-      setDownloadFile(false);
-    });
-
-    // console.warn(setLoading, 'setLoading');
-    // setLoading(false);
-    // });
-  };
-
   const onSearch = (text: string) => {
     if (text.length > 2) {
       dispatch(updateLedgerSearchKey(text));
@@ -118,14 +81,22 @@ export const LedgerFilterOptions: React.FC<LedgerFilterOptionsProps> = () => {
   };
   React.useEffect(() => {
     if (responseSignedUrl.isSuccess && responseSignedUrl.data) {
-      const url = responseSignedUrl?.data?.presignedUrl ?? '';
-      if (downloadFile) {
+      const url = responseSignedUrl?.data?.presignedUrl;
+      if (getDownloadFile) {
         // setDownloadFileLoading(true);
-        // downloadPresignedUrl(url, setDownloadFileLoading);
-        downloadPresignedUrl(url);
+        requestPermission();
+        // downloadFile( `${url}`, 'ledgerData.csv')
+        // const response = axios.get(url, { responseType: 'blob' });
+
+        // console.log(response)
+        // response?.then((x) => {
+
+        //   setShareFile(false);
+        //   setDownloadFile(false);
+        // });
       } else if (shareFile) {
         // setShareFileLoading(true);
-        downloadPresignedUrl(url);
+        const response = fetch({ presignedUrl: url});
       }
     }
   }, [responseSignedUrl, shareFile, downloadFile]);

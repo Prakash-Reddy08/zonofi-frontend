@@ -129,6 +129,7 @@ export const ledgerApi = Api.injectEndpoints({
         return {
           url: `${args.presignedUrl}`,
           method: 'GET',
+          responseHandler: (response) => response.text(),
         };
       },
     }),
