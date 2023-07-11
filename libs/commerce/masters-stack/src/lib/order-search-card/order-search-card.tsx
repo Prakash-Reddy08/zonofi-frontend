@@ -12,6 +12,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
 import Parser from 'html-react-parser';
+import { ActivityIndicator } from 'react-native';
 
 export interface OrderSearchCardProps {
   id: string;
@@ -25,6 +26,8 @@ export interface OrderSearchCardProps {
   invoiceAmt: string;
   enableDivider?: boolean;
   handleNavigate: (id: number) => void;
+  isDownloading?: boolean;
+  onDownload?: () => void;
 }
 
 export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
@@ -39,6 +42,8 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
   invoiceAmt,
   enableDivider,
   handleNavigate,
+  isDownloading,
+  onDownload,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -101,10 +106,14 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
               style={{ marginLeft: 8, marginTop: 3 }}
             />
           </TouchableOpacity>
+          {isDownloading && (
+            <ActivityIndicator color={colors.steelBlue.color} size={20} />
+          )}
           <TouchableOpacity
+            disabled={isDownloading}
             style={{ flexDirection: 'row', height: 20, alignItems: 'center' }}
             onPress={() => {
-              // download Todo
+              onDownload && onDownload();
             }}
           >
             <Icon

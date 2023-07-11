@@ -39,7 +39,6 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
   onSubmit,
   isDownloading = false,
 }) => {
-
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -159,9 +158,9 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
             {isDownloading && (
               <ActivityIndicator color={theme?.text.primary} size={20} />
             )}
-              <TouchableOpacity>
-                <DownloadButton onSubmit={onSubmit} id={0} />
-              </TouchableOpacity>
+            <TouchableOpacity disabled={isDownloading}>
+              <DownloadButton onSubmit={onSubmit} id={0} />
+            </TouchableOpacity>
           </>
         )}
       </View>

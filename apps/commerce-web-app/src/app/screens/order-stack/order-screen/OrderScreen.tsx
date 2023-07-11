@@ -343,6 +343,9 @@ export const OrderScreen: React.FC = () => {
         invoiceAmt={'0'}
         enableDivider={true}
         handleNavigate={() => handleNavigate(item?.id?.toString())}
+        onDownload={() => {
+          // Todo download
+        }}
       />
     );
   };
