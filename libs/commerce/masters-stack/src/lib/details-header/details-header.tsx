@@ -7,7 +7,13 @@ import {
   ThemeContext,
   CustomPopUp,
 } from '@zonofi/shared';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ActivityIndicator,
+} from 'react-native';
 import Icon from 'react-native-easy-icon';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
 import DownloadButton from '../download-button/download-button';
@@ -21,6 +27,7 @@ export interface DetailsHeaderProps {
   status?: string;
   isCfaView: boolean;
   onSubmit?: () => void;
+  isDownloading?: boolean;
 }
 
 export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
@@ -30,7 +37,9 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
   status,
   isCfaView,
   onSubmit,
+  isDownloading = false,
 }) => {
+
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -147,7 +156,12 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
               'To enable reordering, simply select an item from the below.'
             )}
             {/* {highlightButton(SVGS.OrderHistory, 1)} */}
-            <DownloadButton onSubmit={onSubmit} id={0} />
+            {isDownloading && (
+              <ActivityIndicator color={theme?.text.primary} size={20} />
+            )}
+              <TouchableOpacity>
+                <DownloadButton onSubmit={onSubmit} id={0} />
+              </TouchableOpacity>
           </>
         )}
       </View>
