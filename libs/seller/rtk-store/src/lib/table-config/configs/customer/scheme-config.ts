@@ -4,7 +4,11 @@ export const customerSchemeConfig: Record<
   CustomerSchemesColumnKey,
   ColumnConfig
 > = {
-  schemeCode: { name: 'Scheme Code', isHyperlink: true },
+  customerSchemeCode: {
+    name: 'Scheme Code',
+    field: 'checkboxNavigate',
+    isCheckboxField: true,
+  },
   status: { name: 'Status', field: 'toolTip' },
   skuCode: { name: 'SKU Code' },
   schemeTitle: { name: 'Title' },

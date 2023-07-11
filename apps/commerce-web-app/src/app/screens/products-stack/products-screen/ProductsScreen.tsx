@@ -489,7 +489,6 @@ export const ProductsScreen: React.FC = () => {
                 ListInputItemOptions.activeStatus,
                 ListInputItemOptions.divisions,
                 ListInputItemOptions.collections,
-                ListInputItemOptions.activeStatus,
                 ListInputItemOptions.cfaInventory,
                 ListInputItemOptions.stockLevel,
                 ListInputItemOptions.cfa,

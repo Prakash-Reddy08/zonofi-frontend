@@ -114,6 +114,7 @@ export interface Scheme {
   packSize: number;
   ptr: number;
   mrp: number;
+  productInCart:number;
 }
 
 export interface Schemes {
