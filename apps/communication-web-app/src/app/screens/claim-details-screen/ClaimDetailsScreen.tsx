@@ -91,11 +91,11 @@ export const ClaimDetailsScreen: React.FC = () => {
       .join('&');
   };
 
-  const webviewUrl = `http://localhost:3000/apps/claims/index.html?${queryParams}&isWeb=true`;
+  // const webviewUrl = `http://localhost:3000/apps/claims/index.html?${queryParams}&isWeb=true`;
 
-  // const webviewUrl = `${getConfigValue(
-  //   'APPS_ENDPOINT'
-  // )}claims/index.html?${queryParams}&isWeb=true`;
+  const webviewUrl = `${getConfigValue(
+    'APPS_ENDPOINT'
+  )}claims/index.html?${queryParams}&isWeb=true`;
 
   const attributes = {
     src: `${webviewUrl}`,
