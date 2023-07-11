@@ -71,6 +71,68 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
     [orderLines, schemeDetails]
   );
 
+  const offer_details = schemeDetails.slabs.map((slab)=>{
+    let MinQty;
+    let MaxQty;
+    let FreeQty;
+    slab?.args.forEach((e)=> {
+      if(e.name.includes("qtyXFrom") || e.name.includes("minimumQty")){
+        MinQty = e.value.toString()
+      }
+      if(e.name.includes("qtyXTo") || e.name.includes("maximumQty")){
+        MaxQty =e.value.toString();
+      }
+      if(e.name.includes("qtyY")|| e.name.includes("discount")){
+        FreeQty = e.value.toString();
+      }
+    })
+    return (
+        <View style={styles.row}>
+          <View style={styles.container3}>
+            <SchemeDetailsItem
+              heading={'Min Qty'}
+              value={
+                !_.isUndefined(MinQty)
+                  ? MinQty
+                  : ''
+              }
+            />
+          </View>
+          <View style={styles.container3}>
+            <SchemeDetailsItem
+              heading={'Max Qty'}
+              value={
+                !_.isUndefined(MaxQty)
+                  ? MaxQty
+                  : ''
+              }
+            />
+          </View>
+          <View style={styles.container3}>
+            <SchemeDetailsItem
+              heading={
+                schemeDetails?.promotionType === 'product_discount' ||
+                schemeDetails?.promotionType === 'products_percentage_discount'
+                  ? 'Discount'
+                  : 'Free Qty'
+              }
+              value={
+                schemeDetails?.promotionType === 'product_discount' ||
+                schemeDetails?.promotionType === 'products_percentage_discount'
+                  ? `${FreeQty}%`
+                  : FreeQty + ' PCS'
+              }
+              textStyles={{
+                color: '#F08943',
+                fontStyle: 'italic',
+                fontFamily: 'Segoe-UI-Bold',
+              }}
+            />
+          </View>
+        </View>
+      )
+  });
+
   const data = [
     {
       heading: 'Scheme Details',
@@ -188,56 +250,8 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
     },
     {
       heading: 'Offer Details',
-      value: (
-        <View>
-          <View style={styles.row}>
-            <View style={styles.container3}>
-              <SchemeDetailsItem
-                heading={'Min Qty'}
-                value={
-                  !_.isUndefined(schemeDetails?.schemeMinQty)
-                    ? schemeDetails?.schemeMinQty.toString()
-                    : ''
-                }
-              />
-            </View>
-            <View style={styles.container3}>
-              <SchemeDetailsItem
-                heading={'Max Qty'}
-                value={
-                  !_.isUndefined(schemeDetails?.schemeMaxQty)
-                    ? schemeDetails?.schemeMaxQty.toString()
-                    : ''
-                }
-              />
-            </View>
-            <View style={styles.container3}>
-              <SchemeDetailsItem
-                heading={
-                  schemeDetails?.promotionType === 'product_discount' ||
-                    schemeDetails?.promotionType ===
-                    'products_percentage_discount'
-                    ? 'Discount'
-                    : 'Free Qty'
-                }
-                value={
-                  schemeDetails?.promotionType === 'product_discount' ||
-                    schemeDetails?.promotionType ===
-                    'products_percentage_discount'
-                    ? `${schemeDetails?.discountPercentage}%`
-                    : schemeDetails?.freeQty?.toString() + ' PCS'
-                }
-                textStyles={{
-                  color: '#F08943',
-                  fontStyle: 'italic',
-                  fontFamily: 'Segoe-UI-Bold',
-                }}
-              />
-            </View>
-          </View>
-        </View>
-      ),
-      divider: true,
+      value: [...offer_details],
+      divider: true
     },
     {
       heading: 'Product Details',
@@ -338,7 +352,8 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
           />
         ))}
       </ScrollView>
-      {!isPrincipal && !isCfa &&
+      {!isPrincipal &&
+        !isCfa &&
         (productInACart === 0 ? (
           <View style={styles.button}>
             <Button
