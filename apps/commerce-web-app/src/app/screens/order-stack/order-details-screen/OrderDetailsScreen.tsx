@@ -156,7 +156,7 @@ export const OrderDetailsScreen: React.FC = () => {
       searchKey: searchTerm,
       includeInvoice: true,
       includeTax: true,
-      includePromotions: true
+      includePromotions: true,
     };
 
     const fetchOptions = {
@@ -274,15 +274,26 @@ export const OrderDetailsScreen: React.FC = () => {
     .filter((key) => columnConfig[key].isAdditional)
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'SUBMITTEDBYCUSTOMER':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
+      default:
+        return status;
+    }
+  };
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{ flex: 1, marginHorizontal: 10 }}
     >
       <DetailsHeader
-        value={response?.data?.orderMetaData?.refOrderNumber.toString()}
+        value={response?.data?.refOrderNumber}
         goBack={goBack}
-        status={response?.data?.status}
+        status={getStatus(response?.data?.status)}
         tagRequired={true}
         isCfaView={cfaView}
         onSubmit={onSubmitOrder}
