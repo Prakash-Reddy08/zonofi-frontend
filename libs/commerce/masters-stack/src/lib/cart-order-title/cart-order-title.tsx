@@ -59,7 +59,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
       <Text>
         Are you sure you what to delete this{' '}
         <strong>
-          PO #{`${!isNullOrUndefined(item?.number) ? item?.number : '-'} `}
+          PO? #{`${!isNullOrUndefined(item?.number) ? item?.number : '-'} `}
         </strong>
         Order, containing <strong>{`${item?.skuCount}`} SKU’s.</strong>
       </Text>
