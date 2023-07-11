@@ -13,6 +13,7 @@ import { View } from 'react-native';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
 import { POLines } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import { isArray } from 'lodash';
 export interface PoOrderDetailsListProps {
   data: POLines[];
   setSortBy: (value: string) => void;
@@ -50,17 +51,22 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
     return orderItems.map((item) => {
       return {
         skuCode: {
-          title: item?.sku,
+          title: item?.productVariant?.sku,
           isHyperLink: true,
           navigate: () => {
             setIsOpen(true);
-            setSelectedProductId(Number(item?.sku));
+            setSelectedProductId(Number(item?.productVariant?.sku));
           },
         },
-        coNo: '-',
-        productTitle: item?.product?.name ?? '-',
+
+        coNo: item.erpOrderNumber ?? '-',
+        productTitle:
+          item?.productVariant?.translations &&
+          isArray(item?.productVariant?.translations)
+            ? item?.productVariant?.translations[0].name
+            : '-',
         orderNo: {
-          title: item?.refOrderNumber,
+          title: item?.refOrderNumberL,
           isHyperLink: true,
           navigate: () => item?.orderId && handleNavigate(item.orderId),
         },
@@ -72,15 +78,16 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         pts: getFormattedAmount(Number(item?.unitPrice)),
 
         orderedQty: item?.quantity,
-        orderedAmt: item?.linePriceWithTax
-          ? getFormattedAmount(Number(item?.linePriceWithTax))
-          : '₹ 0', // added to handle case when null is coming from backend
+        orderedAmt: getFormattedAmount(Number(item?.linePrice ?? '0')),
         tax: getFormattedAmount(Number(item?.taxAmount)),
-        orderSaving: getFormattedAmount(Number(item?.discount)),
+        orderSaving: getFormattedAmount(Number(item?.linePrice) - Number(item?.discountedLinePrice)),
         divisions: item?.divisionName || '-',
-        cfa: item?.CFA || '-',
-        invoicedItems: item?.invoices?.invoicedItem || '-',
-        invoicedValue: item?.invoices?.totalAmount || '-',
+        cfa: item?.cfa || '-',
+        invoicedItems:
+          item?.invoiceLineSummary?.invoicedItem === 0
+            ? item?.invoiceLineSummary?.invoicedItem
+            : item?.invoiceLineSummary?.invoicedItem ?? '-',
+        invoicedValue: item?.invoiceLineSummary?.totalAmount || '-',
       };
     });
   };

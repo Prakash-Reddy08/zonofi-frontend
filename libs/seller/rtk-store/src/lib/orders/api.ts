@@ -32,10 +32,12 @@ import {
   CheckoutOrder,
   ManualProductMappingResponse,
   ManualProductMappingRequest,
-  PoOrderDetailsRequest,
   PoOrderDetailsResponse,
   DeletePoFileRequest,
   DeletePoFileResponse,
+  DownloadOrderInvoiceRequest,
+  PoOrderDetailsRequest,
+  TrackPODetailsRequest
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -462,27 +464,16 @@ export const ordersApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
-
     getTrackPODetails: builder.mutation<
       PoOrderDetailsResponse,
-      {
-        workspaceId: string;
-        orderId: string;
-        sortDirection: string;
-        sortBy: string;
-      }
+      TrackPODetailsRequest
     >({
       query: (args) => ({
-        url: `/commerce-v2/pofile/${args.workspaceId}`,
+        url: `commerce-v2/pofiles/details/${args.workspaceId}`,
         method: 'POST',
-        body: {
-          pofileId: args.orderId,
-          sortDirection: args.sortDirection,
-          sortBy: args.sortBy,
-        },
+        body: args,
       }),
     }),
-
     getPoOrderDetails: builder.query<
       PoOrderDetailsResponse,
       { params: PoOrderDetailsRequest; workspaceId: string }
@@ -507,22 +498,30 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
     }),
-
-    deletePoOrder: builder.mutation<
-      any,
-      {
-        workspaceId: string;
-        body: {
-          poFileId: string;
-          customerId: string;
-        };
-      }
+    downloadOrderDetails: builder.query<
+      string,
+      { orderId: string; workspaceId: string }
     >({
-      query: (args) => ({
-        url: `/commerce-v2/deletePoFile/${args.workspaceId}`,
-        method: 'POST',
-        body: args.body,
-      }),
+      query(args) {
+        return {
+          url: `order/download/${args.workspaceId}?orderId=${args.orderId}&downloadContentType=CSV`,
+          method: 'GET',
+          responseHandler: (response) => response.text(),
+        };
+      },
+    }),
+    downloadOrderInvoice: builder.mutation<
+      string,
+      { workspaceId: string; body: DownloadOrderInvoiceRequest }
+    >({
+      query(args) {
+        return {
+          url: `invoiceservice/invoices/download/${args.workspaceId}`,
+          method: 'POST',
+          body: args.body,
+          responseHandler: (response) => response.text(),
+        };
+      },
     }),
   }),
 });
@@ -548,9 +547,10 @@ export const {
   useCheckoutOrdersMutation,
   useManualProductMappingMutation,
   useLazyGetPoOrderDetailsQuery,
-  useDeletePoOrderMutation,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
   useDeletePoFileMutation,
   useLazyDownloadPODetailsQuery,
+  useLazyDownloadOrderDetailsQuery,
+  useDownloadOrderInvoiceMutation,
 } = ordersApi;

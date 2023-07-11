@@ -23,7 +23,7 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
     sortField: 'orderedAmt',
   },
   invoicedItems: {
-    name: 'Invoiced Items',
+    name: 'Invoiced Qty',
     alignment: 'flex-end',
     sortField: 'invoicedItems',
   },
@@ -31,11 +31,6 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
     name: 'Invoiced Amt',
     alignment: 'flex-end',
     sortField: 'invoicedAmt',
-  },
-  erpOrderNumber: {
-    name: 'ERP Order No',
-    isAdditional: true,
-    isVisible: false,
   },
   CO: {
     name: 'CO',
@@ -47,21 +42,21 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
     isAdditional: true,
     isVisible: false,
   },
-  invoicedValue: {
-    name: 'Invoiced Value',
-    isAdditional: true,
-    isVisible: false,
-  },
-  fulfilledOrderQuantity: {
-    name: 'Fullfilled Order Quantity',
-    isAdditional: true,
-    isVisible: false,
-  },
-  fulFilledOrderValue: {
-    name: 'Fullfilled Order Value',
-    isAdditional: true,
-    isVisible: false,
-  },
+  // invoicedValue: {
+  //   name: 'Invoiced Value',
+  //   isAdditional: true,
+  //   isVisible: false,
+  // },
+  // fulfilledOrderQuantity: {
+  //   name: 'Fullfilled Order Quantity',
+  //   isAdditional: true,
+  //   isVisible: false,
+  // },
+  // fulFilledOrderValue: {
+  //   name: 'Fullfilled Order Value',
+  //   isAdditional: true,
+  //   isVisible: false,
+  // },
   bouncedOrderQuantity: {
     name: 'Bounced Order Quantity',
     isAdditional: true,
@@ -72,11 +67,11 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
     isAdditional: true,
     isVisible: false,
   },
-  recommendedOrderValue: {
-    name: 'Recommended Order Value',
-    isAdditional: true,
-    isVisible: false,
-  },
+  // recommendedOrderValue: {
+  //   name: 'Recommended Order Value',
+  //   isAdditional: true,
+  //   isVisible: false,
+  // },
   scheme: {
     name: 'Scheme',
     isAdditional: true,
@@ -107,16 +102,16 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
     isAdditional: true,
     isVisible: false,
   },
-  numberOfFulfilledItems: {
-    name: 'Number Of Fulfilled Items',
-    isAdditional: true,
-    isVisible: false,
-  },
-  valueOfFulfilledItems: {
-    name: 'Value Of Fulfilled Items',
-    isAdditional: true,
-    isVisible: false,
-  },
+  // numberOfFulfilledItems: {
+  //   name: 'Number Of Fulfilled Items',
+  //   isAdditional: true,
+  //   isVisible: false,
+  // },
+  // valueOfFulfilledItems: {
+  //   name: 'Value Of Fulfilled Items',
+  //   isAdditional: true,
+  //   isVisible: false,
+  // },
   numberOfBouncedItems: {
     name: 'Number Of Bounced Items',
     isAdditional: true,

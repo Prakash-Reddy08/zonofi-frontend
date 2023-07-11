@@ -182,23 +182,23 @@ export type OrderDetailsColumnKey =
   | 'invoicedAmt'
   | 'tax'
   | 'orderSaving'
-  | 'invoicedValue'
-  | 'fulfilledOrderQuantity'
-  | 'fulFilledOrderValue'
+  // | 'invoicedValue'
+  // | 'fulfilledOrderQuantity'
+  // | 'fulFilledOrderValue'
   | 'bouncedOrderQuantity'
   | 'bouncedOrderValue'
-  | 'recommendedOrderValue'
+  // | 'recommendedOrderValue'
   | 'scheme'
   | 'division'
   // | 'headerDivision'
   // | 'cfaName'
   | 'actualNumberOfPlacedItems'
   | 'actualValueOfPlacedItems'
-  | 'numberOfFulfilledItems'
-  | 'valueOfFulfilledItems'
+  // | 'numberOfFulfilledItems'
+  // | 'valueOfFulfilledItems'
   | 'numberOfBouncedItems'
   | 'valueOfBouncedItems'
-  | 'erpOrderNumber'
+  // | 'erpOrderNumber'
   | 'CO';
 
 export type TrackPODetailsColumnKey =
@@ -248,6 +248,7 @@ export interface ColumnConfig {
   field?: string;
   sortField?: string;
   isAdditional?: boolean;
+  isComponent?: boolean
   isActionable?: boolean;
   alignment?:
     | 'flex-start'

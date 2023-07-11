@@ -23,6 +23,7 @@ import {
   ListInputItemOptions,
   clearAppliedFilter,
   getSearchKey,
+  useLazyDownloadOrderDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
@@ -269,6 +270,23 @@ export const OrderDetailsScreen: React.FC = () => {
     setIsSearchShow(true);
   };
 
+  const [downloadOrderDetails, downloadOrderDetailsResponse] = useLazyDownloadOrderDetailsQuery();
+
+React.useEffect(() => {
+  if (downloadOrderDetailsResponse?.isSuccess) {
+    const blob = new Blob([downloadOrderDetailsResponse?.data], {
+      type: 'text/csv',
+    });
+    const filename = `order-details-${orderId}.csv`;
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+}, [downloadOrderDetailsResponse]);
+
   const additionalColumns = Object.keys(columnConfig)
     .filter((key) => columnConfig[key].isAdditional)
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
@@ -296,6 +314,15 @@ export const OrderDetailsScreen: React.FC = () => {
         tagRequired={true}
         isCfaView={cfaView}
         onSubmit={onSubmitOrder}
+        onDownload={() => {
+          downloadOrderDetails({
+            workspaceId: workspaceId,
+            orderId: response?.data?.id?.toString(),
+          });
+        }}
+        isOrderDetails={true}
+        // @ts-ignore
+        invoiceIds={response?.data?.invoiceSummary?.invoices?.map(({id}) => id) ?? []}
       />
       <OrderDetailsSummary summary={response?.data} isCfaView={cfaView} />
       <LinearGradientCard
