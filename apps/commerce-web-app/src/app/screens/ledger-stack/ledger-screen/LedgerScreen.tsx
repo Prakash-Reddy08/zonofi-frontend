@@ -1,10 +1,12 @@
 import {
   checkRouteType,
+  Environment,
+  getConfigValue,
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
 } from '@zonofi/shared';
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useMemo } from 'react';
 import {
   LedgerEmptyElement,
   LedgerHeader,
@@ -13,24 +15,22 @@ import {
 } from '@zonofi/commerce-ledger-stack';
 import _ from 'lodash';
 import {
-  Customer,
   CustomerRecordsEntity,
   dispatch,
   getPrincipalWorkspaceDetails,
   getSelectedPrincipal,
   getWorkspaceId,
+  PrincipalLedgerResponse,
   updateListLength,
   useAppSelector,
   useGetCustomerInvoicesMutation,
   useGetCustomerLedgerMutation,
-  useLazyGetActiveOrderQuery,
   useLazyGetCustomerSearchRecordsQuery,
   useLazyGetPrincipalLedgerBalanceQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
-import { View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 
 export const LedgerScreen: React.FC = () => {
@@ -50,15 +50,22 @@ export const LedgerScreen: React.FC = () => {
     useState<CustomerRecordsEntity>();
   const [fetch, response] = useGetCustomerLedgerMutation();
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
-  const [summaryData, setSummaryData] = useState<Customer>();
+  const [summaryData, setSummaryData] = useState<PrincipalLedgerResponse>();
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
+
+  const jnjPrincipalWorkspaceIds: string[] =
+    getConfigValue('JNJ_PRINCIPAL_IDs')?.split(',');
+
+  const env = getConfigValue('ENV');
+
+
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [fetchLedgerBalance, ledgerBalanceResponse] =
     useLazyGetPrincipalLedgerBalanceQuery();
-  const [fetchActiveOrder] = useLazyGetActiveOrderQuery();
+
   const pageSize = 20;
   const [pageNo, setPageNo] = useState(1);
 
@@ -70,18 +77,19 @@ export const LedgerScreen: React.FC = () => {
     );
   };
 
-  const getCurrentFinancialYearDates = () => {
+
+  const getCurrentFinancialYearDates = (format: string) => {
     let thisFiscalStart: string, thisFiscalEnd: string;
     if (moment().quarter() >= 2) {
       thisFiscalStart = moment(dateSelectionRange.startDate).format(
-        'DD/MM/YYYY'
+        format
       );
-      thisFiscalEnd = moment(dateSelectionRange.endDate).format('DD/MM/YYYY');
+      thisFiscalEnd = moment(dateSelectionRange.endDate).format(format);
     } else {
       thisFiscalStart = moment(dateSelectionRange.startDate)
         .subtract(1, 'year')
-        .format('DD/MM/YYYY');
-      thisFiscalEnd = moment(dateSelectionRange.endDate).format('DD/MM/YYYY');
+        .format(format);
+      thisFiscalEnd = moment(dateSelectionRange.endDate).format(format);
     }
     return {
       thisFiscalStart,
@@ -95,12 +103,6 @@ export const LedgerScreen: React.FC = () => {
     }
   }, [response]);
 
-  useEffect(() => {
-    // fetchActiveOrder({
-    //   sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
-    //   customerInviteId: principalWorkspaceDetails?.inviteId,
-    // });
-  }, [principalWorkspaceDetails]);
 
   useEffect(() => {
     if (checkRouteType(principalWorkspaceDetails?.type) === 'sales') {
@@ -128,6 +130,10 @@ export const LedgerScreen: React.FC = () => {
     setOpenModal(false);
   };
 
+  const isZonoIndiaV1 = useMemo(() => env !== Environment.PHARMAQA &&
+    jnjPrincipalWorkspaceIds?.includes(selectedPrincipal.principalWorkspaceId), [selectedPrincipal.principalWorkspaceId]);
+
+
   useFocusEffect(
     React.useCallback(() => {
       const payload = {
@@ -143,14 +149,17 @@ export const LedgerScreen: React.FC = () => {
         endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
         includeOpeningBalance: true,
       };
-      fetchLedgerBalance({
-        workspaceId: workspaceId,
-        params: {
-          partyWorkspaceId: selectedPrincipal?.id,
-          fromDate: getCurrentFinancialYearDates()?.thisFiscalStart,
-          toDate: getCurrentFinancialYearDates()?.thisFiscalEnd,
-        },
-      });
+      if (isZonoIndiaV1) {
+        fetchLedgerBalance({
+          workspaceId: workspaceId,
+          params: {
+            partyWorkspaceId: selectedPrincipal?.id,
+            fromDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalStart,
+            toDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalEnd,
+          },
+        });
+      }
+
       if (selectedCustomer) {
         fetch({ ...payload, inviteId: selectedCustomer?.id });
         fetchSummary({ ...summaryPayload, inviteId: selectedCustomer?.id });
@@ -170,8 +179,16 @@ export const LedgerScreen: React.FC = () => {
   );
 
   useEffect(() => {
-    if (summaryResponse?.isSuccess && summaryResponse?.data)
-      setSummaryData(summaryResponse?.data?.customers[0]);
+    if (summaryResponse?.isSuccess && summaryResponse?.data) {
+      const customer = summaryResponse?.data?.customers[0]
+      setSummaryData({
+        openingBalance: customer?.openingBalance,
+        creditAmount: customer?.totalCredit,
+        debitAmount: customer?.totalDebit,
+        closingBalance: customer?.outStandingBalance,
+      });
+    }
+
   }, [summaryResponse]);
 
   return (
@@ -211,7 +228,7 @@ export const LedgerScreen: React.FC = () => {
                 response?.data?.totalPartyAccountBook / pageSize
               )}
               setPageNo={setPageNo}
-              summaryData={ledgerBalanceResponse?.data}
+                  summaryData={ledgerBalanceResponse?.data || summaryData}
             />
             {response.isLoading ? (
               <LoadingSpinner size={'large'} />

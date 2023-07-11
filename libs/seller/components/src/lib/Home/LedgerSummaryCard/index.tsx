@@ -1,5 +1,6 @@
 import {
   getPrincipalWorkspaceDetails,
+  getSelectedPrincipalAccount,
   useAppSelector,
   useLazyGetCustomerPartyAccountQuery,
   useLazyGetPrincipalLedgerBalanceQuery,
@@ -48,7 +49,7 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
   const jnjPrincipalWorkspaceIds: string[] =
     getConfigValue('JNJ_PRINCIPAL_IDs')?.split(',');
 
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const env = getConfigValue('ENV');
 
   const getBalance = async () => {
@@ -71,7 +72,7 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
 
   const getNewLedger = async () => {
     const payloadObj = {
-      sellerWorkspaceId: workSpaceId,
+      sellerWorkspaceId: selectedPrincipal.principalWorkspaceId,
       inviteId: selectedPrincipal.inviteId,
       startDate: getCurrentFinancialYearDates()?.thisFiscalStart,
       endDate: getCurrentFinancialYearDates()?.thisFiscalEnd,
@@ -89,7 +90,7 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
     if (linkedWorkspaceID) {
       if (
         env !== Environment.PHARMAQA &&
-        jnjPrincipalWorkspaceIds?.includes(selectedPrincipal.sellerId)
+        jnjPrincipalWorkspaceIds?.includes(selectedPrincipal.principalWorkspaceId)
       ) {
         getBalance();
       } else {
