@@ -24,7 +24,7 @@ export const initialMiscellaneousState: Miscellaneous = {
   retryPolicies: {},
   navigateFromChannel: '',
   headerVisible: true,
-  runTour: true,
+  runTour: false,
   selectedCartTab: OrderImportSourceEnum.MANUAL,
 };
 
