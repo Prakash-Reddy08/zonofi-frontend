@@ -7,12 +7,16 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
   dispatch,
+  getPrincipalWorkspaceDetails,
   updateSearchActive,
   updateSearchKey,
+  useAppSelector,
+  useLazyDownloadOrderDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
 import Parser from 'html-react-parser';
 import { ActivityIndicator } from 'react-native';
+import { v4 as uuid } from 'uuid';
 
 export interface OrderSearchCardProps {
   id: string;
@@ -26,8 +30,7 @@ export interface OrderSearchCardProps {
   invoiceAmt: string;
   enableDivider?: boolean;
   handleNavigate: (id: number) => void;
-  isDownloading?: boolean;
-  onDownload?: () => void;
+  orderId: string;
 }
 
 export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
@@ -42,11 +45,33 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
   invoiceAmt,
   enableDivider,
   handleNavigate,
-  isDownloading,
-  onDownload,
+  orderId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const [downloadOrderDetails, downloadOrderDetailsResponse] =
+    useLazyDownloadOrderDetailsQuery();
+
+  const isDownloading =
+    downloadOrderDetailsResponse.isLoading ||
+    downloadOrderDetailsResponse.isFetching;
+
+  React.useEffect(() => {
+    if (downloadOrderDetailsResponse?.isSuccess) {
+      const blob = new Blob([downloadOrderDetailsResponse?.data], {
+        type: 'text/csv',
+      });
+      const filename = `order-details-${orderId}.csv`;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+  }, [downloadOrderDetailsResponse]);
 
   return (
     <SearchCard
@@ -113,7 +138,10 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
             disabled={isDownloading}
             style={{ flexDirection: 'row', height: 20, alignItems: 'center' }}
             onPress={() => {
-              onDownload && onDownload();
+              downloadOrderDetails({
+                workspaceId: selectedPrincipal?.sellerId,
+                orderId,
+              });
             }}
           >
             <Icon
