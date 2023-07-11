@@ -87,7 +87,6 @@ export interface LedgerTransactions {
   startRecord: number;
   endRecord: number;
 }
-
 export interface LedgerRecord {
   id: string;
   status: string;
@@ -115,15 +114,11 @@ export interface LedgerRecord {
   inviteId: null | string;
   linkedWorkspaceId: string;
   runningTotal: string;
+  title?: string; 
 }
 export interface VoucherType {
   voucherType: string;
   value: string;
-}
-
-export interface LedgerList {
-  title: string;
-  data: LedgerRecord[];
 }
 
 export interface LedgerSummary {
