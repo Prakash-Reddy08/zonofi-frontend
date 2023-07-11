@@ -321,8 +321,7 @@ React.useEffect(() => {
           });
         }}
         isOrderDetails={true}
-        // @ts-ignore
-        invoiceIds={response?.data?.invoiceSummary?.invoices?.map(({id}) => id) ?? []}
+        invoiceIds={response?.data?.invoiceSummary?.invoices?.map((x) => x?.invoiceNumber) ?? []}
       />
       <OrderDetailsSummary summary={response?.data} isCfaView={cfaView} />
       <LinearGradientCard

@@ -153,53 +153,56 @@ export const LedgerScreen: React.FC = () => {
     setOpenModal(false);
   };
 
-  const isZonoIndiaV1 = useMemo(() => env !== Environment.PHARMAQA &&
-    jnjPrincipalWorkspaceIds?.includes(selectedPrincipal.principalWorkspaceId), [selectedPrincipal.principalWorkspaceId]);
-
+  const isZonoIndiaV1 = useMemo(() => env !== Environment.PHARMAQA && jnjPrincipalWorkspaceIds?.includes(selectedPrincipal.principalWorkspaceId), [selectedPrincipal.principalWorkspaceId]);
 
   useFocusEffect(
     React.useCallback(() => {
-      const payload = {
-        sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
-        startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
-        endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
-        pageSize: pageSize,
-        pageNo: pageNo,
-      };
-      const summaryPayload = {
-        sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
-        startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
-        endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
-        includeOpeningBalance: true,
-      };
-      if (isZonoIndiaV1) {
-        fetchLedgerBalance({
-          workspaceId: workspaceId,
-          params: {
-            partyWorkspaceId: selectedPrincipal?.id,
-            fromDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalStart,
-            toDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalEnd,
-          },
-        });
-      }
+    const formattedStartDate = moment(dateSelectionRange.startDate).format('YYYY-MM-DD');
+    const formattedEndDate = moment(dateSelectionRange.endDate).format('YYYY-MM-DD');
+    const inviteId = selectedCustomer?.id || principalWorkspaceDetails?.inviteId;
+    const sellerWorkspaceId = principalWorkspaceDetails?.sellerId;
 
-      if (selectedCustomer) {
-        !isZonoIndiaV1 ?  fetch({ ...payload, inviteId: selectedCustomer?.id }) : fetchV1Ledger();
-        !isZonoIndiaV1 && fetchSummary({ ...summaryPayload, inviteId: selectedCustomer?.id });
-      } else {
-        !isZonoIndiaV1 ? fetch({ ...payload, inviteId: principalWorkspaceDetails?.inviteId }) : fetchV1Ledger();
-        !isZonoIndiaV1 && fetchSummary({
-          ...summaryPayload,
-          inviteId: principalWorkspaceDetails?.inviteId,
-        });
-      }
-    }, [
-      selectedCustomer,
-      dateSelectionRange,
+    const commonPayload = {
+      sellerWorkspaceId,
+      startDate: formattedStartDate,
+      endDate: formattedEndDate,
+    };
+
+    const payload = {
+      ...commonPayload,
+      pageSize,
       pageNo,
-      principalWorkspaceDetails,
-    ])
-  );
+      inviteId
+    };
+
+    const summaryPayload = {
+      ...commonPayload,
+      includeOpeningBalance: true,
+      inviteId
+    };
+
+    if (isZonoIndiaV1) {
+      fetchLedgerBalance({
+        workspaceId: workspaceId,
+        params: {
+          partyWorkspaceId: selectedPrincipal?.id,
+          fromDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalStart,
+          toDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalEnd,
+        },
+      });
+      fetchV1Ledger();
+    } else {
+      fetch(payload);
+      fetchSummary(summaryPayload);
+    }
+  }, [
+    selectedCustomer,
+    dateSelectionRange,
+    pageNo,
+    principalWorkspaceDetails,
+  ])
+);
+
 
   useEffect(() => {
     if (summaryResponse?.isSuccess && summaryResponse?.data) {
