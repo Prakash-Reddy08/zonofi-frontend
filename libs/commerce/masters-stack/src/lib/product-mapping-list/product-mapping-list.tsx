@@ -458,7 +458,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       } else {
         if (
           currentRowData?.mappingErrorMessage === '' ||
-          currentRowData?.mappingErrorMessage === null
+          currentRowData?.mappingErrorMessage === null ||
+          currentRowData?.mappingErrorMessage === 'Product is not available.'
         ) {
           return (
             <FindAndMapProduct
