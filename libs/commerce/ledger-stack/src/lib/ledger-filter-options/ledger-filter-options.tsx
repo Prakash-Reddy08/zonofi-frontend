@@ -7,18 +7,16 @@ import {
   TouchableOpacity,
   TextInput,
 } from 'react-native';
-import axios from 'axios';
 import {
   ErrorVariants,
   Strings,
   ThemeContext,
   getFormattedDate,
   heightPercentageToDPBoundsViewPort as hvp,
-  requestPermission,
   widthPercentageToDPBoundsViewPort as wvp,
   colors,
   fontConfig,
-  downloadFile
+  downloadFile,
 } from '@zonofi/shared';
 // import Share from 'react-native-share';
 // import RNFetchBlob from 'rn-fetch-blob';
@@ -36,7 +34,7 @@ import {
   useLazyGetLedgerDownloadQuery,
   getLedgerDateRange,
   getSelectedPrincipal,
-  useLazyDownloadPresignedUrlQuery,
+  // useLazyDownloadPresignedUrlQuery,
 } from '@zonofi/seller-rtk-store';
 import LedgerFilter from '../ledger-filter/ledger-filter';
 
@@ -51,14 +49,11 @@ export const LedgerFilterOptions: React.FC<LedgerFilterOptionsProps> = () => {
   >(new Map());
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const [fetchSignedUrl, responseSignedUrl] = useGetLedgerSignUrlMutation();
-  const [fetchLedgerDownload] =
-    useLazyGetLedgerDownloadQuery();
-  const [fetch] = useLazyDownloadPresignedUrlQuery();
+  const [fetchSignedUrl] = useGetLedgerSignUrlMutation();
+  const [fetchLedgerDownload] = useLazyGetLedgerDownloadQuery();
+  // const [fetch] = useLazyDownloadPresignedUrlQuery();
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [searchText, setSearchText] = React.useState('');
-  const [getDownloadFile, setDownloadFile] = useState(false);
-  const [shareFile, setShareFile] = useState(false);
   const ledgerListLength = useAppSelector(getListLength);
   const dateRange = useAppSelector(getLedgerDateRange);
 
@@ -79,48 +74,44 @@ export const LedgerFilterOptions: React.FC<LedgerFilterOptionsProps> = () => {
       dispatch(updateLedgerSearchKey(''));
     }
   };
-  React.useEffect(() => {
-    if (responseSignedUrl.isSuccess && responseSignedUrl.data) {
-      const url = responseSignedUrl?.data?.presignedUrl;
-      if (getDownloadFile) {
-        // setDownloadFileLoading(true);
-        requestPermission();
-        // downloadFile( `${url}`, 'ledgerData.csv')
-        // const response = axios.get(url, { responseType: 'blob' });
 
-        // console.log(response)
-        // response?.then((x) => {
-
-        //   setShareFile(false);
-        //   setDownloadFile(false);
-        // });
-      } else if (shareFile) {
-        // setShareFileLoading(true);
-        const response = fetch({ presignedUrl: url});
-      }
-    }
-  }, [responseSignedUrl, shareFile, downloadFile]);
-
-  const download = () => {
-    const ledgerDownloadResponse = fetchLedgerDownload({
+  const download = async () => {
+    const ledgerDownloadResponse = await fetchLedgerDownload({
       workspaceId: workspaceId,
       partyWorkspaceId: selectedPrincipal?.id as any,
       fromDate: getFormattedDate(dateRange.startDate.toISOString(), 'slashed'),
       toDate: getFormattedDate(dateRange.endDate.toISOString(), 'slashed'),
       downloadContentType: 'pdf',
-    });
+    }).unwrap();
 
-    ledgerDownloadResponse?.then((res) => {
-      fetchSignedUrl({
-        params: {
-          destination: 'workspaces',
-          workspaceId: workspaceId,
-          fileName: `/${res?.data?.id}.pdf`,
-          method: 'get',
-          contentType: 'application.pdf',
-        },
-      });
-    });
+    const signedUrlResponse = await fetchSignedUrl({
+      params: {
+        destination: 'workspaces',
+        workspaceId: ledgerDownloadResponse?.workspaceId,
+        fileName: `/${ledgerDownloadResponse?.id}.pdf`,
+        method: 'get',
+        contentType: 'application.pdf',
+      },
+    }).unwrap();
+
+    const retryLimit = 5;
+    let attempt = 0;
+
+    const downloadWithRetry = async () => {
+      if (signedUrlResponse?.presignedUrl) {
+        const url = signedUrlResponse?.presignedUrl;
+        try {
+          await downloadFile(url, `${ledgerDownloadResponse?.id}.pdf`);
+        } catch (error: any) {
+          if (error.response.status === 404 && attempt < retryLimit) {
+            attempt++;
+            setTimeout(downloadWithRetry, 1000);
+          }
+        }
+      }
+    };
+
+    await downloadWithRetry();
   };
 
   const downloadEmpty = () => {
@@ -233,10 +224,8 @@ export const LedgerFilterOptions: React.FC<LedgerFilterOptionsProps> = () => {
                   borderColor: theme.table.linearGradient.primary,
                 },
               ]}
-              onPress={() => {
-                setDownloadFile(true);
-                setShareFile(false);
-                ledgerListLength > 0 ? download() : downloadEmpty();
+              onPress={async () => {
+                ledgerListLength > 0 ? await download() : downloadEmpty();
               }}
             >
               <SVGS.DownloadIcon height={15} width={15} />
