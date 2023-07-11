@@ -72,6 +72,7 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
 
   const getNewLedger = async () => {
     try {
+      setLoading(true);
       const payloadObj = {
         sellerWorkspaceId: selectedPrincipal.principalWorkspaceId,
         inviteId: selectedPrincipal.inviteId,
@@ -88,6 +89,9 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
       });
     } catch (ex) {
       console.log(ex)
+    } finally {
+      setLoading(false);
+
     }
 
   };
