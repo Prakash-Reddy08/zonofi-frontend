@@ -32,10 +32,11 @@ import {
   CheckoutOrder,
   ManualProductMappingResponse,
   ManualProductMappingRequest,
-  PoOrderDetailsRequest,
   PoOrderDetailsResponse,
   DeletePoFileRequest,
   DeletePoFileResponse,
+  PoOrderDetailsRequest,
+  TrackPODetailsRequest
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -462,27 +463,16 @@ export const ordersApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
-
     getTrackPODetails: builder.mutation<
       PoOrderDetailsResponse,
-      {
-        workspaceId: string;
-        orderId: string;
-        sortDirection: string;
-        sortBy: string;
-      }
+      TrackPODetailsRequest
     >({
       query: (args) => ({
-        url: `/commerce-v2/pofile/${args.workspaceId}`,
+        url: `commerce-v2/pofiles/details/${args.workspaceId}`,
         method: 'POST',
-        body: {
-          pofileId: args.orderId,
-          sortDirection: args.sortDirection,
-          sortBy: args.sortBy,
-        },
+        body: args,
       }),
     }),
-
     getPoOrderDetails: builder.query<
       PoOrderDetailsResponse,
       { params: PoOrderDetailsRequest; workspaceId: string }

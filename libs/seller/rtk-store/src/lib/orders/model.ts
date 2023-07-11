@@ -961,6 +961,7 @@ export interface InvoiceData {
   totalItems: number;
 }
 
+
 export interface POLineData {
   id: string;
   divisionName: string;
@@ -1028,6 +1029,56 @@ export interface CheckoutOrder {
 }
 
 export interface POLines {
+  poFileLinesId?: string;
+  errorMessage?: string;
+  poFileLinesStatus?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  initialListPrice?: string;
+  listPrice?: string;
+  listPriceIncludesTax?: boolean;
+
+  cancelledQuantity?: number;
+  erpOrderNumber?: null | string;
+  refOrderNumberL?: string;
+
+  unitPriceWithTax?: string;
+  discountedUnitPrice?: string;
+  discountedUnitPriceWithTax?: string;
+  proratedUnitPrice?: string;
+  lineTa?: string;
+  cfaId?: string;
+  cfa?: string;
+  proratedLineTax?: string;
+  isDeleted?: boolean;
+  refundId?: any;
+  customFields?: {
+    perItemPrice: null;
+    skuType: null;
+  };
+  productVariant?: {
+    sku?: string;
+    translations?: {
+      name?: string;
+    }[];
+  };
+  unitPriceWithTaxChangeSinceAdded?: number;
+  totalLi?: number;
+  discounts?: never[];
+  taxLines?: {
+    taxRate?: string;
+    taxAmount?: string;
+    taxCategory?: string;
+    taxCode?: string;
+  }[];
+  promotionIds?: never[];
+  invoiceLineSummary?: {
+    totalQty?: number;
+    totalAmount?: string;
+    invoicedItem?: number;
+    invoiceLines?: never[];
+  };
+
   POFileId?: string;
   POLineId?: string;
   distributorErpSku?: string;
@@ -1098,6 +1149,10 @@ export interface MappingResponseRecord {
 
 export interface PoOrderDetailsRequest {
   pofileId: string;
+  includeInvoice: boolean;
+  includePromotion: boolean;
+  includeTax: boolean;
+  workspaceId: string;
 }
 
 export interface PoOrderDetailsResponse {
@@ -1116,7 +1171,7 @@ export interface PoOrderDetailsResponse {
   tax: string;
   discount: string;
   orderedBy: OrderBy;
-  invoice: POInvoice;
+  invoiceSummary: POInvoice;
 }
 
 export interface OrderBy {
@@ -1126,12 +1181,19 @@ export interface OrderBy {
 }
 
 export interface POInvoice {
-  totalQty: number | string;
-  totalAmount: number | string;
-  totalDiscount: number | string;
-  totalAfterDiscount: number | string;
-  taxAmount: number | string;
-  totalWithTax: number | string;
+  totalAmount: string;
+  totalQty: number;
+  discount: string;
+  taxAmount: string;
+  totalItems: number;
+  invoices: {
+      totalAmount: number;
+      totalQty: number;
+      discount: number;
+      taxAmount: number;
+      invoiceNumber: string;
+      id: string;
+  }[];
 }
 
 export interface MappingData {
@@ -1184,4 +1246,12 @@ export interface CartPOFileDisplayData {
   moq: number;
   quantity: number;
   action: JSX.Element;
+}
+
+export interface TrackPODetailsRequest {
+  workspaceId: string;
+  pofileId: string;
+  includeInvoice: boolean;
+  includePromotion: boolean;
+  includeTax: boolean;
 }

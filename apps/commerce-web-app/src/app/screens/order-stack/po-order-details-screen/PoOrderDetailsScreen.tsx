@@ -54,7 +54,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const [download, downloadResponse] = useLazyDownloadPODetailsQuery();
   const [filterEmpty, setFilterEmpty] = useState(false);
 
-  const orderId = searchParams.get('oid');
+  const poFileId = searchParams.get('oid');
 
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
@@ -66,18 +66,17 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const { theme } = currentTheme;
 
   useEffect(() => {
-    if (workspaceId && orderId) {
+    if (workspaceId && poFileId) {
       fetch({
         workspaceId: workspaceId,
-        orderId: orderId,
-        sortDirection: sortDirection,
-        sortBy: sortBy,
+        pofileId: poFileId,
+        includeInvoice: true,
+        includePromotion: true,
+        includeTax: true
       });
     }
-  }, [workspaceId, orderId, sortDirection, fetch, sortBy]);
+  }, [workspaceId, poFileId, sortDirection, fetch, sortBy]);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-
-
 
   const handleNavigate = (id: number) => {
     navigate(
