@@ -36,6 +36,7 @@ import {
   PoOrderDetailsResponse,
   DeletePoFileRequest,
   DeletePoFileResponse,
+  DownloadOrderInvoiceRequest,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -519,6 +520,19 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
     }),
+    downloadOrderInvoice: builder.mutation<
+      string,
+      { workspaceId: string; body: DownloadOrderInvoiceRequest }
+    >({
+      query(args) {
+        return {
+          url: `invoiceservice/invoices/download/${args.workspaceId}`,
+          method: 'POST',
+          body: args.body,
+          responseHandler: (response) => response.text(),
+        };
+      },
+    }),
   }),
 });
 
@@ -548,4 +562,5 @@ export const {
   useDeletePoFileMutation,
   useLazyDownloadPODetailsQuery,
   useLazyDownloadOrderDetailsQuery,
+  useDownloadOrderInvoiceMutation,
 } = ordersApi;

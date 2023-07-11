@@ -332,8 +332,7 @@ export const useReactTableCell = (
     )
     .map((id, i) => {
       const key = id as ColumnKey;
-
-      if (!columnConfig[key].isActionable) {
+      if (!columnConfig[key].isActionable || columnConfig[key].isComponent ) {
         return {
           id,
           header: () => tableHeader(columnConfig[key]),

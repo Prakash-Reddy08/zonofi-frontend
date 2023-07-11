@@ -128,7 +128,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         isDownloading={isDownLoading}
         goBack={goBack}
         isCfaView={false}
-        onSubmit={() => download({
+        onDownload={() => download({
           workspaceId: workspaceId,
           poFileId: response?.data?.pofileId
         })}

@@ -9,8 +9,8 @@
 
 .fixActionColumn .generic-table thead th:first-child {
   border-right: 1px;
-  border-right-style: solid;
-  border-right-color: #dfe0e0;
+  /* border-right-style: solid; */
+  /* border-right-color: #dfe0e0; */
 }
 
 .generic-table tbody td:first-child {
@@ -21,8 +21,8 @@
 
 .fixActionColumn .generic-table tbody td:first-child {
   border-right: 1px;
-  border-right-style: solid;
-  border-right-color: #dfe0e0;
+  /* border-right-style: solid; */
+  /* border-right-color: #dfe0e0; */
 }
 
 .fixActionColumn .generic-table thead th:last-child {
