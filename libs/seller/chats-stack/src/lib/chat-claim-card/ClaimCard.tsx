@@ -77,6 +77,8 @@ export const ClaimCard = (props) => {
     }
   };
 
+  console.log('currentMessage', currentMessage)
+
   return (
     <View style={styles.container}>
       <View style={{ flexDirection: 'row' }}>
@@ -118,7 +120,7 @@ export const ClaimCard = (props) => {
                 { color: '#9295a5', letterSpacing: 1.2 },
               ]}
             >
-              {!_.isEmpty(
+              {currentMessage.user?.fName ?? ''}{!_.isEmpty(
                 currentMessage.claimSubmissionDate
               )
                 ? moment(new Date(currentMessage.claimSubmissionDate)).format(
