@@ -1,5 +1,17 @@
-import { useLazyGetPrincipalLedgerBalanceQuery } from '@zonofi/seller-rtk-store';
-import { ThemeContext, colors, currencyFormat } from '@zonofi/shared';
+import {
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+  useLazyGetCustomerPartyAccountQuery,
+  useLazyGetPrincipalLedgerBalanceQuery,
+} from '@zonofi/seller-rtk-store';
+import {
+  Environment,
+  ThemeContext,
+  colors,
+  currencyFormat,
+  getConfigValue,
+} from '@zonofi/shared';
+import _ from 'lodash';
 import moment from 'moment';
 import React, { useContext, useEffect, useState } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
@@ -13,12 +25,12 @@ interface LedgerSummaryCardProps {
 }
 
 interface Response {
-  openingBalance: number;
-  openingBalanceType: string;
-  closingBalance: number;
-  closingBalanceType: string;
-  creditAmount: number;
-  debitAmount: number;
+  openingBalance?: number;
+  openingBalanceType?: string;
+  closingBalance?: number;
+  closingBalanceType?: string;
+  creditAmount?: number;
+  debitAmount?: number;
 }
 
 const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
@@ -26,13 +38,18 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
   workSpaceId,
   isLandingPage,
 }) => {
-  const theme1 = useTheme() as any;
-  const { fonts } = theme1;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [data, setData] = useState<Response>(null);
   const [loading, setLoading] = useState(false);
   const [fetch] = useLazyGetPrincipalLedgerBalanceQuery();
+  const [getCustomerPartyAccount] = useLazyGetCustomerPartyAccountQuery();
+
+  const jnjPrincipalWorkspaceIds: string[] =
+    getConfigValue('JNJ_PRINCIPAL_IDs')?.split(',');
+
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const env = getConfigValue('ENV');
 
   const getBalance = async () => {
     setLoading(true);
@@ -51,9 +68,33 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
       setLoading(false);
     }
   };
+
+  const getNewLedger = async () => {
+    const payloadObj = {
+      sellerWorkspaceId: workSpaceId,
+      inviteId: selectedPrincipal.inviteId,
+      startDate: getCurrentFinancialYearDates()?.thisFiscalStart,
+      endDate: getCurrentFinancialYearDates()?.thisFiscalEnd,
+    };
+    const data = await getCustomerPartyAccount(payloadObj).unwrap();
+    const customer = _.first(data.customers);
+    setData({
+      openingBalance: customer?.openingBalance,
+      creditAmount: customer?.totalCredit,
+      debitAmount: customer?.totalDebit,
+      closingBalance: customer?.outStandingBalance,
+    });
+  };
   useEffect(() => {
     if (linkedWorkspaceID) {
-      getBalance();
+      if (
+        env !== Environment.PHARMAQA &&
+        jnjPrincipalWorkspaceIds?.includes(selectedPrincipal.sellerId)
+      ) {
+        getBalance();
+      } else {
+        getNewLedger();
+      }
     }
   }, [linkedWorkspaceID]);
 

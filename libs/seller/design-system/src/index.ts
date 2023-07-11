@@ -1,3 +1,5 @@
+export * from './lib/text-with-offer/text-with-offer';
+export * from './lib/offer-tooltip/offer-tooltip';
 export * from './lib/search-card/search-card';
 export * from './lib/delete-warning-modal/delete-warning-modal';
 export * from './lib/add-to-cart/add-to-cart';

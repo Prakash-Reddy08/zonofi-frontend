@@ -146,7 +146,7 @@ export const LedgerScreen: React.FC = () => {
       fetchLedgerBalance({
         workspaceId: workspaceId,
         params: {
-          partyWorkspaceId: selectedPrincipal.id,
+          partyWorkspaceId: selectedPrincipal?.id,
           fromDate: getCurrentFinancialYearDates()?.thisFiscalStart,
           toDate: getCurrentFinancialYearDates()?.thisFiscalEnd,
         },

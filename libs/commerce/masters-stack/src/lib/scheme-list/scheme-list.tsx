@@ -132,7 +132,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         },
         status: getToolTipMap(item),
         skuCode: isBuyXGetY ? item.skusX : isProductDiscount ? item.sku : '-',
-        schemeTitle: item?.name,
+        schemeTitle: item?.title,
         schemeType: {
           title: isBuyXGetY ? 'FreeProduct' : 'Offer',
           image: isBuyXGetY

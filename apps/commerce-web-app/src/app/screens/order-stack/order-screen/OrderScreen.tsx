@@ -192,7 +192,6 @@ export const OrderScreen: React.FC = () => {
       pageNo,
       pageDetails,
       sortDirection,
-      appliedFilters,
     ],
     1: [
       selectedPrincipal,
@@ -200,7 +199,6 @@ export const OrderScreen: React.FC = () => {
       poPageNo,
       poPageDetails,
       sortDirection,
-      appliedFilters,
     ],
   };
   useFocusEffect(
@@ -245,6 +243,7 @@ export const OrderScreen: React.FC = () => {
       },
       dispatchFilters: Object.keys(appliedFilters)?.length === 0 ? true : false,
     };
+
     if (eventType === 'searchTerm') {
       if (searchTerm && selectedPrincipal.sellerId && selectedTab === 0) {
         fetchSearch(params);
@@ -308,6 +307,23 @@ export const OrderScreen: React.FC = () => {
       dispatchFilters: Object.keys(appliedFilters)?.length === 0 ? true : false,
     });
   };
+
+  useFocusEffect(
+    React.useCallback(() => {
+      if (
+        !cartModal &&
+        appliedFilters &&
+        Object.keys(appliedFilters).length !== 0
+      ) {
+        if (!cartModal && selectedTab === 0) {
+          getOrders();
+        }
+        if (!cartModal && selectedTab === 1) {
+          fetchPoList();
+        }
+      }
+    }, [cartModal, selectedTab, appliedFilters, ...tabDependencies[selectedTab]])
+  );
 
   useEffect(() => {
     const selectedDateFilters = appliedFilters?.calendarInputItem
