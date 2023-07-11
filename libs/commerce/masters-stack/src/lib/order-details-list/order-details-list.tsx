@@ -15,6 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsListProps {
@@ -42,18 +43,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   columnConfig,
   handleNavigate,
 }) => {
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [fetch, response] = useLazyGetSchemeQuery();
-
-  const fetchScheme = (id: number) => {
-    if (id !== 0) {
-      fetch({
-        principalWorkspaceId: selectedPrincipal.sellerId,
-        id: id,
-      });
-    }
-  };
-
   const getRowCellDataMap = (orderItems: LineData[]) => {
     const sortedOrderByOrderId =
       [...orderItems].sort(
@@ -96,24 +85,10 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         },
         productTitle: {
           text: item?.productVariant?.translations[0]?.name ?? '-',
-          promotionId: item?.promotionId,
-          fetchScheme: fetchScheme,
-          offer: response?.data,
-          isLoading: response.isFetching,
-          offerAppliedImage: (
-            <Image
-              source={{
-                uri: SVGS.DoubleTick,
-              }}
-            />
-          ),
-          offerMissedImage: (
-            <Image
-              source={{
-                uri: SVGS.Danger,
-              }}
-            />
-          ),
+          promotionId:
+            item?.promotionIds && !_.isEmpty(item?.promotionIds)
+              ? Number(item?.promotionIds[0])
+              : 0,
         },
         pts: getFormattedAmount(Number(item?.unitPrice)),
         tax: `${getFormattedAmount(
@@ -126,13 +101,16 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         orderSaving: `${getFormattedAmount(
           Number(item?.linePrice) - Number(item?.discountedLinePrice)
         )}`,
-        invoicedValue: getFormattedAmount(Number(item?.invoiceLineSummary?.totalAmount)),
+        invoicedValue: getFormattedAmount(
+          Number(item?.invoiceLineSummary?.totalAmount)
+        ),
         fulfilledOrderQuantity: item?.invoiceLineSummary?.totalQty || '-',
         fulfilledOrderValue: getFormattedAmount(
           Number(item?.invoiceLineSummary?.totalAmount)
         ),
         erpOrderNumber: item?.erpOrderNumber,
-        bouncedOrderQuantity: item?.quantity - (item?.invoiceLineSummary?.totalQty || 0),
+        bouncedOrderQuantity:
+          item?.quantity - (item?.invoiceLineSummary?.totalQty || 0),
         recommendedOrderValue: '-',
         scheme: '-',
         CO: item?.refOrderNumber,
@@ -141,7 +119,8 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         cfaName: item?.orderLineMetaData?.cfa,
         actualNumberOfPlacedItems: item?.quantity || '-',
         numberOfFulfilledItems: item?.invoiceLineSummary?.invoicedItem || '-',
-        numberOfBouncedItems: item?.quantity - (item?.invoiceLineSummary?.invoicedItem || 0),
+        numberOfBouncedItems:
+          item?.quantity - (item?.invoiceLineSummary?.invoicedItem || 0),
         valueOfBouncedItems: getFormattedAmount(Number(item?.linePriceWithTax)),
       };
     });

@@ -18,7 +18,6 @@ import {
 import {
   CustomPopUp,
   ErrorVariants,
-  OfferTooltip,
   Tag,
   ThemeContext,
   colors,
@@ -27,7 +26,7 @@ import {
   titleTruncate,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import { AddToCart } from '@zonofi/seller-design-system';
+import { AddToCart, OfferTooltip } from '@zonofi/seller-design-system';
 import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -45,7 +44,6 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [fetchDeletePO, responseDeletePO] = useDeletePoFileMutation();
   const deletePOFileId = useAppSelector(getDeletePOFileId);
-  const [getScheme, schemeResponse] = useLazyGetSchemeQuery();
 
   const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
   const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
@@ -149,15 +147,6 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
     setActiveProductDetailsId(id);
   };
 
-  const fetchScheme = (id: number) => {
-    if (id !== 0) {
-      getScheme({
-        principalWorkspaceId: selectedPrincipal.sellerId,
-        id: id,
-      });
-    }
-  };
-
   const getRowCellDataMap = (
     line: POLineData,
     cartType: 'unified' | 'mini',
@@ -256,25 +245,8 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
             >
               {line.promotionId !== 0 && (
                 <OfferTooltip
-                  offerApplied={true}
                   promotionId={line.promotionId}
-                  fetchScheme={fetchScheme}
-                  offerAppliedImage={
-                    <Image
-                      source={{
-                        uri: SVGS.DoubleTick,
-                      }}
-                    />
-                  }
-                  offerMissedImage={
-                    <Image
-                      source={{
-                        uri: SVGS.Danger,
-                      }}
-                    />
-                  }
-                  offer={schemeResponse.data}
-                  isLoading={schemeResponse.isFetching}
+                  variant={'Offer Applied'}
                 />
               )}
             </div>

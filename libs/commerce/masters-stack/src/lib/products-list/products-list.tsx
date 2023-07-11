@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import {
   colors,
   ThemeContext,
@@ -12,14 +12,13 @@ import {
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
-  useLazyGetSchemeQuery,
   ProductVariants,
   getActivePOOrderLines,
   POLineData,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { AddToCart } from '@zonofi/seller-design-system';
+import { AddToCart, OfferTooltip } from '@zonofi/seller-design-system';
 
 export interface ProductsListProps {
   data: any;
@@ -61,12 +60,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const sellerWorkspaceId = selectedPrincipal?.sellerId;
   const salesView = selectedPrincipal?.type === 'S';
   const cfaView = selectedPrincipal.isCfa;
-  const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
-
-  console.log('');
 
   const getTag = (tag: any, icon?: string) => {
     return (
@@ -99,93 +94,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           {titleTruncate(tag ?? '-', 18)}
         </span>
       </div>
-    );
-  };
-
-  const getData = (heading: string, value: any) => {
-    return (
-      <View
-        style={{
-          paddingHorizontal: 5,
-          paddingVertical: 8,
-        }}
-      >
-        <Text
-          style={{
-            color: theme.text.primary,
-            fontSize: 12,
-            fontFamily: theme.fontConfig.bold.fontFamily,
-          }}
-        >
-          {heading}
-        </Text>
-        <Text
-          style={{
-            color: theme.text.primary,
-            fontSize: 14,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-          }}
-        >
-          {value}
-        </Text>
-      </View>
-    );
-  };
-  const getContent = (
-    type: string,
-    heading: string,
-    code: any,
-    sku: any,
-    pts: any,
-    discount: any,
-    minQty: any,
-    maxQty: any
-  ) => {
-    return (
-      <View>
-        <Text
-          style={{
-            paddingVertical: 8,
-            paddingHorizontal: 5,
-            color: '#808285',
-            fontSize: 12,
-            fontFamily: theme.fontConfig.bold.fontFamily,
-          }}
-        >
-          {`SCHEME - ${type}`.toUpperCase()}
-        </Text>
-        <Text
-          style={{
-            paddingVertical: 15,
-            paddingHorizontal: 5,
-            color: theme.text.primary,
-            fontSize: 14,
-            fontFamily: theme.fontConfig.bold.fontFamily,
-          }}
-        >
-          {heading}
-        </Text>
-        <View style={{ flexDirection: 'row' }}>
-          <View style={{ flexDirection: 'row', paddingRight: 15 }}>
-            {getData('Scheme Code', code)}
-          </View>
-          {getData('SKU Code', sku)}
-        </View>
-        <View style={{ flexDirection: 'row' }}>
-          <View style={{ flexDirection: 'row', paddingRight: 15 }}>
-            {getData('PTS', pts)}
-          </View>
-          {type === 'buy_x_get_y_free'
-            ? getData('FreeQty', discount)
-            : getData('Discount', discount)}
-        </View>
-        <View style={{ flexDirection: 'row' }}>
-          <View style={{ flexDirection: 'row', paddingRight: 15 }}>
-            {getData('min Qty', minQty)}
-          </View>
-          {getData('max Qty', maxQty)}
-        </View>
-      </View>
     );
   };
 
@@ -269,6 +177,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     setSelectedRows(tempRow);
                   }
                 }}
+                alt=""
               />
               {headerText}
             </>
@@ -345,40 +254,30 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       ];
       let additionalOffers: any = [];
       additionalOffers = finalOffers.slice(2);
-      const handlePopupClick = (id: number) => {
-        fetchScheme({
-          principalWorkspaceId: sellerWorkspaceId,
-          id: id,
-        });
-      };
       const getValue = (value: any) => {
         switch (field) {
           case 'price':
             return `₹${(value / 100 ?? 0).toFixed(2)}`;
           case 'enabled':
-            return (
-              <>
-                {cfaView ? (
-                  <p
-                    style={{
-                      fontSize: 10,
-                      color: value ? '#00C17F' : '#E85B49',
-                      backgroundColor: value ? '#64E6BA1A' : '#E85B491A',
-                      fontFamily: theme.fontConfig.semiBold.fontFamily,
-                      padding: 4,
-                      flexDirection: 'row',
-                      borderRadius: 4,
-                      letterSpacing: 1,
-                    }}
-                  >
-                    {value ? 'ACTIVE' : 'INACTIVE'}
-                  </p>
-                ) : value ? (
-                  'ACTIVE'
-                ) : (
-                  'INACTIVE'
-                )}
-              </>
+            return cfaView ? (
+              <p
+                style={{
+                  fontSize: 10,
+                  color: value ? '#00C17F' : '#E85B49',
+                  backgroundColor: value ? '#64E6BA1A' : '#E85B491A',
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  padding: 4,
+                  flexDirection: 'row',
+                  borderRadius: 4,
+                  letterSpacing: 1,
+                }}
+              >
+                {value ? 'ACTIVE' : 'INACTIVE'}
+              </p>
+            ) : value ? (
+              'ACTIVE'
+            ) : (
+              'INACTIVE'
             );
           case 'taxCategory.name':
             return value?.includes('_')
@@ -466,63 +365,30 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   {finalOffers &&
                     finalOffers?.map((collection: any, index: any) => {
                       return (
-                        <div style={{ flexDirection: 'row', display: 'flex' }}>
+                        <div
+                          style={{
+                            flexDirection: 'row',
+                            display: 'flex',
+                            alignItems: 'center',
+                          }}
+                        >
                           {index <= 1 ? (
                             collection?.promotionType === 'buy_x_get_y_free' ||
                             collection?.promotionType === 'product_discount' ? (
-                              <CustomPopUp
-                                icon={
-                                  <>
-                                    {getTag(
-                                      collection?.promotionType ===
-                                        'buy_x_get_y_free'
-                                        ? 'Free Product'
-                                        : 'Offer',
-                                      collection?.promotionType ===
-                                        'buy_x_get_y_free'
-                                        ? SVGS.Free
-                                        : SVGS.offer
-                                    )}
-                                  </>
-                                }
-                                arrow={true}
-                                event={'click'}
-                                onOpen={() => {
-                                  handlePopupClick(collection?.id);
-                                }}
-                                color={theme.tag}
-                                border={{
-                                  borderRadius: 4,
-                                }}
-                                padding={'15px'}
-                                content={
-                                  <>
-                                    {getContent(
-                                      schemeResponse?.data?.promotionType ??
-                                        '-',
-                                      schemeResponse?.data?.name ?? '-',
-                                      schemeResponse?.data?.promotionCode ??
-                                        '-',
-                                      schemeResponse?.data?.skusX ?? '-',
-                                      schemeResponse?.data?.pts ?? '-',
-                                      schemeResponse?.data?.promotionType ===
-                                        'buy_x_get_y_free'
-                                        ? schemeResponse?.data?.qtyY ?? '-'
-                                        : schemeResponse?.data
-                                            ?.discountPercentage ?? '-',
-                                      schemeResponse?.data?.minimumQty ?? '-',
-                                      '-'
-                                    )}
-                                  </>
+                              <OfferTooltip
+                                promotionId={collection?.id}
+                                variant={
+                                  collection?.promotionType ===
+                                  'buy_x_get_y_free'
+                                    ? 'Free Product'
+                                    : 'Offer'
                                 }
                               />
                             ) : (
-                              <>
-                                {_.isString(collection) &&
-                                  (collection === 'New'
-                                    ? getTag(collection, SVGS.New)
-                                    : getTag(collection, SVGS.Folder))}
-                              </>
+                              _.isString(collection) &&
+                              (collection === 'New'
+                                ? getTag(collection, SVGS.New)
+                                : getTag(collection, SVGS.Folder))
                             )
                           ) : null}
                         </div>
@@ -636,28 +502,19 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               }
               style={{ paddingRight: 20, paddingLeft: 5 }}
               onClick={() => {
-                productInACart === 0
-                  ? selectedIds?.includes(data?.row.original?.id)
-                    ? [
-                        setSelectedIds(
-                          selectedIds.filter(
-                            (x) => x !== data?.row.original?.id
-                          )
-                        ),
-                        setSelectedRows(
-                          selectedIds.filter(
-                            (x) => x !== data?.row.original?.id
-                          )
-                        ),
-                      ]
-                    : [
-                        setSelectedIds([
-                          ...selectedIds,
-                          data?.row.original?.id,
-                        ]),
-                        setSelectedRows([...selectedRows, data?.row.original]),
-                      ]
-                  : null;
+                if (productInACart === 0) {
+                  if (selectedIds?.includes(data?.row.original?.id)) {
+                    setSelectedIds(
+                      selectedIds.filter((x) => x !== data?.row.original?.id)
+                    );
+                    setSelectedRows(
+                      selectedIds.filter((x) => x !== data?.row.original?.id)
+                    );
+                  } else {
+                    setSelectedIds([...selectedIds, data?.row.original?.id]);
+                    setSelectedRows([...selectedRows, data?.row.original]);
+                  }
+                }
               }}
               alt=""
             />
