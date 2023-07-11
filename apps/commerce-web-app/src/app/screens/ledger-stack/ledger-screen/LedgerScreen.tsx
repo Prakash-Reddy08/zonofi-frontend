@@ -162,10 +162,10 @@ export const LedgerScreen: React.FC = () => {
 
       if (selectedCustomer) {
         fetch({ ...payload, inviteId: selectedCustomer?.id });
-        fetchSummary({ ...summaryPayload, inviteId: selectedCustomer?.id });
+        !isZonoIndiaV1 && fetchSummary({ ...summaryPayload, inviteId: selectedCustomer?.id });
       } else {
         fetch({ ...payload, inviteId: principalWorkspaceDetails?.inviteId });
-        fetchSummary({
+        !isZonoIndiaV1 && fetchSummary({
           ...summaryPayload,
           inviteId: principalWorkspaceDetails?.inviteId,
         });
