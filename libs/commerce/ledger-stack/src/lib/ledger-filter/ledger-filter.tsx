@@ -50,6 +50,7 @@ export const LedgerFilter: React.FC<LedgerFilterProps> = ({
           <SVGS.FilterIcon height={20} width={20} />
         </View>
       }
+      on={['hover', 'focus']}
       onOpen={() => setIsFilterOpen(true)}
       onClose={() => setIsFilterOpen(false)}
     >
@@ -68,6 +69,15 @@ export const LedgerFilter: React.FC<LedgerFilterProps> = ({
           maxHeight: 244,
         }}
       >
+        <Text
+        style={{
+          fontFamily: 'Fira Sans',
+          fontSize: 10,
+          color: theme.enableEdit ? colors.manatee.color : theme.text.primary,
+        }}
+      >
+        Filters
+      </Text>
         <ScrollView
           showsVerticalScrollIndicator
           keyboardShouldPersistTaps="always"
