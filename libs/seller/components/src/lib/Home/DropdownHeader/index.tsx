@@ -117,6 +117,7 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
             }
             summary={response?.data?.summary}
             isLoading={response?.isFetching}
+            tourRef={tourRefCart}
           />
         ) : null}
       </View>
