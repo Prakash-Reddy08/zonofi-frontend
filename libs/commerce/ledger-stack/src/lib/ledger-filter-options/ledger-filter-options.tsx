@@ -34,7 +34,6 @@ import {
   useLazyGetLedgerDownloadQuery,
   getLedgerDateRange,
   getSelectedPrincipal,
-  // useLazyDownloadPresignedUrlQuery,
 } from '@zonofi/seller-rtk-store';
 import LedgerFilter from '../ledger-filter/ledger-filter';
 
@@ -51,7 +50,6 @@ export const LedgerFilterOptions: React.FC<LedgerFilterOptionsProps> = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [fetchSignedUrl] = useGetLedgerSignUrlMutation();
   const [fetchLedgerDownload] = useLazyGetLedgerDownloadQuery();
-  // const [fetch] = useLazyDownloadPresignedUrlQuery();
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [searchText, setSearchText] = React.useState('');
   const ledgerListLength = useAppSelector(getListLength);
