@@ -507,23 +507,6 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
     }),
-
-    deletePoOrder: builder.mutation<
-      any,
-      {
-        workspaceId: string;
-        body: {
-          poFileId: string;
-          customerId: string;
-        };
-      }
-    >({
-      query: (args) => ({
-        url: `/commerce-v2/deletePoFile/${args.workspaceId}`,
-        method: 'POST',
-        body: args.body,
-      }),
-    }),
   }),
 });
 
@@ -548,7 +531,6 @@ export const {
   useCheckoutOrdersMutation,
   useManualProductMappingMutation,
   useLazyGetPoOrderDetailsQuery,
-  useDeletePoOrderMutation,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
   useDeletePoFileMutation,
