@@ -8,7 +8,9 @@ import React, { useContext } from 'react';
 import { Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
-export const InVoiceItem = ({ invoiceId }: { invoiceId: string }) => {
+export const InVoiceItem = ({ invoice }: {
+  invoice: { id: string; invoiceNumber: string };
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [downloadInvoice, downloadInvoiceRequest] =
@@ -22,7 +24,7 @@ export const InVoiceItem = ({ invoiceId }: { invoiceId: string }) => {
       const blob = new Blob([downloadInvoiceRequest?.data], {
         type: 'text/csv',
       });
-      const filename = `${invoiceId}.csv`;
+      const filename = `${invoice.id}.csv`;
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
@@ -39,7 +41,7 @@ export const InVoiceItem = ({ invoiceId }: { invoiceId: string }) => {
         downloadInvoice({
           workspaceId: principalWorkspaceDetails?.sellerId,
           body: {
-            invoiceIds: [invoiceId],
+            invoiceIds: [invoice.id || invoice.invoiceNumber],
             downloadType: 'IL',
             downloadFormat: 'text/csv',
             startDate: '',
@@ -63,7 +65,7 @@ export const InVoiceItem = ({ invoiceId }: { invoiceId: string }) => {
           fontFamily: theme.fontConfig.semiBold.fontFamily,
         }}
       >
-        {`Invoice #${invoiceId}`}
+        {`Invoice #${invoice.invoiceNumber}`}
       </Text>
     </TouchableOpacity>
   );

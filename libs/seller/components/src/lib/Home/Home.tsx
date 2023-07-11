@@ -387,6 +387,11 @@ const Home = () => {
   useEffect(() => {
     dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
   }, []);
+  const hasLinkedWorkSpaces = !_.isEmpty(linkedWorkSpaces);
+  const isLoading = response?.isLoading;
+  const hasOrderData = !!response?.data?.id;
+  const isError = response?.isError;
+  const isEnvironmentPharmaQA = env === Environment.PHARMAQA;
 
   return (
     <LinearGradient
@@ -491,7 +496,7 @@ const Home = () => {
                 </View>
               </View>
 
-              {!_.isEmpty(linkedWorkSpaces) &&
+              {!_.isEmpty(linkedWorkSpaces) && !response?.isLoading &&
               !response?.data?.id &&
               !response?.isError &&
               env === Environment.PHARMAQA ? (

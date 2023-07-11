@@ -211,7 +211,7 @@ export const LedgerScreen: React.FC = () => {
         openingBalance: customer?.openingBalance,
         creditAmount: customer?.totalCredit,
         debitAmount: customer?.totalDebit,
-        closingBalance: customer?.outStandingBalance,
+        closingBalance: customer?.closingBalance,
       });
     }
 
