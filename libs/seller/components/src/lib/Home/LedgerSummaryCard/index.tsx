@@ -85,7 +85,7 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
         openingBalance: customer?.openingBalance,
         creditAmount: customer?.totalCredit,
         debitAmount: customer?.totalDebit,
-        closingBalance: customer?.outStandingBalance,
+        closingBalance: customer?.closingBalance,
       });
     } catch (ex) {
       console.log(ex)
@@ -96,7 +96,7 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
 
   };
   useEffect(() => {
-    if (linkedWorkspaceID) {
+    if (linkedWorkspaceID && selectedPrincipal) {
       if (
         env !== Environment.PHARMAQA &&
         jnjPrincipalWorkspaceIds?.includes(selectedPrincipal.principalWorkspaceId)
@@ -106,7 +106,7 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
         getNewLedger();
       }
     }
-  }, [linkedWorkspaceID]);
+  }, [linkedWorkspaceID, selectedPrincipal]);
 
   const getCurrentFinancialYearDates = (format: string) => {
     let thisFiscalStart: string, thisFiscalEnd: string;
@@ -304,7 +304,7 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
                 },
               ]}
             >
-              {data?.closingBalance >= 0 ? 'To Receive' : 'To Pay'}
+                {data?.closingBalance >= 0 ? 'To Pay' : 'To Receive'}
             </Text>
             <Text
               style={[

@@ -354,7 +354,8 @@ export interface CustomerData {
   customerGroups?: CustomerGroups[];
   divisionCount?: number;
   isActive?: number;
-  cartCount?:number;
+  cartCount?: number;
+  closingBalance?: number;
 }
 
 export type OutStandingCustomers = Array<CustomerData>;

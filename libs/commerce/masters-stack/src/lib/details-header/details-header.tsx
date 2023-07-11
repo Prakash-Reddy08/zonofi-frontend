@@ -30,7 +30,7 @@ export interface DetailsHeaderProps {
   onDownload?: () => void;
   isDownloading?: boolean;
   isOrderDetails?: boolean;
-  invoiceIds?: string[];
+  invoices?: { id: string; invoiceNumber: string }[];
 }
 
 export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
@@ -43,7 +43,7 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
   isDownloading = false,
   onDownload,
   isOrderDetails,
-  invoiceIds
+  invoices,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -123,7 +123,7 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
       </View>
       <View style={styles.right}>
         {isCfaView ? (
-          status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER ? (
+          status === OrderStatusEnum.SUBMITTED || status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER ? (
             <TouchableOpacity
               style={{
                 flexDirection: 'row',
@@ -165,7 +165,12 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
               <ActivityIndicator color={theme?.text.primary} size={20} />
             )}
             <TouchableOpacity disabled={isDownloading}>
-              <DownloadButton invoiceIds={invoiceIds} isOrderDetails={isOrderDetails} onSubmit={() => onDownload && onDownload()} id={0} />
+                <DownloadButton
+                  invoices={invoices}
+                  isOrderDetails={isOrderDetails}
+                  onSubmit={() => onDownload && onDownload()}
+                  id={0}
+                />
             </TouchableOpacity>
           </>
         )}
