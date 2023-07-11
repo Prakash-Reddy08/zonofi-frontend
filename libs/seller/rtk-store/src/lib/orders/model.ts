@@ -29,6 +29,14 @@ export interface CreateOrderResponse {
   estimatedDeliveryDate: any;
   invoice: Invoice3;
   divisions?: any;
+  userType?: OrderedUserType;
+  refOrderNumber?: string;
+}
+
+export enum OrderedUserType {
+  CUSTOMER = 'C',
+  CFA = 'CFA',
+  SALES = 'Sales',
 }
 
 export interface Facet3 {
@@ -473,6 +481,7 @@ export interface LineData {
   };
   divisionName: string;
   divisionId: string;
+  refOrderNumber: string;
   invoiceLineSummary: invoiceLineSummary;
 }
 
@@ -977,6 +986,7 @@ export interface POLineData {
   CFAId: string;
   modeOfOrder: string;
   schemeType: string;
+  taxCategory?: string;
 }
 
 export interface PoProduct {

@@ -52,8 +52,8 @@ export const LedgerScreen: React.FC = () => {
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
   const [summaryData, setSummaryData] = useState<Customer>();
   const [dateSelectionRange, setDateSelectionRange] = useState({
-    startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
-    endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
+    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+    endDate: new Date(moment().format('YYYY-MM-DD')),
   });
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [fetchLedgerBalance, ledgerBalanceResponse] =

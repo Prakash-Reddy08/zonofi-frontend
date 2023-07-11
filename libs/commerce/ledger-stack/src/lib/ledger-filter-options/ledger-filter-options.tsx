@@ -7,23 +7,21 @@ import {
   TouchableOpacity,
   TextInput,
 } from 'react-native';
-import axios from 'axios';
 import {
   ErrorVariants,
   Strings,
   ThemeContext,
   getFormattedDate,
   heightPercentageToDPBoundsViewPort as hvp,
-  requestPermission,
   widthPercentageToDPBoundsViewPort as wvp,
   colors,
   fontConfig,
-  downloadFile
+  downloadFile,
 } from '@zonofi/shared';
 // import Share from 'react-native-share';
 // import RNFetchBlob from 'rn-fetch-blob';
 import Icon from 'react-native-easy-icon';
-import { SVGS } from '@zonofi/commerce-design-system';
+import { SVGS, downloadType } from '@zonofi/commerce-design-system';
 import {
   updateLedgerSearchKey,
   dispatch,
@@ -36,9 +34,10 @@ import {
   useLazyGetLedgerDownloadQuery,
   getLedgerDateRange,
   getSelectedPrincipal,
-  useLazyDownloadPresignedUrlQuery,
 } from '@zonofi/seller-rtk-store';
 import LedgerFilter from '../ledger-filter/ledger-filter';
+import Popup from 'reactjs-popup';
+import _ from 'lodash';
 
 interface LedgerFilterOptionsProps {}
 
@@ -51,16 +50,13 @@ export const LedgerFilterOptions: React.FC<LedgerFilterOptionsProps> = () => {
   >(new Map());
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const [fetchSignedUrl, responseSignedUrl] = useGetLedgerSignUrlMutation();
-  const [fetchLedgerDownload] =
-    useLazyGetLedgerDownloadQuery();
-  const [fetch] = useLazyDownloadPresignedUrlQuery();
+  const [fetchSignedUrl] = useGetLedgerSignUrlMutation();
+  const [fetchLedgerDownload] = useLazyGetLedgerDownloadQuery();
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [searchText, setSearchText] = React.useState('');
-  const [getDownloadFile, setDownloadFile] = useState(false);
-  const [shareFile, setShareFile] = useState(false);
   const ledgerListLength = useAppSelector(getListLength);
   const dateRange = useAppSelector(getLedgerDateRange);
+  const [downloadTypeSelection, setDownloadTypeSelection] = useState('');
 
   const onFilterSelection = (item: { name: string; type: string }) => {
     const oldSelectedFilter = new Map(selectedFilter);
@@ -79,48 +75,47 @@ export const LedgerFilterOptions: React.FC<LedgerFilterOptionsProps> = () => {
       dispatch(updateLedgerSearchKey(''));
     }
   };
-  React.useEffect(() => {
-    if (responseSignedUrl.isSuccess && responseSignedUrl.data) {
-      const url = responseSignedUrl?.data?.presignedUrl;
-      if (getDownloadFile) {
-        // setDownloadFileLoading(true);
-        requestPermission();
-        // downloadFile( `${url}`, 'ledgerData.csv')
-        // const response = axios.get(url, { responseType: 'blob' });
 
-        // console.log(response)
-        // response?.then((x) => {
-
-        //   setShareFile(false);
-        //   setDownloadFile(false);
-        // });
-      } else if (shareFile) {
-        // setShareFileLoading(true);
-        const response = fetch({ presignedUrl: url});
-      }
-    }
-  }, [responseSignedUrl, shareFile, downloadFile]);
-
-  const download = () => {
-    const ledgerDownloadResponse = fetchLedgerDownload({
+  const download = async (downloadType: string) => {
+    const ledgerDownloadResponse = await fetchLedgerDownload({
       workspaceId: workspaceId,
       partyWorkspaceId: selectedPrincipal?.id as any,
       fromDate: getFormattedDate(dateRange.startDate.toISOString(), 'slashed'),
       toDate: getFormattedDate(dateRange.endDate.toISOString(), 'slashed'),
-      downloadContentType: 'pdf',
-    });
+      downloadContentType: downloadType,
+    }).unwrap();
 
-    ledgerDownloadResponse?.then((res) => {
-      fetchSignedUrl({
-        params: {
-          destination: 'workspaces',
-          workspaceId: workspaceId,
-          fileName: `/${res?.data?.id}.pdf`,
-          method: 'get',
-          contentType: 'application.pdf',
-        },
-      });
-    });
+    const signedUrlResponse = await fetchSignedUrl({
+      params: {
+        destination: 'workspaces',
+        workspaceId: ledgerDownloadResponse?.workspaceId,
+        fileName: `/${ledgerDownloadResponse?.id}.${downloadType}`,
+        method: 'get',
+        contentType: `application.${downloadType}`,
+      },
+    }).unwrap();
+
+    const retryLimit = 5;
+    let attempt = 0;
+
+    const downloadWithRetry = async () => {
+      if (signedUrlResponse?.presignedUrl) {
+        const url = signedUrlResponse?.presignedUrl;
+        try {
+          await downloadFile(
+            url,
+            `${ledgerDownloadResponse?.id}.${downloadType}`
+          );
+        } catch (error: any) {
+          if (error.response.status === 404 && attempt < retryLimit) {
+            attempt++;
+            setTimeout(downloadWithRetry, 1000);
+          }
+        }
+      }
+    };
+
+    await downloadWithRetry();
   };
 
   const downloadEmpty = () => {
@@ -222,25 +217,92 @@ export const LedgerFilterOptions: React.FC<LedgerFilterOptionsProps> = () => {
             </TouchableOpacity>
           )}
           {!isFilterOpen && (
-            <TouchableOpacity
-              style={[
-                styles.icon,
-                styles.margin,
-                {
+            <Popup
+              trigger={
+                <View
+                  style={[
+                    styles.icon,
+                    styles.margin,
+                    {
+                      backgroundColor: theme.enableEdit
+                        ? 'rgb(52, 53, 62)'
+                        : theme.table.linearGradient.primary,
+                      borderColor: theme.table.linearGradient.primary,
+                    },
+                  ]}
+                >
+                  <SVGS.DownloadIcon height={15} width={15} />
+                </View>
+              }
+              position={['bottom right', 'bottom left', 'top center']}
+              on={['hover', 'focus']}
+            >
+              <View
+                style={{
+                  width: 234,
                   backgroundColor: theme.enableEdit
                     ? 'rgb(52, 53, 62)'
-                    : theme.table.linearGradient.primary,
-                  borderColor: theme.table.linearGradient.primary,
-                },
-              ]}
-              onPress={() => {
-                setDownloadFile(true);
-                setShareFile(false);
-                ledgerListLength > 0 ? download() : downloadEmpty();
-              }}
-            >
-              <SVGS.DownloadIcon height={15} width={15} />
-            </TouchableOpacity>
+                    : theme.primary,
+                  padding: 8,
+                  borderWidth: 1,
+                  borderColor: theme.enableEdit ? 'none' : '#C9CCD680',
+                  borderStyle: 'solid',
+                  shadowColor: '#0000000A',
+                  shadowOffset: { width: 0, height: 0 },
+                  shadowRadius: 20,
+                  borderRadius: 10,
+                  maxHeight: 100,
+                  flex: 1,
+                  flexDirection: 'column',
+                }}
+              >
+                <Text
+                  style={{
+                    fontFamily: 'Fira Sans',
+                    fontSize: 10,
+                    color: theme.enableEdit
+                      ? colors.manatee.color
+                      : theme.text.primary,
+                  }}
+                >
+                  More options
+                </Text>
+                {downloadType?.map((item, index) => {
+                  const isSelected =
+                    !_.isUndefined(downloadTypeSelection) &&
+                    downloadTypeSelection === item.type;
+                  return (
+                    <TouchableOpacity
+                      style={styles.item}
+                      key={index}
+                      onPress={async () => {
+                        setDownloadTypeSelection(item.type);
+                        ledgerListLength > 0
+                          ? await download(item.type)
+                          : downloadEmpty();
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontFamily: 'Fira Sans',
+                          fontSize: 14,
+                          color: theme.text.primary,
+                          marginLeft: 10,
+                        }}
+                      >
+                        {item.name}
+                      </Text>
+
+                      {isSelected ? (
+                        <SVGS.CheckCircleIconPrimary height="16" width="16" />
+                      ) : (
+                        <SVGS.CircleIconPrimary height="16" width="16" />
+                      )}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </Popup>
           )}
         </View>
       )}
@@ -303,6 +365,14 @@ const styles = StyleSheet.create({
   },
   margin: {
     marginHorizontal: 7,
+  },
+  item: {
+    paddingVertical: 6,
+    marginTop: 4,
+    marginHorizontal: 5,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
 });
 

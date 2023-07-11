@@ -190,15 +190,16 @@ export type OrderDetailsColumnKey =
   | 'recommendedOrderValue'
   | 'scheme'
   | 'division'
-  | 'headerDivision'
-  | 'cfaName'
+  // | 'headerDivision'
+  // | 'cfaName'
   | 'actualNumberOfPlacedItems'
   | 'actualValueOfPlacedItems'
   | 'numberOfFulfilledItems'
   | 'valueOfFulfilledItems'
   | 'numberOfBouncedItems'
   | 'valueOfBouncedItems'
-  | 'erpOrderNumber';
+  | 'erpOrderNumber'
+  | 'CO';
 
 export type TrackPODetailsColumnKey =
   | 'skuCode'

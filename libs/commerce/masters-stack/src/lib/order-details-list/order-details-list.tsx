@@ -135,6 +135,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         bouncedOrderQuantity: item?.quantity - (item?.invoiceLineSummary?.totalQty || 0),
         recommendedOrderValue: '-',
         scheme: '-',
+        CO: item?.refOrderNumber,
         division: item?.divisionName,
         headerDivision: item?.orderLineMetaData?.headDivisionName,
         cfaName: item?.orderLineMetaData?.cfa,
