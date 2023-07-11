@@ -119,6 +119,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
               distributorProductName: mappingData?.distributorProductName,
               principleProductName: currentSelectedProduct?.name,
               productVariantId: currentSelectedProduct?.productVariantId,
+              principalErpSku: currentSelectedProduct?.sku
             },
           ],
         },

@@ -54,7 +54,6 @@ export const OrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const searchTerm = useAppSelector(getSearchKey);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
@@ -155,6 +154,9 @@ export const OrderDetailsScreen: React.FC = () => {
     const body = {
       filter,
       searchKey: searchTerm,
+      includeInvoice: true,
+      includeTax: true,
+      includePromotions: true
     };
 
     const fetchOptions = {

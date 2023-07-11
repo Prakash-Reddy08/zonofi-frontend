@@ -211,13 +211,13 @@ export const Orders: React.FC<OrdersProps> = ({
   const getData = (type: OrderVariants) => {
     return [
       {
-        heading: 'ORDER DATE',
+        heading: 'Order Date',
         value:
           !_.isUndefined(order?.documentDate) &&
           moment(order?.documentDate).format('DD MMM, YYYY'),
       },
       type === OrderVariants.CONFIRMED || type === OrderVariants.WAITING
-        ? { heading: 'CONFIRMED ORDER NO', value: order?.erpOrderNumber }
+        ? { heading: 'ERP Order Number', value: order?.erpOrderNumber }
         : type === OrderVariants.BILLED
         ? {
             heading: 'BILL NO',
@@ -272,7 +272,7 @@ export const Orders: React.FC<OrdersProps> = ({
           }
         : type === OrderVariants.CONFIRMED || type === OrderVariants.WAITING
         ? {
-            heading: 'CONFIRMED ITEMS',
+            heading: 'Total Items',
             value: order?.lineCount.edited.toString(),
           }
         : type === OrderVariants.BILLED

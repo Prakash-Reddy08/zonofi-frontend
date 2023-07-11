@@ -1,3 +1,5 @@
+import { InvoiceSummary } from '@zonofi/zono-money-store';
+
 /* eslint-disable @typescript-eslint/no-empty-interface */
 export interface CreateOrderResponse {
   id: number;
@@ -423,6 +425,7 @@ export interface OrderData {
   divisionIds: null[];
   divisionNames: null[];
   customer: { firstName: string };
+  invoiceSummary: invoiceRootSummary[];
 }
 
 export interface LineData {
@@ -433,6 +436,7 @@ export interface LineData {
   listPriceIncludesTax: boolean;
   quantity: number;
   cancelledQuantity: number;
+  taxLines?: TaxRates[];
   sequence: any;
   subOrderNumber?: string;
   erpOrderNumber: any;
@@ -467,6 +471,52 @@ export interface LineData {
     divisionName: string;
     headDivisionName: string;
   };
+  divisionName: string;
+  divisionId: string;
+  invoiceLineSummary: invoiceLineSummary;
+}
+
+export interface invoiceLineSummary {
+  totalQty: number;
+  totalAmount: string;
+  invoicedItem: number;
+  invoiceLines: IOrderInvoiceLines[];
+}
+export interface IOrderInvoiceSummary {
+  totalQty: number;
+  totalAmount: string;
+  invoicedItem: number;
+  invoices: IOrderInvoices[];
+}
+
+export interface IOrderInvoiceLines {
+  id: string;
+  invoiceNumber: string;
+  amount: string;
+  qty: number;
+}
+
+export interface IOrderInvoices {
+  id: string;
+  totalQty: number;
+  totalAmount: string;
+  invoiceNumber: string;
+  discount: string;
+  taxAmount: string;
+}
+
+export interface invoiceRootSummary {
+  totalQty: number;
+  totalAmount: string;
+  invoicedItem: number;
+  invoiceLines: any[];
+}
+
+export interface TaxRates {
+  taxRate: string;
+  taxAmount: string;
+  taxCategory: string;
+  taxCode: string;
 }
 
 export interface CustomFieldsDataList {
@@ -1000,6 +1050,7 @@ export interface POLines {
   divisionName?: string;
   headDivisionName?: string;
   refOrderNumber?: string;
+  principalErpSku?: string;
   product?: {
     sku?: string;
     description?: string;

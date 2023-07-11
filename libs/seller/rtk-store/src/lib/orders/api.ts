@@ -495,6 +495,18 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
     }),
+    downloadPODetails: builder.query<
+      string,
+      { poFileId: string; workspaceId: string }
+    >({
+      query(args) {
+        return {
+          url: `poFile/download/${args.workspaceId}?pofileId=${args.poFileId}`,
+          method: 'GET',
+          responseHandler: (response) => response.text(),
+        };
+      },
+    }),
 
     deletePoOrder: builder.mutation<
       any,
@@ -540,4 +552,5 @@ export const {
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
   useDeletePoFileMutation,
+  useLazyDownloadPODetailsQuery,
 } = ordersApi;

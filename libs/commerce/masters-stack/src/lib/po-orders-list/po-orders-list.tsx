@@ -75,10 +75,21 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
         invoicedQty: item.invoice.totalQty,
         invoicedValue: getFormattedAmount(Number(item.invoice?.totalAmount)),
         invoicedItems: item?.invoice?.totalItems,
-        status: <OrderStatusTags orderStatus={item.status} inList={true} />,
+        status: <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />,
       };
     });
   };
+
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case "SUBMITTEDBYCUSTOMER":
+        return "SUBMITTED"
+      case "APPROVED":
+        return "APPROVED BY CFA"
+      default:
+        return status;
+    }
+  }
 
   const columns = useReactTableCell(
     columnConfig,
