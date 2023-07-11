@@ -2,6 +2,7 @@ import {
   checkRouteType,
   Environment,
   getConfigValue,
+  getFormattedDate,
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
@@ -26,6 +27,7 @@ import {
   useGetCustomerInvoicesMutation,
   useGetCustomerLedgerMutation,
   useLazyGetCustomerSearchRecordsQuery,
+  useLazyGetLedgerTransactionsQuery,
   useLazyGetPrincipalLedgerBalanceQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -38,6 +40,7 @@ export const LedgerScreen: React.FC = () => {
   const [openModal, setOpenModal] = useState(false);
   const [searchKey, setSearchKey] = useState('');
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [fetchLedgerTransaction, ledgerTransactionResponse] = useLazyGetLedgerTransactionsQuery();
   const [fetchCustomers, customersResponse] =
     useLazyGetCustomerSearchRecordsQuery();
   const principalWorkspaceDetails = useAppSelector(
@@ -76,6 +79,26 @@ export const LedgerScreen: React.FC = () => {
       )}/ledger/details?paymentId=${id}`
     );
   };
+
+  const fetchV1Ledger = () =>{
+    fetchLedgerTransaction({
+      workspaceId: workspaceId,
+      params: {
+        partyWorkspaceId: selectedPrincipal.principalWorkspaceId,
+        fromDate: getCurrentFinancialYearDates('DD/MM/YYYY').thisFiscalStart,
+        toDate: getCurrentFinancialYearDates('DD/MM/YYYY').thisFiscalEnd,
+        paginate: true,
+        pageNo: pageNo,
+        searchKey: searchKey,
+        // filter:
+        //   selectedFilter.size > 0
+        //     ? JSON.stringify({
+        //         voucherType: Array.from(selectedFilter.keys()),
+        //       })
+        //     : '',
+      },
+    });
+  }
 
 
   const getCurrentFinancialYearDates = (format: string) => {
@@ -161,10 +184,10 @@ export const LedgerScreen: React.FC = () => {
       }
 
       if (selectedCustomer) {
-        fetch({ ...payload, inviteId: selectedCustomer?.id });
+        !isZonoIndiaV1 ?  fetch({ ...payload, inviteId: selectedCustomer?.id }) : fetchV1Ledger();
         !isZonoIndiaV1 && fetchSummary({ ...summaryPayload, inviteId: selectedCustomer?.id });
       } else {
-        fetch({ ...payload, inviteId: principalWorkspaceDetails?.inviteId });
+        !isZonoIndiaV1 ? fetch({ ...payload, inviteId: principalWorkspaceDetails?.inviteId }) : fetchV1Ledger();
         !isZonoIndiaV1 && fetchSummary({
           ...summaryPayload,
           inviteId: principalWorkspaceDetails?.inviteId,
@@ -208,7 +231,7 @@ export const LedgerScreen: React.FC = () => {
           height: '100%',
         }}
       >
-        {customersResponse.isFetching ? (
+        {customersResponse.isFetching || ledgerTransactionResponse.isFetching ? (
           <LoadingSpinner size={'large'} />
         ) : _.isEmpty(customersResponse.data?.customers) &&
           _.isEmpty(principalWorkspaceDetails?.customerId) ? (
@@ -225,7 +248,7 @@ export const LedgerScreen: React.FC = () => {
               totalRecords={response?.data?.totalPartyAccountBook ?? 0}
               pageNo={pageNo}
               lastPage={Math.ceil(
-                response?.data?.totalPartyAccountBook / pageSize
+               ( response?.data?.totalPartyAccountBook) / pageSize
               )}
               setPageNo={setPageNo}
                   summaryData={ledgerBalanceResponse?.data || summaryData}
@@ -234,7 +257,7 @@ export const LedgerScreen: React.FC = () => {
               <LoadingSpinner size={'large'} />
             ) : (
               <LedgerList
-                ledgers={response.data?.partyAccountBook}
+                ledgers={response.data?.partyAccountBook || ledgerTransactionResponse?.data}
                 navigateToPaymentDetails={navigateToPaymentDetails}
                 isSales={
                   checkRouteType(principalWorkspaceDetails?.type) === 'sales'

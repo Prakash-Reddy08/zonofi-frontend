@@ -13,7 +13,7 @@ import { View } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface LedgerListProps {
-  ledgers: PartyAccountBook[];
+  ledgers: any;
   navigateToPaymentDetails: (id: string) => void;
   isSales: boolean;
 }
