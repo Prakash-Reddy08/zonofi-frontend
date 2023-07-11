@@ -507,6 +507,18 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
     }),
+    downloadOrderDetails: builder.query<
+      string,
+      { orderId: string; workspaceId: string }
+    >({
+      query(args) {
+        return {
+          url: `order/download/${args.workspaceId}?orderId=${args.orderId}&downloadContentType=CSV`,
+          method: 'GET',
+          responseHandler: (response) => response.text(),
+        };
+      },
+    }),
   }),
 });
 
@@ -535,4 +547,5 @@ export const {
   useGetTrackPODetailsMutation,
   useDeletePoFileMutation,
   useLazyDownloadPODetailsQuery,
+  useLazyDownloadOrderDetailsQuery,
 } = ordersApi;

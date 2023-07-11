@@ -202,6 +202,7 @@ export const CfaOrderScreen: React.FC = () => {
         invoiceAmt={'0'}
         enableDivider={true}
         handleNavigate={() => handleNavigate(item?.id?.toString())}
+        orderId={item?.id}
       />
     );
   };
