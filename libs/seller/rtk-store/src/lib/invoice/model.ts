@@ -273,6 +273,7 @@ export interface Customer {
   customerCode: string;
 }
 
+
 export interface DueInvoice {
   id: string;
   createdDate: string;

@@ -15,12 +15,17 @@ import _ from 'lodash';
 import {
   Customer,
   CustomerRecordsEntity,
+  dispatch,
   getPrincipalWorkspaceDetails,
+  getSelectedPrincipal,
+  getWorkspaceId,
+  updateListLength,
   useAppSelector,
   useGetCustomerInvoicesMutation,
   useGetCustomerLedgerMutation,
   useLazyGetActiveOrderQuery,
   useLazyGetCustomerSearchRecordsQuery,
+  useLazyGetPrincipalLedgerBalanceQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
@@ -32,11 +37,13 @@ export const LedgerScreen: React.FC = () => {
   const navigate = useNavigate();
   const [openModal, setOpenModal] = useState(false);
   const [searchKey, setSearchKey] = useState('');
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchCustomers, customersResponse] =
     useLazyGetCustomerSearchRecordsQuery();
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
+
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [selectedCustomer, setSelectedCustomer] =
@@ -48,6 +55,9 @@ export const LedgerScreen: React.FC = () => {
     startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
     endDate: new Date(moment().endOf('month').format('YYYY-MM-DD')),
   });
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const [fetchLedgerBalance, ledgerBalanceResponse] =
+    useLazyGetPrincipalLedgerBalanceQuery();
   const [fetchActiveOrder] = useLazyGetActiveOrderQuery();
   const pageSize = 20;
   const [pageNo, setPageNo] = useState(1);
@@ -59,6 +69,31 @@ export const LedgerScreen: React.FC = () => {
       )}/ledger/details?paymentId=${id}`
     );
   };
+
+  const getCurrentFinancialYearDates = () => {
+    let thisFiscalStart: string, thisFiscalEnd: string;
+    if (moment().quarter() >= 2) {
+      thisFiscalStart = moment(dateSelectionRange.startDate).format(
+        'DD/MM/YYYY'
+      );
+      thisFiscalEnd = moment(dateSelectionRange.endDate).format('DD/MM/YYYY');
+    } else {
+      thisFiscalStart = moment(dateSelectionRange.startDate)
+        .subtract(1, 'year')
+        .format('DD/MM/YYYY');
+      thisFiscalEnd = moment(dateSelectionRange.endDate).format('DD/MM/YYYY');
+    }
+    return {
+      thisFiscalStart,
+      thisFiscalEnd,
+    };
+  };
+
+  useEffect(() => {
+    if (response.isSuccess && response.data?.partyAccountBook) {
+      dispatch(updateListLength(response.data.partyAccountBook.length));
+    }
+  }, [response]);
 
   useEffect(() => {
     // fetchActiveOrder({
@@ -93,7 +128,6 @@ export const LedgerScreen: React.FC = () => {
     setOpenModal(false);
   };
 
-
   useFocusEffect(
     React.useCallback(() => {
       const payload = {
@@ -109,6 +143,14 @@ export const LedgerScreen: React.FC = () => {
         endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
         includeOpeningBalance: true,
       };
+      fetchLedgerBalance({
+        workspaceId: workspaceId,
+        params: {
+          partyWorkspaceId: selectedPrincipal.id,
+          fromDate: getCurrentFinancialYearDates()?.thisFiscalStart,
+          toDate: getCurrentFinancialYearDates()?.thisFiscalEnd,
+        },
+      });
       if (selectedCustomer) {
         fetch({ ...payload, inviteId: selectedCustomer?.id });
         fetchSummary({ ...summaryPayload, inviteId: selectedCustomer?.id });
@@ -119,7 +161,12 @@ export const LedgerScreen: React.FC = () => {
           inviteId: principalWorkspaceDetails?.inviteId,
         });
       }
-    }, [selectedCustomer, dateSelectionRange, pageNo, principalWorkspaceDetails])
+    }, [
+      selectedCustomer,
+      dateSelectionRange,
+      pageNo,
+      principalWorkspaceDetails,
+    ])
   );
 
   useEffect(() => {
@@ -164,7 +211,7 @@ export const LedgerScreen: React.FC = () => {
                 response?.data?.totalPartyAccountBook / pageSize
               )}
               setPageNo={setPageNo}
-              summaryData={summaryData}
+              summaryData={ledgerBalanceResponse?.data}
             />
             {response.isLoading ? (
               <LoadingSpinner size={'large'} />
