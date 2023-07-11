@@ -405,7 +405,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           onPress={() => {
             setOpenWarningModal(true);
           }}
-          style={{ width: '20%', alignItems: 'center' }}
+          style={{ paddingLeft: 5, paddingRight: 5, alignItems: 'center' }}
         >
           <Icon
             type="feather"

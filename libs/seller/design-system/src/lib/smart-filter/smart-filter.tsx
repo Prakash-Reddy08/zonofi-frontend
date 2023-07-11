@@ -754,10 +754,10 @@ const styles = StyleSheet.create({
   filterButton: {
     paddingVertical: 9,
     borderRadius: 6,
-    marginVertical: 10,
     paddingHorizontal: 15,
     marginHorizontal: 7,
     borderWidth: 1,
+    cursor: 'pointer'
   },
   lightText: {
     fontSize: 12,

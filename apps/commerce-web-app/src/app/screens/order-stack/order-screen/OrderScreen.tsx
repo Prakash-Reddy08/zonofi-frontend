@@ -543,7 +543,7 @@ export const OrderScreen: React.FC = () => {
         <View style={{ zIndex: -1, flex: 1 }}>
           {selectedTab === 0 ? (
             response?.isLoading ? (
-              <View style={{ height: '100vh' }}>
+              <View style={{ height: '100%' }}>
                 <LoadingSpinner size={'large'} />
               </View>
             ) : !_.isEmpty(ordersEnterlistResponse?.data?.order) ||
@@ -572,7 +572,7 @@ export const OrderScreen: React.FC = () => {
               />
             )
           ) : responsePo?.isLoading ? (
-            <View style={{ height: '100vh' }}>
+            <View style={{ height: '100%' }}>
               <LoadingSpinner size={'large'} />
             </View>
           ) : !_.isEmpty(responsePo?.data?.files) ? (

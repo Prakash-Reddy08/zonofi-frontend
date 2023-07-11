@@ -22,61 +22,51 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
   const { theme } = currentTheme;
 
   return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-      <View
+    <View
+      style={{
+        width: '100%',
+        height: '100%',
+        justifyContent: 'center',
+        alignItems: 'center',
+      }}
+    >
+      <View style={{ width: '100%', height: '10%', paddingBottom: 15 }}>
+        <Image
+          source={{ uri: image }}
+          style={{ resizeMode: 'contain', width: '100%', height: '100%' }}
+        />
+      </View>
+
+      <Text
         style={{
-          justifyContent: 'space-between',
-          alignItems: 'center',
+          ...theme.fontConfig.semiBold,
+          color: theme.text.primary,
+          fontSize: 16,
         }}
       >
-        <View>
-          <Image
-            source={{ uri: image }}
-            style={{
-              width: 64,
-              height: 56,
-            }}
-          />
-        </View>
-        <View
+        {header}
+      </Text>
+      <Text
+        style={{
+          ...theme.fontConfig.regular,
+          color: theme.filter.text,
+          fontSize: 12,
+        }}
+      >
+        {subHeader}
+      </Text>
+      {action && (
+        <Text
           style={{
-            marginTop: hp(3),
-            justifyContent: 'space-between',
-            alignItems: 'center',
+            ...theme.fontConfig.bold,
+            color: theme.filter.highlight,
+            fontSize: 12,
           }}
+          onPress={action.function}
         >
-          <Text
-            style={{
-              ...theme.fontConfig.semiBold,
-              color: theme.text.primary,
-              fontSize: 16,
-            }}
-          >
-            {header}
-          </Text>
-          <Text
-            style={{
-              ...theme.fontConfig.regular,
-              color: theme.filter.text,
-              fontSize: 12,
-            }}
-          >
-            {subHeader}
-          </Text>
-        </View>
-        {action && (
-          <Text
-            style={{
-              ...theme.fontConfig.bold,
-              color: theme.filter.highlight,
-              fontSize: 12,
-            }}
-            onPress={action.function}
-          >
-            {action.text}
-          </Text>
-        )}
-      </View>
+          {action.text}
+        </Text>
+      )}
     </View>
   );
 };

@@ -460,6 +460,7 @@ export const ProductsScreen: React.FC = () => {
           borderRadius: 4,
           overflow: 'hidden',
           marginHorizontal: 8,
+          marginBottom: 8,
           padding: 8,
           paddingTop: 0,
           height: '100%',
@@ -516,7 +517,7 @@ export const ProductsScreen: React.FC = () => {
           }}
         >
           {productsResponse?.isLoading ? (
-            <View style={{ height: '100vh' }}>
+            <View style={{ height: '100%' }}>
               <View
                 style={{
                   borderWidth: 1,

@@ -4,6 +4,7 @@ import {
   ColumnFilter,
   ColumnKey,
   CustomPopUp,
+  CustomSvg,
   Pagination,
   ThemeContext,
 } from '@zonofi/shared';
@@ -23,6 +24,7 @@ import {
 import SwitchTabs from '../switch-tabs/switch-tabs';
 import { SmartFilter } from '../smart-filter/smart-filter';
 import DateRangeCalendar from '../data-range-calendar/data-range-calendar';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 export interface CustomHeaderProps {
   left: string[];
@@ -124,20 +126,17 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         search && !isSearchActive ? (
           <TouchableOpacity
             style={[
-              styles.icon,
-              styles.margin,
               {
+                paddingHorizontal: 15,
                 backgroundColor: iconViewColor,
                 borderColor: iconViewColor,
               },
             ]}
             onPress={() => dispatch(updateSearchActive(true))}
           >
-            <Icon
-              name="search"
-              type="feather"
-              size={20}
-              color={colors.gray.primary}
+            <CustomSvg
+              svg={SVGS.SearchLarge}
+              colors={{ fill: colors.gray.primary }}
             />
           </TouchableOpacity>
         ) : null,
@@ -145,16 +144,14 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'filter',
       content: filter ? (
-        <View style={styles.margin}>
-          <SmartFilter
-            listInputItemOptions={filter.listInputItemOptions}
-            stringInputItemOptions={filter.stringInputItemOptions}
-            highlight={highlight}
-            setHighlight={setHighlight}
-            salesPage={filter.sales}
-            baseColor={iconViewColor}
-          />
-        </View>
+        <SmartFilter
+          listInputItemOptions={filter.listInputItemOptions}
+          stringInputItemOptions={filter.stringInputItemOptions}
+          highlight={highlight}
+          setHighlight={setHighlight}
+          salesPage={filter.sales}
+          baseColor={iconViewColor}
+        />
       ) : null,
     },
     {
@@ -251,10 +248,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         <View
           style={{
             width: 2,
-            height: hp(2.8),
+            height: 18,
             backgroundColor: theme.filter.divider,
-            marginLeft: 7,
-            marginRight: 14,
+            marginLeft: 8,
+            marginRight: 8,
           }}
         />
       ),
@@ -311,6 +308,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     marginHorizontal: 7,
     borderWidth: 1,
+    cursor: 'pointer',
   },
   left: {
     justifyContent: 'flex-start',

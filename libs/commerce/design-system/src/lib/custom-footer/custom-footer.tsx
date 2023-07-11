@@ -19,31 +19,37 @@ export const CustomFooter: React.FC<CustomFooterProps> = ({ left, right }) => {
     <View
       style={{
         zIndex: 9999,
-        width: wp(91),
-        height: hp(7),
-        borderRadius: 6,
-        backgroundColor: theme.feed.background,
-        // marginHorizontal: wp(1),
-        justifyContent: 'space-between',
-        paddingHorizontal: wp(0.5),
-        position: 'absolute',
-        bottom:5,
         flexDirection: 'row',
-        alignItems: 'center',
-        borderColor: '#2B355F1A',
-        borderWidth: 1,
-        shadowColor: '#000000',
-        shadowOffset: {
-          width: 0,
-          height: -2,
-        },
-        shadowOpacity: 0.2,
-        shadowRadius: 2,
-        elevation: 2,
+        position: 'absolute',
+        bottom: 30,
+        width: '100%',
       }}
     >
-      {left}
-      {right}
+      <View
+        style={{
+          width: '99%',
+          borderRadius: 6,
+          backgroundColor: theme.feed.background,
+          paddingVertical: 10,
+          paddingHorizontal: 15,
+          justifyContent: 'space-between',
+          flexDirection: 'row',
+          alignItems: 'center',
+          borderColor: '#2B355F1A',
+          borderWidth: 1,
+          shadowColor: "#000",
+          shadowOffset: {
+            width: 1,
+            height: -2,
+          },
+          shadowOpacity: 0.15,
+          shadowRadius: 8,
+          elevation: 6,
+        }}
+      >
+        {left}
+        {right}
+      </View>
     </View>
   );
 };
