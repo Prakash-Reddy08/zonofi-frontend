@@ -59,8 +59,8 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
         workspaceId: workSpaceId,
         params: {
           partyWorkspaceId: linkedWorkspaceID,
-          fromDate: getCurrentFinancialYearDates()?.thisFiscalStart,
-          toDate: getCurrentFinancialYearDates()?.thisFiscalEnd,
+          fromDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalStart,
+          toDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalEnd,
         },
       }).unwrap();
       setData(response);
@@ -71,20 +71,25 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
   };
 
   const getNewLedger = async () => {
-    const payloadObj = {
-      sellerWorkspaceId: selectedPrincipal.principalWorkspaceId,
-      inviteId: selectedPrincipal.inviteId,
-      startDate: getCurrentFinancialYearDates()?.thisFiscalStart,
-      endDate: getCurrentFinancialYearDates()?.thisFiscalEnd,
-    };
-    const data = await getCustomerPartyAccount(payloadObj).unwrap();
-    const customer = _.first(data.customers);
-    setData({
-      openingBalance: customer?.openingBalance,
-      creditAmount: customer?.totalCredit,
-      debitAmount: customer?.totalDebit,
-      closingBalance: customer?.outStandingBalance,
-    });
+    try {
+      const payloadObj = {
+        sellerWorkspaceId: selectedPrincipal.principalWorkspaceId,
+        inviteId: selectedPrincipal.inviteId,
+        startDate: getCurrentFinancialYearDates('YYYY-MM-DD')?.thisFiscalStart,
+        endDate: getCurrentFinancialYearDates('YYYY-MM-DD')?.thisFiscalEnd,
+      };
+      const data = await getCustomerPartyAccount(payloadObj).unwrap();
+      const customer = _.first(data.customers);
+      setData({
+        openingBalance: customer?.openingBalance,
+        creditAmount: customer?.totalCredit,
+        debitAmount: customer?.totalDebit,
+        closingBalance: customer?.outStandingBalance,
+      });
+    } catch (ex) {
+      console.log(ex)
+    }
+
   };
   useEffect(() => {
     if (linkedWorkspaceID) {
@@ -99,28 +104,28 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
     }
   }, [linkedWorkspaceID]);
 
-  const getCurrentFinancialYearDates = () => {
+  const getCurrentFinancialYearDates = (format: string) => {
     let thisFiscalStart: string, thisFiscalEnd: string;
     if (moment().quarter() >= 2) {
       thisFiscalStart = moment()
         .month('April')
         .startOf('month')
-        .format('DD/MM/YYYY');
+        .format(format);
       thisFiscalEnd = moment()
         .add(1, 'year')
         .month('March')
         .endOf('month')
-        .format('DD/MM/YYYY');
+        .format(format);
     } else {
       thisFiscalStart = moment()
         .subtract(1, 'year')
         .month('April')
         .startOf('month')
-        .format('DD/MM/YYYY');
+        .format(format);
       thisFiscalEnd = moment()
         .month('March')
         .endOf('month')
-        .format('DD/MM/YYYY');
+        .format(format);
     }
     return {
       thisFiscalStart,
