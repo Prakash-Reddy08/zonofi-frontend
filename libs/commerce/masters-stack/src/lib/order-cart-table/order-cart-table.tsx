@@ -112,7 +112,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     const discardedGroupData = getGroupedLineData(
       discardedGroup,
       'TBD',
-      'mini',
+      'unified',
       poFileId
     ).map((x) => {
       return { ...x, split: 'TBD' };

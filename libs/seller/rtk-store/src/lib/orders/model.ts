@@ -986,6 +986,7 @@ export interface POLineData {
   CFAId: string;
   modeOfOrder: string;
   schemeType: string;
+  taxCategory?: string;
 }
 
 export interface PoProduct {
