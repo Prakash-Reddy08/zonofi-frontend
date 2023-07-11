@@ -232,7 +232,6 @@ export const SchemesScreen: React.FC = () => {
           }
         }
       }
-
     } catch (error) {
       // Handle any errors that occur during the search
       console.error('Error occurred during search:', error);
@@ -260,9 +259,9 @@ export const SchemesScreen: React.FC = () => {
     return (
       <SchemesSearchCard
         name={highlight(item?.name, searchKey)}
-        sku={highlight(item?.sku[0], searchKey)}
+        productTitle={highlight(item?.title, searchKey)}
         item={item}
-        pts={item?.pts}
+        pts={item?.pts ?? 0}
         minQty={item?.minimumQty}
         maxQty={item?.maximumQty}
         enableDivider={true}
