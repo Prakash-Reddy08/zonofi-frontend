@@ -16,7 +16,6 @@ import {
   updateHeaderVisible,
   useUpdateOrderMutation,
   showToast,
-  getSelectedCustomerDetails,
   getConfigByTableKey,
   updateColumnToggleState,
   getAppliedFilters,

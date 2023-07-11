@@ -81,15 +81,15 @@ export const usePubNubService = () => {
     timeToken: number
   ) => {
     try {
-      console.log(message?.pn_gcm.data.messageType, 'PUBNUB_RESPONSE 2');
+      console.log(message?.pn_gcm?.data?.messageType, 'PUBNUB_RESPONSE 2');
       await dispatch(updateLastMessageTimeToken(timeToken));
 
-      return realTimeMessagesStack[message?.pn_gcm.data.messageType](
+      return realTimeMessagesStack[message?.pn_gcm?.data?.messageType](
         message,
         timeToken
       );
     } catch (ex) {
-      console.log(`${message?.pn_gcm.data.messageType} not handled`);
+      console.log(`${message?.pn_gcm?.data?.messageType} not handled`);
     }
   };
 

@@ -1,4 +1,4 @@
-import { useContext, useState } from 'react';
+import React,{ useContext, useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Colors } from '../colors';

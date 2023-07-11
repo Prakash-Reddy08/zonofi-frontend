@@ -180,6 +180,7 @@ export interface GetScheme {
   schemeMinQty: number;
   schemeMaxQty: number;
   isExclusive: boolean;
+  slabs: Slab[];
 }
 
 export interface Slab {

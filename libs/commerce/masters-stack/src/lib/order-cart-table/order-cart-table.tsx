@@ -112,7 +112,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     const discardedGroupData = getGroupedLineData(
       discardedGroup,
       'TBD',
-      'mini',
+      'unified',
       poFileId
     ).map((x) => {
       return { ...x, split: 'TBD' };
@@ -156,7 +156,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     () => (
       <Text>
         Are you sure you what to delete this{' '}
-        <strong>PO #{`${item.number ?? '-'} `}</strong>
+        <strong>PO? #{`${item.number ?? '-'} `}</strong>
         Order, containing <strong>{`${skuCount}`} SKU’s.</strong>
       </Text>
     ),
