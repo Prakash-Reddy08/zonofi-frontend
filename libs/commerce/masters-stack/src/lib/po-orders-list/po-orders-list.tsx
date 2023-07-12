@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import {Text , TouchableOpacity, View} from 'react-native'
+import { Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { PoFile } from '@zonofi/seller-rtk-store';
 import {
@@ -76,21 +76,23 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
         invoicedQty: item.invoice.totalQty,
         invoicedValue: getFormattedAmount(Number(item.invoice?.totalAmount)),
         invoicedItems: item?.invoice?.totalItems,
-        status: <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />,
+        status: (
+          <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
+        ),
       };
     });
   };
 
   const getStatus = (status: string) => {
     switch (status?.toUpperCase()) {
-      case "SUBMITTEDBYCUSTOMER":
-        return "SUBMITTED"
-      case "APPROVED":
-        return "APPROVED BY CFA"
+      case 'SUBMITTEDBYCUSTOMER':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
       default:
         return status;
     }
-  }
+  };
 
   const columns = useReactTableCell(
     columnConfig,
@@ -102,7 +104,11 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
   );
 
   return (
-    <AllInclusiveTable columns={columns} data={getRowCellDataMap(data ?? [])} />
+    <AllInclusiveTable
+      wrapperClassName="fixActionColumn"
+      columns={columns}
+      data={getRowCellDataMap(data ?? [])}
+    />
   );
 };
 

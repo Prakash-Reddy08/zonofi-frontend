@@ -654,7 +654,7 @@
   "RESEND_OTP_IN": "Resend OTP in",
   "RESEND_OTP": "Resend OTP",
   "UNABLE_TO_RECEIVE_ON_PHONE": "Unable To Receive OTP On Phone?  ",
-  "GET_OVER_EMAIL": "Get It Over Email",
+  "GET_OVER_EMAIL": "Register with Email",
   "INVALID_OTP": "Invalid OTP. Please enter the correct OTP",
   "FIRM_NAME": "Firm Name",
   "FIRM_EMAIL_ID": "Email Id",

@@ -154,6 +154,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   return (
     <View style={{ flex: 1, height: '90vh' }}>
       <AllInclusiveTable
+        wrapperClassName="fixActionColumn"
         columns={columns}
         data={getRowCellDataMap(data ?? [])}
       />
