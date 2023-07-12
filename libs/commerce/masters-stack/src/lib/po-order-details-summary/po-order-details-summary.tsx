@@ -186,8 +186,9 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
           </View>
           <View
             style={{
-              justifyContent: 'flex-end',
+              justifyContent: 'flex-start',
               width: '10%',
+              alignItems: 'flex-start',
             }}
           >
             <DetailsItem
