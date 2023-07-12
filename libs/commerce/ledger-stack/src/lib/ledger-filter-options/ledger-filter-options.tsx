@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
   },
   padding: { paddingHorizontal: wvp(5) },
   inputView: {
-    width: '100%',
+    width: 306,
     borderWidth: 1,
     // borderColor: '#34353e',
     height: 40,
@@ -341,10 +341,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 4,
     marginVertical: 4,
-    marginRight: 5,
+    marginRight: 10,
   },
   container: {
-    marginHorizontal: wvp(10),
     marginTop: hvp(15),
     flexDirection: 'row',
     alignItems: 'center',
