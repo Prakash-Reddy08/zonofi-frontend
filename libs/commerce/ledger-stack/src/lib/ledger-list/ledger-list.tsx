@@ -190,7 +190,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
-                color: colors.crayolaGreen.color,
+                color: theme.principalCard.danger,
               }}
             >
               {amt !== 0
@@ -212,7 +212,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 fontSize: 14,
-                color: colors.venetianRed.color,
+                color: theme.principalCard.success,
               }}
             >
               {amt !== 0

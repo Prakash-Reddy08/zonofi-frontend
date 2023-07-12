@@ -241,7 +241,7 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
                 [
                   styles.creditAmount,
                   {
-                    color: theme.principalCard.success,
+                    color: theme.principalCard.danger,
                     fontFamily: theme.fontConfig.bold.fontFamily,
                   },
                 ],
@@ -277,7 +277,7 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
                 [
                   styles.debitAmount,
                   {
-                    color: theme.principalCard.danger,
+                    color: theme.principalCard.success,
                     fontFamily: theme.fontConfig.bold.fontFamily,
                   },
                 ],
@@ -304,15 +304,15 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
                 },
               ]}
             >
-                {data?.closingBalance >= 0 ? 'Closing Balance' : 'To Receive'}
+                {data?.creditAmount > data?.debitAmount ? 'To Pay' : 'To Receive'}
             </Text>
             <Text
               style={[
-                data?.closingBalance >= 0
+                  data?.creditAmount > data?.debitAmount
                   ? [
                       styles.creditAmount,
                       {
-                        color: theme.principalCard.default,
+                        color: theme.principalCard.danger,
                         fontFamily: theme.fontConfig.bold.fontFamily,
                       },
                     ]
@@ -347,13 +347,13 @@ const styles = EStyleSheet.create({
     fontSize: 12,
     marginBottom: 8,
   },
-  creditAmount: {
+  debitAmount: {
     fontSize: 18,
     textAlign: 'center',
     lineHeight: 18,
     textAlignVertical: 'top',
   },
-  debitAmount: {
+  creditAmount: {
     fontSize: 18,
     textAlign: 'center',
     lineHeight: 18,
