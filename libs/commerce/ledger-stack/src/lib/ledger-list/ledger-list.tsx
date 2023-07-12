@@ -13,7 +13,7 @@ import { View } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface LedgerListProps {
-  ledgers: PartyAccountBook[];
+  ledgers: any;
   navigateToPaymentDetails: (id: string) => void;
   isSales: boolean;
 }
@@ -194,7 +194,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
               }}
             >
               {amt !== 0
-                ? Strings.AMOUNT_RUPPES.replace('X', amt.toLocaleString())
+                ? Strings.AMOUNT_RUPPES.replace('X', amt?.toLocaleString())
                 : '-'}
             </p>
           </div>
@@ -216,7 +216,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
               }}
             >
               {amt !== 0
-                ? Strings.AMOUNT_RUPPES.replace('X', amt.toLocaleString())
+                ? Strings.AMOUNT_RUPPES.replace('X', amt?.toLocaleString())
                 : '-'}
             </p>
           </div>

@@ -7,7 +7,6 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
-  ScrollView,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
@@ -20,8 +19,8 @@ export interface DownloadButtonProps {
   fromTable?: boolean;
   onSubmit?: () => void;
   isOrderDetails?: boolean;
-  invoiceIds?: string[];
-  iconColor?: string
+  invoices?: { id: string; invoiceNumber: string }[];
+  iconColor?: string;
 }
 
 export const DownloadButton: React.FC<DownloadButtonProps> = ({
@@ -29,13 +28,13 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
   fromTable = false,
   onSubmit,
   isOrderDetails,
-  invoiceIds,
-  iconColor
+  invoices,
+  iconColor,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [highlight, setHighlight] = useState(false);
-  
+
   const onclick = (id: number) => {
     setHighlight(true);
   };
@@ -98,7 +97,11 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
               onSubmit && onSubmit();
               // popupRef?.current?.close();
             }}
-            style={{ flexDirection: 'row', marginVertical: 20, alignItems: 'center' }}
+            style={{
+              flexDirection: 'row',
+              marginVertical: 20,
+              alignItems: 'center',
+            }}
           >
             <Icon
               type={'antdesign'}
@@ -117,7 +120,7 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
               Order Summary
             </Text>
           </TouchableOpacity>
-          {isOrderDetails && Array.isArray(invoiceIds) && !isEmpty(invoiceIds) && (
+          {isOrderDetails && !isEmpty(invoices) && (
             <>
               <Divider
                 style={{
@@ -128,9 +131,9 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
 
               <FlatList
                 showsVerticalScrollIndicator={false}
-                data={invoiceIds}
-                renderItem={({item}) => {
-                  return <InVoiceItem invoiceId={item} />;
+                data={invoices}
+                renderItem={({ item }) => {
+                  return <InVoiceItem invoice={item} />;
                 }}
               />
             </>
@@ -146,9 +149,8 @@ const styles = StyleSheet.create({
     paddingLeft: 10,
   },
   button: {
-    paddingVertical: 9,
+    paddingVertical: 4,
     borderRadius: 6,
-    marginVertical: 10,
     paddingHorizontal: 15,
     marginHorizontal: 7,
     borderWidth: 1,

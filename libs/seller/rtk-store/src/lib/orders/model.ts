@@ -31,6 +31,22 @@ export interface CreateOrderResponse {
   divisions?: any;
   userType?: OrderedUserType;
   refOrderNumber?: string;
+  invoiceSummary: OrderInvoiceSummary;
+}
+export interface OrderInvoiceSummary {
+  totalQty: number;
+  totalAmount: string;
+  invoicedItem: number;
+  invoices: OrderInvoice[];
+}
+
+export interface OrderInvoice {
+  id: string;
+  totalQty: number;
+  totalAmount: string;
+  invoiceNumber: string;
+  discount: string;
+  taxAmount: string;
 }
 
 export enum OrderedUserType {

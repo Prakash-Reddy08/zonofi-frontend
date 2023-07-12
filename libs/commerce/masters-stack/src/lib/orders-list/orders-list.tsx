@@ -44,7 +44,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
 
   const DownloadView = ({ orderId, invoiceIds }: { orderId: string, invoiceIds: string[] }) => (
       <DownloadButton
-        invoiceIds={invoiceIds}
+      invoices={invoiceIds.map((x) => ({ id: x, invoiceNumber: "" }))}
         isOrderDetails={true}
         iconColor={'#4481B4'}
         onSubmit={async () => {
@@ -73,7 +73,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
     URL.revokeObjectURL(url);
   }
 
-  
+
   const getRowCellDataMap = (orders: OrderData[]) => {
     return orders.map((item) => {
       return {

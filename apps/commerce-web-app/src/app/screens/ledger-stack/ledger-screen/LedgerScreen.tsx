@@ -2,6 +2,7 @@ import {
   checkRouteType,
   Environment,
   getConfigValue,
+  getFormattedDate,
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
@@ -26,6 +27,7 @@ import {
   useGetCustomerInvoicesMutation,
   useGetCustomerLedgerMutation,
   useLazyGetCustomerSearchRecordsQuery,
+  useLazyGetLedgerTransactionsQuery,
   useLazyGetPrincipalLedgerBalanceQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -38,6 +40,8 @@ export const LedgerScreen: React.FC = () => {
   const [openModal, setOpenModal] = useState(false);
   const [searchKey, setSearchKey] = useState('');
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [fetchLedgerTransaction, ledgerTransactionResponse] =
+    useLazyGetLedgerTransactionsQuery();
   const [fetchCustomers, customersResponse] =
     useLazyGetCustomerSearchRecordsQuery();
   const principalWorkspaceDetails = useAppSelector(
@@ -55,12 +59,14 @@ export const LedgerScreen: React.FC = () => {
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
+  const [selectedFilter, setSelectedFilter] = React.useState<
+  Map<string, string>
+>(new Map());
 
   const jnjPrincipalWorkspaceIds: string[] =
     getConfigValue('JNJ_PRINCIPAL_IDs')?.split(',');
 
   const env = getConfigValue('ENV');
-
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [fetchLedgerBalance, ledgerBalanceResponse] =
@@ -77,13 +83,30 @@ export const LedgerScreen: React.FC = () => {
     );
   };
 
+  const fetchV1Ledger = () => {
+    fetchLedgerTransaction({
+      workspaceId: workspaceId,
+      params: {
+        partyWorkspaceId: selectedPrincipal.id,
+        fromDate: getCurrentFinancialYearDates('DD/MM/YYYY').thisFiscalStart,
+        toDate: getCurrentFinancialYearDates('DD/MM/YYYY').thisFiscalEnd,
+        paginate: true,
+        pageNo: pageNo,
+        searchKey: searchKey,
+        filter:
+          selectedFilter.size > 0
+            ? JSON.stringify({
+                voucherType: Array.from(selectedFilter.keys()),
+              })
+            : '',
+      },
+    });
+  };
 
   const getCurrentFinancialYearDates = (format: string) => {
     let thisFiscalStart: string, thisFiscalEnd: string;
     if (moment().quarter() >= 2) {
-      thisFiscalStart = moment(dateSelectionRange.startDate).format(
-        format
-      );
+      thisFiscalStart = moment(dateSelectionRange.startDate).format(format);
       thisFiscalEnd = moment(dateSelectionRange.endDate).format(format);
     } else {
       thisFiscalStart = moment(dateSelectionRange.startDate)
@@ -98,11 +121,13 @@ export const LedgerScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (response.isSuccess && response.data?.partyAccountBook) {
-      dispatch(updateListLength(response.data.partyAccountBook.length));
+    if (response?.isSuccess && response?.data?.partyAccountBook) {
+      dispatch(updateListLength(response?.data?.partyAccountBook?.length));
     }
-  }, [response]);
-
+    if (ledgerTransactionResponse?.isSuccess && ledgerTransactionResponse?.data?.records) {
+      dispatch(updateListLength(ledgerTransactionResponse?.data?.records?.length));
+    }
+  }, [response, ledgerTransactionResponse]);
 
   useEffect(() => {
     if (checkRouteType(principalWorkspaceDetails?.type) === 'sales') {
@@ -130,65 +155,80 @@ export const LedgerScreen: React.FC = () => {
     setOpenModal(false);
   };
 
-  const isZonoIndiaV1 = useMemo(() => env !== Environment.PHARMAQA &&
-    jnjPrincipalWorkspaceIds?.includes(selectedPrincipal.principalWorkspaceId), [selectedPrincipal.principalWorkspaceId]);
-
+  const isZonoIndiaV1 = useMemo(
+    () =>
+      env !== Environment.PHARMAQA &&
+      jnjPrincipalWorkspaceIds?.includes(
+        selectedPrincipal.principalWorkspaceId
+      ),
+    [selectedPrincipal.principalWorkspaceId]
+  );
 
   useFocusEffect(
     React.useCallback(() => {
+      const formattedStartDate = moment(dateSelectionRange.startDate).format(
+        'YYYY-MM-DD'
+      );
+      const formattedEndDate = moment(dateSelectionRange.endDate).format(
+        'YYYY-MM-DD'
+      );
+      const inviteId =
+        selectedCustomer?.id || principalWorkspaceDetails?.inviteId;
+      const sellerWorkspaceId = principalWorkspaceDetails?.sellerId;
+
+      const commonPayload = {
+        sellerWorkspaceId,
+        startDate: formattedStartDate,
+        endDate: formattedEndDate,
+      };
+
       const payload = {
-        sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
-        startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
-        endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
-        pageSize: pageSize,
-        pageNo: pageNo,
+        ...commonPayload,
+        pageSize,
+        pageNo,
+        inviteId,
       };
+
       const summaryPayload = {
-        sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
-        startDate: moment(dateSelectionRange.startDate).format('YYYY-MM-DD'),
-        endDate: moment(dateSelectionRange.endDate).format('YYYY-MM-DD'),
+        ...commonPayload,
         includeOpeningBalance: true,
+        inviteId,
       };
+
       if (isZonoIndiaV1) {
         fetchLedgerBalance({
           workspaceId: workspaceId,
           params: {
             partyWorkspaceId: selectedPrincipal?.id,
-            fromDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalStart,
+            fromDate:
+              getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalStart,
             toDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalEnd,
           },
         });
-      }
-
-      if (selectedCustomer) {
-        fetch({ ...payload, inviteId: selectedCustomer?.id });
-        !isZonoIndiaV1 && fetchSummary({ ...summaryPayload, inviteId: selectedCustomer?.id });
+        fetchV1Ledger();
       } else {
-        fetch({ ...payload, inviteId: principalWorkspaceDetails?.inviteId });
-        !isZonoIndiaV1 && fetchSummary({
-          ...summaryPayload,
-          inviteId: principalWorkspaceDetails?.inviteId,
-        });
+        fetch(payload);
+        fetchSummary(summaryPayload);
       }
     }, [
       selectedCustomer,
       dateSelectionRange,
       pageNo,
       principalWorkspaceDetails,
+      selectedFilter
     ])
   );
 
   useEffect(() => {
     if (summaryResponse?.isSuccess && summaryResponse?.data) {
-      const customer = summaryResponse?.data?.customers[0]
+      const customer = summaryResponse?.data?.customers[0];
       setSummaryData({
         openingBalance: customer?.openingBalance,
         creditAmount: customer?.totalCredit,
         debitAmount: customer?.totalDebit,
-        closingBalance: customer?.outStandingBalance,
+        closingBalance: customer?.closingBalance,
       });
     }
-
   }, [summaryResponse]);
 
   return (
@@ -208,7 +248,8 @@ export const LedgerScreen: React.FC = () => {
           height: '100%',
         }}
       >
-        {customersResponse.isFetching ? (
+        {customersResponse.isFetching ||
+        ledgerTransactionResponse.isFetching ? (
           <LoadingSpinner size={'large'} />
         ) : _.isEmpty(customersResponse.data?.customers) &&
           _.isEmpty(principalWorkspaceDetails?.customerId) ? (
@@ -220,21 +261,41 @@ export const LedgerScreen: React.FC = () => {
               selectedCustomer={selectedCustomer}
               dateSelectionRange={dateSelectionRange}
               setDateSelectionRange={setDateSelectionRange}
-              startRecord={response?.data?.startRecord ?? 0}
-              endRecord={response?.data?.endRecord ?? 0}
-              totalRecords={response?.data?.totalPartyAccountBook ?? 0}
+              startRecord={
+                isZonoIndiaV1
+                  ? ledgerTransactionResponse?.data?.startRecord ?? 0
+                  : response?.data?.startRecord ?? 0
+              }
+              endRecord={
+                isZonoIndiaV1
+                  ? ledgerTransactionResponse?.data?.endRecord ?? 0
+                  : response?.data?.endRecord ?? 0
+              }
+              totalRecords={
+                isZonoIndiaV1
+                  ? ledgerTransactionResponse?.data?.totalCount ?? 0
+                  : response?.data?.totalPartyAccountBook ?? 0
+              }
               pageNo={pageNo}
               lastPage={Math.ceil(
-                response?.data?.totalPartyAccountBook / pageSize
+                isZonoIndiaV1
+                  ? ledgerTransactionResponse?.data?.totalCount
+                  : response?.data?.totalPartyAccountBook / pageSize
               )}
               setPageNo={setPageNo}
-                  summaryData={ledgerBalanceResponse?.data || summaryData}
+              voucherTypes={ledgerTransactionResponse?.data?.voucherTypes ?? [] }
+              summaryData={ledgerBalanceResponse?.data || summaryData}
+              setSelectedFilter={setSelectedFilter}
+              selectedFilter={selectedFilter}
             />
             {response.isLoading ? (
               <LoadingSpinner size={'large'} />
             ) : (
               <LedgerList
-                ledgers={response.data?.partyAccountBook}
+                ledgers={
+                  response.data?.partyAccountBook ||
+                  ledgerTransactionResponse?.data?.records
+                }
                 navigateToPaymentDetails={navigateToPaymentDetails}
                 isSales={
                   checkRouteType(principalWorkspaceDetails?.type) === 'sales'
