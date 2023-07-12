@@ -16,12 +16,12 @@ import { useLinkTo } from '@react-navigation/native';
 interface principalCardProps {
   navigateTo: (screen: string, params: any) => void;
   principal: Principal;
-  summary: CustomerSummaryResponse | undefined,
+  summary: CustomerSummaryResponse | undefined;
   isLoading?: boolean;
 }
 
 export const PrincipalCard = (props: principalCardProps) => {
-  const { navigateTo, principal, summary} = props;
+  const { navigateTo, principal, summary } = props;
   const linkTo = useLinkTo();
 
   const imageChar = (name: string) => {
@@ -44,7 +44,12 @@ export const PrincipalCard = (props: principalCardProps) => {
     );
   };
 
-  const renderInfo = (text: string, value: number, isAmount?: boolean) => {
+  const renderInfo = (
+    text: string,
+    value: number,
+    isAmount?: boolean,
+    color?: string
+  ) => {
     return (
       <View
         style={[
@@ -52,21 +57,10 @@ export const PrincipalCard = (props: principalCardProps) => {
           {
             backgroundColor: theme.principalSelection.foreground,
             marginBottom: 2,
+            marginHorizontal: 5,
           },
         ]}
       >
-        <Text
-          style={[
-            {
-              color: theme.text.primary,
-              fontWeight: '600',
-              fontSize: 19,
-            },
-          ]}
-        >
-          <sup>{text === 'Current Outstanding' ? '₹' : ''}</sup>
-          {isAmount ? currencyFormat.format(value) : value}
-        </Text>
         <Text
           style={[
             styles.infoTextLight,
@@ -74,6 +68,18 @@ export const PrincipalCard = (props: principalCardProps) => {
           ]}
         >
           {text}
+        </Text>
+        <Text
+          style={[
+            {
+              color: color,
+              fontWeight: '600',
+              fontSize: 19,
+            },
+          ]}
+        >
+          {/* <sup>{text === 'Current Outstanding' ? '₹' : ''}</sup> */}
+          {isAmount ? currencyFormat.format(value) : value}
         </Text>
       </View>
     );
@@ -95,7 +101,7 @@ export const PrincipalCard = (props: principalCardProps) => {
         linkTo('/admin/principal/products');
         break;
       case 'Claims':
-        linkTo('/admin/principal/claims')
+        linkTo('/admin/principal/claims');
         break;
       default:
         break;
@@ -114,11 +120,20 @@ export const PrincipalCard = (props: principalCardProps) => {
         <Text
           style={[
             {
-              color: theme.enableEdit ?  isActive ? 'rgb(52, 183, 241)' : colors.manatee.color :  isActive ? theme.secondary : colors.manatee.color,
+              color: theme.enableEdit
+                ? isActive
+                  ? 'rgb(52, 183, 241)'
+                  : colors.manatee.color
+                : isActive
+                  ? theme.secondary
+                  : colors.manatee.color,
               fontFamily: theme.fontConfig.bold.fontFamily,
               textDecorationLine: 'underline',
-              textDecorationColor: theme.enableEdit ? isActive ? 'rgb(52, 183, 241)'
-              : colors.manatee.color: isActive
+              textDecorationColor: theme.enableEdit
+                ? isActive
+                  ? 'rgb(52, 183, 241)'
+                  : colors.manatee.color
+                : isActive
                 ? theme.secondary
                 : colors.manatee.color,
             },
@@ -208,12 +223,21 @@ export const PrincipalCard = (props: principalCardProps) => {
         </TouchableOpacity>
       </View>
       <View style={styles.infoContainer}>
-        {renderInfo('Total Orders In 30 Days', summary?.totalOrders ?? 0)}
+        {renderInfo(
+          'Total Orders In 30 Days',
+          summary?.totalOrders ?? 0,
+          true,
+          (summary?.totalOrders ?? 0) > 0
+            ? theme.principalCard.success
+            : theme.principalCard.default
+        )}
         {renderInfo(
           'Orders To Be Delivered',
-          summary?.pendingDeliveryOrders ?? 0
+          summary?.pendingDeliveryOrders ?? 0,
+          true,
+          theme.principalCard.default
         )}
-        {renderInfo('Current Outstanding', summary?.outstandingAmt ?? 0)}
+        {/* {renderInfo('Current Outstanding', summary?.outstandingAmt ?? 0)} */}
       </View>
       <View style={styles.midContainer}>
         <Divider
@@ -231,7 +255,19 @@ export const PrincipalCard = (props: principalCardProps) => {
             },
           ]}
         >
-          {`Credit Limit ${currencyFormat.format(1326)}`}
+          <Text>
+            Current Outstanding{' '}
+            <Text
+              style={{
+                color:
+                  summary?.outstandingAmt ?? 0
+                    ? theme.principalCard.danger
+                    : theme.principalCard.default,
+              }}
+            >
+              {currencyFormat.format(summary?.outstandingAmt ?? 0)}
+            </Text>
+          </Text>
         </Text>
         <Divider
           style={[
@@ -305,14 +341,14 @@ const styles = StyleSheet.create({
   infoContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'space-evenly',
     paddingHorizontal: '5%',
     paddingVertical: '3%',
   },
   infoCard: {
     borderRadius: 4,
     padding: '2%',
-    width: '30%',
+    width: '48%',
   },
   infoTextBold: {
     fontSize: 20,
