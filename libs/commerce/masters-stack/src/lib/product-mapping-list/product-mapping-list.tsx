@@ -30,6 +30,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 import { CustomHeader } from '@zonofi/seller-design-system';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface ProductMappingListProps {
@@ -115,7 +116,12 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       dispatch(
         showToast({
           canDisplay: true,
-          message: 'There are no mapped products',
+          message:
+            mappedResponse?.length === unMappedCount
+              ? 'There are no mapped products'
+              : !_.isEmpty((addToCartAPIResponse?.error as any)?.data?.message)
+              ? (addToCartAPIResponse?.error as any)?.data?.message
+              : 'Unable to add to cart at the moment',
           responseStatus: 'WARNING',
           type: ErrorVariants.WARNING,
         })
@@ -555,7 +561,12 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       id: 'productTitle',
       Header: () => tableHeader('Product Title'),
       accessor: (data: MappingData) => {
-        return renderCellData((data.principalProductName && data.isMapped ) ? data.principalProductName : '-', 'productTitle');
+        return renderCellData(
+          data.principalProductName && data.isMapped
+            ? data.principalProductName
+            : '-',
+          'productTitle'
+        );
       },
       maxWidth: '100%',
     },
