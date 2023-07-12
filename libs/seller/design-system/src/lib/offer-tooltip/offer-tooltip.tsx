@@ -264,7 +264,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
           />
         </View>
       }
-      event="click"
+      event="hover"
       arrow={true}
       color={theme.primary}
       onOpen={() => setHighlight(true)}

@@ -576,6 +576,7 @@ export interface Invoice3 {
   totalAmount: number;
   invoicedItem: number;
   invoices: Invoice4[];
+  invoiceLines: Invoice4[];
 }
 export interface Invoice4 {
   id: string;

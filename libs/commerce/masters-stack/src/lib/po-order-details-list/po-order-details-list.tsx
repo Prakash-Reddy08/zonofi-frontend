@@ -80,7 +80,9 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         orderedQty: item?.quantity,
         orderedAmt: getFormattedAmount(Number(item?.linePrice ?? '0')),
         tax: getFormattedAmount(Number(item?.taxAmount)),
-        orderSaving: getFormattedAmount(Number(item?.linePrice) - Number(item?.discountedLinePrice)),
+        orderSaving: getFormattedAmount(
+          Number(item?.linePrice) - Number(item?.discountedLinePrice)
+        ),
         divisions: item?.divisionName || '-',
         cfa: item?.cfa || '-',
         invoicedItems:
@@ -94,6 +96,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
   return (
     <View style={{ flex: 1, height: '90vh', zIndex: -1 }}>
       <AllInclusiveTable
+        wrapperClassName="fixActionColumn"
         columns={columns}
         data={getRowCellDataMap(data ?? [])}
       />

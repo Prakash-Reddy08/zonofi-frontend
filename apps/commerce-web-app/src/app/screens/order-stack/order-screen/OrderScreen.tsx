@@ -477,7 +477,7 @@ export const OrderScreen: React.FC = () => {
             listInputItemOptions: [
               ListInputItemOptions.cfa,
               ListInputItemOptions.divisions,
-              // ListInputItemOptions.orderStatus,
+              ListInputItemOptions.orderStatus,
             ],
             stringInputItemOptions: [],
           }}

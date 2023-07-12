@@ -17,15 +17,7 @@ export const cartConfig: Record<CartColumnKey, ColumnConfig> = {
     color: colors.middleGreen.color,
   },
   total: { name: 'Total' },
-  moq: {
-    name: 'MOQ',
-    headerExtra: {
-      type: 'info',
-      title: 'MOQ INFO',
-      details:
-        'When any scheme is applied MOQ displays scheme related values.\n  Incase if any scheme isn’t applicable product MOQ will be displayed',
-    },
-  },
+  moq: {name: 'MOQ'},
   action: { 
     name: 'Ordered Qty'
   },

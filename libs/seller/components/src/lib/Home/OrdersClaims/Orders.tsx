@@ -318,7 +318,7 @@ export const Orders: React.FC<OrdersProps> = ({
             heading: 'SUGGESTED VALUE',
             value: currencyFormat.format(
               Number(
-                order?.orderHistory.find(
+                order?.orderHistory?.find(
                   (x) => x.status === OrderStatus.PAYMENT_AUTHORIZED
                 )?.totalWithTax
               )
