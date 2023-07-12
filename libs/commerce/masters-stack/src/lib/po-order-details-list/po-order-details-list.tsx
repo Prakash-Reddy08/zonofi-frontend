@@ -92,7 +92,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
     });
   };
   return (
-    <View style={{ flex: 1, height: '90vh' }}>
+    <View style={{ flex: 1, height: '90vh', zIndex: -1 }}>
       <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(data ?? [])}

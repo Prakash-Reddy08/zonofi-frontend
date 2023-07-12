@@ -1308,6 +1308,7 @@ export interface TrackPODetailsRequest {
       invoice?: string;
       scheme?: string;
     };
+    searchKey?: string;
   };
   dispatchFilters?: boolean;
 }

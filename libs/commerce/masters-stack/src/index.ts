@@ -62,3 +62,4 @@ export * from './lib/create-order-dropdown/create-order-dropdown';
 export * from './lib/product-search-card-generic/product-search-card-generic';
 export * from './lib/customer-details-drawer/customer-details-drawer';
 export * from './lib/customer-details/customer-details';
+export * from './lib/po-details-search-card/po-details-search-card';

@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState, useMemo } from 'react';
 import {
   checkRouteType,
+  getFormattedAmount,
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
@@ -18,12 +19,16 @@ import {
   ListInputItemOptions,
   addListInputItems,
   clearAppliedFilter,
+  getSearchKey,
+  POLines,
+  updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   DetailsHeader,
+  PODetailsSearchCard,
   PoOrderDetailsList,
   PoOrderDetailsSummary,
   ProductDetailsDrawer,
@@ -35,6 +40,7 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { useFocusEffect } from '@react-navigation/native';
+import moment from 'moment';
 
 export const PoOrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -56,7 +62,11 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const columnConfig = useAppSelector(getConfigByTableKey('trackPODetails'));
 
   const [fetch, response] = useGetTrackPODetailsMutation();
+  const [fetchSearch, responseSearch] = useGetTrackPODetailsMutation();
   const [download, downloadResponse] = useLazyDownloadPODetailsQuery();
+  const searchKey = useAppSelector(getSearchKey);
+  const [showSearchCard, setShowSearchCard] = useState(true);
+
   const [filterEmpty, setFilterEmpty] = useState(false);
 
   const poFileId = searchParams.get('oid');
@@ -124,6 +134,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             scheme: getSelectedIds(ListInputItemOptions.scheme)?.[0] ?? '',
             invoice: getSelectedIds(ListInputItemOptions.invoice)?.[0] ?? '',
           },
+          searchKey: '',
         },
         dispatchFilters: Object.keys(appliedFilters)?.length === 0,
       });
@@ -161,9 +172,56 @@ export const PoOrderDetailsScreen: React.FC = () => {
     React.useCallback(() => {
       return () => {
         dispatch(clearAppliedFilter());
+        dispatch(updateSearchKey(''))
       };
     }, [])
   );
+
+  const cancelSearch = () => {
+    const params = {
+      workspaceId: workspaceId,
+      body: {
+        pofileId: poFileId,
+        includeInvoice: true,
+        includePromotion: true,
+        includeTax: true,
+        searchKey:''
+      },
+    }
+    fetch(params);
+  };
+
+  const getPODetailsSearch = (eventType: string) => {
+    const params = {
+      workspaceId: workspaceId,
+      body: {
+        pofileId: poFileId,
+        includeInvoice: true,
+        includePromotion: true,
+        includeTax: true,
+        searchKey,
+      },
+    }
+    if (eventType === 'searchTerm') {
+      console.log('fetch Search Term');
+      fetchSearch(params);
+    } else {
+      fetch(params);
+    }
+  }
+
+  const handleKeyEnter = () => {
+    setShowSearchCard(false);
+    getPODetailsSearch('keyEnter');
+  };
+
+  useEffect(() => {
+  if(searchKey) {
+    setShowSearchCard(true);
+    getPODetailsSearch('searchTerm');
+  }
+  },[searchKey])
+
 
   React.useEffect(() => {
     if (downloadResponse?.isSuccess) {
@@ -183,6 +241,31 @@ export const PoOrderDetailsScreen: React.FC = () => {
     [downloadResponse]
   );
 
+
+  const renderSearchCard = (item: POLines, searchKey: string) => {
+    return (
+      <PODetailsSearchCard
+      key={item?.sku}
+      id={item?.productVariant?.sku?.toString()}
+      date={moment(item?.createdAt).format('DD/MM/YYYY')}
+      title={item?.productVariant?.translations?.[0]?.name?.toString() ?? '-'}
+      pts={getFormattedAmount(Number(item?.unitPrice))}
+      tax={getFormattedAmount(Number(item?.taxAmount))}
+      status={item?.status ?? '-'}
+      orderedAmt={getFormattedAmount(
+        Number(item?.proratedLinePriceWithTax) / 100
+      )}
+      orderedQty={item?.quantity?.toString()}
+      invoicedItems={
+        item?.invoiceLineSummary?.invoicedItem === 0
+          ? item?.invoiceLineSummary?.invoicedItem?.toString()
+          : item?.invoiceLineSummary?.invoicedItem?.toString() ?? '-' }
+      invoiceAmt={item?.invoiceLineSummary?.totalAmount || '-'}
+      enableDivider={true}
+      />
+    );
+  };
+  
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -218,7 +301,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             <CustomHeader
               heading={{ text: 'Purchase Order Details' }}
               left={['heading']}
-              right={['filter', 'columns']}
+              right={['search', 'filter', 'columns']}
               filter={{
                 listInputItemOptions: [
                   ListInputItemOptions.invoice,
@@ -238,6 +321,13 @@ export const PoOrderDetailsScreen: React.FC = () => {
                     })
                   );
                 },
+              }}
+              search={{
+                renderSearchCard:renderSearchCard,
+                searchData: responseSearch?.data?.lines ?? [],
+                handleKeyEnter: handleKeyEnter,
+                showSearchCard: showSearchCard,
+                onCancelSearch: cancelSearch,
               }}
             />
             <AppliedSmartFilterView />
