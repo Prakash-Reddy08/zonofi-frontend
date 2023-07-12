@@ -16,7 +16,7 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
 import moment from 'moment';
-import _ from 'lodash';
+import _, { isArray } from 'lodash';
 import { v4 as uuid } from 'uuid';
 import DownloadButton from '../download-button/download-button';
 
@@ -109,7 +109,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         divisions: item?.orderMetaData?.divisionName || '-',
         bouncedQty: '-',
         bouncedAmt: '-',
-        invoiceNo: item.invoice?.invoices[0]?.num || '-',
+        invoiceNo: isArray(item.invoice?.invoices) ? item.invoice?.invoices[0]?.num : '-',
       };
     });
   };
