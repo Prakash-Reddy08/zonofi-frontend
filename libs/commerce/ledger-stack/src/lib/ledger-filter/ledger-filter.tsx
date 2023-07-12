@@ -15,20 +15,23 @@ import {
 import Icon from 'react-native-easy-icon';
 
 import _ from 'lodash';
-import { SVGS, voucherType } from '@zonofi/commerce-design-system';
+import { SVGS } from '@zonofi/commerce-design-system';
 import Popup from 'reactjs-popup';
+import { VoucherType } from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface LedgerFilterProps {
   selectedFilter: Map<string, string>;
-  onFilterSelection: (state: { name: string; type: string }) => void;
+  onFilterSelection: (state: { value: string; voucherType: string }) => void;
   setIsFilterOpen: (val: boolean) => void;
+  voucherTypes: VoucherType[]
 }
 
 export const LedgerFilter: React.FC<LedgerFilterProps> = ({
   selectedFilter,
   onFilterSelection,
   setIsFilterOpen,
+  voucherTypes
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -87,9 +90,9 @@ export const LedgerFilter: React.FC<LedgerFilterProps> = ({
             height: 244,
           }}
         >
-          {voucherType?.map((item, index) => {
+          {voucherTypes?.map((item, index) => {
             const isSelected =
-              !_.isUndefined(selectedFilter) && selectedFilter.get(item.type);
+              !_.isUndefined(selectedFilter) && selectedFilter.get(item.voucherType);
 
             return (
               <TouchableOpacity
@@ -107,7 +110,7 @@ export const LedgerFilter: React.FC<LedgerFilterProps> = ({
                     marginLeft: 10,
                   }}
                 >
-                  {item.name}
+                  {item.value}
                 </Text>
 
                 {isSelected ? (

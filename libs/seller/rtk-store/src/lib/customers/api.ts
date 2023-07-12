@@ -4,7 +4,7 @@ import {
   CustomerSearchListRequest,
   CustomerPartyAccountResponse,
   CustomerPartyAccountRequest,
-  CustomerPartyAccountBook,
+  CustomerPartyAccountBook, 
   CreateCustomerReminderResponse,
   CreateCustomerReminderRequest,
   SendSMSToCustomersResponse,

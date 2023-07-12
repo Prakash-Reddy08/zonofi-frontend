@@ -34,20 +34,27 @@ import {
   useLazyGetLedgerDownloadQuery,
   getLedgerDateRange,
   getSelectedPrincipal,
+  VoucherType,
 } from '@zonofi/seller-rtk-store';
 import LedgerFilter from '../ledger-filter/ledger-filter';
 import Popup from 'reactjs-popup';
 import _ from 'lodash';
 
-interface LedgerFilterOptionsProps {}
+interface LedgerFilterOptionsProps {
+  voucherTypes: VoucherType[];
+  setSelectedFilter: React.Dispatch<React.SetStateAction<Map<string, string>>>;
+  selectedFilter: Map<string, string>;
+}
 
-export const LedgerFilterOptions: React.FC<LedgerFilterOptionsProps> = () => {
+export const LedgerFilterOptions: React.FC<LedgerFilterOptionsProps> = ({
+  voucherTypes,
+  setSelectedFilter,
+  selectedFilter,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [selectedFilter, setSelectedFilter] = React.useState<
-    Map<string, string>
-  >(new Map());
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [fetchSignedUrl] = useGetLedgerSignUrlMutation();
@@ -58,12 +65,12 @@ export const LedgerFilterOptions: React.FC<LedgerFilterOptionsProps> = () => {
   const dateRange = useAppSelector(getLedgerDateRange);
   const [downloadTypeSelection, setDownloadTypeSelection] = useState('');
 
-  const onFilterSelection = (item: { name: string; type: string }) => {
+  const onFilterSelection = (item: { value: string; voucherType: string }) => {
     const oldSelectedFilter = new Map(selectedFilter);
-    if (oldSelectedFilter.get(`${item?.type}`)) {
-      oldSelectedFilter.delete(`${item?.type}`);
+    if (oldSelectedFilter.get(`${item?.voucherType}`)) {
+      oldSelectedFilter.delete(`${item?.voucherType}`);
     } else {
-      oldSelectedFilter.set(`${item?.type}`, item?.name);
+      oldSelectedFilter.set(`${item?.voucherType}`, item?.value);
     }
     setSelectedFilter(oldSelectedFilter);
   };
@@ -202,6 +209,7 @@ export const LedgerFilterOptions: React.FC<LedgerFilterOptionsProps> = () => {
             selectedFilter={selectedFilter}
             onFilterSelection={onFilterSelection}
             setIsFilterOpen={setIsFilterOpen}
+            voucherTypes={voucherTypes}
           />
           {isFilterOpen && (
             <TouchableOpacity

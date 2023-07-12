@@ -59,6 +59,9 @@ export const LedgerScreen: React.FC = () => {
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
+  const [selectedFilter, setSelectedFilter] = React.useState<
+  Map<string, string>
+>(new Map());
 
   const jnjPrincipalWorkspaceIds: string[] =
     getConfigValue('JNJ_PRINCIPAL_IDs')?.split(',');
@@ -90,12 +93,12 @@ export const LedgerScreen: React.FC = () => {
         paginate: true,
         pageNo: pageNo,
         searchKey: searchKey,
-        // filter:
-        //   selectedFilter.size > 0
-        //     ? JSON.stringify({
-        //         voucherType: Array.from(selectedFilter.keys()),
-        //       })
-        //     : '',
+        filter:
+          selectedFilter.size > 0
+            ? JSON.stringify({
+                voucherType: Array.from(selectedFilter.keys()),
+              })
+            : '',
       },
     });
   };
@@ -118,10 +121,13 @@ export const LedgerScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (response.isSuccess && response.data?.partyAccountBook) {
-      dispatch(updateListLength(response.data.partyAccountBook.length));
+    if (response?.isSuccess && response?.data?.partyAccountBook) {
+      dispatch(updateListLength(response?.data?.partyAccountBook?.length));
     }
-  }, [response]);
+    if (ledgerTransactionResponse?.isSuccess && ledgerTransactionResponse?.data?.records) {
+      dispatch(updateListLength(ledgerTransactionResponse?.data?.records?.length));
+    }
+  }, [response, ledgerTransactionResponse]);
 
   useEffect(() => {
     if (checkRouteType(principalWorkspaceDetails?.type) === 'sales') {
@@ -209,6 +215,7 @@ export const LedgerScreen: React.FC = () => {
       dateSelectionRange,
       pageNo,
       principalWorkspaceDetails,
+      selectedFilter
     ])
   );
 
@@ -276,7 +283,10 @@ export const LedgerScreen: React.FC = () => {
                   : response?.data?.totalPartyAccountBook / pageSize
               )}
               setPageNo={setPageNo}
+              voucherTypes={ledgerTransactionResponse?.data?.voucherTypes ?? [] }
               summaryData={ledgerBalanceResponse?.data || summaryData}
+              setSelectedFilter={setSelectedFilter}
+              selectedFilter={selectedFilter}
             />
             {response.isLoading ? (
               <LoadingSpinner size={'large'} />

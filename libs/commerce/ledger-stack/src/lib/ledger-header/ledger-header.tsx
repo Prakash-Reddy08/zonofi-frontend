@@ -5,6 +5,7 @@ import {
   PrincipalLedgerResponse,
   getPrincipalWorkspaceDetails,
   useAppSelector,
+  VoucherType
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
@@ -32,6 +33,9 @@ export interface LedgerHeaderProps {
   setPageNo?: (value: number) => void;
   lastPage: number;
   summaryData: PrincipalLedgerResponse;
+  voucherTypes: VoucherType[];
+  setSelectedFilter: React.Dispatch<React.SetStateAction<Map<string, string>>>
+  selectedFilter: Map<string, string>;
 }
 
 export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
@@ -46,6 +50,9 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
   setPageNo,
   lastPage,
   summaryData,
+  voucherTypes,
+  setSelectedFilter,
+  selectedFilter
 }) => {
   const [isDateRange, setIsDateRange] = useState(false);
   const principalWorkspaceDetails = useAppSelector(
@@ -131,7 +138,7 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
           flexDirection: 'column',
         }}
       >
-        <LedgerFilterOptions />
+        <LedgerFilterOptions voucherTypes={voucherTypes} setSelectedFilter={setSelectedFilter} selectedFilter={selectedFilter} />
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <View style={{marginRight: 10}}>
           <Pagination
