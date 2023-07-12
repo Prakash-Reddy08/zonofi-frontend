@@ -145,7 +145,7 @@ const OrdersAppWebView = () => {
   if (!_.isUndefined(orderId)) {
     payload = {
     ...payload,
-    view: 'activities',
+    view: 'details',
     orderId: orderId,
     inviteId: selectedPrincipal.inviteId,
     workspaceId: selectedPrincipal.principalWorkspaceId,
@@ -230,7 +230,7 @@ const OrdersAppWebView = () => {
 
   let URL;
   if (orderId) {
-    URL = `${webviewUrl}?isWeb=true&mode=${mode}`;
+    URL = `${webviewUrl}?${queryParams}&isWeb=true&mode=${mode}`;
   } else {
     URL = `${webviewUrl}?${queryParams}&timeStamp=${timeStamp}&isWeb=true&mode=${mode}`;
   }
@@ -238,7 +238,7 @@ const OrdersAppWebView = () => {
     setIsLoading(true);
     const workspaceId =
       channelType === 'P' ? linkedWorkspace?.principalWorkspaceId : workspaceId;
-    let object = {
+    const object = {
       orderId: parseInt(orderNum),
       downloadContentType: type,
     };

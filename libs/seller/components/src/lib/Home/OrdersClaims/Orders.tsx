@@ -413,16 +413,8 @@ export const Orders: React.FC<OrdersProps> = ({
       navigateToDetails={() =>
         // NewAppPrincipalIds.includes(selectedPrincipal?.principalWorkspaceId) &&
         env !== Environment.PHARMAQA
-          ? // @ts-ignore
-            navigation.navigate('principal', {
-              screen: 'order',
-              params: {
-                id: `${channelID}`,
-                orderId: `${order.id}`,
-                appId: 'ORDAPP01',
-                mode: 'new',
-              },
-            })
+          ? 
+            linkTo(`/admin/principal/order?orderId=${order.id}&id=${channelID}&appId=ORDAPP01&mode=new`)
           : 
             linkTo(`/admin/principal/orderDetails?oid=${order.id}`)
       }
