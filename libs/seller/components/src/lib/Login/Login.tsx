@@ -541,7 +541,7 @@ export default ({
               { color: colors.textColor2 },
             ]}
           >
-            Enter the 4 digit code below
+            Please enter the 4 digit code sent on your registered mobile number.
           </Text>
         </View>
         <View>

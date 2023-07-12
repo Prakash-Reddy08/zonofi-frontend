@@ -226,7 +226,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           <img src={Z_SVGS.PharmarackVertical} />
         </View>
         <View style={styles.center}>
-          <Text style={styles.regular16}>{Strings.GET_REAL_TIME_INFO} </Text>
+          <Text style={styles.regular16}>{Strings.WELCOME_MESSAGE_3} </Text>
         </View>
         <View style={styles.center}>
           <Text style={styles.regular14Light}>{Strings.WE_SENT_CODE_ON}</Text>

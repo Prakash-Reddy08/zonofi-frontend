@@ -18,7 +18,8 @@ export const Strings = {
   AADHARCARD_NUMBER: '1. Enter Your Aadhar Card Number',
   AADHARCARD_NUMBER_PLACEHOLDER: 'Aadhar Card Number',
   AADHAR_OTP_HEADER: 'Enter the OTP sent to Aadhar linked Number',
-  AADHAR_OTP_TEXT: 'Enter the 4 digit code below',
+  AADHAR_OTP_TEXT:
+    'Please enter the 4 digit code sent on your registered mobile number',
   CONFIRM_AADHAR_OTP: 'Confirm OTP',
   CONTINUE_BUTTON: 'Continue',
   BANK_HEADER: 'Bank account details',
