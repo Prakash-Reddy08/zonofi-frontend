@@ -977,7 +977,6 @@ export interface InvoiceData {
   totalItems: number;
 }
 
-
 export interface POLineData {
   id: string;
   divisionName: string;
@@ -1172,13 +1171,13 @@ export interface PoOrderDetailsRequest {
 }
 
 export interface PoOrderDetailsResponse {
-  divisionIds: string[];
-  divisionNames: string[];
+  divisions: PODivision[];
   lines: POLines[];
+  allStatus: PODetailStatus;
   pofileId: string;
   status: string;
   skuCount: string;
-  uploadedDate: null;
+  uploadedDate: string;
   importSource: string;
   poNumber: string;
   customerName: string;
@@ -1186,8 +1185,32 @@ export interface PoOrderDetailsResponse {
   totalWithTax: string;
   tax: string;
   discount: string;
+  discountedPrice: string;
+  discountedPriceWithTax: string;
+  userType: string;
+  userName: string;
+  companyName: string;
   orderedBy: OrderBy;
   invoiceSummary: POInvoice;
+}
+
+export interface PODivision {
+  divisionId: string
+  divisionName: string
+}
+export interface PODetailStatus {
+  MODIFYING?: string
+  CANCELLED?: string
+  CONFIRMED?: string
+  BILLED?: string
+  PAYMENT_AUTHORIZED?: string
+  WAITING_FOR_CONFIRMATION?: string
+  APPROVED_BY_CFA?: string
+  SUBMITTED?: string
+  SUBMITTED_BY_CFA?: string
+  DISPATCHED?: string
+  REJECTED_BY_CFA?: string
+  DELIVERED?: string
 }
 
 export interface OrderBy {
@@ -1203,12 +1226,12 @@ export interface POInvoice {
   taxAmount: string;
   totalItems: number;
   invoices: {
-      totalAmount: number;
-      totalQty: number;
-      discount: number;
-      taxAmount: number;
-      invoiceNumber: string;
-      id: string;
+    totalAmount: number;
+    totalQty: number;
+    discount: number;
+    taxAmount: number;
+    invoiceNumber: string;
+    id: string;
   }[];
 }
 
@@ -1274,8 +1297,17 @@ export interface DownloadOrderInvoiceRequest {
 
 export interface TrackPODetailsRequest {
   workspaceId: string;
-  pofileId: string;
-  includeInvoice: boolean;
-  includePromotion: boolean;
-  includeTax: boolean;
+  body: {
+    pofileId: string;
+    includeInvoice: boolean;
+    includePromotion: boolean;
+    includeTax: boolean;
+    filter?: {
+      divisions?: string[];
+      status?: string[];
+      invoice?: string;
+      scheme?: string;
+    };
+  };
+  dispatchFilters?: boolean;
 }

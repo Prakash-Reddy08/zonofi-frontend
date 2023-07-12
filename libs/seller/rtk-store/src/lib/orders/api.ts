@@ -37,7 +37,7 @@ import {
   DeletePoFileResponse,
   DownloadOrderInvoiceRequest,
   PoOrderDetailsRequest,
-  TrackPODetailsRequest
+  TrackPODetailsRequest,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -471,19 +471,53 @@ export const ordersApi = Api.injectEndpoints({
       query: (args) => ({
         url: `commerce-v2/pofiles/details/${args.workspaceId}`,
         method: 'POST',
-        body: args,
+        body: args.body,
       }),
-    }),
-    getPoOrderDetails: builder.query<
-      PoOrderDetailsResponse,
-      { params: PoOrderDetailsRequest; workspaceId: string }
-    >({
-      query(args) {
-        return {
-          url: `/commerce-v2/pofile/${args.workspaceId}`,
-          method: 'GET',
-          params: args.params,
-        };
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+
+            // adding filters option
+            if (request?.dispatchFilters) {
+              const mapDataToInputItems = (
+                data: any,
+                idKey: any,
+                valueKey: any
+              ) =>
+                data?.map((x: any) => ({
+                  id: x[idKey],
+                  value: x[valueKey],
+                  selected: false,
+                }));
+
+              const divisionInputItems = mapDataToInputItems(
+                response?.data?.divisions,
+                'divisionId',
+               'divisionName',
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: divisionInputItems,
+                  key: ListInputItemOptions.divisions,
+                })
+              );
+
+              const statusInputItems = Object.entries(response?.data?.allStatus ?? {})
+                .map(([value, id]) => ({
+                  id,
+                  value,
+                  selected: false,
+                }));
+
+              dispatch(
+                addListInputItems({
+                  inputItems: statusInputItems,
+                  key: ListInputItemOptions.orderStatus,
+                })
+              );
+            }
+          })
+          .catch((error) => console.log(error));
       },
     }),
     downloadPODetails: builder.query<
@@ -546,7 +580,6 @@ export const {
   useLazyListCartQuery,
   useCheckoutOrdersMutation,
   useManualProductMappingMutation,
-  useLazyGetPoOrderDetailsQuery,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
   useDeletePoFileMutation,

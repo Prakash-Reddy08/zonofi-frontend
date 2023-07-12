@@ -109,7 +109,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         divisions: item?.orderMetaData?.divisionName || '-',
         bouncedQty: '-',
         bouncedAmt: '-',
-        invoiceNo: item.invoice?.invoices[0]?.num || '-',
+        invoiceNo: item.invoice?.invoices?.[0]?.num || '-',
       };
     });
   };
