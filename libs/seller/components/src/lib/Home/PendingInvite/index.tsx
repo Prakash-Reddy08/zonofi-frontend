@@ -21,6 +21,8 @@ const PendingInvite: React.FC<InviteProps> = ({
   setModalVisible,
   principalName,
 }) => {
+  const capitalizePrincipalName =
+    principalName[0]?.toUpperCase() + principalName.slice(1);
   return (
     <TouchableOpacity onPress={() => setModalVisible(true)}>
       <LinearGradient
@@ -31,7 +33,9 @@ const PendingInvite: React.FC<InviteProps> = ({
       >
         <View style={styles.leftSection}>
           <Text style={styles.snackBarSubTitle}>
-            You have a pending invite from {principalName}
+            You have a pending invite from {capitalizePrincipalName}, please
+            click here to connect with {capitalizePrincipalName}’s Digital
+            Network.
           </Text>
           <Icon
             name="keyboard-arrow-right"

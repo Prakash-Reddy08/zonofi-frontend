@@ -100,7 +100,7 @@ export const TimeLine: React.FC<TimeLineProps> = ({
       ref={tourRef}
     >
       <Text style={[styles.headingText, { color: theme.text.primary }]}>
-        Feeds
+        Your feed
       </Text>
 
       {/* <OnHoverScrollContainer
@@ -135,11 +135,11 @@ export const TimeLine: React.FC<TimeLineProps> = ({
               style={styles.noFeedIcon}
             />
             <Text style={[{ color: theme.text.primary }, styles.noFeedHeader]}>
-              No feeds
+            No notification
             </Text>
 
             <Text style={styles.noFeedText}>
-              You don't have any feeds at this time
+            you don’t have any notification at this time
             </Text>
           </View>
         </View>
