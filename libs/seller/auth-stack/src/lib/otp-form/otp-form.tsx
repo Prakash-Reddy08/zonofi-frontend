@@ -50,7 +50,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   navigateToLogin,
   navigateToAddMobile,
 }) => {
-  const isFocused = useIsFocused();
+  const isFocused = true;
   const [otp, setOtp] = useState('');
   const ref = useBlurOnFulfill({ value: otp, cellCount: CELL_COUNT });
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);

@@ -472,7 +472,7 @@ const Home = () => {
               </View>
 
               {!_.isEmpty(linkedWorkSpaces) &&
-                !response?.data?.id &&
+              !response?.data?.id &&
               !response?.isError &&
               env === Environment.PHARMAQA ? (
                 <View>
@@ -480,7 +480,7 @@ const Home = () => {
                 </View>
               ) : (
                 <View style={styles.OrdersClaims}>
-                  <Orders
+                  {/* <Orders
                     latestOrderResponse={response}
                     workspaceId={workspace.id}
                     selectedPrincipal={selectedLinkedWorkSpace}
@@ -488,7 +488,7 @@ const Home = () => {
                   <Claims
                     selectedPrincipal={selectedLinkedWorkSpace}
                     workspaceId={workspace?.id}
-                  />
+                  /> */}
                 </View>
               )}
 

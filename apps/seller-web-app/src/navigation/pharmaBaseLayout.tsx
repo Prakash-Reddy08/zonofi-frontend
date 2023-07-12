@@ -1,0 +1,246 @@
+/* eslint-disable react/jsx-no-useless-fragment */
+import {
+  clearAppliedFilter,
+  clearSession,
+  dispatch,
+  getAllWorkspaces,
+  getBrowseProductsStatus,
+  getCurrentWorkspaceId,
+  getLinkedWorkspaces,
+  getUser,
+  removeEvents,
+  selectWorkspace,
+  updateSearchActive,
+  updateSearchKey,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { ThemeContext, colors, imageTitle } from '@zonofi/shared';
+import React, { useContext, useEffect, useState } from 'react';
+import { TouchableOpacity, Text, View, Image, StyleSheet } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import { screens } from './stacks';
+import _ from 'lodash';
+import { CustomAvatar, Tooltip } from '@zonofi/seller-components';
+import { useNavigate } from 'react-router-dom';
+
+const WorkspaceList = () => {
+  const workspaces = getAllWorkspaces();
+  const workspaceId = getCurrentWorkspaceId();
+  return (
+    <>
+      {workspaces?.map((workspace, key) => {
+        return (
+          <TouchableOpacity
+            key={key}
+            style={{
+              justifyContent: 'center',
+              marginTop: 15,
+            }}
+            onPress={() => {
+              dispatch(selectWorkspace(workspace));
+              dispatch(clearSession());
+              dispatch(removeEvents());
+            }}
+          >
+            <CustomAvatar
+              style={{
+                opacity: workspaceId === workspace.id ? 1 : 0.5,
+                width: 40,
+                height: 40,
+                borderRadius: 20,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+              userName={workspace.spaceName}
+              source={workspace?.profilePic ?? ''}
+              skipDownload={true}
+              title={imageTitle(workspace.spaceName, 1)}
+              titleStyle={{
+                fontSize: 28,
+                alignSelf: 'center',
+                fontFamily: 'Fira Sans, sans-serif',
+                fontWeight: '900',
+              }}
+            />
+          </TouchableOpacity>
+        );
+      })}
+    </>
+  );
+};
+
+const RenderAppSidebar = () => {
+  const user = getUser();
+  const isCfa = user?.inviteUserType === 'CFA';
+
+  const screensList = screens(isCfa);
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  //   let currPath = !_.isUndefined(route?.params?.screen)
+  //     ? route?.params?.screen
+  //     : window.location.pathname;
+  let currPath = window.location.pathname;
+  if (currPath === '/login' || !!_.isUndefined(currPath)) {
+    currPath = 'home';
+  }
+  const hideFromLeftWhenIsInZonoMoney = ['invites'];
+  //   screens = isInZonoMoney
+  //     ? screens.filter((s) => !hideFromLeftWhenIsInZonoMoney.includes(s.path))
+  //     : screens;
+
+  const [currentPath, setCurrentPath] = useState(currPath);
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+
+  const renderSideBarButton = (path: string, name: string, icon: string) => {
+    if (path === 'sales' && !_.isEmpty(linkedWorkSpaces)) return null;
+    if (path === 'principal' && _.isEmpty(linkedWorkSpaces)) return null;
+    return (
+      <View
+        style={{
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexDirection: 'row',
+          flex: 1,
+        }}
+      >
+        <View
+          style={[
+            {
+              width: isCfa ? 73 : 60,
+              backgroundColor: currentPath.includes(path)
+                ? theme.sideBar.foreground
+                : 'transparent',
+              justifyContent: 'center',
+              alignItems: 'center',
+              paddingVertical: 8,
+            },
+            !isCfa && { borderRadius: 6 },
+          ]}
+        >
+          <View>
+            <Image
+              source={{ uri: icon }}
+              style={{
+                alignSelf: 'center',
+                padding: 3,
+                height: 24,
+                width: 24,
+              }}
+            />
+            <Text
+              style={[
+                {
+                  color: theme.opacity.primary,
+                  textAlign: 'center',
+                },
+                isCfa
+                  ? { fontSize: 10, ...theme.fontConfig.bold }
+                  : { fontSize: 12, ...theme.fontConfig.regular },
+              ]}
+            >
+              {name}
+            </Text>
+          </View>
+        </View>
+        {isCfa && currentPath.includes(path) && (
+          <View
+            style={{
+              width: 4,
+              backgroundColor: colors.royalOrange.color,
+              height: '100%',
+            }}
+          />
+        )}
+      </View>
+    );
+  };
+
+  const navigate = (prop) => {
+    dispatch(clearAppliedFilter());
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
+  };
+  const isBrowseProducts = useAppSelector(getBrowseProductsStatus);
+
+  useEffect(() => {
+    if (isBrowseProducts) {
+      setCurrentPath('principal');
+    } else {
+      setCurrentPath(currPath);
+    }
+  }, [currPath, isBrowseProducts]);
+
+  return screensList.map((prop, key) => {
+    if (prop.layout === '/admin' && !prop.hide) {
+      return (
+        <TouchableOpacity
+          key={key}
+          style={{ marginTop: 8 }}
+          onPress={() => navigate(prop)}
+        >
+          {renderSideBarButton(prop.path, prop.name, prop.icon)}
+        </TouchableOpacity>
+      );
+    } else {
+      return null;
+    }
+  });
+};
+
+const PharmaBaseLayout = ({ component }) => {
+  const currentTheme = useContext(ThemeContext);
+  const user = getUser();
+
+  const { theme } = currentTheme;
+  const isCfa = user?.inviteUserType === 'CFA';
+
+  return (
+    <View style={{ flex: 1, flexDirection: 'row' }}>
+      <LinearGradient
+        style={{ flex: 1 }}
+        colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      >
+        <View style={{ flexDirection: 'row', flex: 1 }}>
+          <View
+            style={[
+              styles.sideBar,
+              {
+                backgroundColor: theme.sideBar.background,
+                minWidth: isCfa ? 65 : 70,
+              },
+            ]}
+          >
+            <View>{RenderAppSidebar()}</View>
+            <View style={styles.sideBarBottom}>
+              <Tooltip />
+              <WorkspaceList />
+            </View>
+          </View>
+
+          <View style={{ flexGrow: 1, backgroundColor: 'black' }}>
+            {component}
+          </View>
+        </View>
+      </LinearGradient>
+    </View>
+  );
+};
+
+export default PharmaBaseLayout;
+
+const styles = StyleSheet.create({
+  sideBar: {
+    justifyContent: 'space-between',
+    paddingTop: 20,
+    alignItems: 'center',
+    borderRadius: 4,
+    marginVertical: 8,
+    marginLeft: 10,
+    flex: 0.07,
+  },
+  sideBarBottom: {
+    justifyContent: 'center',
+    marginBottom: 15,
+    alignItems: 'center',
+  },
+});

@@ -1,3 +1,4 @@
+/* eslint-disable react/jsx-no-useless-fragment */
 import React, { useContext, useEffect, useState } from 'react';
 import { View, TouchableOpacity, Text, Image } from 'react-native';
 import {
@@ -73,6 +74,7 @@ import {
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
+import PharmaRoutes from '../pharmaRoutes/pharmaRoutes';
 
 const env = getConfigValue('ENV');
 const isPharma = env === Environment.PHARMAQA;

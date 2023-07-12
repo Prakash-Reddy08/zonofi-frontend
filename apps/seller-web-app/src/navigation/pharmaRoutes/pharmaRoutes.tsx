@@ -1,0 +1,72 @@
+import React, { useEffect } from 'react';
+import {
+  BrowserRouter as Router,
+  Route,
+  Routes,
+  useNavigate,
+} from 'react-router-dom';
+import { LoginScreen, OtpScreen, HomeLayout } from '../../screens';
+import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
+import AuthRoutes from './authRoutes';
+import PharmaBaseLayout from '../pharmaBaseLayout';
+
+// import Home from './components/Home';
+// import Login from './components/Login';
+// import Dashboard from './components/Dashboard';
+// import NotFound from './components/NotFound';
+
+const PharmaRoutes: React.FC = () => {
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
+  const navigate = useNavigate();
+
+  //   const PrivateRoute: React.FC<{ component: React.ComponentType }> = ({
+  //     component: Component,
+  //     ...rest
+  //   }) => (
+  //     <Route
+  //       {...rest}
+  //         render={(props) =>
+  //           isAuthenticated ? <Component {...props} /> : <Redirect to="/login" />
+  //         }
+  //     />
+  //   );
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/home');
+    }
+  }, [isAuthenticated, navigate]);
+
+  return (
+    // <Router>
+    //   <Switch>
+    //     <Route exact path="/" component={Home} />
+    //     <Route path="/login" component={Login} />
+    //     <PrivateRoute path="/dashboard" component={Dashboard} />
+    //     <Route component={NotFound} />
+    //   </Switch>
+    // </Router>
+    // <Router>
+    <Routes>
+      {!isAuthenticated ? (
+        <>
+          <Route path="/login" element={<LoginScreen />} />
+          <Route path="/otp" element={<OtpScreen />} />{' '}
+        </>
+      ) : (
+        <Route
+          path="/home"
+          element={<PharmaBaseLayout component={<HomeLayout />} />}
+        />
+      )}
+    </Routes>
+    // <Routes>
+    //       {!isAuthenticated &&
+    //           <AuthRoutes />}
+    //   {isAuthenticated && <Route path="/home" element={<HomeLayout />} />}
+    // </Routes>
+    // </Router>
+  );
+};
+
+export default PharmaRoutes;
