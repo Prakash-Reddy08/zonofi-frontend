@@ -226,7 +226,7 @@ export const PrincipalCard = (props: principalCardProps) => {
         {renderInfo(
           'Total Orders In 30 Days',
           summary?.totalOrders ?? 0,
-          true,
+          false,
           (summary?.totalOrders ?? 0) > 0
             ? theme.principalCard.success
             : theme.principalCard.default
@@ -234,7 +234,7 @@ export const PrincipalCard = (props: principalCardProps) => {
         {renderInfo(
           'Orders To Be Delivered',
           summary?.pendingDeliveryOrders ?? 0,
-          true,
+          false,
           theme.principalCard.default
         )}
         {/* {renderInfo('Current Outstanding', summary?.outstandingAmt ?? 0)} */}
