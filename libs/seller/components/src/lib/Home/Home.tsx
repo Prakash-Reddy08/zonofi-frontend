@@ -484,7 +484,7 @@ const Home = () => {
                       fontFamily: theme.fontConfig.semiBold.fontFamily,
                     }}
                   >
-                    Principal Ledger
+                    Ledger
                   </Text>
                 </View>
                 <View style={styles.ledger}>

@@ -304,7 +304,7 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
                 },
               ]}
             >
-                {data?.closingBalance >= 0 ? 'To Pay' : 'To Receive'}
+                {data?.closingBalance >= 0 ? 'Closing Balance' : 'To Receive'}
             </Text>
             <Text
               style={[
