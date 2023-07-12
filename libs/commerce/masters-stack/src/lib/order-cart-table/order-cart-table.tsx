@@ -252,12 +252,12 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     sort.direction,
     (val: string) => setSort({ ...sort, direction: val }),
     SVGS.SortIcon,
-    () => {},
-    { checkboxIcon: '', handleCheckboxClick: () => {} },
+    () => { },
+    { checkboxIcon: '', handleCheckboxClick: () => { } },
     SVGS.Info,
     SVGS
   );
-
+  console.log("groupedData", groupedData)
   return (
     <>
       <AllInclusiveTable

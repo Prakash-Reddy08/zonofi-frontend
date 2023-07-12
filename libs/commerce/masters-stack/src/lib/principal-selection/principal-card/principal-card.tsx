@@ -246,7 +246,7 @@ export const PrincipalCard = (props: principalCardProps) => {
             { backgroundColor: theme.principalSelection.divider },
           ]}
         />
-        <Text
+         <Text
           style={[
             styles.mediumTxt,
             {

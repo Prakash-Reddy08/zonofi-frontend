@@ -159,9 +159,9 @@ export const LedgerScreen: React.FC = () => {
     () =>
       env !== Environment.PHARMAQA &&
       jnjPrincipalWorkspaceIds?.includes(
-        selectedPrincipal.principalWorkspaceId
+        selectedPrincipal?.principalWorkspaceId
       ),
-    [selectedPrincipal.principalWorkspaceId]
+    [selectedPrincipal?.principalWorkspaceId]
   );
 
   useFocusEffect(
