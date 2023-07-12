@@ -44,11 +44,8 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   handleNavigate,
 }) => {
   const getRowCellDataMap = (orderItems: LineData[]) => {
-    const sortedOrderByOrderId =
-      [...orderItems].sort(
-        (orderItem1, orderItem2) => orderItem2.id - orderItem1.id
-      ) ?? []; // in DESC
-    return sortedOrderByOrderId.map((item) => {
+    
+    return orderItems.map((item) => {
       return {
         skuCode: {
           title: item?.productVariant?.sku ?? '-',
@@ -96,7 +93,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         )} (${item.taxLines ? item.taxLines[0]?.taxCategory : ''})`,
         orderedQty: item?.quantity,
         orderedAmt: getFormattedAmount(Number(item?.proratedLinePriceWithTax)),
-        invoicedItems: item?.invoiceLineSummary?.totalQty || 0,
+        invoicedQty: item?.invoiceLineSummary?.totalQty || 0,
         invoicedAmt: item?.invoiceLineSummary?.totalAmount || '-',
         orderSaving: `${getFormattedAmount(
           Number(item?.linePrice) - Number(item?.discountedLinePrice)
