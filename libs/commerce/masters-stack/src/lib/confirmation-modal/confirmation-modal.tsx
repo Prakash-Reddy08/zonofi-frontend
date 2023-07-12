@@ -1,6 +1,12 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import { PoFile } from '@zonofi/seller-rtk-store';
-import { Button, Modal, OrderImportSourceEnum, ThemeContext, colors } from '@zonofi/shared';
+import {
+  Button,
+  Modal,
+  OrderImportSourceEnum,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Text } from 'react-native';
 import { View, Image } from 'react-native';
@@ -66,7 +72,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
                   textAlign: 'center',
                 }}
               >
-               {confirmMessage}
+                {confirmMessage}
               </Text>
             </View>
           </View>
@@ -100,7 +106,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
             />
             <Button
               variant="gradient"
-              text="Checkout"
+              text="Confirm"
               outerStyle={{ width: '49%' }}
               style={{
                 borderRadius: 6,

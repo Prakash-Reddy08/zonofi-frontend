@@ -67,7 +67,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     },
     {
       id: 'orderVia',
-      header: 'Ordered Via',
+      header: 'Mode of Order',
       value: summary?.poFile?.importSource ?? 'manual',
     },
     {
@@ -86,14 +86,13 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     },
   ];
 
-
-
-
   const lowerSection: SummaryItem[] = [
     {
       id: 'totalOrderValue',
       header: 'Total Order Value',
-      value: getFormattedAmount(Number(summary?.subTotal) + Number(summary?.discount)),
+      value: getFormattedAmount(
+        Number(summary?.subTotal) + Number(summary?.discount)
+      ),
       bold: true,
     },
     {
@@ -106,9 +105,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     {
       id: 'grossOrderValue',
       header: '(=) Gross Order Value',
-      value: getFormattedAmount(
-        Number(summary?.subTotal)
-      ),
+      value: getFormattedAmount(Number(summary?.subTotal)),
       bold: true,
     },
     {

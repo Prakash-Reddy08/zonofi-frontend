@@ -51,7 +51,7 @@ export const ToastComponent: React.FC<ToastComponentProps> = () => {
               onPress={() => dispatch(hideToast())}
               style={styles['dismissText']}
             >
-              DISMISS
+              OK
             </TouchableOpacity>
           </View>
         </View>
