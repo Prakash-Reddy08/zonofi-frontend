@@ -95,7 +95,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           Number(item.linePriceWithTax) - Number(item.linePrice)
         )} (${item.taxLines ? item.taxLines[0]?.taxCategory : ''})`,
         orderedQty: item?.quantity,
-        orderedAmt: getFormattedAmount(Number(item?.linePrice)),
+        orderedAmt: getFormattedAmount(Number(item?.proratedLinePriceWithTax)),
         invoicedItems: item?.invoiceLineSummary?.totalQty || 0,
         invoicedAmt: item?.invoiceLineSummary?.totalAmount || '-',
         orderSaving: `${getFormattedAmount(

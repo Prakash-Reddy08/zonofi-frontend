@@ -127,8 +127,8 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
       id: 'invoicedItems',
       header: 'Invoiced Items',
       value: `${
-        isFinite(Number(summary?.invoice?.totalQty))
-          ? summary?.invoice?.totalQty
+        isFinite(Number(summary?.invoiceSummary?.invoicedItem))
+          ? summary?.invoiceSummary?.invoicedItem
           : 0
       } Of ${isFinite(Number(summary?.skucount)) ? summary?.skucount : 0}`,
       bold: true,
@@ -136,7 +136,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     {
       id: 'invoicedAmt',
       header: 'Invoiced Value',
-      value: getFormattedAmount(summary?.invoice?.totalAmount),
+      value: getFormattedAmount(Number(summary?.invoiceSummary?.totalAmount)),
       bold: true,
     },
   ];

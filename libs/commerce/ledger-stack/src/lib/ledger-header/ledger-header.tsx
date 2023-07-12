@@ -5,7 +5,7 @@ import {
   PrincipalLedgerResponse,
   getPrincipalWorkspaceDetails,
   useAppSelector,
-  VoucherType
+  VoucherType,
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
@@ -34,7 +34,7 @@ export interface LedgerHeaderProps {
   lastPage: number;
   summaryData: PrincipalLedgerResponse;
   voucherTypes: VoucherType[];
-  setSelectedFilter: React.Dispatch<React.SetStateAction<Map<string, string>>>
+  setSelectedFilter: React.Dispatch<React.SetStateAction<Map<string, string>>>;
   selectedFilter: Map<string, string>;
 }
 
@@ -52,7 +52,7 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
   summaryData,
   voucherTypes,
   setSelectedFilter,
-  selectedFilter
+  selectedFilter,
 }) => {
   const [isDateRange, setIsDateRange] = useState(false);
   const principalWorkspaceDetails = useAppSelector(
@@ -76,7 +76,7 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
         'X',
         (summaryData?.debitAmount ?? 0).toLocaleString()
       ),
-      color: theme.status.neutral,
+      color: theme.principalCard.success,
     },
     {
       heading: 'Credited',
@@ -84,7 +84,7 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
         'X',
         (summaryData?.creditAmount ?? 0).toLocaleString()
       ),
-      color: theme.status.success,
+      color: theme.principalCard.danger,
     },
     {
       heading: 'To Pay',
@@ -92,7 +92,10 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
         'X',
         (summaryData?.closingBalance ?? 0).toLocaleString()
       ),
-      color: theme.status.danger,
+      color:
+        (summaryData?.creditAmount ?? 0) > (summaryData?.debitAmount ?? 0)
+          ? theme.principalCard.danger
+          : theme.principalCard.success,
       bold: true,
     },
     // {
@@ -138,17 +141,21 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
           flexDirection: 'column',
         }}
       >
-        <LedgerFilterOptions voucherTypes={voucherTypes} setSelectedFilter={setSelectedFilter} selectedFilter={selectedFilter} />
+        <LedgerFilterOptions
+          voucherTypes={voucherTypes}
+          setSelectedFilter={setSelectedFilter}
+          selectedFilter={selectedFilter}
+        />
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <View style={{marginRight: 10}}>
-          <Pagination
-            startRecord={startRecord}
-            endRecord={endRecord}
-            totalRecords={totalRecords}
-            pageNo={pageNo}
-            lastPage={lastPage}
-            setPageNo={setPageNo}
-          />
+          <View style={{ marginRight: 10 }}>
+            <Pagination
+              startRecord={startRecord}
+              endRecord={endRecord}
+              totalRecords={totalRecords}
+              pageNo={pageNo}
+              lastPage={lastPage}
+              setPageNo={setPageNo}
+            />
           </View>
           <Calendar
             startDate={dateSelectionRange?.startDate ?? new Date()}
