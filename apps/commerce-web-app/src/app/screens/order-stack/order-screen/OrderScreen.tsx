@@ -138,7 +138,7 @@ export const OrderScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    setPageNo(1);
+    // setPageNo(1);
     if (searchTerm.length === 0) {
       setShowSearchCard(false);
     }
