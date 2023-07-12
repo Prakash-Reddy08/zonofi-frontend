@@ -122,7 +122,7 @@ export type CFASchemesColumnKey =
   | 'discount';
 
 export type CustomerSchemesColumnKey =
-  | 'schemeCode'
+  | 'customerSchemeCode'
   | 'status'
   | 'skuCode'
   | 'schemeTitle'
