@@ -216,13 +216,13 @@ export const PrincipalCard = (props: principalCardProps) => {
         {renderInfo('Current Outstanding', summary?.outstandingAmt ?? 0)}
       </View>
       <View style={styles.midContainer}>
-        <Divider
+        {/* <Divider
           style={[
             styles.divider,
             { backgroundColor: theme.principalSelection.divider },
           ]}
-        />
-        <Text
+        /> */}
+        {/* <Text
           style={[
             styles.mediumTxt,
             {
@@ -232,7 +232,7 @@ export const PrincipalCard = (props: principalCardProps) => {
           ]}
         >
           {`Credit Limit ${currencyFormat.format(1326)}`}
-        </Text>
+        </Text> */}
         <Divider
           style={[
             styles.divider,
