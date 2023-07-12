@@ -1310,6 +1310,8 @@ export interface TrackPODetailsRequest {
       scheme?: string;
     };
     searchKey?: string;
+    sortBy?: string;
+    sortDirection?: string;
   };
   dispatchFilters?: boolean;
 }

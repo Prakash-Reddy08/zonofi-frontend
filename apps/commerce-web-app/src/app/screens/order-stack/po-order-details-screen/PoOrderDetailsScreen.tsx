@@ -135,11 +135,13 @@ export const PoOrderDetailsScreen: React.FC = () => {
             invoice: getSelectedIds(ListInputItemOptions.invoice)?.[0] ?? '',
           },
           searchKey: '',
+          sortBy,
+          sortDirection
         },
         dispatchFilters: Object.keys(appliedFilters)?.length === 0,
       });
     }
-  }, [workspaceId, poFileId, sortDirection, fetch, sortBy, appliedFilters]);
+  }, [workspaceId, poFileId, sortDirection, fetch, sortBy, appliedFilters, sortDirection]);
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
