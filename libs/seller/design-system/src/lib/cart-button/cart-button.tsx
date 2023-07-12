@@ -52,7 +52,6 @@ export const CartButton: React.FC<CartButtonProps> = ({
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updatePaginationKey(20));
-    dispatch(clearAppliedFilter());
     dispatch(toggleCartModal());
   };
 

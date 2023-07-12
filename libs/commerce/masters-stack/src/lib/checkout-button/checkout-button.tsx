@@ -79,7 +79,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
       return (
         <div>
           <strong>Manual order PO </strong> with {`${manualOrderCount}`}{' '}
-          products will be checkout
+          {Number(manualOrderCount) > 1 ? 'products' : 'product'} will be checked out
         </div>
       );
     }

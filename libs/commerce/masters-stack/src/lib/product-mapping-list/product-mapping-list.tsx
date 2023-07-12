@@ -555,7 +555,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       id: 'productTitle',
       Header: () => tableHeader('Product Title'),
       accessor: (data: MappingData) => {
-        return renderCellData(data.principalProductName ?? '-', 'productTitle');
+        return renderCellData((data.principalProductName && data.isMapped ) ? data.principalProductName : '-', 'productTitle');
       },
       maxWidth: '100%',
     },

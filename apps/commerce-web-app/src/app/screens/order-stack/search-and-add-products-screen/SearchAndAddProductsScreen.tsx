@@ -17,6 +17,8 @@ import {
   useGetCfaProductsListMutation,
   useUpdateActiveOrderItemMutation,
   useLazyListCartQuery,
+  getActivePOOrderLines,
+  POLineData,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -85,6 +87,9 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   const [selectedRows, setSelectedRows] = useState([]);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [fetch, response] = useLazyListCartQuery();
+  const [toast, setToast] = useState(false);
+  const orderLines = useAppSelector(getActivePOOrderLines);
+
 
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
@@ -342,7 +347,12 @@ export const SearchAndAddProductsScreen: React.FC = () => {
         : [];
 
       const data = stateList?.map((object) => {
-        return { ...object, id: object.id };
+        const productInCart =
+        orderLines.find(
+          (x: POLineData) =>
+            x?.productVariantId === (object?.id || object?.productVariantId)
+        )?.quantity || 0;
+        return { ...object, id: object.id ,productInCart};
       });
       setProductsData(data);
     }
@@ -352,6 +362,17 @@ export const SearchAndAddProductsScreen: React.FC = () => {
     productsResponse = cfaProductsResponse;
   }
 
+  useEffect(() => {
+    selectedIds.length > 0 ? setToast(true) : setToast(false);
+  }, [selectedIds]);
+
+  useEffect(() => {
+    if (!cartResponse?.isLoading) {
+      setToast(false);
+      setSelectedIds([]);
+      setSelectedRows([]);
+    }
+  }, [cartResponse]);
 
   return (
     <>
@@ -500,7 +521,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
             />
           )}
         </LinearGradientCard>
-        {selectedIds.length > 0 && (
+        {toast && (
           <CustomFooter
             left={
               <Text

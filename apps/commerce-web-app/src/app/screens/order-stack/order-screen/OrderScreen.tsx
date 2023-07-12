@@ -279,15 +279,10 @@ export const OrderScreen: React.FC = () => {
   };
   useEffect(() => {
     setShowSearchCard(true);
-    handleSearch('searchTerm');
-    if (searchTerm.length) {
-      if (selectedTab === 0) {
-        getOrders();
-      } else if (selectedTab === 1) {
-        fetchPoList();
-      }
-      setIsSearchShow(false);
+    if (searchTerm) {
+      handleSearch('searchTerm');
     }
+    setIsSearchShow(false);
   }, [searchTerm]);
 
   const handleKeyEnter = () => {
@@ -431,14 +426,14 @@ export const OrderScreen: React.FC = () => {
       selectedTab === 0 && response?.data?.totalOrderValue
         ? getFormattedAmount(Number(response?.data?.totalOrderValue))
         : selectedTab === 1 && responsePo?.data?.summary?.totalOrderValue
-        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
-        : '-',
+          ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
+          : '-',
     totalAmountSaved:
       selectedTab === 0 && response?.data?.totalAmountSaved
         ? getFormattedAmount(Number(response?.data?.totalAmountSaved))
         : selectedTab === 1 && responsePo?.data?.summary?.totalDiscount
-        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
-        : '-',
+          ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
+          : '-',
     totalInvoicedValue: '-',
     totalInvoicedQty: '-',
   };
@@ -484,7 +479,7 @@ export const OrderScreen: React.FC = () => {
             listInputItemOptions: [
               ListInputItemOptions.cfa,
               ListInputItemOptions.divisions,
-              ListInputItemOptions.orderStatus,
+              // ListInputItemOptions.orderStatus,
             ],
             stringInputItemOptions: [],
           }}
@@ -547,13 +542,13 @@ export const OrderScreen: React.FC = () => {
           extraJSXElements={
             selectedPrincipal.type === 'P'
               ? [
-                  <CreateOrderDropdown
-                    uploadOrderFilePath={
-                      ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING
-                    }
-                    searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
-                  />,
-                ]
+                <CreateOrderDropdown
+                  uploadOrderFilePath={
+                    ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING
+                  }
+                  searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
+                />,
+              ]
               : null
           }
           placeholderText={
