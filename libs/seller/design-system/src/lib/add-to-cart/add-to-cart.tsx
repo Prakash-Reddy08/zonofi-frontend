@@ -406,7 +406,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         </View>
         <TouchableOpacity
           onPress={() => {
-            setOpenWarningModal(true);
+            // setOpenWarningModal(true);
           }}
           style={{ width: '20%', alignItems: 'center' }}
         >
