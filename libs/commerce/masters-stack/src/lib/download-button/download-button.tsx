@@ -20,7 +20,6 @@ export interface DownloadButtonProps {
   onSubmit?: () => void;
   isOrderDetails?: boolean;
   invoices?: { id: string; invoiceNumber: string }[];
-  iconColor?: string;
 }
 
 export const DownloadButton: React.FC<DownloadButtonProps> = ({
@@ -29,8 +28,8 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
   onSubmit,
   isOrderDetails,
   invoices,
-  iconColor,
 }) => {
+
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [highlight, setHighlight] = useState(false);
@@ -106,7 +105,7 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
             <Icon
               type={'antdesign'}
               name={'download'}
-              color={iconColor ?? theme.text.primary}
+              color={theme.text.primary}
               size={16}
               style={{ marginRight: 5 }}
             />
