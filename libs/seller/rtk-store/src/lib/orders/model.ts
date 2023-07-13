@@ -414,16 +414,22 @@ export interface ListOrderResponse {
   fulfillmentLocations: FulfillmentLocation[];
   divisions: DivisionSummary[];
   fulfillments: Fulfillments[];
+  customers: CFACustomers[];
 }
 
 export interface DivisionSummary {
   divisionId: string;
   divisionName: string;
 }
+export interface CFACustomers{
+  customerId?: string;
+  customerName?: string;
+}
 export interface OrderData {
   id: number;
   documentDate: string;
   customerId?: string;
+  customerName?:string;
   status: string;
   orderConfirmationETA: string;
   subTotal: string;
@@ -449,7 +455,10 @@ export interface OrderData {
   skucount: number;
   divisionIds: null[];
   divisionNames: null[];
-  customer: { firstName: string };
+  customer?: {
+    customerId?: string;
+    customerName?: string;
+  };
   invoiceSummary: invoiceRootSummary[];
 }
 

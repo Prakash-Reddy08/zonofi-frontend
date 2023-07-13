@@ -84,6 +84,7 @@ export type CfaOrdersColumnKey =
   | 'poNo'
   | 'orderDate'
   | 'status'
+  | 'customerName'
   | 'coNo'
   | 'skuCount'
   | 'orderedValue'
