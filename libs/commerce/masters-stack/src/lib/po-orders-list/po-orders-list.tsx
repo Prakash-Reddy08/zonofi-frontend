@@ -41,7 +41,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     return orders.map((item) => {
       let itemNumber = item.number;
       if (!itemNumber) {
-        if (item.importSource === 'upload') {
+        if (item.importSource === 'upload'|| item.importSource === 'e-mail') {
           itemNumber = '<not available>';
         } else {
           itemNumber = '<manual order>';

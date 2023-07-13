@@ -136,7 +136,7 @@ export const OrderScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    setPageNo(1);
+    // setPageNo(1);
     if (searchTerm.length === 0) {
       setShowSearchCard(false);
     }
@@ -264,6 +264,12 @@ export const OrderScreen: React.FC = () => {
             sortBy: sortBy,
             includeSummary: true,
             searchKey: searchTerm,
+            startDate: moment(dateSelectionRange?.startDate?.toString()).format(
+              'YYYY-MM-DD'
+            ),
+            endDate: moment(dateSelectionRange?.endDate?.toString()).format(
+              'YYYY-MM-DD'
+            ),
           },
         });
       }
@@ -300,6 +306,12 @@ export const OrderScreen: React.FC = () => {
         sortBy: sortBy,
         includeSummary: true,
         searchKey: searchTerm,
+        startDate: moment(dateSelectionRange?.startDate?.toString()).format(
+          'YYYY-MM-DD'
+        ),
+        endDate: moment(dateSelectionRange?.endDate?.toString()).format(
+          'YYYY-MM-DD'
+        ),
         orderStates: getSelectedIds(ListInputItemOptions.orderStatus),
         filterParams: [
           ...getSelectedIds(ListInputItemOptions.cfa),
@@ -330,7 +342,7 @@ export const OrderScreen: React.FC = () => {
   useEffect(() => {
     const selectedDateFilters = appliedFilters?.calendarInputItem
       ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
-      : [''];
+      : [];
     if (_.isEmpty(selectedDateFilters)) {
       setDateSelectionRange({
         startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),

@@ -48,8 +48,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = selectedPrincipal?.sellerId;
   const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
-  const salesView = selectedPrincipal?.type === 'S'
-  const cfaView = selectedPrincipal.isCfa;
+  const salesView = !(selectedPrincipal?.type === 'S') && !selectedPrincipal.isCfa;
   let additionalOffers: any = [];
   additionalOffers = collections?.slice(2);
 
@@ -339,7 +338,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
       }
       right={
         <>
-          {(!salesView) ? (
+          {(salesView) ? (
             <View style={{ marginRight: 50 }}>
               <AddToCart selectedOrder={data} />
             </View>
