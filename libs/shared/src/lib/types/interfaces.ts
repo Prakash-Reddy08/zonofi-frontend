@@ -229,6 +229,40 @@ export type CartColumnKey =
   | 'moq'
   | 'action';
 
+export type CustomerProductColumnKey =
+  | 'skuCodeSelection'
+  | 'productTitle'
+  | 'pts'
+  | 'ptr'
+  | 'scheme'
+  | 'currentStock'
+  | 'margin'
+  | 'cfaInventory'
+  | 'packSize'
+  | 'addToCart';
+
+export type CfaProductColumnKey =
+  | 'skuCode'
+  | 'status'
+  | 'productTitle'
+  | 'pts'
+  | 'ptr'
+  | 'scheme'
+  | 'margin'
+  | 'taxCategory'
+  | 'packSize';
+
+export type PrincipalProductColumnKey =
+  | 'skuCode'
+  | 'status'
+  | 'productTitle'
+  | 'pts'
+  | 'ptr'
+  | 'scheme'
+  | 'margin'
+  | 'taxCategory'
+  | 'packSize';
+
 export type TableKey =
   | 'trackPO'
   | 'principalOrders'
@@ -236,20 +270,23 @@ export type TableKey =
   | 'principalSchemes'
   | 'customerSchemes'
   | 'cfaSchemes'
-  | 'products'
   | 'customers'
   | 'orderDetails'
   | 'cfaCustomers'
   | 'cfaSelectCustomer'
   | 'cfaOrders'
   | 'trackPODetails'
-  | 'cart';
+  | 'cart'
+  | 'customerProducts'
+  | 'cfaProducts'
+  | 'principalProducts';
+
 export interface ColumnConfig {
   name: string;
   field?: string;
   sortField?: string;
   isAdditional?: boolean;
-  isComponent?: boolean
+  isComponent?: boolean;
   isActionable?: boolean;
   alignment?:
     | 'flex-start'

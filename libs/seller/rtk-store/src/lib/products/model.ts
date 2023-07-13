@@ -121,23 +121,25 @@ export interface ProductVariants {
   packingInfo?: any;
   upcCode?: null | string;
   productInCart: number;
+  margin: any;
 }
 
 export interface Promotion {
   id: number;
   name: string;
-  conditions: string;
-  perCustomerUsageLimit: any;
-  actions: string;
   promotionType: string;
-  promotionCode: any;
+  promotionCode: string;
   enabled: boolean;
-  createdAt: string;
-  updatedAt: string;
-  priorityScore: number;
-  couponCode: any;
-  productVariantId: string;
+  startsAt: string;
+  endsAt: string;
+  productVariantId: number;
+  discount: string;
+  discountType: string;
+  minQtyASC: number;
+  freeQtyASC: number;
+  promotion: string;
 }
+
 export interface ProductsTaxCategory {
   createdAt: string;
   updatedAt: string;

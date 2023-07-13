@@ -70,7 +70,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   const pagination = useAppSelector(getPaginationKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const searchKey = useAppSelector(getSearchKey);
-  const columnConfig = useAppSelector(getConfigByTableKey('products'));
+  const columnConfig = useAppSelector(getConfigByTableKey('customerProducts'));
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
 
   const [pageNo, setPageNo] = useState(1);
@@ -374,6 +374,16 @@ export const SearchAndAddProductsScreen: React.FC = () => {
     }
   }, [cartResponse]);
 
+  const onOpenDrawer = (id: number) => {
+    setIsOpen(true);
+    setSelectedId(id);
+  };
+
+  const onCloseDrawer = () => {
+    setIsOpen(false);
+    setSelectedId(0);
+  };
+
   return (
     <>
       <View
@@ -485,8 +495,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
           ) : productsData?.length > 0 && productsResponse?.data?.total > 0 ? (
             <ProductsList
               data={productsData ?? []}
-              setIsOpen={setIsOpen}
-              setSelectedId={setSelectedId}
+              onOpenDrawer={onOpenDrawer}
               selectedIds={selectedIds}
               setSelectedIds={setSelectedIds}
               setSortBy={setSortBy}
@@ -495,11 +504,6 @@ export const SearchAndAddProductsScreen: React.FC = () => {
               columnConfig={columnConfig}
               selectedRows={selectedRows}
               setSelectedRows={setSelectedRows}
-              setColumnConfig={function (
-                key: ColumnKey,
-                value: boolean
-              ): void {}}
-              addProductsToCart={true}
             />
           ) : filterEmpty ? (
             <EmptyView
@@ -557,10 +561,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
       </LinearGradientCard>
       <ProductDetailsDrawer
         open={isOpen}
-        closeDrawer={() => {
-          setIsOpen(false);
-          setSelectedId(0);
-        }}
+        closeDrawer={onCloseDrawer}
         selectedId={selectedId}
       />
     </>

@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { View } from 'react-native';
+import { View, TouchableOpacity, Image } from 'react-native';
 import {
   colors,
   ThemeContext,
@@ -8,9 +8,11 @@ import {
   ColumnKey,
   ColumnConfig,
   CustomPopUp,
+  getFormattedAmount,
+  SchemeTypes,
+  Tag,
 } from '@zonofi/shared';
 import {
-  getPrincipalWorkspaceDetails,
   useAppSelector,
   ProductVariants,
   getActivePOOrderLines,
@@ -18,12 +20,12 @@ import {
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { AddToCart, OfferTooltip } from '@zonofi/seller-design-system';
+import { OfferTooltip } from '@zonofi/seller-design-system';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 
 export interface ProductsListProps {
-  data: any;
-  setIsOpen: (state: boolean) => void;
-  setSelectedId: (id: number) => void;
+  data: ProductVariants[];
+  onOpenDrawer: (id: number) => void;
   selectedIds: number[];
   setSelectedIds: (ids: number[]) => void;
   selectedRows: any[];
@@ -32,19 +34,11 @@ export interface ProductsListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
-  setColumnConfig: (key: ColumnKey, value: boolean) => void;
-  addProductsToCart?: boolean;
-  setActive?: (state: boolean) => void;
-}
-
-interface Row {
-  original: ProductVariants;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
   data,
-  setIsOpen,
-  setSelectedId,
+  onOpenDrawer,
   selectedIds,
   setSelectedIds,
   setSortBy,
@@ -53,272 +47,126 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   selectedRows,
   setSelectedRows,
   columnConfig,
-  setColumnConfig,
-  addProductsToCart,
-  setActive,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const salesView = selectedPrincipal?.type === 'S';
-  const cfaView = selectedPrincipal.isCfa;
 
-  const getTag = (tag: any, icon?: string) => {
+  const getTag = (text: string, image: string) => {
     return (
-      <div
+      <Tag
+        variant="small"
         style={{
-          borderRadius: 4,
-          borderColor: '#DFE0E0',
-          borderWidth: 1,
-          borderStyle: 'solid',
-          marginRight: 6,
-          flexDirection: 'row',
-          display: 'flex',
-          maxHeight: 20,
+          text: theme.text.primary,
+          borderColor: theme.disabledButton.background,
           backgroundColor: theme.primary,
-          padding: '0px 4px',
+          borderRadius: 4,
         }}
-      >
-        {icon && <img src={icon} style={{ padding: 3 }} alt="" />}
-        <span
-          style={{
-            fontSize: 12,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            textAlign: 'center',
-            alignSelf: 'center',
-            padding: 4,
-            color: theme.text.primary,
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {titleTruncate(tag ?? '-', 18)}
-        </span>
-      </div>
-    );
-  };
-
-  const tableHeader = (headerConfig: ColumnConfig) => {
-    if (headerConfig.isAdditional) {
-      return null;
-    }
-    const headerText = headerConfig.name;
-    const paddingLeft =
-      headerText === 'Product Title' ? (salesView || cfaView ? 0 : 18) : 0;
-    const sortByList = ['Tax Category', 'PTS'];
-    const selectAll = headerText === 'SKU Code';
-    const numberList = ['PTS', 'Current Stock', 'MOQ', 'Tax Category'];
-    const justifyContent = numberList.includes(headerText)
-      ? 'center'
-      : 'flex-start';
-    return (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          justifyContent: justifyContent,
-          paddingLeft: paddingLeft,
-        }}
-      >
-        <p
-          style={{
-            fontSize: 14,
-            color: colors.manatee.color,
-            fontFamily: theme.fontConfig.bold.fontFamily,
-          }}
-        >
-          {sortByList.includes(headerText) ? (
-            <>
-              {headerText}
-              <img
-                src={SVGS.SortIcon}
-                style={{ marginLeft: 10 }}
-                onClick={() => {
-                  if (headerText === 'PTS') {
-                    setSortBy('price');
-                  } else if (headerText === 'Tax Category') {
-                    setSortBy('taxCategory');
-                  } else {
-                    setSortBy('');
-                  }
-                  if (sortDirection === 'ASC') {
-                    setSortDirection('DESC');
-                  } else {
-                    setSortDirection('ASC');
-                  }
-                }}
-                alt=""
-              />
-            </>
-          ) : !selectAll ? (
-            headerText
-          ) : !(salesView || cfaView) ? (
-            <>
-              <img
-                src={
-                  selectedIds?.length > 0
-                    ? selectedIds?.length === data?.length
-                      ? SVGS.Checked
-                      : SVGS.Neutral
-                    : SVGS.DefaultCheck
-                }
-                style={{ paddingRight: 20, paddingLeft: 5 }}
-                onClick={() => {
-                  const temp = data
-                    ?.filter((x: any) => x?.productInCart === 0 && x?.id)
-                    .map((x: any) => x?.id);
-                  const tempRow = data?.filter(
-                    (x: any) => x?.productInCart === 0 && x
-                  );
-                  if (selectedIds?.length !== 0) {
-                    setSelectedIds([]);
-                    setSelectedRows([]);
-                  } else {
-                    setSelectedIds(temp);
-                    setSelectedRows(tempRow);
-                  }
-                }}
-                alt=""
-              />
-              {headerText}
-            </>
-          ) : (
-            headerText
-          )}
-        </p>
-      </div>
-    );
-  };
-
-  const getValue = (original: any, field: string) => {
-    const nestedField = field?.split('.');
-    if (nestedField.length > 1) {
-      return original[nestedField[0]]
-        ? original[nestedField[0]][nestedField[1]]
-        : null;
-    }
-    return original[field];
-  };
-
-  const columColors: Partial<Record<ColumnKey, string>> = {
-    skuCode: theme.table.underline,
-  };
-  const defaultColor = theme.text.primary;
-
-  const renderCell = (
-    data: { row: Row },
-    columnKey: ColumnKey,
-    color: string,
-    image: JSX.Element | null,
-    onClick?: () => void
-  ) => {
-    const original = data?.row.original;
-    const { field, isAdditional } = columnConfig[columnKey];
-    const value = getValue(original, field);
-    const numbersColumnKeys = [
-      'pts',
-      'currentStock',
-      'cfaInventory',
-      'moq',
-      'taxCategory',
-    ];
-    if (isAdditional) {
-      return null;
-    }
-    const productInACart =
-      orderLines.find((x: POLineData) => x.productVariantId === original?.id)
-        ?.quantity || 0;
-
-    const standardTextStyle = (color: string) => ({
-      fontSize: 16,
-      color,
-      fontFamily: theme.fontConfig.regular.fontFamily,
-      textDecoration: field === 'sku' ? 'underline' : undefined,
-    });
-
-    const standardCellStyle: React.CSSProperties = {
-      display: 'flex',
-      flexDirection: 'row',
-      alignItems: 'center',
-      cursor: field === 'sku' ? 'pointer' : undefined,
-      justifyContent: numbersColumnKeys.includes(columnKey)
-        ? 'center'
-        : 'flex-start',
-      width: '100%',
-    };
-
-    const renderContent = () => {
-      const original = data?.row.original;
-      const finalOffers = [
-        ...(original?.promotions ?? []),
-        ...(original?.collections ?? []),
-      ];
-      let additionalOffers: any = [];
-      additionalOffers = finalOffers.slice(2);
-      const getValue = (value: any) => {
-        switch (field) {
-          case 'price':
-            return `₹${(value / 100 ?? 0).toFixed(2)}`;
-          case 'enabled':
-            return cfaView ? (
-              <p
-                style={{
-                  fontSize: 10,
-                  color: value ? '#00C17F' : '#E85B49',
-                  backgroundColor: value ? '#64E6BA1A' : '#E85B491A',
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
-                  padding: 4,
-                  flexDirection: 'row',
-                  borderRadius: 4,
-                  letterSpacing: 1,
-                }}
-              >
-                {value ? 'ACTIVE' : 'INACTIVE'}
-              </p>
-            ) : value ? (
-              'ACTIVE'
-            ) : (
-              'INACTIVE'
-            );
-          case 'taxCategory.name':
-            return value?.includes('_')
-              ? `${value?.split('_').slice(1)}%`
-              : value;
-          default:
-            return value;
+        label={text}
+        iconLeft={
+          <Image
+            source={{ uri: image }}
+            style={{
+              alignSelf: 'center',
+              height: 10,
+              width: 10,
+              padding: 3,
+            }}
+          />
         }
-      };
+      />
+    );
+  };
 
-      switch (field) {
-        case '':
-          return (
-            <AddToCart
-              selectedOrder={original}
-              isDisabled={
-                productInACart === 0
-                  ? selectedIds?.includes(data?.row.original?.id)
-                    ? true
-                    : false
-                  : false
-              }
-            />
-          );
-        case 'cfaInventory':
-          return '-';
-        case 'name':
-          return (
-            <div
+  const orderLines = useAppSelector(getActivePOOrderLines);
+
+  const getRowCellDataMap = (data: ProductVariants[]) => {
+    return data.map((product) => {
+      const productInACart =
+        orderLines.find(
+          (x: POLineData) => Number(x?.productVariantId) === product?.id
+        )?.quantity || 0;
+
+      const promotion = product.promotions && product.promotions[0];
+
+      let allOffers = [
+        ...(product?.promotions ?? []),
+        ...(product?.collections ?? []),
+      ];
+
+      if (product.isSpecial) {
+        allOffers = ['isSpecial', ...allOffers];
+      }
+
+      const additionalOffers = allOffers.slice(2);
+
+      return {
+        skuCode: product.sku,
+        skuCodeSelection: {
+          title: product.sku,
+          image: (
+            <TouchableOpacity
+              onPress={() => {
+                if (productInACart === 0) {
+                  if (selectedIds?.includes(product?.id)) {
+                    setSelectedIds(
+                      selectedIds.filter((x) => x !== product?.id)
+                    );
+                    setSelectedRows(
+                      selectedIds.filter((x) => x !== product?.id)
+                    );
+                  } else {
+                    setSelectedIds([...selectedIds, product?.id]);
+                    setSelectedRows([...selectedRows, product]);
+                  }
+                }
+              }}
               style={{
-                display: 'flex',
-                flexDirection: 'row',
-                alignItems: 'center',
-                paddingLeft: salesView ? 0 : 18,
+                paddingRight: 20,
+                paddingLeft: 5,
               }}
             >
-              <div
-                style={{
-                  justifyContent: 'space-between',
+              <Image
+                source={{
+                  uri:
+                    productInACart === 0
+                      ? selectedIds?.includes(product?.id)
+                        ? SVGS.Checked
+                        : SVGS.DefaultCheck
+                      : SVGS.DefaultCheck,
                 }}
-              >
+                style={{
+                  height: 15,
+                  width: 15,
+                }}
+              />
+            </TouchableOpacity>
+          ),
+          isHyperLink: true,
+          navigate: () => {
+            onOpenDrawer(Number(product?.id));
+          },
+        },
+        productTitle:
+          product?.name && !_.isEmpty(product?.name) ? (
+            <div
+              style={{
+                justifyContent: 'space-between',
+              }}
+            >
+              {product?.name?.length < 30 ? (
+                <p
+                  style={{
+                    fontSize: 16,
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    padding: 0,
+                    margin: 0,
+                    marginBottom: 3,
+                  }}
+                >
+                  {product?.name}
+                </p>
+              ) : (
                 <CustomPopUp
                   icon={
                     <p
@@ -331,7 +179,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         marginBottom: 3,
                       }}
                     >
-                      {titleTruncate(original?.name ?? '-', 30)}
+                      {titleTruncate(product.name ?? '-', 20)}
                     </p>
                   }
                   arrow={true}
@@ -342,10 +190,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       style={{
                         color: colors.white.color,
                         fontSize: 16,
-                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        ...theme.fontConfig.regular,
                       }}
                     >
-                      {original?.name}
+                      {product.name}
                     </span>
                   }
                   padding={'10px'}
@@ -353,211 +201,145 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     borderRadius: 3,
                   }}
                 />
-                <div
-                  style={{
-                    flexDirection: 'row',
-                    display: 'flex',
-                  }}
-                >
-                  {original?.isSpecial &&
-                    getTag('Special Product', SVGS.Special)}
+              )}
 
-                  {finalOffers &&
-                    finalOffers?.map((collection: any, index: any) => {
-                      return (
-                        <div
-                          style={{
-                            flexDirection: 'row',
-                            display: 'flex',
-                            alignItems: 'center',
-                          }}
-                        >
-                          {index <= 1 ? (
-                            collection?.promotionType === 'buy_x_get_y_free' ||
-                            collection?.promotionType === 'product_discount' ? (
-                              <OfferTooltip
-                                promotionId={collection?.id}
-                                variant={
-                                  collection?.promotionType ===
-                                  'buy_x_get_y_free'
-                                    ? 'Free Product'
-                                    : 'Offer'
-                                }
-                              />
-                            ) : (
-                              _.isString(collection) &&
-                              (collection === 'New'
-                                ? getTag(collection, SVGS.New)
-                                : getTag(collection, SVGS.Folder))
-                            )
-                          ) : null}
-                        </div>
-                      );
-                    })}
+              <div
+                style={{
+                  flexDirection: 'row',
+                  display: 'flex',
+                }}
+              >
+                {allOffers.slice(0, 2).map((item) => {
+                  if (_.isString(item)) {
+                    return item === 'isSpecial'
+                      ? getTag('Special Product', SVGS.Special)
+                      : getTag(item, item === 'New' ? SVGS.New : SVGS.Folder);
+                  } else
+                    return (
+                      <OfferTooltip
+                        variant={
+                          item.promotionType === SchemeTypes.BUYXGETY
+                            ? 'Free Product'
+                            : 'Discount'
+                        }
+                        promotionId={item.id}
+                      />
+                    );
+                })}
+                {!_.isEmpty(additionalOffers) ? (
                   <CustomPopUp
                     icon={
-                      <span
+                      <p
                         style={{
-                          color: theme.text.primary,
                           fontSize: 16,
+                          color: theme.text.primary,
                           fontFamily: theme.fontConfig.regular.fontFamily,
-                          textAlign: 'center',
+                          padding: 0,
+                          margin: 0,
+                          marginBottom: 3,
                         }}
                       >
-                        {additionalOffers.length >= 1
-                          ? original.isSpecial
-                            ? `+${additionalOffers.length + 1}`
-                            : `+${additionalOffers.length}`
-                          : ''}
-                      </span>
+                        {`+ ${additionalOffers.length}`}
+                      </p>
                     }
-                    border={{
-                      borderRadius: 4,
-                      borderColor: '#C9CCD6',
-                      borderWidth: 1,
-                      borderStyle: 'solid',
-                    }}
-                    event={'click'}
-                    arrow={false}
-                    color={theme.tag}
-                    padding={'15px'}
+                    event="click"
                     content={
-                      <View style={{ flexDirection: 'row' }}>
-                        {additionalOffers?.map((collection: any) => {
-                          return (
-                            <div
-                              style={{
-                                flexDirection: 'row',
-                                display: 'flex',
-                                margin: 5,
-                              }}
-                            >
-                              {collection?.promotionType ===
-                                'buy_x_get_y_free' ||
-                              collection?.promotionType === 'product_discount'
-                                ? getTag(
-                                    collection?.promotionType ===
-                                      'buy_x_get_y_free'
-                                      ? 'Free Product'
-                                      : 'Offer',
-                                    collection?.promotionType ===
-                                      'buy_x_get_y_free'
-                                      ? SVGS.Free
-                                      : SVGS.offer
-                                  )
-                                : _.isString(collection) &&
-                                  (collection === 'New'
-                                    ? getTag(collection, SVGS.New)
-                                    : getTag(collection, SVGS.Folder))}
-                            </div>
-                          );
+                      <div
+                        style={{
+                          flexDirection: 'row',
+                          display: 'flex',
+                        }}
+                      >
+                        {additionalOffers.map((item) => {
+                          if (_.isString(item)) {
+                            getTag(
+                              item,
+                              item === 'New' ? SVGS.New : SVGS.Folder
+                            );
+                          } else {
+                            return (
+                              <OfferTooltip
+                                variant={
+                                  item.promotionType === SchemeTypes.BUYXGETY
+                                    ? 'Free Product'
+                                    : 'Discount'
+                                }
+                                promotionId={item.id}
+                              />
+                            );
+                          }
+                          return null;
                         })}
-                      </View>
+                      </div>
                     }
                   />
-                </div>
+                ) : null}
               </div>
             </div>
-          );
-        default:
-          return (
-            <div style={{ display: 'flex', flexDirection: 'row' }}>
-              {image}
-              <div style={standardCellStyle} onClick={onClick}>
-                <p style={standardTextStyle(color)}>{getValue(value)}</p>
-              </div>
-            </div>
-          );
-      }
-    };
-    return <>{renderContent()}</>;
+          ) : (
+            '-'
+          ),
+        status: (
+          <Tag
+            style={{
+              backgroundColor: product.enabled
+                ? theme.status.background.success
+                : theme.status.background.danger,
+              text: product.enabled
+                ? theme.status.success
+                : theme.status.danger,
+              borderColor: colors.transparent.color,
+              borderRadius: 4,
+            }}
+            label={product.enabled ? 'ACTIVE' : 'INACTIVE'}
+            borderless={true}
+            letterSpacing={true}
+          />
+        ),
+        scheme: promotion?.promotion ?? '-',
+        pts: getFormattedAmount((product.price ?? 0) / 100),
+        ptr: product.PTR ?? '-',
+        currentStock: product.stock ?? '-',
+        cfaInventory: '-',
+        margin: product.margin ?? '-',
+        packSize: product.packSize ?? '1',
+        taxCategory: product.taxCategory.name,
+        addToCart: product,
+      };
+    });
   };
 
-  const orderLines = useAppSelector(getActivePOOrderLines);
+  const checkboxData = {
+    checkboxIcon:
+      selectedIds?.length > 0
+        ? selectedIds?.length === data?.length
+          ? SVGS.Checked
+          : SVGS.Neutral
+        : SVGS.DefaultCheck,
+    handleCheckboxClick: () => {
+      const temp = data
+        ?.filter((x: any) => x?.productInCart === 0 && x?.id)
+        ?.map((x: any) => x?.id);
+      const tempRow = data?.filter((x: any) => x?.productInCart === 0 && x?.id);
+      if (selectedIds?.length !== 0) {
+        setSelectedIds([]);
+        setSelectedRows([]);
+      } else {
+        setSelectedIds(temp);
+        setSelectedRows(tempRow);
+      }
+    },
+  };
 
-  const columns = Object.keys(columnConfig).map((id) => {
-    const key = id as ColumnKey;
-
-    return {
-      id,
-      header: () => tableHeader(columnConfig[key]),
-      cell: (data: { row: Row }) => {
-        const productInACart =
-          orderLines.find(
-            (x: POLineData) => x.productVariantId === data?.row?.original?.id
-          )?.quantity || 0;
-
-        return renderCell(
-          data,
-          key,
-          columColors[key] || defaultColor,
-          key === 'skuCode' && !(salesView || cfaView) ? (
-            <img
-              src={
-                productInACart === 0
-                  ? selectedIds?.includes(data?.row.original?.id)
-                    ? SVGS.Checked
-                    : SVGS.DefaultCheck
-                  : SVGS.DefaultCheck
-              }
-              style={{ paddingRight: 20, paddingLeft: 5 }}
-              onClick={() => {
-                if (productInACart === 0) {
-                  if (selectedIds?.includes(data?.row.original?.id)) {
-                    setSelectedIds(
-                      selectedIds.filter((x) => x !== data?.row.original?.id)
-                    );
-                    setSelectedRows(
-                      selectedIds.filter((x) => x !== data?.row.original?.id)
-                    );
-                  } else {
-                    setSelectedIds([...selectedIds, data?.row.original?.id]);
-                    setSelectedRows([...selectedRows, data?.row.original]);
-                  }
-                }
-              }}
-              alt=""
-            />
-          ) : null,
-          key === 'skuCode'
-            ? () => {
-                setIsOpen(true);
-                setSelectedId(data.row.original.id);
-                setActive && setActive(data.row.original?.productInCart === 0);
-                setSelectedRows([data.row.original]);
-              }
-            : undefined
-        );
-      },
-    };
-  });
-
-  const requiredColumns =
-    (salesView || cfaView) && !addProductsToCart
-      ? columns.filter((x) =>
-          [
-            'skuCode',
-            'status',
-            'productTitle',
-            'pts',
-            'taxCategory',
-            'category',
-            'moq',
-            'options',
-          ].includes(x.id)
-        )
-      : columns.filter((x) =>
-          [
-            'checkBox',
-            'skuCode',
-            'productTitle',
-            'pts',
-            'currentStock',
-            'cfaInventory',
-            'moq',
-            'addToCart',
-          ].includes(x.id)
-        );
+  const columns = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SVGS.SortIcon,
+    onOpenDrawer,
+    checkboxData
+  );
 
   return (
     <View
@@ -565,7 +347,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         height: '100%',
       }}
     >
-      <AllInclusiveTable columns={requiredColumns} data={data ?? []} />
+      <AllInclusiveTable
+        columns={columns}
+        data={getRowCellDataMap(data ?? [])}
+      />
     </View>
   );
 };

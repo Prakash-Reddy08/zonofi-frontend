@@ -8,7 +8,6 @@ import {
 } from '@zonofi/shared';
 import {
   Scheme,
-  getPrincipalWorkspaceDetails,
   useAppSelector,
   getActivePOOrderLines,
   POLineData,

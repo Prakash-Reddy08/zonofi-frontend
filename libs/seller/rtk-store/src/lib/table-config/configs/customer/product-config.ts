@@ -1,0 +1,21 @@
+import { ColumnConfig, CustomerProductColumnKey } from '@zonofi/shared';
+
+export const customerProductConfig: Record<
+  CustomerProductColumnKey,
+  ColumnConfig
+> = {
+  skuCodeSelection: {
+    name: 'SKU Code',
+    field: 'checkboxNavigate',
+    isCheckboxField: true,
+  },
+  productTitle: { name: 'Product Title' },
+  pts: { name: 'PTS', sortField: 'price', alignment: 'flex-end' },
+  ptr: { name: 'PTR', alignment: 'flex-end' },
+  currentStock: { name: 'Current Stock', alignment: 'flex-end' },
+  cfaInventory: { name: 'CFA Inventory', alignment: 'flex-end' },
+  margin: { name: 'Margin', alignment: 'flex-end' },
+  packSize: { name: 'Pack Size', alignment: 'flex-end' },
+  scheme: { name: 'Scheme' },
+  addToCart: { name: 'Action', field: 'addToCart' },
+};

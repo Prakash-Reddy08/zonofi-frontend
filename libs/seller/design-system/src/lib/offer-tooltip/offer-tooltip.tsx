@@ -20,7 +20,7 @@ import { Button } from '../button/button';
 
 /* eslint-disable-next-line */
 export interface OfferTooltipProps {
-  variant: 'Offer Applied' | 'Offer Missed' | 'Free Product' | 'Offer';
+  variant: 'Offer Applied' | 'Offer Missed' | 'Free Product' | 'Discount';
   promotionId: number;
 }
 
