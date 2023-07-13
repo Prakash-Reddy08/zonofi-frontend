@@ -166,7 +166,7 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
   const warningMessage = useMemo(
     () => (
       <Text>
-        Are you sure you what to delete this ? {' '}
+        Are you sure you what to delete this ?{' '}
         <strong>PO#{`${item?.orderId ?? '-'} `}</strong>
         Order, containing <strong>{`${skuCount}`} SKUs.</strong>
       </Text>
@@ -260,12 +260,14 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
           {`| ${skuCount} SKU’s`}
         </Text>
       </TouchableOpacity>
-      <TouchableOpacity onPress={() => setOpenWarningModal(true)}>
-        <CustomSvg
-          svg={SVGS.DeleteIcon}
-          colors={{ fill: theme.text.primary }}
-        />
-      </TouchableOpacity>
+      {selectedTab !== OrderImportSourceEnum.MANUAL ? (
+        <TouchableOpacity onPress={() => setOpenWarningModal(true)}>
+          <CustomSvg
+            svg={SVGS.DeleteIcon}
+            colors={{ fill: theme.text.primary }}
+          />
+        </TouchableOpacity>
+      ) : null}
       <TouchableOpacity disabled={_.isUndefined(onPress)} onPress={onPress}>
         <View
           style={[

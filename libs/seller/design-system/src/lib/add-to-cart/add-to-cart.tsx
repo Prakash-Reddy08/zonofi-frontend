@@ -20,7 +20,7 @@ import {
   colors,
   fontConfig,
 } from '@zonofi/shared';
-import _, { max, min } from 'lodash';
+import _ from 'lodash';
 import {
   POLineData,
   dispatch,
@@ -39,7 +39,6 @@ import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 
 interface AddToCartProps {
   selectedOrder?: any | undefined;
-  isScheme?: boolean;
   minWidth?: string | number;
   isDisabled?: boolean;
   defaultMOQ?: number;
@@ -54,7 +53,6 @@ enum Action {
 
 export const AddToCart: React.FC<AddToCartProps> = ({
   selectedOrder,
-  isScheme,
   minWidth,
   isDisabled,
   fromCart,
@@ -66,20 +64,19 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [isEdit, setIsEdit] = useState(false);
   const [openWarningModal, setOpenWarningModal] = useState(false);
-
   const warningMessage = useMemo(
     () => <Text>Are you sure you want to delete this product?</Text>,
-    [selectedOrder]
+    []
   );
 
   const product = useMemo(() => {
     const selectedOrderId = selectedOrder?.id || selectedOrder?.product?.sku;
     const filteredProduct = orderLines?.find(
       (x: POLineData) =>
-        (x?.productVariantId == selectedOrderId ||
-          x.product.sku == selectedOrderId) &&
+        (x?.productVariantId === selectedOrderId ||
+          x.product.sku === selectedOrderId) &&
         (fromCart
-          ? x.orderLineId == selectedOrder?.orderLineId ||
+          ? x.orderLineId === selectedOrder?.orderLineId ||
             x.id === selectedOrder?.poFileLineId ||
             x.id === selectedOrder?.orderLineId
           : true)
@@ -94,7 +91,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [focusedInputId, setFocusedInputId] = useState<string | null>(null);
 
   const getDefaultValueIfNotExists = (
     value: number | undefined,
@@ -103,23 +99,20 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     return _.isUndefined(value) || value === 0 ? defaultValue : value;
   };
 
-  const minOrderQty = useMemo(
-    () =>
-      getDefaultValueIfNotExists(
-        selectedOrder?.minOrderQty ?? selectedOrder?.MOQ,
-        1
-      ),
-    [selectedOrder]
-  );
-  const maxOrderQty = useMemo(
-    () => getDefaultValueIfNotExists(selectedOrder?.maxOrderQty, 1000),
+  const qtyMultiplier = useMemo(
+    () => getDefaultValueIfNotExists(selectedOrder?.packSize, 1),
     [selectedOrder]
   );
 
-  const qtyMultiplier = useMemo(
-    () => getDefaultValueIfNotExists(selectedOrder?.qtyMultiplier, 1),
-    [selectedOrder]
+  const minOrderQty = useMemo(
+    () =>
+      Math.ceil(
+        getDefaultValueIfNotExists(selectedOrder?.minOrderQty, 1) /
+          qtyMultiplier
+      ) * qtyMultiplier,
+    [qtyMultiplier, selectedOrder]
   );
+
   const isAllowedQnty = true;
   const isAllowedMultiplier = true;
 
@@ -156,25 +149,34 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           },
         });
     },
-    [isLoading, post, selectedPrincipal, selectedOrder]
+    [
+      isLoading,
+      post,
+      selectedPrincipal,
+      selectedOrder,
+      product,
+      selectedCustomer,
+    ]
   );
 
   const updateQuantity = useCallback(
-    (id: string, value: number) => {
-      sendPostRequest(value);
+    (value: number) => {
+      const qty = Math.ceil(value / qtyMultiplier) * qtyMultiplier;
+      setQuantity(qty);
+      sendPostRequest(qty);
     },
-    [sendPostRequest]
+    [sendPostRequest, qtyMultiplier]
   );
 
   const getQuantity = useCallback(
     (action: Action) => {
       switch (action) {
         case Action.add:
-          setQuantity(Number(product.quantity) + 1);
-          return Number(product.quantity) + 1;
+          setQuantity(Number(product.quantity) + qtyMultiplier);
+          return Number(product.quantity) + qtyMultiplier;
         case Action.delete:
-          setQuantity(Number(product.quantity) - 1);
-          return Number(product.quantity) - 1;
+          setQuantity(Number(product.quantity) - qtyMultiplier);
+          return Number(product.quantity) - qtyMultiplier;
         case Action.remove:
           setQuantity(0);
           return 0;
@@ -182,7 +184,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           throw new Error('invalid action');
       }
     },
-    [isScheme, product.quantity, minOrderQty]
+    [product.quantity, qtyMultiplier]
   );
 
   const changeQuantityToCart = useCallback(
@@ -378,8 +380,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             }}
             editable={!isLoading}
             onKeyPress={(e) =>
-              e.nativeEvent.key === 'Enter' &&
-              updateQuantity(selectedOrder?.id, Number(quantity))
+              e.nativeEvent.key === 'Enter' && updateQuantity(Number(quantity))
             }
             value={isEdit ? quantity : product.quantity.toString()}
             style={[
@@ -390,10 +391,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 fontSize: 14,
               },
             ]}
-            onBlur={() => updateQuantity(selectedOrder?.id, Number(quantity))}
-            onFocus={() => {
-              setFocusedInputId(selectedOrder?.id);
-            }}
+            onBlur={() => updateQuantity(Number(quantity))}
           />
           <TouchableOpacity
             disabled={isLoading}
@@ -412,7 +410,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         </View>
         <TouchableOpacity
           onPress={() => {
-            // setOpenWarningModal(true);
+            setOpenWarningModal(true);
           }}
           style={{ width: '20%', alignItems: 'center' }}
         >
