@@ -324,7 +324,12 @@ export const OrderScreen: React.FC = () => {
           fetchPoList();
         }
       }
-    }, [cartModal, selectedTab, appliedFilters, ...tabDependencies[selectedTab]])
+    }, [
+      cartModal,
+      selectedTab,
+      appliedFilters,
+      ...tabDependencies[selectedTab],
+    ])
   );
 
   useEffect(() => {
@@ -342,7 +347,7 @@ export const OrderScreen: React.FC = () => {
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
       <OrderSearchCard
-       key={item?.id}
+        key={item?.id}
         id={highlight(
           item?.orderMetaData?.refOrderNumber?.toString() ?? '',
           searchKey
@@ -424,14 +429,14 @@ export const OrderScreen: React.FC = () => {
       selectedTab === 0 && response?.data?.totalOrderValue
         ? getFormattedAmount(Number(response?.data?.totalOrderValue))
         : selectedTab === 1 && responsePo?.data?.summary?.totalOrderValue
-          ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
-          : '-',
+        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
+        : '-',
     totalAmountSaved:
       selectedTab === 0 && response?.data?.totalAmountSaved
         ? getFormattedAmount(Number(response?.data?.totalAmountSaved))
         : selectedTab === 1 && responsePo?.data?.summary?.totalDiscount
-          ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
-          : '-',
+        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
+        : '-',
     totalInvoicedValue: '-',
     totalInvoicedQty: '-',
   };
@@ -540,13 +545,13 @@ export const OrderScreen: React.FC = () => {
           extraJSXElements={
             selectedPrincipal.type === 'P'
               ? [
-                <CreateOrderDropdown
-                  uploadOrderFilePath={
-                    ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING
-                  }
-                  searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
-                />,
-              ]
+                  <CreateOrderDropdown
+                    uploadOrderFilePath={
+                      ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING
+                    }
+                    searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
+                  />,
+                ]
               : null
           }
           placeholderText={
@@ -557,12 +562,14 @@ export const OrderScreen: React.FC = () => {
         <AppliedSmartFilterView />
         <View style={{ zIndex: -1, flex: 1 }}>
           {selectedTab === 0 ? (
-            response?.isLoading ? (
-              <View style={{ height: '100vh' }}>
-                <LoadingSpinner size={'large'} />
-              </View>
-            ) : !_.isEmpty(ordersEnterlistResponse?.data?.order) ||
-              !_.isEmpty(response?.data?.order) ? (
+            // response?.isLoading ? (
+            //   <View style={{ height: '100vh' }}>
+            //     <LoadingSpinner size={'large'} />
+            //   </View>
+            // ) :
+            !_.isEmpty(ordersEnterlistResponse?.data?.order) ||
+            !_.isEmpty(response?.data?.order) ||
+            response.isLoading ? (
               <OrdersList
                 data={
                   isSearchShow
@@ -574,6 +581,7 @@ export const OrderScreen: React.FC = () => {
                 setSortDirection={setSortDirection}
                 columnConfig={orderColumnConfig}
                 handleNavigate={handleNavigate}
+                isLoading={response.isLoading}
               />
             ) : (
               <EmptyView

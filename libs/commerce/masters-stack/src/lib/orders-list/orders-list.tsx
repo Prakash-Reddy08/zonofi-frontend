@@ -28,6 +28,7 @@ export interface OrdersListProps {
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
   handleNavigate: (id: number) => void;
+  isLoading?: boolean;
 }
 
 export const OrdersList: React.FC<OrdersListProps> = ({
@@ -37,26 +38,32 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   setSortDirection,
   columnConfig,
   handleNavigate,
+  isLoading,
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   const [downloadOrderDetails] = useLazyDownloadOrderDetailsQuery();
 
-  const DownloadView = ({ orderId, invoiceIds }: { orderId: string, invoiceIds: string[] }) => (
-      <DownloadButton
-      invoices={invoiceIds.map((x) => ({ id: x, invoiceNumber: "" }))}
-        isOrderDetails={true}
-        iconColor={'#4481B4'}
-        onSubmit={async () => {
-          await downloadOrder(orderId);
-        }}
-        id={0}
-      />
+  const DownloadView = ({
+    orderId,
+    invoiceIds,
+  }: {
+    orderId: string;
+    invoiceIds: string[];
+  }) => (
+    <DownloadButton
+      invoices={invoiceIds.map((x) => ({ id: x, invoiceNumber: '' }))}
+      isOrderDetails={true}
+      iconColor={'#4481B4'}
+      onSubmit={async () => {
+        await downloadOrder(orderId);
+      }}
+      id={0}
+    />
   );
 
-
   const downloadOrder = async (orderId: string) => {
-    const downloadOrderDetailsResponse  = await  downloadOrderDetails({
+    const downloadOrderDetailsResponse = await downloadOrderDetails({
       workspaceId: selectedPrincipal?.sellerId,
       orderId,
     }).unwrap();
@@ -71,8 +78,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
     link.download = filename;
     link.click();
     URL.revokeObjectURL(url);
-  }
-
+  };
 
   const getRowCellDataMap = (orders: OrderData[]) => {
     return orders.map((item) => {
@@ -91,12 +97,17 @@ export const OrdersList: React.FC<OrdersListProps> = ({
           <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
         ),
         coNo: '-',
-      skuCount: item.skucount,
+        skuCount: item.skucount,
         orderedValue: getFormattedAmount(Number(item.totalWithTax)),
         orderSaving: getFormattedAmount(Number(item.discount)),
         invoicedQty: item.invoice.totalQty,
         invoicedAmt: getFormattedAmount(Number(item.invoice.totalAmount)),
-        download: <DownloadView orderId={item?.id?.toString()} invoiceIds={item?.invoice?.invoices?.map(({id}) => id) ?? []} />,
+        download: (
+          <DownloadView
+            orderId={item?.id?.toString()}
+            invoiceIds={item?.invoice?.invoices?.map(({ id }) => id) ?? []}
+          />
+        ),
         subTotal: getFormattedAmount(Number(item.subTotal)),
         orderedBy: item.createdBy || '-',
         totalItems: item.totalQuantity,
@@ -109,7 +120,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         divisions: item?.orderMetaData?.divisionName || '-',
         bouncedQty: '-',
         bouncedAmt: '-',
-        invoiceNo: item?.invoice?.invoiceLines?.[0]?.num ?? '-'
+        invoiceNo: item?.invoice?.invoiceLines?.[0]?.num ?? '-',
       };
     });
   };
@@ -139,6 +150,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
       wrapperClassName="fixActionColumn"
       columns={columns}
       data={getRowCellDataMap(data ?? [])}
+      isLoading={isLoading}
     />
   );
 };

@@ -8,6 +8,8 @@ import {
 } from '@tanstack/react-table';
 import { ThemeContext } from '../contexts/ThemeContext';
 import './styles.css';
+import { View } from 'react-native';
+import { LoadingSpinner } from '../loading-spinner/loading-spinner';
 
 export interface RowData {
   subRows: any[];
@@ -19,6 +21,7 @@ export interface RowData {
   toggleExpanded: () => void;
   getIsExpanded: () => boolean;
   original: any;
+  isLoading?: boolean;
 }
 
 const getStylesForExpdableRow = ({
@@ -138,46 +141,56 @@ export const AllInclusiveTable = (props: any) => {
           ))}
         </thead>
         <tbody>
-          {tableInstance.getRowModel().rows.map((row, index) => {
-            const evenRow = index % 2 === 0;
-            return row.getCanExpand() ? (
-              <tr key={row.id}>
-                <td>
-                  <ExpandableComponent row={row} />
-                </td>
-              </tr>
-            ) : (
-              <tr
-                key={row.id}
-                style={{
-                  backgroundColor: evenRow
-                    ? 'transparent'
-                    : theme.table.secondRow,
-                  ...getStylesForExpdableRow({
-                    isExpandable,
-                    rowDepth: row.depth,
-                    currentRowIndex: row.index,
-                    totalSubRowCounts: row.getParentRow()?.subRows.length || 0,
-                  }),
-                }}
-              >
-                {row.getVisibleCells().map((cell) => (
-                  <td
-                    key={cell.id}
-                    style={{
-                      textAlign: 'left',
-                      paddingLeft: 12,
-                      backgroundColor: evenRow
-                        ? theme.dropDown.background
-                        : theme.table.secondRow,
-                    }}
-                  >
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+          {props.isLoading ? (
+            <View style={{ height: '100vh' }}>
+              <LoadingSpinner size={'large'} />
+            </View>
+          ) : (
+            tableInstance.getRowModel().rows.map((row, index) => {
+              const evenRow = index % 2 === 0;
+              return row.getCanExpand() ? (
+                <tr key={row.id}>
+                  <td>
+                    <ExpandableComponent row={row} />
                   </td>
-                ))}
-              </tr>
-            );
-          })}
+                </tr>
+              ) : (
+                <tr
+                  key={row.id}
+                  style={{
+                    backgroundColor: evenRow
+                      ? 'transparent'
+                      : theme.table.secondRow,
+                    ...getStylesForExpdableRow({
+                      isExpandable,
+                      rowDepth: row.depth,
+                      currentRowIndex: row.index,
+                      totalSubRowCounts:
+                        row.getParentRow()?.subRows.length || 0,
+                    }),
+                  }}
+                >
+                  {row.getVisibleCells().map((cell) => (
+                    <td
+                      key={cell.id}
+                      style={{
+                        textAlign: 'left',
+                        paddingLeft: 12,
+                        backgroundColor: evenRow
+                          ? theme.dropDown.background
+                          : theme.table.secondRow,
+                      }}
+                    >
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext()
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })
+          )}
         </tbody>
       </Table>
     </div>
