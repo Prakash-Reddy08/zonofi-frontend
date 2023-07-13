@@ -50,7 +50,7 @@ export const CfaOrderScreen: React.FC = () => {
   const [fetchSearch, orderSearchResponse] = useListOrdersMutation();
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const columnConfig = UseTableConfigSelector('orders');
+  const columnConfig = UseTableConfigSelector('Orders');
 
   const [selectedTab, setSelectedTab] = useState(0);
   const [pageNo, setPageNo] = useState(1);
