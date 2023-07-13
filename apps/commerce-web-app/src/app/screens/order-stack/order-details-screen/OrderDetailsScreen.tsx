@@ -16,7 +16,6 @@ import {
   updateHeaderVisible,
   useUpdateOrderMutation,
   showToast,
-  getSelectedCustomerDetails,
   getConfigByTableKey,
   updateColumnToggleState,
   getAppliedFilters,
@@ -24,6 +23,7 @@ import {
   ListInputItemOptions,
   clearAppliedFilter,
   getSearchKey,
+  useLazyDownloadOrderDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
@@ -54,7 +54,6 @@ export const OrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const searchTerm = useAppSelector(getSearchKey);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
@@ -141,20 +140,25 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   };
 
-  const fetchOrders = (eventType: string) => {
+  const fetchOrders = (eventType?: string) => {
     const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
     const selectedInvoice = getSelectedIds(ListInputItemOptions.invoice)[0];
-    const divisions = getSelectedIds(ListInputItemOptions.divisions);
+    const divisionIds = getSelectedIds(ListInputItemOptions.divisions);
 
     const filter = {
       ...(selectedScheme ? { scheme: selectedScheme } : {}),
       ...(selectedInvoice ? { invoice: selectedInvoice } : {}),
-      divisions,
+      divisionIds,
     };
 
     const body = {
       filter,
       searchKey: searchTerm,
+      includeInvoice: true,
+      includeTax: true,
+      includePromotions: true,
+      sortBy,
+      sortDirection
     };
 
     const fetchOptions = {
@@ -178,7 +182,7 @@ export const OrderDetailsScreen: React.FC = () => {
     if (workspaceId && orderId) {
       fetchOrders('searchTerm');
     }
-  }, [workspaceId, orderId, appliedFilters, searchTerm]);
+  }, [workspaceId, orderId, appliedFilters, searchTerm, sortBy, sortDirection]);
 
   useEffect(() => {
     dispatch(
@@ -211,7 +215,7 @@ export const OrderDetailsScreen: React.FC = () => {
     if (submitResponse.isSuccess) {
       dispatch(
         showToast({
-          message: `Order ${response.data?.id} updated successfully...`,
+          message: `Order ${response?.data?.refOrderNumber?.toString()} Acknowleged successfully...`,
           type: ErrorVariants.SUCCESS,
           canDisplay: true,
           responseStatus: 'Success',
@@ -251,6 +255,7 @@ export const OrderDetailsScreen: React.FC = () => {
   useEffect(() => {
     if (searchTerm.length === 0) {
       setShowSearchCard(false);
+      setIsSearchShow(false);
     }
   }, [searchTerm]);
 
@@ -267,9 +272,38 @@ export const OrderDetailsScreen: React.FC = () => {
     setIsSearchShow(true);
   };
 
+  const [downloadOrderDetails, downloadOrderDetailsResponse] =
+    useLazyDownloadOrderDetailsQuery();
+
+  React.useEffect(() => {
+    if (downloadOrderDetailsResponse?.isSuccess) {
+      const blob = new Blob([downloadOrderDetailsResponse?.data], {
+        type: 'text/csv',
+      });
+      const filename = `order-details-${orderId}.csv`;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+  }, [downloadOrderDetailsResponse]);
+
   const additionalColumns = Object.keys(columnConfig)
     .filter((key) => columnConfig[key].isAdditional)
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
+
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'SUBMITTEDBYCUSTOMER':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
+      default:
+        return status;
+    }
+  };
 
   return (
     <LinearGradient
@@ -277,12 +311,25 @@ export const OrderDetailsScreen: React.FC = () => {
       style={{ flex: 1, marginHorizontal: 10 }}
     >
       <DetailsHeader
-        value={response?.data?.orderMetaData?.refOrderNumber.toString()}
+        value={response?.data?.refOrderNumber}
         goBack={goBack}
-        status={response?.data?.status}
+        status={getStatus(response?.data?.status)}
         tagRequired={true}
         isCfaView={cfaView}
         onSubmit={onSubmitOrder}
+        onDownload={() => {
+          downloadOrderDetails({
+            workspaceId: workspaceId,
+            orderId: response?.data?.id?.toString(),
+          });
+        }}
+        isOrderDetails={true}
+        invoices={
+          response?.data?.invoiceSummary?.invoices?.map((x) => ({
+            id: x.id,
+            invoiceNumber: x.invoiceNumber,
+          })) ?? []
+        }
       />
       <OrderDetailsSummary summary={response?.data} isCfaView={cfaView} />
       <LinearGradientCard

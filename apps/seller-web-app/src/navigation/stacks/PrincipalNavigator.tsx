@@ -60,8 +60,8 @@ const PrincipalsNavigator = () => {
               initialParams={{}}
             />
           )}
-          <Principal.Screen
-            name="ledger"
+            <Principal.Screen
+              name="products"
             component={CommerceWebApp}
             options={{
               header: () => <PrincipalHeader />,
@@ -69,21 +69,22 @@ const PrincipalsNavigator = () => {
             initialParams={{}}
           />
           <Principal.Screen
-            name="checkBook"
-            component={ChequeBookDetailsWeb}
-            initialParams={{}}
+              name="ledger"
+              component={CommerceWebApp}
             options={{
               header: () => <PrincipalHeader />,
             }}
+              initialParams={{}}
           />
           <Principal.Screen
-            name="products"
-            component={CommerceWebApp}
+              name="checkBook"
+              component={ChequeBookDetailsWeb}
+              initialParams={{}}
             options={{
               header: () => <PrincipalHeader />,
             }}
-            initialParams={{}}
           />
+
           <Principal.Screen
             name="order"
             component={OrdersAppWebView}

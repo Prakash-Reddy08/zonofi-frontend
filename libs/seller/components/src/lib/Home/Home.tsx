@@ -118,7 +118,23 @@ const Home = () => {
   const tour3 = useRef(null);
   const tour4 = useRef(null);
   const tour5 = useRef(null);
-  const runTour = useAppSelector(getTourState);
+  // const runTour = useAppSelector(getTourState);
+
+  const [runTour, useRunTour] = useState(useAppSelector(getTourState));
+
+  useEffect(() => {
+    if (!response?.isUninitialized) {
+      if (response?.isSuccess) {
+        !_.isEmpty(linkedWorkSpaces) &&
+        !response?.data?.id &&
+        !response?.isError &&
+        env === Environment.PHARMAQA
+          ? useRunTour(true)
+          : useRunTour(false);
+      }
+    }
+  }, [response, linkedWorkSpaces]);
+
   const [tourSteps, setTourSteps] = useState<Step[]>();
 
   useEffect(() => {
@@ -223,6 +239,10 @@ const Home = () => {
               Done
             </Text>
           ),
+          back: 'Previous',
+        },
+        floaterProps: {
+          placement: 'left-start',
         },
       },
     ]);
@@ -367,6 +387,11 @@ const Home = () => {
   useEffect(() => {
     dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
   }, []);
+  const hasLinkedWorkSpaces = !_.isEmpty(linkedWorkSpaces);
+  const isLoading = response?.isLoading;
+  const hasOrderData = !!response?.data?.id;
+  const isError = response?.isError;
+  const isEnvironmentPharmaQA = env === Environment.PHARMAQA;
 
   return (
     <LinearGradient
@@ -382,18 +407,18 @@ const Home = () => {
           continuous
           disableScrolling
           debug
+          showProgress
           styles={{
             options: {
               zIndex: 50000,
               primaryColor: '#22415A',
             },
           }}
-          callback={(data) => {
-            console.log('data: ', data);
-            if (data.action === 'reset') {
-              dispatch(updateRunTour(false));
-            }
-          }}
+          // callback={(data) => {
+          //   if (data.action === 'reset') {
+          //     dispatch(updateRunTour(false));
+          //   }
+          // }}
         />
       ) : null}
       <View style={styles.container}>
@@ -459,7 +484,7 @@ const Home = () => {
                       fontFamily: theme.fontConfig.semiBold.fontFamily,
                     }}
                   >
-                    Principal Ledger
+                    Ledger
                   </Text>
                 </View>
                 <View style={styles.ledger}>
@@ -472,6 +497,7 @@ const Home = () => {
               </View>
 
               {!_.isEmpty(linkedWorkSpaces) &&
+              !response?.isLoading &&
               !response?.data?.id &&
               !response?.isError &&
               env === Environment.PHARMAQA ? (
@@ -665,10 +691,9 @@ const styles = EStyleSheet.create({
   OrdersClaims: {
     display: 'flex',
     flexDirection: 'row',
-    height: '35vh',
+    justifyContent: 'space-between',
     width: '100%',
     marginTop: '4.5%',
-    minHeight: '230rem',
   },
   download: {
     display: 'flex',

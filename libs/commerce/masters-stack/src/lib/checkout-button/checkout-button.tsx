@@ -78,8 +78,9 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
     if (orderType === OrderImportSourceEnum.MANUAL) {
       return (
         <div>
-          <strong>Manual order PO </strong> with {`${manualOrderCount}`}{' '}
-          products will be checkout
+          Are you sure you want to place
+          <strong>{` `}Manual Order </strong> with {`${manualOrderCount}`}{' '}
+          {Number(manualOrderCount) > 1 ? 'products' : 'product'}
         </div>
       );
     }
@@ -90,7 +91,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
           {' '}
           selected {`${selectedIds.length} ${orderType}`} order PO{' '}
         </strong>{' '}
-        with {`${selectedOrderCount}`} products will be checkout
+        with {`${selectedOrderCount}`} products will be checked out
       </div>
     );
   }, [orderType, selectedIds, manualOrderCount, selectedOrderCount]);

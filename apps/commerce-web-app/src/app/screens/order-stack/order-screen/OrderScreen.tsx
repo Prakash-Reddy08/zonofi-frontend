@@ -17,6 +17,9 @@ import {
   updateColumnToggleState,
   getCartModalState,
   clearAppliedFilter,
+  updateSearchKey,
+  updateSearchActive,
+  useLazyDownloadOrderDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
@@ -77,6 +80,7 @@ export const OrderScreen: React.FC = () => {
   const [fetchPo, responsePo] = useListPoOrdersMutation();
   const [fetchSearch, orderSearchResponse] = useListOrdersMutation();
   const [fetchPoSearch, poOrderSearchResponse] = useListPoOrdersMutation();
+
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortDirection, setSortDirection] = useState('DESC');
   const [filterEmpty, setFilterEmpty] = useState(false);
@@ -90,6 +94,7 @@ export const OrderScreen: React.FC = () => {
     dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
     setPoPageSize(pageSize);
+    setPageNo(1);
   };
 
   const handleNavigate = (id: number) => {
@@ -101,6 +106,8 @@ export const OrderScreen: React.FC = () => {
         state: { selectedTab: selectedTab },
       }
     );
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
     dispatch(updateHeaderVisible(false));
   };
 
@@ -113,6 +120,8 @@ export const OrderScreen: React.FC = () => {
         state: { selectedTab: selectedTab },
       }
     );
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
     dispatch(updateHeaderVisible(false));
   };
 
@@ -127,11 +136,11 @@ export const OrderScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    setPageNo(1)
+    setPageNo(1);
     if (searchTerm.length === 0) {
       setShowSearchCard(false);
     }
-  }, [searchTerm,appliedFilters]);
+  }, [searchTerm, appliedFilters]);
 
   useEffect(() => {
     if (orderSearchResponse?.isSuccess) {
@@ -179,8 +188,20 @@ export const OrderScreen: React.FC = () => {
   };
 
   const tabDependencies = {
-    0: [selectedPrincipal, dateSelectionRange, pageNo, pageDetails, sortDirection],
-    1: [selectedPrincipal, dateSelectionRange, poPageNo, poPageDetails, sortDirection]
+    0: [
+      selectedPrincipal,
+      dateSelectionRange,
+      pageNo,
+      pageDetails,
+      sortDirection,
+    ],
+    1: [
+      selectedPrincipal,
+      dateSelectionRange,
+      poPageNo,
+      poPageDetails,
+      sortDirection,
+    ],
   };
   useFocusEffect(
     React.useCallback(() => {
@@ -191,23 +212,6 @@ export const OrderScreen: React.FC = () => {
         fetchPoList();
       }
     }, [cartModal, selectedTab, ...tabDependencies[selectedTab]])
-  );
-
-  useFocusEffect(
-    React.useCallback(() => {
-      if (
-        !cartModal &&
-        appliedFilters &&
-        Object.keys(appliedFilters).length !== 0
-      ) {
-        if (!cartModal && selectedTab === 0) {
-          getOrders();
-        }
-        if (!cartModal && selectedTab === 1) {
-          fetchPoList();
-        }
-      }
-    }, [cartModal, selectedTab, appliedFilters, ...tabDependencies[selectedTab]])
   );
 
   const handleSearch = (eventType: string) => {
@@ -241,6 +245,7 @@ export const OrderScreen: React.FC = () => {
       },
       dispatchFilters: Object.keys(appliedFilters)?.length === 0 ? true : false,
     };
+
     if (eventType === 'searchTerm') {
       if (searchTerm && selectedPrincipal.sellerId && selectedTab === 0) {
         fetchSearch(params);
@@ -272,15 +277,10 @@ export const OrderScreen: React.FC = () => {
   };
   useEffect(() => {
     setShowSearchCard(true);
-    handleSearch('searchTerm');
-    if (searchTerm.length) {
-      if (selectedTab === 0) {
-        getOrders();
-      } else if (selectedTab === 1) {
-        fetchPoList();
-      }
-      setIsSearchShow(false);
+    if (searchTerm) {
+      handleSearch('searchTerm');
     }
+    setIsSearchShow(false);
   }, [searchTerm]);
 
   const handleKeyEnter = () => {
@@ -301,11 +301,31 @@ export const OrderScreen: React.FC = () => {
         includeSummary: true,
         searchKey: searchTerm,
         orderStates: getSelectedIds(ListInputItemOptions.orderStatus),
-       filterParams: [...getSelectedIds(ListInputItemOptions.cfa), ...getSelectedIds(ListInputItemOptions.divisions)],
+        filterParams: [
+          ...getSelectedIds(ListInputItemOptions.cfa),
+          ...getSelectedIds(ListInputItemOptions.divisions),
+        ],
       },
       dispatchFilters: Object.keys(appliedFilters)?.length === 0 ? true : false,
     });
   };
+
+  useFocusEffect(
+    React.useCallback(() => {
+      if (
+        !cartModal &&
+        appliedFilters &&
+        Object.keys(appliedFilters).length !== 0
+      ) {
+        if (!cartModal && selectedTab === 0) {
+          getOrders();
+        }
+        if (!cartModal && selectedTab === 1) {
+          fetchPoList();
+        }
+      }
+    }, [cartModal, selectedTab, appliedFilters, ...tabDependencies[selectedTab]])
+  );
 
   useEffect(() => {
     const selectedDateFilters = appliedFilters?.calendarInputItem
@@ -322,7 +342,11 @@ export const OrderScreen: React.FC = () => {
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
       <OrderSearchCard
-        id={highlight(item?.orderMetaData?.refOrderNumber?.toString() ?? '', searchKey)}
+       key={item?.id}
+        id={highlight(
+          item?.orderMetaData?.refOrderNumber?.toString() ?? '',
+          searchKey
+        )}
         date={moment(item?.documentDate).format('DD/MM/YYYY')}
         poNo={item?.poFile?.poNumber ?? '-'}
         status={item?.status}
@@ -333,6 +357,7 @@ export const OrderScreen: React.FC = () => {
         invoiceAmt={'0'}
         enableDivider={true}
         handleNavigate={() => handleNavigate(item?.id?.toString())}
+        orderId={item?.id}
       />
     );
   };
@@ -343,7 +368,7 @@ export const OrderScreen: React.FC = () => {
         id={highlight(item?.number?.toString() ?? '', searchKey)}
         orderNo={item?.number}
         date={moment(item?.uploadedDate).format('DD/MM/YYYY')}
-        poNo={item?.number?? ''}
+        poNo={item?.number ?? ''}
         status={item?.status}
         coNo={'-'}
         skuCount={item?.skuCount}
@@ -385,7 +410,7 @@ export const OrderScreen: React.FC = () => {
     dispatch(clearAppliedFilter());
     return () => {
       dispatch(clearAppliedFilter());
-    }
+    };
   }, [selectedTab]);
 
   const tabs = ['Orders', 'Track PO'];
@@ -399,14 +424,14 @@ export const OrderScreen: React.FC = () => {
       selectedTab === 0 && response?.data?.totalOrderValue
         ? getFormattedAmount(Number(response?.data?.totalOrderValue))
         : selectedTab === 1 && responsePo?.data?.summary?.totalOrderValue
-        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
-        : '-',
+          ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
+          : '-',
     totalAmountSaved:
       selectedTab === 0 && response?.data?.totalAmountSaved
         ? getFormattedAmount(Number(response?.data?.totalAmountSaved))
         : selectedTab === 1 && responsePo?.data?.summary?.totalDiscount
-        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
-        : '-',
+          ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
+          : '-',
     totalInvoicedValue: '-',
     totalInvoicedQty: '-',
   };
@@ -469,13 +494,13 @@ export const OrderScreen: React.FC = () => {
             totalRecords:
               selectedTab === 0
                 ? response?.data?.totalRecords ?? 0
-                : responsePo?.data?.totalRecords,
+                : responsePo?.data?.totalRecords ?? 0,
             setPageNo: selectedTab === 0 ? setPageNo : setPoPageNo,
             pageNo: selectedTab === 0 ? pageNo : poPageNo,
             lastPage: Math.ceil(
               selectedTab === 0
                 ? response?.data?.totalRecords / pageDetails ?? 0
-                : responsePo?.data?.totalRecords / pageDetails
+                : responsePo?.data?.totalRecords / pageDetails ?? 0
             ),
             pageSize: selectedTab === 0 ? pageDetails : poPageDetails,
             setPageSize: onSelectPage,
@@ -515,13 +540,13 @@ export const OrderScreen: React.FC = () => {
           extraJSXElements={
             selectedPrincipal.type === 'P'
               ? [
-                  <CreateOrderDropdown
-                    uploadOrderFilePath={
-                      ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING
-                    }
-                    searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
-                  />,
-                ]
+                <CreateOrderDropdown
+                  uploadOrderFilePath={
+                    ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING
+                  }
+                  searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
+                />,
+              ]
               : null
           }
           placeholderText={

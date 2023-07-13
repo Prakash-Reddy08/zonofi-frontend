@@ -1,3 +1,5 @@
+import { InvoiceSummary } from '@zonofi/zono-money-store';
+
 /* eslint-disable @typescript-eslint/no-empty-interface */
 export interface CreateOrderResponse {
   id: number;
@@ -27,6 +29,30 @@ export interface CreateOrderResponse {
   estimatedDeliveryDate: any;
   invoice: Invoice3;
   divisions?: any;
+  userType?: OrderedUserType;
+  refOrderNumber?: string;
+  invoiceSummary: OrderInvoiceSummary;
+}
+export interface OrderInvoiceSummary {
+  totalQty: number;
+  totalAmount: string;
+  invoicedItem: number;
+  invoices: OrderInvoice[];
+}
+
+export interface OrderInvoice {
+  id: string;
+  totalQty: number;
+  totalAmount: string;
+  invoiceNumber: string;
+  discount: string;
+  taxAmount: string;
+}
+
+export enum OrderedUserType {
+  CUSTOMER = 'C',
+  CFA = 'CFA',
+  SALES = 'Sales',
 }
 
 export interface Facet3 {
@@ -423,6 +449,7 @@ export interface OrderData {
   divisionIds: null[];
   divisionNames: null[];
   customer: { firstName: string };
+  invoiceSummary: invoiceRootSummary[];
 }
 
 export interface LineData {
@@ -433,6 +460,7 @@ export interface LineData {
   listPriceIncludesTax: boolean;
   quantity: number;
   cancelledQuantity: number;
+  taxLines?: TaxRates[];
   sequence: any;
   subOrderNumber?: string;
   erpOrderNumber: any;
@@ -461,12 +489,59 @@ export interface LineData {
   totalLi: number;
   discounts: any[];
   invoice: InvoiceData;
-  promotionId?: number;
+  promotionIds?: string[];
   orderLineMetaData?: {
     cfa?: string;
     divisionName: string;
     headDivisionName: string;
   };
+  divisionName: string;
+  divisionId: string;
+  refOrderNumber: string;
+  invoiceLineSummary: invoiceLineSummary;
+}
+
+export interface invoiceLineSummary {
+  totalQty: number;
+  totalAmount: string;
+  invoicedItem: number;
+  invoiceLines: IOrderInvoiceLines[];
+}
+export interface IOrderInvoiceSummary {
+  totalQty: number;
+  totalAmount: string;
+  invoicedItem: number;
+  invoices: IOrderInvoices[];
+}
+
+export interface IOrderInvoiceLines {
+  id: string;
+  invoiceNumber: string;
+  amount: string;
+  qty: number;
+}
+
+export interface IOrderInvoices {
+  id: string;
+  totalQty: number;
+  totalAmount: string;
+  invoiceNumber: string;
+  discount: string;
+  taxAmount: string;
+}
+
+export interface invoiceRootSummary {
+  totalQty: number;
+  totalAmount: string;
+  invoicedItem: number;
+  invoiceLines: any[];
+}
+
+export interface TaxRates {
+  taxRate: string;
+  taxAmount: string;
+  taxCategory: string;
+  taxCode: string;
 }
 
 export interface CustomFieldsDataList {
@@ -501,6 +576,7 @@ export interface Invoice3 {
   totalAmount: number;
   invoicedItem: number;
   invoices: Invoice4[];
+  invoiceLines: Invoice4[];
 }
 export interface Invoice4 {
   id: string;
@@ -831,7 +907,7 @@ export interface UploadOrderFileResponse {
   manualMappingResponse: string;
   status: string;
   principalErpSku: null | string;
-  errorMessage: null;
+  errorMessage?: string;
   distributorProductCode: null;
   divisionCode: null | string;
   cfaCode: null | string;
@@ -927,6 +1003,7 @@ export interface POLineData {
   CFAId: string;
   modeOfOrder: string;
   schemeType: string;
+  taxCategory?: string;
 }
 
 export interface PoProduct {
@@ -968,6 +1045,56 @@ export interface CheckoutOrder {
 }
 
 export interface POLines {
+  poFileLinesId?: string;
+  errorMessage?: string;
+  poFileLinesStatus?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  initialListPrice?: string;
+  listPrice?: string;
+  listPriceIncludesTax?: boolean;
+
+  cancelledQuantity?: number;
+  erpOrderNumber?: null | string;
+  refOrderNumberL?: string;
+
+  unitPriceWithTax?: string;
+  discountedUnitPrice?: string;
+  discountedUnitPriceWithTax?: string;
+  proratedUnitPrice?: string;
+  lineTa?: string;
+  cfaId?: string;
+  cfa?: string;
+  proratedLineTax?: string;
+  isDeleted?: boolean;
+  refundId?: any;
+  customFields?: {
+    perItemPrice: null;
+    skuType: null;
+  };
+  productVariant?: {
+    sku?: string;
+    translations?: {
+      name?: string;
+    }[];
+  };
+  unitPriceWithTaxChangeSinceAdded?: number;
+  totalLi?: number;
+  discounts?: never[];
+  taxLines?: {
+    taxRate?: string;
+    taxAmount?: string;
+    taxCategory?: string;
+    taxCode?: string;
+  }[];
+  promotionIds?: never[];
+  invoiceLineSummary?: {
+    totalQty?: number;
+    totalAmount?: string;
+    invoicedItem?: number;
+    invoiceLines?: never[];
+  };
+
   POFileId?: string;
   POLineId?: string;
   distributorErpSku?: string;
@@ -1000,6 +1127,7 @@ export interface POLines {
   divisionName?: string;
   headDivisionName?: string;
   refOrderNumber?: string;
+  principalErpSku?: string;
   product?: {
     sku?: string;
     description?: string;
@@ -1037,16 +1165,20 @@ export interface MappingResponseRecord {
 
 export interface PoOrderDetailsRequest {
   pofileId: string;
+  includeInvoice: boolean;
+  includePromotion: boolean;
+  includeTax: boolean;
+  workspaceId: string;
 }
 
 export interface PoOrderDetailsResponse {
-  divisionIds: string[];
-  divisionNames: string[];
+  divisions: PODivision[];
   lines: POLines[];
+  allStatus: PODetailStatus;
   pofileId: string;
   status: string;
   skuCount: string;
-  uploadedDate: null;
+  uploadedDate: string;
   importSource: string;
   poNumber: string;
   customerName: string;
@@ -1054,8 +1186,32 @@ export interface PoOrderDetailsResponse {
   totalWithTax: string;
   tax: string;
   discount: string;
+  discountedPrice: string;
+  discountedPriceWithTax: string;
+  userType: string;
+  userName: string;
+  companyName: string;
   orderedBy: OrderBy;
-  invoice: POInvoice;
+  invoiceSummary: POInvoice;
+}
+
+export interface PODivision {
+  divisionId: string
+  divisionName: string
+}
+export interface PODetailStatus {
+  MODIFYING?: string
+  CANCELLED?: string
+  CONFIRMED?: string
+  BILLED?: string
+  PAYMENT_AUTHORIZED?: string
+  WAITING_FOR_CONFIRMATION?: string
+  APPROVED_BY_CFA?: string
+  SUBMITTED?: string
+  SUBMITTED_BY_CFA?: string
+  DISPATCHED?: string
+  REJECTED_BY_CFA?: string
+  DELIVERED?: string
 }
 
 export interface OrderBy {
@@ -1065,12 +1221,19 @@ export interface OrderBy {
 }
 
 export interface POInvoice {
-  totalQty: number | string;
-  totalAmount: number | string;
-  totalDiscount: number | string;
-  totalAfterDiscount: number | string;
-  taxAmount: number | string;
-  totalWithTax: number | string;
+  totalAmount: string;
+  totalQty: number;
+  discount: string;
+  taxAmount: string;
+  totalItems: number;
+  invoices: {
+    totalAmount: number;
+    totalQty: number;
+    discount: number;
+    taxAmount: number;
+    invoiceNumber: string;
+    id: string;
+  }[];
 }
 
 export interface MappingData {
@@ -1088,6 +1251,7 @@ export interface MappingData {
   currentStock: number | string;
   minQty?: number;
   source?: string;
+  mappingErrorMessage?: string;
 }
 
 export interface DeletePoFileRequest {
@@ -1122,4 +1286,32 @@ export interface CartPOFileDisplayData {
   moq: number;
   quantity: number;
   action: JSX.Element;
+}
+
+export interface DownloadOrderInvoiceRequest {
+  invoiceIds: string[];
+  downloadType: string;
+  downloadFormat: string;
+  startDate: string;
+  endDate: string;
+}
+
+export interface TrackPODetailsRequest {
+  workspaceId: string;
+  body: {
+    pofileId: string;
+    includeInvoice: boolean;
+    includePromotion: boolean;
+    includeTax: boolean;
+    filter?: {
+      divisions?: string[];
+      status?: string[];
+      invoice?: string;
+      scheme?: string;
+    };
+    searchKey?: string;
+    sortBy?: string;
+    sortDirection?: string;
+  };
+  dispatchFilters?: boolean;
 }

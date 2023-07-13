@@ -10,6 +10,7 @@ import {
   highlight,
   LinearGradientCard,
   LoadingSpinner,
+  SchemeTypes,
   ThemeContext,
 } from '@zonofi/shared';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -23,6 +24,9 @@ import {
   getAppliedFilters,
   getSearchKey,
   getSearchActive,
+  useUpdateActiveOrderItemMutation,
+  getActivePOOrderLines,
+  POLineData,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { View, StyleSheet, Text } from 'react-native';
@@ -33,6 +37,7 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
+import _ from 'lodash';
 
 export const SchemesScreen: React.FC = () => {
   // State Hooks
@@ -53,6 +58,9 @@ export const SchemesScreen: React.FC = () => {
   const [skuCode, setSkuCode] = useState('');
   const isSearched = useAppSelector(getSearchActive);
   const [isSearchShow, setIsSearchShow] = useState(false);
+  const [toast, setToast] = useState(false);
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [schemesData, setSchemesData] = useState([])
 
   // Redux Selector
   const tokenValue = useAppSelector(getToken);
@@ -65,6 +73,9 @@ export const SchemesScreen: React.FC = () => {
   const [fetchSearchSchemes, searchSchemesResponse] =
     useGetAllSchemesMutation();
   const [fetchSearchEnter, searchEnterResponse] = useGetAllSchemesMutation();
+  const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
+  const orderLines = useAppSelector(getActivePOOrderLines);
+
 
   // Other Variables
   const currentTheme = useContext(ThemeContext);
@@ -153,9 +164,9 @@ export const SchemesScreen: React.FC = () => {
       appliedFilters || {};
     const selectedDateFilters = calendarInputItem
       ? Object.values(calendarInputItem).reduce(
-          (acc, curr) => acc.concat(curr),
-          []
-        )
+        (acc, curr) => acc.concat(curr),
+        []
+      )
       : [];
     const startDate = selectedDateFilters?.[0]
       ? dateSelectionRange?.startDate
@@ -232,7 +243,6 @@ export const SchemesScreen: React.FC = () => {
           }
         }
       }
-
     } catch (error) {
       // Handle any errors that occur during the search
       console.error('Error occurred during search:', error);
@@ -260,9 +270,9 @@ export const SchemesScreen: React.FC = () => {
     return (
       <SchemesSearchCard
         name={highlight(item?.name, searchKey)}
-        sku={highlight(item?.sku[0], searchKey)}
+        productTitle={highlight(item?.title, searchKey)}
         item={item}
-        pts={item?.pts}
+        pts={item?.pts ?? 0}
         minQty={item?.minimumQty}
         maxQty={item?.maximumQty}
         enableDivider={true}
@@ -272,6 +282,74 @@ export const SchemesScreen: React.FC = () => {
   const handleKeyEnter = () => {
     setShowSearchCard(false);
     handleSearch('keyEnter');
+  };
+
+  useEffect(() => {
+    selectedIds.length > 0 ? setToast(true) : setToast(false);
+  }, [selectedIds]);
+
+  useEffect(() => {
+    setSelectedIds([]);
+    setSelectedRows([]);
+  }, [pageNo]);
+
+  useEffect(() => {
+    if (!cartResponse?.isLoading) {
+      setToast(false);
+      setSelectedIds([]);
+      setSelectedRows([]);
+    }
+  }, [cartResponse]);
+
+  const setResponse = (res) => {
+    if (res?.data?.promotions) {
+      const stateList = _.isArray(res?.data?.promotions)
+        ? res?.data?.promotions
+        : [];
+      const data = stateList?.map((obj) => {
+        const productInCart = orderLines.find(
+          (x: POLineData) =>
+            Number(x?.promotionId) === (obj?.id)
+        )?.quantity || 0;
+        return { ...obj, id: obj.id, productInCart }
+      })
+      setSchemesData(data);
+    }
+  }
+  useEffect(() => {
+    if (response || searchEnterResponse) {
+      setResponse(isSearchShow ? searchEnterResponse : response)
+    }
+  }, [response, searchEnterResponse])
+
+
+
+  const postAddToCartItems = () => {
+    console.log("selectedRows", selectedRows)
+
+    const lines = selectedRows.map((item) => {
+      const promotionType = item.promotionType;
+      const isBuyXGetY =
+        promotionType === SchemeTypes.BUYXGETY ||
+        promotionType === 'buy_x_get_y';
+      return {
+        productVariantId: Number(JSON.parse(
+          isBuyXGetY
+            ? item.variantIdsX ?? '[0]'
+            : item.productVariantIds ?? '[0]'
+        )[0]),
+        quantity: item?.minimumQty,
+
+      }
+    })
+    postCart({
+      sellerWorkspaceId: sellerWorkspaceId,
+      body: {
+        customerId: pricipalWorkspaceDetails?.inviteId || pricipalWorkspaceDetails?.id,
+        sellerWorkspaceId: sellerWorkspaceId,
+        lines:lines,
+      },
+    });
   };
 
   const headerRight = cfaView
@@ -358,19 +436,19 @@ export const SchemesScreen: React.FC = () => {
             </View>
           ) : hasPromotions ? (
             <SchemesList
-              schemes={
-                isSearchShow
-                  ? searchEnterResponse?.data?.promotions
-                  : response?.data?.promotions
-              }
+              schemes={schemesData}
               onOpenDrawer={onOpenDrawer}
+              setSelectedId={setSelectedId}
               selectedIds={selectedIds}
               setSelectedIds={setSelectedIds}
+              setSelectedRows={setSelectedRows}
               isFilterSelected={isFilterSelected}
+              selectedRows={selectedRows}
               sortDirection={sortDirection}
               setSortBy={setSortBy}
               setSortDirection={setSortDirection}
               columnConfig={columnConfig}
+              handleNavigate={() => { }}
             />
           ) : (
             <EmptyView
@@ -394,7 +472,7 @@ export const SchemesScreen: React.FC = () => {
               <Button
                 variant={'gradient'}
                 text={'Add to Cart'}
-                onPress={() => {}}
+                onPress={() => { }}
                 gradientColors={Object.values(theme.gradientButton)}
                 textStyle={[
                   styles.buttonText,
@@ -410,6 +488,41 @@ export const SchemesScreen: React.FC = () => {
                     style={{ marginLeft: 8, marginTop: 3 }}
                   />
                 }
+              />
+            }
+          />
+        )}
+        {toast && (
+          <CustomFooter
+            left={
+              <Text
+                style={{
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                }}
+              >{`${selectedIds.length} Schemes Selected`}</Text>
+            }
+            right={
+              <Button
+                variant={'gradient'}
+                text={'Add to Cart'}
+                onPress={postAddToCartItems}
+                gradientColors={Object.values(theme.gradientButton)}
+                textStyle={[
+                  styles.buttonText,
+                  { fontFamily: theme.fontConfig.semiBold.fontFamily },
+                ]}
+                style={styles.button}
+                icon={
+                  <Icon
+                    type={'font-awesome'}
+                    name={'arrow-circle-right'}
+                    color={'white'}
+                    size={16}
+                    style={{ marginLeft: 8, marginTop: 3 }}
+                  />
+                }
+                isLoading={cartResponse?.isLoading}
               />
             }
           />

@@ -131,6 +131,9 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
                         alignItems: 'center',
                       },
                     ]}
+                    onPress={() => {
+                      handleCheckBoxStatus(itemId);
+                    }}
                   >
                     {item.name}
                   </Text>

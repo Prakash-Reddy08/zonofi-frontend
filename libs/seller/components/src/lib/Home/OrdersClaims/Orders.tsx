@@ -5,7 +5,7 @@ import React from 'react';
 import { StyleSheet, View, Text } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Card, BannerVariants, CardVariants, FooterVariants } from './Card';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useLinkTo } from '@react-navigation/native';
 import {
   OrderGenerationTypeEnum,
   OrderStatus,
@@ -26,6 +26,7 @@ export const Orders: React.FC<OrdersProps> = ({
   selectedPrincipal,
 }) => {
   const navigation = useNavigation();
+  const linkTo = useLinkTo()
 
   const channelID = getAllChannels()?.find(
     (x) => x?.appId === 'ORDAPP01' && x?.workspaceId === workspaceId
@@ -211,13 +212,13 @@ export const Orders: React.FC<OrdersProps> = ({
   const getData = (type: OrderVariants) => {
     return [
       {
-        heading: 'ORDER DATE',
+        heading: 'Order Date',
         value:
           !_.isUndefined(order?.documentDate) &&
           moment(order?.documentDate).format('DD MMM, YYYY'),
       },
       type === OrderVariants.CONFIRMED || type === OrderVariants.WAITING
-        ? { heading: 'CONFIRMED ORDER NO', value: order?.erpOrderNumber }
+        ? { heading: 'ERP Order Number', value: order?.erpOrderNumber }
         : type === OrderVariants.BILLED
         ? {
             heading: 'BILL NO',
@@ -272,7 +273,7 @@ export const Orders: React.FC<OrdersProps> = ({
           }
         : type === OrderVariants.CONFIRMED || type === OrderVariants.WAITING
         ? {
-            heading: 'CONFIRMED ITEMS',
+            heading: 'Total Items',
             value: order?.lineCount.edited.toString(),
           }
         : type === OrderVariants.BILLED
@@ -317,7 +318,7 @@ export const Orders: React.FC<OrdersProps> = ({
             heading: 'SUGGESTED VALUE',
             value: currencyFormat.format(
               Number(
-                order?.orderHistory.find(
+                order?.orderHistory?.find(
                   (x) => x.status === OrderStatus.PAYMENT_AUTHORIZED
                 )?.totalWithTax
               )
@@ -412,26 +413,10 @@ export const Orders: React.FC<OrdersProps> = ({
       navigateToDetails={() =>
         // NewAppPrincipalIds.includes(selectedPrincipal?.principalWorkspaceId) &&
         env !== Environment.PHARMAQA
-          ? // @ts-ignore
-            navigation.navigate('principal', {
-              screen: 'order',
-              params: {
-                id: `${channelID}`,
-                orderId: `${order.id}`,
-                appId: 'ORDAPP01',
-                mode: 'new',
-              },
-            })
-          : // @ts-ignore
-            navigation.navigate('principal', {
-              screen: 'orders',
-              params: {
-                id: `${channelID}`,
-                orderId: `${order.id}`,
-                appId: 'ORDAPP01',
-                mode: 'new',
-              },
-            })
+          ? 
+            linkTo(`/admin/principal/order?orderId=${order.id}&id=${channelID}&appId=ORDAPP01&mode=new`)
+          : 
+            linkTo(`/admin/principal/orderDetails?oid=${order.id}`)
       }
     />
   );

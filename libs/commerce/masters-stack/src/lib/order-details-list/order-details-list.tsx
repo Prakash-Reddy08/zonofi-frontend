@@ -15,6 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsListProps {
@@ -42,24 +43,9 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   columnConfig,
   handleNavigate,
 }) => {
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [fetch, response] = useLazyGetSchemeQuery();
-
-  const fetchScheme = (id: number) => {
-    if (id !== 0) {
-      fetch({
-        principalWorkspaceId: selectedPrincipal.sellerId,
-        id: id,
-      });
-    }
-  };
-
   const getRowCellDataMap = (orderItems: LineData[]) => {
-    const sortedOrderByOrderId =
-      [...orderItems].sort(
-        (orderItem1, orderItem2) => orderItem2.id - orderItem1.id
-      ) ?? []; // in DESC
-    return sortedOrderByOrderId.map((item) => {
+    
+    return orderItems.map((item) => {
       return {
         skuCode: {
           title: item?.productVariant?.sku ?? '-',
@@ -96,52 +82,42 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         },
         productTitle: {
           text: item?.productVariant?.translations[0]?.name ?? '-',
-          promotionId: item?.promotionId,
-          fetchScheme: fetchScheme,
-          offer: response?.data,
-          isLoading: response.isFetching,
-          offerAppliedImage: (
-            <Image
-              source={{
-                uri: SVGS.DoubleTick,
-              }}
-            />
-          ),
-          offerMissedImage: (
-            <Image
-              source={{
-                uri: SVGS.Danger,
-              }}
-            />
-          ),
+          promotionId:
+            item?.promotionIds && !_.isEmpty(item?.promotionIds)
+              ? Number(item?.promotionIds[0])
+              : 0,
         },
         pts: getFormattedAmount(Number(item?.unitPrice)),
         tax: `${getFormattedAmount(
           Number(item.linePriceWithTax) - Number(item.linePrice)
-        )}`,
+        )} (${item.taxLines ? item.taxLines[0]?.taxCategory : ''})`,
         orderedQty: item?.quantity,
-        orderedAmt: getFormattedAmount(Number(item?.linePriceWithTax)),
-        invoicedItems: item?.invoice?.totalQty || 0,
-        invoicedAmt: item?.invoice?.totalAmount || '-',
+        orderedAmt: getFormattedAmount(Number(item?.proratedLinePriceWithTax)),
+        invoicedQty: item?.invoiceLineSummary?.totalQty || 0,
+        invoicedAmt: item?.invoiceLineSummary?.totalAmount || '-',
         orderSaving: `${getFormattedAmount(
-          Number(item.linePriceWithTax) -
-            Number(item.discountedLinePriceWithTax)
+          Number(item?.linePrice) - Number(item?.discountedLinePrice)
         )}`,
-        invoicedValue: getFormattedAmount(Number(item?.invoice?.totalAmount)),
-        fulfilledOrderQuantity: item?.invoice?.totalQty || '-',
+        invoicedValue: getFormattedAmount(
+          Number(item?.invoiceLineSummary?.totalAmount)
+        ),
+        fulfilledOrderQuantity: item?.invoiceLineSummary?.totalQty || '-',
         fulfilledOrderValue: getFormattedAmount(
-          Number(item?.invoice?.totalAmount)
+          Number(item?.invoiceLineSummary?.totalAmount)
         ),
         erpOrderNumber: item?.erpOrderNumber,
-        bouncedOrderQuantity: item?.quantity - (item?.invoice?.totalQty || 0),
+        bouncedOrderQuantity:
+          item?.quantity - (item?.invoiceLineSummary?.totalQty || 0),
         recommendedOrderValue: '-',
         scheme: '-',
-        division: item?.orderLineMetaData?.divisionName,
+        CO: item?.erpOrderNumber,
+        division: item?.divisionName,
         headerDivision: item?.orderLineMetaData?.headDivisionName,
         cfaName: item?.orderLineMetaData?.cfa,
         actualNumberOfPlacedItems: item?.quantity || '-',
-        numberOfFulfilledItems: item?.invoice?.totalItems || '-',
-        numberOfBouncedItems: item?.quantity - (item?.invoice?.totalItems || 0),
+        numberOfFulfilledItems: item?.invoiceLineSummary?.invoicedItem || '-',
+        numberOfBouncedItems:
+          item?.quantity - (item?.invoiceLineSummary?.invoicedItem || 0),
         valueOfBouncedItems: getFormattedAmount(Number(item?.linePriceWithTax)),
       };
     });
@@ -175,6 +151,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   return (
     <View style={{ flex: 1, height: '90vh' }}>
       <AllInclusiveTable
+        wrapperClassName="fixActionColumn"
         columns={columns}
         data={getRowCellDataMap(data ?? [])}
       />

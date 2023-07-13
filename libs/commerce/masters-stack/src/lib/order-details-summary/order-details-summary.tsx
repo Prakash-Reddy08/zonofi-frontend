@@ -1,4 +1,4 @@
-import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
+import { CreateOrderResponse, OrderedUserType } from '@zonofi/seller-rtk-store';
 import {
   getFormattedAmount,
   LoadingSpinner,
@@ -41,7 +41,11 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
       setWidth(width);
     });
   };
-
+  const orderedUserTypeLookup: { [key: string]: string } = {
+    C: 'Customer',
+    CFA: 'CFA',
+    Sales: 'Sales',
+  };
   const upperSection: SummaryItem[] = [
     {
       id: 'poNumber',
@@ -63,7 +67,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     },
     {
       id: 'orderVia',
-      header: 'Ordered Via',
+      header: 'Mode of Order',
       value: summary?.poFile?.importSource ?? 'manual',
     },
     {
@@ -75,7 +79,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     {
       id: 'orderedBy',
       header: 'Ordered By',
-      value: summary?.createdBy ?? '-',
+      value: orderedUserTypeLookup[summary?.userType || ''] || '-',
       color: '#4481B4',
       underline: true,
       size: 2,
@@ -86,7 +90,9 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     {
       id: 'totalOrderValue',
       header: 'Total Order Value',
-      value: getFormattedAmount(Number(summary?.subTotal)),
+      value: getFormattedAmount(
+        Number(summary?.subTotal) + Number(summary?.discount)
+      ),
       bold: true,
     },
     {
@@ -99,9 +105,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     {
       id: 'grossOrderValue',
       header: '(=) Gross Order Value',
-      value: getFormattedAmount(
-        Number(summary?.subTotal) - Number(summary?.discount)
-      ),
+      value: getFormattedAmount(Number(summary?.subTotal)),
       bold: true,
     },
     {
@@ -113,15 +117,15 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     {
       id: 'netOrderValue',
       header: '(=) Net Order Value',
-      value: getFormattedAmount(Number(summary?.totalWithTax)),
+      value: getFormattedAmount(Number(summary?.subTotalWithTax)),
       bold: true,
     },
     {
       id: 'invoicedItems',
       header: 'Invoiced Items',
       value: `${
-        isFinite(Number(summary?.invoice?.totalQty))
-          ? summary?.invoice?.totalQty
+        isFinite(Number(summary?.invoiceSummary?.invoicedItem))
+          ? summary?.invoiceSummary?.invoicedItem
           : 0
       } Of ${isFinite(Number(summary?.skucount)) ? summary?.skucount : 0}`,
       bold: true,
@@ -129,7 +133,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     {
       id: 'invoicedAmt',
       header: 'Invoiced Value',
-      value: getFormattedAmount(summary?.invoice?.totalAmount),
+      value: getFormattedAmount(Number(summary?.invoiceSummary?.totalAmount)),
       bold: true,
     },
   ];

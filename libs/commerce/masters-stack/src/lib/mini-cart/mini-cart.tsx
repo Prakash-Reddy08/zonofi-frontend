@@ -7,8 +7,10 @@ import {
   dispatch,
   getCartModalState,
   getPrincipalWorkspaceDetails,
+  getSelectedCartTab,
   toggleCartModal,
   toggleExtendedCartModal,
+  updateCartTab,
   useAppSelector,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
@@ -54,16 +56,12 @@ export interface MiniCartProps {
     cartType: 'unified' | 'mini',
     poFileId: string
   ) => { id: string; name: string; subRows: CartPOFileDisplayData[] }[];
-  selectedTab: number;
-  setSelectedTab: (id: number) => void;
 }
 
 export const MiniCart: React.FC<MiniCartProps> = ({
   cartData,
   cartsummary,
   getGroupedLineData,
-  selectedTab,
-  setSelectedTab,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -73,6 +71,8 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const openExtended = () => dispatch(toggleExtendedCartModal());
+  const selectedTab = useAppSelector(getSelectedCartTab);
+
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [expandedId, setExpandedId] = useState<number[]>([]);
   const [searchKey, setSearchKey] = useState('');
@@ -115,7 +115,6 @@ export const MiniCart: React.FC<MiniCartProps> = ({
       return b.uploadedDate.localeCompare(a.uploadedDate);
     });
   }, [cartData]);
-  useMemo(() => {}, [cartData]);
 
   const uploadOrders = useMemo(() => {
     const uploadData = cartData.filter(
@@ -158,29 +157,21 @@ export const MiniCart: React.FC<MiniCartProps> = ({
     const manualOrdersData = cartData?.filter(
       (x) => x.importSource === OrderImportSourceEnum.MANUAL
     );
-    if (manualOrdersData && selectedTab === 0) {
+    if (manualOrdersData && selectedTab === OrderImportSourceEnum.MANUAL) {
       setSelectedIds(manualOrdersData?.map((x) => x.id));
     } else {
       setSelectedIds([]);
     }
   }, [selectedTab, cartData]);
 
-  const getOrderType = useCallback(() => {
-    if (selectedTab === 0) return OrderImportSourceEnum.MANUAL;
-    if (selectedTab === 1) return OrderImportSourceEnum.UPLOAD;
-
-    return OrderImportSourceEnum.EMAIL;
-  }, [selectedTab]);
-
   const getOrderData = useCallback(() => {
-    if (selectedTab === 0) return manualOrders;
-    if (selectedTab === 1) return uploadOrders;
-
+    if (selectedTab === OrderImportSourceEnum.MANUAL) return manualOrders;
+    if (selectedTab === OrderImportSourceEnum.UPLOAD) return uploadOrders;
     return emailOrders;
   }, [selectedTab, cartData]);
 
-  const onChangeTab = (tab: number) => {
-    setSelectedTab(tab);
+  const onChangeTab = (tab: OrderImportSourceEnum) => {
+    dispatch(updateCartTab(tab));
     setSelectedIds([]);
     setExpandedId([]);
   };
@@ -235,7 +226,6 @@ export const MiniCart: React.FC<MiniCartProps> = ({
               variant="continuous"
               uploadOrders={uploadOrders.length}
               emailOrders={emailOrders.length}
-              selected={selectedTab}
               onChangeTab={onChangeTab}
             />
           </View>
@@ -249,13 +239,12 @@ export const MiniCart: React.FC<MiniCartProps> = ({
         >
           <MiniCartAccordion
             orderData={
-              selectedTab === 0
+              selectedTab === OrderImportSourceEnum.MANUAL
                 ? manualOrders
-                : selectedTab === 1
+                : selectedTab === OrderImportSourceEnum.UPLOAD
                 ? uploadOrders
                 : emailOrders
             }
-            selectedTab={selectedTab}
             selectedIds={selectedIds}
             setSelectedIds={setSelectedIds}
             expandedId={expandedId}
@@ -267,7 +256,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
         <View style={styles.paddingH20}>
           <CheckoutButton
             orderData={getOrderData()}
-            orderType={getOrderType()}
+            orderType={selectedTab}
             summary={cartsummary}
             selectedIds={selectedIds}
           />

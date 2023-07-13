@@ -65,7 +65,7 @@ export const colors = {
     firstColor: '#020203',
     secondColor: '#000000',
   },
-  white: { color: '#FFFFFF', primary: '#FCFDFF', secondary: '#9295a5' },
+  white: { color: '#FFFFFF', primary: '#FCFDFF', secondary: '#9295a5', tertiary: "#F7F8FA", quaternary: "#4481B429" },
   manatee: {
     color: '#9295A5',
     opacity20: '#9295A533',

@@ -1,13 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import {
-  Button,
-  Modal,
-  Strings,
-  ThemeContext,
-  colors,
-  getDocumentAsync,
-} from '@zonofi/shared';
+import { Modal, Strings, ThemeContext, getDocumentAsync } from '@zonofi/shared';
 import {
   dispatch,
   getPrincipalWorkspaceDetails,
@@ -22,7 +15,6 @@ import { ProductsMappingScreen } from '../products-mapping-screen/ProductsMappin
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../../navigation';
 import { UploadOrderHeader } from '@zonofi/commerce-order-stack';
-import _ from 'lodash';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 
@@ -143,10 +135,10 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
                 },
               ]}
             >
-              {(uploadFileResponse?.error as any)?.data.message ===
+              {(uploadFileResponse?.error as any)?.data?.message ===
               'PO File with same name already exists'
                 ? Strings.UPLOAD_ORDER_FILE_ALREADY_USED
-                : (uploadFileResponse?.error as any)?.data.message}
+                : (uploadFileResponse?.error as any)?.data?.message}
             </Text>
           </View>
         </View>

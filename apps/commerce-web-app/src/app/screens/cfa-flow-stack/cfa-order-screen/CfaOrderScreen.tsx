@@ -22,6 +22,9 @@ import {
   updateColumnToggleState,
   ListInputItemOptions,
   getSearchKey,
+  clearAppliedFilter,
+  updateSearchKey,
+  updateSearchActive,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
@@ -74,6 +77,8 @@ export const CfaOrderScreen: React.FC = () => {
   };
 
   const handleNavigate = (id: number) => {
+    dispatch(updateSearchKey(''))
+    dispatch(updateSearchActive(false))
     navigate(`/admin/orderDetails?oid=${id}`);
   };
 
@@ -197,6 +202,7 @@ export const CfaOrderScreen: React.FC = () => {
         invoiceAmt={'0'}
         enableDivider={true}
         handleNavigate={() => handleNavigate(item?.id?.toString())}
+        orderId={item?.id}
       />
     );
   };
@@ -235,7 +241,7 @@ export const CfaOrderScreen: React.FC = () => {
     } else if (selectedTab === 1) {
       getWFCOrders('keyEnter');
     }
-    setIsSearchShow(true);
+    setIsSearchShow(false);
   };
 
 
@@ -305,7 +311,7 @@ export const CfaOrderScreen: React.FC = () => {
             listInputItemOptions: [
               ListInputItemOptions.cfa,
               ListInputItemOptions.divisions,
-              ListInputItemOptions.orderStatus,
+              // ListInputItemOptions.orderStatus,
             ],
             stringInputItemOptions: [],
           }}

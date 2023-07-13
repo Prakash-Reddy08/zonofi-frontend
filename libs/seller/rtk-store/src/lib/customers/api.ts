@@ -4,7 +4,7 @@ import {
   CustomerSearchListRequest,
   CustomerPartyAccountResponse,
   CustomerPartyAccountRequest,
-  CustomerPartyAccountBook,
+  CustomerPartyAccountBook, 
   CreateCustomerReminderResponse,
   CreateCustomerReminderRequest,
   SendSMSToCustomersResponse,
@@ -142,25 +142,29 @@ export const customersApi = Api.injectEndpoints({
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-          const customer = _.first(data?.customers);
-          const patyAccount: CustomerPartyAccountBook = {
-            openingBalance: customer?.openingBalance,
-            outStandingBalance: customer?.outStandingBalance,
-            //@ts-ignore
-            overdueAmount: customer?.overdueAmount,
-            totalCredit: customer?.totalCredit,
-            totalDebit: customer?.totalDebit,
-            //@ts-ignore
-            lastPayment: customer?.lastPayment,
-            //@ts-ignore
-            dueInvoice: customer?.dueInvoice,
-          };
-          dispatch(
-            updatePatyAccountBook({
-              partyAccountBook: patyAccount,
-              id: INVITE_ID,
-            })
-          );
+          if(data){
+            const customer = _.first(data?.customers);
+            const patyAccount: CustomerPartyAccountBook = {
+              openingBalance: customer?.openingBalance,
+              outStandingBalance: customer?.outStandingBalance,
+              //@ts-ignore
+              overdueAmount: customer?.overdueAmount,
+              totalCredit: customer?.totalCredit,
+              totalDebit: customer?.totalDebit,
+              //@ts-ignore
+              lastPayment: customer?.lastPayment,
+              //@ts-ignore
+              dueInvoice: customer?.dueInvoice,
+            };
+            dispatch(
+              updatePatyAccountBook({
+                partyAccountBook: patyAccount,
+                id: INVITE_ID,
+              })
+            );
+          }
+        
+         
         } catch (err) {
           console.log(err, 'dispatchErr');
         }

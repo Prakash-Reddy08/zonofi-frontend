@@ -333,13 +333,14 @@ export enum OrderStatusEnum {
   SUBMITTED_BY_SALES = 'SubmittedBySales',
   SUBMITTED_BY_CFA = 'SubmittedByCFA',
   SUBMITTED_BY_CUSTOMER = 'SubmittedByCustomer',
+  SUBMITTED = 'SUBMITTED',
+
   APPROVED = 'Approved',
 }
 
 export enum OrderImportSourceEnum {
   UPLOAD = `upload`,
   EMAIL = 'e-mail',
-  SEARCH = 'search',
   MANUAL = 'manual',
 }
 

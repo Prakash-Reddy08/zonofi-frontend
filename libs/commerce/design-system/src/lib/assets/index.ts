@@ -98,6 +98,8 @@ import UploadIcon from './svgs/upload.svg';
 import SearchLarge from './svgs/searchLarge.svg';
 import InfoIcon from './svgs/infoIcon.svg';
 import Tick from './svgs/tick.svg';
+import Share from './svgs/share.svg'; 
+import DownloadIcon from './svgs/download';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -107,6 +109,7 @@ export const SVGS = {
   CalendarIcon: CalendarIcon,
   CreateIcon: CreateIcon,
   SearchIcon: SearchIcon,
+  ShareIcon: Share,
   DropDown: DropDown,
   Filter: Filter,
   FilterIcon: FilterIcon,
@@ -189,12 +192,14 @@ export const SVGS = {
   CheckedBig: CheckedBig,
   UncheckedBig: UncheckedBig,
   Download: Download,
+  DownloadIcon: DownloadIcon,
   OrderHistory: OrderHistory,
   ReOrder: ReOrder,
   UploadIcon: UploadIcon,
   SearchLarge: SearchLarge,
   InfoIcon: InfoIcon,
   Tick: Tick,
+
 };
 
 export const PNGS = {

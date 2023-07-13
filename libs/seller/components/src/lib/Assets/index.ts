@@ -14,6 +14,7 @@ import ZonoMoneyIcon from './pngs/ZonoMoneyIcon.png';
 import ZonoSettingsLogo from './pngs/ZonoSettingsLogo.png';
 import ZonoLogoSimple from './pngs/ZonoLogoSimple.png';
 import ZonoLogo from './pngs/ZonoLogo.png';
+import ReturnIcon from './pngs/ReturnIcon.png';
 import ArrowNavigate from './svgs/arrowNavigate.svg';
 import BackArrowLT from './svgs/backArrowlight.svg';
 import BackArrowDT from './svgs/backArrowdark.svg';
@@ -145,6 +146,7 @@ export const PNGS = {
   ZonoLogoV2: ZonoBrand,
   SearchDirectory: SearchDirectory,
   People: People,
+  ReturnIcon: ReturnIcon,
 };
 
 export const SVGS = {

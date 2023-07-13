@@ -114,6 +114,7 @@ export interface Scheme {
   packSize: number;
   ptr: number;
   mrp: number;
+  productInCart:number;
 }
 
 export interface Schemes {
@@ -180,6 +181,7 @@ export interface GetScheme {
   schemeMinQty: number;
   schemeMaxQty: number;
   isExclusive: boolean;
+  slabs: Slab[];
 }
 
 export interface Slab {

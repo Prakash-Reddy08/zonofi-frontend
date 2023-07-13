@@ -12,13 +12,11 @@ import {
   useDeletePoFileMutation,
   useLazyListCartQuery,
   POLineData,
-  useLazyGetSchemeQuery,
   CartPOFileDisplayData,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
   ErrorVariants,
-  OfferTooltip,
   Tag,
   ThemeContext,
   colors,
@@ -27,16 +25,11 @@ import {
   titleTruncate,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import { AddToCart } from '@zonofi/seller-design-system';
+import { AddToCart, OfferTooltip } from '@zonofi/seller-design-system';
 import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
-import { SVGS } from '@zonofi/commerce-design-system';
-import { Image } from 'react-native';
 
-/* eslint-disable-next-line */
-export interface OrdersCartProps {}
-
-export const OrdersCart: React.FC<OrdersCartProps> = () => {
+export const OrdersCart: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -45,9 +38,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [fetchDeletePO, responseDeletePO] = useDeletePoFileMutation();
   const deletePOFileId = useAppSelector(getDeletePOFileId);
-  const [getScheme, schemeResponse] = useLazyGetSchemeQuery();
 
-  const [selectedTab, setSelectedTab] = useState(0);
   const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
   const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
 
@@ -150,20 +141,12 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
     setActiveProductDetailsId(id);
   };
 
-  const fetchScheme = (id: number) => {
-    if (id !== 0) {
-      getScheme({
-        principalWorkspaceId: selectedPrincipal.sellerId,
-        id: id,
-      });
-    }
-  };
-
   const getRowCellDataMap = (
     line: POLineData,
     cartType: 'unified' | 'mini',
     poFileId: string
   ) => {
+    const discount = Number(line?.linePrice) - Number(line.discountedLinePrice);
     return {
       poFileLineId: line.id,
       importSource: line.modeOfOrder,
@@ -255,27 +238,10 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
                 display: 'flex',
               }}
             >
-              {line.promotionId !== 0 && (
+              {discount !== 0 && (
                 <OfferTooltip
-                  offerApplied={true}
                   promotionId={line.promotionId}
-                  fetchScheme={fetchScheme}
-                  offerAppliedImage={
-                    <Image
-                      source={{
-                        uri: SVGS.DoubleTick,
-                      }}
-                    />
-                  }
-                  offerMissedImage={
-                    <Image
-                      source={{
-                        uri: SVGS.Danger,
-                      }}
-                    />
-                  }
-                  offer={schemeResponse.data}
-                  isLoading={schemeResponse.isFetching}
+                  variant={'Offer Applied'}
                 />
               )}
             </div>
@@ -287,7 +253,11 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
         : '-',
       tax: `${getFormattedAmount(
         (Number(line.linePriceWithTax) - Number(line.linePrice)) / 100
-      )}`,
+      )} ${
+        line?.taxCategory?.includes('-')
+          ? `(${line.taxCategory.split('-')[1]}%)`
+          : ''
+      }`,
       savings:
         Number(line?.linePrice) - Number(line.discountedLinePrice) > 0
           ? `${getFormattedAmount(
@@ -307,6 +277,8 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
               orderLineId: line.orderLineId,
               poFileLineId: line.id,
               poFileId: poFileId,
+              minOrderQty: line?.product?.MOQ,
+              packSize: line?.product?.packSize,
             }}
             fromCart={true}
             minWidth={150}
@@ -367,7 +339,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
         acc[x[key]] = {
           id: seg === 'TBD' ? currentIndex.toString() : x[id],
           name: x[name] ?? 'To Be Added',
-          subRows: []
+          subRows: [],
         };
       }
       acc[x[key]].subRows.push(getRowCellDataMap(x, cartType, poFileId));
@@ -377,23 +349,17 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
     return Object.values(temp);
   };
 
-
   return (
     <>
       <MiniCart
         cartData={response.data?.files ?? []}
         cartsummary={response.data?.summary}
         getGroupedLineData={getGroupedData}
-        selectedTab={selectedTab}
-        setSelectedTab={setSelectedTab}
       />
       <ExtendedOrdersCart
         cartData={response.data?.files ?? []}
         cartsummary={response.data?.summary}
         getGroupedLineData={getGroupedData}
-        poFileId={response.data?.files.flatMap((x) => x.id)[0] ?? ''}
-        selectedTab={selectedTab}
-        setSelectedTab={setSelectedTab}
       />
       <ProductDetailsDrawer
         open={productDetailsModalOpen}

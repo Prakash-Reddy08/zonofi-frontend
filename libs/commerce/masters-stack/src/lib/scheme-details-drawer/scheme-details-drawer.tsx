@@ -93,6 +93,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
         isExclusive:
           response.data?.slabs[0].args.find((x) => x.name === 'type')?.value ===
           '2',
+        slabs: response?.data?.slabs,
       });
     }
   }, [response, responseXSKUs]);

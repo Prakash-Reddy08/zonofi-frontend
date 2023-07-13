@@ -1,6 +1,9 @@
 import { ColumnConfig, CustomerOrdersColumnKey } from '@zonofi/shared';
 
-export const customerOrderConfig: Record<CustomerOrdersColumnKey, ColumnConfig> = {
+export const customerOrderConfig: Record<
+  CustomerOrdersColumnKey,
+  ColumnConfig
+> = {
   orderNo: {
     name: 'Order No.',
     field: 'textWithImage',
@@ -31,6 +34,9 @@ export const customerOrderConfig: Record<CustomerOrdersColumnKey, ColumnConfig> 
 
     sortField: 'orderSavings',
     alignment: 'flex-end',
+  },
+  invoiceNo: {
+    name: 'Invoice No.',
   },
   invoicedQty: {
     name: 'Invoiced Qty',
@@ -99,7 +105,7 @@ export const customerOrderConfig: Record<CustomerOrdersColumnKey, ColumnConfig> 
 
   download: {
     name: '',
-
+    isComponent: true,
     isActionable: true,
   },
 };

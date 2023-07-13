@@ -40,6 +40,7 @@ export type PrincipalOrdersColumnKey =
   | 'skuCount'
   | 'orderedValue'
   | 'orderSaving'
+  | 'invoiceNo'
   | 'invoicedQty'
   | 'invoicedAmt'
   | 'download'
@@ -63,6 +64,7 @@ export type CustomerOrdersColumnKey =
   | 'skuCount'
   | 'orderedValue'
   | 'orderSaving'
+  | 'invoiceNo'
   | 'invoicedQty'
   | 'invoicedAmt'
   | 'download'
@@ -86,6 +88,7 @@ export type CfaOrdersColumnKey =
   | 'skuCount'
   | 'orderedValue'
   | 'orderSaving'
+  | 'invoiceNo'
   | 'invoicedQty'
   | 'invoicedAmt'
   | 'download'
@@ -116,10 +119,10 @@ export type CFASchemesColumnKey =
   | 'pts'
   | 'minQty'
   | 'freeQty'
-  | 'discount'
+  | 'discount';
 
 export type CustomerSchemesColumnKey =
-  | 'schemeCode'
+  | 'customerSchemeCode'
   | 'status'
   | 'skuCode'
   | 'schemeTitle'
@@ -175,27 +178,28 @@ export type OrderDetailsColumnKey =
   | 'orderedQty'
   | 'pts'
   | 'orderedAmt'
-  | 'invoicedItems'
+  | 'invoicedQty'
   | 'invoicedAmt'
   | 'tax'
   | 'orderSaving'
-  | 'invoicedValue'
-  | 'fulfilledOrderQuantity'
-  | 'fulFilledOrderValue'
+  // | 'invoicedValue'
+  // | 'fulfilledOrderQuantity'
+  // | 'fulFilledOrderValue'
   | 'bouncedOrderQuantity'
   | 'bouncedOrderValue'
-  | 'recommendedOrderValue'
+  // | 'recommendedOrderValue'
   | 'scheme'
   | 'division'
-  | 'headerDivision'
-  | 'cfaName'
+  // | 'headerDivision'
+  // | 'cfaName'
   | 'actualNumberOfPlacedItems'
   | 'actualValueOfPlacedItems'
-  | 'numberOfFulfilledItems'
-  | 'valueOfFulfilledItems'
+  // | 'numberOfFulfilledItems'
+  // | 'valueOfFulfilledItems'
   | 'numberOfBouncedItems'
   | 'valueOfBouncedItems'
-  | 'erpOrderNumber';
+  // | 'erpOrderNumber'
+  | 'CO';
 
 export type TrackPODetailsColumnKey =
   | 'skuCode'
@@ -244,6 +248,7 @@ export interface ColumnConfig {
   field?: string;
   sortField?: string;
   isAdditional?: boolean;
+  isComponent?: boolean
   isActionable?: boolean;
   alignment?:
     | 'flex-start'
@@ -258,7 +263,12 @@ export interface ColumnConfig {
   checkboxIcon?: string;
   handleCheckboxClick?: () => void;
   color?: string;
-  headerExtra?: { type: string; title: string; details: string, handleClick?: React.Dispatch<React.SetStateAction<boolean>>};
+  headerExtra?: {
+    type: string;
+    title: string;
+    details: string;
+    handleClick?: React.Dispatch<React.SetStateAction<boolean>>;
+  };
 }
 
 export interface InputValueResult {
@@ -621,6 +631,15 @@ export interface Theme {
     unselected: {
       backgroundColor: string;
       borderColor: string;
+    };
+  };
+  orderClaims: {
+    header: {
+      background: string;
+    };
+    card: {
+      background: string;
+      border: string;
     };
   };
   fontConfig: {

@@ -4,20 +4,21 @@ import {
   ProductVariants,
   StringInputItemOptions,
   dispatch,
-  getActivePOOrderLines,
   getAppliedFilters,
   getConfigByTableKey,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
   getSelectedCustomerDetails,
-  toggleCartModal,
   updateHeaderVisible,
   updatePaginationKey,
   useAppSelector,
   useGetProductsListMutation,
   useGetCfaProductsListMutation,
   useUpdateActiveOrderItemMutation,
+  useLazyListCartQuery,
+  getActivePOOrderLines,
+  POLineData,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -36,6 +37,7 @@ import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import {
   AppliedSmartFilterView,
+  CartButton,
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import {
@@ -84,8 +86,23 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   const [selectedIds, setSelectedIds] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-  const activePOFiles = useAppSelector(getActivePOOrderLines);
-  const cartCount = activePOFiles?.length;
+  const [fetch, response] = useLazyListCartQuery();
+  const [toast, setToast] = useState(false);
+  const orderLines = useAppSelector(getActivePOOrderLines);
+
+  const principalWorkspaceDetails = useAppSelector(
+    getPrincipalWorkspaceDetails
+  );
+  useEffect(() => {
+    fetch({
+      workspaceId: principalWorkspaceDetails.sellerId,
+      body: {
+        customerId: principalWorkspaceDetails.inviteId || selectedCustomer?.id,
+        includeActiveOrders: true,
+        includeSummary: true,
+      },
+    });
+  }, [principalWorkspaceDetails]);
 
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
@@ -230,6 +247,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
         includeDivisions: true,
         includeCollections: true,
         includeCFAs: true,
+        inviteId: selectedCustomer?.id,
       },
       dispatchFilter: true,
     };
@@ -252,7 +270,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   React.useEffect(() => {
     if (searchKey.length === 0) {
       getProducts();
-    }else{
+    } else {
       getProductSearch('searchTerm');
     }
   }, [searchKey]);
@@ -329,7 +347,12 @@ export const SearchAndAddProductsScreen: React.FC = () => {
         : [];
 
       const data = stateList?.map((object) => {
-        return { ...object, id: object.id };
+        const productInCart =
+          orderLines.find(
+            (x: POLineData) =>
+              x?.productVariantId === (object?.id || object?.productVariantId)
+          )?.quantity || 0;
+        return { ...object, id: object.id, productInCart };
       });
       setProductsData(data);
     }
@@ -338,6 +361,18 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   if (cfaView) {
     productsResponse = cfaProductsResponse;
   }
+
+  useEffect(() => {
+    selectedIds.length > 0 ? setToast(true) : setToast(false);
+  }, [selectedIds]);
+
+  useEffect(() => {
+    if (!cartResponse?.isLoading) {
+      setToast(false);
+      setSelectedIds([]);
+      setSelectedRows([]);
+    }
+  }, [cartResponse]);
 
   return (
     <>
@@ -369,12 +404,12 @@ export const SearchAndAddProductsScreen: React.FC = () => {
               .join(' / ')}
           </Text>
         </TouchableOpacity>
-        {/* <TouchableOpacity
-          style={{ marginRight: 10 }}
-          onPress={() => dispatch(toggleCartModal())}
-        >
-          <OrderCartIcon cartCount={cartCount || 0} />
-        </TouchableOpacity> */}
+        <View style={{ paddingHorizontal: 10 }}>
+          <CartButton
+            summary={response?.data?.summary}
+            isLoading={response?.isFetching}
+          />
+        </View>
       </View>
       <LinearGradientCard
         cardStyle={{
@@ -484,7 +519,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
             />
           )}
         </LinearGradientCard>
-        {selectedIds.length > 0 && (
+        {toast && (
           <CustomFooter
             left={
               <Text

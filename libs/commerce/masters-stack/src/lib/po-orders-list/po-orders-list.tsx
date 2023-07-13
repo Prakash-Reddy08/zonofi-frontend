@@ -1,4 +1,5 @@
 import React, { useContext } from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { PoFile } from '@zonofi/seller-rtk-store';
 import {
@@ -49,8 +50,8 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
 
       return {
         poNo: (
-          <>
-            <p
+          <TouchableOpacity>
+            <Text
               style={{
                 fontSize: 16,
                 color: theme.table.underline,
@@ -60,12 +61,12 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
                 marginBottom: 3,
                 textDecorationLine: 'underline',
               }}
-              onClick={() => handleNavigate(item.id)}
+              onPress={() => handleNavigate(item.id)}
             >
               {itemNumber}
-            </p>
+            </Text>
             <OrderTypeTag orderType={item.importSource} />
-          </>
+          </TouchableOpacity>
         ),
         orderDate: moment(item.uploadedDate).format('DD/MM/YYYY'),
         skuCount: item.skuCount,
@@ -75,9 +76,22 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
         invoicedQty: item.invoice.totalQty,
         invoicedValue: getFormattedAmount(Number(item.invoice?.totalAmount)),
         invoicedItems: item?.invoice?.totalItems,
-        status: <OrderStatusTags orderStatus={item.status} inList={true} />,
+        status: (
+          <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
+        ),
       };
     });
+  };
+
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'SUBMITTEDBYCUSTOMER':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
+      default:
+        return status;
+    }
   };
 
   const columns = useReactTableCell(
@@ -90,7 +104,11 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
   );
 
   return (
-    <AllInclusiveTable columns={columns} data={getRowCellDataMap(data ?? [])} />
+    <AllInclusiveTable
+      wrapperClassName="fixActionColumn"
+      columns={columns}
+      data={getRowCellDataMap(data ?? [])}
+    />
   );
 };
 

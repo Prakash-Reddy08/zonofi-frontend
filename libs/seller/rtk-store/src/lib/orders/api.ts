@@ -32,10 +32,12 @@ import {
   CheckoutOrder,
   ManualProductMappingResponse,
   ManualProductMappingRequest,
-  PoOrderDetailsRequest,
   PoOrderDetailsResponse,
   DeletePoFileRequest,
   DeletePoFileResponse,
+  DownloadOrderInvoiceRequest,
+  PoOrderDetailsRequest,
+  TrackPODetailsRequest,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -462,55 +464,98 @@ export const ordersApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
-
     getTrackPODetails: builder.mutation<
       PoOrderDetailsResponse,
-      {
-        workspaceId: string;
-        orderId: string;
-        sortDirection: string;
-        sortBy: string;
-      }
+      TrackPODetailsRequest
     >({
       query: (args) => ({
-        url: `/commerce-v2/pofile/${args.workspaceId}`,
-        method: 'POST',
-        body: {
-          pofileId: args.orderId,
-          sortDirection: args.sortDirection,
-          sortBy: args.sortBy,
-        },
-      }),
-    }),
-
-    getPoOrderDetails: builder.query<
-      PoOrderDetailsResponse,
-      { params: PoOrderDetailsRequest; workspaceId: string }
-    >({
-      query(args) {
-        return {
-          url: `/commerce-v2/pofile/${args.workspaceId}`,
-          method: 'GET',
-          params: args.params,
-        };
-      },
-    }),
-
-    deletePoOrder: builder.mutation<
-      any,
-      {
-        workspaceId: string;
-        body: {
-          poFileId: string;
-          customerId: string;
-        };
-      }
-    >({
-      query: (args) => ({
-        url: `/commerce-v2/deletePoFile/${args.workspaceId}`,
+        url: `commerce-v2/pofiles/details/${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+
+            // adding filters option
+            if (request?.dispatchFilters) {
+              const mapDataToInputItems = (
+                data: any,
+                idKey: any,
+                valueKey: any
+              ) =>
+                data?.map((x: any) => ({
+                  id: x[idKey],
+                  value: x[valueKey],
+                  selected: false,
+                }));
+
+              const divisionInputItems = mapDataToInputItems(
+                response?.data?.divisions,
+                'divisionId',
+               'divisionName',
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: divisionInputItems,
+                  key: ListInputItemOptions.divisions,
+                })
+              );
+
+              const statusInputItems = Object.entries(response?.data?.allStatus ?? {})
+                .map(([value, id]) => ({
+                  id,
+                  value,
+                  selected: false,
+                }));
+
+              dispatch(
+                addListInputItems({
+                  inputItems: statusInputItems,
+                  key: ListInputItemOptions.orderStatus,
+                })
+              );
+            }
+          })
+          .catch((error) => console.log(error));
+      },
+    }),
+    downloadPODetails: builder.query<
+      string,
+      { poFileId: string; workspaceId: string }
+    >({
+      query(args) {
+        return {
+          url: `poFile/download/${args.workspaceId}?pofileId=${args.poFileId}`,
+          method: 'GET',
+          responseHandler: (response) => response.text(),
+        };
+      },
+    }),
+    downloadOrderDetails: builder.query<
+      string,
+      { orderId: string; workspaceId: string }
+    >({
+      query(args) {
+        return {
+          url: `order/download/${args.workspaceId}?orderId=${args.orderId}&downloadContentType=CSV`,
+          method: 'GET',
+          responseHandler: (response) => response.text(),
+        };
+      },
+    }),
+    downloadOrderInvoice: builder.mutation<
+      string,
+      { workspaceId: string; body: DownloadOrderInvoiceRequest }
+    >({
+      query(args) {
+        return {
+          url: `invoiceservice/invoices/download/${args.workspaceId}`,
+          method: 'POST',
+          body: args.body,
+          responseHandler: (response) => response.text(),
+        };
+      },
     }),
   }),
 });
@@ -535,9 +580,10 @@ export const {
   useLazyListCartQuery,
   useCheckoutOrdersMutation,
   useManualProductMappingMutation,
-  useLazyGetPoOrderDetailsQuery,
-  useDeletePoOrderMutation,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
   useDeletePoFileMutation,
+  useLazyDownloadPODetailsQuery,
+  useLazyDownloadOrderDetailsQuery,
+  useDownloadOrderInvoiceMutation,
 } = ordersApi;

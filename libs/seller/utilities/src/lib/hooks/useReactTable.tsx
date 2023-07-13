@@ -14,10 +14,9 @@ import {
   CheckboxNavigate,
   CustomPopUp,
   CustomSvg,
-  TextWidthOfferTooltip,
   ProductDeletePopUp,
 } from '@zonofi/shared';
-import { AddToCart } from '@zonofi/seller-design-system';
+import { AddToCart, TextWithOffer } from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
 
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -282,20 +281,10 @@ export const useReactTableCell = (
           />
         );
       case 'addToCart':
-        return value.enabled ? (
-          <AddToCart selectedOrder={value} isScheme={true} />
-        ) : null;
+        return value.enabled ? <AddToCart selectedOrder={value} /> : null;
       case 'textWidOfferTooltip': {
         return (
-          <TextWidthOfferTooltip
-            text={value?.text}
-            promotionId={value?.promotionId}
-            fetchScheme={value.fetchScheme}
-            offerAppliedImage={value.offerAppliedImage}
-            offerMissedImage={value.offerMissedImage}
-            offer={value.offer}
-            isLoading={value.isLoading}
-          />
+          <TextWithOffer text={value?.text} promotionId={value?.promotionId} />
         );
       }
       default:
@@ -332,8 +321,7 @@ export const useReactTableCell = (
     )
     .map((id, i) => {
       const key = id as ColumnKey;
-
-      if (!columnConfig[key].isActionable) {
+      if (!columnConfig[key].isActionable || columnConfig[key].isComponent) {
         return {
           id,
           header: () => tableHeader(columnConfig[key]),
