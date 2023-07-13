@@ -137,7 +137,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
             }
             value={
               schemeResponse.data?.promotionType === SchemeTypes.BUYXGETY
-                ? schemeResponse.data.skusY
+                ? schemeResponse.data?.qtyY
                 : `${schemeResponse.data?.discountPercentage ?? 0}%`
             }
             headingColor={theme.text.primary}

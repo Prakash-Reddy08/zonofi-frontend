@@ -281,9 +281,7 @@ export const useReactTableCell = (
           />
         );
       case 'addToCart':
-        return value.enabled ? (
-          <AddToCart selectedOrder={value} isScheme={true} />
-        ) : null;
+        return value.enabled ? <AddToCart selectedOrder={value} /> : null;
       case 'textWidOfferTooltip': {
         return (
           <TextWithOffer text={value?.text} promotionId={value?.promotionId} />
@@ -323,7 +321,7 @@ export const useReactTableCell = (
     )
     .map((id, i) => {
       const key = id as ColumnKey;
-      if (!columnConfig[key].isActionable || columnConfig[key].isComponent ) {
+      if (!columnConfig[key].isActionable || columnConfig[key].isComponent) {
         return {
           id,
           header: () => tableHeader(columnConfig[key]),

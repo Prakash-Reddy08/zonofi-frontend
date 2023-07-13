@@ -90,7 +90,6 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   const [toast, setToast] = useState(false);
   const orderLines = useAppSelector(getActivePOOrderLines);
 
-
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
@@ -248,6 +247,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
         includeDivisions: true,
         includeCollections: true,
         includeCFAs: true,
+        inviteId: selectedCustomer?.id,
       },
       dispatchFilter: true,
     };
@@ -270,7 +270,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   React.useEffect(() => {
     if (searchKey.length === 0) {
       getProducts();
-    }else{
+    } else {
       getProductSearch('searchTerm');
     }
   }, [searchKey]);
@@ -348,11 +348,11 @@ export const SearchAndAddProductsScreen: React.FC = () => {
 
       const data = stateList?.map((object) => {
         const productInCart =
-        orderLines.find(
-          (x: POLineData) =>
-            x?.productVariantId === (object?.id || object?.productVariantId)
-        )?.quantity || 0;
-        return { ...object, id: object.id ,productInCart};
+          orderLines.find(
+            (x: POLineData) =>
+              x?.productVariantId === (object?.id || object?.productVariantId)
+          )?.quantity || 0;
+        return { ...object, id: object.id, productInCart };
       });
       setProductsData(data);
     }
@@ -402,7 +402,6 @@ export const SearchAndAddProductsScreen: React.FC = () => {
             {[selectedCustomer.name, 'Search & Add Products to Cart']
               .filter(Boolean)
               .join(' / ')}
-
           </Text>
         </TouchableOpacity>
         <View style={{ paddingHorizontal: 10 }}>
@@ -411,7 +410,6 @@ export const SearchAndAddProductsScreen: React.FC = () => {
             isLoading={response?.isFetching}
           />
         </View>
-
       </View>
       <LinearGradientCard
         cardStyle={{

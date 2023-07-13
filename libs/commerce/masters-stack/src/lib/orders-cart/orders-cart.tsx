@@ -12,7 +12,6 @@ import {
   useDeletePoFileMutation,
   useLazyListCartQuery,
   POLineData,
-  useLazyGetSchemeQuery,
   CartPOFileDisplayData,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -29,13 +28,8 @@ import _ from 'lodash';
 import { AddToCart, OfferTooltip } from '@zonofi/seller-design-system';
 import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
-import { SVGS } from '@zonofi/commerce-design-system';
-import { Image } from 'react-native';
 
-/* eslint-disable-next-line */
-export interface OrdersCartProps { }
-
-export const OrdersCart: React.FC<OrdersCartProps> = () => {
+export const OrdersCart: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -152,7 +146,7 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
     cartType: 'unified' | 'mini',
     poFileId: string
   ) => {
-    const discount = Number(line?.linePrice) - Number(line.discountedLinePrice)
+    const discount = Number(line?.linePrice) - Number(line.discountedLinePrice);
     return {
       poFileLineId: line.id,
       importSource: line.modeOfOrder,
@@ -283,6 +277,8 @@ export const OrdersCart: React.FC<OrdersCartProps> = () => {
               orderLineId: line.orderLineId,
               poFileLineId: line.id,
               poFileId: poFileId,
+              minOrderQty: line?.product?.MOQ,
+              packSize: line?.product?.packSize,
             }}
             fromCart={true}
             minWidth={150}

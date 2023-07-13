@@ -145,12 +145,12 @@ export const OrderDetailsScreen: React.FC = () => {
   const fetchOrders = (eventType?: string) => {
     const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
     const selectedInvoice = getSelectedIds(ListInputItemOptions.invoice)[0];
-    const divisions = getSelectedIds(ListInputItemOptions.divisions);
+    const divisionIds = getSelectedIds(ListInputItemOptions.divisions);
 
     const filter = {
       ...(selectedScheme ? { scheme: selectedScheme } : {}),
       ...(selectedInvoice ? { invoice: selectedInvoice } : {}),
-      divisions,
+      divisionIds,
     };
 
     const body = {
