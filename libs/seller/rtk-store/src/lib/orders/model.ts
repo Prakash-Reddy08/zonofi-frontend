@@ -17,6 +17,7 @@ export interface CreateOrderResponse {
   orderLine: OrderLine[];
   skucount?: number;
   createdBy?: string;
+  createdByName?: string;
   totalQuantity: number;
   fullFillmentLocationId?: string;
   discount?: number;
