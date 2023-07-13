@@ -18,7 +18,7 @@ import { ThemeContext, colors, imageTitle } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { TouchableOpacity, Text, View, Image, StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { screens } from './stacks';
+import { screens } from './pharmaScreens';
 import _ from 'lodash';
 import { CustomAvatar, Tooltip } from '@zonofi/seller-components';
 import { useNavigate } from 'react-router-dom';
@@ -69,7 +69,7 @@ const WorkspaceList = () => {
   );
 };
 
-const RenderAppSidebar = () => {
+const RenderAppSidebar = (navigate) => {
   const user = getUser();
   const isCfa = user?.inviteUserType === 'CFA';
 
@@ -155,7 +155,8 @@ const RenderAppSidebar = () => {
     );
   };
 
-  const navigate = (prop) => {
+  const handleSideBarEntityClick = (prop) => {
+    navigate(prop.path);
     dispatch(clearAppliedFilter());
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
@@ -171,25 +172,22 @@ const RenderAppSidebar = () => {
   }, [currPath, isBrowseProducts]);
 
   return screensList.map((prop, key) => {
-    if (prop.layout === '/admin' && !prop.hide) {
-      return (
-        <TouchableOpacity
-          key={key}
-          style={{ marginTop: 8 }}
-          onPress={() => navigate(prop)}
-        >
-          {renderSideBarButton(prop.path, prop.name, prop.icon)}
-        </TouchableOpacity>
-      );
-    } else {
-      return null;
-    }
+    return (
+      <TouchableOpacity
+        key={key}
+        style={{ marginTop: 8 }}
+        onPress={() => handleSideBarEntityClick(prop)}
+      >
+        {renderSideBarButton(prop.path, prop.name, prop.icon)}
+      </TouchableOpacity>
+    );
   });
 };
 
 const PharmaBaseLayout = ({ component }) => {
   const currentTheme = useContext(ThemeContext);
   const user = getUser();
+  const navigate = useNavigate();
 
   const { theme } = currentTheme;
   const isCfa = user?.inviteUserType === 'CFA';
@@ -210,7 +208,7 @@ const PharmaBaseLayout = ({ component }) => {
               },
             ]}
           >
-            <View>{RenderAppSidebar()}</View>
+            <View>{RenderAppSidebar(navigate)}</View>
             <View style={styles.sideBarBottom}>
               <Tooltip />
               <WorkspaceList />

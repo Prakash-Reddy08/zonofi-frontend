@@ -74,7 +74,7 @@ import {
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
-import PharmaRoutes from '../pharmaRoutes/pharmaRoutes';
+import PharmaRoutes from '../pharma/pharmaRoutes';
 
 const env = getConfigValue('ENV');
 const isPharma = env === Environment.PHARMAQA;

@@ -5,10 +5,17 @@ import {
   Routes,
   useNavigate,
 } from 'react-router-dom';
-import { LoginScreen, OtpScreen, HomeLayout } from '../../screens';
+import {
+  LoginScreen,
+  OtpScreen,
+  HomeLayout,
+  ReportsLayout,
+  CommerceWebApp,
+} from '../../screens';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
+import { PHARMA_CUSTOMER_ROUTES } from '@zonofi/shared';
 import AuthRoutes from './authRoutes';
-import PharmaBaseLayout from '../pharmaBaseLayout';
+import PharmaBaseLayout from './pharmaBaseLayout';
 
 // import Home from './components/Home';
 // import Login from './components/Login';
@@ -33,7 +40,7 @@ const PharmaRoutes: React.FC = () => {
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate('/home');
+      // navigate(PHARMA_CUSTOMER_ROUTES.HOME_PAGE);
     }
   }, [isAuthenticated, navigate]);
 
@@ -54,10 +61,20 @@ const PharmaRoutes: React.FC = () => {
           <Route path="/otp" element={<OtpScreen />} />{' '}
         </>
       ) : (
-        <Route
-          path="/home"
-          element={<PharmaBaseLayout component={<HomeLayout />} />}
-        />
+        <>
+          <Route
+            path={PHARMA_CUSTOMER_ROUTES.HOME_PAGE}
+            element={<PharmaBaseLayout component={<HomeLayout />} />}
+          />
+          <Route
+            path={PHARMA_CUSTOMER_ROUTES.REPORTS_PAGE}
+            element={<PharmaBaseLayout component={<ReportsLayout />} />}
+          />
+          <Route
+            path={PHARMA_CUSTOMER_ROUTES.REPORTS_PAGE}
+            element={<PharmaBaseLayout component={<CommerceWebApp />} />}
+          />
+        </>
       )}
     </Routes>
     // <Routes>

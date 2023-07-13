@@ -1,0 +1,152 @@
+import { PHARMA_CUSTOMER_ROUTES } from '@zonofi/shared';
+import {
+  HelpLayout,
+  AddChannelLayout,
+  ImportLayout,
+  OrdersAppWebView,
+  ClaimsAppWebView,
+  BatchLogsLayout,
+  ChequeBookPartyListLayout,
+  ChequeBookPartyLedgerDetails,
+  LoginOnBehalfLayout,
+  ThreadsLayout,
+  HomeLayout,
+  ReportsLayout,
+  GSTNReportsLayout,
+  ChatsLayout,
+  CommunicationWebAppScreen,
+  SalesInvoicesLayout,
+  CommerceWebApp,
+} from '../../screens';
+import { SVGS } from '@zonofi/seller-components';
+
+export const screens = (isCfa: boolean) =>
+  isCfa
+    ? [
+        //   {
+        //     path: 'invite',
+        //     name: 'Invite',
+        //     icon: 'stream',
+        //     component: OnboardingNavigator,
+        //     layout: '/invite',
+        //   },
+        {
+          path: 'home',
+          name: 'Home',
+          icon: SVGS.HomeIcon,
+          component: HomeLayout,
+          layout: '/admin',
+        },
+        {
+          path: 'communication',
+          name: 'Channels',
+          icon: SVGS.ChannelsIcon,
+          component: CommunicationWebAppScreen,
+          layout: '/admin',
+        },
+        {
+          path: 'products',
+          name: 'Products',
+          icon: SVGS.ProductsTabIcon,
+          component: CommerceWebApp,
+          layout: '/admin',
+        },
+        {
+          path: 'schemes',
+          name: 'Schemes',
+          icon: SVGS.SchemesTabIcon,
+          component: CommerceWebApp,
+          layout: '/admin',
+        },
+        {
+          path: 'customers',
+          name: 'Customers',
+          icon: SVGS.CustomersTabIcon,
+          component: CommerceWebApp,
+          layout: '/admin',
+        },
+        {
+          path: 'orders',
+          name: 'Orders',
+          icon: SVGS.OrdersTabIcon,
+          component: CommerceWebApp,
+          layout: '/admin',
+        },
+        {
+          path: 'invoices',
+          name: 'Invoices',
+          icon: SVGS.InvoiceTabIcon,
+          component: SalesInvoicesLayout,
+          layout: '/admin',
+        },
+        {
+          path: 'ledger',
+          name: 'Ledger',
+          icon: SVGS.LedgerTabIcon,
+          component: CommerceWebApp,
+          layout: '/admin',
+        },
+        {
+          path: 'reports',
+          name: 'Reports',
+          icon: SVGS.ReportsIcon,
+          component: ReportsLayout,
+          layout: '/admin',
+        },
+        {
+          path: 'divisions',
+          name: 'Divisions',
+          icon: SVGS.DivisionsTabIcon,
+          component: CommerceWebApp,
+          layout: '/admin',
+        },
+      ]
+    : [
+        //   {
+        //     path: 'invite',
+        //     name: 'Invite',
+        //     icon: 'stream',
+        //     component: OnboardingNavigator,
+        //     layout: '/invite',
+        //   },
+        {
+          path: PHARMA_CUSTOMER_ROUTES.HOME_PAGE,
+          name: 'Home',
+          icon: SVGS.HomeIcon,
+          component: HomeLayout,
+          layout: '/admin',
+        },
+        {
+          path: 'communication',
+          name: 'Channels',
+          icon: SVGS.ChannelsIcon,
+          component: CommunicationWebAppScreen,
+          layout: '/admin',
+        },
+        {
+          path: '/admin/prnicipal/select-principal',
+          name: 'Principal',
+          icon: SVGS.PrincipalTabIcon,
+          // component: PrincipalNavigator,
+          layout: '/admin',
+        },
+        {
+          path: 'sales',
+          name: 'Sales',
+          icon: SVGS.SalesTabIcon,
+          // component: SalesNavigator,
+          layout: '/admin',
+        },
+        {
+          path: 'payments',
+          name: 'ZONO Money',
+          icon: SVGS.ZonoMoneyIcon,
+          // component: PaymentsNavigator,
+          layout: '/admin',
+        },
+        {
+          path: PHARMA_CUSTOMER_ROUTES.REPORTS_PAGE,
+          name: 'Reports',
+          icon: SVGS.ReportsIcon,
+        },
+      ];
