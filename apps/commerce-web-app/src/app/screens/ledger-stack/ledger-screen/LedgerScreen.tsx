@@ -29,6 +29,7 @@ import {
   useLazyGetCustomerSearchRecordsQuery,
   useLazyGetLedgerTransactionsQuery,
   useLazyGetPrincipalLedgerBalanceQuery,
+  getLedgerSearchKey,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
@@ -47,6 +48,9 @@ export const LedgerScreen: React.FC = () => {
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
+  const searchTerm = useAppSelector(getLedgerSearchKey)
+
+  console.log('searchTerm', searchTerm)
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -92,7 +96,7 @@ export const LedgerScreen: React.FC = () => {
         toDate: getCurrentFinancialYearDates('DD/MM/YYYY').thisFiscalEnd,
         paginate: true,
         pageNo: pageNo,
-        searchKey: searchKey,
+        searchKey: searchTerm,
         filter:
           selectedFilter.size > 0
             ? JSON.stringify({
@@ -215,7 +219,8 @@ export const LedgerScreen: React.FC = () => {
       dateSelectionRange,
       pageNo,
       principalWorkspaceDetails,
-      selectedFilter
+      selectedFilter,
+      searchTerm
     ])
   );
 

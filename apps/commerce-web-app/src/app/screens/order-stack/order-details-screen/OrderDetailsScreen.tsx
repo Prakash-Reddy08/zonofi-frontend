@@ -140,7 +140,7 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   };
 
-  const fetchOrders = (eventType: string) => {
+  const fetchOrders = (eventType?: string) => {
     const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
     const selectedInvoice = getSelectedIds(ListInputItemOptions.invoice)[0];
     const divisions = getSelectedIds(ListInputItemOptions.divisions);
@@ -157,6 +157,8 @@ export const OrderDetailsScreen: React.FC = () => {
       includeInvoice: true,
       includeTax: true,
       includePromotions: true,
+      sortBy,
+      sortDirection
     };
 
     const fetchOptions = {
@@ -180,7 +182,7 @@ export const OrderDetailsScreen: React.FC = () => {
     if (workspaceId && orderId) {
       fetchOrders('searchTerm');
     }
-  }, [workspaceId, orderId, appliedFilters, searchTerm]);
+  }, [workspaceId, orderId, appliedFilters, searchTerm, sortBy, sortDirection]);
 
   useEffect(() => {
     dispatch(

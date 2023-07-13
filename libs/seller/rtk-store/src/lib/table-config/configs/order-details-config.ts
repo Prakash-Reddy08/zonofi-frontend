@@ -10,27 +10,27 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
     name: 'Product Title',
     field: 'textWidOfferTooltip',
   },
-  pts: { name: 'PTS', sortField: 'pts' },
+  pts: { name: 'PTS', sortField: 'unitPrice' },
   tax: { name: 'Tax (GST)' },
   orderedQty: {
     name: 'Ordered Qty',
     alignment: 'flex-end',
-    sortField: 'orderedQty',
+    sortField: 'quantity',
   },
   orderedAmt: {
     name: 'Ordered Amt',
     alignment: 'flex-end',
-    sortField: 'orderedAmt',
+    sortField: 'linePrice',
   },
-  invoicedItems: {
+  invoicedQty: {
     name: 'Invoiced Qty',
     alignment: 'flex-end',
-    sortField: 'invoicedItems',
+    sortField: 'invoiceLineSummary.totalQty',
   },
   invoicedAmt: {
     name: 'Invoiced Amt',
     alignment: 'flex-end',
-    sortField: 'invoicedAmt',
+    sortField: 'invoiceLineSummary.totalAmount',
   },
   CO: {
     name: 'CO',
