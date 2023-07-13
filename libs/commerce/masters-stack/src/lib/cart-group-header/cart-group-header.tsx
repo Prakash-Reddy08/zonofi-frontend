@@ -260,14 +260,12 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
           {`| ${skuCount} SKU’s`}
         </Text>
       </TouchableOpacity>
-      {selectedTab !== OrderImportSourceEnum.MANUAL ? (
-        <TouchableOpacity onPress={() => setOpenWarningModal(true)}>
-          <CustomSvg
-            svg={SVGS.DeleteIcon}
-            colors={{ fill: theme.text.primary }}
-          />
-        </TouchableOpacity>
-      ) : null}
+      <TouchableOpacity onPress={() => setOpenWarningModal(true)}>
+        <CustomSvg
+          svg={SVGS.DeleteIcon}
+          colors={{ fill: theme.text.primary }}
+        />
+      </TouchableOpacity>
       <TouchableOpacity disabled={_.isUndefined(onPress)} onPress={onPress}>
         <View
           style={[
