@@ -12,6 +12,7 @@ export const cfaOrderConfig: Record<CfaOrdersColumnKey, ColumnConfig> = {
     sortField: 'orderDate',
   },
   status: { name: 'Status' },
+  customerName:{ name:'Customer Name'},
   coNo: { name: 'CO No.' },
   skuCount: {
     name: 'SKU Count',
@@ -41,7 +42,6 @@ export const cfaOrderConfig: Record<CfaOrdersColumnKey, ColumnConfig> = {
     sortField: 'invoicedAmount',
     alignment: 'flex-end',
   },
-
   orderedBy: {
     name: 'Ordered By',
     isVisible: false,

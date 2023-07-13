@@ -105,12 +105,14 @@ export const CfaOrderScreen: React.FC = () => {
         sortDirection: 'DESC',
         includeSummary: true,
         includeInvoice: true,
+        includeCustomer: true,
         startDate: moment(dateSelectionRange?.startDate.toString()).format('YYYY-MM-DD'),
         endDate: moment(dateSelectionRange?.endDate.toString()).format('YYYY-MM-DD'),
         filterModel: {
           divisionIds: getSelectedIds(ListInputItemOptions.divisions),
           cfaIds: getSelectedIds(ListInputItemOptions.cfa),
           status: getSelectedIds(ListInputItemOptions.orderStatus),
+          customerIds: getSelectedIds(ListInputItemOptions.cfaCustomers),
         },
         searchKeyword: searchTerm,
       },
@@ -157,6 +159,7 @@ export const CfaOrderScreen: React.FC = () => {
         sortDirection: 'DESC',
         includeSummary: true,
         includeInvoice: true,
+        includeCustomer: true,
         startDate: moment(dateSelectionRange?.startDate.toString()).format('YYYY-MM-DD'),
         endDate: moment(dateSelectionRange?.endDate.toString()).format('YYYY-MM-DD'),
         filterModel: {
@@ -311,7 +314,8 @@ export const CfaOrderScreen: React.FC = () => {
             listInputItemOptions: [
               ListInputItemOptions.cfa,
               ListInputItemOptions.divisions,
-              // ListInputItemOptions.orderStatus,
+              ListInputItemOptions.orderStatus,
+              ListInputItemOptions.cfaCustomers
             ],
             stringInputItemOptions: [],
           }}
