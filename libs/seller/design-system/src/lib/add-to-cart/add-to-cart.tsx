@@ -68,11 +68,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const [openWarningModal, setOpenWarningModal] = useState(false);
 
   const warningMessage = useMemo(
-    () => (
-      <Text>
-        Are you sure you want to delete this product?
-      </Text>
-    ),
+    () => <Text>Are you sure you want to delete this product?</Text>,
     [selectedOrder]
   );
 
@@ -80,10 +76,12 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     const selectedOrderId = selectedOrder?.id || selectedOrder?.product?.sku;
     const filteredProduct = orderLines?.find(
       (x: POLineData) =>
-        (x?.productVariantId == selectedOrderId || x.product.sku == selectedOrderId) &&
+        (x?.productVariantId == selectedOrderId ||
+          x.product.sku == selectedOrderId) &&
         (fromCart
-          ? (x.orderLineId == selectedOrder?.orderLineId || (
-            x.id === selectedOrder?.poFileLineId || x.id === selectedOrder?.orderLineId))
+          ? x.orderLineId == selectedOrder?.orderLineId ||
+            x.id === selectedOrder?.poFileLineId ||
+            x.id === selectedOrder?.orderLineId
           : true)
     );
     return {
@@ -172,13 +170,13 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     (action: Action) => {
       switch (action) {
         case Action.add:
-          setQuantity(Number(product.quantity) + 1)
+          setQuantity(Number(product.quantity) + 1);
           return Number(product.quantity) + 1;
         case Action.delete:
-          setQuantity(Number(product.quantity) - 1)
+          setQuantity(Number(product.quantity) - 1);
           return Number(product.quantity) - 1;
         case Action.remove:
-          setQuantity(0)
+          setQuantity(0);
           return 0;
         default:
           throw new Error('invalid action');
@@ -244,7 +242,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       ) : (
         <TouchableOpacity
           onPress={async () => {
-              sendPostRequest(defaultMOQ ? defaultMOQ : minOrderQty);
+            sendPostRequest(defaultMOQ ? defaultMOQ : minOrderQty);
           }}
           disabled={isDisabled ? isDisabled : false}
         >
@@ -359,22 +357,26 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             },
           ]}
         >
-          <Icon
+          <TouchableOpacity
+            disabled={isLoading}
             onPress={() => {
               changeQuantityToCart(Action.delete);
             }}
-            type="antdesign"
-            name="minus"
-            color={theme?.table.underline}
-            size={22}
-            style={styles.incrementButtons}
-          />
+          >
+            <Icon
+              type="antdesign"
+              name="minus"
+              color={theme?.table.underline}
+              size={22}
+              style={styles.incrementButtons}
+            />
+          </TouchableOpacity>
           <TextInput
             onChangeText={(value) => {
               setIsEdit(true);
               setQuantity(Number(value));
             }}
-              editable={!isLoading}
+            editable={!isLoading}
             onKeyPress={(e) =>
               e.nativeEvent.key === 'Enter' &&
               updateQuantity(selectedOrder?.id, Number(quantity))
@@ -393,16 +395,20 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               setFocusedInputId(selectedOrder?.id);
             }}
           />
-          <Icon
+          <TouchableOpacity
+            disabled={isLoading}
             onPress={() => {
               changeQuantityToCart(Action.add);
             }}
-            type="antdesign"
-            name="plus"
-            size={20}
-            color={theme?.table.underline}
-            style={styles.incrementButtons}
-          />
+          >
+            <Icon
+              type="antdesign"
+              name="plus"
+              size={20}
+              color={theme?.table.underline}
+              style={styles.incrementButtons}
+            />
+          </TouchableOpacity>
         </View>
         <TouchableOpacity
           onPress={() => {
@@ -419,7 +425,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         </TouchableOpacity>
       </View>
 
-        {/* {focusedInputId === selectedOrder?.id && (
+      {/* {focusedInputId === selectedOrder?.id && (
         <Text style={[styles.limitText, theme?.fontConfig.regular]}>
           {`Limit • ${minOrderQty} - ${maxOrderQty}`}
         </Text>
@@ -468,7 +474,7 @@ const styles = StyleSheet.create({
     marginLeft: -20,
   },
   inputBox: {
-    width: wp(2.5),
+    width: wp(3.5),
     height: hp(3.5),
     display: 'flex',
     padding: 3,
