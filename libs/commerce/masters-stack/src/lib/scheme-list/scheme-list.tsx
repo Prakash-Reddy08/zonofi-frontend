@@ -16,7 +16,7 @@ import {
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import { Image, View } from 'react-native';
+import { Image } from 'react-native';
 
 interface SchemeListProps {
   schemes: Scheme[];
@@ -46,12 +46,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   selectedIds,
   setSelectedRows,
   handleNavigate,
-  selectedRows
+  selectedRows,
 }) => {
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const salesView = selectedPrincipal?.type === 'S';
-  const cfaView = selectedPrincipal.isCfa;
-  const orderLines = useAppSelector(getActivePOOrderLines)
+  const orderLines = useAppSelector(getActivePOOrderLines);
 
   const getSvgComponent = (icon: string) => {
     return (
@@ -78,9 +75,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       const isProductDiscount =
         promotionType === 'product_discount' ||
         promotionType === SchemeTypes.PRODUCTDISCOUNT;
-      const productInACart = orderLines.find(
-        (x: POLineData) => Number(x?.promotionId) === item?.id
-      )?.quantity || 0;
+      const productInACart =
+        orderLines.find((x: POLineData) => Number(x?.promotionId) === item?.id)
+          ?.quantity || 0;
       return {
         id: item?.id,
         schemeCode: item?.id,
@@ -89,21 +86,15 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           image: (
             <TouchableOpacity
               onPress={() => {
-                productInACart === 0 ?
-                  selectedIds?.includes(item?.id)
-                    ? [
-                      setSelectedIds(selectedIds.filter((x) => x !== item?.id)),
-                      setSelectedRows(
-                        selectedIds.filter(
-                          (x) => x !== item?.id
-                        )
-                      ),
-                    ]
-                    : [
-                      setSelectedIds([...selectedIds, item?.id]),
-                      setSelectedRows([...selectedRows, item]),
-                    ]
-                  : null
+                if (productInACart === 0) {
+                  if (selectedIds?.includes(item?.id)) {
+                    setSelectedIds(selectedIds.filter((x) => x !== item?.id));
+                    setSelectedRows(selectedIds.filter((x) => x !== item?.id));
+                  } else {
+                    setSelectedIds([...selectedIds, item?.id]);
+                    setSelectedRows([...selectedRows, item]);
+                  }
+                }
               }}
               style={{
                 paddingRight: 20,
@@ -112,11 +103,12 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             >
               <Image
                 source={{
-                  uri: productInACart === 0 ?
-                    selectedIds?.includes(item?.id)
-                      ? SVGS.Checked
-                      : SVGS.DefaultCheck
-                    : SVGS.DefaultCheck
+                  uri:
+                    productInACart === 0
+                      ? selectedIds?.includes(item?.id)
+                        ? SVGS.Checked
+                        : SVGS.DefaultCheck
+                      : SVGS.DefaultCheck,
                 }}
                 style={{
                   height: 15,
@@ -127,7 +119,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           ),
           isHyperLink: true,
           navigate: () => {
-            onOpenDrawer(Number(item?.id))
+            onOpenDrawer(Number(item?.id));
           },
         },
         status: getToolTipMap(item),
@@ -151,11 +143,13 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           : '-',
         addToCart: {
           enabled: !moment(item.endsAt).isBefore(moment()),
-          id: JSON.parse(
-            isBuyXGetY
-              ? item.variantIdsX ?? '[0]'
-              : item.productVariantIds ?? '[0]'
-          )[0],
+          id: Number(
+            JSON.parse(
+              isBuyXGetY
+                ? item.variantIdsX ?? '[0]'
+                : item.productVariantIds ?? '[0]'
+            )[0]
+          ),
           baseUom: item.baseUom ? item.baseUom : '-',
           minOrderQty: isBuyXGetY
             ? Number(item.qtyXFrom)
@@ -176,8 +170,12 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           : SVGS.Neutral
         : SVGS.DefaultCheck,
     handleCheckboxClick: () => {
-      const temp = schemes?.filter((x: any) => x?.productInCart === 0 && x?.id)?.map((x: any) => x?.id)
-      const tempRow = schemes?.filter((x: any) => x?.productInCart === 0 && x?.id);
+      const temp = schemes
+        ?.filter((x: any) => x?.productInCart === 0 && x?.id)
+        ?.map((x: any) => x?.id);
+      const tempRow = schemes?.filter(
+        (x: any) => x?.productInCart === 0 && x?.id
+      );
       if (selectedIds?.length !== 0) {
         setSelectedIds([]);
         setSelectedRows([]);
@@ -218,14 +216,16 @@ export const getToolTipMap = (scheme: Scheme) => {
   const image = isComingSoon
     ? SVGS.CommingSoon
     : isExpired
-      ? SVGS.Expired
-      : SVGS.Active;
+    ? SVGS.Expired
+    : SVGS.Active;
   const bgColor = isComingSoon ? '#99c9f0' : isExpired ? '#F2c9c7' : '#Dffffb';
   const title = isComingSoon
     ? `Starts on ${startMoment?.format('Do MMMM YYYY')}`
     : isExpired
-      ? `Expired on ${endMoment?.format('Do MMMM YYYY')}`
-      : `${startMoment?.format('Do MMMM')} - ${endMoment?.format('Do MMMM YYYY')}`;
+    ? `Expired on ${endMoment?.format('Do MMMM YYYY')}`
+    : `${startMoment?.format('Do MMMM')} - ${endMoment?.format(
+        'Do MMMM YYYY'
+      )}`;
 
   return {
     text,

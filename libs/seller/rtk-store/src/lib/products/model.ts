@@ -62,12 +62,11 @@ export interface Product {
   enabled: boolean;
   id: number;
   productVariants: ProductVariants[];
-  productAsset?: ProductAsset;
+  productAsset?: any;
   source?: string;
   preview?: string;
 }
 
-export interface ProductAsset {}
 export interface ProductSKUsRequest {
   skuCodes?: string[];
   productVariantIds?: number[];
@@ -161,7 +160,8 @@ export interface ProductsRequestBody {
   facetValueIds?: string[];
   facetValueOperator?: boolean;
   collectionId?: string;
-  skuCode?: string;
+  skuCode?: string | number;
+  productVariantId?: string | number;
   statusFilter?: string;
   sortDirection?: string;
   sortBy?: string;
@@ -182,7 +182,7 @@ export interface CreateProductRequest {
   parentSku: string;
   name: string;
   productVariants: ProductVariantList[];
-  customFields: CustomFields;
+  customFields: any;
   productAttributes: ProductAttribute[];
 }
 
@@ -221,8 +221,6 @@ export interface FacetValueList {
   facetValue: string;
   facetValueCode: string;
 }
-
-export interface CustomFields {}
 
 export interface ProductAttribute {
   baseUom: string;
@@ -436,7 +434,7 @@ export interface Input {
 export interface Cfa {
   id: string;
   fulfillmentLocationCode: string;
-  physicalAddress: PhysicalAddressDetails;
+  physicalAddress: any;
   supplierName: string;
   fulfillmentAddress: string;
   GSTNumber: string;
@@ -452,8 +450,6 @@ export interface Cfa {
   phone: any;
   state: CfaState;
 }
-
-export interface PhysicalAddressDetails {}
 
 export interface CfaState {
   id: string;

@@ -7,7 +7,7 @@ import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
-  useGetProductsBySKUIdsMutation,
+  useGetProductsListMutation,
   useLazyGetSchemeQuery,
   GetScheme,
 } from '@zonofi/seller-rtk-store';
@@ -34,14 +34,13 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
   onClose,
 }) => {
   const [fetch, response] = useLazyGetSchemeQuery();
-  const [fetchXSKUs, responseXSKUs] = useGetProductsBySKUIdsMutation();
+  const [fetchXSKUs, responseXSKUs] = useGetProductsListMutation();
   const currentTheme = useContext(ThemeContext);
   const [data, setData] = useState<GetScheme>();
   const { theme } = currentTheme;
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
-  const route = useRoute();
   const cfaView = principalWorkspaceDetails.isCfa;
 
   React.useEffect(() => {
@@ -49,51 +48,58 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
     if (response?.isSuccess) {
       response?.data?.skusX &&
         fetchXSKUs({
+          workspaceId: principalWorkspaceDetails.sellerId,
           body: {
-            skuCodes: [response?.data?.skusX],
+            skuCode: response?.data?.skusX,
+            includeFacets: true,
+            includeDivisions: true,
+            includeCfas: true,
           },
-          workspaceId: principalWorkspaceDetails?.sellerId,
+          params: {
+            pageNo: 1,
+            pageSize: 10,
+            customerWorkspaceId: principalWorkspaceDetails?.customerId,
+          },
         });
     }
   }, [response]);
 
   React.useEffect(() => {
-    if (response?.data && responseXSKUs?.data) {
+    if (response?.data && responseXSKUs?.data?.products) {
+      const scheme = response?.data;
+      const product = responseXSKUs?.data?.products[0]?.productVariants[0];
       setData({
-        productVariantId: responseXSKUs?.data[0]?.productVariants[0]?.id,
-        selectedOrder: responseXSKUs?.data[0]?.productVariants[0],
-        name: response?.data?.title,
-        startsAt: response?.data?.startsAt ?? '-',
-        endsAt: response?.data?.endsAt ?? '-',
-        minimumQty:
-          responseXSKUs?.data[0]?.productVariants[0]?.minOrderQty ?? '-',
-        maximumQty:
-          responseXSKUs?.data[0]?.productVariants[0]?.maxOrderQty ?? '-',
-        freeQty: response?.data?.qtyY ?? '-',
-        discountPercentage: response?.data?.discountPercentage,
-        sku: response?.data?.skusX[0],
-        qtyX: response?.data?.qtyXFrom,
-        qtyY: response?.data?.qtyY,
-        promotionCode: response?.data?.promotionCode,
-        couponCode: response?.data?.couponCode,
+        productVariantId: product?.id,
+        selectedOrder: product,
+        name: scheme?.title,
+        startsAt: scheme?.startsAt ?? '-',
+        endsAt: scheme?.endsAt ?? '-',
+        minimumQty: product?.minOrderQty ?? '-',
+        maximumQty: product?.maxOrderQty ?? '-',
+        freeQty: scheme?.qtyY ?? '-',
+        discountPercentage: scheme?.discountPercentage,
+        sku: scheme?.skusX[0],
+        qtyX: scheme?.qtyXFrom,
+        qtyY: scheme?.qtyY,
+        promotionCode: scheme?.promotionCode,
+        couponCode: scheme?.couponCode,
         perCustomerUsageLimit: data?.perCustomerUsageLimit ?? '-',
-        enabled: response?.data?.enabled,
-        promotionType: response?.data?.promotionType,
-        id: response?.data?.id,
-        packSize: responseXSKUs?.data[0]?.productVariants[0]?.packSize ?? 0,
-        baseUom: responseXSKUs?.data[0]?.productVariants[0]?.baseUom ?? '-',
-        boxQty: responseXSKUs?.data[0]?.productVariants[0]?.packingInfo ?? '-',
-        pts: response?.data?.pts ?? '-',
-        ptr: responseXSKUs?.data[0]?.productVariants[0]?.PTR ?? 0,
-        mrp: responseXSKUs?.data[0]?.productVariants[0]?.MRP ?? '-',
-        upc: responseXSKUs?.data[0]?.productVariants[0].upcCode ?? '-',
-        cfaDetails: response?.data?.cfaDetails ?? [],
-        schemeMinQty: response?.data?.minimumQty ?? 0,
-        schemeMaxQty: response?.data?.maximumQty ?? 0,
+        enabled: scheme?.enabled,
+        promotionType: scheme?.promotionType,
+        id: scheme?.id,
+        packSize: product?.packSize ?? 0,
+        baseUom: product?.baseUom ?? '-',
+        boxQty: product?.packingInfo ?? '-',
+        pts: scheme?.pts ?? '-',
+        ptr: product?.PTR ?? 0,
+        mrp: product?.MRP ?? '-',
+        upc: product.upcCode ?? '-',
+        cfaDetails: scheme?.cfaDetails ?? [],
+        schemeMinQty: scheme?.minimumQty ?? 0,
+        schemeMaxQty: scheme?.maximumQty ?? 0,
         isExclusive:
-          response.data?.slabs[0].args.find((x) => x.name === 'type')?.value ===
-          '2',
-        slabs: response?.data?.slabs,
+          scheme?.slabs[0].args.find((x) => x.name === 'type')?.value === '2',
+        slabs: scheme?.slabs,
       });
     }
   }, [response, responseXSKUs]);
@@ -128,7 +134,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
             <SchemeDetails
               schemeDetails={data}
               isPrincipal={principalWorkspaceDetails.type === 'S'}
-              isCfa={cfaView} 
+              isCfa={cfaView}
             />
           )}
         </View>
@@ -199,7 +205,11 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
             ) : (
               <View style={{ marginTop: '2%' }}>
                 {data && (
-                  <SchemeDetails schemeDetails={data} isPrincipal={false}  isCfa={cfaView} />
+                  <SchemeDetails
+                    schemeDetails={data}
+                    isPrincipal={false}
+                    isCfa={cfaView}
+                  />
                 )}
               </View>
             )}
