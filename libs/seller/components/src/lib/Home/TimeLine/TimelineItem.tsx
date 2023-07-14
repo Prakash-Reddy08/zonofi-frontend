@@ -498,6 +498,10 @@ const getOrderVariant = (type: string) => {
       return OrderVariants.CONFIRMED;
     case OrderStatus.BILLED:
       return OrderVariants.BILLED;
+    case OrderStatus.SUBMITTED_BY_CUSTOMER:
+      return OrderVariants.SUBMITTED;
+    case OrderStatus.APPROVED:
+      return OrderVariants.APPROVED;
     default:
       return null;
   }
