@@ -10,12 +10,14 @@ import {
   orderDetailsConfig,
   cfaCustomerConfig,
   cfaSelectCustomerConfig,
-  productConfig,
   cartConfig,
   cfaOrderConfig,
   trackPODetailsConfig,
   customerOrderConfig,
   principalOrderConfig,
+  customerProductConfig,
+  principalProductConfig,
+  cfaProductConfig,
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
@@ -33,13 +35,15 @@ export const initialTableConfigState: TableConfig = {
     principalSchemes: principalSchemeConfig,
     cfaSchemes: cfaSchemeConfig,
     customerSchemes: customerSchemeConfig,
-    products: productConfig,
     customers: customerConfig,
     orderDetails: orderDetailsConfig,
     cfaCustomers: cfaCustomerConfig,
     cfaSelectCustomer: cfaSelectCustomerConfig,
     cart: cartConfig,
     trackPODetails: trackPODetailsConfig,
+    customerProducts: customerProductConfig,
+    cfaProducts: cfaProductConfig,
+    principalProducts: principalProductConfig,
   },
 };
 
@@ -85,5 +89,3 @@ export const getConfigByTableKey = (tableKey: TableKey) =>
   createSelector(getTableConfigState, (tableConfigState) =>
     tableConfigState.config ? tableConfigState.config[tableKey] : undefined
   );
-
-

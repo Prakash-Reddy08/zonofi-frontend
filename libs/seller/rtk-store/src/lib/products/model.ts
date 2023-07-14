@@ -62,12 +62,11 @@ export interface Product {
   enabled: boolean;
   id: number;
   productVariants: ProductVariants[];
-  productAsset?: ProductAsset;
+  productAsset?: any;
   source?: string;
   preview?: string;
 }
 
-export interface ProductAsset {}
 export interface ProductSKUsRequest {
   skuCodes?: string[];
   productVariantIds?: number[];
@@ -122,23 +121,25 @@ export interface ProductVariants {
   packingInfo?: any;
   upcCode?: null | string;
   productInCart: number;
+  margin: any;
 }
 
 export interface Promotion {
   id: number;
   name: string;
-  conditions: string;
-  perCustomerUsageLimit: any;
-  actions: string;
   promotionType: string;
-  promotionCode: any;
+  promotionCode: string;
   enabled: boolean;
-  createdAt: string;
-  updatedAt: string;
-  priorityScore: number;
-  couponCode: any;
-  productVariantId: string;
+  startsAt: string;
+  endsAt: string;
+  productVariantId: number;
+  discount: string;
+  discountType: string;
+  minQtyASC: number;
+  freeQtyASC: number;
+  promotion: string;
 }
+
 export interface ProductsTaxCategory {
   createdAt: string;
   updatedAt: string;
@@ -161,7 +162,8 @@ export interface ProductsRequestBody {
   facetValueIds?: string[];
   facetValueOperator?: boolean;
   collectionId?: string;
-  skuCode?: string;
+  skuCode?: string | number;
+  productVariantId?: string | number;
   statusFilter?: string;
   sortDirection?: string;
   sortBy?: string;
@@ -182,7 +184,7 @@ export interface CreateProductRequest {
   parentSku: string;
   name: string;
   productVariants: ProductVariantList[];
-  customFields: CustomFields;
+  customFields: any;
   productAttributes: ProductAttribute[];
 }
 
@@ -221,8 +223,6 @@ export interface FacetValueList {
   facetValue: string;
   facetValueCode: string;
 }
-
-export interface CustomFields {}
 
 export interface ProductAttribute {
   baseUom: string;
@@ -436,7 +436,7 @@ export interface Input {
 export interface Cfa {
   id: string;
   fulfillmentLocationCode: string;
-  physicalAddress: PhysicalAddressDetails;
+  physicalAddress: any;
   supplierName: string;
   fulfillmentAddress: string;
   GSTNumber: string;
@@ -452,8 +452,6 @@ export interface Cfa {
   phone: any;
   state: CfaState;
 }
-
-export interface PhysicalAddressDetails {}
 
 export interface CfaState {
   id: string;

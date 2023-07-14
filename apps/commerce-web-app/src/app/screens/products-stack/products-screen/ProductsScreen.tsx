@@ -45,6 +45,7 @@ import Icon from 'react-native-easy-icon';
 import { ROUTES } from '../../../navigation';
 import { useNavigate } from 'react-router-dom';
 import { useFocusEffect } from '@react-navigation/native';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -78,25 +79,13 @@ export const ProductsScreen: React.FC = () => {
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
   const orderLines = useAppSelector(getActivePOOrderLines);
   const navigate = useNavigate();
-  const textStyle = {
-    fontSize: 18,
-    color: theme.text.primary,
-  };
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
 
-  const columnConfig = useAppSelector(getConfigByTableKey('products'));
-  const updateIsAdditional = (key: ColumnKey, value: boolean) => {
-    console.log(123);
-  };
+  const columnConfig = UseTableConfigSelector('Products');
 
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
-  };
-
-  const goBack = () => {
-    dispatch(updateHeaderVisible(true));
-    navigate(ROUTES.PRINCIPAL_ORDER_LIST);
   };
 
   const postAddToCartItems = () => {
@@ -441,7 +430,15 @@ export const ProductsScreen: React.FC = () => {
     );
   };
 
-  console.log('productsData: ', productsData);
+  const onOpenDrawer = (id: number) => {
+    setIsOpen(true);
+    setSelectedId(id);
+  };
+
+  const onCloseDrawer = () => {
+    setIsOpen(false);
+    setSelectedId(0);
+  };
 
   const headerRight = cfaView
     ? ['search', 'filter', 'pagination']
@@ -529,8 +526,7 @@ export const ProductsScreen: React.FC = () => {
           ) : productsData?.length > 0 && productsResponse?.data?.total > 0 ? (
             <ProductsList
               data={productsData ?? []}
-              setIsOpen={setIsOpen}
-              setSelectedId={setSelectedId}
+              onOpenDrawer={onOpenDrawer}
               selectedIds={selectedIds}
               setSelectedIds={setSelectedIds}
               selectedRows={selectedRows}
@@ -539,7 +535,6 @@ export const ProductsScreen: React.FC = () => {
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               columnConfig={columnConfig}
-              setColumnConfig={updateIsAdditional}
             />
           ) : filterEmpty ? (
             <EmptyView
@@ -597,10 +592,7 @@ export const ProductsScreen: React.FC = () => {
       </LinearGradientCard>
       <ProductDetailsDrawer
         open={isOpen}
-        closeDrawer={() => {
-          setIsOpen(false);
-          setSelectedId(0);
-        }}
+        closeDrawer={onCloseDrawer}
         selectedId={selectedId}
       />
     </>

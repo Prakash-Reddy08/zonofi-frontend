@@ -1,5 +1,4 @@
 export * from './track-po-config';
-export * from './product-config';
 export * from './customer-config';
 export * from './order-details-config';
 export * from './cfa-customer-config';

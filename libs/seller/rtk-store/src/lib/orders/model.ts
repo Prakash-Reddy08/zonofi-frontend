@@ -17,6 +17,7 @@ export interface CreateOrderResponse {
   orderLine: OrderLine[];
   skucount?: number;
   createdBy?: string;
+  createdByName?: string;
   totalQuantity: number;
   fullFillmentLocationId?: string;
   discount?: number;
@@ -132,9 +133,9 @@ export interface ActiveOrderSummary {
   totalTaxAmount: number;
 }
 
-export interface ShippingAddress {}
+export interface ShippingAddress { }
 
-export interface BillingAddress {}
+export interface BillingAddress { }
 
 // export interface OrderLine {
 //   createdAt: string;
@@ -305,7 +306,7 @@ export interface FulfillmentLocation {
   state: StateData;
 }
 
-export interface PhysicalAddressData {}
+export interface PhysicalAddressData { }
 
 export interface StateData {
   id: string;
@@ -413,16 +414,22 @@ export interface ListOrderResponse {
   fulfillmentLocations: FulfillmentLocation[];
   divisions: DivisionSummary[];
   fulfillments: Fulfillments[];
+  customers: CFACustomers[];
 }
 
 export interface DivisionSummary {
   divisionId: string;
   divisionName: string;
 }
+export interface CFACustomers{
+  customerId?: string;
+  customerName?: string;
+}
 export interface OrderData {
   id: number;
   documentDate: string;
   customerId?: string;
+  customerName?:string;
   status: string;
   orderConfirmationETA: string;
   subTotal: string;
@@ -448,7 +455,10 @@ export interface OrderData {
   skucount: number;
   divisionIds: null[];
   divisionNames: null[];
-  customer: { firstName: string };
+  customer?: {
+    customerId?: string;
+    customerName?: string;
+  };
   invoiceSummary: invoiceRootSummary[];
 }
 
@@ -698,6 +708,8 @@ export interface PoListOrderRequest {
   searchKey?: string;
   orderStates?: string[];
   filterParams?: string[];
+  startDate?: string;
+  endDate?: string;
 }
 export interface CustomerMetadataRequest {
   customerId: string;

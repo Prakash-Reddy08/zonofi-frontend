@@ -24,6 +24,8 @@ import {
   clearAppliedFilter,
   getSearchKey,
   useLazyDownloadOrderDetailsQuery,
+  updateSearchKey,
+  updateSearchActive,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
@@ -124,7 +126,7 @@ export const OrderDetailsScreen: React.FC = () => {
         invoicedItems={item?.invoice?.totalQty || 0}
         invoiceAmt={item?.invoice?.totalAmount || '-'}
         enableDivider={true}
-        handleNavigate={() => {}}
+        handleNavigate={() => { }}
       />
     );
   };
@@ -143,12 +145,12 @@ export const OrderDetailsScreen: React.FC = () => {
   const fetchOrders = (eventType?: string) => {
     const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
     const selectedInvoice = getSelectedIds(ListInputItemOptions.invoice)[0];
-    const divisions = getSelectedIds(ListInputItemOptions.divisions);
+    const divisionIds = getSelectedIds(ListInputItemOptions.divisions);
 
     const filter = {
       ...(selectedScheme ? { scheme: selectedScheme } : {}),
       ...(selectedInvoice ? { invoice: selectedInvoice } : {}),
-      divisions,
+      divisionIds,
     };
 
     const body = {
@@ -248,6 +250,8 @@ export const OrderDetailsScreen: React.FC = () => {
     React.useCallback(() => {
       return () => {
         dispatch(clearAppliedFilter());
+        dispatch(updateSearchKey(''))
+        dispatch(updateSearchActive(false))
       };
     }, [])
   );
@@ -398,7 +402,7 @@ export const OrderDetailsScreen: React.FC = () => {
                   sortDirection={sortDirection}
                   setSortDirection={setSortDirection}
                   columnConfig={columnConfig}
-                  handleNavigate={() => {}}
+                  handleNavigate={() => { }}
                 />
               ) : (
                 <EmptyView

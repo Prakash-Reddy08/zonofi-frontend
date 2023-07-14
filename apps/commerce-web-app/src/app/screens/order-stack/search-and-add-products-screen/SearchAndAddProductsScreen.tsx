@@ -70,7 +70,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   const pagination = useAppSelector(getPaginationKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const searchKey = useAppSelector(getSearchKey);
-  const columnConfig = useAppSelector(getConfigByTableKey('products'));
+  const columnConfig = useAppSelector(getConfigByTableKey('customerProducts'));
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
 
   const [pageNo, setPageNo] = useState(1);
@@ -89,7 +89,6 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   const [fetch, response] = useLazyListCartQuery();
   const [toast, setToast] = useState(false);
   const orderLines = useAppSelector(getActivePOOrderLines);
-
 
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
@@ -248,6 +247,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
         includeDivisions: true,
         includeCollections: true,
         includeCFAs: true,
+        inviteId: selectedCustomer?.id,
       },
       dispatchFilter: true,
     };
@@ -270,7 +270,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   React.useEffect(() => {
     if (searchKey.length === 0) {
       getProducts();
-    }else{
+    } else {
       getProductSearch('searchTerm');
     }
   }, [searchKey]);
@@ -348,11 +348,11 @@ export const SearchAndAddProductsScreen: React.FC = () => {
 
       const data = stateList?.map((object) => {
         const productInCart =
-        orderLines.find(
-          (x: POLineData) =>
-            x?.productVariantId === (object?.id || object?.productVariantId)
-        )?.quantity || 0;
-        return { ...object, id: object.id ,productInCart};
+          orderLines.find(
+            (x: POLineData) =>
+              x?.productVariantId === (object?.id || object?.productVariantId)
+          )?.quantity || 0;
+        return { ...object, id: object.id, productInCart };
       });
       setProductsData(data);
     }
@@ -373,6 +373,16 @@ export const SearchAndAddProductsScreen: React.FC = () => {
       setSelectedRows([]);
     }
   }, [cartResponse]);
+
+  const onOpenDrawer = (id: number) => {
+    setIsOpen(true);
+    setSelectedId(id);
+  };
+
+  const onCloseDrawer = () => {
+    setIsOpen(false);
+    setSelectedId(0);
+  };
 
   return (
     <>
@@ -402,7 +412,6 @@ export const SearchAndAddProductsScreen: React.FC = () => {
             {[selectedCustomer.name, 'Search & Add Products to Cart']
               .filter(Boolean)
               .join(' / ')}
-
           </Text>
         </TouchableOpacity>
         <View style={{ paddingHorizontal: 10 }}>
@@ -411,7 +420,6 @@ export const SearchAndAddProductsScreen: React.FC = () => {
             isLoading={response?.isFetching}
           />
         </View>
-
       </View>
       <LinearGradientCard
         cardStyle={{
@@ -487,8 +495,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
           ) : productsData?.length > 0 && productsResponse?.data?.total > 0 ? (
             <ProductsList
               data={productsData ?? []}
-              setIsOpen={setIsOpen}
-              setSelectedId={setSelectedId}
+              onOpenDrawer={onOpenDrawer}
               selectedIds={selectedIds}
               setSelectedIds={setSelectedIds}
               setSortBy={setSortBy}
@@ -497,11 +504,6 @@ export const SearchAndAddProductsScreen: React.FC = () => {
               columnConfig={columnConfig}
               selectedRows={selectedRows}
               setSelectedRows={setSelectedRows}
-              setColumnConfig={function (
-                key: ColumnKey,
-                value: boolean
-              ): void {}}
-              addProductsToCart={true}
             />
           ) : filterEmpty ? (
             <EmptyView
@@ -559,10 +561,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
       </LinearGradientCard>
       <ProductDetailsDrawer
         open={isOpen}
-        closeDrawer={() => {
-          setIsOpen(false);
-          setSelectedId(0);
-        }}
+        closeDrawer={onCloseDrawer}
         selectedId={selectedId}
       />
     </>

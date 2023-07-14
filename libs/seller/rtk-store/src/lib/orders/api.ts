@@ -116,6 +116,17 @@ export const ordersApi = Api.injectEndpoints({
                   key: ListInputItemOptions.divisions,
                 })
               );
+              const customerInputItems = mapDataToInputItems(
+                response?.data?.customers,
+                'customerId',
+                'customerName'
+              )?.filter((x:any) => x.value);
+              dispatch(
+                addListInputItems({
+                  inputItems: customerInputItems,
+                  key: ListInputItemOptions.cfaCustomers,
+                })
+              );
               const statusObject = response.data.status;
               const statusInputItems = Object.entries(statusObject).map(
                 ([value, id]) => ({

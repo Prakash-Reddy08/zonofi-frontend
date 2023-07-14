@@ -87,7 +87,7 @@ export const OrderScreen: React.FC = () => {
 
   const selectedOrderTab = location.state && location.state.selectedTab;
 
-  const orderColumnConfig = UseTableConfigSelector('orders');
+  const orderColumnConfig = UseTableConfigSelector('Orders');
   const trackPoColumnConfig = useAppSelector(getConfigByTableKey('trackPO'));
 
   const onSelectPage = (pageSize: number) => {
@@ -136,7 +136,7 @@ export const OrderScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    setPageNo(1);
+    // setPageNo(1);
     if (searchTerm.length === 0) {
       setShowSearchCard(false);
     }
@@ -264,6 +264,12 @@ export const OrderScreen: React.FC = () => {
             sortBy: sortBy,
             includeSummary: true,
             searchKey: searchTerm,
+            startDate: moment(dateSelectionRange?.startDate?.toString()).format(
+              'YYYY-MM-DD'
+            ),
+            endDate: moment(dateSelectionRange?.endDate?.toString()).format(
+              'YYYY-MM-DD'
+            ),
           },
         });
       }
@@ -300,6 +306,12 @@ export const OrderScreen: React.FC = () => {
         sortBy: sortBy,
         includeSummary: true,
         searchKey: searchTerm,
+        startDate: moment(dateSelectionRange?.startDate?.toString()).format(
+          'YYYY-MM-DD'
+        ),
+        endDate: moment(dateSelectionRange?.endDate?.toString()).format(
+          'YYYY-MM-DD'
+        ),
         orderStates: getSelectedIds(ListInputItemOptions.orderStatus),
         filterParams: [
           ...getSelectedIds(ListInputItemOptions.cfa),
@@ -324,13 +336,18 @@ export const OrderScreen: React.FC = () => {
           fetchPoList();
         }
       }
-    }, [cartModal, selectedTab, appliedFilters, ...tabDependencies[selectedTab]])
+    }, [
+      cartModal,
+      selectedTab,
+      appliedFilters,
+      ...tabDependencies[selectedTab],
+    ])
   );
 
   useEffect(() => {
     const selectedDateFilters = appliedFilters?.calendarInputItem
       ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
-      : [''];
+      : [];
     if (_.isEmpty(selectedDateFilters)) {
       setDateSelectionRange({
         startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -342,7 +359,7 @@ export const OrderScreen: React.FC = () => {
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
       <OrderSearchCard
-       key={item?.id}
+        key={item?.id}
         id={highlight(
           item?.orderMetaData?.refOrderNumber?.toString() ?? '',
           searchKey
@@ -424,14 +441,14 @@ export const OrderScreen: React.FC = () => {
       selectedTab === 0 && response?.data?.totalOrderValue
         ? getFormattedAmount(Number(response?.data?.totalOrderValue))
         : selectedTab === 1 && responsePo?.data?.summary?.totalOrderValue
-          ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
-          : '-',
+        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
+        : '-',
     totalAmountSaved:
       selectedTab === 0 && response?.data?.totalAmountSaved
         ? getFormattedAmount(Number(response?.data?.totalAmountSaved))
         : selectedTab === 1 && responsePo?.data?.summary?.totalDiscount
-          ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
-          : '-',
+        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
+        : '-',
     totalInvoicedValue: '-',
     totalInvoicedQty: '-',
   };
@@ -540,13 +557,13 @@ export const OrderScreen: React.FC = () => {
           extraJSXElements={
             selectedPrincipal.type === 'P'
               ? [
-                <CreateOrderDropdown
-                  uploadOrderFilePath={
-                    ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING
-                  }
-                  searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
-                />,
-              ]
+                  <CreateOrderDropdown
+                    uploadOrderFilePath={
+                      ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING
+                    }
+                    searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
+                  />,
+                ]
               : null
           }
           placeholderText={

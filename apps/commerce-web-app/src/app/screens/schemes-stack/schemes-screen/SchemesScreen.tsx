@@ -60,7 +60,7 @@ export const SchemesScreen: React.FC = () => {
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [toast, setToast] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
-  const [schemesData, setSchemesData] = useState([])
+  const [schemesData, setSchemesData] = useState([]);
 
   // Redux Selector
   const tokenValue = useAppSelector(getToken);
@@ -76,7 +76,6 @@ export const SchemesScreen: React.FC = () => {
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
   const orderLines = useAppSelector(getActivePOOrderLines);
 
-
   // Other Variables
   const currentTheme = useContext(ThemeContext);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -85,7 +84,7 @@ export const SchemesScreen: React.FC = () => {
   const hasPromotions = response?.data?.promotions.length > 0;
   const [showSearchCard, setShowSearchCard] = useState(true);
 
-  const columnConfig = UseTableConfigSelector('schemes');
+  const columnConfig = UseTableConfigSelector('Schemes');
 
   React.useEffect(() => {
     if (searchTerm.length === 0) {
@@ -164,9 +163,9 @@ export const SchemesScreen: React.FC = () => {
       appliedFilters || {};
     const selectedDateFilters = calendarInputItem
       ? Object.values(calendarInputItem).reduce(
-        (acc, curr) => acc.concat(curr),
-        []
-      )
+          (acc, curr) => acc.concat(curr),
+          []
+        )
       : [];
     const startDate = selectedDateFilters?.[0]
       ? dateSelectionRange?.startDate
@@ -307,25 +306,22 @@ export const SchemesScreen: React.FC = () => {
         ? res?.data?.promotions
         : [];
       const data = stateList?.map((obj) => {
-        const productInCart = orderLines.find(
-          (x: POLineData) =>
-            Number(x?.promotionId) === (obj?.id)
-        )?.quantity || 0;
-        return { ...obj, id: obj.id, productInCart }
-      })
+        const productInCart =
+          orderLines.find((x: POLineData) => Number(x?.promotionId) === obj?.id)
+            ?.quantity || 0;
+        return { ...obj, id: obj.id, productInCart };
+      });
       setSchemesData(data);
     }
-  }
+  };
   useEffect(() => {
     if (response || searchEnterResponse) {
-      setResponse(isSearchShow ? searchEnterResponse : response)
+      setResponse(isSearchShow ? searchEnterResponse : response);
     }
-  }, [response, searchEnterResponse])
-
-
+  }, [response, searchEnterResponse]);
 
   const postAddToCartItems = () => {
-    console.log("selectedRows", selectedRows)
+    console.log('selectedRows', selectedRows);
 
     const lines = selectedRows.map((item) => {
       const promotionType = item.promotionType;
@@ -333,21 +329,23 @@ export const SchemesScreen: React.FC = () => {
         promotionType === SchemeTypes.BUYXGETY ||
         promotionType === 'buy_x_get_y';
       return {
-        productVariantId: Number(JSON.parse(
-          isBuyXGetY
-            ? item.variantIdsX ?? '[0]'
-            : item.productVariantIds ?? '[0]'
-        )[0]),
+        productVariantId: Number(
+          JSON.parse(
+            isBuyXGetY
+              ? item.variantIdsX ?? '[0]'
+              : item.productVariantIds ?? '[0]'
+          )[0]
+        ),
         quantity: item?.minimumQty,
-
-      }
-    })
+      };
+    });
     postCart({
       sellerWorkspaceId: sellerWorkspaceId,
       body: {
-        customerId: pricipalWorkspaceDetails?.inviteId || pricipalWorkspaceDetails?.id,
+        customerId:
+          pricipalWorkspaceDetails?.inviteId || pricipalWorkspaceDetails?.id,
         sellerWorkspaceId: sellerWorkspaceId,
-        lines:lines,
+        lines: lines,
       },
     });
   };
@@ -448,7 +446,7 @@ export const SchemesScreen: React.FC = () => {
               setSortBy={setSortBy}
               setSortDirection={setSortDirection}
               columnConfig={columnConfig}
-              handleNavigate={() => { }}
+              handleNavigate={() => {}}
             />
           ) : (
             <EmptyView
@@ -472,7 +470,7 @@ export const SchemesScreen: React.FC = () => {
               <Button
                 variant={'gradient'}
                 text={'Add to Cart'}
-                onPress={() => { }}
+                onPress={() => {}}
                 gradientColors={Object.values(theme.gradientButton)}
                 textStyle={[
                   styles.buttonText,
