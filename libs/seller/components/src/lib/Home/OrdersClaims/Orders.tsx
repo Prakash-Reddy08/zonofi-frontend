@@ -35,7 +35,7 @@ export const Orders: React.FC<OrdersProps> = ({
   const env = getConfigValue('ENV');
 
   const order = latestOrderResponse?.data
-    ? latestOrderResponse?.data
+    ? env === Environment.PHARMAQA ? latestOrderResponse?.data : latestOrderResponse?.data[0]
     : undefined;
 
   console.log('latestOrder', order);
@@ -230,8 +230,7 @@ export const Orders: React.FC<OrdersProps> = ({
         : {
             heading: 'OFFER ITEMS',
             value:
-              order?.lineCountBySkuType
-                .find((x) => x.skuType === 'OF')
+              order?.lineCountBySkuType?.find((x) => x.skuType === 'OF')
                 ?.totalLines?.toString() ?? '0',
           },
       type === OrderVariants.CANCEL || type === OrderVariants.MODIFIED
@@ -253,7 +252,7 @@ export const Orders: React.FC<OrdersProps> = ({
           }
         : {
           heading: 'ORDERED ITEMS',
-            value: order?.lineCount.total.toString(),
+            value: order?.lineCount?.total?.toString(),
           },
       type === OrderVariants.CANCEL || type === OrderVariants.MODIFIED
         ? {
@@ -262,15 +261,15 @@ export const Orders: React.FC<OrdersProps> = ({
               order?.lineCountBySkuType.find((x) => x.skuType === 'XM')
             )
               ? `${(
-                  order?.lineCount.opted +
-                    order?.lineCountBySkuType.find((x) => x.skuType === 'XM')
+                  order?.lineCount?.opted +
+                    order?.lineCountBySkuType?.find((x) => x.skuType === 'XM')
                       .totalLines ?? '0'
                 ).toString()} (Bought ${order?.lineCount.opted.toString()}, Free ${
                   order?.lineCountBySkuType
                     .find((x) => x.skuType === 'XM')
-                    .totalLines.toString() ?? '0'
+                    .totalLines?.toString() ?? '0'
                 })`
-              : order?.lineCount.opted.toString(),
+              : order?.lineCount?.opted?.toString(),
           }
         : type === OrderVariants.CONFIRMED || type === OrderVariants.WAITING
         ? {
@@ -281,13 +280,13 @@ export const Orders: React.FC<OrdersProps> = ({
         ? {
             heading: 'BILLED ITEMS',
             value: !_.isEmpty(order.getBilledOrderLineCountByNumber)
-              ? order.getBilledOrderLineCountByNumber[0].totalLines.toString() ??
+              ? order?.getBilledOrderLineCountByNumber[0]?.totalLines.toString() ??
                 '0'
               : '-',
           }
         : {
             heading: 'ALLOCATION ITEMS',
-            value: order?.lineCount.opted.toString(),
+            value: order?.lineCount?.opted.toString(),
           },
     ];
   };
@@ -302,6 +301,7 @@ export const Orders: React.FC<OrdersProps> = ({
   };
 
   const getFooter = (type: OrderVariants) => {
+    console.log('type47', type)
     switch (type) {
       case OrderVariants.ACTIVE:
         return [
@@ -333,12 +333,13 @@ export const Orders: React.FC<OrdersProps> = ({
           },
         ];
       case OrderVariants.BILLED:
+      case OrderVariants.MODIFIED:  
         return [
           {
             heading: 'SUGGESTED VALUE',
             value: currencyFormat.format(
               Number(
-                order?.orderHistory.find(
+                order?.orderHistory?.find(
                   (x) => x.status === OrderStatus.PAYMENT_AUTHORIZED
                 )?.totalWithTax
               )
@@ -361,7 +362,7 @@ export const Orders: React.FC<OrdersProps> = ({
                     <Text style={styles.billedFooterTagText}>
                       {`NET VALUE ${currencyFormat.format(
                         Number(
-                          order.getBilledOrderLineCountByNumber[0].invoiceAmount
+                          order?.getBilledOrderLineCountByNumber[0]?.invoiceAmount
                         )
                       )}`}
                     </Text>

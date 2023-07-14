@@ -203,7 +203,8 @@ export const OrderCard = (props) => {
                     ? 'Active'
                     : currentMessage?.data?.status === 'WaitingForCNF'
                     ? 'waiting for Confirmation'
-                    : currentMessage?.data?.status}
+                    : ''}
+                    {/* currentMessage?.data?.status */}
                 </Text>
               </View>
             </View>
