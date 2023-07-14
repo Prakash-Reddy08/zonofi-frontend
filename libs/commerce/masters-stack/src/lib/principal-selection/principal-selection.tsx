@@ -1,11 +1,15 @@
 import React, { useContext, useState } from 'react';
 import { View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigate, useLocation } from 'react-router-dom';
 import _ from 'lodash';
 import PrincipalCard from './principal-card/principal-card';
 import PendingInvite from './pending-invite/pending-invite';
-import { ThemeContext } from '@zonofi/shared';
+import {
+  PHARMA_CUSTOMER_ROUTES,
+  PHARMA_CUSTOMER_ROUTES_VARIABLES,
+  ThemeContext,
+} from '@zonofi/shared';
 import {
   CustomerSummaryResponse,
   PrincipalInvite,
@@ -22,8 +26,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 export const PrincipalSelectionScreen = () => {
-  const route = useRoute();
-  const navigation = useNavigation();
+  const location = useLocation();
+  const navigate = useNavigate();
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [principalData, setPrincipalData] =
     useState<CustomerSummaryResponse[]>();
@@ -60,7 +64,7 @@ export const PrincipalSelectionScreen = () => {
     const getPrincipal = async () => {
       await getCustomerSummary({
         customerWorkspaceId: workspaceId,
-        principalWorkspaceId: selectedPrincipal?.principalWorkspaceId ?? "",
+        principalWorkspaceId: selectedPrincipal?.principalWorkspaceId ?? '',
       });
       if (response.isSuccess && response.data) {
         setPrincipalData(response.data);
@@ -77,12 +81,13 @@ export const PrincipalSelectionScreen = () => {
   };
 
   const navigateTo = (screen: string, params: any) => {
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'Principal' }],
-    });
-    //@ts-ignore
-    navigation.navigate('ledger', params);
+    console.log(selectedPrincipal?.spaceName);
+    const selectedPrincialName = selectedPrincipal?.spaceName;
+    selectedPrincialName &&
+      navigate(
+        PHARMA_CUSTOMER_ROUTES_VARIABLES.LEDGERS_LIST(selectedPrincialName)
+      );
+    // navigate(PHARMA_CUSTOMER_ROUTES.LEDGERS_LIST);
   };
 
   React.useEffect(() => {
@@ -98,23 +103,24 @@ export const PrincipalSelectionScreen = () => {
         })
       );
     }
-    if (
-      route?.name === 'order' &&
-      workspaceId === '7d31d883-2c7d-4b36-9101-0d74293aa5e3'
-    ) {
-      dispatch(
-        updateSelectedPrincipal({
-          id: '',
-          customerName: 'All',
-          workspaceId: '',
-        })
-      );
-    }
 
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'Principal' }],
-    });
+    // if (
+    //   route?.name === 'order' &&
+    //   workspaceId === '7d31d883-2c7d-4b36-9101-0d74293aa5e3'
+    // ) {
+    //   dispatch(
+    //     updateSelectedPrincipal({
+    //       id: '',
+    //       customerName: 'All',
+    //       workspaceId: '',
+    //     })
+    //   );
+    // }
+
+    // navigation.reset({
+    //   //@ts-ignore
+    //   routes: [{ name: 'Principal' }],
+    // });
   }, []);
 
   return (

@@ -117,14 +117,12 @@ export const screens = (isCfa: boolean) =>
           layout: '/admin',
         },
         {
-          path: 'communication',
+          path: PHARMA_CUSTOMER_ROUTES.COMMUNICATION_CHANNELS,
           name: 'Channels',
           icon: SVGS.ChannelsIcon,
-          component: CommunicationWebAppScreen,
-          layout: '/admin',
         },
         {
-          path: '/admin/prnicipal/select-principal',
+          path: '/admin/select-principal',
           name: 'Principal',
           icon: SVGS.PrincipalTabIcon,
           // component: PrincipalNavigator,

@@ -37,7 +37,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useFocusEffect } from '@react-navigation/native';
 
 export const LedgerScreen: React.FC = () => {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const [openModal, setOpenModal] = useState(false);
   const [searchKey, setSearchKey] = useState('');
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -48,9 +48,9 @@ export const LedgerScreen: React.FC = () => {
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
-  const searchTerm = useAppSelector(getLedgerSearchKey)
+  const searchTerm = useAppSelector(getLedgerSearchKey);
 
-  console.log('searchTerm', searchTerm)
+  console.log('searchTerm', searchTerm);
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -64,8 +64,8 @@ export const LedgerScreen: React.FC = () => {
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
   const [selectedFilter, setSelectedFilter] = React.useState<
-  Map<string, string>
->(new Map());
+    Map<string, string>
+  >(new Map());
 
   const jnjPrincipalWorkspaceIds: string[] =
     getConfigValue('JNJ_PRINCIPAL_IDs')?.split(',');
@@ -80,11 +80,11 @@ export const LedgerScreen: React.FC = () => {
   const [pageNo, setPageNo] = useState(1);
 
   const navigateToPaymentDetails = (id: string) => {
-    navigate(
-      `/admin/${checkRouteType(
-        principalWorkspaceDetails?.type
-      )}/ledger/details?paymentId=${id}`
-    );
+    // navigate(
+    //   `/admin/${checkRouteType(
+    //     principalWorkspaceDetails?.type
+    //   )}/ledger/details?paymentId=${id}`
+    // );
   };
 
   const fetchV1Ledger = () => {
@@ -128,8 +128,13 @@ export const LedgerScreen: React.FC = () => {
     if (response?.isSuccess && response?.data?.partyAccountBook) {
       dispatch(updateListLength(response?.data?.partyAccountBook?.length));
     }
-    if (ledgerTransactionResponse?.isSuccess && ledgerTransactionResponse?.data?.records) {
-      dispatch(updateListLength(ledgerTransactionResponse?.data?.records?.length));
+    if (
+      ledgerTransactionResponse?.isSuccess &&
+      ledgerTransactionResponse?.data?.records
+    ) {
+      dispatch(
+        updateListLength(ledgerTransactionResponse?.data?.records?.length)
+      );
     }
   }, [response, ledgerTransactionResponse]);
 
@@ -168,61 +173,58 @@ export const LedgerScreen: React.FC = () => {
     [selectedPrincipal?.principalWorkspaceId]
   );
 
-  useFocusEffect(
-    React.useCallback(() => {
-      const formattedStartDate = moment(dateSelectionRange.startDate).format(
-        'YYYY-MM-DD'
-      );
-      const formattedEndDate = moment(dateSelectionRange.endDate).format(
-        'YYYY-MM-DD'
-      );
-      const inviteId =
-        selectedCustomer?.id || principalWorkspaceDetails?.inviteId;
-      const sellerWorkspaceId = principalWorkspaceDetails?.sellerId;
+  useEffect(() => {
+    const formattedStartDate = moment(dateSelectionRange.startDate).format(
+      'YYYY-MM-DD'
+    );
+    const formattedEndDate = moment(dateSelectionRange.endDate).format(
+      'YYYY-MM-DD'
+    );
+    const inviteId =
+      selectedCustomer?.id || principalWorkspaceDetails?.inviteId;
+    const sellerWorkspaceId = principalWorkspaceDetails?.sellerId;
 
-      const commonPayload = {
-        sellerWorkspaceId,
-        startDate: formattedStartDate,
-        endDate: formattedEndDate,
-      };
+    const commonPayload = {
+      sellerWorkspaceId,
+      startDate: formattedStartDate,
+      endDate: formattedEndDate,
+    };
 
-      const payload = {
-        ...commonPayload,
-        pageSize,
-        pageNo,
-        inviteId,
-      };
-
-      const summaryPayload = {
-        ...commonPayload,
-        includeOpeningBalance: true,
-        inviteId,
-      };
-
-      if (isZonoIndiaV1) {
-        fetchLedgerBalance({
-          workspaceId: workspaceId,
-          params: {
-            partyWorkspaceId: selectedPrincipal?.id,
-            fromDate:
-              getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalStart,
-            toDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalEnd,
-          },
-        });
-        fetchV1Ledger();
-      } else {
-        fetch(payload);
-        fetchSummary(summaryPayload);
-      }
-    }, [
-      selectedCustomer,
-      dateSelectionRange,
+    const payload = {
+      ...commonPayload,
+      pageSize,
       pageNo,
-      principalWorkspaceDetails,
-      selectedFilter,
-      searchTerm
-    ])
-  );
+      inviteId,
+    };
+
+    const summaryPayload = {
+      ...commonPayload,
+      includeOpeningBalance: true,
+      inviteId,
+    };
+
+    if (isZonoIndiaV1) {
+      fetchLedgerBalance({
+        workspaceId: workspaceId,
+        params: {
+          partyWorkspaceId: selectedPrincipal?.id,
+          fromDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalStart,
+          toDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalEnd,
+        },
+      });
+      fetchV1Ledger();
+    } else {
+      fetch(payload);
+      fetchSummary(summaryPayload);
+    }
+  }, [
+    selectedCustomer,
+    dateSelectionRange,
+    pageNo,
+    principalWorkspaceDetails,
+    selectedFilter,
+    searchTerm,
+  ]);
 
   useEffect(() => {
     if (summaryResponse?.isSuccess && summaryResponse?.data) {
@@ -288,7 +290,7 @@ export const LedgerScreen: React.FC = () => {
                   : response?.data?.totalPartyAccountBook / pageSize
               )}
               setPageNo={setPageNo}
-              voucherTypes={ledgerTransactionResponse?.data?.voucherTypes ?? [] }
+              voucherTypes={ledgerTransactionResponse?.data?.voucherTypes ?? []}
               summaryData={ledgerBalanceResponse?.data || summaryData}
               setSelectedFilter={setSelectedFilter}
               selectedFilter={selectedFilter}

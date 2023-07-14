@@ -12,6 +12,7 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';
 import { fonts } from '../fonts';
 import { SafeAreaView } from 'react-native';
+import { useLocation } from 'react-router-dom';
 
 const App = ({
   token,
@@ -23,6 +24,7 @@ const App = ({
   orderId = '',
   isCfa,
 }) => {
+  const location = useLocation();
   React.useEffect(() => {
     dispatch(updateCurrentOrderId(orderId));
   }, [orderId]);
@@ -47,6 +49,8 @@ const App = ({
       );
     }
   }, [principalWorkspaceId]);
+
+  console.log(location.pathname, 'location in commerce app');
 
   return (
     <SafeAreaView style={{ height: '100%' }}>

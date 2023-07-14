@@ -1,16 +1,19 @@
 import React, { useEffect } from 'react';
 import {
-  BrowserRouter as Router,
   Route,
   Routes,
   useNavigate,
+  Navigate,
+  useLocation,
 } from 'react-router-dom';
 import {
   LoginScreen,
   OtpScreen,
   HomeLayout,
   ReportsLayout,
-  CommerceWebApp,
+  CommerceWebAppNew,
+  PrincipalSelectionLayout,
+  CommunicationWebAppScreen,
 } from '../../screens';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import { PHARMA_CUSTOMER_ROUTES } from '@zonofi/shared';
@@ -43,6 +46,8 @@ const PharmaRoutes: React.FC = () => {
       // navigate(PHARMA_CUSTOMER_ROUTES.HOME_PAGE);
     }
   }, [isAuthenticated, navigate]);
+  const location = useLocation();
+  console.log(location.pathname, 'path in seller navigation');
 
   return (
     // <Router>
@@ -71,8 +76,25 @@ const PharmaRoutes: React.FC = () => {
             element={<PharmaBaseLayout component={<ReportsLayout />} />}
           />
           <Route
-            path={PHARMA_CUSTOMER_ROUTES.REPORTS_PAGE}
-            element={<PharmaBaseLayout component={<CommerceWebApp />} />}
+            path={PHARMA_CUSTOMER_ROUTES.SELECT_PRINCIPAL_PAGE}
+            element={
+              <PharmaBaseLayout component={<PrincipalSelectionLayout />} />
+            }
+          />
+          <Route
+            path={PHARMA_CUSTOMER_ROUTES.LEDGERS_LIST}
+            element={<PharmaBaseLayout component={<CommerceWebAppNew />} />}
+          />
+          <Route
+            path={PHARMA_CUSTOMER_ROUTES.COMMUNICATION_CHANNELS}
+            element={
+              <PharmaBaseLayout component={<CommunicationWebAppScreen />} />
+            }
+          />
+
+          <Route
+            path="/"
+            element={<Navigate to={PHARMA_CUSTOMER_ROUTES.HOME_PAGE} />}
           />
         </>
       )}

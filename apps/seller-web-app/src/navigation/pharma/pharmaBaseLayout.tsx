@@ -20,7 +20,11 @@ import { TouchableOpacity, Text, View, Image, StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { screens } from './pharmaScreens';
 import _ from 'lodash';
-import { CustomAvatar, Tooltip } from '@zonofi/seller-components';
+import {
+  CustomAvatar,
+  PrincipalHeader,
+  Tooltip,
+} from '@zonofi/seller-components';
 import { useNavigate } from 'react-router-dom';
 
 const WorkspaceList = () => {

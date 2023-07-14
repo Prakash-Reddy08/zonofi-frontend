@@ -1,5 +1,11 @@
-import React from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import {
+  BrowserRouter,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
 import {
   CreateSchemesScreen,
   EmptyOrderScreen,
@@ -21,16 +27,39 @@ import {
   CustomersScreen,
   CfaOrderScreen,
   SearchAndAddProductsScreen,
-  CfaUploadOrderSelectCustomerScreen
+  CfaUploadOrderSelectCustomerScreen,
 } from '../../screens';
-import { ROUTES } from '../routes';
+import {
+  PHARMA_CUSTOMER_ROUTES,
+  PHARMA_CUSTOMER_ROUTES_VARIABLES,
+  ROUTES,
+} from '@zonofi/shared';
+import { PrincipalSelectionScreen } from '@zonofi/commerce-masters-stack';
+import { getSelectedPrincipal, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export const AppNavigator = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  console.log(
+    location.pathname,
+    PHARMA_CUSTOMER_ROUTES.LEDGERS_LIST,
+    ' location in commerce app navigator'
+  );
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  // useEffect(() => {
+  //   selectedPrincipal.spaceName &&
+  //     navigate(
+  //       PHARMA_CUSTOMER_ROUTES_VARIABLES.LEDGERS_LIST(
+  //         selectedPrincipal.spaceName
+  //       )
+  //     );
+  // }, [navigate, selectedPrincipal.spaceName]);
   return (
-    <BrowserRouter>
-      <LoadingScreen />
+    // <BrowserRouter>
+    <>
+      {/* <LoadingScreen /> */}
       <Routes>
-        <Route path={ROUTES.PRINCIPAL_ORDER_LIST} element={<OrderScreen />} />
+        {/* <Route path={ROUTES.PRINCIPAL_ORDER_LIST} element={<OrderScreen />} />
         <Route
           path={ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING}
           element={<UploadOrderProductsMappingScreen />}
@@ -137,8 +166,20 @@ export const AppNavigator = () => {
         <Route
           path={ROUTES.CFA_SEARCH_AND_ADD_SCREEN}
           element={<SearchAndAddProductsScreen />}
+        /> */}
+        {/* <Route
+          path={PHARMA_CUSTOMER_ROUTES.SELECT_PRINCIPAL_PAGE}
+          element={< />}
+        /> */}
+
+        <Route
+          path={PHARMA_CUSTOMER_ROUTES.LEDGERS_LIST}
+          element={<LedgerScreen />}
         />
+        <Route path={'/'} element={<LedgerScreen />} />
       </Routes>
-    </BrowserRouter>
+    </>
+
+    // </BrowserRouter>
   );
 };
