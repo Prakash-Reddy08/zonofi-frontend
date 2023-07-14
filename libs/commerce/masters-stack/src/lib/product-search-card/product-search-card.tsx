@@ -51,10 +51,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = selectedPrincipal?.sellerId;
   const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
-  const salesView = (selectedPrincipal?.type === 'P')
-  const cfaView = selectedPrincipal.isCfa;
-  const isSearchAndAddPage = pathname?.includes('searchAndAdd');
-  const enableAddToCart = cfaView ? isSearchAndAddPage : salesView
+  const enableAddToCart = selectedPrincipal.isCfa ? pathname?.includes('searchAndAdd') : (selectedPrincipal?.type === 'P')
   let additionalOffers: any = [];
   additionalOffers = collections?.slice(2);
 
