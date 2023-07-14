@@ -9,7 +9,7 @@ export const principalProductConfig: Record<
     isHyperlink: true,
   },
   status: { name: 'Status' },
-  productTitle: { name: 'Product Title' },
+  productTitle: { name: 'Product Title', field: 'multiLine' },
   scheme: { name: 'Scheme' },
   taxCategory: { name: 'Tax Category', alignment: 'center' },
   pts: { name: 'PTS', sortField: 'price', alignment: 'flex-end' },

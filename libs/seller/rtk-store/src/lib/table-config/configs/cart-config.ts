@@ -8,6 +8,7 @@ export const cartConfig: Record<CartColumnKey, ColumnConfig> = {
   },
   productTitle: {
     name: 'Product Title',
+    field: 'multiLine',
   },
   division: { name: 'Division' },
   pts: { name: 'PTS' },
@@ -17,8 +18,8 @@ export const cartConfig: Record<CartColumnKey, ColumnConfig> = {
     color: colors.middleGreen.color,
   },
   total: { name: 'Total' },
-  moq: {name: 'MOQ'},
-  action: { 
-    name: 'Ordered Qty'
+  moq: { name: 'MOQ' },
+  action: {
+    name: 'Ordered Qty',
   },
 };

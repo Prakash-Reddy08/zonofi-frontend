@@ -133,9 +133,9 @@ export interface ActiveOrderSummary {
   totalTaxAmount: number;
 }
 
-export interface ShippingAddress { }
+export interface ShippingAddress {}
 
-export interface BillingAddress { }
+export interface BillingAddress {}
 
 // export interface OrderLine {
 //   createdAt: string;
@@ -306,7 +306,7 @@ export interface FulfillmentLocation {
   state: StateData;
 }
 
-export interface PhysicalAddressData { }
+export interface PhysicalAddressData {}
 
 export interface StateData {
   id: string;
@@ -421,7 +421,7 @@ export interface DivisionSummary {
   divisionId: string;
   divisionName: string;
 }
-export interface CFACustomers{
+export interface CFACustomers {
   customerId?: string;
   customerName?: string;
 }
@@ -429,7 +429,7 @@ export interface OrderData {
   id: number;
   documentDate: string;
   customerId?: string;
-  customerName?:string;
+  customerName?: string;
   status: string;
   orderConfirmationETA: string;
   subTotal: string;
@@ -1208,22 +1208,22 @@ export interface PoOrderDetailsResponse {
 }
 
 export interface PODivision {
-  divisionId: string
-  divisionName: string
+  divisionId: string;
+  divisionName: string;
 }
 export interface PODetailStatus {
-  MODIFYING?: string
-  CANCELLED?: string
-  CONFIRMED?: string
-  BILLED?: string
-  PAYMENT_AUTHORIZED?: string
-  WAITING_FOR_CONFIRMATION?: string
-  APPROVED_BY_CFA?: string
-  SUBMITTED?: string
-  SUBMITTED_BY_CFA?: string
-  DISPATCHED?: string
-  REJECTED_BY_CFA?: string
-  DELIVERED?: string
+  MODIFYING?: string;
+  CANCELLED?: string;
+  CONFIRMED?: string;
+  BILLED?: string;
+  PAYMENT_AUTHORIZED?: string;
+  WAITING_FOR_CONFIRMATION?: string;
+  APPROVED_BY_CFA?: string;
+  SUBMITTED?: string;
+  SUBMITTED_BY_CFA?: string;
+  DISPATCHED?: string;
+  REJECTED_BY_CFA?: string;
+  DELIVERED?: string;
 }
 
 export interface OrderBy {
@@ -1289,7 +1289,7 @@ export interface CartPOFileDisplayData {
     isHyperLink: boolean;
     navigate: () => void;
   };
-  productTitle: JSX.Element;
+  productTitle: JSX.Element[];
   division: JSX.Element | string;
   pts: string;
   tax: string;
