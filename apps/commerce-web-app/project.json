@@ -53,7 +53,8 @@
       "options": {
         "buildTarget": "commerce-web-app:build",
         "hmr": true,
-        "port": 4201
+        "host": "https://d1ikh6xygnjws8.cloudfront.net",
+        "port": 443
       },
       "configurations": {
         "development": {
@@ -86,7 +87,8 @@
       "options": {
         "buildTarget": "commerce-web-app:build",
         "watch": true,
-        "port": 4201
+        "host": "https://d1ikh6xygnjws8.cloudfront.net",
+        "port": 443
       },
       "configurations": {
         "development": {
