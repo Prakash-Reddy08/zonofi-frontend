@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   ReactTable,
   Button,
@@ -64,6 +64,15 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const [sortDirection, setSortDirection] = useState(true);
   const searchTerm = useAppSelector(getSearchKey);
   const [filteredData, setFilteredData] = useState<MappingData[]>([]);
+  const [checkedProducts, setCheckedProducts] = useState<MappingData[]>([]);
+
+  const mappedProducts = useMemo(
+    () =>
+      mappedResponse?.filter(
+        (product) => product.isMapped && product.unitQuantity
+      ),
+    [mappedResponse]
+  );
 
   useEffect(() => {
     if (data) {
@@ -140,7 +149,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
 
   const addItemsToCart = () => {
     const lines: any = [];
-    mappedResponse?.forEach((element: any) => {
+    checkedProducts?.forEach((element: any) => {
       if (element?.isMapped && element?.unitQuantity !== 0) {
         lines.push({
           productVariantId: element?.productVariantId,
@@ -550,6 +559,76 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
 
   const columns = [
     {
+      id: 'checkbox',
+      Header: () => {
+        return (
+          <TouchableOpacity
+            onPress={() => {
+              if (checkedProducts.length > 0) {
+                setCheckedProducts([]);
+              } else {
+                setCheckedProducts(mappedProducts);
+              }
+            }}
+            style={
+              {
+                // paddingRight: 5,
+                // paddingLeft: 5,
+              }
+            }
+          >
+            <Image
+              source={{
+                uri:
+                  checkedProducts?.length > 0
+                    ? checkedProducts?.length === mappedProducts?.length
+                      ? SVGS.Checked
+                      : SVGS.Neutral
+                    : SVGS.DefaultCheck,
+              }}
+              style={{
+                height: 15,
+                width: 15,
+              }}
+            />
+          </TouchableOpacity>
+        );
+      },
+      accessor: (data: MappingData) => {
+        return (
+          <TouchableOpacity
+            disabled={!data?.isMapped || !data?.unitQuantity}
+            onPress={() => {
+              if (checkedProducts.includes(data)) {
+                setCheckedProducts(
+                  checkedProducts.filter(({ id }) => id !== data.id)
+                );
+              } else {
+                setCheckedProducts([...checkedProducts, data]);
+              }
+            }}
+            style={{
+              paddingRight: 2,
+              paddingLeft: 5,
+            }}
+          >
+            <Image
+              source={{
+                uri:
+                  data?.isMapped && checkedProducts.includes(data)
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck,
+              }}
+              style={{
+                height: 15,
+                width: 15,
+              }}
+            />
+          </TouchableOpacity>
+        );
+      },
+    },
+    {
       id: 'skuCode',
       Header: () => tableHeader('SKU Code'),
       accessor: (data: MappingData) => {
@@ -792,6 +871,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         </TouchableOpacity>
         <Button
           variant={'gradient'}
+          disabled={!checkedProducts.length}
           text={
             addToCartAPIResponse?.isLoading ? 'Please wait...' : 'Add to Cart'
           }
