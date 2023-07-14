@@ -45,7 +45,7 @@
     "build-seller-web-app:prod": "npx env-cmd -f .env.seller.prod nx build seller-web-app",
     "publish-seller-web-app:qa": "aws s3 cp dist/apps/seller-web-app/ s3://stage.app.zonoapp.com --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id EUVQ44K5A4G19 --paths /index.html",
     "publish-commerce-web-app:qa": "aws s3 cp dist/apps/commerce-web-app/ s3://stage.app.zonoapp.com/apps/commerce/ --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E2JX4UXDM3BUP4 --paths \"/*\"",
-    "publish-communication-web-app:qa": "aws s3 cp dist/apps/communication-web-app/ s3://stage.app.zonoapp.com/apps/communication/ --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E3TX4YYDQVT0BP --paths /index.html",
+    "publish-communication-web-app:qa": "aws s3 cp dist/apps/communication-web-app/ s3://stage.app.zonoapp.com/apps/communication/ --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E3TX4YYDQVT0BP --paths \"/*\"",
     "publish-seller-web-app:prod": "aws s3 cp dist/apps/commerce-web-app/ s3://stagev2.app.zonoapp.com --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E1SIYFYKBW3N58 --paths /index.html",
     "publish-seller-web-app-pharma:qa": "aws s3 cp dist/apps/seller-web-app/ s3://stagev2.app.zonoapp.com --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E1SIYFYKBW3N58 --paths /index.html"
   },
