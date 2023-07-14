@@ -5,10 +5,12 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { Text, TouchableOpacity } from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
-export const InVoiceItem = ({ invoice }: {
+export const InVoiceItem = ({
+  invoice,
+}: {
   invoice: { id: string; invoiceNumber: string };
 }) => {
   const currentTheme = useContext(ThemeContext);
@@ -49,15 +51,23 @@ export const InVoiceItem = ({ invoice }: {
           },
         });
       }}
-      style={{ flexDirection: 'row', marginVertical: 20, alignItems: 'center'}}
+      style={{ flexDirection: 'row', marginVertical: 20, alignItems: 'center' }}
     >
-      <Icon
-        type={'antdesign'}
-        name={'download'}
-        color={theme.text.primary}
-        size={16}
-        style={{ marginRight: 5 }}
-      />
+      {downloadInvoiceRequest.isLoading ? (
+        <ActivityIndicator
+          color={theme?.text.primary}
+          style={{ marginRight: 5 }}
+          size={16}
+        />
+      ) : (
+        <Icon
+          type={'antdesign'}
+          name={'download'}
+          color={theme.text.primary}
+          size={16}
+          style={{ marginRight: 5 }}
+        />
+      )}
       <Text
         style={{
           color: theme.text.primary,
