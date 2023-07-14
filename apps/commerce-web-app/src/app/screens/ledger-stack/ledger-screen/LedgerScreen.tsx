@@ -50,8 +50,6 @@ export const LedgerScreen: React.FC = () => {
   );
   const searchTerm = useAppSelector(getLedgerSearchKey)
 
-  console.log('searchTerm', searchTerm)
-
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [selectedCustomer, setSelectedCustomer] =

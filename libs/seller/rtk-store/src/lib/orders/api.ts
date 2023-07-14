@@ -38,6 +38,7 @@ import {
   DownloadOrderInvoiceRequest,
   PoOrderDetailsRequest,
   TrackPODetailsRequest,
+  DownloadOrderRequest,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -568,6 +569,21 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
     }),
+    downloadOrderData: 
+    builder.query<
+    string,
+    DownloadOrderRequest
+  >({
+    query(args) {
+      const {workspaceId, ...otherParams} = args
+      return {
+        url: `orders/download/${args.workspaceId}`,
+        method: 'GET',
+        params: otherParams,
+        responseHandler: (response) => response.blob(),
+      };
+    },
+  }),
   }),
 });
 
@@ -597,4 +613,5 @@ export const {
   useLazyDownloadPODetailsQuery,
   useLazyDownloadOrderDetailsQuery,
   useDownloadOrderInvoiceMutation,
+  useLazyDownloadOrderDataQuery,
 } = ordersApi;

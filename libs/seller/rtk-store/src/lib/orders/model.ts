@@ -1327,3 +1327,9 @@ export interface TrackPODetailsRequest {
   };
   dispatchFilters?: boolean;
 }
+
+export interface DownloadOrderRequest {
+  workspaceId: string;
+  orderId: number;
+  downloadContentType: string;
+}

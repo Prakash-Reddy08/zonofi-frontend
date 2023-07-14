@@ -140,31 +140,28 @@ const getOrderFeed = (item: Event, addInfo: OrderAddInfo, navigation: any) => {
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
       onPress={() => {
-        const channelObj = getChannelById(addInfo?.channelId);
-
-        if (channelObj) {
-          // NewAppPrincipalIds.includes(addInfo?.principalWorkspaceId) ||
-          env !== Environment.PHARMAQA
-            ? navigation.navigate('principal', {
-                screen: 'order',
-                params: {
-                  id: `${addInfo?.channelId}`,
-                  orderId: `${addInfo?.orderId}`,
-                  appId: 'ORDAPP01',
-                  mode: 'new',
-                },
-              })
-            : navigation.navigate('principal', {
-                screen: 'orders',
-                params: {
-                  id: `${addInfo?.channelId}`,
-                  orderId: `${addInfo?.orderId}`,
-                  appId: 'ORDAPP01',
-                  mode: 'new',
-                },
-              });
+        if (env === Environment.PHARMAQA) {
+          navigation.navigate('principal', {
+            screen: 'orderDetails',
+            params: {
+              oid: `${addInfo?.orderId}`,
+            },
+          })
         } else {
-          AlertMessage('Error', 'You are not authorized to view the order');
+          const channelObj = getChannelById(addInfo?.channelId);
+          if (channelObj) {
+            navigation.navigate('principal', {
+              screen: 'order',
+              params: {
+                id: `${addInfo?.channelId}`,
+                orderId: `${addInfo?.orderId}`,
+                appId: 'ORDAPP01',
+                mode: 'new',
+              },
+            })
+          } else {
+            AlertMessage('Error', 'You are not authorized to view the order');
+          }
         }
       }}
     >
