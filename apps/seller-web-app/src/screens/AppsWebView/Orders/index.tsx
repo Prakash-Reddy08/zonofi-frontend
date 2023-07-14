@@ -26,10 +26,11 @@ import {
   getRefreshToken,
   getToken,
   useRegenerateTokenMutation,
+  useLazyDownloadOrderDataQuery,
 } from '@zonofi/seller-rtk-store';
 import { AlertMessage } from '@zonofi/seller-components';
 import { createUUID } from '@zonofi/seller-utilities';
-import { downloadPdf, downloadText, getConfigValue } from '@zonofi/shared';
+import { downloadPdf, downloadText, getConfigValue, downloadFile } from '@zonofi/shared';
 
 const APPS_ENDPOINT = getConfigValue('APPS_ENDPOINT');
 
@@ -68,6 +69,7 @@ const OrdersAppWebView = () => {
   const refreshToken = getRefreshToken(store.getState());
   const accessToken = getToken(store.getState());
   const [post, response] = useRegenerateTokenMutation();
+  const [download] =  useLazyDownloadOrderDataQuery()
 
   useEffect(() => {
     if (selectedPrincipal) {
@@ -124,8 +126,8 @@ const OrdersAppWebView = () => {
     }
   }, [response]);
 
-  const webviewUrl = `${APPS_ENDPOINT}orders/index.html`;
-  // const webviewUrl = 'http://localhost:3000/apps/orders/index.html';
+  // const webviewUrl = `${APPS_ENDPOINT}orders/index.html`;
+  const webviewUrl = 'http://localhost:3000/apps/orders/index.html';
 
   let payload: any = {
     token: accessToken,
@@ -171,18 +173,18 @@ const OrdersAppWebView = () => {
   const onReceiveMessage = (event) => {
     // console.log('onReceiveMessageevent', event);
     const data = event?.data;
-    // console.log('onReceiveMessage', data);
-    // if (data?.error) {
-    //   navigation.goBack();
-    // }
-    // data?.route && setWebviewRoute(data.route);
+    console.log('onReceiveMessage', data);
+    if (data?.error) {
+      navigation.goBack();
+    }
+    data?.route && setWebviewRoute(data.route);
     if (data?.goBack) {
       if (navigation) {
         // navigation.goBack();
         // navigation.dispatch(state => {
         //   console.log("wqeqeqwewqewq", state);
         //   const routes = [{name: 'channels'}, ...state.routes];
-        //   return CommonActions.reset({
+        //   return CommonActions?.reset({
         //     ...state,
         //     routes,
         //     index: 0,
@@ -201,7 +203,7 @@ const OrdersAppWebView = () => {
       setIsDownload(true);
       setDownloadFileId('');
       // downloadOrder(data?.orderId);
-      // downloadOrder(data?.orderId, data?.type, data?.id);
+      downloadOrder(data?.orderId, data?.type, data?.id);
     }
     if (data?.isUnauthorized) {
       setIsLoading(true);
@@ -211,12 +213,12 @@ const OrdersAppWebView = () => {
       });
     }
     if (data?.modeType) {
-      // dispatch(
-      //   localSessionOperations.writeLocalSessionData({
-      //     param: 'modeType',
-      //     value: data?.modeType,
-      //   }),
-      // );
+      dispatch(
+        localSessionOperations?.writeLocalSessionData({
+          param: 'modeType',
+          value: data?.modeType,
+        }),
+      );
       buildLocalStorage(data?.modeType);
     }
     if (data.hideHeader) {
@@ -249,21 +251,21 @@ const OrdersAppWebView = () => {
     //   )}&downloadContentType=${type}`,
     //   { responseType: 'blob' }
     // );
-    const { downloadContentType, status, taskType, createdDate } =
-      response.data;
+    // const { downloadContentType, status, taskType, createdDate } =
+    const response = await download({workspaceId, orderId:parseInt(orderNum), downloadContentType: type })
 
     if (type === 'pdf') {
-      downloadPdf(response.data, `${refId}.${type}`);
+      downloadPdf(response?.data, `${refId}.${type}`);
     } else {
-      downloadText(response.data, `${refId}.${type}`);
+      downloadText(response?.data, `${refId}.${type}`);
     }
     setIsLoading(false);
     // downloadOrder({
     //   id: refId,
-    //   createdDate,
-    //   status,
-    //   taskType,
-    //   contentType: downloadContentType,
+    //   createdDate: response?.data?.createdDate,
+    //   status: response?.data?.status,
+    //   taskType: response?.data?.taskType,
+    //   contentType: response?.data?.downloadContentType,
     //   workspaceId,
     //   data: {
     //     workspaceId,

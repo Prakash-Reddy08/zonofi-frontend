@@ -1,5 +1,6 @@
 import {
   dispatch,
+  getLinkedWorkspaces,
   getSelectedChannel,
   getToken,
   getWorkspaceId,
@@ -29,18 +30,28 @@ interface OrdersDetailsPayload {
   inviteId: string;
   userWorkspaceId: string;
   view: string;
+  sellerWorkspaceId: string;
+  transactionType: string;
 }
 
 export const OrderDetailsScreen: React.FC = () => {
   const token = useAppSelector(getToken);
   const [queryParameters] = useSearchParams();
-  const orderId = queryParameters.get('orderId');
+  const orderId = queryParameters.get('oid');
   const navigate = useNavigate();
   const selectedChannel = useAppSelector(getSelectedChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [queryParams, setQueryParams] = useState('');
   const [, setSellerWorkspaceId] = useState('');
+
+  const linkedWorkspace = useAppSelector(getLinkedWorkspaces).find(
+    (x) => x.id === selectedPrincipal?.id
+  );
+
+  const mode = 'new';
+
+  console.log('orderId', orderId);
 
   React.useEffect(() => {
     if (selectedPrincipal && token) {
@@ -63,11 +74,17 @@ export const OrderDetailsScreen: React.FC = () => {
       if (!_.isUndefined(orderId)) {
         const payload: OrdersDetailsPayload = {
           token: token,
+          view: 'details',
           orderId: orderId,
           inviteId: selectedPrincipal.inviteId,
-          view: 'activities',
           workspaceId: selectedPrincipal.principalWorkspaceId,
           userWorkspaceId: selectedPrincipal.clientWorkspaceId,
+          transactionType: channelType === 'P' ? 'P' : 'S',
+          sellerWorkspaceId:
+            channelType === 'P'
+              ? linkedWorkspace?.principalWorkspaceId
+              : workspaceId,
+          // customerWorkspaceId: linkedWorkspace?.clientWorkspaceId ?? '',
         };
         setQueryParams(getQueryParams(payload));
       } else {
@@ -90,11 +107,11 @@ export const OrderDetailsScreen: React.FC = () => {
       )
       .join('&');
   };
-  // const webviewUrl = `http://localhost:3000/orders/index.html?${queryParams}&isWeb=true`;
+  const webviewUrl = `http://localhost:3000/apps/orders/index.html?${queryParams}&isWeb=true&mode=${mode}`;
 
-  const webviewUrl = `${getConfigValue(
-    'APPS_ENDPOINT'
-  )}orders/index.html?${queryParams}&isWeb=true`;
+  // const webviewUrl = `${getConfigValue(
+  //   'APPS_ENDPOINT'
+  // )}orders/index.html?${queryParams}&isWeb=true&mode=${mode}`;
 
   const attributes = {
     src: `${webviewUrl}`,
