@@ -130,11 +130,13 @@ export const SchemesSearchCard: React.FC<SchemesSearchCardProps> = ({
         cartIcon ? (
           <AddToCart
             selectedOrder={{
-              id: JSON.parse(
-                isBuyXGetY
-                  ? item?.variantIdsX ?? '[0]'
-                  : item?.productVariantIds ?? '[0]'
-              )[0],
+              id: Number(
+                JSON.parse(
+                  isBuyXGetY
+                    ? item?.variantIdsX ?? '[0]'
+                    : item?.productVariantIds ?? '[0]'
+                )[0]
+              ),
               baseUom: item?.baseUom ? item?.baseUom : '-',
               minOrderQty: isBuyXGetY
                 ? Number(item?.qtyXFrom)

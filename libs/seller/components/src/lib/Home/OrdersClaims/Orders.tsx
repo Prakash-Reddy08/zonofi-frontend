@@ -46,6 +46,7 @@ export const Orders: React.FC<OrdersProps> = ({
       case OrderStatus.ADDING_ITEMS:
       case OrderStatus.ARRANGING_PAYMENT:
       case OrderStatus.PAYMENT_AUTHORIZED:
+      case OrderStatus.SUBMITTED_BY_CUSTOMER:
         return OrderVariants.ACTIVE;
       case OrderStatus.MODIFYING:
         return OrderVariants.MODIFIED;
@@ -251,7 +252,7 @@ export const Orders: React.FC<OrdersProps> = ({
             ),
           }
         : {
-            heading: 'SUGGESTED ITEMS',
+          heading: 'ORDERED ITEMS',
             value: order?.lineCount.total.toString(),
           },
       type === OrderVariants.CANCEL || type === OrderVariants.MODIFIED
@@ -305,17 +306,15 @@ export const Orders: React.FC<OrdersProps> = ({
       case OrderVariants.ACTIVE:
         return [
           {
-            heading: 'SUGGESTED VALUE',
+            heading: 'ORDERED VALUE',
             value: currencyFormat.format(Number(order?.totalWithTax)),
           },
         ];
       case OrderVariants.CANCEL:
-      case OrderVariants.MODIFIED:
       case OrderVariants.CONFIRMED:
-      case OrderVariants.WAITING:
         return [
           {
-            heading: 'SUGGESTED VALUE',
+            heading: 'ORDERED VALUE',
             value: currencyFormat.format(
               Number(
                 order?.orderHistory?.find(
@@ -326,7 +325,7 @@ export const Orders: React.FC<OrdersProps> = ({
           },
           {
             heading:
-              type === OrderVariants.MODIFIED
+              type === OrderVariants.CONFIRMED
                 ? 'CHANGED ORDER VALUE'
                 : 'CONFIRMED ORDER VALUE',
             value: currencyFormat.format(Number(order?.totalWithTax)),
@@ -413,9 +412,9 @@ export const Orders: React.FC<OrdersProps> = ({
       navigateToDetails={() =>
         // NewAppPrincipalIds.includes(selectedPrincipal?.principalWorkspaceId) &&
         env !== Environment.PHARMAQA
-          ? 
+          ?
             linkTo(`/admin/principal/order?orderId=${order.id}&id=${channelID}&appId=ORDAPP01&mode=new`)
-          : 
+          :
             linkTo(`/admin/principal/orderDetails?oid=${order.id}`)
       }
     />
