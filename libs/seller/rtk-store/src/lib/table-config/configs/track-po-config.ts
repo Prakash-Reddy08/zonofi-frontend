@@ -55,5 +55,5 @@ export const trackPOConfig: Record<TrackPOColumnKey, ColumnConfig> = {
     isAdditional: true,
     field: 'invoicedValue',
   },
-  download: { name: '', field: '', isActionable: true, isVisible: true },
+  download: { name: '', field: '', isActionable: true, isComponent: true, isVisible: true },
 };

@@ -50,7 +50,6 @@ export const OrdersList: React.FC<OrdersListProps> = ({
     <TouchableOpacity>
       <DownloadButton
         invoices={invoiceIds.map((x) => ({ id: x, invoiceNumber: '' }))}
-        isOrderDetails={true}
         fromTable={true}
         onSubmit={() => {
           downloadOrder({

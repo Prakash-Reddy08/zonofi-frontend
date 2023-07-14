@@ -327,7 +327,6 @@ export const OrderDetailsScreen: React.FC = () => {
             orderId: response?.data?.id?.toString(),
           });
         }}
-        isOrderDetails={true}
         invoices={
           response?.data?.invoiceSummary?.invoices?.map((x) => ({
             id: x.id,
