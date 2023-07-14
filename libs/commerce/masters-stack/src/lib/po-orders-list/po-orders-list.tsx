@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { PoFile } from '@zonofi/seller-rtk-store';
+import { PoFile, getPrincipalWorkspaceDetails, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
   ColumnKey,
@@ -13,6 +13,8 @@ import moment from 'moment';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
+import DownloadButton from '../download-button/download-button';
+import { downloadPOorder } from './download-po-order';
 
 /* eslint-disable-next-line */
 export interface PoOrdersListProps {
@@ -36,12 +38,35 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const DownloadView = ({
+    poFileId,
+    invoiceIds,
+  }: {
+    poFileId: string;
+    invoiceIds: string[];
+  }) => (
+    <TouchableOpacity>
+      <DownloadButton
+        invoices={invoiceIds.map((x) => ({ id: x, invoiceNumber: '' }))}
+        fromTable={true}
+        onSubmit={() => {
+          downloadPOorder({
+            workspaceId: selectedPrincipal?.sellerId,
+            poFileId,
+          });
+        }}
+        id={0}
+      />
+    </TouchableOpacity>
+  );
 
   const getRowCellDataMap = (orders: PoFile[]) => {
     return orders.map((item) => {
       let itemNumber = item.number;
       if (!itemNumber) {
-        if (item.importSource === 'upload') {
+        if (item.importSource === 'upload'|| item.importSource === 'e-mail') {
           itemNumber = '<not available>';
         } else {
           itemNumber = '<manual order>';
@@ -78,6 +103,12 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
         invoicedItems: item?.invoice?.totalItems,
         status: (
           <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
+        ),
+        download: (
+          <DownloadView
+            poFileId={item?.id?.toString()}
+            invoiceIds={item?.invoice?.invoices?.map(({ id }) => id) ?? []}
+          />
         ),
       };
     });

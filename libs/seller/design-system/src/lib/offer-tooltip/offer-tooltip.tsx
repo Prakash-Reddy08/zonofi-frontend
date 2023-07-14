@@ -20,7 +20,7 @@ import { Button } from '../button/button';
 
 /* eslint-disable-next-line */
 export interface OfferTooltipProps {
-  variant: 'Offer Applied' | 'Offer Missed' | 'Free Product' | 'Offer';
+  variant: 'Offer Applied' | 'Offer Missed' | 'Free Product' | 'Discount';
   promotionId: number;
 }
 
@@ -137,7 +137,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
             }
             value={
               schemeResponse.data?.promotionType === SchemeTypes.BUYXGETY
-                ? schemeResponse.data.skusY
+                ? schemeResponse.data?.qtyY
                 : `${schemeResponse.data?.discountPercentage ?? 0}%`
             }
             headingColor={theme.text.primary}

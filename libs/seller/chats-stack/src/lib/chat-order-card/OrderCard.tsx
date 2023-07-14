@@ -32,10 +32,10 @@ export const OrderCard = (props) => {
         },
       });
     } else {
+      dispatch(updateChannelNavigation(`order`));
       navigate(
         `${COMMUNICATION_WEB_APP_ROUTES.ORDER_DETAILS_SCREEN}?oid=${currentMessage?.data?.orderId}`
       );
-      dispatch(updateChannelNavigation(`order`));
     }
   };
   //@ts-ignore
@@ -203,7 +203,8 @@ export const OrderCard = (props) => {
                     ? 'Active'
                     : currentMessage?.data?.status === 'WaitingForCNF'
                     ? 'waiting for Confirmation'
-                    : currentMessage?.data?.status}
+                    : ''}
+                    {/* currentMessage?.data?.status */}
                 </Text>
               </View>
             </View>

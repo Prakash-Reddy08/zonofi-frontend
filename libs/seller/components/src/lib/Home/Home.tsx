@@ -48,6 +48,7 @@ import {
   updateRunTour,
   getSelectedPrincipal,
   getPrincipalWorkspaceDetails,
+  useLazyGetLatestOrdersDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import InviteModal from './InviteModal';
 import PendingInvite from './PendingInvite';
@@ -83,6 +84,7 @@ const Home = () => {
     getPrincipalWorkspaceDetails
   );
   const [fetch, response] = useLazyGetLatestOrderQuery();
+  const [fetchLatestOrder, latestOrderResponse] =  useLazyGetLatestOrdersDetailsQuery()  
   const [pendingInvites, setPendingInvites] = useState<
     TeamInvite[] | PrincipalInvite[]
   >([]);
@@ -265,7 +267,8 @@ const Home = () => {
       customerId: selectedLinkedWorkSpace?.inviteId,
       requestedTotalItems: 1,
     };
-    fetch(payload);
+    env === Environment.PHARMAQA ?
+    fetch(payload) : fetchLatestOrder(payload)
   };
   useEffect(() => {
     if (teamInvitesResponse?.isSuccess && teamInvitesResponse?.data) {
@@ -506,8 +509,8 @@ const Home = () => {
                 </View>
               ) : (
                 <View style={styles.OrdersClaims}>
-                  {/* <Orders
-                    latestOrderResponse={response}
+                  <Orders
+                    latestOrderResponse={env === Environment.PHARMAQA ? response : latestOrderResponse}
                     workspaceId={workspace.id}
                     selectedPrincipal={selectedLinkedWorkSpace}
                   />
@@ -580,7 +583,7 @@ const Home = () => {
             {/* </OnHoverScrollContainer> */}
           </ScrollView>
           <View style={styles.timeline}>
-            {!response?.data?.id && env === Environment.PHARMAQA && (
+            {env === Environment.PHARMAQA && (
               <View
                 style={[
                   styles.videoContainer,

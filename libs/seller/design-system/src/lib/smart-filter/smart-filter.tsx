@@ -319,7 +319,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 ],
               })
             );
-            break;
+            break;          
           default:
             break;
         }

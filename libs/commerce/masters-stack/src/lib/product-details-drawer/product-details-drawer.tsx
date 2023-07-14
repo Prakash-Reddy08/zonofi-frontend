@@ -5,7 +5,7 @@ import {
   POLineData,
   ProductDetailsInputData,
   useAppSelector,
-  useGetProductsBySKUIdsMutation,
+  useGetProductsListMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import { Button, colors, LoadingSpinner, ThemeContext } from '@zonofi/shared';
@@ -65,7 +65,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const { theme } = currentTheme;
   const [productDetails, setProductDetails] =
     useState<ProductDetailsInputData>(emptyState);
-  const [post, submitResponse] = useGetProductsBySKUIdsMutation();
+  const [post, submitResponse] = useGetProductsListMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const salesView = selectedPrincipal?.type === 'S';
   const cfaView = selectedPrincipal.isCfa;
@@ -80,8 +80,9 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
     () =>
       orderLines?.find(
         (x: POLineData) =>
-          submitResponse?.data &&
-          x?.productVariantId === submitResponse?.data[0]?.productVariants[0]?.id
+          submitResponse?.data?.products &&
+          x?.productVariantId ===
+            submitResponse?.data?.products[0]?.productVariants[0]?.id
       )?.quantity || 0,
 
     [orderLines, submitResponse]
@@ -102,20 +103,30 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         post({
           workspaceId: selectedPrincipal.sellerId,
           body: {
+            includeFacets: true,
             includeDivisions: true,
-            includeCollections: true,
-            includeCFAs: true,
-            skuCodes: [id.toString()],
+            includeCfas: true,
+            skuCode: id,
+          },
+          params: {
+            pageNo: 1,
+            pageSize: 10,
+            customerWorkspaceId: selectedPrincipal?.customerId,
           },
         });
       } else {
         post({
           workspaceId: selectedPrincipal.sellerId,
           body: {
-            productVariantIds: [id],
+            includeFacets: true,
             includeDivisions: true,
-            includeCollections: true,
-            includeCFAs: true,
+            includeCfas: true,
+            productVariantId: id,
+          },
+          params: {
+            pageNo: 1,
+            pageSize: 10,
+            customerWorkspaceId: selectedPrincipal?.customerId,
           },
         });
       }
@@ -129,12 +140,12 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   }, [selectedId, selectedPrincipal]);
   useEffect(() => {
     if (
-      submitResponse?.data &&
-      submitResponse?.data[0] &&
-      submitResponse?.data[0]?.productVariants &&
-      submitResponse?.data[0]?.productVariants[0]
+      submitResponse?.data?.products &&
+      submitResponse?.data?.products[0] &&
+      submitResponse?.data?.products[0]?.productVariants &&
+      submitResponse?.data?.products[0]?.productVariants[0]
     ) {
-      const data = submitResponse?.data[0]?.productVariants[0];
+      const data = submitResponse?.data?.products[0]?.productVariants[0];
       setProductDetails({
         title: data?.name ?? '-',
         shortTitle: data?.shortName ?? '-',
@@ -166,10 +177,10 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         PTR: data?.PTR ?? 0,
       });
     }
-  }, [submitResponse?.data]);
+  }, [submitResponse?.data?.products]);
 
   const onSubmit = () => {
-    if (submitResponse?.data) {
+    if (submitResponse?.data?.products) {
       addToCart({
         sellerWorkspaceId: selectedPrincipal.sellerId,
         body: {
@@ -177,8 +188,10 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           customerId: selectedPrincipal.inviteId,
           lines: [
             {
-              productVariantId: submitResponse.data[0].productVariants[0].id,
-              quantity: submitResponse.data[0].productVariants[0].minOrderQty,
+              productVariantId:
+                submitResponse.data.products[0].productVariants[0].id,
+              quantity:
+                submitResponse.data.products[0].productVariants[0].minOrderQty,
             },
           ],
         },
@@ -348,7 +361,9 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                     flexDirection: 'row',
                     borderTopWidth: 1,
                     borderStyle: 'solid',
-                    borderColor: theme.enableEdit ? 'rgb(41, 41, 51)' : '#C9CCD680',
+                    borderColor: theme.enableEdit
+                      ? 'rgb(41, 41, 51)'
+                      : '#C9CCD680',
                   }}
                 >
                   <Text
@@ -362,7 +377,9 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                   </Text>
                   <View style={{ marginRight: 20 }}>
                     <AddToCart
-                      selectedOrder={submitResponse.data[0].productVariants[0]}
+                      selectedOrder={
+                        submitResponse.data.products[0].productVariants[0]
+                      }
                     />
                   </View>
                 </View>

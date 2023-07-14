@@ -17,6 +17,7 @@ export interface CreateOrderResponse {
   orderLine: OrderLine[];
   skucount?: number;
   createdBy?: string;
+  createdByName?: string;
   totalQuantity: number;
   fullFillmentLocationId?: string;
   discount?: number;
@@ -413,16 +414,22 @@ export interface ListOrderResponse {
   fulfillmentLocations: FulfillmentLocation[];
   divisions: DivisionSummary[];
   fulfillments: Fulfillments[];
+  customers: CFACustomers[];
 }
 
 export interface DivisionSummary {
   divisionId: string;
   divisionName: string;
 }
+export interface CFACustomers {
+  customerId?: string;
+  customerName?: string;
+}
 export interface OrderData {
   id: number;
   documentDate: string;
   customerId?: string;
+  customerName?: string;
   status: string;
   orderConfirmationETA: string;
   subTotal: string;
@@ -448,7 +455,10 @@ export interface OrderData {
   skucount: number;
   divisionIds: null[];
   divisionNames: null[];
-  customer: { firstName: string };
+  customer?: {
+    customerId?: string;
+    customerName?: string;
+  };
   invoiceSummary: invoiceRootSummary[];
 }
 
@@ -698,6 +708,8 @@ export interface PoListOrderRequest {
   searchKey?: string;
   orderStates?: string[];
   filterParams?: string[];
+  startDate?: string;
+  endDate?: string;
 }
 export interface CustomerMetadataRequest {
   customerId: string;
@@ -779,6 +791,7 @@ export interface LatestOrderDetailsRequest {
   sellerWorkspaceId: string;
   customerId: string;
   requestedTotalItems: number;
+  workspaceId: string;
 }
 
 export interface LatestOrderDetailsData {
@@ -1196,22 +1209,22 @@ export interface PoOrderDetailsResponse {
 }
 
 export interface PODivision {
-  divisionId: string
-  divisionName: string
+  divisionId: string;
+  divisionName: string;
 }
 export interface PODetailStatus {
-  MODIFYING?: string
-  CANCELLED?: string
-  CONFIRMED?: string
-  BILLED?: string
-  PAYMENT_AUTHORIZED?: string
-  WAITING_FOR_CONFIRMATION?: string
-  APPROVED_BY_CFA?: string
-  SUBMITTED?: string
-  SUBMITTED_BY_CFA?: string
-  DISPATCHED?: string
-  REJECTED_BY_CFA?: string
-  DELIVERED?: string
+  MODIFYING?: string;
+  CANCELLED?: string;
+  CONFIRMED?: string;
+  BILLED?: string;
+  PAYMENT_AUTHORIZED?: string;
+  WAITING_FOR_CONFIRMATION?: string;
+  APPROVED_BY_CFA?: string;
+  SUBMITTED?: string;
+  SUBMITTED_BY_CFA?: string;
+  DISPATCHED?: string;
+  REJECTED_BY_CFA?: string;
+  DELIVERED?: string;
 }
 
 export interface OrderBy {
@@ -1277,7 +1290,7 @@ export interface CartPOFileDisplayData {
     isHyperLink: boolean;
     navigate: () => void;
   };
-  productTitle: JSX.Element;
+  productTitle: JSX.Element[];
   division: JSX.Element | string;
   pts: string;
   tax: string;
@@ -1314,4 +1327,10 @@ export interface TrackPODetailsRequest {
     sortDirection?: string;
   };
   dispatchFilters?: boolean;
+}
+
+export interface DownloadOrderRequest {
+  workspaceId: string;
+  orderId: number;
+  downloadContentType: string;
 }

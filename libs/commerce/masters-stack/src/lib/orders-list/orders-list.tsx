@@ -2,7 +2,6 @@ import {
   OrderData,
   getPrincipalWorkspaceDetails,
   useAppSelector,
-  useLazyDownloadOrderDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
@@ -16,9 +15,10 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
 import moment from 'moment';
-import _, { isArray } from 'lodash';
-import { v4 as uuid } from 'uuid';
+import _ from 'lodash';
 import DownloadButton from '../download-button/download-button';
+import { TouchableOpacity } from 'react-native';
+import { downloadOrder } from './download-order';
 
 /* eslint-disable-next-line */
 export interface OrdersListProps {
@@ -40,39 +40,27 @@ export const OrdersList: React.FC<OrdersListProps> = ({
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
-  const [downloadOrderDetails] = useLazyDownloadOrderDetailsQuery();
-
-  const DownloadView = ({ orderId, invoiceIds }: { orderId: string, invoiceIds: string[] }) => (
+  const DownloadView = ({
+    orderId,
+    invoiceIds,
+  }: {
+    orderId: string;
+    invoiceIds: string[];
+  }) => (
+    <TouchableOpacity>
       <DownloadButton
-      invoices={invoiceIds.map((x) => ({ id: x, invoiceNumber: "" }))}
-        isOrderDetails={true}
-        iconColor={'#4481B4'}
-        onSubmit={async () => {
-          await downloadOrder(orderId);
+        invoices={invoiceIds.map((x) => ({ id: x, invoiceNumber: '' }))}
+        fromTable={true}
+        onSubmit={() => {
+          downloadOrder({
+            workspaceId: selectedPrincipal?.sellerId,
+            orderId,
+          });
         }}
         id={0}
       />
+    </TouchableOpacity>
   );
-
-
-  const downloadOrder = async (orderId: string) => {
-    const downloadOrderDetailsResponse  = await  downloadOrderDetails({
-      workspaceId: selectedPrincipal?.sellerId,
-      orderId,
-    }).unwrap();
-
-    const blob = new Blob([downloadOrderDetailsResponse], {
-      type: 'text/csv',
-    });
-    const filename = `${orderId}.csv`;
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    link.click();
-    URL.revokeObjectURL(url);
-  }
-
 
   const getRowCellDataMap = (orders: OrderData[]) => {
     return orders.map((item) => {
@@ -91,12 +79,17 @@ export const OrdersList: React.FC<OrdersListProps> = ({
           <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
         ),
         coNo: '-',
-      skuCount: item.skucount,
+        skuCount: item.skucount,
         orderedValue: getFormattedAmount(Number(item.totalWithTax)),
         orderSaving: getFormattedAmount(Number(item.discount)),
         invoicedQty: item.invoice.totalQty,
         invoicedAmt: getFormattedAmount(Number(item.invoice.totalAmount)),
-        download: <DownloadView orderId={item?.id?.toString()} invoiceIds={item?.invoice?.invoices?.map(({id}) => id) ?? []} />,
+        download: (
+          <DownloadView
+            orderId={item?.id?.toString()}
+            invoiceIds={item?.invoice?.invoices?.map(({ id }) => id) ?? []}
+          />
+        ),
         subTotal: getFormattedAmount(Number(item.subTotal)),
         orderedBy: item.createdBy || '-',
         totalItems: item.totalQuantity,
@@ -109,7 +102,9 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         divisions: item?.orderMetaData?.divisionName || '-',
         bouncedQty: '-',
         bouncedAmt: '-',
-        invoiceNo: item?.invoice?.invoiceLines?.[0]?.num ?? '-'
+        invoiceNo: item?.invoice?.invoiceLines?.[0]?.num ?? '-',
+        customerName:item?.customerName,
+        customerId:item?.customerId
       };
     });
   };

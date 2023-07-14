@@ -2,12 +2,7 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import { CustomSvg, ThemeContext, CustomPopUp, colors } from '@zonofi/shared';
 import React, { useContext, useState, useRef } from 'react';
 import { FlatList } from 'react-native';
-import {
-  View,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-} from 'react-native';
+import { View, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import { InVoiceItem } from './invoice-item';
@@ -18,18 +13,14 @@ export interface DownloadButtonProps {
   id: number;
   fromTable?: boolean;
   onSubmit?: () => void;
-  isOrderDetails?: boolean;
   invoices?: { id: string; invoiceNumber: string }[];
-  iconColor?: string;
 }
 
 export const DownloadButton: React.FC<DownloadButtonProps> = ({
   id,
   fromTable = false,
   onSubmit,
-  isOrderDetails,
   invoices,
-  iconColor,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -57,18 +48,27 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
               : theme.filterButton.unselected,
           ]}
         >
-          <CustomSvg
-            svg={SVGS.Download}
-            colors={{
-              fill: fromTable
-                ? highlight
+          {fromTable ? (
+            <Icon
+              type={'antdesign'}
+              name={'download'}
+              color={'#4481B4'}
+              size={16}
+            />
+          ) : (
+            <CustomSvg
+              svg={SVGS.Download}
+              colors={{
+                fill: fromTable
+                  ? highlight
+                    ? theme.filter.highlight
+                    : theme.filter.highlight
+                  : highlight
                   ? theme.filter.highlight
-                  : theme.filter.highlight
-                : highlight
-                ? theme.filter.highlight
-                : theme.filter.text,
-            }}
-          />
+                  : theme.filter.text,
+              }}
+            />
+          )}
         </View>
       }
       event={'click'}
@@ -106,7 +106,7 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
             <Icon
               type={'antdesign'}
               name={'download'}
-              color={iconColor ?? theme.text.primary}
+              color={theme.text.primary}
               size={16}
               style={{ marginRight: 5 }}
             />
@@ -120,7 +120,7 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
               Order Summary
             </Text>
           </TouchableOpacity>
-          {isOrderDetails && !isEmpty(invoices) && (
+          {!isEmpty(invoices) && (
             <>
               <Divider
                 style={{

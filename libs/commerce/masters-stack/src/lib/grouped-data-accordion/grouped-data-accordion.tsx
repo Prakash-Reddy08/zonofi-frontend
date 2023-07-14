@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AccordionItem, CustomAccordianList, colors } from '@zonofi/shared';
 import CartGroupHeader from '../cart-group-header/cart-group-header';
-import { FlatList, View } from 'react-native';
+import { View } from 'react-native';
 import CartCard from '../cart-card/cart-card';
 import { CartPOFileDisplayData, POLineData } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -32,6 +32,7 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
     }[]
   >([]);
   const [expandedIds, setExpandedIds] = useState<number[]>([]);
+
   const divisionGroup: POLineData[] = [],
     cfaGroup: POLineData[] = [],
     discardedGroup: POLineData[] = [];
@@ -85,13 +86,11 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
       ...cfaGroupedData,
       ...discardedGroupData,
     ]);
-
-    setExpandedIds(
-      [...divisionGroupedData, ...cfaGroupedData, ...discardedGroupData].map(
-        (_x, i) => i
-      )
-    );
   }, [data]);
+
+  useEffect(() => {
+    setExpandedIds(groupedData.map((_x, i) => i));
+  }, [groupedData.length]);
 
   const displayData: AccordionItem[] = groupedData.map((item, index) => {
     return {

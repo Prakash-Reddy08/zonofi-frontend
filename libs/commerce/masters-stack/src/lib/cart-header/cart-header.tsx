@@ -3,6 +3,8 @@ import {
   closeCartModal,
   closeExtendedCartModal,
   dispatch,
+  getSelectedPrincipalAccount,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { CustomSvg, Strings, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
@@ -16,6 +18,7 @@ export interface CartHeaderProps {
 export const CartHeader: React.FC<CartHeaderProps> = ({ cartType }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
   const closeCart = () => {
     if (cartType === 'unified') dispatch(closeExtendedCartModal());
@@ -27,10 +30,12 @@ export const CartHeader: React.FC<CartHeaderProps> = ({ cartType }) => {
         style={{
           ...theme.fontConfig.bold,
           color: theme.text.primary,
+          textTransform:'capitalize',
           fontSize: 22,
         }}
       >
-        {Strings.YOUR_CART}
+        {/* {Strings.YOUR_CART} */}
+        {selectedPrincipalAccount?.customerName} Cart
       </Text>
       <View style={styles.row}>
         {cartType !== 'mini' && (

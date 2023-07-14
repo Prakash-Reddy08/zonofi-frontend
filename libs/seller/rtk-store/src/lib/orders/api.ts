@@ -38,6 +38,7 @@ import {
   DownloadOrderInvoiceRequest,
   PoOrderDetailsRequest,
   TrackPODetailsRequest,
+  DownloadOrderRequest,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -113,6 +114,17 @@ export const ordersApi = Api.injectEndpoints({
                 addListInputItems({
                   inputItems: divisionInputItems,
                   key: ListInputItemOptions.divisions,
+                })
+              );
+              const customerInputItems = mapDataToInputItems(
+                response?.data?.customers,
+                'customerId',
+                'customerName'
+              )?.filter((x:any) => x.value);
+              dispatch(
+                addListInputItems({
+                  inputItems: customerInputItems,
+                  key: ListInputItemOptions.cfaCustomers,
                 })
               );
               const statusObject = response.data.status;
@@ -355,7 +367,7 @@ export const ordersApi = Api.injectEndpoints({
     }),
     getLatestOrdersDetails: builder.query<
       LatestOrderDetailsResponse,
-      { body: LatestOrderDetailsRequest; workspaceId: string }
+      LatestOrderDetailsRequest
     >({
       query(args) {
         return {
@@ -557,6 +569,21 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
     }),
+    downloadOrderData: 
+    builder.query<
+    string,
+    DownloadOrderRequest
+  >({
+    query(args) {
+      const {workspaceId, ...otherParams} = args
+      return {
+        url: `orders/download/${args.workspaceId}`,
+        method: 'GET',
+        params: otherParams,
+        responseHandler: (response) => response.blob(),
+      };
+    },
+  }),
   }),
 });
 
@@ -586,4 +613,5 @@ export const {
   useLazyDownloadPODetailsQuery,
   useLazyDownloadOrderDetailsQuery,
   useDownloadOrderInvoiceMutation,
+  useLazyDownloadOrderDataQuery,
 } = ordersApi;

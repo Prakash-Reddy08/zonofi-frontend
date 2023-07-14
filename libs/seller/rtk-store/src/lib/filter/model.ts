@@ -19,8 +19,8 @@ export enum ListInputItemOptions {
   cfa = 'CFAs',
   orderStatus = 'Order Status',
   invoice = 'Invoice',
-  scheme = 'Scheme'
-
+  scheme = 'Scheme',
+  cfaCustomers = 'Customers'
 }
 
 export enum StringInputItemOptions {
