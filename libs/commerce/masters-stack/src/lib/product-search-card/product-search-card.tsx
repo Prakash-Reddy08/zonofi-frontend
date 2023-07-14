@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { ThemeContext, colors, CustomPopUp } from '@zonofi/shared';
 import { useContext } from 'react';
@@ -12,6 +12,7 @@ import {
 import Parser from 'html-react-parser';
 import _ from 'lodash';
 import { AddToCart, SearchCard } from '@zonofi/seller-design-system';
+import { useLocation } from 'react-router-dom';
 
 /* eslint-disable-next-line */
 export interface ProductSearchCardProps {
@@ -45,10 +46,15 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const location = useLocation();
+  const pathname = location.pathname;
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = selectedPrincipal?.sellerId;
   const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
-  const salesView = !(selectedPrincipal?.type === 'S') && !selectedPrincipal.isCfa;
+  const salesView = (selectedPrincipal?.type === 'P')
+  const cfaView = selectedPrincipal.isCfa;
+  const isSearchAndAddPage = pathname?.includes('searchAndAdd');
+  const enableAddToCart = cfaView ? isSearchAndAddPage : salesView
   let additionalOffers: any = [];
   additionalOffers = collections?.slice(2);
 
@@ -338,7 +344,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
       }
       right={
         <>
-          {(salesView) ? (
+          {(enableAddToCart) ? (
             <View style={{ marginRight: 50 }}>
               <AddToCart selectedOrder={data} />
             </View>
