@@ -28,6 +28,7 @@ import _ from 'lodash';
 import { AddToCart, OfferTooltip } from '@zonofi/seller-design-system';
 import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
+import { Text } from 'react-native';
 
 export const OrdersCart: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -159,94 +160,72 @@ export const OrdersCart: React.FC = () => {
         navigate: () =>
           handleNavigate(line.productVariantId || Number(line.product.sku)),
       },
-      productTitle:
-        cartType === 'mini' ? (
-          <p
-            style={{
-              fontSize: 16,
-              color: theme.text.primary,
-              ...theme.fontConfig.bold,
-              padding: 0,
-              margin: 0,
-              marginBottom: 3,
-            }}
-          >
-            {_.isEmpty(line?.product?.description)
-              ? '-'
-              : line.product.description ?? '-'}
-          </p>
-        ) : (
-          <div
-            style={{
-              justifyContent: 'space-between',
-            }}
-          >
-            {line?.product?.description?.length < 20 ? (
-              <p
-                style={{
-                  fontSize: 16,
-                  color: theme.text.primary,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  padding: 0,
-                  margin: 0,
-                  marginBottom: 3,
-                }}
-              >
-                {_.isEmpty(line?.product?.description)
-                  ? '-'
-                  : line.product.description ?? '-'}
-              </p>
-            ) : (
-              <CustomPopUp
-                icon={
-                  <p
-                    style={{
-                      fontSize: 16,
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                      padding: 0,
-                      margin: 0,
-                      marginBottom: 3,
-                    }}
-                  >
-                    {titleTruncate(line?.product?.description ?? '-', 20)}
-                  </p>
-                }
-                arrow={true}
-                color={'#9399B0'}
-                event={'hover'}
-                content={
-                  <span
-                    style={{
-                      color: colors.white.color,
-                      fontSize: 16,
-                      ...theme.fontConfig.regular,
-                    }}
-                  >
-                    {line?.product?.description}
-                  </span>
-                }
-                padding={'10px'}
-                border={{
-                  borderRadius: 3,
-                }}
-              />
-            )}
-            <div
+      productTitle: [
+        line?.product?.description && !_.isEmpty(line?.product?.description) ? (
+          cartType === 'mini' ? (
+            <Text
               style={{
-                flexDirection: 'row',
-                display: 'flex',
+                fontSize: 16,
+                color: theme.text.primary,
+                ...theme.fontConfig.bold,
+                marginBottom: 3,
               }}
             >
-              {discount !== 0 && (
-                <OfferTooltip
-                  promotionId={line.promotionId}
-                  variant={'Offer Applied'}
-                />
-              )}
-            </div>
-          </div>
-        ),
+              {line?.product?.description}
+            </Text>
+          ) : line?.product?.description?.length < 20 ? (
+            line?.product?.description
+          ) : (
+            <CustomPopUp
+              icon={
+                <p
+                  style={{
+                    fontSize: 16,
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    padding: 0,
+                    margin: 0,
+                    marginBottom: 3,
+                  }}
+                >
+                  {titleTruncate(line?.product?.description ?? '-', 20)}
+                </p>
+              }
+              arrow={true}
+              color={'#9399B0'}
+              event={'hover'}
+              content={
+                <span
+                  style={{
+                    color: colors.white.color,
+                    fontSize: 16,
+                    ...theme.fontConfig.regular,
+                  }}
+                >
+                  {line?.product?.description}
+                </span>
+              }
+              padding={'10px'}
+              border={{
+                borderRadius: 3,
+              }}
+            />
+          )
+        ) : null,
+        <div
+          style={{
+            flexDirection: 'row',
+            display: 'flex',
+          }}
+        >
+          {discount !== 0 ? (
+            <OfferTooltip
+              promotionId={line.promotionId}
+              variant={'Offer Applied'}
+            />
+          ) : null}
+        </div>,
+      ],
       division: !_.isEmpty(line.divisionName) ? getTag(line.divisionName) : '-',
       pts: line?.unitPrice
         ? `${getFormattedAmount(Number(line?.unitPrice) / 100)}`
