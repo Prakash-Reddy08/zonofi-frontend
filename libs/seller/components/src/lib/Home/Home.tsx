@@ -579,7 +579,7 @@ const Home = () => {
             {/* </OnHoverScrollContainer> */}
           </ScrollView>
           <View style={styles.timeline}>
-            {!response?.data?.id && env === Environment.PHARMAQA && (
+            {env === Environment.PHARMAQA && (
               <View
                 style={[
                   styles.videoContainer,
