@@ -313,8 +313,8 @@ export const useReactTableCell = (
     setSortBy(columnConfig[key]?.sortField || '');
   };
 
-  const columns = Object.keys(columnConfig)
-    .filter(
+  const columns = Object?.keys(columnConfig)
+    ?.filter(
       (item) =>
         columnConfig[item]?.isVisible === undefined ||
         columnConfig[item]?.isVisible === true

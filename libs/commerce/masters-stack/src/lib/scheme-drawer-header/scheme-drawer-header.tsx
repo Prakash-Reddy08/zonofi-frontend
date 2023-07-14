@@ -8,7 +8,7 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import { Scheme } from '@zonofi/seller-rtk-store';
 export interface SchemeDrawerHeaderProps {
   closeDrawer: () => void;
-  schemeName: string;
+  schemeName: string | number;
   startsAt: Date | string | undefined;
   endsAt: Date | string | undefined;
   schemeDetails: Scheme | undefined;
