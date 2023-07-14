@@ -791,6 +791,7 @@ export interface LatestOrderDetailsRequest {
   sellerWorkspaceId: string;
   customerId: string;
   requestedTotalItems: number;
+  workspaceId: string;
 }
 
 export interface LatestOrderDetailsData {
