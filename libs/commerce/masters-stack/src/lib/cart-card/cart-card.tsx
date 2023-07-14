@@ -1,12 +1,12 @@
+import { CartPOFileDisplayData } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface CartCardProps {
   index: number;
-  data: any;
+  data: CartPOFileDisplayData;
 }
 
 export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
@@ -52,7 +52,8 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
               {data.skuCode.title}
             </Text>
           </View>
-          {data.productTitle}
+          {data.productTitle[0]}
+          {data.productTitle[1]}
         </View>
         <View style={styles.rowCenter}>
           <Text
@@ -60,7 +61,7 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
               ...theme.fontConfig.regular,
               color: theme.filter.text,
               fontSize: 14,
-              marginTop: 5
+              marginTop: 5,
             }}
           >
             {`PTS: ${data.pts} | Tax: ${data.tax} ${
@@ -112,7 +113,7 @@ const styles = StyleSheet.create({
   },
   addToCart: {
     flexDirection: 'column',
-    textAlign: 'center'
+    textAlign: 'center',
   },
 });
 

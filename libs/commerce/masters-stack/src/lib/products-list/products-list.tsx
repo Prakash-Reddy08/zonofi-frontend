@@ -146,27 +146,75 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             onOpenDrawer(Number(product?.id));
           },
         },
-        productTitle:
+        productTitle: [
           product?.name && !_.isEmpty(product?.name) ? (
+            product?.name?.length < 30 ? (
+              product?.name
+            ) : (
+              <CustomPopUp
+                icon={
+                  <p
+                    style={{
+                      fontSize: 16,
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                      padding: 0,
+                      margin: 0,
+                      marginBottom: 3,
+                    }}
+                  >
+                    {titleTruncate(product.name ?? '-', 20)}
+                  </p>
+                }
+                arrow={true}
+                color={'#9399B0'}
+                event={'hover'}
+                content={
+                  <span
+                    style={{
+                      color: colors.white.color,
+                      fontSize: 16,
+                      ...theme.fontConfig.regular,
+                    }}
+                  >
+                    {product.name}
+                  </span>
+                }
+                padding={'10px'}
+                border={{
+                  borderRadius: 3,
+                }}
+              />
+            )
+          ) : (
+            '-'
+          ),
+          !_.isEmpty(allOffers) ? (
             <div
               style={{
-                justifyContent: 'space-between',
+                flexDirection: 'row',
+                display: 'flex',
+                marginLeft: -4,
               }}
             >
-              {product?.name?.length < 30 ? (
-                <p
-                  style={{
-                    fontSize: 16,
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                    padding: 0,
-                    margin: 0,
-                    marginBottom: 3,
-                  }}
-                >
-                  {product?.name}
-                </p>
-              ) : (
+              {allOffers.slice(0, 2).map((item) => {
+                if (_.isString(item)) {
+                  return item === 'isSpecial'
+                    ? getTag('Special Product', SVGS.Special)
+                    : getTag(item, item === 'New' ? SVGS.New : SVGS.Folder);
+                } else
+                  return (
+                    <OfferTooltip
+                      variant={
+                        item.promotionType === SchemeTypes.BUYXGETY
+                          ? 'Free Product'
+                          : 'Discount'
+                      }
+                      promotionId={item.id}
+                    />
+                  );
+              })}
+              {!_.isEmpty(additionalOffers) ? (
                 <CustomPopUp
                   icon={
                     <p
@@ -179,106 +227,41 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         marginBottom: 3,
                       }}
                     >
-                      {titleTruncate(product.name ?? '-', 20)}
+                      {`+ ${additionalOffers.length}`}
                     </p>
                   }
-                  arrow={true}
-                  color={'#9399B0'}
-                  event={'hover'}
+                  event="click"
                   content={
-                    <span
+                    <div
                       style={{
-                        color: colors.white.color,
-                        fontSize: 16,
-                        ...theme.fontConfig.regular,
+                        flexDirection: 'row',
+                        display: 'flex',
                       }}
                     >
-                      {product.name}
-                    </span>
-                  }
-                  padding={'10px'}
-                  border={{
-                    borderRadius: 3,
-                  }}
-                />
-              )}
-
-              <div
-                style={{
-                  flexDirection: 'row',
-                  display: 'flex',
-                }}
-              >
-                {allOffers.slice(0, 2).map((item) => {
-                  if (_.isString(item)) {
-                    return item === 'isSpecial'
-                      ? getTag('Special Product', SVGS.Special)
-                      : getTag(item, item === 'New' ? SVGS.New : SVGS.Folder);
-                  } else
-                    return (
-                      <OfferTooltip
-                        variant={
-                          item.promotionType === SchemeTypes.BUYXGETY
-                            ? 'Free Product'
-                            : 'Discount'
+                      {additionalOffers.map((item) => {
+                        if (_.isString(item)) {
+                          getTag(item, item === 'New' ? SVGS.New : SVGS.Folder);
+                        } else {
+                          return (
+                            <OfferTooltip
+                              variant={
+                                item.promotionType === SchemeTypes.BUYXGETY
+                                  ? 'Free Product'
+                                  : 'Discount'
+                              }
+                              promotionId={item.id}
+                            />
+                          );
                         }
-                        promotionId={item.id}
-                      />
-                    );
-                })}
-                {!_.isEmpty(additionalOffers) ? (
-                  <CustomPopUp
-                    icon={
-                      <p
-                        style={{
-                          fontSize: 16,
-                          color: theme.text.primary,
-                          fontFamily: theme.fontConfig.regular.fontFamily,
-                          padding: 0,
-                          margin: 0,
-                          marginBottom: 3,
-                        }}
-                      >
-                        {`+ ${additionalOffers.length}`}
-                      </p>
-                    }
-                    event="click"
-                    content={
-                      <div
-                        style={{
-                          flexDirection: 'row',
-                          display: 'flex',
-                        }}
-                      >
-                        {additionalOffers.map((item) => {
-                          if (_.isString(item)) {
-                            getTag(
-                              item,
-                              item === 'New' ? SVGS.New : SVGS.Folder
-                            );
-                          } else {
-                            return (
-                              <OfferTooltip
-                                variant={
-                                  item.promotionType === SchemeTypes.BUYXGETY
-                                    ? 'Free Product'
-                                    : 'Discount'
-                                }
-                                promotionId={item.id}
-                              />
-                            );
-                          }
-                          return null;
-                        })}
-                      </div>
-                    }
-                  />
-                ) : null}
-              </div>
+                        return null;
+                      })}
+                    </div>
+                  }
+                />
+              ) : null}
             </div>
-          ) : (
-            '-'
-          ),
+          ) : null,
+        ],
         status: (
           <Tag
             style={{
