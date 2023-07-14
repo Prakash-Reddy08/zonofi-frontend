@@ -107,11 +107,11 @@ export const OrderDetailsScreen: React.FC = () => {
       )
       .join('&');
   };
-  const webviewUrl = `http://localhost:3000/apps/orders/index.html?${queryParams}&isWeb=true&mode=${mode}`;
+  // const webviewUrl = `http://localhost:3000/apps/orders/index.html?${queryParams}&isWeb=true&mode=${mode}`;
 
-  // const webviewUrl = `${getConfigValue(
-  //   'APPS_ENDPOINT'
-  // )}orders/index.html?${queryParams}&isWeb=true&mode=${mode}`;
+  const webviewUrl = `${getConfigValue(
+    'APPS_ENDPOINT'
+  )}orders/index.html?${queryParams}&isWeb=true&mode=${mode}`;
 
   const attributes = {
     src: `${webviewUrl}`,
