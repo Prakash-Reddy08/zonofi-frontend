@@ -211,7 +211,9 @@ export const OrdersCart: React.FC = () => {
               }}
             />
           )
-        ) : null,
+        ) : (
+          '-'
+        ),
         <div
           style={{
             flexDirection: 'row',

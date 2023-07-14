@@ -278,6 +278,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         isDownloading={isDownLoading}
         goBack={goBack}
         isCfaView={false}
+        invoices={response?.data?.invoiceSummary?.invoices}
         onDownload={() =>
           download({
             workspaceId: workspaceId,
