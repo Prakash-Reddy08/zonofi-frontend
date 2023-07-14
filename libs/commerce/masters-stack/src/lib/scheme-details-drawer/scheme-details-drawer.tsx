@@ -50,7 +50,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
         fetchXSKUs({
           workspaceId: principalWorkspaceDetails.sellerId,
           body: {
-            skuCode: response?.data?.skusX,
+            skuCode: response?.data?.skusX[0],
             includeFacets: true,
             includeDivisions: true,
             includeCfas: true,
@@ -195,7 +195,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
           >
             <SchemeDrawerHeader
               closeDrawer={onClose}
-              schemeName={response?.data?.sku[0] || ''}
+              schemeName={response?.data?.id || ''}
               startsAt={response?.data?.startsAt}
               endsAt={response?.data?.endsAt}
               schemeDetails={response?.data}
