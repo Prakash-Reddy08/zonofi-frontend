@@ -306,7 +306,7 @@ export const Orders: React.FC<OrdersProps> = ({
         return [
           {
             heading: 'SUGGESTED VALUE',
-            value: Number(order?.totalWithTax) === 0 ? '₹0.00' : currencyFormat.format(Number(order?.totalWithTax)),
+            value: currencyFormat.format(Number(order?.totalWithTax)),
           },
         ];
       case OrderVariants.CANCEL:
@@ -318,8 +318,9 @@ export const Orders: React.FC<OrdersProps> = ({
             heading: 'SUGGESTED VALUE',
             value: currencyFormat.format(
               Number(
-                order?.status === OrderStatus.PAYMENT_AUTHORIZED
-                ? order?.totalWithTax : 0
+                order?.orderHistory?.find(
+                  (x) => x.status === OrderStatus.PAYMENT_AUTHORIZED
+                )?.totalWithTax
               )
             ),
           },
@@ -338,8 +339,9 @@ export const Orders: React.FC<OrdersProps> = ({
             heading: 'SUGGESTED VALUE',
             value: currencyFormat.format(
               Number(
-                order?.status === OrderStatus.PAYMENT_AUTHORIZED
-                ? order?.totalWithTax : 0
+                order?.orderHistory.find(
+                  (x) => x.status === OrderStatus.PAYMENT_AUTHORIZED
+                )?.totalWithTax
               )
             ),
           },
