@@ -1,4 +1,4 @@
-import { colors, ThemeContext } from '@zonofi/shared';
+import { colors, ThemeContext, LoadingSpinner } from '@zonofi/shared';
 import _, { debounce } from 'lodash';
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, TouchableOpacity, View, StyleSheet } from 'react-native';
@@ -30,6 +30,7 @@ export interface CustomSearchBarProps {
   getSearch?: (text: string) => void;
   headerType?: string;
   onCancelSearch?: () => void;
+  isLoading?: boolean
 }
 
 export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
@@ -43,6 +44,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   getSearch,
   headerType,
   onCancelSearch,
+  isLoading,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -166,8 +168,18 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
                 {`  Search results for ${title}`}
               </Text>
             )} */}
-            {!_.isEmpty(data)
-              ? getSearchText?.length > 2 && (
+            {isLoading ?
+              <View
+                style={{
+                  width: wp(90),
+                  height: hp(55),
+                }}
+              >
+                <LoadingSpinner size={'large'} />
+              </View>
+              :
+              !_.isEmpty(data)
+                ? getSearchText?.length > 2 && (
                   <FlatList
                     data={data}
                     renderItem={({ item }) => renderSearchCard(item, text)}
@@ -178,7 +190,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
                     }}
                   />
                 )
-              : getSearchText.length > 2 && (
+                : getSearchText.length > 2 && (
                   <View
                     style={{
                       width: wp(90),

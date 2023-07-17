@@ -103,8 +103,13 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         bouncedQty: '-',
         bouncedAmt: '-',
         invoiceNo: item?.invoice?.invoiceLines?.[0]?.num ?? '-',
-        customerName:item?.customerName,
-        customerId:item?.customerId
+        customerName: {
+          companyName: item?.customerName,
+          profilePic:'',
+          status: '',
+          onClick: () => { }
+        },
+        customerId: item?.customerId
       };
     });
   };

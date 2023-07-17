@@ -163,9 +163,9 @@ export const SchemesScreen: React.FC = () => {
       appliedFilters || {};
     const selectedDateFilters = calendarInputItem
       ? Object.values(calendarInputItem).reduce(
-          (acc, curr) => acc.concat(curr),
-          []
-        )
+        (acc, curr) => acc.concat(curr),
+        []
+      )
       : [];
     const startDate = selectedDateFilters?.[0]
       ? dateSelectionRange?.startDate
@@ -407,6 +407,7 @@ export const SchemesScreen: React.FC = () => {
               handleKeyEnter: handleKeyEnter,
               renderSearchCard: renderSearchCard,
               showSearchCard: showSearchCard,
+              isLoading: searchSchemesResponse?.isLoading
             }}
             iconViewColor={theme.table.linearGradient.primary}
             placeholderText="Search by Scheme Code, SKU Code, Title"
@@ -446,7 +447,7 @@ export const SchemesScreen: React.FC = () => {
               setSortBy={setSortBy}
               setSortDirection={setSortDirection}
               columnConfig={columnConfig}
-              handleNavigate={() => {}}
+              handleNavigate={() => { }}
             />
           ) : (
             <EmptyView
@@ -470,7 +471,7 @@ export const SchemesScreen: React.FC = () => {
               <Button
                 variant={'gradient'}
                 text={'Add to Cart'}
-                onPress={() => {}}
+                onPress={() => { }}
                 gradientColors={Object.values(theme.gradientButton)}
                 textStyle={[
                   styles.buttonText,

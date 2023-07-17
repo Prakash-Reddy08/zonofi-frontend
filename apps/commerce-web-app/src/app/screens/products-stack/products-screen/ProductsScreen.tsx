@@ -498,6 +498,7 @@ export const ProductsScreen: React.FC = () => {
               renderSearchCard: renderSearchCard,
               showSearchCard: showSearchCard,
               onCancelSearch: cancelSearch,
+              isLoading:productSearchResponse?.isLoading
             }}
             iconViewColor={theme.table.linearGradient.primary}
             placeholderText="Search by Product Name, SKU Code"
