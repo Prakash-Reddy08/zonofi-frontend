@@ -100,6 +100,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       const additionalOffers = allOffers.slice(2);
 
       return {
+        id: product.id,
         skuCode: product.sku,
         skuCodeSelection: {
           title: product.sku,
@@ -281,7 +282,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         ),
         scheme: promotion?.promotion ?? '-',
         pts: getFormattedAmount((product.price ?? 0) / 100),
-        ptr: product.PTR ?? '-',
+        ptr: getFormattedAmount((product.PTR ?? 0) / 100),
         currentStock: product.stock ?? '-',
         cfaInventory: '-',
         margin: product.margin ?? '-',

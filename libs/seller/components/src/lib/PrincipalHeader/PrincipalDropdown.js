@@ -8,7 +8,6 @@ import {
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import CustomAvatar from '../CustomAvatar';
-import { CheckCircleIcon, CircleIcon } from '../Icons';
 import { imageTitle } from '@zonofi/seller-utilities';
 import { dispatch, updateSelectedPrincipal } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../Assets';
@@ -19,8 +18,9 @@ const PrincipalDropDown = (props) => {
     props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  console.log(props);
   return (
-    <>
+    <View>
       {disable ? (
         <View
           style={{
@@ -56,6 +56,7 @@ const PrincipalDropDown = (props) => {
               alignSelf: 'center',
               paddingRight: '3%',
             }}
+            alt=""
           />
         </View>
       ) : (
@@ -75,9 +76,20 @@ const PrincipalDropDown = (props) => {
             onPress={() => setShow(!show)}
             style={{
               flexDirection: 'row',
+              paddingVertical: 4,
+              paddingHorizontal: 10,
+              borderWidth: 1,
+              borderRadius: 4,
+              borderColor: 'transparent',
+              ...(show
+                ? {
+                    backgroundColor: '#4481B41F',
+                    borderColor: '#4481B480',
+                  }
+                : {}),
             }}
           >
-            <View style={styles.title}>
+            <View style={[styles.title]}>
               <CustomAvatar
                 style={styles.avatar}
                 userName={selectedLinkedWorkSpace?.customerName}
@@ -99,102 +111,93 @@ const PrincipalDropDown = (props) => {
                 alignSelf: 'center',
                 paddingLeft: '3%',
               }}
+              alt=""
             />
           </Pressable>
 
           {show && (
             <ScrollView
               style={{
-                height: 130,
-                borderBottomLeftRadius: 6,
-                borderBottomRightRadius: 6,
+                maxHeight: 300,
+                width: 202,
                 shadowColor: '#000000',
                 shadowOpacity: 0.2,
-                shadowRadius: 20,
-                shadowOffset: { height: 5, width: 0 },
+                shadowRadius: 6,
+                shadowOffset: { height: 5, width: 5 },
                 position: 'absolute',
                 top: 40,
                 backgroundColor: theme.header.primary,
+                borderColor: '#C9CCD680',
+                borderWidth: 1,
+                borderRadius: 4,
               }}
             >
               {linkedWorkSpaces?.map((el) => {
                 return (
-                  <>
-                    <TouchableOpacity
-                      style={[styles.dropDownListStyle, { marginTop: 8 }]}
-                      onPress={() => {
-                        dispatch(
-                          updateSelectedPrincipal({
-                            customerName: el.spaceName,
-                            id: el.id,
-                            inviteId: el.inviteId,
-                            principalWorkspaceId: el.principalWorkspaceId,
-                            spaceName: el.spaceName,
-                            workspaceId: el?.clientWorkspaceId,
-                          })
-                        );
-                        setShow(!show);
-                      }}
+                  <TouchableOpacity
+                    key={el?.id}
+                    style={[
+                      styles.dropDownListStyle,
+                      {
+                        backgroundColor:
+                          selectedLinkedWorkSpace?.id === el.id && '#4481B41F',
+                      },
+                    ]}
+                    onPress={() => {
+                      dispatch(
+                        updateSelectedPrincipal({
+                          customerName: el.spaceName,
+                          id: el.id,
+                          inviteId: el.inviteId,
+                          principalWorkspaceId: el.principalWorkspaceId,
+                          spaceName: el.spaceName,
+                          workspaceId: el?.clientWorkspaceId,
+                        })
+                      );
+                      setShow(!show);
+                    }}
+                  >
+                    <View
+                      style={[
+                        {
+                          color: theme.text.primary,
+                          flexDirection: 'row',
+                          // width: '89%',
+                          height: 56,
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          gap: 7,
+                        },
+                      ]}
                     >
-                      <View
+                      <CustomAvatar
+                        style={styles.avatar}
+                        userName={el.spaceName}
+                        source={el.icon ?? ''}
+                        title={imageTitle(el.spaceName, 1)}
+                      />
+                      <Text
+                        numberOfLines={2}
                         style={[
+                          styles.selectedText,
                           {
+                            width: '75%',
+                            fontSize: 15,
                             color: theme.text.primary,
-                            flexDirection: 'row',
-                            width: '89%',
                           },
                         ]}
                       >
-                        <CustomAvatar
-                          style={[
-                            styles.avatar,
-                            {
-                              width: 22,
-                              height: 22,
-                              fontSize: 8,
-                            },
-                          ]}
-                          userName={el.spaceName}
-                          source={el.icon ?? ''}
-                          title={imageTitle(el.spaceName, 1)}
-                        />
-                        <Text
-                          numberOfLines={2}
-                          style={[
-                            styles.selectedText,
-                            {
-                              width: '75%',
-                              fontSize: 12,
-                              marginTop: 2,
-                              marginRight: 2,
-                              color: theme.text.primary,
-                            },
-                          ]}
-                        >
-                          {el.spaceName}
-                        </Text>
-                      </View>
-                      {selectedLinkedWorkSpace?.id === el.id ? (
-                        // <View
-                        //   style={{
-                        //     backgroundColor: theme.text.primary,
-                        //     borderRadius: 100,
-                        //   }}
-                        // >
-                        <CheckCircleIcon />
-                      ) : (
-                        // </View>
-                        <CircleIcon />
-                      )}
-                    </TouchableOpacity>
-                  </>
+                        {el.spaceName}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
                 );
               })}
             </ScrollView>
           )}
         </View>
       )}
-    </>
+    </View>
   );
 };
 
@@ -234,13 +237,13 @@ const styles = EStyleSheet.create({
   },
   dropDownListStyle: {
     paddingHorizontal: '12rem',
-    paddingVertical: '6rem',
     flexDirection: 'row',
     alignItems: 'center',
   },
   title: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 7,
   },
   selectedText: {
     fontSize: '14rem',
@@ -252,8 +255,7 @@ const styles = EStyleSheet.create({
   avatar: {
     width: 30,
     height: 30,
-    borderRadius: 15,
-    marginRight: 8,
+    borderRadius: '100%',
     alignItems: 'center',
     justifyContent: 'center',
   },

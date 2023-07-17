@@ -249,16 +249,13 @@ export const CfaOrderScreen: React.FC = () => {
 
 
   useEffect(() => {
-    if (
-      !_.isEmpty(ordersEnterlistResponse?.data?.order) ||
-      !_.isEmpty(response?.data?.order)
-    ) {
-      setFilterEmpty(false);
+    if (!_.isEmpty(response?.data?.order)) {
+      setFilterEmpty(true);
     } else {
       setFilterEmpty(true);
     }
   }, [
-    orderSearchResponse,
+    response,
     appliedFilters,
     response,
   ]);
@@ -345,6 +342,7 @@ export const CfaOrderScreen: React.FC = () => {
             renderSearchCard: renderSearchCard,
             searchData: orderSearchResponse?.data?.order,
             handleKeyEnter: () => { handleKeyEnter() },
+            isLoading: orderSearchResponse?.isLoading
           }}
           columnsFilter={{
             columns: additionalColumns,
@@ -368,8 +366,8 @@ export const CfaOrderScreen: React.FC = () => {
               <LoadingSpinner size={'large'} />
             </View>
           ) :
-            !_.isEmpty(ordersEnterlistResponse?.data?.order) ||
-              !_.isEmpty(response?.data?.order) ?
+            (isSearchShow ? !_.isEmpty(ordersEnterlistResponse?.data?.order) :
+              !_.isEmpty(response?.data?.order)) ?
               (
                 <OrdersList
                   data={
@@ -387,9 +385,11 @@ export const CfaOrderScreen: React.FC = () => {
                 <EmptyView
                   image={SVGS.NoProducts}
                   header={
-                    !filterEmpty
-                      ? 'Sorry, we couldn’t find any orders.'
-                      : 'No matching orders for the applied filter.'
+                    isSearchShow ?
+                      'No matching orders for the applied filter.'
+                      : filterEmpty
+                        ? 'Sorry, we couldn’t find any orders.'
+                        : 'No matching orders for the applied filter.'
                   }
                   subHeader={''}
                 />

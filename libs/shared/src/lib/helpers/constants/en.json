@@ -711,8 +711,8 @@
   "CLOSE_CART": "Close Cart",
   "UPLOAD_ORDER_FILE_ALREADY_USED": "This order file is already used. Please re-upload the new file.",
   "TOUR_INTRO_TITLE": "We’d love to show you around so you can see what Pharmconnect 2.0 is all about. It will only take a couple of minutes.",
-  "TOUR_INTRO_STEP_1": "Manage your multiple principals in single platform. Simply choose your principal from the dropdown menu and get started.",
-  "TOUR_INTRO_STEP_2": "Keep your finances in check with the Ledger. View all transactions, in real time for better cashflow management.",
+  "TOUR_INTRO_STEP_1": "Manage all your principals from a single platform. You can simply choose your principals from the dropdown menu and get started.",
+  "TOUR_INTRO_STEP_2": "View all your transactions, in real-time for better cashflow management.",
   "TOUR_INTRO_STEP_3": "Your dynamic information hub keeps you updated and informed about your real time distribution business activities.",
   "TOUR_INTRO_STEP_4": "Placing your first order is simple. Browse our extensive range of products, choose products, add them to your cart, and proceed to checkout. Your journey to discovering great products begins here.",
   "TOUR_INTRO_STEP_5": "With just a click , you can easily add products to your cart. Review and modify your cart items before proceeding to checkout"

@@ -338,6 +338,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
                 handleKeyEnter: handleKeyEnter,
                 showSearchCard: showSearchCard,
                 onCancelSearch: cancelSearch,
+                isLoading:responseSearch?.isLoading
               }}
             />
             <AppliedSmartFilterView />

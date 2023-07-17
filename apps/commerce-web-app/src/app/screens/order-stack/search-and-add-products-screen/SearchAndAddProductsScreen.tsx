@@ -468,6 +468,9 @@ export const SearchAndAddProductsScreen: React.FC = () => {
               handleKeyEnter: handleKeyEnter,
               renderSearchCard: renderSearchCard,
               showSearchCard: showSearchCard,
+              isLoading: cfaView
+                ? cfaProductSearchResponse?.isLoading
+                : productSearchResponse?.isLoading
             }}
             iconViewColor={theme.table.linearGradient.primary}
           />
