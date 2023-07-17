@@ -407,6 +407,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
                 renderSearchCard: renderSearchCard,
                 searchData: customerSearchListRes?.data?.customers ?? [],
                 showSearchCard: showSearchCard,
+                isLoading:customerSearchListRes?.isLoading
               }}
               placeholderText="Search by Customer Name, Customer Code, Mobile Number"
             />

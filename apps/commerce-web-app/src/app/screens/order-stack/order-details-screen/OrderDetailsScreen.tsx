@@ -364,6 +364,7 @@ export const OrderDetailsScreen: React.FC = () => {
                   handleKeyEnter();
                 },
                 showSearchCard: showSearchCard,
+                isLoading:searchResponse?.isLoading
               }}
               columnsFilter={{
                 columns: additionalColumns,
@@ -386,7 +387,9 @@ export const OrderDetailsScreen: React.FC = () => {
                 <View style={{ height: '100vh' }}>
                   <LoadingSpinner size={'large'} />
                 </View>
-              ) : !_.isEmpty(response?.data?.lines) ? (
+              ) : (isSearchShow ?
+                !_.isEmpty(ordersEnterlistResponse?.data?.lines) :
+                !_.isEmpty(response?.data?.lines)) ? (
                 <OrderDetailsList
                   data={
                     isSearchShow
@@ -407,9 +410,11 @@ export const OrderDetailsScreen: React.FC = () => {
                 <EmptyView
                   image={SVGS.NoProducts}
                   header={
-                    !filterEmpty
-                      ? 'Sorry, we couldn’t find any orders.'
-                      : 'No matching orders for the applied filter.'
+                    isSearchShow ?
+                      'No matching orders for the applied filter.'
+                      : filterEmpty
+                        ? 'Sorry, we couldn’t find any orders.'
+                        : 'No matching orders for the applied filter.'
                   }
                   subHeader={''}
                 />

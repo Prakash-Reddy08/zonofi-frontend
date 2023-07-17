@@ -12,7 +12,7 @@ export const cfaOrderConfig: Record<CfaOrdersColumnKey, ColumnConfig> = {
     sortField: 'orderDate',
   },
   status: { name: 'Status' },
-  customerName:{ name:'Customer Name'},
+  customerName: { name: 'Customer Name', field: 'avatarNameStatus' },
   coNo: { name: 'CO No.' },
   skuCount: {
     name: 'SKU Count',

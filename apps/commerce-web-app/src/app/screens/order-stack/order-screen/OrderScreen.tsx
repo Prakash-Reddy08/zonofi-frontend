@@ -84,7 +84,7 @@ export const OrderScreen: React.FC = () => {
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortDirection, setSortDirection] = useState('DESC');
   const [filterEmpty, setFilterEmpty] = useState(false);
-
+  const [filterEmptyPO,setFilterEmptyPO] = useState(false)
   const selectedOrderTab = location.state && location.state.selectedTab;
 
   const orderColumnConfig = UseTableConfigSelector('Orders');
@@ -405,9 +405,7 @@ export const OrderScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (
-      !_.isEmpty(ordersEnterlistResponse?.data?.order) ||
-      !_.isEmpty(response?.data?.order) ||
+    if (!_.isEmpty(response?.data?.order) ||
       !_.isEmpty(responsePo?.data?.files)
     ) {
       setFilterEmpty(false);
@@ -415,11 +413,19 @@ export const OrderScreen: React.FC = () => {
       setFilterEmpty(true);
     }
   }, [
-    orderSearchResponse,
-    poOrderSearchResponse,
-    responsePo,
     appliedFilters,
     response,
+  ]);
+
+  useEffect(() => {
+    if (!_.isEmpty(responsePo?.data?.files)) {
+      setFilterEmptyPO(false);
+    } else {
+      setFilterEmptyPO(true);
+    }
+  }, [
+    responsePo,
+    appliedFilters,
   ]);
 
   //clear the applied filters on tab-change & unmount
@@ -441,14 +447,14 @@ export const OrderScreen: React.FC = () => {
       selectedTab === 0 && response?.data?.totalOrderValue
         ? getFormattedAmount(Number(response?.data?.totalOrderValue))
         : selectedTab === 1 && responsePo?.data?.summary?.totalOrderValue
-        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
-        : '-',
+          ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
+          : '-',
     totalAmountSaved:
       selectedTab === 0 && response?.data?.totalAmountSaved
         ? getFormattedAmount(Number(response?.data?.totalAmountSaved))
         : selectedTab === 1 && responsePo?.data?.summary?.totalDiscount
-        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
-        : '-',
+          ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
+          : '-',
     totalInvoicedValue: '-',
     totalInvoicedQty: '-',
   };
@@ -553,17 +559,20 @@ export const OrderScreen: React.FC = () => {
                 : poOrderSearchResponse?.data?.files,
             handleKeyEnter: handleKeyEnter,
             showSearchCard: showSearchCard,
+            isLoading: selectedTab === 0
+              ? orderSearchResponse?.isLoading
+              : poOrderSearchResponse?.isLoading
           }}
           extraJSXElements={
             selectedPrincipal.type === 'P'
               ? [
-                  <CreateOrderDropdown
-                    uploadOrderFilePath={
-                      ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING
-                    }
-                    searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
-                  />,
-                ]
+                <CreateOrderDropdown
+                  uploadOrderFilePath={
+                    ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING
+                  }
+                  searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
+                />,
+              ]
               : null
           }
           placeholderText={
@@ -578,8 +587,8 @@ export const OrderScreen: React.FC = () => {
               <View style={{ height: '100vh' }}>
                 <LoadingSpinner size={'large'} />
               </View>
-            ) : !_.isEmpty(ordersEnterlistResponse?.data?.order) ||
-              !_.isEmpty(response?.data?.order) ? (
+            ) : (isSearchShow ? !_.isEmpty(ordersEnterlistResponse?.data?.order) :
+              !_.isEmpty(response?.data?.order)) ? (
               <OrdersList
                 data={
                   isSearchShow
@@ -596,9 +605,11 @@ export const OrderScreen: React.FC = () => {
               <EmptyView
                 image={SVGS.NoProducts}
                 header={
-                  !filterEmpty
-                    ? 'Sorry, we couldn’t find any orders.'
-                    : 'No matching orders for the applied filter.'
+                  isSearchShow ?
+                    'No matching orders for the applied filter.'
+                    : filterEmpty
+                      ? 'Sorry, we couldn’t find any orders.'
+                      : 'No matching orders for the applied filter.'
                 }
                 subHeader={''}
               />
@@ -621,7 +632,7 @@ export const OrderScreen: React.FC = () => {
             <EmptyView
               image={SVGS.NoProducts}
               header={
-                !filterEmpty
+                filterEmptyPO
                   ? 'Sorry, we couldn’t find any Track PO’s.'
                   : 'No matching track PO’s for the applied filter'
               }
