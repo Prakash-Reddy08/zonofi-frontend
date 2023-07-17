@@ -378,7 +378,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             },
           ]}
         >
-          {headerText}
+          {headerText !== 'Checkbox' && headerText}
           {headerText === 'PTS' && (
             <img
               src={SVGS.SortIcon}
@@ -411,6 +411,33 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
               }}
               alt=""
             />
+          )}
+
+          {headerText === 'Checkbox' && (
+            <TouchableOpacity
+              onPress={() => {
+                if (checkedProducts.length > 0) {
+                  setCheckedProducts([]);
+                } else {
+                  setCheckedProducts(mappedProducts);
+                }
+              }}
+            >
+              <Image
+                source={{
+                  uri:
+                    checkedProducts?.length > 0
+                      ? checkedProducts?.length === mappedProducts?.length
+                        ? SVGS.Checked
+                        : SVGS.Neutral
+                      : SVGS.DefaultCheck,
+                }}
+                style={{
+                  height: 15,
+                  width: 15,
+                }}
+              />
+            </TouchableOpacity>
           )}
         </Text>
       </div>
@@ -550,6 +577,36 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         </div>
       );
     }
+    if (type === 'checkbox' && currentRowData) {
+      return (
+        <TouchableOpacity
+          disabled={!currentRowData?.isMapped || !currentRowData?.unitQuantity}
+          onPress={() => {
+            if (checkedProducts.includes(currentRowData)) {
+              setCheckedProducts(
+                checkedProducts.filter(({ id }) => id !== currentRowData.id)
+              );
+            } else {
+              setCheckedProducts([...checkedProducts, currentRowData]);
+            }
+          }}
+        >
+          <Image
+            source={{
+              uri:
+                currentRowData?.isMapped &&
+                checkedProducts.includes(currentRowData)
+                  ? SVGS.Checked
+                  : SVGS.DefaultCheck,
+            }}
+            style={{
+              height: 15,
+              width: 15,
+            }}
+          />
+        </TouchableOpacity>
+      );
+    }
     return (
       <div style={styles.tableCellContainer}>
         <Text style={setTextStyle()}>{value}</Text>
@@ -560,73 +617,11 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const columns = [
     {
       id: 'checkbox',
-      Header: () => {
-        return (
-          <TouchableOpacity
-            onPress={() => {
-              if (checkedProducts.length > 0) {
-                setCheckedProducts([]);
-              } else {
-                setCheckedProducts(mappedProducts);
-              }
-            }}
-            style={
-              {
-                // paddingRight: 5,
-                // paddingLeft: 5,
-              }
-            }
-          >
-            <Image
-              source={{
-                uri:
-                  checkedProducts?.length > 0
-                    ? checkedProducts?.length === mappedProducts?.length
-                      ? SVGS.Checked
-                      : SVGS.Neutral
-                    : SVGS.DefaultCheck,
-              }}
-              style={{
-                height: 15,
-                width: 15,
-              }}
-            />
-          </TouchableOpacity>
-        );
-      },
+      Header: () => tableHeader('Checkbox'),
       accessor: (data: MappingData) => {
-        return (
-          <TouchableOpacity
-            disabled={!data?.isMapped || !data?.unitQuantity}
-            onPress={() => {
-              if (checkedProducts.includes(data)) {
-                setCheckedProducts(
-                  checkedProducts.filter(({ id }) => id !== data.id)
-                );
-              } else {
-                setCheckedProducts([...checkedProducts, data]);
-              }
-            }}
-            style={{
-              paddingRight: 2,
-              paddingLeft: 5,
-            }}
-          >
-            <Image
-              source={{
-                uri:
-                  data?.isMapped && checkedProducts.includes(data)
-                    ? SVGS.Checked
-                    : SVGS.DefaultCheck,
-              }}
-              style={{
-                height: 15,
-                width: 15,
-              }}
-            />
-          </TouchableOpacity>
-        );
+        return renderCellData('-', 'checkbox', data);
       },
+      maxWidth: '3%',
     },
     {
       id: 'skuCode',
