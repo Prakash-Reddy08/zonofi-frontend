@@ -412,7 +412,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           onPress={() => {
             setOpenWarningModal(true);
           }}
-          style={{ width: '20%', alignItems: 'center' }}
+          style={{ marginLeft: 5, marginRight: 5, alignItems: 'center' }}
         >
           <Icon
             type="feather"

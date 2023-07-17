@@ -20,7 +20,7 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
   orderedAmt: {
     name: 'Ordered Amt',
     alignment: 'flex-end',
-    sortField: 'orderedAmt',
+    sortField: 'proratedLinePriceWithTax',
   },
   invoicedQty: {
     name: 'Invoiced Qty',
