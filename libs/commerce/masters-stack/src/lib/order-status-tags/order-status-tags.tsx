@@ -25,6 +25,8 @@ export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
         return 'SUBMITTED BY CFA';
       case OrderStatusEnum.APPROVED:
         return 'APPROVED';
+      case OrderStatusEnum.APPROVED_BY_CFA:
+        return 'ACKNOWLEDGED BY CFA';  
       case OrderStatusEnum.CONFIRMED:
         return 'CONFIRMED';
       case OrderStatusEnum.ORDER_SUBMITTED:
@@ -46,7 +48,7 @@ export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
       case OrderStatusEnum.DISPATCHED:
         return 'DISPATCHED';
       default:
-        return '';
+        return orderStatus?.toUpperCase();
     }
   };
 
@@ -57,6 +59,7 @@ export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
       case 'SUBMITTED BY CFA':
       case 'APPROVED':
       case 'CONFIRMED':
+      case 'ACKNOWLEDGED BY CFA':  
       case 'ORDER SUBMITTED':
         return theme.orderStatusTags.submitted;
       case 'ORDER CREATED':
@@ -80,7 +83,7 @@ export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
     <View style={{ marginHorizontal: -4 }}>
       <Tag
         style={tagStyle()}
-        label={orderStatus?.toUpperCase()}
+        label={getOrderText()}
         borderless={true}
         letterSpacing={true}
         truncate={inList ? 25 : undefined}
