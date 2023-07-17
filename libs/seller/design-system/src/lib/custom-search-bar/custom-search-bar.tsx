@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   View,
   StyleSheet,
+  Text,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
@@ -22,7 +23,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import EmptyView from '../empty-view/empty-view';
 import { Z_SVGS } from '../assets';
-import KeyEvent from 'react-native-keyevent';
 
 /* eslint-disable-next-line */
 export interface CustomSearchBarProps {
@@ -56,6 +56,11 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   const getSearchText = useAppSelector(getSearchKey);
   const [text, setText] = useState(getSearchText);
 
+  const [currentIndex, setCurrentIndex] = useState(-1);
+
+  const containerRef = useRef<any>(null);
+  const listItemRefs = useRef<any[]>([]);
+  
   const onCancel = () => {
     setText('');
     dispatch(updateSearchKey(''));
@@ -94,33 +99,47 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   const handleChange = (txt: string) => {
     functionDebounce(txt);
   };
-  const scrollContainerRef = useRef<FlatList<string> | null>(null);
-  const [scrollPosition, setScrollPosition] = useState(0);
-  const [currentIndex, setCurrentIndex] = useState(0);
 
   useKeyPress([38, 40], (event: KeyboardEvent) => {
-    const container = scrollContainerRef.current;
+    const container = containerRef.current;
 
     if (container) {
-      let newScrollPosition = scrollPosition;
       let newCurrentIndex = currentIndex;
 
-      if (event.keyCode === 38) {  // ArrowUp
-        newScrollPosition = Math.max(scrollPosition - 100, 0);
+      if (event.keyCode === 38) {
+        // ArrowUp
+        console.log('up arrow pressed');
         newCurrentIndex = Math.max(currentIndex - 1, 0);
-      } else if (event.keyCode === 40) {  // ArrowDown
-        newScrollPosition = scrollPosition + 100;
+        scrollToItem(currentIndex - 1);
+      } else if (event.keyCode === 40) {
+        // ArrowDown
+        console.log('down arrow pressed');
         newCurrentIndex = Math.min(currentIndex + 1, (data?.length ?? 0) - 1);
-
+        scrollToItem(currentIndex + 1);
       }
-      setScrollPosition(newScrollPosition);
       setCurrentIndex(newCurrentIndex);
-      container.scrollToOffset({ offset: newScrollPosition, animated: true });
     }
   });
 
+  const scrollToItem = (index: number) => {
+    const listItemRef = listItemRefs.current[index];
+    if (listItemRef) {
+      if (containerRef.current) {
+        const containerRect = containerRef.current.getBoundingClientRect();
+        const itemRect = listItemRef.getBoundingClientRect();
 
+        const itemTop = itemRect.top - containerRect.top;
+        const itemBottom = itemRect.bottom - containerRect.top;
+        const containerHeight = containerRef.current.clientHeight;
 
+        if (itemTop < 0) {
+          containerRef.current.scrollTop += itemTop;
+        } else if (itemBottom > containerHeight) {
+          containerRef.current.scrollTop += itemBottom - containerHeight;
+        }
+      }
+    }
+  };
 
   return (
     <View style={{ position: 'relative', flex: 1 }}>
@@ -186,34 +205,63 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
               },
             ]}
           >
-
             {!_.isEmpty(data)
               ? getSearchText?.length > 2 && (
-              <FlatList
-                ref={scrollContainerRef}
-                data={data}
-                renderItem={({ item, index }) => {
-                  const isSelected = currentIndex === index;
-                  return (
-                    <View
-                      style={[
-                        isSelected ? styles.highlightedItem : {},
-                        { width: '90%' }
-                      ]}
-                    >
-                      {renderSearchCard(item, text)}
-                    </View>
-                  );
-                }}
-                scrollEnabled={true}
-                nestedScrollEnabled={true}
-                contentContainerStyle={{
-                  maxHeight: hp(30),
-                }}
-              />
-
+                  <View
+                    style={{
+                      maxHeight: 350,
+                      overflow: 'scroll',
+                    }}
+                    ref={containerRef}
+                  >
+                    {data?.map((item, index) => {
+                      const isSelected = currentIndex === index;
+                      return (
+                        <View
+                          style={[
+                            isSelected ? styles.highlightedItem : {},
+                            { width: '90%' },
+                          ]}
+                          key={index}
+                          ref={(ref) => (listItemRefs.current[index] = ref)}
+                        >
+                          {renderSearchCard(item, text)}
+                        </View>
+                      );
+                    })}
+                  </View>
                 )
-              : getSearchText.length > 2 && (
+              : // (
+                //     <FlatList
+                //       ref={scrollContainerRef}
+                //       data={data}
+                //       style={{
+                //         maxHeight: hp(30),
+                //       }}
+                //       renderItem={({ item, index }) => {
+                //         const isSelected = currentIndex === index;
+                //         return (
+                //           <View
+                //             style={[
+                //               isSelected ? styles.highlightedItem : {},
+                //               { width: '90%' },
+                //             ]}
+                //             key={index}
+                //             //@ts-ignore
+                //             ref={(ref) => (listItemRefs.current[index] = ref)}
+                //           >
+                //             {renderSearchCard(item, text)}
+                //           </View>
+                //         );
+                //       }}
+                //       // scrollEnabled={true}
+                //       // nestedScrollEnabled={true}
+                //       // contentContainerStyle={{
+                //       //   maxHeight: hp(30),
+                //       // }}
+                //     />
+                //   )
+                getSearchText.length > 2 && (
                   <View
                     style={{
                       width: wp(90),
