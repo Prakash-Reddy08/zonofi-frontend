@@ -100,6 +100,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       const additionalOffers = allOffers.slice(2);
 
       return {
+        id: product.id,
         skuCode: product.sku,
         skuCodeSelection: {
           title: product.sku,
