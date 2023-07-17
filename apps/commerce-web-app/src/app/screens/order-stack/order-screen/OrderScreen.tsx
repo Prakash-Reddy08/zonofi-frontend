@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect, useMemo, useState } from 'react';
 import moment from 'moment';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -20,6 +21,7 @@ import {
   updateSearchKey,
   updateSearchActive,
   useLazyDownloadOrderDetailsQuery,
+  getSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
@@ -27,6 +29,8 @@ import {
   highlight,
   LinearGradientCard,
   LoadingSpinner,
+  PHARMA_CUSTOMER_ROUTES,
+  PHARMA_CUSTOMER_ROUTES_VARIABLES,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -45,7 +49,6 @@ import {
   PoorderSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import { ROUTES } from '../../../navigation';
-import { useFocusEffect } from '@react-navigation/native';
 
 interface PaginationValues {
   startRecord: number;
@@ -60,6 +63,7 @@ export const OrderScreen: React.FC = () => {
 
   const searchTerm = useAppSelector(getSearchKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipalName = useAppSelector(getSelectedPrincipal).spaceName;
   const appliedFilters = useAppSelector(getAppliedFilters);
   const pagination = useAppSelector(getPaginationKey);
   const cartModal = useAppSelector(getCartModalState);
@@ -99,13 +103,21 @@ export const OrderScreen: React.FC = () => {
 
   const handleNavigate = (id: number) => {
     navigate(
-      `/admin/${checkRouteType(
-        selectedPrincipal?.type ?? ''
-      )}/orderDetails?oid=${id}`,
+      PHARMA_CUSTOMER_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
+        selectedPrincipalName
+      ) + PHARMA_CUSTOMER_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id),
       {
         state: { selectedTab: selectedTab },
       }
     );
+    // navigate(
+    //   `/admin/${checkRouteType(
+    //     selectedPrincipal?.type ?? ''
+    //   )}/orderDetails?oid=${id}`,
+    //   {
+    //     state: { selectedTab: selectedTab },
+    //   }
+    // );
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updateHeaderVisible(false));
@@ -113,13 +125,22 @@ export const OrderScreen: React.FC = () => {
 
   const handleNavigatePo = (id: string) => {
     navigate(
-      `/admin/${checkRouteType(
-        selectedPrincipal?.type ?? ''
-      )}/poOrderDetails?oid=${id}`,
+      PHARMA_CUSTOMER_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
+        selectedPrincipalName
+      ) + PHARMA_CUSTOMER_ROUTES_VARIABLES.TRACK_PO_VIEW_DETAILS(id),
       {
         state: { selectedTab: selectedTab },
       }
     );
+    // navigate()
+    // navigate(
+    //   `/admin/${checkRouteType(
+    //     selectedPrincipal?.type ?? ''
+    //   )}/poOrderDetails?oid=${id}`,
+    //   {
+    //     state: { selectedTab: selectedTab },
+    //   }
+    // );
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updateHeaderVisible(false));
@@ -203,16 +224,14 @@ export const OrderScreen: React.FC = () => {
       sortDirection,
     ],
   };
-  useFocusEffect(
-    React.useCallback(() => {
-      if (!cartModal && selectedTab === 0) {
-        getOrders();
-      }
-      if (!cartModal && selectedTab === 1) {
-        fetchPoList();
-      }
-    }, [cartModal, selectedTab, ...tabDependencies[selectedTab]])
-  );
+  useEffect(() => {
+    if (!cartModal && selectedTab === 0) {
+      getOrders();
+    }
+    if (!cartModal && selectedTab === 1) {
+      fetchPoList();
+    }
+  }, [cartModal, selectedTab, ...tabDependencies[selectedTab]]);
 
   const handleSearch = (eventType: string) => {
     const params = {
@@ -322,27 +341,20 @@ export const OrderScreen: React.FC = () => {
     });
   };
 
-  useFocusEffect(
-    React.useCallback(() => {
-      if (
-        !cartModal &&
-        appliedFilters &&
-        Object.keys(appliedFilters).length !== 0
-      ) {
-        if (!cartModal && selectedTab === 0) {
-          getOrders();
-        }
-        if (!cartModal && selectedTab === 1) {
-          fetchPoList();
-        }
+  useEffect(() => {
+    if (
+      !cartModal &&
+      appliedFilters &&
+      Object.keys(appliedFilters).length !== 0
+    ) {
+      if (!cartModal && selectedTab === 0) {
+        getOrders();
       }
-    }, [
-      cartModal,
-      selectedTab,
-      appliedFilters,
-      ...tabDependencies[selectedTab],
-    ])
-  );
+      if (!cartModal && selectedTab === 1) {
+        fetchPoList();
+      }
+    }
+  }, [cartModal, selectedTab, appliedFilters, ...tabDependencies[selectedTab]]);
 
   useEffect(() => {
     const selectedDateFilters = appliedFilters?.calendarInputItem

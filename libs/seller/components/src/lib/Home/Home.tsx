@@ -84,7 +84,8 @@ const Home = () => {
     getPrincipalWorkspaceDetails
   );
   const [fetch, response] = useLazyGetLatestOrderQuery();
-  const [fetchLatestOrder, latestOrderResponse] =  useLazyGetLatestOrdersDetailsQuery()  
+  const [fetchLatestOrder, latestOrderResponse] =
+    useLazyGetLatestOrdersDetailsQuery();
   const [pendingInvites, setPendingInvites] = useState<
     TeamInvite[] | PrincipalInvite[]
   >([]);
@@ -267,8 +268,7 @@ const Home = () => {
       customerId: selectedLinkedWorkSpace?.inviteId,
       requestedTotalItems: 1,
     };
-    env === Environment.PHARMAQA ?
-    fetch(payload) : fetchLatestOrder(payload)
+    env === Environment.PHARMAQA ? fetch(payload) : fetchLatestOrder(payload);
   };
   useEffect(() => {
     if (teamInvitesResponse?.isSuccess && teamInvitesResponse?.data) {
@@ -509,7 +509,7 @@ const Home = () => {
                 </View>
               ) : (
                 <View style={styles.OrdersClaims}>
-                  <Orders
+                  {/* <Orders
                     latestOrderResponse={env === Environment.PHARMAQA ? response : latestOrderResponse}
                     workspaceId={workspace.id}
                     selectedPrincipal={selectedLinkedWorkSpace}
@@ -517,7 +517,7 @@ const Home = () => {
                   <Claims
                     selectedPrincipal={selectedLinkedWorkSpace}
                     workspaceId={workspace?.id}
-                  /> */}
+                  />  */}
                 </View>
               )}
 

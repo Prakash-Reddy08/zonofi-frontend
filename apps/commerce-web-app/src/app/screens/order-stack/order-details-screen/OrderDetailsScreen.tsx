@@ -40,7 +40,6 @@ import {
   OrdersDetailsSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import { View } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -71,7 +70,9 @@ export const OrderDetailsScreen: React.FC = () => {
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [isOpen, setIsOpen] = React.useState(false);
-  const orderId = parseInt(searchParams.get('oid'));
+  const orderId =
+    location?.pathname?.split('/')[5] &&
+    Number(location?.pathname?.split('/')[5]);
 
   const [sortDirection, setSortDirection] = useState('DESC');
   const [showSearchCard, setShowSearchCard] = useState(true);
@@ -126,7 +127,7 @@ export const OrderDetailsScreen: React.FC = () => {
         invoicedItems={item?.invoice?.totalQty || 0}
         invoiceAmt={item?.invoice?.totalAmount || '-'}
         enableDivider={true}
-        handleNavigate={() => { }}
+        handleNavigate={() => {}}
       />
     );
   };
@@ -160,7 +161,7 @@ export const OrderDetailsScreen: React.FC = () => {
       includeTax: true,
       includePromotions: true,
       sortBy,
-      sortDirection
+      sortDirection,
     };
 
     const fetchOptions = {
@@ -246,15 +247,13 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [response, appliedFilters]);
 
   // clear the applied filters on unmount
-  useFocusEffect(
-    React.useCallback(() => {
-      return () => {
-        dispatch(clearAppliedFilter());
-        dispatch(updateSearchKey(''))
-        dispatch(updateSearchActive(false))
-      };
-    }, [])
-  );
+  useEffect(() => {
+    return () => {
+      dispatch(clearAppliedFilter());
+      dispatch(updateSearchKey(''));
+      dispatch(updateSearchActive(false));
+    };
+  }, []);
 
   useEffect(() => {
     if (searchTerm.length === 0) {
@@ -401,7 +400,7 @@ export const OrderDetailsScreen: React.FC = () => {
                   sortDirection={sortDirection}
                   setSortDirection={setSortDirection}
                   columnConfig={columnConfig}
-                  handleNavigate={() => { }}
+                  handleNavigate={() => {}}
                 />
               ) : (
                 <EmptyView

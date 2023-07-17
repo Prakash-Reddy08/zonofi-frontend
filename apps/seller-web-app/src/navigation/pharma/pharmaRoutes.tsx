@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect } from 'react';
 import {
   Route,
@@ -43,9 +44,9 @@ const PharmaRoutes: React.FC = () => {
 
   useEffect(() => {
     if (isAuthenticated) {
-      // navigate(PHARMA_CUSTOMER_ROUTES.HOME_PAGE);
+      navigate(PHARMA_CUSTOMER_ROUTES.HOME_PAGE);
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated]);
   const location = useLocation();
   console.log(location.pathname, 'path in seller navigation');
 
@@ -82,8 +83,13 @@ const PharmaRoutes: React.FC = () => {
             }
           />
           <Route
-            path={PHARMA_CUSTOMER_ROUTES.LEDGERS_LIST}
-            element={<PharmaBaseLayout component={<CommerceWebAppNew />} />}
+            path={PHARMA_CUSTOMER_ROUTES.COMMERCE_BASE_ROUTE + '/*'}
+            element={
+              <PharmaBaseLayout
+                header={true}
+                component={<CommerceWebAppNew />}
+              />
+            }
           />
           <Route
             path={PHARMA_CUSTOMER_ROUTES.COMMUNICATION_CHANNELS}

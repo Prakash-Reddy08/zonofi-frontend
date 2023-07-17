@@ -136,12 +136,20 @@ export const PoOrderDetailsScreen: React.FC = () => {
           },
           searchKey: '',
           sortBy,
-          sortDirection
+          sortDirection,
         },
         dispatchFilters: Object.keys(appliedFilters)?.length === 0,
       });
     }
-  }, [workspaceId, poFileId, sortDirection, fetch, sortBy, appliedFilters, sortDirection]);
+  }, [
+    workspaceId,
+    poFileId,
+    sortDirection,
+    fetch,
+    sortBy,
+    appliedFilters,
+    sortDirection,
+  ]);
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
@@ -170,14 +178,12 @@ export const PoOrderDetailsScreen: React.FC = () => {
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
   // clear the applied filters on unmount
-  useFocusEffect(
-    React.useCallback(() => {
-      return () => {
-        dispatch(clearAppliedFilter());
-        dispatch(updateSearchKey(''))
-      };
-    }, [])
-  );
+  useEffect(() => {
+    return () => {
+      dispatch(clearAppliedFilter());
+      dispatch(updateSearchKey(''));
+    };
+  }, []);
 
   const cancelSearch = () => {
     const params = {
@@ -187,9 +193,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
         includeInvoice: true,
         includePromotion: true,
         includeTax: true,
-        searchKey:''
+        searchKey: '',
       },
-    }
+    };
     fetch(params);
   };
 
@@ -203,14 +209,14 @@ export const PoOrderDetailsScreen: React.FC = () => {
         includeTax: true,
         searchKey,
       },
-    }
+    };
     if (eventType === 'searchTerm') {
       console.log('fetch Search Term');
       fetchSearch(params);
     } else {
       fetch(params);
     }
-  }
+  };
 
   const handleKeyEnter = () => {
     setShowSearchCard(false);
@@ -218,12 +224,11 @@ export const PoOrderDetailsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-  if(searchKey) {
-    setShowSearchCard(true);
-    getPODetailsSearch('searchTerm');
-  }
-  },[searchKey])
-
+    if (searchKey) {
+      setShowSearchCard(true);
+      getPODetailsSearch('searchTerm');
+    }
+  }, [searchKey]);
 
   React.useEffect(() => {
     if (downloadResponse?.isSuccess) {
@@ -243,31 +248,33 @@ export const PoOrderDetailsScreen: React.FC = () => {
     [downloadResponse]
   );
 
-
   const renderSearchCard = (item: POLines, searchKey: string) => {
     return (
       <PODetailsSearchCard
-      key={item?.sku}
-      id={item?.productVariant?.sku?.toString()}
-      date={moment(item?.createdAt).format('DD/MM/YYYY')}
-      title={item?.productVariant?.translations?.[0]?.name?.toString() ?? '-'}
-      pts={getFormattedAmount(Number(item?.unitPrice))}
-      tax={getFormattedAmount(Number(item?.taxAmount))}
-      status={item?.status ?? '-'}
-      orderedAmt={getFormattedAmount(
-        Number(item?.proratedLinePriceWithTax) / 100
-      )}
-      orderedQty={item?.quantity?.toString()}
-      invoicedItems={
-        item?.invoiceLineSummary?.invoicedItem === 0
-          ? item?.invoiceLineSummary?.invoicedItem?.toString()
-          : item?.invoiceLineSummary?.invoicedItem?.toString() ?? '-' }
-      invoiceAmt={item?.invoiceLineSummary?.totalAmount || '-'}
-      enableDivider={true}
+        key={item?.sku}
+        id={item?.productVariant?.sku?.toString()}
+        date={moment(item?.createdAt).format('DD/MM/YYYY')}
+        title={item?.productVariant?.translations?.[0]?.name?.toString() ?? '-'}
+        pts={getFormattedAmount(Number(item?.unitPrice))}
+        tax={getFormattedAmount(Number(item?.taxAmount))}
+        status={item?.status ?? '-'}
+        orderedAmt={getFormattedAmount(
+          Number(item?.proratedLinePriceWithTax) / 100
+        )}
+        orderedQty={item?.quantity?.toString()}
+        invoicedItems={
+          item?.invoiceLineSummary?.invoicedItem === 0
+            ? item?.invoiceLineSummary?.invoicedItem?.toString()
+            : item?.invoiceLineSummary?.invoicedItem?.toString() ?? '-'
+        }
+        invoiceAmt={item?.invoiceLineSummary?.totalAmount || '-'}
+        enableDivider={true}
       />
     );
   };
-  
+
+  console.log(response);
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -326,7 +333,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
                 },
               }}
               search={{
-                renderSearchCard:renderSearchCard,
+                renderSearchCard: renderSearchCard,
                 searchData: responseSearch?.data?.lines ?? [],
                 handleKeyEnter: handleKeyEnter,
                 showSearchCard: showSearchCard,

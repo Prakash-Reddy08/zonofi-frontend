@@ -2,7 +2,7 @@ import React, { useContext } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../../Assets';
 import moment from 'moment';
-import { useLinkTo, useNavigation } from '@react-navigation/native';
+// import { useLinkTo, useNavigation } from '@react-navigation/native';
 import { getClaimType, getPaymentMode, toTitleCase } from '../helpers';
 import { AlertMessage } from '../../AlertMessage';
 import { OrderStatus, OrderVariants } from '../types/enum';
@@ -37,7 +37,7 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
   selectedPrincipal,
 }) => {
   // const linkTo = useLinkTo();
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   switch (item.entity) {
     case EntityType.Payment:
       return getPaymentFeed(
@@ -45,20 +45,20 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
         item.addInfo as PaymentAddInfo
         // linkTo
       );
-    case EntityType.Order:
-      return getOrderFeed(item, item.addInfo as OrderAddInfo, navigate);
-    case EntityType.Customer:
-      return getCustomerFeed(item, item.addInfo as CustomerAddInfo);
-    case EntityType.Invoice:
-      return getInvoiceFeed(item, item.addInfo as InvoiceAddInfo);
-    case EntityType.Settlement:
-      return getSettlementFeed(
-        item,
-        item.addInfo as SettlementAddInfo
-        // linkTo
-      );
-    case EntityType.Claim:
-      return getClaimFeed(item, item.addInfo as ClaimAddInfo, navigate);
+    // case EntityType.Order:
+    //   return getOrderFeed(item, item.addInfo as OrderAddInfo, navigate);
+    // case EntityType.Customer:
+    //   return getCustomerFeed(item, item.addInfo as CustomerAddInfo);
+    // case EntityType.Invoice:
+    //   return getInvoiceFeed(item, item.addInfo as InvoiceAddInfo);
+    // case EntityType.Settlement:
+    //   return getSettlementFeed(
+    //     item,
+    //     item.addInfo as SettlementAddInfo
+    //     // linkTo
+    //   );
+    // case EntityType.Claim:
+    //   return getClaimFeed(item, item.addInfo as ClaimAddInfo, navigate);
     case EntityType.Ledger:
       return getLedgerFeed(
         item,
@@ -150,24 +150,24 @@ const getOrderFeed = (item: Event, addInfo: OrderAddInfo, navigate: any) => {
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
       onPress={() => {
         if (env === Environment.PHARMAQA) {
-          navigation.navigate('principal', {
-            screen: 'orderDetails',
-            params: {
-              oid: `${addInfo?.orderId}`,
-            },
-          });
+          // navigation.navigate('principal', {
+          //   screen: 'orderDetails',
+          //   params: {
+          //     oid: `${addInfo?.orderId}`,
+          //   },
+          // });
         } else {
           const channelObj = getChannelById(addInfo?.channelId);
           if (channelObj) {
-            navigation.navigate('principal', {
-              screen: 'order',
-              params: {
-                id: `${addInfo?.channelId}`,
-                orderId: `${addInfo?.orderId}`,
-                appId: 'ORDAPP01',
-                mode: 'new',
-              },
-            });
+            // navigation.navigate('principal', {
+            //   screen: 'order',
+            //   params: {
+            //     id: `${addInfo?.channelId}`,
+            //     orderId: `${addInfo?.orderId}`,
+            //     appId: 'ORDAPP01',
+            //     mode: 'new',
+            //   },
+            // });
           } else {
             AlertMessage('Error', 'You are not authorized to view the order');
           }

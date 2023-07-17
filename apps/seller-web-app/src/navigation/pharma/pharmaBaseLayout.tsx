@@ -22,10 +22,15 @@ import { screens } from './pharmaScreens';
 import _ from 'lodash';
 import {
   CustomAvatar,
-  PrincipalHeader,
+  PrincipalHeaderNew,
   Tooltip,
 } from '@zonofi/seller-components';
 import { useNavigate } from 'react-router-dom';
+
+export interface PharmaBaseLayoutProps {
+  component: any;
+  header?: boolean;
+}
 
 const WorkspaceList = () => {
   const workspaces = getAllWorkspaces();
@@ -188,7 +193,10 @@ const RenderAppSidebar = (navigate) => {
   });
 };
 
-const PharmaBaseLayout = ({ component }) => {
+const PharmaBaseLayout: React.FC<PharmaBaseLayoutProps> = ({
+  component,
+  header,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const user = getUser();
   const navigate = useNavigate();
@@ -197,7 +205,12 @@ const PharmaBaseLayout = ({ component }) => {
   const isCfa = user?.inviteUserType === 'CFA';
 
   return (
-    <View style={{ flex: 1, flexDirection: 'row' }}>
+    <View
+      style={{
+        flex: 1,
+        flexDirection: 'row',
+      }}
+    >
       <LinearGradient
         style={{ flex: 1 }}
         colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -219,7 +232,13 @@ const PharmaBaseLayout = ({ component }) => {
             </View>
           </View>
 
-          <View style={{ flexGrow: 1, backgroundColor: 'black' }}>
+          <View
+            style={{
+              flexGrow: 1,
+              backgroundColor: 'black',
+            }}
+          >
+            {header && <PrincipalHeaderNew />}
             {component}
           </View>
         </View>

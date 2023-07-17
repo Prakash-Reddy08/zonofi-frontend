@@ -1,7 +1,11 @@
 import React, { useContext } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { PoFile, getPrincipalWorkspaceDetails, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  PoFile,
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
   ColumnKey,
@@ -66,7 +70,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     return orders.map((item) => {
       let itemNumber = item.number;
       if (!itemNumber) {
-        if (item.importSource === 'upload'|| item.importSource === 'e-mail') {
+        if (item.importSource === 'upload' || item.importSource === 'e-mail') {
           itemNumber = '<not available>';
         } else {
           itemNumber = '<manual order>';

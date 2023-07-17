@@ -28,7 +28,11 @@ import {
   PaymentOptionsScreen,
   UpiQRCodeScreen,
 } from '../../screens';
-import { getIsAuthenticated, isGuestAuthenticated, store } from '@zonofi/zono-money-store';
+import {
+  getIsAuthenticated,
+  isGuestAuthenticated,
+  store,
+} from '@zonofi/zono-money-store';
 
 export const AppNavigator = () => {
   return (

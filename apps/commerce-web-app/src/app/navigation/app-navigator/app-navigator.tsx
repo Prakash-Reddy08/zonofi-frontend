@@ -171,12 +171,31 @@ export const AppNavigator = () => {
           path={PHARMA_CUSTOMER_ROUTES.SELECT_PRINCIPAL_PAGE}
           element={< />}
         /> */}
-
         <Route
           path={PHARMA_CUSTOMER_ROUTES.LEDGERS_LIST}
           element={<LedgerScreen />}
         />
-        <Route path={'/'} element={<LedgerScreen />} />
+        <Route
+          path={PHARMA_CUSTOMER_ROUTES.PRODUCTS_LIST}
+          element={<ProductsScreen />}
+        />
+        <Route
+          path={PHARMA_CUSTOMER_ROUTES.SCHEMES_LIST}
+          element={<SchemesScreen />}
+        />
+        {/* ORDER ROUTES */}
+        <Route
+          path={PHARMA_CUSTOMER_ROUTES.ORDERS_LIST}
+          element={<OrderScreen />}
+        />
+        <Route
+          path={PHARMA_CUSTOMER_ROUTES.ORDERS_VIEW_DETAILS}
+          element={<OrderDetailsScreen />}
+        />
+        <Route
+          path={PHARMA_CUSTOMER_ROUTES.TRACK_PO_VIEW_DETAILS}
+          element={<PoOrderDetailsScreen />}
+        />
       </Routes>
     </>
 

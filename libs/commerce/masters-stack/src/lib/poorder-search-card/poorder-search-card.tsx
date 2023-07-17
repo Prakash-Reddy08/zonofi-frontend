@@ -42,7 +42,6 @@ export const PoorderSearchCard: React.FC<PoorderSearchCardProps> = ({
   enableDivider,
   handleNavigate,
 }) => {
-
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (

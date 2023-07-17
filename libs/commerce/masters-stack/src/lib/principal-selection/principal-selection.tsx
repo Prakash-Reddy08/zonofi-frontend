@@ -85,7 +85,9 @@ export const PrincipalSelectionScreen = () => {
     const selectedPrincialName = selectedPrincipal?.spaceName;
     selectedPrincialName &&
       navigate(
-        PHARMA_CUSTOMER_ROUTES_VARIABLES.LEDGERS_LIST(selectedPrincialName)
+        PHARMA_CUSTOMER_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
+          selectedPrincialName
+        ) + PHARMA_CUSTOMER_ROUTES.LEDGERS_LIST
       );
     // navigate(PHARMA_CUSTOMER_ROUTES.LEDGERS_LIST);
   };
