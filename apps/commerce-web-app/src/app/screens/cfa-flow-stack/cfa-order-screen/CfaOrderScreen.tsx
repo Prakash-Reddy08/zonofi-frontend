@@ -387,7 +387,7 @@ export const CfaOrderScreen: React.FC = () => {
                   header={
                     isSearchShow ?
                       'No matching orders for the applied filter.'
-                      : !filterEmpty
+                      : filterEmpty
                         ? 'Sorry, we couldn’t find any orders.'
                         : 'No matching orders for the applied filter.'
                   }

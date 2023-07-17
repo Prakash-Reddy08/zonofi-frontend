@@ -364,6 +364,7 @@ export const OrderDetailsScreen: React.FC = () => {
                   handleKeyEnter();
                 },
                 showSearchCard: showSearchCard,
+                isLoading:searchResponse?.isLoading
               }}
               columnsFilter={{
                 columns: additionalColumns,
@@ -411,7 +412,7 @@ export const OrderDetailsScreen: React.FC = () => {
                   header={
                     isSearchShow ?
                       'No matching orders for the applied filter.'
-                      : !filterEmpty
+                      : filterEmpty
                         ? 'Sorry, we couldn’t find any orders.'
                         : 'No matching orders for the applied filter.'
                   }

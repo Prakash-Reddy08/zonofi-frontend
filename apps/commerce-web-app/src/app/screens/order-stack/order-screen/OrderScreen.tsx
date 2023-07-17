@@ -84,7 +84,7 @@ export const OrderScreen: React.FC = () => {
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortDirection, setSortDirection] = useState('DESC');
   const [filterEmpty, setFilterEmpty] = useState(false);
-
+  const [filterEmptyPO,setFilterEmptyPO] = useState(false)
   const selectedOrderTab = location.state && location.state.selectedTab;
 
   const orderColumnConfig = UseTableConfigSelector('Orders');
@@ -413,11 +413,19 @@ export const OrderScreen: React.FC = () => {
       setFilterEmpty(true);
     }
   }, [
-    orderSearchResponse,
-    poOrderSearchResponse,
-    responsePo,
     appliedFilters,
     response,
+  ]);
+
+  useEffect(() => {
+    if (!_.isEmpty(responsePo?.data?.files)) {
+      setFilterEmptyPO(false);
+    } else {
+      setFilterEmptyPO(true);
+    }
+  }, [
+    responsePo,
+    appliedFilters,
   ]);
 
   //clear the applied filters on tab-change & unmount
@@ -551,6 +559,9 @@ export const OrderScreen: React.FC = () => {
                 : poOrderSearchResponse?.data?.files,
             handleKeyEnter: handleKeyEnter,
             showSearchCard: showSearchCard,
+            isLoading: selectedTab === 0
+              ? orderSearchResponse?.isLoading
+              : poOrderSearchResponse?.isLoading
           }}
           extraJSXElements={
             selectedPrincipal.type === 'P'
@@ -596,8 +607,7 @@ export const OrderScreen: React.FC = () => {
                 header={
                   isSearchShow ?
                     'No matching orders for the applied filter.'
-                    :
-                    !filterEmpty
+                    : filterEmpty
                       ? 'Sorry, we couldn’t find any orders.'
                       : 'No matching orders for the applied filter.'
                 }
@@ -622,7 +632,7 @@ export const OrderScreen: React.FC = () => {
             <EmptyView
               image={SVGS.NoProducts}
               header={
-                !filterEmpty
+                filterEmptyPO
                   ? 'Sorry, we couldn’t find any Track PO’s.'
                   : 'No matching track PO’s for the applied filter'
               }
