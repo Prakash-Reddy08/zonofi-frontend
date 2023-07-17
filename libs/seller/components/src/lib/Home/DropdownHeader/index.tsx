@@ -20,10 +20,8 @@ import { SVGS } from '../../Assets';
 import CustomAvatar from '../../CustomAvatar';
 import { ThemeContext, imageTitle } from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
-import { CheckCircleIcon, CircleIcon } from '../../Icons';
 import { CartButton } from '@zonofi/seller-design-system';
 import { useLinkTo } from '@react-navigation/native';
-
 interface DropdownHeaderProps {
   linkedWorkSpaces?: any[];
   selectedLinkedWorkSpace: SelectedPrincipal;
@@ -78,22 +76,34 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
             handlePress();
           }}
         >
-          <View style={styles.title} ref={tourRefPrincipal}>
-            <CustomAvatar
-              style={styles.avatar}
-              userName={
-                disableDropDown
-                  ? customerName
-                  : selectedLinkedWorkSpace?.spaceName
-              }
-              source={''}
-              title={imageTitle(
-                disableDropDown
-                  ? customerName
-                  : selectedLinkedWorkSpace?.spaceName,
-                1
-              )}
-            />
+          <View style={[styles.title, {
+            paddingVertical: 4,
+            paddingHorizontal: 10,
+            borderWidth: 1,
+            borderRadius: 4,
+            borderColor: 'transparent',
+            ...(showDropdown
+              ? {
+                  backgroundColor: '#4481B41F',
+                  borderColor: '#4481B480',
+                }
+              : {}),
+          }]} ref={tourRefPrincipal}>
+              <CustomAvatar
+                style={styles.avatar}
+                userName={
+                  disableDropDown
+                    ? customerName
+                    : selectedLinkedWorkSpace?.spaceName
+                }
+                source={''}
+                title={imageTitle(
+                  disableDropDown
+                    ? customerName
+                    : selectedLinkedWorkSpace?.spaceName,
+                  1
+                )}
+              />
             <Text
               style={[styles.selectedText, { color: theme.text.secondary }]}
             >
@@ -138,7 +148,10 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
               return (
                 <TouchableOpacity
                   key={index}
-                  style={[styles.dropDownListStyle]}
+                  style={[styles.dropDownListStyle,  {
+                    backgroundColor:
+                      selectedLinkedWorkSpace?.id === item?.id && '#4481B41F',
+                  },]}
                   onPress={() => {
                     dispatch(
                       updateSelectedPrincipal({
@@ -163,26 +176,19 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
                     handlePress();
                   }}
                 >
-                  <View
-                    style={[
-                      {
-                        flexDirection: 'row',
-                        width: '89%',
-                      },
-                    ]}
-                  >
-                    <CustomAvatar
-                      style={styles.avatar}
-                      userName={item.spaceName}
-                      source={item.icon ?? ''}
-                      title={imageTitle(item.spaceName, 1)}
-                    />
+                  <View style={styles.card} >
+                      <CustomAvatar
+                        style={styles.avatar}
+                        userName={item.spaceName}
+                        source={item.icon ?? ''}
+                        title={imageTitle(item.spaceName, 1)}
+                      />
                     <Text
                       style={[
                         styles.selectedText,
                         {
                           width: '72%',
-                          fontSize: 12,
+                          fontSize: 15,
                           marginTop: 2,
                           marginRight: 2,
                           color: theme.text.secondary,
@@ -193,18 +199,6 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
                       {item.spaceName}
                     </Text>
                   </View>
-                  {selectedLinkedWorkSpace?.id === item.id ? (
-                    <View
-                      style={{
-                        backgroundColor: theme.text.primary,
-                        borderRadius: 100,
-                      }}
-                    >
-                      <CheckCircleIcon />
-                    </View>
-                  ) : (
-                    <CircleIcon />
-                  )}
                 </TouchableOpacity>
               );
             })}
@@ -251,23 +245,23 @@ const styles = EStyleSheet.create({
     backgroundColor: '#2D2F39',
     maxHeight: '200rem',
     position: 'absolute',
-    width: '20%',
-    borderBottomLeftRadius: 6,
-    borderBottomRightRadius: 6,
     shadowColor: '#000000',
     shadowOpacity: 0.2,
     shadowRadius: 6,
     shadowOffset: { height: 5, width: 5 },
+    borderColor: '#C9CCD680',
+    borderWidth: 1,
+    borderRadius: 4,
   },
   dropDownListStyle: {
     paddingHorizontal: '15rem',
-    paddingVertical: '8rem',
     flexDirection: 'row',
     alignItems: 'center',
   },
   title: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 7,
   },
   selectedText: {
     fontSize: '14rem',
@@ -277,11 +271,18 @@ const styles = EStyleSheet.create({
   avatar: {
     width: 30,
     height: 30,
-    borderRadius: 15,
-    marginRight: 15,
+    borderRadius: '100%',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  card: {
+    flexDirection: 'row',
+    width: 202,
+    height: 56,
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 7,
+  }
 });
 
 export default DropdownHeader;
