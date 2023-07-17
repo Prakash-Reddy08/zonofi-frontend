@@ -79,7 +79,9 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     {
       id: 'orderedBy',
       header: 'Ordered By',
-      value: summary?.createdByName ?? (orderedUserTypeLookup[summary?.userType || ''] || '-'),
+      value:
+        summary?.createdByName ??
+        (orderedUserTypeLookup[summary?.userType || ''] || '-'),
       color: '#4481B4',
       underline: true,
       size: 2,
@@ -158,7 +160,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
           <DetailsItem
             heading={item.header}
             list={
-              <View style={{ marginLeft: -4 }}>
+              <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
                 <OrderTypeTag orderType={item.value} />
               </View>
             }
