@@ -57,7 +57,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
   const warningMessage = useMemo(
     () => (
       <Text>
-        Are you sure you what to delete this ?{' '}
+        Are you sure you what to delete this{' '}
         <strong>
           PO#{`${!isNullOrUndefined(item?.number) ? item?.number : '-'} `}
         </strong>
@@ -330,10 +330,10 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             {renderArrow(
               id,
               _.isUndefined(item.lines) ||
-              _.isEmpty(item.lines) ||
-              !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(
-                item.status
-              )
+                _.isEmpty(item.lines) ||
+                !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(
+                  item.status
+                )
             )}
           </View>
         </View>

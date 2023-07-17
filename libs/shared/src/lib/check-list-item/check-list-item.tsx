@@ -30,13 +30,13 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
       style={styles.container}
     >
       {listItem.icon && listItem.icon}
-      <View>
+      <View style={{ width: '90%' }}>
         <Text
           style={[
             styles.regularText,
             {
               color: theme.text.primary,
-              fontFamily: theme.fontConfig.regular.fontFamily,
+              ...theme.fontConfig.regular,
             },
           ]}
         >
@@ -47,7 +47,7 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
             style={[
               styles.regularText10,
               {
-                fontFamily: theme.fontConfig.regular.fontFamily,
+                ...theme.fontConfig.regular,
               },
             ]}
           >
@@ -76,23 +76,16 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
 
 const styles = StyleSheet.create({
   regularText: {
-    // ...fontConfig.default.regular,
     fontSize: 16,
-    color: colors.white.color,
-    maxWidth: '90%',
-    width: 230,
   },
   regularText10: {
-    // ...fontConfig.default.regular,
     fontSize: 10,
     color: colors.manatee.color,
-    maxWidth: '90%',
-    width: 230,
   },
   container: {
     justifyContent: 'space-between',
     flexDirection: 'row',
     padding: 5,
-    width: '100%'
+    flex: 1,
   },
 });

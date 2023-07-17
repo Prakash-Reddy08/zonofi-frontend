@@ -470,24 +470,26 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                     >
                       <Text style={[styles.moduleText]}>{x.buttonVarient}</Text>
                       <View style={styles.container2}>
-                        <DropDown
-                          title={'Settings Name'}
-                          style={{ width: '49%'}}
-                          optionList={x.settingsNames}
-                          initialValue={[x.settingName]}
-                          onSelect={(id) =>
-                            onSetSettingsName(id, x.settingsNames)
-                          }
-                        />
-                        <DropDown
-                          title={'Settings Value'}
-                          style={{ width: '49%' }}
-                          optionList={x.settingsValues}
-                          initialValue={[x.settingValue]}
-                          onSelect={(id) =>
-                            onSetSettingsValue(id, x.settingsValues)
-                          }
-                        />
+                        <View style={{ width: '49%' }}>
+                          <DropDown
+                            title={'Settings Name'}
+                            optionList={x.settingsNames}
+                            initialValue={[x.settingName]}
+                            onSelect={(id) =>
+                              onSetSettingsName(id, x.settingsNames)
+                            }
+                          />
+                        </View>
+                        <View style={{ width: '49%' }}>
+                          <DropDown
+                            title={'Settings Value'}
+                            optionList={x.settingsValues}
+                            initialValue={[x.settingValue]}
+                            onSelect={(id) =>
+                              onSetSettingsValue(id, x.settingsValues)
+                            }
+                          />
+                        </View>
                       </View>
                       <View style={styles.container2}>
                         <DatePicker

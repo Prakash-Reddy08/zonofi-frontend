@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { ThemeContext, colors, CustomPopUp } from '@zonofi/shared';
 import { useContext } from 'react';
@@ -12,7 +12,6 @@ import {
 import Parser from 'html-react-parser';
 import _ from 'lodash';
 import { AddToCart, SearchCard } from '@zonofi/seller-design-system';
-import { useLocation } from 'react-router-dom';
 
 /* eslint-disable-next-line */
 export interface ProductSearchCardProps {
@@ -28,6 +27,7 @@ export interface ProductSearchCardProps {
   selectedId?: number;
   setIsOpen?: (state: boolean) => void;
   data?: any;
+  searchAndAdd?: boolean;
 }
 
 export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
@@ -43,15 +43,16 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   setIsOpen,
   item,
   data,
+  searchAndAdd = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const location = useLocation();
-  const pathname = location.pathname;
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = selectedPrincipal?.sellerId;
   const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
-  const enableAddToCart = selectedPrincipal.isCfa ? pathname?.includes('searchAndAdd') : (selectedPrincipal?.type === 'P')
+  const enableAddToCart = selectedPrincipal.isCfa
+    ? searchAndAdd
+    : selectedPrincipal?.type === 'P';
   let additionalOffers: any = [];
   additionalOffers = collections?.slice(2);
 
@@ -209,7 +210,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
                   <div style={{ flexDirection: 'row', display: 'flex' }}>
                     {index <= 1 ? (
                       collection?.promotionType === 'buy_x_get_y_free' ||
-                        collection?.promotionType === 'product_discount' ? (
+                      collection?.promotionType === 'product_discount' ? (
                         <CustomPopUp
                           icon={
                             <>
@@ -245,7 +246,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
                                   'buy_x_get_y_free'
                                   ? schemeResponse?.data?.qtyY ?? '-'
                                   : schemeResponse?.data?.discountPercentage ??
-                                  '-',
+                                      '-',
                                 schemeResponse?.data?.minimumQty ?? '-',
                                 '-'
                               )}
@@ -306,19 +307,19 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
                           key={index}
                         >
                           {collection?.promotionType === 'buy_x_get_y_free' ||
-                            collection?.promotionType === 'product_discount'
+                          collection?.promotionType === 'product_discount'
                             ? getTag(
-                              collection?.promotionType === 'buy_x_get_y_free'
-                                ? 'Free Product'
-                                : 'Offer',
-                              collection?.promotionType === 'buy_x_get_y_free'
-                                ? SVGS.Free
-                                : SVGS.offer
-                            )
+                                collection?.promotionType === 'buy_x_get_y_free'
+                                  ? 'Free Product'
+                                  : 'Offer',
+                                collection?.promotionType === 'buy_x_get_y_free'
+                                  ? SVGS.Free
+                                  : SVGS.offer
+                              )
                             : _.isString(collection) &&
-                            (collection === 'New'
-                              ? getTag(collection, SVGS.New)
-                              : getTag(collection, SVGS.Folder))}
+                              (collection === 'New'
+                                ? getTag(collection, SVGS.New)
+                                : getTag(collection, SVGS.Folder))}
                         </div>
                       );
                     })}
@@ -341,7 +342,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
       }
       right={
         <>
-          {(enableAddToCart) ? (
+          {enableAddToCart ? (
             <View style={{ marginRight: 50 }}>
               <AddToCart selectedOrder={data} />
             </View>
