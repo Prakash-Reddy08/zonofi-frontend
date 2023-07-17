@@ -1,7 +1,12 @@
-import { colors, ThemeContext } from '@zonofi/shared';
+import { colors, ThemeContext, useKeyPress } from '@zonofi/shared';
 import _, { debounce } from 'lodash';
-import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, TouchableOpacity, View, StyleSheet } from 'react-native';
+import React, { useContext, useEffect, useRef, useState } from 'react';
+import {
+  FlatList,
+  TouchableOpacity,
+  View,
+  StyleSheet,
+} from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
 import {
@@ -17,6 +22,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import EmptyView from '../empty-view/empty-view';
 import { Z_SVGS } from '../assets';
+import KeyEvent from 'react-native-keyevent';
 
 /* eslint-disable-next-line */
 export interface CustomSearchBarProps {
@@ -88,6 +94,33 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   const handleChange = (txt: string) => {
     functionDebounce(txt);
   };
+  const scrollContainerRef = useRef<FlatList<string> | null>(null);
+  const [scrollPosition, setScrollPosition] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  useKeyPress([38, 40], (event: KeyboardEvent) => {
+    const container = scrollContainerRef.current;
+
+    if (container) {
+      let newScrollPosition = scrollPosition;
+      let newCurrentIndex = currentIndex;
+
+      if (event.keyCode === 38) {  // ArrowUp
+        newScrollPosition = Math.max(scrollPosition - 100, 0);
+        newCurrentIndex = Math.max(currentIndex - 1, 0);
+      } else if (event.keyCode === 40) {  // ArrowDown
+        newScrollPosition = scrollPosition + 100;
+        newCurrentIndex = Math.min(currentIndex + 1, (data?.length ?? 0) - 1);
+
+      }
+      setScrollPosition(newScrollPosition);
+      setCurrentIndex(newCurrentIndex);
+      container.scrollToOffset({ offset: newScrollPosition, animated: true });
+    }
+  });
+
+
+
 
   return (
     <View style={{ position: 'relative', flex: 1 }}>
@@ -122,7 +155,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             }}
             underlineColor={colors.transparent.color}
             // value={text}
-            onKeyPress={handleKeyDown}
+            // onKeyPress={handleKeyDown}
             onChangeText={handleChange}
             ref={inputRef}
             placeholder={placeholderText}
@@ -153,30 +186,32 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
               },
             ]}
           >
-            {/* {!_.isEmpty(data) && text.length > 2 && (
-              <Text
-                style={{
-                  marginTop: 15,
-                  marginLeft: 15,
-                  color: theme.text.primary,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  fontSize: 16,
-                }}
-              >
-                {`  Search results for ${title}`}
-              </Text>
-            )} */}
+
             {!_.isEmpty(data)
               ? getSearchText?.length > 2 && (
-                  <FlatList
-                    data={data}
-                    renderItem={({ item }) => renderSearchCard(item, text)}
-                    scrollEnabled={true}
-                    nestedScrollEnabled={true}
-                    contentContainerStyle={{
-                      maxHeight: hp(30),
-                    }}
-                  />
+              <FlatList
+                ref={scrollContainerRef}
+                data={data}
+                renderItem={({ item, index }) => {
+                  const isSelected = currentIndex === index;
+                  return (
+                    <View
+                      style={[
+                        isSelected ? styles.highlightedItem : {},
+                        { width: '90%' }
+                      ]}
+                    >
+                      {renderSearchCard(item, text)}
+                    </View>
+                  );
+                }}
+                scrollEnabled={true}
+                nestedScrollEnabled={true}
+                contentContainerStyle={{
+                  maxHeight: hp(30),
+                }}
+              />
+
                 )
               : getSearchText.length > 2 && (
                   <View
@@ -228,6 +263,9 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.29,
     shadowRadius: 10,
     elevation: 3,
+  },
+  highlightedItem: {
+    backgroundColor: 'yellow',
   },
 });
 
