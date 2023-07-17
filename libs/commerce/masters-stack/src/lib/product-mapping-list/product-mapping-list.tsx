@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   ReactTable,
   Button,
@@ -64,6 +64,15 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const [sortDirection, setSortDirection] = useState(true);
   const searchTerm = useAppSelector(getSearchKey);
   const [filteredData, setFilteredData] = useState<MappingData[]>([]);
+  const [checkedProducts, setCheckedProducts] = useState<MappingData[]>([]);
+
+  const mappedProducts = useMemo(
+    () =>
+      mappedResponse?.filter(
+        (product) => product.isMapped && product.unitQuantity
+      ),
+    [mappedResponse]
+  );
 
   useEffect(() => {
     if (data) {
@@ -140,7 +149,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
 
   const addItemsToCart = () => {
     const lines: any = [];
-    mappedResponse?.forEach((element: any) => {
+    checkedProducts?.forEach((element: any) => {
       if (element?.isMapped && element?.unitQuantity !== 0) {
         lines.push({
           productVariantId: element?.productVariantId,
@@ -369,7 +378,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             },
           ]}
         >
-          {headerText}
+          {headerText !== 'Checkbox' && headerText}
           {headerText === 'PTS' && (
             <img
               src={SVGS.SortIcon}
@@ -402,6 +411,33 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
               }}
               alt=""
             />
+          )}
+
+          {headerText === 'Checkbox' && (
+            <TouchableOpacity
+              onPress={() => {
+                if (checkedProducts.length > 0) {
+                  setCheckedProducts([]);
+                } else {
+                  setCheckedProducts(mappedProducts);
+                }
+              }}
+            >
+              <Image
+                source={{
+                  uri:
+                    checkedProducts?.length > 0
+                      ? checkedProducts?.length === mappedProducts?.length
+                        ? SVGS.Checked
+                        : SVGS.Neutral
+                      : SVGS.DefaultCheck,
+                }}
+                style={{
+                  height: 15,
+                  width: 15,
+                }}
+              />
+            </TouchableOpacity>
           )}
         </Text>
       </div>
@@ -541,6 +577,36 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         </div>
       );
     }
+    if (type === 'checkbox' && currentRowData) {
+      return (
+        <TouchableOpacity
+          disabled={!currentRowData?.isMapped || !currentRowData?.unitQuantity}
+          onPress={() => {
+            if (checkedProducts.includes(currentRowData)) {
+              setCheckedProducts(
+                checkedProducts.filter(({ id }) => id !== currentRowData.id)
+              );
+            } else {
+              setCheckedProducts([...checkedProducts, currentRowData]);
+            }
+          }}
+        >
+          <Image
+            source={{
+              uri:
+                currentRowData?.isMapped &&
+                checkedProducts.includes(currentRowData)
+                  ? SVGS.Checked
+                  : SVGS.DefaultCheck,
+            }}
+            style={{
+              height: 15,
+              width: 15,
+            }}
+          />
+        </TouchableOpacity>
+      );
+    }
     return (
       <div style={styles.tableCellContainer}>
         <Text style={setTextStyle()}>{value}</Text>
@@ -549,6 +615,14 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   };
 
   const columns = [
+    {
+      id: 'checkbox',
+      Header: () => tableHeader('Checkbox'),
+      accessor: (data: MappingData) => {
+        return renderCellData('-', 'checkbox', data);
+      },
+      maxWidth: '3%',
+    },
     {
       id: 'skuCode',
       Header: () => tableHeader('SKU Code'),
@@ -792,6 +866,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         </TouchableOpacity>
         <Button
           variant={'gradient'}
+          disabled={!checkedProducts.length}
           text={
             addToCartAPIResponse?.isLoading ? 'Please wait...' : 'Add to Cart'
           }
