@@ -64,6 +64,7 @@ export interface CustomHeaderProps {
     renderSearchCard?: (item: any, search: string) => JSX.Element;
     showSearchCard?: boolean;
     onCancelSearch?: () => void;
+    isLoading?:boolean
   };
   extraJSXElements?: React.ReactChild[];
   iconViewColor?: string;
@@ -276,6 +277,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             key={heading?.text ?? ''}
             headerType={headerType}
             onCancelSearch={search.onCancelSearch}
+            isLoading={search?.isLoading}
           />
         ) : (
           left?.map((x) => {
