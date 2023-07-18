@@ -1,9 +1,10 @@
-import React, { useContext, useEffect } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import React, { useContext, useEffect, useState } from 'react';
+import { Pressable, Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { useLinkTo } from '@react-navigation/native';
 import Icon from 'react-native-easy-icon';
+import { Hoverable } from 'react-native-web-hover';
 import {
   dispatch,
   getHierarchyItems,
@@ -14,7 +15,7 @@ import {
   useLazyGetHierarchyListQuery,
 } from '@zonofi/seller-rtk-store';
 import { NavigationService } from '@zonofi/seller-utilities';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import { SVGS } from './Assets';
 import { color } from 'react-native-reanimated';
 
@@ -32,15 +33,22 @@ const Menu = () => {
   const mobile = user?.mobile;
   const role = workspaceData?.role;
   const workspaceTitle = workspaceData?.spaceName || '';
-  let title = workspaceTitle.split(' ').join('');
+  const title = workspaceTitle.split(' ').join('');
   const hierarchyList = getHierarchyItems();
   const [getHierarchyList] = useLazyGetHierarchyListQuery();
+  const [selectedStyles, setSelectedStyles] = useState({
+    color: theme?.text?.primary,
+    backgroundColor: '',
+  });
 
   React.useEffect(() => {
     if (workspaceData) {
       getHierarchyList({ workspaceId: workspaceData.id });
     }
   }, [workspaceData]);
+  const createLogger = (text) => {
+    console.log(text);
+  };
 
   return (
     <View style={styles['mainView']}>
@@ -49,10 +57,19 @@ const Menu = () => {
           styles.container,
           {
             backgroundColor: theme?.menu?.background,
+            elevation: 3, // Android elevation
+            shadowColor: '#00000029',
+            shadowOffset: {
+              width: 0,
+              height: 3,
+            },
+            shadowOpacity: 0.6,
+            shadowRadius: 6,
+            // borderColor: theme.enableEdit ? 'rgb(41, 41, 51)' : '#C9CCD680',
           },
         ]}
       >
-        <View>
+        <View style={{ marginLeft: 14}}>
           <Text
             style={[
               fonts.semiBold,
@@ -71,29 +88,91 @@ const Menu = () => {
             zonoapp.com/{title}
           </Text>
         </View>
-        <View style={styles['divider']} />
-        <TouchableOpacity
-          onPress={() => linkTo('/admin/teaminvites')}
-          style={{ flexDirection: 'row', alignItems: 'center' }}
-        >
-          <Icon
-            type="material"
-            name="person-add-alt-1"
-            color={theme.text.primary}
-            size={20}
-            style={styles['iconStyle']}
-          />
-          <Text
-            style={[
-              fonts.regular,
-              fontSize.p1,
-              styles.textStyle,
-              { color: theme.text.primary },
-            ]}
-          >
-            Teams
-          </Text>
-        </TouchableOpacity>
+        <View
+          style={[
+            styles['divider'],
+            {
+              backgroundColor: theme.enableEdit
+                ? theme.text.primary
+                : '#C9CCD680',
+            },
+          ]}
+        />
+        <Hoverable>
+          {({ hovered }) => (
+            <TouchableOpacity
+              onPress={() => linkTo('/admin/settings')}
+              style={[
+                styles.tabStyles,
+                {
+                  backgroundColor: hovered ? '#4481B41F' : 'transparent',
+                },
+              ]}
+            >
+              <Icon
+                type="font-awesome5"
+                name="user-alt"
+                color={
+                  hovered
+                    ? theme.enableEdit
+                      ? theme.text.primary
+                      : theme.secondary
+                    : theme.text.primary
+                }
+                size={13}
+                style={styles['iconStyle']}
+              />
+              <Text
+                style={[
+                  fonts.regular,
+                  fontSize.p1,
+                  styles.textStyle,
+                  { color: hovered ? theme.secondary : theme.text.primary },
+                ]}
+              >
+                My Account
+              </Text>
+            </TouchableOpacity>
+          )}
+        </Hoverable>
+        <Hoverable>
+          {({ hovered }) => (
+            <TouchableOpacity
+              onPress={() => linkTo('/admin/teaminvites')}
+              style={[
+                styles.tabStyles,
+                {
+                  backgroundColor: hovered ? '#4481B41F' : 'transparent',
+                },
+              ]}
+            >
+              <Icon
+                type="material"
+                name="person-add-alt-1"
+                color={
+                  hovered
+                    ? theme.enableEdit
+                      ? theme.text.primary
+                      : theme.secondary
+                    : theme.text.primary
+                }
+                size={20}
+                style={styles['iconStyle']}
+              />
+              <Text
+                style={[
+                  fonts.regular,
+                  fontSize.p1,
+                  styles.textStyle,
+                  { color: hovered ? theme.secondary : theme.text.primary },
+                ]}
+              >
+                Manage Teams
+              </Text>
+            </TouchableOpacity>
+          )}
+        </Hoverable>
+
         {/* <TouchableOpacity
           onPress={() => linkTo('/admin/invites')}
           style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -107,94 +186,32 @@ const Menu = () => {
             Customers
           </Text>
         </TouchableOpacity> */}
-        <TouchableOpacity
-          onPress={() => {
-            if (hierarchyList.length > 0) {
-              linkTo('/admin/hierarchy/list');
-            } else {
-              linkTo('/admin/hierarchy/create');
-            }
-          }}
-          style={{ flexDirection: 'row', alignItems: 'center' }}
-        >
-          <Icon
-            type="ionicon"
-            name="md-settings"
-            color={theme.text.primary}
-            size={20}
-            style={styles['iconStyle']}
-          />
-          <Text
-            style={[
-              fonts.regular,
-              fontSize.p1,
-              styles.textStyle,
-              { color: theme.text.primary },
-            ]}
-          >
-            Customers Hierarchy
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => linkTo('/admin/imports')}
-          style={{ flexDirection: 'row', alignItems: 'center' }}
-        >
-          <Icon
-            type="material-community"
-            name="file-search"
-            color={theme.text.primary}
-            size={20}
-            style={styles['iconStyle']}
-          />
-          <Text
-            style={[
-              fonts.regular,
-              fontSize.p1,
-              styles.textStyle,
-              { color: theme.text.primary },
-            ]}
-          >
-            Imports
-          </Text>
-        </TouchableOpacity>
-        {userRole === 'support' && (
-          <TouchableOpacity
-            onPress={() => {
-              linkTo('/admin/loginOnBehalf');
-            }}
-            style={{ flexDirection: 'row', alignItems: 'center' }}
-          >
-            <Icon
-              type="material-community"
-              name="login-variant"
-              color={theme.text.primary}
-              size={20}
-              style={styles['iconStyle']}
-            />
-            <Text
+        <Hoverable>
+          {({ hovered }) => (
+            <TouchableOpacity
+              onPress={() => {
+                if (hierarchyList.length > 0) {
+                  linkTo('/admin/hierarchy/list');
+                } else {
+                  linkTo('/admin/hierarchy/create');
+                }
+              }}
               style={[
-                fonts.regular,
-                fontSize.p1,
-                styles.textStyle,
-                { color: theme.text.primary },
+                styles.tabStyles,
+                { backgroundColor: hovered ? '#4481B41F' : 'transparent' },
               ]}
             >
-              Login On Behalf
-            </Text>
-          </TouchableOpacity>
-        )}
-        <View style={styles['divider']} />
-        <TouchableOpacity
-          onPress={() => toggleTheme()}
-          style={{ flexDirection: 'row', alignItems: 'center' }}
-        >
-          {theme.enableEdit ? (
-            <>
               <Icon
                 type="ionicon"
-                name="sunny"
-                color={theme.text.primary}
-                size={20}
+                name="md-settings"
+                color={
+                  hovered
+                    ? theme.enableEdit
+                      ? theme.text.primary
+                      : theme.secondary
+                    : theme.text.primary
+                }
+                size={18}
                 style={styles['iconStyle']}
               />
               <Text
@@ -202,103 +219,239 @@ const Menu = () => {
                   fonts.regular,
                   fontSize.p1,
                   styles.textStyle,
-                  { color: theme.text.primary },
+                  { color: hovered ? theme.secondary : theme.text.primary },
                 ]}
               >
-                Light Theme
+                Customers Hierarchy
               </Text>
-            </>
-          ) : (
-            <>
-              <Icon
-                type="ionicon"
-                name="moon"
-                color={theme.text.primary}
-                size={20}
-                style={styles['iconStyle']}
-              />
-              <Text
-                style={[
-                  fonts.regular,
-                  fontSize.p1,
-                  styles.textStyle,
-                  { color: theme.text.primary },
-                ]}
-              >
-                Dark Theme
-              </Text>
-            </>
+            </TouchableOpacity>
           )}
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => linkTo('/admin/settings')}
-          style={{ flexDirection: 'row', alignItems: 'center' }}
-        >
-          <Icon
-            type="ionicon"
-            name="md-settings"
-            color={theme.text.primary}
-            size={20}
-            style={styles['iconStyle']}
-          />
-          <Text
-            style={[
-              fonts.regular,
-              fontSize.p1,
-              styles.textStyle,
-              { color: theme.text.primary },
-            ]}
-          >
-            Preferences
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => linkTo('/admin/help')}
-          style={{ flexDirection: 'row', alignItems: 'center' }}
-        >
-          <Icon
-            type="entypo"
-            name="help-with-circle" // Placeholder Icon Only
-            color={theme.text.primary}
-            size={20}
-            style={styles['iconStyle']}
-          />
-          <Text
-            style={[
-              fonts.regular,
-              fontSize.p1,
-              styles.textStyle,
-              { color: theme.text.primary },
-            ]}
-          >
-            Help
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => {
-            dispatch(logOut());
-            linkTo('/login');
-          }}
-          style={[styles['logout']]}
-        >
-          <Icon
-            type="material-community"
-            name="logout-variant" // Placeholder Icon Only
-            color={theme.text.primary}
-            size={20}
-            style={styles['iconStyle']}
-          />
-          <Text
-            style={[
-              fonts.regular,
-              fontSize.p1,
-              styles.textStyle,
-              { color: theme.text.primary },
-            ]}
-          >
-            Logout
-          </Text>
-        </TouchableOpacity>
+        </Hoverable>
+        <Hoverable>
+          {({ hovered }) => (
+            <TouchableOpacity
+              onPress={() => linkTo('/admin/imports')}
+              style={[
+                styles.tabStyles,
+                { backgroundColor: hovered ? '#4481B41F' : 'transparent' },
+              ]}
+            >
+              <Icon
+                type="material-community"
+                name="file-search"
+                color={
+                  hovered
+                    ? theme.enableEdit
+                      ? theme.text.primary
+                      : theme.secondary
+                    : theme.text.primary
+                }
+                size={18}
+                style={styles['iconStyle']}
+              />
+              <Text
+                style={[
+                  fonts.regular,
+                  fontSize.p1,
+                  styles.textStyle,
+                  { color: hovered ? theme.secondary : theme.text.primary },
+                ]}
+              >
+                Imports
+              </Text>
+            </TouchableOpacity>
+          )}
+        </Hoverable>
+
+        {userRole === 'support' && (
+          <Hoverable>
+            {({ hovered }) => (
+              <TouchableOpacity
+                onPress={() => {
+                  linkTo('/admin/loginOnBehalf');
+                }}
+                style={[
+                  styles.tabStyles,
+                  {
+                    backgroundColor: hovered ? '#4481B41F' : 'transparent',
+                  },
+                ]}
+              >
+                <Icon
+                  type="material-community"
+                  name="login-variant"
+                  color={
+                    hovered
+                      ? theme.enableEdit
+                        ? theme.text.primary
+                        : theme.secondary
+                      : theme.text.primary
+                  }
+                  size={15}
+                  style={styles['iconStyle']}
+                />
+                <Text
+                  style={[
+                    fonts.regular,
+                    fontSize.p1,
+                    styles.textStyle,
+                    { color: hovered ? theme.secondary : theme.text.primary },
+                  ]}
+                >
+                  Login On Behalf
+                </Text>
+              </TouchableOpacity>
+            )}
+          </Hoverable>
+        )}
+        <View
+          style={[
+            styles['divider'],
+            {
+              backgroundColor: theme.enableEdit
+                ? theme.text.primary
+                : '#C9CCD680',
+            },
+          ]}
+        />
+        <Hoverable>
+          {({ hovered }) => (
+            <TouchableOpacity
+              onPress={() => toggleTheme()}
+              style={[
+                styles.tabStyles,
+                { backgroundColor: hovered ? '#4481B41F' : 'transparent' },
+              ]}
+            >
+              {theme.enableEdit ? (
+                <>
+                  <Icon
+                    type="ionicon"
+                    name="sunny"
+                    color={
+                      hovered
+                        ? theme.enableEdit
+                          ? theme.text.primary
+                          : theme.secondary
+                        : theme.text.primary
+                    }
+                    size={15}
+                    style={styles['iconStyle']}
+                  />
+                  <Text
+                    style={[
+                      fonts.regular,
+                      fontSize.p1,
+                      styles.textStyle,
+                      { color: hovered ? theme.secondary : theme.text.primary },
+                    ]}
+                  >
+                    Light Theme
+                  </Text>
+                </>
+              ) : (
+                <>
+                  <Icon
+                    type="ionicon"
+                    name="moon"
+                    color={
+                      hovered
+                        ? theme.enableEdit
+                          ? theme.text.primary
+                          : theme.secondary
+                        : theme.text.primary
+                    }
+                    size={15}
+                    style={styles['iconStyle']}
+                  />
+                  <Text
+                    style={[
+                      fonts.regular,
+                      fontSize.p1,
+                      styles.textStyle,
+                      { color: hovered ? theme.secondary : theme.text.primary },
+                    ]}
+                  >
+                    Dark Theme
+                  </Text>
+                </>
+              )}
+            </TouchableOpacity>
+          )}
+        </Hoverable>
+        <Hoverable>
+          {({ hovered }) => (
+            <TouchableOpacity
+              onPress={() => linkTo('/admin/help')}
+              style={[
+                styles.tabStyles,
+                { backgroundColor: hovered ? '#4481B41F' : 'transparent' },
+              ]}
+            >
+              <Icon
+                type="entypo"
+                name="help-with-circle" // Placeholder Icon Only
+                color={
+                  hovered
+                    ? theme.enableEdit
+                      ? theme.text.primary
+                      : theme.secondary
+                    : theme.text.primary
+                }
+                size={15}
+                style={styles['iconStyle']}
+              />
+              <Text
+                style={[
+                  fonts.regular,
+                  fontSize.p1,
+                  styles.textStyle,
+                  { color: hovered ? theme.secondary : theme.text.primary },
+                ]}
+              >
+                Help
+              </Text>
+            </TouchableOpacity>
+          )}
+        </Hoverable>
+        <Hoverable>
+          {({ hovered }) => (
+            <TouchableOpacity
+              onPress={() => {
+                dispatch(logOut());
+                linkTo('/login');
+              }}
+              style={[
+                styles.tabStyles,
+                { backgroundColor: hovered ? '#4481B41F' : 'transparent' },
+              ]}
+            >
+              <Icon
+                type="material-community"
+                name="logout-variant" // Placeholder Icon Only
+                color={
+                  hovered
+                    ? theme.enableEdit
+                      ? theme.text.primary
+                      : theme.secondary
+                    : theme.text.primary
+                }
+                size={15}
+                style={styles['iconStyle']}
+              />
+              <Text
+                style={[
+                  fonts.regular,
+                  fontSize.p1,
+                  styles.textStyle,
+                  { color: hovered ? theme.secondary : theme.text.primary },
+                ]}
+              >
+                Logout
+              </Text>
+            </TouchableOpacity>
+          )}
+        </Hoverable>
       </View>
       <View
         style={[
@@ -315,16 +468,23 @@ const styles = EStyleSheet.create({
   container: {
     width: '238rem',
     paddingVertical: '25rem',
-    paddingHorizontal: '20rem',
+    // paddingHorizontal: '20rem',
     // backgroundColor: '#4a4c58',
     marginLeft: '20rem',
     borderRadius: '6rem',
   },
+  tabStyles: {
+    paddingHorizontal: '12rem',
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   divider: {
-    width: '100%',
+    width: '90%',
     height: 1,
     backgroundColor: '#21222b',
     marginVertical: '20rem',
+    marginHorizontal: '12rem',
   },
   textStyle: {
     // color: '#fff',
@@ -350,10 +510,6 @@ const styles = EStyleSheet.create({
     borderRightColor: 'transparent',
     // borderBottomColor: '#4a4c58',
     transform: [{ rotate: '180deg' }],
-  },
-  logout: {
-    flexDirection: 'row',
-    alignItems: 'center',
   },
 });
 

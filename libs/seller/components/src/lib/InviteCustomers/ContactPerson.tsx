@@ -111,6 +111,7 @@ export default (props) => {
         title="* Enter Mobile Number"
         isMobileNumber
         countryCode={customerMobile ? customerMobile.slice(0, 3) : '091'}
+        // @ts-ignore
         onChangeCountryCode={(v) => v}
         keyboardType="number-pad"
         value={customerMobile.slice(3)}

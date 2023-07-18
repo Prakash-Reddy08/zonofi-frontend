@@ -1,51 +1,88 @@
-import React, { Component } from 'react';
+import React, { useState, useEffect, useRef, useContext } from 'react';
 import { View, Animated, TextInput, Platform, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Picker } from '@react-native-picker/picker';
 import Icon from 'react-native-easy-icon';
 import { isWeb } from '@zonofi/seller-utilities';
+import { ThemeContext } from '@zonofi/shared';
 
 const isWebPlatform = isWeb();
-export class FloatingTextInput extends Component {
-  constructor(props) {
-    super(props);
-    //@ts-ignore
-    const { value } = this.props;
-    //@ts-ignore
-    this.position = new Animated.Value(
-      //@ts-ignore
-      value || this.props.isMobileNumber ? 1 : 0
-    );
-    this.state = {
-      //@ts-ignore
-      isFieldActive: this.props.isMobileNumber ? true : false,
-      isOptionsVisible: false,
-      inputString: '',
-    };
-  }
 
-  //@ts-ignore
-  componentDidMount() {
-    //@ts-ignore
-    if (this.props.type === 'select') {
-      this._handleSelectFocus();
+interface FloatingTextInputProps {
+  value?: string;
+  isMobileNumber?: boolean;
+  isLableShow?: boolean;
+  options?: string[];
+  disabled?: boolean;
+  type?: string;
+  isDeleteIconVisible?: boolean;
+  onDelete?: () => void;
+  onChangeText?: (value: string) => void;
+  titleActiveColor?: string;
+  titleInactiveColor?: string;
+  titleActiveSize?: number;
+  titleInActiveSize?: number;
+  containerStyle?: object;
+  placeholderTextstyle?: object;
+  title?: string;
+  textInputStyles?: object;
+  countryCode?: string;
+  maxLength?: number;
+  keyboardType?: string;
+  editable?: boolean;
+  otherTextInputProps?: object;
+  deleteInputButtn?: object;
+}
+
+export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
+  value,
+  isMobileNumber = false,
+  isLableShow = true,
+  options = [],
+  disabled = false,
+  type = 'text',
+  isDeleteIconVisible = false,
+  onDelete,
+  onChangeText,
+  titleActiveColor,
+  titleInactiveColor,
+  titleActiveSize,
+  titleInActiveSize,
+  containerStyle,
+  placeholderTextstyle,
+  title,
+  textInputStyles,
+  countryCode,
+  maxLength,
+  keyboardType,
+  editable,
+  otherTextInputProps,
+  deleteInputButtn,
+}) => {
+  const position = useRef(new Animated.Value(value || isMobileNumber ? 1 : 0)).current;
+  const [isFieldActive, setIsFieldActive] = useState<boolean>(isMobileNumber);
+  const [isOptionsVisible, setIsOptionsVisible] = useState<boolean>(false);
+  const [inputString, setInputString] = useState<string>('');
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
+
+  useEffect(() => {
+    if (type === 'select') {
+      handleSelectFocus();
     }
-  }
+  }, []);
 
-  //@ts-ignore
-  componentDidUpdate(prevProps) {
-    //@ts-ignore
-    if (this.props.value !== prevProps.value && !prevProps.value) {
-      this._handleFocus();
+  useEffect(() => {
+    if (value !== undefined && value !== null && value !== '') {
+      handleFocus();
     }
-  }
+  }, [value]);
 
-  _handleFocus = () => {
-    //@ts-ignore
-    if (!this.state.isFieldActive) {
-      this.setState({ isFieldActive: true });
-      //@ts-ignore
-      Animated.timing(this.position, {
+  const handleFocus = () => {
+    if (!isFieldActive) {
+      setIsFieldActive(true);
+      Animated.timing(position, {
         toValue: 1,
         duration: 150,
         useNativeDriver: false,
@@ -53,23 +90,15 @@ export class FloatingTextInput extends Component {
     }
   };
 
-  _handleSelectFocus = () => {
-    this._handleFocus();
-    this.setState({ isOptionsVisible: true });
+  const handleSelectFocus = () => {
+    handleFocus();
+    setIsOptionsVisible(true);
   };
 
-  _handleBlur = () => {
-    if (
-      //@ts-ignore
-      this.state.isFieldActive &&
-      //@ts-ignore
-      !this.props.value &&
-      //@ts-ignore
-      !this.props.isMobileNumber
-    ) {
-      this.setState({ isFieldActive: false });
-      //@ts-ignore
-      Animated.timing(this.position, {
+  const handleBlur = () => {
+    if (isFieldActive && !value && !isMobileNumber) {
+      setIsFieldActive(false);
+      Animated.timing(position, {
         toValue: 0,
         duration: 150,
         useNativeDriver: false,
@@ -77,51 +106,33 @@ export class FloatingTextInput extends Component {
     }
   };
 
-  _handleSelectBlur = () => {
-    this._handleBlur();
-    // setTimeout(() => this.setState({isOptionsVisible: false}), 100);
-  };
-
-  _onChangeText = (updatedValue) => {
+  const _onChangeText = (updatedValue: string) => {
     console.log('i767i687', updatedValue);
-    //@ts-ignore
-    const { onChangeText } = this.props;
-    onChangeText(updatedValue);
+    if (onChangeText) {
+      onChangeText(updatedValue);
+    }
   };
 
-  _onChangeSelectText = (updatedValue) => {
-    this._onChangeText(updatedValue);
-    this.setState({ inputString: updatedValue });
+  const _onChangeSelectText = (updatedValue: string) => {
+    _onChangeText(updatedValue);
+    setInputString(updatedValue);
   };
 
-  _returnAnimatedTitleStyles = () => {
-    //@ts-ignore
-    const { isFieldActive } = this.state;
-    const {
-      //@ts-ignore
-      titleActiveColor,
-      //@ts-ignore
-      titleInactiveColor,
-      //@ts-ignore
-      titleActiveSize,
-      //@ts-ignore
-      titleInActiveSize,
-    } = this.props;
 
+  const _returnAnimatedTitleStyles = () => {
     if (isWeb()) {
       return {
-        //@ts-ignore
-        top: this.position.interpolate({
+        top: position.interpolate({
           inputRange: [0, 1],
-          outputRange: [24, 10],
+          outputRange: [34, 10],
         }),
         fontSize: isFieldActive ? titleActiveSize : titleInActiveSize,
         color: isFieldActive ? titleActiveColor : titleInactiveColor,
+        backgroundColor: theme.enableEdit ? '#1c1d27' : theme.primary,
       };
     } else {
       return {
-        //@ts-ignore
-        top: this.position.interpolate({
+        top: position.interpolate({
           inputRange: [0, 1],
           outputRange: [20, 7],
         }),
@@ -131,50 +142,23 @@ export class FloatingTextInput extends Component {
     }
   };
 
-  //@ts-ignore
-  render() {
-    const {
-      //@ts-ignore
-      type = 'text',
-      //@ts-ignore
-      isLableShow = true,
-      //@ts-ignore
-      options = [],
-      //@ts-ignore
-      disabled = false,
-    } = this.props;
-
-    const selectInputStyle = isWebPlatform
-      ? {
-          backgroundColor: 'transparent',
-          borderWidth: 0,
-          marginLeft: -5,
-        }
-      : {
-          marginLeft: 5,
-        };
-    return (
-      //@ts-ignore
-      <View style={[Styles.container, this.props.containerStyle]}>
-        {isLableShow && (
-          <Animated.Text
-            style={[
-              Styles.titleStyles,
-              this._returnAnimatedTitleStyles(),
-              //@ts-ignore
-              this.props.placeholderTextstyle,
-            ]}
-          >
-            {
-              //@ts-ignore
-              this.props.title
-            }
-          </Animated.Text>
-        )}
-        <View style={{ flex: 1, flexDirection: 'row' }}>
-          {type === 'text' &&
-            //@ts-ignore
-            (this.props.isMobileNumber ? (
+  return (
+    <View style={[Styles.container, containerStyle]}>
+      {isLableShow && (
+        <Animated.Text
+          style={[
+            _returnAnimatedTitleStyles(),
+            placeholderTextstyle,
+            Styles.titleStyles,
+          ]}
+        >
+          {title}
+        </Animated.Text>
+      )}
+      <View style={{ flex: 1, flexDirection: 'row', width: '100%' }}>
+        {type === 'text' && (
+          <>
+            {isMobileNumber ? (
               <View
                 style={{
                   flexDirection: 'row',
@@ -184,116 +168,91 @@ export class FloatingTextInput extends Component {
                 <Text
                   style={[
                     Styles.textInputlabel,
-                    //@ts-ignore
-                    this.props.textInputStyles,
+                    textInputStyles,
                     {
                       width: '15%',
                       textAlignVertical: 'center',
                       textAlign: 'center',
-                      paddingTop: isWeb() ? 7 : 3,
+                      paddingTop: isWeb() ? 0 : 3,
+                      marginTop: -6,
+                      paddingLeft: 0,
                     },
                   ]}
                 >
                   {`${
-                    //@ts-ignore
-                    this.props.countryCode.startsWith(0)
-                      ? //@ts-ignore
-                        `+${this.props.countryCode.slice(1)}`
-                      : //@ts-ignore
-                        `${this.props.countryCode}`
+                    countryCode?.startsWith('0')
+                      ? `+${countryCode.slice(1)}`
+                      : countryCode
                   }`}
                 </Text>
                 <TextInput
                   disabled={disabled}
-                  //@ts-ignore
-                  value={this.props.value}
+                  value={value}
                   style={[
                     Styles.textInput,
-                    //@ts-ignore
-                    this.props.textInputStyles,
-                    { width: '85%', paddingLeft: 0 },
+                    textInputStyles,
+                    { width: '85%', marginLeft: -10, paddingLeft:0, paddingTop: 1, marginTop: -20 },
                   ]}
                   underlineColorAndroid="transparent"
-                  onFocus={this._handleFocus}
-                  onBlur={this._handleBlur}
-                  onChangeText={this._onChangeText}
+                  onFocus={handleFocus}
+                  onBlur={handleBlur}
+                  onChangeText={_onChangeText}
                   //@ts-ignore
-                  keyboardType={this.props.keyboardType}
-                  //@ts-ignore
-                  editable={this.props?.editable}
-                  //@ts-ignore
-                  {...this.props.otherTextInputProps}
+                  keyboardType={keyboardType}
+                  editable={editable}
+                  {...otherTextInputProps}
                 />
               </View>
             ) : (
               <TextInput
-                //@ts-ignore
-                maxLength={this.props.maxLength}
+                maxLength={maxLength}
                 disabled={disabled}
-                //@ts-ignore
-                value={this.props.value}
-                //@ts-ignore
-                style={[Styles.textInput, this.props.textInputStyles]}
+                value={value}
+                style={[Styles.textInput, textInputStyles, { paddingTop: 0, marginTop: -20}]}
                 underlineColorAndroid="transparent"
-                onFocus={this._handleFocus}
-                onBlur={this._handleBlur}
-                onChangeText={this._onChangeText}
+                onFocus={handleFocus}
+                onBlur={handleBlur}
+                onChangeText={_onChangeText}
                 //@ts-ignore
-                keyboardType={this.props.keyboardType}
-                //@ts-ignore
-                editable={this.props?.editable}
-                //@ts-ignore
-                {...this.props.otherTextInputProps}
+                keyboardType={keyboardType}
+                editable={editable}
+                {...otherTextInputProps}
+              />
+            )}
+          </>
+        )}
+        {type === 'select' && (
+          <Picker
+            mode="dropdown"
+            selectedValue={value}
+            style={[Styles.textInput, textInputStyles]}
+            dropdownIconColor="#ffffff"
+            onValueChange={_onChangeSelectText}
+          >
+            {options.map((o, index) => (
+              <Picker.Item
+                color="#fff"
+                key={index}
+                label={o}
+                value={o}
               />
             ))}
-          {type === 'select' && (
-            <>
-              <Picker
-                mode="dropdown"
-                //@ts-ignore
-                selectedValue={this.props.value}
-                // itemStyle={{ fontSize:28 }}
-                style={[
-                  Styles.textInput,
-                  //@ts-ignore
-                  this.props.textInputStyles,
-                  selectInputStyle,
-                ]}
-                dropdownIconColor="#ffffff"
-                onValueChange={this._onChangeSelectText}
-              >
-                {options.map((o, index) => (
-                  <Picker.Item
-                    color="#fff"
-                    key={index}
-                    // style={Styles.options}
-                    label={o}
-                    value={o}
-                  />
-                ))}
-              </Picker>
-            </>
-          )}
-          {
-            //@ts-ignore
-            !!this.props.isDeleteIconVisible && (
-              <Icon
-                type="entypo"
-                name="circle-with-cross                "
-                //@ts-ignore
-                onPress={this.props.onDelete}
-                color={'#34353e'}
-                size={30}
-                //@ts-ignore
-                style={this.props.deleteInputButtn ?? Styles.icon}
-              />
-            )
-          }
-        </View>
+          </Picker>
+        )}
+        {isDeleteIconVisible && (
+          <Icon
+            type="entypo"
+            name="circle-with-cross"
+            onPress={onDelete}
+            color={'#34353e'}
+            size={30}
+            style={deleteInputButtn ?? Styles.icon}
+          />
+        )}
       </View>
-    );
-  }
-}
+    </View>
+  );
+};
 
 const Styles = EStyleSheet.create({
   container: {
@@ -301,12 +260,10 @@ const Styles = EStyleSheet.create({
     borderRadius: 3,
     borderStyle: 'solid',
     borderWidth: 0.5,
-    // height: 50,
     marginVertical: 4,
   },
   textInput: {
     fontSize: 15,
-    // marginTop: 5,
     marginTop: Platform.select({
       android: '-2rem',
       web: '-14rem',
@@ -322,10 +279,8 @@ const Styles = EStyleSheet.create({
   },
   textInputLabel: {
     fontSize: 15,
-    // marginTop: 5,
     marginTop: Platform.select({
       android: '-2rem',
-      // web: '-5rem',
     }),
     paddingTop: Platform.select({
       ios: '0rem',
@@ -341,14 +296,15 @@ const Styles = EStyleSheet.create({
     position: 'absolute',
     fontFamily: 'Avenir-Medium',
     left: 3,
-    fontSize: '14rem',
-    paddingLeft: '11rem',
+    fontSize: '12rem',
+    marginLeft: '11rem',
+    marginTop: isWebPlatform ? -18 : -4,
+    paddingHorizontal: 3,
   },
   icon: {
     marginLeft: 'auto',
     marginRight: 10,
     top: Platform.select({
-      // ios: '0rem',
       android: -1,
       web: -3,
     }),
@@ -365,3 +321,5 @@ const Styles = EStyleSheet.create({
     paddingLeft: 5,
   },
 });
+
+export default FloatingTextInput;

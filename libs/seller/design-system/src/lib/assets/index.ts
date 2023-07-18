@@ -43,6 +43,7 @@ import SettlementFeedGrey from './svgs/settlementFeedGrey.svg';
 import Upi from './svgs/upi.svg';
 import ShareGrey from './svgs/shareGrey.svg';
 import DownloadGrey from './svgs/downloadGrey.svg';
+import Document from './svgs/document.svg';
 import SearchGrey from './svgs/searchGrey.svg';
 import FilterGrey from './svgs/filterGrey.svg';
 import PaymentMethods from './svgs/paymentMethod.svg';
@@ -108,6 +109,7 @@ import DoubleTick from './svgs/double_tick.svg';
 import Danger from './svgs/danger.svg';
 import Free from './svgs/Free.svg';
 import Offer from './svgs/offer.svg';
+import PencilIcon from './svgs-module/pencil';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -219,6 +221,8 @@ export const Z_SVGS = {
   Danger: Danger,
   Free: Free,
   Offer: Offer,
+  Document: Document,
+  PencilIcon: PencilIcon,
 };
 
 export const Z_PNGS = {

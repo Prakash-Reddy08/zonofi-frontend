@@ -6,6 +6,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useTheme, Button } from 'react-native-paper';
 import { FloatingTextInput } from '../../FloatingTextInput';
 import SelectDropDown from '../selectDropDown';
+import UserProfile from '../UserProfile/Container';
 import {
   ThemeContext,
   fontConfig,
@@ -27,11 +28,14 @@ import WorkSpaceProfileImage from '../renderWorkSpaceProfileImage';
 import { useUpdateWorkspaceDetailsMutation } from '@zonofi/seller-rtk-store';
 
 const isWebPlatform = isWeb();
-const LABEL_FONT_SIZE = isWebPlatform ? 20 : 16;
-const TEXT_INPUT_SIZE = isWebPlatform ? 20 : 16;
+const LABEL_FONT_SIZE = isWebPlatform ? 12 : 16;
+const TEXT_INPUT_SIZE = 16;
 
 export default (props) => {
   const [updateWorkspaceDetails] = useUpdateWorkspaceDetailsMutation();
+  const [username, setUsername] = useState('');
+  const [emailId, setEmailId] = useState('');
+  const [contentType, setContentType] = useState('');
   const theme2 = useTheme() as any;
   const { colors, fonts, fontSize } = theme2;
   const currentTheme = useContext(ThemeContext);
@@ -70,6 +74,10 @@ export default (props) => {
     setRoutesHieararchyName,
     workspaceData,
     setGst,
+    userData,
+    updateUserToServer,
+    setIsLoading,
+    throwError,
   } = props;
 
   const hiearachyData = hierarchyData?.length > 0;
@@ -89,6 +97,29 @@ export default (props) => {
     setShowTimeZone(false);
   };
 
+  const saveUserProfile = async () => {
+    setIsLoading(true);
+    if (!isValidName(username)) {
+      AlertMessage('INVALID NAME', 'Please enter a valid name');
+    } else if (!isValidEmail(emailId)) {
+      AlertMessage('INVALID EMAIL', 'Please enter a valid email');
+    } else {
+      const userObj: any = {
+        email: emailId,
+        firstName: username,
+        contentType: contentType,
+      };
+
+      const response = await updateUserToServer(userObj);
+      if (response?.data?.isProfileUpdate !== true) {
+        setUserProfileInitialValues();
+        throwError();
+      }
+    }
+
+    setIsLoading(false);
+  };
+
   const renderButton = () => {
     const gradientColor = isSaveActive
       ? ['#4481B4', '#22415A']
@@ -104,7 +135,10 @@ export default (props) => {
           uppercase={false}
           style={[styles.button]}
           disabled={!isSaveActive}
-          onPress={onSaveClick}
+          onPress={() => {
+            saveUserProfile();
+            onSaveClick();
+          }}
         >
           <Text
             style={[
@@ -122,402 +156,377 @@ export default (props) => {
 
   return (
     <LinearGradientCard cardStyle={styles.cardStyle}>
+      <Text
+        style={[
+          fonts.reglar,
+          {
+            fontSize: 20,
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.semiBold.fontFamily,
+          },
+        ]}
+      >
+        Personal & Firm Details
+      </Text>
+      <Text
+        style={{
+          color: theme.enableEdit ? theme.text.primary : '#808285',
+          fontSize: 14,
+          marginTop: 2,
+        }}
+      >
+        Personal & Firm Details
+      </Text>
       <ScrollView
         showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps="always"
         contentContainerStyle={[styles.container, props.containerStyle]}
       >
+        <UserProfile
+          setIsLoading={setIsLoading}
+          userData={userData}
+          throwError={throwError}
+          username={username}
+          setUsername={setUsername}
+          emailId={emailId}
+          setEmailId={setEmailId}
+          contentType={contentType}
+          setContentType={setContentType}
+          updateUserToServer={updateUserToServer}
+        />
         <View>
-          <View style={styles.imageStyle}>
-            <WorkSpaceProfileImage
-              workspaceData={workspaceData}
-              updateWorkspaceDetails={updateWorkspaceDetails}
+          <Text
+            style={{
+              fontSize: 16,
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              marginVertical: 16,
+            }}
+          >
+            {GST_NAME}
+          </Text>
+          <View
+            style={{ flexDirection: 'row', width: '100%', flexWrap: 'wrap' }}
+          >
+            <FloatingTextInput
+              containerStyle={[
+                styles.inputContainerStyle,
+                theme2.fonts.regular,
+                { borderColor: theme.input.border },
+              ]}
+              placeholderTextstyle={[
+                theme2.fonts.regular,
+                styles.placeholderTextstyle,
+                { color: theme.input.placeHolder },
+              ]}
+              titleActiveColor="#9295a5"
+              titleInactiveColor="#9295a5"
+              textInputStyles={[
+                styles.textInputStyle,
+                fontConfig.default.segoeRegular,
+                { color: theme.text.primary },
+              ]}
+              title="GST number of your firm"
+              value={gst}
+              onChangeText={(v) => onChangeText(v, setGst)}
+            />
+            <FloatingTextInput
+              containerStyle={[
+                styles.inputContainerStyle,
+                theme2.fonts.regular,
+                { borderColor: theme.input.border },
+              ]}
+              placeholderTextstyle={[
+                theme2.fonts.regular,
+                styles.placeholderTextstyle,
+                { color: theme.input.placeHolder },
+              ]}
+              titleActiveColor="#9295a5"
+              titleInactiveColor="#9295a5"
+              textInputStyles={[
+                styles.textInputStyle,
+                fontConfig.default.segoeRegular,
+                { color: theme.text.primary },
+              ]}
+              title="Firm Name"
+              value={name}
+              onChangeText={(v) => onChangeText(v, setName)}
+            />
+            <FloatingTextInput
+              containerStyle={[
+                styles.inputContainerStyle,
+                theme2.fonts.regular,
+                { borderColor: theme.input.border },
+              ]}
+              placeholderTextstyle={[
+                theme2.fonts.regular,
+                styles.placeholderTextstyle,
+                { color: theme.input.placeHolder },
+              ]}
+              titleActiveColor="#9295a5"
+              titleInactiveColor="#9295a5"
+              textInputStyles={[
+                styles.textInputStyle,
+                fontConfig.default.segoeRegular,
+                { color: theme.text.primary },
+              ]}
+              title="Firm Email"
+              value={firmEmail}
+              onChangeText={(v) => onChangeText(v, setFirmEmail)}
+            />
+            <FloatingTextInput
+              containerStyle={[
+                styles.inputContainerStyle,
+                theme2.fonts.regular,
+                { borderColor: theme.input.border },
+              ]}
+              placeholderTextstyle={[
+                theme2.fonts.regular,
+                styles.placeholderTextstyle,
+                { color: theme.input.placeHolder },
+              ]}
+              titleActiveColor="#9295a5"
+              titleInactiveColor="#9295a5"
+              textInputStyles={[
+                styles.textInputStyle,
+                fontConfig.default.segoeRegular,
+                { color: theme.text.primary },
+              ]}
+              title="Short Name"
+              value={spaceName}
+              onChangeText={(v) => onChangeText(v, setSpaceName)}
             />
           </View>
-          <View style={styles.labelView}>
-            <Text
-              style={[
-                styles.number,
-                fonts.semiBold,
-                {
-                  color: theme.enableEdit
-                    ? 'rgb(52, 52, 60)'
-                    : theme.input.label,
-                },
-              ]}
-            >
-              1
-            </Text>
-            <Text
-              style={[
-                fonts.reglar,
-                styles.label,
-                {
-                  color: theme.input.label,
-                  fontFamily: theme.fontConfig.bold.fontFamily,
-                },
-              ]}
-            >
-              {GST_NAME}
-            </Text>
-          </View>
-
-          <FloatingTextInput
-            containerStyle={[
-              styles.inputContainerStyle,
-              theme2.fonts.regular,
-              { borderColor: theme.input.border },
-            ]}
-            placeholderTextstyle={[
-              theme2.fonts.regular,
-              styles.placeholderTextstyle,
-              { color: theme.input.placeHolder },
-            ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
-            textInputStyles={[
-              styles.textInputStyle,
-              fontConfig.default.segoeRegular,
-              { color: theme.text.primary },
-            ]}
-            title="GST number of your firm"
-            value={gst}
-            onChangeText={(v) => onChangeText(v, setGst)}
-          />
-          <FloatingTextInput
-            containerStyle={[
-              styles.inputContainerStyle,
-              theme2.fonts.regular,
-              { borderColor: theme.input.border },
-            ]}
-            placeholderTextstyle={[
-              theme2.fonts.regular,
-              styles.placeholderTextstyle,
-              { color: theme.input.placeHolder },
-            ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
-            textInputStyles={[
-              styles.textInputStyle,
-              fontConfig.default.segoeRegular,
-              { color: theme.text.primary },
-            ]}
-            title="Firm Name"
-            value={name}
-            onChangeText={(v) => onChangeText(v, setName)}
-          />
-          <FloatingTextInput
-            containerStyle={[
-              styles.inputContainerStyle,
-              theme2.fonts.regular,
-              { borderColor: theme.input.border },
-            ]}
-            placeholderTextstyle={[
-              theme2.fonts.regular,
-              styles.placeholderTextstyle,
-              { color: theme.input.placeHolder },
-            ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
-            textInputStyles={[
-              styles.textInputStyle,
-              fontConfig.default.segoeRegular,
-              { color: theme.text.primary },
-            ]}
-            title="Firm Email"
-            value={firmEmail}
-            onChangeText={(v) => onChangeText(v, setFirmEmail)}
-          />
-          <FloatingTextInput
-            containerStyle={[
-              styles.inputContainerStyle,
-              theme2.fonts.regular,
-              { borderColor: theme.input.border },
-            ]}
-            placeholderTextstyle={[
-              theme2.fonts.regular,
-              styles.placeholderTextstyle,
-              { color: theme.input.placeHolder },
-            ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
-            textInputStyles={[
-              styles.textInputStyle,
-              fontConfig.default.segoeRegular,
-              { color: theme.text.primary },
-            ]}
-            title="Short Name"
-            value={spaceName}
-            onChangeText={(v) => onChangeText(v, setSpaceName)}
-          />
         </View>
-        <View style={styles.addressContainer}>
-          <View style={styles.labelView}>
-            <Text
-              style={[
-                styles.number,
-                fonts.semiBold,
-                {
-                  color: theme.enableEdit
-                    ? 'rgb(52, 52, 60)'
-                    : theme.input.label,
-                },
-              ]}
-            >
-              2
-            </Text>
-            <Text
-              style={[
-                fonts.reglar,
-                styles.label,
-                {
-                  color: theme.input.label,
-                  fontFamily: theme.fontConfig.bold.fontFamily,
-                },
-              ]}
-            >
-              {ADDRESS_DETAILS}
-            </Text>
-          </View>
-          <FloatingTextInput
-            containerStyle={[
-              styles.inputContainerStyle,
-              theme2.fonts.regular,
-              { borderColor: theme.input.border },
-            ]}
-            placeholderTextstyle={[
-              theme2.fonts.regular,
-              styles.placeholderTextstyle,
-              { color: theme.input.placeHolder },
-            ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
-            textInputStyles={[
-              styles.textInputStyle,
-              fontConfig.default.segoeRegular,
-              { color: theme.text.primary },
-            ]}
-            title="Apartment/Building"
-            value={apartment}
-            onChangeText={(v) => onChangeText(v, setApartment)}
-          />
-          <FloatingTextInput
-            containerStyle={[
-              styles.inputContainerStyle,
-              theme2.fonts.regular,
-              { borderColor: theme.input.border },
-            ]}
-            placeholderTextstyle={[
-              theme2.fonts.regular,
-              styles.placeholderTextstyle,
-              { color: theme.input.placeHolder },
-            ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
-            textInputStyles={[
-              styles.textInputStyle,
-              fontConfig.default.segoeRegular,
-              { color: theme.text.primary },
-            ]}
-            title="Street"
-            value={neighborhood}
-            onChangeText={(v) => onChangeText(v, setNeighborhood)}
-          />
-          <FloatingTextInput
-            containerStyle={[
-              styles.inputContainerStyle,
-              theme2.fonts.regular,
-              { borderColor: theme.input.border },
-            ]}
-            placeholderTextstyle={[
-              theme2.fonts.regular,
-              styles.placeholderTextstyle,
-              { color: theme.input.placeHolder },
-            ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
-            textInputStyles={[
-              styles.textInputStyle,
-              fontConfig.default.segoeRegular,
-              { color: theme.text.primary },
-            ]}
-            title="Area"
-            value={suburb}
-            onChangeText={(v) => onChangeText(v, setSubUrb)}
-          />
-          <FloatingTextInput
-            containerStyle={[
-              styles.inputContainerStyle,
-              theme2.fonts.regular,
-              { borderColor: theme.input.border },
-            ]}
-            placeholderTextstyle={[
-              theme2.fonts.regular,
-              styles.placeholderTextstyle,
-              { color: theme.input.placeHolder },
-            ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
-            textInputStyles={[
-              styles.textInputStyle,
-              fontConfig.default.segoeRegular,
-              { color: theme.text.primary },
-            ]}
-            title="City"
-            value={city}
-            onChangeText={(v) => onChangeText(v, setCity)}
-          />
-          <SelectDropDown
-            data={stateOptions}
-            title="State"
-            showDropdown={showState}
-            setShowDropdown={setShowState}
-            selectedValue={state}
-            changeSelected={(v) => onChangeText(v, setState)}
-            onOpen={() => {
-              setShowCurrency(false);
-              setShowHierarchy(false);
-              setShowRoutesHierarchy(false);
-              setShowTimeZone(false);
-            }}
-          />
-          <FloatingTextInput
-            maxLength={6}
-            containerStyle={[
-              styles.inputContainerStyle,
-              theme2.fonts.regular,
-              { borderColor: theme.input.border },
-            ]}
-            placeholderTextstyle={[
-              theme2.fonts.regular,
-              styles.placeholderTextstyle,
-              { color: theme.input.placeHolder },
-            ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
-            textInputStyles={[
-              styles.textInputStyle,
-              fontConfig.default.segoeRegular,
-              { color: theme.text.primary },
-            ]}
-            title="Pincode"
-            value={postcode}
-            onChangeText={(v) => onChangeText(v, setPostCode)}
-          />
-        </View>
-        <View style={styles.addressContainer}>
-          <View style={styles.labelView}>
-            <Text
-              style={[
-                styles.number,
-                fonts.semiBold,
-                {
-                  color: theme.enableEdit
-                    ? 'rgb(52, 52, 60)'
-                    : theme.input.label,
-                },
-              ]}
-            >
-              3
-            </Text>
-            <Text
-              style={[
-                fonts.reglar,
-                styles.label,
-                {
-                  color: theme.input.label,
-                  fontFamily: theme.fontConfig.bold.fontFamily,
-                },
-              ]}
-            >
-              {CURRENCY_TIME}
-            </Text>
-          </View>
-          <SelectDropDown
-            data={currencyOptions}
-            title="Currency"
-            showDropdown={showCurrency}
-            setShowDropdown={setShowCurrency}
-            selectedValue={currency}
-            changeSelected={(v) => onChangeText(v, setCurrency)}
-            onOpen={() => {
-              setShowState(false);
-              setShowHierarchy(false);
-              setShowTimeZone(false);
-            }}
-          />
-          <SelectDropDown
-            data={timeZoneOptions}
-            title="Time Zone"
-            showDropdown={showTimeZone}
-            setShowDropdown={setShowTimeZone}
-            selectedValue={timeZone}
-            changeSelected={(v) => onChangeText(v, setTimeZone)}
-            onOpen={() => {
-              setShowCurrency(false);
-              setShowHierarchy(false);
-              setShowRoutesHierarchy(false);
-              setShowState(false);
-            }}
-          />
-        </View>
-        <View style={styles.addressContainer}>
-          <View style={styles.labelView}>
-            <Text
-              style={[
-                styles.number,
-                fonts.semiBold,
-                {
-                  color: theme.enableEdit
-                    ? 'rgb(52, 52, 60)'
-                    : theme.input.label,
-                },
-              ]}
-            >
-              4
-            </Text>
-            <Text
-              style={[
-                fonts.reglar,
-                styles.label,
-                {
-                  color: theme.input.label,
-                  fontFamily: theme.fontConfig.bold.fontFamily,
-                },
-              ]}
-            >
-              {HIERARCHY}
-            </Text>
-          </View>
-          <SelectDropDown
-            data={hierarchyData}
-            title="Communication Hierarchy"
-            showDropdown={showHierarchy && hiearachyData}
-            setShowDropdown={setShowHierarchy}
-            selectedValue={hierarchyName}
-            changeSelected={(v) => onChangeText(v, setHierarchyName)}
-            onOpen={() => {
-              setShowCurrency(false);
-              setShowState(false);
-              setShowTimeZone(false);
-            }}
-          />
-        </View>
-
         <View>
-          <SelectDropDown
-            data={hierarchyData}
-            title="Routes Hierarchy"
-            showDropdown={showRoutesHierarchy && hiearachyData}
-            setShowDropdown={setShowRoutesHierarchy}
-            selectedValue={routesHierarchyName}
-            changeSelected={(v) => onChangeText(v, setRoutesHieararchyName)}
-            onOpen={() => {
-              setShowCurrency(false);
-              setShowState(false);
-              setShowTimeZone(false);
+          <Text
+            style={{
+              fontSize: 16,
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              marginVertical: 16,
             }}
-          />
+          >
+            {ADDRESS_DETAILS}
+          </Text>
+          <View style={styles.container2}>
+            <FloatingTextInput
+              containerStyle={[
+                styles.inputContainerStyle,
+                theme2.fonts.regular,
+                { borderColor: theme.input.border },
+              ]}
+              placeholderTextstyle={[
+                theme2.fonts.regular,
+                styles.placeholderTextstyle,
+                { color: theme.input.placeHolder },
+              ]}
+              titleActiveColor="#9295a5"
+              titleInactiveColor="#9295a5"
+              textInputStyles={[
+                styles.textInputStyle,
+                fontConfig.default.segoeRegular,
+                { color: theme.text.primary },
+              ]}
+              title="Apartment/Building"
+              value={apartment}
+              onChangeText={(v) => onChangeText(v, setApartment)}
+            />
+            <FloatingTextInput
+              containerStyle={[
+                styles.inputContainerStyle,
+                theme2.fonts.regular,
+                { borderColor: theme.input.border },
+              ]}
+              placeholderTextstyle={[
+                theme2.fonts.regular,
+                styles.placeholderTextstyle,
+                { color: theme.input.placeHolder },
+              ]}
+              titleActiveColor="#9295a5"
+              titleInactiveColor="#9295a5"
+              textInputStyles={[
+                styles.textInputStyle,
+                fontConfig.default.segoeRegular,
+                { color: theme.text.primary },
+              ]}
+              title="Street"
+              value={neighborhood}
+              onChangeText={(v) => onChangeText(v, setNeighborhood)}
+            />
+            <FloatingTextInput
+              containerStyle={[
+                styles.inputContainerStyle,
+                theme2.fonts.regular,
+                { borderColor: theme.input.border },
+              ]}
+              placeholderTextstyle={[
+                theme2.fonts.regular,
+                styles.placeholderTextstyle,
+                { color: theme.input.placeHolder },
+              ]}
+              titleActiveColor="#9295a5"
+              titleInactiveColor="#9295a5"
+              textInputStyles={[
+                styles.textInputStyle,
+                fontConfig.default.segoeRegular,
+                { color: theme.text.primary },
+              ]}
+              title="Area"
+              value={suburb}
+              onChangeText={(v) => onChangeText(v, setSubUrb)}
+            />  
+            <FloatingTextInput
+              containerStyle={[
+                styles.inputContainerStyle,
+                theme2.fonts.regular,
+                { borderColor: theme.input.border },
+              ]}
+              placeholderTextstyle={[
+                theme2.fonts.regular,
+                styles.placeholderTextstyle,
+                { color: theme.input.placeHolder },
+              ]}
+              titleActiveColor="#9295a5"
+              titleInactiveColor="#9295a5"
+              textInputStyles={[
+                styles.textInputStyle,
+                fontConfig.default.segoeRegular,
+                { color: theme.text.primary },
+              ]}
+              title="City"
+              value={city}
+              onChangeText={(v) => onChangeText(v, setCity)}
+            />
+            <SelectDropDown
+              data={stateOptions}
+              title="State"
+              showDropdown={showState}
+              containerStyles={styles.selectContainerStyle}
+              dropDownContainerStyles={styles.dropDownContainerStyles}
+              setShowDropdown={setShowState}
+              selectedValue={state}
+              changeSelected={(v) => onChangeText(v, setState)}
+              onOpen={() => {
+                setShowCurrency(false);
+                setShowHierarchy(false);
+                setShowRoutesHierarchy(false);
+                setShowTimeZone(false);
+              }}
+            />
+            <FloatingTextInput
+              maxLength={6}
+              containerStyle={[
+                styles.inputContainerStyle,
+                theme2.fonts.regular,
+                { borderColor: theme.input.border },
+              ]}
+              placeholderTextstyle={[
+                theme2.fonts.regular,
+                styles.placeholderTextstyle,
+                { color: theme.input.placeHolder },
+              ]}
+              titleActiveColor="#9295a5"
+              titleInactiveColor="#9295a5"
+              textInputStyles={[
+                styles.textInputStyle,
+                fontConfig.default.segoeRegular,
+                { color: theme.text.primary },
+              ]}
+              title="Pincode"
+              value={postcode}
+              onChangeText={(v) => onChangeText(v, setPostCode)}
+            />
+          </View>
+        </View>
+        <View>
+          <Text
+            style={{
+              fontSize: 16,
+              color: theme.text.primary,
+              marginVertical: 16,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+            }}
+          >
+            {CURRENCY_TIME}
+          </Text>
+          <View style={styles.container2}>
+            <SelectDropDown
+              data={currencyOptions}
+              title="Currency"
+              showDropdown={showCurrency}
+              setShowDropdown={setShowCurrency}
+              containerStyles={styles.selectContainerStyle}
+              dropDownContainerStyles={styles.dropDownContainerStyles}
+              selectedValue={currency}
+              changeSelected={(v) => onChangeText(v, setCurrency)}
+              onOpen={() => {
+                setShowState(false);
+                setShowHierarchy(false);
+                setShowTimeZone(false);
+              }}
+            />
+            <SelectDropDown
+              data={timeZoneOptions}
+              title="Time Zone"
+              showDropdown={showTimeZone}
+              setShowDropdown={setShowTimeZone}
+              containerStyles={styles.selectContainerStyle}
+              dropDownContainerStyles={styles.dropDownContainerStyles}
+              selectedValue={timeZone}
+              changeSelected={(v) => onChangeText(v, setTimeZone)}
+              onOpen={() => {
+                setShowCurrency(false);
+                setShowHierarchy(false);
+                setShowRoutesHierarchy(false);
+                setShowState(false);
+              }}
+            />
+          </View>
+        </View>
+        <View>
+          <Text
+            style={{
+              fontSize: 16,
+              marginVertical: 16,
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+            }}
+          >
+            {HIERARCHY}
+          </Text>
+          <View style={styles.container2}>
+            <SelectDropDown
+              data={hierarchyData}
+              title="Communication Hierarchy"
+              showDropdown={showHierarchy && hiearachyData}
+              setShowDropdown={setShowHierarchy}
+              containerStyles={styles.selectContainerStyle}
+              dropDownContainerStyles={styles.dropDownContainerStyles}
+              selectedValue={hierarchyName}
+              changeSelected={(v) => onChangeText(v, setHierarchyName)}
+              onOpen={() => {
+                setShowCurrency(false);
+                setShowState(false);
+                setShowTimeZone(false);
+              }}
+            />
+            <SelectDropDown
+              data={hierarchyData}
+              containerStyles={styles.selectContainerStyle}
+              dropDownContainerStyles={styles.dropDownContainerStyles}
+              title="Routes Hierarchy"
+              showDropdown={showRoutesHierarchy && hiearachyData}
+              setShowDropdown={setShowRoutesHierarchy}
+              selectedValue={routesHierarchyName}
+              changeSelected={(v) => onChangeText(v, setRoutesHieararchyName)}
+              onOpen={() => {
+                setShowCurrency(false);
+                setShowState(false);
+                setShowTimeZone(false);
+              }}
+            />
+          </View>
         </View>
         {renderButton()}
       </ScrollView>
@@ -534,7 +543,8 @@ const styles = EStyleSheet.create({
     marginRight: 'auto',
     borderRadius: 5,
     marginTop: isWebPlatform ? 20 : 30,
-    padding: 20,
+    paddingTop: 10,
+    paddingHorizontal: 20,
     width: '99%',
     height: '94%',
     borderRadius: 4,
@@ -564,23 +574,34 @@ const styles = EStyleSheet.create({
     justifyContent: 'center',
   },
   container: {
-    paddingHorizontal: '25rem',
-    marginLeft: -220,
-    alignSelf: 'center',
-    width: isWebPlatform ? '40%' : '100%',
-    marginBottom: '60rem',
+    width: '100%',
+    marginBottom: '40rem',
   },
-  addressContainer: {
-    marginTop: '-10rem',
+  container2: {
+    flexDirection: 'row',
+    width: '100%',
+    flexWrap: 'wrap',
+  },
+  dropDownContainerStyles: {
+    width: '363rem',
+    borderColor: '#29346280',
+    marginRight: 49,
+  },
+  selectContainerStyle: {
+    height: 50,
+    width: '363rem',
+    marginRight: 49,
   },
   inputContainerStyle: {
-    borderColor: '#34353e',
+    borderColor: '#29346280',
     borderWidth: 1,
-    height: 65,
+    height: 50,
     borderRadius: '6rem',
     marginBottom: '25rem',
     marginTop: '-10rem',
     paddingTop: '20rem',
+    width: '363rem',
+    marginRight: 49,
     zIndex: 0,
   },
   textInputStyle: {

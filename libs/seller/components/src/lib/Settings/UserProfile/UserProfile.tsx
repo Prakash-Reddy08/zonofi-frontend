@@ -14,7 +14,7 @@ import {
 } from '@zonofi/shared';
 
 const isWebPlatform = isWeb();
-const TEXT_INPUT_SIZE = 20;
+const TEXT_INPUT_SIZE = 16;
 
 export default (props) => {
   const theme2 = useTheme() as any;
@@ -30,7 +30,6 @@ export default (props) => {
     setEmailId,
     setIsSaveActive,
     isSaveActive,
-    onSaveClick,
     setContentType,
     userData,
     updateUserToServer,
@@ -69,7 +68,7 @@ export default (props) => {
             uppercase={false}
             style={[styles.button]}
             disabled={!isSaveActive}
-            onPress={onSaveClick}
+            // onPress={onSaveClick}
           >
             <Text
               style={[
@@ -87,7 +86,17 @@ export default (props) => {
   };
 
   return (
-    <LinearGradientCard cardStyle={styles.modalContent}>
+    <View cardStyle={styles.modalContent}>
+      <Text
+        style={{
+          fontSize: 16,
+          marginTop: isWebPlatform ? 12 : 0,
+          color: theme.text.primary,
+          fontFamily: theme.fontConfig.semiBold.fontFamily,
+        }}
+      >
+        Personal Details
+      </Text>
       {isWebPlatform && (
         <RenderImage
           userData={userData}
@@ -119,82 +128,109 @@ export default (props) => {
           value={username}
           onChangeText={(v) => onChangeText(v, setUsername)}
         />
-        <FloatingTextInput
-          containerStyle={[
-            styles.inputContainerStyle,
-            theme2.fonts.regular,
-            { borderColor: theme.input.border },
-          ]}
-          placeholderTextstyle={[
-            theme2.fonts.regular,
-            styles.placeholderTextstyle,
-            { color: theme.input.placeHolder },
-          ]}
-          titleActiveColor="#9295a5"
-          titleInactiveColor="#9295a5"
-          textInputStyles={[
-            styles.textInputStyle,
-            fontConfig.default.segoeRegular,
-            { color: theme.text.primary },
-          ]}
-          title="Email ID"
-          value={emailId}
-          onChangeText={(v) => onChangeText(v, setEmailId)}
-        />
+
+        <View style={{ flexDirection: 'column' }}>
+          <FloatingTextInput
+            containerStyle={[
+              styles.inputContainerStyle,
+              theme2.fonts.regular,
+              { borderColor: theme.input.border, marginBottom: 0 },
+            ]}
+            placeholderTextstyle={[
+              theme2.fonts.regular,
+              styles.placeholderTextstyle,
+              { color: theme.input.placeHolder },
+            ]}
+            titleActiveColor="#9295a5"
+            titleInactiveColor="#9295a5"
+            textInputStyles={[
+              styles.textInputStyle,
+              fontConfig.default.segoeRegular,
+              { color: theme.text.primary, paddingTop: isWeb() ? 8 : 3 },
+            ]}
+            title="Phone Number"
+            isMobileNumber
+            countryCode={phone.slice(0, phone.length - 10)}
+            // onChangeCountryCode={v => v}
+            value={phone.slice(3)}
+            disabled={true}
+            editable={false}
+            onChangeText={(v) => v}
+          />
+          {isWebPlatform && (
+            <Text
+              style={{
+                color: theme.enableEdit ? theme.input.label : '#808285',
+                fontSize: 12,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                marginTop: 0,
+                marginLeft: 16,
+              }}
+            >
+              This mobile is been used for login
+            </Text>
+          )}
+        </View>
       </View>
       <View style={{ flexDirection }}>
-        <FloatingTextInput
-          containerStyle={[
-            styles.inputContainerStyle,
-            theme2.fonts.regular,
-            { borderColor: theme.input.border },
-          ]}
-          placeholderTextstyle={[
-            theme2.fonts.regular,
-            styles.placeholderTextstyle,
-            { color: theme.input.placeHolder },
-          ]}
-          titleActiveColor="#9295a5"
-          titleInactiveColor="#9295a5"
-          textInputStyles={[
-            styles.textInputStyle,
-            fontConfig.default.segoeRegular,
-            { color: theme.text.primary, paddingTop: isWeb() ? 8 : 3 },
-          ]}
-          title="Phone Number"
-          isMobileNumber
-          countryCode={phone.slice(0, phone.length - 10)}
-          // onChangeCountryCode={v => v}
-          value={phone.slice(3)}
-          disabled={true}
-          editable={false}
-          onChangeText={(v) => v}
-        />
+        <View style={{ flexDirection: 'column' }}>
+          <FloatingTextInput
+            containerStyle={[
+              styles.inputContainerStyle,
+              theme2.fonts.regular,
+              { borderColor: theme.input.border, marginBottom: 0 },
+            ]}
+            placeholderTextstyle={[
+              theme2.fonts.regular,
+              styles.placeholderTextstyle,
+              { color: theme.input.placeHolder },
+            ]}
+            titleActiveColor="#9295a5"
+            titleInactiveColor="#9295a5"
+            textInputStyles={[
+              styles.textInputStyle,
+              fontConfig.default.segoeRegular,
+              { color: theme.text.primary },
+            ]}
+            title="Email ID"
+            value={emailId}
+            onChangeText={(v) => onChangeText(v, setEmailId)}
+          />
+          {isWebPlatform && (
+            <Text
+              style={{
+                color: theme.enableEdit ? theme.input.label : '#808285',
+                fontSize: 12,
+                fontFamily: theme.fontConfig.regular.fontFamil,
+                marginTop: 0,
+                marginLeft: 16,
+              }}
+            >
+              This email is been used for login
+            </Text>
+          )}
+        </View>
       </View>
-      {isWebPlatform && <View style={{ flexDirection }}>{renderButton()}</View>}
+      {/* {isWebPlatform && <View style={{ flexDirection }}>{renderButton()}</View>} */}
       {!isWebPlatform && renderButton()}
-    </LinearGradientCard>
+    </View>
   );
 };
 
 const styles = EStyleSheet.create({
   modalContent: {
-    marginLeft: 10,
     marginRight: 'auto',
     borderRadius: 5,
-    marginTop: isWebPlatform ? 20 : 30,
-    padding: 20,
+    marginTop: isWebPlatform ? 8 : 30,
     width: '99%',
-    height: '94%',
     borderRadius: 4,
-    marginHorizontal: 10,
     position: 'relative',
     zIndex: 0,
   },
   inputContainerStyle: {
     borderColor: '#34353e',
     borderWidth: 1,
-    height: 65,
+    height: 50,
     borderRadius: '6rem',
     paddingTop: '20rem',
     marginBottom: isWebPlatform ? 25 : 15,
@@ -240,6 +276,7 @@ const styles = EStyleSheet.create({
     justifyContent: 'center',
   },
   placeholderTextstyle: {
-    marginTop: isWebPlatform ? undefined : -4,
+    marginTop: isWebPlatform ? -18 : -4,
+    paddingHorizontal: 3,
   },
 });

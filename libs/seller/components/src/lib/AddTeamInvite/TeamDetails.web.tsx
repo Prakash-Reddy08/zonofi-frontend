@@ -236,6 +236,7 @@ const TeamDetails = (props: TeamListProps) => {
                 ? data[0]?.phone.slice(0, data[0]?.phone.length - 11)
                 : '091'
             }
+            // @ts-ignore
             onChangeCountryCode={(v) => v}
             value={data[0]?.phone ?? ''}
             onChangeText={(v) => {
@@ -327,10 +328,12 @@ const TeamDetails = (props: TeamListProps) => {
               title="Enter Another Mobile Number"
               isMobileNumber
               countryCode={
+                // @ts-ignore
                 data[0]?.phone && false
                   ? data[0]?.phone.slice(0, data[0]?.phone.length - 11)
                   : '091'
               }
+              // @ts-ignore
               onChangeCountryCode={(v) => v}
               value={data[index + 1]?.phone ?? ''}
               onChangeText={(v) => formatPhone(v, index + 1)}

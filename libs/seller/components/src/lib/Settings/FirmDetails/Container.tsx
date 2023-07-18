@@ -186,6 +186,7 @@ const Container = (props) => {
       setFirmEmail={setFirmEmail}
       workspaceData={workspaceData}
       setGst={setGst}
+      {...props}
     />
   );
 };

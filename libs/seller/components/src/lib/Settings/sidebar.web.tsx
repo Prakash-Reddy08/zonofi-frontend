@@ -8,6 +8,7 @@ import {
   USERPROFILE,
   GSTPROFILE,
   CUSTOMSETTINGS,
+  PAYMENTS
 } from './constants';
 import { AnalyticsService } from '@zonofi/seller-utilities';
 import { ThemeContext } from '@zonofi/shared';
@@ -62,49 +63,6 @@ export default (props) => {
       ]}
     >
       <Pressable
-        onPress={() => setActiveTab(USERPROFILE)}
-        style={[
-          styles.button,
-          userProfileActiveStyle,
-          {
-            backgroundColor:
-              profile || isUserProfileActive
-                ? theme.enableEdit
-                  ? '#1A1B23'
-                  : theme.linearGradient.secondary
-                : '',
-          },
-        ]}
-      >
-        <div
-          onMouseEnter={() => setProfile(true)}
-          onMouseLeave={() => setProfile(false)}
-          style={{
-            width: '100%',
-            padding: 5,
-          }}
-        >
-          <Icon
-            type="ionicon"
-            name="person"
-            size={12}
-            color={userProfileFontColor}
-            style={styles.icon}
-          />
-
-          <Text
-            style={[
-              styles.title,
-              userprofileFont,
-              { color: userProfileFontColor },
-            ]}
-          >
-            Profile
-          </Text>
-        </div>
-      </Pressable>
-
-      <Pressable
         style={[
           styles.button,
           firmDetailsActiveStyle,
@@ -133,13 +91,6 @@ export default (props) => {
             padding: 5,
           }}
         >
-          <Icon
-            type="entypo"
-            name="shop"
-            size={12}
-            color={firmDetailsFontColor}
-            style={styles.icon}
-          />
           <Text
             style={[
               styles.title,
@@ -147,7 +98,76 @@ export default (props) => {
               { color: firmDetailsFontColor },
             ]}
           >
-            Firm Details
+            Personal & Firm Details
+          </Text>
+        </div>
+      </Pressable>
+      <Pressable
+        style={[
+          styles.button,
+          GSTProfileActiveStyle,
+          {
+            backgroundColor:
+              gstHover || isGSTProfileActive
+                ? theme.enableEdit
+                  ? '#1A1B23'
+                  : theme.linearGradient.secondary
+                : '',
+          },
+        ]}
+        onPress={() => setActiveTab(GSTPROFILE)}
+      >
+        <div
+          onMouseEnter={() => setGstHover(true)}
+          onMouseLeave={() => setGstHover(false)}
+          style={{
+            width: '100%',
+            padding: 5,
+          }}
+        >
+          <Text
+            style={[
+              styles.title,
+              GSTProfileFont,
+              { color: GSTProfileFontColor },
+            ]}
+          >
+            GST Portal Credentials
+          </Text>
+        </div>
+      </Pressable>
+
+      <Pressable
+        onPress={() => setActiveTab(PAYMENTS)}
+        style={[
+          styles.button,
+          userProfileActiveStyle,
+          {
+            backgroundColor:
+              profile || isUserProfileActive
+                ? theme.enableEdit
+                  ? '#1A1B23'
+                  : theme.linearGradient.secondary
+                : '',
+          },
+        ]}
+      >
+        <div
+          onMouseEnter={() => setProfile(true)}
+          onMouseLeave={() => setProfile(false)}
+          style={{
+            width: '100%',
+            padding: 5,
+          }}
+        >
+          <Text
+            style={[
+              styles.title,
+              userprofileFont,
+              { color: userProfileFontColor },
+            ]}
+          >
+            Payment Settings
           </Text>
         </div>
       </Pressable>
@@ -172,47 +192,7 @@ export default (props) => {
         />
         <Text style={[styles.title, userProfileFont, {color: userProfileFontColor}]}>User Profile</Text>
       </Pressable> */}
-      <Pressable
-        style={[
-          styles.button,
-          GSTProfileActiveStyle,
-          {
-            backgroundColor:
-              gstHover || isGSTProfileActive
-                ? theme.enableEdit
-                  ? '#1A1B23'
-                  : theme.linearGradient.secondary
-                : '',
-          },
-        ]}
-        onPress={() => setActiveTab(GSTPROFILE)}
-      >
-        <div
-          onMouseEnter={() => setGstHover(true)}
-          onMouseLeave={() => setGstHover(false)}
-          style={{
-            width: '100%',
-            padding: 5,
-          }}
-        >
-          <Icon
-            type="foundation"
-            name="page"
-            size={12}
-            color={GSTProfileFontColor}
-            style={styles.icon}
-          />
-          <Text
-            style={[
-              styles.title,
-              GSTProfileFont,
-              { color: GSTProfileFontColor },
-            ]}
-          >
-            GST portal credentials
-          </Text>
-        </div>
-      </Pressable>
+ 
 
       <Pressable
         style={[
@@ -243,13 +223,6 @@ export default (props) => {
             padding: 5,
           }}
         >
-          <Icon
-            type="ionicon"
-            name="settings-sharp"
-            size={12}
-            color={settingsFontColor}
-            style={styles.icon}
-          />
           <Text
             style={[styles.title, settingsFont, { color: settingsFontColor }]}
           >

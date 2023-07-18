@@ -8,11 +8,14 @@ import FirmDetails from './FirmDetails/Container';
 import UserProfile from './UserProfile/Container';
 import GSTProfile from './GSTProfile/Container';
 import CustomSettings from './CustomSettings/Container';
+import CustomSetting from './CustomSetting';
+import { PaymentSettings } from './CustomSettings';
 import {
   FIRMDETAILS,
   USERPROFILE,
   GSTPROFILE,
   CUSTOMSETTINGS,
+  PAYMENTS,
 } from './constants';
 
 export default (props) => {
@@ -100,6 +103,10 @@ export default (props) => {
           hierarchyList={hierarchyList}
         />
       )}
+      
+      {activeTab === PAYMENTS && (
+              <PaymentSettings />
+            )}
       {activeTab === USERPROFILE && (
         <UserProfile
           setIsLoading={setIsLoading}

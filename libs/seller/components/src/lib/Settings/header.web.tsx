@@ -53,22 +53,40 @@ export default (props: any) => {
       <View
         style={[styles.mainView, { backgroundColor: theme.header.primary }]}
       >
-        <Icon
+        {/* <Icon
           type="ionicon"
           name="settings-sharp"
           size={32}
           color={theme.text.secondary}
           style={styles.headerIcon}
-        />
-        <Text
-          style={[
-            styles.headerTitle,
-            fonts.regular,
-            { color: theme.text.secondary },
-          ]}
-        >
-          Preferences
-        </Text>
+        /> */}
+        <View style={styles.headerContainer}>
+          <Text
+            style={[
+              styles.headerTitle,
+              fonts.regular,
+              {
+                color: theme.enableEdit ? '#9295A5' : theme.text.secondary,
+                fontFamily: theme?.fontConfig.bold.fontFamily,
+              },
+            ]}
+          >
+            My Account
+          </Text>
+          <Text
+            style={[
+              fonts.regular,
+              {
+                color: theme.enableEdit ? '#9295A5' : theme.text.secondary,
+                fontSize: 12,
+              },
+            ]}
+          >
+            View and manage your profile, Manage your GST, Payments and
+            Notification settings
+          </Text>
+        </View>
+
         {show && (
           <Animated.View>
             <View style={styles.animatedMainView}>
@@ -160,8 +178,7 @@ const styles = EStyleSheet.create({
   },
   headerTitle: {
     color: '#fff',
-    alignSelf: 'center',
-    marginLeft: 8,
+    // alignSelf: 'center',
     fontSize: 20,
     fontWeight: 500,
   },
@@ -222,5 +239,10 @@ const styles = EStyleSheet.create({
   selectedTab: {
     textTransform: 'capitalize',
     paddingBottom: 6,
+  },
+  headerContainer: {
+    flexDirection: 'column',
+    justifyContent: 'flex-start',
+    marginLeft: 10,
   },
 });

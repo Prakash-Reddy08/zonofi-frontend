@@ -7,15 +7,18 @@ import FirmDetails from './FirmDetails/Container';
 import UserProfile from './UserProfile/Container';
 import GSTProfile from './GSTProfile/Container';
 import CustomSettings from './CustomSettings/Container';
+import { PaymentSettings } from './CustomSettings';
 import {
   FIRMDETAILS,
   USERPROFILE,
   GSTPROFILE,
   CUSTOMSETTINGS,
   COMMUNICATION,
+  PAYMENTS,
 } from './constants';
 import SidebarWeb from './sidebar.web';
 import { SettingHeaderWeb } from '.';
+import { Environment, getConfigValue } from '@zonofi/shared';
 
 export default (props) => {
   const {
@@ -36,6 +39,7 @@ export default (props) => {
     updateUserToServer,
     updateWorkspaceCredentials,
   } = props;
+  const env = getConfigValue('ENV');
 
   const renderLogo = () => (
     <Image style={styles.logo} source={{ uri: PNGS.ZonoLogoV2 }} />
@@ -60,16 +64,13 @@ export default (props) => {
             updateWorkspaceDetails={updateWorkspaceDetails}
             throwError={throwError}
             hierarchyList={hierarchyList}
-          />
-        )}
-        {activeTab === USERPROFILE && (
-          <UserProfile
-            setIsLoading={setIsLoading}
             userData={userData}
-            throwError={throwError}
             updateUserToServer={updateUserToServer}
           />
         )}
+          {activeTab === PAYMENTS && (
+              <PaymentSettings />
+            )}
         {activeTab === GSTPROFILE && (
           <GSTProfile
             workspaceId={workspaceId}
@@ -84,7 +85,7 @@ export default (props) => {
           <CustomSettings setIsLoading={setIsLoading} />
         )}
         {isLoading && <LoadingOverlay />}
-        {renderLogo()}
+         {env !== Environment.PHARMAQA && renderLogo()}
       </View>
     </>
   );

@@ -570,7 +570,7 @@ const appTheme: AppTheme = {
     },
     input: {
       border: colors.manatee.secondary,
-      placeHolder: colors.grey.secondary,
+      placeHolder: colors.black.color,
       label: colors.grey.tertiary,
     },
     closeIcon: colors.gainsBoro.primary,
