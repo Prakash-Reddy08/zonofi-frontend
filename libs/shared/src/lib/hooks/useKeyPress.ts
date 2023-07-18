@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 
-type KeyType = 'ArrowUp' | 'ArrowDown' | 'Enter' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9';
+type KeyType = 'ArrowUp'| 'ArrowDown'| 'Enter'| '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9'| '0'| 'Backspace'
 
 export const useKeyPress = (
   targetKeys: KeyType[],

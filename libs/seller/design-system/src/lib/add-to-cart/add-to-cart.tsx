@@ -3,6 +3,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import {
@@ -72,37 +73,14 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     []
   );
 
+  const inputRef = useRef(null) as any;
+
   const [keyboardAddToCart, setKeyboardAddToCart] = useState(
     searchItemMetaData?.keyboardAddToCart
   );
   const [keyboardQty, setKeyboardQty] = useState(
     searchItemMetaData?.keyboardQty
   );
-
-  useEffect(() => {
-    setKeyboardAddToCart(searchItemMetaData?.keyboardAddToCart);
-  }, [searchItemMetaData?.keyboardAddToCart]);
-
-  useEffect(() => {
-    setKeyboardQty(searchItemMetaData?.keyboardQty);
-  }, [searchItemMetaData?.keyboardQty]);
-
-  useEffect(() => {
-    if (searchItemMetaData?.keyboardAddToCart && product.quantity === 0) {
-      // Enter is pressed, Product not present in cart, Add to cart
-      sendPostRequest(minOrderQty);
-    }
-  }, [keyboardAddToCart]);
-
-  useEffect(() => {
-    if (
-      searchItemMetaData?.keyboardQty &&
-      searchItemMetaData?.keyboardQty !== 0
-    ) {
-      // A number is pressed, if not zero the update quantity
-      updateQuantity(searchItemMetaData?.keyboardQty);
-    }
-  }, [keyboardQty]);
 
   const product = useMemo(() => {
     const selectedOrderId = selectedOrder?.id || selectedOrder?.product?.sku;
@@ -123,6 +101,27 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   }, [fromCart, orderLines, selectedOrder]);
 
   const [quantity, setQuantity] = useState<number>(Number(product.quantity));
+
+  useMemo(() => {
+    setKeyboardAddToCart(searchItemMetaData?.keyboardAddToCart);
+  }, [searchItemMetaData?.keyboardAddToCart]);
+
+  useMemo(() => {
+    if (searchItemMetaData?.keyboardQty) {
+      inputRef.current?.focus();
+      setIsEdit(true);
+    }
+    setKeyboardQty(searchItemMetaData?.keyboardQty);
+  }, [searchItemMetaData?.keyboardQty]);
+
+  useEffect(() => {
+    if (searchItemMetaData?.keyboardAddToCart && product.quantity === 0) {
+      // Enter is pressed, Product not present in cart, Add to cart
+      sendPostRequest(minOrderQty);
+    } else if (product.quantity !== 0 && searchItemMetaData?.keyboardQty) {
+      updateQuantity(searchItemMetaData?.keyboardQty);
+    }
+  }, [keyboardAddToCart]);
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -409,6 +408,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             />
           </TouchableOpacity>
           <TextInput
+            ref={inputRef}
             onChangeText={(value) => {
               setIsEdit(true);
               setQuantity(Number(value));

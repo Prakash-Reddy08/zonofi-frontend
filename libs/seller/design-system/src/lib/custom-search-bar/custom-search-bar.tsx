@@ -28,7 +28,7 @@ import { Z_SVGS } from '../assets';
 export interface SearchItemMetaData {
   keyboardAddToCart: boolean;
   keyboardQty: number;
-  indexAsKey: number
+  isActive: boolean
 }
 export interface CustomSearchBarProps {
   data?: any[];
@@ -112,9 +112,9 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     setCurrentIndex(-1);
   };
 
-  const numbers = ['1' , '2' , '3' , '4' , '5' , '6' , '7' , '8' , '9']
+  const numbers = ['1' , '2' , '3' , '4' , '5' , '6' , '7' , '8' , '9', '0']
 
-  useKeyPress(['ArrowUp', 'ArrowDown', 'Enter', '1' , '2' , '3' , '4' , '5' , '6' , '7' , '8' , '9'], (event: KeyboardEvent) => {
+  useKeyPress(['ArrowUp', 'ArrowDown', 'Enter', '1' , '2' , '3' , '4' , '5' , '6' , '7' , '8' , '9', '0', 'Backspace'], (event: KeyboardEvent) => {
     const container = containerRef.current;
 
     if (container) {
@@ -133,9 +133,19 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         }
         setSearchItemMetaData(tempArr);
       } else if (numbers.includes(event.key)) {
+        console.log('pressed number')
         let tempArr = searchItemMetaData.slice();
         if(tempArr){
           tempArr[currentIndex].keyboardQty = Number(event.key);
+        }
+        setSearchItemMetaData(tempArr);
+      } else if (event.code === 'Backspace'){
+        console.log('pressed backspace')
+        let tempArr = searchItemMetaData.slice();
+        if(tempArr){
+          let numStr = String(tempArr[currentIndex].keyboardQty);
+          console.log("numStr: ", numStr)
+          tempArr[currentIndex].keyboardQty = Number(numStr.slice(0, numStr.length - 1));
         }
         setSearchItemMetaData(tempArr);
       }
@@ -169,7 +179,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       tempArr.push({
         keyboardAddToCart: false,
         keyboardQty: 0,
-        indexAsKey: index
+        isActive: false
       });
     });
     setSearchItemMetaData(tempArr);
@@ -252,10 +262,10 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
                       const isSelected = currentIndex === index;
                       return (
                         <View
-                          style={[isSelected ? styles.highlightedItem : {}]}
                           key={index}
                           ref={(ref) => (listItemRefs.current[index] = ref)}
                         >
+                          <View style={[isSelected ? styles.hoverEffect : {}]}></View>
                           {
                             //@ts-ignore
                             renderSearchCard(item, text, searchItemMetaData[index] ?? {})
@@ -346,9 +356,17 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     elevation: 3,
   },
-  highlightedItem: {
-    backgroundColor: 'yellow',
-  },
+  hoverEffect: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+    backgroundColor: '#53799F0D',
+    transition: 'opacity .3s',
+    opacity: 1,
+    zIndex: 100
+  }
 });
 
 export default CustomSearchBar;
