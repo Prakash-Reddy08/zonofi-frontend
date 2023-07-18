@@ -11,7 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import Parser from 'html-react-parser';
 import _ from 'lodash';
-import { AddToCart, SearchCard } from '@zonofi/seller-design-system';
+import { AddToCart, SearchCard, SearchItemMetaData } from '@zonofi/seller-design-system';
 import { useLocation } from 'react-router-dom';
 
 /* eslint-disable-next-line */
@@ -28,6 +28,7 @@ export interface ProductSearchCardProps {
   selectedId?: number;
   setIsOpen?: (state: boolean) => void;
   data?: any;
+  searchItemMetaData?: SearchItemMetaData;
 }
 
 export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
@@ -43,6 +44,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   setIsOpen,
   item,
   data,
+  searchItemMetaData
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -343,7 +345,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
         <>
           {(enableAddToCart) ? (
             <View style={{ marginRight: 50 }}>
-              <AddToCart selectedOrder={data} />
+              <AddToCart selectedOrder={data} searchItemMetaData={searchItemMetaData} />
             </View>
           ) : (
             <TouchableOpacity

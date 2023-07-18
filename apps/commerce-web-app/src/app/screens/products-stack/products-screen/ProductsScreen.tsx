@@ -35,6 +35,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  SearchItemMetaData,
 } from '@zonofi/seller-design-system';
 import {
   ProductsList,
@@ -408,7 +409,7 @@ export const ProductsScreen: React.FC = () => {
     }
   }, [cartResponse]);
 
-  const renderSearchCard = (item: any, searchKey: string) => {
+  const renderSearchCard = (item: any, searchKey: string, searchItemMetaData?: SearchItemMetaData) => {
     return (
       <ProductSearchCard
         name={highlight(item?.productVariants[0]?.name, searchKey)}
@@ -426,6 +427,7 @@ export const ProductsScreen: React.FC = () => {
         setIsOpen={setIsOpen}
         data={item?.productVariants[0]}
         enableDivider={true}
+        searchItemMetaData={searchItemMetaData}
       />
     );
   };

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 
-type KeyType = 38 | 40; // 38 is 'ArrowUp', 40 is 'ArrowDown'
+type KeyType = 'ArrowUp' | 'ArrowDown' | 'Enter' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9';
 
 export const useKeyPress = (
   targetKeys: KeyType[],
@@ -14,7 +14,7 @@ export const useKeyPress = (
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
-      if (targetKeys.includes(event.keyCode as KeyType)) {
+      if (targetKeys.includes(event.key as KeyType)) {
         callbackRef.current(event);
       }
     },

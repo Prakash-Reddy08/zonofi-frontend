@@ -25,10 +25,15 @@ import EmptyView from '../empty-view/empty-view';
 import { Z_SVGS } from '../assets';
 
 /* eslint-disable-next-line */
+export interface SearchItemMetaData {
+  keyboardAddToCart: boolean;
+  keyboardQty: number;
+  indexAsKey: number
+}
 export interface CustomSearchBarProps {
   data?: any[];
   handleKeyEnter: () => void;
-  renderSearchCard?: (item: any, search: string) => JSX.Element;
+  renderSearchCard?: (item: any, search: string, searchItemMetaData?: any) => JSX.Element;
   showSearchCard?: boolean;
   viewColor?: string;
   placeholderText?: string;
@@ -61,6 +66,8 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   const containerRef = useRef<any>(null);
   const listItemRefs = useRef<any[]>([]);
   
+  const [searchItemMetaData, setSearchItemMetaData] = useState<SearchItemMetaData[]>([]);
+
   const onCancel = () => {
     setText('');
     dispatch(updateSearchKey(''));
@@ -74,7 +81,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     inputRef.current?.focus();
   }, []);
 
-  React.useEffect(() => {
+  useEffect(() => {
     getSearch && getSearch(text ?? '');
     text?.length === 0 && dispatch(updateSearchKey(''));
   }, [text]);
@@ -89,6 +96,10 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   const handleKeyDown = (e: any) => {
     if (e.nativeEvent.key === 'Enter') {
       handleKeyEnter();
+    } else if (e.code === 'ArrowDown') {
+      inputRef.current?.blur();
+      listItemRefs?.current[0].focus();
+      setCurrentIndex(0);
     }
   };
 
@@ -98,24 +109,35 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   }, 400);
   const handleChange = (txt: string) => {
     functionDebounce(txt);
+    setCurrentIndex(-1);
   };
 
-  useKeyPress([38, 40], (event: KeyboardEvent) => {
+  const numbers = ['1' , '2' , '3' , '4' , '5' , '6' , '7' , '8' , '9']
+
+  useKeyPress(['ArrowUp', 'ArrowDown', 'Enter', '1' , '2' , '3' , '4' , '5' , '6' , '7' , '8' , '9'], (event: KeyboardEvent) => {
     const container = containerRef.current;
 
     if (container) {
       let newCurrentIndex = currentIndex;
 
-      if (event.keyCode === 38) {
-        // ArrowUp
-        console.log('up arrow pressed');
+      if (event.code === 'ArrowUp') {
         newCurrentIndex = Math.max(currentIndex - 1, 0);
-        scrollToItem(currentIndex - 1);
-      } else if (event.keyCode === 40) {
-        // ArrowDown
-        console.log('down arrow pressed');
+        scrollToItem(newCurrentIndex);
+      } else if (event.code === 'ArrowDown') {
         newCurrentIndex = Math.min(currentIndex + 1, (data?.length ?? 0) - 1);
-        scrollToItem(currentIndex + 1);
+        scrollToItem(newCurrentIndex);
+      } else if (event.code === 'Enter') {
+        let tempArr = searchItemMetaData.slice();
+        if(tempArr){
+          tempArr[currentIndex].keyboardAddToCart = true;
+        }
+        setSearchItemMetaData(tempArr);
+      } else if (numbers.includes(event.key)) {
+        let tempArr = searchItemMetaData.slice();
+        if(tempArr){
+          tempArr[currentIndex].keyboardQty = Number(event.key);
+        }
+        setSearchItemMetaData(tempArr);
       }
       setCurrentIndex(newCurrentIndex);
     }
@@ -140,6 +162,18 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       }
     }
   };
+
+  useEffect(() => {
+    let tempArr: SearchItemMetaData[] = [];
+    data?.forEach((item, index) => {
+      tempArr.push({
+        keyboardAddToCart: false,
+        keyboardQty: 0,
+        indexAsKey: index
+      });
+    });
+    setSearchItemMetaData(tempArr);
+  }, [data]);
 
   return (
     <View style={{ position: 'relative', flex: 1 }}>
@@ -174,7 +208,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             }}
             underlineColor={colors.transparent.color}
             // value={text}
-            // onKeyPress={handleKeyDown}
+            onKeyPress={handleKeyDown}
             onChangeText={handleChange}
             ref={inputRef}
             placeholder={placeholderText}
@@ -218,14 +252,14 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
                       const isSelected = currentIndex === index;
                       return (
                         <View
-                          style={[
-                            isSelected ? styles.highlightedItem : {},
-                            { width: '90%' },
-                          ]}
+                          style={[isSelected ? styles.highlightedItem : {}]}
                           key={index}
                           ref={(ref) => (listItemRefs.current[index] = ref)}
                         >
-                          {renderSearchCard(item, text)}
+                          {
+                            //@ts-ignore
+                            renderSearchCard(item, text, searchItemMetaData[index] ?? {})
+                          }
                         </View>
                       );
                     })}

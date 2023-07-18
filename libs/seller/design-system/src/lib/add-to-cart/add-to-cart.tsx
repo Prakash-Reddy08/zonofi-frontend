@@ -36,6 +36,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
+import { SearchItemMetaData } from '../custom-search-bar/custom-search-bar';
 
 interface AddToCartProps {
   selectedOrder?: any | undefined;
@@ -43,6 +44,7 @@ interface AddToCartProps {
   isDisabled?: boolean;
   defaultMOQ?: number;
   fromCart?: boolean;
+  searchItemMetaData?: SearchItemMetaData;
 }
 
 enum Action {
@@ -57,6 +59,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   isDisabled,
   fromCart,
   defaultMOQ,
+  searchItemMetaData,
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -68,6 +71,38 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     () => <Text>Are you sure you want to delete this product?</Text>,
     []
   );
+
+  const [keyboardAddToCart, setKeyboardAddToCart] = useState(
+    searchItemMetaData?.keyboardAddToCart
+  );
+  const [keyboardQty, setKeyboardQty] = useState(
+    searchItemMetaData?.keyboardQty
+  );
+
+  useEffect(() => {
+    setKeyboardAddToCart(searchItemMetaData?.keyboardAddToCart);
+  }, [searchItemMetaData?.keyboardAddToCart]);
+
+  useEffect(() => {
+    setKeyboardQty(searchItemMetaData?.keyboardQty);
+  }, [searchItemMetaData?.keyboardQty]);
+
+  useEffect(() => {
+    if (searchItemMetaData?.keyboardAddToCart && product.quantity === 0) {
+      // Enter is pressed, Product not present in cart, Add to cart
+      sendPostRequest(minOrderQty);
+    }
+  }, [keyboardAddToCart]);
+
+  useEffect(() => {
+    if (
+      searchItemMetaData?.keyboardQty &&
+      searchItemMetaData?.keyboardQty !== 0
+    ) {
+      // A number is pressed, if not zero the update quantity
+      updateQuantity(searchItemMetaData?.keyboardQty);
+    }
+  }, [keyboardQty]);
 
   const product = useMemo(() => {
     const selectedOrderId = selectedOrder?.id || selectedOrder?.product?.sku;
