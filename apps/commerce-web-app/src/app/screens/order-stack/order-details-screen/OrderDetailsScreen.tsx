@@ -7,6 +7,8 @@ import {
   ThemeContext,
   highlight,
   getFormattedAmount,
+  PHARMA_CUSTOMER_ROUTES_VARIABLES,
+  PHARMA_CUSTOMER_ROUTES,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -26,6 +28,8 @@ import {
   useLazyDownloadOrderDetailsQuery,
   updateSearchKey,
   updateSearchActive,
+  getSelectedPrincipal,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
@@ -61,6 +65,9 @@ export const OrderDetailsScreen: React.FC = () => {
   );
   const workspaceId = principalWorkspaceDetails?.sellerId;
   const cfaView = principalWorkspaceDetails.isCfa;
+  const selectedPrincipalName = useAppSelector(
+    getSelectedPrincipalAccount
+  ).spaceName;
   const [fetch, response] = useGetOrderDetailsMutation();
   const [fetchSearch, searchResponse] = useGetOrderDetailsMutation();
   const [fetchOrdersEnterlist, ordersEnterlistResponse] =
@@ -71,8 +78,8 @@ export const OrderDetailsScreen: React.FC = () => {
   const [selectedIds, setSelectedIds] = useState([]);
   const [isOpen, setIsOpen] = React.useState(false);
   const orderId =
-    location?.pathname?.split('/')[5] &&
-    Number(location?.pathname?.split('/')[5]);
+    location?.pathname?.split('/')[4] &&
+    Number(location?.pathname?.split('/')[4]);
 
   const [sortDirection, setSortDirection] = useState('DESC');
   const [showSearchCard, setShowSearchCard] = useState(true);
@@ -135,9 +142,14 @@ export const OrderDetailsScreen: React.FC = () => {
   const goBack = () => {
     if (!cfaView) {
       dispatch(updateHeaderVisible(true));
-      navigate(ROUTES.PRINCIPAL_ORDER_LIST, {
-        state: { selectedTab: selectedTab },
-      });
+      navigate(
+        PHARMA_CUSTOMER_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
+          selectedPrincipalName
+        ) + PHARMA_CUSTOMER_ROUTES.ORDERS_LIST,
+        {
+          state: { selectedTab: selectedTab },
+        }
+      );
     } else {
       navigate(ROUTES.CFA_ORDER_LIST);
     }
@@ -363,7 +375,7 @@ export const OrderDetailsScreen: React.FC = () => {
                   handleKeyEnter();
                 },
                 showSearchCard: showSearchCard,
-                isLoading:searchResponse?.isLoading
+                isLoading: searchResponse?.isLoading,
               }}
               columnsFilter={{
                 columns: additionalColumns,
@@ -386,9 +398,11 @@ export const OrderDetailsScreen: React.FC = () => {
                 <View style={{ height: '100vh' }}>
                   <LoadingSpinner size={'large'} />
                 </View>
-              ) : (isSearchShow ?
-                !_.isEmpty(ordersEnterlistResponse?.data?.lines) :
-                !_.isEmpty(response?.data?.lines)) ? (
+              ) : (
+                  isSearchShow
+                    ? !_.isEmpty(ordersEnterlistResponse?.data?.lines)
+                    : !_.isEmpty(response?.data?.lines)
+                ) ? (
                 <OrderDetailsList
                   data={
                     isSearchShow
@@ -409,11 +423,11 @@ export const OrderDetailsScreen: React.FC = () => {
                 <EmptyView
                   image={SVGS.NoProducts}
                   header={
-                    isSearchShow ?
-                      'No matching orders for the applied filter.'
+                    isSearchShow
+                      ? 'No matching orders for the applied filter.'
                       : filterEmpty
-                        ? 'Sorry, we couldn’t find any orders.'
-                        : 'No matching orders for the applied filter.'
+                      ? 'Sorry, we couldn’t find any orders.'
+                      : 'No matching orders for the applied filter.'
                   }
                   subHeader={''}
                 />

@@ -196,6 +196,14 @@ export const AppNavigator = () => {
           path={PHARMA_CUSTOMER_ROUTES.TRACK_PO_VIEW_DETAILS}
           element={<PoOrderDetailsScreen />}
         />
+        <Route
+          path={PHARMA_CUSTOMER_ROUTES.MANUAL_ORDER}
+          element={<SearchAndAddProductsScreen />}
+        />
+        <Route
+          path={PHARMA_CUSTOMER_ROUTES.UPLOAD_ORDER}
+          element={<UploadOrderProductsMappingScreen />}
+        />
       </Routes>
     </>
 

@@ -1,6 +1,7 @@
 import {
   dispatch,
   getSelectedChannel,
+  getSelectedPrincipalAccount,
   getToken,
   getWorkspaceId,
   updateChannelNavigation,
@@ -37,7 +38,7 @@ export const ClaimDetailsScreen: React.FC = () => {
   const claimId = queryParameters.get('claimId');
   const navigate = useNavigate();
   const selectedChannel = useAppSelector(getSelectedChannel);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [queryParams, setQueryParams] = useState('');
   const [, setSellerWorkspaceId] = useState('');

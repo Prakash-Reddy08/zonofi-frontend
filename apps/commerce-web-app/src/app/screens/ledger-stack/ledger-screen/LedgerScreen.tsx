@@ -30,6 +30,7 @@ import {
   useLazyGetLedgerTransactionsQuery,
   useLazyGetPrincipalLedgerBalanceQuery,
   getLedgerSearchKey,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
@@ -72,7 +73,7 @@ export const LedgerScreen: React.FC = () => {
 
   const env = getConfigValue('ENV');
 
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [fetchLedgerBalance, ledgerBalanceResponse] =
     useLazyGetPrincipalLedgerBalanceQuery();
 

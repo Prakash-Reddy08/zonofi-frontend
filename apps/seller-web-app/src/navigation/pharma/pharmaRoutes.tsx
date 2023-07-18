@@ -20,6 +20,7 @@ import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import { PHARMA_CUSTOMER_ROUTES } from '@zonofi/shared';
 import AuthRoutes from './authRoutes';
 import PharmaBaseLayout from './pharmaBaseLayout';
+import { OrdersCart } from '@zonofi/commerce-masters-stack';
 
 // import Home from './components/Home';
 // import Login from './components/Login';
@@ -60,51 +61,54 @@ const PharmaRoutes: React.FC = () => {
     //   </Switch>
     // </Router>
     // <Router>
-    <Routes>
-      {!isAuthenticated ? (
-        <>
-          <Route path="/login" element={<LoginScreen />} />
-          <Route path="/otp" element={<OtpScreen />} />{' '}
-        </>
-      ) : (
-        <>
-          <Route
-            path={PHARMA_CUSTOMER_ROUTES.HOME_PAGE}
-            element={<PharmaBaseLayout component={<HomeLayout />} />}
-          />
-          <Route
-            path={PHARMA_CUSTOMER_ROUTES.REPORTS_PAGE}
-            element={<PharmaBaseLayout component={<ReportsLayout />} />}
-          />
-          <Route
-            path={PHARMA_CUSTOMER_ROUTES.SELECT_PRINCIPAL_PAGE}
-            element={
-              <PharmaBaseLayout component={<PrincipalSelectionLayout />} />
-            }
-          />
-          <Route
-            path={PHARMA_CUSTOMER_ROUTES.COMMERCE_BASE_ROUTE + '/*'}
-            element={
-              <PharmaBaseLayout
-                header={true}
-                component={<CommerceWebAppNew />}
-              />
-            }
-          />
-          <Route
-            path={PHARMA_CUSTOMER_ROUTES.COMMUNICATION_CHANNELS}
-            element={
-              <PharmaBaseLayout component={<CommunicationWebAppScreen />} />
-            }
-          />
+    <>
+      <Routes>
+        {!isAuthenticated ? (
+          <>
+            <Route path="/login" element={<LoginScreen />} />
+            <Route path="/otp" element={<OtpScreen />} />{' '}
+          </>
+        ) : (
+          <>
+            <Route
+              path={PHARMA_CUSTOMER_ROUTES.HOME_PAGE}
+              element={<PharmaBaseLayout component={<HomeLayout />} />}
+            />
+            <Route
+              path={PHARMA_CUSTOMER_ROUTES.REPORTS_PAGE}
+              element={<PharmaBaseLayout component={<ReportsLayout />} />}
+            />
+            <Route
+              path={PHARMA_CUSTOMER_ROUTES.SELECT_PRINCIPAL_PAGE}
+              element={
+                <PharmaBaseLayout component={<PrincipalSelectionLayout />} />
+              }
+            />
+            <Route
+              path={PHARMA_CUSTOMER_ROUTES.COMMERCE_BASE_ROUTE + '/*'}
+              element={
+                <PharmaBaseLayout
+                  header={true}
+                  component={<CommerceWebAppNew />}
+                />
+              }
+            />
+            <Route
+              path={PHARMA_CUSTOMER_ROUTES.COMMUNICATION_CHANNELS}
+              element={
+                <PharmaBaseLayout component={<CommunicationWebAppScreen />} />
+              }
+            />
 
-          <Route
-            path="/"
-            element={<Navigate to={PHARMA_CUSTOMER_ROUTES.HOME_PAGE} />}
-          />
-        </>
-      )}
-    </Routes>
+            <Route
+              path="/"
+              element={<Navigate to={PHARMA_CUSTOMER_ROUTES.HOME_PAGE} />}
+            />
+          </>
+        )}
+      </Routes>
+      <OrdersCart />
+    </>
     // <Routes>
     //       {!isAuthenticated &&
     //           <AuthRoutes />}

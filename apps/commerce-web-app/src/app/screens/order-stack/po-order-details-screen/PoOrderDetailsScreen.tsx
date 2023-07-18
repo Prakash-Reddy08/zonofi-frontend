@@ -4,6 +4,8 @@ import {
   getFormattedAmount,
   LinearGradientCard,
   LoadingSpinner,
+  PHARMA_CUSTOMER_ROUTES,
+  PHARMA_CUSTOMER_ROUTES_VARIABLES,
   ThemeContext,
 } from '@zonofi/shared';
 import {
@@ -22,6 +24,8 @@ import {
   getSearchKey,
   POLines,
   updateSearchKey,
+  getSelectedPrincipal,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
@@ -60,6 +64,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const [sortBy, setSortBy] = useState('pts');
 
   const columnConfig = useAppSelector(getConfigByTableKey('trackPODetails'));
+  const selectedPrincipalName = useAppSelector(
+    getSelectedPrincipalAccount
+  ).spaceName;
 
   const [fetch, response] = useGetTrackPODetailsMutation();
   const [fetchSearch, responseSearch] = useGetTrackPODetailsMutation();
@@ -68,14 +75,18 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const [showSearchCard, setShowSearchCard] = useState(true);
 
   const [filterEmpty, setFilterEmpty] = useState(false);
-
-  const poFileId = searchParams.get('oid');
+  const poFileId = location?.pathname?.split('/')[5];
 
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
-    navigate(ROUTES.PRINCIPAL_ORDER_LIST, {
-      state: { selectedTab: selectedTab },
-    });
+    navigate(
+      PHARMA_CUSTOMER_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
+        selectedPrincipalName
+      ) + PHARMA_CUSTOMER_ROUTES.ORDERS_LIST,
+      {
+        state: { selectedTab: selectedTab },
+      }
+    );
   };
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -273,7 +284,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
     );
   };
 
-  console.log(response);
+  console.log(response, 'po order details response');
 
   return (
     <LinearGradient
@@ -338,7 +349,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
                 handleKeyEnter: handleKeyEnter,
                 showSearchCard: showSearchCard,
                 onCancelSearch: cancelSearch,
-                isLoading:responseSearch?.isLoading
+                isLoading: responseSearch?.isLoading,
               }}
             />
             <AppliedSmartFilterView />

@@ -94,29 +94,28 @@ const PrincipalHeaderNew = ({ disable = false }) => {
   //   };
 
   React.useEffect(() => {
-    if (!selectedPrincipal?.id && !_.isEmpty(linkedWorkSpaces)) {
-      dispatch(
-        updateSelectedPrincipal({
-          customerName: linkedWorkSpaces[0].spaceName,
-          id: linkedWorkSpaces[0].id,
-          inviteId: linkedWorkSpaces[0].inviteId,
-          principalWorkspaceId: linkedWorkSpaces[0].principalWorkspaceId,
-          spaceName: linkedWorkSpaces[0].spaceName,
-          workspaceId: linkedWorkSpaces[0]?.clientWorkspaceId,
-        })
-      );
-      dispatch(
-        updatePrincipalWorkspaceDetails({
-          sellerId: linkedWorkSpaces[0].principalWorkspaceId,
-          customerId: linkedWorkSpaces[0].clientWorkspaceId,
-          type: '',
-          inviteId: linkedWorkSpaces[0].inviteId,
-          id: linkedWorkSpaces[0].id,
-          isCfa: isCfa,
-        })
-      );
-    }
-
+    // if (!selectedPrincipal?.id && !_.isEmpty(linkedWorkSpaces)) {
+    //   dispatch(
+    //     updateSelectedPrincipal({
+    //       customerName: linkedWorkSpaces[0].spaceName,
+    //       id: linkedWorkSpaces[0].id,
+    //       inviteId: linkedWorkSpaces[0].inviteId,
+    //       principalWorkspaceId: linkedWorkSpaces[0].principalWorkspaceId,
+    //       spaceName: linkedWorkSpaces[0].spaceName,
+    //       workspaceId: linkedWorkSpaces[0]?.clientWorkspaceId,
+    //     })
+    //   );
+    //   dispatch(
+    //     updatePrincipalWorkspaceDetails({
+    //       sellerId: linkedWorkSpaces[0].principalWorkspaceId,
+    //       customerId: linkedWorkSpaces[0].clientWorkspaceId,
+    //       type: '',
+    //       inviteId: linkedWorkSpaces[0].inviteId,
+    //       id: linkedWorkSpaces[0].id,
+    //       isCfa: isCfa,
+    //     })
+    //   );
+    // }
     //     navigation.reset({
     //       //@ts-ignore
     //       routes: [{ name: 'Principal' }],
@@ -204,7 +203,7 @@ const PrincipalHeaderNew = ({ disable = false }) => {
             </Pressable>
           )} */}
           {/* {route.name !== 'principalLedger' && ( */}
-          <View style={{ marginRight: 12 }}>
+          <View style={{ marginRight: 12, zIndex: 999 }}>
             <PrincipalDropDown
               selectedLinkedWorkSpace={selectedPrincipal}
               linkedWorkSpaces={linkedWorkSpaces ?? []}
@@ -238,8 +237,8 @@ const PrincipalHeaderNew = ({ disable = false }) => {
           </View>
         </View>
         <CartButton
-          //   navigateToUploadOrderFilePath={() => navigateTo('productsMapping')}
-          //   navigateToSearchAndOrderPath={() => navigateTo('searchAndAdd')}
+          // navigateToUploadOrderFilePath={() => navigateTo('productsMapping')}
+          // navigateToSearchAndOrderPath={() => navigateTo('searchAndAdd')}
           summary={response?.data?.summary}
           isLoading={response?.isFetching}
         />

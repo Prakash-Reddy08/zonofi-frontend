@@ -1,6 +1,18 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { dispatch, updateHeaderVisible } from '@zonofi/seller-rtk-store';
-import { CustomPopUp, CustomSvg, ThemeContext, colors } from '@zonofi/shared';
+import {
+  dispatch,
+  getSelectedPrincipal,
+  updateHeaderVisible,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import {
+  CustomPopUp,
+  CustomSvg,
+  PHARMA_CUSTOMER_ROUTES,
+  PHARMA_CUSTOMER_ROUTES_VARIABLES,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -18,14 +30,26 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
 }) => {
   const location = useLocation();
   const themeContext = useContext(ThemeContext);
+  const selectedPrincipalName = useAppSelector(getSelectedPrincipal)?.spaceName;
   const { theme } = themeContext;
   const navigate = useNavigate();
   const goToUploadOrder = () => {
     dispatch(updateHeaderVisible(false));
-    navigate(uploadOrderFilePath);
+    selectedPrincipalName &&
+      navigate(
+        PHARMA_CUSTOMER_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
+          selectedPrincipalName
+        ) + uploadOrderFilePath
+      );
   };
   const goToProductsPage = () => {
-    navigate(searchAndOrderPath, { state: { parentPath: location.pathname } });
+    selectedPrincipalName &&
+      navigate(
+        PHARMA_CUSTOMER_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
+          selectedPrincipalName
+        ) + searchAndOrderPath,
+        { state: { parentPath: location.pathname } }
+      );
     dispatch(updateHeaderVisible(false));
   };
   const [headerOpened, setHeaderOpened] = useState(false);

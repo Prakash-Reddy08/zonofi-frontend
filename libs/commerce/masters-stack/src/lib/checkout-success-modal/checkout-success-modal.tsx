@@ -21,12 +21,12 @@ export interface CheckoutSuccessModalProps {
 export const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
   open,
   onClose,
-  orderCounts
+  orderCounts,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const navigation = useNavigation();
+  // const navigation = useNavigation();
 
   return (
     <Modal
@@ -96,7 +96,7 @@ export const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
             onPress={() => {
               onClose();
               // @ts-ignore
-              navigation.navigate('principal', { screen: 'orders' });
+              // navigation.navigate('principal', { screen: 'orders' });
             }}
           />
         </View>

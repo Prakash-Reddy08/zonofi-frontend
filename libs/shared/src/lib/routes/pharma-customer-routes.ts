@@ -11,6 +11,8 @@ export const PHARMA_CUSTOMER_ROUTES = {
   ORDERS_VIEW_DETAILS: '/orders/:id',
   TRACK_PO_LIST: '/orders/poFiles',
   TRACK_PO_VIEW_DETAILS: '/orders/poFiles/:id',
+  MANUAL_ORDER: '/place-order/manual',
+  UPLOAD_ORDER: '/place-order/upload',
 };
 
 export const PHARMA_CUSTOMER_ROUTES_VARIABLES = {

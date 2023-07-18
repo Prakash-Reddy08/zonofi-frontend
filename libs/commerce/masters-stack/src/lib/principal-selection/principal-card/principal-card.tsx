@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 
 import { StyleSheet, Text, View, Image } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
@@ -7,6 +7,8 @@ import {
   updateSelectedPrincipal,
   Principal,
   CustomerSummaryResponse,
+  useAppSelector,
+  getSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, Avatar } from '@zonofi/shared';
 import { colors, currencyFormat } from '@zonofi/shared';
@@ -14,7 +16,7 @@ import { Divider } from 'react-native-paper';
 import { useLinkTo } from '@react-navigation/native';
 
 interface principalCardProps {
-  navigateTo: (screen: string, params: any) => void;
+  navigateTo: (customerName: any) => void;
   principal: Principal;
   summary: CustomerSummaryResponse | undefined;
   isLoading?: boolean;
@@ -22,6 +24,7 @@ interface principalCardProps {
 
 export const PrincipalCard = (props: principalCardProps) => {
   const { navigateTo, principal, summary } = props;
+  const [prinicalUpdating, setPrincipalUpdating] = useState(false);
   const linkTo = useLinkTo();
 
   const imageChar = (name: string) => {
@@ -30,8 +33,10 @@ export const PrincipalCard = (props: principalCardProps) => {
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
 
   const updateSelectedPrincipalData = () => {
+    setPrincipalUpdating(true);
     dispatch(
       updateSelectedPrincipal({
         customerName: principal.spaceName,
@@ -42,6 +47,7 @@ export const PrincipalCard = (props: principalCardProps) => {
         workspaceId: principal?.clientWorkspaceId,
       })
     );
+    navigateTo(principal.spaceName);
   };
 
   const renderInfo = (
@@ -125,8 +131,8 @@ export const PrincipalCard = (props: principalCardProps) => {
                   ? 'rgb(52, 183, 241)'
                   : colors.manatee.color
                 : isActive
-                  ? theme.secondary
-                  : colors.manatee.color,
+                ? theme.secondary
+                : colors.manatee.color,
               fontFamily: theme.fontConfig.bold.fontFamily,
               textDecorationLine: 'underline',
               textDecorationColor: theme.enableEdit
@@ -168,10 +174,8 @@ export const PrincipalCard = (props: principalCardProps) => {
       >
         <TouchableOpacity
           style={styles.rowCenter}
-          onPress={() => {
+          onPress={async () => {
             updateSelectedPrincipalData();
-            //@ts-ignore
-            navigateTo();
           }}
         >
           <View style={{ marginRight: 8 }}>
@@ -246,7 +250,7 @@ export const PrincipalCard = (props: principalCardProps) => {
             { backgroundColor: theme.principalSelection.divider },
           ]}
         />
-         <Text
+        <Text
           style={[
             styles.mediumTxt,
             {

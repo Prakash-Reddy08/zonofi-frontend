@@ -136,15 +136,13 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   }, [orderType, orderData, selectedIds]);
 
   // clear the storage after unmount
-  useFocusEffect(
-    React.useCallback(() => {
-      return () => {
-        localStorage.removeItem(OrderImportSourceEnum.MANUAL);
-        localStorage.removeItem(OrderImportSourceEnum.UPLOAD);
-        localStorage.removeItem(OrderImportSourceEnum.EMAIL);
-      };
-    }, [])
-  );
+  useEffect(() => {
+    return () => {
+      localStorage.removeItem(OrderImportSourceEnum.MANUAL);
+      localStorage.removeItem(OrderImportSourceEnum.UPLOAD);
+      localStorage.removeItem(OrderImportSourceEnum.EMAIL);
+    };
+  }, []);
 
   return (
     <>
