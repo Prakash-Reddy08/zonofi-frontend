@@ -5,8 +5,8 @@ import { getConfigValue } from '../helpers';
 
 const appTheme: AppTheme = {
   dark: {
-    primary: colors.black.color,
-    secondary: colors.darkGunmetal.primaryColor,
+    primary: colors.darkGunmetal.primaryColor,
+    secondary: colors.black.color,
     linearGradient: {
       primary: colors.darkGunmetal.color,
       secondary: colors.black.color,
@@ -18,6 +18,8 @@ const appTheme: AppTheme = {
     dropDown: {
       background: colors.gunMetal.teritiary,
       primary: colors.arsenic.color,
+      arrow: colors.manatee.color,
+      borderColor: colors.onyx.color,
     },
     principalCard: {
       background: colors.eerieBlack.color,
@@ -289,12 +291,12 @@ const appTheme: AppTheme = {
     },
     orderClaims: {
       header: {
-        background: colors.gunMetal.teritiary
+        background: colors.gunMetal.teritiary,
       },
       card: {
         background: colors.eerieBlack.color,
-        border: colors.white.quaternary
-      }
+        border: colors.white.quaternary,
+      },
     },
     fontConfig: {
       bold: {
@@ -358,6 +360,8 @@ const appTheme: AppTheme = {
     dropDown: {
       background: colors.white.color,
       primary: colors.antiFlashWhite.color,
+      arrow: colors.sonicSilver.color,
+      borderColor: colors.steelBlue.opacity50,
     },
     principalCard: {
       background: colors.ghostWhite.color,
@@ -636,12 +640,12 @@ const appTheme: AppTheme = {
     },
     orderClaims: {
       header: {
-        background: colors.ghostWhite.color
+        background: colors.ghostWhite.color,
       },
       card: {
         background: colors.white.primary,
-        border: colors.white.quaternary
-      }
+        border: colors.white.quaternary,
+      },
     },
     fontConfig: {
       bold: {
