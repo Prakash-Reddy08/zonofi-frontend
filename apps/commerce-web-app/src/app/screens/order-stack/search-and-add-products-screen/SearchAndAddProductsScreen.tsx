@@ -297,6 +297,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
         selectedId={item?.productVariants[0]?.id}
         setIsOpen={setIsOpen}
         data={item?.productVariants[0]}
+        searchAndAdd={true}
       />
     );
   };
@@ -470,7 +471,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
               showSearchCard: showSearchCard,
               isLoading: cfaView
                 ? cfaProductSearchResponse?.isLoading
-                : productSearchResponse?.isLoading
+                : productSearchResponse?.isLoading,
             }}
             iconViewColor={theme.table.linearGradient.primary}
           />

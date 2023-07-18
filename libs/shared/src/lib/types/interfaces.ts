@@ -446,6 +446,8 @@ export interface Theme {
   dropDown: {
     background: string;
     primary: string;
+    arrow: string;
+    borderColor: string;
   };
   principalCard: {
     background: string;
