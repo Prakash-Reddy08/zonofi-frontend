@@ -104,10 +104,11 @@ export const ReturnsScreen: React.FC = () => {
   };
 
   const navigatePage = (item) => {
-    dispatch(updateHeaderVisible(false));
-    navigate(item.filePath);
     if (item.buttonName === 'Manual Returns') {
       setOpenCfaModal(true);
+    } else {
+      dispatch(updateHeaderVisible(false));
+      navigate(item.filePath);
     }
   };
 

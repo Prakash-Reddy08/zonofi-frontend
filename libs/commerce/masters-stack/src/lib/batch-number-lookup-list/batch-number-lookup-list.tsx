@@ -6,6 +6,8 @@ import {
   Modal,
   ThemeContext,
   OrderImportSourceEnum,
+  AllInclusiveTable,
+  getFormattedAmount,
 } from '@zonofi/shared';
 import { TouchableOpacity } from 'react-native';
 import { Image, StyleSheet, Text, View } from 'react-native';
@@ -31,6 +33,7 @@ import {
 import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import _ from 'lodash';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface BatchNumberLookupListProps {
@@ -38,6 +41,7 @@ export interface BatchNumberLookupListProps {
   goBack: () => void;
   setUnMappedCount: (number: number) => void;
   unMappedCount: number;
+  columnConfig: any;
 }
 
 export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
@@ -45,6 +49,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
   goBack,
   setUnMappedCount,
   unMappedCount,
+  columnConfig,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -270,6 +275,39 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
       </View>
     );
   };
+
+  useEffect(() => {
+    const searchterm: string = searchTerm?.toLowerCase() ?? '';
+    if (searchterm !== '') {
+      if (selectedTab === 0) {
+        setFilteredData(
+          mappedResponse.filter((item) => {
+            return (
+              item.principalErpSku?.includes(searchterm) ||
+              item.principalProductName?.toLowerCase()?.includes(searchterm) ||
+              item.distributorProductName.toLowerCase().includes(searchterm)
+            );
+          })
+        );
+      } else {
+        setFilteredData(
+          unMappedData.filter((item) => {
+            return (
+              item.principalErpSku?.includes(searchterm) ||
+              item.principalProductName?.toLowerCase()?.includes(searchterm) ||
+              item.distributorProductName.toLowerCase().includes(searchterm)
+            );
+          })
+        );
+      }
+    } else {
+      if (selectedTab === 0) {
+        setFilteredData(mappedResponse);
+      } else {
+        setFilteredData(unMappedData);
+      }
+    }
+  }, [searchTerm, mappedResponse, unMappedData, selectedTab]);
 
   const tableHeader = (headerText: string) => {
     const paddingLeft = headerText === 'PTS' ? 58 : 0;
@@ -521,7 +559,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
     );
   };
 
-  const columns = [
+  const columns1 = [
     {
       id: 'checkbox',
       Header: () => tableHeader('Checkbox'),
@@ -609,38 +647,20 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
     },
   ];
 
-  useEffect(() => {
-    const searchterm: string = searchTerm?.toLowerCase() ?? '';
-    if (searchterm !== '') {
-      if (selectedTab === 0) {
-        setFilteredData(
-          mappedResponse.filter((item) => {
-            return (
-              item.principalErpSku?.includes(searchterm) ||
-              item.principalProductName?.toLowerCase()?.includes(searchterm) ||
-              item.distributorProductName.toLowerCase().includes(searchterm)
-            );
-          })
-        );
-      } else {
-        setFilteredData(
-          unMappedData.filter((item) => {
-            return (
-              item.principalErpSku?.includes(searchterm) ||
-              item.principalProductName?.toLowerCase()?.includes(searchterm) ||
-              item.distributorProductName.toLowerCase().includes(searchterm)
-            );
-          })
-        );
-      }
-    } else {
-      if (selectedTab === 0) {
-        setFilteredData(mappedResponse);
-      } else {
-        setFilteredData(unMappedData);
-      }
-    }
-  }, [searchTerm, mappedResponse, unMappedData, selectedTab]);
+  const getRowCellDataMap = (filteredData: MappingData[]) => {
+    return filteredData.map((item) => {
+      return {};
+    });
+  };
+
+  const columns = useReactTableCell(
+    columnConfig,
+    ()=> {},
+    '',
+    () => {},
+    SVGS.SortIcon,
+    () => {}
+  );
 
   return (
     <>
@@ -712,6 +732,11 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
         ]}
       />
       <View style={[styles.table]}>
+        <AllInclusiveTable
+          wrapperClassName="fixActionColumn"
+          columns={columns}
+          data={getRowCellDataMap(filteredData ?? [])}
+        />
         {/* <ReactTable
           data={filteredData ?? []}
           columns={columns}

@@ -1,6 +1,7 @@
 import { InputKeyboardType } from './enum';
 import { ValidationRule } from '../helpers/function-types';
 import { ReactElement } from 'react';
+import { type } from 'os';
 
 export interface ValidationResult {
   error?: string;
@@ -19,8 +20,7 @@ export type ColumnKey =
   | CfaCustomersColumnKey
   | ReturnsAllColumnKey;
 
-
-  export type ReturnsAllColumnKey =
+export type ReturnsAllColumnKey =
   | 'returnOrderNo'
   | 'erpOrderNumber'
   | 'date'
@@ -275,6 +275,15 @@ export type PrincipalProductColumnKey =
   | 'taxCategory'
   | 'packSize';
 
+export type BatchNumberLookupConfig =
+  | 'batchNumber'
+  | 'productTitle'
+  | 'pts'
+  | 'expiryDate'
+  | 'category'
+  | 'returnQty'
+  | 'action'; // ToDo Rename
+
 export type TableKey =
   | 'trackPO'
   | 'principalOrders'
@@ -292,7 +301,8 @@ export type TableKey =
   | 'customerProducts'
   | 'cfaProducts'
   | 'principalProducts'
-  | 'customerReturns';
+  | 'customerReturns'
+  | 'batchNumberLookupConfig';
 
 export interface ColumnConfig {
   name: string;

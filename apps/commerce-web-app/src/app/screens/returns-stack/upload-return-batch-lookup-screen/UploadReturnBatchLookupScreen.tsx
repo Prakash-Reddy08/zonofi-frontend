@@ -25,7 +25,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
   const [uploadAPI, uploadFileResponse] = useUploadOrderFileMutation();
   const [fileUploaded, setFileUploaded] = useState(false);
   const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
-  const [redirectToMapping, setRedirectToMapping] = useState(false);
+  const [redirectToMapping, setRedirectToMapping] = useState(true);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const isCfa = selectedPrincipal.isCfa;
   const [mappingProducts, setMappingProducts] = useState(true);
