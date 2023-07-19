@@ -288,11 +288,12 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
         open={openWarningModal}
         warningMessage={warningMessage}
         onClose={() => setOpenWarningModal(false)}
-        deleteHandler={() =>
+        deleteHandler={() => {
+          setOpenWarningModal(false);
           selectedTab === OrderImportSourceEnum.MANUAL
             ? onDeleteManualOrders()
             : onDeletePoFile()
-        }
+        }}
       />
     </View>
   );
