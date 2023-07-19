@@ -9,6 +9,7 @@ export const ROUTES = {
   PRINCIPAL_SCHEMES_SCREEN: '/admin/principal/schemes',
   PRINCIPAL_LEDGER_SCREEN: '/admin/principal/ledger',
   PRINCIPAL_LEDGER_PAYMENT_DETAILS_SCREEN: '/admin/principal/ledger/details',
+  MANUAL_RETURN_SCREEN: '/admin/principal/manualReturn',
   EMPTY_ORDERS_SCREEN: '/admin/principal/emptyOrder',
   SEARCH_AND_ADD_SCREEN: '/admin/principal/searchAndAdd',
   SALES_LEDGER_SCREEN: '/admin/sales/ledgers',

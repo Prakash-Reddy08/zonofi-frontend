@@ -9,7 +9,8 @@ import {
 import React, { useContext } from 'react';
 
 export interface OrderTypeTagProps {
-  orderType: string;
+  type: string;
+  category: 'Order' | 'Return';
 }
 
 interface OrderTypeConfig {
@@ -21,32 +22,35 @@ interface OrderTypeConfig {
   };
 }
 
-export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({ orderType }) => {
+export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
+  type,
+  category,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const orderTypeConfig: OrderTypeConfig = {
     [OrderImportSourceEnum.MANUAL]: {
-      label: 'Manual Order',
+      label: `Manual ${category}`,
       svg: SVGS.SearchProperty,
       theme: theme.orderTypeTags.manual,
     },
     [OrderImportSourceEnum.UPLOAD]: {
-      label: 'Upload Order',
+      label: `Upload ${category}`,
       svg: SVGS.UploadFile,
       svgRight: SVGS.Info,
       theme: theme.orderTypeTags.upload,
     },
     [OrderImportSourceEnum.EMAIL]: {
-      label: 'Email Order',
+      label: `Email ${category}`,
       svg: SVGS.Bot,
       svgRight: SVGS.Info,
       theme: theme.orderTypeTags.email,
     },
   };
 
-  const config = orderTypeConfig[orderType]!;
-  const theming = config.theme;
+  const config = orderTypeConfig[type];
+  const theming = config?.theme;
 
   if (!config) {
     return null;

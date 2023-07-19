@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
 
-import DetailsHeader from './details-header';
+import SearchDropDown from './search-drop-down';
 
-describe('DetailsHeader', () => {
+describe('SearchDropDown', () => {
   it('should render successfully', () => {
-    const { baseElement } = render(<DetailsHeader />);
+    const { baseElement } = render(<SearchDropDown />);
     expect(baseElement).toBeTruthy();
   });
 });

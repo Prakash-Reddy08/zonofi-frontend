@@ -22,7 +22,6 @@ import {
   updateColumnToggleState,
   ListInputItemOptions,
   getSearchKey,
-  clearAppliedFilter,
   updateSearchKey,
   updateSearchActive,
 } from '@zonofi/seller-rtk-store';
@@ -34,7 +33,6 @@ import {
 } from '@zonofi/seller-design-system';
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
-
 
 export const CfaOrderScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -68,7 +66,6 @@ export const CfaOrderScreen: React.FC = () => {
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [filterEmpty, setFilterEmpty] = useState(false);
 
-
   const getSelectedIds = (key) => {
     const listInputItem = appliedFilters?.listInputItem;
     const selectedFilters = listInputItem && Object.entries(listInputItem);
@@ -77,8 +74,8 @@ export const CfaOrderScreen: React.FC = () => {
   };
 
   const handleNavigate = (id: number) => {
-    dispatch(updateSearchKey(''))
-    dispatch(updateSearchActive(false))
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
     navigate(`/admin/orderDetails?oid=${id}`);
   };
 
@@ -106,8 +103,12 @@ export const CfaOrderScreen: React.FC = () => {
         includeSummary: true,
         includeInvoice: true,
         includeCustomer: true,
-        startDate: moment(dateSelectionRange?.startDate.toString()).format('YYYY-MM-DD'),
-        endDate: moment(dateSelectionRange?.endDate.toString()).format('YYYY-MM-DD'),
+        startDate: moment(dateSelectionRange?.startDate.toString()).format(
+          'YYYY-MM-DD'
+        ),
+        endDate: moment(dateSelectionRange?.endDate.toString()).format(
+          'YYYY-MM-DD'
+        ),
         filterModel: {
           divisionIds: getSelectedIds(ListInputItemOptions.divisions),
           cfaIds: getSelectedIds(ListInputItemOptions.cfa),
@@ -132,13 +133,13 @@ export const CfaOrderScreen: React.FC = () => {
 
   React.useEffect(() => {
     if (selectedPrincipal.sellerId) {
-      fetchCfaOrdersList('searchTerm')
+      fetchCfaOrdersList('searchTerm');
     }
   }, [selectedPrincipal]);
 
   React.useEffect(() => {
     if (selectedTab === 0) {
-      fetchCfaOrdersList('searchTerm')
+      fetchCfaOrdersList('searchTerm');
     } else {
       getWFCOrders('searchTerm');
     }
@@ -160,8 +161,12 @@ export const CfaOrderScreen: React.FC = () => {
         includeSummary: true,
         includeInvoice: true,
         includeCustomer: true,
-        startDate: moment(dateSelectionRange?.startDate.toString()).format('YYYY-MM-DD'),
-        endDate: moment(dateSelectionRange?.endDate.toString()).format('YYYY-MM-DD'),
+        startDate: moment(dateSelectionRange?.startDate.toString()).format(
+          'YYYY-MM-DD'
+        ),
+        endDate: moment(dateSelectionRange?.endDate.toString()).format(
+          'YYYY-MM-DD'
+        ),
         filterModel: {
           status: ['SubmittedByCustomer'],
         },
@@ -194,7 +199,10 @@ export const CfaOrderScreen: React.FC = () => {
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
       <OrderSearchCard
-        id={highlight(item?.orderMetaData?.refOrderNumber?.toString() ?? '', searchKey)}
+        id={highlight(
+          item?.orderMetaData?.refOrderNumber?.toString() ?? '',
+          searchKey
+        )}
         date={moment(item?.documentDate).format('DD/MM/YYYY')}
         poNo={!_.isEmpty(item?.poFile?.poNumber) ? item?.poFile?.poNumber : '-'}
         status={item?.status}
@@ -210,19 +218,18 @@ export const CfaOrderScreen: React.FC = () => {
     );
   };
 
-
   useEffect(() => {
-    setShowSearchCard(true)
-    setIsSearchShow(false)
+    setShowSearchCard(true);
+    setIsSearchShow(false);
     if (selectedTab === 0) {
-      fetchCfaOrdersList('searchTerm')
+      fetchCfaOrdersList('searchTerm');
     } else if (selectedTab === 1) {
-      getWFCOrders('searchTerm')
+      getWFCOrders('searchTerm');
     }
-  }, [searchTerm])
+  }, [searchTerm]);
 
   useEffect(() => {
-    setPageNo(1)
+    setPageNo(1);
     if (searchTerm.length === 0) {
       setShowSearchCard(false);
     }
@@ -230,8 +237,8 @@ export const CfaOrderScreen: React.FC = () => {
 
   useEffect(() => {
     if (ordersEnterlistResponse?.isSuccess) {
-      setPageNo(pageNo)
-      setPageSize(pageSize)
+      setPageNo(pageNo);
+      setPageSize(pageSize);
       setShowSearchCard(false);
       setIsSearchShow(true);
     }
@@ -240,13 +247,12 @@ export const CfaOrderScreen: React.FC = () => {
   const handleKeyEnter = () => {
     setShowSearchCard(false);
     if (selectedTab === 0) {
-      fetchCfaOrdersList('keyEnter')
+      fetchCfaOrdersList('keyEnter');
     } else if (selectedTab === 1) {
       getWFCOrders('keyEnter');
     }
     setIsSearchShow(false);
   };
-
 
   useEffect(() => {
     if (!_.isEmpty(response?.data?.order)) {
@@ -254,12 +260,7 @@ export const CfaOrderScreen: React.FC = () => {
     } else {
       setFilterEmpty(true);
     }
-  }, [
-    response,
-    appliedFilters,
-    response,
-  ]);
-
+  }, [response, appliedFilters, response]);
 
   const tabs = ['All', `Waiting For Approval (${wfcCount})`];
   const additionalColumns = Object.keys(columnConfig)
@@ -312,7 +313,7 @@ export const CfaOrderScreen: React.FC = () => {
               ListInputItemOptions.cfa,
               ListInputItemOptions.divisions,
               ListInputItemOptions.orderStatus,
-              ListInputItemOptions.cfaCustomers
+              ListInputItemOptions.cfaCustomers,
             ],
             stringInputItemOptions: [],
           }}
@@ -341,8 +342,10 @@ export const CfaOrderScreen: React.FC = () => {
             showSearchCard: showSearchCard,
             renderSearchCard: renderSearchCard,
             searchData: orderSearchResponse?.data?.order,
-            handleKeyEnter: () => { handleKeyEnter() },
-            isLoading: orderSearchResponse?.isLoading
+            handleKeyEnter: handleKeyEnter,
+            isLoading: orderSearchResponse?.isLoading,
+            placeholderText:
+              'Search by Order Number, PO Number and Company Order Number',
           }}
           columnsFilter={{
             columns: additionalColumns,
@@ -355,9 +358,6 @@ export const CfaOrderScreen: React.FC = () => {
               );
             },
           }}
-          placeholderText={
-            'Search by Order Number, PO Number and Company Order Number'
-          }
         />
         <AppliedSmartFilterView />
         <View style={{ zIndex: -1, flex: 1 }}>
@@ -365,36 +365,36 @@ export const CfaOrderScreen: React.FC = () => {
             <View style={{ height: '100vh' }}>
               <LoadingSpinner size={'large'} />
             </View>
-          ) :
-            (isSearchShow ? !_.isEmpty(ordersEnterlistResponse?.data?.order) :
-              !_.isEmpty(response?.data?.order)) ?
-              (
-                <OrdersList
-                  data={
-                    isSearchShow
-                      ? ordersEnterlistResponse.data?.order
-                      : response.data?.order
-                  }
-                  setSortBy={setSortBy}
-                  sortDirection={sortDirection}
-                  setSortDirection={setSortDirection}
-                  columnConfig={columnConfig}
-                  handleNavigate={handleNavigate}
-                />
-              ) : (
-                <EmptyView
-                  image={SVGS.NoProducts}
-                  header={
-                    isSearchShow ?
-                      'No matching orders for the applied filter.'
-                      : filterEmpty
-                        ? 'Sorry, we couldn’t find any orders.'
-                        : 'No matching orders for the applied filter.'
-                  }
-                  subHeader={''}
-                />
-              )
-          }
+          ) : (
+              isSearchShow
+                ? !_.isEmpty(ordersEnterlistResponse?.data?.order)
+                : !_.isEmpty(response?.data?.order)
+            ) ? (
+            <OrdersList
+              data={
+                isSearchShow
+                  ? ordersEnterlistResponse.data?.order
+                  : response.data?.order
+              }
+              setSortBy={setSortBy}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+              columnConfig={columnConfig}
+              handleNavigate={handleNavigate}
+            />
+          ) : (
+            <EmptyView
+              image={SVGS.NoProducts}
+              header={
+                isSearchShow
+                  ? 'No matching orders for the applied filter.'
+                  : filterEmpty
+                  ? 'Sorry, we couldn’t find any orders.'
+                  : 'No matching orders for the applied filter.'
+              }
+              subHeader={''}
+            />
+          )}
         </View>
       </LinearGradientCard>
     </View>

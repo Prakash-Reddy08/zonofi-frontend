@@ -56,7 +56,10 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
               heading={'Mode of Order'}
               list={
                 <View style={{ marginLeft: -4 }}>
-                  <OrderTypeTag orderType={data?.importSource ?? 'manual'} />
+                  <OrderTypeTag
+                    type={data?.importSource ?? 'manual'}
+                    category="Order"
+                  />
                 </View>
               }
               padding={true}
