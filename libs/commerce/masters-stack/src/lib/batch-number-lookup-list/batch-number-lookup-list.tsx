@@ -48,9 +48,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [ticketModal, setTicketModal] = useState(false);
-  const [proceedToCartWarningModal, setProceedToCartWarningModal] =
-    useState(false);
+  const [warningModal, setWarningModal] = useState(false);
   const [activeMappingRowData, setActiveMappingRowData] =
     useState<MappingData>();
   const [selectedTab, setSelectedTab] = useState(0);
@@ -139,12 +137,13 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
   }, [addToCartAPIResponse]);
 
   const addToCartButton = () => {
-    if (unMappedCount > 0) {
-      setProceedToCartWarningModal(!proceedToCartWarningModal);
-      return;
-    } else {
-      addItemsToCart();
-    }
+    setWarningModal(!warningModal);
+    // if (unMappedCount > 0) {
+    //   setWarningModal(!warningModal);
+    //   return;
+    // } else {
+    //   addItemsToCart();
+    // }
   };
 
   const addItemsToCart = () => {
@@ -158,16 +157,16 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
         });
       }
     });
-    addToCartAPI({
-      body: {
-        customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
-        sellerWorkspaceId: selectedPrincipal?.sellerId,
-        source: 'upload',
-        poFileId: data[0]?.poFileId,
-        lines: lines,
-      },
-      sellerWorkspaceId: selectedPrincipal?.sellerId,
-    });
+    // addToCartAPI({
+    //   body: {
+    //     customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
+    //     sellerWorkspaceId: selectedPrincipal?.sellerId,
+    //     source: 'upload',
+    //     poFileId: data[0]?.poFileId,
+    //     lines: lines,
+    //   },
+    //   sellerWorkspaceId: selectedPrincipal?.sellerId,
+    // });
   };
 
   const onMappingSuccess = (mappedData: MappingResponseRecord) => {
@@ -190,99 +189,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
     setMappedResponse(modifiedResponse);
   };
 
-  const renderTicketModal = () => {
-    return (
-      <View>
-        <View style={styles.ticketModalContentSectionOne}>
-          <View style={styles.ticketModalIconContainer}>
-            <Image
-              source={{ uri: SVGS.Ticket }}
-              style={{
-                height: 100,
-                width: 100,
-              }}
-            />
-          </View>
-          <View style={[styles.ticketModalTitleContainer]}>
-            <Text
-              style={[
-                styles.ticketModalTitle,
-                {
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
-                  color: theme.text.primary,
-                },
-              ]}
-            >
-              Ticket Created!
-            </Text>
-          </View>
-          <View style={[styles.ticketModalDescriptionContainer, {}]}>
-            <Text
-              style={[
-                styles.ticketModalDescription,
-                {
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  color: theme.text.primary,
-                },
-              ]}
-            >
-              We have created a ticket for{' '}
-              <Text
-                style={[
-                  styles.ticketUnmappedNumber,
-                  {
-                    fontFamily: theme.fontConfig.semiBold.fontFamily,
-                    color: theme.text.primary,
-                  },
-                ]}
-              >
-                {`${unMappedCount} Unmapped Products`}
-              </Text>{' '}
-              for Ojaswini Kurubar. We will be in touch within 48 hours to
-              resolve this.
-            </Text>
-            <Text
-              style={[
-                styles.ticketModalDescription,
-                {
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  color: theme.text.primary,
-                },
-              ]}
-            >
-              Ticket Id:{' '}
-              <Text
-                style={[
-                  styles.ticketId,
-                  {
-                    color: theme.table.underline,
-                  },
-                ]}
-              >
-                #34859762
-              </Text>
-            </Text>
-          </View>
-        </View>
-        <View style={styles.ticketModalButtonContainer}>
-          <Button
-            variant={'gradient'}
-            text={'Proceed to Cart with Mapped Products'}
-            onPress={() => {}}
-            gradientColors={Object.values(theme.gradientButton)}
-            textStyle={[
-              {
-                fontFamily: theme.fontConfig.medium.fontFamily,
-                color: colors.white.color,
-              },
-              { ...styles.ticketModalButton },
-            ]}
-          />
-        </View>
-      </View>
-    );
-  };
-  const renderAddToCartModal = () => {
+  const renderWarningModal = () => {
     return (
       <View>
         <View style={styles.warningModalContentSectionOne}>
@@ -318,7 +225,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
                 },
               ]}
             >
-              {`${unMappedCount} products are unmapped. Do you still want to proceed to cart?`}
+              {`The bot is unable to find ${unMappedCount} Batch Id(s), so it cannot be included in the returns. However, you can still proceed with creating the return order.`}
             </Text>
           </View>
         </View>
@@ -326,7 +233,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
           <TouchableOpacity
             style={[styles.warningModalReturnButton]}
             onPress={() => {
-              setProceedToCartWarningModal(!proceedToCartWarningModal);
+              setWarningModal(!warningModal);
             }}
           >
             <Text
@@ -338,7 +245,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
                 },
               ]}
             >
-              Map Products
+              Change Batch Id
             </Text>
           </TouchableOpacity>
           <Button
@@ -346,7 +253,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
             text={
               addToCartAPIResponse?.isLoading
                 ? 'Please wait...'
-                : 'Proceed to Cart'
+                : 'Create Return Order'
             }
             onPress={addItemsToCart}
             gradientColors={Object.values(theme.gradientButton)}
@@ -827,15 +734,9 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
         /> */}
       </View>
       <Modal
-        open={ticketModal || proceedToCartWarningModal}
-        onClickClose={() =>
-          ticketModal
-            ? setTicketModal(!ticketModal)
-            : setProceedToCartWarningModal(!proceedToCartWarningModal)
-        }
-        modalContent={
-          ticketModal ? renderTicketModal() : renderAddToCartModal()
-        }
+        open={warningModal}
+        onClickClose={() => setWarningModal(!warningModal)}
+        modalContent={renderWarningModal()}
         customModalStyle={{
           width: '30%',
           padding: '2%',
@@ -847,9 +748,10 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
       <View style={[styles.buttons]}>
         <Button
           variant={'gradient'}
-          disabled={!checkedProducts.length}
           text={
-            addToCartAPIResponse?.isLoading ? 'Please wait...' : 'Create Return Order'
+            addToCartAPIResponse?.isLoading
+              ? 'Please wait...'
+              : 'Create Return Order'
           }
           onPress={addToCartButton}
           gradientColors={Object.values(theme.gradientButton)}
