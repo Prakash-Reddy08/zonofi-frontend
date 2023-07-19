@@ -1,10 +1,4 @@
-import React, {
-  useState,
-  useEffect,
-  useContext,
-  useRef,
-  useCallback,
-} from 'react';
+import React, { useState, useEffect, useContext, useRef } from 'react';
 import { View, Text, ScrollView, Image } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
@@ -45,7 +39,6 @@ import {
   updatePrincipalWorkspaceDetails,
   getUserData,
   getTourState,
-  updateRunTour,
   getSelectedPrincipal,
   getPrincipalWorkspaceDetails,
   useLazyGetLatestOrdersDetailsQuery,
@@ -54,7 +47,6 @@ import InviteModal from './InviteModal';
 import PendingInvite from './PendingInvite';
 import { getFiscalDates } from './helpers';
 import {
-  Button,
   Environment,
   Strings,
   ThemeContext,
@@ -84,7 +76,8 @@ const Home = () => {
     getPrincipalWorkspaceDetails
   );
   const [fetch, response] = useLazyGetLatestOrderQuery();
-  const [fetchLatestOrder, latestOrderResponse] =  useLazyGetLatestOrdersDetailsQuery()  
+  const [fetchLatestOrder, latestOrderResponse] =
+    useLazyGetLatestOrdersDetailsQuery();
   const [pendingInvites, setPendingInvites] = useState<
     TeamInvite[] | PrincipalInvite[]
   >([]);
@@ -122,7 +115,7 @@ const Home = () => {
   const tour5 = useRef(null);
   // const runTour = useAppSelector(getTourState);
 
-  const [runTour, useRunTour] = useState(useAppSelector(getTourState));
+  const [runTour, setRunTour] = useState(useAppSelector(getTourState));
 
   useEffect(() => {
     if (!response?.isUninitialized) {
@@ -131,8 +124,8 @@ const Home = () => {
         !response?.data?.id &&
         !response?.isError &&
         env === Environment.PHARMAQA
-          ? useRunTour(true)
-          : useRunTour(false);
+          ? setRunTour(true)
+          : setRunTour(false);
       }
     }
   }, [response, linkedWorkSpaces]);
@@ -267,8 +260,7 @@ const Home = () => {
       customerId: selectedLinkedWorkSpace?.inviteId,
       requestedTotalItems: 1,
     };
-    env === Environment.PHARMAQA ?
-    fetch(payload) : fetchLatestOrder(payload)
+    env === Environment.PHARMAQA ? fetch(payload) : fetchLatestOrder(payload);
   };
   useEffect(() => {
     if (teamInvitesResponse?.isSuccess && teamInvitesResponse?.data) {
@@ -499,7 +491,8 @@ const Home = () => {
                 </View>
               </View>
 
-              {!_.isEmpty(linkedWorkSpaces) && !response?.isLoading &&
+              {!_.isEmpty(linkedWorkSpaces) &&
+              !response?.isLoading &&
               !response?.data?.id &&
               !response?.isError &&
               env === Environment.PHARMAQA ? (
@@ -509,7 +502,11 @@ const Home = () => {
               ) : (
                 <View style={styles.OrdersClaims}>
                   <Orders
-                    latestOrderResponse={env === Environment.PHARMAQA ? response : latestOrderResponse}
+                    latestOrderResponse={
+                      env === Environment.PHARMAQA
+                        ? response
+                        : latestOrderResponse
+                    }
                     workspaceId={workspace.id}
                     selectedPrincipal={selectedLinkedWorkSpace}
                   />

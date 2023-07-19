@@ -52,7 +52,11 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
 
   const displayData: AccordionItem[] = orderData.map((item, index) => {
     return {
-      disabled: _.isUndefined(item.lines) || _.isEmpty(item.lines),
+      disabled:
+        (_.isUndefined(item.lines) ||
+          _.isEmpty(item.lines)) && !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(
+            item.status
+          ),
       title: (
         <CartOrderTitle
           key={item?.id}
@@ -89,7 +93,11 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
     0
   );
 
-  return !_.isEmpty(orderData) && orderDataLinesLength ? (
+  return !_.isEmpty(orderData) &&
+    (orderDataLinesLength ||
+      orderData.some((x) =>
+        ['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(x.status)
+      )) ? (
     selectedTab === OrderImportSourceEnum.MANUAL ? (
       <OrderCartTable
         sort={sort}
