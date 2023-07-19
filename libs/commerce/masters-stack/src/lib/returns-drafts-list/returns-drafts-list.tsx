@@ -19,7 +19,6 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import DownloadButton from '../download-button/download-button';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
 import { Text, TouchableOpacity, View } from 'react-native';
-import ReturnTypeTag from '../return-type-tag/return-type-tag';
 import ReturnTooltipTag from '../return-tooltip-tag/return-tooltip-tag';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 

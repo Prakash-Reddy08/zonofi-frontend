@@ -301,6 +301,7 @@ const appTheme: AppTheme = {
         text: colors.royalOrange.color,
         color: colors.royalOrange.color,
       }
+    },
     returnStatusTags: {
       draft: {
         backgroundColor: colors.gray.opacity10,
@@ -708,6 +709,7 @@ const appTheme: AppTheme = {
         text: colors.royalOrange.color,
         color: colors.royalOrange.color,
       }
+    },
     returnStatusTags: {
       draft: {
         backgroundColor: colors.gray.opacity10,
