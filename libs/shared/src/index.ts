@@ -1,3 +1,4 @@
+export * from './lib/search-drop-down/search-drop-down';
 export * from './lib/details-item/details-item';
 export * from './lib/tag/tag';
 export * from './lib/custom-svg/custom-svg';

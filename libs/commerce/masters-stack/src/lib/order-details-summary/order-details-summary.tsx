@@ -161,7 +161,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
             heading={item.header}
             list={
               <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
-                <OrderTypeTag orderType={item.value} />
+                <OrderTypeTag type={item.value} category="Order" />
               </View>
             }
             padding={true}

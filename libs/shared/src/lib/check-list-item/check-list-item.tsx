@@ -2,13 +2,13 @@ import React, { useContext } from 'react';
 import { TouchableOpacity, Text, StyleSheet, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { colors } from '../colors/colors';
-import { fontConfig } from '../fonts/fonts';
 import { ThemeContext } from '../contexts/ThemeContext';
+
 interface CheckListItemProps {
   listItem: {
     id: string;
     value: string;
-    icon?: string;
+    icon?: React.ReactChild;
     subHeader?: string;
   };
   onPress: (id: string) => void;
@@ -29,8 +29,10 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
       }}
       style={styles.container}
     >
-      {listItem.icon && listItem.icon}
-      <View style={{ width: '90%' }}>
+      <View
+        style={[{ width: '90%', flexDirection: 'row', alignItems: 'center' }]}
+      >
+        {listItem.icon}
         <Text
           style={[
             styles.regularText,
@@ -77,6 +79,7 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
 const styles = StyleSheet.create({
   regularText: {
     fontSize: 16,
+    marginLeft: 4,
   },
   regularText10: {
     fontSize: 10,
@@ -87,5 +90,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     padding: 5,
     flex: 1,
+    alignItems: 'center',
   },
 });
