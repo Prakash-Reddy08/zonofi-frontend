@@ -16,7 +16,19 @@ export type ColumnKey =
   | CFASchemesColumnKey
   | CustomersColumnKey
   | OrderDetailsColumnKey
-  | CfaCustomersColumnKey;
+  | CfaCustomersColumnKey
+  | ReturnsAllColumnKey;
+
+
+  export type ReturnsAllColumnKey =
+  | 'returnOrderNo'
+  | 'erpOrderNumber'
+  | 'date'
+  | 'status'
+  | 'returnAmt'
+  | 'batchCount'
+  | 'customerName'
+  | 'download';
 
 export type TrackPOColumnKey =
   | 'poNo'
@@ -279,7 +291,8 @@ export type TableKey =
   | 'cart'
   | 'customerProducts'
   | 'cfaProducts'
-  | 'principalProducts';
+  | 'principalProducts'
+  | 'customerReturns';
 
 export interface ColumnConfig {
   name: string;

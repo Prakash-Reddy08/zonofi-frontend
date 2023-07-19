@@ -466,6 +466,9 @@ const linking = {
               searchAndAdd: {
                 path: 'searchAndAdd',
               },
+              returns:{
+                path:'returns'
+              }
             },
           },
           sales: {
@@ -720,6 +723,9 @@ const linking = {
               selectionhiearachy: {
                 path: 'selectionhiearachy',
               },
+              returns: {
+                path: 'returns'
+              }
             },
           },
           hierarchy: {
@@ -762,6 +768,7 @@ const linking = {
           orders: 'orders',
           invoices: 'invoices',
           ledger: 'ledger',
+          returns: 'returns'
         },
       },
     },

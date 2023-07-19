@@ -18,6 +18,7 @@ import {
   customerProductConfig,
   principalProductConfig,
   cfaProductConfig,
+  returnsConfig
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
@@ -44,6 +45,7 @@ export const initialTableConfigState: TableConfig = {
     customerProducts: customerProductConfig,
     cfaProducts: cfaProductConfig,
     principalProducts: principalProductConfig,
+    customerReturns:returnsConfig,
   },
 };
 

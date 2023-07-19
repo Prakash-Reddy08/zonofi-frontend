@@ -3,6 +3,7 @@ export const ROUTES = {
   PRINCIPAL_ORDER_CREATE_ORDER_MAPPING: '/admin/principal/productsMapping',
   PRINCIPAL_ORDER_DETAILS_SCREEN: '/admin/principal/orderDetails',
   PRINCIPAL_PO_ORDER_DETAILS_SCREEN: '/admin/principal/poOrderDetails',
+  PRINCIPAL_RETURNS_SCREEN: '/admin/principal/returns',
   PRINCIPAL_PRODUCTS_SCREEN: '/admin/principal/products',
   PRINCIPAL_SCHEMES_SCREEN: '/admin/principal/schemes',
   PRINCIPAL_LEDGER_SCREEN: '/admin/principal/ledger',

@@ -50,7 +50,7 @@ const PrincipalsNavigator = () => {
       }}
     >
       {!_.isEmpty(linkedWorkSpaces) ||
-      workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
+        workspaceData?.id === '7d31d883-2c7d-4b36-9101-0d74293aa5e3' ? (
         <>
           {newOrderAppNeeded && (
             <Principal.Screen
@@ -60,8 +60,8 @@ const PrincipalsNavigator = () => {
               initialParams={{}}
             />
           )}
-            <Principal.Screen
-              name="products"
+          <Principal.Screen
+            name="products"
             component={CommerceWebApp}
             options={{
               header: () => <PrincipalHeader />,
@@ -69,17 +69,17 @@ const PrincipalsNavigator = () => {
             initialParams={{}}
           />
           <Principal.Screen
-              name="ledger"
-              component={CommerceWebApp}
+            name="ledger"
+            component={CommerceWebApp}
             options={{
               header: () => <PrincipalHeader />,
             }}
-              initialParams={{}}
+            initialParams={{}}
           />
           <Principal.Screen
-              name="checkBook"
-              component={ChequeBookDetailsWeb}
-              initialParams={{}}
+            name="checkBook"
+            component={ChequeBookDetailsWeb}
+            initialParams={{}}
             options={{
               header: () => <PrincipalHeader />,
             }}
@@ -105,14 +105,22 @@ const PrincipalsNavigator = () => {
             options={{
               headerShown: headerState,
               header: () => <PrincipalHeader />,
-              }}
-            />
-            <Principal.Screen
-              name="orderDetails"
-              component={CommerceWebApp}
-              options={{
-                headerShown: false,
-
+            }}
+          />
+          <Principal.Screen
+            name="orderDetails"
+            component={CommerceWebApp}
+            options={{
+              headerShown: false,
+            }}
+          />
+          <Principal.Screen
+            name="returns"
+            component={CommerceWebApp}
+            initialParams={{}}
+            options={{
+              headerShown: headerState,
+              header: () => <PrincipalHeader />,
             }}
           />
           <Principal.Screen

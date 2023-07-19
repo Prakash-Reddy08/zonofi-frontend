@@ -86,6 +86,13 @@ export const screens = (isCfa: boolean) =>
             layout: '/admin',
           },
           {
+            path: 'returns',
+            name: 'Returns',
+            icon: SVGS.OrdersTabIcon,
+            component: CommerceWebApp,
+            layout: '/admin',
+          },
+          {
             path: 'invoices',
             name: 'Invoices',
             icon: SVGS.InvoiceTabIcon,
@@ -425,6 +432,14 @@ export const screens = (isCfa: boolean) =>
         },
         {
           path: 'orders',
+          name: 'commerce',
+          icon: 'stream',
+          component: CommerceWebApp,
+          layout: '/admin',
+          hide: true,
+        },
+        {
+          path: 'returns',
           name: 'commerce',
           icon: 'stream',
           component: CommerceWebApp,

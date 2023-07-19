@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState ,useContext} from 'react';
 import moment from 'moment';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -27,6 +27,7 @@ import {
   highlight,
   LinearGradientCard,
   LoadingSpinner,
+  ThemeContext
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -57,6 +58,8 @@ interface PaginationValues {
 export const OrderScreen: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   const searchTerm = useAppSelector(getSearchKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -469,15 +472,39 @@ export const OrderScreen: React.FC = () => {
       key: filteredKey,
     }));
 
+    const cards = [
+      {
+        heading: 'Total Order Value',
+        value: summaryData?.totalOrderValue,
+        color: theme.text.primary,
+      },
+      {
+        heading: 'Total Amount Saved',
+        value: summaryData?.totalAmountSaved,
+        color: '#4F9E52',
+      },
+      {
+        heading: 'Total Orders',
+        value: summaryData?.totalOrders,
+        color: theme.text.primary,
+      },
+      {
+        heading: 'Total Invoiced Value',
+        value: summaryData?.totalInvoicedValue,
+        color: theme.text.primary,
+      },
+      {
+        heading: 'Total Invoiced Qty',
+        value: summaryData?.totalInvoicedQty,
+        color: theme.text.primary,
+      },
+    ];
+
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader
         heading={'Orders'}
-        totalOrders={summaryData.totalOrders}
-        totalOrderValue={summaryData.totalOrderValue}
-        totalAmountSaved={summaryData.totalAmountSaved}
-        totalInvoicedValue={summaryData.totalInvoicedValue}
-        totalInvoicedQty={summaryData.totalInvoicedQty}
+        cards={cards}
       />
       <LinearGradientCard
         cardStyle={{
