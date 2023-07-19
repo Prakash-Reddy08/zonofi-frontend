@@ -36,6 +36,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  HeaderFeatures,
 } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 
@@ -163,9 +164,9 @@ export const SchemesScreen: React.FC = () => {
       appliedFilters || {};
     const selectedDateFilters = calendarInputItem
       ? Object.values(calendarInputItem).reduce(
-        (acc, curr) => acc.concat(curr),
-        []
-      )
+          (acc, curr) => acc.concat(curr),
+          []
+        )
       : [];
     const startDate = selectedDateFilters?.[0]
       ? dateSelectionRange?.startDate
@@ -350,7 +351,7 @@ export const SchemesScreen: React.FC = () => {
     });
   };
 
-  const headerRight = cfaView
+  const headerRight: HeaderFeatures[] = cfaView
     ? ['search', 'filter', 'calendar', 'pagination']
     : ['search', 'filter', 'calendar', 'break', 'pagination'];
 
@@ -407,10 +408,10 @@ export const SchemesScreen: React.FC = () => {
               handleKeyEnter: handleKeyEnter,
               renderSearchCard: renderSearchCard,
               showSearchCard: showSearchCard,
-              isLoading: searchSchemesResponse?.isLoading
+              isLoading: searchSchemesResponse?.isLoading,
+              placeholderText: 'Search by Scheme Code, SKU Code, Title',
             }}
             iconViewColor={theme.table.linearGradient.primary}
-            placeholderText="Search by Scheme Code, SKU Code, Title"
           />
           <AppliedSmartFilterView />
         </View>
@@ -447,7 +448,7 @@ export const SchemesScreen: React.FC = () => {
               setSortBy={setSortBy}
               setSortDirection={setSortDirection}
               columnConfig={columnConfig}
-              handleNavigate={() => { }}
+              handleNavigate={() => {}}
             />
           ) : (
             <EmptyView
@@ -471,7 +472,7 @@ export const SchemesScreen: React.FC = () => {
               <Button
                 variant={'gradient'}
                 text={'Add to Cart'}
-                onPress={() => { }}
+                onPress={() => {}}
                 gradientColors={Object.values(theme.gradientButton)}
                 textStyle={[
                   styles.buttonText,

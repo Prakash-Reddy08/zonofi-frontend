@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
 
-import ReturnTypeTag from './return-type-tag';
+import DetailsHeader from './order-details-header';
 
-describe('ReturnTypeTag', () => {
+describe('DetailsHeader', () => {
   it('should render successfully', () => {
-    const { baseElement } = render(<ReturnTypeTag />);
+    const { baseElement } = render(<DetailsHeader />);
     expect(baseElement).toBeTruthy();
   });
 });

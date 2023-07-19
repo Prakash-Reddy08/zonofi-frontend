@@ -678,6 +678,15 @@ export interface Theme {
     billed: TagStyle;
     cancelled: TagStyle;
   };
+  returnStatusTags: {
+    draft: TagStyle;
+    submitted: TagStyle;
+    waiting: TagStyle;
+    transit: TagStyle;
+    issued: TagStyle;
+    rejected: TagStyle;
+  };
+  searchKeyTags: TagStyle;
   disabledButton: {
     background: string;
     text: string;

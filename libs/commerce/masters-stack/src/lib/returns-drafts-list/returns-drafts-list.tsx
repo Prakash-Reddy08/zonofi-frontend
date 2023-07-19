@@ -9,7 +9,7 @@ import {
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
-  ReturnDrafts
+  ReturnDrafts,
 } from '@zonofi/seller-rtk-store';
 import React, { useContext } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -21,9 +21,7 @@ import OrderStatusTags from '../order-status-tags/order-status-tags';
 import { Text, TouchableOpacity, View } from 'react-native';
 import ReturnTypeTag from '../return-type-tag/return-type-tag';
 import ReturnTooltipTag from '../return-tooltip-tag/return-tooltip-tag';
-
-
-
+import OrderTypeTag from '../order-type-tag/order-type-tag';
 
 export interface ReturnsDraftsListProps {
   data: ReturnDrafts[];
@@ -80,7 +78,10 @@ export const ReturnsDraftsList: React.FC<ReturnsDraftsListProps> = ({
         id: item?.id,
         date: moment(item?.documentDate).format('DD/MM/YYYY'),
         status: (
-          <OrderStatusTags orderStatus={getStatus(item?.status)} inList={true} />
+          <OrderStatusTags
+            orderStatus={getStatus(item?.status)}
+            inList={true}
+          />
         ),
         returnOrderNo: (
           <TouchableOpacity>
@@ -98,9 +99,11 @@ export const ReturnsDraftsList: React.FC<ReturnsDraftsListProps> = ({
             >
               {item?.returnOrderNo}
             </Text>
-            <ReturnTypeTag returnType={item?.importSource} />
-            {item?.templateNotFound && <ReturnTooltipTag tagType={'TEMPLATE NOT FOUND'}/> } 
-            {item?.ticketCreated && <ReturnTooltipTag tagType={'TICKET CREATED'}/>}
+            {!_.isEmpty(item?.importSource) ? (
+              <OrderTypeTag type={item?.importSource} category="Return" />
+            ) : null}
+            {item?.templateNotFound && <ReturnTooltipTag tagType={'TEMPLATE NOT FOUND'} />}
+            {item?.ticketCreated && <ReturnTooltipTag tagType={'TICKET CREATED'} />}
           </TouchableOpacity>
         ),
         erpOrderNumber: item?.erpOrderNumber,
@@ -111,13 +114,10 @@ export const ReturnsDraftsList: React.FC<ReturnsDraftsListProps> = ({
           companyName: item?.customerName,
           profilePic: '',
           status: '',
-          onClick: () => { }
+          onClick: () => { },
         },
         download: (
-          <DownloadView
-            orderId={item?.id?.toString()}
-            invoiceIds={[]}
-          />
+          <DownloadView orderId={item?.id?.toString()} invoiceIds={[]} />
         ),
       };
     });
@@ -139,7 +139,6 @@ export const ReturnsDraftsList: React.FC<ReturnsDraftsListProps> = ({
       data={getRowCellDataMap(data ?? [])}
     />
   );
-}
-
+};
 
 export default ReturnsDraftsList;

@@ -1,18 +1,26 @@
-import { colors, ThemeContext, LoadingSpinner } from '@zonofi/shared';
+import { colors, ThemeContext, LoadingSpinner, Tag } from '@zonofi/shared';
 import _, { debounce } from 'lodash';
-import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, TouchableOpacity, View, StyleSheet } from 'react-native';
+import React, { useContext, useEffect, useRef } from 'react';
+import {
+  FlatList,
+  TouchableOpacity,
+  View,
+  StyleSheet,
+  TextInput,
+} from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { TextInput } from 'react-native-paper';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import {
+  addSearchKeyToList,
   dispatch,
   getSearchKey,
+  getSearchKeyList,
   updateSearchActive,
   updateSearchKey,
+  updateSearchKeyList,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import EmptyView from '../empty-view/empty-view';
@@ -26,11 +34,10 @@ export interface CustomSearchBarProps {
   showSearchCard?: boolean;
   viewColor?: string;
   placeholderText?: string;
-  title: string;
   getSearch?: (text: string) => void;
-  headerType?: string;
   onCancelSearch?: () => void;
-  isLoading?: boolean
+  isLoading?: boolean;
+  multipleKeys?: boolean;
 }
 
 export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
@@ -40,20 +47,21 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   showSearchCard = false,
   viewColor = 'transparent',
   placeholderText,
-  title,
   getSearch,
-  headerType,
   onCancelSearch,
   isLoading,
+  multipleKeys = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const getSearchText = useAppSelector(getSearchKey);
-  const [text, setText] = useState(getSearchText);
+  const searchText = useAppSelector(getSearchKey);
+  const searchList = useAppSelector(getSearchKeyList);
 
   const onCancel = () => {
-    setText('');
+    if (multipleKeys) {
+      dispatch(updateSearchKeyList([]));
+    }
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     onCancelSearch && onCancelSearch();
@@ -66,29 +74,41 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   }, []);
 
   React.useEffect(() => {
-    getSearch && getSearch(text ?? '');
-    text?.length === 0 && dispatch(updateSearchKey(''));
-  }, [text]);
-
-  const onSubmit = (searchText: string) => {
-    if (searchText.length > 2) {
-      dispatch(updateSearchKey(searchText));
-      dispatch(updateSearchActive(true));
-    }
-  };
+    getSearch && getSearch(searchText ?? '');
+  }, [searchText]);
 
   const handleKeyDown = (e: any) => {
     if (e.nativeEvent.key === 'Enter') {
+      if (multipleKeys && searchText) {
+        dispatch(addSearchKeyToList(searchText));
+        dispatch(updateSearchKey(''));
+      }
       handleKeyEnter();
+    }
+    if (
+      multipleKeys &&
+      e.nativeEvent.key === ' ' &&
+      searchText &&
+      !_.isEmpty(searchText)
+    ) {
+      dispatch(addSearchKeyToList(searchText));
+      dispatch(updateSearchKey(''));
+      inputRef.current?.clear();
     }
   };
 
   const functionDebounce = debounce((txt) => {
-    dispatch(updateSearchKey(txt));
+    dispatch(updateSearchKey(txt.trim()));
     dispatch(updateSearchActive(true));
   }, 400);
+
   const handleChange = (txt: string) => {
     functionDebounce(txt);
+  };
+
+  const removeSearchKey = (item: string) => {
+    const temp = searchList?.filter((x) => x !== item) ?? [];
+    dispatch(updateSearchKeyList(temp));
   };
 
   return (
@@ -109,21 +129,29 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             style={{ marginRight: 10 }}
             color={colors.gray.primary}
           />
+          {multipleKeys &&
+            searchList?.map((item: string) => (
+              <Tag
+                style={theme.searchKeyTags}
+                label={item}
+                iconRight={
+                  <Icon
+                    type="entypo"
+                    name="cross"
+                    size={12}
+                    color={theme.searchKeyTags.text}
+                    onPress={() => removeSearchKey(item)}
+                    style={{ alignSelf: 'center' }}
+                  />
+                }
+              />
+            ))}
           <TextInput
-            style={{ width: '90%' }}
-            theme={{
-              colors: {
-                primary: colors.transparent.color,
-                text: theme.text.primary,
-                accent: colors.transparent.color,
-                background: colors.transparent.color,
-              },
-              fonts: {
-                regular: { fontFamily: theme.fontConfig.semiBold.fontFamily },
-              },
+            style={{
+              width: '90%',
+              color: theme.text.primary,
+              ...theme.fontConfig.semiBold,
             }}
-            underlineColor={colors.transparent.color}
-            // value={text}
             onKeyPress={handleKeyDown}
             onChangeText={handleChange}
             ref={inputRef}
@@ -142,8 +170,8 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       </View>
       {showSearchCard &&
         renderSearchCard &&
-        !_.isUndefined(getSearchText) &&
-        !_.isEmpty(getSearchText) && (
+        !_.isUndefined(searchText) &&
+        !_.isEmpty(searchText) && (
           <View
             style={[
               styles.searchDropDown,
@@ -155,20 +183,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
               },
             ]}
           >
-            {/* {!_.isEmpty(data) && text.length > 2 && (
-              <Text
-                style={{
-                  marginTop: 15,
-                  marginLeft: 15,
-                  color: theme.text.primary,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  fontSize: 16,
-                }}
-              >
-                {`  Search results for ${title}`}
-              </Text>
-            )} */}
-            {isLoading ?
+            {isLoading ? (
               <View
                 style={{
                   width: wp(90),
@@ -177,33 +192,34 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
               >
                 <LoadingSpinner size={'large'} />
               </View>
-              :
-              !_.isEmpty(data)
-                ? getSearchText?.length > 2 && (
-                  <FlatList
-                    data={data}
-                    renderItem={({ item }) => renderSearchCard(item, text)}
-                    scrollEnabled={true}
-                    nestedScrollEnabled={true}
-                    contentContainerStyle={{
-                      maxHeight: hp(30),
-                    }}
+            ) : !_.isEmpty(data) ? (
+              searchText?.length > 2 && (
+                <FlatList
+                  data={data}
+                  renderItem={({ item }) => renderSearchCard(item, searchText)}
+                  scrollEnabled={true}
+                  nestedScrollEnabled={true}
+                  contentContainerStyle={{
+                    maxHeight: hp(30),
+                  }}
+                />
+              )
+            ) : (
+              searchText.length > 2 && (
+                <View
+                  style={{
+                    width: wp(90),
+                    height: hp(55),
+                  }}
+                >
+                  <EmptyView
+                    image={Z_SVGS.NoSearchResults}
+                    header={'No Search Results Found.'}
+                    subHeader={' '}
                   />
-                )
-                : getSearchText.length > 2 && (
-                  <View
-                    style={{
-                      width: wp(90),
-                      height: hp(55),
-                    }}
-                  >
-                    <EmptyView
-                      image={Z_SVGS.NoSearchResults}
-                      header={'No Search Results Found.'}
-                      subHeader={' '}
-                    />
-                  </View>
-                )}
+                </View>
+              )
+            )}
           </View>
         )}
     </View>

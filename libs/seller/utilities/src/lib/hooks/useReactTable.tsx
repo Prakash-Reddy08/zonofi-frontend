@@ -15,11 +15,19 @@ import {
   CustomPopUp,
   CustomSvg,
   ProductDeletePopUp,
+  SearchDropDown,
 } from '@zonofi/shared';
 import { AddToCart, TextWithOffer } from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
-
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Image,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import _ from 'lodash';
 
 export const useReactTableCell = (
   columnConfig: Record<ColumnKey, ColumnConfig>,
@@ -307,19 +315,41 @@ export const useReactTableCell = (
         return (
           <View style={cellStyles.multiLineCellStyle}>
             <View>
-              {value.map((line: any) => (
-                <Text
-                  onPress={
-                    isHyperlink
-                      ? () => handleNavigate(data?.row.original?.id)
-                      : undefined
-                  }
-                  style={cellStyles.multiLineCellTextStyle}
-                >
-                  {line}
-                </Text>
-              ))}
+              {value.map((line: any) =>
+                _.isString(line) ? (
+                  <Text style={cellStyles.multiLineCellTextStyle}>{line}</Text>
+                ) : (
+                  line
+                )
+              )}
             </View>
+          </View>
+        );
+      case 'dropdown':
+        return <SearchDropDown optionList={value.list} />;
+      case 'textinput':
+        return (
+          <View
+            style={{
+              paddingVertical: 10,
+              paddingHorizontal: 3,
+              borderRadius: 4,
+              borderColor: theme.dropDown.borderColor,
+              borderWidth: 1,
+            }}
+          >
+            <TextInput
+              value={value.text}
+              onChangeText={(text) => value.setText(text)}
+              placeholderTextColor={theme.input.placeHolder}
+              style={{
+                width: '100%',
+                color: theme.text.primary,
+                fontSize: 16,
+                ...theme.fontConfig.regular,
+                textAlign: value.align ?? 'left',
+              }}
+            />
           </View>
         );
       default:

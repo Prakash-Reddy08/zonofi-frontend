@@ -24,9 +24,20 @@ import SwitchTabs from '../switch-tabs/switch-tabs';
 import { SmartFilter } from '../smart-filter/smart-filter';
 import DateRangeCalendar from '../data-range-calendar/data-range-calendar';
 
+export type HeaderFeatures =
+  | 'heading'
+  | 'tabs'
+  | 'search'
+  | 'filter'
+  | 'columns'
+  | 'calendar'
+  | 'pagination'
+  | 'other'
+  | 'break';
+
 export interface CustomHeaderProps {
-  left: string[];
-  right: string[];
+  left: HeaderFeatures[];
+  right: HeaderFeatures[];
   heading?: { text: string; fontSize?: number };
   tabs?: {
     tabContent: string[];
@@ -64,12 +75,12 @@ export interface CustomHeaderProps {
     renderSearchCard?: (item: any, search: string) => JSX.Element;
     showSearchCard?: boolean;
     onCancelSearch?: () => void;
-    isLoading?:boolean
+    isLoading?: boolean;
+    placeholderText?: string;
+    multipleKeys?: boolean;
   };
   extraJSXElements?: React.ReactChild[];
   iconViewColor?: string;
-  placeholderText?: string;
-  headerType?: string;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -84,8 +95,6 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   pagination,
   extraJSXElements,
   iconViewColor = colors.transparent.color,
-  placeholderText,
-  headerType,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -272,22 +281,21 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             renderSearchCard={search.renderSearchCard}
             showSearchCard={search.showSearchCard}
             viewColor={iconViewColor}
-            placeholderText={placeholderText}
-            title={heading?.text ?? ''}
+            placeholderText={search?.placeholderText}
             key={heading?.text ?? ''}
-            headerType={headerType}
             onCancelSearch={search.onCancelSearch}
             isLoading={search?.isLoading}
+            multipleKeys={search?.multipleKeys}
           />
         ) : (
           left?.map((x) => {
-            return <>{features.find((item) => item.id === x)?.content}</>;
+            return features.find((item) => item.id === x)?.content;
           })
         )}
       </View>
       <View style={styles.right}>
         {right?.map((x) => {
-          return <>{features.find((item) => item.id === x)?.content}</>;
+          return features.find((item) => item.id === x)?.content;
         })}
       </View>
     </View>

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState ,useContext} from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import moment from 'moment';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -19,7 +19,6 @@ import {
   clearAppliedFilter,
   updateSearchKey,
   updateSearchActive,
-  useLazyDownloadOrderDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
@@ -27,7 +26,7 @@ import {
   highlight,
   LinearGradientCard,
   LoadingSpinner,
-  ThemeContext
+  ThemeContext,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -47,13 +46,6 @@ import {
 } from '@zonofi/commerce-masters-stack';
 import { ROUTES } from '../../../navigation';
 import { useFocusEffect } from '@react-navigation/native';
-
-interface PaginationValues {
-  startRecord: number;
-  endRecord: number;
-  totalRecords: number;
-  lastPage: number;
-}
 
 export const OrderScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -87,7 +79,7 @@ export const OrderScreen: React.FC = () => {
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortDirection, setSortDirection] = useState('DESC');
   const [filterEmpty, setFilterEmpty] = useState(false);
-  const [filterEmptyPO,setFilterEmptyPO] = useState(false)
+  const [filterEmptyPO, setFilterEmptyPO] = useState(false);
   const selectedOrderTab = location.state && location.state.selectedTab;
 
   const orderColumnConfig = UseTableConfigSelector('Orders');
@@ -408,17 +400,15 @@ export const OrderScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (!_.isEmpty(response?.data?.order) ||
+    if (
+      !_.isEmpty(response?.data?.order) ||
       !_.isEmpty(responsePo?.data?.files)
     ) {
       setFilterEmpty(false);
     } else {
       setFilterEmpty(true);
     }
-  }, [
-    appliedFilters,
-    response,
-  ]);
+  }, [appliedFilters, response]);
 
   useEffect(() => {
     if (!_.isEmpty(responsePo?.data?.files)) {
@@ -426,10 +416,7 @@ export const OrderScreen: React.FC = () => {
     } else {
       setFilterEmptyPO(true);
     }
-  }, [
-    responsePo,
-    appliedFilters,
-  ]);
+  }, [responsePo, appliedFilters]);
 
   //clear the applied filters on tab-change & unmount
   useEffect(() => {
@@ -450,14 +437,14 @@ export const OrderScreen: React.FC = () => {
       selectedTab === 0 && response?.data?.totalOrderValue
         ? getFormattedAmount(Number(response?.data?.totalOrderValue))
         : selectedTab === 1 && responsePo?.data?.summary?.totalOrderValue
-          ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
-          : '-',
+        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
+        : '-',
     totalAmountSaved:
       selectedTab === 0 && response?.data?.totalAmountSaved
         ? getFormattedAmount(Number(response?.data?.totalAmountSaved))
         : selectedTab === 1 && responsePo?.data?.summary?.totalDiscount
-          ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
-          : '-',
+        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
+        : '-',
     totalInvoicedValue: '-',
     totalInvoicedQty: '-',
   };
@@ -472,40 +459,37 @@ export const OrderScreen: React.FC = () => {
       key: filteredKey,
     }));
 
-    const cards = [
-      {
-        heading: 'Total Order Value',
-        value: summaryData?.totalOrderValue,
-        color: theme.text.primary,
-      },
-      {
-        heading: 'Total Amount Saved',
-        value: summaryData?.totalAmountSaved,
-        color: '#4F9E52',
-      },
-      {
-        heading: 'Total Orders',
-        value: summaryData?.totalOrders,
-        color: theme.text.primary,
-      },
-      {
-        heading: 'Total Invoiced Value',
-        value: summaryData?.totalInvoicedValue,
-        color: theme.text.primary,
-      },
-      {
-        heading: 'Total Invoiced Qty',
-        value: summaryData?.totalInvoicedQty,
-        color: theme.text.primary,
-      },
-    ];
+  const cards = [
+    {
+      heading: 'Total Order Value',
+      value: summaryData?.totalOrderValue,
+      color: theme.text.primary,
+    },
+    {
+      heading: 'Total Amount Saved',
+      value: summaryData?.totalAmountSaved,
+      color: '#4F9E52',
+    },
+    {
+      heading: 'Total Orders',
+      value: summaryData?.totalOrders,
+      color: theme.text.primary,
+    },
+    {
+      heading: 'Total Invoiced Value',
+      value: summaryData?.totalInvoicedValue,
+      color: theme.text.primary,
+    },
+    {
+      heading: 'Total Invoiced Qty',
+      value: summaryData?.totalInvoicedQty,
+      color: theme.text.primary,
+    },
+  ];
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
-      <SummaryCardHeader
-        heading={'Orders'}
-        cards={cards}
-      />
+      <SummaryCardHeader heading={'Orders'} cards={cards} />
       <LinearGradientCard
         cardStyle={{
           marginTop: 0,
@@ -586,26 +570,25 @@ export const OrderScreen: React.FC = () => {
                 : poOrderSearchResponse?.data?.files,
             handleKeyEnter: handleKeyEnter,
             showSearchCard: showSearchCard,
-            isLoading: selectedTab === 0
-              ? orderSearchResponse?.isLoading
-              : poOrderSearchResponse?.isLoading
+            isLoading:
+              selectedTab === 0
+                ? orderSearchResponse?.isLoading
+                : poOrderSearchResponse?.isLoading,
+            placeholderText:
+              'Search by Order Number, PO Number and Company Order Number',
           }}
           extraJSXElements={
             selectedPrincipal.type === 'P'
               ? [
-                <CreateOrderDropdown
-                  uploadOrderFilePath={
-                    ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING
-                  }
-                  searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
-                />,
-              ]
+                  <CreateOrderDropdown
+                    uploadOrderFilePath={
+                      ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING
+                    }
+                    searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
+                  />,
+                ]
               : null
           }
-          placeholderText={
-            'Search by Order Number, PO Number and Company Order Number'
-          }
-          headerType="orders"
         />
         <AppliedSmartFilterView />
         <View style={{ zIndex: -1, flex: 1 }}>
@@ -614,8 +597,11 @@ export const OrderScreen: React.FC = () => {
               <View style={{ height: '100vh' }}>
                 <LoadingSpinner size={'large'} />
               </View>
-            ) : (isSearchShow ? !_.isEmpty(ordersEnterlistResponse?.data?.order) :
-              !_.isEmpty(response?.data?.order)) ? (
+            ) : (
+                isSearchShow
+                  ? !_.isEmpty(ordersEnterlistResponse?.data?.order)
+                  : !_.isEmpty(response?.data?.order)
+              ) ? (
               <OrdersList
                 data={
                   isSearchShow
@@ -632,11 +618,11 @@ export const OrderScreen: React.FC = () => {
               <EmptyView
                 image={SVGS.NoProducts}
                 header={
-                  isSearchShow ?
-                    'No matching orders for the applied filter.'
+                  isSearchShow
+                    ? 'No matching orders for the applied filter.'
                     : filterEmpty
-                      ? 'Sorry, we couldn’t find any orders.'
-                      : 'No matching orders for the applied filter.'
+                    ? 'Sorry, we couldn’t find any orders.'
+                    : 'No matching orders for the applied filter.'
                 }
                 subHeader={''}
               />

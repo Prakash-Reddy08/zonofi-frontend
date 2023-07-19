@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, Text, StyleSheet, NativeSyntheticEvent, TextInputChangeEventData } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { TextInput } from 'react-native-paper';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { InputKeyboardType } from '../types';
@@ -48,7 +48,7 @@ export const InputField: React.FC<InputFieldProps> = ({
   autofocus = false,
   width,
   displayError = true,
-  onSubmitEditing
+  onSubmitEditing,
 }) => {
   const [text, setText] = useState(initialValue);
   const [focus, setFocus] = useState(!_.isEmpty(prefix));
@@ -56,8 +56,9 @@ export const InputField: React.FC<InputFieldProps> = ({
   const [errors, setErrors] = useState('');
   const validate = (isValid: boolean, text: string) => {
     if (!_.isUndefined(onValidate)) {
-      const checkMobile = !_.isNaN(Number(text[0])) === true ? text.slice(0,10) : text
-      setText(checkMobile)
+      const checkMobile =
+        !_.isNaN(Number(text[0])) === true ? text.slice(0, 10) : text;
+      setText(checkMobile);
       onValidate(isValid, checkMobile);
     }
   };

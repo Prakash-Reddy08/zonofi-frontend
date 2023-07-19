@@ -33,7 +33,7 @@ import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import {
-  DetailsHeader,
+  OrderDetailsHeader,
   OrderDetailsList,
   OrderDetailsSummary,
   ProductDetailsDrawer,
@@ -126,7 +126,7 @@ export const OrderDetailsScreen: React.FC = () => {
         invoicedItems={item?.invoice?.totalQty || 0}
         invoiceAmt={item?.invoice?.totalAmount || '-'}
         enableDivider={true}
-        handleNavigate={() => { }}
+        handleNavigate={() => {}}
       />
     );
   };
@@ -160,7 +160,7 @@ export const OrderDetailsScreen: React.FC = () => {
       includeTax: true,
       includePromotions: true,
       sortBy,
-      sortDirection
+      sortDirection,
     };
 
     const fetchOptions = {
@@ -250,8 +250,8 @@ export const OrderDetailsScreen: React.FC = () => {
     React.useCallback(() => {
       return () => {
         dispatch(clearAppliedFilter());
-        dispatch(updateSearchKey(''))
-        dispatch(updateSearchActive(false))
+        dispatch(updateSearchKey(''));
+        dispatch(updateSearchActive(false));
       };
     }, [])
   );
@@ -314,7 +314,7 @@ export const OrderDetailsScreen: React.FC = () => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{ flex: 1, marginHorizontal: 10 }}
     >
-      <DetailsHeader
+      <OrderDetailsHeader
         value={response?.data?.refOrderNumber}
         goBack={goBack}
         status={getStatus(response?.data?.status)}
@@ -364,7 +364,9 @@ export const OrderDetailsScreen: React.FC = () => {
                   handleKeyEnter();
                 },
                 showSearchCard: showSearchCard,
-                isLoading:searchResponse?.isLoading
+                isLoading: searchResponse?.isLoading,
+                placeholderText:
+                  'Search by Order Number, PO Number and Company Order Number',
               }}
               columnsFilter={{
                 columns: additionalColumns,
@@ -377,9 +379,6 @@ export const OrderDetailsScreen: React.FC = () => {
                   );
                 },
               }}
-              placeholderText={
-                'Search by Order Number, PO Number and Company Order Number'
-              }
             />
             <AppliedSmartFilterView />
             <View style={{ zIndex: -1, flex: 1 }}>
@@ -387,9 +386,11 @@ export const OrderDetailsScreen: React.FC = () => {
                 <View style={{ height: '100vh' }}>
                   <LoadingSpinner size={'large'} />
                 </View>
-              ) : (isSearchShow ?
-                !_.isEmpty(ordersEnterlistResponse?.data?.lines) :
-                !_.isEmpty(response?.data?.lines)) ? (
+              ) : (
+                  isSearchShow
+                    ? !_.isEmpty(ordersEnterlistResponse?.data?.lines)
+                    : !_.isEmpty(response?.data?.lines)
+                ) ? (
                 <OrderDetailsList
                   data={
                     isSearchShow
@@ -404,17 +405,17 @@ export const OrderDetailsScreen: React.FC = () => {
                   sortDirection={sortDirection}
                   setSortDirection={setSortDirection}
                   columnConfig={columnConfig}
-                  handleNavigate={() => { }}
+                  handleNavigate={() => {}}
                 />
               ) : (
                 <EmptyView
                   image={SVGS.NoProducts}
                   header={
-                    isSearchShow ?
-                      'No matching orders for the applied filter.'
+                    isSearchShow
+                      ? 'No matching orders for the applied filter.'
                       : filterEmpty
-                        ? 'Sorry, we couldn’t find any orders.'
-                        : 'No matching orders for the applied filter.'
+                      ? 'Sorry, we couldn’t find any orders.'
+                      : 'No matching orders for the applied filter.'
                   }
                   subHeader={''}
                 />
