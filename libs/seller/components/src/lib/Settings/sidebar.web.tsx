@@ -73,6 +73,7 @@ export default (props) => {
                   ? '#1A1B23'
                   : theme.linearGradient.secondary
                 : '',
+            marginTop: 15    
           },
         ]}
         onPress={() => {
@@ -95,7 +96,7 @@ export default (props) => {
             style={[
               styles.title,
               firmDetailsFont,
-              { color: firmDetailsFontColor },
+              { color: theme.text.primary },
             ]}
           >
             Personal & Firm Details
@@ -129,7 +130,7 @@ export default (props) => {
             style={[
               styles.title,
               GSTProfileFont,
-              { color: GSTProfileFontColor },
+              { color: theme.text.primary },
             ]}
           >
             GST Portal Credentials
@@ -164,7 +165,7 @@ export default (props) => {
             style={[
               styles.title,
               userprofileFont,
-              { color: userProfileFontColor },
+              { color: theme.text.primary },
             ]}
           >
             Payment Settings
@@ -224,7 +225,7 @@ export default (props) => {
           }}
         >
           <Text
-            style={[styles.title, settingsFont, { color: settingsFontColor }]}
+            style={[styles.title, settingsFont, { color: theme.text.primary}]}
           >
             Settings
           </Text>
@@ -245,9 +246,9 @@ const styles = EStyleSheet.create({
     // borderTopColor: '#34353e',
   },
   button: {
-    marginTop: 15,
-    height: 29,
+    height: 45,
     flexDirection: 'row',
+    alignItems: 'center',
   },
   buttonActive: {
     // backgroundColor: '#F39C26',

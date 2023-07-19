@@ -512,14 +512,14 @@ export default (props) => {
                 placeholderTextstyle={[
                   theme2.fonts.regular,
                   styles.placeholderTextstyle,
-                  { color: '#808285' },
+                  {color: '#BFC0C2'},
                 ]}
                 titleActiveColor="#9295a5"
                 titleInactiveColor="#9295a5"
                 textInputStyles={[
                   styles.textInputStyle,
                   fontConfig.default.segoeRegular,
-                  { color: '#808285' },
+                  { color: '#BFC0C2' },
                 ]}
                 editable={false}
                 disabled={true}
@@ -550,14 +550,14 @@ export default (props) => {
               placeholderTextstyle={[
                 theme2.fonts.regular,
                 styles.placeholderTextstyle,
-                { color: '#808285' },
+                { color: '#BFC0C2' },
               ]}
               titleActiveColor="#9295a5"
               titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
                 fontConfig.default.segoeRegular,
-                { color: '#808285' },
+                { color: '#BFC0C2' },
               ]}
               editable={false}
               disabled={true}
@@ -573,14 +573,14 @@ export default (props) => {
               placeholderTextstyle={[
                 theme2.fonts.regular,
                 styles.placeholderTextstyle,
-                { color: '#808285' },
+                { color: '#BFC0C2' },
               ]}
               titleActiveColor="#9295a5"
               titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
                 fontConfig.default.segoeRegular,
-                { color: '#808285' },
+                { color: '#BFC0C2' },
               ]}
               editable={false}
               disabled={true}
@@ -656,8 +656,8 @@ export default (props) => {
               selectedValue={currency}
               changeSelected={(v) => onChangeText(v, setCurrency)}
               disabled={true}
-              textStyles={{color: '#808285'}}
-              labelStyles={{color: '#808285'}}
+              textStyles={{color: '#BFC0C2'}}
+              labelStyles={{color: '#BFC0C2'}}
               onOpen={() => {
                 setShowState(false);
                 setShowHierarchy(false);

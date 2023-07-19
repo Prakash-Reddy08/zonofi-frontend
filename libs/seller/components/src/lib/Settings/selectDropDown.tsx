@@ -154,8 +154,8 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
           </View>
         }
         onOpen={() => {
-          setShowDropdown(true);
-          onOpen();
+          !disabled && setShowDropdown(true);
+          !disabled && onOpen();
         }}
         onClose={() => {
           setShowDropdown(false);
