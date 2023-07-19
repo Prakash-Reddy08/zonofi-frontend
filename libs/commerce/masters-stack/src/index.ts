@@ -1,3 +1,4 @@
+export * from './lib/return-tooltip-tag/return-tooltip-tag';
 export * from './lib/return-type-tag/return-type-tag';
 export * from './lib/returns-drafts-list/returns-drafts-list';
 export * from './lib/returns-all-list/returns-all-list';
