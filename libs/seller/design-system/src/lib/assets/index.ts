@@ -110,6 +110,7 @@ import Danger from './svgs/danger.svg';
 import Free from './svgs/Free.svg';
 import Offer from './svgs/offer.svg';
 import PencilIcon from './svgs-module/pencil';
+import DeleteIcon from './svgs/deleteicon.svg'
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -222,6 +223,7 @@ export const Z_SVGS = {
   Free: Free,
   Offer: Offer,
   Document: Document,
+  DeleteIcon: DeleteIcon,
   PencilIcon: PencilIcon,
 };
 

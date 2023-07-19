@@ -77,7 +77,7 @@ export default (props: any) => {
             style={[
               fonts.regular,
               {
-                color: theme.enableEdit ? '#9295A5' : theme.text.secondary,
+                color: theme.enableEdit ? '#9295A5' : '#9295A5',
                 fontSize: 12,
               },
             ]}

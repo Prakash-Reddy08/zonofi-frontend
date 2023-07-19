@@ -2,22 +2,24 @@ import React, { useContext, useRef, useState } from 'react';
 import {
   Text,
   View,
-  Pressable,
   ScrollView,
   TouchableOpacity,
   ViewStyle,
   StyleProp,
   Animated,
   TextInput,
+  TextStyle
 } from 'react-native';
+import Popup from 'reactjs-popup';
 import { useTheme } from 'react-native-paper';
-import Icon from 'react-native-vector-icons/Ionicons';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { CircleIcon, CheckCircleIcon } from '../Icons';
 import { isWeb } from '@zonofi/seller-utilities';
 import { ThemeContext, fontConfig } from '@zonofi/shared';
 import _ from 'lodash';
+import Icon from 'react-native-easy-icon';
 
+const isWebPlatform = isWeb();
 const LABEL_FONT_SIZE = isWeb() ? 12 : 16;
 const TEXT_FONT_SIZE = 15;
 interface selectDropDownProps {
@@ -31,6 +33,9 @@ interface selectDropDownProps {
   onOpen?: () => void;
   containerStyles?: StyleProp<ViewStyle>;
   dropDownContainerStyles?: StyleProp<ViewStyle>;
+  disabled?: boolean;
+  labelStyles?: StyleProp<TextStyle>;
+  textStyles?:  StyleProp<TextStyle>;
 }
 
 const SelectDropDown: React.FC<selectDropDownProps> = ({
@@ -43,6 +48,9 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
   onOpen,
   containerStyles,
   dropDownContainerStyles,
+  disabled,
+  labelStyles,
+  textStyles,
   value,
 }) => {
   const theme2 = useTheme() as any;
@@ -75,10 +83,11 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
   };
 
   const _returnAnimatedTitleStyles = () => {
+    selectedValue?.length > 0 && handleFocus();
     if (isWeb()) {
       return {
         top: position.interpolate({
-          inputRange: [0, 4],
+          inputRange: [0, 1],
           outputRange: [34, 10],
         }),
         fontSize: isFieldActive ? 12 : 14,
@@ -98,104 +107,118 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
   };
 
   return (
-    <View
-      style={[
-        styles.container,
-        !_.isUndefined(dropDownContainerStyles) && dropDownContainerStyles,
-      ]}
-    >
-      <Pressable
-        style={[
-          styles.dropDownContainer,
-          { borderColor: theme.input.border },
-          !_.isUndefined(containerStyles) && containerStyles,
-        ]}
-        onPress={() => {
-          setShowDropdown(!showDropdown);
+    <View style={[styles.container]}>
+      <Popup
+        trigger={
+          <View
+            style={[
+              styles.dropDownContainer,
+              { borderColor: theme.input.border },
+              !_.isUndefined(containerStyles) && containerStyles,
+            ]}
+          >
+            <View style={{ width: '94%' }}>
+              <Animated.Text
+                style={[
+                  _returnAnimatedTitleStyles(),
+                  styles.dropDownTextInputStyle,
+                  fontConfig.default.segoeRegular,
+                  { color: theme.input.placeHolder },
+                  labelStyles,
+                ]}
+              >
+                {title}
+              </Animated.Text>
+              <TextInput
+                value={selectedValue}
+                style={[
+                  styles.selectedStyle,
+                  fontConfig.default.segoeRegular,
+                  { color: theme.text.primary },
+                  textStyles
+                ]}
+                underlineColorAndroid="transparent"
+                onFocus={handleFocus}
+                onBlur={handleBlur}
+                editable={false}
+              />
+            </View>
+            <Icon
+              type="antdesign"
+              name={showDropdown && !disabled ? 'caretup' : 'caretdown'}
+              size={15}
+              color={theme.dropDown.arrow}
+              style={styles.iconStyle}
+            />
+            {/* <Icon name= {showDropdown ? "md-chevron-up-sharp" : "md-chevron-down-sharp"}  /> */}
+          </View>
+        }
+        onOpen={() => {
+          setShowDropdown(true);
           onOpen();
         }}
+        onClose={() => {
+          setShowDropdown(false);
+        }}
+        on={['click']}
+        closeOnDocumentClick
+        position={['bottom left', 'bottom right', 'bottom center']}
+        contentStyle={{ zIndex: 1500 }}
       >
-        <View>
-          <Animated.Text
+        {showDropdown && !disabled && (
+          <ScrollView
+            showsHorizontalScrollIndicator={true}
+            keyboardShouldPersistTaps="always"
+            nestedScrollEnabled={true}
             style={[
-              _returnAnimatedTitleStyles(),
-              styles.dropDownTextInputStyle,
-              fontConfig.default.segoeRegular,
-              { color: theme.input.placeHolder },
+              styles.dropDown,
+              !_.isUndefined(dropDownContainerStyles) &&
+                dropDownContainerStyles,
+              {
+                backgroundColor: theme.enableEdit
+                ? theme.linearGradient.primary
+                : theme.primary,
+                borderColor: theme.enableEdit ? theme.input.border : '#C9CCD680',
+              },
+              
             ]}
           >
-            {title}
-          </Animated.Text>
-          <TextInput
-            value={selectedValue}
-            style={[
-              styles.selectedStyle,
-              fontConfig.default.segoeRegular,
-              { color: theme.text.primary },
-              // {marginLeft: -10, paddingLeft:0, paddingTop: 1, marginTop: -20 },
-            ]}
-            underlineColorAndroid="transparent"
-            onFocus={handleFocus}
-            onBlur={handleBlur}
-            editable={false}
-          />
-          {/* <Text
-            style={[
-              styles.selectedStyle,
-              fontConfig.default.segoeRegular,
-              { color: theme.text.primary },
-            ]}
-          >
-            {selectedValue}
-          </Text> */}
-        </View>
-        <Icon name="md-chevron-down-sharp" style={styles.iconStyle} />
-      </Pressable>
-      {showDropdown && (
-        <ScrollView
-          showsHorizontalScrollIndicator={false}
-          keyboardShouldPersistTaps="always"
-          nestedScrollEnabled={true}
-          style={[styles.dropDown, { borderColor: theme.input.border }]}
-        >
-          {data.map((label, index) => {
-            return (
-              <TouchableOpacity
-                key={index}
-                style={[styles.dropDownListStyle]}
-                onPress={() => {
-                  changeSelected(label);
-                }}
-              >
-                <Text
-                  style={[
-                    styles.textStyle,
-                    fontConfig.default.segoeRegular,
-                    { color: theme.text.primary },
-                  ]}
+            {data.map((label, index) => {
+              return (
+                <TouchableOpacity
+                  key={index}
+                  style={[styles.dropDownListStyle]}
+                  onPress={() => {
+                    changeSelected(label);
+                  }}
                 >
-                  {label}
-                </Text>
-                {selectedValue === label ? (
-                  <View
-                    style={{
-                      backgroundColor: colors.zonoWhite,
-                      borderRadius: 100,
-                    }}
+                  <Text
+                    style={[
+                      styles.textStyle,
+                      fontConfig.default.segoeRegular,
+                      { color: theme.text.primary },
+                    ]}
                   >
-                    <CheckCircleIcon />
-                  </View>
-                ) : (
-                  <CircleIcon />
-                )}
-              </TouchableOpacity>
-            );
-          })}
-          <View>
-            <Text></Text>
-          </View>
-        </ScrollView>
-      )}
+                    {label}
+                  </Text>
+                  {selectedValue === label ? (
+                    <View
+                      style={{
+                        backgroundColor: colors.zonoWhite,
+                        borderRadius: 100,
+                      }}
+                    >
+                      <CheckCircleIcon height={18} width={18} />
+                    </View>
+                  ) : (
+                    <CircleIcon height={18} width={18} />
+                  )}
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        )}
+      </Popup>
     </View>
   );
 };
@@ -204,40 +227,57 @@ const styles = EStyleSheet.create({
   container: {
     marginBottom: '25rem',
     marginTop: '-10rem',
+    position: 'relative',
   },
   dropDownContainer: {
     // borderColor: '#34353e',
     borderWidth: 1,
-    height: '65rem',
+    height: '50rem',
     borderRadius: '6rem',
-    paddingTop: '20rem',
-    paddingBottom: '20rem',
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    width: '100%',
+    borderStyle: 'solid',
+    paddingTop: '20rem',
+    position: 'relative',
   },
   iconStyle: {
     color: '#9295a5',
-    fontSize: '30rem',
     alignItems: 'center',
     marginRight: '10rem',
+    marginTop: -20,
   },
   dropDownTextInputStyle: {
+    position: 'absolute',
+    fontFamily: 'Avenir-Medium',
+    left: 3,
     fontSize: `${LABEL_FONT_SIZE}rem`,
-    color: '#9295a5',
-    paddingLeft: '15rem',
+    marginLeft: '11rem',
+    marginTop: isWebPlatform ? -53 : -4,
+    paddingHorizontal: 3,
   },
   dropDown: {
-    borderColor: '#34353e',
     borderWidth: 1,
-    maxHeight: '200rem',
+    maxHeight: 200,
     borderRadius: '6rem',
-    paddingTop: '15rem',
+    paddingTop: '4rem',
+    elevation: 3, // Android elevation
+    shadowColor: '#00000029',
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.6,
+    shadowRadius: 6,
+    width: '100%',
+    marginTop: -6,
+
   },
   dropDownListStyle: {
     paddingHorizontal: '15rem',
-    paddingVertical: '10rem',
+    paddingVertical: '4rem',
     justifyContent: 'space-between',
     flexDirection: 'row',
   },
@@ -246,8 +286,11 @@ const styles = EStyleSheet.create({
   },
   selectedStyle: {
     fontSize: `${TEXT_FONT_SIZE}rem`,
-    marginLeft: '15rem',
-    marginTop: '3rem',
+    fontFamily: 'Avenir-Medium',
+    color: 'black',
+    width: '100%',
+    paddingLeft: '18rem',
+    marginTop: -20,
   },
 });
 

@@ -105,7 +105,7 @@ export default (props) => {
           updateUserToServer={updateUserToServer}
         />
       )}
-      <View style={{ flexDirection }}>
+      <View style={{ flexDirection, marginTop: 12 }}>
         <FloatingTextInput
           containerStyle={[
             styles.inputContainerStyle,
@@ -139,16 +139,16 @@ export default (props) => {
             placeholderTextstyle={[
               theme2.fonts.regular,
               styles.placeholderTextstyle,
-              { color: theme.input.placeHolder },
+              { color: '#BFC0C2' },
             ]}
             titleActiveColor="#9295a5"
             titleInactiveColor="#9295a5"
             textInputStyles={[
               styles.textInputStyle,
               fontConfig.default.segoeRegular,
-              { color: theme.text.primary, paddingTop: isWeb() ? 8 : 3 },
+              { color: '#BFC0C2', paddingTop: isWeb() ? 8 : 3 },
             ]}
-            title="Phone Number"
+            title="Mobile Number"
             isMobileNumber
             countryCode={phone.slice(0, phone.length - 10)}
             // onChangeCountryCode={v => v}
@@ -192,7 +192,7 @@ export default (props) => {
               fontConfig.default.segoeRegular,
               { color: theme.text.primary },
             ]}
-            title="Email ID"
+            title="Email Id"
             value={emailId}
             onChangeText={(v) => onChangeText(v, setEmailId)}
           />
@@ -234,8 +234,8 @@ const styles = EStyleSheet.create({
     borderRadius: '6rem',
     paddingTop: '20rem',
     marginBottom: isWebPlatform ? 25 : 15,
-    marginRight: 49,
-    width: '363rem',
+    marginRight: 15,
+    width: '400rem',
     zIndex: isWebPlatform ? -1 : 0,
   },
   textInputStyle: {

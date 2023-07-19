@@ -1,10 +1,21 @@
 import React, { useState, useEffect, useRef, useContext } from 'react';
-import { View, Animated, TextInput, Platform, Text } from 'react-native';
+import {
+  View,
+  Animated,
+  TextInput,
+  Platform,
+  Text,
+  Image,
+  Touchable,
+  TouchableOpacity,
+} from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Picker } from '@react-native-picker/picker';
 import Icon from 'react-native-easy-icon';
 import { isWeb } from '@zonofi/seller-utilities';
 import { ThemeContext } from '@zonofi/shared';
+import _ from 'lodash';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 
 const isWebPlatform = isWeb();
 
@@ -32,6 +43,9 @@ interface FloatingTextInputProps {
   editable?: boolean;
   otherTextInputProps?: object;
   deleteInputButtn?: object;
+  isFileDownload?: boolean;
+  downloadFile?: () => void;
+  deleteFile?: () => void;
 }
 
 export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
@@ -58,14 +72,18 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
   editable,
   otherTextInputProps,
   deleteInputButtn,
+  isFileDownload,
+  downloadFile,
+  deleteFile,
 }) => {
-  const position = useRef(new Animated.Value(value || isMobileNumber ? 1 : 0)).current;
+  const position = useRef(
+    new Animated.Value(value || isMobileNumber ? 1 : 0)
+  ).current;
   const [isFieldActive, setIsFieldActive] = useState<boolean>(isMobileNumber);
   const [isOptionsVisible, setIsOptionsVisible] = useState<boolean>(false);
   const [inputString, setInputString] = useState<string>('');
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
 
   useEffect(() => {
     if (type === 'select') {
@@ -118,7 +136,6 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
     setInputString(updatedValue);
   };
 
-
   const _returnAnimatedTitleStyles = () => {
     if (isWeb()) {
       return {
@@ -143,7 +160,15 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
   };
 
   return (
-    <View style={[Styles.container, containerStyle]}>
+    <View
+      style={[
+        Styles.container,
+        containerStyle,
+        {
+          backgroundColor: !_.isUndefined(isFileDownload) ? theme.enableEdit ? 'transparent' : '#F7F9FD' : 'transparent'
+        },
+      ]}
+    >
       {isLableShow && (
         <Animated.Text
           style={[
@@ -155,7 +180,26 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
           {title}
         </Animated.Text>
       )}
-      <View style={{ flex: 1, flexDirection: 'row', width: '100%' }}>
+      <View
+        style={{
+          flex: 1,
+          flexDirection: 'row',
+          width: '100%',
+        }}
+      >
+        {isFileDownload && (
+          <Image
+            source={{ uri: Z_SVGS.Document }}
+            style={{
+              height: 15,
+              width: 15,
+              alignSelf: 'center',
+              marginLeft: 10,
+              marginTop: -19,
+              marginRight: -9,
+            }}
+          />
+        )}
         {type === 'text' && (
           <>
             {isMobileNumber ? (
@@ -191,7 +235,13 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
                   style={[
                     Styles.textInput,
                     textInputStyles,
-                    { width: '85%', marginLeft: -10, paddingLeft:0, paddingTop: 1, marginTop: -20 },
+                    {
+                      width: '85%',
+                      marginLeft: -10,
+                      paddingLeft: 0,
+                      paddingTop: 1,
+                      marginTop: -20,
+                    },
                   ]}
                   underlineColorAndroid="transparent"
                   onFocus={handleFocus}
@@ -208,7 +258,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
                 maxLength={maxLength}
                 disabled={disabled}
                 value={value}
-                style={[Styles.textInput, textInputStyles, { paddingTop: 0, marginTop: -20}]}
+                style={[Styles.textInput, textInputStyles]}
                 underlineColorAndroid="transparent"
                 onFocus={handleFocus}
                 onBlur={handleBlur}
@@ -226,12 +276,12 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
             mode="dropdown"
             selectedValue={value}
             style={[Styles.textInput, textInputStyles]}
-            dropdownIconColor="#ffffff"
+            dropdownIconColor={theme.text.primary}
             onValueChange={_onChangeSelectText}
           >
             {options.map((o, index) => (
               <Picker.Item
-                color="#fff"
+                color={theme.text.primary}
                 key={index}
                 label={o}
                 value={o}
@@ -249,6 +299,45 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
             style={deleteInputButtn ?? Styles.icon}
           />
         )}
+        {isFileDownload && (
+          <View
+            style={{
+              flexDirection: 'row',
+              marginTop: -19,
+              marginLeft: -65,
+              alignItems: 'center',
+              zIndex: 1000,
+            }}
+          >
+            <TouchableOpacity
+              onPress={() => {
+                downloadFile && downloadFile();
+              }}
+            >
+              <Image
+                source={{ uri: Z_SVGS.DownloadGrey }}
+                style={{
+                  height: 15,
+                  width: 15,
+                  marginRight: 6,
+                }}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => {
+                deleteFile && deleteFile();
+              }}
+            >
+              <Image
+                source={{ uri: Z_SVGS.DeleteIcon }}
+                style={{
+                  height: 18,
+                  width: 18,
+                }}
+              />
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
     </View>
   );
@@ -261,21 +350,17 @@ const Styles = EStyleSheet.create({
     borderStyle: 'solid',
     borderWidth: 0.5,
     marginVertical: 4,
+    paddingTop: '20rem',
   },
   textInput: {
     fontSize: 15,
-    marginTop: Platform.select({
-      android: '-2rem',
-      web: '-14rem',
-    }),
-    paddingTop: Platform.select({
-      ios: '0rem',
-      android: '5rem',
-      web: '15rem',
-    }),
     fontFamily: 'Avenir-Medium',
     color: 'black',
     width: '100%',
+    paddingVertical: 0,
+    paddingLeft: '15rem',
+    paddingTop: 0,
+    marginTop: -20,
   },
   textInputLabel: {
     fontSize: 15,
