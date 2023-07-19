@@ -1,0 +1,1056 @@
+import React, { useContext, useEffect, useMemo, useState } from 'react';
+import {
+  ReactTable,
+  Button,
+  colors,
+  Modal,
+  ThemeContext,
+  OrderImportSourceEnum,
+} from '@zonofi/shared';
+import { TouchableOpacity } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { SVGS } from '@zonofi/commerce-design-system';
+import {
+  ErrorVariants,
+  MappingData,
+  MappingResponseRecord,
+  ProductVariants,
+  UploadOrderFileResponse,
+  dispatch,
+  getPrincipalWorkspaceDetails,
+  getSearchKey,
+  getSelectedCustomerDetails,
+  openCartModal,
+  showToast,
+  updateCartTab,
+  updateHeaderVisible,
+  useAppSelector,
+  useUpdateActiveOrderItemMutation,
+} from '@zonofi/seller-rtk-store';
+import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
+import { CustomHeader } from '@zonofi/seller-design-system';
+import _ from 'lodash';
+
+/* eslint-disable-next-line */
+export interface BatchNumberLookupListProps {
+  data: UploadOrderFileResponse[];
+  goBack: () => void;
+  setUnMappedCount: (number: number) => void;
+  unMappedCount: number;
+}
+
+export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
+  data,
+  goBack,
+  setUnMappedCount,
+  unMappedCount,
+}) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const [ticketModal, setTicketModal] = useState(false);
+  const [proceedToCartWarningModal, setProceedToCartWarningModal] =
+    useState(false);
+  const [activeMappingRowData, setActiveMappingRowData] =
+    useState<MappingData>();
+  const [selectedTab, setSelectedTab] = useState(0);
+  const [addToCartAPI, addToCartAPIResponse] =
+    useUpdateActiveOrderItemMutation();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [mappedResponse, setMappedResponse] = useState<MappingData[]>([]);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const [unMappedData, setUnMappedData] = useState<MappingData[]>([]);
+  const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
+  const [sortDirection, setSortDirection] = useState(true);
+  const searchTerm = useAppSelector(getSearchKey);
+  const [filteredData, setFilteredData] = useState<MappingData[]>([]);
+  const [checkedProducts, setCheckedProducts] = useState<MappingData[]>([]);
+
+  const mappedProducts = useMemo(
+    () =>
+      mappedResponse?.filter(
+        (product) => product.isMapped && product.unitQuantity
+      ),
+    [mappedResponse]
+  );
+
+  useEffect(() => {
+    if (data) {
+      setMappedResponse(
+        data?.map((x) => {
+          return {
+            id: x.id,
+            distributorErpSku: x.distributorErpSku,
+            principalErpSku: x.principalErpSku ?? '-',
+            principalProductName: x.isMapped ? x.distributorProductName : '-',
+            distributorProductName: x.distributorProductName,
+            isMapped: x.isMapped,
+            poFileId: x.poFileId,
+            productVariantId: x.productVariantId ?? 0,
+            unitQuantity: x.unitQuantity ?? 0,
+            freeQty: x.freeQty,
+            pts: x.pts ?? 0,
+            currentStock: x.currentStock ?? 0,
+            minQty: x.minQty ?? 0,
+            mappingErrorMessage: x?.errorMessage,
+          };
+        })
+      );
+    }
+  }, [data]);
+
+  useEffect(() => {
+    if (mappedResponse) {
+      const unmapped = mappedResponse?.filter((x) => !x.isMapped);
+      setUnMappedCount(unmapped?.length);
+      setUnMappedData(unmapped);
+    }
+  }, [mappedResponse]);
+
+  const tabs = [
+    `All (${mappedResponse?.length ?? 0})`,
+    `Unmapped (${unMappedCount})`,
+  ];
+
+  useEffect(() => {
+    if (
+      !addToCartAPIResponse?.isUninitialized &&
+      addToCartAPIResponse?.isSuccess
+    ) {
+      dispatch(updateCartTab(OrderImportSourceEnum.UPLOAD));
+      dispatch(openCartModal());
+      dispatch(updateHeaderVisible(true));
+      goBack();
+    } else if (addToCartAPIResponse.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message:
+            mappedResponse?.length === unMappedCount
+              ? 'There are no mapped products'
+              : !_.isEmpty((addToCartAPIResponse?.error as any)?.data?.message)
+              ? (addToCartAPIResponse?.error as any)?.data?.message
+              : 'Unable to add to cart at the moment',
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
+  }, [addToCartAPIResponse]);
+
+  const addToCartButton = () => {
+    if (unMappedCount > 0) {
+      setProceedToCartWarningModal(!proceedToCartWarningModal);
+      return;
+    } else {
+      addItemsToCart();
+    }
+  };
+
+  const addItemsToCart = () => {
+    const lines: any = [];
+    checkedProducts?.forEach((element: any) => {
+      if (element?.isMapped && element?.unitQuantity !== 0) {
+        lines.push({
+          productVariantId: element?.productVariantId,
+          quantity: element?.unitQuantity,
+          poFileLineId: element?.id,
+        });
+      }
+    });
+    addToCartAPI({
+      body: {
+        customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
+        sellerWorkspaceId: selectedPrincipal?.sellerId,
+        source: 'upload',
+        poFileId: data[0]?.poFileId,
+        lines: lines,
+      },
+      sellerWorkspaceId: selectedPrincipal?.sellerId,
+    });
+  };
+
+  const onMappingSuccess = (mappedData: MappingResponseRecord) => {
+    const modifiedResponse = mappedResponse.map((x) => {
+      if (x.id === activeMappingRowData?.id) {
+        return {
+          ...x,
+          isMapped: true,
+          productVariantId: mappedData.productVariantId,
+          pts: (selectedProduct?.price ?? 0) / 100,
+          principalErpSku: selectedProduct?.sku ?? '',
+          principalProductName: selectedProduct?.name ?? '',
+          minQty: selectedProduct?.minOrderQty ?? 0,
+          currentStock: selectedProduct?.stock ?? 'NA',
+        };
+      } else {
+        return x;
+      } // Return x instead of e
+    });
+    setMappedResponse(modifiedResponse);
+  };
+
+  const renderTicketModal = () => {
+    return (
+      <View>
+        <View style={styles.ticketModalContentSectionOne}>
+          <View style={styles.ticketModalIconContainer}>
+            <Image
+              source={{ uri: SVGS.Ticket }}
+              style={{
+                height: 100,
+                width: 100,
+              }}
+            />
+          </View>
+          <View style={[styles.ticketModalTitleContainer]}>
+            <Text
+              style={[
+                styles.ticketModalTitle,
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              Ticket Created!
+            </Text>
+          </View>
+          <View style={[styles.ticketModalDescriptionContainer, {}]}>
+            <Text
+              style={[
+                styles.ticketModalDescription,
+                {
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              We have created a ticket for{' '}
+              <Text
+                style={[
+                  styles.ticketUnmappedNumber,
+                  {
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                    color: theme.text.primary,
+                  },
+                ]}
+              >
+                {`${unMappedCount} Unmapped Products`}
+              </Text>{' '}
+              for Ojaswini Kurubar. We will be in touch within 48 hours to
+              resolve this.
+            </Text>
+            <Text
+              style={[
+                styles.ticketModalDescription,
+                {
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              Ticket Id:{' '}
+              <Text
+                style={[
+                  styles.ticketId,
+                  {
+                    color: theme.table.underline,
+                  },
+                ]}
+              >
+                #34859762
+              </Text>
+            </Text>
+          </View>
+        </View>
+        <View style={styles.ticketModalButtonContainer}>
+          <Button
+            variant={'gradient'}
+            text={'Proceed to Cart with Mapped Products'}
+            onPress={() => {}}
+            gradientColors={Object.values(theme.gradientButton)}
+            textStyle={[
+              {
+                fontFamily: theme.fontConfig.medium.fontFamily,
+                color: colors.white.color,
+              },
+              { ...styles.ticketModalButton },
+            ]}
+          />
+        </View>
+      </View>
+    );
+  };
+  const renderAddToCartModal = () => {
+    return (
+      <View>
+        <View style={styles.warningModalContentSectionOne}>
+          <View style={styles.warningModalIconContainer}>
+            <Image
+              source={{ uri: SVGS.WarningSymbol }}
+              style={{
+                height: 100,
+                width: 100,
+              }}
+            />
+          </View>
+          <View style={[styles.warningModalTitleContainer]}>
+            <Text
+              style={[
+                styles.warningModalTitle,
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              Warning!
+            </Text>
+          </View>
+          <View style={[styles.warningModalDescriptionContainer, {}]}>
+            <Text
+              style={[
+                styles.warningModalDescription,
+                {
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              {`${unMappedCount} products are unmapped. Do you still want to proceed to cart?`}
+            </Text>
+          </View>
+        </View>
+        <View style={styles.warningModalButtonContainer}>
+          <TouchableOpacity
+            style={[styles.warningModalReturnButton]}
+            onPress={() => {
+              setProceedToCartWarningModal(!proceedToCartWarningModal);
+            }}
+          >
+            <Text
+              style={[
+                styles.ticketButtonText,
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              Map Products
+            </Text>
+          </TouchableOpacity>
+          <Button
+            variant={'gradient'}
+            text={
+              addToCartAPIResponse?.isLoading
+                ? 'Please wait...'
+                : 'Proceed to Cart'
+            }
+            onPress={addItemsToCart}
+            gradientColors={Object.values(theme.gradientButton)}
+            textStyle={[
+              {
+                fontFamily: theme.fontConfig.medium.fontFamily,
+                color: colors.white.color,
+              },
+              { ...styles.warningModalButton },
+            ]}
+            outerStyle={styles.warningModalButtonOuterStyle}
+          />
+        </View>
+      </View>
+    );
+  };
+
+  const tableHeader = (headerText: string) => {
+    const paddingLeft = headerText === 'PTS' ? 58 : 0;
+    return (
+      <div style={styles.tableHeaderContainer}>
+        <Text
+          style={[
+            styles.tableHeader,
+            {
+              color: colors.manatee.color,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              paddingLeft,
+            },
+          ]}
+        >
+          {headerText !== 'Checkbox' && headerText}
+          {headerText === 'PTS' && (
+            <img
+              src={SVGS.SortIcon}
+              style={styles.sortIcon}
+              onClick={() => {
+                setMappedResponse(
+                  mappedResponse.sort((a, b) =>
+                    sortDirection ? a.pts - b.pts : b.pts - a.pts
+                  )
+                );
+                setSortDirection(!sortDirection);
+              }}
+              alt=""
+            />
+          )}
+          {headerText === 'Current Stock' && (
+            <img
+              src={SVGS.SortIcon}
+              style={styles.sortIcon}
+              onClick={() => {
+                setMappedResponse(
+                  mappedResponse.sort((a, b) =>
+                    //@ts-ignore
+                    sortDirection
+                      ? Number(a.currentStock) - Number(b.currentStock)
+                      : Number(b.currentStock) - Number(a.currentStock)
+                  )
+                );
+                setSortDirection(!sortDirection);
+              }}
+              alt=""
+            />
+          )}
+
+          {headerText === 'Checkbox' && (
+            <TouchableOpacity
+              onPress={() => {
+                if (checkedProducts.length > 0) {
+                  setCheckedProducts([]);
+                } else {
+                  setCheckedProducts(mappedProducts);
+                }
+              }}
+            >
+              <Image
+                source={{
+                  uri:
+                    checkedProducts?.length > 0
+                      ? checkedProducts?.length === mappedProducts?.length
+                        ? SVGS.Checked
+                        : SVGS.Neutral
+                      : SVGS.DefaultCheck,
+                }}
+                style={{
+                  height: 15,
+                  width: 15,
+                }}
+              />
+            </TouchableOpacity>
+          )}
+        </Text>
+      </div>
+    );
+  };
+
+  const renderCellData = (
+    value: boolean | string | number,
+    type: string,
+    currentRowData?: MappingData
+  ) => {
+    if (value === null) {
+      value = '-';
+    }
+    const setTextStyle = () => {
+      if (type === 'skuCode') {
+        if (value === '-') {
+          return null;
+        }
+        return {
+          fontFamily: theme.fontConfig.regular.fontFamily,
+          color: theme.table.underline,
+          textDecoration: 'underline',
+        };
+      } else if (type === 'status') {
+        if (currentRowData?.isMapped) {
+          return {
+            color: theme.status.success,
+            fontFamily: theme.fontConfig.medium.fontFamily,
+            fontSize: 13,
+          };
+        } else {
+          return {
+            color: theme.status.danger,
+            cursor: 'pointer',
+            fontFamily: theme.fontConfig.medium.fontFamily,
+            fontSize: 13,
+          };
+        }
+      } else {
+        return {
+          color: theme.text.primary,
+          fontFamily: theme.fontConfig.regular.fontFamily,
+        };
+      }
+    };
+    if (type === 'status') {
+      if (currentRowData?.isMapped) {
+        return (
+          <div style={styles.tableCellContainerStatus}>
+            <Text style={setTextStyle()}>Mapped</Text>
+            <Icon
+              type="antdesign"
+              name="checkcircle"
+              size={14}
+              style={styles.mappedIcon}
+            />
+          </div>
+        );
+      } else {
+        if (
+          currentRowData?.mappingErrorMessage === '' ||
+          currentRowData?.mappingErrorMessage === null ||
+          currentRowData?.mappingErrorMessage === 'Product is not available.'
+        ) {
+          return (
+            <FindAndMapProduct
+              onSelect={() => setActiveMappingRowData(currentRowData)}
+              mappingData={activeMappingRowData}
+              setSelectedProduct={setSelectedProduct}
+              onMappingSuccess={onMappingSuccess}
+            />
+          );
+        } else {
+          return (
+            <div style={styles.tableCellContainerStatus}>
+              <Text style={setTextStyle()}>
+                {currentRowData?.mappingErrorMessage}
+              </Text>
+            </div>
+          );
+        }
+      }
+    }
+    if (type === 'pts') {
+      return (
+        <div style={{ ...styles.tableCellContainer, textAlign: 'center' }}>
+          <Text style={setTextStyle()}>
+            {value !== 0 ? `\u20B9 ${value}` : '-'}
+          </Text>
+        </div>
+      );
+    }
+    if (type === 'currentStock') {
+      return (
+        <div
+          style={{
+            ...styles.tableCellContainer,
+            textAlign: 'center',
+            marginLeft: 45,
+          }}
+        >
+          <Text style={setTextStyle()}>{value !== 0 ? value : '-'}</Text>
+        </div>
+      );
+    }
+    if (type === 'orderedQty') {
+      return (
+        <div
+          style={{
+            ...styles.tableCellContainer,
+            textAlign: 'center',
+            marginLeft: 45,
+          }}
+        >
+          <Text style={setTextStyle()}>{value}</Text>
+        </div>
+      );
+    }
+    if (type === 'moq') {
+      return (
+        <div
+          style={{
+            ...styles.tableCellContainer,
+            textAlign: 'center',
+            marginLeft: 45,
+          }}
+        >
+          <Text style={setTextStyle()}>{value}</Text>
+        </div>
+      );
+    }
+    if (type === 'offer_free') {
+      return (
+        <div style={{ ...styles.tableCellContainerOffer, textAlign: 'center' }}>
+          <Text style={setTextStyle()}>{value}</Text>
+        </div>
+      );
+    }
+    if (type === 'checkbox' && currentRowData) {
+      return (
+        <TouchableOpacity
+          disabled={!currentRowData?.isMapped || !currentRowData?.unitQuantity}
+          onPress={() => {
+            if (checkedProducts.includes(currentRowData)) {
+              setCheckedProducts(
+                checkedProducts.filter(({ id }) => id !== currentRowData.id)
+              );
+            } else {
+              setCheckedProducts([...checkedProducts, currentRowData]);
+            }
+          }}
+        >
+          <Image
+            source={{
+              uri:
+                currentRowData?.isMapped &&
+                checkedProducts.includes(currentRowData)
+                  ? SVGS.Checked
+                  : SVGS.DefaultCheck,
+            }}
+            style={{
+              height: 15,
+              width: 15,
+            }}
+          />
+        </TouchableOpacity>
+      );
+    }
+    return (
+      <div style={styles.tableCellContainer}>
+        <Text style={setTextStyle()}>{value}</Text>
+      </div>
+    );
+  };
+
+  const columns = [
+    {
+      id: 'checkbox',
+      Header: () => tableHeader('Checkbox'),
+      accessor: (data: MappingData) => {
+        return renderCellData('-', 'checkbox', data);
+      },
+      maxWidth: '3%',
+    },
+    {
+      id: 'skuCode',
+      Header: () => tableHeader('SKU Code'),
+      accessor: (data: MappingData) => {
+        return renderCellData(data.principalErpSku ?? '-', 'skuCode');
+      },
+      maxWidth: '100%',
+    },
+    {
+      id: 'productTitle',
+      Header: () => tableHeader('Product Title'),
+      accessor: (data: MappingData) => {
+        return renderCellData(
+          data.principalProductName && data.isMapped
+            ? data.principalProductName
+            : '-',
+          'productTitle'
+        );
+      },
+      maxWidth: '100%',
+    },
+    {
+      id: 'dtProductTitle',
+      Header: () => tableHeader('DT Product Title'),
+      accessor: (data: MappingData) => {
+        return renderCellData(data.distributorProductName, 'dtProductTitle');
+      },
+      maxWidth: '100%',
+    },
+    {
+      id: 'pts',
+      Header: () => tableHeader('PTS'),
+      accessor: (data: MappingData) => {
+        return renderCellData(data.pts, 'pts');
+      },
+      maxWidth: '22%',
+    },
+    {
+      id: 'currentStock',
+      Header: () => tableHeader('Current Stock'),
+      accessor: (data: MappingData) => {
+        return renderCellData(data.currentStock, 'currentStock');
+      },
+      maxWidth: '12%',
+    },
+    {
+      id: 'orderedQty',
+      Header: () => tableHeader('Ordered Qty'),
+      accessor: (data: MappingData) => {
+        return renderCellData(data.unitQuantity ?? 0, 'orderedQty');
+      },
+      maxWidth: '8%',
+    },
+    // {
+    //   id: 'moq',
+    //   Header: () => tableHeader('MOQ'),
+    //   accessor: (data: MappingData) => {
+    //     return renderCellData(data.minQty, 'moq');
+    //   },
+    //   maxWidth: '5%',
+    // },
+    {
+      id: 'offer_free',
+      Header: () => tableHeader('Offer / Free'),
+      accessor: (data: MappingData) => {
+        return renderCellData('-', 'offer_free');
+      },
+      maxWidth: '7%',
+    },
+    {
+      id: 'status',
+      Header: () => tableHeader(''),
+      accessor: (data: MappingData) => {
+        return renderCellData(data.isMapped ?? false, 'status', data);
+      },
+      maxWidth: '100%',
+    },
+  ];
+
+  useEffect(() => {
+    const searchterm: string = searchTerm?.toLowerCase() ?? '';
+    if (searchterm !== '') {
+      if (selectedTab === 0) {
+        setFilteredData(
+          mappedResponse.filter((item) => {
+            return (
+              item.principalErpSku?.includes(searchterm) ||
+              item.principalProductName?.toLowerCase()?.includes(searchterm) ||
+              item.distributorProductName.toLowerCase().includes(searchterm)
+            );
+          })
+        );
+      } else {
+        setFilteredData(
+          unMappedData.filter((item) => {
+            return (
+              item.principalErpSku?.includes(searchterm) ||
+              item.principalProductName?.toLowerCase()?.includes(searchterm) ||
+              item.distributorProductName.toLowerCase().includes(searchterm)
+            );
+          })
+        );
+      }
+    } else {
+      if (selectedTab === 0) {
+        setFilteredData(mappedResponse);
+      } else {
+        setFilteredData(unMappedData);
+      }
+    }
+  }, [searchTerm, mappedResponse, unMappedData, selectedTab]);
+
+  return (
+    <>
+      <CustomHeader
+        left={['tabs', 'other']}
+        right={['search']}
+        tabs={{
+          setSelectedTab: setSelectedTab,
+          selectedTab: selectedTab,
+          tabContent: tabs,
+        }}
+        search={{
+          searchData: [],
+          handleKeyEnter: () => {},
+          showSearchCard: false,
+          onCancelSearch: () => {},
+        }}
+        extraJSXElements={[
+          unMappedCount > 0 ? (
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                marginLeft: 10,
+              }}
+            >
+              <Icon
+                type="ionicon"
+                name="sync-circle-outline"
+                size={16}
+                color={'#BFC0C2'}
+              />
+              <Text
+                style={{
+                  fontSize: 14,
+                  ...theme.fontConfig.italic,
+                  color: theme.text.primary,
+                }}
+              >
+                Batch Lookup Incomplete
+              </Text>
+            </View>
+          ) : (
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                marginLeft: 10,
+              }}
+            >
+              <Icon
+                type="antdesign"
+                name="checkcircle"
+                size={16}
+                color={'#6BBE4D'}
+              />
+              <Text
+                style={{
+                  fontSize: 14,
+                  marginLeft: 5,
+                  ...theme.fontConfig.italic,
+                  color: theme.text.primary,
+                }}
+              >
+                Batch Lookup Completed
+              </Text>
+            </View>
+          ),
+        ]}
+      />
+      <View style={[styles.table]}>
+        {/* <ReactTable
+          data={filteredData ?? []}
+          columns={columns}
+          bordered={true}
+          tableStyle={{ width: '100%' }}
+          headerStyle={{
+            padding: 0,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+          headerRowStyle={{
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+          bodyStyle={{ padding: 0, margin: 0 }}
+          padding={0}
+          isCustomer={false}
+          navigation={() => {}}
+          rowBorder={true}
+        /> */}
+      </View>
+      <Modal
+        open={ticketModal || proceedToCartWarningModal}
+        onClickClose={() =>
+          ticketModal
+            ? setTicketModal(!ticketModal)
+            : setProceedToCartWarningModal(!proceedToCartWarningModal)
+        }
+        modalContent={
+          ticketModal ? renderTicketModal() : renderAddToCartModal()
+        }
+        customModalStyle={{
+          width: '30%',
+          padding: '2%',
+        }}
+        customModalCloseButtonStyle={{
+          color: '#9295A5',
+        }}
+      />
+      <View style={[styles.buttons]}>
+        <Button
+          variant={'gradient'}
+          disabled={!checkedProducts.length}
+          text={
+            addToCartAPIResponse?.isLoading ? 'Please wait...' : 'Create Return Order'
+          }
+          onPress={addToCartButton}
+          gradientColors={Object.values(theme.gradientButton)}
+          textStyle={[
+            {
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              color: colors.white.color,
+            },
+          ]}
+          outerStyle={styles.addToCartOuterStyle}
+        />
+      </View>
+    </>
+  );
+};
+
+export default BatchNumberLookupList;
+
+const styles = StyleSheet.create({
+  filters: {
+    marginBottom: '1%',
+    height: '8%',
+    alignItems: 'center',
+  },
+  table: {
+    flex: 1,
+    marginBottom: '1%',
+  },
+  buttons: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+  },
+  ticketButton: {
+    width: '25%',
+    marginRight: '1%',
+    paddingVertical: '1%',
+    border: '1px solid #5281B0',
+    borderRadius: 10,
+  },
+  ticketButtonText: {
+    color: '#5281B0',
+  },
+  addToCartOuterStyle: {
+    width: '30%',
+  },
+  tableHeaderContainer: {
+    padding: '5%',
+    textAlign: 'left',
+  },
+  tableHeader: {
+    fontSize: 14,
+    display: 'flex',
+    flexWrap: 'nowrap',
+  },
+  tableCellContainer: {
+    paddingLeft: '5%',
+    paddingRight: '5%',
+    paddingTop: '7%',
+    paddingBottom: '7%',
+    textAlign: 'left',
+    position: 'relative',
+  },
+  searchProductCard: {
+    zIndex: 999,
+    position: 'absolute',
+    // top: '100%',
+    right: 2,
+    width: '40%',
+    border: '1px solid #C9CCD680',
+    borderRadius: 4,
+    flexDirection: 'row',
+    // paddingHorizontal: '6%',
+    // paddingVertical: '5%',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  searchProductCardHeader: {
+    flexDirection: 'row',
+    width: '100%',
+    alignItems: 'center',
+  },
+  searchCardContent: {},
+  uploadOrderText: {
+    color: '#6BBE4D',
+    fontWeight: '600',
+  },
+  uploadOrderIcon: {
+    color: '#6BBE4D',
+    marginRight: '5px',
+  },
+  mappingIcon: {
+    color: '#BFC0C2',
+  },
+  errorMsgWarningIcon: {
+    marginRight: 5,
+  },
+  tableCellContainerStatus: {
+    paddingLeft: '5%',
+    paddingRight: 10,
+    paddingTop: '7%',
+    paddingBottom: '7%',
+    textAlign: 'right',
+  },
+  tableCellContainerOffer: {
+    paddingLeft: '5%',
+    paddingRight: '5%',
+    paddingTop: '7%',
+    paddingBottom: '7%',
+    textAlign: 'center',
+  },
+  findProductIcon: {
+    marginLeft: 6,
+  },
+  mappedIcon: {
+    color: '#6BBE4D',
+    marginLeft: 6,
+  },
+  cfaIcon: {
+    color: 'red',
+    marginLeft: 6,
+  },
+  sortIcon: {
+    marginLeft: 10,
+    cursor: 'pointer',
+  },
+  ticketModalContentSectionOne: {
+    width: '80%',
+    marginHorizontal: 'auto',
+    alignItems: 'center',
+  },
+  ticketModalIconContainer: {
+    marginVertical: '5%',
+  },
+  ticketModalTitleContainer: {
+    marginVertical: '3%',
+  },
+  ticketModalTitle: {
+    fontSize: 26,
+  },
+  ticketModalDescriptionContainer: {
+    marginVertical: '8%',
+    textAlign: 'center',
+    justifyContent: 'center',
+  },
+  ticketModalDescription: {
+    fontSize: 15,
+    marginVertical: '3%',
+  },
+  ticketModalButtonContainer: {
+    marginVertical: '2%',
+    fontSize: 15,
+    padding: '2%',
+  },
+  ticketModalButton: {
+    fontSize: 15,
+  },
+  ticketUnmappedNumber: {},
+  ticketId: {
+    textDecorationLine: 'underline',
+  },
+  warningModalContentSectionOne: {
+    width: '80%',
+    marginHorizontal: 'auto',
+    alignItems: 'center',
+  },
+  warningModalIconContainer: {
+    marginVertical: '5%',
+  },
+  warningModalTitleContainer: {
+    marginVertical: '3%',
+  },
+  warningModalTitle: {
+    fontSize: 26,
+  },
+  warningModalDescriptionContainer: {
+    marginVertical: '8%',
+    textAlign: 'center',
+    justifyContent: 'center',
+  },
+  warningModalDescription: {
+    fontSize: 15,
+    marginBottom: '2%',
+  },
+  warningModalButtonContainer: {
+    marginVertical: '2%',
+    fontSize: 15,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  warningModalReturnButton: {
+    width: '45%',
+    marginRight: '1%',
+    paddingVertical: '1%',
+    border: '1px solid #5281B0',
+    borderRadius: 10,
+    justifyContent: 'center',
+  },
+  warningModalButton: {
+    fontSize: 15,
+  },
+  warningModalButtonOuterStyle: {
+    width: '45%',
+  },
+});

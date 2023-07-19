@@ -108,9 +108,9 @@ export const ReturnsScreen = () => {
     };
 
     const navigatePage = (item) => {
-        // dispatch(updateHeaderVisible(false));
-        // navigate(item.filePath)
-        console.log("item", item)
+        dispatch(updateHeaderVisible(false));
+        navigate(item.filePath)
+        // console.log("item", item)
     };
 
     const handleNavigate = (id: number) => {
@@ -211,12 +211,13 @@ export const ReturnsScreen = () => {
     const btnsDropDownList = [
         {
             buttonName: 'Manual Returns',
-            filePath: ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING,
+            // filePath: ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING,
+            filePath: ROUTES.PRINCIPAL_RETURNS_SCREEN, // ToDo
             svg: SVGS.SearchLarge
         },
         {
             buttonName: 'Upload Returns',
-            filePath: ROUTES.SEARCH_AND_ADD_SCREEN,
+            filePath: ROUTES.PRINCIPAL_UPLOAD_RETURN,
             svg: SVGS.UploadIcon
         }
     ]
