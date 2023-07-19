@@ -10,6 +10,7 @@ import {
   getUser,
   removeEvents,
   selectWorkspace,
+  updateIsZonoMoneyState,
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
@@ -165,6 +166,9 @@ const RenderAppSidebar = (navigate) => {
   };
 
   const handleSideBarEntityClick = (prop) => {
+    if (prop?.path === 'payments' || prop?.path === 'communication') {
+      dispatch(updateIsZonoMoneyState(true));
+    }
     navigate(prop.path);
     dispatch(clearAppliedFilter());
     dispatch(updateSearchKey(''));
@@ -215,7 +219,12 @@ const PharmaBaseLayout: React.FC<PharmaBaseLayoutProps> = ({
         style={{ flex: 1 }}
         colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       >
-        <View style={{ flexDirection: 'row', flex: 1 }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            flex: 1,
+          }}
+        >
           <View
             style={[
               styles.sideBar,

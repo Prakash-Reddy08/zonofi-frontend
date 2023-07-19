@@ -2,13 +2,13 @@ import { PatternedBackdrop } from '@zonofi/seller-design-system';
 import React from 'react';
 import { FirmCreationSteps } from '@zonofi/seller-onboarding-stack';
 import { useNavigation } from '@react-navigation/native';
+import { useNavigate } from 'react-router-dom';
 
 export const FirmDetailsScreen: React.FC = () => {
-  const navigation = useNavigation();
+  const navigate = useNavigate();
 
   const navigateToSuccess = (id: string) => {
-    // @ts-ignore
-    navigation.navigate('workspaceSuccess', { workspaceId: id });
+    navigate('workspaceSuccess', { state: { workspaceId: id } });
   };
 
   return (

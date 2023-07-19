@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 import { PatternedBackdrop } from '@zonofi/seller-design-system';
 import { colors } from '@zonofi/shared';
 import React, { useEffect } from 'react';
@@ -10,14 +11,20 @@ import {
   useAppSelector,
   useLazyGetInviteByTokenQuery,
 } from '@zonofi/seller-rtk-store';
-import { useNavigation, useRoute } from '@react-navigation/native';
 import _ from 'lodash';
+import {
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
 
 export const InviteLoadingScreen: React.FC = () => {
-  const navigation = useNavigation();
-  const route = useRoute() as any;
-
-  const token = route.params?.token;
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const token = searchParams.getAll('token')[0];
+  console.log(useSearchParams(), token, 'TOKEN VALUE');
+  const navigate = useNavigate();
 
   const [fetch, response] = useLazyGetInviteByTokenQuery();
   const isAuthenticated = useAppSelector(getIsAuthenticated);
@@ -30,15 +37,13 @@ export const InviteLoadingScreen: React.FC = () => {
       fetch(token);
       dispatch(updateIsInvite(!_.isEmpty(token)));
     } else {
-      // @ts-ignore
-      navigation.navigate('login');
+      navigate('/login');
     }
   }, [token, isAuthenticated]);
 
   useEffect(() => {
     if (!response.isUninitialized && !response.isLoading) {
-      // @ts-ignore
-      navigation.navigate('login');
+      navigate('/login');
     }
   }, [response]);
 

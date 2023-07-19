@@ -15,11 +15,16 @@ import {
   CommerceWebAppNew,
   PrincipalSelectionLayout,
   CommunicationWebAppScreen,
+  InviteLoadingScreen,
+  AddMobileScreen,
+  FirmDetailsScreen,
+  WorkspaceSuccessScreen,
 } from '../../screens';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import { PHARMA_CUSTOMER_ROUTES } from '@zonofi/shared';
 import AuthRoutes from './authRoutes';
 import PharmaBaseLayout from './pharmaBaseLayout';
+
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
 
 // import Home from './components/Home';
@@ -52,21 +57,19 @@ const PharmaRoutes: React.FC = () => {
   console.log(location.pathname, 'path in seller navigation');
 
   return (
-    // <Router>
-    //   <Switch>
-    //     <Route exact path="/" component={Home} />
-    //     <Route path="/login" component={Login} />
-    //     <PrivateRoute path="/dashboard" component={Dashboard} />
-    //     <Route component={NotFound} />
-    //   </Switch>
-    // </Router>
-    // <Router>
     <>
       <Routes>
         {!isAuthenticated ? (
           <>
+            <Route path="/onboarding" element={<InviteLoadingScreen />} />
             <Route path="/login" element={<LoginScreen />} />
-            <Route path="/otp" element={<OtpScreen />} />{' '}
+            <Route path="/otp" element={<OtpScreen />} />
+            <Route path="/addMobile" element={<AddMobileScreen />} />
+            <Route path="/firmDetails" element={<FirmDetailsScreen />} />
+            <Route
+              path="/workspaceSuccess"
+              element={<WorkspaceSuccessScreen />}
+            />
           </>
         ) : (
           <>
@@ -93,12 +96,12 @@ const PharmaRoutes: React.FC = () => {
                 />
               }
             />
-            <Route
+            {/* <Route
               path={PHARMA_CUSTOMER_ROUTES.COMMUNICATION_CHANNELS}
               element={
                 <PharmaBaseLayout component={<CommunicationWebAppScreen />} />
               }
-            />
+            /> */}
 
             <Route
               path="/"
@@ -109,6 +112,7 @@ const PharmaRoutes: React.FC = () => {
       </Routes>
       <OrdersCart />
     </>
+
     // <Routes>
     //       {!isAuthenticated &&
     //           <AuthRoutes />}

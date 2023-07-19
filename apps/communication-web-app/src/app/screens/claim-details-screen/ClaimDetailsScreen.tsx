@@ -38,7 +38,7 @@ export const ClaimDetailsScreen: React.FC = () => {
   const claimId = queryParameters.get('claimId');
   const navigate = useNavigate();
   const selectedChannel = useAppSelector(getSelectedChannel);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [queryParams, setQueryParams] = useState('');
   const [, setSellerWorkspaceId] = useState('');

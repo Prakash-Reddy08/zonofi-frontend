@@ -19,88 +19,11 @@ import {
   CommerceWebApp,
 } from '../../screens';
 import { SVGS } from '@zonofi/seller-components';
+import PaymentsNavigator from '../stacks/PaymentsNavigator';
 
 export const screens = (isCfa: boolean) =>
   isCfa
-    ? [
-        //   {
-        //     path: 'invite',
-        //     name: 'Invite',
-        //     icon: 'stream',
-        //     component: OnboardingNavigator,
-        //     layout: '/invite',
-        //   },
-        {
-          path: 'home',
-          name: 'Home',
-          icon: SVGS.HomeIcon,
-          component: HomeLayout,
-          layout: '/admin',
-        },
-        {
-          path: 'communication',
-          name: 'Channels',
-          icon: SVGS.ChannelsIcon,
-          component: CommunicationWebAppScreen,
-          layout: '/admin',
-        },
-        {
-          path: 'products',
-          name: 'Products',
-          icon: SVGS.ProductsTabIcon,
-          component: CommerceWebApp,
-          layout: '/admin',
-        },
-        {
-          path: 'schemes',
-          name: 'Schemes',
-          icon: SVGS.SchemesTabIcon,
-          component: CommerceWebApp,
-          layout: '/admin',
-        },
-        {
-          path: 'customers',
-          name: 'Customers',
-          icon: SVGS.CustomersTabIcon,
-          component: CommerceWebApp,
-          layout: '/admin',
-        },
-        {
-          path: 'orders',
-          name: 'Orders',
-          icon: SVGS.OrdersTabIcon,
-          component: CommerceWebApp,
-          layout: '/admin',
-        },
-        {
-          path: 'invoices',
-          name: 'Invoices',
-          icon: SVGS.InvoiceTabIcon,
-          component: SalesInvoicesLayout,
-          layout: '/admin',
-        },
-        {
-          path: 'ledger',
-          name: 'Ledger',
-          icon: SVGS.LedgerTabIcon,
-          component: CommerceWebApp,
-          layout: '/admin',
-        },
-        {
-          path: 'reports',
-          name: 'Reports',
-          icon: SVGS.ReportsIcon,
-          component: ReportsLayout,
-          layout: '/admin',
-        },
-        {
-          path: 'divisions',
-          name: 'Divisions',
-          icon: SVGS.DivisionsTabIcon,
-          component: CommerceWebApp,
-          layout: '/admin',
-        },
-      ]
+    ? []
     : [
         //   {
         //     path: 'invite',
@@ -117,7 +40,7 @@ export const screens = (isCfa: boolean) =>
           layout: '/admin',
         },
         {
-          path: PHARMA_CUSTOMER_ROUTES.COMMUNICATION_CHANNELS,
+          path: 'communication',
           name: 'Channels',
           icon: SVGS.ChannelsIcon,
         },

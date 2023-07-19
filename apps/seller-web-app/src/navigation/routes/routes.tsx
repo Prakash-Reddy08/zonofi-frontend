@@ -47,6 +47,7 @@ import {
   getCurrentWorkspaceId,
   getIsAuthenticated,
   getIsInZonoMoney,
+  getIsZonoMoneyState,
   getLinkedWorkspaces,
   getToken,
   getUser,
@@ -58,6 +59,7 @@ import {
   selectWorkspace,
   unreadMessageCountThread,
   unreadMessegeCountChannel,
+  updateIsZonoMoneyState,
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
@@ -283,10 +285,19 @@ export const AppStackNavigator = (props: AppProps<'home'>) => {
   const isInZonoMoney = getIsInZonoMoney();
   const workspaces = getAllWorkspaces();
   const workspaceId = getCurrentWorkspaceId();
+  const isZonoMoney = useAppSelector(getIsZonoMoneyState);
 
   useEffect(() => {
     NavigationService.setUpLinkTo(linkTo);
   }, []);
+
+  useEffect(() => {
+    if (isZonoMoney) {
+      navigation.reset({
+        routes: [{ name: 'invoices' }],
+      });
+    }
+  }, [isZonoMoney]);
 
   return (
     <AppStackWithLayout
@@ -842,7 +853,8 @@ function Routes() {
 
   const isUserDetailsVisible = !isPharma && !user?.firstName;
   const isTeamInviteScreenVisible = !isPharma && user?.teamInviteId;
-  if (!isPharma) {
+  const isZonoMoney = useAppSelector(getIsZonoMoneyState);
+  if (!isPharma || isZonoMoney) {
     return (
       //TODO: BLUNDER Things are there
       <View
@@ -1118,7 +1130,15 @@ const RenderAppSidebar = (
         <TouchableOpacity
           key={key}
           style={{ marginTop: 8 }}
-          onPress={() => navigate(prop)}
+          onPress={() => {
+            if (prop.path !== 'payments' && prop.path !== 'communication') {
+              dispatch(updateIsZonoMoneyState(false));
+            } else {
+              dispatch(updateIsZonoMoneyState(true));
+            }
+
+            navigate(prop);
+          }}
         >
           {renderSideBarButton(prop.path, prop.name, prop.icon)}
         </TouchableOpacity>
