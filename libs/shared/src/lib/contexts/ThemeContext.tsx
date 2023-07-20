@@ -284,6 +284,24 @@ const appTheme: AppTheme = {
         borderRadius: 4,
       },
     },
+    returnTooltipTags: {
+      accepted: {
+        color: colors.apple.secondary,
+        text: colors.middleGreen.opacity10
+      },
+      rejected: {
+        text: colors.persianRed.color,
+        color: colors.persianRed.color,
+      },
+      templateNotFound: {
+        text: colors.persianRed.color,
+        color: colors.persianRed.color,
+      },
+      ticketCreated: {
+        text: colors.royalOrange.color,
+        color: colors.royalOrange.color,
+      }
+    },
     returnStatusTags: {
       draft: {
         backgroundColor: colors.gray.opacity10,
@@ -674,6 +692,24 @@ const appTheme: AppTheme = {
         borderRadius: 4,
       },
     },
+    returnTooltipTags: {
+      accepted: {
+        color: colors.apple.secondary,
+        text: colors.middleGreen.opacity10
+      },
+      rejected: {
+        text: colors.persianRed.color,
+        color: colors.persianRed.color,
+      },
+      templateNotFound: {
+        text: colors.persianRed.color,
+        color: colors.persianRed.color,
+      },
+      ticketCreated: {
+        text: colors.royalOrange.color,
+        color: colors.royalOrange.color,
+      }
+    },
     returnStatusTags: {
       draft: {
         backgroundColor: colors.gray.opacity10,
@@ -791,7 +827,7 @@ export interface ThemeContextInterface {
 
 export const ThemeContext = createContext<ThemeContextInterface>({
   theme: appTheme.dark,
-  toggleTheme: () => {},
+  toggleTheme: () => { },
 });
 
 interface ProviderProps {

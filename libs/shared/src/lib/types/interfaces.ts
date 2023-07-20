@@ -455,6 +455,10 @@ export interface TagStyle {
   borderRadius: number;
 }
 
+export interface TooltipStyle{
+  color?:string;
+  text?:string;
+}
 export interface Theme {
   primary: string;
   secondary: string;
@@ -672,6 +676,12 @@ export interface Theme {
     email: TagStyle;
     manual: TagStyle;
   };
+  returnTooltipTags:{
+    accepted:TooltipStyle,
+    rejected:TooltipStyle,
+    templateNotFound:TooltipStyle,
+    ticketCreated:TooltipStyle,
+  }
   orderStatusTags: {
     submitted: TagStyle;
     waiting: TagStyle;

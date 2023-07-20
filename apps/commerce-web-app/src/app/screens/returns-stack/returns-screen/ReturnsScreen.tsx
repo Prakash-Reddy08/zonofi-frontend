@@ -113,14 +113,8 @@ export const ReturnsScreen: React.FC = () => {
   };
 
   const handleNavigate = (id: number) => {
-    // navigate(
-    //     `/admin/${checkRouteType(
-    //         selectedPrincipal?.type ?? ''
-    //     )}/orderDetails?oid=${id}`,
-    //     {
-    //         state: { selectedTab: selectedTab },
-    //     }
-    // );
+    console.log("id",id)
+    navigate('/admin/principal/returnsDetails');
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updateHeaderVisible(false));

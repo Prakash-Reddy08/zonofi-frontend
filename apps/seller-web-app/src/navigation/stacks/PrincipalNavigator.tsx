@@ -124,6 +124,13 @@ const PrincipalsNavigator = () => {
             }}
           />
           <Principal.Screen
+            name="returnsDetails"
+            component={CommerceWebApp}
+            options={{
+              headerShown:false
+            }}
+          />
+          <Principal.Screen
             name="productsMapping"
             component={CommerceWebApp}
             initialParams={{

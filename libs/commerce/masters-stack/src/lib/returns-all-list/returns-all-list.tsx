@@ -93,7 +93,7 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
                 marginBottom: 3,
                 textDecorationLine: 'underline',
               }}
-              onPress={() => {}}
+              onPress={() => {handleNavigate(item?.id)}}
             >
               {item?.returnOrderNo}
             </Text>

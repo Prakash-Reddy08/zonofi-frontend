@@ -5,6 +5,7 @@ export const ROUTES = {
   PRINCIPAL_PO_ORDER_DETAILS_SCREEN: '/admin/principal/poOrderDetails',
   PRINCIPAL_RETURNS_SCREEN: '/admin/principal/returns',
   PRINCIPAL_UPLOAD_RETURN: '/admin/principal/uploadReturn',
+  PRINCIPAL_RETURNS_DETAILS_SCREEN: '/admin/principal/returnsDetails',
   PRINCIPAL_PRODUCTS_SCREEN: '/admin/principal/products',
   PRINCIPAL_SCHEMES_SCREEN: '/admin/principal/schemes',
   PRINCIPAL_LEDGER_SCREEN: '/admin/principal/ledger',

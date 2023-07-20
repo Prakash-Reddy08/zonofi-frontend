@@ -19,6 +19,7 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import DownloadButton from '../download-button/download-button';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
 import { Text, TouchableOpacity, View } from 'react-native';
+import ReturnTooltipTag from '../return-tooltip-tag/return-tooltip-tag';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 
 export interface ReturnsDraftsListProps {
@@ -53,7 +54,7 @@ export const ReturnsDraftsList: React.FC<ReturnsDraftsListProps> = ({
       <DownloadButton
         // invoices={invoiceIds.map((x) => ({ id: x, invoiceNumber: '' }))}
         fromTable={true}
-        onSubmit={() => {}}
+        onSubmit={() => { }}
         id={0}
       />
     </TouchableOpacity>
@@ -93,13 +94,15 @@ export const ReturnsDraftsList: React.FC<ReturnsDraftsListProps> = ({
                 marginBottom: 3,
                 textDecorationLine: 'underline',
               }}
-              onPress={() => {}}
+              onPress={() => { }}
             >
               {item?.returnOrderNo}
             </Text>
             {!_.isEmpty(item?.importSource) ? (
               <OrderTypeTag type={item?.importSource} category="Return" />
             ) : null}
+            {item?.templateNotFound && <ReturnTooltipTag tagType={'TEMPLATE NOT FOUND'} />}
+            {item?.ticketCreated && <ReturnTooltipTag tagType={'TICKET CREATED'} />}
           </TouchableOpacity>
         ),
         erpOrderNumber: item?.erpOrderNumber,
@@ -110,7 +113,7 @@ export const ReturnsDraftsList: React.FC<ReturnsDraftsListProps> = ({
           companyName: item?.customerName,
           profilePic: '',
           status: '',
-          onClick: () => {},
+          onClick: () => { },
         },
         download: (
           <DownloadView orderId={item?.id?.toString()} invoiceIds={[]} />
