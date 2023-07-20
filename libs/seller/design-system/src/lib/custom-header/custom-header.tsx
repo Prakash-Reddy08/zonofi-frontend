@@ -305,6 +305,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontSize: 24,
+    marginRight: 10,
   },
   icon: {
     paddingVertical: 9,

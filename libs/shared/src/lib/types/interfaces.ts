@@ -263,6 +263,20 @@ export type PrincipalProductColumnKey =
   | 'taxCategory'
   | 'packSize';
 
+export type RecommendedProductsColumnKey =
+  | 'checkbox'
+  | 'skuCodeAndProductTitle'
+  | 'savings'
+  | 'stock'
+  | 'sales'
+  | 'ptr'
+  | 'pts'
+  | 'margin'
+  | 'tax'
+  | 'total'
+  | 'packSize'
+  | 'recommendedQty';
+
 export type TableKey =
   | 'trackPO'
   | 'principalOrders'
@@ -279,7 +293,8 @@ export type TableKey =
   | 'cart'
   | 'customerProducts'
   | 'cfaProducts'
-  | 'principalProducts';
+  | 'principalProducts'
+  | 'recommendedProducts';
 
 export interface ColumnConfig {
   name: string;

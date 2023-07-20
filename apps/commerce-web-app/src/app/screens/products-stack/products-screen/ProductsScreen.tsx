@@ -40,6 +40,7 @@ import {
   ProductsList,
   ProductDetailsDrawer,
   ProductSearchCard,
+  RecommendedProducts,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
 import { ROUTES } from '../../../navigation';
@@ -80,7 +81,8 @@ export const ProductsScreen: React.FC = () => {
   const orderLines = useAppSelector(getActivePOOrderLines);
   const navigate = useNavigate();
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-
+  const [selectedTab, setSelectedTab] = useState(0);
+  const tabs = ['All', 'Recommended'];
   const columnConfig = UseTableConfigSelector('Products');
 
   const onSelectPage = (pageSize: number) => {
@@ -267,6 +269,7 @@ export const ProductsScreen: React.FC = () => {
       skuCode,
       sortBy,
       sortDirection,
+      selectedTab
     ])
   );
 
@@ -457,14 +460,14 @@ export const ProductsScreen: React.FC = () => {
           borderRadius: 4,
           overflow: 'hidden',
           marginHorizontal: 8,
-          padding: 8,
+          padding: cfaView && 8,
           paddingTop: 0,
           height: '100%',
         }}
       >
         <View style={{ paddingVertical: 10 }}>
           <CustomHeader
-            left={['heading']}
+            left={['heading', 'tabs']}
             right={headerRight}
             heading={{ text: 'Products' }}
             pagination={{
@@ -476,6 +479,11 @@ export const ProductsScreen: React.FC = () => {
               lastPage: Math.ceil(activeResponse?.total / pageSize),
               setPageSize: onSelectPage,
               pageSize: pageSize,
+            }}
+            tabs={{
+              setSelectedTab: setSelectedTab,
+              selectedTab: selectedTab,
+              tabContent: tabs,
             }}
             filter={{
               stringInputItemOptions: [
@@ -512,7 +520,8 @@ export const ProductsScreen: React.FC = () => {
             flex: 1,
           }}
         >
-          {productsResponse?.isLoading ? (
+          {selectedTab === 0 ?
+          productsResponse?.isLoading ? (
             <View style={{ height: '100vh' }}>
               <View
                 style={{
@@ -553,6 +562,8 @@ export const ProductsScreen: React.FC = () => {
                 'Kindly contact your Principal or support team to enable product catalogue.'
               }
             />
+          ): (
+            <RecommendedProducts/>
           )}
         </LinearGradientCard>
         {toast && (
