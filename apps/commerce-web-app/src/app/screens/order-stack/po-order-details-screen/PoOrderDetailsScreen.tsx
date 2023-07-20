@@ -136,12 +136,20 @@ export const PoOrderDetailsScreen: React.FC = () => {
           },
           searchKey: '',
           sortBy,
-          sortDirection
+          sortDirection,
         },
         dispatchFilters: Object.keys(appliedFilters)?.length === 0,
       });
     }
-  }, [workspaceId, poFileId, sortDirection, fetch, sortBy, appliedFilters, sortDirection]);
+  }, [
+    workspaceId,
+    poFileId,
+    sortDirection,
+    fetch,
+    sortBy,
+    appliedFilters,
+    sortDirection,
+  ]);
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
@@ -174,7 +182,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
     React.useCallback(() => {
       return () => {
         dispatch(clearAppliedFilter());
-        dispatch(updateSearchKey(''))
+        dispatch(updateSearchKey(''));
       };
     }, [])
   );
@@ -187,9 +195,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
         includeInvoice: true,
         includePromotion: true,
         includeTax: true,
-        searchKey:''
+        searchKey: '',
       },
-    }
+    };
     fetch(params);
   };
 
@@ -203,14 +211,14 @@ export const PoOrderDetailsScreen: React.FC = () => {
         includeTax: true,
         searchKey,
       },
-    }
+    };
     if (eventType === 'searchTerm') {
       console.log('fetch Search Term');
       fetchSearch(params);
     } else {
       fetch(params);
     }
-  }
+  };
 
   const handleKeyEnter = () => {
     setShowSearchCard(false);
@@ -218,12 +226,11 @@ export const PoOrderDetailsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-  if(searchKey) {
-    setShowSearchCard(true);
-    getPODetailsSearch('searchTerm');
-  }
-  },[searchKey])
-
+    if (searchKey) {
+      setShowSearchCard(true);
+      getPODetailsSearch('searchTerm');
+    }
+  }, [searchKey]);
 
   React.useEffect(() => {
     if (downloadResponse?.isSuccess) {
@@ -243,35 +250,41 @@ export const PoOrderDetailsScreen: React.FC = () => {
     [downloadResponse]
   );
 
-
   const renderSearchCard = (item: POLines, searchKey: string) => {
     return (
       <PODetailsSearchCard
-      key={item?.sku}
-      id={item?.productVariant?.sku?.toString()}
-      date={moment(item?.createdAt).format('DD/MM/YYYY')}
-      title={item?.productVariant?.translations?.[0]?.name?.toString() ?? '-'}
-      pts={getFormattedAmount(Number(item?.unitPrice))}
-      tax={getFormattedAmount(Number(item?.taxAmount))}
-      status={item?.status ?? '-'}
-      orderedAmt={getFormattedAmount(
-        Number(item?.proratedLinePriceWithTax) / 100
-      )}
-      orderedQty={item?.quantity?.toString()}
-      invoicedItems={
-        item?.invoiceLineSummary?.invoicedItem === 0
-          ? item?.invoiceLineSummary?.invoicedItem?.toString()
-          : item?.invoiceLineSummary?.invoicedItem?.toString() ?? '-' }
-      invoiceAmt={item?.invoiceLineSummary?.totalAmount || '-'}
-      enableDivider={true}
+        key={item?.sku}
+        id={item?.productVariant?.sku?.toString()}
+        date={moment(item?.createdAt).format('DD/MM/YYYY')}
+        title={item?.productVariant?.translations?.[0]?.name?.toString() ?? '-'}
+        pts={getFormattedAmount(Number(item?.unitPrice))}
+        tax={getFormattedAmount(Number(item?.taxAmount))}
+        status={item?.status ?? '-'}
+        orderedAmt={getFormattedAmount(
+          Number(item?.proratedLinePriceWithTax) / 100
+        )}
+        orderedQty={item?.quantity?.toString()}
+        invoicedItems={
+          item?.invoiceLineSummary?.invoicedItem === 0
+            ? item?.invoiceLineSummary?.invoicedItem?.toString()
+            : item?.invoiceLineSummary?.invoicedItem?.toString() ?? '-'
+        }
+        invoiceAmt={item?.invoiceLineSummary?.totalAmount || '-'}
+        enableDivider={true}
       />
     );
   };
-  
+
+  const onDownload = () =>
+    download({
+      workspaceId: workspaceId,
+      poFileId: response?.data?.pofileId,
+    });
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1, paddingBottom: '0.2%' }}
+      style={{ flex: 1, paddingBottom: '0.2%', marginHorizontal: 10 }}
     >
       <DetailsHeader
         value={response?.data?.poNumber ?? '-'}
@@ -279,21 +292,15 @@ export const PoOrderDetailsScreen: React.FC = () => {
         goBack={goBack}
         isCfaView={false}
         invoices={response?.data?.invoiceSummary?.invoices}
-        onDownload={() =>
-          download({
-            workspaceId: workspaceId,
-            poFileId: response?.data?.pofileId,
-          })
-        }
+        onDownload={onDownload}
       />
-      <PoOrderDetailsSummary data={response?.data} />
+      <PoOrderDetailsSummary summary={response?.data} onDownload={onDownload} />
       <LinearGradientCard
         cardStyle={{
           flex: 1,
           width: '99%',
           height: '98%',
           borderRadius: 4,
-          marginHorizontal: 10,
           marginBottom: 10,
         }}
       >
@@ -326,12 +333,12 @@ export const PoOrderDetailsScreen: React.FC = () => {
                 },
               }}
               search={{
-                renderSearchCard:renderSearchCard,
+                renderSearchCard: renderSearchCard,
                 searchData: responseSearch?.data?.lines ?? [],
                 handleKeyEnter: handleKeyEnter,
                 showSearchCard: showSearchCard,
                 onCancelSearch: cancelSearch,
-                isLoading:responseSearch?.isLoading
+                isLoading: responseSearch?.isLoading,
               }}
             />
             <AppliedSmartFilterView />
