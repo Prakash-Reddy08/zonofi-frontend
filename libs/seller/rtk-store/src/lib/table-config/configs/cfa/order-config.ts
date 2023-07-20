@@ -57,8 +57,8 @@ export const cfaOrderConfig: Record<CfaOrdersColumnKey, ColumnConfig> = {
     isVisible: false,
     isAdditional: true,
   },
-  totalItems: {
-    name: 'Total Items',
+  totalQty: {
+    name: 'Total Qty',
     isVisible: false,
     isAdditional: true,
   },
