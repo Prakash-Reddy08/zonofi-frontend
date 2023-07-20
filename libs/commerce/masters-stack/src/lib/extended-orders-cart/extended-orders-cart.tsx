@@ -72,12 +72,13 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const manualOrders = useMemo(() => {
-    const manualData = cartData.filter(
-      (x) => x.importSource === OrderImportSourceEnum.MANUAL
+    let manualData = JSON.parse(
+      JSON.stringify(
+        cartData.filter((x) => x.importSource === OrderImportSourceEnum.MANUAL)
+      )
     );
-    return manualData.sort((a, b) => {
-      return b.uploadedDate.localeCompare(a.uploadedDate);
-    });
+    manualData[0]?.lines?.reverse();
+    return manualData;
   }, [cartData]);
 
   const uploadOrders = useMemo(() => {
