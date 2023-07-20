@@ -90,6 +90,13 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
         (orderedUserTypeLookup[summary?.userType || ''] || '-'),
       color: '#4481B4',
       underline: true,
+    },
+    {
+      id: 'cfaName',
+      header: 'CFA Name',
+      value: summary?.cfaName ?? '-',
+      color: '#4481B4',
+      underline: true,
       size: 2,
     },
   ];
@@ -146,7 +153,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     },
   ];
 
-  const itemWidth = width / 7;
+  const itemWidth = width / 8;
 
   const displayDetails = () => (
     <>
@@ -279,7 +286,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
         <LoadingSpinner size={'large'} />
       ) : (
         <>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center'}}>
             {upperSection
               .filter((x) => (!isCfaView ? x.id !== 'distributor' : x))
               .map((item) => displayData(item))}
