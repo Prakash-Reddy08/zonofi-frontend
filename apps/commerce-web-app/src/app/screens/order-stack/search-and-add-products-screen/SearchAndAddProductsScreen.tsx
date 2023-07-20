@@ -306,7 +306,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
     postCart({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
       body: {
-        customerId: selectedPrincipal?.inviteId,
+        customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
         sellerWorkspaceId: selectedPrincipal?.sellerId,
         lines: selectedRows.map((row) => ({
           productVariantId: row?.id,
