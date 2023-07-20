@@ -20,6 +20,7 @@ import React, {
   useRef,
   useMemo,
   useCallback,
+  useEffect,
 } from 'react';
 import {
   OrderImportSourceEnum,
@@ -108,12 +109,13 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   const { width, height } = Dimensions.get('window');
 
   const manualOrders = useMemo(() => {
-    const manualData = cartData.filter(
-      (x) => x.importSource === OrderImportSourceEnum.MANUAL
+    let manualData = JSON.parse(
+      JSON.stringify(
+        cartData.filter((x) => x.importSource === OrderImportSourceEnum.MANUAL)
+      )
     );
-    return manualData.sort((a, b) => {
-      return b.uploadedDate.localeCompare(a.uploadedDate);
-    });
+    manualData[0]?.lines?.reverse();
+    return manualData;
   }, [cartData]);
 
   const uploadOrders = useMemo(() => {

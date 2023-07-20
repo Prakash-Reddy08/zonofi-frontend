@@ -5,11 +5,15 @@ import {
   CustomSvg,
   TagStyle,
   Tag,
+  CustomPopUp,
+  colors,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
+import { View } from 'react-native';
 
 export interface OrderTypeTagProps {
   orderType: string;
+  fileDetails?: JSX.Element;
 }
 
 interface OrderTypeConfig {
@@ -21,7 +25,10 @@ interface OrderTypeConfig {
   };
 }
 
-export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({ orderType }) => {
+export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
+  orderType,
+  fileDetails,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -59,7 +66,37 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({ orderType }) => {
       iconLeft={<CustomSvg svg={config.svg} colors={{ fill: theming?.text }} />}
       iconRight={
         config.svgRight ? (
-          <CustomSvg svg={config.svgRight} colors={{ fill: theming?.text }} />
+          fileDetails ? (
+            <CustomPopUp
+              icon={
+                <CustomSvg
+                  svg={config.svgRight}
+                  colors={{ fill: theming?.text }}
+                />
+              }
+              event="hover"
+              arrow={true}
+              content={
+                <View
+                  style={[
+                    { backgroundColor: theme.primary },
+                    {
+                      paddingVertical: 16,
+                      maxWidth: 250,
+                      shadowColor: colors.black.color,
+                      shadowOpacity: 0.08,
+                      shadowRadius: 12,
+                      shadowOffset: { height: 4, width: 0 },
+                    },
+                  ]}
+                >
+                  {fileDetails}
+                </View>
+              }
+            />
+          ) : (
+            <CustomSvg svg={config.svgRight} colors={{ fill: theming?.text }} />
+          )
         ) : undefined
       }
     />

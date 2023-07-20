@@ -9,18 +9,20 @@ import { SearchCard } from '@zonofi/seller-design-system';
 export interface OrdersDetailsSearchCardProps {
   id: string;
   date: string;
-  title:string,
+  title: string;
   pts: string;
   tax: string;
   orderedAmt: string;
   orderedQty: string;
   invoiceAmt: string;
-  invoicedItems:string;
+  invoicedItems: string;
   enableDivider?: boolean;
-  handleNavigate: (id: number) => void;
+  handleNavigate?: (id: number) => void;
 }
 
-export const OrdersDetailsSearchCard: React.FC<OrdersDetailsSearchCardProps> = ({
+export const OrdersDetailsSearchCard: React.FC<
+  OrdersDetailsSearchCardProps
+> = ({
   id,
   date,
   title,
@@ -66,6 +68,6 @@ export const OrdersDetailsSearchCard: React.FC<OrdersDetailsSearchCardProps> = (
       enableDivider={enableDivider}
     />
   );
-}
+};
 
 export default OrdersDetailsSearchCard;

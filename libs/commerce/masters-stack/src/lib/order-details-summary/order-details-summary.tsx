@@ -1,20 +1,24 @@
-import { CreateOrderResponse, OrderedUserType } from '@zonofi/seller-rtk-store';
+import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
 import {
   getFormattedAmount,
   LoadingSpinner,
   ThemeContext,
   DetailsItem,
+  CustomSvg,
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import _, { isFinite } from 'lodash';
+import { Divider } from 'react-native-paper';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsSummaryProps {
   summary?: CreateOrderResponse;
   isCfaView: boolean;
+  onDownload?: () => void;
 }
 
 interface SummaryItem {
@@ -30,6 +34,7 @@ interface SummaryItem {
 export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
   summary,
   isCfaView,
+  onDownload,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -41,6 +46,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
       setWidth(width);
     });
   };
+
   const orderedUserTypeLookup: { [key: string]: string } = {
     C: 'Customer',
     CFA: 'CFA',
@@ -55,7 +61,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
           ? summary?.poFile.poNumber
           : '-') ?? '-',
       color: '#4481B4',
-      underline: true,
+      underline: !_.isUndefined(summary?.poFile) && !_.isEmpty(summary?.poFile),
       size: isCfaView ? 1 : 2,
     },
     {
@@ -142,6 +148,76 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
 
   const itemWidth = width / 7;
 
+  const displayDetails = () => (
+    <>
+      <View style={{ paddingHorizontal: 16 }}>
+        <Text
+          style={[
+            { ...theme.fontConfig.bold, color: theme.filter.text },
+            { letterSpacing: 1, fontSize: 10 },
+          ]}
+        >
+          {`${(
+            summary?.poFile?.importSource ?? 'manual'
+          ).toLocaleUpperCase()} ORDER - FILE DETAILS`}
+        </Text>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <View style={{ marginLeft: -10 }}>
+            <DetailsItem
+              heading="Date of Upload"
+              value={moment(summary?.documentDate).format('DD/MM/YYYY')}
+              headingFont={theme.fontConfig.bold}
+            />
+          </View>
+          <View>
+            <DetailsItem
+              heading="Time"
+              value={moment(summary?.documentDate).format('hh:mm A')}
+              headingFont={theme.fontConfig.bold}
+            />
+          </View>
+        </View>
+      </View>
+      <Divider
+        style={{
+          height: 1,
+          width: '100%',
+          backgroundColor: theme.table.highlight,
+        }}
+      />
+      <TouchableOpacity
+        onPress={onDownload}
+        style={{
+          marginTop: 8,
+          paddingHorizontal: 16,
+          flexDirection: 'row',
+          alignItems: 'center',
+        }}
+      >
+        <CustomSvg
+          svg={SVGS.Download}
+          colors={{ fill: theme.filter.highlight }}
+        />
+        <Text
+          style={{
+            color: theme.filter.highlight,
+            fontSize: 16,
+            ...theme.fontConfig.regular,
+            marginLeft: 5,
+          }}
+        >
+          Download File
+        </Text>
+      </TouchableOpacity>
+    </>
+  );
+
   const displayData = (item: SummaryItem) => {
     const bold = item.bold ?? false;
     const size = item.size ?? 1;
@@ -161,7 +237,12 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
             heading={item.header}
             list={
               <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
-                <OrderTypeTag orderType={item.value} />
+                <OrderTypeTag
+                  orderType={item.value}
+                  fileDetails={
+                    item.value !== 'manual' ? displayDetails() : undefined
+                  }
+                />
               </View>
             }
             padding={true}
