@@ -341,6 +341,7 @@ export const useReactTableCell = (
             <TextInput
               value={value.text}
               onChangeText={(text) => value.setText(text)}
+              placeholder={value.placeHolder}
               placeholderTextColor={theme.input.placeHolder}
               style={{
                 width: '100%',
@@ -352,6 +353,35 @@ export const useReactTableCell = (
             />
           </View>
         );
+      case 'dropdownOrInput':
+        return value.list ? (
+          <SearchDropDown optionList={value.list} />
+        ) : (
+          <View
+            style={{
+              paddingVertical: 10,
+              paddingHorizontal: 3,
+              borderRadius: 4,
+              borderColor: theme.dropDown.borderColor,
+              borderWidth: 1,
+            }}
+          >
+            <TextInput
+              value={value.text}
+              onChangeText={(text) => value.setText(text)}
+              placeholder={value.placeHolder}
+              placeholderTextColor={theme.input.placeHolder}
+              style={{
+                width: '100%',
+                color: theme.text.primary,
+                fontSize: 16,
+                ...theme.fontConfig.regular,
+                textAlign: value.align ?? 'left',
+              }}
+            />
+          </View>
+        );
+
       default:
         return (
           <View style={cellStyles.standardCellStyle}>

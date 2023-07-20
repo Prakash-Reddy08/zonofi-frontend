@@ -19,8 +19,7 @@ export type ColumnKey =
   | CfaCustomersColumnKey
   | ReturnsAllColumnKey;
 
-
-  export type ReturnsAllColumnKey =
+export type ReturnsAllColumnKey =
   | 'returnOrderNo'
   | 'erpOrderNumber'
   | 'date'
@@ -275,6 +274,16 @@ export type PrincipalProductColumnKey =
   | 'taxCategory'
   | 'packSize';
 
+export type CustomerManualReturnColumnKey =
+  | 'batchNo'
+  | 'product'
+  | 'expiryDate'
+  | 'pts'
+  | 'invoiceNo'
+  | 'category'
+  | 'returnQty'
+  | 'delete';
+
 export type TableKey =
   | 'trackPO'
   | 'principalOrders'
@@ -292,7 +301,8 @@ export type TableKey =
   | 'customerProducts'
   | 'cfaProducts'
   | 'principalProducts'
-  | 'customerReturns';
+  | 'customerReturns'
+  | 'customerManualReturn';
 
 export interface ColumnConfig {
   name: string;
@@ -445,9 +455,9 @@ export interface TagStyle {
   borderRadius: number;
 }
 
-export interface TooltipStyle{
-  color?:string;
-  text?:string;
+export interface TooltipStyle {
+  color?: string;
+  text?: string;
 }
 export interface Theme {
   primary: string;
@@ -666,12 +676,12 @@ export interface Theme {
     email: TagStyle;
     manual: TagStyle;
   };
-  returnTooltipTags:{
-    accepted:TooltipStyle,
-    rejected:TooltipStyle,
-    templateNotFound:TooltipStyle,
-    ticketCreated:TooltipStyle,
-  }
+  returnTooltipTags: {
+    accepted: TooltipStyle;
+    rejected: TooltipStyle;
+    templateNotFound: TooltipStyle;
+    ticketCreated: TooltipStyle;
+  };
   orderStatusTags: {
     submitted: TagStyle;
     waiting: TagStyle;

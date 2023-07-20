@@ -23,6 +23,7 @@ import {
 import SwitchTabs from '../switch-tabs/switch-tabs';
 import { SmartFilter } from '../smart-filter/smart-filter';
 import DateRangeCalendar from '../data-range-calendar/data-range-calendar';
+import _ from 'lodash';
 
 export type HeaderFeatures =
   | 'heading'
@@ -71,13 +72,14 @@ export interface CustomHeaderProps {
   };
   search?: {
     searchData?: any[];
-    handleKeyEnter: () => void;
+    handleKeyEnter?: () => void;
     renderSearchCard?: (item: any, search: string) => JSX.Element;
     showSearchCard?: boolean;
     onCancelSearch?: () => void;
     isLoading?: boolean;
     placeholderText?: string;
     multipleKeys?: boolean;
+    custom?: React.ReactChild;
   };
   extraJSXElements?: React.ReactChild[];
   iconViewColor?: string;
@@ -131,7 +133,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'search',
       content:
-        search && !isSearchActive ? (
+        search && !_.isUndefined(search.custom) ? (
+          search.custom
+        ) : !isSearchActive ? (
           <TouchableOpacity
             style={[
               styles.icon,
@@ -274,7 +278,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.left}>
-        {search && isSearchActive ? (
+        {search && !search.custom && isSearchActive ? (
           <CustomSearchBar
             data={search.searchData}
             handleKeyEnter={search.handleKeyEnter}

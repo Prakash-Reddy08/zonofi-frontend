@@ -1,15 +1,13 @@
-import { SVGS } from '@zonofi/commerce-design-system';
 import {
-  CustomPopUp,
-  CustomSvg,
   DetailsItem,
+  LoadingSpinner,
   ThemeContext,
   colors,
   getFormattedAmount,
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext, useRef, useState } from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 
 /* eslint-disable-next-line */
@@ -32,7 +30,6 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   const { theme } = currentTheme;
 
   const ref = useRef(null) as any;
-  const [info, setInfo] = useState(false);
   const [width, setWidth] = useState(0);
   const handleLayout = () => {
     ref.current?.measure((_x: any, _y: any, width: any, _height: any) => {
@@ -103,16 +100,20 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
         alignItems: 'center',
       }}
     >
-      {status === 'draft' &&
-      summaryData.find((x) => x.id === 'mode')?.value === 'manual'
-        ? summaryData
-            .slice(1)
-            .map((item) => (
-              <View style={{ width: itemWidth }}>{displayData(item)}</View>
-            ))
-        : summaryData.map((item) => (
+      {width === 0 ? (
+        <LoadingSpinner size={'large'} />
+      ) : status === 'draft' &&
+        summaryData.find((x) => x.id === 'mode')?.value === 'manual' ? (
+        summaryData
+          .slice(1)
+          .map((item) => (
             <View style={{ width: itemWidth }}>{displayData(item)}</View>
-          ))}
+          ))
+      ) : (
+        summaryData.map((item) => (
+          <View style={{ width: itemWidth }}>{displayData(item)}</View>
+        ))
+      )}
     </View>
   );
 };
