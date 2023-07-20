@@ -11,7 +11,6 @@ import _ from 'lodash';
 import React, { useContext, useMemo, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import {
-  POLineData,
   dispatch,
   getPrincipalWorkspaceDetails,
   showToast,
@@ -20,6 +19,7 @@ import {
   useUpdateActiveOrderItemMutation,
   CartPOFileDisplayData,
   getSelectedCartTab,
+  getSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 
@@ -30,7 +30,6 @@ export interface CartGroupHeaderProps {
   expanded: boolean;
   onPress?: () => void;
   segment?: string;
-  item: POLineData;
   data: CartPOFileDisplayData[];
   poFileId: string;
 }
@@ -53,13 +52,13 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
   expanded,
   onPress,
   segment = 'CFA',
-  item,
   data,
   poFileId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
 
   const [deletePoFile, deletePoFileRes] = useDeletePoFileMutation();
   const [openWarningModal, setOpenWarningModal] = useState(false);
@@ -166,19 +165,18 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
   const warningMessage = useMemo(
     () => (
       <Text>
-        Are you sure you what to delete this{' '}
-        <strong>{`${item?.orderId ?? '-'} `}</strong>
-        Order ?, containing <strong>{`${skuCount}`} SKUs.</strong>
+        Are you sure you what to delete this order, containing{' '}
+        <strong>{`${skuCount} `}SKUs?</strong>
       </Text>
     ),
-    [item, skuCount]
+    [skuCount]
   );
   const onDeletePoFile = () => {
     deletePoFile({
       workspaceId: selectedPrincipal.sellerId,
       poFileLineIds: data?.map((x) => x.poFileLineId),
       poFileId: poFileId,
-      customerId: selectedPrincipal?.inviteId || item?.id,
+      customerId: selectedPrincipal?.inviteId || selectedCustomer.id,
     });
   };
 
@@ -186,7 +184,7 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
     post({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
       body: {
-        customerId: selectedPrincipal?.inviteId || item?.id,
+        customerId: selectedPrincipal?.inviteId || selectedCustomer.id,
         sellerWorkspaceId: selectedPrincipal?.sellerId,
         source: product.importSource,
         lines: data?.flatMap((x) => ({
@@ -292,7 +290,7 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
           setOpenWarningModal(false);
           selectedTab === OrderImportSourceEnum.MANUAL
             ? onDeleteManualOrders()
-            : onDeletePoFile()
+            : onDeletePoFile();
         }}
       />
     </View>

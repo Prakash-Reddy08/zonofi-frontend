@@ -42,7 +42,6 @@ export const PoorderSearchCard: React.FC<PoorderSearchCardProps> = ({
   enableDivider,
   handleNavigate,
 }) => {
-
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
@@ -57,7 +56,7 @@ export const PoorderSearchCard: React.FC<PoorderSearchCardProps> = ({
                 color: theme.text.primary,
               }}
             >
-              {Parser(`${id} | Order Date: ${date} | PO No: ${poNo ?? '-'} | `)}
+              {Parser(`Order Date: ${date} | PO No: ${poNo ?? '-'} | `)}
               {/* {Parser(`${code ?? ''}-${name ?? ''}`)} */}
             </Text>
             <OrderStatusTags orderStatus={status} inList={true} />

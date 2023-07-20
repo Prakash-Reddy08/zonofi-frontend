@@ -109,7 +109,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   const { width, height } = Dimensions.get('window');
 
   const manualOrders = useMemo(() => {
-    let manualData = JSON.parse(
+    const manualData = JSON.parse(
       JSON.stringify(
         cartData.filter((x) => x.importSource === OrderImportSourceEnum.MANUAL)
       )
@@ -151,6 +151,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
         ]}
         selectedId={item?.productVariants[0]?.id}
         data={item?.productVariants[0]}
+        searchAndAdd={true}
       />
     );
   };

@@ -155,9 +155,9 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
   const warningMessage = useMemo(
     () => (
       <Text>
-        Are you sure you what to delete this ? {' '}
+        Are you sure you what to delete this{' '}
         <strong>PO#{`${item.number ?? '-'} `}</strong>
-        Order, containing <strong>{`${skuCount}`} SKU’s.</strong>
+        order, containing <strong>{`${skuCount}`} SKU’s?.</strong>
       </Text>
     ),
     []
@@ -227,7 +227,6 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
         expanded={row.getIsExpanded()}
         onPress={() => row.toggleExpanded()}
         segment={row.original.split}
-        item={orderData[0]}
         data={row.original.subRows}
         poFileId={poFileId}
       />
@@ -252,12 +251,12 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     sort.direction,
     (val: string) => setSort({ ...sort, direction: val }),
     SVGS.SortIcon,
-    () => { },
-    { checkboxIcon: '', handleCheckboxClick: () => { } },
+    () => {},
+    { checkboxIcon: '', handleCheckboxClick: () => {} },
     SVGS.Info,
     SVGS
   );
-  console.log("groupedData", groupedData)
+
   return (
     <>
       <AllInclusiveTable

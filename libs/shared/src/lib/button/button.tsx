@@ -1,6 +1,5 @@
 import { fontConfig } from '../fonts/fonts';
 import { FCButtonVariants } from '../types/enum';
-import _ from 'lodash';
 import React from 'react';
 import {
   View,
@@ -58,7 +57,7 @@ export const Button: React.FC<ButtonProps> = ({
             style={style ? style : styles.container}
           >
             {isLoading ? (
-              <LoadingSpinner size={'small'} />
+              <LoadingSpinner size={'small'} color={colors.white.color} />
             ) : icon ? (
               <View style={styles.alignmentStyle}>
                 <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
