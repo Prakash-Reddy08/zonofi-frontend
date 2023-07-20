@@ -62,10 +62,12 @@ export const trackPODetailsConfig: Record<
     name: 'Invoiced Items',
     isAdditional: true,
     isVisible: false,
+    alignment: 'flex-end',
   },
   invoicedValue: {
     name: 'Invoiced Value',
     isAdditional: true,
     isVisible: false,
+    alignment: 'flex-end',
   },
 };
