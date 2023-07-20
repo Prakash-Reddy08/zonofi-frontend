@@ -5,6 +5,7 @@ export interface CreateOrderResponse {
   id: number;
   documentDate: string;
   status: string;
+  cfaName: string;
   orderConfirmationETA: string;
   subTotal: string;
   subTotalWithTax: string;
@@ -914,6 +915,7 @@ export interface UploadOrderFileResponse {
   freeQty: number;
   isDivisionCFAMappingNotExist: null;
   distributorProductName: string;
+  principalProductName: string;
   isMapped: boolean;
   manualMappingSync: boolean;
   mappedBy: string;
