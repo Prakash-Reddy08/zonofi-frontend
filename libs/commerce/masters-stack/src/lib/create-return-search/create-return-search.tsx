@@ -1,0 +1,56 @@
+import { CustomSearchBar } from '@zonofi/seller-design-system';
+import { SearchDropDown, ThemeContext } from '@zonofi/shared';
+import React, { useContext, useState } from 'react';
+import { View } from 'react-native';
+
+/* eslint-disable-next-line */
+export interface CreateReturnSearchProps {}
+
+export const CreateReturnSearch: React.FC<CreateReturnSearchProps> = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
+  const [selectedCategory, setSelectedCategory] = useState('batch');
+
+  const options = [
+    { id: '1', mainText: 'Batch' },
+    { id: '2', mainText: 'Product' },
+  ];
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        flex: 1,
+        borderWidth: 1,
+        borderColor: theme.secondary,
+        borderRadius: 4,
+      }}
+    >
+      <View style={{ width: '10%', marginVertical: -5, borderRadius: 4 }}>
+        <SearchDropDown
+          optionList={options}
+          disableSearch={true}
+          onSelect={(id) =>
+            setSelectedCategory(
+              options.find((x) => x.id === id)?.mainText?.toLocaleLowerCase() ??
+                ''
+            )
+          }
+          borderless={true}
+        />
+      </View>
+      <View
+        style={{ width: 1, height: '100%', backgroundColor: theme.secondary }}
+      />
+      <CustomSearchBar
+        handleKeyEnter={() => {}}
+        multipleKeys={true}
+        borderless={true}
+        placeholderText={`Enter multiple ${selectedCategory} numbers, separating them by space`}
+      />
+    </View>
+  );
+};
+
+export default CreateReturnSearch;

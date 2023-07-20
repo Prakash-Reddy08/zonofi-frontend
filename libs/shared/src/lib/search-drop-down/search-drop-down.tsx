@@ -20,6 +20,9 @@ export interface SearchDropDownProps {
   disabled?: boolean;
   onSelect?: (id: string) => void;
   onSearch?: (searchKey: string) => DropDownOptions[];
+  disableSearch?: boolean;
+  backgroundColor?: string;
+  borderless?: boolean;
 }
 
 export const SearchDropDown: React.FC<SearchDropDownProps> = ({
@@ -27,22 +30,25 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
   optionList,
   onSelect,
   onSearch,
+  disableSearch = false,
+  backgroundColor,
+  borderless = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const DropdownButton = useRef(undefined) as any;
   const [focus, setFocus] = useState(false);
-  const [dropdown, setDropdown] = useState({ top: 0, left: 0, width: 0 });
+  const [dropdown, setDropdown] = useState({ top: 0, width: 0 });
   const [searchKey, setSearchKey] = useState('');
   const [options, setOptions] = useState<DropDownOptions[]>(optionList);
   const [hoverId, setHoverId] = useState('');
   const [selectedItem, setSelectedItem] = useState<DropDownOptions>();
 
   useEffect(() => {
-    if (disabled && !_.isEmpty(optionList)) {
+    if ((disabled || disableSearch) && !_.isEmpty(optionList)) {
       setSelectedItem(optionList[0]);
     }
-  }, [disabled, optionList]);
+  }, [disabled, optionList, disableSearch]);
 
   const openDropdown = (): void => {
     if (DropdownButton && DropdownButton.current) {
@@ -52,10 +58,10 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
           _fy: number,
           w: number,
           h: number,
-          px: number,
-          py: number
+          _px: number,
+          _py: number
         ) => {
-          setDropdown({ top: py + h, left: px, width: w });
+          setDropdown({ top: h, width: w });
         }
       );
     }
@@ -127,47 +133,51 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
   return (
     <>
       <TouchableOpacity
-        onPress={() => focus && toggleDropdown()} // Handle backdrop click event
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          height: '100vh',
-          width: '100vw',
-          // backgroundColor: 'rgba(0, 0, 0, 0.5)', // Semi-transparent black
-        }}
-      />
-      <TouchableOpacity
         ref={DropdownButton}
         style={[
           styles.container,
           {
+            borderWidth: borderless ? 0 : 1,
             borderColor: theme.dropDown.borderColor,
-            backgroundColor: theme.dropDown.background,
+            backgroundColor: backgroundColor ?? theme.dropDown.background,
           },
         ]}
         onPress={toggleDropdown}
         disabled={disabled}
       >
-        <TouchableOpacity onPress={(e) => e.stopPropagation()}>
-          <TextInput
-            placeholder="Select"
-            value={selectedItem ? selectedItem.mainText : searchKey}
-            onChangeText={(text) => {
-              setSearchKey(text);
-              setSelectedItem(undefined);
-              !focus && toggleDropdown();
-            }}
-            placeholderTextColor={theme.input.placeHolder}
+        {disableSearch ? (
+          <Text
             style={{
               width: '90%',
               color: theme.text.primary,
               fontSize: 16,
-              ...theme.fontConfig.regular,
+              ...theme.fontConfig.semiBold,
               paddingVertical: 5,
             }}
-          />
-        </TouchableOpacity>
+          >
+            {selectedItem ? selectedItem.mainText : optionList[0].mainText}
+          </Text>
+        ) : (
+          <TouchableOpacity onPress={(e) => e.stopPropagation()}>
+            <TextInput
+              placeholder="Select"
+              value={selectedItem ? selectedItem.mainText : searchKey}
+              onChangeText={(text) => {
+                setSearchKey(text);
+                setSelectedItem(undefined);
+                !focus && toggleDropdown();
+              }}
+              placeholderTextColor={theme.input.placeHolder}
+              style={{
+                width: '90%',
+                color: theme.text.primary,
+                fontSize: 16,
+                ...theme.fontConfig.regular,
+                paddingVertical: 5,
+              }}
+            />
+          </TouchableOpacity>
+        )}
         {!disabled ? (
           focus ? (
             <Icon
@@ -196,8 +206,8 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
             styles.list,
             {
               backgroundColor: theme.dropDown.background,
-              top: dropdown.top,
-              width: dropdown.width * 1.2,
+              top: dropdown.top + 10,
+              width: dropdown.width,
             },
           ]}
         >

@@ -69,7 +69,9 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   ) => (
     <TouchableOpacity
       style={{
-        backgroundColor: backgroundColor,
+        backgroundColor: disabled
+          ? theme.disabledButton.background
+          : backgroundColor,
         ...styles.button,
       }}
       disabled={disabled}
@@ -78,7 +80,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         style={{
           ...theme.fontConfig.bold,
           fontSize: 16,
-          color: disabled ? colors.gray.primary : colors.white.color,
+          color: disabled ? theme.disabledButton.text : colors.white.color,
         }}
       >
         {text}
@@ -86,7 +88,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       <Icon
         type="material"
         name="check-circle"
-        color={disabled ? colors.gray.primary : colors.white.color}
+        color={disabled ? theme.disabledButton.text : colors.white.color}
         size={16}
         style={{ marginLeft: 8 }}
       />

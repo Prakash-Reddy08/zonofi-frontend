@@ -7,6 +7,7 @@ import {
   View,
   StyleSheet,
   TextInput,
+  Text,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
@@ -29,7 +30,7 @@ import { Z_SVGS } from '../assets';
 /* eslint-disable-next-line */
 export interface CustomSearchBarProps {
   data?: any[];
-  handleKeyEnter: () => void;
+  handleKeyEnter?: () => void;
   renderSearchCard?: (item: any, search: string) => JSX.Element;
   showSearchCard?: boolean;
   viewColor?: string;
@@ -38,6 +39,7 @@ export interface CustomSearchBarProps {
   onCancelSearch?: () => void;
   isLoading?: boolean;
   multipleKeys?: boolean;
+  borderless?: boolean;
 }
 
 export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
@@ -51,6 +53,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   onCancelSearch,
   isLoading,
   multipleKeys = false,
+  borderless = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -83,7 +86,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         dispatch(addSearchKeyToList(searchText));
         dispatch(updateSearchKey(''));
       }
-      handleKeyEnter();
+      handleKeyEnter && handleKeyEnter();
     }
     if (
       multipleKeys &&
@@ -116,9 +119,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       <View
         style={[
           styles.container,
-          {
-            backgroundColor: viewColor,
-          },
+          { borderWidth: borderless ? 0 : 1, backgroundColor: viewColor },
         ]}
       >
         <View style={[styles.inputBox]}>
@@ -159,14 +160,32 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             placeholderTextColor={'rgba(0,0,0,0.5)'}
           />
         </View>
-        <TouchableOpacity onPress={onCancel}>
-          <Icon
-            type={'antdesign'}
-            name={'close'}
-            color={theme.text.primary}
-            size={20}
-          />
-        </TouchableOpacity>
+        {multipleKeys ? (
+          <Text
+            style={{
+              ...theme.fontConfig.regular,
+              color: colors.grey.color,
+              fontSize: 10,
+            }}
+          >
+            <Icon
+              type="antdesign"
+              name="enter"
+              size={8}
+              color={colors.grey.color}
+            />{' '}
+            Press Enter
+          </Text>
+        ) : (
+          <TouchableOpacity onPress={onCancel}>
+            <Icon
+              type={'antdesign'}
+              name={'close'}
+              color={theme.text.primary}
+              size={20}
+            />
+          </TouchableOpacity>
+        )}
       </View>
       {showSearchCard &&
         renderSearchCard &&
@@ -228,12 +247,12 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    height: 35,
+    // height: 35,
     borderWidth: 1,
     borderColor: '#5281B080',
     flexDirection: 'row',
     borderRadius: 6,
-    paddingVertical: 8,
+    // paddingVertical: 8,
     paddingHorizontal: 10,
     justifyContent: 'space-between',
     alignItems: 'center',

@@ -16,7 +16,7 @@ export interface CfaUpdateRequest {
   isActive?: boolean;
   numberOfCustomers?: number;
   numberOfDivisions?: number;
-  email?:string,
+  email?: string;
 }
 
 export interface CfaCustomerRequest {
@@ -75,7 +75,7 @@ export interface Location {
   id: string;
   supplierName: string;
   fulfillmentLocationCode: string;
-  physicalAddress: CfaAddress;
+  physicalAddress: any;
   fulfillmentAddress: string;
   GSTNumber: string;
   PAN: string;
@@ -100,12 +100,10 @@ export interface DivisionDaum {
   headDivisionId: any;
 }
 
-export interface CfaAddress {}
-
 export interface LocationDetails {
   id: string;
   fulfillmentLocationCode: string;
-  physicalAddress: CfaAddress;
+  physicalAddress: any;
   supplierName: string;
   fulfillmentAddress: string;
   GSTNumber: string;
@@ -123,7 +121,7 @@ export interface LocationDetails {
   isActive?: boolean;
   numberOfCustomers?: number;
   numberOfDivisions?: number;
-  email:string;
+  email: string;
 }
 
 export interface State {
