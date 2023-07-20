@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import moment from 'moment';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -377,10 +377,10 @@ export const OrderScreen: React.FC = () => {
   const renderPoSearchCard = (item: any, searchKey: string) => {
     return (
       <PoorderSearchCard
-        id={highlight(item?.number?.toString() ?? '', searchKey)}
+        poNo={highlight(item?.number?.toString() ?? '', searchKey)}
         orderNo={item?.number}
         date={moment(item?.uploadedDate).format('DD/MM/YYYY')}
-        poNo={item?.number ?? ''}
+        id={item?.number ?? ''}
         status={item?.status}
         coNo={'-'}
         skuCount={item?.skuCount}
@@ -574,8 +574,6 @@ export const OrderScreen: React.FC = () => {
               selectedTab === 0
                 ? orderSearchResponse?.isLoading
                 : poOrderSearchResponse?.isLoading,
-            placeholderText:
-              'Search by Order Number, PO Number and Company Order Number',
           }}
           extraJSXElements={
             selectedPrincipal.type === 'P'

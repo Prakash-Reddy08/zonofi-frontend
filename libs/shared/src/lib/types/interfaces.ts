@@ -215,7 +215,7 @@ export type OrderDetailsColumnKey =
   // | 'recommendedOrderValue'
   | 'scheme'
   | 'division'
-  // | 'headerDivision'
+  | 'headerDivision'
   // | 'cfaName'
   | 'actualNumberOfPlacedItems'
   | 'actualValueOfPlacedItems'

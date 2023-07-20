@@ -72,6 +72,11 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
   //   isAdditional: true,
   //   isVisible: false,
   // },
+  headerDivision: {
+    name: 'Header Division',
+    isAdditional: true,
+    isVisible: false,
+  },
   scheme: {
     name: 'Scheme',
     isAdditional: true,
@@ -82,11 +87,6 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
     isAdditional: true,
     isVisible: false,
   },
-  // headerDivision: {
-  //   name: 'Header Division',
-  //   isAdditional: true,
-  //   isVisible: false,
-  // },
   // cfaName: {
   //   name: 'CFA Name',
   //   isAdditional: true,

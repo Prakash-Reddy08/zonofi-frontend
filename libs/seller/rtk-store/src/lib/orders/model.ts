@@ -5,6 +5,7 @@ export interface CreateOrderResponse {
   id: number;
   documentDate: string;
   status: string;
+  cfaName: string;
   orderConfirmationETA: string;
   subTotal: string;
   subTotalWithTax: string;
