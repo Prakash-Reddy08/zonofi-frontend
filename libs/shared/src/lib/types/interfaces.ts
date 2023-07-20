@@ -191,7 +191,7 @@ export type OrderDetailsColumnKey =
   // | 'recommendedOrderValue'
   | 'scheme'
   | 'division'
-  // | 'headerDivision'
+  | 'headerDivision'
   // | 'cfaName'
   | 'actualNumberOfPlacedItems'
   | 'actualValueOfPlacedItems'
@@ -446,6 +446,8 @@ export interface Theme {
   dropDown: {
     background: string;
     primary: string;
+    arrow: string;
+    borderColor: string;
   };
   principalCard: {
     background: string;

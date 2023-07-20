@@ -100,7 +100,6 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
           skuCount={item.subRows.length}
           expanded={expandedIds.includes(index)}
           segment={item.split}
-          item={data[index]}
           poFileId={poFileId}
           data={item.subRows}
         />

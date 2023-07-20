@@ -1,4 +1,4 @@
-import { colors, ThemeContext, useKeyPress } from '@zonofi/shared';
+import { colors, ThemeContext, useKeyPress, LoadingSpinner} from '@zonofi/shared';
 import _, { debounce } from 'lodash';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
@@ -41,6 +41,7 @@ export interface CustomSearchBarProps {
   getSearch?: (text: string) => void;
   headerType?: string;
   onCancelSearch?: () => void;
+  isLoading?: boolean
 }
 
 export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
@@ -54,6 +55,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   getSearch,
   headerType,
   onCancelSearch,
+  isLoading,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;

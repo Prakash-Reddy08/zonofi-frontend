@@ -5,11 +5,19 @@ import {
   CustomSvg,
   TagStyle,
   Tag,
+  CustomPopUp,
+  colors,
+  DetailsItem,
 } from '@zonofi/shared';
+import moment from 'moment';
 import React, { useContext } from 'react';
+import { View, Text, TouchableOpacity } from 'react-native';
+import { Divider } from 'react-native-paper';
 
 export interface OrderTypeTagProps {
   orderType: string;
+  fileDateTime?: string;
+  downloadFile?: () => void;
 }
 
 interface OrderTypeConfig {
@@ -21,7 +29,11 @@ interface OrderTypeConfig {
   };
 }
 
-export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({ orderType }) => {
+export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
+  orderType,
+  fileDateTime,
+  downloadFile,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -59,7 +71,103 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({ orderType }) => {
       iconLeft={<CustomSvg svg={config.svg} colors={{ fill: theming?.text }} />}
       iconRight={
         config.svgRight ? (
-          <CustomSvg svg={config.svgRight} colors={{ fill: theming?.text }} />
+          orderType !== OrderImportSourceEnum.MANUAL && fileDateTime ? (
+            <CustomPopUp
+              icon={
+                <CustomSvg
+                  svg={config.svgRight}
+                  colors={{ fill: theming?.text }}
+                />
+              }
+              event="hover"
+              arrow={true}
+              content={
+                <View
+                  style={[
+                    { backgroundColor: theme.primary },
+                    {
+                      paddingVertical: 16,
+                      maxWidth: 250,
+                      shadowColor: colors.black.color,
+                      shadowOpacity: 0.08,
+                      shadowRadius: 12,
+                      shadowOffset: { height: 4, width: 0 },
+                    },
+                  ]}
+                >
+                  <View style={{ paddingHorizontal: 16 }}>
+                    <Text
+                      style={[
+                        { ...theme.fontConfig.bold, color: theme.filter.text },
+                        { letterSpacing: 1, fontSize: 10 },
+                      ]}
+                    >
+                      {`${config.label.toLocaleUpperCase()} - FILE DETAILS`}
+                    </Text>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                      }}
+                    >
+                      <View style={{ marginLeft: -10 }}>
+                        <DetailsItem
+                          heading="Date of Upload"
+                          value={moment(fileDateTime).format('DD/MM/YYYY')}
+                          headingFont={theme.fontConfig.bold}
+                        />
+                      </View>
+                      <View>
+                        <DetailsItem
+                          heading="Time"
+                          value={moment(fileDateTime).format('hh:mm A')}
+                          headingFont={theme.fontConfig.bold}
+                        />
+                      </View>
+                    </View>
+                  </View>
+                  {downloadFile ? (
+                    <>
+                      <Divider
+                        style={{
+                          height: 1,
+                          width: '100%',
+                          backgroundColor: theme.table.highlight,
+                        }}
+                      />
+                      <TouchableOpacity
+                        onPress={downloadFile}
+                        style={{
+                          marginTop: 8,
+                          paddingHorizontal: 16,
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                        }}
+                      >
+                        <CustomSvg
+                          svg={SVGS.Download}
+                          colors={{ fill: theme.filter.highlight }}
+                        />
+                        <Text
+                          style={{
+                            color: theme.filter.highlight,
+                            fontSize: 16,
+                            ...theme.fontConfig.regular,
+                            marginLeft: 5,
+                          }}
+                        >
+                          Download File
+                        </Text>
+                      </TouchableOpacity>
+                    </>
+                  ) : null}
+                </View>
+              }
+            />
+          ) : (
+            <CustomSvg svg={config.svgRight} colors={{ fill: theming?.text }} />
+          )
         ) : undefined
       }
     />

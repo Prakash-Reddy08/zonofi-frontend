@@ -126,7 +126,6 @@ export const OrderDetailsScreen: React.FC = () => {
         invoicedItems={item?.invoice?.totalQty || 0}
         invoiceAmt={item?.invoice?.totalAmount || '-'}
         enableDivider={true}
-        handleNavigate={() => { }}
       />
     );
   };
@@ -160,7 +159,7 @@ export const OrderDetailsScreen: React.FC = () => {
       includeTax: true,
       includePromotions: true,
       sortBy,
-      sortDirection
+      sortDirection,
     };
 
     const fetchOptions = {
@@ -227,8 +226,7 @@ export const OrderDetailsScreen: React.FC = () => {
     } else if (submitResponse.isError) {
       dispatch(
         showToast({
-          // @ts-ignore
-          message: submitResponse.error?.data?.message,
+          message: (submitResponse.error as any)?.data?.message,
           type: ErrorVariants.DANGER,
           canDisplay: true,
           responseStatus: 'Error',
@@ -250,8 +248,8 @@ export const OrderDetailsScreen: React.FC = () => {
     React.useCallback(() => {
       return () => {
         dispatch(clearAppliedFilter());
-        dispatch(updateSearchKey(''))
-        dispatch(updateSearchActive(false))
+        dispatch(updateSearchKey(''));
+        dispatch(updateSearchActive(false));
       };
     }, [])
   );
@@ -309,6 +307,13 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   };
 
+  const onDownloadOrder = () => {
+    downloadOrderDetails({
+      workspaceId: workspaceId,
+      orderId: response?.data?.id?.toString(),
+    });
+  };
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -321,12 +326,7 @@ export const OrderDetailsScreen: React.FC = () => {
         tagRequired={true}
         isCfaView={cfaView}
         onSubmit={onSubmitOrder}
-        onDownload={() => {
-          downloadOrderDetails({
-            workspaceId: workspaceId,
-            orderId: response?.data?.id?.toString(),
-          });
-        }}
+        onDownload={onDownloadOrder}
         invoices={
           response?.data?.invoiceSummary?.invoices?.map((x) => ({
             id: x.id,
@@ -334,7 +334,11 @@ export const OrderDetailsScreen: React.FC = () => {
           })) ?? []
         }
       />
-      <OrderDetailsSummary summary={response?.data} isCfaView={cfaView} />
+      <OrderDetailsSummary
+        summary={response?.data}
+        isCfaView={cfaView}
+        onDownload={onDownloadOrder}
+      />
       <LinearGradientCard
         cardStyle={{
           flex: 1,
@@ -364,6 +368,7 @@ export const OrderDetailsScreen: React.FC = () => {
                   handleKeyEnter();
                 },
                 showSearchCard: showSearchCard,
+                isLoading: searchResponse?.isLoading,
               }}
               columnsFilter={{
                 columns: additionalColumns,
@@ -386,7 +391,11 @@ export const OrderDetailsScreen: React.FC = () => {
                 <View style={{ height: '100vh' }}>
                   <LoadingSpinner size={'large'} />
                 </View>
-              ) : !_.isEmpty(response?.data?.lines) ? (
+              ) : (
+                  isSearchShow
+                    ? !_.isEmpty(ordersEnterlistResponse?.data?.lines)
+                    : !_.isEmpty(response?.data?.lines)
+                ) ? (
                 <OrderDetailsList
                   data={
                     isSearchShow
@@ -401,13 +410,14 @@ export const OrderDetailsScreen: React.FC = () => {
                   sortDirection={sortDirection}
                   setSortDirection={setSortDirection}
                   columnConfig={columnConfig}
-                  handleNavigate={() => { }}
                 />
               ) : (
                 <EmptyView
                   image={SVGS.NoProducts}
                   header={
-                    !filterEmpty
+                    isSearchShow
+                      ? 'No matching orders for the applied filter.'
+                      : filterEmpty
                       ? 'Sorry, we couldn’t find any orders.'
                       : 'No matching orders for the applied filter.'
                   }

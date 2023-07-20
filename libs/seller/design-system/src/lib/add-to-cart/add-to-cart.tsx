@@ -447,7 +447,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           onPress={() => {
             setOpenWarningModal(true);
           }}
-          style={{ width: '20%', alignItems: 'center' }}
+          style={{ marginLeft: 5, marginRight: 5, alignItems: 'center' }}
         >
           <Icon
             type="feather"
@@ -467,7 +467,10 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         open={openWarningModal}
         warningMessage={warningMessage}
         onClose={() => setOpenWarningModal(false)}
-        deleteHandler={() => changeQuantityToCart(Action.remove)}
+        deleteHandler={() => {
+          setOpenWarningModal(false);
+          changeQuantityToCart(Action.remove);
+        }}
       />
     </View>
   );

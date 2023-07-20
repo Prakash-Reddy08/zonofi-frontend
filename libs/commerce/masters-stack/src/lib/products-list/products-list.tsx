@@ -100,6 +100,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       const additionalOffers = allOffers.slice(2);
 
       return {
+        id: product.id,
         skuCode: product.sku,
         skuCodeSelection: {
           title: product.sku,
@@ -284,7 +285,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         ptr: getFormattedAmount((product.PTR ?? 0) / 100),
         currentStock: product.stock ?? '-',
         cfaInventory: '-',
-        margin: product.margin ?? '-',
+        margin:
+        product?.margin ?
+          Math.ceil(
+            parseFloat(product?.margin?.slice(0, product?.margin?.length - 1)) *
+              100
+          ) / 100 + '%' : '-',
         packSize: product.packSize ?? '1',
         taxCategory: product.taxCategory.name,
         addToCart: product,

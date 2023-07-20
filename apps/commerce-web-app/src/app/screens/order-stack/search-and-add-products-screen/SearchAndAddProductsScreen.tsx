@@ -22,7 +22,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
-  ColumnKey,
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
@@ -297,6 +296,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
         selectedId={item?.productVariants[0]?.id}
         setIsOpen={setIsOpen}
         data={item?.productVariants[0]}
+        searchAndAdd={true}
       />
     );
   };
@@ -305,7 +305,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
     postCart({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
       body: {
-        customerId: selectedPrincipal?.inviteId,
+        customerId: selectedPrincipal?.inviteId || selectedCustomer.id,
         sellerWorkspaceId: selectedPrincipal?.sellerId,
         lines: selectedRows.map((row) => ({
           productVariantId: row?.id,
@@ -468,6 +468,9 @@ export const SearchAndAddProductsScreen: React.FC = () => {
               handleKeyEnter: handleKeyEnter,
               renderSearchCard: renderSearchCard,
               showSearchCard: showSearchCard,
+              isLoading: cfaView
+                ? cfaProductSearchResponse?.isLoading
+                : productSearchResponse?.isLoading,
             }}
             iconViewColor={theme.table.linearGradient.primary}
           />
