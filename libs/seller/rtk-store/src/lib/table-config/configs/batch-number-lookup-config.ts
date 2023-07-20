@@ -1,25 +1,30 @@
-import { BatchNumberLookupConfig, ColumnConfig, colors } from '@zonofi/shared';
+import { BatchNumberLookupColumnKey, ColumnConfig } from '@zonofi/shared';
 
-export const batchNumberLookupConfig: Record<BatchNumberLookupConfig, ColumnConfig> = {
+export const batchNumberLookupConfig: Record<
+  BatchNumberLookupColumnKey,
+  ColumnConfig
+> = {
   batchNumber: {
     name: 'Batch Number',
   },
   productTitle: {
-    name: 'Product Title & SKU Code'
+    name: 'Product Title & SKU Code',
+    field: 'multiLine',
   },
   pts: {
-    name: 'pts'
+    name: 'pts',
   },
   expiryDate: {
-    name: 'Expiry Date'
+    name: 'Expiry Date',
   },
   category: {
-    name: 'Category'
+    name: 'Category',
   },
   returnQty: {
-    name: 'Return Qty'
+    name: 'Return Qty',
   },
-  action: {
-    name: ''
-  }
+  status: {
+    name: '',
+    alignment: 'flex-end',
+  },
 };

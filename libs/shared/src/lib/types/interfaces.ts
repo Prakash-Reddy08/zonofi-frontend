@@ -275,14 +275,14 @@ export type PrincipalProductColumnKey =
   | 'taxCategory'
   | 'packSize';
 
-export type BatchNumberLookupConfig =
+export type BatchNumberLookupColumnKey =
   | 'batchNumber'
   | 'productTitle'
   | 'pts'
   | 'expiryDate'
   | 'category'
   | 'returnQty'
-  | 'action'; // ToDo Rename
+  | 'status';
 
 export type TableKey =
   | 'trackPO'

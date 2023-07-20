@@ -8,6 +8,7 @@ import {
   OrderImportSourceEnum,
   AllInclusiveTable,
   getFormattedAmount,
+  SearchDropDown,
 } from '@zonofi/shared';
 import { TouchableOpacity } from 'react-native';
 import { Image, StyleSheet, Text, View } from 'react-native';
@@ -34,7 +35,8 @@ import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-
+import { dummyData } from './dummyData';
+import moment from 'moment';
 /* eslint-disable-next-line */
 export interface BatchNumberLookupListProps {
   data: UploadOrderFileResponse[];
@@ -68,6 +70,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
   const searchTerm = useAppSelector(getSearchKey);
   const [filteredData, setFilteredData] = useState<MappingData[]>([]);
   const [checkedProducts, setCheckedProducts] = useState<MappingData[]>([]);
+  const [sortBy, setSortBy] = useState('');
 
   const mappedProducts = useMemo(
     () =>
@@ -647,17 +650,83 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
     },
   ];
 
-  const getRowCellDataMap = (filteredData: MappingData[]) => {
+  const getRowCellDataMap = (filteredData: any[]) => {
     return filteredData.map((item) => {
-      return {};
+      return {
+        batchNumber: (
+          <SearchDropDown
+            optionList={[
+              {
+                id: '1',
+                mainText: item.batchNumber,
+              },
+            ]}
+          />
+        ),
+        productTitle: [
+          item?.productTitleSkuCode?.title,
+          <Text style={{ textDecorationLine: 'underline' }}>
+            {item?.productTitleSkuCode?.skuCode}
+          </Text>,
+        ],
+        pts: getFormattedAmount(Number(item?.pts)),
+        expiryDate: moment(item.expiryDate).format('DD/MM/YYYY'),
+        category:
+          item?.category === 'Expired' ? (
+            <Text style={{ color: colors.persianRed.color }}>
+              {item?.category}
+            </Text>
+          ) : (
+            item?.category
+          ),
+        returnQty: item?.returnQty,
+        status:
+          item?.status === 'Mapped' ? (
+            <>
+              <Text
+                style={{
+                  color: theme.status.success,
+                  fontFamily: theme.fontConfig.medium.fontFamily,
+                  fontSize: 13,
+                }}
+              >
+                Mapped
+              </Text>
+              <Icon
+                type="antdesign"
+                name="checkcircle"
+                size={14}
+                style={styles.mappedIcon}
+              />
+            </>
+          ) : (
+            <>
+              <Text
+                style={{
+                  color: theme.status.danger,
+                  fontFamily: theme.fontConfig.medium.fontFamily,
+                  fontSize: 13,
+                }}
+              >
+                Batch Not Found
+              </Text>
+              <Icon
+                type="ionicon"
+                name="warning"
+                size={14}
+                style={styles.unMappedIcon}
+              />
+            </>
+          ),
+      };
     });
   };
 
   const columns = useReactTableCell(
     columnConfig,
-    ()=> {},
+    setSortBy,
     '',
-    () => {},
+    (value) => {},
     SVGS.SortIcon,
     () => {}
   );
@@ -735,7 +804,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
         <AllInclusiveTable
           wrapperClassName="fixActionColumn"
           columns={columns}
-          data={getRowCellDataMap(filteredData ?? [])}
+          data={getRowCellDataMap(dummyData ?? [])}
         />
         {/* <ReactTable
           data={filteredData ?? []}
@@ -892,6 +961,10 @@ const styles = StyleSheet.create({
   },
   mappedIcon: {
     color: '#6BBE4D',
+    marginLeft: 6,
+  },
+  unMappedIcon: {
+    color: '#E85B49',
     marginLeft: 6,
   },
   cfaIcon: {
