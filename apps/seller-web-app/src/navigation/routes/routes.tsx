@@ -454,6 +454,9 @@ const linking = {
               },
               returns:{
                 path:'returns'
+              },
+              returnsDetails:{
+                path:'returnsDetails'
               }
             },
           },
