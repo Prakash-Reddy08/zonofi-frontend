@@ -7,12 +7,7 @@ import {
   getFormattedAmount,
 } from '@zonofi/shared';
 import { Image, View } from 'react-native';
-import {
-  LineData,
-  getPrincipalWorkspaceDetails,
-  useAppSelector,
-  useLazyGetSchemeQuery,
-} from '@zonofi/seller-rtk-store';
+import { LineData } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import _ from 'lodash';
@@ -28,7 +23,7 @@ export interface OrderDetailsListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
-  handleNavigate: (id: number) => void;
+  handleNavigate?: (id: number) => void;
 }
 
 export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
@@ -44,7 +39,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   handleNavigate,
 }) => {
   const getRowCellDataMap = (orderItems: LineData[]) => {
-    
     return orderItems.map((item) => {
       return {
         skuCode: {
@@ -145,7 +139,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     sortDirection,
     setSortDirection,
     SVGS.SortIcon,
-    handleNavigate,
+    () => {},
     checkboxData
   );
   return (

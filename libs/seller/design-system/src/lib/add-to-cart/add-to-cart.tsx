@@ -432,7 +432,10 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         open={openWarningModal}
         warningMessage={warningMessage}
         onClose={() => setOpenWarningModal(false)}
-        deleteHandler={() => changeQuantityToCart(Action.remove)}
+        deleteHandler={() => {
+          setOpenWarningModal(false);
+          changeQuantityToCart(Action.remove);
+        }}
       />
     </View>
   );

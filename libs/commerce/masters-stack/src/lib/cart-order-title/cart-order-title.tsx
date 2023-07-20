@@ -57,7 +57,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
   const warningMessage = useMemo(
     () => (
       <Text>
-        Are you sure you what to delete this ? {' '}
+        Are you sure you what to delete this{' '}
         <strong>
           PO#{`${!isNullOrUndefined(item?.number) ? item?.number : '-'} `}
         </strong>
@@ -198,14 +198,15 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
           marginLeft: cartType === 'mini' ? -4 : 0,
         }}
       >
-        {item?.status === 'PARSING_FAILED' && (
-          <Tag
-            style={theme.orderStatusTags.cancelled}
-            label={'TEMPLATE NOT FOUND'}
-            letterSpacing={true}
-            borderless={true}
-          />
-        )}
+        {item?.status === 'PARSING_FAILED' ||
+          (item?.status === 'TEMPLATE_NOT_AVAILABLE' && (
+            <Tag
+              style={theme.orderStatusTags.cancelled}
+              label={'TEMPLATE NOT FOUND'}
+              letterSpacing={true}
+              borderless={true}
+            />
+          ))}
       </View>
     );
   };
@@ -328,7 +329,11 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             {deletePopup()}
             {renderArrow(
               id,
-              _.isUndefined(item.lines) || _.isEmpty(item.lines)
+              _.isUndefined(item.lines) ||
+                _.isEmpty(item.lines) ||
+                !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(
+                  item.status
+                )
             )}
           </View>
         </View>
