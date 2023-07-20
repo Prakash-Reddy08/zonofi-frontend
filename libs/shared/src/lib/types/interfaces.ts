@@ -17,8 +17,20 @@ export type ColumnKey =
   | CustomersColumnKey
   | OrderDetailsColumnKey
   | CfaCustomersColumnKey
-  | ReturnsAllColumnKey;
+  | ReturnsAllColumnKey
+  |ReturnDetailsColumnKey;
 
+
+  export type ReturnDetailsColumnKey = 
+  |'batchNumber'
+  |'title'
+  |'quantity'
+  |'expiryDate'
+  |'invoiceNumber'
+  |'pts'
+  |'category'
+  |'cfaType'
+  |'cfaRemarks' ;
 
   export type ReturnsAllColumnKey =
   | 'returnOrderNo'
@@ -292,7 +304,8 @@ export type TableKey =
   | 'customerProducts'
   | 'cfaProducts'
   | 'principalProducts'
-  | 'customerReturns';
+  | 'customerReturns'
+  |'returnDetails';
 
 export interface ColumnConfig {
   name: string;

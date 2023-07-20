@@ -1,184 +1,156 @@
 {
-    "id": 16348,
-    "documentDate": "2023-07-19T13:53:33.745Z",
-    "customerId": "63c8a2b7-3f35-4192-98b3-c1dbe5cf72a8",
-    "status": "SubmittedByCustomer",
-    "createdBy": "3a95729b-5f71-424f-8442-568d2fdbfd37",
-    "createdByName": null,
-    "userType": "C",
-    "subTotal": "3205.00",
-    "subTotalWithTax": "3589.60",
-    "taxAmount": "384.60",
-    "total": "3205.00",
-    "totalWithTax": "3589.60",
-    "fullFillmentLocationId": "779d8447-f801-4c1d-aebb-a79d34f04d35",
-    "cfaName": "CFA-AHPL-HCS-Bhubaneshwar",
-    "refOrderNumber": "abbott-3183",
-    "splitBy": "",
-    "createdAt": "2023-07-19T13:53:33.750Z",
-    "updatedAt": "2023-07-19T13:54:19.000Z",
-    "skucount": 2,
-    "totalQuantity": 2,
-    "discount": "0.00",
-    "divisions": [
-        {
-            "divisionId": "e8436e3f-5a59-4dda-a8c1-2bc4353c2809",
-            "divisionName": "CCD CORDIS"
-        },
-        {
-            "divisionId": "cd4f71f6-5c13-4c67-8a13-149148737051",
-            "divisionName": "Restora"
-        }
-    ],
-    "lines": [
-        {
-            "createdAt": "2023-07-19T13:53:33.962Z",
-            "updatedAt": "2023-07-19T13:53:34.000Z",
-            "initialListPrice": "88.43",
-            "listPrice": "88.43",
-            "listPriceIncludesTax": false,
-            "quantity": 20,
-            "cancelledQuantity": 0,
-            "sequence": null,
-            "erpOrderNumber": null,
-            "orderId": 16348,
-            "unitPrice": "88.43",
-            "unitPriceWithTax": "99.04",
-            "discountedUnitPrice": "88.43",
-            "discountedUnitPriceWithTax": "99.04",
-            "proratedUnitPrice": "88.43",
-            "proratedUnitPriceWithTax": "99.04",
-            "linePrice": "1768.60",
-            "linePriceWithTax": "1980.83",
-            "discountedLinePrice": "1768.60",
-            "discountedLinePriceWithTax": "1980.83",
-            "lineTax": "212.23",
-            "divisionId": "e8436e3f-5a59-4dda-a8c1-2bc4353c2809",
-            "divisionName": "CCD CORDIS",
-            "headDivisionId": "7ec4dc11-1f31-4697-89ba-040739a92bb3",
-            "proratedLinePrice": "1768.60",
-            "proratedLinePriceWithTax": "1980.83",
-            "proratedLineTax": "0.00",
-            "isDeleted": false,
-            "id": 754762,
-            "refundId": null,
-            "customFields": {
-                "perItemPrice": null,
-                "skuType": null
+    "data": {
+        "id": 16348,
+        "createOn": "2023-07-19T13:53:33.745Z",
+        "erpOrderNumber": "WHW2WE6HD8",
+        "importSource": "manual",
+        "skuCount": 50,
+        "returnAmt": "20854.00",
+        "customerName": "Pakshi Nigam",
+        "totalRecords": 369,
+        "startRecord": 1,
+        "endRecord": 20,
+        "divisions": [
+            {
+                "divisionId": "e8436e3f-5a59-4dda-a8c1-2bc4353c2809",
+                "divisionName": "CCD CORDIS"
             },
-            "productVariant": {
-                "sku": "2030003326",
-                "translations": [
-                    {
-                        "name": "CALAPTIN 240MG SR TABLETS - 15S"
-                    }
-                ]
-            },
-            "unitPriceWithTaxChangeSinceAdded": 0,
-            "totalLi": 198080,
-            "discounts": [],
-            "taxLines": [
-                {
-                    "taxRate": 6,
-                    "taxAmount": "530.58",
-                    "taxCategory": "GST-12",
-                    "taxCode": "GST-12"
-                },
-                {
-                    "taxRate": 6,
-                    "taxAmount": "530.58",
-                    "taxCategory": "GST-12",
-                    "taxCode": "GST-12"
-                }
-            ],
-            "promotionIds": [],
-            "invoiceLineSummary": {
-                "totalQty": 0,
-                "totalAmount": "0.00",
-                "invoicedItem": 0,
-                "invoiceLines": []
+            {
+                "divisionId": "cd4f71f6-5c13-4c67-8a13-149148737051",
+                "divisionName": "Restora"
             }
-        },
-        {
-            "createdAt": "2023-07-19T13:53:33.892Z",
-            "updatedAt": "2023-07-19T13:53:33.000Z",
-            "initialListPrice": "59.85",
-            "listPrice": "59.85",
-            "listPriceIncludesTax": false,
-            "quantity": 24,
-            "cancelledQuantity": 0,
-            "sequence": null,
-            "erpOrderNumber": null,
-            "orderId": 16348,
-            "unitPrice": "59.85",
-            "unitPriceWithTax": "67.03",
-            "discountedUnitPrice": "59.85",
-            "discountedUnitPriceWithTax": "67.03",
-            "proratedUnitPrice": "59.85",
-            "proratedUnitPriceWithTax": "67.03",
-            "linePrice": "1436.40",
-            "linePriceWithTax": "1608.77",
-            "discountedLinePrice": "1436.40",
-            "discountedLinePriceWithTax": "1608.77",
-            "lineTax": "172.37",
-            "divisionId": "cd4f71f6-5c13-4c67-8a13-149148737051",
-            "divisionName": "Restora",
-            "headDivisionId": "18683e6d-1d02-4cb4-b122-14ae7c254eac",
-            "proratedLinePrice": "1436.40",
-            "proratedLinePriceWithTax": "1608.77",
-            "proratedLineTax": "0.00",
-            "isDeleted": false,
-            "id": 754761,
-            "refundId": null,
-            "customFields": {
-                "perItemPrice": null,
-                "skuType": null
+        ],
+        "returns": [
+            {
+                "batchNumber": "AVD-7ATGOD",
+                "status": "Accepted",
+                "title": "Red Dental Modeling Wax",
+                "skuCode": "0HURVS0J0J",
+                "quantity": 93,
+                "expiryDate": "2023-07-19T13:53:33.962Z",
+                "invoiceNumber": "66D5ZJIFWF43",
+                "pts": "56.34",
+                "category": "Not Expired",
+                "cfaType": "Near to Expiry",
+                "cfaRemarks": "Product is nearing its expiry date."
             },
-            "productVariant": {
-                "sku": "2040001100",
-                "translations": [
-                    {
-                        "name": "Anafortan MF Tablets 10s"
-                    }
-                ]
+            {
+                "batchNumber": "DKS-T39742",
+                "status": "Accepted",
+                "title": "Pure Whey Protein Powder",
+                "skuCode": "YU8QM9HR4S",
+                "quantity": 50,
+                "expiryDate": "2023-07-19T13:53:33.962Z",
+                "invoiceNumber": "UQQIGBA5EU0L",
+                "pts": "62.3",
+                "category": "Expired",
+                "cfaType": "Not Sold",
+                "cfaRemarks": "Due to mishandling during shipping."
             },
-            "unitPriceWithTaxChangeSinceAdded": 0,
-            "totalLi": 160872,
-            "discounts": [],
-            "taxLines": [
-                {
-                    "taxRate": 6,
-                    "taxAmount": "359.10",
-                    "taxCategory": "GST-12",
-                    "taxCode": "GST-12"
-                },
-                {
-                    "taxRate": 6,
-                    "taxAmount": "359.10",
-                    "taxCategory": "GST-12",
-                    "taxCode": "GST-12"
-                }
-            ],
-            "promotionIds": [],
-            "invoiceLineSummary": {
-                "totalQty": 0,
-                "totalAmount": "0.00",
-                "invoicedItem": 0,
-                "invoiceLines": []
+            {
+                "batchNumber": "DKS-T39742",
+                "status": "Accepted",
+                "title": "Pure Whey Protein Powder",
+                "skuCode": "YU8QM9HR4S",
+                "quantity": 50,
+                "expiryDate": "2023-07-19T13:53:33.962Z",
+                "invoiceNumber": "UQQIGBA5EU0L",
+                "pts": "62.3",
+                "category": "Expired",
+                "cfaType": "Rejected By Policy",
+                "cfaRemarks": "Returned as it has expired."
+            },
+            {
+                "batchNumber": "FUE-R39420",
+                "status": "Rejected",
+                "title": "Augmentin 625 Duo Tablet",
+                "skuCode": "6QYIBY2RCB",
+                "quantity": 40,
+                "expiryDate": "2023-07-19T13:53:33.962Z",
+                "invoiceNumber": "UQQIGBA5EU0L",
+                "pts": "62.34",
+                "category": "Not Expired",
+                "cfaType": "Damaged",
+                "cfaRemarks": "Manufacturing defect."
+            },
+            {
+                "batchNumber": "HAD-E93942",
+                "status": "Accepted",
+                "title": "Aricep 5 Tablet",
+                "skuCode": "CIS5ANQTAR",
+                "quantity": 132,
+                "expiryDate": "2023-07-19T13:53:33.962Z",
+                "invoiceNumber": "HKLKX9UBOQAI",
+                "pts": "224.22",
+                "category": "Not Expired",
+                "cfaType": "Purchase Return",
+                "cfaRemarks": ""
+            },
+            {
+                "batchNumber": "V9F-VIPEJ3",
+                "status": "Rejected",
+                "title": "Ketoford 2% Cream 15gm",
+                "skuCode": "5P9UKPE7O9",
+                "quantity": 100,
+                "expiryDate": "2023-07-19T13:53:33.962Z",
+                "invoiceNumber": "RKD3PE13HOZB",
+                "pts": "250.43",
+                "category": "Expired",
+                "cfaType": "Not Damaged",
+                "cfaRemarks": "Product has expired prior to beign."
+            },
+            {
+                "batchNumber": "Q8G-2H8D53",
+                "status": "Accepted",
+                "title": "Indocap SR Capsule",
+                "skuCode": "MX4ECXLHKQ",
+                "quantity": 100,
+                "expiryDate": "2023-07-19T13:53:33.962Z",
+                "invoiceNumber": "ALZPCBAO0CBG",
+                "pts": "92.2",
+                "category": "Not Expired",
+                "cfaType": "Damaged",
+                "cfaRemarks": "May not meet the desired fresh."
+            },
+            {
+                "batchNumber": "Q8G-2H8D53",
+                "status": "Rejected",
+                "title": "Indocap SR Capsule",
+                "skuCode": "MX4ECXLHKQ",
+                "quantity": 132,
+                "expiryDate": "2023-07-19T13:53:33.962Z",
+                "invoiceNumber": "ALZPCBAO0CBG",
+                "pts": "92.2",
+                "category": "Not Expired",
+                "cfaType": "Not Received",
+                "cfaRemarks": "Improper storage conditions."
+            },
+            {
+                "batchNumber": "X7P-88ZJL3",
+                "status": "Accepted",
+                "title": "Influvac Tetra 2022 Vaccine",
+                "skuCode": "EHP23BR64N",
+                "quantity": 132,
+                "expiryDate": "2023-07-19T13:53:33.962Z",
+                "invoiceNumber": "WG5IEMG47T5U",
+                "pts": "278.32",
+                "category": "Not Expired",
+                "cfaType": "Damaged",
+                "cfaRemarks": "Exposure to extreme temperature."
+            },
+            {
+                "batchNumber": "L51-HIJU1N",
+                "status": "Accepted",
+                "title": "Pure Whey Protein Powder",
+                "skuCode": "YU8QM9HR4S",
+                "quantity": 100,
+                "expiryDate": "2023-07-19T13:53:33.962Z",
+                "invoiceNumber": "TG5J2A1DCJWZ",
+                "pts": "132.34",
+                "category": "Expired",
+                "cfaType": "Damaged",
+                "cfaRemarks": ""
             }
-        }
-    ],
-    "poFile": {
-        "id": "4fa61dae-496c-4b7f-8cac-fac436cf3e3f",
-        "poNumber": "231908",
-        "importSource": "upload"
-    },
-    "estimatedDeliveryDate": null,
-    "invoiceSummary": {
-        "totalQty": 0,
-        "totalAmount": "0.00",
-        "invoicedItem": 0,
-        "invoiceCount": 0,
-        "invoices": []
+        ]
     }
 }

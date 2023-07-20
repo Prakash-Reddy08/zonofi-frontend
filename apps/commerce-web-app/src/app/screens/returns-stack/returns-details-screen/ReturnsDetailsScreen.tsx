@@ -18,6 +18,7 @@ import {
     updateHeaderVisible,
     ListInputItemOptions,
     getSearchKey,
+    getConfigByTableKey
 } from '@zonofi/seller-rtk-store';
 import {
     AppliedSmartFilterView,
@@ -25,8 +26,11 @@ import {
 } from '@zonofi/seller-design-system';
 import {
     OrdersDetailsSearchCard,
+    ReturnsDetailsList
 } from '@zonofi/commerce-masters-stack';
 import moment from 'moment';
+import returnDetailsResponse from "../returnsDetails.json"
+import _ from 'lodash';
 
 
 export const ReturnsDetailsScreen: React.FC = () => {
@@ -34,9 +38,24 @@ export const ReturnsDetailsScreen: React.FC = () => {
     const currentTheme = useContext(ThemeContext);
     const { theme } = currentTheme;
 
+
     //State Variables
     const [showSearchCard, setShowSearchCard] = useState(true);
     const [isSearchShow, setIsSearchShow] = useState(false);
+    const [sortDirection, setSortDirection] = useState('DESC');
+    const [sortBy, setSortBy] = useState('pts');
+    const [filterEmpty, setFilterEmpty] = useState(false);
+    const [isOpen, setIsOpen] = useState(false);
+    const [pageNo, setPageNo] = useState(1);
+    const [poPageNo, setPoPageNo] = useState(1);
+    const [pageDetails, setPageSize] = useState(20);
+    const [poPageDetails, setPoPageSize] = useState(20);
+    const [dateSelectionRange, setDateSelectionRange] = useState({
+        startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+        endDate: new Date(moment().format('YYYY-MM-DD')),
+    });
+    const [openCalender, setOpenCalender] = useState(false);
+
 
     //RTK Store 
     const searchTerm = useAppSelector(getSearchKey);
@@ -45,13 +64,22 @@ export const ReturnsDetailsScreen: React.FC = () => {
     );
     const workspaceId = principalWorkspaceDetails?.sellerId;
     const cfaView = principalWorkspaceDetails.isCfa;
+    const columnConfig = useAppSelector(getConfigByTableKey('returnDetails'));
 
+
+    const response = returnDetailsResponse
 
     const handleKeyEnter = () => {
         setShowSearchCard(false);
         setIsSearchShow(true);
     };
 
+    const onSelectPage = (pageSize: number) => {
+        // dispatch(updatePaginationKey(pageSize));
+        setPageSize(pageSize);
+        setPoPageSize(pageSize);
+        setPageNo(1);
+    };
 
     const renderSearchCard = (item: any, searchKey: string) => {
         return (
@@ -107,8 +135,14 @@ export const ReturnsDetailsScreen: React.FC = () => {
                         <>
                             <CustomHeader
                                 left={['heading']}
-                                right={['search', 'filter', 'columns']}
-                                heading={{ text: 'Order Details' }}
+                                right={[
+                                    'search',
+                                    'filter',
+                                    'calendar',
+                                    'columns',
+                                    'pagination',
+                                ]}
+                                heading={{ text: 'Return Details' }}
                                 filter={{
                                     listInputItemOptions: [
                                         ListInputItemOptions.invoice,
@@ -128,10 +162,51 @@ export const ReturnsDetailsScreen: React.FC = () => {
                                     placeholderText:
                                         'Search by Batch Number, Product Title, SKU Code and Invoice Number',
                                 }}
+                                pagination={{
+                                    startRecord: response?.data?.startRecord ?? 0,
+                                    endRecord: response?.data?.endRecord ?? 0,
+                                    totalRecords: response?.data?.totalRecords ?? 0,
+                                    setPageNo: setPageNo,
+                                    pageNo: pageNo,
+                                    lastPage: Math.ceil(response?.data?.totalRecords / pageDetails ?? 0),
+                                    pageSize: pageDetails,
+                                    setPageSize: onSelectPage,
+                                }}
+                                calendar={{
+                                    dateSelectionRange: dateSelectionRange,
+                                    setDateSelectionRange: setDateSelectionRange,
+                                    open: openCalender,
+                                    setOpen: setOpenCalender,
+                                }}
+
                             />
                             <AppliedSmartFilterView />
-
-                            <View>
+                            <View style={{ zIndex: -1, flex: 1 }}>
+                                {
+                                    false ? (
+                                        <View style={{ height: '100vh' }}>
+                                            <LoadingSpinner size={'large'} />
+                                        </View>
+                                    ) : (isSearchShow
+                                        ? !_.isEmpty(response?.data?.returns)
+                                        : !_.isEmpty(response?.data?.returns)
+                                    ) ?
+                                        <ReturnsDetailsList
+                                            data={
+                                                isSearchShow
+                                                    ? response?.data?.returns
+                                                    : response?.data?.returns
+                                            }
+                                            setIsOpen={setIsOpen}
+                                            setSortBy={setSortBy}
+                                            sortDirection={sortDirection}
+                                            setSortDirection={setSortDirection}
+                                            columnConfig={columnConfig}
+                                            handleNavigate={() => { }}
+                                        />
+                                        :
+                                        <></>
+                                }
 
                             </View>
                         </>

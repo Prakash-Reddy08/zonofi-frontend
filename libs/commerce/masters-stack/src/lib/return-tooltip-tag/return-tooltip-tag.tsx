@@ -43,12 +43,12 @@ export const ReturnTooltipTag: React.FC<ReturnTooltipTagProps> = ({
   const returnToolTipConfig: ReturnTypeConfig = {
     [ReturnsTooltipTagsEnum.ACCEPTED]: {
       label: 'Accepted',
-      svg: SVGS.rightArrowCircleIconActive,
+      svg: SVGS.Bot,
       theme: theme.returnTooltipTags.accepted,
     },
     [ReturnsTooltipTagsEnum.REJECTED]: {
       label: 'Rejected',
-      svg: SVGS.CloseIcon,
+      svg: SVGS.Bot,
       theme: theme.returnTooltipTags.rejected,
     },
     [ReturnsTooltipTagsEnum.TEMPLATE_NOT_FOUND]: {

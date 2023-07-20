@@ -286,12 +286,12 @@ const appTheme: AppTheme = {
     },
     returnTooltipTags: {
       accepted: {
-        color: colors.apple.secondary,
-        text: colors.middleGreen.opacity10
+        color: colors.munsellGreen.primary,
+        text: colors.munsellGreen.primary
       },
       rejected: {
-        text: colors.persianRed.color,
-        color: colors.persianRed.color,
+        text: colors.venetianRed.color,
+        color:colors.venetianRed.color,
       },
       templateNotFound: {
         text: colors.persianRed.color,
@@ -694,12 +694,12 @@ const appTheme: AppTheme = {
     },
     returnTooltipTags: {
       accepted: {
-        color: colors.apple.secondary,
-        text: colors.middleGreen.opacity10
+        color: colors.munsellGreen.primary,
+        text: colors.munsellGreen.primary
       },
       rejected: {
-        text: colors.persianRed.color,
-        color: colors.persianRed.color,
+        text: colors.venetianRed.color,
+        color:colors.venetianRed.color,
       },
       templateNotFound: {
         text: colors.persianRed.color,
