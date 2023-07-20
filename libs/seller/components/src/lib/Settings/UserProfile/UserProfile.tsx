@@ -91,7 +91,7 @@ export default (props) => {
         style={{
           fontSize: 16,
           marginTop: isWebPlatform ? 12 : 0,
-          color: theme.text.primary,
+          color: theme.enableEdit ?  '#9295A5' : theme.text.primary,
           fontFamily: theme.fontConfig.semiBold.fontFamily,
         }}
       >

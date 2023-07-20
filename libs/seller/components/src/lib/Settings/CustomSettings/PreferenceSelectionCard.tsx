@@ -3,7 +3,6 @@ import React, { useContext } from 'react';
 import { Text, View, StyleSheet } from 'react-native';
 import { Switch } from 'react-native-paper';
 import { ThemeContext } from '@zonofi/shared';
-
 interface PreferenceSelectionCardProps {
   icon: JSX.Element;
   paymentType: string;
@@ -18,30 +17,31 @@ export const PreferenceSelectionCard: React.FC<
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
-    <View
-      style={[
-        styles.container,
-        {
-          backgroundColor: theme.enableEdit
-            ? '#21222B'
-            : theme.linearGradient.secondary,
-        },
-      ]}
-    >
-      <View style={styles.subContainer}>
-        <View style={{ marginRight: 11 }}>
-         {icon}
-        </View>
-        <Text style={[styles.paymentType, { color: theme.text.primary, width: 'auto' }]}>
-          {paymentType}
-        </Text>
-        <Switch
-          value={isSelected}
-          onValueChange={() => onChange(paymentType, !isSelected)}
-          style={styles.switch}
-        />
-      </View>
-      <Text style={[styles.text, { color:  theme.input.label }]}>{text}</Text>
+    <View style={[styles.container]}>
+      {icon}
+      <Text style={[styles.paymentType, { color: theme.text.primary }]}>
+        {paymentType}
+      </Text>
+
+      <Text
+        style={[
+          styles.text,
+          { color: theme.enableEdit ? theme.text.primary : '#808285' },
+        ]}
+      >
+        {text}
+      </Text>
+      <Switch
+        value={isSelected}
+        onValueChange={() => onChange(paymentType, !isSelected)}
+        style={[
+          styles.switch,
+          { backgroundColor: isSelected ? '#4481B4' : '#808285'},
+        ]}
+        color="#fff"
+        trackColor={{ false: '#808285', true: '#4481B4' }}
+        thumbColor={theme.enableEdit ? '#9295A5' : '#fff'}
+      />
     </View>
   );
 };
@@ -49,29 +49,33 @@ export const PreferenceSelectionCard: React.FC<
 const styles = StyleSheet.create({
   container: {
     // backgroundColor: '#21222B',
-    width: '19%',
-    height: '100%',
-    borderRadius: 8,
-    marginRight: '1%',
-    paddingHorizontal: 15,
-    paddingBottom: 10,
+    width: '100%',
+    height: 92.6,
+    borderRadius: 2,
+    borderBottomColor: '#DFE0E0',
+    borderBottomWidth: 1,
+    borderStyle: 'solid',
+    padding: 15,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
   },
-  switch: { marginLeft: 15, marginTop: 4 },
+  switch: { height: 24, borderRadius: 14 },
   text: {
     color: '#9295A5',
     fontFamily: 'Fira Sans, Regular',
     fontSize: 14,
     textAlign: 'left',
+    width: '65%',
   },
   paymentType: {
     fontSize: 19,
     fontFamily: 'Fira Sans, Regular',
     color: '#FFFFFF',
+    width: 100,
   },
   subContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: 20,
-    paddingBottom: 14,
   },
 });

@@ -82,28 +82,30 @@ export const PaymentSettings: React.FC = () => {
 
   return (
     <LinearGradientCard cardStyle={styles.modalContent}>
+      <Text
+        style={{
+          fontSize: 16,
+          color: theme.enableEdit ? '#9295A5' : theme.text.primary,
+          fontFamily: theme.fontConfig.semiBold.fontFamily,
+          marginBottom: 3,
+        }}
+      >
+        Payments Settings
+      </Text>
+      <Text
+        style={[
+          styles.text2,
+          {
+            fontFamily: theme.fontConfig.semiBold.fontFamily,
+          },
+        ]}
+      >
+        Configure payment receiving methods for your firm
+      </Text>
       <ScrollView
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.container}
       >
-        <View style={styles.flexRow}>
-          <Payment height="30" width="33" />
-          <Text
-            style={[
-              styles.text,
-              {
-                color: theme.enableEdit ? '#fff' : theme.input.label,
-              },
-            ]}
-          >
-            Payment receiving preferences
-          </Text>
-        </View>
-        <Text
-          style={[styles.subText, { color: theme.input.label, marginLeft: 7 }]}
-        >
-          Configure Payment Receiving Methods For Your Firm
-        </Text>
         <View style={styles.preferenceView}>
           <PreferenceSelectionCard
             icon={<BhimUpi height="20" width="20" />}
@@ -206,7 +208,7 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     marginRight: 'auto',
     marginTop: isWebPlatform ? 20 : 30,
-    padding: 20,
+    padding: 30,
     width: '120%',
     height: '94%',
     borderRadius: 5,
@@ -223,6 +225,11 @@ const styles = StyleSheet.create({
     marginTop: '1%',
     fontWeight: 'bold',
   },
+  text2: {
+    fontSize: 12,
+    color: '#808285',
+    marginBottom: 20,
+  },
   subText: {
     fontSize: 14,
     fontFamily: 'Fira Sans, Regular',
@@ -234,21 +241,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   container: {
-    marginLeft: 24,
-    marginRight: 'auto',
     borderRadius: 5,
     marginTop: isWeb() ? 25 : 10,
     width: '75vw',
     marginBottom: '2%',
   },
   preferenceView: {
-    flexDirection: 'row',
-    minHeight: '35%',
+    flexDirection: 'column',
     // height: '63%',
-    marginVertical: '2%',
-    width: '100%',
+    width: '98%',
     display: 'flex',
-    justifyContent: 'space-between',
+    borderRadius: 4,
+    borderColor: '#DFE0E0',
+    borderWidth: 1,
+    borderBottomWidth: 0,
+    borderStyle: 'solid',
   },
   detailsView: {
     flexDirection: 'row',

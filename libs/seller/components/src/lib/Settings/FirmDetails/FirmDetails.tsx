@@ -219,7 +219,7 @@ export default (props) => {
           <Text
             style={{
               fontSize: 16,
-              color: theme.text.primary,
+              color: theme.enableEdit ? '#9295A5'  : theme.text.primary,
               fontFamily: theme.fontConfig.semiBold.fontFamily,
               marginBottom: 20,
             }}
@@ -347,20 +347,11 @@ export default (props) => {
             />
           </View>
         </View>
-        <View
-          style={{
-            width: '100%',
-            height: 1,
-            backgroundColor: theme.enableEdit
-              ? 'rgb(41, 41, 51)'
-              : theme.filter.divider,
-          }}
-        />
         <View>
           <Text
             style={{
               fontSize: 16,
-              color: theme.enableEdit ? theme.text.primary : '#808285',
+              color: theme.enableEdit ? theme.input.label : '#808285',
               fontFamily: theme.fontConfig.semiBold.fontFamily,
               marginVertical: 20,
             }}
@@ -512,7 +503,7 @@ export default (props) => {
                 placeholderTextstyle={[
                   theme2.fonts.regular,
                   styles.placeholderTextstyle,
-                  {color: '#BFC0C2'},
+                  { color: '#BFC0C2' },
                 ]}
                 titleActiveColor="#9295a5"
                 titleInactiveColor="#9295a5"
@@ -533,7 +524,7 @@ export default (props) => {
           <Text
             style={{
               fontSize: 16,
-              color: theme.enableEdit ? theme.text.primary : '#808285',
+              color: theme.enableEdit ? theme.input.label : '#808285',
               marginVertical: 20,
               fontFamily: theme.fontConfig.semiBold.fontFamily,
             }}
@@ -627,7 +618,7 @@ export default (props) => {
           <Text
             style={{
               fontSize: 16,
-              color: theme.text.primary,
+              color: theme.enableEdit ?'#9295A5' : theme.text.primary,
               marginTop: 10,
               fontFamily: theme.fontConfig.semiBold.fontFamily,
             }}
@@ -638,7 +629,7 @@ export default (props) => {
           <Text
             style={{
               fontSize: 16,
-              color: theme.enableEdit ? theme.text.primary : '#808285',
+              color: theme.enableEdit ? theme.input.label : '#808285',
               marginVertical: 20,
               fontFamily: theme.fontConfig.semiBold.fontFamily,
             }}
@@ -656,8 +647,8 @@ export default (props) => {
               selectedValue={currency}
               changeSelected={(v) => onChangeText(v, setCurrency)}
               disabled={true}
-              textStyles={{color: '#BFC0C2'}}
-              labelStyles={{color: '#BFC0C2'}}
+              textStyles={{ color: '#BFC0C2' }}
+              labelStyles={{ color: '#BFC0C2' }}
               onOpen={() => {
                 setShowState(false);
                 setShowHierarchy(false);
@@ -687,7 +678,7 @@ export default (props) => {
             style={{
               fontSize: 16,
               marginVertical: 20,
-              color: theme.enableEdit ? theme.text.primary : '#808285',
+              color: theme.enableEdit ? theme.input.label : '#808285',
               fontFamily: theme.fontConfig.semiBold.fontFamily,
             }}
           >
