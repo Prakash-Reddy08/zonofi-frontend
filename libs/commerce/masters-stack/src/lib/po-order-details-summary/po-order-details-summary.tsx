@@ -3,16 +3,13 @@ import {
   ThemeContext,
   getFormattedAmount,
   DetailsItem,
-  CustomSvg,
   LoadingSpinner,
 } from '@zonofi/shared';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import { PoOrderDetailsResponse } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { isFinite } from 'lodash';
-import { Divider } from 'react-native-paper';
-import { SVGS } from '@zonofi/commerce-design-system';
 
 export interface PoOrderDetailsSummaryProps {
   summary: PoOrderDetailsResponse;
@@ -163,76 +160,6 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
     },
   ];
 
-  const displayDetails = () => (
-    <>
-      <View style={{ paddingHorizontal: 16 }}>
-        <Text
-          style={[
-            { ...theme.fontConfig.bold, color: theme.filter.text },
-            { letterSpacing: 1, fontSize: 10 },
-          ]}
-        >
-          {`${(
-            summary?.importSource ?? 'manual'
-          ).toLocaleUpperCase()} ORDER - FILE DETAILS`}
-        </Text>
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}
-        >
-          <View style={{ marginLeft: -10 }}>
-            <DetailsItem
-              heading="Date of Upload"
-              value={moment(summary?.uploadedDate).format('DD/MM/YYYY')}
-              headingFont={theme.fontConfig.bold}
-            />
-          </View>
-          <View>
-            <DetailsItem
-              heading="Time"
-              value={moment(summary?.uploadedDate).format('hh:mm A')}
-              headingFont={theme.fontConfig.bold}
-            />
-          </View>
-        </View>
-      </View>
-      <Divider
-        style={{
-          height: 1,
-          width: '100%',
-          backgroundColor: theme.table.highlight,
-        }}
-      />
-      <TouchableOpacity
-        onPress={onDownload}
-        style={{
-          marginTop: 8,
-          paddingHorizontal: 16,
-          flexDirection: 'row',
-          alignItems: 'center',
-        }}
-      >
-        <CustomSvg
-          svg={SVGS.Download}
-          colors={{ fill: theme.filter.highlight }}
-        />
-        <Text
-          style={{
-            color: theme.filter.highlight,
-            fontSize: 16,
-            ...theme.fontConfig.regular,
-            marginLeft: 5,
-          }}
-        >
-          Download File
-        </Text>
-      </TouchableOpacity>
-    </>
-  );
-
   const itemWidth = width / 6;
 
   const displayData = (data: SummaryItem[]) => {
@@ -249,9 +176,8 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
                     <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
                       <OrderTypeTag
                         orderType={item.value}
-                        fileDetails={
-                          item.value !== 'manual' ? displayDetails() : undefined
-                        }
+                        fileDateTime={summary?.uploadedDate}
+                        downloadFile={onDownload}
                       />
                     </View>
                   }

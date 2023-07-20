@@ -72,7 +72,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const manualOrders = useMemo(() => {
-    let manualData = JSON.parse(
+    const manualData = JSON.parse(
       JSON.stringify(
         cartData.filter((x) => x.importSource === OrderImportSourceEnum.MANUAL)
       )
@@ -131,6 +131,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
         ]}
         selectedId={item?.productVariants[0]?.id}
         data={item?.productVariants[0]}
+        searchAndAdd={true}
       />
     );
   };
