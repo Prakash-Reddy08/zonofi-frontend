@@ -32,7 +32,7 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 
 
@@ -41,7 +41,7 @@ export const CfaOrderScreen: React.FC = () => {
   const { theme } = currentTheme;
 
   const navigate = useNavigate();
-
+  const location = useLocation();
   const searchTerm = useAppSelector(getSearchKey);
 
   const [fetch, response] = useListOrdersMutation();
@@ -51,9 +51,9 @@ export const CfaOrderScreen: React.FC = () => {
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const columnConfig = UseTableConfigSelector('Orders');
-
-  const [selectedTab, setSelectedTab] = useState(0);
-  const [pageNo, setPageNo] = useState(1);
+  const selectedOrderTab = location.state && location.state.selectedTab;
+  const [selectedTab, setSelectedTab] = useState(selectedOrderTab ?? 0);
+  const [pageNo, setPageNo] = useState(location?.state?.pageNo ?? 1);
   const [pageSize, setPageSize] = useState(20);
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -79,7 +79,9 @@ export const CfaOrderScreen: React.FC = () => {
   const handleNavigate = (id: number) => {
     dispatch(updateSearchKey(''))
     dispatch(updateSearchActive(false))
-    navigate(`/admin/orderDetails?oid=${id}`);
+    navigate(`/admin/orderDetails?oid=${id}`, {
+      state: { selectedTab, pageNo },
+    });
   };
 
   React.useEffect(() => {
@@ -224,6 +226,7 @@ export const CfaOrderScreen: React.FC = () => {
   useEffect(() => {
     setPageNo(1)
     if (searchTerm.length === 0) {
+      setPageNo(location.state?.pageNo ?? 1)
       setShowSearchCard(false);
     }
   }, [searchTerm]);
