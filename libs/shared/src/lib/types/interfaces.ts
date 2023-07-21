@@ -289,7 +289,6 @@ export interface ColumnConfig {
   field?: string;
   sortField?: string;
   isAdditional?: boolean;
-  isComponent?: boolean;
   isActionable?: boolean;
   alignment?:
     | 'flex-start'

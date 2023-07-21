@@ -108,8 +108,6 @@ export const customerOrderConfig: Record<
 
   download: {
     name: '',
-    isComponent: true,
-    isActionable: true,
   },
   headerDivision: {
     name: 'Header Division',
