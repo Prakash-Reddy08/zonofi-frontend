@@ -106,4 +106,9 @@ export const principalOrderConfig: Record<
     isVisible: false,
     isAdditional: true,
   },
+  headerDivision: {
+    name: 'Header Division',
+    isAdditional: true,
+    isVisible: false,
+  },
 };

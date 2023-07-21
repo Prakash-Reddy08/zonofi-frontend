@@ -78,4 +78,9 @@ export const cfaOrderConfig: Record<CfaOrdersColumnKey, ColumnConfig> = {
     isActionable: true,
     isComponent: true
   },
+  headerDivision: {
+    name: 'Header Division',
+    isAdditional: true,
+    isVisible: false,
+  },
 };

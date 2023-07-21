@@ -609,6 +609,7 @@ export interface OrderMetaData {
   updatedDate?: string;
   eventTimestamp?: string;
   divisionName?: string;
+  headDivisionName?: string;
   cfa?: string;
 }
 
