@@ -287,7 +287,18 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   }, [searchItemMetaData?.keyboardIsActive]);
 
   return product.quantity === 0 ? (
-    <View style={{ alignItems: 'flex-start' }}>
+    <View
+      style={
+        keyboardIsActive && !isLoading
+          ? {
+              alignItems: 'flex-start',
+              padding: 10,
+              backgroundColor: theme?.table.underline,
+              borderRadius: 6
+            }
+          : { alignItems: 'flex-start' }
+      }
+    >
       {isLoading ? (
         <ActivityIndicator color={theme?.text.primary} size={20} />
       ) : (
@@ -298,22 +309,32 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           disabled={isDisabled ? isDisabled : false}
         >
           <Text
-            style={{
-              fontSize: 16,
-              color: isDisabled
-                ? isDisabled
-                  ? '#808285'
-                  : theme?.table.underline
-                : theme?.table.underline,
-              ...fontConfig.default.medium,
-            }}
+            style={
+              keyboardIsActive
+                ? {
+                    fontSize: 16,
+                    color: 'white',
+                    ...fontConfig.default.medium,
+                  }
+                : {
+                    fontSize: 16,
+                    color: isDisabled
+                      ? isDisabled
+                        ? '#808285'
+                        : theme?.table.underline
+                      : theme?.table.underline,
+                    ...fontConfig.default.medium,
+                  }
+            }
           >
             Add to Cart
             <Icon
               type={'font-awesome'}
               name={'arrow-circle-right'}
               color={
-                isDisabled
+                keyboardIsActive
+                  ? 'white'
+                  : isDisabled
                   ? isDisabled
                     ? '#808285'
                     : theme?.table.underline

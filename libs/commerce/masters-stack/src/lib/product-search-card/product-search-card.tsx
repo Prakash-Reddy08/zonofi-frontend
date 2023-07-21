@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { ThemeContext, colors, CustomPopUp } from '@zonofi/shared';
 import { useContext } from 'react';
@@ -58,6 +58,10 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
     : selectedPrincipal?.type === 'P';
   let additionalOffers: any = [];
   additionalOffers = collections?.slice(2);
+
+  const [keyboardIsActive, setKeyboardIsActive] = useState(
+    searchItemMetaData?.keyboardIsActive
+  );
 
   const handlePopupClick = (id: number) => {
     fetchScheme({
@@ -191,8 +195,14 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
       </View>
     );
   };
+
+  useEffect(() => {
+    setKeyboardIsActive(searchItemMetaData?.keyboardIsActive);
+  }, [searchItemMetaData?.keyboardIsActive]);
+
   return (
     <SearchCard
+      isKeyboardActive={keyboardIsActive}
       left={
         <View>
           <Text

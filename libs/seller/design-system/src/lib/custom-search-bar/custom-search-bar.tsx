@@ -27,7 +27,8 @@ import { Z_SVGS } from '../assets';
 /* eslint-disable-next-line */
 export interface SearchItemMetaData {
   keyboardAddToCart: number;
-  keyboardIsActive: number;
+  keyboardQtyTrigger: number;
+  keyboardIsActive: boolean;
 }
 export interface CustomSearchBarProps {
   data?: any[];
@@ -103,7 +104,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       listItemRefs?.current[0].focus();
       let tempArr = searchItemMetaData.slice();
       if (tempArr) {
-        tempArr[0].keyboardIsActive += 1;
+        tempArr[0].keyboardQtyTrigger += 1;
       }
       setSearchItemMetaData(tempArr);
       setCurrentIndex(0);
@@ -135,7 +136,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
           newCurrentIndex = Math.max(currentIndex - 1, 0);
           let tempArr = searchItemMetaData.slice();
           if (tempArr) {
-            tempArr[newCurrentIndex].keyboardIsActive += 1;
+            tempArr[newCurrentIndex].keyboardQtyTrigger += 1;
           }
           listItemRefs?.current[newCurrentIndex].blur();
           setSearchItemMetaData(tempArr);
@@ -145,7 +146,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         newCurrentIndex = Math.min(currentIndex + 1, (data?.length ?? 0) - 1);
         let tempArr = searchItemMetaData.slice();
         if (tempArr) {
-          tempArr[newCurrentIndex].keyboardIsActive += 1;
+          tempArr[newCurrentIndex].keyboardQtyTrigger += 1;
         }
         listItemRefs?.current[newCurrentIndex].blur();
         setSearchItemMetaData(tempArr);
@@ -186,7 +187,8 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     data?.forEach((item, index) => {
       tempArr.push({
         keyboardAddToCart: 0,
-        keyboardIsActive: 0,
+        keyboardQtyTrigger: 0,
+        keyboardIsActive: false
       });
     });
     setSearchItemMetaData(tempArr);
@@ -267,14 +269,20 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
                   >
                     {data?.map((item, index) => {
                       const isSelected = currentIndex === index;
-                      if(currentIndex === index && text !== item?.productVariants[0]?.name){
+                      if(searchItemMetaData[index]){
+                        if(isSelected){
+                          searchItemMetaData[index].keyboardIsActive = true;
+                        } else {
+                          searchItemMetaData[index].keyboardIsActive = false;
+                        }
+                      }
+                      if(isSelected && text !== item?.productVariants[0]?.name){
                         setText(item?.productVariants[0]?.name)
                       }
                       return (
                         <View
                           key={index}
                           ref={(ref) => (listItemRefs.current[index] = ref)}
-                          style={isSelected ? { backgroundColor: '#53799F3D' } : {}}
                         >
                           {
                             //@ts-ignore
