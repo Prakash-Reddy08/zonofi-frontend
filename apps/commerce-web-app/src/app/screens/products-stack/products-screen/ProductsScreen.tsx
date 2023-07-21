@@ -86,6 +86,7 @@ export const ProductsScreen: React.FC = () => {
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
+    setPageNo(1);
   };
 
   const postAddToCartItems = () => {
@@ -126,6 +127,7 @@ export const ProductsScreen: React.FC = () => {
               pageSize: pageSize,
             },
             body: {
+              searchKey: searchKey,
               includeFacets: true,
               includeDivisions: true,
               includeCfas: true,
@@ -302,22 +304,29 @@ export const ProductsScreen: React.FC = () => {
     getProductSearch('keyEnter');
   };
 
+  useEffect(() => {
+    if (searchKey === '') {
+      getProducts();
+    }
+  }, [searchKey]);
   const cancelSearch = () => {
-    const params = {
-      workspaceId: selectedPrincipal?.sellerId,
-      params: {
-        customerWorkspaceId: selectedPrincipal?.customerId,
-        pageSize: pageSize,
-      },
-      body: {
-        searchKey: '',
-        includeFacets: true,
-        includeDivisions: true,
-        includeCollections: true,
-        includeCFAs: true,
-      },
-    };
-    fetchProducts(params);
+    // dispatch(updateSearchKey(''))
+    // getProducts();
+    // const params = {
+    //   workspaceId: selectedPrincipal?.sellerId,
+    //   params: {
+    //     customerWorkspaceId: selectedPrincipal?.customerId,
+    //     pageSize: pageSize,
+    //   },
+    //   body: {
+    //     searchKey: '',
+    //     includeFacets: true,
+    //     includeDivisions: true,
+    //     includeCollections: true,
+    //     includeCFAs: true,
+    //   },
+    // };
+    // fetchProducts(params);
   };
 
   useFocusEffect(
@@ -498,7 +507,7 @@ export const ProductsScreen: React.FC = () => {
               renderSearchCard: renderSearchCard,
               showSearchCard: showSearchCard,
               onCancelSearch: cancelSearch,
-              isLoading:productSearchResponse?.isLoading
+              isLoading: productSearchResponse?.isLoading,
             }}
             iconViewColor={theme.table.linearGradient.primary}
             placeholderText="Search by Product Name, SKU Code"

@@ -87,6 +87,7 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
+    setPageNo(1);
   };
   const isFiltersActive = useAppSelector(getFiltersActive);
   React.useEffect(() => {
@@ -307,10 +308,12 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
   );
 
   const goBack = () => {
-    dispatch(updateSelectedCustomerDetails({
-      id: '',
-      name: ''
-    }));
+    dispatch(
+      updateSelectedCustomerDetails({
+        id: '',
+        name: '',
+      })
+    );
     navigate(ROUTES.CFA_ORDER_LIST);
   };
 
