@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   colors,
   ColumnFilter,
@@ -6,6 +6,7 @@ import {
   CustomPopUp,
   Pagination,
   ThemeContext,
+  useKeyPress,
 } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
@@ -91,6 +92,21 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   const { theme } = currentTheme;
   const [highlight, setHighlight] = useState(false);
   const isSearchActive = useAppSelector(getSearchActive);
+
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.altKey && event.key === 's') {
+      event.preventDefault();
+      dispatch(updateSearchActive(true));
+    }
+  };
+
+  useEffect(() => {
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [handleKeyDown]);
+
   const features = [
     {
       id: 'heading',

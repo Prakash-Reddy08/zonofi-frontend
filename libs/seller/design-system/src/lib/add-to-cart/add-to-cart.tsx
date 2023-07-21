@@ -220,6 +220,9 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       e.nativeEvent.preventDefault();
       inputRef.current?.blur();
       setIsEdit(false);
+    } else if(e.nativeEvent.key === 'Delete'){
+      e.nativeEvent.preventDefault();
+      changeQuantityToCart(Action.remove)
     }
   }
 

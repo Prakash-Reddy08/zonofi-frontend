@@ -208,7 +208,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
           <Text
             style={{
               fontSize: 16,
-              paddingBottom: 8,
+              // paddingBottom: 8,
               fontWeight: '600',
               color: theme.text.primary,
             }}

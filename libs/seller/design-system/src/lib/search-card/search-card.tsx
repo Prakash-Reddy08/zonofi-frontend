@@ -51,6 +51,8 @@ export const SearchCard: React.FC<SearchCardProps> = ({
                 :  isKeyboardActive ? '#E1F9DC' : isHovered
                 ? '#53799F0D'
                 : 'white',
+              borderWidth: 1,
+              borderColor: isKeyboardActive ? "#689C4980" : 'transparent'
             },
           ]}
         >
@@ -80,8 +82,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     minWidth: '100%',
     height: '100%',
-    paddingHorizontal: wp(2),
-    paddingVertical: hp(2),
+    paddingHorizontal: 15,
+    paddingVertical: 20,
     borderRadius: 6,
     elevation: 2,
   },

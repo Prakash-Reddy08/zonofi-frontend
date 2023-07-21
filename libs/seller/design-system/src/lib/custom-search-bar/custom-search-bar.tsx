@@ -108,6 +108,8 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       }
       setSearchItemMetaData(tempArr);
       setCurrentIndex(0);
+    } else if(e.nativeEvent.key === 'Escape'){
+      dispatch(updateSearchActive(false));
     }
   };
 
