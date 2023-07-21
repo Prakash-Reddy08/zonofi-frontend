@@ -34,7 +34,9 @@ export const CartHeader: React.FC<CartHeaderProps> = ({ cartType }) => {
           fontSize: 22,
         }}
       >
-        {`${selectedCustomer.name ?? 'Your'} Cart`}
+        {`${
+          !_.isEmpty(selectedCustomer.name) ? selectedCustomer.name : 'Your'
+        } Cart`}
       </Text>
       <View style={styles.row}>
         {cartType !== 'mini' && (
