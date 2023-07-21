@@ -1,7 +1,11 @@
 import React, { useContext } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { PoFile, getPrincipalWorkspaceDetails, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  PoFile,
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
   ColumnKey,
@@ -42,14 +46,17 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
 
   const DownloadView = ({
     poFileId,
-    invoiceIds,
+    invoices,
   }: {
     poFileId: string;
-    invoiceIds: string[];
+    invoices: {
+      id: string;
+      invoiceNumber: string;
+    }[];
   }) => (
     <TouchableOpacity>
       <DownloadButton
-        invoices={invoiceIds.map((x) => ({ id: x, invoiceNumber: '' }))}
+        invoices={invoices}
         fromTable={true}
         onSubmit={() => {
           downloadPOorder({
@@ -66,7 +73,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
     return orders.map((item) => {
       let itemNumber = item.number;
       if (!itemNumber) {
-        if (item.importSource === 'upload'|| item.importSource === 'e-mail') {
+        if (item.importSource === 'upload' || item.importSource === 'e-mail') {
           itemNumber = '<not available>';
         } else {
           itemNumber = '<manual order>';
@@ -107,7 +114,12 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
         download: (
           <DownloadView
             poFileId={item?.id?.toString()}
-            invoiceIds={item?.invoice?.invoices?.map(({ id }) => id) ?? []}
+            invoices={
+              item?.invoice?.invoices?.map(({ id, invoiceNumber }) => ({
+                id,
+                invoiceNumber,
+              })) ?? []
+            }
           />
         ),
       };

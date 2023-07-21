@@ -42,14 +42,17 @@ export const OrdersList: React.FC<OrdersListProps> = ({
 
   const DownloadView = ({
     orderId,
-    invoiceIds,
+    invoices,
   }: {
     orderId: string;
-    invoiceIds: string[];
+    invoices: {
+      id: string;
+      invoiceNumber: string;
+    }[];
   }) => (
     <TouchableOpacity>
       <DownloadButton
-        invoices={invoiceIds.map((x) => ({ id: x, invoiceNumber: '' }))}
+        invoices={invoices}
         fromTable={true}
         onSubmit={() => {
           downloadOrder({
@@ -87,7 +90,12 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         download: (
           <DownloadView
             orderId={item?.id?.toString()}
-            invoiceIds={item?.invoice?.invoices?.map(({ id }) => id) ?? []}
+            invoices={
+              item?.invoice?.invoiceLines?.map(({ id, invoiceNumber }) => ({
+                id,
+                invoiceNumber,
+              })) ?? []
+            }
           />
         ),
         subTotal: getFormattedAmount(Number(item.subTotal)),
@@ -102,14 +110,14 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         divisions: item?.orderMetaData?.divisionName || '-',
         bouncedQty: '-',
         bouncedAmt: '-',
-        invoiceNo: item?.invoice?.invoiceLines?.[0]?.num ?? '-',
+        invoiceNo: item?.invoice?.invoiceLines?.[0]?.invoiceNumber?? '-',
         customerName: {
           companyName: item?.customerName,
-          profilePic:'',
+          profilePic: '',
           status: '',
-          onClick: () => { }
+          onClick: () => {},
         },
-        customerId: item?.customerId
+        customerId: item?.customerId,
       };
     });
   };

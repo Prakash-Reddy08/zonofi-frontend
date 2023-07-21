@@ -571,7 +571,7 @@ export interface InvoiceData {
 
 export interface Invoice2 {
   id: string;
-  num: string;
+  invoiceNumber: string;
   amount: number;
   qty: number;
 }
@@ -591,7 +591,7 @@ export interface Invoice3 {
 }
 export interface Invoice4 {
   id: string;
-  num: string;
+  invoiceNumber: string;
   amount: number;
   qty: number;
 }
