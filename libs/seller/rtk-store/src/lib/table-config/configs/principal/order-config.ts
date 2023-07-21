@@ -66,8 +66,8 @@ export const principalOrderConfig: Record<
     isVisible: false,
     isAdditional: true,
   },
-  totalItems: {
-    name: 'Total Items',
+  totalQty: {
+    name: 'Total Qty',
     isVisible: false,
     isAdditional: true,
   },
@@ -105,5 +105,10 @@ export const principalOrderConfig: Record<
     name: 'Order Value',
     isVisible: false,
     isAdditional: true,
+  },
+  headerDivision: {
+    name: 'Header Division',
+    isAdditional: true,
+    isVisible: false,
   },
 };

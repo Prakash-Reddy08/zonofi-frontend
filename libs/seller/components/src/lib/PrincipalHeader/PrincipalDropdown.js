@@ -18,7 +18,6 @@ const PrincipalDropDown = (props) => {
     props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
   return (
     <View>
       {disable ? (

@@ -50,14 +50,11 @@ export const Claims: React.FC<ClaimsProps> = ({
   //TODOMIGRASTORE
   //Add get latest claim slice update in new rtk store slice
   const claimsState = response?.data ? { claim: response?.data[0] } : undefined;
-  console.log(claimsState, 'claimsState');
-  console.log(claimsState?.claim?.status, 'claimsState?.claim?.status');
   const ClaimType = getClaimType(
     claimsState?.claim?.status ?? '',
     claimsState?.claim?.irn
   );
 
-  console.log(ClaimType, 'ClaimType');
   const getTag = (type: ClaimsVariants) => {
     switch (type) {
       case ClaimsVariants.INITIATED:

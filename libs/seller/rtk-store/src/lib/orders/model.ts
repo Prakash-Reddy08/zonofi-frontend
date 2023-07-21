@@ -571,7 +571,7 @@ export interface InvoiceData {
 
 export interface Invoice2 {
   id: string;
-  num: string;
+  invoiceNumber: string;
   amount: number;
   qty: number;
 }
@@ -591,7 +591,7 @@ export interface Invoice3 {
 }
 export interface Invoice4 {
   id: string;
-  num: string;
+  invoiceNumber: string;
   amount: number;
   qty: number;
 }
@@ -609,6 +609,7 @@ export interface OrderMetaData {
   updatedDate?: string;
   eventTimestamp?: string;
   divisionName?: string;
+  headDivisionName?: string;
   cfa?: string;
 }
 
@@ -915,6 +916,7 @@ export interface UploadOrderFileResponse {
   freeQty: number;
   isDivisionCFAMappingNotExist: null;
   distributorProductName: string;
+  principalProductName: string;
   isMapped: boolean;
   manualMappingSync: boolean;
   mappedBy: string;
