@@ -111,4 +111,9 @@ export const customerOrderConfig: Record<
     isComponent: true,
     isActionable: true,
   },
+  headerDivision: {
+    name: 'Header Division',
+    isAdditional: true,
+    isVisible: false,
+  },
 };

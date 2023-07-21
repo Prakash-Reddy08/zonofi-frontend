@@ -109,4 +109,9 @@ export const principalOrderConfig: Record<
     isAdditional: true,
     alignment: 'flex-end',
   },
+  headerDivision: {
+    name: 'Header Division',
+    isAdditional: true,
+    isVisible: false,
+  },
 };

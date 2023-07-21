@@ -53,7 +53,8 @@ export type PrincipalOrdersColumnKey =
   | 'cfa'
   | 'invoicedItems'
   | 'invoicedValue'
-  | 'orderValue';
+  | 'orderValue'
+  | 'headerDivision';
 
 export type CustomerOrdersColumnKey =
   | 'orderNo'
@@ -77,7 +78,8 @@ export type CustomerOrdersColumnKey =
   | 'cfa'
   | 'invoicedItems'
   | 'invoicedValue'
-  | 'orderValue';
+  | 'orderValue'
+  | 'headerDivision';
 
 export type CfaOrdersColumnKey =
   | 'orderNo'
@@ -98,7 +100,8 @@ export type CfaOrdersColumnKey =
   | 'orderSavings'
   | 'divisions'
   | 'bouncedAmt'
-  | 'bouncedQty';
+  | 'bouncedQty'
+  | 'headerDivision';
 
 export type PrincipalSchemesColumnKey =
   | 'schemeCode'
