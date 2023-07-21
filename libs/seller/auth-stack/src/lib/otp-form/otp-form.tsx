@@ -182,6 +182,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   useEffect(() => {
     if (workspaces.isSuccess && workspaces.data) {
       if (!_.isEmpty(workspaces.data)) {
+        console.log(workspaces, 'workspaces data login test');
         dispatch(authenticate());
       } else {
         navigate();

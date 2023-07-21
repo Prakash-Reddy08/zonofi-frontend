@@ -4,8 +4,8 @@ export const PHARMA_CUSTOMER_ROUTES = {
   // REPORTS
   REPORTS_PAGE: '/admin/reports',
   // COMMERCE APP
-  SELECT_PRINCIPAL_PAGE: '/admin/select-principal',
-  COMMERCE_BASE_ROUTE: '/admin/:principal',
+  SELECT_PRINCIPAL_PAGE: '/admin/principal/select-principal',
+  COMMERCE_BASE_ROUTE: '/admin/principal/:principal',
   LEDGERS_LIST: '/ledgers',
   PRODUCTS_LIST: '/products',
   SCHEMES_LIST: '/schemes',
@@ -27,7 +27,8 @@ export const PHARMA_CUSTOMER_ROUTES = {
 };
 
 export const PHARMA_CUSTOMER_ROUTES_VARIABLES = {
-  COMMERCE_BASE_ROUTE: (principalName: string) => `/admin/${principalName}`,
+  COMMERCE_BASE_ROUTE: (principalName: string) =>
+    `/admin/principal/${principalName}`,
   ORDERS_VIEW_DETAILS: (id: number) => `/orders/${id}`,
   TRACK_PO_VIEW_DETAILS: (id: string) => `/orders/poFiles/${id}`,
 };

@@ -45,9 +45,10 @@ export const screens = (isCfa: boolean) =>
           icon: SVGS.ChannelsIcon,
         },
         {
-          path: '/admin/select-principal',
+          path: PHARMA_CUSTOMER_ROUTES.SELECT_PRINCIPAL_PAGE,
           name: 'Principal',
           icon: SVGS.PrincipalTabIcon,
+          sideHighlightPathKey: '/admin/principal',
           // component: PrincipalNavigator,
           layout: '/admin',
         },

@@ -26,7 +26,7 @@ import {
   PrincipalHeaderNew,
   Tooltip,
 } from '@zonofi/seller-components';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 export interface PharmaBaseLayoutProps {
   component: any;
@@ -101,9 +101,21 @@ const RenderAppSidebar = (navigate) => {
   const [currentPath, setCurrentPath] = useState(currPath);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
 
-  const renderSideBarButton = (path: string, name: string, icon: string) => {
+  const renderSideBarButton = (
+    path: string,
+    name: string,
+    icon: string,
+    sideHighlightPathKey: string
+  ) => {
     if (path === 'sales' && !_.isEmpty(linkedWorkSpaces)) return null;
     if (path === 'principal' && _.isEmpty(linkedWorkSpaces)) return null;
+    console.log(
+      currentPath.includes(sideHighlightPathKey),
+      sideHighlightPathKey,
+      currentPath,
+      path,
+      'side bar highlight debug'
+    );
     return (
       <View
         style={{
@@ -117,9 +129,11 @@ const RenderAppSidebar = (navigate) => {
           style={[
             {
               width: isCfa ? 73 : 60,
-              backgroundColor: currentPath.includes(path)
-                ? theme.sideBar.foreground
-                : 'transparent',
+              backgroundColor:
+                currentPath.includes(path) ||
+                currentPath.includes(sideHighlightPathKey)
+                  ? theme.sideBar.foreground
+                  : 'transparent',
               justifyContent: 'center',
               alignItems: 'center',
               paddingVertical: 8,
@@ -166,10 +180,15 @@ const RenderAppSidebar = (navigate) => {
   };
 
   const handleSideBarEntityClick = (prop) => {
-    if (prop?.path === 'payments' || prop?.path === 'communication') {
+    if (
+      prop?.path === 'payments'
+      // || prop?.path === 'communication'
+    ) {
       dispatch(updateIsZonoMoneyState(true));
     }
-    navigate(prop.path);
+    if (prop?.path !== 'communication') {
+      navigate(prop.path);
+    }
     dispatch(clearAppliedFilter());
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
@@ -191,7 +210,12 @@ const RenderAppSidebar = (navigate) => {
         style={{ marginTop: 8 }}
         onPress={() => handleSideBarEntityClick(prop)}
       >
-        {renderSideBarButton(prop.path, prop.name, prop.icon)}
+        {renderSideBarButton(
+          prop.path,
+          prop.name,
+          prop.icon,
+          prop.sideHighlightPathKey
+        )}
       </TouchableOpacity>
     );
   });

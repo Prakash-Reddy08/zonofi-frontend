@@ -6,6 +6,7 @@ import {
   getStateFromPath,
   RouteProp,
   useLinkTo,
+  useNavigation,
 } from '@react-navigation/native';
 import {
   createStackNavigator,
@@ -290,14 +291,6 @@ export const AppStackNavigator = (props: AppProps<'home'>) => {
   useEffect(() => {
     NavigationService.setUpLinkTo(linkTo);
   }, []);
-
-  useEffect(() => {
-    if (isZonoMoney) {
-      navigation.reset({
-        routes: [{ name: 'invoices' }],
-      });
-    }
-  }, [isZonoMoney]);
 
   return (
     <AppStackWithLayout
@@ -782,7 +775,7 @@ const linking = {
   getStateFromPath(path, config) {
     // You can perform own checks on the path
     console.log('in get state from path', path, config);
-    let redirectPaths = {
+    const redirectPaths = {
       '/channels': '/admin/channels',
       '/chat': '/admin/channels/chat',
       '/admin/chat': '/admin/channels/chat',
@@ -811,7 +804,24 @@ function Routes() {
   const token = useAppSelector(getToken);
   const navigatorRef = React.useRef();
   const routeNameRef = React.useRef();
+  // const isZonoMoney = useAppSelector(getIsZonoMoneyState);
+  // const navigation =  useNavigation();
+
   useReduxDevToolsExtension(navigatorRef);
+
+  // useEffect(() => {
+  //   console.log('is zono money 2');
+
+  //   if (isZonoMoney) {
+  //     console.log('is zono money 2');
+  //     navigation.reset({
+  //       //@ts-ignore
+  //       routes: [{ name: 'Sales' }],
+  //     });
+  //     //@ts-ignore
+  //     navigation.navigate('ledger');
+  //   }
+  // }, [isZonoMoney]);
 
   useEffect(() => {
     NavigationService.setTopLevelNavigator(navigatorRef);
