@@ -104,7 +104,7 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
             showCheckIcon={false}
           />
         )}
-        contentContainerStyle={{ paddingHorizontal: 10 }}
+        contentContainerStyle={{ paddingLeft: 10 }}
         scrollEnabled={true}
         nestedScrollEnabled={true}
         showsVerticalScrollIndicator={false}

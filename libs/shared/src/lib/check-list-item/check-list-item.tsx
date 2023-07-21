@@ -34,6 +34,7 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
       {listItem.icon && listItem.icon}
       <View style={{ width: '90%' }}>
         <Text
+          numberOfLines={1}
           style={[
             styles.regularText,
             {
