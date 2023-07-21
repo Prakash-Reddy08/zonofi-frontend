@@ -504,7 +504,7 @@ export interface LineData {
   orderLineMetaData?: {
     cfa?: string;
     divisionName: string;
-    headDivisionName: string;
+    headDivisonName: string;
   };
   divisionName: string;
   divisionId: string;

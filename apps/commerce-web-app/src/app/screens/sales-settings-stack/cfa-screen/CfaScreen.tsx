@@ -54,6 +54,7 @@ export const CfaScreen: React.FC = () => {
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
+    setPageNo(1);
   };
 
   const [sortDirection, setSortDirection] = useState('ASC');

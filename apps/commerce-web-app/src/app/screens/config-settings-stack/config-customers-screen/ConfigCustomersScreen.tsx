@@ -61,6 +61,7 @@ export const ConfigCustomersScreen: React.FC = () => {
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
+    setPageNo(1);
   };
 
   React.useEffect(() => {
