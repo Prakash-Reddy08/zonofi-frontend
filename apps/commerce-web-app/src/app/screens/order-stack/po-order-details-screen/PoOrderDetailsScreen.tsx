@@ -294,7 +294,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         invoices={response?.data?.invoiceSummary?.invoices}
         onDownload={onDownload}
       />
-      {/* <PoOrderDetailsSummary summary={response?.data} onDownload={onDownload} /> */}
+      <PoOrderDetailsSummary summary={response?.data} onDownload={onDownload} />
       <LinearGradientCard
         cardStyle={{
           flex: 1,
