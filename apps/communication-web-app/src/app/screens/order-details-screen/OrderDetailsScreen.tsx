@@ -38,7 +38,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const token = useAppSelector(getToken);
   const [queryParameters] = useSearchParams();
   const location = useLocation();
-  const orderId = location?.pathname?.split('/')[4];
+  const orderId = location?.pathname?.split('/')[5];
   const navigate = useNavigate();
   const selectedChannel = useAppSelector(getSelectedChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);

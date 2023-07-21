@@ -128,7 +128,7 @@ const RenderAppSidebar = (navigate) => {
         <View
           style={[
             {
-              width: isCfa ? 73 : 60,
+              width: isCfa ? 60 : 60,
               backgroundColor:
                 currentPath.includes(path) ||
                 currentPath.includes(sideHighlightPathKey)
@@ -237,6 +237,7 @@ const PharmaBaseLayout: React.FC<PharmaBaseLayoutProps> = ({
       style={{
         flex: 1,
         flexDirection: 'row',
+        width: '100vw',
       }}
     >
       <LinearGradient
@@ -254,7 +255,7 @@ const PharmaBaseLayout: React.FC<PharmaBaseLayoutProps> = ({
               styles.sideBar,
               {
                 backgroundColor: theme.sideBar.background,
-                minWidth: isCfa ? 65 : 70,
+                minWidth: isCfa ? 65 : 65,
               },
             ]}
           >
@@ -268,6 +269,7 @@ const PharmaBaseLayout: React.FC<PharmaBaseLayoutProps> = ({
           <View
             style={{
               flexGrow: 1,
+              width: '100%',
               backgroundColor: 'black',
             }}
           >

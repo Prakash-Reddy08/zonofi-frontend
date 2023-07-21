@@ -190,7 +190,7 @@ const WithLayout = (WrappedComponent) => (props) => {
                 justifyContent: 'space-between',
                 paddingTop: 20,
                 alignItems: 'center',
-                minWidth: isCfa ? 65 : 70,
+                maxWidth: isCfa ? 65 : 65,
                 borderRadius: 4,
                 marginVertical: 8,
                 marginLeft: 10,
@@ -286,7 +286,24 @@ export const AppStackNavigator = (props: AppProps<'home'>) => {
   const isInZonoMoney = getIsInZonoMoney();
   const workspaces = getAllWorkspaces();
   const workspaceId = getCurrentWorkspaceId();
+  // const isZonoMoney = useAppSelector(getIsZonoMoneyState);
+
   const isZonoMoney = useAppSelector(getIsZonoMoneyState);
+  useEffect(() => {
+    console.log(' i am zono money 1', isZonoMoney);
+    if (isZonoMoney) {
+      console.log('i am zono money 2');
+      // navigation.reset({
+      //   //@ts-ignore
+      //   routes: [{ name: 'Sales' }],
+      // });
+      //@ts-ignore
+      navigation.navigate('App', { screen: 'payments' });
+    }
+    return () => {
+      console.log(' i am zono money 2');
+    };
+  }, [isZonoMoney]);
 
   useEffect(() => {
     NavigationService.setUpLinkTo(linkTo);
@@ -804,15 +821,15 @@ function Routes() {
   const token = useAppSelector(getToken);
   const navigatorRef = React.useRef();
   const routeNameRef = React.useRef();
-  // const isZonoMoney = useAppSelector(getIsZonoMoneyState);
-  // const navigation =  useNavigation();
+  const isZonoMoneyT = useAppSelector(getIsZonoMoneyState);
 
   useReduxDevToolsExtension(navigatorRef);
 
   // useEffect(() => {
   //   console.log('is zono money 2');
 
-  //   if (isZonoMoney) {
+  //   if (isZonoMoneyT) {
+
   //     console.log('is zono money 2');
   //     navigation.reset({
   //       //@ts-ignore
@@ -821,7 +838,7 @@ function Routes() {
   //     //@ts-ignore
   //     navigation.navigate('ledger');
   //   }
-  // }, [isZonoMoney]);
+  // }, [isZonoMoneyT]);
 
   useEffect(() => {
     NavigationService.setTopLevelNavigator(navigatorRef);
@@ -1053,7 +1070,7 @@ const RenderAppSidebar = (
         <View
           style={[
             {
-              width: isCfa ? 73 : 60,
+              width: isCfa ? 60 : 60,
               backgroundColor: currentPath.includes(path)
                 ? theme.sideBar.foreground
                 : 'transparent',

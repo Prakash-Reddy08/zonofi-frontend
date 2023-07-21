@@ -78,8 +78,8 @@ export const OrderDetailsScreen: React.FC = () => {
   const [selectedIds, setSelectedIds] = useState([]);
   const [isOpen, setIsOpen] = React.useState(false);
   const orderId =
-    location?.pathname?.split('/')[4] &&
-    Number(location?.pathname?.split('/')[4]);
+    location?.pathname?.split('/')[5] &&
+    Number(location?.pathname?.split('/')[5]);
 
   const [sortDirection, setSortDirection] = useState('DESC');
   const [showSearchCard, setShowSearchCard] = useState(true);

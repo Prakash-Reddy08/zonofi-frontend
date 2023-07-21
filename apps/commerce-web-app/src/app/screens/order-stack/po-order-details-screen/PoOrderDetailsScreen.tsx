@@ -75,7 +75,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const [showSearchCard, setShowSearchCard] = useState(true);
 
   const [filterEmpty, setFilterEmpty] = useState(false);
-  const poFileId = location?.pathname?.split('/')[5];
+  const poFileId = location?.pathname?.split('/')[6];
 
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
