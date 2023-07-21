@@ -19,6 +19,7 @@ import {
   getSelectedCustomerDetails,
   showToast,
   useAppSelector,
+  useGetCfaProductsListMutation,
   useGetProductsListMutation,
   useManualProductMappingMutation,
   useUpdateActiveOrderItemMutation,
@@ -48,7 +49,9 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
   const { theme } = currentTheme;
 
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
+  const [fetchCfaProducts, cfaProductsResponse] = useGetCfaProductsListMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const cfaView = selectedPrincipal?.isCfa;
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [manualMapping, manualMappingResponse] =
     useManualProductMappingMutation();
@@ -82,7 +85,9 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
   };
 
   const onSubmitSearch = (searchedText: string) => {
-    fetchProducts({
+    const fetchProductsFunc = cfaView ? fetchCfaProducts : fetchProducts;
+
+    fetchProductsFunc({
       workspaceId: selectedPrincipal?.sellerId,
       params: {
         customerWorkspaceId: selectedPrincipal.customerId,
@@ -95,6 +100,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
         includeDivisions: true,
         includeCollections: true,
         includeCfas: true,
+        ...(cfaView ? { inviteId: selectedCustomer?.id } : {}),
       },
       dispatchFilter: true,
     });
@@ -102,7 +108,8 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
 
   const mapProductManually = async (id: number) => {
     setSelectedId(id);
-    const currentSelectedProduct = productsResponse.data?.products.find(
+    const response = cfaView ? cfaProductsResponse : productsResponse;
+    const currentSelectedProduct = response.data?.products.find(
       (products) => products.productVariants[0].id === id
     )?.productVariants[0];
 
@@ -119,7 +126,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
               distributorProductName: mappingData?.distributorProductName,
               principleProductName: currentSelectedProduct?.name,
               productVariantId: currentSelectedProduct?.productVariantId,
-              principalErpSku: currentSelectedProduct?.sku
+              principalErpSku: currentSelectedProduct?.sku,
             },
           ],
         },
@@ -235,7 +242,11 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
         >
           <View style={styles.searchProductCardHeader}>
             <SearchBarPopUp
-              data={productsResponse?.data?.products}
+              data={
+                cfaView
+                  ? cfaProductsResponse?.data?.products
+                  : productsResponse?.data?.products
+              }
               onSearchSubmit={(value) => onSubmitSearch(value)}
               handleKeyEnter={(value) => onSubmitSearch(value)}
               onClickCancel={() => {

@@ -8,10 +8,12 @@ import {
   getCartModalState,
   getPrincipalWorkspaceDetails,
   getSelectedCartTab,
+  getSelectedCustomerDetails,
   toggleCartModal,
   toggleExtendedCartModal,
   updateCartTab,
   useAppSelector,
+  useGetCfaProductsListMutation,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import React, {
@@ -70,7 +72,11 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   const showModal = useAppSelector(getCartModalState);
   const closeCart = () => dispatch(toggleCartModal());
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
+  const [cfaProductSearch, cfaProductSearchResponse] =
+    useGetCfaProductsListMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const cfaView = selectedPrincipal?.isCfa;
   const openExtended = () => dispatch(toggleExtendedCartModal());
   const selectedTab = useAppSelector(getSelectedCartTab);
 
@@ -92,11 +98,13 @@ export const MiniCart: React.FC<MiniCartProps> = ({
         includeDivisions: true,
         includeCollections: true,
         includeCFAs: true,
+        ...(cfaView ? { inviteId: selectedCustomer?.id } : {}),
       },
       dispatchFilter: true,
     };
     if (eventType === 'searchTerm') {
-      productSearch(params);
+      const productSearchFunc = cfaView ? cfaProductSearch : productSearch;
+      productSearchFunc(params);
     }
   };
 
@@ -218,7 +226,11 @@ export const MiniCart: React.FC<MiniCartProps> = ({
             <CartFilters
               filterRef={filterRef}
               key={'miniCart'}
-              data={productSearchResponse?.data?.products}
+              data={
+                cfaView
+                  ? cfaProductSearchResponse?.data?.products
+                  : productSearchResponse?.data?.products
+              }
               renderSearchCard={renderSearchCard}
               getSearch={(text) => setSearchKey(text)}
             />

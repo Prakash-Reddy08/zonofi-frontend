@@ -9,8 +9,10 @@ import {
   getExtendedCartState,
   getPrincipalWorkspaceDetails,
   getSelectedCartTab,
+  getSelectedCustomerDetails,
   updateCartTab,
   useAppSelector,
+  useGetCfaProductsListMutation,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import React, {
@@ -59,7 +61,11 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
   };
 
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
+  const [cfaProductSearch, cfaProductSearchResponse] =
+    useGetCfaProductsListMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const cfaView = selectedPrincipal?.isCfa;
   const selectedTab = useAppSelector(getSelectedCartTab);
 
   const [searchKey, setSearchKey] = useState('');
@@ -150,12 +156,14 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
         includeDivisions: true,
         includeCollections: true,
         includeCFAs: true,
+        ...(cfaView ? { inviteId: selectedCustomer?.id } : {}),
       },
       dispatchFilter: true,
     };
 
     if (eventType === 'searchTerm' && searchKey) {
-      productSearch(params);
+      const productSearchFunc = cfaView ? cfaProductSearch : productSearch;
+      productSearchFunc(params);
     }
   };
 
@@ -205,7 +213,11 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
         <CartFilters
           filterRef={filterRef}
           key={'extendedCart'}
-          data={productSearchResponse?.data?.products}
+          data={
+            cfaView
+              ? cfaProductSearchResponse?.data?.products
+              : productSearchResponse?.data?.products
+          }
           renderSearchCard={renderSearchCard}
           getSearch={(text) => setSearchKey(text)}
         />

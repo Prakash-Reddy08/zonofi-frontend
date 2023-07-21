@@ -158,6 +158,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
 
     return (
       <View
+        key={item?.id}
         style={[
           { width: itemWidth * size },
           item.id === 'netOrderValue' && {

@@ -7,6 +7,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { CustomSvg, Strings, ThemeContext } from '@zonofi/shared';
+import _ from 'lodash';
 import React, { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 
