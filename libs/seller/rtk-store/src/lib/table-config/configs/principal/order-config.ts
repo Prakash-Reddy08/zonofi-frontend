@@ -52,9 +52,6 @@ export const principalOrderConfig: Record<
   },
   download: {
     name: '',
-    field: 'download',
-    isComponent: true,
-    isActionable: true,
   },
   subTotal: {
     name: 'Sub Total',

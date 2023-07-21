@@ -308,14 +308,17 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
   );
 
   const goBack = () => {
+    navigate(ROUTES.CFA_ORDER_LIST);
+  };
+
+  useEffect(() => {
     dispatch(
       updateSelectedCustomerDetails({
         id: '',
         name: '',
       })
     );
-    navigate(ROUTES.CFA_ORDER_LIST);
-  };
+  }, []);
 
   return (
     <View style={{ flex: 1 }}>
