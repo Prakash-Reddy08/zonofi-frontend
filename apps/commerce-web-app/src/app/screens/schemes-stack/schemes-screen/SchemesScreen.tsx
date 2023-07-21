@@ -253,6 +253,9 @@ export const SchemesScreen: React.FC = () => {
       setShowSearchCard(true);
       handleSearch('searchTerm');
     }
+    if(searchTerm.length === 0){
+      setSchemeFilters()
+    }
   }, [searchTerm]);
 
   useEffect(() => {
@@ -433,7 +436,7 @@ export const SchemesScreen: React.FC = () => {
               />
               <LoadingSpinner size={'large'} />
             </View>
-          ) : hasPromotions ? (
+          ) : hasPromotions && !_.isEmpty(schemesData) ? (
             <SchemesList
               schemes={schemesData}
               onOpenDrawer={onOpenDrawer}

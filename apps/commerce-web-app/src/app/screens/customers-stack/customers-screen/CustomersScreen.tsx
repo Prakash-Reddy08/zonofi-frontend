@@ -238,7 +238,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     if (cfaView) {
       payloadObj = {
         ...payloadObj,
-        includeCartCount: 1,
+        includeOrderCount:1,
       };
     }
     const response = await getCustomerList(payloadObj);
