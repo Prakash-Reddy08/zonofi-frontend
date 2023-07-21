@@ -82,7 +82,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             id: x.id,
             distributorErpSku: x.distributorErpSku,
             principalErpSku: x.principalErpSku ?? '-',
-            principalProductName: x.isMapped ? x.distributorProductName : '-',
+            principalProductName: x.principalProductName ?? '-',
             distributorProductName: x.distributorProductName,
             isMapped: x.isMapped,
             poFileId: x.poFileId,
