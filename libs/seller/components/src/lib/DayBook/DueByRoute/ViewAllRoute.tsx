@@ -1,7 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { Colors } from '../colors';
-import _isUndefined from 'lodash/isUndefined';
-import _ from 'lodash';
+import React, { useContext, useEffect, useMemo, useState, useCallback } from 'react';
 import { ViewAll } from '../ViewAll';
 import moment from 'moment';
 import { getFiscalDates, updateDateFilters } from '../helpers/helpers';
@@ -14,7 +11,7 @@ import {
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
-import { ThemeContext, downloadText } from '@zonofi/shared';
+import { ThemeContext, downloadText, colors } from '@zonofi/shared';
 
 const ViewAllRoute = () => {
   const currentTheme = useContext(ThemeContext);
@@ -103,172 +100,122 @@ const ViewAllRoute = () => {
     }
   }, [downloadResponse]);
 
+  const renderStyles = (headerText) => {
+    switch (headerText) {
+      case 'Route Name':
+        return {
+          justifyContent: 'flex-start',
+          paddingLeft: '1rem',
+        }
+      case 'Due Date': 
+        return {
+          justifyContent: 'flex-start',
+          paddingLeft: '3rem',
+        }
+      case 'Due Amount': 
+        return {
+          justifyContent: 'center',
+          paddingLeft: '3rem',
+        }
+      default:
+        return {
+          justifyContent: 'center',
+        };
+    }
+}
+  const getHeader = useCallback((headerText) => (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          ...renderStyles(headerText)
+        }}
+      >
+        <p
+          style={{
+            fontSize: 14,
+            color: colors.manatee.color,
+            fontFamily: theme.fontConfig.bold.fontFamily,
+          }}
+        >
+          {headerText}
+          </p>
+      </div>
+    ),[theme])
+
   const columns = useMemo(
     () => [
       {
         id: 'route',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                width: '10rem',
-                justifyContent: 'flex-start',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                  paddingLeft: '16px',
-                }}
-              >
-                Route Name
-              </div>
-            </div>
-          );
-        },
+        Header: getHeader('Route Name'),
         accessor: (data) => {
           return (
             <div
               style={{
-                width: '10rem',
+                width: '100%',
                 display: 'flex',
-                alignItems: 'center',
+                padding: '16px 0px',
                 justifyContent: 'flex-start',
+                ...renderStyles('Route Name'),
               }}
             >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: theme.text.primary,
-                  textAlign: 'center',
-                  padding: '16px',
-                }}
-              >
                 <span
                   style={{
-                    borderBottom: '1px solid',
-                    borderColor: theme.text.primary,
+                    fontSize: 16,
+                    color: theme.table.underline,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    textDecoration: 'underline',
                   }}
                 >
                   {data?.routeName ?? '-'}
                 </span>
-              </div>
             </div>
           );
         },
       },
       {
         id: 'date',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                width: '10rem',
-                justifyContent: 'center',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                }}
-              >
-                Due Date
-              </div>
-            </div>
-          );
-        },
+        Header: getHeader('Due Date'),
         accessor: (data) => {
           return (
             <div
               style={{
-                width: '10rem',
+                width: '100%',
                 display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginLeft: '2%',
+                ...renderStyles('Due Date'),
+                paddingLeft: '3rem'
               }}
             >
-              <div
+              <p
                 style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
+                  fontSize: 16,
                   color: theme.text.primary,
-                  textAlign: 'center',
-                  padding: '16px',
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                 }}
               >
                 {moment(data?.dueDate).format('YYYY-MM-DD') ?? '-'}
-              </div>
+              </p>
             </div>
           );
         },
       },
       {
         id: 'customers',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                width: '10rem',
-                justifyContent: 'center',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                }}
-              >
-                Number of Due Customers
-              </div>
-            </div>
-          );
-        },
+        Header: getHeader('Number of Due Customers'),
         accessor: (data) => {
           return (
             <div
               style={{
-                width: '10rem',
+                width: '100%',
                 display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'right',
-                marginLeft: '4%',
+                ...renderStyles('Number of Due Customers')
               }}
             >
               <div
                 style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
+                  fontSize: 16,
                   color: theme.text.primary,
-                  textAlign: 'right',
-                  padding: '16px',
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                 }}
               >
                 {data?.noOfCustomers ?? '-'}
@@ -279,51 +226,21 @@ const ViewAllRoute = () => {
       },
       {
         id: 'invoices',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                width: '10rem',
-                justifyContent: 'right',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                }}
-              >
-                Number of Due Invoices
-              </div>
-            </div>
-          );
-        },
+        Header: getHeader('Number of Due Invoices'),
         accessor: (data) => {
           return (
             <div
               style={{
-                width: '10rem',
+                width: '100%',
                 display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'right',
-                marginLeft: '7%',
+                ...renderStyles('Number of Due Invoices')
               }}
             >
               <div
                 style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
+                  fontSize: 16,
                   color: theme.text.primary,
-                  textAlign: 'right',
-                  padding: '16px',
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                 }}
               >
                 {data?.noOfDueInvoices ?? '-'}
@@ -332,79 +249,36 @@ const ViewAllRoute = () => {
           );
         },
       },
-
       {
         id: 'amount',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                width: '10rem',
-                justifyContent: 'right',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                }}
-              >
-                Due Amount
-              </div>
-            </div>
-          );
-        },
+        Header:  getHeader('Due Amount'),
         accessor: (data) => {
           return (
             <div
               style={{
-                width: '10rem',
+                width: '100%',
                 display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'right',
-                marginLeft: '9%',
+                ...renderStyles('Due Amount'),
+                paddingLeft: '1rem'
               }}
             >
               <div
                 style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
+                  fontSize: 16,
                   color: theme.text.primary,
-                  textAlign: 'center',
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                 }}
               >
-                <div
-                  style={{
-                    fontFamily: 'Fira Sans',
-                    fontSize: 14,
-                    fontWeight: 500,
-                    color: theme.text.primary,
-                    textAlign: 'center',
-                  }}
-                >
-                  <sup>₹</sup>
                   {data?.dueAmount
-                    ? (+data?.dueAmount)
-                        .toFixed(2)
-                        .toString()
-                        .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
+                    ? `₹ ${(Number(data?.dueAmount) / 100 ?? 0).toFixed(2)}` 
                     : '0.00'}
-                </div>
               </div>
             </div>
           );
         },
       },
     ],
-    []
+    [theme, getHeader]
   );
 
   return (

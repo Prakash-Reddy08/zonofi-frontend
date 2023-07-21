@@ -3,7 +3,7 @@ import { View, StatusBar, Pressable } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
-import { isWeb } from '@zonofi/seller-helpers';
+import { isWeb } from '@zonofi/shared';
 
 const isWebPlatform = isWeb();
 

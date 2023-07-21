@@ -7,8 +7,7 @@ import { UPIIcon } from '../../../Icons';
 import { PaymentType } from '../../types/constants';
 import { PaymentModeCode, getMapOfPaymentsModeCode } from '../../../Payments';
 import { useNavigation } from '@react-navigation/native';
-import { currencyFormat } from '@zonofi/seller-helpers';
-import { Theme } from '@zonofi/shared';
+import { Theme, currencyFormat } from '@zonofi/shared';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.

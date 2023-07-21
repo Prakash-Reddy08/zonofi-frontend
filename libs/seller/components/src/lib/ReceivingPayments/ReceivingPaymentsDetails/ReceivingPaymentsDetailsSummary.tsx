@@ -1,11 +1,9 @@
 import React, { useContext } from 'react';
-import { View, Text, Pressable, TouchableOpacity } from 'react-native';
-import { Colors } from '../colors';
+import { View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { currencyFormat } from '@zonofi/seller-helpers';
 import moment from 'moment-timezone';
 import { RecivedPayment } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, currencyFormat } from '@zonofi/shared';
 
 const ReceivingPaymentsDetailsSummary = ({
   summaryData,

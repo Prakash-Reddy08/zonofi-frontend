@@ -1,6 +1,5 @@
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { isWeb } from '@zonofi/seller-helpers';
+import { isWeb } from '@zonofi/shared';
 
 const LABEL_FONT_SIZE = isWeb() ? 20 : 16;
 const TEXT_INPUT_SIZE = isWeb() ? 26 : 20;

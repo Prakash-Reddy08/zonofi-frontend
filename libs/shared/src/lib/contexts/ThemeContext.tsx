@@ -5,8 +5,8 @@ import { getConfigValue } from '../helpers';
 
 const appTheme: AppTheme = {
   dark: {
-    primary: colors.black.color,
-    secondary: colors.darkGunmetal.primaryColor,
+    primary: colors.darkGunmetal.primaryColor,
+    secondary: colors.black.color,
     linearGradient: {
       primary: colors.darkGunmetal.color,
       secondary: colors.black.color,
@@ -18,6 +18,8 @@ const appTheme: AppTheme = {
     dropDown: {
       background: colors.gunMetal.teritiary,
       primary: colors.arsenic.color,
+      arrow: colors.manatee.color,
+      borderColor: colors.onyx.color,
     },
     principalCard: {
       background: colors.eerieBlack.color,
@@ -28,8 +30,8 @@ const appTheme: AppTheme = {
       divider: colors.metallicSilver.color,
     },
     sideBar: {
-      background: colors.queenBlue.primary,
-      foreground: colors.black.color,
+      background: colors.gunMetal.teritiary,
+      foreground: colors.queenBlue.primary,
     },
     feed: {
       background: colors.darkGunmetal.color,
@@ -127,6 +129,12 @@ const appTheme: AppTheme = {
       header: colors.onyx.color,
       divider: colors.manatee.color,
       tick: colors.jade.secondary,
+    },
+    columnFilter: {
+      background: colors.onyx.color,
+      text: colors.white.color,
+      border: colors.eerieBlack.color,
+      checkBoxUnchecked: '#BFC0C250',
     },
     filterButton: {
       selected: {
@@ -237,7 +245,7 @@ const appTheme: AppTheme = {
         text: colors.metallicSunburst.color,
         borderRadius: 32,
       },
-      automated: {
+      email: {
         backgroundColor: colors.alabaster.color,
         borderColor: colors.milkChocolate.opacity20,
         text: colors.milkChocolate.color,
@@ -280,6 +288,15 @@ const appTheme: AppTheme = {
     accordian: {
       openTitleBackground: colors.chineseBlack.color,
       closeTitleBackground: colors.darkGunmetal.color,
+    },
+    orderClaims: {
+      header: {
+        background: colors.gunMetal.teritiary,
+      },
+      card: {
+        background: colors.eerieBlack.color,
+        border: colors.white.quaternary,
+      },
     },
     fontConfig: {
       bold: {
@@ -343,6 +360,8 @@ const appTheme: AppTheme = {
     dropDown: {
       background: colors.white.color,
       primary: colors.antiFlashWhite.color,
+      arrow: colors.sonicSilver.color,
+      borderColor: colors.steelBlue.opacity50,
     },
     principalCard: {
       background: colors.ghostWhite.color,
@@ -353,8 +372,8 @@ const appTheme: AppTheme = {
       divider: colors.lavender.color,
     },
     sideBar: {
-      background: colors.blueGray.color,
-      foreground: colors.brightGray.color,
+      background: colors.steelBlue.color,
+      foreground: colors.blueGray.color,
     },
     feed: {
       background: colors.white.color,
@@ -414,13 +433,13 @@ const appTheme: AppTheme = {
     },
     status: {
       success: colors.apple.secondary,
-      danger: colors.venetianRed.color,
+      danger: colors.persianRed.color,
       default: colors.eerieBlack.teritiary,
       neutral: colors.mariGold.primary,
       accent: colors.maximumBlue.color,
       background: {
-        success: colors.mediumJungleGreen.color,
-        danger: colors.venetianRed.opacity10,
+        success: colors.middleGreen.opacity10,
+        danger: colors.persianRed.opacity10,
         default: colors.transparent.color,
         neutral: colors.transparent.color,
         accent: colors.babyBlueEyes.opacity20,
@@ -453,14 +472,20 @@ const appTheme: AppTheme = {
       divider: colors.chineseWhite.primary,
       tick: colors.apple.secondary,
     },
+    columnFilter: {
+      background: colors.ghostWhite.color,
+      text: colors.gray.primary,
+      border: colors.brightGray.secondary,
+      checkBoxUnchecked: '#BFC0C250',
+    },
     filterButton: {
       selected: {
         backgroundColor: colors.azureishWhite.primary,
         borderColor: colors.cyanAzure.opacity25,
       },
       unselected: {
-        backgroundColor: colors.white.color,
-        borderColor: colors.white.color,
+        backgroundColor: 'transparent',
+        borderColor: 'transparent',
       },
     },
     principalSelection: {
@@ -566,7 +591,7 @@ const appTheme: AppTheme = {
         text: colors.metallicSunburst.color,
         borderRadius: 32,
       },
-      automated: {
+      email: {
         backgroundColor: colors.alabaster.color,
         borderColor: colors.milkChocolate.opacity20,
         text: colors.milkChocolate.color,
@@ -613,13 +638,22 @@ const appTheme: AppTheme = {
       openTitleBackground: colors.chineseWhite.opacity40,
       closeTitleBackground: colors.white.color,
     },
+    orderClaims: {
+      header: {
+        background: colors.ghostWhite.color,
+      },
+      card: {
+        background: colors.white.primary,
+        border: colors.white.quaternary,
+      },
+    },
     fontConfig: {
       bold: {
         fontFamily: 'Segoe-UI-Bold',
         fontWeight: '900' as const,
       },
       semiBold: {
-        fontFamily: 'Segoe-UI-Bold',
+        fontFamily: 'Segoe-UI-SemiBold',
         fontWeight: '600' as const,
       },
       regular: {

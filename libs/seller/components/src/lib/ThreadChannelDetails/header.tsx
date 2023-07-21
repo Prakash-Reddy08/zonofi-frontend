@@ -6,13 +6,11 @@ import {
   Platform,
   TouchableOpacity,
 } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Appbar, useTheme } from 'react-native-paper';
-//todo
 import Icon from 'react-native-easy-icon';
 import CustomAvatar from '../CustomAvatar';
-import { imageTitle, titleTruncate, isWeb } from '@zonofi/seller-helpers';
+import { imageTitle, isWeb, titleTruncate } from '@zonofi/shared';
 
 export default (props) => {
   const {

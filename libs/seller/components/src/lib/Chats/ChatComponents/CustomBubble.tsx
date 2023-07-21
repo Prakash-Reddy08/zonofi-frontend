@@ -1,4 +1,3 @@
-//@ts-nocheck
 import React from 'react';
 import {
   Text,
@@ -11,14 +10,7 @@ import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { MessageImage, Time } from 'react-native-gifted-chat';
 import CustomAvatar from '../../CustomAvatar';
-import { imageTitle, isWeb, NavigationService } from '@zonofi/seller-helpers';
-
-// removed seller store
-
-// import {
-//   channelsOperations,
-//   linkedWorkspacesOperations,
-// } from '@zonofi/seller-store';
+import { NavigationService, imageTitle, isWeb } from '@zonofi/seller-utilities';
 
 const Bubble = (props) => {
   const renderMessageText = () => {

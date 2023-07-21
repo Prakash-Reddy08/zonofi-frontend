@@ -1,5 +1,6 @@
 export const ROUTES = {
   PRINCIPAL_ORDER_LIST: '/admin/principal/orders',
+  PRINCIPAL_ORDER_CREATE_ORDER_MAPPING: '/admin/principal/productsMapping',
   PRINCIPAL_ORDER_DETAILS_SCREEN: '/admin/principal/orderDetails',
   PRINCIPAL_PO_ORDER_DETAILS_SCREEN: '/admin/principal/poOrderDetails',
   PRINCIPAL_PRODUCTS_SCREEN: '/admin/principal/products',
@@ -7,6 +8,7 @@ export const ROUTES = {
   PRINCIPAL_LEDGER_SCREEN: '/admin/principal/ledger',
   PRINCIPAL_LEDGER_PAYMENT_DETAILS_SCREEN: '/admin/principal/ledger/details',
   EMPTY_ORDERS_SCREEN: '/admin/principal/emptyOrder',
+  SEARCH_AND_ADD_SCREEN: '/admin/principal/searchAndAdd',
   SALES_LEDGER_SCREEN: '/admin/sales/ledgers',
   SALES_ORDER_LIST: '/admin/sales/orders',
   SALES_SCHEMES_SCREEN: '/admin/sales/schemes',
@@ -25,4 +27,15 @@ export const ROUTES = {
     '/admin/sales/settings/configSettings/customers',
   CONFIG_SETTINGS_CUSTOMERS_GROUPS_SCREEN:
     '/admin/sales/settings/configSettings/customersGroups',
+  CFA_PRODUCTS_SCREEN: '/admin/products',
+  CFA_SCHEMES_SCREEN: '/admin/schemes',
+  CFA_DIVISIONS_SCREEN: '/admin/divisions',
+  CFA_ORDER_LIST: '/admin/orders',
+  CFA_ORDER_DETAILS_SCREEN: '/admin/orderDetails',
+  CFA_CREATE_ORDER_MAPPING: '/admin/productsMapping',
+  CFA_CREATE_ORDER_SELECT_CUSTOMER: '/admin/selectCustomer',
+  CFA_LEDGER_SCREEN: 'admin/ledger',
+  CUSTOMERS_SCREEN: 'admin/sales/customers/list',
+  CFA_CUSTOMERS_SCREEN: '/admin/customers',
+  CFA_SEARCH_AND_ADD_SCREEN: '/admin/searchAndAdd',
 };

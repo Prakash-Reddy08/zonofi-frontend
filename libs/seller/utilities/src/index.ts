@@ -9,4 +9,3 @@ export * from './lib/constants/formValues';
 export * from './lib/hooks';
 export * from './lib/functions';
 export * from './lib/constants/filterType';
-export * from './lib/SmartFilter';

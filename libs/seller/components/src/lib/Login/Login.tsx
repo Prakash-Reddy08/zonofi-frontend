@@ -277,7 +277,7 @@ export default ({
               href="https://www.zonoapp.com/terms-of-use.html"
               target="_blank"
             >
-              Terms and condition
+              Terms and Conditions
             </a>
           ) : (
             <TouchableOpacity onPress={handleReadMore}>
@@ -541,7 +541,7 @@ export default ({
               { color: colors.textColor2 },
             ]}
           >
-            Enter the 4 digit code below
+            Please enter the 4 digit code sent on your registered mobile number.
           </Text>
         </View>
         <View>

@@ -1,24 +1,99 @@
-import React, { useContext } from 'react';
-import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useContext, useState } from 'react';
+import {
+  colors,
+  CustomSvg,
+  LinearGradientCard,
+  OrderStatusEnum,
+  ThemeContext,
+  CustomPopUp,
+} from '@zonofi/shared';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ActivityIndicator,
+} from 'react-native';
 import Icon from 'react-native-easy-icon';
+import OrderStatusTags from '../order-status-tags/order-status-tags';
+import DownloadButton from '../download-button/download-button';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 /* eslint-disable-next-line */
 export interface DetailsHeaderProps {
   value?: string;
-  tagReguired?: boolean;
-  tag?: string;
+  tagRequired?: boolean;
   goBack: () => void;
+  status?: string;
+  isCfaView: boolean;
+  onSubmit?: () => void;
+  onDownload?: () => void;
+  isDownloading?: boolean;
+  invoices?: { id: string; invoiceNumber: string }[];
 }
 
 export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
   value,
-  tagReguired,
-  tag,
+  tagRequired,
   goBack,
+  status,
+  isCfaView,
+  onSubmit,
+  isDownloading = false,
+  onDownload,
+  invoices,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const [highlight, setHighlight] = useState(false);
+
+  const highlightButton = (icon: any, id: number, content?: string) => {
+    return (
+      <CustomPopUp
+        icon={
+          <View
+            style={[
+              styles.button,
+              highlight
+                ? theme.filterButton.selected
+                : theme.filterButton.unselected,
+            ]}
+          >
+            <CustomSvg
+              svg={icon}
+              colors={{
+                fill: highlight ? theme.filter.highlight : theme.filter.text,
+              }}
+            />
+          </View>
+        }
+        event={'click'}
+        arrow={true}
+        color={'#9399B0'}
+        onOpen={() => setHighlight(true)}
+        onClose={() => setHighlight(false)}
+        padding={'10px'}
+        border={{
+          borderRadius: 3,
+        }}
+        content={
+          <View>
+            <Text
+              style={{
+                color: colors.white.color,
+                fontSize: 12,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+              }}
+            >
+              {content}
+            </Text>
+          </View>
+        }
+      />
+    );
+  };
+
   return (
     <LinearGradientCard cardStyle={styles.container}>
       <View style={styles.left}>
@@ -38,25 +113,65 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
         >
           {value}
         </Text>
-        {tag && <></>}
+        {tagRequired && status && (
+          <View style={{ marginLeft: 20 }}>
+            <OrderStatusTags orderStatus={status} inList={false} />
+          </View>
+        )}
       </View>
       <View style={styles.right}>
-        <Icon
-          type={'octicon'}
-          name={'checklist'}
-          color={'#4481B4'}
-          style={{ marginRight: 12 }}
-          size={16}
-        />
-        <Text
-          style={{
-            color: '#4481B4',
-            fontSize: 16,
-            fontFamily: theme.fontConfig.bold.fontFamily,
-          }}
-        >
-          Order Logs
-        </Text>
+        {isCfaView ? (
+          status === OrderStatusEnum.SUBMITTED ||
+          status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER ? (
+            <TouchableOpacity
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                backgroundColor: colors.middleGreen.color,
+                borderRadius: 4,
+                paddingVertical: 8,
+                paddingHorizontal: 12,
+              }}
+              onPress={onSubmit}
+            >
+              <Text
+                style={{
+                  ...theme.fontConfig.bold,
+                  fontSize: 16,
+                  color: colors.white.color,
+                }}
+              >
+                Acknowledge Order
+              </Text>
+              <Icon
+                type="material"
+                name="check-circle"
+                color={colors.white.color}
+                size={16}
+                style={{ marginLeft: 8 }}
+              />
+            </TouchableOpacity>
+          ) : null
+        ) : (
+          <>
+            {highlightButton(
+              SVGS.ReOrder,
+              0,
+              'To enable reordering, simply select an item from the below.'
+            )}
+            {/* {highlightButton(SVGS.OrderHistory, 1)} */}
+            {isDownloading && (
+              <ActivityIndicator color={theme?.text.primary} size={20} />
+            )}
+            <TouchableOpacity disabled={isDownloading}>
+              <DownloadButton
+                invoices={invoices}
+                onSubmit={() => onDownload && onDownload()}
+                id={0}
+              />
+            </TouchableOpacity>
+          </>
+        )}
       </View>
     </LinearGradientCard>
   );
@@ -66,7 +181,7 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: 4,
     marginTop: 10,
-    marginHorizontal: 10,
+    // marginHorizontal: 10,
     height: 56,
     alignItems: 'center',
     paddingHorizontal: 10,
@@ -81,6 +196,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingRight: 5,
+  },
+  button: {
+    paddingVertical: 9,
+    borderRadius: 6,
+    marginVertical: 10,
+    paddingHorizontal: 15,
+    marginHorizontal: 7,
+    borderWidth: 1,
   },
 });
 export default DetailsHeader;

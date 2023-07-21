@@ -1,6 +1,6 @@
-import { Tag } from '@zonofi/commerce-design-system';
-import { ThemeContext } from '@zonofi/shared';
+import { OrderStatusEnum, ThemeContext, Tag } from '@zonofi/shared';
 import React, { useContext } from 'react';
+import { View } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface OrderStatusTagsProps {
@@ -14,13 +14,56 @@ export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const tagStyle = () => {
+
+  const getOrderText = () => {
     switch (orderStatus) {
+      case OrderStatusEnum.SUBMITTED_BY_CUSTOMER:
+      case OrderStatusEnum.SUBMITTED:
+      case OrderStatusEnum.SUBMITTED_BY_SALES:
+        return 'SUBMITTED';
+      case OrderStatusEnum.SUBMITTED_BY_CFA:
+        return 'SUBMITTED BY CFA';
+      case OrderStatusEnum.APPROVED:
+        return 'APPROVED';
+      case OrderStatusEnum.APPROVED_BY_CFA:
+        return 'ACKNOWLEDGED BY CFA';  
+      case OrderStatusEnum.CONFIRMED:
+        return 'CONFIRMED';
+      case OrderStatusEnum.ORDER_SUBMITTED:
+        return 'ORDER SUBMITTED';
+      case OrderStatusEnum.ORDER_CREATED:
+        return 'ORDER CREATED';
+      case OrderStatusEnum.REJECTED_BY_CFA:
+        return 'REJECTED BY CFA';
+      case OrderStatusEnum.PRODUCT_NOT_Found:
+        return 'Product Not Found';
+      case OrderStatusEnum.TEMPLATE_NOT_FOUND:
+        return 'TEMPLATE NOT FOUND';
+      case OrderStatusEnum.WAITING_FOR_CONFIRMATION_:
+        return 'WAITING FOR CONFIRMATION';
+      case OrderStatusEnum.TICKET_CREATED:
+        return 'TICKET CREATED';
+      case OrderStatusEnum.BILLED:
+        return 'BILLED';
+      case OrderStatusEnum.DISPATCHED:
+        return 'DISPATCHED';
+      default:
+        return orderStatus?.toUpperCase();
+    }
+  };
+
+  const tagStyle = () => {
+    const orderText = getOrderText();
+    switch (orderText) {
       case 'SUBMITTED':
       case 'SUBMITTED BY CFA':
-      case 'ACKNOWLEDGED…':
+      case 'APPROVED':
       case 'CONFIRMED':
+      case 'ACKNOWLEDGED BY CFA':  
+      case 'ORDER SUBMITTED':
         return theme.orderStatusTags.submitted;
+      case 'ORDER CREATED':
+        return theme.orderStatusTags.waiting;
       case 'REJECTED BY CFA':
       case 'Product Not Found':
       case 'TEMPLATE NOT FOUND':
@@ -37,13 +80,15 @@ export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
   };
 
   return (
-    <Tag
-      style={tagStyle()}
-      label={orderStatus}
-      borderless={true}
-      letterSpacing={true}
-      truncate={inList ? 15 : undefined}
-    />
+    <View style={{ marginHorizontal: -4 }}>
+      <Tag
+        style={tagStyle()}
+        label={getOrderText()}
+        borderless={true}
+        letterSpacing={true}
+        truncate={inList ? 25 : undefined}
+      />
+    </View>
   );
 };
 

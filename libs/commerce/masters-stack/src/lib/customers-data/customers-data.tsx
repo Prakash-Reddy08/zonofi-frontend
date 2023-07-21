@@ -1,50 +1,68 @@
 import React, { useContext, useState } from 'react';
-import Popup from 'reactjs-popup';
 import { TouchableOpacity, View, Text, Modal } from 'react-native';
 import { GroupOperations } from '../GroupOperations';
 import {
   ThemeContext,
-  ReactTable,
   Avatar,
-  titleTruncate,
+  AllInclusiveTable,
+  ColumnKey,
+  ColumnConfig,
   colors,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
-import { useLinkTo } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   CustomerData,
-  CustomerGroups,
   useInviteViaEmailMutation,
   useInActiveCustomerMutation,
-  getDivisionSortDirection,
-  useAppSelector,
-  setDivisionSortDirection,
   dispatch,
+  updateSelectedCustomerDetails,
+  openCartModal,
 } from '@zonofi/seller-rtk-store';
-import { SVGS } from 'libs/commerce/design-system/src/lib/assets';
+import { useNavigate } from 'react-router-dom';
+import { SVGS } from '@zonofi/commerce-design-system';
+
 interface SortBy {
   sortBy: string;
   sortDirection: string;
+}
+
+interface Row {
+  original: CustomerData;
 }
 
 interface CustomerListProps {
   customersList?: CustomerData[];
   buildData: (data?: SortBy) => Promise<void>;
   pageNo: number;
+  columns?: any;
+  navigate: (path?: string) => void;
+  setSortBy: (value: string) => void;
+  sortDirection: string;
+  setSortDirection: (value: string) => void;
+  columnConfig: Record<ColumnKey, ColumnConfig>;
+  setColumnConfig: (key: ColumnKey, value: boolean) => void;
+  showPlaceOrderColumn?: boolean;
+  isCfaOrdersToManualOrderFlow?: boolean;
+  setIsCustomerDetailsDrawerOpen?: (value: boolean) => void;
+  setSelectedId?: (value: string) => void;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
   customersList,
   buildData,
   pageNo,
+  columns,
+  showPlaceOrderColumn,
+  isCfaOrdersToManualOrderFlow,
+  setIsCustomerDetailsDrawerOpen,
+  setSelectedId,
 }) => {
-  const linkTo = useLinkTo();
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
-  const sortDirection = useAppSelector(getDivisionSortDirection);
   const [data, setData] = useState<CustomerData>();
   const [editGroupModal, setEditGroupModal] = useState(false);
+  const navigate = useNavigate();
   const [fetchCustomerStatus, customerStatusRes] =
     useInActiveCustomerMutation();
   React.useEffect(() => {
@@ -55,6 +73,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
       }, 2500);
     }
   }, [inviteResponse?.data]);
+  const currentTheme = useContext(ThemeContext);
+  //@ts-ignore
+  const { theme } = currentTheme;
 
   const showPopupUser = (item: CustomerData) => {
     const id = item?.id;
@@ -310,1040 +331,134 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     );
   };
 
-  const onNavigationToGroup = (item: CustomerData) => {
-    linkTo(
-      `/admin/invites/selectionhiearachy?id=${item?.id}&senderWorkspaceId=${item.senderWorkspaceId}&clientWorkspaceId=${item?.senderUserId}&from=zonomoney`
-    );
-  };
-
-  const currentTheme = useContext(ThemeContext);
-  //@ts-ignore
-  const { theme } = currentTheme;
-
-  const inviteOptions = (inviteId: any, senderWorkspaceId: any) => {
-    return (
-      <div
-        style={{
-          backgroundColor: theme.graphs.header,
-          paddingLeft: 15,
-          paddingRight: 15,
-          paddingBottom: 15,
-          borderRadius: 4,
-          width: 188,
-          display: 'flex',
-          flexDirection: 'column',
-        }}
-      >
-        <TouchableOpacity
-          onPress={() =>
-            inviteViaEmail({
-              inviteId,
-              senderWorkspaceId,
-              reInviteType: 'EMAIL',
-            })
-          }
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            padding: '8px 0px',
-          }}
-        >
-          <Icon
-            type="antdesign"
-            name="mail"
-            style={{ fontSize: 18, marginRight: 10 }}
-            color={theme.text.primary}
-          />
-          <span
-            style={{
-              fontSize: 14,
-              fontFamily: 'Fira Sans',
-              fontWeight: 'bolder',
-              color: theme.text.primary,
-            }}
-          >
-            Invite with email
-          </span>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() =>
-            inviteViaEmail({
-              inviteId,
-              senderWorkspaceId,
-              reInviteType: 'SMS',
-            })
-          }
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            padding: '8px 0px',
-          }}
-        >
-          <Icon
-            type="antdesign"
-            name="message1"
-            color={'#fff'}
-            style={{ fontSize: 18, marginRight: 10 }}
-          />
-          <span
-            style={{
-              fontSize: 14,
-              fontFamily: 'Fira Sans',
-              fontWeight: 'bolder',
-              color: theme.text.primary,
-            }}
-          >
-            Invite with SMS
-          </span>
-        </TouchableOpacity>
-        {/* <TouchableOpacity
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            padding: '8px, 0px',
-          }}
-        >
-          <Icon
-            type="entypo"
-            name="link"
-            color={theme.text.primary}
-            style={{ fontSize: 18, marginRight: 10 }}
-          />
-          <span
-            style={{
-              fontSize: 14,
-              fontFamily: 'Fira Sans',
-              fontWeight: 'bolder',
-              color: theme.text.primary,
-            }}
-          >
-            Share Link
-          </span>
-        </TouchableOpacity> */}
-      </div>
-    );
-  };
-
-  const renderReInviteOptions = (
-    inviteId: string,
-    senderWorkspaceId: string
-  ) => {
-    return (
-      <Popup
-        trigger={
-          <div
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              padding: '8px, 0px',
-              zIndex: 2,
-              cursor: 'pointer',
-            }}
-          >
+  const getRowCellDataMap = (customersList: CustomerData[]) => {
+    return customersList.map((item: CustomerData) => {
+      return {
+        customerName: {
+          companyName: item.companyName,
+          profilePic: item.profilePic,
+          status: item.status,
+          onClick: () => {
+            setSelectedId && setSelectedId(item?.id);
+            setIsCustomerDetailsDrawerOpen &&
+              setIsCustomerDetailsDrawerOpen(true);
+          },
+        },
+        status: {
+          isActive: item.isActive,
+        },
+        customerCode: item?.distributorCode,
+        mobileNumber: item?.phone,
+        numberOfDivisions: item?.divisionCount,
+        dlNumber: item.dlNumber,
+        gstNumber: item.gstin,
+        customerGroups: item.customerGroups,
+        inCart: {
+          title: (
+            <Text
+              style={{
+                ...theme.fontConfig.bold,
+                color: (item?.orderCount?.AddingItems
+                  ? colors.steelBlue.color
+                  : colors.philippineGrey.color
+                ),
+                marginLeft: 5,
+                fontSize: 16,
+                marginBottom: 5,
+              }}
+            >
+              {item?.orderCount?.AddingItems || 0}
+            </Text>
+          ),
+          image: (
             <Icon
-              type="feather"
-              name="user-plus"
-              color={theme.text.primary}
-              style={{ fontSize: 15, marginRight: 7 }}
+              type="antdesign"
+              name="shoppingcart"
+              size={18}
+              style={{
+                ...theme.fontConfig.bold,
+                color: (item?.orderCount?.AddingItems  ? colors.steelBlue.color : colors.philippineGrey.color),
+                marginLeft: 2,
+              }}
             />
-            <span
-              style={{
-                fontSize: 14,
-                fontFamily: 'Fira Sans',
-                fontWeight: 'bolder',
-                color: theme.text.primary,
-              }}
-            >
-              Re-Invite
-            </span>
-          </div>
-        }
-        position={['bottom right']}
-        on={['click']}
-        closeOnDocumentClick
-      >
-        {inviteOptions(inviteId, senderWorkspaceId)}
-      </Popup>
-    );
-  };
-
-  const renderInviteOptions = (inviteId: string, senderWorkspaceId: string) => {
-    return (
-      <Popup
-        trigger={
-          <div
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              padding: '8px, 0px',
-              zIndex: 2,
-              cursor: 'pointer',
-            }}
-          >
-            <Icon
-              type="feather"
-              name="user-plus"
-              color={theme.text.primary}
-              style={{ fontSize: 15, marginRight: 7 }}
-            />
-            <span
-              style={{
-                fontSize: 14,
-                fontFamily: 'Fira Sans',
-                fontWeight: 'bolder',
-                color: theme.text.primary,
-              }}
-            >
-              Invite
-            </span>
-          </div>
-        }
-        position={['bottom right']}
-        on={['click']}
-        closeOnDocumentClick
-      >
-        {inviteOptions(inviteId, senderWorkspaceId)}
-      </Popup>
-    );
-  };
-
-  const renderGroups = (customerGroups: CustomerGroups[]) => {
-    if (customerGroups.length) {
-      return (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            padding: '15px 10px',
-            flexDirection: 'row',
-            width: '100%',
-            flex: 'wrap',
-          }}
-        >
-          {customerGroups?.map((group: CustomerGroups, index: number) => {
-            const colors = ['#6C46A8', '#86D1FA', '#64E6BA', '#FD6159'];
-            return (
-              <div
-                key={index}
-                style={{
-                  height: 20,
-                  borderRadius: 4,
-                  border: `1px solid ${colors[index]}`,
-                  padding: 4,
-                  backgroundColor: theme.table.tag,
-                  paddingTop: 4,
-                  marginRight: 6,
-                  marginTop: 4,
-                }}
-              >
-                <span
-                  style={{
-                    color: theme.text.primary,
-                    fontSize: 10,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                    textAlign: 'center',
-                  }}
-                >
-                  {group?.name}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      );
-    } else {
-      return (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            padding: '15px 10px',
-            flexDirection: 'row',
-            flexWrap: 'wrap',
-            width: '100%',
-          }}
-        >
-          <span
-            style={{
-              color: theme.text.primary,
-              fontSize: 10,
-              textAlign: 'center',
-            }}
-          >
-            -
-          </span>
-        </div>
-      );
-    }
-  };
-
-  const getStatusTag = (isActive: boolean) => {
-    const color = isActive ? '#00C17F' : '#C93532';
-    const iconName = isActive ? 'unlock' : 'lock';
-    const text = isActive ? 'UNLOCKED' : 'LOCKED';
-    return (
-      <View
-        style={{
-          width: 75,
-          height: 18,
-          backgroundColor: isActive ? '#64E6BA1A' : '#E85B491A',
-          borderRadius: 2,
-          flexDirection: 'row',
-          justifyContent: 'space-around',
-          alignItems: 'center',
-        }}
-      >
-        <Icon type={'evilicon'} name={iconName} size={14} color={color} />
-        <Text style={{ fontSize: 10, opacity: 10, color }}>{text}</Text>
-      </View>
-    );
-  };
-
-  const renderPopOver = (item: CustomerData) => {
-    const { senderWorkspaceId } = item;
-    const inviteId = item?.id;
-    const isActive = item?.isActive === 1 ? true : false;
-    return (
-      <div>
-        <Popup
-          trigger={
-            <span
-              style={{
-                marginLeft: 'auto',
-                color: '#9295a5',
-                fontSize: 24,
-              }}
-            >
-              {' '}
-              &#8942;{' '}
-            </span>
-          }
-          position={['bottom right', 'bottom left', 'bottom center']}
-          on={['hover', 'focus']}
-          closeOnDocumentClick
-          nested
-        >
-          <div
-            style={{
-              backgroundColor: theme.graphs.header,
-              paddingLeft: 15,
-              paddingRight: 15,
-              paddingBottom: 15,
-              paddingTop: 15,
-              borderRadius: 4,
-              width: 188,
-            }}
-          >
-            <p
-              style={{
-                fontSize: 12,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                color: '#9295a5',
-                letterSpacing: 1,
-              }}
-            >
-              MORE OPTIONS
-            </p>
-            {item.status === 'N' &&
-              renderInviteOptions(inviteId, senderWorkspaceId)}
-            {item.status === 'P' &&
-              renderReInviteOptions(inviteId, senderWorkspaceId)}
-
-            <TouchableOpacity
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                height: '32px',
-              }}
-              onPress={() =>
-                fetchCustomerStatus({
-                  workspaceId: item?.id,
-                  isActive: !isActive,
+          ),
+          isHyperLink: true,
+          navigate: () => {
+            // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+            Number(item?.orderCount?.AddingItems) > 0 && [
+              dispatch(
+                updateSelectedCustomerDetails({
+                  id: item.id,
+                  name: item.name ?? '',
                 })
-              }
-            >
-              <p
-                style={{
-                  fontSize: 14,
-                  color: theme.text.primary,
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 'bolder',
-                }}
-              >
-                {item?.isActive === 1 ? `De-active User` : `Active User`}
-              </p>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                height: '32px',
-              }}
-              onPress={() => onNavigationToGroup(item)}
-            >
-              <p
-                style={{
-                  fontSize: 14,
-                  color: theme.text.primary,
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 'bolder',
-                }}
-              >
-                Assign to a Group
-              </p>
-            </TouchableOpacity>
-            {item?.customerGroups && item?.customerGroups?.length > 0 && (
-              <TouchableOpacity
-                onPress={() => {
-                  setEditGroupModal(true);
-                  setData(item);
-                }}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                }}
-              >
-                <p
-                  style={{
-                    fontSize: 14,
-                    color: theme.text.primary,
-                    fontFamily: 'Fira Sans',
-                    fontWeight: 'bolder',
-                  }}
-                >
-                  Edit Assigned Groups
-                </p>
-              </TouchableOpacity>
-            )}
-          </div>
-        </Popup>
-      </div>
-    );
+              ),
+              dispatch(openCartModal())
+            ]
+          },
+        },
+        action: {
+          rowData: item,
+          fetchCustomerStatus: fetchCustomerStatus,
+          inviteViaEmail: inviteViaEmail,
+          setEditGroupModal: (val: any) => setEditGroupModal(val),
+          setData: (val: any) => setData(val),
+        },
+        cfaAction: {
+          navigate: () => {
+            dispatch(
+              updateSelectedCustomerDetails({
+                id: item.id,
+                name: item.name ?? '',
+              })
+            );
+            navigate(`/admin/searchAndAdd`);
+          },
+          searchLargeIcon: SVGS.SearchLarge,
+          uploadIcon: SVGS.UploadIcon,
+          onClickUploadFile: () => {
+            dispatch(
+              updateSelectedCustomerDetails({
+                id: item.id,
+                name: item.name ?? '',
+              })
+            );
+            navigate(`/admin/productsMapping`);
+          },
+        },
+        placeOrder: {
+          title: 'Place Order',
+          image: (
+            <Icon
+              type="font-awesome5"
+              name="arrow-circle-right"
+              size={14}
+              style={[{ color: colors.steelBlue.color, marginLeft: 6 }]}
+            />
+          ),
+          isHyperLink: true,
+          navigate: () => {
+            dispatch(
+              updateSelectedCustomerDetails({
+                id: item.id,
+                name: item.name ?? '',
+              })
+            );
+            if (isCfaOrdersToManualOrderFlow) {
+              navigate(`/admin/searchAndAdd`);
+            } else {
+              navigate(`/admin/productsMapping`);
+            }
+          },
+        },
+      };
+    });
   };
-
-  const getStatus = (status: string) => {
-    switch (status) {
-      case 'P':
-        return 'Invited';
-      case 'N':
-        return 'Not Invited';
-      case 'A':
-        return 'Accepted';
-      default:
-        return '';
-    }
-  };
-  const sortByDivision = () => {
-    let sortBy = { sortBy: 'divisionCount', sortDirection: sortDirection };
-    const value = sortDirection === 'DESC' ? 'ASC' : 'DESC';
-    dispatch(setDivisionSortDirection(value));
-    buildData(sortBy);
-  };
-
-  const renderContext = (color: string, status: string, icon: any[]) => (
-    <div style={{ flexDirection: 'row', alignItems: 'center' }}>
-      <span
-        style={{
-          fontSize: 12,
-          fontFamily: theme.fontConfig.regular.fontFamily,
-          color: color,
-          marginRight: 5,
-        }}
-      >
-        {status}
-      </span>
-      {icon?.length > 0 && (
-        <Icon type={icon[0]} name={icon[1]} size={10} color={color} />
-      )}
-    </div>
-  );
-  const renderStatus = (value: string) => {
-    const status = getStatus(value);
-    switch (value) {
-      case 'P':
-        return renderContext('#F39C26', status, ['entypo', 'back-in-time']);
-      case 'N':
-        return renderContext(theme.text.primary, status, []);
-      case 'A':
-        return renderContext('#4F9E52', status, ['antdesign', 'checkcircle']);
-      default:
-        return '';
-    }
-  };
-
-  const columns = [
-    {
-      id: 'customerName',
-      Header: () => {
-        return (
-          <div
-            style={{
-              height: 45,
-              borderBottomWidth: 2,
-              borderBottomColor: '#292933',
-              minWidth: '12rem',
-              display: 'flex',
-              justifyContent: 'flex-start',
-              alignItems: 'center',
-            }}
-          >
-            <span
-              style={{
-                fontWeight: 500,
-                fontSize: 14,
-                color: colors.manatee.color,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-                textAlign: 'left',
-                paddingLeft: '25px',
-              }}
-            >
-              Customer Name
-            </span>
-          </div>
-        );
-      },
-      accessor: (data: {
-        profilePic: string;
-        status: string;
-        companyName: string;
-        id: string;
-        distributorCode: string;
-        senderWorkspaceId: string;
-      }) => {
-        const profilePic = data.profilePic ?? '';
-        const companyName = data.companyName ?? 'Unknown';
-
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              width: '12rem',
-              alignItems: 'center',
-              paddingBottom: 5,
-              paddingTop: 5,
-              marginLeft: 20,
-            }}
-          >
-            <span style={{ textDecoration: 'none', marginRight: 12 }}>
-              <Avatar
-                title={companyName}
-                cfa={true}
-                profileUrl={profilePic}
-                size={32}
-              />
-            </span>
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                width: '12rem',
-                maxWidth: '85%',
-              }}
-            >
-              <span
-                style={{
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  fontSize: 16,
-                  color: theme.text.primary,
-                  width: '12rem',
-                  overflow: 'hidden',
-                  whiteSpace: 'nowrap',
-                  textOverflow: 'ellipsis',
-                }}
-              >
-                {titleTruncate(companyName ?? '-', 14)}
-              </span>
-              {['P', 'N', 'A'].includes(data?.status) && (
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    marginTop: 4,
-                  }}
-                >
-                  {renderStatus(data.status)}
-                </div>
-              )}
-            </div>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'status',
-      Header: () => {
-        return (
-          <div
-            style={{
-              height: 45,
-              borderBottomWidth: 2,
-              borderBottomColor: '#292933',
-              width: '6rem',
-              alignItems: 'center',
-              display: 'flex',
-              justifyContent: 'center',
-            }}
-          >
-            <span
-              style={{
-                fontSize: 14,
-                color: colors.manatee.color,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-                fontWeight: 500,
-              }}
-            >
-              Status
-            </span>
-          </div>
-        );
-      },
-      accessor: (data: CustomerData) => {
-        const isActive = data?.isActive === 1 ? true : false;
-        return (
-          <div
-            style={{
-              width: '6rem',
-              display: 'flex',
-              alignItems: 'center',
-              minWidth: 100,
-              justifyContent: 'center',
-            }}
-          >
-            <span
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
-                fontWeight: 500,
-                color: theme.text.primary,
-                textAlign: 'center',
-                marginLeft: -15,
-              }}
-            >
-              {getStatusTag(isActive)}
-            </span>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'customerCode',
-      Header: () => {
-        return (
-          <div
-            style={{
-              height: 45,
-              borderBottomWidth: 2,
-              borderBottomColor: '#292933',
-              width: '8rem',
-              justifyContent: 'center',
-              alignItems: 'center',
-              display: 'flex',
-            }}
-          >
-            <span
-              style={{
-                fontWeight: 500,
-                fontSize: 14,
-                color: colors.manatee.color,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-              }}
-            >
-              Customer Code
-            </span>
-          </div>
-        );
-      },
-      accessor: (data: { distributorCode: string }) => {
-        const customerCode = data.distributorCode ?? '-';
-        return (
-          <div
-            style={{
-              width: '10%',
-              minWidth: 100,
-              display: 'flex',
-              alignItems: 'center',
-              marginLeft: -2,
-            }}
-          >
-            {customerCode.length < 13 ? (
-              <span
-                style={{
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: theme.text.primary,
-                }}
-              >
-                {customerCode && customerCode.length > 0 ? customerCode : '-'}
-              </span>
-            ) : (
-              <Popup
-                trigger={
-                  <span
-                    style={{
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                      fontSize: 14,
-                      fontWeight: 500,
-                      color: theme.text.primary,
-                      textAlign: 'center',
-                      width: '10rem',
-                      flexWrap: 'wrap',
-                      maxWidth: '70%',
-                      overflow: 'hidden',
-                      whiteSpace: 'nowrap',
-                      textOverflow: 'ellipsis',
-                    }}
-                  >
-                    {customerCode}
-                  </span>
-                }
-                on={'hover'}
-                closeOnDocumentClick
-              >
-                <div
-                  style={{
-                    backgroundColor: '#21222b',
-                    borderRadius: 5,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: '100%',
-                    padding: 5,
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: 12,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                      color: theme.text.primary,
-                    }}
-                  >
-                    {customerCode}
-                  </span>
-                </div>
-              </Popup>
-            )}
-          </div>
-        );
-      },
-    },
-    {
-      id: 'mobile',
-      Header: () => {
-        return (
-          <div
-            style={{
-              height: 45,
-              borderBottomWidth: 2,
-              borderBottomColor: '#292933',
-              width: '6rem',
-              justifyContent: 'center',
-              alignItems: 'center',
-              display: 'flex',
-              minWidth: 105,
-            }}
-          >
-            <span
-              style={{
-                fontWeight: 500,
-                fontSize: 14,
-                color: colors.manatee.color,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-              }}
-            >
-              Mobile Number
-            </span>
-          </div>
-        );
-      },
-      accessor: (data: { phone: string }) => {
-        const mobileNumber = data?.phone?.slice(1, 13) ?? '-';
-        return (
-          <div
-            style={{
-              width: '6rem',
-              display: 'flex',
-              alignItems: 'center',
-              marginLeft: -10,
-            }}
-          >
-            <span
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
-                fontWeight: 500,
-                color: theme.text.primary,
-              }}
-            >
-              {mobileNumber}
-            </span>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'noOfDivisions',
-      Header: () => {
-        return (
-          <div
-            style={{
-              width: '6rem',
-              display: 'flex',
-              flexDirection: 'row',
-              alignItems: 'center',
-              height: 45,
-            }}
-          >
-            <span
-              style={{
-                fontSize: 14,
-                color: colors.manatee.color,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-                fontWeight: 500,
-                minWidth: 108,
-              }}
-            >
-              No. of Divisions
-            </span>
-            <TouchableOpacity>
-              <img
-                alt=""
-                src={SVGS.SortIcon}
-                style={{ marginLeft: 5 }}
-                onClick={() => {
-                  sortByDivision();
-                }}
-              />
-            </TouchableOpacity>
-          </div>
-        );
-      },
-      accessor: (data: CustomerData) => {
-        return (
-          <div
-            style={{
-              width: '6rem',
-              display: 'flex',
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'flex-end',
-              marginLeft: 16,
-            }}
-          >
-            <span
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
-                fontWeight: 500,
-                color: theme.text.primary,
-              }}
-            >
-              {data?.divisionCount ?? 0}
-            </span>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'dlNumber',
-      Header: () => {
-        return (
-          <div
-            style={{
-              width: '6rem',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginLeft: -12,
-              height: 45,
-            }}
-          >
-            <span
-              style={{
-                fontWeight: 500,
-                fontSize: 14,
-                color: colors.manatee.color,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-                paddingLeft: '10px',
-              }}
-            >
-              DL Number
-            </span>
-          </div>
-        );
-      },
-      accessor: (data: CustomerData) => {
-        return (
-          <div
-            style={{
-              width: '6rem',
-              marginLeft: 13,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <span
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
-                fontWeight: 500,
-                color: theme.text.primary,
-                minWidth: '8rem',
-              }}
-            >
-              {data?.dlNumber ?? '-'}
-            </span>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'gstNumber',
-      Header: () => {
-        return (
-          <div
-            style={{
-              width: '6rem',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              height: 45,
-            }}
-          >
-            <span
-              style={{
-                fontWeight: 500,
-                fontSize: 14,
-                color: colors.manatee.color,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-              }}
-            >
-              GST Number
-            </span>
-          </div>
-        );
-      },
-      accessor: (data: CustomerData) => {
-        return (
-          <div
-            style={{
-              width: '6rem',
-              display: 'flex',
-              alignItems: 'center',
-              marginLeft: 1,
-            }}
-          >
-            <span
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
-                fontWeight: 500,
-                color: theme.text.primary,
-              }}
-            >
-              {data?.gstin ?? '-'}
-            </span>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'groups',
-      Header: () => {
-        return (
-          <div
-            style={{
-              width: '8rem',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              height: 45,
-            }}
-          >
-            <span
-              style={{
-                fontWeight: 500,
-                fontSize: 14,
-                color: colors.manatee.color,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-              }}
-            >
-              Groups
-            </span>
-          </div>
-        );
-      },
-      accessor: (data: CustomerData) => {
-        return (
-          <div
-            style={{
-              width: '6rem',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginLeft: 28,
-            }}
-          >
-            <span
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
-                fontWeight: 500,
-                color: theme.text.primary,
-                textAlign: 'center',
-              }}
-            >
-              {data?.customerGroups ? renderGroups(data?.customerGroups) : ''}
-            </span>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'options',
-      Header: () => {
-        return (
-          <div
-            style={{
-              height: 45,
-              borderBottomWidth: 0.1,
-              borderBottomColor: '#292933',
-              justifyContent: 'center',
-              width: '5rem',
-            }}
-          ></div>
-        );
-      },
-      accessor: (data: CustomerData) => {
-        return (
-          <div
-            style={{
-              alignItems: 'center',
-              padding: '5px 16px',
-              textAlign: 'center',
-              width: '100%',
-              display: 'flex',
-              flexDirection: 'row',
-              marginLeft: 30,
-            }}
-          >
-            {renderPopOver(data)}
-          </div>
-        );
-      },
-    },
-  ];
 
   return (
     <>
-      <ReactTable
+      <AllInclusiveTable
         columns={columns}
-        data={customersList ?? []}
-        navigation={() => {}}
-        padding={6}
+        data={getRowCellDataMap(customersList ?? []) ?? []}
       />
       {inviteSuccessModal && renderModal()}
       {editGroupModal && renderAddTeamModal()}

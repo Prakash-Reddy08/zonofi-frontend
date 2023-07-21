@@ -3,11 +3,10 @@ import { Text, View, TouchableOpacity, Image } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
-import { isWeb, imageTitle } from '@zonofi/seller-helpers';
 import CustomAvatar from '../CustomAvatar';
 import _isEmpty from 'lodash/isEmpty';
-import { ThemeContext } from '@zonofi/shared';
-import { pickImagesWeb } from '@zonofi/seller-utilities'; 
+import { ThemeContext, imageTitle, isWeb } from '@zonofi/shared';
+import { pickImagesWeb } from '@zonofi/seller-utilities';
 
 export default (props) => {
   const { workspaceData, updateWorkspaceDetails } = props;

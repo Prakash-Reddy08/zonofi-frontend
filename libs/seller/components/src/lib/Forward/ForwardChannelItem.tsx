@@ -4,7 +4,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import CustomAvatar from '../CustomAvatar';
-import { imageTitle, isWeb, titleTruncate } from '@zonofi/seller-helpers';
+import { imageTitle, isWeb, titleTruncate } from '@zonofi/shared';
 
 const ChannelItem = (props) => {
   const theme = useTheme();

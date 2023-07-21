@@ -24,7 +24,6 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
   timeLeft = 0,
   uom = 'minutes',
 }) => {
-  console.log(error, timeLeft, uom, 'OtpLockMessage');
 
   const index = error.indexOf(timeLeft.toString());
   const reqTime = uom === 'minutes' ? timeLeft * 60 : timeLeft;

@@ -1,10 +1,9 @@
 import React from 'react';
 import { Pressable, View, StatusBar } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Appbar, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { isWeb } from '@zonofi/seller-helpers';
+import { isWeb } from '@zonofi/shared';
 
 export default (props) => {
   const { goBack = () => {} } = props;

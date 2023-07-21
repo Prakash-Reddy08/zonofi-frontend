@@ -6,18 +6,13 @@ import { RFPercentage } from 'react-native-responsive-fontsize';
 import { CustomerHelp } from './Model';
 import InvoiceHelpSectionButton from '../InvoiceHelpSection/InvoiceHelpSectionButton';
 import { SVGS } from '../Assets';
-import {
-  envConfig,
-  DocumentDownloader,
-  DocumentPickerWeb as DocumentPicker,
-} from '@zonofi/seller-helpers';
 import { useNavigation } from '@react-navigation/native';
 import { AlertMessage } from '../AlertMessage';
-
-// removed seller store
-
-// import { paymentInvoiceOperations } from '@zonofi/seller-store';
-import { connect } from 'react-redux';
+import {
+  downloadFile,
+  getCSVDocumentAsync,
+  getConfigValue,
+} from '@zonofi/shared';
 
 interface CustomerHelpSingleSectionContentProps {
   data: CustomerHelp;
@@ -37,9 +32,9 @@ const CustomerHelpSingleSectionContent = (
   const { fonts, colors } = theme;
   const navigation = useNavigation();
 
-  const downloadFile = (data) => {
-    const publicLink = envConfig.getConfigValue('S3_BUCKET_PUBLIC');
-    DocumentDownloader.downloadFile(
+  const downloadSampleFile = (data) => {
+    const publicLink = getConfigValue('S3_BUCKET_PUBLIC');
+    downloadFile(
       `${publicLink}${'assets/templates/customerUpload.csv'}`,
       'SampleCustomerUploadFile.csv'
     );
@@ -47,7 +42,7 @@ const CustomerHelpSingleSectionContent = (
 
   const handlePaymentInvoiceUpload = async () => {
     const fileUploadResult = await pickCustomersDocuments();
-
+    // @ts-ignore
     if (fileUploadResult.type !== 'fail') {
       // await props.uploadCustomers(
       //   {
@@ -66,7 +61,7 @@ const CustomerHelpSingleSectionContent = (
   };
 
   const pickCustomersDocuments = async () => {
-    let result = await DocumentPicker.getCSVDocumentAsync({
+    let result = await getCSVDocumentAsync({
       type: 'text/csv',
       multiple: false,
       mapper: [],
@@ -128,14 +123,14 @@ const CustomerHelpSingleSectionContent = (
           >
             Editable CSV file
           </Text>
-          <Pressable onPress={() => downloadFile(data)}>
+          <Pressable onPress={() => downloadSampleFile(data)}>
             <Text
               style={[
                 fonts.regular,
                 styles.uploadButtonText,
                 { color: colors.blue },
               ]}
-              onPress={() => downloadFile(data)}
+              onPress={() => downloadSampleFile(data)}
             >
               Download
             </Text>
@@ -255,12 +250,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapDispatchToProps = {
-  // uploadInvoices: paymentInvoiceOperations.uploadCSVFile,
-  // uploadCustomers: paymentInvoiceOperations.uploadCSVFile,
-};
-
-export default connect(
-  null,
-  mapDispatchToProps
-)(CustomerHelpSingleSectionContent);
+export default CustomerHelpSingleSectionContent;

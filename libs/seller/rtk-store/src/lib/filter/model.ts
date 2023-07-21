@@ -7,7 +7,7 @@ export enum ListInputItemOptions {
   schemeActiveStatus = 'status ',
   schemeType = 'Scheme Type',
   divisions = 'Divisions',
-  activeStatus = 'Active Status',
+  activeStatus = 'Status ',
   cfaStatus = 'CFA_Status',
   states = 'States',
   groups = 'Groups',
@@ -17,6 +17,10 @@ export enum ListInputItemOptions {
   cfaInventory = 'CFA Inventory',
   stockLevel = 'Stock Level',
   cfa = 'CFAs',
+  orderStatus = 'Order Status',
+  invoice = 'Invoice',
+  scheme = 'Scheme',
+  cfaCustomers = 'Customers'
 }
 
 export enum StringInputItemOptions {
@@ -24,7 +28,7 @@ export enum StringInputItemOptions {
   skuCode = 'SKU Code',
   customerCode = 'Customer Code',
   mobileNumber = 'Mobile Number',
-  composition= 'Composition',
+  composition = 'Composition',
 }
 
 export enum BooleanInputItemOptions {
@@ -56,6 +60,11 @@ export type ArithmeticOperatorInputItem = {
 export type BooleanInputItem = {
   [key: string]: boolean;
 };
+
+export type CalendarInputItem = {
+  [key : string]: string;
+};
+
 export interface InputItem {
   id: string | number;
   value: string;
@@ -80,6 +89,7 @@ export interface FilterInputs {
   listInputItem?: ListInputItem | object;
   searchInputItem?: ListSearchInputItem;
   stringInputItem?: StringInputItem | object;
+  calendarInputItem?: StringInputItem | object;
 }
 
 export interface FilterCustomers {

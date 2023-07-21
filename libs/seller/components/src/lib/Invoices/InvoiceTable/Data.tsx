@@ -9,7 +9,7 @@ import { PaymentInvoicesStatusParamCode } from '../types/enum';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../../Assets';
-import { currencyFormat } from '@zonofi/seller-helpers';
+import { currencyFormat } from '@zonofi/shared';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.

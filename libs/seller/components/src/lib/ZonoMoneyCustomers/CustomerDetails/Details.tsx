@@ -1,6 +1,5 @@
-import React, {useContext} from 'react';
+import React, { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import moment from 'moment-timezone';
 import {
@@ -9,8 +8,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useLinkTo } from '@react-navigation/native';
-import { currencyFormat } from '@zonofi/seller-helpers';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, currencyFormat } from '@zonofi/shared';
 
 const Details = () => {
   const currentTheme = useContext(ThemeContext);
@@ -30,17 +28,28 @@ const Details = () => {
   const details = (title, value) => {
     return (
       <View style={styles.detailsText}>
-        <Text style={[styles.titleText, {color: theme.header.secondary}]}>{title}</Text>
-        <Text style={[styles.valueText, {color: theme.text.primary}]}>{value}</Text>
+        <Text style={[styles.titleText, { color: theme.header.secondary }]}>
+          {title}
+        </Text>
+        <Text style={[styles.valueText, { color: theme.text.primary }]}>
+          {value}
+        </Text>
       </View>
     );
   };
   return (
-    <View style={[styles.customerDetails, {backgroundColor: theme.dropDown.background}]}>
+    <View
+      style={[
+        styles.customerDetails,
+        { backgroundColor: theme.dropDown.background },
+      ]}
+    >
       <View style={styles.profileContainer}>
         <View style={styles.titleContainer}>
           <View style={styles.address}>
-            <Text style={[styles.name, {color: theme.text.primary}]}>{customer?.companyName ?? ''}</Text>
+            <Text style={[styles.name, { color: theme.text.primary }]}>
+              {customer?.companyName ?? ''}
+            </Text>
             <View style={styles.locationDetails}>
               <Text style={styles.location}>
                 {address?.address1 ? `${address?.address1}, ` : ''}
@@ -52,15 +61,19 @@ const Details = () => {
           </View>
         </View>
         <TouchableOpacity onPress={() => editProfile()} style={styles.button}>
-          <Text style={[styles.buttonText, {color: theme.text.primary}]}>Edit</Text>
+          <Text style={[styles.buttonText, { color: theme.text.primary }]}>
+            Edit
+          </Text>
         </TouchableOpacity>
       </View>
       <View style={styles.detailsContainer}>
         {details('Customer Code', customer?.distributorCode ?? '-')}
         <View style={styles.detailsText}>
-          <Text style={[styles.titleText, {color: theme.header.secondary}]}>Conatct Number</Text>
+          <Text style={[styles.titleText, { color: theme.header.secondary }]}>
+            Conatct Number
+          </Text>
           <View style={styles.phoneNumber}>
-            <Text style={[styles.valueText, {color: theme.text.primary}]}>
+            <Text style={[styles.valueText, { color: theme.text.primary }]}>
               {customer?.phone?.slice(3) ?? '-'}
             </Text>
           </View>

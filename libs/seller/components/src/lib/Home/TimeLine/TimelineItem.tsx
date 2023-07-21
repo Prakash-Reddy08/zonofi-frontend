@@ -4,7 +4,6 @@ import { SVGS } from '../../Assets';
 import moment from 'moment';
 import { useLinkTo, useNavigation } from '@react-navigation/native';
 import { getClaimType, getPaymentMode, toTitleCase } from '../helpers';
-import { titleTruncate, currencyFormat } from '@zonofi/seller-helpers';
 import { AlertMessage } from '../../AlertMessage';
 import { OrderStatus, OrderVariants } from '../types/enum';
 import {
@@ -19,7 +18,13 @@ import {
   Event,
   getChannelById,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, getConfigValue } from '@zonofi/shared';
+import {
+  Environment,
+  ThemeContext,
+  getConfigValue,
+  titleTruncate,
+  currencyFormat,
+} from '@zonofi/shared';
 
 interface PaymentTimelineItemProps {
   item: Event;
@@ -124,6 +129,7 @@ const getPaymentFeed = (item: Event, addInfo: PaymentAddInfo, linkTo: any) => {
   ) : null;
 };
 const getOrderFeed = (item: Event, addInfo: OrderAddInfo, navigation: any) => {
+  const env = getConfigValue('ENV');
   const currentTheme = useContext(ThemeContext);
 
   const { theme } = currentTheme;
@@ -134,30 +140,28 @@ const getOrderFeed = (item: Event, addInfo: OrderAddInfo, navigation: any) => {
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
       onPress={() => {
-        const channelObj = getChannelById(addInfo?.channelId);
-
-        if (channelObj) {
-          NewAppPrincipalIds.includes(addInfo?.principalWorkspaceId)
-            ? navigation.navigate('principal', {
-                screen: 'order',
-                params: {
-                  id: `${addInfo?.channelId}`,
-                  orderId: `${addInfo?.orderId}`,
-                  appId: 'ORDAPP01',
-                  mode: 'new',
-                },
-              })
-            : navigation.navigate('principal', {
-                screen: 'orders',
-                params: {
-                  id: `${addInfo?.channelId}`,
-                  orderId: `${addInfo?.orderId}`,
-                  appId: 'ORDAPP01',
-                  mode: 'new',
-                },
-              });
+        if (env === Environment.PHARMAQA) {
+          navigation.navigate('principal', {
+            screen: 'orderDetails',
+            params: {
+              oid: `${addInfo?.orderId}`,
+            },
+          })
         } else {
-          AlertMessage('Error', 'You are not authorized to view the order');
+          const channelObj = getChannelById(addInfo?.channelId);
+          if (channelObj) {
+            navigation.navigate('principal', {
+              screen: 'order',
+              params: {
+                id: `${addInfo?.channelId}`,
+                orderId: `${addInfo?.orderId}`,
+                appId: 'ORDAPP01',
+                mode: 'new',
+              },
+            })
+          } else {
+            AlertMessage('Error', 'You are not authorized to view the order');
+          }
         }
       }}
     >
@@ -494,6 +498,10 @@ const getOrderVariant = (type: string) => {
       return OrderVariants.CONFIRMED;
     case OrderStatus.BILLED:
       return OrderVariants.BILLED;
+    case OrderStatus.SUBMITTED_BY_CUSTOMER:
+      return OrderVariants.SUBMITTED;
+    case OrderStatus.APPROVED:
+      return OrderVariants.APPROVED;
     default:
       return null;
   }

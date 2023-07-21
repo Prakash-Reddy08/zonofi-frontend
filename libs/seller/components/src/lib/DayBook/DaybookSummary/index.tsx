@@ -1,4 +1,3 @@
-import { currencyFormat } from '@zonofi/seller-helpers';
 import _ from 'lodash';
 import moment from 'moment';
 import React, { useContext, useEffect } from 'react';
@@ -13,7 +12,7 @@ import {
   SelectedDateFilterType,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, currencyFormat } from '@zonofi/shared';
 
 interface DaybookSummaryProps {
   workspaceId: string;

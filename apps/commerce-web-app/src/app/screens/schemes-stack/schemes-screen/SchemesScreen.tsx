@@ -2,53 +2,42 @@ import React, { useContext, useEffect, useState } from 'react';
 import {
   SchemesList,
   SchemeDetailsDrawer,
-  schemeStatus,
+  SchemesSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import {
   Button,
-  checkRouteType,
   colors,
+  highlight,
   LinearGradientCard,
   LoadingSpinner,
   SchemeTypes,
   ThemeContext,
 } from '@zonofi/shared';
+import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
-  CustomHeader,
-  EmptyView,
-  Header,
-  SVGS,
-} from '@zonofi/commerce-design-system';
-import {
-  ErrorVariants,
   ListInputItemOptions,
   StringInputItemOptions,
-  dispatch,
   getPrincipalWorkspaceDetails,
   getToken,
-  showToast,
   useAppSelector,
   useGetAllSchemesMutation,
-  useUpdateActiveOrderItemMutation,
-  getSearchKey,
   getAppliedFilters,
-  getFiltersActive,
+  getSearchKey,
+  getSearchActive,
+  useUpdateActiveOrderItemMutation,
+  getActivePOOrderLines,
+  POLineData,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { useNavigate } from 'react-router-dom';
 import { View, StyleSheet, Text } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
-import _, { min } from 'lodash';
-import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
-interface DateSelect {
-  startDate: string | Date;
-  endDate: string | Date;
-}
+import { useFocusEffect } from '@react-navigation/native';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
+import _ from 'lodash';
 
 export const SchemesScreen: React.FC = () => {
   // State Hooks
@@ -63,24 +52,29 @@ export const SchemesScreen: React.FC = () => {
   const [selectedId, setSelectedId] = useState(0);
   const [pageDetails, setPageSize] = useState(20);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
-  const [searchTerm, setSearchTerm] = useState('');
+  const searchTerm = useAppSelector(getSearchKey);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
   const [skuCode, setSkuCode] = useState('');
-  const [isSearched, setIsSearched] = useState(false);
+  const isSearched = useAppSelector(getSearchActive);
+  const [isSearchShow, setIsSearchShow] = useState(false);
+  const [toast, setToast] = useState(false);
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [schemesData, setSchemesData] = useState([]);
 
   // Redux Selector
   const tokenValue = useAppSelector(getToken);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
-  const isFiltersActive = useAppSelector(getFiltersActive);
+  const cfaView = pricipalWorkspaceDetails.isCfa;
 
   // Custom Hooks
   const [fetch, response] = useGetAllSchemesMutation();
-
-  const [postActiveOrder, postActiveOrderResponse] =
-    useUpdateActiveOrderItemMutation();
-  const searchKey = useAppSelector(getSearchKey);
+  const [fetchSearchSchemes, searchSchemesResponse] =
+    useGetAllSchemesMutation();
+  const [fetchSearchEnter, searchEnterResponse] = useGetAllSchemesMutation();
+  const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
+  const orderLines = useAppSelector(getActivePOOrderLines);
 
   // Other Variables
   const currentTheme = useContext(ThemeContext);
@@ -88,6 +82,15 @@ export const SchemesScreen: React.FC = () => {
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const { theme } = currentTheme;
   const hasPromotions = response?.data?.promotions.length > 0;
+  const [showSearchCard, setShowSearchCard] = useState(true);
+
+  const columnConfig = UseTableConfigSelector('Schemes');
+
+  React.useEffect(() => {
+    if (searchTerm.length === 0) {
+      setIsSearchShow(false);
+    }
+  }, [searchTerm]);
 
   const onOpenDrawer = (id: number) => {
     setOpen(true);
@@ -101,6 +104,18 @@ export const SchemesScreen: React.FC = () => {
     setPageSize(pageSize);
   };
 
+  React.useEffect(() => {
+    const selectedDateFilters = appliedFilters?.calendarInputItem
+      ? Object.entries(appliedFilters.calendarInputItem).flat(1)
+      : [''];
+    if (selectedDateFilters[0]?.length === 0) {
+      setDateSelectionRange({
+        startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+        endDate: new Date(moment().format('YYYY-MM-DD')),
+      });
+    }
+  }, [appliedFilters?.calendarInputItem]);
+
   const getData = (
     filter: {
       promotionType: string;
@@ -109,6 +124,8 @@ export const SchemesScreen: React.FC = () => {
     divisionFilter: string[],
     cfaFilter: string[],
     dispatchFilters?: boolean,
+    startDate?: Date,
+    endDate?: Date
   ) => {
     if (sortBy === 'freeQty') {
       filter.promotionType = 'buy_x_get_y_free';
@@ -123,193 +140,290 @@ export const SchemesScreen: React.FC = () => {
         skuCode: skuCode,
         sortDirection: sortBy ? sortDirection : '',
         sortBy: sortBy,
+        dispatchFilters:
+          Object.keys(appliedFilters)?.length === 0 ? true : false,
+        body: {
+          cfaFilter: cfaFilter,
+          divisionFilter: divisionFilter,
+        },
         ...filter,
-        startDate: moment(dateSelectionRange.startDate, 'DD/MM/YYYY').format(
-          'YYYY-MM-DD'
-        ),
-        endDate: moment(dateSelectionRange.endDate, 'DD/MM/YYYY').format(
-          'YYYY-MM-DD'
-        ),
       },
-    })
+    });
   };
 
+  const getSelectedIds = (key) => {
+    const listInputItem = appliedFilters?.listInputItem;
+    const selectedFilters = listInputItem && Object.entries(listInputItem);
+    const found = selectedFilters?.find(([k]) => k === key);
+    return found ? found[1]?.filter((x) => x.selected)?.map((x) => x.id) : [];
+  };
+
+  const setSchemeFilters = () => {
+    const { listInputItem, calendarInputItem, stringInputItem } =
+      appliedFilters || {};
+    const selectedDateFilters = calendarInputItem
+      ? Object.values(calendarInputItem).reduce(
+        (acc, curr) => acc.concat(curr),
+        []
+      )
+      : [];
+    const startDate = selectedDateFilters?.[0]
+      ? dateSelectionRange?.startDate
+      : moment().subtract(30, 'days').toDate();
+    const endDate = selectedDateFilters?.[0]
+      ? dateSelectionRange?.endDate
+      : moment().toDate();
+
+    const selectedDivisions = getSelectedIds(ListInputItemOptions.divisions);
+    const selectedCFAs = getSelectedIds(ListInputItemOptions.cfa);
+    const selectedStatus = getSelectedIds(
+      ListInputItemOptions.schemeActiveStatus
+    );
+    const selectedSchemeType = getSelectedIds(ListInputItemOptions.schemeType);
+
+    const filterResult = {
+      status: selectedStatus,
+      promotionType: selectedSchemeType,
+    };
+    if (!listInputItem || (!stringInputItem && !appliedFilters?.['SKU Code'])) {
+      getData(filterResult, [], [], true, startDate, endDate);
+    } else {
+      getData(
+        filterResult,
+        selectedDivisions || [],
+        selectedCFAs || [],
+        true,
+        startDate,
+        endDate
+      );
+    }
+
+    setIsFilterSelected(true);
+
+    const skuCode = stringInputItem?.[StringInputItemOptions.skuCode] || '';
+    setSkuCode(skuCode);
+  };
+
+  useFocusEffect(
+    React.useCallback(() => {
+      setSchemeFilters();
+    }, [
+      pricipalWorkspaceDetails,
+      pageNo,
+      appliedFilters,
+      pageDetails,
+      skuCode,
+      sortBy,
+      sortDirection,
+      editIcon,
+      tokenValue,
+    ]) // dependencies
+  );
+
+  const handleSearch = async (eventType: string) => {
+    const params = {
+      principalWorkspaceId: sellerWorkspaceId,
+      params: {
+        pageNo: 1,
+        pageSize: pageDetails,
+        searchKey: searchTerm,
+      },
+    };
+
+    try {
+      if (searchTerm) {
+        if (eventType === 'searchTerm') {
+          await fetchSearchSchemes(params);
+        } else {
+          const res = await fetchSearchEnter(params);
+          //@ts-ignore
+          if (res?.data?.promotions) {
+            setIsSearchShow(true);
+          }
+        }
+      }
+    } catch (error) {
+      // Handle any errors that occur during the search
+      console.error('Error occurred during search:', error);
+    }
+  };
 
   useEffect(() => {
-    if (_.isEmpty(searchTerm)) {
-      const selectedFilters =
-        appliedFilters?.listInputItem &&
-        Object.entries(appliedFilters?.listInputItem);
-      if (selectedFilters) {
-        const selectedDivisions =
-          appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
-            (x) => x.selected
-          );
-        const selectedCFAs =
-          appliedFilters?.listInputItem[ListInputItemOptions.cfa];
-        const selectedStatus =
-          appliedFilters?.listInputItem[ListInputItemOptions.schemeActiveStatus];
-        const selectedSchemeType = appliedFilters?.listInputItem[
-          ListInputItemOptions.schemeType
-        ]?.find((x) => x?.selected === true)?.id;
-        const filterResult = {
-          status: selectedStatus?.find((x) => x?.selected === true)?.id,
-          promotionType: selectedSchemeType,
-        };
-
-        getData(
-          filterResult,
-          selectedDivisions?.filter((x) => x?.selected)?.map((x) => x?.id) ?? [],
-          selectedCFAs?.filter((x) => x?.selected).map((x) => x?.id) ?? [],
-          false
-        );
-        setIsFilterSelected(true);
-      } else {
-        getData({ status: '', promotionType: '' }, [], [], true);
-      }
-      if (appliedFilters) {
-        const skuCode = appliedFilters?.stringInputItem
-          ? appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
-          : '';
-        setSkuCode(skuCode);
-      }
+    if (searchTerm) {
+      setShowSearchCard(true);
+      handleSearch('searchTerm');
     }
-    else {
-      handleKeyDown();
+    if(searchTerm.length === 0){
+      setSchemeFilters()
     }
-  }, [
-    pricipalWorkspaceDetails,
-    isSearched,
-    pageNo,
-    appliedFilters,
-    pageDetails,
-    skuCode,
-    sortBy,
-    sortDirection,
-    editIcon,
-    tokenValue,
-    dateSelectionRange,
-  ]);
+  }, [searchTerm]);
 
-  const handleKeyDown = () => {
-    if (!response.isLoading) {
-      fetch({
-        principalWorkspaceId: sellerWorkspaceId,
-        params: {
-          pageNo: 1,
-          pageSize: pageDetails,
-          searchKey: searchTerm,
-        },
-      });
+  useEffect(() => {
+    if (searchEnterResponse?.data?.promotions) {
+      setIsSearchShow(true);
     }
-  }
-
-
-  const addItemsToCart = () => {
-    !postActiveOrderResponse.isLoading &&
-      selectedIds.length > 0 &&
-      postActiveOrder({
-        sellerWorkspaceId: pricipalWorkspaceDetails?.sellerId,
-        body: {
-          customerId: pricipalWorkspaceDetails?.inviteId,
-          sellerWorkspaceId: pricipalWorkspaceDetails?.sellerId,
-          lines: selectedIds.map((id) => {
-            const scheme = response?.data?.promotions?.find(
-              (promotion) => promotion.id === id
-            );
-            return scheme.promotionType === 'products_percentage_discount' ||
-              scheme.promotionType === 'product_discount'
-              ? {
-                  productVariantId: Number(
-                    JSON.parse(scheme.productVariantIds)[0]
-                  ),
-                  quantity: scheme.minimumQty ?? 1,
-                }
-              : {
-                  productVariantId: Number(JSON.parse(scheme.variantIdsX)[0]),
-                  quantity: scheme.qtyXFrom ?? 1,
-                };
-          }),
-        },
-      });
-  };
+  }, [searchEnterResponse]);
 
   useEffect(() => {
     setPageNo(1);
   }, [isSearched, appliedFilters]);
 
-  useEffect(() => {
-    //TODO: Error handing and dispatch better do it in API
-    if (
-      postActiveOrderResponse?.isSuccess &&
-      !_.isEmpty(postActiveOrderResponse?.data?.errors)
-    ) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: `${postActiveOrderResponse?.data?.errors[0]?.msg}${postActiveOrderResponse?.data?.errors[0]?.productVariantId}`,
-          responseStatus: 'WARNING',
-          type: ErrorVariants.WARNING,
-        })
-      );
-    } else if (postActiveOrderResponse?.isError) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: `${(postActiveOrderResponse?.error as any)?.data?.message}`,
-          responseStatus: 'WARNING',
-          type: ErrorVariants.WARNING,
-        })
-      );
-    }
-  }, [postActiveOrderResponse]);
+  const renderSearchCard = (item: any, searchKey: string) => {
+    return (
+      <SchemesSearchCard
+        name={highlight(item?.name, searchKey)}
+        productTitle={highlight(item?.title, searchKey)}
+        item={item}
+        pts={item?.pts ?? 0}
+        minQty={item?.minimumQty}
+        maxQty={item?.maximumQty}
+        enableDivider={true}
+      />
+    );
+  };
+  const handleKeyEnter = () => {
+    setShowSearchCard(false);
+    handleSearch('keyEnter');
+  };
 
-  console.log('dateSelectionRange: ', dateSelectionRange);
+  useEffect(() => {
+    selectedIds.length > 0 ? setToast(true) : setToast(false);
+  }, [selectedIds]);
+
+  useEffect(() => {
+    setSelectedIds([]);
+    setSelectedRows([]);
+  }, [pageNo]);
+
+  useEffect(() => {
+    if (!cartResponse?.isLoading) {
+      setToast(false);
+      setSelectedIds([]);
+      setSelectedRows([]);
+    }
+  }, [cartResponse]);
+
+  const setResponse = (res) => {
+    if (res?.data?.promotions) {
+      const stateList = _.isArray(res?.data?.promotions)
+        ? res?.data?.promotions
+        : [];
+      const data = stateList?.map((obj) => {
+        const productInCart =
+          orderLines.find((x: POLineData) => Number(x?.promotionId) === obj?.id)
+            ?.quantity || 0;
+        return { ...obj, id: obj.id, productInCart };
+      });
+      setSchemesData(data);
+    }
+  };
+  useEffect(() => {
+    if (response || searchEnterResponse) {
+      setResponse(isSearchShow ? searchEnterResponse : response);
+    }
+  }, [response, searchEnterResponse]);
+
+  const postAddToCartItems = () => {
+    console.log('selectedRows', selectedRows);
+
+    const lines = selectedRows.map((item) => {
+      const promotionType = item.promotionType;
+      const isBuyXGetY =
+        promotionType === SchemeTypes.BUYXGETY ||
+        promotionType === 'buy_x_get_y';
+      return {
+        productVariantId: Number(
+          JSON.parse(
+            isBuyXGetY
+              ? item.variantIdsX ?? '[0]'
+              : item.productVariantIds ?? '[0]'
+          )[0]
+        ),
+        quantity: item?.minimumQty,
+      };
+    });
+    postCart({
+      sellerWorkspaceId: sellerWorkspaceId,
+      body: {
+        customerId:
+          pricipalWorkspaceDetails?.inviteId || pricipalWorkspaceDetails?.id,
+        sellerWorkspaceId: sellerWorkspaceId,
+        lines: lines,
+      },
+    });
+  };
+
+  const headerRight = cfaView
+    ? ['search', 'filter', 'calendar', 'pagination']
+    : ['search', 'filter', 'calendar', 'break', 'pagination'];
 
   return (
-      <>
-        <LinearGradientCard
-          cardStyle={{
-            margin: 8,
-            marginTop: 0,
-            borderRadius: 4,
-            flex: 1,
-          }}
-        >
-          <View style={{height: "8%"}}>
-            <CustomHeader
-              heading={'Schemes'}
-              includeFilter={true}
-              includePagination={true}
-              includeSearch={true}
-              startRecord={response?.data?.startRecord ?? 0}
-              endRecord={response?.data?.endRecord ?? 0}
-              totalRecords={response.data?.totalRecords ?? 0}
-              setPageNo={setPageNo}
-              pageNo={pageNo}
-              lastPage={Math.ceil(response?.data?.totalRecords / pageDetails)}
-              listInputItemOptions={[
+    <>
+      <LinearGradientCard
+        colors={
+          cfaView
+            ? Object.values(theme.linearGradient)
+            : Object.values(theme.table.linearGradient)
+        }
+        cardStyle={{
+          borderRadius: 4,
+          overflow: 'hidden',
+          flex: 1,
+          marginHorizontal: 8,
+          padding: 8,
+          paddingTop: 0,
+          height: '100%',
+        }}
+      >
+        <View style={{ paddingVertical: 10 }}>
+          <CustomHeader
+            left={['heading']}
+            right={headerRight}
+            heading={{ text: 'Schemes' }}
+            pagination={{
+              startRecord: response?.data?.startRecord ?? 0,
+              endRecord: response?.data?.endRecord ?? 0,
+              totalRecords: response.data?.totalRecords ?? 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(response?.data?.totalRecords / pageDetails),
+              setPageSize: onSelectPage,
+              pageSize: pageDetails,
+            }}
+            filter={{
+              listInputItemOptions: [
                 ListInputItemOptions.schemeActiveStatus,
                 ListInputItemOptions.schemeType,
                 ListInputItemOptions.divisions,
-                ListInputItemOptions.cfa,
-              ]}
-              stringInputItemOptions={[StringInputItemOptions.skuCode]}
-              onSelect={onSelectPage}
-              searchText={searchTerm}
-              setSearchText={setSearchTerm}
-              includeCalendar={true}
-              setIsSearched={setIsSearched}
-              dateSelectionRange={dateSelectionRange}
-              setDateSelectionRange={setDateSelectionRange}
-              isOpen={openCalender}
-              setIsOpen={setOpenCalender}
-              pageDetails={pageDetails}
-              isSearched={isSearched}
-              isShowSearchCard={false}
-            />
-            {isFilterSelected && <AppliedSmartFilterView />}
-          </View>
+                // ListInputItemOptions.cfa,
+              ],
+              stringInputItemOptions: [StringInputItemOptions.skuCode],
+            }}
+            calendar={{
+              dateSelectionRange: dateSelectionRange,
+              setDateSelectionRange: setDateSelectionRange,
+              open: openCalender,
+              setOpen: setOpenCalender,
+            }}
+            search={{
+              searchData: searchSchemesResponse?.data?.promotions,
+              handleKeyEnter: handleKeyEnter,
+              renderSearchCard: renderSearchCard,
+              showSearchCard: showSearchCard,
+              isLoading: searchSchemesResponse?.isLoading
+            }}
+            iconViewColor={theme.table.linearGradient.primary}
+            placeholderText="Search by Scheme Code, SKU Code, Title"
+          />
+          <AppliedSmartFilterView />
+        </View>
+        <LinearGradientCard
+          cardStyle={{
+            flex: 1,
+            borderRadius: 4,
+            zIndex: -1,
+          }}
+        >
           {response?.isLoading ? (
             <View style={{ height: '100vh' }}>
               <View
@@ -318,89 +432,55 @@ export const SchemesScreen: React.FC = () => {
                   borderColor: theme.table.highlight,
                   backgroundColor: theme.table.highlight,
                   marginHorizontal: 10,
-                  // marginLeft: 10,
-                  // marginRight: 10,
                 }}
-              ></View>
+              />
               <LoadingSpinner size={'large'} />
             </View>
+          ) : hasPromotions && !_.isEmpty(schemesData) ? (
+            <SchemesList
+              schemes={schemesData}
+              onOpenDrawer={onOpenDrawer}
+              setSelectedId={setSelectedId}
+              selectedIds={selectedIds}
+              setSelectedIds={setSelectedIds}
+              setSelectedRows={setSelectedRows}
+              isFilterSelected={isFilterSelected}
+              selectedRows={selectedRows}
+              sortDirection={sortDirection}
+              setSortBy={setSortBy}
+              setSortDirection={setSortDirection}
+              columnConfig={columnConfig}
+              handleNavigate={() => { }}
+            />
           ) : (
-            <View
-              style={{
-                height: "92%",
-                zIndex: -1,
-              }}
-            >
-              {hasPromotions ? (
-                <SchemesList
-                  schemes={response?.data?.promotions}
-                  onOpenDrawer={onOpenDrawer}
-                  selectedIds={selectedIds}
-                  setSelectedIds={setSelectedIds}
-                  isFilterSelected={isFilterSelected}
-                  sortDirection={sortDirection}
-                  setSortBy={setSortBy}
-                  setSortDirection={setSortDirection}
-                />
-              ) : (
-                <EmptyView
-                  image={SVGS.NoSchemeIcon}
-                  header={'No schemes available.'}
-                  subHeader={''}
-                />
-              )}
-            </View>
+            <EmptyView
+              image={SVGS.NoSchemeIcon}
+              header={'No schemes available.'}
+              subHeader={''}
+            />
           )}
-          {selectedIds?.length > 0 && (
-            <View
-              style={{
-                zIndex: 9999,
-                width: wp(91),
-                height: hp(7),
-                borderRadius: 6,
-                backgroundColor: theme.feed.background,
-                marginHorizontal: wp(1),
-                justifyContent: 'space-between',
-                paddingHorizontal: wp(0.5),
-                position: 'absolute',
-                bottom: 20,
-                flexDirection: 'row',
-                alignItems: 'center',
-                borderColor: '#2B355F1A',
-                borderWidth: 1,
-                shadowColor: '#000000',
-                shadowOffset: {
-                  width: 0,
-                  height: -2,
-                },
-                shadowOpacity: 0.2,
-                shadowRadius: 2,
-                elevation: 2,
-              }}
-            >
+        </LinearGradientCard>
+        {selectedIds?.length > 0 && (
+          <CustomFooter
+            left={
               <Text
                 style={{
                   color: theme.text.primary,
                   fontFamily: theme.fontConfig.bold.fontFamily,
                 }}
               >{`${selectedIds.length} Products Selected`}</Text>
-              {/* <View style={styles.button}> */}
+            }
+            right={
               <Button
                 variant={'gradient'}
                 text={'Add to Cart'}
-                onPress={() => {
-                  addItemsToCart();
-                }}
+                onPress={() => { }}
                 gradientColors={Object.values(theme.gradientButton)}
                 textStyle={[
                   styles.buttonText,
                   { fontFamily: theme.fontConfig.semiBold.fontFamily },
                 ]}
-                style={{
-                  paddingVertical: 10,
-                  borderRadius: 10,
-                  paddingHorizontal: 15,
-                }}
+                style={styles.button}
                 icon={
                   <Icon
                     type={'font-awesome'}
@@ -411,25 +491,63 @@ export const SchemesScreen: React.FC = () => {
                   />
                 }
               />
-              {/* </View> */}
-            </View>
-          )}
-        </LinearGradientCard>
-        <SchemeDetailsDrawer
-          open={open}
-          onClose={onCloseDrawer}
-          schemeId={selectedId}
-        />
-      </>
+            }
+          />
+        )}
+        {toast && (
+          <CustomFooter
+            left={
+              <Text
+                style={{
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                }}
+              >{`${selectedIds.length} Schemes Selected`}</Text>
+            }
+            right={
+              <Button
+                variant={'gradient'}
+                text={'Add to Cart'}
+                onPress={postAddToCartItems}
+                gradientColors={Object.values(theme.gradientButton)}
+                textStyle={[
+                  styles.buttonText,
+                  { fontFamily: theme.fontConfig.semiBold.fontFamily },
+                ]}
+                style={styles.button}
+                icon={
+                  <Icon
+                    type={'font-awesome'}
+                    name={'arrow-circle-right'}
+                    color={'white'}
+                    size={16}
+                    style={{ marginLeft: 8, marginTop: 3 }}
+                  />
+                }
+                isLoading={cartResponse?.isLoading}
+              />
+            }
+          />
+        )}
+      </LinearGradientCard>
+      <SchemeDetailsDrawer
+        open={open}
+        onClose={onCloseDrawer}
+        schemeId={selectedId}
+      />
+    </>
   );
 };
 
 const styles = StyleSheet.create({
   buttonText: {
-    // ...fontConfig.default.semiBold,
     color: colors.white.color,
     fontSize: 16,
     textAlign: 'center',
   },
-  button: { paddingHorizontal: '2%', paddingVertical: '1%' },
+  button: {
+    paddingVertical: 10,
+    borderRadius: 10,
+    paddingHorizontal: 15,
+  },
 });

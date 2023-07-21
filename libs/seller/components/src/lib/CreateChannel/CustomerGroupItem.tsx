@@ -4,11 +4,7 @@ import { useTheme } from 'react-native-paper';
 import _findIndex from 'lodash/findIndex';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
-import { ThemeContext,} from '@zonofi/shared';
-// removed seller store
-
-// import { groupOperations } from '@zonofi/seller-store';
-import { isWeb } from '@zonofi/seller-helpers';
+import { ThemeContext, isWeb } from '@zonofi/shared';
 
 const CustomerGroupItem = (props) => {
   const theme2: any = useTheme();
@@ -110,8 +106,12 @@ const CustomerGroupItem = (props) => {
           style={[
             styles.container,
             {
-              backgroundColor: theme.enableEdit ? colors.bgColorsList[index % 7] : theme.linearGradient.secondary,
-              borderColor: theme.enableEdit ? colors.borderColorsList[index % 7] : theme.input.border,
+              backgroundColor: theme.enableEdit
+                ? colors.bgColorsList[index % 7]
+                : theme.linearGradient.secondary,
+              borderColor: theme.enableEdit
+                ? colors.borderColorsList[index % 7]
+                : theme.input.border,
               width: '54%',
               margin: 'auto',
               marginTop: '1%',
@@ -180,9 +180,12 @@ const CustomerGroupItem = (props) => {
                         onPress={() => {
                           onSelectSubGroup(t?.id);
                           setId(t?.id);
-                          const selectedIndex = _findIndex(selectedHeaderArray, {
-                            id: t?.id,
-                          });
+                          const selectedIndex = _findIndex(
+                            selectedHeaderArray,
+                            {
+                              id: t?.id,
+                            }
+                          );
                           const headerData = new Map(header);
                           const tempArr = selectedHeaderArray.slice(
                             0,
@@ -200,7 +203,8 @@ const CustomerGroupItem = (props) => {
                             {
                               alignItems: 'center',
                               justifyContent: 'center',
-                              color: t?.id === id ? theme.text.primary : '#9295a5',
+                              color:
+                                t?.id === id ? theme.text.primary : '#9295a5',
                               paddingRight: 5,
                             },
                           ]}
@@ -224,7 +228,11 @@ const CustomerGroupItem = (props) => {
               </View>
             ) : (
               <Text
-                style={[fonts.regular, fontSize.p1, { color: theme.text.primary }]}
+                style={[
+                  fonts.regular,
+                  fontSize.p1,
+                  { color: theme.text.primary },
+                ]}
               >
                 {item?.name}
               </Text>

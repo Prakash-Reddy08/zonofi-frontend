@@ -6,7 +6,6 @@ import _ from 'lodash';
 import { SVGS } from '../../Assets';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 import { useNavigation } from '@react-navigation/native';
-import { currencyFormat } from '@zonofi/seller-helpers';
 import { getFiscalDates } from '../helpers/helpers';
 import {
   useLazyGetDueTodayByCustomersQuery,
@@ -15,7 +14,7 @@ import {
   useAppSelector,
   DueTodayByCustomersResponse,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, currencyFormat } from '@zonofi/shared';
 
 export interface DueByCustomerProps {
   workspaceID: string;

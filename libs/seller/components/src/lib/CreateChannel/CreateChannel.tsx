@@ -1,22 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { Text, View, TouchableOpacity, ScrollView } from 'react-native';
+import React, { useState } from 'react';
+import { View } from 'react-native';
 import { useLinkTo } from '@react-navigation/native';
-import { connect } from 'react-redux';
-import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { useTheme, Button } from 'react-native-paper';
-import Icon from 'react-native-easy-icon';
-import Header from './header';
-
-// removed seller store
-
-// import {
-//   linkedWorkspacesOperations,
-//   userOperations,
-//   groupOperations,
-// } from '@zonofi/seller-store';
-import CustomerGroupItem from './CustomerGroupItem';
-import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
+import { useTheme } from 'react-native-paper';
 
 const CreateChannel = (props) => {
   // const navigation = useNavigation();
@@ -30,7 +16,7 @@ const CreateChannel = (props) => {
   //   getChildCustomerGroups,
   //   getCustomerGroups,
   // } = props;
-  const {onNext} = props
+  const { onNext } = props;
   const { colors, fonts, fontSize } = theme;
   const [showList, setShowList] = useState(false);
   const [id, setId] = useState('');
@@ -350,17 +336,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = () => {
-  // let user = userOperations.getUser();
-  // return {
-  //   workspaceId: user?.workspaceId,
-  //   //@ts-ignore
-  //   linkedWorkspaces: linkedWorkspacesOperations.getAllLinkedWorkspaces(),
-  //   customerGroupData: groupOperations.getCustomerGroupItems(),
-  // };
-};
-
-export default connect(mapStateToProps, {
-  // getCustomerGroups: groupOperations.getCustomerGroups,
-  // getChildCustomerGroups: groupOperations.getChildCustomerGroups,
-})(CreateChannel);
+export default CreateChannel;

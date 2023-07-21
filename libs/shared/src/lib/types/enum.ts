@@ -314,3 +314,52 @@ export enum Environment {
   SELLERPROD = 'production',
   PHARMAQA = 'PHARMA_QA',
 }
+
+export enum OrderStatusEnum {
+  CREATED = 'Created',
+  ADDING_ITEMS = 'AddingItems',
+  ARRANGING_PAYMENT = 'ArrangingPayment',
+  PAYMENT_AUTHORIZED = 'PaymentAuthorized',
+  PAYMENT_SETTLED = 'PaymentSettled',
+  PARTIALLY_SHIPPED = 'PartiallyShipped',
+  SHIPPED = 'Shipped',
+  PARTIALLY_DELIVERED = 'PartiallyDelivered',
+  MODIFYING = 'Modifying',
+  ARRANGING_ADDITIONAL_PAYMENT = 'ArrangingAdditionalPayment',
+  CANCELLED = 'Cancelled',
+  CONFIRMED = 'Confirmed',
+  BILLED = 'Billed',
+  WAITING_FOR_CONFIRMATION = 'WaitingForCNF',
+  SUBMITTED_BY_SALES = 'SubmittedBySales',
+  SUBMITTED_BY_CFA = 'SubmittedByCFA',
+  SUBMITTED_BY_CUSTOMER = 'SubmittedByCustomer',
+  SUBMITTED = 'SUBMITTED',
+  ORDER_CREATED = 'ORDER_CREATED',
+  ORDER_SUBMITTED = 'ORDER_SUBMITTED',
+  APPROVED = 'Approved' ,
+  APPROVED_BY_CFA = 'APPROVED BY CFA',
+  REJECTED_BY_CFA = 'REJECTED_BY_CFA',
+  PRODUCT_NOT_Found = 'PRODUCT_NOT_FOUND',
+  TEMPLATE_NOT_FOUND = 'TEMPLATE_NOT_FOUND',
+  WAITING_FOR_CONFIRMATION_ = 'WAITING_FOR_CONFIRMATION',
+  TICKET_CREATED = 'TICKET CREATED',
+  BILLED_ = 'BILLED',
+  DISPATCHED = 'DISPATCHED',
+}
+
+export enum OrderImportSourceEnum {
+  UPLOAD = `upload`,
+  EMAIL = 'e-mail',
+  MANUAL = 'manual',
+}
+
+export enum FilterType {
+  TODAY = 'Today',
+  YESTERDAY = 'Yesterday',
+  THIS_WEEK = 'This Week',
+  THIS_MONTH = 'This Month',
+  THIS_QUARTER = 'This Quarter',
+  THIS_FINANCIAL_YEAR = 'This Year',
+  SELECT_DATE_RANGE = 'Date Range',
+  SELECT_DATE = 'Select Date',
+}

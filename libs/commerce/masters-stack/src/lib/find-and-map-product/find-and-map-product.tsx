@@ -1,0 +1,326 @@
+import {
+  ErrorVariants,
+  LoadingSpinner,
+  ThemeContext,
+  colors,
+  highlight,
+} from '@zonofi/shared';
+import React, { useContext, useState, useEffect, useRef } from 'react';
+import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import ProductSearchCardGeneric from '../product-search-card-generic/product-search-card-generic';
+import { SearchBarPopUp } from '@zonofi/commerce-design-system';
+import {
+  MappingData,
+  MappingResponseRecord,
+  ProductVariants,
+  dispatch,
+  getPrincipalWorkspaceDetails,
+  getSelectedCustomerDetails,
+  showToast,
+  useAppSelector,
+  useGetProductsListMutation,
+  useManualProductMappingMutation,
+  useUpdateActiveOrderItemMutation,
+} from '@zonofi/seller-rtk-store';
+import { Modal } from 'react-bootstrap';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+
+/* eslint-disable-next-line */
+export interface FindAndMapProductProps {
+  onSelect?: () => void;
+  onCancel?: () => void;
+  mappingData?: MappingData;
+  onMappingSuccess?: (val: MappingResponseRecord) => void;
+  setSelectedProduct?: (val?: ProductVariants) => void;
+  fromCart?: boolean;
+}
+
+export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
+  onSelect,
+  onCancel,
+  mappingData,
+  onMappingSuccess,
+  setSelectedProduct,
+  fromCart = false,
+}) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
+  const [fetchProducts, productsResponse] = useGetProductsListMutation();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const [manualMapping, manualMappingResponse] =
+    useManualProductMappingMutation();
+  const [addToCart, addToCartResponse] = useUpdateActiveOrderItemMutation();
+  const [selectedId, setSelectedId] = useState(0);
+
+  const [open, setOpen] = useState(false);
+  const ref = useRef(undefined) as any;
+  const [position, setPosition] = useState({ top: 0, left: 0, width: 0 });
+
+  const toggleSearch = (): void => {
+    open ? setOpen(false) : openSearch();
+  };
+
+  const openSearch = (): void => {
+    if (ref && ref.current) {
+      ref?.current?.measure(
+        (
+          _fx: number,
+          _fy: number,
+          w: number,
+          h: number,
+          px: number,
+          py: number
+        ) => {
+          setPosition({ top: py + h - 40, left: px, width: w });
+        }
+      );
+    }
+    setOpen(true);
+  };
+
+  const onSubmitSearch = (searchedText: string) => {
+    fetchProducts({
+      workspaceId: selectedPrincipal?.sellerId,
+      params: {
+        customerWorkspaceId: selectedPrincipal.customerId,
+        pageNo: 1,
+        pageSize: 20,
+      },
+      body: {
+        searchKey: searchedText,
+        includeFacets: true,
+        includeDivisions: true,
+        includeCollections: true,
+        includeCfas: true,
+      },
+      dispatchFilter: true,
+    });
+  };
+
+  const mapProductManually = async (id: number) => {
+    setSelectedId(id);
+    const currentSelectedProduct = productsResponse.data?.products.find(
+      (products) => products.productVariants[0].id === id
+    )?.productVariants[0];
+
+    if (currentSelectedProduct) {
+      manualMapping({
+        inviteId: selectedPrincipal.inviteId || selectedCustomer?.id,
+        body: {
+          workspaceId: selectedPrincipal.sellerId,
+          POLines: [
+            {
+              POFileId: mappingData?.poFileId,
+              POLineId: mappingData?.id,
+              distributorErpSku: mappingData?.distributorErpSku,
+              distributorProductName: mappingData?.distributorProductName,
+              principleProductName: currentSelectedProduct?.name,
+              productVariantId: currentSelectedProduct?.productVariantId,
+              principalErpSku: currentSelectedProduct?.sku
+            },
+          ],
+        },
+      });
+
+      if (fromCart) {
+        addToCart({
+          sellerWorkspaceId: selectedPrincipal.sellerId,
+          body: {
+            customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
+            sellerWorkspaceId: selectedPrincipal?.sellerId,
+            source: mappingData?.source,
+            poFileId: mappingData?.poFileId,
+            lines: [
+              {
+                productVariantId: currentSelectedProduct?.productVariantId,
+                quantity: currentSelectedProduct?.minOrderQty,
+                poFileLineId: mappingData?.id,
+              },
+            ],
+          },
+        });
+      }
+    }
+    setSelectedProduct && setSelectedProduct(currentSelectedProduct);
+    onCancel && onCancel();
+  };
+
+  useEffect(() => {
+    if (
+      manualMappingResponse.isSuccess &&
+      (!fromCart || (fromCart && addToCartResponse.isSuccess))
+    ) {
+      if (manualMappingResponse?.data?.statusCode === 200) {
+        manualMappingResponse?.data?.records.forEach((e) => {
+          if (e.status === 'MAPPED') {
+            onMappingSuccess && onMappingSuccess(e);
+          } else {
+            dispatch(
+              showToast({
+                canDisplay: true,
+                message: `Not Mapped`,
+                responseStatus: 'WARNING',
+                type: ErrorVariants.WARNING,
+              })
+            );
+          }
+        });
+      }
+    }
+  }, [manualMappingResponse, addToCartResponse]);
+
+  return (
+    <>
+      <TouchableOpacity
+        ref={ref}
+        style={styles.container}
+        onPress={() => {
+          onSelect && onSelect();
+          toggleSearch();
+        }}
+      >
+        {manualMappingResponse.isLoading && addToCartResponse.isLoading ? (
+          <LoadingSpinner size={'small'} />
+        ) : (
+          <>
+            <Text
+              style={{
+                color: colors.steelBlue.color,
+                fontSize: 13,
+                ...theme.fontConfig.medium,
+              }}
+            >
+              Find Product
+            </Text>
+            <Icon
+              type="font-awesome5"
+              name="arrow-circle-right"
+              size={14}
+              style={{
+                marginLeft: 6,
+              }}
+              color={colors.steelBlue.color}
+            />
+          </>
+        )}
+      </TouchableOpacity>
+      <Modal
+        show={open}
+        onHide={() => setOpen(false)}
+        fullscreen
+        centered
+        style={{
+          position: 'fixed',
+          top: 0,
+          bottom: 0,
+          left: 0,
+          right: 0,
+          zIndex: 99,
+        }}
+      >
+        <View
+          style={[
+            styles.searchProductCard,
+            {
+              backgroundColor: theme.dropDown.background,
+              position: 'absolute',
+              top: position.top + 20,
+              left: position.left + position.width - wp(35),
+              zIndex: 99,
+            },
+          ]}
+        >
+          <View style={styles.searchProductCardHeader}>
+            <SearchBarPopUp
+              data={productsResponse?.data?.products}
+              onSearchSubmit={(value) => onSubmitSearch(value)}
+              handleKeyEnter={(value) => onSubmitSearch(value)}
+              onClickCancel={() => {
+                onCancel && onCancel();
+                toggleSearch();
+              }}
+              renderSearchCard={(item, search) => {
+                return (
+                  <ProductSearchCardGeneric
+                    id={item?.productVariants[0]?.id}
+                    name={highlight(item?.productVariants[0]?.name, search)}
+                    sku={highlight(item?.productVariants[0]?.sku, search)}
+                    pts={(item?.productVariants[0]?.price / 100 ?? 0)?.toFixed(
+                      2
+                    )}
+                    currentStock={item?.productVariants[0]?.stock}
+                    moq={item?.productVariants[0]?.minOrderQty}
+                    collections={[
+                      ...(item?.productVariants[0]?.promotions ?? []),
+                      ...(item?.productVariants[0]?.collections ?? []),
+                    ]}
+                    buttonOnClick={mapProductManually}
+                    buttonText="Map Product"
+                    buttonTextStyle={{
+                      color: colors.steelBlue.color,
+                      fontSize: 13,
+                      ...theme.fontConfig.medium,
+                    }}
+                    buttonStyle={{
+                      // @ts-ignore
+                      cursor: 'pointer',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      marginRight: 6,
+                    }}
+                    buttonLogo={
+                      <Icon
+                        type="font-awesome5"
+                        name="arrow-circle-right"
+                        size={14}
+                        style={{
+                          marginLeft: 6,
+                        }}
+                        color={colors.steelBlue.color}
+                      />
+                    }
+                    isLoading={manualMappingResponse.isLoading}
+                    selectedId={selectedId}
+                  />
+                );
+              }}
+            />
+          </View>
+        </View>
+      </Modal>
+    </>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    paddingHorizontal: 5,
+    paddingVertical: 7,
+    cursor: 'pointer',
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+  },
+  searchProductCard: {
+    position: 'absolute',
+    top: 20,
+    right: 2,
+    width: wp(35),
+    border: '1px solid #C9CCD680',
+    borderRadius: 4,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    // zIndex: 99999,
+  },
+  searchProductCardHeader: {
+    flexDirection: 'row',
+    width: '100%',
+    alignItems: 'center',
+  },
+});
+
+export default FindAndMapProduct;

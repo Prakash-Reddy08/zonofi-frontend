@@ -12,14 +12,10 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { Appbar, useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import CustomAvatar from '../CustomAvatar';
-import {
-  imageTitle,
-  isWeb,
-  titleTruncate,
-  AnalyticsService,
-} from '@zonofi/seller-helpers';
 import { OrderIcon } from '../Icons';
 import { useLinkTo, useNavigation } from '@react-navigation/native';
+import { imageTitle, isWeb, titleTruncate } from '@zonofi/shared';
+import { AnalyticsService } from '@zonofi/seller-utilities';
 
 export default (props) => {
   const {

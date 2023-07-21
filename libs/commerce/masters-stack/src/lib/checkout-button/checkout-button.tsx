@@ -1,0 +1,204 @@
+import {
+  PoSummary,
+  getPrincipalWorkspaceDetails,
+  useCheckoutOrdersMutation,
+  useAppSelector,
+  getSelectedCustomerDetails,
+  PoFile,
+  toggleCartModal,
+  dispatch,
+  toggleExtendedCartModal,
+  closeExtendedCartModal,
+  closeCartModal,
+} from '@zonofi/seller-rtk-store';
+import {
+  Button,
+  OrderImportSourceEnum,
+  Strings,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
+import _ from 'lodash';
+import React, { useContext, useState, useEffect, useMemo } from 'react';
+import ConfirmationModal from '../confirmation-modal/confirmation-modal';
+import CheckoutSuccessModal from '../checkout-success-modal/checkout-success-modal';
+import { useFocusEffect } from '@react-navigation/native';
+
+/* eslint-disable-next-line */
+export interface CheckoutButtonProps {
+  summary?: PoSummary;
+  selectedIds: string[];
+  orderType?: OrderImportSourceEnum;
+  orderData?: PoFile[];
+}
+
+export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
+  summary,
+  selectedIds,
+  orderType,
+  orderData,
+}) => {
+  const orderLinesCount = useMemo(
+    () =>
+      orderData?.reduce(
+        (currentCount, item) => currentCount + (item.skuCount ?? 0),
+        0
+      ) ?? 0,
+    [orderData]
+  );
+
+  const manualOrderCount = useMemo(
+    () =>
+      (orderType === OrderImportSourceEnum.MANUAL &&
+        orderData?.reduce(
+          (currentCount, item) => currentCount + (item?.skuCount ?? 0),
+          0
+        )) ??
+      0,
+    [orderData, orderType]
+  );
+
+  // this is calculating selected order lines for  email or upload order
+  const selectedOrderCount = useMemo(() => {
+    let cnt = 0;
+    orderType !== OrderImportSourceEnum.MANUAL &&
+      orderData &&
+      orderData.forEach((order) => {
+        selectedIds.forEach((id) => {
+          if (id === order.id) {
+            cnt += order?.skuCount ?? 0;
+          }
+        });
+      });
+
+    return cnt;
+  }, [orderData, selectedIds, orderType]);
+
+  const confirmMessage = useMemo(() => {
+    if (orderType === OrderImportSourceEnum.MANUAL) {
+      return (
+        <div>
+          Are you sure you want to place
+          <strong>{` `}Manual Order </strong> with {`${manualOrderCount}`}{' '}
+          {Number(manualOrderCount) > 1 ? 'products' : 'product'}
+        </div>
+      );
+    }
+
+    return (
+      <div>
+        <strong>
+          {' '}
+          selected {`${selectedIds.length} ${orderType}`} order PO{' '}
+        </strong>{' '}
+        with {`${selectedOrderCount}`} products will be checked out
+      </div>
+    );
+  }, [orderType, selectedIds, manualOrderCount, selectedOrderCount]);
+
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
+  const [openSuccessModal, setOpenSuccessModal] = useState(false);
+
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const [post, response] = useCheckoutOrdersMutation();
+
+  const checkout = () => {
+    if (selectedPrincipal) {
+      const { sellerId, isCfa, inviteId } = selectedPrincipal;
+      const customerId = isCfa ? selectedCustomer?.id : inviteId;
+      post({
+        sellerWorkspaceId: sellerId,
+        customerId,
+        poFileIds: selectedIds,
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (response.isSuccess && response.data) {
+      setOpenConfirmationModal(false);
+      setOpenSuccessModal(true);
+    }
+  }, [response]);
+
+  useEffect(() => {
+    if (selectedOrderCount || manualOrderCount) {
+      localStorage.setItem(
+        `${orderType}`,
+        orderType === OrderImportSourceEnum.MANUAL
+          ? String(manualOrderCount)
+          : String(selectedOrderCount)
+      );
+    }
+  }, [orderType, orderData, selectedIds]);
+
+  // clear the storage after unmount
+  useFocusEffect(
+    React.useCallback(() => {
+      return () => {
+        localStorage.removeItem(OrderImportSourceEnum.MANUAL);
+        localStorage.removeItem(OrderImportSourceEnum.UPLOAD);
+        localStorage.removeItem(OrderImportSourceEnum.EMAIL);
+      };
+    }, [])
+  );
+
+  return (
+    <>
+      <Button
+        onPress={() =>
+          !_.isEmpty(selectedIds) && setOpenConfirmationModal(true)
+        }
+        disabled={_.isEmpty(selectedIds) || !orderLinesCount}
+        variant={
+          _.isEmpty(selectedIds) || !orderLinesCount ? 'plain' : 'gradient'
+        }
+        text={Strings.CHECKOUT}
+        gradientColors={Object.values(theme.gradientFilter)}
+        plainColor={theme.disabledButton.background}
+        outerStyle={{ marginVertical: 8 }}
+        style={{
+          paddingVertical: 16,
+          paddingHorizontal: 40,
+          borderRadius: 6,
+        }}
+        textStyle={[
+          {
+            fontSize: 16,
+            textAlign: 'center',
+          },
+          {
+            ...theme.fontConfig.bold,
+            color: _.isEmpty(selectedIds)
+              ? theme.disabledButton.text
+              : colors.white.color,
+          },
+        ]}
+      />
+      <ConfirmationModal
+        open={openConfirmationModal}
+        onClose={() => setOpenConfirmationModal(false)}
+        onCheckout={checkout}
+        isLoading={response.isLoading}
+        confirmMessage={confirmMessage}
+      />
+      <CheckoutSuccessModal
+        open={openSuccessModal}
+        onClose={() => {
+          setOpenSuccessModal(false);
+          dispatch(closeExtendedCartModal());
+          dispatch(closeCartModal());
+        }}
+        orderCounts={
+          response?.data?.orders?.length ??
+          Number(localStorage.getItem(`${orderType}`))
+        }
+      />
+    </>
+  );
+};
+
+export default CheckoutButton;

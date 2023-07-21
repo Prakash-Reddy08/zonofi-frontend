@@ -1,20 +1,11 @@
 import React from 'react';
 import { TouchableOpacity, Text, FlatList, View } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme, Button } from 'react-native-paper';
-//todo
 import Icon from 'react-native-easy-icon';
 import CustomAvatar from '../CustomAvatar';
-import { imageTitle, isWeb, titleTruncate } from '@zonofi/seller-helpers';
-
-// removed seller store
-
-// import {
-//   linkedWorkspacesOperations,
-//   workspacesOperations,
-// } from '@zonofi/seller-store';
 import LinearGradient from 'react-native-linear-gradient';
+import { imageTitle, isWeb, titleTruncate } from '@zonofi/shared';
 
 const isWebPlatform = isWeb();
 

@@ -6,6 +6,11 @@ import { useRoute, useNavigation } from '@react-navigation/native';
 import { colors, ThemeContext } from '@zonofi/shared';
 import Header from './header';
 import LinearGradient from 'react-native-linear-gradient';
+import {
+  dispatch,
+  updateSearchActive,
+  updateSearchKey,
+} from '@zonofi/seller-rtk-store';
 
 export const ConfigSettingsHeader: React.FC = () => {
   const theme2 = useTheme() as any;
@@ -18,6 +23,8 @@ export const ConfigSettingsHeader: React.FC = () => {
   const navigateTo = (screen: string, params = {}) => {
     // @ts-ignore
     navigation.navigate(screen, params);
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
   };
 
   const tab = (title, selected, onPress, disabled = false) => {

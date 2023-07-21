@@ -60,6 +60,7 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
           <InputField
             label={editable ? `${Strings.FIRM_NAME}*` : Strings.FIRM_NAME}
             editable={editable}
+            disabled={true}
             initialValue={firmData.companyName}
             validationRules={[valueRequired]}
             onValidate={(isValid, text) => {
@@ -199,8 +200,22 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
         </View>
       </View>
       <Button
-        variant={!_.isEmpty(firmData.companyName) ? 'gradient' : 'plain'}
-        disabled={_.isEmpty(firmData.companyName)}
+        variant={(
+          !editable  ? 'gradient' :
+          !_.isEmpty(firmData.companyName) &&
+          !_.isEmpty(firmData.address) &&
+          !_.isEmpty(firmData.address?.state) &&
+          !_.isEmpty(firmData.address?.country) &&
+          !_.isEmpty(firmData.address?.postcode) &&
+          !_.isEmpty(firmData.address?.city)) ? 'gradient' : 'plain'}
+        disabled={(
+          !editable ? false :(
+          _.isEmpty(firmData.companyName) &&
+          _.isEmpty(firmData.address) &&
+          _.isEmpty(firmData.address?.state) &&
+          _.isEmpty(firmData.address?.country) &&
+          _.isEmpty(firmData.address?.postcode) &&
+          _.isEmpty(firmData.address?.city)))}
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
         plainColor={colors.chineseWhite.primary}
         text={editable ? 'Save & Continue' : 'Continue'}

@@ -13,10 +13,11 @@ import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
 import { AlertMessage } from '../AlertMessage';
-import { envConfig, bugsnagService } from '@zonofi/seller-helpers';
 import { BlurView } from '../BlurView';
+import { getConfigValue } from '@zonofi/shared';
+import { bugsnagService } from '@zonofi/seller-utilities';
 
-const API_ENDPOINT = envConfig.getConfigValue('API_ENDPOINT');
+const API_ENDPOINT = getConfigValue('API_ENDPOINT');
 
 const RenderUploadLogModal = (props) => {
   const theme = useTheme();

@@ -1,5 +1,4 @@
-import { currencyFormat } from '@zonofi/seller-helpers';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, currencyFormat } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import {

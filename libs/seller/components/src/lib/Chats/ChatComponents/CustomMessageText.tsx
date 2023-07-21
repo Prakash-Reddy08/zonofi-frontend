@@ -1,13 +1,16 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Linking, View, Platform, Dimensions } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import ParsedText from 'react-native-parsed-text';
 import Communications from 'react-native-communications';
+import { ThemeContext } from '@zonofi/shared';
 
 const width = Dimensions.get('window').width;
 const WWW_URL_PATTERN = /^www\./i;
 
 const MessageText = (props) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   // shouldComponentUpdate(nextProps) {
   //   if (this.initialText !== nextProps.currentMessage.text) {
   //     this.initialText = nextProps.currentMessage.text;
@@ -64,7 +67,7 @@ const MessageText = (props) => {
   return (
     <View style={[styles.left.container, props.containerStyle]}>
       <ParsedText
-        style={[styles.left.text, props.textStyle, props.customTextStyle]}
+        style={[styles.left.text, props.textStyle, props.customTextStyle, {color: theme.text.primary}]}
         parse={[
           // ...this.props.parsePatterns(linkStyle),
           { type: 'url', style: linkStyle, onPress: onUrlPress },

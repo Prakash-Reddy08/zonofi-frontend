@@ -16,6 +16,7 @@ export interface CfaUpdateRequest {
   isActive?: boolean;
   numberOfCustomers?: number;
   numberOfDivisions?: number;
+  email?:string,
 }
 
 export interface CfaCustomerRequest {
@@ -122,6 +123,7 @@ export interface LocationDetails {
   isActive?: boolean;
   numberOfCustomers?: number;
   numberOfDivisions?: number;
+  email:string;
 }
 
 export interface State {

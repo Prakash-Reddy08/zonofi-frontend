@@ -1,4 +1,3 @@
-import _ from 'lodash';
 import { Api } from '../api';
 import { ListInputItemOptions, addListInputItems } from '../filter';
 import {
@@ -26,39 +25,44 @@ export const schemesApi = Api.injectEndpoints({
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then((response) => {
-          if (request?.params?.dispatchFilters) {
-            const cfaInputItems = response?.data?.cfa?.map((x) => {
-              return {
-                id: x.id,
-                value: x.supplierName,
-                selected: false,
-              };
-            });
-            dispatch(
-              addListInputItems({
-                inputItems: cfaInputItems,
-                key: ListInputItemOptions.cfa,
-              })
-            );
+        queryFulfilled
+          .then((response) => {
+            if (request?.params?.dispatchFilters) {
+              const cfaInputItems = response?.data?.cfa?.map((x) => {
+                return {
+                  id: x.id,
+                  value: x.supplierName,
+                  selected: false,
+                };
+              });
+              dispatch(
+                addListInputItems({
+                  inputItems: cfaInputItems,
+                  key: ListInputItemOptions.cfa,
+                })
+              );
 
-            const divisionInputItems = response?.data?.division?.map((x) => {
-              return {
-                id: x.id,
-                value: x.name,
-                selected: false,
-              };
-            });
-            dispatch(
-              addListInputItems({
-                inputItems: divisionInputItems,
-                key: ListInputItemOptions.divisions,
-              })
-            );
-          }
-        });
+              const divisionInputItems = response?.data?.division?.map((x) => {
+                return {
+                  id: x.id,
+                  value: x.name,
+                  selected: false,
+                };
+              });
+              dispatch(
+                addListInputItems({
+                  inputItems: divisionInputItems,
+                  key: ListInputItemOptions.divisions,
+                })
+              );
+            }
+          })
+          .catch((error) => {
+            console.log(error);
+          });
       },
     }),
+
     getScheme: builder.query<
       Scheme,
       { principalWorkspaceId: string; id: number }

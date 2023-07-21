@@ -1,23 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import { ScrollView, Text, Pressable, StatusBar, View } from 'react-native';
+import React, { useState } from 'react';
+import { ScrollView, Text, StatusBar, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useTheme, Button, Appbar } from 'react-native-paper';
-import { connect } from 'react-redux';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { CustomerGroupItem } from '../CreateChannel';
-import { isWeb } from '@zonofi/seller-helpers';
 import { useLinkTo } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
-
-// removed seller store
-
-// import {
-//   groupOperations,
-//   userOperations,
-//   invitesOperations,
-//   linkedWorkspacesOperations,
-//   channelsOperations,
-// } from '@zonofi/seller-store';
+import { isWeb } from '@zonofi/shared';
 
 const FilterCustomerGroups = (props) => {
   const theme = useTheme() as any;
@@ -336,41 +324,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
-  // let user = userOperations.getUser();
-  // //@ts-ignore
-  // let linkedWorkspaces = linkedWorkspacesOperations.getAllLinkedWorkspaces();
-  // //@ts-ignore
-
-  // let selectedLinkedWorkspace = linkedWorkspaces.filter((item) => {
-  //   if (
-  //     item?.clientWorkspaceId === props?.route?.params?.clientWorkspaceId &&
-  //     item?.principalWorkspaceId === props?.route?.params?.senderWorkspaceId
-  //   ) {
-  //     return item;
-  //   }
-  // });
-  // return {
-  //   workspaceId: user?.workspaceId,
-  //   customerGroupData: groupOperations.getCustomerGroupItems(),
-  //   linkedWorkspaceId: selectedLinkedWorkspace.length
-  //     ? selectedLinkedWorkspace[0]?.id
-  //     : '',
-  // };
-};
-
-const mapDispatchToProps = {
-  // getCustomersList: invitesOperations.getCustomersList,
-  // getCustomerGroups: groupOperations.getCustomerGroups,
-  // getChildCustomerGroups: groupOperations.getChildCustomerGroups,
-  // addGroupsToCustomers: invitesOperations.addGroupsToCustomers,
-  // updateStartRecord: channelsOperations.updateStartRecord,
-  // updateEndRecord: channelsOperations.updateEndRecord,
-  // updateTotalRecord: channelsOperations.updateTotalRecord,
-  // filterCustomerGroupId: channelsOperations.filterCustomerGroupId,
-};
-
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(FilterCustomerGroups);
+export default FilterCustomerGroups;

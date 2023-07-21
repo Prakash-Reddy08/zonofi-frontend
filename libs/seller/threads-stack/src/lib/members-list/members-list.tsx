@@ -2,7 +2,6 @@ import React, { useEffect, useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { CustomAvatar } from '@zonofi/seller-threads-stack';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { imageTitle } from '@zonofi/seller-helpers';
 import {
   getAllThreads,
   useAppSelector,
@@ -13,7 +12,7 @@ import {
   selectChannelInfo,
   ChannelType,
 } from '@zonofi/seller-rtk-store';
-import {  ThemeContext } from '@zonofi/shared';
+import { ThemeContext, imageTitle } from '@zonofi/shared';
 
 import { useSearchParams } from 'react-router-dom';
 
@@ -39,7 +38,7 @@ const MembersList: React.FC<MembersListProps> = ({
     };
     if (channelId) {
       setThreadSearch('');
-      dispatch(selectChannelInfo({id:channelId,type:ChannelType.Thread}));
+      dispatch(selectChannelInfo({ id: channelId, type: ChannelType.Thread }));
       setSearchParams({ threadChannelID: channelId });
     }
     if (!channelId) {
@@ -50,60 +49,72 @@ const MembersList: React.FC<MembersListProps> = ({
   useEffect(() => {
     if (response?.isSuccess) {
       setThreadSearch('');
-      dispatch(selectChannelInfo({id:response?.data?.channelId,type:ChannelType.Thread}));
+      dispatch(
+        selectChannelInfo({
+          id: response?.data?.channelId,
+          type: ChannelType.Thread,
+        })
+      );
       setSearchParams({ threadChannelID: response?.data?.channelId });
     }
   }, [response]);
 
-  return (
-    searchedThreadData?.members?.length > 0 && (
-      <View style={styles.mainContainerMemberWeb}>
-        <View
-          style={
-            threadsList?.length > 0
-              ? styles.memberHeaderViewWithThreadPresent
-              : styles.memberHeaderViewWithNoThreadPresent
-          }
+  return searchedThreadData?.members?.length > 0 ? (
+    <View style={styles.mainContainerMemberWeb}>
+      <View
+        style={
+          threadsList?.length > 0
+            ? styles.memberHeaderViewWithThreadPresent
+            : styles.memberHeaderViewWithNoThreadPresent
+        }
+      >
+        <Text
+          style={[
+            !(threadsList.length > 0)
+              ? styles.memberHeaderWebWithNoThreadPresent
+              : styles.memberHeaderWebWithThreadPresent,
+            { color: theme.text.primary },
+          ]}
         >
-          <Text
-            style={
-             [ !(threadsList.length > 0)
-                ? styles.memberHeaderWebWithNoThreadPresent
-                : styles.memberHeaderWebWithThreadPresent, {  color: theme.text.primary }]
-            }
-          >
-            member
-          </Text>
+          member
+        </Text>
 
-          {true && <Text style={styles.memberHeaderSideline}></Text>}
-        </View>
-
-        <View style={styles.avtarContainerWithThreadPresent}>
-          {searchedThreadData?.members &&
-            searchedThreadData?.members.map((el) => (
-              <TouchableOpacity
-                style={
-                 [ !(threadsList.length > 0)
-                    ? styles.ThreadAvtarViewWebWithNoThreadPresent
-                    : styles.ThreadAvtarViewWebWithThreadPresent ,  {  color: theme.text.primary }]
-                }
-                onPress={() => handleMemberRedirect(el.channelId, el.userId)}
-              >
-                <View>
-                  <CustomAvatar
-                    style={styles.threadMemberAvatarWithNoThread}
-                    userName={el.channelName}
-                    title={imageTitle(el.channelName, 1)}
-                  />
-                </View>
-
-                <Text style={[styles.threadMemberNameWeb,   {  color: theme.text.primary } ]}>{el.channelName}</Text>
-              </TouchableOpacity>
-            ))}
-        </View>
+        {true && <Text style={styles.memberHeaderSideline}></Text>}
       </View>
-    )
-  );
+
+      <View style={styles.avtarContainerWithThreadPresent}>
+        {searchedThreadData?.members &&
+          searchedThreadData?.members.map((el) => (
+            <TouchableOpacity
+              style={[
+                !(threadsList.length > 0)
+                  ? styles.ThreadAvtarViewWebWithNoThreadPresent
+                  : styles.ThreadAvtarViewWebWithThreadPresent,
+                { color: theme.text.primary },
+              ]}
+              onPress={() => handleMemberRedirect(el.channelId, el.userId)}
+            >
+              <View>
+                <CustomAvatar
+                  style={styles.threadMemberAvatarWithNoThread}
+                  userName={el.channelName}
+                  title={imageTitle(el.channelName, 1)}
+                />
+              </View>
+
+              <Text
+                style={[
+                  styles.threadMemberNameWeb,
+                  { color: theme.text.primary },
+                ]}
+              >
+                {el.channelName}
+              </Text>
+            </TouchableOpacity>
+          ))}
+      </View>
+    </View>
+  ) : null;
 };
 
 const styles = EStyleSheet.create({

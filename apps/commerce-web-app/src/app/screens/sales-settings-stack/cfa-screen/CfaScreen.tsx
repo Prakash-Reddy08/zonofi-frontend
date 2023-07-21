@@ -6,13 +6,14 @@ import {
 } from '@zonofi/shared';
 import React, { useState, useEffect, useContext } from 'react';
 import _ from 'lodash';
-import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
   getAppliedFilters,
   getFiltersActive,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
+  getSearchKey,
   ListInputItemOptions,
   Location,
   updatePaginationKey,
@@ -27,7 +28,10 @@ import {
   CfaList,
   CfaSearchCard,
 } from '@zonofi/commerce-masters-stack';
-import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 
 export const CfaScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
@@ -35,15 +39,17 @@ export const CfaScreen: React.FC = () => {
   const [cfaCode, setCfaCode] = useState('');
   const [fetch, response] = useLazyGetAllLocationsQuery();
   const [search, SearchResponse] = useLazyGetAllLocationsQuery();
+  const [searchEnter, searchEnterResponse] = useLazyGetAllLocationsQuery();
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
   const [data, setData] = useState<Location[]>([]);
   const [pageNo, setPageNo] = useState(1);
   const pagination = useAppSelector(getPaginationKey);
   const [pageDetails, setPageSize] = useState(pagination);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filtersApplied, setFiltersApplied] = useState(false);
+  const searchTerm = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const isFiltersActive = useAppSelector(getFiltersActive)
+  const isFiltersActive = useAppSelector(getFiltersActive);
+  const [isSearchShow, setIsSearchShow] = useState(false);
+  const [showSearchCard, setShowSearchCard] = useState(true);
 
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
@@ -69,7 +75,7 @@ export const CfaScreen: React.FC = () => {
     const selectedFilters =
       appliedFilters?.listInputItem &&
       Object.entries(appliedFilters?.listInputItem);
-    setFiltersApplied(Object.keys(appliedFilters)?.length > 0);
+
     if (selectedFilters) {
       let temp: any[] = [];
       let selectedStatus: any;
@@ -119,14 +125,16 @@ export const CfaScreen: React.FC = () => {
   }, [appliedFilters, pageDetails]);
 
   useEffect(() => {
-    search({ workspaceId: workspaceId, searchKey: searchTerm });
-  }, [searchTerm, workspaceId]);
-
-  useEffect(() => {
     if (response?.isSuccess) {
       setData(response.data?.cfas);
     }
   }, [response]);
+
+  React.useEffect(() => {
+    if (searchTerm.length === 0) {
+      setIsSearchShow(false);
+    }
+  }, [searchTerm]);
 
   const onOpenDrawer = (obj: UpdateProps) => {
     setOpen(true);
@@ -140,6 +148,7 @@ export const CfaScreen: React.FC = () => {
   };
 
   const renderSearchCard = (item: any, searchKey: string) => {
+    console.log('item', item);
     return (
       <CfaSearchCard
         name={highlight(item?.supplierName, searchKey)}
@@ -150,8 +159,44 @@ export const CfaScreen: React.FC = () => {
         status={item?.isActive ?? '-'}
         onOpenDrawer={onOpenDrawer}
         id={item?.id}
+        enableDivider={true}
       />
     );
+  };
+
+  const handleSearch = async (eventType: string) => {
+    const params = {
+      workspaceId: workspaceId,
+      searchKey: searchTerm,
+    };
+
+    try {
+      if (searchTerm) {
+        if (eventType === 'searchTerm') {
+          await search(params);
+        } else {
+          const res = await searchEnter(params);
+          if (res?.data?.cfas) {
+            setIsSearchShow(true);
+          }
+        }
+      }
+    } catch (error) {
+      // Handle any errors that occur during the search
+      console.error('Error occurred during search:', error);
+    }
+  };
+
+  useEffect(() => {
+    if (searchTerm) {
+      setShowSearchCard(true);
+      handleSearch('searchTerm');
+    }
+  }, [workspaceId, searchTerm]);
+
+  const handleKeyEnter = () => {
+    setShowSearchCard(false);
+    handleSearch('keyEnter');
   };
 
   return (
@@ -176,28 +221,33 @@ export const CfaScreen: React.FC = () => {
           }}
         >
           <CustomHeader
-            heading={'CFA'}
-            includeFilter={true}
-            includePagination={true}
-            includeSearch={true}
-            startRecord={response.data?.startRecord ?? 0}
-            endRecord={response?.data?.endRecord ?? 0}
-            totalRecords={response?.data?.totalRecords ?? 0}
-            setPageNo={setPageNo}
-            pageNo={pageNo}
-            lastPage={Math.ceil(response?.data?.totalRecords / pageDetails)}
-            listInputItemOptions={[
-              ListInputItemOptions.cfaStatus,
-              ListInputItemOptions.states,
-            ]}
-            onSelect={onSelectPage}
-            data={SearchResponse?.data?.cfas}
-            searchText={searchTerm}
-            setSearchText={setSearchTerm}
-            onOpenDrawer={onOpenDrawer}
-            pageDetails={pageDetails}
-            renderSearchCard={renderSearchCard}
-            isShowSearchCard={true}
+            left={['heading']}
+            right={['search', 'filter', 'break', 'pagination']}
+            heading={{ text: 'CFA' }}
+            pagination={{
+              startRecord: response?.data?.startRecord ?? 0,
+              endRecord: response?.data?.endRecord ?? 0,
+              totalRecords: response.data?.totalRecords ?? 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(response?.data?.totalRecords / pageDetails),
+              setPageSize: onSelectPage,
+              pageSize: pageDetails,
+            }}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.cfaStatus,
+                ListInputItemOptions.states,
+              ],
+            }}
+            search={{
+              handleKeyEnter: handleKeyEnter,
+              renderSearchCard: renderSearchCard,
+              searchData: SearchResponse?.data?.cfas,
+              showSearchCard: showSearchCard,
+              isLoading: SearchResponse?.isLoading,
+            }}
+            placeholderText="Search by CFA Name, Mobile Number, CFA Code"
           />
         </View>
         <AppliedSmartFilterView />
@@ -218,7 +268,11 @@ export const CfaScreen: React.FC = () => {
             {response?.data?.totalRecords > 0 ? (
               <CfaList
                 onOpenDrawer={onOpenDrawer}
-                data={data}
+                data={
+                  isSearchShow
+                    ? searchEnterResponse?.data?.cfas ?? []
+                    : response?.data?.cfas ?? []
+                }
                 setSortBy={setSortBy}
                 sortDirection={sortDirection}
                 setSortDirection={setSortDirection}
@@ -227,7 +281,7 @@ export const CfaScreen: React.FC = () => {
             ) : (
               <EmptyView
                 image={SVGS.NoCFA}
-                header={'No CFAs records found with the search criteria.'}
+                header={'No CFAs records found.'}
                 subHeader={''}
               />
             )}

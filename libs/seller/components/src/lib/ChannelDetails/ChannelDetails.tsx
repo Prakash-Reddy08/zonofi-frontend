@@ -1,34 +1,9 @@
-import React, { useEffect, useState } from 'react';
-import {
-  FlatList,
-  Text,
-  TouchableOpacity,
-  View,
-  Pressable,
-} from 'react-native';
+import React, { useState } from 'react';
+import { View } from 'react-native';
 import { useTheme } from 'react-native-paper';
-import { connect } from 'react-redux';
 import _ from 'lodash';
-import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useLinkTo, useNavigation } from '@react-navigation/native';
-import ReactNativeParallaxHeader from 'react-native-parallax-header';
-
-// removed seller store
-
-// import {
-//   channelsOperations,
-//   userOperations,
-//   workspacesOperations,
-// } from '@zonofi/seller-store';
-import Header from './header';
-import ChannelMemberItem from './ChannelMemberItem';
-import { isWeb, titleTruncate, imageTitle } from '@zonofi/seller-helpers';
-import CustomAvatar from '../CustomAvatar';
-import RenderWebAction from './RenderWebActions';
-import RenderWebOptions from './RenderWebOptions';
-import MobileActionModal from '../MobileActionModal';
-import LinearGradient from 'react-native-linear-gradient';
 
 const STATUS_BAR_HEIGHT = 0;
 const HEADER_HEIGHT = 68;
@@ -728,7 +703,7 @@ const ChannelDetails = (props) => {
   //     )}
   //   </View>
   // );
-  return <View />
+  return <View />;
 };
 
 const styles = EStyleSheet.create({
@@ -854,29 +829,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
-  // let id = props.route?.params?.channelID ?? '';
-  // //@ts-ignore
-  // let channelDetails = channelsOperations.getChannelById(id);
-  // let user = userOperations.getUser();
-  // //@ts-ignore
-  // const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  // const defaultChannelId = workspaceData?.defaultChannelId ?? '';
-  // return {
-  //   channelDetails,
-  //   user,
-  //   defaultChannelId,
-  //   id,
-  //   workspaceData,
-  // };
-};
-
-const mapDispatchToProps = {
-  // getChannelMembers: channelsOperations.getChannelMembers,
-  // changeMemberRole: channelsOperations.makeMemberAsAdmin,
-  // removeChannelMember: channelsOperations.removeChannelMember,
-  // changeChannelAccessType: channelsOperations.changeChannelAccessType,
-  // handleLeaveChannelToServer: channelsOperations.leaveChannel,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(ChannelDetails);
+export default ChannelDetails;

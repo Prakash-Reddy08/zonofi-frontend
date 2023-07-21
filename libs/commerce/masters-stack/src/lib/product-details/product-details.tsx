@@ -1,15 +1,15 @@
 /* eslint-disable-next-line */
-import { View, StyleSheet, ScrollView, Text } from 'react-native';
+import { View, StyleSheet, ScrollView, Text, Image } from 'react-native';
 import React, { useContext } from 'react';
-import { Button, colors, ThemeContext, titleTruncate } from '@zonofi/shared';
-import DetailsItem from '../details-item/details-item';
+import {
+  colors,
+  ThemeContext,
+  titleTruncate,
+  DetailsItem,
+} from '@zonofi/shared';
 import ProductDetailsSection from '../product-details-section/product-details-section';
 import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
 import { SVGS } from '@zonofi/commerce-design-system';
 export interface ProductDetailsProps {
   productDetails: ProductDetailsInputData;
@@ -23,7 +23,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   console.log(productDetails?.MRP, 'productDetailsDivision');
-  const getTag = (text: any, icon?: string, type?: boolean) => {
+  const getTag = (text: string, icon?: string, type?: boolean) => {
     return (
       <View
         style={{
@@ -40,7 +40,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           backgroundColor: type ? '#EFFBDA' : 'transparent',
         }}
       >
-        {icon && <img src={icon} style={{ padding: 3 }} />}
+        {icon && <Image source={{ uri: icon }} style={{ padding: 3 }} />}
         <Text
           style={{
             fontSize: 10,
@@ -74,23 +74,21 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
             <DetailsItem heading={'HSN Code'} value={productDetails?.hsn} />
           </View>
           {!enableIcon && (
-            <>
-              <View style={styles.row}>
-                <View style={styles.width}>
-                  <DetailsItem
-                    heading={'Division'}
-                    list={
-                      <View style={{ flexDirection: 'row' }}>
-                        {productDetails?.division?.map((x) =>
-                          getTag(x?.name, undefined, true)
-                        )}
-                      </View>
-                    }
-                  />
-                </View>
-                {/* <ProductDetailsItem heading={'Category'} value={''} /> */}
+            <View style={styles.row}>
+              <View style={styles.width}>
+                <DetailsItem
+                  heading={'Division'}
+                  list={
+                    <View style={{ flexDirection: 'row' }}>
+                      {productDetails?.division?.map((x) =>
+                        getTag(x?.name, undefined, true)
+                      )}
+                    </View>
+                  }
+                />
               </View>
-            </>
+              {/* <ProductDetailsItem heading={'Category'} value={''} /> */}
+            </View>
           )}
           <View style={{ width: '100%' }}>
             <DetailsItem
@@ -134,8 +132,9 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
             <DetailsItem
               heading={'Tax Category'}
               value={
-                !_.isUndefined(productDetails?.taxCategoryName) &&
-                productDetails?.taxCategoryName.toString()
+                !_.isUndefined(productDetails?.taxCategoryName)
+                  ? productDetails?.taxCategoryName.toString()
+                  : ''
               }
             />
           </View>
@@ -169,70 +168,40 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
     },
     {
       heading: 'Facets',
-      value: (
-        <>
-          {productDetails?.facets?.map((item) => (
-            <View style={styles.row}>
-              {item?.values?.map((x) => (
-                <>
-                  <View style={styles.width}>
-                    <DetailsItem
-                      heading={'Brand Name'}
-                      value={
-                        !_.isUndefined(x?.facetValue) &&
-                        x?.facetValue.toString()
-                      }
-                    />
-                  </View>
-                  <DetailsItem
-                    heading={'Brand Code'}
-                    value={
-                      !_.isUndefined(x?.facetValueCode) &&
-                      x?.facetValueCode.toString()
-                    }
-                  />
-                </>
-              ))}
-            </View>
-          ))}
-        </>
-      ),
+      value: productDetails?.facets?.map((item) => (
+        <View style={styles.row}>
+          <View style={styles.width}>
+            <DetailsItem
+              heading={item?.name}
+              value={
+                item?.values?.map((x) =>
+                  !_.isUndefined(x?.facetValue) ? x?.facetValue.toString() : ''
+                )[0]
+              }
+            />
+          </View>
+        </View>
+      )),
       divider: false,
     },
   ];
   return (
-    <>
-      <ScrollView style={styles.container}>
-        {data.map((item) => (
-          <ProductDetailsSection
-            heading={item.heading}
-            value={item.value}
-            divider={item.divider}
-          />
-        ))}
-      </ScrollView>
-      {!enableIcon && (
-        <View style={styles.button}>
-          <Button
-            variant={'gradient'}
-            text={'Add to Cart'}
-            onPress={() => {}}
-            gradientColors={Object.values(theme.gradientButton)}
-            textStyle={[
-              styles.buttonText,
-              { fontFamily: theme.fontConfig.semiBold.fontFamily },
-            ]}
-          />
-        </View>
-      )}
-    </>
+    <ScrollView style={styles.container}>
+      {data.map((item) => (
+        <ProductDetailsSection
+          heading={item.heading}
+          value={item.value}
+          divider={item.divider}
+        />
+      ))}
+    </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 20,
-    height: '85vh',
+    height: '77vh',
   },
   margin: { marginVertical: 25 },
   row: {
@@ -247,9 +216,9 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   button: {
-    paddingHorizontal: '2%',
-    paddingTop: '1%',
-    paddingBottom: '2%',
+    marginTop: '1%',
+    marginBottom: '2%',
+    marginHorizontal: '2%',
   },
 });
 export default ProductDetails;

@@ -1,32 +1,7 @@
-// @ts-nocheck
-import React, { useEffect, useState } from 'react';
-import {
-  View,
-  TextInput,
-  FlatList,
-  Text,
-  TouchableOpacity,
-} from 'react-native';
-import { connect } from 'react-redux';
-import { ActivityIndicator, useTheme } from 'react-native-paper';
-
-// removed seller store
-
-// import {
-//   userOperations,
-//   threadOperations,
-//   dispatch,
-//   pubnubOperations,
-// } from '@zonofi/seller-store';
-import { isWeb } from '@zonofi/seller-helpers';
+import React, { useState } from 'react';
+import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import ThreadsItem from './ThreadsItem';
-import Icon from 'react-native-easy-icon';
-import ThreadSearchAll from '../ThreadSearch/ThreadSearchAll';
-import CreateNewThread from '../Mobile/CreateNewThread';
 import LinearGradient from 'react-native-linear-gradient';
-// import '../ThreadSearch/searchThread.css';
-import { useNavigation } from '@react-navigation/native';
 
 const ThreadContainer = (props) => {
   const theme = useTheme();
@@ -425,29 +400,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = (props) => {
-  // let user = userOperations.getUser();
-  // let page = threadOperations.getTotalRecordsThreads();
-  // //@ts-ignore
-  // let threadsData = threadOperations.getAllThreads();
-  // //@ts-ignore
-  // let threadChannels = threadOperations.getAllThreads();
-  // const recentlyViewedChannelId =
-  //   threadOperations?.getRecentlyViewedChannelInThreads ?? '';
-
-  // return {
-  //   user,
-  //   threadChannels,
-  //   page,
-  //   recentlyViewedChannelId,
-  //   threadsData,
-  // };
-};
-
-const mapDispatchToProps = {
-  // getThreadsFromServer: threadOperations.getThreadsFromServer,
-  // updateRecentlyViewedChannelInThreads:
-  //   threadOperations.updateRecentlyViewedChannelInThreads,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(ThreadContainer);
+export default ThreadContainer;

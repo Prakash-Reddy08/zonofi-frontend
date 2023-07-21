@@ -10,16 +10,10 @@ import {
   Platform,
   StyleSheet,
 } from 'react-native';
-//todo
 import Modal from 'react-native-modal';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
-import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-
-// removed seller store
-
-// import { IAutoCompletePayload } from '@zonofi/seller-store';
-import { isWeb } from '@zonofi/seller-helpers';
+import { isWeb } from '@zonofi/shared';
 
 const modalHeight = Dimensions.get('screen').height;
 const width = Dimensions.get('screen').width;

@@ -1,4 +1,4 @@
-import React, {useContext} from 'react';
+import React, { useContext } from 'react';
 import {
   Text,
   View,
@@ -9,10 +9,8 @@ import {
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { isWeb } from '@zonofi/seller-helpers';
 import { CircleIcon, CheckCircleIcon } from '../Icons';
-import { ThemeContext, fontConfig } from '@zonofi/shared';
-
+import { ThemeContext, fontConfig, isWeb } from '@zonofi/shared';
 
 const LABEL_FONT_SIZE = isWeb() ? 18 : 16;
 
@@ -34,14 +32,20 @@ const SelectDropDown = (props) => {
   return (
     <View style={styles.container}>
       <Pressable
-        style={[styles.dropDownContainer,{borderColor: theme.input.border}]}
+        style={[styles.dropDownContainer, { borderColor: theme.input.border }]}
         onPress={() => {
           setShowDropdown(!showDropdown);
           onOpen();
         }}
       >
         <View>
-          <Text style={[styles.dropDownTextInputStyle, fonts.regular, { color: theme.input.placeHolder }]}>
+          <Text
+            style={[
+              styles.dropDownTextInputStyle,
+              fonts.regular,
+              { color: theme.input.placeHolder },
+            ]}
+          >
             {title}
           </Text>
           <Text
@@ -61,13 +65,13 @@ const SelectDropDown = (props) => {
           showsHorizontalScrollIndicator={false}
           keyboardShouldPersistTaps="always"
           nestedScrollEnabled={true}
-          style={[styles.dropDown,{borderColor: theme.input.border}]}
+          style={[styles.dropDown, { borderColor: theme.input.border }]}
         >
           {data.map((label, index) => {
             return (
               <TouchableOpacity
                 key={index}
-                style={[styles.dropDownListStyle ]}
+                style={[styles.dropDownListStyle]}
                 onPress={() => {
                   changeSelected(label.name);
                 }}
@@ -82,7 +86,7 @@ const SelectDropDown = (props) => {
                   {label.name}
                 </Text>
                 {selectedValue === label.name ? (
-                    <CheckCircleIcon />
+                  <CheckCircleIcon />
                 ) : (
                   <CircleIcon />
                 )}

@@ -8,7 +8,7 @@ import {
 
 /* eslint-disable-next-line */
 export interface CustomFooterProps {
-  left: string;
+  left: JSX.Element;
   right: JSX.Element;
 }
 
@@ -23,11 +23,11 @@ export const CustomFooter: React.FC<CustomFooterProps> = ({ left, right }) => {
         height: hp(7),
         borderRadius: 6,
         backgroundColor: theme.feed.background,
-        marginHorizontal: wp(1),
+        // marginHorizontal: wp(1),
         justifyContent: 'space-between',
         paddingHorizontal: wp(0.5),
         position: 'absolute',
-        bottom: 20,
+        bottom:5,
         flexDirection: 'row',
         alignItems: 'center',
         borderColor: '#2B355F1A',
@@ -42,14 +42,7 @@ export const CustomFooter: React.FC<CustomFooterProps> = ({ left, right }) => {
         elevation: 2,
       }}
     >
-      <Text
-        style={{
-          color: theme.text.primary,
-          fontFamily: theme.fontConfig.bold.fontFamily,
-        }}
-      >
-        {left}
-      </Text>
+      {left}
       {right}
     </View>
   );

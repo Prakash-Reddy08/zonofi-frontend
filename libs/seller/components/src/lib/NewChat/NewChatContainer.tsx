@@ -3,22 +3,11 @@ import { Text, View } from 'react-native';
 import { connect } from 'react-redux';
 import { useTheme } from 'react-native-paper';
 import { useLinkTo } from '@react-navigation/native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Header from './Header';
-
-// removed seller store
-
-// import {
-//   userOperations,
-//   channelsOperations,
-//   ChannelPayload,
-//   UserPayload,
-//   sessionOperations,
-// } from '@zonofi/seller-store';
-import { isWeb } from '@zonofi/seller-helpers';
 import ChannelsList from './ChannelsList';
 import _isEmpty from 'lodash/isEmpty';
+import { isWeb } from '@zonofi/shared';
 
 // interface NewChatProps {
 //   channels: ChannelPayload[];
@@ -41,9 +30,7 @@ const NewChatContainer = (props) => {
 
   const onChannelClicked = (item) => {
     // let newChannel = new Map();
-
     // newChannel.set(`${item.id}`, item);
-
     // setSelectedChannels(newChannel);
   };
 

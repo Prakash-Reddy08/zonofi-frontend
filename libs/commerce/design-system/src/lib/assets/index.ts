@@ -1,3 +1,8 @@
+import ArrowDown from './pngs/arrowDown.png';
+import ArrowUp from './pngs/arrowUp.png';
+import ManKind from './pngs/mankind.png';
+import People from './pngs/people.png';
+
 import DownloadCircle from './svgs/downloadCircle.svg';
 import CheckBoxGreen from './svgs/checkboxGreen.svg';
 import CheckBox from './svgs/checkbox.svg';
@@ -31,8 +36,6 @@ import File from './svgs/File.svg';
 import FileGreen from './svgs/FileGreen.svg';
 import UserOutline from './svgs/UserOutline.svg';
 import UserOutlineGreen from './svgs/UserOutlineGreen.svg';
-import ArrowDown from './pngs/arrowDown.png';
-import ArrowUp from './pngs/arrowUp.png';
 import DetailsGreen from './svgs/DetailsGreen.svg';
 import Details from './svgs/Details.svg';
 import OtherInfoGreen from './svgs/OtherInfoGreen.svg';
@@ -55,12 +58,11 @@ import Folder from './svgs/folder.svg';
 import Free from './svgs/Free.svg';
 import FilterIcon from './svgs/FilterIcon';
 import checkCircleIcon from './svgs/CheckCircleIcon';
-import circleIcon from './svgs/CircleIcon'
+import circleIcon from './svgs/CircleIcon';
 import CreateIcon from './svgs/createIcon.svg';
 import Expired from './svgs/expired.svg';
 import CommingSoon from './svgs/commingSoon.svg';
 import Active from './svgs/active.svg';
-import ManKind from './pngs/mankind.png';
 import Filters from './svgs/filter.svg';
 import NoProducts from './svgs/NoProducts.svg';
 import FilterBlue from './svgs/filterBlue.svg';
@@ -70,6 +72,8 @@ import Ascending from './svgs/Assending.svg';
 import Descending from './svgs/Decending.svg';
 import Search from './svgs/search.svg';
 import NoSearchResults from './svgs/NoSearchResults.svg';
+import Ticket from './svgs/ticket.svg';
+import WarningSymbol from './svgs/warning.svg';
 import DownArrow from './svgs/downArrow.svg';
 import ThreeDotsHorizontal from './svgs/three-dot-horizontal.svg';
 import Bot from './svgs/bot.svg';
@@ -81,6 +85,21 @@ import UploadFile from './svgs/upload_file.svg';
 import UploadFileLarge from './svgs/upload_file_large.svg';
 import DeleteIcon from './svgs/deleteicon.svg';
 import DeleteWhite from './svgs/deleteWhite.svg';
+import EmptyCart from './svgs/empty_cart.svg';
+import DoubleTick from './svgs/double_tick.svg';
+import Danger from './svgs/danger.svg';
+import DrawerMarker from './svgs/drawerMarker.svg';
+import CheckedBig from './svgs/checked_big.svg';
+import UncheckedBig from './svgs/unchecked_big.svg';
+import Download from './svgs/download.svg';
+import OrderHistory from './svgs/order_history.svg';
+import ReOrder from './svgs/reorder.svg';
+import UploadIcon from './svgs/upload.svg';
+import SearchLarge from './svgs/searchLarge.svg';
+import InfoIcon from './svgs/infoIcon.svg';
+import Tick from './svgs/tick.svg';
+import Share from './svgs/share.svg'; 
+import DownloadIcon from './svgs/download';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -90,6 +109,7 @@ export const SVGS = {
   CalendarIcon: CalendarIcon,
   CreateIcon: CreateIcon,
   SearchIcon: SearchIcon,
+  ShareIcon: Share,
   DropDown: DropDown,
   Filter: Filter,
   FilterIcon: FilterIcon,
@@ -150,6 +170,8 @@ export const SVGS = {
   Descending: Descending,
   Search: Search,
   NoSearchResults: NoSearchResults,
+  Ticket: Ticket,
+  WarningSymbol: WarningSymbol,
   DownArrow: DownArrow,
   ThreeDotsHorizontal: ThreeDotsHorizontal,
   Bot: Bot,
@@ -163,10 +185,26 @@ export const SVGS = {
   UploadFileLarge: UploadFileLarge,
   DeleteIcon: DeleteIcon,
   DeleteWhite: DeleteWhite,
+  EmptyCart: EmptyCart,
+  Danger: Danger,
+  DoubleTick: DoubleTick,
+  DrawerMarker: DrawerMarker,
+  CheckedBig: CheckedBig,
+  UncheckedBig: UncheckedBig,
+  Download: Download,
+  DownloadIcon: DownloadIcon,
+  OrderHistory: OrderHistory,
+  ReOrder: ReOrder,
+  UploadIcon: UploadIcon,
+  SearchLarge: SearchLarge,
+  InfoIcon: InfoIcon,
+  Tick: Tick,
+
 };
 
 export const PNGS = {
   ArrowDown: ArrowDown,
   ArrowUp: ArrowUp,
   ManKind: ManKind,
+  People: People,
 };

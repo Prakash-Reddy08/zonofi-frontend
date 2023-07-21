@@ -7,10 +7,8 @@ import { View, Text, ActivityIndicator } from 'react-native';
 import _ from 'lodash';
 import { EmptyStateView } from '../../ZonoMoneyCustomers';
 import { SVGS } from '../../Assets';
-import { currencyFormat } from '@zonofi/seller-helpers';
-import moment from 'moment';
 import { useLazyGetPaymentModeGraphDataQuery } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, currencyFormat } from '@zonofi/shared';
 
 interface PaymentsModeGraphProps {
   workspaceID: string;

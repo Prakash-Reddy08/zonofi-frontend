@@ -164,32 +164,32 @@ const SalesInvoiceScreen: React.FC = () => {
         .map((x) => x.id);
     const pendingAmount =
       filters?.arithmeticOperatorInputItem &&
-        filters?.arithmeticOperatorInputItem[
-          ArithmeticOperatorInputOptions.pendingPayment
-        ]?.value === 0 &&
-        filters?.arithmeticOperatorInputItem[
-          ArithmeticOperatorInputOptions.pendingPayment
-        ]?.operator === 'lt'
+      filters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.pendingPayment
+      ]?.value === 0 &&
+      filters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.pendingPayment
+      ]?.operator === 'lt'
         ? ''
         : filters?.arithmeticOperatorInputItem
-          ? filters?.arithmeticOperatorInputItem[
+        ? filters?.arithmeticOperatorInputItem[
             ArithmeticOperatorInputOptions.pendingPayment
           ]?.value.toString()
-          : '';
+        : '';
     const pendingAmountOperation =
       filters?.arithmeticOperatorInputItem &&
-        filters?.arithmeticOperatorInputItem[
-          ArithmeticOperatorInputOptions.pendingPayment
-        ]?.value === 0 &&
-        filters?.arithmeticOperatorInputItem[
-          ArithmeticOperatorInputOptions.pendingPayment
-        ]?.operator === 'lt'
+      filters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.pendingPayment
+      ]?.value === 0 &&
+      filters?.arithmeticOperatorInputItem[
+        ArithmeticOperatorInputOptions.pendingPayment
+      ]?.operator === 'lt'
         ? ''
         : filters?.arithmeticOperatorInputItem
-          ? filters?.arithmeticOperatorInputItem[
+        ? filters?.arithmeticOperatorInputItem[
             ArithmeticOperatorInputOptions.pendingPayment
           ]?.operator
-          : '';
+        : '';
     setPageNo(1);
     setCustomerCode(customerCode);
     setCustomerIds(customerIds);
@@ -520,10 +520,7 @@ const SalesInvoiceScreen: React.FC = () => {
 
   return (
     <LinearGradient
-      colors={[
-        theme.linearGradient.primary,
-        theme.linearGradient.secondary,
-      ]}
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
       style={{
@@ -590,48 +587,32 @@ const SalesInvoiceScreen: React.FC = () => {
         style={[
           styles.invoiceTable,
           {
-            height: '87%',
             backgroundColor: theme.table.linearGradient.primary,
           },
         ]}
       >
         {tableData?.length > 0 ? (
-          <LinearGradientCard
-            cardStyle={{
-              width: '100%',
-              height: '97%',
-              borderRadius: 8,
-              marginHorizontal: 10,
-              position: 'relative',
-              zIndex: 0,
-              marginLeft: 10,
-            }}
-          >
-            <ReactTable
-              columns={SalesInvoiceTableColumns(
-                moreOptionsEventHandler,
-                setSortValue,
-                sortInvoiceDateTableHeader,
-                setSortInvoiceDateTableHeader,
-                sortInvoiceAmountTableHeader,
-                setSortInvoiceAmountTableHeader,
-                sortCreatedDateTableHeader,
-                setSortCreatedDateTableHeader
-              )}
-              data={tableData ?? []}
-              isCustomer={false}
-              navigation={navigateDetailPage}
-              padding={15}
-            />
-          </LinearGradientCard>
-
+          <ReactTable
+            columns={SalesInvoiceTableColumns(
+              moreOptionsEventHandler,
+              setSortValue,
+              sortInvoiceDateTableHeader,
+              setSortInvoiceDateTableHeader,
+              sortInvoiceAmountTableHeader,
+              setSortInvoiceAmountTableHeader,
+              sortCreatedDateTableHeader,
+              setSortCreatedDateTableHeader
+            )}
+            data={tableData ?? []}
+            isCustomer={false}
+            navigation={navigateDetailPage}
+            padding={15}
+          />
         ) : (
-          <View style={{ marginTop: '10%' }}>
-            <EmptyStateView
-              link={SVGS.WarningSymbol}
-              title={'At the moment, there are no invoices.'}
-            />
-          </View>
+          <EmptyStateView
+            link={SVGS.WarningSymbol}
+            title={'At the moment, there are no invoices.'}
+          />
         )}
       </View>
       <UploadInvoicesFloatingNav
@@ -789,16 +770,16 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
   },
   summaryCard: {
-    marginTop: -6,
-    maxHeight: '12.25vh',
-    paddingVertical: 10,
+    marginBottom: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
     borderRadius: 20,
   },
   invoiceTable: {
     // backgroundColor: Colors.zonoBlackishShade,
-    overflow: 'scroll',
+    height: '100%',
+    overflow: 'hidden',
+    borderRadius: 4,
   },
 });
 

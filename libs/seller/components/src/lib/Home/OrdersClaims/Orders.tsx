@@ -1,22 +1,18 @@
-//@ts-nocheck
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import moment from 'moment';
-import React, { useEffect } from 'react';
+import React from 'react';
 import { StyleSheet, View, Text } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Card, BannerVariants, CardVariants, FooterVariants } from './Card';
-import { useLinkTo, useNavigation } from '@react-navigation/native';
-import { currencyFormat, envConfig } from '@zonofi/seller-helpers';
+import { useNavigation, useLinkTo } from '@react-navigation/native';
 import {
   OrderGenerationTypeEnum,
   OrderStatus,
   OrderVariants,
 } from '../types/enum';
-import {
-  useLazyGetLatestOrderQuery,
-  getAllChannels,
-} from '@zonofi/seller-rtk-store';
+import { getAllChannels } from '@zonofi/seller-rtk-store';
+import { Environment, currencyFormat, getConfigValue } from '@zonofi/shared';
 
 interface OrdersProps {
   latestOrderResponse: any;
@@ -30,13 +26,16 @@ export const Orders: React.FC<OrdersProps> = ({
   selectedPrincipal,
 }) => {
   const navigation = useNavigation();
+  const linkTo = useLinkTo()
 
   const channelID = getAllChannels()?.find(
     (x) => x?.appId === 'ORDAPP01' && x?.workspaceId === workspaceId
   )?.id;
 
+  const env = getConfigValue('ENV');
+
   const order = latestOrderResponse?.data
-    ? latestOrderResponse?.data
+    ? env === Environment.PHARMAQA ? latestOrderResponse?.data : latestOrderResponse?.data[0]
     : undefined;
 
   console.log('latestOrder', order);
@@ -47,6 +46,7 @@ export const Orders: React.FC<OrdersProps> = ({
       case OrderStatus.ADDING_ITEMS:
       case OrderStatus.ARRANGING_PAYMENT:
       case OrderStatus.PAYMENT_AUTHORIZED:
+      case OrderStatus.SUBMITTED_BY_CUSTOMER:
         return OrderVariants.ACTIVE;
       case OrderStatus.MODIFYING:
         return OrderVariants.MODIFIED;
@@ -59,7 +59,7 @@ export const Orders: React.FC<OrdersProps> = ({
       case OrderStatus.BILLED:
         return OrderVariants.BILLED;
       default:
-        return;
+        return OrderVariants.ACTIVE;
     }
   };
 
@@ -213,13 +213,13 @@ export const Orders: React.FC<OrdersProps> = ({
   const getData = (type: OrderVariants) => {
     return [
       {
-        heading: 'ORDER DATE',
+        heading: 'Order Date',
         value:
           !_.isUndefined(order?.documentDate) &&
           moment(order?.documentDate).format('DD MMM, YYYY'),
       },
       type === OrderVariants.CONFIRMED || type === OrderVariants.WAITING
-        ? { heading: 'CONFIRMED ORDER NO', value: order?.erpOrderNumber }
+        ? { heading: 'ERP Order Number', value: order?.erpOrderNumber }
         : type === OrderVariants.BILLED
         ? {
             heading: 'BILL NO',
@@ -230,8 +230,7 @@ export const Orders: React.FC<OrdersProps> = ({
         : {
             heading: 'OFFER ITEMS',
             value:
-              order?.lineCountBySkuType
-                .find((x) => x.skuType === 'OF')
+              order?.lineCountBySkuType?.find((x) => x.skuType === 'OF')
                 ?.totalLines?.toString() ?? '0',
           },
       type === OrderVariants.CANCEL || type === OrderVariants.MODIFIED
@@ -252,8 +251,8 @@ export const Orders: React.FC<OrdersProps> = ({
             ),
           }
         : {
-            heading: 'SUGGESTED ITEMS',
-            value: order?.lineCount.total.toString(),
+          heading: 'ORDERED ITEMS',
+            value: order?.lineCount?.total?.toString(),
           },
       type === OrderVariants.CANCEL || type === OrderVariants.MODIFIED
         ? {
@@ -262,32 +261,32 @@ export const Orders: React.FC<OrdersProps> = ({
               order?.lineCountBySkuType.find((x) => x.skuType === 'XM')
             )
               ? `${(
-                  order?.lineCount.opted +
-                    order?.lineCountBySkuType.find((x) => x.skuType === 'XM')
+                  order?.lineCount?.opted +
+                    order?.lineCountBySkuType?.find((x) => x.skuType === 'XM')
                       .totalLines ?? '0'
                 ).toString()} (Bought ${order?.lineCount.opted.toString()}, Free ${
                   order?.lineCountBySkuType
                     .find((x) => x.skuType === 'XM')
-                    .totalLines.toString() ?? '0'
+                    .totalLines?.toString() ?? '0'
                 })`
-              : order?.lineCount.opted.toString(),
+              : order?.lineCount?.opted?.toString(),
           }
         : type === OrderVariants.CONFIRMED || type === OrderVariants.WAITING
         ? {
-            heading: 'CONFIRMED ITEMS',
+            heading: 'Total Items',
             value: order?.lineCount.edited.toString(),
           }
         : type === OrderVariants.BILLED
         ? {
             heading: 'BILLED ITEMS',
             value: !_.isEmpty(order.getBilledOrderLineCountByNumber)
-              ? order.getBilledOrderLineCountByNumber[0].totalLines.toString() ??
+              ? order?.getBilledOrderLineCountByNumber[0]?.totalLines.toString() ??
                 '0'
               : '-',
           }
         : {
             heading: 'ALLOCATION ITEMS',
-            value: order?.lineCount.opted.toString(),
+            value: order?.lineCount?.opted.toString(),
           },
     ];
   };
@@ -302,24 +301,23 @@ export const Orders: React.FC<OrdersProps> = ({
   };
 
   const getFooter = (type: OrderVariants) => {
+    console.log('type47', type)
     switch (type) {
       case OrderVariants.ACTIVE:
         return [
           {
-            heading: 'SUGGESTED VALUE',
+            heading: 'ORDERED VALUE',
             value: currencyFormat.format(Number(order?.totalWithTax)),
           },
         ];
       case OrderVariants.CANCEL:
-      case OrderVariants.MODIFIED:
       case OrderVariants.CONFIRMED:
-      case OrderVariants.WAITING:
         return [
           {
-            heading: 'SUGGESTED VALUE',
+            heading: 'ORDERED VALUE',
             value: currencyFormat.format(
               Number(
-                order?.orderHistory.find(
+                order?.orderHistory?.find(
                   (x) => x.status === OrderStatus.PAYMENT_AUTHORIZED
                 )?.totalWithTax
               )
@@ -327,7 +325,7 @@ export const Orders: React.FC<OrdersProps> = ({
           },
           {
             heading:
-              type === OrderVariants.MODIFIED
+              type === OrderVariants.CONFIRMED
                 ? 'CHANGED ORDER VALUE'
                 : 'CONFIRMED ORDER VALUE',
             value: currencyFormat.format(Number(order?.totalWithTax)),
@@ -335,12 +333,13 @@ export const Orders: React.FC<OrdersProps> = ({
           },
         ];
       case OrderVariants.BILLED:
+      case OrderVariants.MODIFIED:  
         return [
           {
             heading: 'SUGGESTED VALUE',
             value: currencyFormat.format(
               Number(
-                order?.orderHistory.find(
+                order?.orderHistory?.find(
                   (x) => x.status === OrderStatus.PAYMENT_AUTHORIZED
                 )?.totalWithTax
               )
@@ -363,7 +362,7 @@ export const Orders: React.FC<OrdersProps> = ({
                     <Text style={styles.billedFooterTagText}>
                       {`NET VALUE ${currencyFormat.format(
                         Number(
-                          order.getBilledOrderLineCountByNumber[0].invoiceAmount
+                          order?.getBilledOrderLineCountByNumber[0]?.invoiceAmount
                         )
                       )}`}
                     </Text>
@@ -394,9 +393,9 @@ export const Orders: React.FC<OrdersProps> = ({
       );
     }
   };
-  const NewAppPrincipalIds: string[] = envConfig
-    .getConfigValue('NEW_COMMERCE_APP_PIDs')
-    ?.split(',');
+  const NewAppPrincipalIds: string[] = getConfigValue(
+    'NEW_COMMERCE_APP_PIDs'
+  )?.split(',');
 
   return (
     <Card
@@ -412,27 +411,12 @@ export const Orders: React.FC<OrdersProps> = ({
       isLoading={latestOrderResponse?.isLoading}
       isEmpty={getEmptyState()}
       navigateToDetails={() =>
-        NewAppPrincipalIds.includes(selectedPrincipal?.principalWorkspaceId)
-          ? // @ts-ignore
-            navigation.navigate('principal', {
-              screen: 'order',
-              params: {
-                id: `${channelID}`,
-                orderId: `${order.id}`,
-                appId: 'ORDAPP01',
-                mode: 'new',
-              },
-            })
-          : // @ts-ignore
-            navigation.navigate('principal', {
-              screen: 'orders',
-              params: {
-                id: `${channelID}`,
-                orderId: `${order.id}`,
-                appId: 'ORDAPP01',
-                mode: 'new',
-              },
-            })
+        // NewAppPrincipalIds.includes(selectedPrincipal?.principalWorkspaceId) &&
+        env !== Environment.PHARMAQA
+          ?
+            linkTo(`/admin/principal/order?orderId=${order.id}&id=${channelID}&appId=ORDAPP01&mode=new`)
+          :
+            linkTo(`/admin/principal/orderDetails?oid=${order.id}`)
       }
     />
   );

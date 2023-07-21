@@ -1,0 +1,338 @@
+import {
+  PoSummary,
+  clearAppliedFilter,
+  dispatch,
+  getActivePOOrderLines,
+  toggleCartModal,
+  updateHeaderVisible,
+  updatePaginationKey,
+  updateSearchActive,
+  updateSearchKey,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import {
+  CustomPopUp,
+  LoadingSpinner,
+  ThemeContext,
+  colors,
+  getFormattedAmount,
+} from '@zonofi/shared';
+import _ from 'lodash';
+import React, { MutableRefObject, useContext, useRef, useState } from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import LinearGradient from 'react-native-linear-gradient';
+
+/* eslint-disable-next-line */
+export interface CartButtonProps {
+  navigateToUploadOrderFilePath?: () => void;
+  navigateToSearchAndOrderPath?: () => void;
+  summary?: PoSummary;
+  isLoading: boolean;
+  tourRef?: MutableRefObject<any>;
+}
+
+export const CartButton: React.FC<CartButtonProps> = ({
+  navigateToUploadOrderFilePath,
+  navigateToSearchAndOrderPath,
+  summary,
+  isLoading,
+  tourRef,
+}) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
+  const activePOFiles = useAppSelector(getActivePOOrderLines);
+  const cartCount = activePOFiles?.length;
+
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null) as any;
+
+  const onPress = () => {
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
+    dispatch(updatePaginationKey(20));
+    dispatch(toggleCartModal());
+  };
+
+  const goToUploadOrder = () => {
+    dispatch(updateHeaderVisible(false));
+    ref.current?.close();
+    navigateToUploadOrderFilePath && navigateToUploadOrderFilePath();
+  };
+
+  const goToProductsPage = () => {
+    dispatch(updateHeaderVisible(false));
+    ref.current?.close();
+    navigateToSearchAndOrderPath && navigateToSearchAndOrderPath();
+  };
+
+  const displayItem = (
+    title: string,
+    value: string,
+    style: { bold?: boolean; color?: string; size?: number }
+  ) => {
+    return (
+      <View style={{ minWidth: 120, paddingVertical: 5 }}>
+        <Text
+          style={{
+            ...theme.fontConfig.regular,
+            fontSize: 12,
+            color: theme.filter.text,
+          }}
+        >
+          {title}
+        </Text>
+        <Text
+          style={[
+            !_.isUndefined(style.bold) && style.bold
+              ? theme.fontConfig.bold
+              : theme.fontConfig.regular,
+            {
+              color: style.color ?? theme.text.primary,
+              fontSize: style.size ?? 16,
+            },
+          ]}
+        >
+          {value}
+        </Text>
+      </View>
+    );
+  };
+
+  return (
+    <TouchableOpacity onPress={onPress} ref={tourRef}>
+      <LinearGradient
+        colors={Object.values(theme.gradientFilter)}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={{
+          height: 35,
+          width: navigateToSearchAndOrderPath && navigateToUploadOrderFilePath ? 85 : 65,
+          borderRadius: 19,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
+        <CustomPopUp
+          event="hover"
+          icon={
+            <View
+              style={{
+                justifyContent: 'center',
+                alignItems: 'center',
+                paddingHorizontal: 5,
+                width: 60,
+              }}
+            >
+              <Icon
+                type="entypo"
+                name="shopping-cart"
+                color={colors.white.color}
+                size={30}
+              />
+              <View
+                style={{
+                  height: 14,
+                  width: 24,
+                  borderRadius: 19,
+                  backgroundColor: colors.royalOrange.color,
+                  position: 'absolute',
+                  right: 10,
+                  top: 1,
+                }}
+              >
+                <Text
+                  style={{
+                    ...theme.fontConfig.bold,
+                    color: colors.eerieBlack.teritiary,
+                    fontSize: 10,
+                    textAlign: 'center',
+                    lineHeight: 14,
+                  }}
+                >
+                  {cartCount}
+                </Text>
+              </View>
+            </View>
+          }
+          arrow={true}
+          content={
+            <View
+              style={[
+                { backgroundColor: theme.primary },
+                {
+                  padding: 20,
+                  minWidth: 300,
+                  shadowColor: colors.black.color,
+                  shadowOpacity: 0.08,
+                  shadowRadius: 12,
+                  shadowOffset: { height: 4, width: 0 },
+                },
+              ]}
+            >
+              {isLoading ? (
+                <LoadingSpinner size={'small'} />
+              ) : (
+                <>
+                  <Text
+                    style={[
+                      { ...theme.fontConfig.bold, color: theme.filter.text },
+                      { letterSpacing: 1, fontSize: 10, paddingVertical: 10 },
+                    ]}
+                  >
+                    CART SUMMARY
+                  </Text>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                    }}
+                  >
+                    <View>
+                      {displayItem(
+                        'Net Order Value',
+                        getFormattedAmount(
+                          (summary?.totalOrderValue ?? 0) +
+                            (summary?.totalTax ?? 0) -
+                            (summary?.totalDiscount ?? 0)
+                        ),
+                        { bold: true, size: 20 }
+                      )}
+                      {displayItem(
+                        'Total Order Value',
+                        getFormattedAmount(summary?.totalOrderValue ?? 0),
+                        {}
+                      )}
+                      {displayItem(
+                        '(+) Tax',
+                        getFormattedAmount(summary?.totalTax ?? 0),
+                        {}
+                      )}
+                    </View>
+                    <View>
+                      {displayItem(
+                        'SKU Count',
+                        (summary?.totalSKUCount ?? 0).toLocaleString(),
+                        {
+                          bold: true,
+                          size: 20,
+                        }
+                      )}
+                      {displayItem(
+                        '(-) Scheme Savings',
+                        getFormattedAmount(summary?.totalDiscount ?? 0),
+                        { color: theme.status.success }
+                      )}
+                    </View>
+                  </View>
+                </>
+              )}
+            </View>
+          }
+        />
+        {navigateToSearchAndOrderPath && navigateToUploadOrderFilePath && <><View
+          style={{
+            backgroundColor: colors.white.color,
+            width: 1,
+            height: 33,
+          }} /><CustomPopUp
+            popupRef={ref}
+            icon={<View
+              style={[
+                {
+                  height: 33,
+                  width: 25,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  borderTopRightRadius: 19,
+                  borderBottomRightRadius: 19,
+                  justifyContent: 'center',
+                },
+                open && { backgroundColor: colors.steelBlue.color },
+              ]}
+            >
+              <Icon
+                type="antdesign"
+                name={open ? 'caretup' : 'caretdown'}
+                color={colors.white.color}
+                size={10} />
+            </View>}
+            event="click"
+            arrow={true}
+            onOpen={() => setOpen(true)}
+            onClose={() => setOpen(false)}
+            content={<View
+              style={{
+                backgroundColor: theme.dropDown.background,
+                borderWidth: 1,
+                borderColor: colors.chineseWhite.primary,
+                borderRadius: 6,
+                borderStyle: 'solid',
+              }}
+            >
+
+
+              <TouchableOpacity
+                onPress={goToProductsPage}
+                style={{
+                  paddingHorizontal: 14,
+                  paddingVertical: 10,
+                  // @ts-ignore
+                  cursor: 'pointer',
+                  alignItems: 'center',
+                  flexDirection: 'row',
+                }}
+              >
+                <Icon
+                  type="antdesign"
+                  name="search1"
+                  color={theme.text.primary}
+                  size={16} />
+                <Text
+                  style={{
+                    color: theme.text.primary,
+                    ...theme.fontConfig.regular,
+                    paddingLeft: 8,
+                    fontSize: 16,
+                  }}
+                >
+                  Search and Add Products
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={goToUploadOrder}
+                style={{
+                  paddingHorizontal: 14,
+                  paddingVertical: 10,
+                  // @ts-ignore
+                  cursor: 'pointer',
+                  alignItems: 'center',
+                  flexDirection: 'row',
+                }}
+              >
+                <Icon
+                  type="antdesign"
+                  name="upload"
+                  color={theme.text.primary}
+                  size={16} />
+                <Text
+                  style={{
+                    color: theme.text.primary,
+                    ...theme.fontConfig.regular,
+                    paddingLeft: 8,
+                    fontSize: 16,
+                  }}
+                >
+                  Upload File
+                </Text>
+              </TouchableOpacity>
+
+            </View>} /></>}
+      </LinearGradient>
+    </TouchableOpacity>
+  );
+};
+
+export default CartButton;

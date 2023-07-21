@@ -8,6 +8,7 @@ import {
   DivisionTeamMember,
   Division,
 } from './model';
+import { ListInputItemOptions, addListInputItems } from '../filter';
 
 export const divisionApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -23,11 +24,50 @@ export const divisionApi = Api.injectEndpoints({
     >({
       query(arg) {
         const { workspaceId, ...params } = arg;
-        const queryParams = getQueryParams(params); 
+        const queryParams = getQueryParams(params);
         return {
           url: `division?workspaceId=${workspaceId}&${queryParams}`,
           method: 'GET',
         };
+      },
+    }),
+    getFilterDivisions: builder.query<
+      DivisionResponse,
+      {
+        workspaceId: string;
+        id?: string;
+        searchKey?: string;
+        pageNo?: number;
+        pageSize?: number;
+        dispatchFilter?: boolean;
+      }
+    >({
+      query(arg) {
+        const { workspaceId, ...params } = arg;
+        const queryParams = getQueryParams(params);
+        return {
+          url: `division?workspaceId=${workspaceId}&${queryParams}`,
+          method: 'GET',
+        };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          if (request?.dispatchFilter) {
+            const inputItems = response?.data?.divisions?.map((x) => {
+              return {
+                id: x.id,
+                value: x.name,
+                selected: false,
+              };
+            });
+            dispatch(
+              addListInputItems({
+                inputItems: inputItems,
+                key: ListInputItemOptions.divisions,
+              })
+            );
+          }
+        });
       },
     }),
     getDivisionCustomers: builder.query<
@@ -101,4 +141,5 @@ export const {
   useCreateOrUpdateDivisionMutation,
   useAssignCustomerToDivisionMutation,
   useAssignTeamMemberToDivisionMutation,
+  useLazyGetFilterDivisionsQuery,
 } = divisionApi;

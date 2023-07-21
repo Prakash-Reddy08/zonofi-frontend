@@ -1,8 +1,7 @@
 /* eslint-disable-next-line */
 import { View, StyleSheet, ScrollView } from 'react-native';
-import React, { useContext } from 'react';
-import { Button, colors, ThemeContext } from '@zonofi/shared';
-import DetailsItem from '../details-item/details-item';
+import React from 'react';
+import { colors, DetailsItem } from '@zonofi/shared';
 import ProductDetailsSection from '../product-details-section/product-details-section';
 import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
 
@@ -15,8 +14,6 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
   productDetails,
   enableIcon,
 }) => {
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
   const data = [
     {
       heading: 'Stock And Sales',
@@ -118,7 +115,7 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
     },
   ];
 
-  let finalData = enableIcon
+  const finalData = enableIcon
     ? data.filter((x) =>
         ['Product Attributes', 'Shipping & Size'].includes(x.heading)
       )
@@ -128,31 +125,15 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
         )
       );
   return (
-    <>
-      <ScrollView style={styles.container}>
-        {finalData.map((item) => (
-          <ProductDetailsSection
-            heading={item.heading}
-            value={item.value}
-            divider={item.divider}
-          />
-        ))}
-      </ScrollView>
-      {!enableIcon && (
-        <View style={styles.button}>
-          <Button
-            variant={'gradient'}
-            text={'Add to Cart'}
-            onPress={() => {}}
-            gradientColors={Object.values(theme.gradientButton)}
-            textStyle={[
-              styles.buttonText,
-              { fontFamily: theme.fontConfig.semiBold.fontFamily },
-            ]}
-          />
-        </View>
-      )}
-    </>
+    <ScrollView style={styles.container}>
+      {finalData.map((item) => (
+        <ProductDetailsSection
+          heading={item.heading}
+          value={item.value}
+          divider={item.divider}
+        />
+      ))}
+    </ScrollView>
   );
 };
 

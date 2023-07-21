@@ -1,9 +1,8 @@
 import React from 'react';
 import { useLinkTo } from '@react-navigation/native';
 import { View, Text, TouchableOpacity } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { isWeb } from '@zonofi/seller-helpers';
+import { isWeb } from '@zonofi/shared';
 
 const IssueThread = (props) => {
   const { searchThread, setThreadSearch } = props;

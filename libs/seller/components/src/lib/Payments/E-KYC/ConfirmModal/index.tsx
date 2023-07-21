@@ -1,11 +1,10 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Modal } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import { SVGS } from '../../../Assets';
 import { Strings } from '../../constants';
-import { isWeb } from '@zonofi/seller-helpers';
+import { isWeb } from '@zonofi/shared';
 import { useTheme } from 'react-native-paper';
 import { BlurView } from '../../../BlurView';
 

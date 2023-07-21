@@ -9,14 +9,9 @@ import {
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import { Strings } from '../constants';
-import { isWeb } from '@zonofi/seller-helpers';
+import { isWeb } from '@zonofi/shared';
 import { useTheme } from 'react-native-paper';
 import { KYCStatusEnum } from '../types/enums';
-import { connect } from 'react-redux';
-
-// removed seller store
-
-// import { userOperations, ekycOperations } from '@zonofi/seller-store';
 import {
   getKycData,
   getWorkspaceId,

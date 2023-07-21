@@ -17,7 +17,7 @@ export interface FiltersState {
   searchKey?: string;
   searchActive?: boolean;
   pagination?: number;
-  filtersActive?:boolean;
+  filtersActive?: boolean;
 }
 
 const initialState: FiltersState = {
@@ -30,13 +30,14 @@ const initialState: FiltersState = {
       listInputItem: {},
     },
     booleanInputItem: {},
+    calendarInputItem: {},
   },
   appliedFilters: {},
   error: null,
   searchKey: '',
   searchActive: false,
   pagination: 20,
-  filtersActive:false,
+  filtersActive: false,
 };
 
 export const filtersSlice = createSlice({
@@ -116,7 +117,7 @@ export const filtersSlice = createSlice({
     updateStringInputItems(
       state,
       action: PayloadAction<{
-        value: string;
+        value: string | number;
         key: string;
       }>
     ) {
@@ -128,11 +129,26 @@ export const filtersSlice = createSlice({
         },
       };
     },
+    updateCalendarInputItem(state, action: PayloadAction<{
+      value: string;
+      key: string;
+    }>) {
+      state.filters = {
+        ...state.filters,
+        calendarInputItem: {
+          [action.payload.key]: action.payload.value
+        },
+      };
+    },
     updateAppliedFilters(state) {
       state.appliedFilters = state.filters;
     },
     clearAppliedFilter(state) {
       state.appliedFilters = {};
+      if (state?.filters?.searchInputItem) {
+        state.filters.searchInputItem.searchTerm = ''
+        state.filters.searchInputItem.listInputItem = {}
+      }
       if (state.filters.listInputItem) {
         state.filters.listInputItem = Object.fromEntries(
           Object.entries(state.filters.listInputItem).map(([key, value]) => [
@@ -142,6 +158,9 @@ export const filtersSlice = createSlice({
             }),
           ])
         );
+      }
+      if (state.filters.calendarInputItem) {
+        state.filters.calendarInputItem = {}
       }
       if (state.filters.stringInputItem) {
         state.filters.stringInputItem = Object.fromEntries(
@@ -187,7 +206,7 @@ export const filtersSlice = createSlice({
     updateSearchActive(state, action: PayloadAction<boolean>) {
       state.searchActive = action.payload;
     },
-    updateFiltersActive(state,action:PayloadAction<boolean>){
+    updateFiltersActive(state, action: PayloadAction<boolean>) {
       state.filtersActive = action.payload;
     },
     updatePaginationKey(state, action: PayloadAction<number>) {
@@ -378,6 +397,7 @@ export const filtersSlice = createSlice({
 export const {
   updateListInputItem,
   addListInputItems,
+  updateCalendarInputItem,
   updateListSearchInputItem,
   updateAppliedFilters,
   addStringInputItems,

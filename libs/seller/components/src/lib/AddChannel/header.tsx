@@ -2,7 +2,7 @@ import React from 'react';
 import { View, StatusBar, TouchableOpacity } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { titleTruncate } from '@zonofi/seller-helpers';
+import { titleTruncate } from '../helpers';
 
 interface headerProps {
   goBack: () => void;

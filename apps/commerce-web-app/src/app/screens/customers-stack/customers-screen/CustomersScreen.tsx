@@ -1,0 +1,487 @@
+/* eslint-disable react/jsx-no-useless-fragment */
+import React, { useContext, useState, useEffect } from 'react';
+import {
+  CustomerSearchCard,
+  CustomersData,
+  CustomerDetailsDrawer,
+} from '@zonofi/commerce-masters-stack';
+import { View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import { EmptyView, PNGS, SVGS } from '@zonofi/commerce-design-system';
+import { useRoute } from '@react-navigation/native';
+import {
+  getAppliedFilters,
+  getConfigByTableKey,
+  getFiltersActive,
+  getPrincipalWorkspaceDetails,
+  getSearchKey,
+  getWorkspaceId,
+  InputItem,
+  ListInputItemOptions,
+  StringInputItemOptions,
+  useAppSelector,
+  useLazyGetCustomerListQuery,
+  useLazyGetCustomerListSearchQuery,
+  useLazyGetFilterDivisionsQuery,
+} from '@zonofi/seller-rtk-store';
+import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
+import LinearGradient from 'react-native-linear-gradient';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { SearchAndAddProductsHeader } from '@zonofi/commerce-order-stack';
+
+interface CustomersScreenProps {}
+
+interface SortBy {
+  sortBy: string;
+  sortDirection: string;
+}
+
+interface propState {
+  parentPath?: string;
+}
+
+const Customers: React.FC<CustomersScreenProps> = () => {
+  const location = useLocation();
+  let parentPath = location.state && location.state.parentPath;
+  const navigate = useNavigate();
+
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const [pageNo, setPageNo] = useState(1);
+  const route = useRoute();
+  const [isLoading, setIsLoading] = useState(false);
+  const [totalCount, setTotalCount] = useState(0);
+  const [startRecord, setStartRecord] = useState(0);
+  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
+    useState(false);
+  const [selectedId, setSelectedId] = useState('');
+
+  const [endRecord, setEndRecord] = useState(0);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const [getCustomerList, response] = useLazyGetCustomerListQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [search, setSearch] = useState(false);
+  const searchText = useAppSelector(getSearchKey);
+  const [pageSize, setPageSize] = useState(20);
+  const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
+  const cfaView = pricipalWorkspaceDetails.isCfa;
+
+  const editIcon = pricipalWorkspaceDetails?.type === 'S';
+  const [fetchCustomerSearchList, customerSearchListRes] =
+    useLazyGetCustomerListSearchQuery();
+  const [fetchCustomerSearchEnterList, customerSearchEnterListRes] =
+    useLazyGetCustomerListSearchQuery();
+  const [isEmptyView, setIsEmptyView] = useState(false);
+  const [showSearchCard, setShowSearchCard] = useState(true);
+  const [divisionFetch, divisonsResponse] = useLazyGetFilterDivisionsQuery();
+  const [isSearchShow, setIsSearchShow] = useState(false);
+  const [sortBy, setSortBy] = useState('');
+  const columnConfig = useAppSelector(getConfigByTableKey('customers'));
+  const cfaColumnConfig = useAppSelector(getConfigByTableKey('cfaCustomers'));
+  const cfaSelectCustomerConfig = useAppSelector(
+    getConfigByTableKey('cfaSelectCustomer')
+  );
+  const [sortDirection, setSortDirection] = useState('ASC');
+  const updateIsAdditional = (key: any, value: boolean) => {
+    console.log(123);
+  };
+
+  const getCustDivisions = () => {
+    divisionFetch({
+      workspaceId: workspaceId,
+      pageNo: pageNo,
+      dispatchFilter: true,
+    });
+  };
+
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+  };
+  const isFiltersActive = useAppSelector(getFiltersActive);
+  React.useEffect(() => {
+    setPageNo(1);
+  }, [searchText]);
+
+  React.useEffect(() => {
+    if (searchText.length === 0) {
+      setIsSearchShow(false);
+      buildData();
+    }
+  }, [searchText]);
+
+  React.useEffect(() => {
+    buildData();
+  }, [pageNo, pageSize, appliedFilters]);
+
+  React.useEffect(() => {
+    if (response.data?.customers?.length > 0) {
+      setIsEmptyView(false);
+    }
+  }, [response]);
+
+  useEffect(() => {
+    getCustDivisions();
+  }, []);
+
+  const buildData = async (sortBy?: SortBy) => {
+    setIsLoading(true);
+    let payloadObj: any = {
+      workspaceId: workspaceId,
+      includeCustomerGroupAssignments: 1,
+      includeWorkspaceMembers: 1,
+      pageNo: pageNo,
+      pageSize: pageSize,
+    };
+
+    const selectedCustomers: InputItem[] =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[ListInputItemOptions.customers]?.filter(
+        (x) => x.selected
+      );
+    const selectedRoutes: InputItem[] =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[ListInputItemOptions.groups]?.filter(
+        (x) => x.selected
+      );
+    const selectedDivisions: InputItem[] =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
+        (x) => x.selected
+      );
+    const customerCode =
+      appliedFilters?.stringInputItem &&
+      appliedFilters?.stringInputItem[StringInputItemOptions.customerCode];
+    if (customerCode?.length > 0) {
+      payloadObj = { ...payloadObj, customerCode: customerCode };
+    }
+    const mobileNumber =
+      appliedFilters?.stringInputItem &&
+      appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber];
+
+    const statusCode: InputItem[] =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[
+        ListInputItemOptions.customerStatus
+      ]?.filter((x) => x.selected);
+    let isActive;
+    let statusArray: boolean[] = [];
+    statusCode?.forEach((x) => {
+      if (x.value === 'Unlocked') {
+        statusArray = [...statusArray, true];
+      } else if (x.value === 'Locked') {
+        statusArray = [...statusArray, false];
+      }
+    });
+    const onBoardingStatus: InputItem[] =
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[
+        ListInputItemOptions.onboardingStatus
+      ]?.filter((x) => x.selected);
+    let onboardingStatus;
+    onBoardingStatus?.forEach((x) => {
+      if (x.value === 'Not Invited') {
+        onboardingStatus = 'N';
+      } else if (x.value === 'Invited') {
+        onboardingStatus = 'P';
+      } else if (x.value === 'Accepted') {
+        onboardingStatus = 'A';
+      }
+    });
+    if (statusArray?.length > 0) {
+      const regexPattern = new RegExp('true');
+      isActive = regexPattern.test(statusArray.join('')) ? 1 : 0;
+    }
+
+    if (selectedRoutes?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        customerGroupIds: selectedRoutes.map((x) => x.id),
+      };
+    }
+    if (selectedCustomers?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        inviteIds: selectedCustomers.map((x) => x.id),
+      };
+    }
+    if (selectedDivisions?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        divisionIds: selectedDivisions.map((x) => x.id),
+      };
+    }
+
+    if (mobileNumber?.length > 0) {
+      payloadObj = { ...payloadObj, searchKey: mobileNumber };
+    }
+    if (searchText?.length > 0) {
+      payloadObj = { ...payloadObj, searchKey: searchText };
+    }
+    if (statusArray?.length > 0) {
+      payloadObj = { ...payloadObj, isActive };
+    }
+    if (onboardingStatus) {
+      payloadObj = { ...payloadObj, onboardingStatus };
+    }
+    if (sortBy) {
+      payloadObj = {
+        ...payloadObj,
+        sortBy: sortBy?.sortBy,
+        sortDirection: sortBy?.sortDirection,
+      };
+    }
+    if (cfaView) {
+      payloadObj = {
+        ...payloadObj,
+        includeOrderCount:1,
+      };
+    }
+    const response = await getCustomerList(payloadObj);
+
+    if (response) {
+      // setSearchText('');
+      setIsLoading(false);
+      setStartRecord(response.data?.startRecord);
+      setEndRecord(response.data?.endRecord);
+      setTotalCount(response.data?.totalCount);
+    }
+    if (
+      (selectedCustomers?.length > 0 ||
+        selectedRoutes?.length > 0 ||
+        selectedDivisions?.length > 0 ||
+        statusCode?.length > 0 ||
+        onBoardingStatus?.length > 0 ||
+        customerCode?.length > 0 ||
+        mobileNumber?.length > 0) &&
+      response.data.customers.length === 0
+    ) {
+      setIsEmptyView(true);
+    }
+  };
+
+  const getCustomerSearchList = (eventType) => {
+    setIsLoading(true);
+    const payloadObj = {
+      workspaceId: workspaceId,
+      includeCustomerGroupAssignments: 1,
+      includeWorkspaceMembers: 1,
+      searchKey: searchText,
+    };
+    if (eventType === 'searchTerm') {
+      fetchCustomerSearchList(payloadObj);
+    } else {
+      const res = fetchCustomerSearchEnterList(payloadObj);
+      res.then((x) => {
+        x.data?.customers && setIsSearchShow(true);
+      });
+    }
+    setIsLoading(false);
+  };
+
+  const handleKeyEnter = () => {
+    setShowSearchCard(false);
+    getCustomerSearchList('keyEnter');
+    // buildData()
+  };
+
+  React.useEffect(() => {
+    setShowSearchCard(true);
+    getCustomerSearchList('searchTerm');
+  }, [searchText]);
+
+  const renderSearchCard = (item: any, searchKey: string) => {
+    return (
+      <CustomerSearchCard
+        companyName={item?.companyName ?? '-'}
+        customerCode={item?.distributorCode}
+        mobile={item?.phone ?? '-'}
+        status={item?.status ?? '-'}
+        cityName={item?.cityName ?? '-'}
+        isActive={item?.isActive === 1 ? true : false}
+      />
+    );
+  };
+
+  let listData = [];
+  if (isSearchShow && customerSearchEnterListRes?.isSuccess) {
+    listData = customerSearchEnterListRes?.data?.customers;
+  } else if (response.isSuccess) {
+    listData = response?.data?.customers;
+  }
+
+  const handleNavigate = () => {
+    // navigate(-1);
+  };
+
+  const isCfaOrdersToManualOrderFlow =
+    parentPath && parentPath === '/admin/orders';
+
+  let selectedConfig = columnConfig;
+  if (cfaView && isCfaOrdersToManualOrderFlow) {
+    selectedConfig = cfaSelectCustomerConfig;
+  } else if (cfaView) {
+    selectedConfig = cfaColumnConfig;
+  }
+
+  const columns = useReactTableCell(
+    selectedConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SVGS.sortbyIcon,
+    handleNavigate
+  );
+
+  return (
+    <>
+      {isCfaOrdersToManualOrderFlow && (
+        <SearchAndAddProductsHeader
+          goBack={() => {
+            navigate(-1);
+          }}
+          goBackText={'Search and Add Products'}
+        />
+      )}
+
+      <LinearGradient
+        colors={[
+          theme.table.linearGradient.primary,
+          theme.table.linearGradient.secondary,
+        ]}
+        start={{ y: 0.0, x: 0.0 }}
+        end={{ y: 1.0, x: 0.0 }}
+        style={{
+          flex: 1,
+          height: '100%',
+        }}
+      >
+        <LinearGradientCard
+          cardStyle={[
+            {
+              margin: 8,
+              marginTop: 0,
+              borderRadius: 4,
+              flex: 1,
+            },
+          ]}
+        >
+          <View style={{ height: '8%' }}>
+            <CustomHeader
+              left={['heading']}
+              right={['search', 'filter', 'break', 'pagination']}
+              heading={{
+                text: isCfaOrdersToManualOrderFlow
+                  ? 'Find Customer & add to cart'
+                  : 'Customers',
+              }}
+              pagination={{
+                startRecord: startRecord,
+                endRecord: endRecord,
+                totalRecords: totalCount,
+                setPageNo: setPageNo,
+                pageNo: pageNo,
+                lastPage: Math.ceil(totalCount / pageSize),
+                pageSize: pageSize,
+                setPageSize: onSelectPage,
+              }}
+              filter={{
+                listInputItemOptions: [
+                  ListInputItemOptions.divisions,
+                  ListInputItemOptions.groups,
+                  ListInputItemOptions.customerStatus,
+                  ListInputItemOptions.onboardingStatus,
+                ],
+                stringInputItemOptions: [
+                  StringInputItemOptions.customerCode,
+                  StringInputItemOptions.mobileNumber,
+                ],
+                sales: editIcon,
+              }}
+              search={{
+                handleKeyEnter: handleKeyEnter,
+                renderSearchCard: renderSearchCard,
+                searchData: customerSearchListRes?.data?.customers ?? [],
+                showSearchCard: showSearchCard,
+                isLoading:customerSearchListRes?.isLoading
+              }}
+              placeholderText="Search by Customer Name, Customer Code, Mobile Number"
+            />
+          </View>
+          <View style={{ height: '92%', zIndex: -1 }}>
+            <AppliedSmartFilterView />
+            {response?.isFetching ? (
+              <View style={{ flex: 1, height: '100vh' }}>
+                <ActivityIndicator
+                  color={'#9295A5'}
+                  animating
+                  size={'large'}
+                  style={{
+                    flex: 1,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}
+                />
+              </View>
+            ) : (
+              <View
+                style={{
+                  display: 'flex',
+                  width: '100%',
+                  height: '100%',
+                }}
+              >
+                {response?.data?.customers?.length === 0 && !isEmptyView ? (
+                  response?.isSuccess && (
+                    <EmptyView
+                      image={PNGS.People}
+                      header={'No customers added'}
+                      subHeader={' '}
+                      action={{ text: 'Add Customer', function: () => {} }}
+                    />
+                  )
+                ) : isEmptyView ? (
+                  <EmptyView
+                    image={SVGS.NoSearchResults}
+                    header={'No Search Results Found.'}
+                    subHeader={' '}
+                  />
+                ) : (
+                  <CustomersData
+                    customersList={listData}
+                    buildData={buildData}
+                    pageNo={pageNo}
+                    columns={columns}
+                    setSortBy={setSortBy}
+                    sortDirection={sortDirection}
+                    setSortDirection={setSortDirection}
+                    columnConfig={columnConfig}
+                    setColumnConfig={updateIsAdditional}
+                    navigate={navigate}
+                    showPlaceOrderColumn={isCfaOrdersToManualOrderFlow}
+                    isCfaOrdersToManualOrderFlow={isCfaOrdersToManualOrderFlow}
+                    setSelectedId={setSelectedId}
+                    setIsCustomerDetailsDrawerOpen={(val) =>
+                      setIsCustomerDetailsDrawerOpen(true)
+                    }
+                  />
+                )}
+              </View>
+            )}
+          </View>
+        </LinearGradientCard>
+      </LinearGradient>
+      <CustomerDetailsDrawer
+        open={isCustomerDetailsDrawerOpen}
+        closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
+        selectedId={selectedId}
+      />
+    </>
+  );
+};
+
+export const CustomersScreen = Customers;

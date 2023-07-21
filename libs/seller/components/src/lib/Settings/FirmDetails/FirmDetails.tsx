@@ -4,10 +4,14 @@ import { View, ScrollView, Text, Dimensions } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTheme, Button } from 'react-native-paper';
-import { isWeb } from '@zonofi/seller-helpers';
 import { FloatingTextInput } from '../../FloatingTextInput';
 import SelectDropDown from '../selectDropDown';
-import { ThemeContext, fontConfig, LinearGradientCard } from '@zonofi/shared';
+import {
+  ThemeContext,
+  fontConfig,
+  LinearGradientCard,
+  isWeb,
+} from '@zonofi/shared';
 import {
   stateOptions,
   currencyOptions,
@@ -136,7 +140,9 @@ export default (props) => {
                 styles.number,
                 fonts.semiBold,
                 {
-                  color: theme.enableEdit ? 'rgb(52, 52, 60)' : theme.input.label,
+                  color: theme.enableEdit
+                    ? 'rgb(52, 52, 60)'
+                    : theme.input.label,
                 },
               ]}
             >
@@ -252,7 +258,9 @@ export default (props) => {
                 styles.number,
                 fonts.semiBold,
                 {
-                  color: theme.enableEdit ? 'rgb(52, 52, 60)' : theme.input.label,
+                  color: theme.enableEdit
+                    ? 'rgb(52, 52, 60)'
+                    : theme.input.label,
                 },
               ]}
             >
@@ -404,7 +412,9 @@ export default (props) => {
                 styles.number,
                 fonts.semiBold,
                 {
-                  color: theme.enableEdit ? 'rgb(52, 52, 60)' : theme.input.label,
+                  color: theme.enableEdit
+                    ? 'rgb(52, 52, 60)'
+                    : theme.input.label,
                 },
               ]}
             >
@@ -458,7 +468,9 @@ export default (props) => {
                 styles.number,
                 fonts.semiBold,
                 {
-                  color: theme.enableEdit ? 'rgb(52, 52, 60)' : theme.input.label,
+                  color: theme.enableEdit
+                    ? 'rgb(52, 52, 60)'
+                    : theme.input.label,
                 },
               ]}
             >
@@ -557,7 +569,6 @@ const styles = EStyleSheet.create({
     alignSelf: 'center',
     width: isWebPlatform ? '40%' : '100%',
     marginBottom: '60rem',
-    
   },
   addressContainer: {
     marginTop: '-10rem',

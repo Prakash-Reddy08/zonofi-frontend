@@ -6,13 +6,9 @@ import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   ClaimsAppWebView,
-  CommerceOrderAppWebView,
-  CommerceSchemes,
   OrdersAppWebView,
   PrincipalSelectionLayout,
-  CommerceEmptyOrderAppWebView,
-  CommerceProducts,
-  CommerceLedger,
+  CommerceWebApp,
 } from '../../screens';
 import {
   ChequeBookDetailsWeb,
@@ -61,32 +57,34 @@ const PrincipalsNavigator = () => {
               name="selectPrincipal"
               component={PrincipalSelectionLayout}
               options={{ headerShown: false }}
+              initialParams={{}}
             />
           )}
+            <Principal.Screen
+              name="products"
+            component={CommerceWebApp}
+            options={{
+              header: () => <PrincipalHeader />,
+            }}
+            initialParams={{}}
+          />
           <Principal.Screen
-            name="ledger"
-            component={CommerceLedger}
+              name="ledger"
+              component={CommerceWebApp}
+            options={{
+              header: () => <PrincipalHeader />,
+            }}
+              initialParams={{}}
+          />
+          <Principal.Screen
+              name="checkBook"
+              component={ChequeBookDetailsWeb}
+              initialParams={{}}
             options={{
               header: () => <PrincipalHeader />,
             }}
           />
-          <Principal.Screen
-            name="checkBook"
-            component={ChequeBookDetailsWeb}
-            initialParams={{
-              principal: true,
-            }}
-            options={{
-              header: () => <PrincipalHeader />,
-            }}
-          />
-          <Principal.Screen
-            name="products"
-            component={CommerceProducts}
-            options={{
-              header: () => <PrincipalHeader />,
-            }}
-          />
+
           <Principal.Screen
             name="order"
             component={OrdersAppWebView}
@@ -100,14 +98,38 @@ const PrincipalsNavigator = () => {
           />
           <Principal.Screen
             name="orders"
-            component={CommerceOrderAppWebView}
+            component={CommerceWebApp}
             initialParams={{
               appId: 'ORDAPP01',
             }}
             options={{
               headerShown: headerState,
               header: () => <PrincipalHeader />,
+              }}
+            />
+            <Principal.Screen
+              name="orderDetails"
+              component={CommerceWebApp}
+              options={{
+                headerShown: false,
+
             }}
+          />
+          <Principal.Screen
+            name="productsMapping"
+            component={CommerceWebApp}
+            initialParams={{
+              appId: 'ORDAPP01',
+            }}
+            options={{ headerShown: headerState }}
+          />
+          <Principal.Screen
+            name="searchAndAdd"
+            component={CommerceWebApp}
+            initialParams={{
+              appId: 'ORDAPP01',
+            }}
+            options={{ headerShown: headerState }}
           />
           <Principal.Screen
             name="claims"
@@ -121,17 +143,19 @@ const PrincipalsNavigator = () => {
           />
           <Principal.Screen
             name="schemes"
-            component={CommerceSchemes}
+            component={CommerceWebApp}
             options={{
               header: () => <PrincipalHeader />,
             }}
+            initialParams={{}}
           />
           <Principal.Screen
             name="emptyOrder"
-            component={CommerceEmptyOrderAppWebView}
+            component={CommerceWebApp}
             options={{
               header: () => <PrincipalHeader />,
             }}
+            initialParams={{}}
           />
         </>
       ) : (
@@ -141,6 +165,7 @@ const PrincipalsNavigator = () => {
           options={{
             header: () => <PrincipalHeader disable={true} />,
           }}
+          initialParams={{}}
         />
       )}
     </Principal.Navigator>

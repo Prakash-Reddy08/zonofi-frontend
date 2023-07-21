@@ -4,9 +4,9 @@ import { Table } from 'react-bootstrap';
 import { ThemeContext } from '@zonofi/shared';
 
 const ReactTable = (props) => {
-  const { columns, data, padding } = props;
+  const { columns, data, padding, overrideStyles = {} } = props;
   const [hoveredItemId, setHoveredItemId] = useState('');
-
+  const { theadStyles = {} } = overrideStyles;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
@@ -25,7 +25,7 @@ const ReactTable = (props) => {
     >
       <thead>
         {headerGroups.map((headerGroup) => (
-          <tr {...headerGroup.getHeaderGroupProps()}>
+          <tr {...headerGroup.getHeaderGroupProps()}  style={{...theadStyles}}>
             {headerGroup.headers.map((column) => (
               <th {...column.getHeaderProps()}>{column.render('Header')}</th>
             ))}

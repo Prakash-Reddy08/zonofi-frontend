@@ -29,6 +29,11 @@ export interface User {
   uom?: string;
   message?: string;
   timeLeft?: number;
+  isEmailVerified?: boolean;
+  isPrincipal?: boolean;
+  workspaceId?: string;
+  workspaceRoles?: string[];
+  inviteUserType?: string;
 }
 
 export interface SendOTPRequest {

@@ -5,7 +5,7 @@ import moment from 'moment';
 import { utils } from 'react-native-gifted-chat';
 import _ from 'lodash';
 import { useTheme } from 'react-native-paper';
-import { isWeb } from '@zonofi/seller-helpers';
+import { isWeb } from '@zonofi/shared';
 
 const { isSameDay } = utils;
 

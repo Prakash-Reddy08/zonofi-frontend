@@ -1,92 +1,349 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
-  getCurrentFinancialYearDates,
+  ErrorVariants,
   LinearGradientCard,
   LoadingSpinner,
+  OrderStatusEnum,
   ThemeContext,
+  highlight,
+  getFormattedAmount,
 } from '@zonofi/shared';
 import {
-  getToken,
   getPrincipalWorkspaceDetails,
   useAppSelector,
-  useLazyGetOrderDetailQuery,
-  useLazyGetFulfillmentLocationsQuery,
-  useLazyGetPrincipalLedgerBalanceQuery,
+  useGetOrderDetailsMutation,
   dispatch,
   updateHeaderVisible,
+  useUpdateOrderMutation,
+  showToast,
+  getConfigByTableKey,
+  updateColumnToggleState,
+  getAppliedFilters,
+  addListInputItems,
+  ListInputItemOptions,
+  clearAppliedFilter,
+  getSearchKey,
+  useLazyDownloadOrderDetailsQuery,
+  updateSearchKey,
+  updateSearchActive,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { CustomHeader } from '@zonofi/commerce-design-system';
+import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   DetailsHeader,
   OrderDetailsList,
   OrderDetailsSummary,
+  ProductDetailsDrawer,
+  OrdersDetailsSearchCard,
 } from '@zonofi/commerce-masters-stack';
+import { View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
+import moment from 'moment';
 
 export const OrderDetailsScreen: React.FC = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const location = useLocation();
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const [fetchLocation] = useLazyGetFulfillmentLocationsQuery();
+
+  const searchTerm = useAppSelector(getSearchKey);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
   const workspaceId = principalWorkspaceDetails?.sellerId;
-  const inviteId = principalWorkspaceDetails?.inviteId;
-  const tokenValue = useAppSelector(getToken);
-  const [fetch, response] = useLazyGetOrderDetailQuery();
-  const [fetchPrincipalLedger, principalLedgerResponse] =
-    useLazyGetPrincipalLedgerBalanceQuery();
+  const cfaView = principalWorkspaceDetails.isCfa;
+  const [fetch, response] = useGetOrderDetailsMutation();
+  const [fetchSearch, searchResponse] = useGetOrderDetailsMutation();
+  const [fetchOrdersEnterlist, ordersEnterlistResponse] =
+    useGetOrderDetailsMutation();
+  const [submitOrder, submitResponse] = useUpdateOrderMutation();
+
+  const [selectedId, setSelectedId] = useState(0);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [isOpen, setIsOpen] = React.useState(false);
   const orderId = parseInt(searchParams.get('oid'));
-  const goBack = () => {
-    dispatch(updateHeaderVisible(true));
-    navigate(ROUTES.PRINCIPAL_ORDER_LIST);
+
+  const [sortDirection, setSortDirection] = useState('DESC');
+  const [showSearchCard, setShowSearchCard] = useState(true);
+  const [isSearchShow, setIsSearchShow] = useState(false);
+
+  const [sortBy, setSortBy] = useState('pts');
+  const [filterEmpty, setFilterEmpty] = useState(false);
+
+  const invoiceFilterItems = [
+    { id: 'invoiced', value: 'Invoiced', selected: false, eitherOr: true },
+    {
+      id: 'notInvoiced',
+      value: 'Not Invoiced',
+      selected: false,
+      eitherOr: true,
+    },
+  ];
+
+  const schemeFilterItems = [
+    { id: 'Applied', value: 'Applied', selected: false, eitherOr: true },
+    { id: 'NotApplied', value: 'Not Applied', selected: false, eitherOr: true },
+  ];
+
+  const getSelectedIds = (key) => {
+    const listInputItem = appliedFilters?.listInputItem ?? {};
+    return (
+      listInputItem[key]
+        ?.filter((filter) => filter.selected)
+        ?.map((filter) => filter.id) ?? []
+    );
   };
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
-  React.useEffect(() => {
-    fetchLocation({
-      principalWorkspaceId: workspaceId,
-      inviteId: inviteId,
-    });
-  }, [workspaceId, inviteId]);
 
-  React.useEffect(() => {
-    fetchPrincipalLedger({
-      workspaceId: principalWorkspaceDetails?.customerId,
-      params: {
-        partyWorkspaceId: principalWorkspaceDetails?.id,
-        fromDate: getCurrentFinancialYearDates().fiscalStart,
-        toDate: getCurrentFinancialYearDates().fiscalEnd,
-      },
-    });
-  }, [principalWorkspaceDetails]);
+  const columnConfig = useAppSelector(getConfigByTableKey('orderDetails'));
 
-  React.useEffect(() => {
-    if (workspaceId && orderId && tokenValue) {
-      fetch({
-        workspaceId: workspaceId,
-        orderId: orderId,
+  const renderSearchCard = (item: any, searchKey: string) => {
+    return (
+      <OrdersDetailsSearchCard
+        id={highlight(item?.productVariant?.sku?.toString() ?? '', searchKey)}
+        date={moment(item?.createdAt).format('DD/MM/YYYY')}
+        title={highlight(
+          item?.productVariant?.translations[0]?.name?.toString() ?? '',
+          searchKey
+        )}
+        pts={getFormattedAmount(Number(item?.unitPrice) / 100)}
+        tax={getFormattedAmount(
+          (Number(item.linePriceWithTax) - Number(item.linePrice)) / 100
+        )}
+        orderedAmt={getFormattedAmount(
+          Number(item?.proratedLinePriceWithTax) / 100
+        )}
+        orderedQty={item?.quantity}
+        invoicedItems={item?.invoice?.totalQty || 0}
+        invoiceAmt={item?.invoice?.totalAmount || '-'}
+        enableDivider={true}
+      />
+    );
+  };
+
+  const goBack = () => {
+    if (!cfaView) {
+      dispatch(updateHeaderVisible(true));
+      navigate(ROUTES.PRINCIPAL_ORDER_LIST, {
+        state: location.state,
+      });
+    } else {
+      navigate(ROUTES.CFA_ORDER_LIST, {
+        state: location.state,
       });
     }
-  }, [workspaceId, tokenValue]);
+  };
+
+  const fetchOrders = (eventType?: string) => {
+    const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
+    const selectedInvoice = getSelectedIds(ListInputItemOptions.invoice)[0];
+    const divisionIds = getSelectedIds(ListInputItemOptions.divisions);
+
+    const filter = {
+      ...(selectedScheme ? { scheme: selectedScheme } : {}),
+      ...(selectedInvoice ? { invoice: selectedInvoice } : {}),
+      divisionIds,
+    };
+
+    const body = {
+      filter,
+      searchKey: searchTerm,
+      includeInvoice: true,
+      includeTax: true,
+      includePromotions: true,
+      sortBy,
+      sortDirection,
+    };
+
+    const fetchOptions = {
+      workspaceId,
+      orderId,
+      dispatchFilters: Object.keys(appliedFilters).length === 0,
+      body,
+    };
+
+    if (eventType === 'keyEnter') {
+      fetchOrdersEnterlist(fetchOptions);
+    } else {
+      const fetchFunction =
+        eventType === 'searchTerm' && searchTerm ? fetchSearch : fetch;
+      setShowSearchCard(true);
+      fetchFunction(fetchOptions);
+    }
+  };
+
+  React.useEffect(() => {
+    if (workspaceId && orderId) {
+      fetchOrders('searchTerm');
+    }
+  }, [workspaceId, orderId, appliedFilters, searchTerm, sortBy, sortDirection]);
+
+  useEffect(() => {
+    dispatch(
+      addListInputItems({
+        inputItems: invoiceFilterItems,
+        key: ListInputItemOptions.invoice,
+      })
+    );
+    dispatch(
+      addListInputItems({
+        inputItems: schemeFilterItems,
+        key: ListInputItemOptions.scheme,
+      })
+    );
+  }, []);
+
+  const onSubmitOrder = () => {
+    submitOrder({
+      workspaceId: workspaceId,
+      body: [
+        {
+          orderId: orderId,
+          status: OrderStatusEnum.APPROVED,
+        },
+      ],
+    });
+  };
+
+  useEffect(() => {
+    if (submitResponse.isSuccess) {
+      dispatch(
+        showToast({
+          message: `Order ${response?.data?.refOrderNumber?.toString()} Acknowleged successfully...`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+      goBack();
+    } else if (submitResponse.isError) {
+      dispatch(
+        showToast({
+          message: (submitResponse.error as any)?.data?.message,
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
+  }, [submitResponse]);
+
+  useEffect(() => {
+    if (!_.isEmpty(response?.data?.lines)) {
+      setFilterEmpty(false);
+    } else {
+      setFilterEmpty(true);
+    }
+  }, [response, appliedFilters]);
+
+  // clear the applied filters on unmount
+  useFocusEffect(
+    React.useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+        dispatch(updateSearchKey(''));
+        dispatch(updateSearchActive(false));
+      };
+    }, [])
+  );
+
+  useEffect(() => {
+    if (searchTerm.length === 0) {
+      setShowSearchCard(false);
+      setIsSearchShow(false);
+    }
+  }, [searchTerm]);
+
+  useEffect(() => {
+    if (ordersEnterlistResponse?.isSuccess) {
+      setShowSearchCard(false);
+      setIsSearchShow(true);
+    }
+  }, [ordersEnterlistResponse]);
+
+  const handleKeyEnter = () => {
+    setShowSearchCard(false);
+    fetchOrders('keyEnter');
+    setIsSearchShow(true);
+  };
+
+  const [downloadOrderDetails, downloadOrderDetailsResponse] =
+    useLazyDownloadOrderDetailsQuery();
+
+  React.useEffect(() => {
+    if (downloadOrderDetailsResponse?.isSuccess) {
+      const blob = new Blob([downloadOrderDetailsResponse?.data], {
+        type: 'text/csv',
+      });
+      const filename = `order-details-${orderId}.csv`;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+  }, [downloadOrderDetailsResponse]);
+
+  const additionalColumns = Object.keys(columnConfig)
+    .filter((key) => columnConfig[key].isAdditional)
+    .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
+
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'SUBMITTEDBYCUSTOMER':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
+      default:
+        return status;
+    }
+  };
+
+  const onDownloadOrder = () => {
+    downloadOrderDetails({
+      workspaceId: workspaceId,
+      orderId: response?.data?.id?.toString(),
+    });
+  };
 
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1, paddingBottom: '0.2%' }}
+      style={{ flex: 1, marginHorizontal: 10 }}
     >
-      <DetailsHeader value={'TNQ9Y6M2NK'} goBack={goBack} />
-      <OrderDetailsSummary />
+      <DetailsHeader
+        value={response?.data?.refOrderNumber}
+        goBack={goBack}
+        status={getStatus(response?.data?.status)}
+        tagRequired={true}
+        isCfaView={cfaView}
+        onSubmit={onSubmitOrder}
+        onDownload={onDownloadOrder}
+        invoices={
+          response?.data?.invoiceSummary?.invoices?.map((x) => ({
+            id: x.id,
+            invoiceNumber: x.invoiceNumber,
+          })) ?? []
+        }
+      />
+      <OrderDetailsSummary
+        summary={response?.data}
+        isCfaView={cfaView}
+        onDownload={onDownloadOrder}
+      />
       <LinearGradientCard
         cardStyle={{
           flex: 1,
-          width: '99%',
-          height: '98%',
           borderRadius: 4,
-          marginHorizontal: 10,
-          marginBottom: 10,
         }}
       >
         {response.isLoading ? (
@@ -94,23 +351,93 @@ export const OrderDetailsScreen: React.FC = () => {
         ) : (
           <>
             <CustomHeader
-              heading={'Order Details'}
-              includeFilter={true}
-              includePagination={true}
-              includeSearch={true}
-              startRecord={0}
-              endRecord={0}
-              totalRecords={0}
-              pageNo={1}
-              lastPage={1}
-              listInputItemOptions={[]}
-              searchText={''}
-              isShowSearchCard={true}
+              left={['heading']}
+              right={['search', 'filter', 'columns']}
+              heading={{ text: 'Order Details' }}
+              filter={{
+                listInputItemOptions: [
+                  ListInputItemOptions.invoice,
+                  ListInputItemOptions.scheme,
+                  ListInputItemOptions.divisions,
+                ],
+                stringInputItemOptions: [],
+              }}
+              search={{
+                renderSearchCard: renderSearchCard,
+                searchData: searchResponse?.data?.lines,
+                handleKeyEnter: () => {
+                  handleKeyEnter();
+                },
+                showSearchCard: showSearchCard,
+                isLoading: searchResponse?.isLoading,
+              }}
+              columnsFilter={{
+                columns: additionalColumns,
+                setColumns: (val) => {
+                  dispatch(
+                    updateColumnToggleState({
+                      key: 'orderDetails',
+                      toggleColumn: val.key,
+                    })
+                  );
+                },
+              }}
+              placeholderText={
+                'Search by Order Number, PO Number and Company Order Number'
+              }
             />
-            <OrderDetailsList />
+            <AppliedSmartFilterView />
+            <View style={{ zIndex: -1, flex: 1 }}>
+              {response?.isLoading ? (
+                <View style={{ height: '100vh' }}>
+                  <LoadingSpinner size={'large'} />
+                </View>
+              ) : (
+                  isSearchShow
+                    ? !_.isEmpty(ordersEnterlistResponse?.data?.lines)
+                    : !_.isEmpty(response?.data?.lines)
+                ) ? (
+                <OrderDetailsList
+                  data={
+                    isSearchShow
+                      ? ordersEnterlistResponse?.data?.lines
+                      : response?.data?.lines
+                  }
+                  setSelectedId={setSelectedId}
+                  selectedIds={selectedIds}
+                  setSelectedIds={setSelectedIds}
+                  setIsOpen={setIsOpen}
+                  setSortBy={setSortBy}
+                  sortDirection={sortDirection}
+                  setSortDirection={setSortDirection}
+                  columnConfig={columnConfig}
+                />
+              ) : (
+                <EmptyView
+                  image={SVGS.NoProducts}
+                  header={
+                    isSearchShow
+                      ? 'No matching orders for the applied filter.'
+                      : filterEmpty
+                      ? 'Sorry, we couldn’t find any orders.'
+                      : 'No matching orders for the applied filter.'
+                  }
+                  subHeader={''}
+                />
+              )}
+            </View>
           </>
         )}
       </LinearGradientCard>
+      <ProductDetailsDrawer
+        open={isOpen}
+        closeDrawer={() => {
+          setIsOpen(false);
+          setSelectedId(0);
+        }}
+        selectedId={selectedId}
+        includeSku={true}
+      />
     </LinearGradient>
   );
 };

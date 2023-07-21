@@ -16,7 +16,7 @@ import {
   updateInviteId,
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
-import { ThemeContext, downloadText } from '@zonofi/shared';
+import { ThemeContext, colors, downloadText } from '@zonofi/shared';
 
 const CustomerLedgerSummary = (props) => {
   const currentTheme = useContext(ThemeContext);
@@ -129,10 +129,9 @@ const CustomerLedgerSummary = (props) => {
             >
               <div
                 style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
+                  fontSize: 14,
+                  color: colors.manatee.color,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
                   paddingLeft: 17,
                 }}
               >
@@ -142,35 +141,6 @@ const CustomerLedgerSummary = (props) => {
           );
         },
         accessor: (data) => {
-          // const handleClickCustomer = (inviteId, customerName) => {
-          //   dispatch(updateInviteId(inviteId));
-          //   dispatch(
-          //     getCustomerSearchList({
-          //       workspaceId: workspaceId,
-          //       searchKey: customerName,
-          //     })
-          //   );
-          //   const ledgerDate = {
-          //     startDate: customerState?.ledgerSearchFilterInputs.startDate,
-          //     endDate: customerState?.ledgerSearchFilterInputs?.endDate,
-          //   };
-          //   const payloadObj = {
-          //     workspaceId: workspaceId,
-          //     inviteId: inviteId,
-          //     dates: ledgerDate,
-          //   };
-
-          //   dispatch(getCustomerPartyAccount(payloadObj));
-
-          //   navigation.reset({
-          //     //@ts-ignore
-          //     routes: [{ name: 'payments' }],
-          //   });
-          //   //@ts-ignore
-          //   navigation.navigate('customers', {
-          //     screen: 'profile',
-          //   });
-          // };
           return (
             <div
               style={{
@@ -187,22 +157,15 @@ const CustomerLedgerSummary = (props) => {
                   handleClickCustomer(data.inviteId);
                 }}
                 style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: theme.text.primary,
+                  fontSize: 16,
+                  color: theme.table.underline,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  textDecoration: 'underline',
                   textAlign: 'left',
                   paddingLeft: 17,
                 }}
               >
-                <span
-                  style={{
-                    borderBottom: '1px solid',
-                    borderColor: theme.text.primary,
-                  }}
-                >
                   {_.trim(data?.customerName) ?? '-'}
-                </span>
               </div>
             </div>
           );
@@ -225,10 +188,9 @@ const CustomerLedgerSummary = (props) => {
             >
               <div
                 style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
+                  fontSize: 14,
+                  color: colors.manatee.color,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
                 }}
               >
                 Opening Balance
@@ -243,17 +205,14 @@ const CustomerLedgerSummary = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'right',
-
-                marginLeft: '1.2%',
+                justifyContent: 'center',
               }}
             >
               <div
                 style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
+                  fontSize: 16,
                   color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                   textAlign: 'center',
                 }}
               >
@@ -273,17 +232,16 @@ const CustomerLedgerSummary = (props) => {
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 width: '10rem',
-                justifyContent: 'right',
+                justifyContent: 'center',
                 display: 'flex',
                 alignItems: 'center',
               }}
             >
               <div
                 style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
+                  fontSize: 14,
+                  color: colors.manatee.color,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
                 }}
               >
                 Total Credit
@@ -298,16 +256,14 @@ const CustomerLedgerSummary = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'right',
-                marginLeft: '3.9%',
+                justifyContent: 'center',
               }}
             >
               <div
                 style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
+                  fontSize: 16,
                   color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                   textAlign: 'center',
                 }}
               >
@@ -334,10 +290,9 @@ const CustomerLedgerSummary = (props) => {
             >
               <div
                 style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
+                  fontSize: 14,
+                  color: colors.manatee.color,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
                 }}
               >
                 Total Debit
@@ -352,16 +307,14 @@ const CustomerLedgerSummary = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'right',
-                marginLeft: '7.4%',
+                justifyContent: 'right'
               }}
             >
               <div
                 style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
+                  fontSize: 16,
                   color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                   textAlign: 'center',
                 }}
               >
@@ -388,10 +341,9 @@ const CustomerLedgerSummary = (props) => {
             >
               <div
                 style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
+                  fontSize: 14,
+                  color: colors.manatee.color,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
                 }}
               >
                 Amount To Pay/Receive
@@ -406,16 +358,15 @@ const CustomerLedgerSummary = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'right',
+                justifyContent: 'center',
                 marginLeft: '8%',
               }}
             >
               <div
                 style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
+                  fontSize: 16,
                   color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                   textAlign: 'center',
                 }}
               >
@@ -442,10 +393,9 @@ const CustomerLedgerSummary = (props) => {
             >
               <div
                 style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
+                  fontSize: 14,
+                  color: colors.manatee.color,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
                 }}
               >
                 Credit Transactions
@@ -460,16 +410,15 @@ const CustomerLedgerSummary = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'right',
+                justifyContent: 'center',
                 marginLeft: '11%',
               }}
             >
               <div
                 style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
+                  fontSize: 16,
                   color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                   textAlign: 'center',
                 }}
               >
@@ -496,10 +445,9 @@ const CustomerLedgerSummary = (props) => {
             >
               <div
                 style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
+                  fontSize: 14,
+                  color: colors.manatee.color,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
                 }}
               >
                 Debit Transactions
@@ -514,16 +462,15 @@ const CustomerLedgerSummary = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'right',
+                justifyContent: 'center',
                 marginLeft: '14%',
               }}
             >
               <div
                 style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
+                  fontSize: 16,
                   color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                   textAlign: 'center',
                   padding: '16px',
                 }}
@@ -535,7 +482,7 @@ const CustomerLedgerSummary = (props) => {
         },
       },
     ],
-    []
+    [theme]
   );
 
   return (
@@ -558,6 +505,9 @@ const CustomerLedgerSummary = (props) => {
       onPreviousPage={onPreviousPage}
       setPageNo={setPageNo}
       showPagination={true}
+      tableHeaderRowStyle={{
+        padding: '10px 0px'
+      }}
     />
   );
 };

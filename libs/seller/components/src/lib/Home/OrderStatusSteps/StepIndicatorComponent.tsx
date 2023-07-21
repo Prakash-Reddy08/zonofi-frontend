@@ -1,10 +1,11 @@
-import React, { useContext } from 'react';
+import React, { MutableRefObject, useContext } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import StepIndicator from 'react-native-step-indicator';
 import { useNavigation } from '@react-navigation/native';
 import { ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
+import { dispatch, updateBrowseProducts } from '@zonofi/seller-rtk-store';
 
 const data = [
   {
@@ -54,11 +55,22 @@ const customStyles = {
   currentStepLabelColor: '#4285F4',
 };
 
-const StepIndicatorComponent = () => {
+export interface StepIndicatorComponentProps{
+  tourRef: MutableRefObject<any>;
+}
+
+const StepIndicatorComponent = ({tourRef}: StepIndicatorComponentProps) => {
   const currentTheme = useContext(ThemeContext);
 
   const { theme } = currentTheme;
   const navigation = useNavigation();
+  const navigateProdcuts = () => {
+    dispatch(updateBrowseProducts(true))
+    //@ts-ignore
+    navigation.navigate('principal',{
+      screen:'products'
+    })
+  }
   const renderLabel = ({ position, stepStatus, label, currentPosition }) => {
     return (
       <View style={[styles.container, { marginTop: position === 0 ? 38 : 36 }]}>
@@ -87,10 +99,8 @@ const StepIndicatorComponent = () => {
           <TouchableOpacity
             onPress={() =>
               position === 0
-                ? //@ts-ignore
-                  navigation.navigate('principal', {
-                    screen: 'products',
-                  })
+                ? 
+                navigateProdcuts()
                 : ''
             }
             style={{
@@ -124,7 +134,7 @@ const StepIndicatorComponent = () => {
   };
 
   return (
-    <View style={{ flex: 1, paddingLeft: 5 }}>
+    <View style={{ flex: 1, paddingLeft: 5 }} ref={tourRef}>
       <StepIndicator
         customStyles={customStyles}
         currentPosition={0}

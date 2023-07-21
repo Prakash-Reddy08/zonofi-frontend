@@ -14,6 +14,8 @@ import {
 import {
   ConfigSummary,
   Hierarchy,
+  getSearchActive,
+  getSearchKey,
   getWorkspaceId,
   useAppSelector,
   useConfigSummaryMutation,
@@ -21,12 +23,11 @@ import {
 import { useLazyGetCustomersGroupsQuery } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _ from 'lodash';
-import { CustomHeader, CustomHeaderProps } from '@zonofi/commerce-design-system';
+import { CustomHeader, CustomHeaderProps } from '@zonofi/seller-design-system';
 
 interface Data {
   id: string;
   customersGroups: string;
-  // totalMembers: number;
   noOfModules: string;
   activeSettings: string;
   lastUpdated: string;
@@ -43,13 +44,8 @@ export const CustomersGroupsScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [searchText, setSearchText] = useState('');
-  const [search, setSearch] = useState(false);
-  const [startRecord, setStartRecord] = useState(0);
-  const [pageNo, setPageNo] = useState(1);
-  const [endRecord, setEndRecord] = useState(0);
-  const [totalCount, setTotalCount] = useState(0);
-  const [pageSize, setPageSize] = useState(20);
+  const searchText = useAppSelector(getSearchKey);
+  const search = useAppSelector(getSearchActive);
   const [data, setData] = useState<Data[]>([]);
   const [searchData, setSearchData] = useState<Data[]>([]);
   const [selectedData, setSelectedData] = useState<Selected>();
@@ -65,29 +61,14 @@ export const CustomersGroupsScreen: React.FC = () => {
   };
   const [filters, setFilters] = useState<CustomHeaderProps>();
 
-  const onSelectPage = (pageSize: number) => {
-    setPageSize(pageSize);
-  };
-
   React.useEffect(() => {
     setFilters({
-      heading: 'Customer Groups',
-      includeFilter: false,
-      includePagination: false,
-      includeSearch: true,
-      startRecord:startRecord,
-      endRecord:endRecord,
-      totalRecords:totalCount,
-      setPageNo:setPageNo,
-      pageNo:pageNo,
-      lastPage:Math.ceil(totalCount / pageSize),
-      onSelect: onSelectPage,
-      searchText: searchText,
-      setSearchText: setSearchText,
-      handleKeyEnter: handleKeyEnter,
-      handleSearch: setSearch,
-      pageDetails: pageSize,
-      isShowSearchCard: false,
+      left: ['heading'],
+      right: ['search'],
+      heading: { text: 'Customer Groups' },
+      search: {
+        handleKeyEnter: handleKeyEnter,
+      },
     });
   }, []);
 
@@ -113,7 +94,7 @@ export const CustomersGroupsScreen: React.FC = () => {
   };
 
   React.useEffect(() => {
-    const filteredData = data?.filter((x) => 
+    const filteredData = data?.filter((x) =>
       x.customersGroups.toLowerCase().replace(' ', '').includes(searchText)
     );
     const newData = filteredData?.length === 0 ? data : filteredData;
@@ -127,15 +108,14 @@ export const CustomersGroupsScreen: React.FC = () => {
       hierarchy: 'route',
     });
     setIsLoading(false);
-  }
+  };
 
   React.useEffect(() => {
-    getCustomerGroups()
+    getCustomerGroups();
   }, []);
 
   React.useEffect(() => {
     if (!search) {
-      setSearchText('');
       getCustomerGroups();
     }
   }, [search]);

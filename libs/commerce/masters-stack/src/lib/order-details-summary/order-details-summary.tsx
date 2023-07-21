@@ -1,191 +1,237 @@
-import { ThemeContext } from '@zonofi/shared';
-import React, { useContext } from 'react';
+import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
+import {
+  getFormattedAmount,
+  LoadingSpinner,
+  ThemeContext,
+  DetailsItem,
+} from '@zonofi/shared';
+import moment from 'moment';
+import React, { useContext, useRef, useState } from 'react';
 import { View } from 'react-native';
-import DetailsItem from '../details-item/details-item';
-import OrderSummary from '../order-summary/order-summary';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
+import _, { isFinite } from 'lodash';
 
 /* eslint-disable-next-line */
-export interface OrderDetailsSummaryProps {}
+export interface OrderDetailsSummaryProps {
+  summary?: CreateOrderResponse;
+  isCfaView: boolean;
+  onDownload?: () => void;
+}
 
-export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({}) => {
-  const data = () => {
-    const currentTheme = useContext(ThemeContext);
-    const { theme } = currentTheme;
+interface SummaryItem {
+  id: string;
+  header: string;
+  value: string;
+  color?: string;
+  underline?: boolean;
+  size?: number;
+  bold?: boolean;
+}
+
+export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
+  summary,
+  isCfaView,
+  onDownload,
+}) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
+  const ref = useRef(null) as any;
+  const [width, setWidth] = useState(0);
+  const handleLayout = () => {
+    ref.current?.measure((_x: any, _y: any, width: any, _height: any) => {
+      setWidth(width);
+    });
+  };
+
+  const orderedUserTypeLookup: { [key: string]: string } = {
+    C: 'Customer',
+    CFA: 'CFA',
+    Sales: 'Sales',
+  };
+  const upperSection: SummaryItem[] = [
+    {
+      id: 'poNumber',
+      header: 'PO Number',
+      value:
+        (!_.isUndefined(summary?.poFile) && !_.isEmpty(summary?.poFile)
+          ? summary?.poFile.poNumber
+          : '-') ?? '-',
+      color: '#4481B4',
+      underline: !_.isUndefined(summary?.poFile) && !_.isEmpty(summary?.poFile),
+      size: isCfaView ? 1 : 2,
+    },
+    {
+      id: 'orderDate',
+      header: 'Order Date',
+      value: summary?.documentDate
+        ? moment(summary?.documentDate).format('DD/MM/YYYY')
+        : '-',
+    },
+    {
+      id: 'orderVia',
+      header: 'Mode of Order',
+      value: summary?.poFile?.importSource ?? 'manual',
+    },
+    {
+      id: 'skuCount',
+      header: 'SKU Count',
+      value: summary?.skucount?.toString() ?? '-',
+    },
+    { id: 'distributor', header: 'Distributor', value: '-' },
+    {
+      id: 'orderedBy',
+      header: 'Ordered By',
+      value:
+        summary?.createdByName ??
+        (orderedUserTypeLookup[summary?.userType || ''] || '-'),
+      color: '#4481B4',
+      underline: true,
+    },
+    {
+      id: 'cfaName',
+      header: 'CFA Name',
+      value: summary?.cfaName ?? '-',
+      color: '#4481B4',
+      underline: true,
+      size: 2,
+    },
+  ];
+
+  const lowerSection: SummaryItem[] = [
+    {
+      id: 'totalOrderValue',
+      header: 'Total Order Value',
+      value: getFormattedAmount(
+        Number(summary?.subTotal) + Number(summary?.discount)
+      ),
+      bold: true,
+    },
+    {
+      id: 'schemeSavings',
+      header: '(-) Scheme Savings',
+      value: getFormattedAmount(Number(summary?.discount)),
+      color: '#4F9E52',
+      bold: true,
+    },
+    {
+      id: 'grossOrderValue',
+      header: '(=) Gross Order Value',
+      value: getFormattedAmount(Number(summary?.subTotal)),
+      bold: true,
+    },
+    {
+      id: 'tax',
+      header: '(+) Tax',
+      value: getFormattedAmount(Number(summary?.taxAmount)),
+      bold: true,
+    },
+    {
+      id: 'netOrderValue',
+      header: '(=) Net Order Value',
+      value: getFormattedAmount(Number(summary?.subTotalWithTax)),
+      bold: true,
+    },
+    {
+      id: 'invoicedItems',
+      header: 'Invoiced Items',
+      value: `${
+        isFinite(Number(summary?.invoiceSummary?.invoicedItem))
+          ? summary?.invoiceSummary?.invoicedItem
+          : 0
+      } Of ${isFinite(Number(summary?.skucount)) ? summary?.skucount : 0}`,
+      bold: true,
+    },
+    {
+      id: 'invoicedAmt',
+      header: 'Invoiced Value',
+      value: getFormattedAmount(Number(summary?.invoiceSummary?.totalAmount)),
+      bold: true,
+    },
+  ];
+
+  const itemWidth = width / 8;
+
+  const displayData = (item: SummaryItem) => {
+    const bold = item.bold ?? false;
+    const size = item.size ?? 1;
+
     return (
-      <View>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <View style={{ width: '25%' }}>
-            <DetailsItem
-              heading={'PO Number'}
-              value={'WHW2WE6HD8, 2138WZWSC7'}
-              textColor={'#4481B4'}
-              padding={true}
-              headingFont={theme.fontConfig.regular}
-              textDecoration={true}
-            />
-          </View>
-          <View
-            style={{
-              width: '22%',
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-            }}
-          >
-            <DetailsItem
-              heading={'Order Date'}
-              value={'27/04/2023'}
-              padding={true}
-              headingFont={theme.fontConfig.regular}
-            />
-
-            <DetailsItem
-              heading={'SKU Count'}
-              value={'50'}
-              padding={true}
-              headingFont={theme.fontConfig.regular}
-            />
-          </View>
-          <View
-            style={{
-              width: '45%',
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-            }}
-          >
-            <DetailsItem
-              heading={'Ordered Via'}
-              list={
-                <View style={{ marginLeft: -4 }}>
-                  <OrderTypeTag orderType={'upload'} />
-                </View>
-              }
-              padding={true}
-              headingFont={theme.fontConfig.regular}
-            />
-
-            <View style={{ marginRight: '33%' }}>
-              <DetailsItem
-                heading={'Ordered By'}
-                value={'Ojaswini Kurabar (CFA)'}
-                padding={true}
-                headingFont={theme.fontConfig.regular}
-                textColor={'#4481B4'}
-                textDecoration={true}
-              />
-            </View>
-          </View>
-        </View>
-        <View
-          style={{
-            borderWidth: 1,
-            borderColor: theme.table.highlight,
-            backgroundColor: theme.table.highlight,
-            marginTop: 6,
-            marginBottom: 1,
-            marginHorizontal: 10,
-          }}
-        ></View>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <View
-            style={{
-              flexDirection: 'row',
-              width: '25%',
-              justifyContent: 'space-between',
-            }}
-          >
-            <DetailsItem
-              heading={'Total Order Value'}
-              value={'₹ 3,50,000'}
-              padding={true}
-              valueFont={theme.fontConfig.bold}
-              headingFont={theme.fontConfig.regular}
-            />
-            <DetailsItem
-              heading={'(-) Scheme Savings'}
-              value={'₹ 50,000'}
-              padding={true}
-              textColor={'#4F9E52'}
-              valueFont={theme.fontConfig.bold}
-              headingFont={theme.fontConfig.regular}
-            />
-          </View>
-          <View
-            style={{
-              width: '22%',
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-            }}
-          >
-            <DetailsItem
-              heading={'(=) Gross Order Value'}
-              value={'₹ 3,00,000'}
-              padding={true}
-              valueFont={theme.fontConfig.bold}
-              headingFont={theme.fontConfig.regular}
-            />
-
-            <DetailsItem
-              heading={'(+) Tax'}
-              value={'₹ 25,000'}
-              padding={true}
-              valueFont={theme.fontConfig.bold}
-              headingFont={theme.fontConfig.regular}
-            />
-          </View>
-          <View
-            style={{
-              width: '45%',
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-            }}
-          >
-            <DetailsItem
-              heading={'(=) Net Order Value'}
-              value={'₹ 3,25,000'}
-              padding={true}
-              valueFont={theme.fontConfig.bold}
-              headingFont={theme.fontConfig.regular}
-            />
-            <View
-              style={{
-                borderWidth: 1,
-                borderColor: theme.table.highlight,
-                backgroundColor: theme.table.highlight,
-                margin: 10,
-                height: 50,
-              }}
-            ></View>
-            <View
-              style={{
-                flexDirection: 'row',
-                marginRight: '25%',
-                justifyContent: 'space-between',
-              }}
-            >
-              <View style={{ flexDirection: 'row', marginRight: 45 }}>
-                <DetailsItem
-                  heading={'Invoiced Items'}
-                  value={'30 Of 50'}
-                  padding={true}
-                  valueFont={theme.fontConfig.bold}
-                  headingFont={theme.fontConfig.regular}
+      <View
+        style={[
+          { width: itemWidth * size },
+          item.id === 'netOrderValue' && {
+            borderRightWidth: 1,
+            borderRightColor: theme.table.highlight,
+          },
+        ]}
+      >
+        {item.id === 'orderVia' ? (
+          <DetailsItem
+            heading={item.header}
+            list={
+              <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
+                <OrderTypeTag
+                  orderType={item.value}
+                  fileDateTime={summary?.documentDate}
+                  downloadFile={onDownload}
                 />
               </View>
-              <DetailsItem
-                heading={'Invoiced Value'}
-                value={'₹ 2,50,000'}
-                padding={true}
-                valueFont={theme.fontConfig.bold}
-                headingFont={theme.fontConfig.regular}
-              />
-            </View>
-          </View>
-        </View>
+            }
+            padding={true}
+            headingFont={theme.fontConfig.bold}
+          />
+        ) : (
+          <DetailsItem
+            heading={item.header}
+            value={item.value}
+            padding={true}
+            headingFont={theme.fontConfig.bold}
+            underline={item.underline}
+            textColor={item.color}
+            valueFont={bold ? theme.fontConfig.bold : theme.fontConfig.regular}
+          />
+        )}
       </View>
     );
   };
-  return <OrderSummary height={144} value={data()} />;
+
+  return (
+    <View
+      ref={ref}
+      onLayout={handleLayout}
+      style={{
+        backgroundColor: theme.table.linearGradient.primary,
+        borderRadius: 4,
+        marginVertical: 10,
+        height: 144,
+        padding: 10,
+      }}
+    >
+      {width === 0 ? (
+        <LoadingSpinner size={'large'} />
+      ) : (
+        <>
+          <View style={{ flexDirection: 'row', alignItems: 'center'}}>
+            {upperSection
+              .filter((x) => (!isCfaView ? x.id !== 'distributor' : x))
+              .map((item) => displayData(item))}
+          </View>
+          <View
+            style={{
+              height: 1,
+              backgroundColor: theme.table.highlight,
+              marginVertical: 6,
+              marginHorizontal: 10,
+            }}
+          />
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            {lowerSection.map((item) => displayData(item))}
+          </View>
+        </>
+      )}
+    </View>
+  );
 };
 
 export default OrderDetailsSummary;

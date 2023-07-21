@@ -1,4 +1,10 @@
-import { TouchableOpacity, View, Text, StyleSheet, useWindowDimensions } from 'react-native';
+import {
+  TouchableOpacity,
+  View,
+  Text,
+  StyleSheet,
+  useWindowDimensions,
+} from 'react-native';
 import React, { useContext, useEffect, useState } from 'react';
 import { CfaCustomerData } from '@zonofi/seller-rtk-store';
 import {
@@ -324,33 +330,32 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
             />
           </View>
           {!_.isEmpty(cfaDetails) ? (
-              <View style={{ maxHeight: windowHeight * 0.75 }}>
-                <ReactTable
-                  columns={columns}
-                  data={cfaDetails ?? []}
-                  isCustomer={false}
-                  rowBorder={false}
-                  navigation={() => {}}
-                  padding={5}
-                />
-              </View>
-            )
-              :
-              <View
-                style={{
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  marginTop: '50%',
-                }}
-              >
-                <EmptyView
-                  image={SVGS.NoCFA}
-                  header={'No Customers records found with the search criteria. '}
-                  subHeader={''}
-                  clearSearch={true}
-                />
-              </View>
-          }
+            <View style={{ maxHeight: windowHeight * 0.75 }}>
+              <ReactTable
+                columns={columns}
+                data={cfaDetails ?? []}
+                isCustomer={false}
+                rowBorder={false}
+                navigation={() => {}}
+                padding={5}
+              />
+            </View>
+          ) : (
+            <View
+              style={{
+                justifyContent: 'center',
+                alignItems: 'center',
+                marginTop: '50%',
+              }}
+            >
+              <EmptyView
+                image={SVGS.NoCFA}
+                header={'No Customers records found'}
+                subHeader={''}
+                action={{ text: 'Clear search', function: () => {} }}
+              />
+            </View>
+          )}
         </>
       )}
     </View>

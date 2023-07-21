@@ -1,441 +1,157 @@
-import React, { useContext } from 'react';
-import { SVGS } from '@zonofi/commerce-design-system';
-import { colors, ReactTable, ThemeContext } from '@zonofi/shared';
-import moment from 'moment';
-import { View } from 'react-native';
+import React from 'react';
+import { SVGS } from '../../../../design-system/src/lib/assets';
+import {
+  AllInclusiveTable,
+  ColumnConfig,
+  ColumnKey,
+  getFormattedAmount,
+} from '@zonofi/shared';
+import { Image, View } from 'react-native';
+import { LineData } from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import { TouchableOpacity } from 'react-native-gesture-handler';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsListProps {
-  // orderStatus: string;
-  // orderLineData: any[];
-  // workspaceId: string;
-  // orderId: number;
+  data: LineData[];
+  selectedIds: number[];
+  setSelectedIds: (ids: number[]) => void;
+  setSelectedId: (id: number) => void;
+  setIsOpen: (state: boolean) => void;
+  setSortBy: (value: string) => void;
+  sortDirection: string;
+  setSortDirection: (value: string) => void;
+  columnConfig: Record<ColumnKey, ColumnConfig>;
+  handleNavigate?: (id: number) => void;
 }
 
-export const OrderDetailsList: React.FC<OrderDetailsListProps> = (
-  {
-    // orderStatus,
-    // orderLineData,
-    // workspaceId,
-    // orderId,
-  }
-) => {
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
-  const orderList: any = [
-    {
-      id: 1,
-      skuCode: 'TNQ9Y6M2NK',
-      orderQty: 25,
-      title: 'Syringes',
-      orderAmt: '₹ 20,854.00',
-      offer: '10%',
-      pts: '₹ 275.00',
-      invAmt: '₹ 86,631.00',
-      invItems: 13,
-    },
-    {
-      id: 2,
-      skuCode: 'WHW2WE6HD8',
-      orderQty: 25,
-      title: 'Syringes',
-      orderAmt: '₹ 20,854.00',
-      offer: '10%',
-      pts: '₹ 275.00',
-      invAmt: '₹ 86,631.00',
-      invItems: 13,
-    },
-    {
-      id: 3,
-      skuCode: 'TNQ9Y6M2NA',
-      orderQty: 25,
-      title: 'Syringes',
-      orderAmt: '₹ 20,854.00',
-      offer: '10%',
-      pts: '₹ 275.00',
-      invAmt: '₹ 86,631.00',
-      invItems: 13,
-    },
-    {
-      id: 4,
-      skuCode: 'TNQ9Y6M2NB',
-      orderQty: 25,
-      title: 'Syringes',
-      orderAmt: '₹ 20,854.00',
-      offer: '10%',
-      pts: '₹ 275.00',
-      invAmt: '₹ 86,631.00',
-      invItems: 13,
-    },
-    {
-      id: 5,
-      skuCode: 'TNQ9Y6M2NC',
-      orderQty: 25,
-      title: 'Syringes',
-      orderAmt: '₹ 20,854.00',
-      offer: '10%',
-      pts: '₹ 275.00',
-      invAmt: '₹ 86,631.00',
-      invItems: 13,
-    },
-    {
-      id: 6,
-      skuCode: 'TNQ9Y6M2NR',
-      orderQty: 25,
-      title: 'Syringes',
-      orderAmt: '₹ 20,854.00',
-      offer: '10%',
-      pts: '₹ 275.00',
-      invAmt: '₹ 86,631.00',
-      invItems: 13,
-    },
-    {
-      id: 7,
-      skuCode: 'TNQ9Y6M2NJ',
-      orderQty: 25,
-      title: 'Syringes',
-      orderAmt: '₹ 20,854.00',
-      offer: '10%',
-      pts: '₹ 275.00',
-      invAmt: '₹ 86,631.00',
-      invItems: 13,
-    },
-    {
-      id: 8,
-      skuCode: 'TNQ9Y6M2NM',
-      orderQty: 25,
-      title: 'Syringes',
-      orderAmt: '₹ 20,854.00',
-      offer: '10%',
-      pts: '₹ 275.00',
-      invAmt: '₹ 86,631.00',
-      invItems: 13,
-    },
-    {
-      id: 9,
-      skuCode: 'TNQ9Y6M2ND',
-      orderQty: 25,
-      title: 'Syringes',
-      orderAmt: '₹ 20,854.00',
-      offer: '10%',
-      pts: '₹ 275.00',
-      invAmt: '₹ 86,631.00',
-      invItems: 13,
-    },
-    {
-      id: 10,
-      skuCode: 'TNQ9Y6M2NM',
-      orderQty: 25,
-      title: 'Syringes',
-      orderAmt: '₹ 20,854.00',
-      offer: '10%',
-      pts: '₹ 275.00',
-      invAmt: '₹ 86,631.00',
-      invItems: 13,
-    },
-  ];
-  const tableHeader = (headerText: string) => {
-    const renderWidth = () => {
-      switch (headerText) {
-        case 'SKU Code':
-          return '9vw';
-        case 'Product Title':
-          return '9vw';
-        case 'PTS':
-          return '6vw';
-        case 'Ordered Qty':
-          return '6vw';
-        case 'Invoiced Items':
-          return '9vw';
-        case 'Ordered Amt':
-          return '6vw';
-        case 'Invoiced Amt':
-          return '6vw';
-        case 'Offer/Free':
-          return '6vw';
-        default:
-          return '3vw';
-      }
-    };
-    const paddingLeft = headerText === 'SKU Code' ? 10 : 0;
-    const sortByList = [
-      'PTS',
-      'Ordered Qty',
-      'Invoiced Items',
-      'Ordered Amt',
-      'Invoiced Amt',
-      'Offer/Free',
-    ];
-    const numberList = [
-      'PTS',
-      'Ordered Qty',
-      'Invoiced Items',
-      'Ordered Amt',
-      'Invoiced Amt',
-      'Offer/Free',
-    ];
-    let justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
-    return (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          justifyContent: justifyContent,
-          width: renderWidth(),
-          paddingLeft,
-        }}
-      >
-        <p
-          style={{
-            fontSize: 14,
-            color: colors.manatee.color,
-            fontFamily: theme.fontConfig.bold.fontFamily,
-          }}
-        >
-          {sortByList.includes(headerText) ? (
-            <>
-              {headerText}
-              <img src={SVGS.SortIcon} style={{ marginLeft: 10 }} />
-            </>
-          ) : (
-            <>{headerText}</>
-          )}
-        </p>
-      </div>
-    );
+export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
+  data,
+  selectedIds,
+  setSelectedIds,
+  setSelectedId,
+  setIsOpen,
+  setSortBy,
+  sortDirection,
+  setSortDirection,
+  columnConfig,
+  handleNavigate,
+}) => {
+  const getRowCellDataMap = (orderItems: LineData[]) => {
+    return orderItems.map((item) => {
+      return {
+        skuCode: {
+          title: item?.productVariant?.sku ?? '-',
+          image: (
+            <TouchableOpacity
+              onPress={() => {
+                selectedIds?.includes(item?.id)
+                  ? setSelectedIds(selectedIds.filter((x) => x !== item?.id))
+                  : setSelectedIds([...selectedIds, item?.id]);
+              }}
+              style={{
+                paddingRight: 20,
+                paddingLeft: 5,
+              }}
+            >
+              <Image
+                source={{
+                  uri: selectedIds?.includes(item?.id)
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck,
+                }}
+                style={{
+                  height: 15,
+                  width: 15,
+                }}
+              />
+            </TouchableOpacity>
+          ),
+          isHyperLink: true,
+          navigate: () => {
+            setIsOpen(true);
+            setSelectedId(Number(item?.productVariant?.sku));
+          },
+        },
+        productTitle: {
+          text: item?.productVariant?.translations[0]?.name ?? '-',
+          promotionId:
+            item?.promotionIds && !_.isEmpty(item?.promotionIds)
+              ? Number(item?.promotionIds[0])
+              : 0,
+        },
+        pts: getFormattedAmount(Number(item?.unitPrice)),
+        tax: `${getFormattedAmount(
+          Number(item.linePriceWithTax) - Number(item.linePrice)
+        )} ${
+          item.taxLines && !_.isEmpty(item.taxLines)
+            ? `(${item.taxLines[0]?.taxCategory})`
+            : ''
+        }`,
+        orderedQty: item?.quantity,
+        orderedAmt: getFormattedAmount(Number(item?.proratedLinePriceWithTax)),
+        invoicedQty: item?.invoiceLineSummary?.totalQty || 0,
+        invoicedAmt: item?.invoiceLineSummary?.totalAmount || '-',
+        orderSaving: `${getFormattedAmount(
+          Number(item?.linePrice) - Number(item?.discountedLinePrice)
+        )}`,
+        invoicedValue: getFormattedAmount(
+          Number(item?.invoiceLineSummary?.totalAmount)
+        ),
+        fulfilledOrderQuantity: item?.invoiceLineSummary?.totalQty || '-',
+        fulfilledOrderValue: getFormattedAmount(
+          Number(item?.invoiceLineSummary?.totalAmount)
+        ),
+        erpOrderNumber: item?.erpOrderNumber,
+        bouncedOrderQuantity:
+          item?.quantity - (item?.invoiceLineSummary?.totalQty || 0),
+        recommendedOrderValue: '-',
+        scheme: '-',
+        CO: item?.erpOrderNumber,
+        division: item?.divisionName,
+        headerDivision: item?.orderLineMetaData?.headDivisionName,
+        cfaName: item?.orderLineMetaData?.cfa,
+        actualNumberOfPlacedItems: item?.quantity || '-',
+        numberOfFulfilledItems: item?.invoiceLineSummary?.invoicedItem || '-',
+        numberOfBouncedItems:
+          item?.quantity - (item?.invoiceLineSummary?.invoicedItem || 0),
+        valueOfBouncedItems: getFormattedAmount(Number(item?.linePriceWithTax)),
+      };
+    });
   };
-  const columns = [
-    {
-      id: 'sku',
-      Header: () => tableHeader('SKU Code'),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '9vw',
-            }}
-          >
-            <img
-              src={SVGS.DefaultCheck}
-              style={{ paddingRight: 20, paddingLeft: 5 }}
-            />
-            <p
-              style={{
-                fontSize: 16,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                color: theme.table.underline,
-                textDecoration: 'underline',
-              }}
-            >
-              {data?.skuCode ?? '-'}
 
-              {/* {titleTruncate(data.fulfillmentAddress, 25)} */}
-            </p>
-          </div>
-        );
-      },
+  const checkboxData = {
+    checkboxIcon:
+      selectedIds?.length > 0
+        ? selectedIds?.length === data?.length
+          ? SVGS.Checked
+          : SVGS.Neutral
+        : SVGS.DefaultCheck,
+    handleCheckboxClick: () => {
+      const temp = data?.map((x: any) => x?.id);
+      if (selectedIds?.length !== 0) {
+        setSelectedIds([]);
+      } else {
+        setSelectedIds(temp);
+      }
     },
-    {
-      id: 'title',
-      Header: () => tableHeader('Product Title'),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '9vw',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.title ?? '-'}
-              {/* {data.GSTNumber} */}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'pts',
-      Header: () => tableHeader('PTS'),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'end',
-              width: '6vw',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.pts}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'orderedQty',
-      Header: () => tableHeader('Ordered Qty'),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'end',
-              width: '6vw',
-              alignItems: 'center',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.orderQty}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'orderedAmt',
-      Header: () => tableHeader('Ordered Amt'),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'end',
-              width: '6vw',
-              alignItems: 'center',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.orderAmt}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'offer',
-      Header: () => tableHeader('Offer/Free'),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'end',
-              width: '6vw',
-              alignItems: 'center',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.offer}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'invoicedItems',
-      Header: () => tableHeader('Invoiced Items'),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'end',
-              width: '9vw',
-              alignItems: 'center',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.invItems}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'invoiceAmt',
-      Header: () => tableHeader('Invoiced Amt'),
-      accessor: (data: any) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'end',
-              width: '6vw',
-              alignItems: 'center',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.invAmt}
-            </p>
-          </div>
-        );
-      },
-    },
-  ];
+  };
+  const columns = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SVGS.SortIcon,
+    () => {},
+    checkboxData
+  );
   return (
     <View style={{ flex: 1, height: '90vh' }}>
-      <ReactTable
+      <AllInclusiveTable
+        wrapperClassName="fixActionColumn"
         columns={columns}
-        data={orderList ?? []}
-        isCustomer={false}
-        navigation={() => {}}
-        padding={5}
-        rowBorder={true}
+        data={getRowCellDataMap(data ?? [])}
       />
     </View>
   );

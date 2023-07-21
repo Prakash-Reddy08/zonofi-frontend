@@ -47,18 +47,16 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [paymentSummaryModalVisible, setPaymentSummaryModalVisible] =
     useState(false);
-  const [updateOrder] = useUpdateOrderMutation();
-  const [fetchActiveOrder] = useLazyGetActiveOrderQuery();
   const [submitCartOrder, submitCartOrderResponse] =
     useSumbitCartOrderMutation();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   React.useEffect(() => {
-    if (selectedPrincipal?.sellerId && selectedPrincipal?.inviteId)
-      fetchActiveOrder({
-        sellerWorkspaceId: selectedPrincipal?.sellerId,
-        customerInviteId: selectedPrincipal?.inviteId,
-      });
+    // if (selectedPrincipal?.sellerId && selectedPrincipal?.inviteId)
+    //   fetchActiveOrder({
+    //     sellerWorkspaceId: selectedPrincipal?.sellerId,
+    //     customerInviteId: selectedPrincipal?.inviteId,
+    //   });
   }, [selectedPrincipal?.sellerId]);
 
   const cartSummaryItems = [

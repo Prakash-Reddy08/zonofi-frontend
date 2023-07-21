@@ -1,0 +1,391 @@
+import React, { useContext, useState } from 'react';
+import {
+  Tooltip,
+  TexWithImage,
+  ThemeContext,
+  ColumnConfig,
+  ColumnKey,
+  colors,
+  AvatarNameStatus,
+  CustomerListStatusTag,
+  CustomerGroups,
+  CustomerListActions,
+  CfaCustomersListOptions,
+  CheckboxNavigate,
+  CustomPopUp,
+  CustomSvg,
+  ProductDeletePopUp,
+} from '@zonofi/shared';
+import { AddToCart, TextWithOffer } from '@zonofi/seller-design-system';
+import Icon from 'react-native-easy-icon';
+
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+
+export const useReactTableCell = (
+  columnConfig: Record<ColumnKey, ColumnConfig>,
+  setSortBy: (value: string) => void,
+  sortDirection: string,
+  setSortDirection: (value: string) => void,
+  sortIcon: any,
+  handleNavigate: any,
+  checkboxData?: { checkboxIcon: string; handleCheckboxClick: () => void },
+  headerIcon?: any,
+  SVGS?: any
+) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
+  const defaultColor = theme.text.primary;
+  const linkColor = theme.table.underline;
+
+  const headerExtras = (headerExtra: any) => {
+    const type = headerExtra.type;
+    switch (type) {
+      case 'info':
+        const [info, setInfo] = useState(false);
+        const title = headerExtra.title;
+        const details = headerExtra.details;
+        return (
+          <CustomPopUp
+            icon={
+              <div style={{ marginLeft: 2 }}>
+                <CustomSvg
+                  svg={headerIcon}
+                  colors={{
+                    fill: info ? colors.steelBlue.color : colors.manatee.color,
+                  }}
+                />
+              </div>
+            }
+            event="click"
+            arrow={true}
+            color={theme.primary}
+            onOpen={() => setInfo(true)}
+            onClose={() => setInfo(false)}
+            content={
+              <View
+                style={[
+                  { backgroundColor: theme.primary },
+                  {
+                    padding: 16,
+                    width: 250,
+                    shadowColor: colors.black.color,
+                    shadowOpacity: 0.08,
+                    shadowRadius: 12,
+                    shadowOffset: { height: 4, width: 0 },
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    {
+                      ...theme.fontConfig.bold,
+                      color: theme.filter.text,
+                    },
+                    { letterSpacing: 1, fontSize: 10 },
+                  ]}
+                >
+                  {title}
+                </Text>
+                <Text
+                  style={{
+                    ...theme.fontConfig.regular,
+                    color: theme.text.primary,
+                    fontSize: 16,
+                    paddingTop: 12,
+                  }}
+                >
+                  {details}
+                </Text>
+              </View>
+            }
+          />
+        );
+      case 'kababMenu':
+        return (
+          <ProductDeletePopUp
+            handleClick={headerExtra.handleClick}
+            SVGS={SVGS}
+          />
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  const tableHeader = (headerConfig: ColumnConfig) => {
+    const { alignment } = headerConfig;
+
+    const headerText = headerConfig.name;
+    const isSortable = !!headerConfig.sortField;
+    const isCheckboxField = headerConfig.isCheckboxField;
+    const handleCheckboxClick =
+      checkboxData && checkboxData.handleCheckboxClick;
+    const checkboxIcon = checkboxData && checkboxData.checkboxIcon;
+
+    const handleSort = () => {
+      sortByColumns(headerText);
+      setSortDirection(sortDirection === 'ASC' ? 'DESC' : 'ASC');
+    };
+
+    const extraElement = headerConfig.headerExtra;
+
+    const headerStyles = StyleSheet.create({
+      standardHeaderStyle: {
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: alignment ? alignment : 'flex-start',
+        alignItems: 'center',
+      },
+      standardHeaderTextStyle: {
+        fontSize: 14,
+        color: colors.manatee.color,
+        fontFamily: theme.fontConfig.bold.fontFamily,
+        whiteSpace: 'nowrap',
+        marginBlockStart: '1em',
+        marginBlockEnd: '1em',
+      },
+      sortIcon: {
+        width: 10,
+        height: 12,
+        marginLeft: 10,
+      },
+    });
+
+    return (
+      <View style={headerStyles.standardHeaderStyle}>
+        <Text style={headerStyles.standardHeaderTextStyle}>
+          {isCheckboxField && (
+            <TouchableOpacity
+              onPress={() => {
+                handleCheckboxClick && handleCheckboxClick();
+              }}
+              style={{
+                paddingRight: 20,
+                paddingLeft: 5,
+              }}
+            >
+              <Image
+                source={{ uri: checkboxIcon }}
+                style={{
+                  height: 15,
+                  width: 15,
+                }}
+              />
+            </TouchableOpacity>
+          )}
+          {headerText}
+          {isSortable && (
+            <TouchableOpacity onPress={handleSort}>
+              <Image style={headerStyles.sortIcon} source={{ uri: sortIcon }} />
+            </TouchableOpacity>
+          )}
+        </Text>
+        {extraElement && <Text>{headerExtras(extraElement)}</Text>}
+      </View>
+    );
+  };
+
+  const renderCell = (
+    data: { row: any },
+    columnKey: ColumnKey,
+    color: string,
+    index?: number
+  ) => {
+    const original = data?.row.original;
+    const { field, alignment, isHyperlink } = columnConfig[columnKey];
+
+    const value: any = original[columnKey];
+
+    const cellStyles = StyleSheet.create({
+      standardCellStyle: {
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: alignment ? alignment : 'flex-start',
+        paddingLeft: index === 0 ? 10 : 0,
+        alignItems: 'center',
+        paddingRight: alignment === 'flex-end' ? '8px' : 0, //added to offset render from divider line incase of actions
+      },
+      standardCellTextStyle: {
+        fontSize: 16,
+        color,
+        ...theme.fontConfig.regular,
+        cursor: isHyperlink ? 'pointer' : undefined,
+        whiteSpace: 'nowrap',
+        marginBlockStart: '1em',
+        marginBlockEnd: '1em',
+      },
+      multiLineCellStyle: {
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: alignment ? alignment : 'flex-start',
+        paddingLeft: index === 0 ? 10 : 0,
+        alignItems: 'center',
+        paddingRight: alignment === 'flex-end' ? '8px' : 0, //added to offset render from divider line incase of actions
+        marginBlockStart: '0.5em',
+        marginBlockEnd: '0.5em',
+      },
+      multiLineCellTextStyle: {
+        fontSize: 16,
+        color,
+        ...theme.fontConfig.regular,
+        cursor: isHyperlink ? 'pointer' : undefined,
+        whiteSpace: 'nowrap',
+      },
+    });
+
+    switch (field) {
+      case 'checkboxNavigate':
+        return (
+          <CheckboxNavigate
+            title={value?.title}
+            image={value?.image}
+            isHyperLink={value?.isHyperLink}
+            navigate={value?.navigate}
+          />
+        );
+      case 'cfaCustomersListOptions':
+        return (
+          <CfaCustomersListOptions
+            uploadIcon={value.uploadIcon}
+            searchLargeIcon={value.searchLargeIcon}
+            navigate={value.navigate}
+            onClickUploadFile={value.onClickUploadFile}
+          />
+        );
+      case 'customerListActions':
+        return (
+          <CustomerListActions
+            rowData={value.rowData}
+            fetchCustomerStatus={value.fetchCustomerStatus}
+            inviteViaEmail={value.inviteViaEmail}
+            setEditGroupModal={value.setEditGroupModal}
+            setData={value.setData}
+          />
+        );
+      case 'customerGroups':
+        return <CustomerGroups customerGroups={value} />;
+      case 'customerListStatusTag':
+        return <CustomerListStatusTag isActive={value.isActive} />;
+      case 'avatarNameStatus':
+        return (
+          <AvatarNameStatus
+            companyName={value.companyName}
+            profilePic={value.profilePic}
+            status={value.status}
+            onClick={value.onClick}
+          />
+        );
+      case 'toolTip':
+        return (
+          <Tooltip
+            title={value.title}
+            bgColor={value.bgColor}
+            image={value.image}
+            textColor={value.color}
+            text={value.text}
+          />
+        );
+      case 'textWithImage':
+        return (
+          <TexWithImage
+            title={value?.title}
+            image={value?.image}
+            isHyperLink={value?.isHyperLink}
+            navigate={value?.navigate}
+          />
+        );
+      case 'addToCart':
+        return value.enabled ? <AddToCart selectedOrder={value} /> : null;
+      case 'textWidOfferTooltip': {
+        return (
+          <TextWithOffer text={value?.text} promotionId={value?.promotionId} />
+        );
+      }
+      case 'multiLine':
+        return (
+          <View style={cellStyles.multiLineCellStyle}>
+            <View>
+              {value.map((line: any) => (
+                <Text
+                  onPress={
+                    isHyperlink
+                      ? () => handleNavigate(data?.row.original?.id)
+                      : undefined
+                  }
+                  style={cellStyles.multiLineCellTextStyle}
+                >
+                  {line}
+                </Text>
+              ))}
+            </View>
+          </View>
+        );
+      default:
+        return (
+          <View style={cellStyles.standardCellStyle}>
+            <Text
+              onPress={
+                isHyperlink
+                  ? () => handleNavigate(data?.row.original?.id)
+                  : undefined
+              }
+              style={cellStyles.standardCellTextStyle}
+            >
+              {value}
+            </Text>
+          </View>
+        );
+    }
+  };
+
+  const sortByColumns = (headerText: string) => {
+    const key = Object.keys(columnConfig).find(
+      (k) => columnConfig[k as ColumnKey].name === headerText
+    ) as ColumnKey;
+
+    setSortBy(columnConfig[key]?.sortField || '');
+  };
+
+  const columns = Object?.keys(columnConfig)
+    ?.filter(
+      (item) =>
+        columnConfig[item]?.isVisible === undefined ||
+        columnConfig[item]?.isVisible === true
+    )
+    .map((id, i) => {
+      const key = id as ColumnKey;
+      if (!columnConfig[key].isActionable || columnConfig[key].isComponent) {
+        return {
+          id,
+          header: () => tableHeader(columnConfig[key]),
+          cell: (data: { row: any }) =>
+            renderCell(
+              data,
+              key,
+              columnConfig[key].color ??
+                (columnConfig[key].isHyperlink ? linkColor : defaultColor)
+            ),
+        };
+      } else {
+        return {
+          id: 'download',
+          isActionable: true,
+          header: () => tableHeader(columnConfig[key]),
+          cell: () => (
+            <Text style={{ display: 'flex', justifyContent: 'center' }}>
+              <Icon
+                type={'antdesign'}
+                name={'download'}
+                color={'#4481B4'}
+                size={16}
+              />
+            </Text>
+          ),
+        };
+      }
+    });
+
+  return columns;
+};

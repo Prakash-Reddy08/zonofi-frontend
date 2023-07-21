@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -21,6 +21,8 @@ import {
   useLazyGetCustomerByIdQuery,
   useLazyGetPaymentLinkQuery,
 } from '@zonofi/seller-rtk-store';
+import Icon from 'react-native-easy-icon';
+import { ThemeContext } from '@zonofi/shared';
 
 const ShareModal = ({
   showShareModal,
@@ -36,6 +38,8 @@ const ShareModal = ({
   isLoading,
   setShowAddNumberModal,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const [link, setLink] = useState('');
   const [whatsappLink, setWhatsappLink] = useState('');
   const [activeTab, setActiveTab] = useState(STRINGS.MAIL);
@@ -43,6 +47,8 @@ const ShareModal = ({
   const [fetchInviteLink, inviteLinkRes] = useLazyGetPaymentLinkQuery();
   const [fetchCustomerDetails, customerDetailsRes] =
     useLazyGetCustomerByIdQuery();
+
+  console.log('text', subjectText)  
   useEffect(() => {
     const getLink = async () => {
       await fetchInviteLink({
@@ -65,7 +71,7 @@ const ShareModal = ({
       setLink(inviteLinkRes?.data?.linkURL);
     }
     if (customerDetailsRes.isSuccess && customerDetailsRes?.data) {
-      setMobileNumber(customerDetailsRes?.data?.records[0]?.phone);
+      setMobileNumber(customerDetailsRes?.data?.customers[0]?.mobile);
     }
   }, [inviteLinkRes, customerDetailsRes]);
 
@@ -101,22 +107,25 @@ const ShareModal = ({
     }
   };
 
-  const tabs = (tab, lable, icon, type) => {
+  const tabs = (tab, lable, Icon, type) => {
     return (
       <TouchableOpacity
         onPress={() => handleTabChange(tab, type)}
-        style={tab === activeTab ? styles.activeTabStyle : styles.tabStyle}
+        style={{ flexDirection: 'row' }}
       >
-        <Text
-          style={
-            tab === activeTab ? styles.activeTabTextStyle : styles.tabTextStyle
-          }
-        >
-          {lable}
-        </Text>
+        <View>
+          <Text style={tab === activeTab ? styles.selectedTab : styles.tab}>
+            {lable}
+          </Text>
+          {tab === activeTab && (
+            <View
+              style={[styles.selectedTabHighlighter, styles.marginLeftTwenty]}
+            />
+          )}
+        </View>
         {!(tab === STRINGS.OTHER) && (
           <View style={styles.iconStyle}>
-            <img src={icon} />
+            <Icon />
           </View>
         )}
       </TouchableOpacity>
@@ -126,7 +135,7 @@ const ShareModal = ({
   const renderShareButton = () => {
     return (
       <LinearGradient
-        colors={['#50C9FF', '#007AB2']}
+        colors={['#4481B4', '#22415A']}
         start={{ x: 0, y: 1 }}
         end={{ x: 1, y: 0 }}
         style={styles.modalButton}
@@ -158,9 +167,20 @@ const ShareModal = ({
     >
       <BlurView />
       <View style={styles.modalBackground}>
-        <View style={styles.modalShareLink}>
+        <View
+          style={[
+            styles.modalShareLink,
+            {
+              backgroundColor: theme.enableEdit
+                ? theme.drawer.background
+                : theme.primary,
+            },
+          ]}
+        >
           <View style={styles.modalTitle}>
-            <Text style={styles.modalTitleText}>
+            <Text
+              style={[styles.modalTitleText, { color: theme.text.primary }]}
+            >
               {isShare ? STRINGS.SHARE_HEADER : STRINGS.REMINDER_HEADER}
             </Text>
             <Pressable
@@ -170,23 +190,30 @@ const ShareModal = ({
                 setShowShareModal(false);
               }}
             >
-              <img src={SVGS.CloseIconSVG} />
+              <Icon
+                type="antdesign"
+                name="close"
+                size={20}
+                color={theme.text.primary}
+              />
             </Pressable>
           </View>
-          <Text style={styles.modalSubTitleText}>
+          <Text
+            style={[styles.modalSubTitleText, { color: theme.text.primary }]}
+          >
             {isShare ? STRINGS.SHARE_SUB_HEADER : STRINGS.REMINDER_SUB_HEADER}{' '}
             {customerDetails.name} Company
           </Text>
           <View style={styles.textAreaContainer}>
             <View style={styles.tabsContainer}>
               {ShareOptions.map((option) =>
-                tabs(option.tab, option.lable, option.icon, option.type)
+                tabs(option.tab, option.lable, option.Icon, option.type)
               )}
             </View>
             {isLoading ? (
               <View style={styles.loadingStatus}>
                 <ActivityIndicator
-                  color={Colors.zonoDarkGrey}
+                  color={theme.text.primary}
                   size={'small'}
                   style={styles.activityIndicator}
                 />
@@ -198,7 +225,9 @@ const ShareModal = ({
                 nestedScrollEnabled={true}
                 style={styles.messageContainer}
               >
-                <Text style={styles.message}>Message</Text>
+                {/* <Text style={[styles.message, { color: theme.text.primary }]}>
+                  Message
+                </Text> */}
                 {!(activeTab === STRINGS.SMS) ? (
                   activeTab === STRINGS.MAIL ? (
                     <>
@@ -206,8 +235,8 @@ const ShareModal = ({
                         id="editedSubject"
                         dangerouslySetInnerHTML={{ __html: subjectText }}
                         style={{
-                          color: '#FFFFFF',
-                          font: 'normal normal normal 12px/18px Fira Sans',
+                          color: theme.text.primary,
+                          font: theme.fontConfig.regular.fontFamily,
                           outlineStyle: 'none',
                         }}
                       />
@@ -215,8 +244,8 @@ const ShareModal = ({
                         id="editedText"
                         dangerouslySetInnerHTML={{ __html: bodyText }}
                         style={{
-                          color: '#FFFFFF',
-                          font: 'normal normal normal 12px/18px Fira Sans',
+                          color: theme.text.primary,
+                          font: theme.fontConfig.regular.fontFamily,
                           outlineStyle: 'none',
                         }}
                       />
@@ -225,27 +254,45 @@ const ShareModal = ({
                     <>
                       <TextInput
                         value={subjectText}
-                        style={styles.subject}
+                        style={[styles.subject, { color: theme.text.primary }]}
                         editable={false}
                       />
                       <TextInput
                         editable={false}
                         multiline={true}
                         value={bodyText}
-                        style={styles.whatsappContent}
+                        style={[
+                          styles.whatsappContent,
+                          { color: theme.text.primary },
+                        ]}
                       />
                     </>
                   )
                 ) : (
                   <>
-                    <Text style={styles.subject}>{subjectText}</Text>
-                    <Text style={styles.body}>{bodyText}</Text>
+                    <Text
+                      style={[styles.subject, { color: theme.text.primary }]}
+                    >
+                      {subjectText}
+                    </Text>
+                    <Text style={[styles.body, { color: theme.text.primary }]}>
+                      {bodyText}
+                    </Text>
                   </>
                 )}
               </ScrollView>
             ) : (
-              <View style={styles.searchInputContainer}>
-                <View style={styles.searchInput}>
+              <View style={[styles.searchInputContainer]}>
+                <View
+                  style={[
+                    styles.searchInput,
+                    {
+                      backgroundColor: theme.enableEdit
+                        ? '#21222B'
+                        : theme.linearGradient.secondary,
+                    },
+                  ]}
+                >
                   <TextInput
                     editable={false}
                     value={link}
@@ -268,8 +315,8 @@ const ShareModal = ({
               {renderShareButton()}
             </View>
           )}
+          </View>
         </View>
-      </View>
     </Modal>
   );
 };
@@ -279,7 +326,7 @@ const styles = EStyleSheet.create({
     width: '680rem',
     maxHeight: '420rem',
     borderRadius: 22,
-    backgroundColor: '#21222b',
+    // backgroundColor: '#21222b',
   },
   modalTitle: {
     flexDirection: 'row',
@@ -318,7 +365,7 @@ const styles = EStyleSheet.create({
   searchInput: {
     height: '65rem',
     width: '250rem',
-    backgroundColor: '#21222B',
+    // backgroundColor: '#21222B',
     display: 'flex',
     justifyContent: 'center',
     borderWidth: 1,
@@ -334,7 +381,7 @@ const styles = EStyleSheet.create({
   whatsappContent: {
     fontSize: '13rem',
     fontFamily: 'Fira Sans',
-    color: '#FFFFFF',
+    // color: '#FFFFFF',
     lineHeight: '18rem',
     height: '150rem',
     maxHeight: '250rem',
@@ -388,6 +435,7 @@ const styles = EStyleSheet.create({
   iconStyle: {
     height: '12rem',
     width: '14rem',
+    marginTop: 3,
     marginLeft: '5rem',
   },
   shareButtonText: {
@@ -401,7 +449,6 @@ const styles = EStyleSheet.create({
     alignSelf: 'center',
   },
   modalBackground: {
-    backgroundColor: 'rgba(0,0,0,0.5)',
     width: '100%',
     height: '100%',
     display: 'flex',
@@ -483,7 +530,7 @@ const styles = EStyleSheet.create({
   subject: {
     fontSize: '13rem',
     lineHeight: '18rem',
-    color: '#FFFFFF',
+    // color: '#FFFFFF',
     fontFamily: 'Fira Sans',
     textAlign: 'left',
     marginBottom: '10rem',
@@ -498,6 +545,21 @@ const styles = EStyleSheet.create({
   activityIndicator: {
     height: 50,
     alignSelf: 'center',
+  },
+  tab: {
+    color: '#909195',
+    textTransform: 'capitalize',
+    paddingBottom: 6,
+  },
+  selectedTab: {
+    color: '#E85B49',
+    textTransform: 'capitalize',
+    paddingBottom: 6,
+  },
+  selectedTabHighlighter: {
+    height: 3,
+    backgroundColor: '#E85B49',
+    borderRadius: 3,
   },
 });
 

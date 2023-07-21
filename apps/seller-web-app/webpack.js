@@ -3,6 +3,8 @@ const CircularDependencyPlugin = require('circular-dependency-plugin');
 const webpack = require('webpack');
 const withModuleFederation = require('@nrwl/react/module-federation');
 const moduleFederationConfig = require('./module-federation.config');
+const packageJson = require('../../package.json');
+
 
 const federatedWebpack = withModuleFederation({
   ...moduleFederationConfig,
@@ -36,6 +38,7 @@ module.exports = new Promise((resolve) => {
               process.env.NODE_ENV || 'development'
             ),
             __DEV__: process.env.NODE_ENV !== 'production',
+            'process.env.VERSION': JSON.stringify(packageJson.version),
           })
         );
         config.plugins.push(

@@ -6,7 +6,7 @@ import Popup from 'reactjs-popup';
 import { InvoicesDateFilterOption } from '../types/enum';
 import UploadProgressBar from '../UploadProgressBar';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { SmartFilter } from '@zonofi/seller-utilities';
+import { SmartFilter } from '@zonofi/seller-design-system';
 import {
   ArithmeticOperatorInputOptions,
   ListInputItemOptions,

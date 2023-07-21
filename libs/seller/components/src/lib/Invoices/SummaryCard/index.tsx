@@ -1,11 +1,7 @@
 import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
-import { Colors } from '../colors';
 import { getPaymentSummaryCardType } from '../helpers/helpers';
-import { RFPercentage } from 'react-native-responsive-fontsize';
-import { currencyFormat } from '@zonofi/seller-helpers';
-import { Theme, ThemeContext, colors } from '@zonofi/shared';
-import { text } from 'stream/consumers';
+import { Theme, ThemeContext, currencyFormat } from '@zonofi/shared';
 
 interface SummaryCardProps {
   summaryType: string;

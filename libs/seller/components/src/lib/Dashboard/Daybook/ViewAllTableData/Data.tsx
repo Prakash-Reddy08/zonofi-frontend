@@ -19,10 +19,9 @@ import {
   updateInviteId,
   useAppSelector,
   useLazyGetCustomerListQuery,
-  useLazyGetCustomerListSearchQuery,
   useLazyGetCustomerPartyAccountQuery,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.
@@ -37,6 +36,16 @@ export const CollectionColumns = () => {
   const [getCustomerPartyAccount] = useLazyGetCustomerPartyAccountQuery();
   const [getCustomerList] = useLazyGetCustomerListQuery();
   const customerState = useAppSelector(getCustomerState);
+  const theadStyles = {
+    fontSize: 14,
+    color: colors.manatee.color,
+    fontFamily: theme.fontConfig.bold.fontFamily,
+  };
+  const tbodyCellStyles = {
+    fontSize: 16,
+    color: theme.text.primary,
+    fontFamily: theme.fontConfig.regular.fontFamily,
+  };
 
   const handleClickCustomer = async (inviteId) => {
     dispatch(updateInviteId(inviteId));
@@ -79,7 +88,7 @@ export const CollectionColumns = () => {
     {
       id: 'customerCode',
       Header: () => {
-        return <Text style={styles.thead}>Customer Code</Text>;
+        return <Text style={theadStyles}>Customer Code</Text>;
       },
       accessor: (data) => {
         return (
@@ -87,9 +96,10 @@ export const CollectionColumns = () => {
             onPress={() => {
               handleClickCustomer(data.inviteId);
             }}
-            style={[styles.textAccessor, { color: theme.text.primary }]}
           >
-            {data?.customerCode ?? ''}
+            <span style={{ ...tbodyCellStyles }}>
+              {data?.customerCode ?? ''}
+            </span>
           </Pressable>
         );
       },
@@ -98,7 +108,7 @@ export const CollectionColumns = () => {
     {
       id: 'customerName',
       Header: () => {
-        return <Text style={styles.thead}>Customer Name</Text>;
+        return <Text style={theadStyles}>Customer Name</Text>;
       },
       accessor: (data) => {
         return (
@@ -116,14 +126,14 @@ export const CollectionColumns = () => {
                 handleClickCustomer(data.inviteId);
               }}
               style={{
-                fontFamily: 'Fira Sans',
-                fontSize: 14,
-                fontWeight: 500,
                 color: theme.text.primary,
                 textAlign: 'left',
+                ...tbodyCellStyles,
               }}
             >
-              <span style={{ borderBottom: '1px solid white' }}>
+              <span
+                style={{ borderBottom: '1px solid white', ...tbodyCellStyles }}
+              >
                 {_.trim(data?.customerName) ?? '-'}
               </span>
             </div>
@@ -135,11 +145,11 @@ export const CollectionColumns = () => {
     {
       id: 'paymentDate',
       Header: () => {
-        return <Text style={styles.thead}>Payment Date</Text>;
+        return <Text style={theadStyles}>Payment Date</Text>;
       },
       accessor: (data) => {
         return (
-          <Text style={[styles.textAccessor, { color: theme.text.primary }]}>
+          <Text style={[tbodyCellStyles, { color: theme.text.primary }]}>
             {moment(data?.paymentDate).format('Do MMM, YYYY')}
           </Text>
         );
@@ -149,15 +159,14 @@ export const CollectionColumns = () => {
     {
       id: 'paymentId',
       Header: () => {
-        return <Text style={styles.thead}>Payment ID</Text>;
+        return <Text style={theadStyles}>Payment ID</Text>;
       },
       accessor: (data) => {
         return (
-          <Pressable
-            onPress={() => navigateDetailPage(data.id, data.inviteId)}
-            style={[styles.textAccessor, { color: theme.text.primary }]}
-          >
-            <span style={{ borderBottom: '1px solid white' }}>
+          <Pressable onPress={() => navigateDetailPage(data.id, data.inviteId)}>
+            <span
+              style={{ borderBottom: '1px solid white', ...tbodyCellStyles }}
+            >
               {data?.paymentRefCode ?? ''}
             </span>
           </Pressable>
@@ -168,11 +177,11 @@ export const CollectionColumns = () => {
     {
       id: 'paymentType',
       Header: () => {
-        return <Text style={styles.thead}>Payment Type</Text>;
+        return <Text style={theadStyles}>Payment Type</Text>;
       },
       accessor: (data) => {
         return (
-          <Text style={[styles.textAccessor, { color: theme.text.primary }]}>
+          <Text style={[tbodyCellStyles, { color: theme.text.primary }]}>
             {PaymentType.find((p) => p.key === data.paymentType)?.value ?? ''}
           </Text>
         );
@@ -182,11 +191,11 @@ export const CollectionColumns = () => {
     {
       id: 'paymentMode',
       Header: () => {
-        return <Text style={styles.thead}>Payment Mode</Text>;
+        return <Text style={theadStyles}>Payment Mode</Text>;
       },
       accessor: (data) => {
         return (
-          <Text style={[styles.textAccessor, { color: theme.text.primary }]}>
+          <Text style={[tbodyCellStyles, { color: theme.text.primary }]}>
             {getMapOfPaymentsModeCode(data?.paymentMode) ?? ''}
           </Text>
         );
@@ -197,29 +206,15 @@ export const CollectionColumns = () => {
       id: 'paidAmount',
       Header: () => {
         return (
-          <Text style={[styles.thead, { marginRight: 20 }]}>Paid Amount</Text>
+          <Text style={[theadStyles, { marginRight: 20 }]}>Paid Amount</Text>
         );
       },
       accessor: (data) => {
         return (
-          <Text style={[styles.textAccessor, { marginRight: 20 }]}>
-            <div
-              style={{
-                fontFamily: 'Fira Sans',
-                fontSize: 14,
-                fontWeight: 500,
-                color: theme.text.primary,
-                textAlign: 'center',
-              }}
-            >
-              <sup>₹</sup>
-              {data?.amountPaid
-                ? (+data?.amountPaid)
-                    .toFixed(2)
-                    .toString()
-                    .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
-                : '0.00'}
-            </div>
+          <Text style={[tbodyCellStyles, { marginRight: 20 }]}>
+            {data?.amountPaid
+              ? `₹ ${(Number(data?.amountPaid) / 100 ?? 0).toFixed(2)}`
+              : '₹ 0.00'}
           </Text>
         );
       },
@@ -228,11 +223,11 @@ export const CollectionColumns = () => {
     {
       id: 'teamMemberName',
       Header: () => {
-        return <Text style={styles.thead}>Team Member Name</Text>;
+        return <Text style={theadStyles}>Team Member Name</Text>;
       },
       accessor: (data) => {
         return (
-          <Text style={[styles.textAccessor, { color: theme.text.primary }]}>
+          <Text style={[tbodyCellStyles, { color: theme.text.primary }]}>
             {data?.teamMemberName ?? ''}
           </Text>
         );
@@ -293,24 +288,28 @@ export const DueColumns = (setSort, sortBy) => {
     });
   };
 
-  const getSvgComponent = (flip) => {
-    return flip ? (
+  const getSvgComponent = () => {
+    return (
       <img
         alt=""
         src={SVGS.SortByIcon}
         style={{
-          transform: 'rotate(180deg)',
           marginLeft: '5px',
-          marginTop: '2px',
+          marginTop: '5px',
         }}
       />
-    ) : (
-      <img
-        alt=""
-        src={SVGS.SortByIcon}
-        style={{ marginLeft: '5px', marginTop: '2px' }}
-      />
     );
+  };
+
+  const theadStyles = {
+    fontSize: 14,
+    color: colors.manatee.color,
+    fontFamily: theme.fontConfig.bold.fontFamily,
+  };
+  const tbodyCellStyles = {
+    fontSize: 16,
+    color: theme.text.primary,
+    fontFamily: theme.fontConfig.regular.fontFamily,
   };
 
   return [
@@ -321,9 +320,10 @@ export const DueColumns = (setSort, sortBy) => {
           <>
             <Text
               style={[
-                styles.thead,
+                theadStyles,
                 {
                   marginLeft: 5,
+                  ...theadStyles,
                 },
               ]}
             >
@@ -338,7 +338,7 @@ export const DueColumns = (setSort, sortBy) => {
                 });
               }}
             >
-              {getSvgComponent(show.due)}
+              {getSvgComponent()}
             </Pressable>
           </>
         );
@@ -371,15 +371,14 @@ export const DueColumns = (setSort, sortBy) => {
     {
       id: 'invoiceNumber',
       Header: () => {
-        return <Text style={styles.thead}>Invoice Number</Text>;
+        return <Text style={theadStyles}>Invoice Number</Text>;
       },
       accessor: (data) => {
         return (
-          <Pressable
-            onPress={() => navigateDetailPage(data.id, data.inviteId)}
-            style={[styles.textAccessor, { color: theme.text.primary }]}
-          >
-            <span style={{ borderBottom: '1px solid white' }}>
+          <Pressable onPress={() => navigateDetailPage(data.id, data.inviteId)}>
+            <span
+              style={{ borderBottom: '1px solid white', ...tbodyCellStyles }}
+            >
               {data?.docNumber ?? ''}
             </span>
           </Pressable>
@@ -392,7 +391,7 @@ export const DueColumns = (setSort, sortBy) => {
       Header: () => {
         return (
           <>
-            <Text style={styles.thead}>Invoice Date</Text>;
+            <Text style={theadStyles}>Invoice Date</Text>
             <Pressable
               onPress={() => {
                 setShow({ ...show, invoice: !show.invoice });
@@ -402,14 +401,14 @@ export const DueColumns = (setSort, sortBy) => {
                 });
               }}
             >
-              {getSvgComponent(show.invoice)}
+              {getSvgComponent()}
             </Pressable>
           </>
         );
       },
       accessor: (data) => {
         return (
-          <Text style={[styles.textAccessor, { color: theme.text.primary }]}>
+          <Text style={[tbodyCellStyles, { color: theme.text.primary }]}>
             {moment(data?.invoiceDate).format('Do MMM, YYYY')}
           </Text>
         );
@@ -419,7 +418,7 @@ export const DueColumns = (setSort, sortBy) => {
     {
       id: 'customerName',
       Header: () => {
-        return <Text style={styles.thead}>Customer Name</Text>;
+        return <Text style={theadStyles}>Customer Name</Text>;
       },
       accessor: (data) => {
         return (
@@ -427,9 +426,10 @@ export const DueColumns = (setSort, sortBy) => {
             onPress={() => {
               handleClickCustomer(data.inviteId);
             }}
-            style={[styles.textAccessor, { color: theme.text.primary }]}
           >
-            <span style={{ borderBottom: '1px solid white' }}>
+            <span
+              style={{ borderBottom: '1px solid white', ...tbodyCellStyles }}
+            >
               {_.trim(data?.customerName) ?? ''}
             </span>
           </Pressable>
@@ -441,38 +441,22 @@ export const DueColumns = (setSort, sortBy) => {
       id: 'invoiceAmount',
       Header: () => {
         return (
-          <Text style={[styles.thead, { marginRight: 20 }]}>
-            Invoice Amount
-          </Text>
+          <Text style={[theadStyles, { marginRight: 20 }]}>Invoice Amount</Text>
         );
       },
       accessor: (data) => {
         return (
           <Text
             style={[
-              styles.textAccessor,
+              tbodyCellStyles,
               {
                 marginRight: 20,
               },
             ]}
           >
-            <div
-              style={{
-                fontFamily: 'Fira Sans',
-                fontSize: 14,
-                fontWeight: 500,
-                color: 'white',
-                textAlign: 'center',
-              }}
-            >
-              <sup>₹</sup>
-              {data?.invoiceAmount
-                ? (+data?.invoiceAmount)
-                    .toFixed(2)
-                    .toString()
-                    .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
-                : '0.00'}
-            </div>
+            {data?.invoiceAmount
+              ? `₹ ${Number(data?.invoiceAmount / 100 ?? 0).toFixed(2)}`
+              : '0.00'}
           </Text>
         );
       },
@@ -482,29 +466,15 @@ export const DueColumns = (setSort, sortBy) => {
       id: 'amountPaid',
       Header: () => {
         return (
-          <Text style={[styles.thead, { marginRight: 20 }]}>Paid Amount</Text>
+          <Text style={[theadStyles, { marginRight: 20 }]}>Paid Amount</Text>
         );
       },
       accessor: (data) => {
         return (
-          <Text style={[styles.textAccessor, { marginRight: 20 }]}>
-            <div
-              style={{
-                fontFamily: 'Fira Sans',
-                fontSize: 14,
-                fontWeight: 500,
-                color: 'white',
-                textAlign: 'center',
-              }}
-            >
-              <sup>₹</sup>
-              {data?.paidAmount
-                ? (+data?.paidAmount)
-                    .toFixed(2)
-                    .toString()
-                    .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
-                : '0.00'}
-            </div>
+          <Text style={[tbodyCellStyles, { marginRight: 20 }]}>
+            {data?.paidAmount
+              ? `₹ ${(Number(data?.paidAmount) / 100 ?? 0).toFixed(2)}`
+              : '0.00'}
           </Text>
         );
       },
@@ -513,7 +483,7 @@ export const DueColumns = (setSort, sortBy) => {
     {
       id: 'status',
       Header: () => {
-        return <Text style={styles.thead}>Status</Text>;
+        return <Text style={theadStyles}>Status</Text>;
       },
       accessor: (data) => {
         let isOverDue =
@@ -538,7 +508,7 @@ export const DueColumns = (setSort, sortBy) => {
                 false
               )
             )}
-            <Text style={[styles.textAccessor, { marginLeft: 4 }]}>
+            <Text style={[tbodyCellStyles, { marginLeft: 4 }]}>
               {data?.invoiceStatus === 'PP' && isOverDue
                 ? 'Partially Paid'
                 : getFitlerSelectionOptionQueryParamCode(
@@ -564,6 +534,16 @@ export const DepositedColumns = () => {
   const [getCustomerList] = useLazyGetCustomerListQuery();
   const customerState = useAppSelector(getCustomerState);
 
+  const theadStyles = {
+    fontSize: 14,
+    color: colors.manatee.color,
+    fontFamily: theme.fontConfig.bold.fontFamily,
+  };
+  const tbodyCellStyles = {
+    fontSize: 16,
+    color: theme.text.primary,
+    fontFamily: theme.fontConfig.regular.fontFamily,
+  };
   const handleClickCustomer = async (inviteId) => {
     dispatch(updateInviteId(inviteId));
     await getCustomerList({
@@ -605,11 +585,11 @@ export const DepositedColumns = () => {
     {
       id: 'paymentDate',
       Header: () => {
-        return <Text style={styles.thead}>Payment Date</Text>;
+        return <Text style={theadStyles}>Payment Date</Text>;
       },
       accessor: (data) => {
         return (
-          <Text style={[styles.textAccessor, { color: theme.text.primary }]}>
+          <Text style={[tbodyCellStyles, { color: theme.text.primary }]}>
             {moment(data?.paymentDate).format('Do MMM, YYYY')}
           </Text>
         );
@@ -619,11 +599,11 @@ export const DepositedColumns = () => {
     {
       id: 'chequeNumber',
       Header: () => {
-        return <Text style={styles.thead}>Cheque No.</Text>;
+        return <Text style={theadStyles}>Cheque No.</Text>;
       },
       accessor: (data) => {
         return (
-          <Text style={[styles.textAccessor, { color: theme.text.primary }]}>
+          <Text style={[tbodyCellStyles, { color: theme.text.primary }]}>
             {data?.instrumentNumber?.length > 20
               ? `${data?.instrumentNumber?.substring(0, 20)}`
               : data?.instrumentNumber ?? ''}
@@ -635,11 +615,11 @@ export const DepositedColumns = () => {
     {
       id: 'chequeDate',
       Header: () => {
-        return <Text style={styles.thead}>Cheque Date</Text>;
+        return <Text style={theadStyles}>Cheque Date</Text>;
       },
       accessor: (data) => {
         return (
-          <Text style={[styles.textAccessor, { color: theme.text.primary }]}>
+          <Text style={[tbodyCellStyles, { color: theme.text.primary }]}>
             {moment(data?.instrumentDate).format('Do MMM, YYYY')}
           </Text>
         );
@@ -649,11 +629,11 @@ export const DepositedColumns = () => {
     {
       id: 'bankName',
       Header: () => {
-        return <Text style={styles.thead}>Bank Name</Text>;
+        return <Text style={theadStyles}>Bank Name</Text>;
       },
       accessor: (data) => {
         return (
-          <Text style={[styles.textAccessor, { color: theme.text.primary }]}>
+          <Text style={[tbodyCellStyles, { color: theme.text.primary }]}>
             {data?.bankName ?? ''}
           </Text>
         );
@@ -663,7 +643,7 @@ export const DepositedColumns = () => {
     {
       id: 'customerName',
       Header: () => {
-        return <Text style={styles.thead}>Customer Name</Text>;
+        return <Text style={theadStyles}>Customer Name</Text>;
       },
       accessor: (data) => {
         return (
@@ -671,9 +651,10 @@ export const DepositedColumns = () => {
             onPress={() => {
               handleClickCustomer(data.inviteId);
             }}
-            style={[styles.textAccessor, { color: theme.text.primary }]}
           >
-            <span style={{ borderBottom: '1px solid white' }}>
+            <span
+              style={{ borderBottom: '1px solid white', ...tbodyCellStyles }}
+            >
               {_.trim(data?.customerName) ?? ''}
             </span>
           </Pressable>
@@ -684,15 +665,14 @@ export const DepositedColumns = () => {
     {
       id: 'paymentId',
       Header: () => {
-        return <Text style={styles.thead}>Payment ID</Text>;
+        return <Text style={theadStyles}>Payment ID</Text>;
       },
       accessor: (data) => {
         return (
-          <Pressable
-            onPress={() => navigateDetailPage(data.id, data.inviteId)}
-            style={[styles.textAccessor, { color: theme.text.primary }]}
-          >
-            <span style={{ borderBottom: '1px solid white' }}>
+          <Pressable onPress={() => navigateDetailPage(data.id, data.inviteId)}>
+            <span
+              style={{ borderBottom: '1px solid white', ...tbodyCellStyles }}
+            >
               {data?.paymentRefCode ?? ''}
             </span>
           </Pressable>
@@ -703,28 +683,14 @@ export const DepositedColumns = () => {
     {
       id: 'amount',
       Header: () => {
-        return <Text style={[styles.thead, { marginRight: 20 }]}>Amount</Text>;
+        return <Text style={[theadStyles, { marginRight: 20 }]}>Amount</Text>;
       },
       accessor: (data) => {
         return (
-          <Text style={[styles.textAccessor, { marginRight: 20 }]}>
-            <div
-              style={{
-                fontFamily: 'Fira Sans',
-                fontSize: 14,
-                fontWeight: 500,
-                color: 'white',
-                textAlign: 'center',
-              }}
-            >
-              <sup>₹</sup>
-              {data?.amountPaid
-                ? (+data?.amountPaid)
-                    .toFixed(2)
-                    .toString()
-                    .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
-                : '0.00'}
-            </div>
+          <Text style={[tbodyCellStyles, { marginRight: 20 }]}>
+            {data?.amountPaid
+              ? `₹ ${(Number(data?.amountPaid) / 100 ?? 0).toFixed(2)}`
+              : '₹ 0.00'}
           </Text>
         );
       },
@@ -733,20 +699,6 @@ export const DepositedColumns = () => {
   ];
 };
 const styles = EStyleSheet.create({
-  thead: {
-    fontSize: '12px',
-    fontFamily: 'Fira Sans',
-    justifyContent: 'center',
-    alignItems: 'center',
-    color: DashboardColors.zonoDarkGrey,
-  },
-  textAccessor: {
-    fontSize: '14px',
-    fontFamily: 'Fira Sans',
-    justifyContent: 'center',
-    alignItems: 'center',
-    color: DashboardColors.zonoWhite,
-  },
   flextTenStart: {
     width: '18px',
     display: 'flex',

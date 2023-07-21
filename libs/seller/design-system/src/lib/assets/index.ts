@@ -6,7 +6,6 @@ import PhonePeLogo from './svgs/phone_pe.svg';
 import GooglePay from './svgs/google_pay.svg';
 import BhimUpi from './svgs/bhim_upi.svg';
 import Copy from './svgs/copyLink.svg';
-import RouteIcon from './svgs/route_icon.svg';
 import Avatar from './svgs/avatar.svg';
 import ReceivedIcon from './svgs/received_icon.svg';
 import RupeeSymbol from './svgs/rupee_symbol.svg';
@@ -102,6 +101,13 @@ import SuccessTick from './svgs/tick.svg';
 import CheckUnselected from './svgs/checkbox.svg';
 import CheckSelected from './svgs/checkboxGreen.svg';
 import Verified from './svgs/verified.svg';
+import NoSearchResults from './svgs/NoSearchResults.svg';
+import WarningSymbol from './svgs/warning.svg';
+import TourIntro from './pngs/tourIntro.png';
+import DoubleTick from './svgs/double_tick.svg';
+import Danger from './svgs/danger.svg';
+import Free from './svgs/Free.svg';
+import Offer from './svgs/offer.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -207,4 +213,14 @@ export const Z_SVGS = {
   CheckUnselected: CheckUnselected,
   CheckSelected: CheckSelected,
   Verified: Verified,
+  NoSearchResults: NoSearchResults,
+  WarningSymbol: WarningSymbol,
+  DoubleTick: DoubleTick,
+  Danger: Danger,
+  Free: Free,
+  Offer: Offer,
+};
+
+export const Z_PNGS = {
+  TourIntro: TourIntro,
 };

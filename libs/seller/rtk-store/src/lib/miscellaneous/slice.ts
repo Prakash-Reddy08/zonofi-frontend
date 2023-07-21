@@ -3,6 +3,7 @@ import { RootState } from '../root';
 import { AppParams, Miscellaneous, ChannelType } from './model';
 import { EventType, Notification } from '@notifee/react-native';
 import moment from 'moment';
+import { OrderImportSourceEnum } from '@zonofi/shared';
 
 export const SLICE_FEATURE_KEY = 'miscellaneous';
 
@@ -19,9 +20,12 @@ export const initialMiscellaneousState: Miscellaneous = {
   },
   selectedChannelWorkspaceID: '',
   cartModalState: false,
+  extendedCartState: false,
   retryPolicies: {},
   navigateFromChannel: '',
   headerVisible: true,
+  runTour: false,
+  selectedCartTab: OrderImportSourceEnum.MANUAL,
 };
 
 export const miscellaneousSlice = createSlice({
@@ -76,6 +80,15 @@ export const miscellaneousSlice = createSlice({
     toggleCartModal(state) {
       state.cartModalState = !state.cartModalState;
     },
+    closeExtendedCartModal(state) {
+      state.extendedCartState = false;
+    },
+    openExtendedCartModal(state) {
+      state.extendedCartState = true;
+    },
+    toggleExtendedCartModal(state) {
+      state.extendedCartState = !state.extendedCartState;
+    },
     updateRetryPolicy(
       state,
       action: PayloadAction<{
@@ -94,6 +107,12 @@ export const miscellaneousSlice = createSlice({
     updateHeaderVisible(state, action: PayloadAction<boolean>) {
       state.headerVisible = action.payload;
     },
+    updateRunTour(state, action: PayloadAction<boolean>) {
+      state.runTour = action.payload;
+    },
+    updateCartTab(state, action: PayloadAction<OrderImportSourceEnum>) {
+      state.selectedCartTab = action.payload;
+    },
   },
 });
 
@@ -108,9 +127,14 @@ export const {
   openCartModal,
   closeCartModal,
   toggleCartModal,
+  toggleExtendedCartModal,
+  openExtendedCartModal,
+  closeExtendedCartModal,
   updateRetryPolicy,
   updateChannelNavigation,
   updateHeaderVisible,
+  updateRunTour,
+  updateCartTab,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -147,6 +171,11 @@ export const getCartModalState = createSelector(
   (state) => state?.cartModalState
 );
 
+export const getExtendedCartState = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state?.extendedCartState
+);
+
 export const selectRetryPolicy = createSelector(
   [getMiscellaneousSliceState, (state, filter) => filter],
   (miscellaneousState, filter: string) => {
@@ -166,4 +195,14 @@ export const getChannelNavigation = createSelector(
 export const getHeaderVisibleState = createSelector(
   getMiscellaneousSliceState,
   (state) => state?.headerVisible
+);
+
+export const getTourState = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state?.runTour
+);
+
+export const getSelectedCartTab = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.selectedCartTab
 );

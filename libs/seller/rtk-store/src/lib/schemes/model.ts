@@ -1,3 +1,5 @@
+import { ProductVariants } from '../products';
+
 export interface CreateBuyXGetYRequest {
   name: string;
   enabled: boolean;
@@ -81,8 +83,8 @@ export interface SchemeDivision {
 }
 
 export interface Scheme {
-  startsAt: string | Date;
-  endsAt: string | Date;
+  startsAt: string;
+  endsAt: string;
   couponCode: any;
   perCustomerUsageLimit: any;
   name: string;
@@ -94,20 +96,27 @@ export interface Scheme {
   pts: number;
   upc: string;
   discountPercentage: number;
-  sku: any[];
+  sku: string;
   baseUom?: string;
   variantIdsX: string;
   variantIdsY: string;
   id: number;
   qtyX?: string;
   qtyY?: string;
-  minimumQty: string;
+  minimumQty: number;
   productVariantIds?: string;
   title: string;
   qtyXFrom?: string;
   qtyXTo?: string;
   cfaDetails?: SchemeCfa[];
+  maximumQty: number;
+  slabs: Slab[];
+  packSize: number;
+  ptr: number;
+  mrp: number;
+  productInCart:number;
 }
+
 export interface Schemes {
   promotions: Scheme[];
   totalRecords: number;
@@ -141,8 +150,10 @@ export interface CreateSchemeInputs {
 }
 
 export interface GetScheme {
-  startsAt: string | Date;
-  endsAt: string | Date;
+  productVariantId: number;
+  selectedOrder: ProductVariants;
+  startsAt: string;
+  endsAt: string;
   couponCode: null;
   perCustomerUsageLimit: string | null;
   name: string;
@@ -161,10 +172,22 @@ export interface GetScheme {
   baseUom: string | null;
   boxQty: string;
   pts: number | string;
-  ptr: string;
+  ptr: number;
   mrp: number | string | null;
   upc: string;
   maximumQty: number | string;
   freeQty?: string;
   cfaDetails: SchemeCfa[];
+  schemeMinQty: number;
+  schemeMaxQty: number;
+  isExclusive: boolean;
+  slabs: Slab[];
+}
+
+export interface Slab {
+  code: string;
+  args: {
+    name: string;
+    value: number | string;
+  }[];
 }

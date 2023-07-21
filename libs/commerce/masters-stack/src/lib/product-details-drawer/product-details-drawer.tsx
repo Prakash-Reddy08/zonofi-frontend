@@ -1,28 +1,24 @@
-/* eslint-disable-next-line */
 import { DrawerTab, SVGS, TabNavigator } from '@zonofi/commerce-design-system';
 import {
+  getActivePOOrderLines,
   getPrincipalWorkspaceDetails,
+  POLineData,
   ProductDetailsInputData,
   useAppSelector,
-  useGetProductsBySKUIdsMutation,
-  useLazyGetDivisionsQuery,
-  useLazyGetTaxCategoryQuery,
+  useGetProductsListMutation,
+  useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
-import {
-  colors,
-  DropDownOptions,
-  LoadingSpinner,
-  ThemeContext,
-} from '@zonofi/shared';
+import { Button, colors, LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import Drawer from 'react-modern-drawer';
 import { StyleSheet, View, Text, Modal } from 'react-native';
 import ProductCfaList from '../product-cfa-list/product-cfa-list';
 import ProductDetails from '../product-details/product-details';
 import ProductOtherDetails from '../product-other-details/product-other-details';
+import { AddToCart } from '@zonofi/seller-design-system';
 
-export const emptyState = {
+const emptyState = {
   title: '',
   shortTitle: '',
   description: '',
@@ -55,38 +51,42 @@ export const emptyState = {
 export interface ProductDetailsDrawerProps {
   open: boolean;
   closeDrawer: () => void;
-  editableView: boolean;
   selectedId: number;
-  enableIcon: boolean;
+  includeSku?: boolean;
 }
 
 export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   open,
   closeDrawer,
   selectedId,
-  enableIcon,
+  includeSku = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [productDetails, setProductDetails] =
     useState<ProductDetailsInputData>(emptyState);
-  const [productData, setProductData] =
-    useState<ProductDetailsInputData>(emptyState);
-  const [isCreate, setIsCreate] = useState(false);
-  // const [postProduct, submitPostProduct] = usePostProductDetailsMutation();
-  const [taxResponse, setTaxResponse] = useState<DropDownOptions[]>([]);
-  const [fetchTaxCategories, tax] = useLazyGetTaxCategoryQuery();
-  const [post, submitResponse] = useGetProductsBySKUIdsMutation();
-  const [isValid, setIsValid] = useState(false);
+  const [post, submitResponse] = useGetProductsListMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  // const [postDivisionsToProduct, addDivisionsToProductResponse] =
-  //   useAddDivisionsToProductMutation();
-  const [fetchDivisions] = useLazyGetDivisionsQuery();
-  const [selectedDivisions, setSelectedDivisions] = useState<string[]>([]);
-  const [initialDivisions, setInitialDivisions] = useState<DropDownOptions[]>(
-    []
-  );
+  const salesView = selectedPrincipal?.type === 'S';
+  const cfaView = selectedPrincipal.isCfa;
+  const enableIcon = salesView || cfaView;
   const [isHovered, setIsHovered] = useState(false);
+  const [selectedTab, setSelectedTab] = useState(0);
+  const [addToCart, addToCartResponse] = useUpdateActiveOrderItemMutation();
+
+  const orderLines = useAppSelector(getActivePOOrderLines);
+
+  const productInACart = useMemo(
+    () =>
+      orderLines?.find(
+        (x: POLineData) =>
+          submitResponse?.data?.products &&
+          x?.productVariantId ===
+            submitResponse?.data?.products[0]?.productVariants[0]?.id
+      )?.quantity || 0,
+
+    [orderLines, submitResponse]
+  );
 
   const handlePressIn = () => {
     setIsHovered(true);
@@ -95,50 +95,57 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const handlePressOut = () => {
     setIsHovered(false);
   };
-  useEffect(() => {
-    fetchTaxCategories(selectedPrincipal?.sellerId ?? '');
-  }, []);
 
   const getData = (id: number) => {
+    console.log(id, 'order ka id');
     if (id !== 0) {
-      post({
-        workspaceId: selectedPrincipal.sellerId,
-        body: {
-          productVariantIds: [id],
-          includeDivisions: true,
-          includeCollections: true,
-          includeCFAs: true,
-        },
-      });
+      if (includeSku) {
+        post({
+          workspaceId: selectedPrincipal.sellerId,
+          body: {
+            includeFacets: true,
+            includeDivisions: true,
+            includeCfas: true,
+            skuCode: id,
+          },
+          params: {
+            pageNo: 1,
+            pageSize: 10,
+            customerWorkspaceId: selectedPrincipal?.customerId,
+          },
+        });
+      } else {
+        post({
+          workspaceId: selectedPrincipal.sellerId,
+          body: {
+            includeFacets: true,
+            includeDivisions: true,
+            includeCfas: true,
+            productVariantId: id,
+          },
+          params: {
+            pageNo: 1,
+            pageSize: 10,
+            customerWorkspaceId: selectedPrincipal?.customerId,
+          },
+        });
+      }
     } else {
       setProductDetails(emptyState);
     }
   };
 
   useEffect(() => {
-    if (open)
-      fetchDivisions({ workspaceId: selectedPrincipal.sellerId });
-  }, [open]);
-
-  useEffect(() => {
-    setIsValid(
-      [productData?.title, productData?.sku]?.filter((x) => _.isEmpty(x))
-        .length === 0 && productData?.taxCategory !== 0
-    );
-  }, [productData?.title, productData?.sku, productData?.taxCategory]);
-
-  useEffect(() => {
     getData(selectedId);
   }, [selectedId, selectedPrincipal]);
   useEffect(() => {
     if (
-      submitResponse?.data &&
-      submitResponse?.data[0] &&
-      submitResponse?.data[0]?.productVariants &&
-      submitResponse?.data[0]?.productVariants[0]
+      submitResponse?.data?.products &&
+      submitResponse?.data?.products[0] &&
+      submitResponse?.data?.products[0]?.productVariants &&
+      submitResponse?.data?.products[0]?.productVariants[0]
     ) {
-      const data = submitResponse?.data[0]?.productVariants[0];
-      console.log("ptr",data?.PTR,typeof(data?.PTR))
+      const data = submitResponse?.data?.products[0]?.productVariants[0];
       setProductDetails({
         title: data?.name ?? '-',
         shortTitle: data?.shortName ?? '-',
@@ -167,65 +174,30 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         MRP: (data?.MRP / 100).toFixed(2) ?? '-',
         packingInfo: data?.packingInfo ?? '-',
         upc: data?.upcCode ?? '-',
-        PTR: data?.PTR ?? "-"
+        PTR: data?.PTR ?? 0,
       });
-      setProductData({
-        title: data?.name ?? '-',
-        shortTitle: data?.shortName ?? '-',
-        description: data?.shortDescription ?? '-',
-        sku: data?.sku ?? '-',
-        upc: data?.ean ?? '-',
-        hsn: data?.hsnCode ?? '-',
-        price: (data?.price / 100).toFixed(2) ?? '-',
-        // msrp: 0,
-        sortOrder: data?.sortOrder ?? 0,
-        minOrderQty: data?.minOrderQty ?? 0,
-        maxOrderQty: data?.maxOrderQty ?? 0,
-        qtyMultiplier: data?.qtyMultiplier ?? 0,
-        warranty: data?.warrentyInformation ?? '-',
-        condition: data?.condition ?? '-',
-        baseUom: data?.baseUom ?? '-',
-        packSize: data?.packSize ?? 0,
-        grossWeight: data?.grossWeight ?? 0,
-        netWeight: data?.netWeight ?? 0,
-        volume: data?.volume ?? 0,
-        taxCategoryName: data?.taxCategory?.name ?? '-',
-        taxCategory: data?.taxCategory?.id ?? 0,
-        facets: data?.facets ?? [],
-        packingInfo: data?.packingInfo ?? '-',
-        PTR: data?.PTR ?? "-"
-      });
-      if (data?.division) {
-        const division = data?.division ?? [];
-        const ids = division?.map((x) => x.id);
-        setSelectedDivisions(ids);
-        setInitialDivisions(
-          division?.map((x) => {
-            return { mainText: x.name, id: x.id };
-          })
-        );
-      }
-      setIsCreate(false);
-    } else {
-      setProductData(emptyState);
-      setIsCreate(true);
     }
-  }, [submitResponse?.data]);
-  const taxCategory = () => {
-    if (tax && tax?.data) {
-      setTaxResponse(
-        tax?.data?.taxCategory?.map((item) => {
-          return {
-            mainText: item?.name ?? '',
-            id: item?.id.toString() ?? '',
-          };
-        })
-      );
+  }, [submitResponse?.data?.products]);
+
+  const onSubmit = () => {
+    if (submitResponse?.data?.products) {
+      addToCart({
+        sellerWorkspaceId: selectedPrincipal.sellerId,
+        body: {
+          sellerWorkspaceId: selectedPrincipal.sellerId,
+          customerId: selectedPrincipal.inviteId,
+          lines: [
+            {
+              productVariantId:
+                submitResponse.data.products[0].productVariants[0].id,
+              quantity:
+                submitResponse.data.products[0].productVariants[0].minOrderQty,
+            },
+          ],
+        },
+      });
     }
   };
-  useEffect(() => {
-    if (tax.isSuccess && tax.data) taxCategory();
-  }, [tax]);
 
   const tabs = [
     {
@@ -239,12 +211,10 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         />
       ),
       tabView: (
-        <View style={{ marginTop: '2%' }}>
-          <ProductDetails
-            productDetails={productDetails}
-            enableIcon={enableIcon}
-          />
-        </View>
+        <ProductDetails
+          productDetails={productDetails}
+          enableIcon={enableIcon}
+        />
       ),
     },
     {
@@ -294,10 +264,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
     <Modal visible={open} transparent animationType="fade">
       <Drawer
         open={open}
-        onClose={() => {
-          closeDrawer();
-          setProductData(emptyState);
-        }}
+        onClose={closeDrawer}
         direction="right"
         style={{
           backgroundColor: theme.drawer.background,
@@ -311,18 +278,20 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
             <LoadingSpinner size={'large'} />
           </View>
         ) : (
-          <>
-            <View style={{ flex: 2 }}></View>
+          <View style={{ flex: 1, justifyContent: 'space-between' }}>
             <View
-              style={[styles.flex, { backgroundColor: theme.drawer.header }]}
+              style={[
+                styles.flex,
+                { backgroundColor: theme.drawer.header, height: '5%' },
+              ]}
             >
               <View
                 style={{
                   display: 'flex',
                   flexDirection: 'row',
                   justifyContent: 'space-between',
-                  paddingHorizontal: '3%',
-                  marginTop: '3%',
+                  paddingHorizontal: 20,
+                  paddingTop: 10,
                 }}
               >
                 <Text
@@ -351,18 +320,72 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                 )}
               </View>
             </View>
-          </>
+            <TabNavigator
+              TabList={salesView ? tabs : tabs.slice(0, 2)}
+              setSelectedTab={setSelectedTab}
+            />
+            {!(salesView || cfaView) &&
+              submitResponse.data &&
+              selectedTab !== 2 &&
+              (productInACart === 0 ? (
+                <View style={{ paddingHorizontal: 20 }}>
+                  <Button
+                    onPress={onSubmit}
+                    variant="gradient"
+                    text={'Add to Cart'}
+                    gradientColors={Object.values(theme.gradientFilter)}
+                    outerStyle={{ marginVertical: 8 }}
+                    style={{
+                      paddingVertical: 16,
+                      paddingHorizontal: 40,
+                      borderRadius: 6,
+                    }}
+                    textStyle={[
+                      {
+                        fontSize: 16,
+                        textAlign: 'center',
+                        color: colors.white.color,
+                      },
+                      theme.fontConfig.bold,
+                    ]}
+                    isLoading={addToCartResponse.isLoading}
+                  />
+                </View>
+              ) : (
+                <View
+                  style={{
+                    paddingBottom: 10,
+                    paddingHorizontal: 20,
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexDirection: 'row',
+                    borderTopWidth: 1,
+                    borderStyle: 'solid',
+                    borderColor: theme.enableEdit
+                      ? 'rgb(41, 41, 51)'
+                      : '#C9CCD680',
+                  }}
+                >
+                  <Text
+                    style={{
+                      ...theme.fontConfig.semiBold,
+                      fontSize: 16,
+                      color: theme.text.primary,
+                    }}
+                  >
+                    Product added to cart
+                  </Text>
+                  <View style={{ marginRight: 20 }}>
+                    <AddToCart
+                      selectedOrder={
+                        submitResponse.data.products[0].productVariants[0]
+                      }
+                    />
+                  </View>
+                </View>
+              ))}
+          </View>
         )}
-        <View
-          style={[
-            styles.container,
-            {
-              backgroundColor: theme.drawer.background,
-            },
-          ]}
-        >
-          <TabNavigator TabList={enableIcon ? tabs : tabs.slice(0, 2)} />
-        </View>
       </Drawer>
     </Modal>
   );
@@ -375,7 +398,6 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   container: {
-    height: '78%',
     width: '100%',
   },
   drawer: {

@@ -4,12 +4,12 @@ import { ThemeContext } from '@zonofi/shared';
 import SummaryCard from '../summary-card/summary-card';
 /* eslint-disable-next-line */
 export interface SummaryCardHeaderProps {
-  heading?: string;
-  totalOrders?: string;
-  totalOrderValue?: string;
-  totalAmountSaved?: string;
-  totalInvoiceValue?: string;
-  totalInvoiceQty?: string;
+  heading: string;
+  totalOrders: string;
+  totalOrderValue: string;
+  totalAmountSaved: string;
+  totalInvoicedValue: string;
+  totalInvoicedQty: string;
 }
 
 export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
@@ -17,8 +17,8 @@ export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
   totalOrders,
   totalOrderValue,
   totalAmountSaved,
-  totalInvoiceValue,
-  totalInvoiceQty,
+  totalInvoicedValue,
+  totalInvoicedQty,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -39,13 +39,13 @@ export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
       color: theme.text.primary,
     },
     {
-      heading: 'Total Invoice Value',
-      value: totalInvoiceValue,
+      heading: 'Total Invoiced Value',
+      value: totalInvoicedValue,
       color: theme.text.primary,
     },
     {
       heading: 'Total Invoiced Qty',
-      value: totalInvoiceQty,
+      value: totalInvoicedQty,
       color: theme.text.primary,
     },
   ];
@@ -64,8 +64,12 @@ export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
       </Text>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         {cards.map((x, index) => (
-          <View style={{ marginRight: index === cards.length - 1 ? 10 : 15 }}>
-            <SummaryCard heading={x.heading} value={x?.value} color={x.color} />
+          <View style={{ marginLeft: index === cards.length - 1 ? 10 : 15 }}>
+            <SummaryCard
+              heading={x.heading}
+              value={x.value}
+              color={theme.text.primary}
+            />
           </View>
         ))}
       </View>
@@ -77,9 +81,8 @@ const styles = StyleSheet.create({
   container: {
     justifyContent: 'space-between',
     alignItems: 'center',
-    height: 100,
     flexDirection: 'row',
-    paddingLeft: 10,
+    paddingBottom: 8,
   },
   heading: {
     fontSize: 24,

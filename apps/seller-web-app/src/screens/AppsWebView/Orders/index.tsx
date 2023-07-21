@@ -26,11 +26,11 @@ import {
   getRefreshToken,
   getToken,
   useRegenerateTokenMutation,
+  useLazyDownloadOrderDataQuery,
 } from '@zonofi/seller-rtk-store';
 import { AlertMessage } from '@zonofi/seller-components';
-import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 import { createUUID } from '@zonofi/seller-utilities';
-import { getConfigValue } from '@zonofi/shared';
+import { downloadPdf, downloadText, getConfigValue, downloadFile } from '@zonofi/shared';
 
 const APPS_ENDPOINT = getConfigValue('APPS_ENDPOINT');
 
@@ -69,6 +69,7 @@ const OrdersAppWebView = () => {
   const refreshToken = getRefreshToken(store.getState());
   const accessToken = getToken(store.getState());
   const [post, response] = useRegenerateTokenMutation();
+  const [download] =  useLazyDownloadOrderDataQuery()
 
   useEffect(() => {
     if (selectedPrincipal) {
@@ -126,7 +127,7 @@ const OrdersAppWebView = () => {
   }, [response]);
 
   const webviewUrl = `${APPS_ENDPOINT}orders/index.html`;
-  //const webviewUrl = 'http://localhost:3000/apps/orders/index.html';
+  // const webviewUrl = 'http://localhost:3000/apps/orders/index.html';
 
   let payload: any = {
     token: accessToken,
@@ -138,10 +139,19 @@ const OrdersAppWebView = () => {
   if (channelType === 'P') {
     payload = {
       ...payload,
-      customerWorksapceId: linkedWorkspace?.clientWorkspaceId ?? '',
+      customerWorkspaceId: linkedWorkspace?.clientWorkspaceId ?? '',
     };
   } else {
     payload = { ...payload, customerGroupId: channel?.customerGroupId };
+  }
+  if (!_.isUndefined(orderId)) {
+    payload = {
+    ...payload,
+    view: 'details',
+    orderId: orderId,
+    inviteId: selectedPrincipal.inviteId,
+    workspaceId: selectedPrincipal.principalWorkspaceId,
+    userWorkspaceId: selectedPrincipal.clientWorkspaceId}
   }
 
   if (salesPage) {
@@ -163,18 +173,18 @@ const OrdersAppWebView = () => {
   const onReceiveMessage = (event) => {
     // console.log('onReceiveMessageevent', event);
     const data = event?.data;
-    // console.log('onReceiveMessage', data);
-    // if (data?.error) {
-    //   navigation.goBack();
-    // }
-    // data?.route && setWebviewRoute(data.route);
+    console.log('onReceiveMessage', data);
+    if (data?.error) {
+      navigation.goBack();
+    }
+    data?.route && setWebviewRoute(data.route);
     if (data?.goBack) {
       if (navigation) {
         // navigation.goBack();
         // navigation.dispatch(state => {
         //   console.log("wqeqeqwewqewq", state);
         //   const routes = [{name: 'channels'}, ...state.routes];
-        //   return CommonActions.reset({
+        //   return CommonActions?.reset({
         //     ...state,
         //     routes,
         //     index: 0,
@@ -193,7 +203,7 @@ const OrdersAppWebView = () => {
       setIsDownload(true);
       setDownloadFileId('');
       // downloadOrder(data?.orderId);
-      // downloadOrder(data?.orderId, data?.type, data?.id);
+      downloadOrder(data?.orderId, data?.type, data?.id);
     }
     if (data?.isUnauthorized) {
       setIsLoading(true);
@@ -203,12 +213,12 @@ const OrdersAppWebView = () => {
       });
     }
     if (data?.modeType) {
-      // dispatch(
-      //   localSessionOperations.writeLocalSessionData({
-      //     param: 'modeType',
-      //     value: data?.modeType,
-      //   }),
-      // );
+      dispatch(
+        localSessionOperations?.writeLocalSessionData({
+          param: 'modeType',
+          value: data?.modeType,
+        }),
+      );
       buildLocalStorage(data?.modeType);
     }
     if (data.hideHeader) {
@@ -222,7 +232,7 @@ const OrdersAppWebView = () => {
 
   let URL;
   if (orderId) {
-    URL = `${webviewUrl}?view=details&sellerWorkspaceId=${payload.sellerWorkspaceId}&orderId=${orderId}&token=${accessToken}&isWeb=true&mode=${mode}`;
+    URL = `${webviewUrl}?${queryParams}&isWeb=true&mode=${mode}`;
   } else {
     URL = `${webviewUrl}?${queryParams}&timeStamp=${timeStamp}&isWeb=true&mode=${mode}`;
   }
@@ -230,7 +240,7 @@ const OrdersAppWebView = () => {
     setIsLoading(true);
     const workspaceId =
       channelType === 'P' ? linkedWorkspace?.principalWorkspaceId : workspaceId;
-    let object = {
+    const object = {
       orderId: parseInt(orderNum),
       downloadContentType: type,
     };
@@ -241,21 +251,21 @@ const OrdersAppWebView = () => {
     //   )}&downloadContentType=${type}`,
     //   { responseType: 'blob' }
     // );
-    const { downloadContentType, status, taskType, createdDate } =
-      response.data;
+    // const { downloadContentType, status, taskType, createdDate } =
+    const response = await download({workspaceId, orderId:parseInt(orderNum), downloadContentType: type })
 
     if (type === 'pdf') {
-      DocumentDownloaderWeb.downloadPdf(response.data, `${refId}.${type}`);
+      downloadPdf(response?.data, `${refId}.${type}`);
     } else {
-      DocumentDownloaderWeb.downloadText(response.data, `${refId}.${type}`);
+      downloadText(response?.data, `${refId}.${type}`);
     }
     setIsLoading(false);
     // downloadOrder({
     //   id: refId,
-    //   createdDate,
-    //   status,
-    //   taskType,
-    //   contentType: downloadContentType,
+    //   createdDate: response?.data?.createdDate,
+    //   status: response?.data?.status,
+    //   taskType: response?.data?.taskType,
+    //   contentType: response?.data?.downloadContentType,
     //   workspaceId,
     //   data: {
     //     workspaceId,
@@ -321,26 +331,5 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
   },
 });
-
-// const mapStateToProps = ({}, props) => {
-//   let id = route?.params?.id ?? '';
-//   let getPendingOrderDownloadTasks =
-//     downloadsOperations.getPendingOrderDownloadTasks(id);
-//   let downloadedFiles = downloadsOperations.getAllDownloads();
-//   let user = userOperations.getUser();
-//   // @ts-ignore
-//   let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-//   // console.log('pendingLedgerDownloadTasks', getPendingOrderDownloadTasks);
-//   return {
-//     getPendingOrderDownloadTasks,
-//     downloadedFiles,
-//     id,
-//     workspaceData,
-//   };
-// };
-// const mapDispatchToProps = {
-//   downloadOrder: downloadsOperations.createDownloadTask,
-//   logout: userOperations.logout,
-// };
 
 export default OrdersAppWebView;

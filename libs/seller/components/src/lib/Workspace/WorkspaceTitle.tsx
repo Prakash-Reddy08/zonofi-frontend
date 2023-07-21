@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { isWeb } from '@zonofi/seller-helpers';
+import { isWeb } from '@zonofi/shared';
 
 const WorkspaceTitle = (props) => {
   const theme = useTheme();

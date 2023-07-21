@@ -9,7 +9,7 @@ import {
   GSTPROFILE,
   CUSTOMSETTINGS,
 } from './constants';
-import { AnalyticsService } from '@zonofi/seller-helpers';
+import { AnalyticsService } from '@zonofi/seller-utilities';
 import { ThemeContext } from '@zonofi/shared';
 
 export default (props) => {

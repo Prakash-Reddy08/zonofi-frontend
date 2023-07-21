@@ -1,26 +1,22 @@
 import React from 'react';
-import { clearAppliedFilter, dispatch } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+import { Text, View, Image } from 'react-native';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
 export interface EmptyViewProps {
   image: string;
   header: string;
   subHeader: string;
-  clearSearch?:boolean;
+  action?: { text: string; function: () => void };
 }
 
 export const EmptyView: React.FC<EmptyViewProps> = ({
   image,
   header,
   subHeader,
-  clearSearch = false
+  action,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -34,18 +30,24 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
         }}
       >
         <View>
-          <img src={image} width={50} height={56} />
+          <Image
+            source={{ uri: image }}
+            style={{
+              width: 64,
+              height: 56,
+            }}
+          />
         </View>
         <View
           style={{
-            marginTop: hp(6),
+            marginTop: hp(3),
             justifyContent: 'space-between',
             alignItems: 'center',
           }}
         >
           <Text
             style={{
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              ...theme.fontConfig.semiBold,
               color: theme.text.primary,
               fontSize: 16,
             }}
@@ -54,22 +56,26 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
           </Text>
           <Text
             style={{
-              fontFamily: theme.fontConfig.regular.fontFamily,
+              ...theme.fontConfig.regular,
               color: theme.filter.text,
               fontSize: 12,
             }}
           >
             {subHeader}
           </Text>
-          {/* {clearSearch && <Text
-          style={{
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            color: theme.filter.text,
-            fontSize: 12,
-          }}>
-            clear search
-            </Text>} */}
         </View>
+        {action && (
+          <Text
+            style={{
+              ...theme.fontConfig.bold,
+              color: theme.filter.highlight,
+              fontSize: 12,
+            }}
+            onPress={action.function}
+          >
+            {action.text}
+          </Text>
+        )}
       </View>
     </View>
   );

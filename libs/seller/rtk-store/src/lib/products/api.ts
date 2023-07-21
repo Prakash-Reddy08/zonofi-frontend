@@ -21,7 +21,7 @@ export const productsApi = Api.injectEndpoints({
         params: ProductsRequestParams;
         workspaceId: string;
         body: ProductsRequestBody;
-        dispatchDivisionFilter?: boolean;
+        dispatchFilter?: boolean;
       }
     >({
       query: (args) => ({
@@ -31,23 +31,102 @@ export const productsApi = Api.injectEndpoints({
         params: args.params,
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then((response) => {
-          if (request?.dispatchDivisionFilter) {
-            const inputItems = response?.data?.divisionSummary?.map((x) => {
-              return {
-                id: x.id,
-                value: x.name,
-                selected: false,
-              };
-            });
-            dispatch(
-              addListInputItems({
-                inputItems: inputItems,
-                key: ListInputItemOptions.divisions,
-              })
-            );
-          }
-        });
+        queryFulfilled
+          .then((response) => {
+            if (request?.dispatchFilter) {
+              const mapDataToInputItems = (
+                data: any,
+                idKey: any,
+                valueKey: any
+              ) =>
+                data?.map((x: any) => ({
+                  id: x[idKey],
+                  value: x[valueKey],
+                  selected: false,
+                }));
+
+              const divisionInputItems = mapDataToInputItems(
+                response?.data?.divisionSummary,
+                'id',
+                'name'
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: divisionInputItems,
+                  key: ListInputItemOptions.divisions,
+                })
+              );
+              const cfaInputItems = mapDataToInputItems(
+                response?.data?.cfaSummary,
+                'id',
+                'supplierName'
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: cfaInputItems,
+                  key: ListInputItemOptions.cfa,
+                })
+              );
+            }
+          })
+          .catch((error) => console.log(error));
+      },
+    }),
+    getCfaProductsList: builder.mutation<
+      Products,
+      {
+        params: ProductsRequestParams;
+        workspaceId: string;
+        body: ProductsRequestBody;
+        dispatchFilter?: boolean;
+      }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/products/search/customer/${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+        params: args.params,
+      }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            if (request?.dispatchFilter) {
+              const mapDataToInputItems = (
+                data: any,
+                idKey: any,
+                valueKey: any
+              ) =>
+                data?.map((x: any) => ({
+                  id: x[idKey],
+                  value: x[valueKey],
+                  selected: false,
+                }));
+
+              const divisionInputItems = mapDataToInputItems(
+                response?.data?.divisionSummary,
+                'id',
+                'name'
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: divisionInputItems,
+                  key: ListInputItemOptions.divisions,
+                })
+              );
+              const cfaInputItems = mapDataToInputItems(
+                response?.data?.cfaSummary,
+                'id',
+                'supplierName'
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: cfaInputItems,
+                  key: ListInputItemOptions.cfa,
+                })
+              );
+            }
+          })
+          .catch((error) => console.log(error));
       },
     }),
     getProductsBySKUIds: builder.mutation<
@@ -109,4 +188,5 @@ export const {
   usePostProductDetailsMutation,
   useLazyGetTaxCategoryQuery,
   useAddDivisionsToProductMutation,
+  useGetCfaProductsListMutation
 } = productsApi;

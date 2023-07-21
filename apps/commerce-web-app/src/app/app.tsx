@@ -12,9 +12,6 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';
 import { fonts } from '../fonts';
 import { SafeAreaView } from 'react-native';
-// import { OrderCartModal } from '@zonofi/commerce-order-stack';
-import _ from 'lodash';
-import { ExtendedOrdersCart } from '@zonofi/commerce-masters-stack';
 
 const App = ({
   token,
@@ -24,6 +21,7 @@ const App = ({
   principalId,
   principalWorkspaceId,
   orderId = '',
+  isCfa,
 }) => {
   React.useEffect(() => {
     dispatch(updateCurrentOrderId(orderId));
@@ -44,6 +42,7 @@ const App = ({
           type: transactionType,
           inviteId: inviteId,
           id: principalId,
+          isCfa: isCfa,
         })
       );
     }
@@ -55,8 +54,6 @@ const App = ({
       <Provider store={store}>
         <PersistGate loading={null} persistor={persistor}>
           <AppNavigator />
-          {/* <OrderCartModal /> */}
-          <ExtendedOrdersCart />
         </PersistGate>
       </Provider>
     </SafeAreaView>

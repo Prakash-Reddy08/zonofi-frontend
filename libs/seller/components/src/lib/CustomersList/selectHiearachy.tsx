@@ -5,7 +5,6 @@ import { useTheme, Button } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { CustomersListHeaderWeb } from './CustomerListHeader.web';
-import { isWeb } from '@zonofi/seller-helpers';
 import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 import {
   getHierarchyItems,
@@ -13,7 +12,7 @@ import {
   useAppSelector,
   useLazyGetHierarchyListQuery,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
+import { ThemeContext, LinearGradientCard, isWeb } from '@zonofi/shared';
 
 const SelectHiearachy = () => {
   const theme2 = useTheme() as any;
@@ -52,7 +51,12 @@ const SelectHiearachy = () => {
             alignItems: 'center',
           }}
         >
-          <Icon type="ionicon" name="layers-outline" size={50} color={theme.text.secondary} />
+          <Icon
+            type="ionicon"
+            name="layers-outline"
+            size={50}
+            color={theme.text.secondary}
+          />
           <Text
             style={[
               fonts.regular,
@@ -106,7 +110,7 @@ const SelectHiearachy = () => {
                   { color: colors.white, letterSpacing: 0 },
                 ]}
               >
-                {isLoading ? 'Adding...' : 'Select Hiearachy'}
+                {isLoading ? 'Adding...' : 'Select Hierarchy'}
               </Text>
             </Button>
           </LinearGradient>
@@ -124,7 +128,7 @@ const SelectHiearachy = () => {
                   { color: colors.white, letterSpacing: 0 },
                 ]}
               >
-                Select Hiearachy
+                Select Hierarchy
               </Text>
             </Button>
           </View>
@@ -195,8 +199,12 @@ const SelectHiearachy = () => {
                   styles.subScrollcontainer,
                   isWeb()
                     ? {
-                        backgroundColor: theme.enableEdit ? colors.bgColorsList[index % 7] : theme.linearGradient.secondary,
-                        borderColor: theme.enableEdit ? colors.borderColorsList[index % 7] : theme.input.border,
+                        backgroundColor: theme.enableEdit
+                          ? colors.bgColorsList[index % 7]
+                          : theme.linearGradient.secondary,
+                        borderColor: theme.enableEdit
+                          ? colors.borderColorsList[index % 7]
+                          : theme.input.border,
                         width: '54%',
                         margin: 'auto',
                         marginTop: '1%',
@@ -268,7 +276,7 @@ const SelectHiearachy = () => {
       }}
     >
       <CustomersListHeaderWeb
-        title={'Select a hiearachy'}
+        title={'Select a Hierarchy'}
         goBack={() => navigation.goBack()}
       />
       <LinearGradientCard

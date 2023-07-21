@@ -1,25 +1,34 @@
 /* eslint-disable-next-line */
-
-import React, { useContext } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { View, StyleSheet, ScrollView, Text, Image } from 'react-native';
 import SchemeDetailsItem from '../scheme-details-item/scheme-details-item';
-import { Scheme, GetScheme } from '@zonofi/seller-rtk-store';
+import {
+  useAppSelector,
+  getActivePOOrderLines,
+  POLineData,
+  useUpdateActiveOrderItemMutation,
+  getPrincipalWorkspaceDetails,
+  GetScheme,
+} from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { Button, ThemeContext, colors } from '@zonofi/shared';
 import SchemeDetailsSection from '../scheme-details-section/scheme-details-section';
-import { SVGS } from 'libs/seller/components/src/lib/Assets';
+import { SVGS } from '@zonofi/commerce-design-system';
 import moment from 'moment';
+import { AddToCart } from '@zonofi/seller-design-system';
 
 export interface SchemeDetailsProps {
-  schemeDetails: any;
+  schemeDetails: GetScheme;
   isPrincipal: boolean;
+  isCfa: boolean;
 }
 
 export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
   schemeDetails,
   isPrincipal,
+  isCfa,
 }) => {
-  const getSelectedDay = (date: any) => {
+  const getSelectedDay = (date: string) => {
     const DATE = date?.split('T')[0];
     if (!_.isUndefined(DATE)) {
       return `${moment(date, 'YYYY-MM-DD').format('Do MMM, YYYY')}`;
@@ -27,16 +36,112 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
       return '';
     }
   };
-  console.log('promotionType', schemeDetails?.promotionType )
+
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [addToCart, addToCartResponse] = useUpdateActiveOrderItemMutation();
+  const orderLines = useAppSelector(getActivePOOrderLines);
+
+  const onSubmit = () => {
+    addToCart({
+      sellerWorkspaceId: selectedPrincipal.sellerId,
+      body: {
+        sellerWorkspaceId: selectedPrincipal.sellerId,
+        customerId: selectedPrincipal.inviteId,
+        lines: [
+          {
+            productVariantId: schemeDetails?.productVariantId,
+            quantity: schemeDetails?.schemeMinQty,
+          },
+        ],
+      },
+    });
+  };
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const productInACart = useMemo(
+    () =>
+      orderLines?.find(
+        (x: POLineData) =>
+          schemeDetails?.productVariantId &&
+          x?.productVariantId === schemeDetails?.productVariantId
+      )?.quantity || 0,
+
+    [orderLines, schemeDetails]
+  );
+
+  const offer_details = schemeDetails.slabs.map((slab)=>{
+    let MinQty;
+    let MaxQty;
+    let FreeQty;
+    slab?.args.forEach((e)=> {
+      if(e.name.includes("qtyXFrom") || e.name.includes("minimumQty")){
+        MinQty = e.value.toString()
+      }
+      if(e.name.includes("qtyXTo") || e.name.includes("maximumQty")){
+        MaxQty =e.value.toString();
+      }
+      if(e.name.includes("qtyY")|| e.name.includes("discount")){
+        FreeQty = e.value.toString();
+      }
+    })
+    return (
+        <View style={styles.row}>
+          <View style={styles.container3}>
+            <SchemeDetailsItem
+              heading={'Min Qty'}
+              value={
+                !_.isUndefined(MinQty)
+                  ? MinQty
+                  : ''
+              }
+            />
+          </View>
+          <View style={styles.container3}>
+            <SchemeDetailsItem
+              heading={'Max Qty'}
+              value={
+                !_.isUndefined(MaxQty)
+                  ? MaxQty
+                  : ''
+              }
+            />
+          </View>
+          <View style={styles.container3}>
+            <SchemeDetailsItem
+              heading={
+                schemeDetails?.promotionType === 'product_discount' ||
+                schemeDetails?.promotionType === 'products_percentage_discount'
+                  ? 'Discount'
+                  : 'Free Qty'
+              }
+              value={
+                schemeDetails?.promotionType === 'product_discount' ||
+                schemeDetails?.promotionType === 'products_percentage_discount'
+                  ? `${FreeQty}%`
+                  : FreeQty + ' PCS'
+              }
+              textStyles={{
+                color: '#F08943',
+                fontStyle: 'italic',
+                fontFamily: 'Segoe-UI-Bold',
+              }}
+            />
+          </View>
+        </View>
+      )
+  });
+
   const data = [
     {
       heading: 'Scheme Details',
       value: (
         <View>
-          <SchemeDetailsItem heading={'Product Title'} value={schemeDetails?.name} />
+          <SchemeDetailsItem
+            heading={'Product Title'}
+            value={schemeDetails?.name}
+          />
           <View style={styles.offerbox}>
             <Text
               style={[styles.text, { fontFamily: 'Segoe-UI-Bold', width: 250 }]}
@@ -44,8 +149,8 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
               {schemeDetails?.promotionType ===
                 'products_percentage_discount' ||
               schemeDetails?.promotionType === 'product_discount'
-                ? `For every ${schemeDetails?.minimumQty} you will get ${schemeDetails?.discountPercentage}% discount`
-                : `For every ${schemeDetails?.minimumQty} Pcs you will get ${schemeDetails?.freeQty} Pcs free`}
+                ? `For every ${schemeDetails?.schemeMinQty} you will get ${schemeDetails?.discountPercentage}% discount`
+                : `For every ${schemeDetails?.schemeMinQty} Pcs you will get ${schemeDetails?.freeQty} Pcs free`}
             </Text>
           </View>
           <View style={[styles.container2]}>
@@ -76,7 +181,12 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
                   : 'Discount'}
               </Text>
               <Image
-                source={{ uri: SVGS?.FreeItemIcon }}
+                source={{
+                  uri:
+                    schemeDetails?.promotionType === 'buy_x_get_y_free'
+                      ? SVGS.Free
+                      : SVGS.offer,
+                }}
                 style={{
                   marginRight: 8,
                   marginTop: 2,
@@ -84,9 +194,11 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
                   height: 15,
                 }}
               />
-              <View style={styles.box}>
-                <Text style={styles.text2}>EXCLUSIVE</Text>
-              </View>
+              {schemeDetails.isExclusive ? (
+                <View style={styles.box}>
+                  <Text style={styles.text2}>EXCLUSIVE</Text>
+                </View>
+              ) : null}
             </View>
           </View>
           <View
@@ -138,56 +250,8 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
     },
     {
       heading: 'Offer Details',
-      value: (
-        <View>
-          <View style={styles.row}>
-            <View style={styles.container3}>
-              <SchemeDetailsItem
-                heading={'Min Qty'}
-                value={
-                  !_.isUndefined(schemeDetails?.minimumQty)
-                    ? schemeDetails?.minimumQty.toString()
-                    : ''
-                }
-              />
-            </View>
-            <View style={styles.container3}>
-              <SchemeDetailsItem
-                heading={'Max Qty'}
-                value={
-                  !_.isUndefined(schemeDetails?.minimumQty)
-                    ? schemeDetails?.maximumQty.toString()
-                    : ''
-                }
-              />
-            </View>
-            <View style={styles.container3}>
-              <SchemeDetailsItem
-                heading={
-                  schemeDetails?.promotionType ===
-                  'product_discount' || schemeDetails?.promotionType ===
-                  'products_percentage_discount'
-                    ? 'Discount'
-                    : 'Free Qty'
-                }
-                value={
-                  schemeDetails?.promotionType ===
-                  'product_discount' || schemeDetails?.promotionType ===
-                  'products_percentage_discount'
-                    ? `${schemeDetails?.discountPercentage}%`
-                    : schemeDetails?.freeQty?.toString() + ' PCS'
-                }
-                textStyles={{
-                  color: '#F08943',
-                  fontStyle: 'italic',
-                  fontFamily: 'Segoe-UI-Bold',
-                }}
-              />
-            </View>
-          </View>
-        </View>
-      ),
-      divider: true,
+      value: [...offer_details],
+      divider: true
     },
     {
       heading: 'Product Details',
@@ -215,7 +279,11 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
             <View style={styles.width}>
               <SchemeDetailsItem
                 heading={'PTR'}
-                value={schemeDetails?.ptr ? `₹ ${(Number(schemeDetails?.ptr) / 100 ?? 0).toFixed(2)}` : '-'}
+                value={
+                  schemeDetails?.ptr
+                    ? `₹ ${(Number(schemeDetails?.ptr) / 100 ?? 0).toFixed(2)}`
+                    : '-'
+                }
               />
             </View>
             <View style={styles.width}>
@@ -284,20 +352,53 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
           />
         ))}
       </ScrollView>
-      {!isPrincipal && (
-        <View style={styles.button}>
-          <Button
-            variant={'gradient'}
-            text={'Add to Cart'}
-            onPress={() => {}}
-            gradientColors={Object.values(theme.gradientButton)}
-            textStyle={[
-              styles.buttonText,
-              { fontFamily: theme.fontConfig.semiBold.fontFamily },
-            ]}
-          />
-        </View>
-      )}
+      {!isPrincipal &&
+        !isCfa &&
+        (productInACart === 0 ? (
+          <View style={styles.button}>
+            <Button
+              variant={'gradient'}
+              text={'Add to Cart'}
+              onPress={() => onSubmit()}
+              gradientColors={Object.values(theme.gradientButton)}
+              textStyle={[
+                styles.buttonText,
+                { fontFamily: theme.fontConfig.semiBold.fontFamily },
+              ]}
+              isLoading={addToCartResponse.isLoading}
+            />
+          </View>
+        ) : (
+          <View
+            style={{
+              paddingBottom: 10,
+              shadowColor: '#0000000D',
+              shadowOpacity: 0.5,
+              shadowOffset: { width: 0, height: 2 },
+              shadowRadius: 4,
+              borderTopWidth: 1,
+              borderStyle: 'solid',
+              borderColor: theme.enableEdit ? 'rgb(41, 41, 51)' : '#C9CCD680',
+              paddingHorizontal: 20,
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexDirection: 'row',
+            }}
+          >
+            <Text
+              style={{
+                ...theme.fontConfig.semiBold,
+                fontSize: 16,
+                color: theme.text.primary,
+              }}
+            >
+              Scheme Product added to cart
+            </Text>
+            <View style={{ marginRight: 20 }}>
+              <AddToCart selectedOrder={schemeDetails?.selectedOrder} />
+            </View>
+          </View>
+        ))}
     </>
   );
 };

@@ -1,19 +1,9 @@
+import { isWeb } from '@zonofi/shared';
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
-import {
-  isWeb,
-  convertBytesToSize,
-  DocumentDownloader,
-  mediaService,
-} from '@zonofi/seller-helpers';
+import { View, TouchableOpacity } from 'react-native';
 
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
-
-// removed seller store
-
-
-// import { mediaOperations } from '@zonofi/seller-store';
 
 const ProgressiveDocuments = (props) => {
   const { currentMessage } = props;
@@ -40,11 +30,11 @@ const ProgressiveDocuments = (props) => {
   const onError = () => {};
 
   // React.useEffect(() => {
-    // if (mediaItem) {
-    //   mediaService.downloadMediaWeb(mediaItem, onSuccess, onError);
-    // } else {
-    //   mediaService.getDocumentUrl(media, onSuccess, onError);
-    // }
+  // if (mediaItem) {
+  //   mediaService.downloadMediaWeb(mediaItem, onSuccess, onError);
+  // } else {
+  //   mediaService.getDocumentUrl(media, onSuccess, onError);
+  // }
   // }, [mediaItem]);
 
   // const contentType = mediaItem?.mimeType === 'application/pdf' && 'pdf';
@@ -55,10 +45,10 @@ const ProgressiveDocuments = (props) => {
   //     mediaItem.mimeType
   //   );
 
-    // console.log('response', response);
-    // if (response) {
-    //   setIsLoading(false);
-    // }
+  // console.log('response', response);
+  // if (response) {
+  //   setIsLoading(false);
+  // }
   // };
   // console.log(
   //   'isLoading',

@@ -1,7 +1,4 @@
-/* eslint-disable prefer-const */
-//@ts-nocheck
-
-// removed seller store
+// @ts-nocheck
 import React, { useState, useRef, useEffect } from 'react';
 import { BackHandler, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -11,7 +8,6 @@ import {
   useNavigation,
 } from '@react-navigation/native';
 import IframeComm from 'react-iframe-comm';
-import { connect } from 'react-redux';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
 import {
@@ -19,20 +15,19 @@ import {
   store,
   getAllTokens,
   getAllChannels,
-  updateUserTokens,
   logOut,
   getWorkspaceId,
   getSelectedPrincipalAccount,
   useAppSelector,
-  getUser,
   getLinkedWorkspaces,
   getToken,
   Api,
 } from '@zonofi/seller-rtk-store';
 import { AlertMessage } from '@zonofi/seller-components';
-import { createUUID, envConfig } from '@zonofi/seller-helpers';
+import { getConfigValue } from '@zonofi/shared';
+import { createUUID } from '@zonofi/seller-utilities';
 
-const APPS_ENDPOINT = envConfig.getConfigValue('APPS_ENDPOINT');
+const APPS_ENDPOINT = getConfigValue('APPS_ENDPOINT');
 
 const ClaimsAppWebView = (props) => {
   const linkTo = useLinkTo();
@@ -47,17 +42,17 @@ const ClaimsAppWebView = (props) => {
   );
   const tokens = getAllTokens(store.getState());
 
-  let linkedWorkspaceId = linkedWorkspace?.id;
-  let claimId = props?.route?.params?.claimId;
-  let workspaceId = useAppSelector(getWorkspaceId);
+  const linkedWorkspaceId = linkedWorkspace?.id;
+  const claimId = props?.route?.params?.claimId;
+  const workspaceId = useAppSelector(getWorkspaceId);
 
-  let inviteId = selectedPrincipal?.inviteId;
+  const inviteId = selectedPrincipal?.inviteId;
 
-  let channel = getAllChannels()?.find(
+  const channel = getAllChannels()?.find(
     (x) => x.linkedWorkspaceId === linkedWorkspaceId && x.appId === 'CLMAPP01'
   );
   const accessToken = getToken(store.getState());
-  let channelType = channel?.linkedWorkspaceId === '' ? 'C' : 'P';
+  const channelType = channel?.linkedWorkspaceId === '' ? 'C' : 'P';
   const [show, setShow] = useState(true);
   const navigation = useNavigation();
   const [index, setIndex] = useState(1);
@@ -113,6 +108,10 @@ const ClaimsAppWebView = (props) => {
     userWorkspaceId: workspaceId,
   };
 
+  if (!_.isUndefined(claimId) && claimId !== null) {
+    payload = {...payload, claimId, view: 'activities'}
+  }
+
   const params = _pickBy(payload, _identity);
 
   const queryParams = Object.keys(params)
@@ -166,14 +165,7 @@ const ClaimsAppWebView = (props) => {
     await AsyncStorage.setItem('modeType', type);
   };
 
-  let URL;
-  URL = `${webviewUrl}`;
-  if (claimId && claimId !== 'null') {
-    URL = `${webviewUrl}?view=activities&claimId=${claimId}&token=${tokens.token}&inviteId=${inviteId}&workspaceId=${workspaceId}&userWorkspaceId=${workspaceId}&isWeb=true`;
-  } else {
-    URL = `${webviewUrl}?${queryParams}&isWeb=true`;
-  }
-
+  const URL = `${webviewUrl}?${queryParams}&isWeb=true`;
   // console.log('QUERY PARAMS', queryParams);
   // console.log('URL -- ', URL);
   // console.log('URL Props -- ', props);

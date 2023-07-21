@@ -35,7 +35,6 @@ const OnBoarding = (props) => {
     // }
   };
 
-  console.log('data', data);
   return <View style={{ flex: 1 }}>{data && <FirmDetails data={data} />}</View>;
 };
 

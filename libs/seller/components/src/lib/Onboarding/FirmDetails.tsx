@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { isWeb, imageTitle, AnalyticsService } from '@zonofi/seller-helpers';
 import { useLinkTo } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { AlertMessage } from '../AlertMessage';
+import { imageTitle, isWeb } from '@zonofi/shared';
+import { AnalyticsService } from '@zonofi/seller-utilities';
 
 const LABEL_FONT_SIZE = isWeb() ? 18 : 16;
 

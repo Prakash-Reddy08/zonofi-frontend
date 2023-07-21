@@ -5,7 +5,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import TableData from '../Table/Table';
 import { CollectionColumns, DepositedColumns, DueColumns } from './Data';
 import moment from 'moment-timezone';
-import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
+import { downloadPdf } from '@zonofi/shared';
 
 const TodayDetails = ({
   getPaymentsDaybookData,
@@ -186,7 +186,7 @@ const TodayDetails = ({
     };
     const response = await getPaymentsDaybookPDF(payloadObj);
     if (response?.status === 200) {
-      DocumentDownloaderWeb.downloadPdf(response.data, `Daybook.pdf`);
+      downloadPdf(response.data, `Daybook.pdf`);
     }
   };
 

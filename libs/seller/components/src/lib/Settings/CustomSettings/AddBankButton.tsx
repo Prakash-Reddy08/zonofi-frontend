@@ -1,10 +1,7 @@
 import React from 'react';
-import { Text, View, TouchableOpacity, StyleSheet } from 'react-native';
-//todo
+import { Text, StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { useTheme, Button } from 'react-native-paper';
-import { isWeb } from '@zonofi/seller-helpers';
-import { SVGS } from '../../Assets';
+import { Button } from 'react-native-paper';
 
 interface AddBankButtonProps {}
 

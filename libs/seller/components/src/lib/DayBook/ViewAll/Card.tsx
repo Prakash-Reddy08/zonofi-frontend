@@ -1,10 +1,7 @@
 import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
-import { RFPercentage } from 'react-native-responsive-fontsize';
-import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { ThemeContext } from '@zonofi/shared';
-import {currencyFormat} from '@zonofi/seller-helpers';
+import { ThemeContext, currencyFormat } from '@zonofi/shared';
 
 const Card = (props) => {
   const currentTheme = useContext(ThemeContext);
@@ -21,7 +18,7 @@ const Card = (props) => {
     'Total Customers',
     'Total Invoices',
   ].includes(title);
-  
+
   return (
     <View
       style={[
@@ -73,7 +70,7 @@ const styles = EStyleSheet.create({
     fontFamily: 'Fira Sans',
     paddingTop: 3,
     fontSize: 20,
-    fontWeight: 'bold', 
+    fontWeight: 'bold',
   },
 });
 export default Card;

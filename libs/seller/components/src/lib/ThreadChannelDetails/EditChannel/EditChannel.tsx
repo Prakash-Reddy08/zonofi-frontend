@@ -1,31 +1,13 @@
 import React, { useState } from 'react';
-import {
-  Text,
-  View,
-  TextInput as Input,
-  ScrollView,
-  TouchableOpacity,
-  Image,
-} from 'react-native';
+import { Text, View, ScrollView, TouchableOpacity, Image } from 'react-native';
 import _isEmpty from 'lodash/isEmpty';
 import { useTheme, Button } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
-import { connect } from 'react-redux';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-// import ImagePicker from 'react-native-image-crop-picker';
-import { FloatingTextInput } from '../../FloatingTextInput';
-//todo
 import Icon from 'react-native-easy-icon';
-import { Styles } from '../../InviteCustomers/index.styles';
-
-// removed seller store
-
-// import { channelsOperations, threadOperations } from '@zonofi/seller-store';
 import Header from './header';
-import { isWeb, imageTitle, mediaService } from '@zonofi/seller-helpers';
 import ActionSheetForMobile from '../../Chats/ChatActions/ActionSheetForMobile';
-import CustomAvatar from '../../CustomAvatar';
+import { isWeb } from '@zonofi/shared';
 
 const EditChannel = (props) => {
   // const { onClose, channelData, editChannel } = props;
@@ -56,17 +38,17 @@ const EditChannel = (props) => {
   };
 
   // const onUpload = async (media) => {
-    // let mediaItem = {
-    //   contentUrl: `${channelData.id}.${media[0].mime.split('/')[1]}`,
-    //   channelID: channelData.id,
-    //   mimeType: media[0]?.mime,
-    //   localPath: media[0]?.path,
-    // };
-    // const isUploaded = isWeb()
-      // ? await mediaService.uploadMediaWeb(mediaItem)
-      // : await mediaService.uploadMedia(mediaItem);
+  // let mediaItem = {
+  //   contentUrl: `${channelData.id}.${media[0].mime.split('/')[1]}`,
+  //   channelID: channelData.id,
+  //   mimeType: media[0]?.mime,
+  //   localPath: media[0]?.path,
+  // };
+  // const isUploaded = isWeb()
+  // ? await mediaService.uploadMediaWeb(mediaItem)
+  // : await mediaService.uploadMedia(mediaItem);
 
-    // console.log('isUploaded', isUploaded);
+  // console.log('isUploaded', isUploaded);
   // };
 
   // const updateChannel = async () => {
@@ -402,24 +384,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
-  // let id = props.route?.params?.threadChannelID ?? '';
-  // //@ts-ignore
-  // let channel = channelsOperations.getChannelById(id);
-  // //@ts-ignore
-  // let thread: any = threadOperations.getThreadsById(id);
-  // const channelData = {
-  //   ...thread,
-  //   membersCount: thread?.membersCount?.count ?? 0,
-  // };
-
-  // return {
-  //   channelData,
-  // };
-};
-
-const mapDispatchToProps = {
-  // editChannel: threadOperations.editChannel,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(EditChannel);
+export default EditChannel;

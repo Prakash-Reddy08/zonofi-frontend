@@ -1,4 +1,3 @@
-//@ts-nocheck
 import Icon from 'react-native-easy-icon';
 import { useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
@@ -9,9 +8,8 @@ import LinearGradient from 'react-native-linear-gradient';
 import { Card, BannerVariants, CardVariants, FooterVariants } from './Card';
 import { getClaimType } from '../helpers';
 import { ClaimsVariants } from '../types/enum';
-import { currencyFormat, titleTruncate } from '@zonofi/seller-helpers';
 import { useLazyGetLatestClaimQuery } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, currencyFormat, titleTruncate } from '@zonofi/shared';
 
 interface ClaimsProps {
   selectedPrincipal: any;
@@ -52,14 +50,11 @@ export const Claims: React.FC<ClaimsProps> = ({
   //TODOMIGRASTORE
   //Add get latest claim slice update in new rtk store slice
   const claimsState = response?.data ? { claim: response?.data[0] } : undefined;
-  console.log(claimsState, 'claimsState');
-  console.log(claimsState?.claim?.status, 'claimsState?.claim?.status');
   const ClaimType = getClaimType(
     claimsState?.claim?.status ?? '',
     claimsState?.claim?.irn
   );
 
-  console.log(ClaimType, 'ClaimType');
   const getTag = (type: ClaimsVariants) => {
     switch (type) {
       case ClaimsVariants.INITIATED:
@@ -553,6 +548,7 @@ export const Claims: React.FC<ClaimsProps> = ({
   const getEmptyState = () => {
     if (_.isEmpty(selectedPrincipal?.principalWorkspaceId)) {
       return true;
+      // @ts-ignore
     } else if (claimsState?.isLoading) {
       return false;
     } else {
@@ -571,7 +567,9 @@ export const Claims: React.FC<ClaimsProps> = ({
       footerVariant={getFooterVariant(ClaimType)}
       isLoading={response?.isLoading}
       isEmpty={getEmptyState()}
+      isClaim={true}
       navigateToDetails={() =>
+        // @ts-ignore
         navigation.navigate('principal', {
           screen: 'claims',
           params: {

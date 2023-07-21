@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { CustomPopUp, SearchCard, SVGS } from '@zonofi/commerce-design-system';
-import { ThemeContext, colors, titleTruncate } from '@zonofi/shared';
+import React from 'react';
+import { SVGS } from '@zonofi/commerce-design-system';
+import { ThemeContext, colors, CustomPopUp } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -11,12 +11,13 @@ import {
 } from '@zonofi/seller-rtk-store';
 import Parser from 'html-react-parser';
 import _ from 'lodash';
+import { AddToCart, SearchCard } from '@zonofi/seller-design-system';
 
 /* eslint-disable-next-line */
 export interface ProductSearchCardProps {
   name?: string;
   sku?: string;
-  pts?: number;
+  pts?: any;
   item?: any;
   currentStock?: number;
   moq?: number;
@@ -25,6 +26,8 @@ export interface ProductSearchCardProps {
   setSelectedId?: (id: number) => void;
   selectedId?: number;
   setIsOpen?: (state: boolean) => void;
+  data?: any;
+  searchAndAdd?: boolean;
 }
 
 export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
@@ -39,14 +42,17 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   selectedId,
   setIsOpen,
   item,
+  data,
+  searchAndAdd = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = selectedPrincipal?.sellerId;
   const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
-  const cartIcon = selectedPrincipal?.type === 'S';
-  console.log(collections, 'in search card');
+  const enableAddToCart = selectedPrincipal.isCfa
+    ? searchAndAdd
+    : selectedPrincipal?.type === 'P';
   let additionalOffers: any = [];
   additionalOffers = collections?.slice(2);
 
@@ -220,11 +226,10 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
                           }
                           arrow={true}
                           event={'click'}
-                          handlePopupClick={() => {
+                          onOpen={() => {
                             handlePopupClick(collection?.id);
                           }}
                           color={theme.tag}
-                          arrowColor={'#00000029'}
                           border={{
                             borderRadius: 4,
                           }}
@@ -336,30 +341,40 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
         </View>
       }
       right={
-        <TouchableOpacity
-          style={{ flexDirection: 'row', height: 20, alignItems: 'center' }}
-          onPress={() => {
-            selectedId && setSelectedId && setSelectedId(selectedId);
-            setIsOpen && setIsOpen(true);
-          }}
-        >
-          <Text
-            style={{
-              color: colors.steelBlue.color,
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-              fontSize: 12,
-            }}
-          >
-            {!cartIcon ? 'Add to Cart' : 'View Details'}
-          </Text>
-          <Icon
-            type={'font-awesome'}
-            name={'arrow-circle-right'}
-            color={colors.steelBlue.color}
-            size={12}
-            style={{ marginLeft: 8, marginTop: 3 }}
-          />
-        </TouchableOpacity>
+        <>
+          {enableAddToCart ? (
+            <View style={{ marginRight: 50 }}>
+              <AddToCart selectedOrder={data} />
+            </View>
+          ) : (
+            <TouchableOpacity
+              style={{ flexDirection: 'row', height: 20, alignItems: 'center' }}
+              onPress={() => {
+                selectedId && setSelectedId && setSelectedId(selectedId);
+                setIsOpen && setIsOpen(true);
+              }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Text
+                  style={{
+                    color: colors.steelBlue.color,
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                    fontSize: 12,
+                  }}
+                >
+                  View Details
+                </Text>
+                <Icon
+                  type={'font-awesome'}
+                  name={'arrow-circle-right'}
+                  color={colors.steelBlue.color}
+                  size={12}
+                  style={{ marginLeft: 8, marginTop: 3 }}
+                />
+              </View>
+            </TouchableOpacity>
+          )}
+        </>
       }
       enableDivider={enableDivider}
     />

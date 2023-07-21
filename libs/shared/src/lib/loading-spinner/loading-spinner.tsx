@@ -1,6 +1,5 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import { StyleProp, StyleSheet, ViewStyle } from 'react-native';
-import { ThemeContext } from '../contexts/ThemeContext';
 import { ActivityIndicator } from 'react-native-paper';
 import { colors } from '../colors/colors';
 
@@ -9,18 +8,18 @@ export interface LoadingSpinnerProps {
   size?: number | 'small' | 'large' | undefined;
   containerStyle?: StyleProp<ViewStyle>;
   customStyle?: StyleProp<ViewStyle>;
+  color?: string;
 }
 
 export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
   size = 'large',
   containerStyle,
   customStyle,
+  color = colors.lightGrey.color,
 }) => {
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
   return (
     <ActivityIndicator
-      color={colors.lightGrey.color}
+      color={color}
       animating
       size={size}
       style={[customStyle ? customStyle : styles.container, containerStyle]}

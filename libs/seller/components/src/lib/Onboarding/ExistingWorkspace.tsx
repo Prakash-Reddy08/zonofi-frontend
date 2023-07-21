@@ -1,18 +1,12 @@
 import React from 'react';
 import { View, Dimensions, Text, TouchableOpacity } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-//todo
 import Modal from 'react-native-modal';
 import { useTheme } from 'react-native-paper';
-
-// removed seller store
-
-// import { onBoardingOperations } from '@zonofi/seller-store';
-import { connect } from 'react-redux';
 import axios from 'axios';
-import { envConfig } from '@zonofi/seller-helpers';
-const API_ENDPOINT = envConfig.getConfigValue('API_ENDPOINT');
+import { getConfigValue } from '@zonofi/shared';
+
+const API_ENDPOINT = getConfigValue('API_ENDPOINT');
 const height = Dimensions.get('window').height;
 const width = Dimensions.get('window').width;
 const ExistingWorkspace = (props) => {
@@ -174,8 +168,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapDispatchToProps = {
-  // processingAfterVerifyOtp: onBoardingOperations.processingAfterVerifyOtp,
-};
-
-export default connect(null, mapDispatchToProps)(ExistingWorkspace);
+export default ExistingWorkspace;

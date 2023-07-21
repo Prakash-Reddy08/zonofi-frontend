@@ -4,7 +4,7 @@ import {
   CustomerSearchListRequest,
   CustomerPartyAccountResponse,
   CustomerPartyAccountRequest,
-  CustomerPartyAccountBook,
+  CustomerPartyAccountBook, 
   CreateCustomerReminderResponse,
   CreateCustomerReminderRequest,
   SendSMSToCustomersResponse,
@@ -53,10 +53,28 @@ export const customersApi = Api.injectEndpoints({
     getCustomerList: builder.query<CustomerListResponse, CustomerListRequest>({
       query(params: CustomerListRequest) {
         const { workspaceId, ...paramObject } = params;
+        const param: any = paramObject
+        const queryParams = Object.keys(param)
+          .map((key) => {
+            const qString: string[] = [];
+            if (Array.isArray(param[key])) {
+              //@ts-ignore
+              for (let index = 0; index < params[key].length; index++) {
+                const value = param[key][index];
+                qString.push(
+                  `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
+                );
+              }
+              return qString.join('&');
+            }
+            return `${encodeURIComponent(key)}=${encodeURIComponent(
+              param[key]
+            )}`;
+          })
+          .join('&');
         return {
-          url: `customers/${workspaceId}`,
+          url: `customers/${workspaceId}?${queryParams}`,
           method: 'GET',
-          params: paramObject,
         };
       },
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
@@ -124,25 +142,29 @@ export const customersApi = Api.injectEndpoints({
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-          const customer = _.first(data?.customers);
-          const patyAccount: CustomerPartyAccountBook = {
-            openingBalance: customer?.openingBalance,
-            outStandingBalance: customer?.outStandingBalance,
-            //@ts-ignore
-            overdueAmount: customer?.overdueAmount,
-            totalCredit: customer?.totalCredit,
-            totalDebit: customer?.totalDebit,
-            //@ts-ignore
-            lastPayment: customer?.lastPayment,
-            //@ts-ignore
-            dueInvoice: customer?.dueInvoice,
-          };
-          dispatch(
-            updatePatyAccountBook({
-              partyAccountBook: patyAccount,
-              id: INVITE_ID,
-            })
-          );
+          if(data){
+            const customer = _.first(data?.customers);
+            const patyAccount: CustomerPartyAccountBook = {
+              openingBalance: customer?.openingBalance,
+              outStandingBalance: customer?.outStandingBalance,
+              //@ts-ignore
+              overdueAmount: customer?.overdueAmount,
+              totalCredit: customer?.totalCredit,
+              totalDebit: customer?.totalDebit,
+              //@ts-ignore
+              lastPayment: customer?.lastPayment,
+              //@ts-ignore
+              dueInvoice: customer?.dueInvoice,
+            };
+            dispatch(
+              updatePatyAccountBook({
+                partyAccountBook: patyAccount,
+                id: INVITE_ID,
+              })
+            );
+          }
+        
+         
         } catch (err) {
           console.log(err, 'dispatchErr');
         }
@@ -322,12 +344,12 @@ export const customersApi = Api.injectEndpoints({
     }),
     searchCustomer: builder.query<
       CustomerSearchResponse,
-      { workspaceId: string; inviteId: string }
+      { workspaceId: string; inviteId: string; includeInactive: boolean }
     >({
       query(arg) {
         return {
           url: `customer/search/${arg.workspaceId}`,
-          params: { inviteId: arg.inviteId },
+          params: { inviteId: arg.inviteId, includeInactive: arg.includeInactive },
           method: 'GET',
         };
       },

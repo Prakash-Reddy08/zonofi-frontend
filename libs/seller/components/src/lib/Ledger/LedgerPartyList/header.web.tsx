@@ -1,13 +1,11 @@
 import React, { useState } from 'react';
 import { View, TextInput, TouchableOpacity, Text } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { LedgerIcon } from '../../Icons';
-//todo
-import { MaterialIcons, Entypo } from '@expo/vector-icons';
 import GridNav from '../GridNav';
-import { AnalyticsService } from '@zonofi/seller-helpers';
+import { AnalyticsService } from '@zonofi/seller-utilities';
+import Icon from 'react-native-easy-icon';
 
 export default (props) => {
   const {

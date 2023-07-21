@@ -1,29 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { View, TouchableOpacity, Platform } from 'react-native';
-import { Text, Button, useTheme } from 'react-native-paper';
-//todo
+import { Text, useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import LinearGradient from 'react-native-linear-gradient';
-//todo
 import Icon from 'react-native-easy-icon';
-import { isWeb } from '@zonofi/seller-helpers';
-import { AlertMessage } from '../AlertMessage';
-
-// removed seller store
-
-// import { userOperations, onBoardingOperations } from '@zonofi/seller-store';
-import { connect } from 'react-redux';
 import { useLinkTo } from '@react-navigation/native';
 import CountDown from 'react-native-countdown-component';
 import {
-  CodeField,
-  Cursor,
   useBlurOnFulfill,
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field';
-import OTP from './OTPInput';
-//todo
-import ExistingWorkspace from './ExistingWorkspace';
+import { isWeb } from '@zonofi/shared';
 
 const isWebPlatform = isWeb();
 const CELL_COUNT = 4;
@@ -142,14 +128,12 @@ const OTPForm = () => {
     //   if (response?.data?.alertMessage) {
     //     AlertMessage('INCORRECT OTP', response?.data?.alertMessage);
     //   }
-
     //   if (response?.data?.loginAttemptsLeftmessage) {
     //     setLoginAttemptsMessage(response?.data?.loginAttemptsLeftmessage);
     //     setResendAttemptsCount(0);
     //     setFailedCounts(response?.data?.attemptsLeft);
     //     setTimeLeft('');
     //   }
-
     //   if (response?.data?.message) {
     //     setErrorMessage(response?.data?.message);
     //     setTimeLeft(response?.data?.timeLeft);
@@ -700,19 +684,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
-  // let id = props.route?.params?.id ?? '';
-  // console.log('mapStateToProps', id, props.route?.params);
-  // const invite = onBoardingOperations.getinviteById(id);
-  // console.log('mapStateToProps invite', invite);
-  // return {
-  //   invite: invite,
-  // };
-};
-
-const mapDispatchToProps = {
-  // verifyotp: onBoardingOperations.verifyotp,
-  // onSendOTP: userOperations.onSendOTP,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(OTPForm);
+export default OTPForm;

@@ -1,6 +1,6 @@
 /* eslint-disable-next-line */
 import React from 'react';
-import { SearchCard } from '@zonofi/commerce-design-system';
+import { SearchCard } from '@zonofi/seller-design-system';
 import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text } from 'react-native';
@@ -28,14 +28,20 @@ export const DivisionSearchCard: React.FC<DivisionSearchCardProps> = ({
     <SearchCard
       left={
         <View>
-          <Text style={{ fontSize: 16, paddingBottom: 8, color: theme.text.primary }}>
+          <Text
+            style={{
+              fontSize: 16,
+              paddingBottom: 8,
+              color: theme.text.primary,
+            }}
+          >
             {Parser(name ?? '')}
           </Text>
           <Text
             style={{
               fontSize: 12,
               fontFamily: theme.fontConfig.regular.fontFamily,
-              color: theme.text.primary
+              color: theme.text.primary,
             }}
           >
             {Parser(

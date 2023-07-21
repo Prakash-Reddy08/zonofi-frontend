@@ -1,16 +1,8 @@
 import React from 'react';
 import { View, Pressable, Text, TouchableOpacity } from 'react-native';
 import { useTheme } from 'react-native-paper';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-//todo
 import Icon from 'react-native-easy-icon';
-import CustomAvatar from '../../CustomAvatar';
-import { imageTitle } from '@zonofi/seller-helpers';
-
-// removed seller store
-
-// import { getSelectedPrincipal, useAppSelector } from '@zonofi/seller-store';
 
 export default (props) => {
   const {

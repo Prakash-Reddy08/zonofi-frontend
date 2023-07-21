@@ -1,10 +1,8 @@
-import { currencyFormat } from '@zonofi/seller-helpers';
 import React, { useContext } from 'react';
 import { StyleProp, Text, TextStyle, View } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { PaymentSyles } from '../style';
-import { Theme, ThemeContext } from '@zonofi/shared';
+import { Theme, ThemeContext, currencyFormat } from '@zonofi/shared';
 import { DashboardColors } from '../../Dashboard/colors';
 
 interface PaymentsTransactionsSummaryCardProps {

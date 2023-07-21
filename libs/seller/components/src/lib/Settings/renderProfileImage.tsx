@@ -1,16 +1,13 @@
 import React, { useContext, useState } from 'react';
 import { Text, View, TouchableOpacity, Image } from 'react-native';
 import { useTheme } from 'react-native-paper';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
-import { isWeb, imageTitle, mediaService } from '@zonofi/seller-helpers';
 import CustomAvatar from '../CustomAvatar';
 import _isEmpty from 'lodash/isEmpty';
 import { ActionSheetForMobile } from '../Chats';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, imageTitle, isWeb } from '@zonofi/shared';
 import { pickImagesWeb } from '@zonofi/seller-utilities';
-// import ImagePicker from 'react-native-image-crop-picker';
 
 export default (props) => {
   const { username, setIsSaveActive, setContentType, userData, throwError } =

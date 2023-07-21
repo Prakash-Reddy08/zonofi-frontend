@@ -1,20 +1,13 @@
-import React, { useContext, useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput } from 'react-native';
+import React,{ useContext, useState } from 'react';
+import { View, Text, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Colors } from '../colors';
 import { SVGS } from '../../Assets';
-import { ArrowBack, FilterIcon } from '../../Icons';
+import { ArrowBack } from '../../Icons';
 import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
-import {
-  ArithmeticOperatorInputOptions,
-  dispatch,
-  ListInputItemOptions,
-  StringInputItemOptions,
-  updateCustomerSelectedTab,
-} from '@zonofi/seller-rtk-store';
+import { dispatch, updateCustomerSelectedTab } from '@zonofi/seller-rtk-store';
 
-import { SmartFilter } from '@zonofi/seller-utilities';
 import { ThemeContext } from '@zonofi/shared';
 
 const Header = (props) => {
@@ -50,7 +43,6 @@ const Header = (props) => {
   const updateSelectedListTab = (value) => {
     dispatch(updateCustomerSelectedTab(value));
   };
-
 
   return (
     <View
@@ -179,7 +171,7 @@ const Header = (props) => {
                   </LinearGradient>
                 </View>
               )}
-                {/* <SmartFilter
+              {/* <SmartFilter
                   listInputItemOptions={[
                     ListInputItemOptions.customers,
                     ListInputItemOptions.routes,
@@ -189,7 +181,7 @@ const Header = (props) => {
                     StringInputItemOptions.mobileNumber,
                   ]}
                   icon={<FilterIcon />}
-                /> */} 
+                /> */}
             </View>
           </>
         ) : (

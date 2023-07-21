@@ -1,17 +1,17 @@
 /* eslint-disable-next-line */
 import React from 'react';
-import { SearchCard } from '@zonofi/commerce-design-system';
 import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { UpdateProps } from '@zonofi/seller-rtk-store';
+import { SearchCard } from '@zonofi/seller-design-system';
+
 export interface CustomerSearchCardProps {
   companyName?: string;
   customerCode?: string;
   mobile?: number;
   status?: boolean;
-  enableDivider?:boolean;
+  enableDivider?: boolean;
   cityName?: string;
   isActive: boolean;
 }
@@ -23,7 +23,7 @@ export const CustomerSearchCard: React.FC<CustomerSearchCardProps> = ({
   status,
   cityName,
   enableDivider,
-  isActive
+  isActive,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -38,7 +38,9 @@ export const CustomerSearchCard: React.FC<CustomerSearchCardProps> = ({
           flexDirection: 'row',
           justifyContent: 'space-around',
           alignItems: 'center',
-          backgroundColor: type ? 'rgba(100, 230, 186, 0.1)' : 'rgba(232, 91, 73, 0.1)',
+          backgroundColor: type
+            ? 'rgba(100, 230, 186, 0.1)'
+            : 'rgba(232, 91, 73, 0.1)',
           width: 75,
           height: 18,
         }}
@@ -68,7 +70,7 @@ export const CustomerSearchCard: React.FC<CustomerSearchCardProps> = ({
               color: theme.text.primary,
               fontWeight: '600',
               height: 20,
-              marginTop: -4
+              marginTop: -4,
             }}
           >
             {companyName}

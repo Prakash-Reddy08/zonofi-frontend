@@ -22,7 +22,7 @@ interface OrdersProps {
 
 interface OrderListPayload {
   sellerWorkspaceId: string;
-  customerWorksapceId: string;
+  customerWorkspaceId: string;
   customerGroupId: string | undefined;
   token: string;
   transactionType: string;
@@ -82,7 +82,7 @@ export const Orders: React.FC<OrdersProps> = ({
         const payload: OrderListPayload = {
           sellerWorkspaceId: sellerWorkspaceId,
           customerGroupId: customerGroupChannel?.customerGroupId,
-          customerWorksapceId: selectedPrincipal?.clientWorkspaceId,
+          customerWorkspaceId: selectedPrincipal?.clientWorkspaceId,
           transactionType: channelType === 'P' ? 'P' : 'S',
           token: token,
         };

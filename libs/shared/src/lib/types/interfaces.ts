@@ -1,9 +1,315 @@
 import { InputKeyboardType } from './enum';
 import { ValidationRule } from '../helpers/function-types';
+import { ReactElement } from 'react';
 
 export interface ValidationResult {
   error?: string;
   success: boolean;
+}
+
+export type ColumnKey =
+  | TrackPOColumnKey
+  | CustomerOrdersColumnKey
+  | PrincipalOrdersColumnKey
+  | PrincipalSchemesColumnKey
+  | CustomerSchemesColumnKey
+  | CFASchemesColumnKey
+  | CustomersColumnKey
+  | OrderDetailsColumnKey
+  | CfaCustomersColumnKey;
+
+export type TrackPOColumnKey =
+  | 'poNo'
+  | 'orderDate'
+  | 'status'
+  | 'skuCount'
+  | 'orderedValue'
+  | 'discount'
+  | 'invoicedQty'
+  | 'invoicedAmount'
+  | 'download'
+  | 'invoicedItems'
+  | 'invoicedValue';
+
+export type PrincipalOrdersColumnKey =
+  | 'orderNo'
+  | 'poNo'
+  | 'orderDate'
+  | 'status'
+  | 'coNo'
+  | 'skuCount'
+  | 'orderedValue'
+  | 'orderSaving'
+  | 'invoiceNo'
+  | 'invoicedQty'
+  | 'invoicedAmt'
+  | 'download'
+  | 'subTotal'
+  | 'orderedBy'
+  | 'totalQty'
+  | 'totalOrderValue'
+  | 'orderSavings'
+  | 'divisions'
+  | 'cfa'
+  | 'invoicedItems'
+  | 'invoicedValue'
+  | 'orderValue'
+  | 'headerDivision';
+
+export type CustomerOrdersColumnKey =
+  | 'orderNo'
+  | 'poNo'
+  | 'orderDate'
+  | 'status'
+  | 'coNo'
+  | 'skuCount'
+  | 'orderedValue'
+  | 'orderSaving'
+  | 'invoiceNo'
+  | 'invoicedQty'
+  | 'invoicedAmt'
+  | 'download'
+  | 'subTotal'
+  | 'orderedBy'
+  | 'totalQty'
+  | 'totalOrderValue'
+  | 'orderSavings'
+  | 'divisions'
+  | 'cfa'
+  | 'invoicedItems'
+  | 'invoicedValue'
+  | 'orderValue'
+  | 'headerDivision';
+
+export type CfaOrdersColumnKey =
+  | 'orderNo'
+  | 'poNo'
+  | 'orderDate'
+  | 'status'
+  | 'customerName'
+  | 'coNo'
+  | 'skuCount'
+  | 'orderedValue'
+  | 'orderSaving'
+  | 'invoiceNo'
+  | 'invoicedQty'
+  | 'invoicedAmt'
+  | 'download'
+  | 'orderedBy'
+  | 'totalQty'
+  | 'orderSavings'
+  | 'divisions'
+  | 'bouncedAmt'
+  | 'bouncedQty'
+  | 'headerDivision';
+
+export type PrincipalSchemesColumnKey =
+  | 'schemeCode'
+  | 'status'
+  | 'skuCode'
+  | 'schemeTitle'
+  | 'schemeType'
+  | 'pts'
+  | 'minQty'
+  | 'freeQty'
+  | 'discount';
+
+export type CFASchemesColumnKey =
+  | 'schemeCode'
+  | 'status'
+  | 'skuCode'
+  | 'schemeTitle'
+  | 'schemeType'
+  | 'pts'
+  | 'minQty'
+  | 'freeQty'
+  | 'discount';
+
+export type CustomerSchemesColumnKey =
+  | 'customerSchemeCode'
+  | 'status'
+  | 'skuCode'
+  | 'schemeTitle'
+  | 'schemeType'
+  | 'pts'
+  | 'minQty'
+  | 'freeQty'
+  | 'discount'
+  | 'addToCart';
+
+export type ProductsColumnKey =
+  | 'skuCode'
+  | 'status'
+  | 'productTitle'
+  | 'pts'
+  | 'currentStock'
+  | 'taxCategory'
+  | 'cfaInventory'
+  | 'moq'
+  | 'addToCart';
+
+export type CustomersColumnKey =
+  | 'customerName'
+  | 'status'
+  | 'customerCode'
+  | 'mobileNumber'
+  | 'numberOfDivisions'
+  | 'dlNumber'
+  | 'groups'
+  | 'action'
+  | 'gstNumber';
+
+export type CfaCustomersColumnKey =
+  | 'customerName'
+  | 'status'
+  | 'customerCode'
+  | 'mobileNumber'
+  | 'cfaAction'
+  | 'gstNumber'
+  | 'inCart';
+
+export type CfaSelectCustomerColumnKey =
+  | 'customerName'
+  | 'status'
+  | 'customerCode'
+  | 'mobileNumber'
+  | 'gstNumber'
+  | 'placeOrder';
+
+export type OrderDetailsColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'orderedQty'
+  | 'pts'
+  | 'orderedAmt'
+  | 'invoicedQty'
+  | 'invoicedAmt'
+  | 'tax'
+  | 'orderSaving'
+  // | 'invoicedValue'
+  // | 'fulfilledOrderQuantity'
+  // | 'fulFilledOrderValue'
+  | 'bouncedOrderQuantity'
+  | 'bouncedOrderValue'
+  // | 'recommendedOrderValue'
+  | 'scheme'
+  | 'division'
+  | 'headerDivision'
+  // | 'cfaName'
+  | 'actualNumberOfPlacedItems'
+  | 'actualValueOfPlacedItems'
+  // | 'numberOfFulfilledItems'
+  // | 'valueOfFulfilledItems'
+  | 'numberOfBouncedItems'
+  | 'valueOfBouncedItems'
+  // | 'erpOrderNumber'
+  | 'CO';
+
+export type TrackPODetailsColumnKey =
+  | 'skuCode'
+  | 'coNo'
+  | 'productTitle'
+  | 'orderNo'
+  | 'status'
+  | 'pts'
+  | 'orderedQty'
+  | 'orderedAmt'
+  | 'tax'
+  | 'orderSaving'
+  | 'divisions'
+  | 'cfa'
+  | 'invoicedItems'
+  | 'invoicedValue';
+
+export type CartColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'division'
+  | 'pts'
+  | 'tax'
+  | 'savings'
+  | 'total'
+  | 'moq'
+  | 'action';
+
+export type CustomerProductColumnKey =
+  | 'skuCodeSelection'
+  | 'productTitle'
+  | 'pts'
+  | 'ptr'
+  | 'scheme'
+  | 'currentStock'
+  | 'margin'
+  | 'cfaInventory'
+  | 'packSize'
+  | 'addToCart';
+
+export type CfaProductColumnKey =
+  | 'skuCode'
+  | 'status'
+  | 'productTitle'
+  | 'pts'
+  | 'ptr'
+  | 'scheme'
+  | 'margin'
+  | 'taxCategory'
+  | 'packSize';
+
+export type PrincipalProductColumnKey =
+  | 'skuCode'
+  | 'status'
+  | 'productTitle'
+  | 'pts'
+  | 'ptr'
+  | 'scheme'
+  | 'margin'
+  | 'taxCategory'
+  | 'packSize';
+
+export type TableKey =
+  | 'trackPO'
+  | 'principalOrders'
+  | 'customerOrders'
+  | 'principalSchemes'
+  | 'customerSchemes'
+  | 'cfaSchemes'
+  | 'customers'
+  | 'orderDetails'
+  | 'cfaCustomers'
+  | 'cfaSelectCustomer'
+  | 'cfaOrders'
+  | 'trackPODetails'
+  | 'cart'
+  | 'customerProducts'
+  | 'cfaProducts'
+  | 'principalProducts';
+
+export interface ColumnConfig {
+  name: string;
+  field?: string;
+  sortField?: string;
+  isAdditional?: boolean;
+  isComponent?: boolean;
+  isActionable?: boolean;
+  alignment?:
+    | 'flex-start'
+    | 'flex-end'
+    | 'center'
+    | 'space-between'
+    | 'space-around'
+    | 'space-evenly';
+  isHyperlink?: boolean;
+  isVisible?: boolean;
+  isCheckboxField?: boolean;
+  checkboxIcon?: string;
+  handleCheckboxClick?: () => void;
+  color?: string;
+  headerExtra?: {
+    type: string;
+    title: string;
+    details: string;
+    handleClick?: React.Dispatch<React.SetStateAction<boolean>>;
+  };
 }
 
 export interface InputValueResult {
@@ -143,6 +449,8 @@ export interface Theme {
   dropDown: {
     background: string;
     primary: string;
+    arrow: string;
+    borderColor: string;
   };
   principalCard: {
     background: string;
@@ -253,6 +561,12 @@ export interface Theme {
     divider: string;
     tick: string;
   };
+  columnFilter: {
+    background: string;
+    text: string;
+    border: string;
+    checkBoxUnchecked: string;
+  };
   principalSelection: {
     header: string;
     border: string;
@@ -335,7 +649,7 @@ export interface Theme {
   orderTypeTags: {
     reorder: TagStyle;
     upload: TagStyle;
-    automated: TagStyle;
+    email: TagStyle;
     manual: TagStyle;
   };
   orderStatusTags: {
@@ -362,6 +676,15 @@ export interface Theme {
       borderColor: string;
     };
   };
+  orderClaims: {
+    header: {
+      background: string;
+    };
+    card: {
+      background: string;
+      border: string;
+    };
+  };
   fontConfig: {
     bold: Font;
     semiBold: Font;
@@ -375,4 +698,34 @@ export interface Theme {
     condensedSemiBold: Font;
     firaSansRegular: Font;
   };
+}
+
+export interface Scheme {
+  startsAt: string | Date;
+  endsAt: string | Date;
+  couponCode: any;
+  perCustomerUsageLimit: any;
+  name: string;
+  enabled: boolean;
+  promotionCode: string | null;
+  promotionType: string;
+  skusX: string;
+  skusY: string;
+  pts: number;
+  upc: string;
+  discountPercentage: number;
+  sku: string;
+  baseUom?: string;
+  variantIdsX: string;
+  variantIdsY: string;
+  id: number;
+  qtyX?: string;
+  qtyY?: string;
+  minimumQty: number;
+  productVariantIds?: string;
+  title: string;
+  qtyXFrom?: string;
+  qtyXTo?: string;
+  cfaDetails?: any[];
+  maximumQty: number;
 }

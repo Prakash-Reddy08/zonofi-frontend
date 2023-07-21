@@ -1,19 +1,7 @@
-//@ts-nocheck
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import CustomAvatar from '../Web/Avtar';
-import { imageTitle, isWeb, AnalyticsService } from '@zonofi/seller-helpers';
-
-// removed seller store
-
-// import {
-//   threadOperations,
-//   unreadMessegeCountThread,
-// } from '@zonofi/seller-store';
-//todo
 import moment from 'moment-timezone';
 
 const ThreadsItem = (props) => {
@@ -42,6 +30,7 @@ const ThreadsItem = (props) => {
       const realDate = moment(timeFormated).format('hh:mm A');
       return realDate;
     }
+    return null;
   };
 
   const renderThreadName = () => {

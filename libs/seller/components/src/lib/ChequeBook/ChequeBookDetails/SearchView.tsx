@@ -11,7 +11,7 @@ import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Header from './header';
-import { AnalyticsService } from '@zonofi/seller-helpers';
+import { AnalyticsService } from '@zonofi/seller-utilities';
 
 const SearchView = (props) => {
   const theme = useTheme() as any;

@@ -6,9 +6,8 @@ import {
   useNavigationState,
   useLinkTo,
 } from '@react-navigation/native';
-// import { useDrawerStatus } from '@react-navigation/drawer';
 import CustomAvatar from '../CustomAvatar';
-import { imageTitle } from '@zonofi/seller-helpers';
+import { imageTitle } from '@zonofi/shared';
 
 const Header = (props) => {
   const navigation = useNavigation() as any;

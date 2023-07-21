@@ -1,9 +1,9 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
-import { isWeb } from '@zonofi/seller-helpers';
+import { isWeb } from '@zonofi/shared';
+
 const CreateNewThread = (props) => {
   return (
     <View style={isWeb() && { marginTop: '13%' }}>

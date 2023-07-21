@@ -1,18 +1,22 @@
-//@ts-nocheck
+// @ts-nocheck
 import React, { useContext } from 'react';
 import { Text, View, Linking, TouchableOpacity } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTheme, Button } from 'react-native-paper';
 import { FloatingTextInput } from '../../FloatingTextInput';
-import { isWeb, envConfig } from '@zonofi/seller-helpers';
 import { CheckBox, CheckBoxGreen } from '../../Icons';
-import { fontConfig, ThemeContext, LinearGradientCard } from '@zonofi/shared';
+import {
+  fontConfig,
+  ThemeContext,
+  LinearGradientCard,
+  isWeb,
+  getConfigValue,
+} from '@zonofi/shared';
 
 const isWebPlatform = isWeb();
 const TEXT_INPUT_SIZE = 20;
-const env = envConfig.getConfigValue('ENV');
+const env = getConfigValue('ENV');
 
 export default (props) => {
   const theme2 = useTheme() as any;
@@ -174,7 +178,9 @@ export default (props) => {
             >
               {isSandBox ? <CheckBoxGreen /> : <CheckBox />}
             </TouchableOpacity>
-            <Text style={[styles.checkBoxText,{color: theme.text.primary}]}>isSandBox</Text>
+            <Text style={[styles.checkBoxText, { color: theme.text.primary }]}>
+              isSandBox
+            </Text>
           </View>
         )}
         {isWebPlatform && <View>{renderButton()}</View>}

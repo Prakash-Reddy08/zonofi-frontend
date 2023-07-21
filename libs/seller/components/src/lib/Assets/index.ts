@@ -14,6 +14,7 @@ import ZonoMoneyIcon from './pngs/ZonoMoneyIcon.png';
 import ZonoSettingsLogo from './pngs/ZonoSettingsLogo.png';
 import ZonoLogoSimple from './pngs/ZonoLogoSimple.png';
 import ZonoLogo from './pngs/ZonoLogo.png';
+import ReturnIcon from './pngs/ReturnIcon.png';
 import ArrowNavigate from './svgs/arrowNavigate.svg';
 import BackArrowLT from './svgs/backArrowlight.svg';
 import BackArrowDT from './svgs/backArrowdark.svg';
@@ -114,6 +115,17 @@ import DarkTheme from './svgs/DarkTheme.svg';
 import NoSearchResults from './svgs/NoSearchResults.svg';
 import FreeItemIcon from './svgs/freeItemIcon.svg';
 import DiscountIcon from './svgs/discountIcon.svg';
+import ChannelsIcon from './svgs/channels.svg';
+import SalesTabIcon from './svgs/bar_chart.svg';
+import PrincipalTabIcon from './svgs/bookmark.svg';
+import CustomersTabIcon from './svgs/customersTabIcon.svg';
+import ReportsIcon from './svgs/reportsIcon.svg';
+import ProductsTabIcon from './svgs/productsIcon.svg';
+import SchemesTabIcon from './svgs/schemesTabIcon.svg';
+import InvoiceTabIcon from './svgs/invoiceTabIcon.svg';
+import LedgerTabIcon from './svgs/ledgerTabIcon.svg';
+import OrdersTabIcon from './svgs/ordersTabIcon.svg';
+import DivisionsTabIcon from './svgs/divisionsTabIcon.svg';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -134,6 +146,7 @@ export const PNGS = {
   ZonoLogoV2: ZonoBrand,
   SearchDirectory: SearchDirectory,
   People: People,
+  ReturnIcon: ReturnIcon,
 };
 
 export const SVGS = {
@@ -236,4 +249,15 @@ export const SVGS = {
   DarkTheme: DarkTheme,
   LightTheme: LightTheme,
   NoSearchResults: NoSearchResults,
+  ChannelsIcon: ChannelsIcon,
+  SalesTabIcon: SalesTabIcon,
+  PrincipalTabIcon: PrincipalTabIcon,
+  CustomersTabIcon: CustomersTabIcon,
+  ReportsIcon: ReportsIcon,
+  ProductsTabIcon: ProductsTabIcon,
+  SchemesTabIcon: SchemesTabIcon,
+  InvoiceTabIcon: InvoiceTabIcon,
+  LedgerTabIcon: LedgerTabIcon,
+  OrdersTabIcon: OrdersTabIcon,
+  DivisionsTabIcon: DivisionsTabIcon,
 };

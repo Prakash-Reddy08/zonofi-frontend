@@ -1,503 +1,180 @@
-import { SVGS } from '@zonofi/commerce-design-system';
 import {
+  CartPOFileDisplayData,
+  POLineData,
+  PoFile,
+  PoSummary,
+  closeCartModal,
+  closeExtendedCartModal,
   dispatch,
-  getCartModalState,
-  toggleCartModal,
+  getExtendedCartState,
+  getPrincipalWorkspaceDetails,
+  getSelectedCartTab,
+  updateCartTab,
   useAppSelector,
+  useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, customizeSvg } from '@zonofi/shared';
-import React, { useContext, useEffect, useState } from 'react';
-import {
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-  ScrollView,
-} from 'react-native';
+import React, {
+  useContext,
+  useState,
+  useRef,
+  useCallback,
+  useMemo,
+} from 'react';
+import { OrderImportSourceEnum, ThemeContext, highlight } from '@zonofi/shared';
+import { StyleSheet, View, ScrollView } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import CartSummary from '../cart-summary/cart-summary';
 import CartAccordian from '../cart-accordian/cart-accordian';
-import moment from 'moment';
-import _ from 'lodash';
 import CartFilters from '../cart-filters/cart-filters';
 import CartTabs from '../cart-tabs/cart-tabs';
 import { Modal } from 'react-bootstrap';
+import CartHeader from '../cart-header/cart-header';
+import ProductSearchCard from '../product-search-card/product-search-card';
+import { ToastComponent } from '@zonofi/seller-design-system';
 
 /* eslint-disable-next-line */
-export interface ExtendedOrdersCartProps {}
-
-export interface CartOrder {
-  title: string;
-  createdDate: string;
-  orderType: string;
-  skuCount?: number;
-  quantity?: number;
-  orderlines?: Orderline[];
-  totalProducts?: number;
-  mappedProducts?: number;
-  ticketCreated?: boolean;
-  templateFound?: boolean;
+export interface ExtendedOrdersCartProps {
+  cartData: PoFile[];
+  cartsummary?: PoSummary;
+  getGroupedLineData: (
+    lines: POLineData[],
+    segment: string,
+    cartType: 'unified' | 'mini',
+    poFileId: string
+  ) => { id: string; name: string; subRows: CartPOFileDisplayData[] }[];
 }
 
-export interface Orderline {
-  skuCode: string;
-  product: Product;
-  division: string;
-  price: number;
-  tax: number;
-  moq: number;
-  orderedQty: number;
-}
-
-export interface Product {
-  name: string;
-  promotion?: Promotion;
-  collection?: string;
-  mapped?: boolean;
-  isSpecial?: boolean;
-}
-
-export interface Promotion {
-  offer?: number;
-  freeProduct?: number;
-}
-
-export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = () => {
+export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
+  cartData,
+  cartsummary,
+  getGroupedLineData,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const filterRef = useRef();
+  const showModal = useAppSelector(getExtendedCartState);
+  const closeCart = () => {
+    dispatch(closeExtendedCartModal());
+    dispatch(closeCartModal());
+  };
 
-  const showModal = useAppSelector(getCartModalState);
-  const [dateSelectionRange, setDateSelectionRange] = useState({
-    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
-    endDate: new Date(moment().format('YYYY-MM-DD')),
-  });
-  const [selectedTab, setSelectedTab] = useState(0);
+  const [productSearch, productSearchResponse] = useGetProductsListMutation();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedTab = useAppSelector(getSelectedCartTab);
+
+  const [searchKey, setSearchKey] = useState('');
+  const [expandedId, setExpandedId] = useState<number[]>([]);
   const [sort, setSort] = useState<{ by: string; direction: string }>({
     by: '',
     direction: 'ASC',
   });
 
-  const data: CartOrder[] = [
-    {
-      title: 'Manual Order',
-      createdDate: moment().toISOString(),
-      orderType: 'manual',
-      skuCount: 142,
-      quantity: 42459,
-      orderlines: [
-        {
-          skuCode: 'TNQ9Y6M2NK',
-          product: {
-            name: 'Syringes',
-            promotion: { offer: 10 },
-            collection: 'New',
-          },
-          division: 'Medicine',
-          price: 5634,
-          tax: 18,
-          moq: 50,
-          orderedQty: 50,
-        },
-        {
-          skuCode: 'WHW2WE6HD8',
-          product: {
-            name: 'Sun Screen Lotion SPF 50',
-            promotion: { offer: 10 },
-          },
-          division: 'Skin Care',
-          price: 6230,
-          tax: 18,
-          moq: 11,
-          orderedQty: 11,
-        },
-        {
-          skuCode: 'C0ZNNKH0DO',
-          product: {
-            name: 'Johnson Baby Oil',
-          },
-          division: 'Surgical',
-          price: 6230,
-          tax: 18,
-          moq: 29,
-          orderedQty: 29,
-        },
-        {
-          skuCode: '0HURVS0J0J',
-          product: {
-            name: 'Ensure Diabetes Care Vanilla …',
-            promotion: { freeProduct: 10 },
-            collection: 'New',
-          },
-          division: 'Covid',
-          price: 9220,
-          tax: 18,
-          moq: 36,
-          orderedQty: 36,
-        },
-        {
-          skuCode: 'YU8QM9HR4S',
-          product: {
-            name: 'Pure Whey Protein Powder',
-          },
-          division: 'Mom & Baby',
-          price: 6230,
-          tax: 18,
-          moq: 16,
-          orderedQty: 16,
-        },
-      ],
-    },
-    {
-      title: 'PO #XJTDSZTPD3P5VHO3',
-      createdDate: moment().toISOString(),
-      orderType: 'upload',
-      skuCount: 9,
-      quantity: 832,
-      totalProducts: 9,
-      mappedProducts: 8,
-      orderlines: [
-        {
-          skuCode: 'TNQ9Y6M2NK',
-          product: {
-            name: 'Syringes',
-            promotion: { offer: 10 },
-            collection: 'New',
-            mapped: true,
-          },
-          division: 'Medicine',
-          price: 5634,
-          tax: 18,
-          moq: 50,
-          orderedQty: 50,
-        },
-        {
-          skuCode: 'WHW2WE6HD8',
-          product: {
-            name: 'Sun Screen Lotion SPF 50',
-            promotion: { offer: 10 },
-            mapped: true,
-          },
-          division: 'Skin Care',
-          price: 6230,
-          tax: 18,
-          moq: 11,
-          orderedQty: 11,
-        },
-        {
-          skuCode: 'C0ZNNKH0DO',
-          product: {
-            name: 'Johnson Baby Oil',
-            mapped: false,
-          },
-          division: 'Surgical',
-          price: 6230,
-          tax: 18,
-          moq: 29,
-          orderedQty: 29,
-        },
-        {
-          skuCode: '0HURVS0J0J',
-          product: {
-            name: 'Ensure Diabetes Care Vanilla …',
-            promotion: { freeProduct: 10 },
-            collection: 'New',
-            mapped: true,
-          },
-          division: 'Covid',
-          price: 9220,
-          tax: 18,
-          moq: 36,
-          orderedQty: 36,
-        },
-        {
-          skuCode: 'YU8QM9HR4S',
-          product: {
-            name: 'Pure Whey Protein Powder',
-            mapped: true,
-          },
-          division: 'Mom & Baby',
-          price: 6230,
-          tax: 18,
-          moq: 16,
-          orderedQty: 16,
-        },
-      ],
-    },
-    {
-      title: 'PO #38D8F4238D8F4249',
-      createdDate: moment().toISOString(),
-      orderType: 'upload',
-      skuCount: 50,
-      quantity: 7538,
-      totalProducts: 50,
-      mappedProducts: 48,
-      ticketCreated: true,
-      orderlines: [
-        {
-          skuCode: 'TNQ9Y6M2NK',
-          product: {
-            name: 'Syringes',
-            promotion: { offer: 10 },
-            collection: 'New',
-            mapped: true,
-          },
-          division: 'Medicine',
-          price: 5634,
-          tax: 18,
-          moq: 50,
-          orderedQty: 50,
-        },
-        {
-          skuCode: 'WHW2WE6HD8',
-          product: {
-            name: 'Sun Screen Lotion SPF 50',
-            promotion: { offer: 10 },
-            mapped: true,
-          },
-          division: 'Skin Care',
-          price: 6230,
-          tax: 18,
-          moq: 11,
-          orderedQty: 11,
-        },
-        {
-          skuCode: 'C0ZNNKH0DO',
-          product: {
-            name: 'Johnson Baby Oil',
-            mapped: false,
-          },
-          division: 'Surgical',
-          price: 6230,
-          tax: 18,
-          moq: 29,
-          orderedQty: 29,
-        },
-        {
-          skuCode: '0HURVS0J0J',
-          product: {
-            name: 'Ensure Diabetes Care Vanilla …',
-            promotion: { freeProduct: 10 },
-            collection: 'New',
-            mapped: true,
-          },
-          division: 'Covid',
-          price: 9220,
-          tax: 18,
-          moq: 36,
-          orderedQty: 36,
-        },
-        {
-          skuCode: 'YU8QM9HR4S',
-          product: {
-            name: 'Pure Whey Protein Powder',
-            mapped: true,
-          },
-          division: 'Mom & Baby',
-          price: 6230,
-          tax: 18,
-          moq: 16,
-          orderedQty: 16,
-        },
-        {
-          skuCode: 'TNQ9Y6M2NK',
-          product: {
-            name: 'Syringes',
-            promotion: { offer: 10 },
-            collection: 'New',
-            mapped: true,
-          },
-          division: 'Medicine',
-          price: 5634,
-          tax: 18,
-          moq: 50,
-          orderedQty: 50,
-        },
-        {
-          skuCode: 'WHW2WE6HD8',
-          product: {
-            name: 'Sun Screen Lotion SPF 50',
-            promotion: { offer: 10 },
-            mapped: true,
-          },
-          division: 'Skin Care',
-          price: 6230,
-          tax: 18,
-          moq: 11,
-          orderedQty: 11,
-        },
-        {
-          skuCode: 'C0ZNNKH0DO',
-          product: {
-            name: 'Johnson Baby Oil',
-            mapped: false,
-          },
-          division: 'Surgical',
-          price: 6230,
-          tax: 18,
-          moq: 29,
-          orderedQty: 29,
-        },
-        {
-          skuCode: '0HURVS0J0J',
-          product: {
-            name: 'Ensure Diabetes Care Vanilla …',
-            promotion: { freeProduct: 10 },
-            collection: 'New',
-            mapped: true,
-          },
-          division: 'Covid',
-          price: 9220,
-          tax: 18,
-          moq: 36,
-          orderedQty: 36,
-        },
-        {
-          skuCode: 'YU8QM9HR4S',
-          product: {
-            name: 'Pure Whey Protein Powder',
-            mapped: true,
-          },
-          division: 'Mom & Baby',
-          price: 6230,
-          tax: 18,
-          moq: 16,
-          orderedQty: 16,
-        },
-      ],
-    },
-    {
-      title: 'PO #38D8F4238D8F4249',
-      createdDate: moment().toISOString(),
-      orderType: 'upload',
-      totalProducts: 0,
-      mappedProducts: 0,
-      ticketCreated: true,
-      templateFound: false,
-      orderlines: [],
-    },
-    {
-      title: 'PO #9QTFJPWJFW7X1EKO',
-      createdDate: moment().toISOString(),
-      orderType: 'email',
-      skuCount: 19,
-      quantity: 213,
-      totalProducts: 19,
-      mappedProducts: 19,
-      orderlines: [
-        {
-          skuCode: 'TNQ9Y6M2NK',
-          product: {
-            name: 'Syringes',
-            promotion: { offer: 10 },
-            collection: 'New',
-            mapped: true,
-          },
-          division: 'Medicine',
-          price: 5634,
-          tax: 18,
-          moq: 50,
-          orderedQty: 50,
-        },
-        {
-          skuCode: 'WHW2WE6HD8',
-          product: {
-            name: 'Sun Screen Lotion SPF 50',
-            promotion: { offer: 10 },
-            mapped: true,
-          },
-          division: 'Skin Care',
-          price: 6230,
-          tax: 18,
-          moq: 11,
-          orderedQty: 11,
-        },
-        {
-          skuCode: 'C0ZNNKH0DO',
-          product: {
-            name: 'Johnson Baby Oil',
-            mapped: false,
-          },
-          division: 'Surgical',
-          price: 6230,
-          tax: 18,
-          moq: 29,
-          orderedQty: 29,
-        },
-        {
-          skuCode: '0HURVS0J0J',
-          product: {
-            name: 'Ensure Diabetes Care Vanilla …',
-            promotion: { freeProduct: 10 },
-            collection: 'New',
-            mapped: true,
-          },
-          division: 'Covid',
-          price: 9220,
-          tax: 18,
-          moq: 36,
-          orderedQty: 36,
-        },
-        {
-          skuCode: 'YU8QM9HR4S',
-          product: {
-            name: 'Pure Whey Protein Powder',
-            mapped: true,
-          },
-          division: 'Mom & Baby',
-          price: 6230,
-          tax: 18,
-          moq: 16,
-          orderedQty: 16,
-        },
-      ],
-    },
-  ];
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
-  const manualOrders = data.filter((x) => x.orderType === 'manual');
-  const uploadOrders = data.filter((x) => x.orderType === 'upload');
-  const emailOrders = data.filter((x) => x.orderType === 'email');
-  const [reqOrderData, setReqOrderData] = useState<CartOrder[]>([]);
-
-  useEffect(() => {
-    setReqOrderData(
-      selectedTab === 0
-        ? manualOrders
-        : selectedTab === 1
-        ? uploadOrders
-        : emailOrders
+  const manualOrders = useMemo(() => {
+    const manualData = JSON.parse(
+      JSON.stringify(
+        cartData.filter((x) => x.importSource === OrderImportSourceEnum.MANUAL)
+      )
     );
-  }, [selectedTab]);
+    manualData[0]?.lines?.reverse();
+    return manualData;
+  }, [cartData]);
 
-  const [searchData, setSearchData] = useState<
-    { title: CartOrder; data: Orderline[] }[]
-  >([]);
+  const uploadOrders = useMemo(() => {
+    const uploadData = cartData.filter(
+      (x) => x.importSource === OrderImportSourceEnum.UPLOAD
+    );
+    return uploadData.sort((a, b) => {
+      return b.uploadedDate.localeCompare(a.uploadedDate);
+    });
+  }, [cartData]);
+  const emailOrders = useMemo(() => {
+    const emailData = cartData.filter(
+      (x) => x.importSource === OrderImportSourceEnum.EMAIL
+    );
+    return emailData.sort((a, b) => {
+      return b.uploadedDate.localeCompare(a.uploadedDate);
+    });
+  }, [cartData]);
 
-  const onSearch = (searchKey: string) => {
-    if (searchKey.length > 2) {
-      const res = data?.map((x) => {
-        const { orderlines, ...order } = x;
-        return {
-          title: order,
-          data: orderlines
-            ? orderlines?.filter((y) =>
-                y.product.name.toLowerCase().includes(searchKey.toLowerCase())
-              )
-            : [],
-        };
-      });
-      console.log(searchKey, res, 'searchKey onSearch');
-      setSearchData(
-        res?.filter((x) => !_.isUndefined(x.data) && !_.isEmpty(x.data)) ?? []
-      );
+  const getOrderData = useCallback(() => {
+    if (selectedTab === OrderImportSourceEnum.MANUAL) return manualOrders;
+    if (selectedTab === OrderImportSourceEnum.UPLOAD) return uploadOrders;
+    return emailOrders;
+  }, [selectedTab, cartData]);
+
+  React.useMemo(() => {
+    const manualOrdersData = cartData?.filter(
+      (x) => x.importSource === OrderImportSourceEnum.MANUAL
+    );
+    if (manualOrdersData && selectedTab === OrderImportSourceEnum.MANUAL) {
+      setSelectedIds(manualOrdersData?.map((x) => x.id));
     } else {
-      setSearchData([]);
+      setSelectedIds([]);
     }
+  }, [selectedTab, cartData]);
+
+  const renderSearchCard = (item: any, searchKey: string) => {
+    return (
+      <ProductSearchCard
+        key={'extendedCart'}
+        name={highlight(item?.productVariants[0]?.name, searchKey)}
+        sku={highlight(item?.productVariants[0]?.sku, searchKey)}
+        item={item?.productVariants[0]}
+        pts={(item?.productVariants[0]?.price / 100 ?? 0)?.toFixed(2)}
+        moq={item?.productVariants[0]?.minOrderQty}
+        currentStock={item?.productVariants[0]?.stock}
+        collections={[
+          ...(item?.productVariants[0]?.promotions ?? []),
+          ...(item?.productVariants[0]?.collections ?? []),
+        ]}
+        selectedId={item?.productVariants[0]?.id}
+        data={item?.productVariants[0]}
+        searchAndAdd={true}
+      />
+    );
+  };
+
+  const getProductSearch = (eventType: string) => {
+    const params = {
+      workspaceId: selectedPrincipal?.sellerId,
+      params: {
+        pageNo: 1,
+        pageSize: 40,
+        customerWorkspaceId: selectedPrincipal?.customerId,
+      },
+      body: {
+        searchKey: searchKey,
+        includeFacets: true,
+        includeDivisions: true,
+        includeCollections: true,
+        includeCFAs: true,
+      },
+      dispatchFilter: true,
+    };
+
+    if (eventType === 'searchTerm' && searchKey) {
+      productSearch(params);
+    }
+  };
+
+  React.useEffect(() => {
+    if (searchKey) {
+      getProductSearch('searchTerm');
+    }
+  }, [searchKey]);
+
+  const onChangeTab = (tab: OrderImportSourceEnum) => {
+    dispatch(updateCartTab(tab));
+    setSelectedIds([]);
+    setExpandedId([]);
   };
 
   return (
     <Modal
       show={showModal}
-      onHide={() => dispatch(toggleCartModal())}
+      onHide={closeCart}
       fullscreen
       centered
       style={{
@@ -506,7 +183,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = () => {
         bottom: 0,
         left: 0,
         right: 0,
-        zIndex: 1055,
+        zIndex: 99,
       }}
     >
       <ScrollView
@@ -515,72 +192,63 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = () => {
           { backgroundColor: theme.linearGradient.secondary },
         ]}
       >
-        <View style={styles.header}>
-          <Text
-            style={{
-              ...theme.fontConfig.bold,
-              fontSize: 22,
-              color: theme.text.primary,
-            }}
-          >
-            Your Cart
-          </Text>
-          <View style={styles.row}>
-            <Text
-              style={{
-                ...theme.fontConfig.regular,
-                fontSize: 16,
-                color: theme.text.primary,
-              }}
-            >
-              Close Cart
-            </Text>
-            <TouchableOpacity
-              style={{ marginLeft: 12 }}
-              onPress={() => dispatch(toggleCartModal())}
-            >
-              {customizeSvg(SVGS.CloseIcon, { fill: theme.closeIcon })}
-            </TouchableOpacity>
-          </View>
-        </View>
+        <CartHeader cartType="unified" />
         <View style={styles.paddingV16}>
-          <CartSummary />
+          <CartSummary
+            cartType="unified"
+            summary={cartsummary}
+            selectedIds={selectedIds}
+            orderType={selectedTab}
+            orderData={getOrderData()}
+          />
         </View>
         <CartFilters
-          dateSelectionRange={dateSelectionRange}
-          setDateSelectionRange={setDateSelectionRange}
-          searchData={searchData}
-          onSearch={onSearch}
+          filterRef={filterRef}
+          key={'extendedCart'}
+          data={productSearchResponse?.data?.products}
+          renderSearchCard={renderSearchCard}
+          getSearch={(text) => setSearchKey(text)}
         />
-        <View style={{ zIndex: -1 }}>
+        <View style={styles.zIndexNeg}>
           <CartTabs
             variant="separated"
             uploadOrders={uploadOrders.length}
             emailOrders={emailOrders.length}
-            selected={selectedTab}
-            setSelected={setSelectedTab}
+            onChangeTab={onChangeTab}
           />
         </View>
         <View
           style={[
             { backgroundColor: theme.primary },
             {
-              borderTopRightRadius: 8,
               borderBottomLeftRadius: 8,
               borderBottomRightRadius: 8,
               width: '100%',
-              zIndex: -1,
               paddingVertical: 16,
             },
+            styles.zIndexNeg,
           ]}
         >
           <CartAccordian
-            orderData={reqOrderData}
+            orderData={
+              selectedTab === OrderImportSourceEnum.MANUAL
+                ? manualOrders
+                : selectedTab === OrderImportSourceEnum.UPLOAD
+                ? uploadOrders
+                : emailOrders
+            }
             sort={sort}
             setSort={setSort}
+            selectedIds={selectedIds}
+            setSelectedIds={setSelectedIds}
+            expandedId={expandedId}
+            setExpandedId={setExpandedId}
+            filterRef={filterRef}
+            getGroupedLineData={getGroupedLineData}
           />
         </View>
       </ScrollView>
+      <ToastComponent />
     </Modal>
   );
 };
@@ -613,6 +281,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 7,
     borderWidth: 1,
   },
+  zIndexNeg: { zIndex: -1 },
 });
 
 export default ExtendedOrdersCart;

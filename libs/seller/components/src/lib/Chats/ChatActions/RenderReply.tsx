@@ -1,14 +1,8 @@
 import React from 'react';
-import { Text, View, TouchableOpacity, Image, Dimensions } from 'react-native';
+import { View, Dimensions } from 'react-native';
 import _ from 'lodash';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import Icon from 'react-native-easy-icon';
-
-// removed seller store
-
-// import { messagesOperations } from '@zonofi/seller-store';
 import { useTheme } from 'react-native-paper';
-import { isWeb } from '@zonofi/seller-helpers';
 
 const width = Dimensions.get('window').width;
 
@@ -66,7 +60,6 @@ const RenderReply = (props) => {
       //               {' '}
       //               {tempMsg?.user?.firstName}
       //             </Text>
-
       //             {tempMsg.contentType === 'image' ? (
       //               <View
       //                 style={{ flexDirection: 'row', alignItems: 'center' }}

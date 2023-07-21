@@ -35,6 +35,7 @@ interface userPreferenceState {
   paymentPreferences: PaymentPreferences;
   toast: Toast;
   customerBankDetails: CustomerBankDetails[];
+  version: string;
 }
 
 export const initialUserPreferenceState: userPreferenceState = {
@@ -111,12 +112,6 @@ export const initialUserPreferenceState: userPreferenceState = {
       type: FilterType.TODAY,
       segment: SelectedDateFilterType.OUTSTANDING_ROUTE_SUMMARY,
     },
-    [SelectedDateFilterType.SETTLEMENT]: {
-      endDate: moment().endOf('month').format('DD/MM/YYYY'),
-      startDate: moment().startOf('month').format('DD/MM/YYYY'),
-      type: FilterType.THIS_MONTH,
-      segment: SelectedDateFilterType.SETTLEMENT,
-    },
     [SelectedDateFilterType.TEAM_MEMBER_OUTSTANDING]: {
       endDate: moment().format('DD/MM/YYYY'),
       startDate: moment().format('DD/MM/YYYY'),
@@ -137,132 +132,6 @@ export const initialUserPreferenceState: userPreferenceState = {
     },
     [SelectedDateFilterType.CUSTOMER_LEDGER_SUMMARYY]: {
       segment: SelectedDateFilterType.CUSTOMER_LEDGER_SUMMARYY,
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: FilterType.TODAY,
-    },
-    [SelectedDateFilterType.DAYBOOK]: {
-      segment: SelectedDateFilterType.DAYBOOK,
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: FilterType.TODAY,
-    },
-    [SelectedDateFilterType.TEAM_MEMBER_COLLECTION]: {
-      segment: SelectedDateFilterType.TEAM_MEMBER_COLLECTION,
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: FilterType.TODAY,
-    },
-    [SelectedDateFilterType.DUE_BY_CUSTOMER]: {
-      segment: SelectedDateFilterType.DUE_BY_CUSTOMER,
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: FilterType.TODAY,
-    },
-    [SelectedDateFilterType.DUE_BY_ROUTE]: {
-      segment: SelectedDateFilterType.DUE_BY_ROUTE,
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: FilterType.TODAY,
-    },
-    [SelectedDateFilterType.TEAM_MEMBER_COLLECTION_SUMMARY]: {
-      segment: SelectedDateFilterType.TEAM_MEMBER_COLLECTION_SUMMARY,
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: FilterType.TODAY,
-    },
-    [SelectedDateFilterType.OUTSTANDING_TEAM_MEMBER_SUMMARY]: {
-      segment: SelectedDateFilterType.OUTSTANDING_TEAM_MEMBER_SUMMARY,
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: FilterType.TODAY,
-    },
-    [SelectedDateFilterType.OUTSTANDING_ROUTE_SUMMARY]: {
-      segment: SelectedDateFilterType.OUTSTANDING_ROUTE_SUMMARY,
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: FilterType.TODAY,
-    },
-    [SelectedDateFilterType.TEAM_MEMBER_OUTSTANDING]: {
-      segment: SelectedDateFilterType.TEAM_MEMBER_OUTSTANDING,
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: FilterType.TODAY,
-    },
-    [SelectedDateFilterType.INVOICE]: {
-      segment: SelectedDateFilterType.INVOICE,
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: FilterType.TODAY,
-    },
-    [SelectedDateFilterType.SETTLEMENT]: {
-      segment: SelectedDateFilterType.SETTLEMENT,
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: FilterType.TODAY,
-    },
-    [SelectedDateFilterType.CUSTOMER_LEDGER_SUMMARYY]: {
-      segment: SelectedDateFilterType.CUSTOMER_LEDGER_SUMMARYY,
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: FilterType.TODAY,
-    },
-    [SelectedDateFilterType.DAYBOOK]: {
-      segment: SelectedDateFilterType.DAYBOOK,
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: FilterType.TODAY,
-    },
-    [SelectedDateFilterType.TEAM_MEMBER_COLLECTION]: {
-      segment: SelectedDateFilterType.TEAM_MEMBER_COLLECTION,
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: FilterType.TODAY,
-    },
-    [SelectedDateFilterType.DUE_BY_CUSTOMER]: {
-      segment: SelectedDateFilterType.DUE_BY_CUSTOMER,
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: FilterType.TODAY,
-    },
-    [SelectedDateFilterType.DUE_BY_ROUTE]: {
-      segment: SelectedDateFilterType.DUE_BY_ROUTE,
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: FilterType.TODAY,
-    },
-    [SelectedDateFilterType.TEAM_MEMBER_COLLECTION_SUMMARY]: {
-      segment: SelectedDateFilterType.TEAM_MEMBER_COLLECTION_SUMMARY,
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: FilterType.TODAY,
-    },
-    [SelectedDateFilterType.OUTSTANDING_TEAM_MEMBER_SUMMARY]: {
-      segment: SelectedDateFilterType.OUTSTANDING_TEAM_MEMBER_SUMMARY,
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: FilterType.TODAY,
-    },
-    [SelectedDateFilterType.OUTSTANDING_ROUTE_SUMMARY]: {
-      segment: SelectedDateFilterType.OUTSTANDING_ROUTE_SUMMARY,
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: FilterType.TODAY,
-    },
-    [SelectedDateFilterType.TEAM_MEMBER_OUTSTANDING]: {
-      segment: SelectedDateFilterType.TEAM_MEMBER_OUTSTANDING,
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: FilterType.TODAY,
-    },
-    [SelectedDateFilterType.INVOICE]: {
-      segment: SelectedDateFilterType.INVOICE,
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: FilterType.TODAY,
-    },
-    [SelectedDateFilterType.SETTLEMENT]: {
-      segment: SelectedDateFilterType.SETTLEMENT,
       endDate: moment().format('DD/MM/YYYY'),
       startDate: moment().format('DD/MM/YYYY'),
       type: FilterType.TODAY,
@@ -300,6 +169,7 @@ export const initialUserPreferenceState: userPreferenceState = {
       accountNumber: '',
     },
   ],
+  version: '',
 };
 
 export const userPreferenceSlice = createSlice({
@@ -336,6 +206,9 @@ export const userPreferenceSlice = createSlice({
     },
     updateBankDetails(state, action: PayloadAction<CustomerBankDetails[]>) {
       state.customerBankDetails = action.payload;
+    },
+    updateAppVersion(state, action: PayloadAction<string>) {
+      state.version = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -380,6 +253,7 @@ export const {
   updateSelectedPreferences,
   updatePaymentPreferences,
   updateBankDetails,
+  updateAppVersion,
 } = userPreferenceSlice.actions;
 
 const getUserPreferenceState = (rootState: RootState): userPreferenceState =>
@@ -415,4 +289,8 @@ export const getThreadsLastRefreshedDateTime = createSelector(
 export const getUserPreferencesState = createSelector(
   getUserPreferenceState,
   (state) => state
+);
+export const getAppVersion = createSelector(
+  getUserPreferenceState,
+  (state) => state.version
 );

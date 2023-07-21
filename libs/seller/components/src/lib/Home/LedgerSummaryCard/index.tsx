@@ -1,6 +1,18 @@
-import { currencyFormat } from '@zonofi/seller-helpers';
-import { useLazyGetPrincipalLedgerBalanceQuery } from '@zonofi/seller-rtk-store';
-import { ThemeContext, colors } from '@zonofi/shared';
+import {
+  getPrincipalWorkspaceDetails,
+  getSelectedPrincipalAccount,
+  useAppSelector,
+  useLazyGetCustomerPartyAccountQuery,
+  useLazyGetPrincipalLedgerBalanceQuery,
+} from '@zonofi/seller-rtk-store';
+import {
+  Environment,
+  ThemeContext,
+  colors,
+  currencyFormat,
+  getConfigValue,
+} from '@zonofi/shared';
+import _ from 'lodash';
 import moment from 'moment';
 import React, { useContext, useEffect, useState } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
@@ -14,12 +26,12 @@ interface LedgerSummaryCardProps {
 }
 
 interface Response {
-  openingBalance: number;
-  openingBalanceType: string;
-  closingBalance: number;
-  closingBalanceType: string;
-  creditAmount: number;
-  debitAmount: number;
+  openingBalance?: number;
+  openingBalanceType?: string;
+  closingBalance?: number;
+  closingBalanceType?: string;
+  creditAmount?: number;
+  debitAmount?: number;
 }
 
 const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
@@ -27,13 +39,18 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
   workSpaceId,
   isLandingPage,
 }) => {
-  const theme1 = useTheme() as any;
-  const { fonts } = theme1;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [data, setData] = useState<Response>(null);
   const [loading, setLoading] = useState(false);
   const [fetch] = useLazyGetPrincipalLedgerBalanceQuery();
+  const [getCustomerPartyAccount] = useLazyGetCustomerPartyAccountQuery();
+
+  const jnjPrincipalWorkspaceIds: string[] =
+    getConfigValue('JNJ_PRINCIPAL_IDs')?.split(',');
+
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const env = getConfigValue('ENV');
 
   const getBalance = async () => {
     setLoading(true);
@@ -42,8 +59,8 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
         workspaceId: workSpaceId,
         params: {
           partyWorkspaceId: linkedWorkspaceID,
-          fromDate: getCurrentFinancialYearDates()?.thisFiscalStart,
-          toDate: getCurrentFinancialYearDates()?.thisFiscalEnd,
+          fromDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalStart,
+          toDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalEnd,
         },
       }).unwrap();
       setData(response);
@@ -52,34 +69,67 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
       setLoading(false);
     }
   };
-  useEffect(() => {
-    if (linkedWorkspaceID) {
-      getBalance();
-    }
-  }, [linkedWorkspaceID]);
 
-  const getCurrentFinancialYearDates = () => {
+  const getNewLedger = async () => {
+    try {
+      setLoading(true);
+      const payloadObj = {
+        sellerWorkspaceId: selectedPrincipal.principalWorkspaceId,
+        inviteId: selectedPrincipal.inviteId,
+        startDate: getCurrentFinancialYearDates('YYYY-MM-DD')?.thisFiscalStart,
+        endDate: getCurrentFinancialYearDates('YYYY-MM-DD')?.thisFiscalEnd,
+      };
+      const data = await getCustomerPartyAccount(payloadObj).unwrap();
+      const customer = _.first(data.customers);
+      setData({
+        openingBalance: customer?.openingBalance,
+        creditAmount: customer?.totalCredit,
+        debitAmount: customer?.totalDebit,
+        closingBalance: customer?.closingBalance,
+      });
+    } catch (ex) {
+      console.log(ex)
+    } finally {
+      setLoading(false);
+
+    }
+
+  };
+  useEffect(() => {
+    if (linkedWorkspaceID && selectedPrincipal) {
+      if (
+        env !== Environment.PHARMAQA &&
+        jnjPrincipalWorkspaceIds?.includes(selectedPrincipal.principalWorkspaceId)
+      ) {
+        getBalance();
+      } else {
+        getNewLedger();
+      }
+    }
+  }, [linkedWorkspaceID, selectedPrincipal]);
+
+  const getCurrentFinancialYearDates = (format: string) => {
     let thisFiscalStart: string, thisFiscalEnd: string;
     if (moment().quarter() >= 2) {
       thisFiscalStart = moment()
         .month('April')
         .startOf('month')
-        .format('DD/MM/YYYY');
+        .format(format);
       thisFiscalEnd = moment()
         .add(1, 'year')
         .month('March')
         .endOf('month')
-        .format('DD/MM/YYYY');
+        .format(format);
     } else {
       thisFiscalStart = moment()
         .subtract(1, 'year')
         .month('April')
         .startOf('month')
-        .format('DD/MM/YYYY');
+        .format(format);
       thisFiscalEnd = moment()
         .month('March')
         .endOf('month')
-        .format('DD/MM/YYYY');
+        .format(format);
     }
     return {
       thisFiscalStart,
@@ -93,7 +143,9 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
         styles.container,
         {
           backgroundColor: isLandingPage
-            ? theme.enableEdit ? 'rgb(33, 34, 43)' : colors.white.color
+            ? theme.enableEdit
+              ? 'rgb(33, 34, 43)'
+              : colors.white.color
             : theme.principalCard.background,
           display: 'flex',
         },
@@ -117,7 +169,9 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
             styles.flex,
             {
               backgroundColor: isLandingPage
-                ? theme.enableEdit ? 'rgb(33, 34, 43)' : colors.white.color
+                ? theme.enableEdit
+                  ? 'rgb(33, 34, 43)'
+                  : colors.white.color
                 : theme.principalCard.background,
             },
           ]}
@@ -138,28 +192,36 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
               style={[
                 data?.openingBalance >= 0
                   ? [
-                    styles.creditAmount,
-                    {
-                      color: theme.principalCard.default,
-                      fontFamily: theme.fontConfig.bold.fontFamily,
-                    },
-                  ]
+                      styles.creditAmount,
+                      {
+                        color: theme.principalCard.default,
+                        fontFamily: theme.fontConfig.bold.fontFamily,
+                      },
+                    ]
                   : [
-                    styles.debitAmount,
-                    {
-                      color: theme.principalCard.success,
-                      fontFamily: theme.fontConfig.bold.fontFamily,
-                    },
-                  ],
+                      styles.debitAmount,
+                      {
+                        color: theme.principalCard.success,
+                        fontFamily: theme.fontConfig.bold.fontFamily,
+                      },
+                    ],
               ]}
             >
-              {currencyFormat.format(isNaN(Math.abs(data?.openingBalance)) ? 0 : Math.abs(data?.openingBalance))}
+              {currencyFormat.format(
+                isNaN(Math.abs(data?.openingBalance))
+                  ? 0
+                  : Math.abs(data?.openingBalance)
+              )}
             </Text>
           </View>
           <View
             style={[
               styles.verticleLine,
-              { backgroundColor: theme.enableEdit ? 'rgb(161, 163, 180)' : theme.principalCard.divider },
+              {
+                backgroundColor: theme.enableEdit
+                  ? 'rgb(161, 163, 180)'
+                  : theme.principalCard.divider,
+              },
             ]}
           />
           <View style={styles.alignment}>
@@ -179,13 +241,15 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
                 [
                   styles.creditAmount,
                   {
-                    color: theme.principalCard.success,
+                    color: theme.principalCard.danger,
                     fontFamily: theme.fontConfig.bold.fontFamily,
                   },
                 ],
               ]}
             >
-              {currencyFormat.format(isNaN(data?.creditAmount) ? 0 : data?.creditAmount)}
+              {currencyFormat.format(
+                isNaN(data?.creditAmount) ? 0 : data?.creditAmount
+              )}
             </Text>
           </View>
           <View
@@ -213,13 +277,15 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
                 [
                   styles.debitAmount,
                   {
-                    color: theme.principalCard.danger,
+                    color: theme.principalCard.success,
                     fontFamily: theme.fontConfig.bold.fontFamily,
                   },
                 ],
               ]}
             >
-              {currencyFormat.format(isNaN(data?.debitAmount) ? 0 : data?.debitAmount)}
+              {currencyFormat.format(
+                isNaN(data?.debitAmount) ? 0 : data?.debitAmount
+              )}
             </Text>
           </View>
           <View
@@ -238,28 +304,32 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
                 },
               ]}
             >
-              {data?.closingBalance >= 0 ? 'To Receive' : 'To Pay'}
+                {data?.creditAmount > data?.debitAmount ? 'To Pay' : 'To Receive'}
             </Text>
             <Text
               style={[
-                data?.closingBalance >= 0
+                  data?.creditAmount > data?.debitAmount
                   ? [
-                    styles.creditAmount,
-                    {
-                      color: theme.principalCard.default,
-                      fontFamily: theme.fontConfig.bold.fontFamily,
-                    },
-                  ]
+                      styles.creditAmount,
+                      {
+                        color: theme.principalCard.danger,
+                        fontFamily: theme.fontConfig.bold.fontFamily,
+                      },
+                    ]
                   : [
-                    styles.debitAmount,
-                    {
-                      color: theme.principalCard.success,
-                      fontFamily: theme.fontConfig.bold.fontFamily,
-                    },
-                  ],
+                      styles.debitAmount,
+                      {
+                        color: theme.principalCard.success,
+                        fontFamily: theme.fontConfig.bold.fontFamily,
+                      },
+                    ],
               ]}
             >
-              {currencyFormat.format(isNaN(Math.abs(data?.closingBalance)) ? 0 : Math.abs(data?.closingBalance))}
+              {currencyFormat.format(
+                isNaN(Math.abs(data?.closingBalance))
+                  ? 0
+                  : Math.abs(data?.closingBalance)
+              )}
             </Text>
           </View>
         </View>
@@ -277,13 +347,13 @@ const styles = EStyleSheet.create({
     fontSize: 12,
     marginBottom: 8,
   },
-  creditAmount: {
+  debitAmount: {
     fontSize: 18,
     textAlign: 'center',
     lineHeight: 18,
     textAlignVertical: 'top',
   },
-  debitAmount: {
+  creditAmount: {
     fontSize: 18,
     textAlign: 'center',
     lineHeight: 18,

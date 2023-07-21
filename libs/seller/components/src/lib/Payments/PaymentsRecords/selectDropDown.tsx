@@ -8,11 +8,9 @@ import {
 } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { isWeb } from '@zonofi/seller-helpers';
 import { CircleIcon, CheckCircleIcon } from '../../Icons';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, isWeb } from '@zonofi/shared';
 
 const LABEL_FONT_SIZE = isWeb() ? 18 : 16;
 

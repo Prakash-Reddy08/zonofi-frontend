@@ -1,12 +1,11 @@
 import React from 'react';
 import { View, StatusBar, Pressable, ActivityIndicator } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-//todo
 import Icon from 'react-native-easy-icon';
 import CustomAvatar from '../../CustomAvatar';
-import { imageTitle, AnalyticsService } from '@zonofi/seller-helpers';
+import { imageTitle } from '@zonofi/shared';
+import { AnalyticsService } from '@zonofi/seller-utilities';
 
 export default (props) => {
   const {

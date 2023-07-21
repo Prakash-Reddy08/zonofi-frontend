@@ -4,7 +4,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { SVGS } from '../../../Assets';
 import Popup from 'reactjs-popup';
 import { DashboardColors } from '../../colors';
-import { isWeb } from '@zonofi/seller-helpers';
+import { isWeb } from '@zonofi/shared';
 import moment from 'moment-timezone';
 
 const LABEL_FONT_SIZE = isWeb() ? 18 : 16;

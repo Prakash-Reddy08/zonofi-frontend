@@ -1,17 +1,16 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { Text, View } from 'react-native';
-import { ThemeContext } from '@zonofi/shared';
-import { FastImage, hash, mediaService } from '@zonofi/seller-helpers';
+import { FastImage, ThemeContext, hash } from '@zonofi/shared';
 import { useTheme } from 'react-native-paper';
 import _isEmpty from 'lodash/isEmpty';
-//todo
 import Icon from 'react-native-easy-icon';
-const CustomAvatar = (props) => {
+
+const CustomAvatar = (props: any) => {
   const themeOld = useTheme();
-  
+
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const { colors, fonts } = themeOld
+  const { colors, fonts } = themeOld;
   const { userName, style, source, title, titleStyle } = props;
   useEffect(() => {
     if (!_isEmpty(source)) {
@@ -44,7 +43,6 @@ const CustomAvatar = (props) => {
     theme.listItems.listItemColor11,
   ];
 
-  
   const downloadMedia = async () => {
     const mediaItem = { ...source };
     if (source.userID) {
@@ -63,7 +61,7 @@ const CustomAvatar = (props) => {
     console.log('error');
   };
 
-  const bgColor = colorsList[hash(userName)];
+  const bgColor = colorsList[hash(userName, colorsList.length)];
   const renderImage = () => {
     if (!_isEmpty(source)) {
       return (

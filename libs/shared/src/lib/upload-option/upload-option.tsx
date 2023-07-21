@@ -11,8 +11,8 @@ import { Strings, getDocumentAsync, titleTruncate } from '../helpers';
 import { FileUploadOutput } from '../types';
 import { UploadToS3 } from '../helpers';
 import { ProgressBar } from 'react-native-paper';
-import { CustomPopUp } from '@zonofi/shared';
 import _ from 'lodash';
+import CustomPopUp from '../custom-pop-up/custom-pop-up';
 
 /* eslint-disable-next-line */
 export interface UploadOptionProps {
@@ -30,6 +30,18 @@ const ALLOWED_MIME_TYPES = [
   'application/pdf',
 ];
 
+export const getFileSize = (bytes: number) => {
+  if (bytes < 1024) {
+    return { size: bytes, unit: 'bytes' };
+  }
+  const kb = bytes / 1024;
+  if (kb < 1024) {
+    return { size: Math.round(kb * 100) / 100, unit: 'kb' };
+  }
+  const mb = kb / 1024;
+  return { size: Math.round(mb * 100) / 100, unit: 'mb' };
+};
+
 export const UploadOption: React.FC<UploadOptionProps> = ({
   label,
   getPresignedUrl,
@@ -40,18 +52,6 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
   const [success, setSuccess] = useState<boolean>();
   const [output, setOutPut] = useState<FileUploadOutput>();
   const [status, setStatus] = useState('');
-
-  const getFileSize = (bytes: number) => {
-    if (bytes < 1024) {
-      return { size: bytes, unit: 'bytes' };
-    }
-    const kb = bytes / 1024;
-    if (kb < 1024) {
-      return { size: Math.round(kb * 100) / 100, unit: 'kb' };
-    }
-    const mb = kb / 1024;
-    return { size: Math.round(mb * 100) / 100, unit: 'mb' };
-  };
 
   const [percentCompleted, setPercentCompleted] = useState(0);
 
@@ -240,7 +240,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
           </View>
         </View>
       )}
-      {loading && (
+      {loading && percentCompleted > 0 && (
         <ProgressBar
           progress={percentCompleted}
           style={{

@@ -1,20 +1,8 @@
-// @ts-nocheck
 import React, { useState } from 'react';
-import { Text, View, TouchableOpacity } from 'react-native';
+import { View } from 'react-native';
 import { useTheme } from 'react-native-paper';
-//todo
 import _orderBy from 'lodash/orderBy';
-import Icon from 'react-native-easy-icon';
-import moment from 'moment';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { isWeb, titleTruncate, AnalyticsService } from '@zonofi/seller-helpers';
-import ChannelItem from './ChannelItem';
-
-// removed seller store
-
-// import { groupOperations } from '@zonofi/seller-store';
-import { ForwardChannelItem } from '../Forward';
 
 const CustomerChannels = (props) => {
   const theme: any = useTheme();

@@ -8,7 +8,7 @@ import _ from 'lodash';
 import { ChequeReportDetails } from './interfaces';
 import { statusType, voucherTypes } from './ChequeBookDetails.web';
 import Icon from 'react-native-easy-icon';
-import { AnalyticsService } from '@zonofi/seller-helpers';
+import { AnalyticsService } from '@zonofi/seller-utilities';
 
 const windowWidth = Dimensions.get('window').width;
 

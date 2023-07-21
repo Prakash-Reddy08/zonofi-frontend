@@ -6,7 +6,6 @@ import Header from '../Header';
 import CustomersListView from '../CustomerDetails/CustomersListView';
 import Details from '../CustomerDetails/Details';
 import LedgerDetails from './customerDetails';
-
 import {
   useAppSelector,
   getWorkspaceId,
@@ -15,11 +14,9 @@ import {
   useLazyGetCustomerPartyAccountQuery,
   useLazyDownloadLedgerQuery,
 } from '@zonofi/seller-rtk-store';
-
 import moment from 'moment-timezone';
 import _ from 'lodash';
-import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, downloadPdf } from '@zonofi/shared';
 
 const Ledger = () => {
   const customerState = useAppSelector(getCustomerState);
@@ -180,7 +177,7 @@ const Ledger = () => {
     setPdfDownloading(true);
     await downloadLedger(obj);
     const data = downloadLedgerRes?.data && downloadLedgerRes?.data;
-    DocumentDownloaderWeb.downloadPdf(data, `${workspaceId}.pdf`);
+    downloadPdf(data, `${workspaceId}.pdf`);
     setPdfDownloading(false);
   };
 

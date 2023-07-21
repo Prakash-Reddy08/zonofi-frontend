@@ -5,7 +5,7 @@ import {
   CustomerLedgerRequest,
   CustomerLedgerResponse,
   Ledger,
-  LedgerList,
+  LedgerRecord,
   LedgerTransactions,
   LedgerRequest,
   LedgerSummary,
@@ -42,7 +42,7 @@ export const ledgerApi = Api.injectEndpoints({
       },
     }),
     getLedgerTransactions: builder.query<
-      LedgerList[],
+      LedgerTransactions,
       { workspaceId: string; params: LedgerRequest }
     >({
       query(arg) {
@@ -52,25 +52,31 @@ export const ledgerApi = Api.injectEndpoints({
           params: arg.params,
         };
       },
-      transformResponse: (response: LedgerTransactions) => {
-        const ledgerItems = response.records;
-        const descLedgerItems = _.orderBy(
-          ledgerItems,
-          ['postingDate'],
-          ['desc']
-        );
-        const groupedLedgerItems = _.groupBy(descLedgerItems, (item) => {
-          return moment(item.postingDate).format('DD MMMM, YYYY');
-        });
-        const ledgerItemArray: LedgerList[] = [];
-        Object.entries(groupedLedgerItems).map(([key, value]) => {
-          ledgerItemArray.push({
-            title: key,
-            data: value,
-          });
-        });
-        return ledgerItemArray;
-      },
+      // transformResponse: (response: LedgerTransactions) => {
+      //   const ledgerItems = response.records;
+      //   const descLedgerItems = _.orderBy(
+      //     ledgerItems,
+      //     ['postingDate'],
+      //     ['desc']
+      //   );
+      //   const groupedLedgerItems = _.groupBy(descLedgerItems, (item) => {
+      //     return moment(item.postingDate).format('DD MMMM, YYYY');
+      //   });
+      //   const ledgerItemArray: LedgerList[] = [];
+      //   Object.entries(groupedLedgerItems).map(([key, value]) => {
+      //     ledgerItemArray.push({
+      //       title: key,
+      //       data: value,
+      //     });
+      //   });
+      //   return {
+      //     records: ledgerItemArray,
+      //     endRecord: response.endRecord,
+      //     startRecord: response.startRecord,
+      //     totalCount: response.totalCount,
+      //     voucherTypes: response.voucherTypes,
+      //   };
+      // },
     }),
     getLedgerSummary: builder.query<
       LedgerSummary,
@@ -98,13 +104,14 @@ export const ledgerApi = Api.injectEndpoints({
     }),
     getLedgerDownload: builder.query<
       LedgerDownloadResponse,
-      { workspaceId: string; params: LedgerDownloadRequest }
+      LedgerDownloadRequest
     >({
       query(arg) {
+        const { workspaceId, ...otherParams } = arg;
         return {
           url: `ledgers/download/${arg.workspaceId}`,
           method: 'GET',
-          params: arg.params,
+          params: otherParams,
         };
       },
     }),
@@ -117,6 +124,15 @@ export const ledgerApi = Api.injectEndpoints({
           url: `ledger/claims/view/latest`,
           method: 'GET',
           params: arg,
+        };
+      },
+    }),
+    downloadPresignedUrl: builder.query<Blob, { presignedUrl: string }>({
+      query(args) {
+        return {
+          url: `${args.presignedUrl}`,
+          method: 'GET',
+          responseHandler: (response) => response.text(),
         };
       },
     }),
@@ -147,5 +163,6 @@ export const {
   useGetPartyAccountLedgerDetailsQuery,
   useLazyGetPartyAccountLedgerDetailsQuery,
   useGetLatestClaimQuery,
+  useLazyDownloadPresignedUrlQuery,
   // useLazyGetLatestClaimQuery,
 } = ledgerApi;

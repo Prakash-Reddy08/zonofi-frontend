@@ -1,56 +1,177 @@
-import { SVGS, Tag } from '@zonofi/commerce-design-system';
-import { ThemeContext, customizeSvg } from '@zonofi/shared';
+import { SVGS } from '@zonofi/commerce-design-system';
+import {
+  OrderImportSourceEnum,
+  ThemeContext,
+  CustomSvg,
+  TagStyle,
+  Tag,
+  CustomPopUp,
+  colors,
+  DetailsItem,
+} from '@zonofi/shared';
+import moment from 'moment';
 import React, { useContext } from 'react';
+import { View, Text, TouchableOpacity } from 'react-native';
+import { Divider } from 'react-native-paper';
 
-/* eslint-disable-next-line */
 export interface OrderTypeTagProps {
   orderType: string;
+  fileDateTime?: string;
+  downloadFile?: () => void;
 }
 
-export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({ orderType }) => {
+interface OrderTypeConfig {
+  [key: string]: {
+    label: string;
+    svg: any;
+    svgRight?: any;
+    theme: TagStyle;
+  };
+}
+
+export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
+  orderType,
+  fileDateTime,
+  downloadFile,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  switch (orderType) {
-    case 'manual':
-      return (
-        <Tag
-          label="Manual Order"
-          style={theme.orderTypeTags.manual}
-          iconLeft={customizeSvg(SVGS.SearchProperty, {
-            fill: theme.orderTypeTags.manual.text,
-          })}
-        />
-      );
-    case 'upload':
-      return (
-        <Tag
-          label="Upload Order"
-          style={theme.orderTypeTags.upload}
-          iconLeft={customizeSvg(SVGS.UploadFile, {
-            fill: theme.orderTypeTags.upload.text,
-          })}
-          iconRight={customizeSvg(SVGS.Info, {
-            fill: theme.orderTypeTags.upload.text,
-          })}
-        />
-      );
-    case 'email':
-      return (
-        <Tag
-          label="Email Order"
-          style={theme.orderTypeTags.automated}
-          iconLeft={customizeSvg(SVGS.Bot, {
-            fill: theme.orderTypeTags.automated.text,
-          })}
-          iconRight={customizeSvg(SVGS.Info, {
-            fill: theme.orderTypeTags.automated.text,
-          })}
-        />
-      );
-    default:
-      return null;
+  const orderTypeConfig: OrderTypeConfig = {
+    [OrderImportSourceEnum.MANUAL]: {
+      label: 'Manual Order',
+      svg: SVGS.SearchProperty,
+      theme: theme.orderTypeTags.manual,
+    },
+    [OrderImportSourceEnum.UPLOAD]: {
+      label: 'Upload Order',
+      svg: SVGS.UploadFile,
+      svgRight: SVGS.Info,
+      theme: theme.orderTypeTags.upload,
+    },
+    [OrderImportSourceEnum.EMAIL]: {
+      label: 'Email Order',
+      svg: SVGS.Bot,
+      svgRight: SVGS.Info,
+      theme: theme.orderTypeTags.email,
+    },
+  };
+
+  const config = orderTypeConfig[orderType]!;
+  const theming = config.theme;
+
+  if (!config) {
+    return null;
   }
+
+  return (
+    <Tag
+      label={config.label}
+      style={theming}
+      iconLeft={<CustomSvg svg={config.svg} colors={{ fill: theming?.text }} />}
+      iconRight={
+        config.svgRight ? (
+          orderType !== OrderImportSourceEnum.MANUAL && fileDateTime ? (
+            <CustomPopUp
+              icon={
+                <CustomSvg
+                  svg={config.svgRight}
+                  colors={{ fill: theming?.text }}
+                />
+              }
+              event="hover"
+              arrow={true}
+              content={
+                <View
+                  style={[
+                    { backgroundColor: theme.primary },
+                    {
+                      paddingVertical: 16,
+                      maxWidth: 250,
+                      shadowColor: colors.black.color,
+                      shadowOpacity: 0.08,
+                      shadowRadius: 12,
+                      shadowOffset: { height: 4, width: 0 },
+                    },
+                  ]}
+                >
+                  <View style={{ paddingHorizontal: 16 }}>
+                    <Text
+                      style={[
+                        { ...theme.fontConfig.bold, color: theme.filter.text },
+                        { letterSpacing: 1, fontSize: 10 },
+                      ]}
+                    >
+                      {`${config.label.toLocaleUpperCase()} - FILE DETAILS`}
+                    </Text>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                      }}
+                    >
+                      <View style={{ marginLeft: -10 }}>
+                        <DetailsItem
+                          heading="Date of Upload"
+                          value={moment(fileDateTime).format('DD/MM/YYYY')}
+                          headingFont={theme.fontConfig.bold}
+                        />
+                      </View>
+                      <View>
+                        <DetailsItem
+                          heading="Time"
+                          value={moment(fileDateTime).format('hh:mm A')}
+                          headingFont={theme.fontConfig.bold}
+                        />
+                      </View>
+                    </View>
+                  </View>
+                  {downloadFile ? (
+                    <>
+                      <Divider
+                        style={{
+                          height: 1,
+                          width: '100%',
+                          backgroundColor: theme.table.highlight,
+                        }}
+                      />
+                      <TouchableOpacity
+                        onPress={downloadFile}
+                        style={{
+                          marginTop: 8,
+                          paddingHorizontal: 16,
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                        }}
+                      >
+                        <CustomSvg
+                          svg={SVGS.Download}
+                          colors={{ fill: theme.filter.highlight }}
+                        />
+                        <Text
+                          style={{
+                            color: theme.filter.highlight,
+                            fontSize: 16,
+                            ...theme.fontConfig.regular,
+                            marginLeft: 5,
+                          }}
+                        >
+                          Download File
+                        </Text>
+                      </TouchableOpacity>
+                    </>
+                  ) : null}
+                </View>
+              }
+            />
+          ) : (
+            <CustomSvg svg={config.svgRight} colors={{ fill: theming?.text }} />
+          )
+        ) : undefined
+      }
+    />
+  );
 };
 
 export default OrderTypeTag;

@@ -1,33 +1,18 @@
 import React, { useState } from 'react';
-import {
-  Text,
-  View,
-  TextInput as Input,
-  ScrollView,
-  TouchableOpacity,
-  Image,
-} from 'react-native';
+import { Text, View, ScrollView, TouchableOpacity, Image } from 'react-native';
 import _isEmpty from 'lodash/isEmpty';
 import { useTheme, Button } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
-import { connect } from 'react-redux';
 import EStyleSheet from 'react-native-extended-stylesheet';
-// import ImagePicker from 'react-native-image-crop-picker';
-import { FloatingTextInput } from '../../FloatingTextInput';
 import Icon from 'react-native-easy-icon';
-import { Styles } from '../../InviteCustomers/index.styles';
 
-// removed seller store
-
-// import { channelsOperations } from '@zonofi/seller-store';
 import Header from './header';
-import { isWeb, imageTitle, mediaService } from '@zonofi/seller-helpers';
 import { ActionSheetForMobile } from '../../Chats';
-import CustomAvatar from '../../CustomAvatar';
+import { isWeb } from '@zonofi/shared';
 
 const EditChannel = (props) => {
   // const { onClose, channelData, editChannel } = props;
-  const {onClose} = props
+  const { onClose } = props;
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
   // const [channelName, setChannelName] = useState(
@@ -64,7 +49,6 @@ const EditChannel = (props) => {
     // const isUploaded = isWeb()
     //   ? await mediaService.uploadMediaWeb(mediaItem)
     //   : await mediaService.uploadMedia(mediaItem);
-
     // console.log('isUploaded', isUploaded);
   };
 
@@ -391,18 +375,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
-  // let id = props.route?.params?.channelID ?? '';
-  // //@ts-ignore
-  // let channelData = channelsOperations.getChannelById(id);
-
-  // return {
-  //   channelData,
-  // };
-};
-
-const mapDispatchToProps = {
-  // editChannel: channelsOperations.editChannel,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(EditChannel);
+export default EditChannel;

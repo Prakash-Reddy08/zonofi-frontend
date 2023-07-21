@@ -13,7 +13,8 @@ import Calendar from './Calender.web';
 import RenderFilterOption from './RenderFilterOption';
 import moment from 'moment';
 import CustomAvatar from '../../CustomAvatar';
-import { AnalyticsService, imageTitle } from '@zonofi/seller-helpers';
+import { imageTitle } from '@zonofi/shared';
+import { AnalyticsService } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 
 export default (props) => {

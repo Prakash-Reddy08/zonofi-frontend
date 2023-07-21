@@ -1,11 +1,10 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
-import { FastImage, hash, mediaService } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
 import _isEmpty from 'lodash/isEmpty';
-//todo
 import Icon from 'react-native-easy-icon';
-import { ThemeContext } from '@zonofi/shared';
+import { FastImage, ThemeContext, hash } from '@zonofi/shared';
+
 const CustomAvatar = (props) => {
   const theme2 = useTheme();
   const currentTheme = useContext(ThemeContext);
@@ -63,7 +62,7 @@ const CustomAvatar = (props) => {
     console.log('error');
   };
 
-  let bgColor = colors[hash(userName)];
+  let bgColor = colors[hash(userName, colors.length)];
   const renderImage = () => {
     if (!_isEmpty(source)) {
       return (

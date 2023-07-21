@@ -15,10 +15,8 @@ import { RFPercentage } from 'react-native-responsive-fontsize';
 import _ from 'lodash';
 import { EmptyStateView } from '../../ZonoMoneyCustomers';
 import { SVGS } from '../../Assets';
-import { currencyFormat } from '@zonofi/seller-helpers';
-import moment from 'moment';
 import { useLazyGetInvoiceDailyReportsGraphDataQuery } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, currencyFormat } from '@zonofi/shared';
 
 interface InvoicesGraphProps {
   workspaceID: string;

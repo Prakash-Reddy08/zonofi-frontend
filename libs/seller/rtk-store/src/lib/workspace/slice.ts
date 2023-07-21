@@ -13,6 +13,7 @@ export interface workspaceState {
   workspace: Workspace;
   workspaces: Workspace[];
   selectedPrincipal: Principal | undefined;
+  browseProducts: Boolean;
 }
 export const initialWorkspaceState: workspaceState = {
   workspace: {
@@ -47,6 +48,7 @@ export const initialWorkspaceState: workspaceState = {
     channels: [],
     inviteId: '',
   },
+  browseProducts: false,
 };
 
 export const workspaceSlice = createSlice({
@@ -79,12 +81,15 @@ export const workspaceSlice = createSlice({
     updateIsPaymentInvoicesAvailable(state, action: PayloadAction<boolean>) {
       state.workspace.isPaymentInvoicesAvailable = action.payload;
     },
+    updateBrowseProducts(state, action: PayloadAction<boolean>) {
+      state.browseProducts = action.payload
+    }
   },
 });
 
 export const workspaceReducer = workspaceSlice.reducer;
 
-export const { addWorkspace, selectPrincipal, selectWorkspace } =
+export const { addWorkspace, selectPrincipal, selectWorkspace ,updateBrowseProducts} =
   workspaceSlice.actions;
 
 const getWorkspaceState = (rootState: RootState): workspaceState =>
@@ -120,3 +125,8 @@ export const getWorkspaces = createSelector(
   getWorkspaceState,
   (state) => state?.workspaces
 );
+
+export const getBrowseProductsStatus = createSelector(
+  getWorkspaceState,
+  (state) => state.browseProducts
+)

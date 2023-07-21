@@ -14,11 +14,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
 import ReactTable from './ReactTable';
 import CustomAvatar from '../CustomAvatar';
-import { imageTitle } from '@zonofi/seller-helpers';
-
-// removed seller store
-
-// import { invoicesOperations, dispatch } from '@zonofi/seller-store';
+import { imageTitle } from '@zonofi/shared';
 
 const width = Dimensions.get('window').width;
 

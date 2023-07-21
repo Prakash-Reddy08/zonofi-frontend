@@ -65,7 +65,13 @@ export const colors = {
     firstColor: '#020203',
     secondColor: '#000000',
   },
-  white: { color: '#FFFFFF', primary: '#FCFDFF', secondary: '#9295a5' },
+  white: {
+    color: '#FFFFFF',
+    primary: '#FCFDFF',
+    secondary: '#9295a5',
+    tertiary: '#F7F8FA',
+    quaternary: '#4481B429',
+  },
   manatee: {
     color: '#9295A5',
     opacity20: '#9295A533',
@@ -219,7 +225,11 @@ export const colors = {
     primary: '#DFE0E0',
     opacity40: '#DFE0E066',
   },
-  steelBlue: { color: '#4481B4', opacity10: '#4481B41A' },
+  steelBlue: {
+    color: '#4481B4',
+    opacity10: '#4481B41A',
+    opacity50: '#4481B480',
+  },
   blueGray: { color: '#5995C7' },
   winterGreenDream: { color: '#49917c', primary: '#46917C' },
   antiFlashWhite: { color: '#ECF2F7', primary: '#EDF0F7' },
@@ -297,7 +307,13 @@ export const colors = {
   darkCornflowerBlue: { color: '#244091', opacity20: '#24409133' },
   azureishWhite: { color: '#D4DEF6', primary: '#D0DFEC' },
   royalOrange: { color: '#F08943', opacity10: '#F089431A' },
-  middleGreen: { color: '#4F9E52' },
-  cyanAzure: { color: '#5281B0', opacity25: '#5281B040' },
+  middleGreen: { color: '#4F9E52', opacity10: '#4F9E521A' },
+  cyanAzure: {
+    color: '#5281B0',
+    opacity25: '#5281B040',
+    opacity50: '#5281B080',
+  },
   americanSilver: { color: '#C9CCD6', opacity50: '#C9CCD680' },
+  blueYonder: { color: '#53799F', opacity5: '#53799F0D' },
+  sonicSilver: { color: '#797A7C' },
 };

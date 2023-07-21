@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useContext } from 'react';
+import React,{ useState, useEffect, useRef, useContext } from 'react';
 import {
   View,
   Text,
@@ -15,7 +15,6 @@ import Header from '../EInvoices/header';
 import moment from 'moment';
 import RenderTableList from './RenderTableList';
 import Popover from './Popover';
-import { DocumentPickerWeb as DocumentPicker } from '@zonofi/seller-helpers';
 import RenderActions from './RenderActions';
 import _groupBy from 'lodash/groupBy';
 import { useRoute } from '@react-navigation/native';
@@ -27,7 +26,12 @@ import {
   useAppSelector,
   useLazyGetBatchesListQuery,
 } from '@zonofi/seller-rtk-store';
-import { LinearGradientCard, ThemeContext, fontConfig } from '@zonofi/shared';
+import {
+  LinearGradientCard,
+  ThemeContext,
+  getCSVDocumentAsync,
+} from '@zonofi/shared';
+
 const width = Dimensions.get('window').width;
 const taskStatus = {
   P: 'Pending',
@@ -220,15 +224,16 @@ const Imports = (props: { uploadFile: any }) => {
   };
 
   const pickDocuments = async () => {
-    //@ts-ignore
-    let result = await DocumentPicker.getCSVDocumentAsync({
+    let result = await getCSVDocumentAsync({
       type: 'text/csv',
       multiple: true,
     });
     console.log('pick image result', result);
+    // @ts-ignore
     if (result.type === 'fail') {
       console.error('Invoice Upload Issue', 'Please upload csv file only');
     }
+    // @ts-ignore
     return result.output;
   };
 
@@ -393,8 +398,11 @@ const Imports = (props: { uploadFile: any }) => {
               style={[
                 fonts.regular,
                 fontSize.p0,
-                { color: theme.text.primary,
-                  fontFamily: theme.fontConfig.regular.fontFamily, textAlign: 'center' },
+                {
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  textAlign: 'center',
+                },
               ]}
             >
               Sr.No
@@ -420,7 +428,7 @@ const Imports = (props: { uploadFile: any }) => {
                 fontSize.p1,
                 {
                   color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                   textAlign: 'center',
                   flexWrap: 'wrap',
                 },
@@ -451,7 +459,7 @@ const Imports = (props: { uploadFile: any }) => {
                 fontSize.p0,
                 {
                   color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                   textAlign: 'center',
                 },
               ]}
@@ -522,8 +530,11 @@ const Imports = (props: { uploadFile: any }) => {
                 style={[
                   fonts.regular,
                   fontSize.p0,
-                  { color: theme.text.primary,
-                    fontFamily: theme.fontConfig.regular.fontFamily, textAlign: 'left' },
+                  {
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    textAlign: 'left',
+                  },
                 ]}
               >
                 Time of Upload
@@ -568,7 +579,7 @@ const Imports = (props: { uploadFile: any }) => {
                 fontSize.p1,
                 {
                   color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                   textAlign: 'justify',
                   flexWrap: 'wrap',
                 },
@@ -600,7 +611,7 @@ const Imports = (props: { uploadFile: any }) => {
                 fontSize.p0,
                 {
                   color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                   textAlign: 'center',
                 },
               ]}
@@ -628,7 +639,7 @@ const Imports = (props: { uploadFile: any }) => {
                 fontSize.p1,
                 {
                   color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                   textAlign: 'center',
                   flexWrap: 'wrap',
                   marginLeft: -15,
@@ -650,8 +661,11 @@ const Imports = (props: { uploadFile: any }) => {
               style={[
                 fonts.regular,
                 fontSize.p0,
-                { color: theme.text.primary,
-                  fontFamily: theme.fontConfig.regular.fontFamily, textAlign: 'center' },
+                {
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  textAlign: 'center',
+                },
               ]}
             >
               No.of Records
@@ -677,7 +691,7 @@ const Imports = (props: { uploadFile: any }) => {
                 fontSize.p1,
                 {
                   color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                   alignItems: 'center',
                   flexWrap: 'wrap',
                   marginLeft: -15,
@@ -699,8 +713,11 @@ const Imports = (props: { uploadFile: any }) => {
               style={[
                 fonts.regular,
                 fontSize.p0,
-                { color: theme.text.primary,
-                  fontFamily: theme.fontConfig.regular.fontFamily, textAlign: 'center' },
+                {
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  textAlign: 'center',
+                },
               ]}
             >
               Processed
@@ -726,7 +743,7 @@ const Imports = (props: { uploadFile: any }) => {
                 fontSize.p1,
                 {
                   color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                   alignItems: 'center',
                   flexWrap: 'wrap',
                   marginLeft: -15,
@@ -748,8 +765,11 @@ const Imports = (props: { uploadFile: any }) => {
               style={[
                 fonts.regular,
                 fontSize.p0,
-                { color: theme.text.primary,
-                  fontFamily: theme.fontConfig.regular.fontFamily, textAlign: 'center' },
+                {
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  textAlign: 'center',
+                },
               ]}
             >
               Uploaded
@@ -775,7 +795,7 @@ const Imports = (props: { uploadFile: any }) => {
                 fontSize.p1,
                 {
                   color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                   textAlign: 'center',
                   flexWrap: 'wrap',
                   marginLeft: -15,
@@ -797,8 +817,11 @@ const Imports = (props: { uploadFile: any }) => {
               style={[
                 fonts.regular,
                 fontSize.p0,
-                { color: theme.text.primary,
-                  fontFamily: theme.fontConfig.regular.fontFamily, textAlign: 'center' },
+                {
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  textAlign: 'center',
+                },
               ]}
             >
               Failed
@@ -824,7 +847,7 @@ const Imports = (props: { uploadFile: any }) => {
                 fontSize.p1,
                 {
                   color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                   textAlign: 'center',
                   flexWrap: 'wrap',
                   marginLeft: -15,
@@ -853,8 +876,11 @@ const Imports = (props: { uploadFile: any }) => {
               style={[
                 fonts.regular,
                 fontSize.p0,
-                { color: theme.text.primary,
-                  fontFamily: theme.fontConfig.regular.fontFamily, textAlign: 'center' },
+                {
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  textAlign: 'center',
+                },
               ]}
             >
               Task Status
@@ -881,7 +907,9 @@ const Imports = (props: { uploadFile: any }) => {
                   width: 22,
                   height: 22,
                   borderRadius: 11,
-                  backgroundColor: theme.enableEdit ? '#e85b49' : theme.linearGradient.primary,
+                  backgroundColor: theme.enableEdit
+                    ? '#e85b49'
+                    : theme.linearGradient.primary,
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
@@ -900,7 +928,9 @@ const Imports = (props: { uploadFile: any }) => {
                   width: 22,
                   height: 22,
                   borderRadius: 11,
-                  backgroundColor:  theme.enableEdit ? '#e85b49' : theme.linearGradient.primary,
+                  backgroundColor: theme.enableEdit
+                    ? '#e85b49'
+                    : theme.linearGradient.primary,
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
@@ -921,7 +951,9 @@ const Imports = (props: { uploadFile: any }) => {
                   borderRadius: 11,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor:  theme.enableEdit ? '#e85b49' : theme.linearGradient.primary,
+                  backgroundColor: theme.enableEdit
+                    ? '#e85b49'
+                    : theme.linearGradient.primary,
                 }}
               >
                 <Icon
@@ -1001,7 +1033,9 @@ const Imports = (props: { uploadFile: any }) => {
             />
             {recordRanges.startRecord && (
               <View style={styles.paginationView}>
-                <Text style={[styles.paginationText,{color: theme.text.primary}]}>
+                <Text
+                  style={[styles.paginationText, { color: theme.text.primary }]}
+                >
                   {recordRanges.startRecord} - {recordRanges.endRecord} of{' '}
                   {recordRanges.totalRecords}
                 </Text>

@@ -10,8 +10,14 @@ import {
   dispatch,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment-timezone';
-import { currencyFormat } from '@zonofi/seller-helpers';
-import { ThemeContext, ReactTable, Avatar, titleTruncate, colors } from '@zonofi/shared';
+import {
+  ThemeContext,
+  ReactTable,
+  Avatar,
+  titleTruncate,
+  colors,
+  currencyFormat,
+} from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 
 const OutstandingCustomersList = (props: any) => {
@@ -95,7 +101,7 @@ const OutstandingCustomersList = (props: any) => {
         return '';
     }
   };
-  
+
   const renderStatus = (value: string) => {
     const status = getStatus(value);
     switch (value) {
@@ -144,7 +150,7 @@ const OutstandingCustomersList = (props: any) => {
                 )}
               </div>
             )}
-             <span
+            <span
               style={{
                 fontWeight: 500,
                 fontSize: 14,
@@ -202,7 +208,7 @@ const OutstandingCustomersList = (props: any) => {
                 )}
               </div>
             )}
-           <span style={{ textDecoration: 'none',marginRight: 12 }}>
+            <span style={{ textDecoration: 'none', marginRight: 12 }}>
               <Avatar
                 title={companyName}
                 cfa={true}
@@ -243,7 +249,7 @@ const OutstandingCustomersList = (props: any) => {
                     marginTop: 4,
                   }}
                 >
-                 {renderStatus(data.status)}
+                  {renderStatus(data.status)}
                 </div>
               )}
             </div>
@@ -447,7 +453,7 @@ const OutstandingCustomersList = (props: any) => {
               width: '11rem',
               display: 'flex',
               alignItems: 'center',
-              marginLeft: 5
+              marginLeft: 5,
             }}
           >
             <span

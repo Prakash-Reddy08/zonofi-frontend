@@ -1,4 +1,4 @@
-import { Text, View, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import React, { useState, useEffect, useContext } from 'react';
 import {
   LoadingSpinner,
@@ -19,6 +19,7 @@ import {
   updatePaginationKey,
   dispatch,
   getAppliedFilters,
+  getSearchKey,
 } from '@zonofi/seller-rtk-store';
 
 import {
@@ -27,9 +28,13 @@ import {
 } from '@zonofi/commerce-sales-settings-stack';
 import moment from 'moment';
 import _ from 'lodash';
-import { CustomHeader, EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { DivisionSearchCard } from '@zonofi/commerce-masters-stack';
-import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
+
 interface DivisionData {
   id: string;
   name: string;
@@ -51,7 +56,7 @@ export const DivisionsScreen: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const pagination = useAppSelector(getPaginationKey);
   const [search, searchResponse] = useLazyGetDivisionsQuery();
-  const [searchTerm, setSearchTerm] = useState('');
+  const searchTerm = useAppSelector(getSearchKey);
   const [pageNo, setPageNo] = useState(1);
   const [pageDetails, setPageSize] = useState(pagination);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -82,7 +87,6 @@ export const DivisionsScreen: React.FC = () => {
       />
     );
   };
-
 
   const getSelectedDay = (date: string) => {
     const DATE = date?.split('T')[0];
@@ -172,7 +176,6 @@ export const DivisionsScreen: React.FC = () => {
     }
   }, [divisionRes?.data]);
 
-
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -187,26 +190,29 @@ export const DivisionsScreen: React.FC = () => {
           <LinearGradientCard cardStyle={styles.cardStyle}>
             <View style={{ height: '100%' }}>
               <CustomHeader
-                heading={`${Hierarchy.DIVISION}s`}
-                includeFilter={true}
-                includePagination={true}
-                includeSearch={true}
-                startRecord={divisionRes.data?.startRecord ?? 0}
-                endRecord={divisionRes?.data?.endRecord ?? 0}
-                totalRecords={divisionRes?.data?.totalRecords ?? 0}
-                lastPage={Math.ceil(
-                  divisionRes?.data?.totalRecords / pageDetails
-                )}
-                setPageNo={setPageNo}
-                pageNo={pageNo}
-                listInputItemOptions={[ListInputItemOptions.states]}
-                onSelect={onSelectPage}
-                data={searchResponse?.data?.divisions}
-                searchText={searchTerm}
-                setSearchText={setSearchTerm}
-                pageDetails={pageDetails}
-                renderSearchCard={renderSearchCard}
-                isShowSearchCard={true}
+                left={['heading']}
+                right={['search', 'filter', 'break', 'pagination']}
+                heading={{ text: `${Hierarchy.DIVISION}s` }}
+                pagination={{
+                  startRecord: divisionRes.data?.startRecord ?? 0,
+                  endRecord: divisionRes?.data?.endRecord ?? 0,
+                  totalRecords: divisionRes?.data?.totalRecords ?? 0,
+                  lastPage: Math.ceil(
+                    divisionRes?.data?.totalRecords / pageDetails
+                  ),
+                  setPageNo: setPageNo,
+                  pageNo: pageNo,
+                  pageSize: pageDetails,
+                  setPageSize: onSelectPage,
+                }}
+                filter={{
+                  listInputItemOptions: [ListInputItemOptions.states],
+                }}
+                search={{
+                  searchData: searchResponse?.data?.divisions,
+                  renderSearchCard: renderSearchCard,
+                  handleKeyEnter: () => {},
+                }}
               />
               <AppliedSmartFilterView />
               {divisionRes?.data?.totalRecords > 0 ? (

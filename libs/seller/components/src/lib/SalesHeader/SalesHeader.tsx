@@ -14,7 +14,7 @@ import { useNavigation, useRoute, useLinkTo } from '@react-navigation/native';
 import { SVGS } from '../Assets';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { SmartFilter } from '@zonofi/seller-utilities';
+import { SmartFilter } from '@zonofi/seller-design-system';
 
 import LinearGradient from 'react-native-linear-gradient';
 import { SalesInvoiceDateFilter } from '@zonofi/seller-components';
@@ -189,10 +189,6 @@ const SalesHeader = ({ disable = false }) => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 0.0, x: 0.0 }}
-      style={{
-        height: 58,
-        marginTop: 10,
-      }}
     >
       <View
         style={[styles.mainView, { backgroundColor: theme.header.primary }]}
@@ -202,6 +198,7 @@ const SalesHeader = ({ disable = false }) => {
             flexDirection: 'row',
             justifyContent: 'space-between',
             width: '97%',
+            height: 35,
             alignItems: 'center',
           }}
         >
@@ -372,8 +369,7 @@ const styles = EStyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     borderRadius: 4,
-    marginHorizontal: 10,
-    // margin: 8,
+    margin: 8,
     padding: 15,
   },
   text: {

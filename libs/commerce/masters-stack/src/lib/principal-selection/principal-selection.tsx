@@ -55,13 +55,12 @@ export const PrincipalSelectionScreen = () => {
   }, [fetchPrincipalInvitesResponse]);
 
   const currentTheme = useContext(ThemeContext);
-  //@ts-ignore
   const { theme } = currentTheme;
   React.useEffect(() => {
     const getPrincipal = async () => {
       await getCustomerSummary({
         customerWorkspaceId: workspaceId,
-        principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+        principalWorkspaceId: selectedPrincipal?.principalWorkspaceId ?? "",
       });
       if (response.isSuccess && response.data) {
         setPrincipalData(response.data);

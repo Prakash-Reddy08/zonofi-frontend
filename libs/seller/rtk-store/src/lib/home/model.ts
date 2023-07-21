@@ -5,12 +5,12 @@ export interface PrincipalLedgerRequestParams {
 }
 
 export interface PrincipalLedgerResponse {
-  openingBalance: number;
-  openingBalanceType: string;
-  closingBalance: number;
-  closingBalanceType: string;
-  creditAmount: number;
-  debitAmount: number;
+  openingBalance?: number;
+  openingBalanceType?: string;
+  closingBalance?: number;
+  closingBalanceType?: string;
+  creditAmount?: number;
+  debitAmount?: number;
 }
 
 export interface ClaimRequestParams {
@@ -56,6 +56,7 @@ export interface OrderRequest {
   customerId: string;
   requestedTotalItems?: number;
   orderIds?: number;
+  workspaceId: string;
 }
 
 export interface OrderResponse {

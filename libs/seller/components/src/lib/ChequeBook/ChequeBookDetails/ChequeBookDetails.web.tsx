@@ -5,15 +5,9 @@ import {
   useNavigation,
   useRoute,
 } from '@react-navigation/native';
-import { connect } from 'react-redux';
 import moment from 'moment';
 import ChequeBookDetailsListView from './ChequeBookDetailsListView.web';
-import {
-  AnalyticsService,
-  DocumentDownloader as DocumentDownloaderWeb,
-} from '@zonofi/seller-helpers';
 import HeaderWeb from './header.web';
-import { PrincipalHeader } from '../../PrincipalHeader';
 import {
   ChequeBookRequest,
   SearchChequeBookRequest,
@@ -27,6 +21,7 @@ import {
   useLazySearchChequeBookReportsQuery,
 } from '@zonofi/seller-rtk-store';
 import { downloadFile } from '@zonofi/shared';
+import { AnalyticsService } from '@zonofi/seller-utilities';
 
 export const statusType = [
   { name: 'Active', type: 'A' },

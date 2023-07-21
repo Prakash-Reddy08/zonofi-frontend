@@ -2,7 +2,6 @@ import React, { useContext, useEffect, useState } from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../../../Assets';
 import LinearGradient from 'react-native-linear-gradient';
-import { DashboardColors } from '../../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { CollectionColumns, DueColumns, DepositedColumns } from './Data';
 import moment from 'moment-timezone';
@@ -33,8 +32,8 @@ import _isUndefined from 'lodash/isUndefined';
 import _ from 'lodash';
 import Card from '../../../DayBook/ViewAll/Card';
 import { SendTemplateModal } from '../../../ZonoMoneyCustomers/Reminders';
-import { ThemeContext, downloadText } from '@zonofi/shared';
-import { AppliedSmartFilterView } from '@zonofi/seller-utilities';
+import { ThemeContext, downloadText, LinearGradientCard } from '@zonofi/shared';
+import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
 
 interface SelectState {
   value: string;
@@ -589,14 +588,8 @@ const ViewAllTableData = () => {
 
   return (
     <LinearGradient
-      colors={Object.values(theme.linearGradient)}
-      start={{ y: 0.0, x: 0.0 }}
-      end={{ y: 1.0, x: 0.0 }}
-      style={{
-        width: '100%',
-        overflow: 'hidden',
-        height: '100%',
-      }}
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      style={{ padding: 8, paddingTop: 0, height: '100%' }}
     >
       <View style={styles.header}>
         <Header
@@ -629,7 +622,8 @@ const ViewAllTableData = () => {
           display: 'flex',
           flexDirection: 'row',
           alignItems: 'center',
-          height: route?.name === 'due' ? '15%' : 40,
+          height: route?.name === 'due' ? '10%' : 40,
+          ...(route?.name === 'due' ? { minHeight: 95 } : {}),
         }}
       >
         {route?.name === 'due' && (
@@ -702,57 +696,71 @@ const ViewAllTableData = () => {
         </View>
       </View>
       {route.name === 'due' && <AppliedSmartFilterView />}
-      <View
-        style={[
-          styles.detailsContainer,
-          {
-            height:
-              route.name === 'due' ? (selectedFilters ? '67%' : '74%') : '87%',
-          },
-        ]}
+      <LinearGradientCard
+        cardStyle={{
+          marginTop: 0,
+          borderRadius: 4,
+          flex: 1,
+          position: 'relative',
+          overflow: 'hidden',
+        }}
       >
-        {!isLoading ? (
-          <TableData
-            Columns={Columns}
-            selectAllCheckBoxState={selectAllCheckBoxState}
-            data={data}
-            isLoading={isLoading}
-            setSelectState={setSelectState}
-            getAllIds={getAllIds}
-            selected={allSelected}
-            setSelected={setAllSelected}
-            routeName={route.name}
+        <View
+          style={[
+            styles.detailsContainer,
+            {
+              height:
+                route.name === 'due'
+                  ? selectedFilters
+                    ? '67%'
+                    : '74%'
+                  : '87%',
+            },
+          ]}
+        >
+          {!isLoading ? (
+            <TableData
+              Columns={Columns}
+              selectAllCheckBoxState={selectAllCheckBoxState}
+              data={data}
+              isLoading={isLoading}
+              setSelectState={setSelectState}
+              getAllIds={getAllIds}
+              selected={allSelected}
+              setSelected={setAllSelected}
+              routeName={route.name}
+            />
+          ) : (
+            <View style={{ marginTop: '21%' }}>
+              <ActivityIndicator size="large" color="#fff" />
+            </View>
+          )}
+        </View>
+        {openDateRangePickerModal && (
+          <DateRangePickerModal
+            openDialog={openDateRangePickerModal}
+            closeDialog={() => setOpenDateRangePickerModal(false)}
+            getRangeDates={(fromDate, toDate) => {
+              // console.log(fromDate, toDate, 'date');
+              setDate({
+                startDate: fromDate,
+                endDate: toDate,
+              });
+              setPageNo(1);
+            }}
           />
-        ) : (
-          <View style={{ marginTop: '21%' }}>
-            <ActivityIndicator size="large" color="#fff" />
-          </View>
         )}
-      </View>
-      {openDateRangePickerModal && (
-        <DateRangePickerModal
-          openDialog={openDateRangePickerModal}
-          closeDialog={() => setOpenDateRangePickerModal(false)}
-          getRangeDates={(fromDate, toDate) => {
-            // console.log(fromDate, toDate, 'date');
-            setDate({
-              startDate: fromDate,
-              endDate: toDate,
-            });
-            setPageNo(1);
-          }}
-        />
-      )}
-      {showTemplateModal && (
-        <SendTemplateModal
-          showTemplateModal={showTemplateModal}
-          setShowTemplateModal={setShowTemplateModal}
-          sendSMS={sendSMS}
-          getSMSTemplate={getCommunicationMessageData}
-          isTemplateLoading={isTemplateLoading}
-          body={templateBody}
-        />
-      )}
+        {showTemplateModal && (
+          <SendTemplateModal
+            showTemplateModal={showTemplateModal}
+            setShowTemplateModal={setShowTemplateModal}
+            sendSMS={sendSMS}
+            getSMSTemplate={getCommunicationMessageData}
+            isTemplateLoading={isTemplateLoading}
+            body={templateBody}
+          />
+        )}
+      </LinearGradientCard>
     </LinearGradient>
   );
 };
@@ -805,7 +813,7 @@ const styles = EStyleSheet.create({
   summaryCard: {
     height: '100%',
     width: '85%',
-    padding: 20,
+    padding: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
   },

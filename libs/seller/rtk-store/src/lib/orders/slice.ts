@@ -9,6 +9,7 @@ import {
   PrincipalWorkspaceDetails,
   ActiveOrder,
   OrderLine,
+  PoListOrderResponse,
 } from './model';
 import _ from 'lodash';
 
@@ -23,6 +24,12 @@ interface OrderData {
   activeOrder: ActiveOrder | null;
   cartOrderLine: OrderLine[] | null;
   currentOrderId: string;
+  activePOOrder: PoListOrderResponse | null;
+  selectedCustomer: {
+    id: string;
+    name: string;
+  };
+  deletePOFileId: string | null;
 }
 
 export const initialOrderState: OrderData = {
@@ -33,12 +40,19 @@ export const initialOrderState: OrderData = {
     customerId: '',
     inviteId: '',
     id: '',
+    isCfa: false,
   },
   fulfillmentLocations: null,
   modifiedProductIds: [],
   activeOrder: null,
   cartOrderLine: [],
   currentOrderId: '',
+  activePOOrder: null,
+  selectedCustomer: {
+    id: '',
+    name: '',
+  },
+  deletePOFileId: null,
 };
 
 export const ordersSlice = createSlice({
@@ -70,6 +84,21 @@ export const ordersSlice = createSlice({
     updateCurrentOrderId(state, action: PayloadAction<string>) {
       state.currentOrderId = action.payload;
     },
+    updateActivePOOrder(state, action: PayloadAction<PoListOrderResponse>) {
+      state.activePOOrder = action.payload;
+    },
+    updateSelectedCustomerDetails(
+      state,
+      action: PayloadAction<{ id: string; name: string }>
+    ) {
+      state.selectedCustomer = action.payload;
+    },
+    updateDeletePOFileId(
+      state,
+      action: PayloadAction<string | null>
+    ) {
+      state.deletePOFileId =  action.payload;
+    }
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -82,6 +111,12 @@ export const ordersSlice = createSlice({
       ordersApi.endpoints.getOrderDetail.matchFulfilled,
       (state, action) => {
         ordersSlice.caseReducers.addOrder(state, action);
+      }
+    );
+    builder.addMatcher(
+      ordersApi.endpoints.listCart.matchFulfilled,
+      (state, action) => {
+        ordersSlice.caseReducers.updateActivePOOrder(state, action);
       }
     );
     builder.addMatcher(
@@ -109,6 +144,8 @@ export const {
   updateModifiedProductIds,
   updateActiveOrder,
   updateCurrentOrderId,
+  updateSelectedCustomerDetails,
+  updateDeletePOFileId,
 } = ordersSlice.actions;
 
 export const getOrdersSliceState = (rootState: RootState): OrderData =>
@@ -145,6 +182,11 @@ export const getActiveOrderLines = createSelector(
   (state) => _.flatMap(state?.activeOrder?.orders, 'orderLine')
 );
 
+export const getActivePOOrderLines = createSelector(
+  getOrdersSliceState,
+  (state) => _.flatMap(state?.activePOOrder?.files, 'lines')
+);
+
 export const getOrder = createSelector(
   [getOrdersSliceState, (filter) => filter],
   (state, id: number) => {
@@ -159,3 +201,13 @@ export const getCurrentOrderId = createSelector(
   getOrdersSliceState,
   (state) => state?.currentOrderId
 );
+
+export const getSelectedCustomerDetails = createSelector(
+  getOrdersSliceState,
+  (state) => state?.selectedCustomer
+);
+
+export const getDeletePOFileId = createSelector(
+  getOrdersSliceState,
+  (state) => state?.deletePOFileId
+)

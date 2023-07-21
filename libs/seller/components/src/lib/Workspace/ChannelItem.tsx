@@ -1,20 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Text, View, TouchableOpacity, Platform } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import CustomAvatar from '../CustomAvatar';
-import {
-  titleTruncate,
-  AnalyticsService,
-  isWeb,
-  imageTitle,
-} from '@zonofi/seller-helpers';
+import { titleTruncate, isWeb, imageTitle } from '@zonofi/shared';
 import MobileActionModal from '../MobileActionModal';
-
-// removed seller store
-
-// import { unreadMessegeCountChannel } from '@zonofi/seller-store';
+import { AnalyticsService } from '@zonofi/seller-utilities';
 
 const channelActions = [
   { title: 'Pin Channel', type: 'Pin' },

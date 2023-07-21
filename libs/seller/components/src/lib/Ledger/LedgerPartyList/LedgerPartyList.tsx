@@ -1,21 +1,10 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { useIsFocused, useLinkTo } from '@react-navigation/native';
 import { connect } from 'react-redux';
 import Header from './header';
-
-// removed seller store
-
-// import {
-//   userOperations,
-//   workspacesOperations,
-//   sessionOperations,
-//   dispatch,
-// } from '@zonofi/seller-store';
-import { Api } from '@zonofi/seller-helpers';
 import ListItem from './ListItem';
 import LedgerFloatingNav from '../LedgerFloatingNav';
 

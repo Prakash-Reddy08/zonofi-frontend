@@ -1,22 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import { FlatList, View, Text } from 'react-native';
-import { connect } from 'react-redux';
+import React, { useState } from 'react';
+import { View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import LinearGradient from 'react-native-linear-gradient';
-import { Button, useTheme } from 'react-native-paper';
+import { useTheme } from 'react-native-paper';
 import _differenceBy from 'lodash/differenceBy';
-
-// removed seller store
-
-// import {
-//   channelsOperations,
-//   invitesOperations,
-//   userOperations,
-//   workspacesOperations,
-// } from '@zonofi/seller-store';
-import Header from './header';
-import MembersList from './MembersList';
-import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 
 const AddMember = (props) => {
   // const {
@@ -154,31 +140,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
-  // let id = props.route?.params?.channelID ?? '';
-  // let teamInvites = invitesOperations.getSentAcceptedTeamInvites();
-  // let invitedUser = teamInvites.map((invitedUser) => invitedUser);
-  // //@ts-ignore
-  // let channelMembers = channelsOperations.getChannelById(id);
-  // let user = userOperations.getUser();
-  // //@ts-ignore
-  // let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  // let members = channelMembers?.members?.map((member: any) => {
-  //   return member.user;
-  // });
-
-  // let addMembersList = _differenceBy(invitedUser, members, 'id');
-  // console.log('Add members list', addMembersList);
-
-  // return {
-  //   addMembersList,
-  //   workspaceData,
-  // };
-};
-
-const mapDispatchToProps = {
-  // getTeamInvite: invitesOperations.getSentTeamInvitesFromServer,
-  // addChannelMembers: channelsOperations.addChannelMembers,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(AddMember);
+export default AddMember;

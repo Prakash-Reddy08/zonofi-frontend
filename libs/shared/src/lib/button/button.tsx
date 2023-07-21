@@ -1,8 +1,6 @@
 import { fontConfig } from '../fonts/fonts';
 import { FCButtonVariants } from '../types/enum';
-import _ from 'lodash';
 import React from 'react';
-
 import {
   View,
   Text,
@@ -14,6 +12,7 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors } from '../colors/colors';
+import { LoadingSpinner } from '../loading-spinner/loading-spinner';
 
 /* eslint-disable-next-line */
 export interface ButtonProps {
@@ -41,6 +40,7 @@ export const Button: React.FC<ButtonProps> = ({
   outerStyle,
   icon,
   plainColor = colors.charlestonGrey.color,
+  isLoading,
 }) => {
   switch (variant) {
     case FCButtonVariants.GRADIENT:
@@ -56,7 +56,9 @@ export const Button: React.FC<ButtonProps> = ({
             end={{ x: 1, y: 1 }}
             style={style ? style : styles.container}
           >
-            {icon ? (
+            {isLoading ? (
+              <LoadingSpinner size={'small'} color={colors.white.color} />
+            ) : icon ? (
               <View style={styles.alignmentStyle}>
                 <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
                 {icon}

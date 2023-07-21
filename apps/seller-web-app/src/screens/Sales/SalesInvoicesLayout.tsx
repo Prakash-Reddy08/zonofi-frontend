@@ -3,30 +3,25 @@ import LinearGradient from 'react-native-linear-gradient';
 import { SalesInvoiceScreen } from '@zonofi/seller-components';
 import { ThemeContext } from '@zonofi/shared';
 
-const SalesInvoicesLayout = () => {
+export const SalesInvoicesLayout = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
     <LinearGradient
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1 }}
+      colors={[
+        theme.table.linearGradient.primary,
+        theme.table.linearGradient.secondary,
+      ]}
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 1.0, x: 0.0 }}
+      style={{
+        flex: 1,
+        paddingHorizontal: 8,
+        paddingBottom: 10,
+        height: '100%',
+      }}
     >
-      <LinearGradient
-        colors={[
-          theme.table.linearGradient.primary,
-          theme.table.linearGradient.secondary,
-        ]}
-        start={{ y: 0.0, x: 0.0 }}
-        end={{ y: 1.0, x: 0.0 }}
-        style={{
-          flex: 1,
-          marginHorizontal: 10,
-          marginTop: 20,
-          borderRadius: 10,
-        }}
-      >
-        <SalesInvoiceScreen />
-      </LinearGradient>
+      <SalesInvoiceScreen />
     </LinearGradient>
   );
 };

@@ -1,6 +1,14 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { ThemeContext, colors, customizeSvg } from '@zonofi/shared';
+import { getSelectedCartTab, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  CustomSvg,
+  OrderImportSourceEnum,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
+import _ from 'lodash';
 import React, { useContext } from 'react';
+import { StyleSheet } from 'react-native';
 import { Text, TouchableOpacity, View } from 'react-native';
 
 /* eslint-disable-next-line */
@@ -8,95 +16,97 @@ export interface CartTabsProps {
   variant: 'continuous' | 'separated';
   uploadOrders: number;
   emailOrders: number;
-  selected: number;
-  setSelected: (id: number) => void;
+  onChangeTab: (id: OrderImportSourceEnum) => void;
 }
 
 export const CartTabs: React.FC<CartTabsProps> = ({
   variant,
   uploadOrders,
   emailOrders,
-  selected,
-  setSelected,
+  onChangeTab,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const countBadge = (count: number, id: number) => {
-    const textColor =
-      id === selected ? theme.text.primary : colors.gray.primary;
-    return (
-      <View
-        style={[
-          {
-            height: 19,
-            width: 27,
-            borderRadius: 19,
-            alignItems: 'center',
-            justifyContent: 'center',
-          },
-          {
-            backgroundColor: theme.accordian.openTitleBackground,
-          },
-        ]}
-      >
-        <Text
-          style={[
-            { ...theme.fontConfig.bold, color: textColor },
-            { fontSize: 12, lineHeight: 18 },
-          ]}
-        >
-          {count}
-        </Text>
-      </View>
-    );
+  const selectedTab = useAppSelector(getSelectedCartTab);
+
+  const countBadge = (count: number, id: OrderImportSourceEnum) => {
+    const badgeStyles =
+      id === OrderImportSourceEnum.UPLOAD
+        ? theme.orderTypeTags.upload
+        : id === OrderImportSourceEnum.EMAIL
+        ? theme.orderTypeTags.email
+        : null;
+
+    if (!_.isNull(badgeStyles) && count !== 0) {
+      const { text, ...badge } = badgeStyles;
+      return (
+        <View style={[badge, styles.badge]}>
+          <Text
+            style={[
+              { ...theme.fontConfig.bold, color: text },
+              styles.badgeText,
+            ]}
+          >
+            {count}
+          </Text>
+        </View>
+      );
+    } else return null;
   };
 
   const tabDetails = [
-    { icon: SVGS.SearchPropertyLarge, title: 'Manual Order' },
-    { icon: SVGS.UploadFileLarge, title: 'Upload Order', total: uploadOrders },
-    { icon: SVGS.BotLarge, title: 'Email Order', total: emailOrders },
+    {
+      icon: SVGS.SearchPropertyLarge,
+      title: 'Manual Order',
+      type: OrderImportSourceEnum.MANUAL,
+    },
+    {
+      icon: SVGS.UploadFileLarge,
+      title: 'Upload Order',
+      total: uploadOrders,
+      type: OrderImportSourceEnum.UPLOAD,
+    },
+    {
+      icon: SVGS.BotLarge,
+      title: 'Email Order',
+      total: emailOrders,
+      type: OrderImportSourceEnum.EMAIL,
+    },
   ];
 
   const tabButton = (
-    id: number,
+    id: OrderImportSourceEnum,
     icon: string,
     title: string,
     totalOrders?: number
   ) => {
     const textColor =
-      id === selected ? theme.text.primary : colors.gray.primary;
+      id === selectedTab ? theme.text.primary : colors.gray.primary;
     return (
-      <TouchableOpacity onPress={() => setSelected(id)}>
+      <TouchableOpacity key={id} onPress={() => onChangeTab(id)}>
         <View
-          style={{
-            paddingHorizontal: 28,
-            paddingVertical: 16,
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexDirection: 'row',
-          }}
+          style={[
+            styles.tab,
+            {
+              paddingHorizontal: variant === 'separated' ? 28 : 12,
+            },
+          ]}
         >
-          {customizeSvg(icon, { fill: textColor })}
+          <CustomSvg svg={icon} colors={{ fill: textColor }} />
           <Text
             style={[
               { color: textColor, ...theme.fontConfig.bold },
-              { fontSize: 20, lineHeight: 27, marginHorizontal: 8 },
+              variant === 'separated'
+                ? styles.tabTextSeparated
+                : styles.tabTextContinuous,
             ]}
           >
             {title}
           </Text>
-          {totalOrders && countBadge(totalOrders, id)}
+          {totalOrders ? countBadge(totalOrders, id) : null}
         </View>
-        <View
-          style={
-            id === selected && {
-              backgroundColor: colors.royalOrange.color,
-              height: 4,
-              borderRadius: 8,
-            }
-          }
-        />
+        <View style={id === selectedTab && styles.selectedHighlight} />
       </TouchableOpacity>
     );
   };
@@ -104,27 +114,60 @@ export const CartTabs: React.FC<CartTabsProps> = ({
   return (
     <View
       style={[
-        variant === 'separated' && {
-          paddingHorizontal: 8,
-          paddingVertical: 12,
-          width: 'fit-content',
-          borderTopRightRadius: 8,
-          borderTopLeftRadius: 8,
-        },
-        {
-          flexDirection: 'row',
-          alignItems: 'center',
-          borderBottomColor: colors.chineseWhite.color,
-          borderBottomWidth: 2,
-        },
+        variant === 'separated'
+          ? styles.separatedContainer
+          : styles.continuousContainer,
+        styles.container,
         { backgroundColor: theme.primary },
       ]}
     >
-      {tabDetails.map((tab, index) =>
-        tabButton(index, tab.icon, tab.title, tab.total)
+      {tabDetails.map((tab) =>
+        tabButton(tab.type, tab.icon, tab.title, tab.total)
       )}
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  badge: {
+    height: 19,
+    width: 27,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+  },
+  badgeText: { fontSize: 12, lineHeight: 18 },
+  tab: {
+    paddingVertical: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+  },
+  tabTextSeparated: { fontSize: 20, lineHeight: 27, marginHorizontal: 8 },
+  tabTextContinuous: { fontSize: 16, lineHeight: 21, marginHorizontal: 6 },
+  selectedHighlight: {
+    backgroundColor: colors.royalOrange.color,
+    height: 4,
+    borderRadius: 8,
+  },
+  separatedContainer: {
+    paddingHorizontal: 8,
+    paddingVertical: 12,
+    borderTopRightRadius: 8,
+    borderTopLeftRadius: 8,
+    borderBottomColor: colors.chineseWhite.color,
+    borderBottomWidth: 2,
+  },
+  container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  continuousContainer: {
+    justifyContent: 'space-between',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+  },
+});
 
 export default CartTabs;

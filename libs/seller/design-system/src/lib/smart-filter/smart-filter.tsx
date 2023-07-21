@@ -1,0 +1,818 @@
+import React, { useEffect, useRef, useState, useContext } from 'react';
+import Icon from 'react-native-easy-icon';
+import {
+  FlatList,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import Popup from 'reactjs-popup';
+import _ from 'lodash';
+import {
+  getWorkspaceId,
+  useLazyFilterHierarchyListQuery,
+  useLazyFilterCustomerListQuery,
+  ListInputItemOptions,
+  StringInputItemOptions,
+  BooleanInputItemOptions,
+  useAppSelector,
+  dispatch,
+  addBooleanInputItem,
+  addStringInputItems,
+  getFilters,
+  updateBooleanInputItem,
+  updateListSearchInputItem,
+  updateListInputItem,
+  updateStringInputItems,
+  updateAppliedFilters,
+  addOperationInputItem,
+  Operator,
+  ArithmeticOperatorInputOptions,
+  updateOperationInputItem,
+  addListInputItems,
+  useLazyFilterTeamMembersListQuery,
+  getPrincipalWorkspaceDetails,
+  clearAppliedFilter,
+  useLazyFilterAllStatesQuery,
+  useLazyFilterCollectionListQuery,
+} from '@zonofi/seller-rtk-store';
+import { Picker } from '@react-native-picker/picker';
+import { CustomSvg, ThemeContext, colors } from '@zonofi/shared';
+import { SmartFilterAccordion } from '../smart-filter-accordian/smart-filter-accordian';
+import { Button } from '../button/button';
+import { SmartFilterSearchBar } from '../smart-filter-search-bar/smart-filter-search-bar';
+import { SmartFilterCheckListItem } from '../smart-filter-check-list-item/smart-filter-check-list-item';
+import { Z_SVGS } from '../assets';
+
+interface SmartFilterProps {
+  listInputItemOptions?: ListInputItemOptions[];
+  stringInputItemOptions?: StringInputItemOptions[];
+  booleanInputItemOptions?: BooleanInputItemOptions[];
+  arithmeticInputItemOptions?: ArithmeticOperatorInputOptions[];
+  salesPage?: boolean;
+  icon?: JSX.Element | undefined;
+  highlight?: boolean;
+  setHighlight?: (state: boolean) => void;
+  baseColor?: string;
+}
+
+export const SmartFilter: React.FC<SmartFilterProps> = ({
+  listInputItemOptions,
+  booleanInputItemOptions,
+  stringInputItemOptions,
+  arithmeticInputItemOptions,
+  salesPage = false,
+  icon,
+  highlight,
+  setHighlight,
+  baseColor,
+}) => {
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [customersList] = useLazyFilterCustomerListQuery();
+  const [hierarchyRoutesList] = useLazyFilterHierarchyListQuery();
+  const [teamMemberList] = useLazyFilterTeamMembersListQuery();
+  const [statesList] = useLazyFilterAllStatesQuery();
+  const [collectionList] = useLazyFilterCollectionListQuery();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const [requiredKeys, setRequiredKeys] = useState<string[]>([]);
+  const [listKey, setListKey] = useState(1);
+  const optionOnlyKeyList = ['Scheme Status', 'Scheme Type'];
+  const scrollViewRef = useRef() as any;
+  useEffect(() => {
+    setRequiredKeys([
+      ...(listInputItemOptions ?? []),
+      ...(stringInputItemOptions ?? []),
+      ...(booleanInputItemOptions ?? []),
+      ...(arithmeticInputItemOptions ?? []),
+    ]);
+    listInputItemOptions &&
+      listInputItemOptions?.forEach((x) => {
+        switch (x) {
+          case ListInputItemOptions.customers:
+            workspaceId && customersList(workspaceId);
+            break;
+          case ListInputItemOptions.groups:
+            workspaceId && hierarchyRoutesList(workspaceId);
+            break;
+          case ListInputItemOptions.routes:
+            workspaceId && hierarchyRoutesList(workspaceId);
+            break;
+          case ListInputItemOptions.teamMembers:
+            workspaceId && teamMemberList(workspaceId);
+            break;
+          case ListInputItemOptions.status:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.status,
+                inputItems: [
+                  { id: 'P', value: 'Success', selected: false },
+                  { id: 'F', value: 'Failed', selected: false },
+                  { id: 'N', value: 'Cancelled', selected: false },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.activeStatus:
+            salesPage &&
+              dispatch(
+                addListInputItems({
+                  key: ListInputItemOptions.activeStatus,
+                  inputItems: [
+                    {
+                      id: 'ACTIVE',
+                      value: 'Active',
+                      selected: false,
+                      eitherOr: true,
+                    },
+                    {
+                      id: 'INACTIVE',
+                      value: 'Inactive',
+                      selected: false,
+                      eitherOr: true,
+                    },
+                  ],
+                })
+              );
+            break;
+          case ListInputItemOptions.cfaStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.cfaStatus,
+                inputItems: [
+                  {
+                    id: 'Unlocked',
+                    value: 'Unlocked',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'Locked',
+                    value: 'Locked',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.states:
+            statesList();
+            break;
+          case ListInputItemOptions.collections:
+            selectedPrincipal &&
+              collectionList({
+                sellerWorkspaceId: selectedPrincipal?.sellerId,
+              });
+            break;
+          case ListInputItemOptions.customerStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.customerStatus,
+                inputItems: [
+                  {
+                    id: 'Unlocked',
+                    value: 'Unlocked',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'Locked',
+                    value: 'Locked',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.onboardingStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.onboardingStatus,
+                inputItems: [
+                  {
+                    id: 'NotInvited',
+                    value: 'Not Invited',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'Invited',
+                    value: 'Invited',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'Accepted',
+                    value: 'Accepted',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.schemeActiveStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.schemeActiveStatus,
+                inputItems: [
+                  {
+                    id: 'ACTIVE',
+                    value: 'Active',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'EXPIRED',
+                    value: 'Expired',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'COMING_SOON',
+                    value: 'Coming Soon',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.schemeType:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.schemeType,
+                inputItems: [
+                  {
+                    id: 'buy_x_get_y_free',
+                    value: 'Free Product',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'product_discount',
+                    value: 'Offer',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.cfaInventory:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.cfaInventory,
+                inputItems: [
+                  {
+                    id: 'Low',
+                    value: 'Low',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'Medium',
+                    value: 'Medium',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'High',
+                    value: 'High',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.stockLevel:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.stockLevel,
+                inputItems: [
+                  {
+                    id: 'UnderStock',
+                    value: 'Under Stock',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'OverStock',
+                    value: 'Over Stock',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'Available',
+                    value: 'Available',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;          
+          default:
+            break;
+        }
+      });
+    booleanInputItemOptions &&
+      booleanInputItemOptions.forEach((x) => {
+        dispatch(
+          addBooleanInputItem({
+            key: x,
+            value: false,
+          })
+        );
+      });
+    stringInputItemOptions &&
+      stringInputItemOptions?.forEach((x) => {
+        dispatch(
+          addStringInputItems({
+            key: x,
+            value: '',
+          })
+        );
+      });
+    arithmeticInputItemOptions &&
+      arithmeticInputItemOptions?.forEach((x) => {
+        dispatch(
+          addOperationInputItem({
+            key: x,
+            operator: Operator.less_than,
+            value: 0,
+          })
+        );
+      });
+  }, [salesPage, selectedPrincipal, workspaceId]);
+
+  const storeFilterInputs = useAppSelector(getFilters);
+  const getBooleanInputItem = () => {
+    return Object.keys(storeFilterInputs.booleanInputItem)
+      ?.filter((x) => requiredKeys.includes(x))
+      ?.map((key) => {
+        return (
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
+            <Text style={styles.paymentIncludeText}>{`${key}`}</Text>
+            <Switch
+              trackColor={{ false: '#767577', true: '#007AB2' }}
+              thumbColor={'#fff'}
+              onValueChange={(value) => {
+                dispatch(
+                  updateBooleanInputItem({
+                    key: key,
+                    value: value,
+                  })
+                );
+              }}
+              value={storeFilterInputs.booleanInputItem[key]}
+            />
+          </View>
+        );
+      });
+  };
+
+  const getListInputItem = () => {
+    return Object.keys(storeFilterInputs?.listInputItem)
+      ?.filter(
+        (x) =>
+          (requiredKeys.includes('products') &&
+            !(Object.values(ListInputItemOptions) as string[]).includes(x)) ||
+          requiredKeys.includes(x)
+      )
+      ?.map((key) => {
+        return {
+          title: key?.includes('_') ? key.split('_')[1] : key,
+          type: 'listinput',
+          contents: (
+            <>
+              {!optionOnlyKeyList.includes(key) &&
+                storeFilterInputs?.listInputItem[key]?.length > 5 && (
+                  <SmartFilterSearchBar
+                    placeholder={`Search ${key} Name`}
+                    defaultValue={
+                      storeFilterInputs.searchInputItem.listInputItem[key] &&
+                      storeFilterInputs?.searchInputItem?.listInputItem[key]
+                        ?.length > 0
+                        ? storeFilterInputs?.searchInputItem.searchTerm
+                        : ''
+                    }
+                    containerStyles={{ width: 416 }}
+                    setSearchTerm={(value) => {
+                      dispatch(
+                        updateListSearchInputItem({
+                          searchTerm: value,
+                          value: storeFilterInputs?.listInputItem[key]?.filter(
+                            (x) =>
+                              x?.value
+                                ?.toLowerCase()
+                                ?.includes(value?.toLowerCase())
+                          ),
+                          key: key,
+                        })
+                      );
+                    }}
+                  />
+                )}
+              <FlatList
+                data={
+                  storeFilterInputs.searchInputItem.searchTerm !== '' &&
+                  storeFilterInputs?.searchInputItem?.listInputItem[key]
+                    ?.length > 0
+                    ? storeFilterInputs?.searchInputItem.listInputItem[key]
+                    : storeFilterInputs?.listInputItem[key]
+                }
+                extraData={storeFilterInputs?.listInputItem[key]}
+                numColumns={
+                  storeFilterInputs?.searchInputItem.listInputItem[key]
+                    ?.length > 3 ||
+                  storeFilterInputs?.listInputItem[key]?.length > 3
+                    ? 2
+                    : 3
+                }
+                renderItem={({ item }) => (
+                  <SmartFilterCheckListItem
+                    key={listKey}
+                    setSelectedValue={(id, value, isSelected) => {
+                      const newValue = storeFilterInputs.listInputItem[key].map(
+                        (item) => {
+                          return item?.eitherOr
+                            ? {
+                                ...item,
+                                selected:
+                                  item.id === id ? !item.selected : false,
+                              }
+                            : {
+                                ...item,
+                                selected:
+                                  item.id === id ? isSelected : item.selected,
+                              };
+                        }
+                      );
+                      if (item.eitherOr) {
+                        setListKey(Math.random());
+                      }
+                      dispatch(
+                        updateListInputItem({
+                          value: newValue,
+                          key: key,
+                        })
+                      );
+                    }}
+                    listItem={item}
+                    containerStyle={{
+                      width:
+                        storeFilterInputs?.searchInputItem.listInputItem[key]
+                          ?.length > 3 ||
+                        storeFilterInputs?.listInputItem[key]?.length > 3
+                          ? '50%'
+                          : 'auto',
+                    }}
+                  />
+                )}
+                style={styles.listStyle}
+                // contentContainerStyle={styles.contentStyle}
+              />
+            </>
+          ),
+          icon: (
+            // <Icon
+            //   type="material-community"
+            //   name={'account-outline'}
+            //   size={20}
+            //   style={{ paddingHorizontal: 5 }}
+            // />
+            <></>
+          ),
+        };
+      });
+  };
+
+  const getStringInputItem = () => {
+    return Object.keys(storeFilterInputs?.stringInputItem)
+      ?.filter((x) => requiredKeys.includes(x))
+      ?.map((key) => {
+        return {
+          title: key,
+          type: 'stringinput',
+          contents: (
+            <View
+              style={[
+                styles.inputBox,
+                {
+                  borderColor: theme.enableEdit ? '#3e414a' : '#cdd7fa',
+                  width: 416,
+                },
+              ]}
+            >
+              <TextInput
+                value={
+                  storeFilterInputs.stringInputItem[key]
+                    ? storeFilterInputs?.stringInputItem[key].value
+                    : ''
+                }
+                onChangeText={(text) => {
+                  dispatch(
+                    updateStringInputItems({
+                      key: key,
+                      value: text,
+                    })
+                  );
+                }}
+                style={[
+                  styles.lightText,
+                  { color: theme.text.primary, width: '100%' },
+                ]}
+              />
+            </View>
+          ),
+          icon: (
+            // <Icon
+            //   type="font-awesome5"
+            //   name={'at'}
+            //   size={20}
+            //   style={{ paddingHorizontal: 5 }}
+            // />
+            <></>
+          ),
+        };
+      });
+  };
+
+  const getArithmaticInputItem = () => {
+    return Object.keys(storeFilterInputs?.arithmeticOperatorInputItem)
+      ?.filter((x) => requiredKeys.includes(x))
+      ?.map((key) => {
+        return {
+          title: key,
+          type: 'arithmaticinput',
+          contents: (
+            <>
+              <Picker
+                selectedValue={
+                  storeFilterInputs?.arithmeticOperatorInputItem[key].operator
+                }
+                onValueChange={(itemValue: Operator) => {
+                  dispatch(
+                    updateOperationInputItem({
+                      key: key,
+                      value:
+                        storeFilterInputs?.arithmeticOperatorInputItem[key]
+                          .value,
+                      operator: itemValue,
+                    })
+                  );
+                }}
+                mode="dropdown"
+                style={styles.dropDownStyle}
+              >
+                <Picker.Item label="less than" value={'lt'} />
+                <Picker.Item label="equal to" value={'eq'} />
+                <Picker.Item label="greater than" value={'gt'} />
+              </Picker>
+              <View
+                style={[
+                  styles.inputBox,
+                  { backgroundColor: theme.filter.input },
+                ]}
+              >
+                <Text style={styles.lightText}>{`₹ `}</Text>
+                <TextInput
+                  value={
+                    storeFilterInputs?.arithmeticOperatorInputItem[key].value
+                  }
+                  onChangeText={(text) => {
+                    const value = parseFloat(text.replace(/[^0-9\.]+/g, ''));
+                    dispatch(
+                      updateOperationInputItem({
+                        key: key,
+                        value: value,
+                        operator:
+                          storeFilterInputs?.arithmeticOperatorInputItem[key]
+                            .operator,
+                      })
+                    );
+                  }}
+                  style={styles.lightText}
+                />
+              </View>
+            </>
+          ),
+          icon: (
+            <Icon
+              type="material-community"
+              name={'progress-clock'}
+              size={20}
+              style={{ paddingHorizontal: 5 }}
+            />
+          ),
+        };
+      });
+  };
+
+  const accordionList = () => {
+    const stringArray = getStringInputItem();
+    const listArray = getListInputItem();
+    const operationArray = getArithmaticInputItem();
+    return [...stringArray, ...listArray, ...operationArray].length > 0
+      ? [...stringArray, ...listArray, ...operationArray]
+      : [];
+  };
+
+  const ref = useRef() as any;
+
+  return (
+    <Popup
+      ref={ref}
+      trigger={
+        <View
+          style={[
+            styles.filterButton,
+            highlight
+              ? theme.filterButton.selected
+              : baseColor
+              ? { backgroundColor: baseColor, borderColor: baseColor }
+              : theme.filterButton.unselected,
+          ]}
+        >
+          {icon ?? (
+            <CustomSvg
+              svg={Z_SVGS.Filter}
+              colors={{
+                fill: highlight ? theme.filter.highlight : theme.filter.text,
+              }}
+            />
+          )}
+        </View>
+      }
+      on={['click']}
+      position={['bottom left', 'bottom right']}
+      closeOnDocumentClick
+      arrowStyle={{ color: theme.filter.header }}
+      onOpen={() => !_.isUndefined(setHighlight) && setHighlight(true)}
+      onClose={() => !_.isUndefined(setHighlight) && setHighlight(false)}
+      contentStyle={{
+        zIndex: 1500,
+        boxShadow: '0px 2px 4px #00000014',
+      }}
+    >
+      <View
+        style={[
+          styles.container,
+          {
+            backgroundColor: theme.enableEdit
+              ? 'rgb(52, 53, 62)'
+              : theme.primary,
+            borderColor: theme.enableEdit ? 'transparent' : '#C9CCD680',
+          },
+        ]}
+      >
+        {!_.isEmpty(storeFilterInputs?.booleanInputItem) &&
+          getBooleanInputItem()}
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            paddingRight: 10,
+          }}
+        >
+          <Text
+            style={[
+              styles.semiBoldText,
+              {
+                fontSize: 14,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+              },
+            ]}
+          >
+            FILTERS
+          </Text>
+          <TouchableOpacity
+            onPress={() => {
+              dispatch(clearAppliedFilter());
+              ref?.current?.close();
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 14,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+                color: theme.filter.tick,
+                paddingTop: 10,
+                paddingBottom: 20,
+                marginRight: 6,
+              }}
+            >
+              Clear Filter
+            </Text>
+          </TouchableOpacity>
+        </View>
+        <ScrollView
+          ref={scrollViewRef}
+          showsVerticalScrollIndicator={true}
+          style={{
+            height: 'auto',
+            maxHeight: 450,
+            paddingTop: 10,
+            flexDirection: 'column',
+          }}
+        >
+          <SmartFilterAccordion list={accordionList()} />
+        </ScrollView>
+        <View style={{ paddingRight: 10 }}>
+          <Button
+            variant="gradient"
+            gradientColors={Object.values(theme.gradientFilter)}
+            text={'Apply Filter'}
+            onPress={() => {
+              dispatch(updateAppliedFilters());
+              ref?.current?.close();
+            }}
+          />
+        </View>
+      </View>
+    </Popup>
+  );
+};
+
+const styles = StyleSheet.create({
+  filterButton: {
+    paddingVertical: 9,
+    borderRadius: 6,
+    marginVertical: 10,
+    paddingHorizontal: 15,
+    marginHorizontal: 7,
+    borderWidth: 1,
+  },
+  lightText: {
+    fontSize: 12,
+    fontFamily: 'Fira Sans',
+  },
+  lightTextGrey: {
+    fontSize: 12,
+    fontFamily: 'Fira Sans',
+    color: colors.manatee.color,
+  },
+  container: {
+    borderRadius: 6,
+    paddingLeft: 10,
+    paddingRight: 5,
+    paddingVertical: 15,
+    borderWidth: 1,
+    minWidth: 443,
+    borderStyle: 'solid',
+    shadowColor: '#0000000A',
+    shadowOffset: { width: 0, height: 0 },
+    shadowRadius: 20,
+  },
+  semiBoldText: {
+    fontSize: 12,
+    fontWeight: '600',
+    letterSpacing: 1,
+    paddingTop: 10,
+    paddingBottom: 20,
+  },
+  paymentIncludeText: {
+    fontSize: 12,
+    fontFamily: 'Fira Sans',
+    color: colors.manatee.color,
+    fontWeight: '300',
+    paddingTop: 10,
+    paddingBottom: 10,
+  },
+  inputBox: {
+    borderColor: '#ECF2F7',
+    width: 443,
+    borderRadius: 4,
+    borderWidth: 0.5,
+    padding: 10,
+    marginBottom: 10,
+    flexDirection: 'row',
+  },
+  dropDownStyle: {
+    backgroundColor: '#373941',
+    borderRadius: 4,
+    padding: 10,
+    marginBottom: 10,
+    color: colors.white.color,
+  },
+  listStyle: {
+    maxHeight: 125,
+    flexWrap: 'wrap',
+  },
+});

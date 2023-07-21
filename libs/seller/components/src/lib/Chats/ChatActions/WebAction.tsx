@@ -4,7 +4,8 @@ import Popup from 'reactjs-popup';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import { ThreadTypesEnum } from '@zonofi/seller-helpers';
+import { ThreadTypesEnum } from '@zonofi/shared';
+
 const WebAction = (props) => {
   const theme = useTheme();
   //@ts-ignore

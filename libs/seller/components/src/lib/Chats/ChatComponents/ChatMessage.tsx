@@ -1,18 +1,17 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { TouchableOpacity } from 'react-native';
 import { Message, utils, Time } from 'react-native-gifted-chat';
 import { RenderSystemMessage } from './RenderSystemMessage';
 import { useTheme } from 'react-native-paper';
 import moment from 'moment';
 import WebActions from '../ChatActions/WebAction';
-
 import RenderReply from '../ChatActions/RenderReply';
 import Day from './Day';
 import CustomBubble from './CustomBubble';
 import MessageText from './CustomMessageText';
 import ProgressiveDocument from '../../ProgressiveDocuments';
 import RenderImageBubble from './RenderImageBubble';
-import { isWeb } from '@zonofi/seller-helpers';
+import { isWeb } from '@zonofi/shared';
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 const ChatMessage = (props) => {
@@ -122,7 +121,6 @@ const ChatMessage = (props) => {
             right: styles.time,
           }}
         />
-      
       );
     }
     return null;

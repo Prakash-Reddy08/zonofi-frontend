@@ -1,19 +1,9 @@
 import React, { useState } from 'react';
-import { Text, View, TouchableOpacity, TextInput } from 'react-native';
-import { FloatingTextInput } from '../FloatingTextInput';
-import { useTheme, Button } from 'react-native-paper';
-import { Styles } from './index.styles';
+import { View } from 'react-native';
+import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
-import { connect } from 'react-redux';
-
-// removed seller store
-
-// import { onBoardingOperations, dispatch } from '@zonofi/seller-store';
 import { useLinkTo } from '@react-navigation/native';
-import LinearGradient from 'react-native-linear-gradient';
-import Icon from 'react-native-easy-icon';
-import { AlertMessage } from '../AlertMessage';
+import { isWeb } from '@zonofi/shared';
 
 const LABEL_FONT_SIZE = isWeb() ? 18 : 16;
 const MOBILE_DIGITS = 10;
@@ -53,7 +43,7 @@ const CreateFirm = (props) => {
     // if (!firstName) {
     //   AlertMessage('Required field', 'Full Name is a equired field');
     // } else {
-      // dispatch(updateInvite(inviteData));
+    // dispatch(updateInvite(inviteData));
     // }
   };
 
@@ -386,18 +376,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
-  // let id = props.route?.params?.id ?? '';
-  // console.log('mapStateToProps', id, props.route?.params);
-  // const invite = onBoardingOperations.getinviteById(id);
-  // console.log('mapStateToProps invite', invite);
-  // return {
-  //   invite: invite,
-  // };
-};
-
-const mapDispatchToProps = {
-  // updateInvite: onBoardingOperations.updateInvite,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(CreateFirm);
+export default CreateFirm;

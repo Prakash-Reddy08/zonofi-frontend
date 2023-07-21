@@ -1,7 +1,10 @@
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
-import { SalesSettings } from '../../screens';
-import { ConfigSettingsHeader, SalesSettingsHeader } from '@zonofi/seller-components';
+import { CommerceWebApp } from '../../screens';
+import {
+  ConfigSettingsHeader,
+  SalesSettingsHeader,
+} from '@zonofi/seller-components';
 
 const SalesSettingsStack = createStackNavigator();
 
@@ -12,36 +15,39 @@ const ConfigStackScreen = () => {
       initialRouteName="workspace"
       screenOptions={{
         title: 'ConfigSettings',
-        header: () => <ConfigSettingsHeader /> , 
+        header: () => <ConfigSettingsHeader />,
       }}
     >
-      <configSettingsStack.Screen name="workspace" component={SalesSettings } />
-      <configSettingsStack.Screen name="divisions" component={SalesSettings } />
-      <configSettingsStack.Screen name="customersGroups" component={SalesSettings } />
-      <configSettingsStack.Screen name="customers" component={SalesSettings } />
+      <configSettingsStack.Screen name="workspace" component={CommerceWebApp} />
+      <configSettingsStack.Screen name="divisions" component={CommerceWebApp} />
+      <configSettingsStack.Screen
+        name="customersGroups"
+        component={CommerceWebApp}
+      />
+      <configSettingsStack.Screen name="customers" component={CommerceWebApp} />
     </configSettingsStack.Navigator>
   );
-}
+};
 
 const SalesSettingsNavigator = () => {
   return (
     <SalesSettingsStack.Navigator>
       <SalesSettingsStack.Screen
         name="cfa"
-        component={SalesSettings}
+        component={CommerceWebApp}
         initialParams={{ salesPage: true }}
         options={{ header: () => <SalesSettingsHeader /> }}
       />
       <SalesSettingsStack.Screen
         name="division"
-        component={SalesSettings}
+        component={CommerceWebApp}
         initialParams={{ salesPage: true }}
         options={{ header: () => <SalesSettingsHeader /> }}
       />
-       <SalesSettingsStack.Screen 
-        name="configSettings" 
-        component={ConfigStackScreen} 
-        options={{ headerShown: false}}
+      <SalesSettingsStack.Screen
+        name="configSettings"
+        component={ConfigStackScreen}
+        options={{ headerShown: false }}
       />
     </SalesSettingsStack.Navigator>
   );

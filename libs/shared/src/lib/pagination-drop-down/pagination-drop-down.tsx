@@ -32,7 +32,7 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
   initialValue,
   totalRecords,
 }) => {
-  const DropdownButton = useRef(undefined);
+  const DropdownButton = useRef(undefined) as any;
   const [focus, setFocus] = useState(false);
   const [value, setValue] = useState<DropDownOptions[]>([]);
   const [selectedItem, setSelectedItem] = useState<string[]>([]);
@@ -87,7 +87,6 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
       style={[
         styles.list,
         {
-          // backgroundColor: theme.linearGradient.primary,
           backgroundColor: theme.dropDown.background,
           top: dropdown.top,
           left: dropdown.left,
@@ -121,10 +120,7 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
         style={[
           styles.container,
           {
-            // borderColor: theme.filter.divider,
-            // borderColor: '#DFE0E0',
-            // borderWidth: 1,
-            backgroundColor: focus 
+            backgroundColor: focus
               ? theme.enableEdit
                 ? 'rgb(33, 34, 43)'
                 : '#D0DFEC'
@@ -140,32 +136,14 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
         ]}
         onPress={toggleDropdown}
       >
-        {/* <TextInput
-          theme={{
-            colors: {
-              primary: colors.transparent.color,
-              text: theme.text.primary,
-              accent: colors.transparent.color,
-              background: colors.transparent.color,
-            },
-            fonts: {
-              regular: { fontFamily: theme.fontConfig.semiBold.fontFamily },
-            },
-          }}
-          value={!_.isUndefined(value[0]) ? value[0].mainText : ''}
-          underlineColor={colors.transparent.color}
-          style={{ width: '80%', fontSize: 14 }}
-        /> */}
         <View
           style={{
-            // width: '80%',
             paddingRight: 10,
-            backgroundColor: focus  
+            backgroundColor: focus
               ? theme.enableEdit
                 ? 'rgb(33, 34, 43)'
                 : '#D0DFEC'
               : '',
-            // borderColor: focus ? '#5281B040' : '',
           }}
         >
           {totalRecords !== 0 ? (
@@ -221,17 +199,10 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    // height: 28,
-    // height: 20,
     borderRadius: 5,
-    // width: wp(6.5),
-    // borderWidth: 1,
     alignItems: 'center',
-    // justifyContent: 'space-between',
-    // marginVertical: hp(0.8),
     flexDirection: 'row',
     paddingHorizontal: 5,
-    // paddingLeft: 5,
   },
   list: {
     maxHeight: hp(30),
@@ -243,7 +214,6 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     shadowOffset: { height: 4, width: 0 },
     shadowOpacity: 0.5,
-    // paddingHorizontal: wp(1),
   },
   overlay: {
     width: '100%',

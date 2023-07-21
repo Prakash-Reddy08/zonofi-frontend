@@ -6,18 +6,13 @@ import { RFPercentage } from 'react-native-responsive-fontsize';
 import { InvoiceHelp } from './Model';
 import InvoiceHelpSectionButton from './InvoiceHelpSectionButton';
 import { SVGS, PNGS } from '../Assets';
-import {
-  envConfig,
-  DocumentDownloader,
-  DocumentPickerWeb as DocumentPicker,
-} from '@zonofi/seller-helpers';
 import { useNavigation } from '@react-navigation/native';
 import { AlertMessage } from '../AlertMessage';
-
-// removed seller store
-
-// import { paymentInvoiceOperations } from '@zonofi/seller-store';
-import { connect } from 'react-redux';
+import {
+  downloadFile,
+  getCSVDocumentAsync,
+  getConfigValue,
+} from '@zonofi/shared';
 
 interface InvoiceHelpSingleSectionContentProps {
   data: InvoiceHelp;
@@ -36,7 +31,7 @@ const InvoiceHelpSingleSectionContent = (
   const { fonts, colors } = theme;
   const navigation = useNavigation();
 
-  const downloadFile = () => {
+  const downloadSampleFile = () => {
     if (data.downloadLinkLabel === 'Share payment link') {
       navigation.reset({
         //@ts-ignore
@@ -52,19 +47,18 @@ const InvoiceHelpSingleSectionContent = (
       //@ts-ignore
       navigation.navigate('payments', { screen: 'transactions' });
     } else {
-      const publicLink = envConfig.getConfigValue('S3_BUCKET_PUBLIC');
-      DocumentDownloader.downloadFile(
-        `${publicLink}${data.downloadLink}`,
-        data.downloadFileName
-      );
+      const publicLink = getConfigValue('S3_BUCKET_PUBLIC');
+      downloadFile(`${publicLink}${data.downloadLink}`, data.downloadFileName);
     }
   };
 
   const handlePaymentInvoiceUpload = async () => {
     const fileUploadResult = await pickPaymentInvoiceDocuments();
     const notAllowedStatuses = ['PRPD', 'PAID'];
+    // @ts-ignore
     if (fileUploadResult.type !== 'fail') {
       if (
+        // @ts-ignore
         fileUploadResult.output.some((file: { data: any[] }) =>
           file.data.some((d) => notAllowedStatuses.includes(d.invoiceStatus))
         )
@@ -118,7 +112,7 @@ const InvoiceHelpSingleSectionContent = (
   ];
 
   const pickPaymentInvoiceDocuments = async () => {
-    let result = await DocumentPicker.getCSVDocumentAsync({
+    let result = await getCSVDocumentAsync({
       type: 'text/csv',
       multiple: false,
       convertHeaderToCamelCase: true,
@@ -191,14 +185,14 @@ const InvoiceHelpSingleSectionContent = (
             >
               {data.actionHeader}
             </Text>
-            <Pressable onPress={downloadFile}>
+            <Pressable onPress={downloadSampleFile}>
               <Text
                 style={{
                   color: colors.blue,
                   textDecorationLine: 'underline',
                   marginTop: data.buttonLabelOne && 10,
                 }}
-                onPress={downloadFile}
+                onPress={downloadSampleFile}
               >
                 {data.downloadLinkLabel}
               </Text>
@@ -300,11 +294,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapDispatchToProps = {
-  // uploadInvoices: paymentInvoiceOperations.uploadCSVFile,
-};
-
-export default connect(
-  null,
-  mapDispatchToProps
-)(InvoiceHelpSingleSectionContent);
+export default InvoiceHelpSingleSectionContent;

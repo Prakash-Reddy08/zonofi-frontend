@@ -1,0 +1,120 @@
+import { CartPOFileDisplayData } from '@zonofi/seller-rtk-store';
+import { ThemeContext, colors } from '@zonofi/shared';
+import React, { useContext } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+
+/* eslint-disable-next-line */
+export interface CartCardProps {
+  index: number;
+  data: CartPOFileDisplayData;
+}
+
+export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
+  return (
+    <View
+      style={{
+        backgroundColor:
+          index % 2 === 0
+            ? colors.transparent.color
+            : colors.blueYonder.opacity5,
+        paddingVertical: 16,
+        paddingHorizontal: 12,
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+      }}
+    >
+      <View style={styles.column}>
+        <View>
+          <View style={styles.rowCenter}>
+            <Text
+              style={{
+                ...theme.fontConfig.regular,
+                color: theme.filter.text,
+                fontSize: 14,
+              }}
+            >
+              SKU Code -
+            </Text>
+            <Text
+              style={{
+                ...theme.fontConfig.regular,
+                color: colors.steelBlue.color,
+                fontSize: 14,
+                textDecorationLine: 'underline',
+                //@ts-ignore
+                cursor: 'pointer',
+              }}
+              onPress={data.skuCode.navigate}
+            >
+              {data.skuCode.title}
+            </Text>
+          </View>
+          {data.productTitle[0]}
+          {data.productTitle[1]}
+        </View>
+        <View style={styles.rowCenter}>
+          <Text
+            style={{
+              ...theme.fontConfig.regular,
+              color: theme.filter.text,
+              fontSize: 14,
+              marginTop: 5,
+            }}
+          >
+            {`PTS: ${data.pts} | Tax: ${data.tax} ${
+              data.savings !== '-' ? '| Savings: ' : ''
+            }`}
+            {data.savings !== '-' ? (
+              <Text
+                style={{
+                  ...theme.fontConfig.regular,
+                  color: colors.middleGreen.color,
+                  fontSize: 14,
+                }}
+              >
+                {`${data.savings}`}
+              </Text>
+            ) : null}
+          </Text>
+        </View>
+      </View>
+      <View style={styles.addToCart}>
+        {data.action}
+        <Text
+          style={{
+            ...theme.fontConfig.bold,
+            fontSize: 16,
+            color: theme.text.primary,
+          }}
+        >
+          {`${data.total}`}
+        </Text>
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  tag: {
+    borderRadius: 2,
+    borderColor: colors.chineseWhite.primary,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  rowCenter: { flexDirection: 'row', alignItems: 'center' },
+  column: {
+    flexDirection: 'column',
+  },
+  addToCart: {
+    flexDirection: 'column',
+    textAlign: 'center',
+  },
+});
+
+export default CartCard;

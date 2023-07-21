@@ -3,16 +3,14 @@ import { ScrollView, Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { useIsFocused, useLinkTo } from '@react-navigation/native';
-import { connect } from 'react-redux';
-
-// removed seller store
-
-// import { userOperations } from '@zonofi/seller-store';
-import { Api } from '@zonofi/seller-helpers';
 import Header from './Header';
 import ListItem from './ListItem';
 import LedgerFloatingNav from '../../Ledger/LedgerFloatingNav';
-import {getUser, useAppSelector} from '@zonofi/seller-rtk-store'
+import {
+  getUser,
+  useAppSelector,
+  useLazyGetPartyLedgerQuery,
+} from '@zonofi/seller-rtk-store';
 
 const LedgerPartyList = (props) => {
   const theme = useTheme() as any;
@@ -20,14 +18,15 @@ const LedgerPartyList = (props) => {
   const isFocused = useIsFocused();
   const { colors, fonts, fontSize } = theme;
   const [data, setData] = useState(null);
-  const workspaceId = useAppSelector(getUser)?.workspaceId
+  const workspaceId = useAppSelector(getUser)?.workspaceId;
   useEffect(() => {
     buildData();
   }, [isFocused]);
+  const [getLedgers] = useLazyGetPartyLedgerQuery();
 
   const buildData = async () => {
     try {
-      const response: any = await Api.get(`ledgers/party/${workspaceId}`);
+      const response: any = await getLedgers({ workspaceId: workspaceId });
       setData(response.data);
     } catch (error) {
       console.log('error');
@@ -217,11 +216,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = () => {
-  // const user = userOperations.getUser();
-  // return {
-  //   workspaceId: user.workspaceId,
-  // };
-};
-
-export default connect(mapStateToProps)(LedgerPartyList);
+export default LedgerPartyList;

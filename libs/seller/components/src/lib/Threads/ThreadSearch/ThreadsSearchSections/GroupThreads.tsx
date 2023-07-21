@@ -1,11 +1,11 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import CustomAvatar from '../../Web/Avtar';
-import { isWeb, imageTitle } from '@zonofi/seller-helpers';
+import { isWeb, imageTitle } from '@zonofi/shared';
 import { useTheme } from 'react-native-paper';
 import { useLinkTo } from '@react-navigation/native';
+
 const GroupThread = (props) => {
   const theme = useTheme();
   //@ts-ignore

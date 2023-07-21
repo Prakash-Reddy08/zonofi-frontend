@@ -1,20 +1,11 @@
 // @ts-nocheck
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import { AnalyticsService, imageTitle } from '@zonofi/seller-helpers';
 import CustomAvatar from './Avtar';
-
-// removed seller store
-
-// import {
-//   threadOperations,
-//   unreadMessegeCountThread,
-// } from '@zonofi/seller-store';
-//todo
 import moment from 'moment-timezone';
+import { imageTitle } from '@zonofi/shared';
 
 const ThreadsItem = (props) => {
   const theme = useTheme();

@@ -1,23 +1,15 @@
-import TouchableOpacityWithLink from '../TouchableOpacityWithLink';
+import { View, Platform } from 'react-native';
 import React from 'react';
-import { Text, View, Platform } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-
-// removed seller store
-
-// import { channelsOperations } from '@zonofi/seller-store';
 import ChannelItem from './ChannelItem';
-import CustomAvatar from '../CustomAvatar';
-import { isWeb, titleTruncate } from '@zonofi/seller-helpers';
 import _orderBy from 'lodash/orderBy';
-import moment from 'moment';
+import { isWeb } from '@zonofi/shared';
 
 const ChannelListItem = (props) => {
   const theme = useTheme();
   const { item, onChannelPress, selectedChannelId } = props;
-  //@ts-ignore
+  // @ts-ignore
   let fontSize = isWeb() ? theme.fontSize.p0 : theme.fontSize.p1;
 
   const renderItem = (item) => {

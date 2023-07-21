@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { MutableRefObject, Ref, useContext, useEffect } from 'react';
 import {
   Text,
   View,
@@ -7,44 +7,57 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-
 import {
   dispatch,
   SelectedPrincipal,
   updateSelectedPrincipal,
-  toggleCartModal,
-  getActiveOrder,
+  useLazyListCartQuery,
+  updatePrincipalWorkspaceDetails,
+  getUserData,
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../Assets';
 import CustomAvatar from '../../CustomAvatar';
-import { imageTitle } from '@zonofi/seller-helpers';
-import { ThemeContext } from '@zonofi/shared';
-import { OrderCartIcon } from '@zonofi/shared';
+import { ThemeContext, imageTitle } from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
-import { CheckCircleIcon, CircleIcon } from '../../Icons';
-import _ from 'lodash';
-
+import { CartButton } from '@zonofi/seller-design-system';
+import { useLinkTo } from '@react-navigation/native';
 interface DropdownHeaderProps {
   linkedWorkSpaces?: any[];
   selectedLinkedWorkSpace: SelectedPrincipal;
   disableDropDown?: boolean;
   customerName?: string;
+  tourRefPrincipal?: MutableRefObject<any>;
+  tourRefCart?: MutableRefObject<any>;
 }
 const DropdownHeader: React.FC<DropdownHeaderProps> = ({
   linkedWorkSpaces,
   selectedLinkedWorkSpace,
   disableDropDown,
   customerName,
+  tourRefPrincipal,
+  tourRefCart,
 }) => {
   const [showDropdown, setShowDropdown] = React.useState(false);
   const handlePress = () => setShowDropdown(!showDropdown);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const activeOrder = useAppSelector(getActiveOrder);
-  const cartCount = activeOrder?.orders?.reduce(
-    (sum, order) => sum + order.orderLine.length,
-    0
-  );
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [fetch, response] = useLazyListCartQuery();
+  const isCfa = useAppSelector(getUserData).inviteUserType === 'CFA';
+
+  useEffect(() => {
+    fetch({
+      workspaceId: selectedPrincipal.sellerId,
+      body: {
+        customerId: selectedPrincipal.inviteId,
+        includeActiveOrders: true,
+        includeSummary: true,
+      },
+    });
+  }, [selectedPrincipal]);
+
+  const linkTo = useLinkTo();
 
   return (
     <View
@@ -63,22 +76,34 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
             handlePress();
           }}
         >
-          <View style={styles.title}>
-            <CustomAvatar
-              style={styles.avatar}
-              userName={
-                disableDropDown
-                  ? customerName
-                  : selectedLinkedWorkSpace?.spaceName
-              }
-              source={''}
-              title={imageTitle(
-                disableDropDown
-                  ? customerName
-                  : selectedLinkedWorkSpace?.spaceName,
-                1
-              )}
-            />
+          <View style={[styles.title, {
+            paddingVertical: 4,
+            paddingHorizontal: 10,
+            borderWidth: 1,
+            borderRadius: 4,
+            borderColor: 'transparent',
+            ...(showDropdown
+              ? {
+                  backgroundColor: '#4481B41F',
+                  borderColor: '#4481B480',
+                }
+              : {}),
+          }]} ref={tourRefPrincipal}>
+              <CustomAvatar
+                style={styles.avatar}
+                userName={
+                  disableDropDown
+                    ? customerName
+                    : selectedLinkedWorkSpace?.spaceName
+                }
+                source={''}
+                title={imageTitle(
+                  disableDropDown
+                    ? customerName
+                    : selectedLinkedWorkSpace?.spaceName,
+                  1
+                )}
+              />
             <Text
               style={[styles.selectedText, { color: theme.text.secondary }]}
             >
@@ -88,23 +113,23 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
             </Text>
 
             {!disableDropDown && (
-              <img src={SVGS.DropdownIcon} height={10} width={17} />
+              <img src={SVGS.DropdownIcon} height={10} width={17} alt="" />
             )}
           </View>
         </Pressable>
-
-        <TouchableOpacity
-          onPress={() => cartCount > 0 && dispatch(toggleCartModal())}
-        >
-          <View
-            style={{
-              height: '80%',
-              borderRadius: 20,
-            }}
-          >
-            <OrderCartIcon cartCount={cartCount || 0} />
-          </View>
-        </TouchableOpacity>
+        {!isCfa ? (
+          <CartButton
+            navigateToUploadOrderFilePath={() =>
+              linkTo('/admin/principal/productsMapping')
+            }
+            navigateToSearchAndOrderPath={() =>
+              linkTo('/admin/principal/searchAndAdd')
+            }
+            summary={response?.data?.summary}
+            isLoading={response?.isFetching}
+            tourRef={tourRefCart}
+          />
+        ) : null}
       </View>
       {showDropdown && linkedWorkSpaces?.length > 0 && (
         <View style={styles.dropDownList}>
@@ -123,7 +148,10 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
               return (
                 <TouchableOpacity
                   key={index}
-                  style={[styles.dropDownListStyle]}
+                  style={[styles.dropDownListStyle,  {
+                    backgroundColor:
+                      selectedLinkedWorkSpace?.id === item?.id && '#4481B41F',
+                  },]}
                   onPress={() => {
                     dispatch(
                       updateSelectedPrincipal({
@@ -135,30 +163,32 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
                         workspaceId: item.clientWorkspaceId,
                       })
                     );
-
+                    dispatch(
+                      updatePrincipalWorkspaceDetails({
+                        sellerId: item.principalWorkspaceId,
+                        customerId: item.clientWorkspaceId,
+                        type: '',
+                        inviteId: item.inviteId,
+                        id: item.id,
+                        isCfa: isCfa,
+                      })
+                    );
                     handlePress();
                   }}
                 >
-                  <View
-                    style={[
-                      {
-                        flexDirection: 'row',
-                        width: '89%',
-                      },
-                    ]}
-                  >
-                    <CustomAvatar
-                      style={styles.avatar}
-                      userName={item.spaceName}
-                      source={item.icon ?? ''}
-                      title={imageTitle(item.spaceName, 1)}
-                    />
+                  <View style={styles.card} >
+                      <CustomAvatar
+                        style={styles.avatar}
+                        userName={item.spaceName}
+                        source={item.icon ?? ''}
+                        title={imageTitle(item.spaceName, 1)}
+                      />
                     <Text
                       style={[
                         styles.selectedText,
                         {
                           width: '72%',
-                          fontSize: 12,
+                          fontSize: 15,
                           marginTop: 2,
                           marginRight: 2,
                           color: theme.text.secondary,
@@ -169,18 +199,6 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
                       {item.spaceName}
                     </Text>
                   </View>
-                  {selectedLinkedWorkSpace?.id === item.id ? (
-                    <View
-                      style={{
-                        backgroundColor: theme.text.primary,
-                        borderRadius: 100,
-                      }}
-                    >
-                      <CheckCircleIcon />
-                    </View>
-                  ) : (
-                    <CircleIcon />
-                  )}
                 </TouchableOpacity>
               );
             })}
@@ -227,23 +245,23 @@ const styles = EStyleSheet.create({
     backgroundColor: '#2D2F39',
     maxHeight: '200rem',
     position: 'absolute',
-    width: '20%',
-    borderBottomLeftRadius: 6,
-    borderBottomRightRadius: 6,
     shadowColor: '#000000',
     shadowOpacity: 0.2,
     shadowRadius: 6,
     shadowOffset: { height: 5, width: 5 },
+    borderColor: '#C9CCD680',
+    borderWidth: 1,
+    borderRadius: 4,
   },
   dropDownListStyle: {
     paddingHorizontal: '15rem',
-    paddingVertical: '8rem',
     flexDirection: 'row',
     alignItems: 'center',
   },
   title: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 7,
   },
   selectedText: {
     fontSize: '14rem',
@@ -253,11 +271,18 @@ const styles = EStyleSheet.create({
   avatar: {
     width: 30,
     height: 30,
-    borderRadius: 15,
-    marginRight: 15,
+    borderRadius: '100%',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  card: {
+    flexDirection: 'row',
+    width: 202,
+    height: 56,
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 7,
+  }
 });
 
 export default DropdownHeader;

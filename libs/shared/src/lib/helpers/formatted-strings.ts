@@ -1,0 +1,78 @@
+import _ from 'lodash';
+import moment from 'moment';
+import Strings from './constants/strings';
+import { currencyFormat, roundedCurrencyFormat } from './currency-formatter';
+
+export const getFormattedAmount = (amt?: number | null ) => {
+ 
+  if (!_.isUndefined(amt) && !_.isNull(amt) && _.isFinite(amt)) {
+    if (!Number.isInteger(amt)) {
+      return currencyFormat.format(amt);
+    } else {
+      return roundedCurrencyFormat.format(amt);
+    }
+  }
+  return Strings.AMOUNT_RUPPES.replace('X', '0');
+};
+
+export const getFormattedDate = (
+  date?: string | Date,
+  format?:
+    | 'short-simple'
+    | 'short'
+    | 'long'
+    | 'long-simple'
+    | 'date-time'
+    | 'date-time-start'
+    | 'date-time-end'
+    | 'slashed'
+    | 'short-reverse'
+    | 'date-time-dot-separated'
+    | 'short-with-year'
+    | 'date-time-query'
+) => {
+  if (!_.isUndefined(date)) {
+    switch (format) {
+      case 'short-simple':
+        return moment(date).format('Do MMM');
+      case 'short-reverse':
+        return moment(date).format('MMM DD');
+      case 'short':
+        return moment(date).format('Do MMMM');
+      case 'short-with-year':
+        return moment(date).format('Do MMM YYYY');
+      case 'long':
+        return moment(date).format('Do MMMM, YYYY');
+      case 'long-simple':
+        return moment(date).format('DD MMMM, YYYY');
+      case 'date-time':
+        return moment(date).format('DD MMM YYYY | hh:mm a');
+      case 'date-time-dot-separated':
+        return moment(date).format('DD MMMM [•] hh:mma');
+      case 'date-time-start':
+        return `${moment(date).format('YYYY-MM-DD')} 00:00:00`;
+      case 'date-time-end':
+        return `${moment(date).format('YYYY-MM-DD')} 23:59:59`;
+      case 'date-time-query':
+        return `${moment(date).format('YYYY-MM-DD hh:mm:ss')}`;
+      case 'slashed':
+        return moment(date).format('DD/MM/YYYY');
+      default:
+        return moment(date).format('Do MMM, YYYY');
+    }
+  }
+  return '-';
+};
+
+export const getFormattedString = (value: string | undefined) => {
+  if (!_.isUndefined(value)) {
+    const result = value.trim().split(/\s+/);
+    const finalString = result
+      ?.map((item) => {
+        return item[0]?.toLocaleUpperCase() + item.slice(1).toLocaleLowerCase();
+      })
+      .join(' ');
+    return finalString;
+  }
+  return '';
+};

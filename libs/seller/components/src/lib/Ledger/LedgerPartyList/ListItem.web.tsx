@@ -1,12 +1,10 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-//todo
-import { Feather } from '@expo/vector-icons';
 import { useTheme } from 'react-native-paper';
 import CustomAvatar from '../../CustomAvatar';
-import { imageTitle, AnalyticsService } from '@zonofi/seller-helpers';
+import { AnalyticsService, imageTitle } from '@zonofi/seller-utilities';
+import Icon from 'react-native-easy-icon';
 
 const ListItem = (props) => {
   const theme = useTheme() as any;

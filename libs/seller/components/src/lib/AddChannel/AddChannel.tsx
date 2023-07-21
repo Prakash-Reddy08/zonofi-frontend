@@ -1,34 +1,8 @@
 import React, { useState } from 'react';
-import {
-  Text,
-  View,
-  TextInput as Input,
-  TouchableOpacity,
-  Image,
-  ScrollView,
-  ActivityIndicator,
-} from 'react-native';
-import { useTheme, Button } from 'react-native-paper';
-import LinearGradient from 'react-native-linear-gradient';
+import { View } from 'react-native';
+import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-// import ImagePicker from 'react-native-image-crop-picker';
-import { connect } from 'react-redux';
-import Icon from 'react-native-easy-icon';
-import Header from './header';
-
-// removed seller store
-
-// import {
-//   userOperations,
-//   channelsOperations,
-//   sessionOperations,
-//   linkedWorkspacesOperations,
-//   workspacesOperations,
-// } from '@zonofi/seller-store';
-import { FloatingTextInput } from '../FloatingTextInput';
-import { Styles } from '../InviteCustomers/index.styles';
-import { isWeb, mediaService, AnalyticsService } from '@zonofi/seller-helpers';
-import { ActionSheetForMobile } from '../Chats';
+import { isWeb } from '@zonofi/shared';
 
 // interface Props {
 //   user: UserPayload;
@@ -484,24 +458,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = ({}, props) => {
-  // let user = userOperations.getUser();
-  // let id = isWeb() ? props?.id : props.route?.params?.id ?? '';
-  // //@ts-ignore
-  // let linkedworkspace = linkedWorkspacesOperations.getLinkedWorkspaceById(id);
-  // //@ts-ignore
-  // let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  // return {
-  //   user,
-  //   linkedworkspace,
-  //   workspaceData,
-  // };
-};
-
-const mapDispatchToProps = {
-  // closeChannelModal: sessionOperations.writeSessionData,
-  // createChannel: channelsOperations.createChannel,
-  // createCustomerChannel: channelsOperations.createCustomerChannel,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(AddChannel);
+export default AddChannel;

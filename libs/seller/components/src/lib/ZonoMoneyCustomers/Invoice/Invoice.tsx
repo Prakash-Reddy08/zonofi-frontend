@@ -86,7 +86,7 @@ const Invoice = () => {
   const customerMobile = async (inviteId: string, workspaceId: string) => {
     await fetchCustomerDetails({ inviteId, workspaceId });
     return (
-      customerDetailsRes?.data && customerDetailsRes?.data?.records[0].phone
+      customerDetailsRes?.data && customerDetailsRes?.data?.customers[0].mobile
     );
   };
 

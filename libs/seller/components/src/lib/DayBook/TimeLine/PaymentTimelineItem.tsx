@@ -5,9 +5,8 @@ import { SVGS } from '../../Assets';
 import { Event, PaymentAddInfo } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useLinkTo } from '@react-navigation/native';
-import { currencyFormat, titleTruncate } from '@zonofi/seller-helpers';
 import { getPaymentMode, toTitleCase } from '../../Home/helpers';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, currencyFormat, titleTruncate } from '@zonofi/shared';
 
 interface PaymentTimelineItemProps {
   item: Event;

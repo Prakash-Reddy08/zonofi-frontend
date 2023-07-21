@@ -1,8 +1,9 @@
 import { ScrollView, View, StyleSheet } from 'react-native';
 import React from 'react';
 import ProductDetailsSection from '../product-details-section/product-details-section';
-import DetailsItem from '../details-item/details-item';
 import { CfaUpdateRequest } from '@zonofi/seller-rtk-store';
+import { DetailsItem } from '@zonofi/shared';
+
 /* eslint-disable-next-line */
 export interface CfaDetailsProps {
   locationId: string;
@@ -27,7 +28,7 @@ export const CfaDetails: React.FC<CfaDetailsProps> = ({
             value={details?.fulfillmentLocationCode}
           />
           <DetailsItem heading={'Phone Number'} value={details?.phone} />
-          <DetailsItem heading={'Email'} value={'-'} />
+          <DetailsItem heading={'Email'} value={details?.email} />
 
           <DetailsItem
             heading={'Address'}

@@ -36,3 +36,4 @@ export * from './filter';
 export * from './hierarchy';
 export * from './imports';
 export * from './config';
+export * from './table-config';

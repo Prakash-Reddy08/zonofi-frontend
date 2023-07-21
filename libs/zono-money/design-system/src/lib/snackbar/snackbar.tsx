@@ -1,9 +1,9 @@
 import React, { PropsWithChildren } from 'react';
 import { View, StyleSheet } from 'react-native';
-
 import { AppearAnimatedComponent } from '../appear-animated-component/appear-animated-component';
 import LinearGradient from 'react-native-linear-gradient';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import { isWeb } from '@zonofi/zono-money-helpers';
 
 type SnackbarProps = PropsWithChildren<{
   borderRadius: number;
@@ -29,10 +29,16 @@ export const Snackbar: React.FC<SnackbarProps> = ({
     <View style={[styles.toastPostionContainer, { marginHorizontal: 20 }]}>
       <AppearAnimatedComponent delay={delay} trigger={trigger}>
         <LinearGradient
-          style={{
-            ...styles.toastContainer,
-            borderRadius: borderRadius,
-          }}
+          style={[
+            {
+              ...styles.toastContainer,
+              borderRadius: borderRadius,
+            },
+            isWeb() && {
+              width: 500,
+              right: 0,
+            },
+          ]}
           colors={colors}
         >
           {children}
@@ -55,7 +61,6 @@ const styles = StyleSheet.create({
     shadowRadius: 5,
     elevation: 6,
   },
-
   toastPostionContainer: {
     position: 'absolute',
     bottom: 100,
