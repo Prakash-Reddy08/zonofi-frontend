@@ -92,7 +92,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         ),
         subTotal: getFormattedAmount(Number(item.subTotal)),
         orderedBy: item.createdBy || '-',
-        totalQty: item.totalQuantity,
+        totalItems: item.totalQuantity,
         totalOrderValue: getFormattedAmount(Number(item.totalWithTax)),
         orderSavings: getFormattedAmount(Number(item.discount)),
         cfa: item.orderMetaData?.cfa,

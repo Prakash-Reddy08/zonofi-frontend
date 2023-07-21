@@ -73,6 +73,17 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
     }
   }, [downloadOrderDetailsResponse]);
 
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'SUBMITTEDBYCUSTOMER':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
+      default:
+        return status;
+    }
+  };
+
   return (
     <SearchCard
       left={
@@ -87,7 +98,7 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
             >
               {Parser(`${id} | Order Date: ${date} | `)}
             </Text>
-            <OrderStatusTags orderStatus={status} inList={true} />
+            <OrderStatusTags orderStatus={getStatus(status)} inList={true} />
           </View>
           <Text
             style={{

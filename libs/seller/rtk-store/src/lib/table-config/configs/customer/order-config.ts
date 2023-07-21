@@ -90,17 +90,20 @@ export const customerOrderConfig: Record<
     name: 'Invoiced Items',
     isVisible: false,
     isAdditional: true,
+    alignment: 'flex-end',
   },
   invoicedValue: {
     name: 'Invoiced Value',
     isVisible: false,
     isAdditional: true,
+    alignment: 'flex-end',
   },
   orderValue: {
     name: 'Order Value',
     sortField: 'orderedAmount',
     isVisible: false,
     isAdditional: true,
+    alignment: 'flex-end',
   },
 
   download: {
