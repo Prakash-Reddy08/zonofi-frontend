@@ -26,9 +26,8 @@ import { Z_SVGS } from '../assets';
 
 /* eslint-disable-next-line */
 export interface SearchItemMetaData {
-  keyboardAddToCart: boolean;
-  keyboardQty: number;
-  isActive: boolean
+  keyboardAddToCart: number;
+  keyboardIsActive: number;
 }
 export interface CustomSearchBarProps {
   data?: any[];
@@ -61,7 +60,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   const { theme } = currentTheme;
 
   const getSearchText = useAppSelector(getSearchKey);
-  const [text, setText] = useState(getSearchText);
+  const [text, setText] = useState('');
 
   const [currentIndex, setCurrentIndex] = useState(-1);
 
@@ -83,10 +82,10 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     inputRef.current?.focus();
   }, []);
 
-  useEffect(() => {
-    getSearch && getSearch(text ?? '');
-    text?.length === 0 && dispatch(updateSearchKey(''));
-  }, [text]);
+  // useEffect(() => {
+  //   getSearch && getSearch(text ?? '');
+  //   text?.length === 0 && dispatch(updateSearchKey(''));
+  // }, [text]);
 
   const onSubmit = (searchText: string) => {
     if (searchText.length > 2) {
@@ -99,8 +98,14 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     if (e.nativeEvent.key === 'Enter') {
       handleKeyEnter();
     } else if (e.code === 'ArrowDown') {
+      e.nativeEvent.preventDefault();
       inputRef.current?.blur();
       listItemRefs?.current[0].focus();
+      let tempArr = searchItemMetaData.slice();
+      if (tempArr) {
+        tempArr[0].keyboardIsActive += 1;
+      }
+      setSearchItemMetaData(tempArr);
       setCurrentIndex(0);
     }
   };
@@ -111,43 +116,44 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   }, 400);
   const handleChange = (txt: string) => {
     functionDebounce(txt);
+    setText(txt);
     setCurrentIndex(-1);
   };
 
-  const numbers = ['1' , '2' , '3' , '4' , '5' , '6' , '7' , '8' , '9', '0']
-
-  useKeyPress(['ArrowUp', 'ArrowDown', 'Enter', '1' , '2' , '3' , '4' , '5' , '6' , '7' , '8' , '9', '0', 'Backspace'], (event: KeyboardEvent) => {
+  useKeyPress(['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'], (event: KeyboardEvent) => {
     const container = containerRef.current;
 
     if (container) {
       let newCurrentIndex = currentIndex;
 
       if (event.code === 'ArrowUp') {
-        newCurrentIndex = Math.max(currentIndex - 1, 0);
-        scrollToItem(newCurrentIndex);
+        if (currentIndex === 0) {
+          listItemRefs?.current[0].blur();
+          inputRef.current?.focus();
+          newCurrentIndex = -1;
+        } else {
+          newCurrentIndex = Math.max(currentIndex - 1, 0);
+          let tempArr = searchItemMetaData.slice();
+          if (tempArr) {
+            tempArr[newCurrentIndex].keyboardIsActive += 1;
+          }
+          listItemRefs?.current[newCurrentIndex].blur();
+          setSearchItemMetaData(tempArr);
+          scrollToItem(newCurrentIndex);
+        }
       } else if (event.code === 'ArrowDown') {
         newCurrentIndex = Math.min(currentIndex + 1, (data?.length ?? 0) - 1);
+        let tempArr = searchItemMetaData.slice();
+        if (tempArr) {
+          tempArr[newCurrentIndex].keyboardIsActive += 1;
+        }
+        listItemRefs?.current[newCurrentIndex].blur();
+        setSearchItemMetaData(tempArr);
         scrollToItem(newCurrentIndex);
       } else if (event.code === 'Enter') {
         let tempArr = searchItemMetaData.slice();
-        if(tempArr){
-          tempArr[currentIndex].keyboardAddToCart = true;
-        }
-        setSearchItemMetaData(tempArr);
-      } else if (numbers.includes(event.key)) {
-        console.log('pressed number')
-        let tempArr = searchItemMetaData.slice();
-        if(tempArr){
-          tempArr[currentIndex].keyboardQty = Number(event.key);
-        }
-        setSearchItemMetaData(tempArr);
-      } else if (event.code === 'Backspace'){
-        console.log('pressed backspace')
-        let tempArr = searchItemMetaData.slice();
-        if(tempArr){
-          let numStr = String(tempArr[currentIndex].keyboardQty);
-          console.log("numStr: ", numStr)
-          tempArr[currentIndex].keyboardQty = Number(numStr.slice(0, numStr.length - 1));
+        if (tempArr) {
+          tempArr[currentIndex].keyboardAddToCart += 1;
         }
         setSearchItemMetaData(tempArr);
       }
@@ -179,9 +185,8 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     let tempArr: SearchItemMetaData[] = [];
     data?.forEach((item, index) => {
       tempArr.push({
-        keyboardAddToCart: false,
-        keyboardQty: 0,
-        isActive: false
+        keyboardAddToCart: 0,
+        keyboardIsActive: 0,
       });
     });
     setSearchItemMetaData(tempArr);
@@ -219,7 +224,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
               },
             }}
             underlineColor={colors.transparent.color}
-            // value={text}
+            value={text}
             onKeyPress={handleKeyDown}
             onChangeText={handleChange}
             ref={inputRef}
@@ -262,12 +267,15 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
                   >
                     {data?.map((item, index) => {
                       const isSelected = currentIndex === index;
+                      if(currentIndex === index && text !== item?.productVariants[0]?.name){
+                        setText(item?.productVariants[0]?.name)
+                      }
                       return (
                         <View
                           key={index}
                           ref={(ref) => (listItemRefs.current[index] = ref)}
+                          style={isSelected ? { backgroundColor: '#53799F3D' } : {}}
                         >
-                          <View style={[isSelected ? styles.hoverEffect : {}]}></View>
                           {
                             //@ts-ignore
                             renderSearchCard(item, text, searchItemMetaData[index] ?? {})

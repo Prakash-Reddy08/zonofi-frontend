@@ -78,8 +78,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const [keyboardAddToCart, setKeyboardAddToCart] = useState(
     searchItemMetaData?.keyboardAddToCart
   );
-  const [keyboardQty, setKeyboardQty] = useState(
-    searchItemMetaData?.keyboardQty
+  const [keyboardIsActive, setKeyboardIsActive] = useState(
+    searchItemMetaData?.keyboardIsActive
   );
 
   const product = useMemo(() => {
@@ -101,27 +101,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   }, [fromCart, orderLines, selectedOrder]);
 
   const [quantity, setQuantity] = useState<number>(Number(product.quantity));
-
-  useMemo(() => {
-    setKeyboardAddToCart(searchItemMetaData?.keyboardAddToCart);
-  }, [searchItemMetaData?.keyboardAddToCart]);
-
-  useMemo(() => {
-    if (searchItemMetaData?.keyboardQty) {
-      inputRef.current?.focus();
-      setIsEdit(true);
-    }
-    setKeyboardQty(searchItemMetaData?.keyboardQty);
-  }, [searchItemMetaData?.keyboardQty]);
-
-  useEffect(() => {
-    if (searchItemMetaData?.keyboardAddToCart && product.quantity === 0) {
-      // Enter is pressed, Product not present in cart, Add to cart
-      sendPostRequest(minOrderQty);
-    } else if (product.quantity !== 0 && searchItemMetaData?.keyboardQty) {
-      updateQuantity(searchItemMetaData?.keyboardQty);
-    }
-  }, [keyboardAddToCart]);
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -228,6 +207,22 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     [getQuantity, sendPostRequest]
   );
 
+  const handleKeyPress = (e: any) => {
+    if(e.nativeEvent.key === 'Enter'){
+      updateQuantity(Number(quantity))
+    } else if(e.nativeEvent.key === 'ArrowUp'){
+      e.nativeEvent.preventDefault();
+     changeQuantityToCart(Action.add);
+    } else if(e.nativeEvent.key === 'ArrowDown'){
+      e.nativeEvent.preventDefault();
+      changeQuantityToCart(Action.delete)
+    } else if(e.nativeEvent.key === 'Tab' || e.nativeEvent.key === 'Escape'){
+      e.nativeEvent.preventDefault();
+      inputRef.current?.blur();
+      setIsEdit(false);
+    }
+  }
+
   useEffect(() => {
     if (
       response?.isSuccess &&
@@ -270,6 +265,26 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       setOpenWarningModal(false);
     }
   }, [response]);
+
+  useEffect(() => {
+    if (searchItemMetaData?.keyboardAddToCart) {
+      if (product.quantity === 0) {
+        sendPostRequest(minOrderQty);
+      } else {
+        inputRef.current?.focus();
+        setIsEdit(true);
+      }
+    }
+    setKeyboardAddToCart(searchItemMetaData?.keyboardAddToCart);
+  }, [searchItemMetaData?.keyboardAddToCart]);
+
+  useEffect(() => {
+    if (searchItemMetaData?.keyboardIsActive) {
+      inputRef.current?.focus();
+      setIsEdit(true);
+    }
+    setKeyboardIsActive(searchItemMetaData?.keyboardIsActive);
+  }, [searchItemMetaData?.keyboardIsActive]);
 
   return product.quantity === 0 ? (
     <View style={{ alignItems: 'flex-start' }}>
@@ -414,9 +429,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               setQuantity(Number(value));
             }}
             editable={!isLoading}
-            onKeyPress={(e) =>
-              e.nativeEvent.key === 'Enter' && updateQuantity(Number(quantity))
-            }
+            onKeyPress={handleKeyPress}
             value={isEdit ? quantity : product.quantity.toString()}
             style={[
               styles.inputBox,
