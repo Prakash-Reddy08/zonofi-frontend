@@ -1,4 +1,4 @@
-import { colors, ThemeContext, useKeyPress, LoadingSpinner} from '@zonofi/shared';
+import { colors, ThemeContext, useKeyPress, LoadingSpinner, KeyboardItemMetaData} from '@zonofi/shared';
 import _, { debounce } from 'lodash';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
@@ -25,11 +25,6 @@ import EmptyView from '../empty-view/empty-view';
 import { Z_SVGS } from '../assets';
 
 /* eslint-disable-next-line */
-export interface KeyboardItemMetaData {
-  keyboardAddToCart: number;
-  keyboardQtyTrigger: number;
-  keyboardIsActive: boolean;
-}
 export interface CustomSearchBarProps {
   data?: any[];
   handleKeyEnter: () => void;
@@ -102,14 +97,9 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       e.nativeEvent.preventDefault();
       inputRef.current?.blur();
       listItemRefs?.current[0].focus();
-      let tempArr = keyboardItemMetaData.slice();
-      if (tempArr) {
-        tempArr[0].keyboardQtyTrigger += 1;
-      }
-      setSearchItemMetaData(tempArr);
       setCurrentIndex(0);
     } else if(e.nativeEvent.key === 'Escape'){
-      dispatch(updateSearchActive(false));
+      onCancel();
     }
   };
 
@@ -123,46 +113,37 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     setCurrentIndex(-1);
   };
 
-  useKeyPress(['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'], (event: KeyboardEvent) => {
-    const container = containerRef.current;
+  useKeyPress(
+    ['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'],
+    (event: KeyboardEvent) => {
+      const container = containerRef.current;
 
-    if (container) {
-      let newCurrentIndex = currentIndex;
+      if (container) {
+        let newCurrentIndex = currentIndex;
 
-      if (event.code === 'ArrowUp') {
-        if (currentIndex === 0) {
-          listItemRefs?.current[0].blur();
-          inputRef.current?.focus();
-          newCurrentIndex = -1;
-        } else {
-          newCurrentIndex = Math.max(currentIndex - 1, 0);
+        if (event.code === 'ArrowUp') {
+          if (currentIndex === 0) {
+            listItemRefs?.current[0].blur();
+            inputRef.current?.focus();
+            newCurrentIndex = -1;
+          } else {
+            newCurrentIndex = Math.max(currentIndex - 1, 0);
+            scrollToItem(newCurrentIndex);
+          }
+        } else if (event.code === 'ArrowDown') {
+          newCurrentIndex = Math.min(currentIndex + 1, (data?.length ?? 0) - 1);
+          scrollToItem(newCurrentIndex);
+        } else if (event.code === 'Enter') {
           let tempArr = keyboardItemMetaData.slice();
           if (tempArr) {
-            tempArr[newCurrentIndex].keyboardQtyTrigger += 1;
+            tempArr[currentIndex].keyboardAddToCart += 1;
           }
-          listItemRefs?.current[newCurrentIndex].blur();
           setSearchItemMetaData(tempArr);
-          scrollToItem(newCurrentIndex);
         }
-      } else if (event.code === 'ArrowDown') {
-        newCurrentIndex = Math.min(currentIndex + 1, (data?.length ?? 0) - 1);
-        let tempArr = keyboardItemMetaData.slice();
-        if (tempArr) {
-          tempArr[newCurrentIndex].keyboardQtyTrigger += 1;
-        }
-        listItemRefs?.current[newCurrentIndex].blur();
-        setSearchItemMetaData(tempArr);
-        scrollToItem(newCurrentIndex);
-      } else if (event.code === 'Enter') {
-        let tempArr = keyboardItemMetaData.slice();
-        if (tempArr) {
-          tempArr[currentIndex].keyboardAddToCart += 1;
-        }
-        setSearchItemMetaData(tempArr);
+        setCurrentIndex(newCurrentIndex);
       }
-      setCurrentIndex(newCurrentIndex);
     }
-  });
+  );
 
   const scrollToItem = (index: number) => {
     const listItemRef = listItemRefs.current[index];
@@ -189,7 +170,6 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     data?.forEach((item, index) => {
       tempArr.push({
         keyboardAddToCart: 0,
-        keyboardQtyTrigger: 0,
         keyboardIsActive: false
       });
     });

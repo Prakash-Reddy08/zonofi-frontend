@@ -17,6 +17,7 @@ import {
 import Icon from 'react-native-easy-icon';
 import {
   ErrorVariants,
+  KeyboardItemMetaData,
   ThemeContext,
   colors,
   fontConfig,
@@ -37,7 +38,6 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
-import { KeyboardItemMetaData } from '../custom-search-bar/custom-search-bar';
 
 interface AddToCartProps {
   selectedOrder?: any | undefined;
@@ -274,6 +274,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       if (product.quantity === 0) {
         sendPostRequest(minOrderQty);
       } else {
+        console.log("edittrue in kaddtocart: ", keyboardItemMetaData?.keyboardAddToCart)
         inputRef.current?.focus();
         setIsEdit(true);
       }
@@ -281,27 +282,17 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     setKeyboardAddToCart(keyboardItemMetaData?.keyboardAddToCart);
   }, [keyboardItemMetaData?.keyboardAddToCart]);
 
-  useEffect(() => {
-    if (keyboardItemMetaData?.keyboardIsActive) {
-      inputRef.current?.focus();
-      setIsEdit(true);
-    }
-    setKeyboardIsActive(keyboardItemMetaData?.keyboardIsActive);
-  }, [keyboardItemMetaData?.keyboardIsActive]);
+  // useEffect(() => {
+  //   if (keyboardItemMetaData?.keyboardIsActive) {
+
+  //     inputRef.current?.focus();
+  //     setIsEdit(true);
+  //   }
+  //   setKeyboardIsActive(keyboardItemMetaData?.keyboardIsActive);
+  // }, [keyboardItemMetaData?.keyboardIsActive]);
 
   return product.quantity === 0 ? (
-    <View
-      style={
-        keyboardIsActive && !isLoading
-          ? {
-              alignItems: 'flex-start',
-              padding: 10,
-              backgroundColor: theme?.table.underline,
-              borderRadius: 6
-            }
-          : { alignItems: 'flex-start' }
-      }
-    >
+    <View style={{ alignItems: 'flex-start' }}>
       {isLoading ? (
         <ActivityIndicator color={theme?.text.primary} size={20} />
       ) : (
@@ -310,6 +301,17 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             sendPostRequest(defaultMOQ ? defaultMOQ : minOrderQty);
           }}
           disabled={isDisabled ? isDisabled : false}
+          style={
+            keyboardIsActive
+              ? {
+                  padding: 10,
+                  backgroundColor: theme?.table.underline,
+                  borderRadius: 6,
+                }
+              : {
+                  padding: 10,
+                }
+          }
         >
           <Text
             style={

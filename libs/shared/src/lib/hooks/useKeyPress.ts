@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useRef } from 'react';
 
+export interface KeyboardItemMetaData {
+  keyboardAddToCart: number;
+  keyboardIsActive: boolean;
+}
+
 type KeyType = 'ArrowUp'| 'ArrowDown'| 'Enter'| 'Backspace'
+
+let activeHandler: any = null;
 
 export const useKeyPress = (
   targetKeys: KeyType[],
@@ -23,8 +30,11 @@ export const useKeyPress = (
   );
 
   useEffect(() => {
+    if(activeHandler){
+      document.removeEventListener('keydown', activeHandler);
+    }
     document.addEventListener('keydown', handleKeyDown);
-
+    activeHandler = handleKeyDown;
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
     };

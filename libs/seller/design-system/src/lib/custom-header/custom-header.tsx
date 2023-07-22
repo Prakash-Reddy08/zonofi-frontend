@@ -4,15 +4,15 @@ import {
   ColumnFilter,
   ColumnKey,
   CustomPopUp,
+  KeyboardItemMetaData,
   Pagination,
   ThemeContext,
-  useKeyPress,
 } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import CustomSearchBar, { KeyboardItemMetaData } from '../custom-search-bar/custom-search-bar';
+import CustomSearchBar from '../custom-search-bar/custom-search-bar';
 import {
   dispatch,
   getSearchActive,
@@ -92,20 +92,6 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   const { theme } = currentTheme;
   const [highlight, setHighlight] = useState(false);
   const isSearchActive = useAppSelector(getSearchActive);
-
-  const handleKeyDown = (event: KeyboardEvent) => {
-    if (event.altKey && event.key === 's') {
-      event.preventDefault();
-      dispatch(updateSearchActive(true));
-    }
-  };
-
-  useEffect(() => {
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [handleKeyDown]);
 
   const features = [
     {

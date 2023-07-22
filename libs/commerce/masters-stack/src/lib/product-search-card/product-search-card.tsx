@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { ThemeContext, colors, CustomPopUp } from '@zonofi/shared';
+import { ThemeContext, colors, CustomPopUp, KeyboardItemMetaData } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -11,7 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import Parser from 'html-react-parser';
 import _ from 'lodash';
-import { AddToCart, SearchCard, KeyboardItemMetaData } from '@zonofi/seller-design-system';
+import { AddToCart, SearchCard } from '@zonofi/seller-design-system';
 import { useLocation } from 'react-router-dom';
 
 /* eslint-disable-next-line */

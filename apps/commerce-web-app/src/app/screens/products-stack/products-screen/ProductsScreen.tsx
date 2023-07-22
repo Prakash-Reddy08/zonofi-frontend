@@ -6,6 +6,7 @@ import {
   LoadingSpinner,
   ThemeContext,
   ColumnKey,
+  KeyboardItemMetaData,
 } from '@zonofi/shared';
 import React, { useCallback, useContext, useEffect, useState } from 'react';
 import _ from 'lodash';
@@ -35,7 +36,6 @@ import { View, Text, StyleSheet } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
-  KeyboardItemMetaData,
 } from '@zonofi/seller-design-system';
 import {
   ProductsList,

@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { View, TouchableOpacity, Image } from 'react-native';
 import {
   colors,
@@ -11,6 +11,8 @@ import {
   getFormattedAmount,
   SchemeTypes,
   Tag,
+  KeyboardItemMetaData,
+  useKeyPress,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -51,6 +53,75 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
+  const [keyboardItemMetaData, setSearchItemMetaData] = useState<
+    KeyboardItemMetaData[]
+  >([]);
+  const containerRef = useRef<any>(null);
+  const listItemRefs = useRef<any[]>([]);
+  const [currentActiveIndex, setCurrentActiveIndex] = useState(0);
+
+  useKeyPress(
+    ['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'],
+    (event: KeyboardEvent) => {
+      const container = containerRef.current;
+  
+      if (container) {
+        let newCurrentIndex = currentActiveIndex;
+  
+        if (event.code === 'ArrowUp') {
+          if (currentActiveIndex !== 0) {
+            newCurrentIndex = Math.max(currentActiveIndex - 1, 0);
+            scrollToItem(newCurrentIndex);
+          }
+        } else if (event.code === 'ArrowDown') {
+          newCurrentIndex = Math.min(
+            currentActiveIndex + 1,
+            (data?.length ?? 0) - 1
+          );
+          scrollToItem(newCurrentIndex);
+        } else if (event.code === 'Enter') {
+          let tempArr = keyboardItemMetaData.slice();
+          if (tempArr) {
+            tempArr[currentActiveIndex].keyboardAddToCart += 1;
+          }
+          setSearchItemMetaData(tempArr);
+        }
+        setCurrentActiveIndex(newCurrentIndex);
+      }
+    }
+  );
+
+  const scrollToItem = (index: number) => {
+    const listItemRef = listItemRefs.current[index];
+    if (listItemRef) {
+      if (containerRef.current) {
+        const containerRect = containerRef.current.getBoundingClientRect();
+        const itemRect = listItemRef.getBoundingClientRect();
+
+        const itemTop = itemRect.top - containerRect.top;
+        const itemBottom = itemRect.bottom - containerRect.top;
+        const containerHeight = containerRef.current.clientHeight;
+
+        if (itemTop < 0) {
+          containerRef.current.scrollTop += itemTop;
+        } else if (itemBottom > containerHeight) {
+          containerRef.current.scrollTop += itemBottom - containerHeight;
+        }
+      }
+    }
+  };
+
+  useEffect(() => {
+    let tempArr: KeyboardItemMetaData[] = [];
+    data?.forEach(() => {
+      tempArr.push({
+        keyboardAddToCart: 0,
+        keyboardIsActive: false,
+      });
+    });
+    setSearchItemMetaData(tempArr);
+  }, [data]);
+
   const getTag = (text: string, image: string) => {
     return (
       <Tag
@@ -80,7 +151,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const orderLines = useAppSelector(getActivePOOrderLines);
 
   const getRowCellDataMap = (data: ProductVariants[]) => {
-    return data.map((product) => {
+    return data.map((product, index) => {
       const productInACart =
         orderLines.find(
           (x: POLineData) => Number(x?.productVariantId) === product?.id
@@ -98,6 +169,15 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       }
 
       const additionalOffers = allOffers.slice(2);
+
+      const isSelected = currentActiveIndex === index;
+      if (keyboardItemMetaData[index]) {
+        if (isSelected) {
+          keyboardItemMetaData[index].keyboardIsActive = true;
+        } else {
+          keyboardItemMetaData[index].keyboardIsActive = false;
+        }
+      }
 
       return {
         id: product.id,
@@ -285,15 +365,21 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         ptr: getFormattedAmount((product.PTR ?? 0) / 100),
         currentStock: product.stock ?? '-',
         cfaInventory: '-',
-        margin:
-        product?.margin ?
-          Math.ceil(
-            parseFloat(product?.margin?.slice(0, product?.margin?.length - 1)) *
-              100
-          ) / 100 + '%' : '-',
+        margin: product?.margin
+          ? Math.ceil(
+              parseFloat(
+                product?.margin?.slice(0, product?.margin?.length - 1)
+              ) * 100
+            ) /
+              100 +
+            '%'
+          : '-',
         packSize: product.packSize ?? '1',
         taxCategory: product.taxCategory.name,
-        addToCart: product,
+        addToCart: {
+          product: product,
+          keyboardItemMetaData: keyboardItemMetaData[index],
+        },
       };
     });
   };
@@ -339,6 +425,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(data ?? [])}
+        containerRef={containerRef}
+        currentActiveIndex={currentActiveIndex}
+        listItemRefs={listItemRefs}
       />
     </View>
   );
