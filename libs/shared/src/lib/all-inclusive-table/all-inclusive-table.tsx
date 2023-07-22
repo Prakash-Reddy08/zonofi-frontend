@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import {
   flexRender,
@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-table';
 import { ThemeContext } from '../contexts/ThemeContext';
 import './styles.css';
+import { useKeyPress } from '../hooks';
 
 export interface RowData {
   subRows: any[];
@@ -85,6 +86,53 @@ export const AllInclusiveTable = (props: any) => {
     getExpandedRowModel: getExpandedRowModel(),
     autoResetExpanded: false,
   });
+  const containerRef = useRef<any>(null);
+  const listItemRefs = useRef<any[]>([]);
+  const [currentActiveIndex, setCurrentActiveIndex] = useState(0);
+  useKeyPress(
+    ['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'],
+    (event: KeyboardEvent) => {
+      const container = containerRef.current;
+
+      if (container) {
+        let newCurrentIndex = currentActiveIndex;
+
+        if (event.code === 'ArrowUp') {
+          if (currentActiveIndex !== 0) {
+            newCurrentIndex = Math.max(currentActiveIndex - 1, 0);
+            scrollToItem(newCurrentIndex);
+          }
+        } else if (event.code === 'ArrowDown') {
+          newCurrentIndex = Math.min(
+            currentActiveIndex + 1,
+            (data?.length ?? 0) - 1
+          );
+          scrollToItem(newCurrentIndex);
+        }
+        setCurrentActiveIndex(newCurrentIndex);
+      }
+    }
+  );
+
+  const scrollToItem = (index: number) => {
+    const listItemRef = listItemRefs.current[index];
+    if (listItemRef) {
+      if (containerRef.current) {
+        const containerRect = containerRef.current.getBoundingClientRect();
+        const itemRect = listItemRef.getBoundingClientRect();
+
+        const itemTop = itemRect.top - containerRect.top;
+        const itemBottom = itemRect.bottom - containerRect.top;
+        const containerHeight = containerRef.current.clientHeight;
+
+        if (itemTop < 0) {
+          containerRef.current.scrollTop += itemTop;
+        } else if (itemBottom > containerHeight) {
+          containerRef.current.scrollTop += itemBottom - containerHeight;
+        }
+      }
+    }
+  };
 
   return (
     <div
@@ -95,6 +143,7 @@ export const AllInclusiveTable = (props: any) => {
         overflow: 'auto',
       }}
       className={wrapperClassName}
+      ref={containerRef}
     >
       <Table
         className="generic-table"
@@ -140,6 +189,7 @@ export const AllInclusiveTable = (props: any) => {
         <tbody>
           {tableInstance.getRowModel().rows.map((row, index) => {
             const evenRow = index % 2 === 0;
+            const isSelected = currentActiveIndex === index;
             return row.getCanExpand() ? (
               <tr key={row.id}>
                 <td>
@@ -150,7 +200,9 @@ export const AllInclusiveTable = (props: any) => {
               <tr
                 key={row.id}
                 style={{
-                  backgroundColor: evenRow
+                  backgroundColor: isSelected
+                    ? '#E1F9DC'
+                    : evenRow
                     ? 'transparent'
                     : theme.table.secondRow,
                   ...getStylesForExpdableRow({
@@ -160,6 +212,7 @@ export const AllInclusiveTable = (props: any) => {
                     totalSubRowCounts: row.getParentRow()?.subRows.length || 0,
                   }),
                 }}
+                ref={(ref) => (listItemRefs.current[index] = ref)}
               >
                 {row.getVisibleCells().map((cell) => (
                   <td
@@ -167,9 +220,10 @@ export const AllInclusiveTable = (props: any) => {
                     style={{
                       textAlign: 'left',
                       paddingLeft: 12,
-                      backgroundColor: evenRow
-                        ? theme.dropDown.background
-                        : theme.table.secondRow,
+                      // backgroundColor: evenRow
+                      //   ? theme.dropDown.background
+                      //   : theme.table.secondRow,
+                      borderColor: isSelected ? '#689C4980' : 'transparent',
                     }}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}

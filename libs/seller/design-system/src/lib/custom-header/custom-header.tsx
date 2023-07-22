@@ -12,7 +12,7 @@ import { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import CustomSearchBar, { SearchItemMetaData } from '../custom-search-bar/custom-search-bar';
+import CustomSearchBar, { KeyboardItemMetaData } from '../custom-search-bar/custom-search-bar';
 import {
   dispatch,
   getSearchActive,
@@ -62,7 +62,7 @@ export interface CustomHeaderProps {
   search?: {
     searchData?: any[];
     handleKeyEnter: () => void;
-    renderSearchCard?: (item: any, search: string, searchItemMetaData?: SearchItemMetaData) => JSX.Element;
+    renderSearchCard?: (item: any, search: string, keyboardItemMetaData?: KeyboardItemMetaData) => JSX.Element;
     showSearchCard?: boolean;
     onCancelSearch?: () => void;
     isLoading?:boolean

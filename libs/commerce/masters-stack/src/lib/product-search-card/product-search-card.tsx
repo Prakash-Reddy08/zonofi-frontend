@@ -11,7 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import Parser from 'html-react-parser';
 import _ from 'lodash';
-import { AddToCart, SearchCard, SearchItemMetaData } from '@zonofi/seller-design-system';
+import { AddToCart, SearchCard, KeyboardItemMetaData } from '@zonofi/seller-design-system';
 import { useLocation } from 'react-router-dom';
 
 /* eslint-disable-next-line */
@@ -28,7 +28,7 @@ export interface ProductSearchCardProps {
   selectedId?: number;
   setIsOpen?: (state: boolean) => void;
   data?: any;
-  searchItemMetaData?: SearchItemMetaData;
+  keyboardItemMetaData?: KeyboardItemMetaData;
   searchAndAdd?: boolean;
 }
 
@@ -45,7 +45,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   setIsOpen,
   item,
   data,
-  searchItemMetaData,
+  keyboardItemMetaData,
   searchAndAdd = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
@@ -60,7 +60,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   additionalOffers = collections?.slice(2);
 
   const [keyboardIsActive, setKeyboardIsActive] = useState(
-    searchItemMetaData?.keyboardIsActive
+    keyboardItemMetaData?.keyboardIsActive
   );
 
   const handlePopupClick = (id: number) => {
@@ -197,8 +197,8 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   };
 
   useEffect(() => {
-    setKeyboardIsActive(searchItemMetaData?.keyboardIsActive);
-  }, [searchItemMetaData?.keyboardIsActive]);
+    setKeyboardIsActive(keyboardItemMetaData?.keyboardIsActive);
+  }, [keyboardItemMetaData?.keyboardIsActive]);
 
   return (
     <SearchCard
@@ -357,7 +357,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
         <>
           {enableAddToCart ? (
             <View style={{ marginRight: 50 }}>
-              <AddToCart selectedOrder={data} searchItemMetaData={searchItemMetaData} />
+              <AddToCart selectedOrder={data} keyboardItemMetaData={keyboardItemMetaData} />
             </View>
           ) : (
             <TouchableOpacity

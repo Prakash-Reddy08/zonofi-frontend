@@ -25,7 +25,7 @@ import EmptyView from '../empty-view/empty-view';
 import { Z_SVGS } from '../assets';
 
 /* eslint-disable-next-line */
-export interface SearchItemMetaData {
+export interface KeyboardItemMetaData {
   keyboardAddToCart: number;
   keyboardQtyTrigger: number;
   keyboardIsActive: boolean;
@@ -33,7 +33,7 @@ export interface SearchItemMetaData {
 export interface CustomSearchBarProps {
   data?: any[];
   handleKeyEnter: () => void;
-  renderSearchCard?: (item: any, search: string, searchItemMetaData?: any) => JSX.Element;
+  renderSearchCard?: (item: any, search: string, keyboardItemMetaData?: KeyboardItemMetaData) => JSX.Element;
   showSearchCard?: boolean;
   viewColor?: string;
   placeholderText?: string;
@@ -68,7 +68,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   const containerRef = useRef<any>(null);
   const listItemRefs = useRef<any[]>([]);
   
-  const [searchItemMetaData, setSearchItemMetaData] = useState<SearchItemMetaData[]>([]);
+  const [keyboardItemMetaData, setSearchItemMetaData] = useState<KeyboardItemMetaData[]>([]);
 
   const onCancel = () => {
     setText('');
@@ -102,7 +102,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       e.nativeEvent.preventDefault();
       inputRef.current?.blur();
       listItemRefs?.current[0].focus();
-      let tempArr = searchItemMetaData.slice();
+      let tempArr = keyboardItemMetaData.slice();
       if (tempArr) {
         tempArr[0].keyboardQtyTrigger += 1;
       }
@@ -136,7 +136,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
           newCurrentIndex = -1;
         } else {
           newCurrentIndex = Math.max(currentIndex - 1, 0);
-          let tempArr = searchItemMetaData.slice();
+          let tempArr = keyboardItemMetaData.slice();
           if (tempArr) {
             tempArr[newCurrentIndex].keyboardQtyTrigger += 1;
           }
@@ -146,7 +146,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         }
       } else if (event.code === 'ArrowDown') {
         newCurrentIndex = Math.min(currentIndex + 1, (data?.length ?? 0) - 1);
-        let tempArr = searchItemMetaData.slice();
+        let tempArr = keyboardItemMetaData.slice();
         if (tempArr) {
           tempArr[newCurrentIndex].keyboardQtyTrigger += 1;
         }
@@ -154,7 +154,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         setSearchItemMetaData(tempArr);
         scrollToItem(newCurrentIndex);
       } else if (event.code === 'Enter') {
-        let tempArr = searchItemMetaData.slice();
+        let tempArr = keyboardItemMetaData.slice();
         if (tempArr) {
           tempArr[currentIndex].keyboardAddToCart += 1;
         }
@@ -185,7 +185,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   };
 
   useEffect(() => {
-    let tempArr: SearchItemMetaData[] = [];
+    let tempArr: KeyboardItemMetaData[] = [];
     data?.forEach((item, index) => {
       tempArr.push({
         keyboardAddToCart: 0,
@@ -271,11 +271,11 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
                   >
                     {data?.map((item, index) => {
                       const isSelected = currentIndex === index;
-                      if(searchItemMetaData[index]){
+                      if(keyboardItemMetaData[index]){
                         if(isSelected){
-                          searchItemMetaData[index].keyboardIsActive = true;
+                          keyboardItemMetaData[index].keyboardIsActive = true;
                         } else {
-                          searchItemMetaData[index].keyboardIsActive = false;
+                          keyboardItemMetaData[index].keyboardIsActive = false;
                         }
                       }
                       if(isSelected && text !== item?.productVariants[0]?.name){
@@ -288,7 +288,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
                         >
                           {
                             //@ts-ignore
-                            renderSearchCard(item, text, searchItemMetaData[index] ?? {})
+                            renderSearchCard(item, text, keyboardItemMetaData[index] ?? {})
                           }
                         </View>
                       );

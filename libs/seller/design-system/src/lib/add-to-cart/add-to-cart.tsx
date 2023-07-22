@@ -37,7 +37,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
-import { SearchItemMetaData } from '../custom-search-bar/custom-search-bar';
+import { KeyboardItemMetaData } from '../custom-search-bar/custom-search-bar';
 
 interface AddToCartProps {
   selectedOrder?: any | undefined;
@@ -45,7 +45,7 @@ interface AddToCartProps {
   isDisabled?: boolean;
   defaultMOQ?: number;
   fromCart?: boolean;
-  searchItemMetaData?: SearchItemMetaData;
+  keyboardItemMetaData?: KeyboardItemMetaData;
 }
 
 enum Action {
@@ -60,7 +60,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   isDisabled,
   fromCart,
   defaultMOQ,
-  searchItemMetaData,
+  keyboardItemMetaData,
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -76,10 +76,10 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const inputRef = useRef(null) as any;
 
   const [keyboardAddToCart, setKeyboardAddToCart] = useState(
-    searchItemMetaData?.keyboardAddToCart
+    keyboardItemMetaData?.keyboardAddToCart
   );
   const [keyboardIsActive, setKeyboardIsActive] = useState(
-    searchItemMetaData?.keyboardIsActive
+    keyboardItemMetaData?.keyboardIsActive
   );
 
   const product = useMemo(() => {
@@ -270,7 +270,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   }, [response]);
 
   useEffect(() => {
-    if (searchItemMetaData?.keyboardAddToCart) {
+    if (keyboardItemMetaData?.keyboardAddToCart) {
       if (product.quantity === 0) {
         sendPostRequest(minOrderQty);
       } else {
@@ -278,16 +278,16 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         setIsEdit(true);
       }
     }
-    setKeyboardAddToCart(searchItemMetaData?.keyboardAddToCart);
-  }, [searchItemMetaData?.keyboardAddToCart]);
+    setKeyboardAddToCart(keyboardItemMetaData?.keyboardAddToCart);
+  }, [keyboardItemMetaData?.keyboardAddToCart]);
 
   useEffect(() => {
-    if (searchItemMetaData?.keyboardIsActive) {
+    if (keyboardItemMetaData?.keyboardIsActive) {
       inputRef.current?.focus();
       setIsEdit(true);
     }
-    setKeyboardIsActive(searchItemMetaData?.keyboardIsActive);
-  }, [searchItemMetaData?.keyboardIsActive]);
+    setKeyboardIsActive(keyboardItemMetaData?.keyboardIsActive);
+  }, [keyboardItemMetaData?.keyboardIsActive]);
 
   return product.quantity === 0 ? (
     <View
