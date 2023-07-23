@@ -4,7 +4,7 @@ import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import {
-  FIRMDETAILS,
+  FIRM_DETAILS,
   GSTPROFILE,
   NOTIFICATION_SETTINGS,
   PAYMENTS
@@ -24,11 +24,11 @@ export default (props) => {
   const [gstHover, setGstHover] = useState(false);
   const [paymentHover, setPaymentHover] = useState(false);
   useEffect(() => {
-    if (activeTab === FIRMDETAILS) {
+    if (activeTab === FIRM_DETAILS) {
       setFirmHover(true);
     }
   }, [activeTab]);
-  const isFirmDetailsActive = activeTab === FIRMDETAILS;
+  const isFirmDetailsActive = activeTab === FIRM_DETAILS;
   const isPaymentActive = activeTab === PAYMENTS;
   const isGSTProfileActive = activeTab === GSTPROFILE;
   const isSettingsActive = activeTab === NOTIFICATION_SETTINGS;
@@ -66,7 +66,7 @@ export default (props) => {
           },
         ]}
         onPress={() => {
-          setActiveTab(FIRMDETAILS);
+          setActiveTab(FIRM_DETAILS);
           AnalyticsService.logEvent({
             category: 'Setting',
             action: 'firm_details',

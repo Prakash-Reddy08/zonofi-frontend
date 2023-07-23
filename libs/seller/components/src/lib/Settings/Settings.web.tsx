@@ -8,7 +8,7 @@ import GSTProfile from './GSTProfile/Container';
 import NotificationSettings from './CustomSettings/Container';
 import { PaymentSettingsWeb } from './CustomSettings/PaymentSettingsWeb';
 import {
-  FIRMDETAILS,
+  FIRM_DETAILS,
   GSTPROFILE,
   NOTIFICATION_SETTINGS,
   PAYMENTS,
@@ -52,7 +52,7 @@ export default (props) => {
       />
       <View style={{ flexDirection: 'row', height: '100%' }}>
         <SidebarWeb activeTab={activeTab} setActiveTab={onSetActiveTab} />
-        {activeTab === FIRMDETAILS && (
+        {activeTab === FIRM_DETAILS && (
           <FirmDetails 
             setIsLoading={setIsLoading} 
             workspaceData={workspaceData}

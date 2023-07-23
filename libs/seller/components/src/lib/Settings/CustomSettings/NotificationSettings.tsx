@@ -63,8 +63,6 @@ export const NotificationSettings: React.FC = () => {
 
   const [notifications, setNotifications] = useState(notifications_);
 
-  console.log('notifications', notifications)
-
   const renderButton = () => {
     const gradientColor = isSaveActive
       ? ['#4481B4', '#22415A']
@@ -132,13 +130,15 @@ export const NotificationSettings: React.FC = () => {
             { borderColor: theme.enableEdit ? theme.input.border : '#DFE0E0' },
           ]}
         >
-
           {n_types.map((item) => (
             <NotificationItem
               notificationList={notifications}
               notificationType={item}
-              setNotification={setNotifications}     
-              />
+              setNotification={(item) => {
+                setIsSaveActive(true);
+                setNotifications(item);
+              }}
+            />
           ))}
         </View>
         {renderButton()}

@@ -13,8 +13,7 @@ export const bankAccountConfig: Record<BankAccountColumnKey, ColumnConfig> = {
   alias: { name: 'Alias' },
   settings: {
     name: '',
-    isActionable: true,
-    isComponent: true,
     alignment: 'flex-end',
+    field: 'component'
   },
 };

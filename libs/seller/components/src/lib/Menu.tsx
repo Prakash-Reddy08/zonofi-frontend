@@ -14,10 +14,8 @@ import {
   useAppSelector,
   useLazyGetHierarchyListQuery,
 } from '@zonofi/seller-rtk-store';
-import { NavigationService } from '@zonofi/seller-utilities';
-import { ThemeContext } from '@zonofi/shared';
-import { SVGS } from './Assets';
-import { color } from 'react-native-reanimated';
+import { ThemeContext, colors } from '@zonofi/shared';
+
 
 const Menu = () => {
   const currentTheme = useContext(ThemeContext);
@@ -36,19 +34,12 @@ const Menu = () => {
   const title = workspaceTitle.split(' ').join('');
   const hierarchyList = getHierarchyItems();
   const [getHierarchyList] = useLazyGetHierarchyListQuery();
-  const [selectedStyles, setSelectedStyles] = useState({
-    color: theme?.text?.primary,
-    backgroundColor: '',
-  });
 
   React.useEffect(() => {
     if (workspaceData) {
       getHierarchyList({ workspaceId: workspaceData.id });
     }
   }, [workspaceData]);
-  const createLogger = (text) => {
-    console.log(text);
-  };
 
   return (
     <View style={styles['mainView']}>
@@ -69,7 +60,7 @@ const Menu = () => {
           },
         ]}
       >
-        <View style={{ marginLeft: 14}}>
+        <View style={{ marginLeft: 14 }}>
           <Text
             style={[
               fonts.semiBold,
@@ -101,11 +92,15 @@ const Menu = () => {
         <Hoverable>
           {({ hovered }) => (
             <TouchableOpacity
-              onPress={() => linkTo('/admin/settings')}
+              onPress={() => linkTo('/admin/myAccount')}
               style={[
                 styles.tabStyles,
                 {
-                  backgroundColor: hovered ? '#4481B41F' : 'transparent',
+                  backgroundColor: hovered
+                    ? theme.enableEdit
+                      ? theme.input.label
+                      : '#4481B41F'
+                    : 'transparent',
                 },
               ]}
             >
@@ -127,7 +122,13 @@ const Menu = () => {
                   fonts.regular,
                   fontSize.p1,
                   styles.textStyle,
-                  { color: hovered ? theme.secondary : theme.text.primary },
+                  {
+                    color: hovered
+                      ? theme.enableEdit
+                        ? colors.white.color
+                        : colors.steelBlue.color
+                      : theme.text.primary,
+                  },
                 ]}
               >
                 My Account
@@ -142,7 +143,11 @@ const Menu = () => {
               style={[
                 styles.tabStyles,
                 {
-                  backgroundColor: hovered ? '#4481B41F' : 'transparent',
+                  backgroundColor: hovered
+                    ? theme.enableEdit
+                      ? theme.input.label
+                      : '#4481B41F'
+                    : 'transparent',
                 },
               ]}
             >
@@ -164,7 +169,13 @@ const Menu = () => {
                   fonts.regular,
                   fontSize.p1,
                   styles.textStyle,
-                  { color: hovered ? theme.secondary : theme.text.primary },
+                  {
+                    color: hovered
+                      ? theme.enableEdit
+                        ? colors.white.color
+                        : colors.steelBlue.color
+                      : theme.text.primary,
+                  },
                 ]}
               >
                 Manage Teams
@@ -173,19 +184,6 @@ const Menu = () => {
           )}
         </Hoverable>
 
-        {/* <TouchableOpacity
-          onPress={() => linkTo('/admin/invites')}
-          style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Icon type='font-awesome'
-            name="group"
-            color={theme.text.primary}
-            size={20}
-            style={styles.iconStyle}
-          />
-          <Text style={[fonts.regular, fontSize.p1, styles.textStyle]}>
-            Customers
-          </Text>
-        </TouchableOpacity> */}
         <Hoverable>
           {({ hovered }) => (
             <TouchableOpacity
@@ -198,7 +196,13 @@ const Menu = () => {
               }}
               style={[
                 styles.tabStyles,
-                { backgroundColor: hovered ? '#4481B41F' : 'transparent' },
+                {
+                  backgroundColor: hovered
+                    ? theme.enableEdit
+                      ? theme.input.label
+                      : '#4481B41F'
+                    : 'transparent',
+                },
               ]}
             >
               <Icon
@@ -219,7 +223,13 @@ const Menu = () => {
                   fonts.regular,
                   fontSize.p1,
                   styles.textStyle,
-                  { color: hovered ? theme.secondary : theme.text.primary },
+                  {
+                    color: hovered
+                      ? theme.enableEdit
+                        ? colors.white.color
+                        : colors.steelBlue.color
+                      : theme.text.primary,
+                  },
                 ]}
               >
                 Customers Hierarchy
@@ -233,7 +243,13 @@ const Menu = () => {
               onPress={() => linkTo('/admin/imports')}
               style={[
                 styles.tabStyles,
-                { backgroundColor: hovered ? '#4481B41F' : 'transparent' },
+                {
+                  backgroundColor: hovered
+                    ? theme.enableEdit
+                      ? theme.input.label
+                      : '#4481B41F'
+                    : 'transparent',
+                },
               ]}
             >
               <Icon
@@ -254,7 +270,13 @@ const Menu = () => {
                   fonts.regular,
                   fontSize.p1,
                   styles.textStyle,
-                  { color: hovered ? theme.secondary : theme.text.primary },
+                  {
+                    color: hovered
+                      ? theme.enableEdit
+                        ? colors.white.color
+                        : colors.steelBlue.color
+                      : theme.text.primary,
+                  },
                 ]}
               >
                 Imports
@@ -273,7 +295,11 @@ const Menu = () => {
                 style={[
                   styles.tabStyles,
                   {
-                    backgroundColor: hovered ? '#4481B41F' : 'transparent',
+                    backgroundColor: hovered
+                      ? theme.enableEdit
+                        ? theme.input.label
+                        : '#4481B41F'
+                      : 'transparent',
                   },
                 ]}
               >
@@ -295,7 +321,13 @@ const Menu = () => {
                     fonts.regular,
                     fontSize.p1,
                     styles.textStyle,
-                    { color: hovered ? theme.secondary : theme.text.primary },
+                    {
+                      color: hovered
+                        ? theme.enableEdit
+                          ? colors.white.color
+                          : colors.steelBlue.color
+                        : theme.text.primary,
+                    },
                   ]}
                 >
                   Login On Behalf
@@ -320,7 +352,13 @@ const Menu = () => {
               onPress={() => toggleTheme()}
               style={[
                 styles.tabStyles,
-                { backgroundColor: hovered ? '#4481B41F' : 'transparent' },
+                {
+                  backgroundColor: hovered
+                    ? theme.enableEdit
+                      ? theme.input.label
+                      : '#4481B41F'
+                    : 'transparent',
+                },
               ]}
             >
               {theme.enableEdit ? (
@@ -343,7 +381,13 @@ const Menu = () => {
                       fonts.regular,
                       fontSize.p1,
                       styles.textStyle,
-                      { color: hovered ? theme.secondary : theme.text.primary },
+                      {
+                        color: hovered
+                          ? theme.enableEdit
+                            ? colors.white.color
+                            : colors.steelBlue.color
+                          : theme.text.primary,
+                      },
                     ]}
                   >
                     Light Theme
@@ -369,7 +413,13 @@ const Menu = () => {
                       fonts.regular,
                       fontSize.p1,
                       styles.textStyle,
-                      { color: hovered ? theme.secondary : theme.text.primary },
+                      {
+                        color: hovered
+                          ? theme.enableEdit
+                            ? colors.white.color
+                            : colors.steelBlue.color
+                          : theme.text.primary,
+                      },
                     ]}
                   >
                     Dark Theme
@@ -385,7 +435,13 @@ const Menu = () => {
               onPress={() => linkTo('/admin/help')}
               style={[
                 styles.tabStyles,
-                { backgroundColor: hovered ? '#4481B41F' : 'transparent' },
+                {
+                  backgroundColor: hovered
+                    ? theme.enableEdit
+                      ? theme.input.label
+                      : '#4481B41F'
+                    : 'transparent',
+                },
               ]}
             >
               <Icon
@@ -406,7 +462,13 @@ const Menu = () => {
                   fonts.regular,
                   fontSize.p1,
                   styles.textStyle,
-                  { color: hovered ? theme.secondary : theme.text.primary },
+                  {
+                    color: hovered
+                      ? theme.enableEdit
+                        ? colors.white.color
+                        : colors.steelBlue.color
+                      : theme.text.primary,
+                  },
                 ]}
               >
                 Help
@@ -423,7 +485,13 @@ const Menu = () => {
               }}
               style={[
                 styles.tabStyles,
-                { backgroundColor: hovered ? '#4481B41F' : 'transparent' },
+                {
+                  backgroundColor: hovered
+                    ? theme.enableEdit
+                      ? theme.input.label
+                      : '#4481B41F'
+                    : 'transparent',
+                },
               ]}
             >
               <Icon
@@ -444,7 +512,13 @@ const Menu = () => {
                   fonts.regular,
                   fontSize.p1,
                   styles.textStyle,
-                  { color: hovered ? theme.secondary : theme.text.primary },
+                  {
+                    color: hovered
+                      ? theme.enableEdit
+                        ? colors.white.color
+                        : colors.steelBlue.color
+                      : theme.text.primary,
+                  },
                 ]}
               >
                 Logout
@@ -468,8 +542,6 @@ const styles = EStyleSheet.create({
   container: {
     width: '238rem',
     paddingVertical: '25rem',
-    // paddingHorizontal: '20rem',
-    // backgroundColor: '#4a4c58',
     marginLeft: '20rem',
     borderRadius: '6rem',
   },
@@ -508,7 +580,6 @@ const styles = EStyleSheet.create({
     marginTop: -1,
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
-    // borderBottomColor: '#4a4c58',
     transform: [{ rotate: '180deg' }],
   },
 });

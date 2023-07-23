@@ -43,7 +43,7 @@ const Container = (props) => {
     if (response?.isSuccess) {
       fetchWorkspace();
     } else {
-      throwError();
+      // throwError();
     }
   }, [response]);
 

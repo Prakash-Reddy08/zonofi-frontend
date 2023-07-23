@@ -10,8 +10,7 @@ export const upiIdConfig: Record<UPIIdColumnKey, ColumnConfig> = {
   },
   settings: {
     name: '',
-    isActionable: true,
-    isComponent: true,
-    alignment: 'flex-end'
+    alignment: 'flex-end',
+    field: 'component'
   },
 };

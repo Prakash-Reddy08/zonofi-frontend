@@ -46,7 +46,7 @@ export const UPIIdList: React.FC<UPIIdListProps> = ({
               </TouchableOpacity>
             )}
             <TouchableOpacity onPress={editUPI}>
-              <Z_SVGS.PencilIcon />
+              <Z_SVGS.PencilIcon color='#808285' />
             </TouchableOpacity>
             <TouchableOpacity onPress={removeUPI}>
               <Image

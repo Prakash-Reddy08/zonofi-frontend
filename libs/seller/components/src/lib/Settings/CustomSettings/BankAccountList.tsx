@@ -64,7 +64,7 @@ export const BankAccountList: React.FC<BankAccountListProps> = ({
               </TouchableOpacity>
             )}
             <TouchableOpacity onPress={editAccount}>
-              <Z_SVGS.PencilIcon />
+              <Z_SVGS.PencilIcon color='#808285' />
             </TouchableOpacity>
             <TouchableOpacity onPress={removeAccount}>
               <Image

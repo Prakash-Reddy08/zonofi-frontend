@@ -84,9 +84,7 @@ export default (props) => {
             style={[
               styles.imageView,
               {
-                backgroundColor: theme.enableEdit
-                  ? '#34353e'
-                  : '#E0D2F1',
+                backgroundColor: theme.enableEdit ? '#34353e' : '#E0D2F1',
               },
             ]}
             source={{
@@ -94,8 +92,13 @@ export default (props) => {
             }}
             resizeMode="cover"
           />
-          <View style={styles.addImageStyle}>
-          <Z_SVGS.PencilIcon />
+          <View
+            style={[
+              styles.addImageStyle,
+              { borderColor: theme.enableEdit ? '#ededed' : '#fff' },
+            ]}
+          >
+            <Z_SVGS.PencilIcon />
           </View>
         </TouchableOpacity>
       ) : (
@@ -115,19 +118,20 @@ export default (props) => {
                 style={[
                   styles.imageView,
                   {
-                    backgroundColor: theme.enableEdit
-                      ? '#34353e'
-                      : '#E0D2F1',
+                    backgroundColor: theme.enableEdit ? '#34353e' : '#E0D2F1',
                   },
                 ]}
               >
-                <Text
-                  style={[fonts.regular, { color: '#000', fontSize: 40 }]}
-                >
+                <Text style={[fonts.regular, { color: '#000', fontSize: 40 }]}>
                   {imageTitle(userData?.firstName, 2)}
                 </Text>
               </View>
-              <View style={styles.addImageStyle}>
+              <View
+                style={[
+                  styles.addImageStyle,
+                  { borderColor: theme.enableEdit ? '#ededed' : '#fff' },
+                ]}
+              >
                 <Z_SVGS.PencilIcon />
               </View>
             </TouchableOpacity>
@@ -146,9 +150,7 @@ export default (props) => {
                 style={[
                   styles.imageView,
                   {
-                    backgroundColor: theme.enableEdit
-                      ? '#34353e'
-                      : '#E0D2F1',
+                    backgroundColor: theme.enableEdit ? '#34353e' : '#E0D2F1',
                   },
                 ]}
                 userName={username}
@@ -156,7 +158,7 @@ export default (props) => {
                 title={imageTitle(username)}
               />
               <View style={styles.addImageStyle}>
-              <Z_SVGS.PencilIcon />
+                <Z_SVGS.PencilIcon />
               </View>
             </TouchableOpacity>
           )}
@@ -231,6 +233,8 @@ const styles = EStyleSheet.create({
     borderRadius: '14rem',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 3,
+    borderStyle: 'solid',
   },
   editIconStyle: {
     // color: '#fff',
