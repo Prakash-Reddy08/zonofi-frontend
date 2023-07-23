@@ -110,7 +110,11 @@ import Danger from './svgs/danger.svg';
 import Free from './svgs/Free.svg';
 import Offer from './svgs/offer.svg';
 import PencilIcon from './svgs-module/pencil';
-import DeleteIcon from './svgs/deleteicon.svg'
+import DeleteIcon from './svgs/deleteicon.svg';
+import WalletIcon from './svgs/walletIcon.svg';
+import NetBankingIcon from './svgs/netBankingIcon.svg';
+import CreditCardIcon from './svgs/creditCardIcon.svg';
+import DebitCardIcon from './svgs/debitCardIcon.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -225,6 +229,10 @@ export const Z_SVGS = {
   Document: Document,
   DeleteIcon: DeleteIcon,
   PencilIcon: PencilIcon,
+  WalletIcon: WalletIcon,
+  CreditCardIcon: CreditCardIcon,
+  DebitCardIcon: DebitCardIcon,
+  NetBankingIcon: NetBankingIcon,
 };
 
 export const Z_PNGS = {

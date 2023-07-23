@@ -4,16 +4,13 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import LoadingOverlay from '../LoadingOverlay';
 import { PNGS } from '../Assets';
 import FirmDetails from './FirmDetails/Container';
-import UserProfile from './UserProfile/Container';
 import GSTProfile from './GSTProfile/Container';
-import CustomSettings from './CustomSettings/Container';
-import { PaymentSettings } from './CustomSettings';
+import NotificationSettings from './CustomSettings/Container';
+import { PaymentSettingsWeb } from './CustomSettings/PaymentSettingsWeb';
 import {
   FIRMDETAILS,
-  USERPROFILE,
   GSTPROFILE,
-  CUSTOMSETTINGS,
-  COMMUNICATION,
+  NOTIFICATION_SETTINGS,
   PAYMENTS,
 } from './constants';
 import SidebarWeb from './sidebar.web';
@@ -51,7 +48,7 @@ export default (props) => {
         isSaveActive={isSaveActive}
         onSaveClick={onSaveClick}
         onCancelClick={onCancelClick}
-        show={activeTab === CUSTOMSETTINGS}
+        show={activeTab === NOTIFICATION_SETTINGS}
       />
       <View style={{ flexDirection: 'row', height: '100%' }}>
         <SidebarWeb activeTab={activeTab} setActiveTab={onSetActiveTab} />
@@ -69,7 +66,7 @@ export default (props) => {
           />
         )}
           {activeTab === PAYMENTS && (
-              <PaymentSettings />
+              <PaymentSettingsWeb />
             )}
         {activeTab === GSTPROFILE && (
           <GSTProfile
@@ -81,8 +78,8 @@ export default (props) => {
             updateWorkspaceCredentials={updateWorkspaceCredentials}
           />
         )}
-        {activeTab === CUSTOMSETTINGS && (
-          <CustomSettings setIsLoading={setIsLoading} />
+        {activeTab === NOTIFICATION_SETTINGS && (
+          <NotificationSettings setIsLoading={setIsLoading} />
         )}
         {isLoading && <LoadingOverlay />}
          {env !== Environment.PHARMAQA && renderLogo()}

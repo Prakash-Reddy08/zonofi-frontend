@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { AlertMessage } from '../AlertMessage';
-import { USERPROFILE, GSTPROFILE } from './constants';
+import { USERPROFILE, GSTPROFILE, FIRM_DETAILS } from './constants';
 import Settings from './Settings';
 import SettingsWeb from './Settings.web';
 import {
@@ -30,7 +30,7 @@ const Container = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const [activeTab, setActiveTab] = useState(
-    route.params ? GSTPROFILE : USERPROFILE
+    FIRM_DETAILS
   );
   const [isLoading, setIsLoading] = useState(false);
 

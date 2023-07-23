@@ -67,6 +67,7 @@ export const colors = {
   },
   white: {
     color: '#FFFFFF',
+    primaryColor: '#ededed',
     primary: '#FCFDFF',
     secondary: '#9295a5',
     tertiary: '#F7F8FA',

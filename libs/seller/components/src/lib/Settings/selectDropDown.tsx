@@ -8,7 +8,7 @@ import {
   StyleProp,
   Animated,
   TextInput,
-  TextStyle
+  TextStyle,
 } from 'react-native';
 import Popup from 'reactjs-popup';
 import { useTheme } from 'react-native-paper';
@@ -35,7 +35,7 @@ interface selectDropDownProps {
   dropDownContainerStyles?: StyleProp<ViewStyle>;
   disabled?: boolean;
   labelStyles?: StyleProp<TextStyle>;
-  textStyles?:  StyleProp<TextStyle>;
+  textStyles?: StyleProp<TextStyle>;
 }
 
 const SelectDropDown: React.FC<selectDropDownProps> = ({
@@ -135,7 +135,7 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
                   styles.selectedStyle,
                   fontConfig.default.segoeRegular,
                   { color: theme.text.primary },
-                  textStyles
+                  textStyles,
                 ]}
                 underlineColorAndroid="transparent"
                 onFocus={handleFocus}
@@ -162,6 +162,7 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
         }}
         on={['click']}
         closeOnDocumentClick
+        arrowStyle={{ color: theme.enableEdit ? '#808285' : 'transparent' }}
         position={['bottom left', 'bottom right', 'bottom center']}
         contentStyle={{ zIndex: 1500 }}
       >
@@ -176,11 +177,12 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
                 dropDownContainerStyles,
               {
                 backgroundColor: theme.enableEdit
-                ? theme.linearGradient.primary
-                : theme.primary,
-                borderColor: theme.enableEdit ? theme.input.border : '#C9CCD680',
+                  ? theme.linearGradient.primary
+                  : theme.primary,
+                borderColor: theme.enableEdit
+                  ? theme.input.border
+                  : '#C9CCD680',
               },
-              
             ]}
           >
             {data.map((label, index) => {
@@ -273,7 +275,6 @@ const styles = EStyleSheet.create({
     shadowRadius: 6,
     width: '100%',
     marginTop: -6,
-
   },
   dropDownListStyle: {
     paddingHorizontal: '15rem',

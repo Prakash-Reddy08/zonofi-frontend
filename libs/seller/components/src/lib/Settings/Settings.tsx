@@ -8,7 +8,6 @@ import FirmDetails from './FirmDetails/Container';
 import UserProfile from './UserProfile/Container';
 import GSTProfile from './GSTProfile/Container';
 import CustomSettings from './CustomSettings/Container';
-import CustomSetting from './CustomSetting';
 import { PaymentSettings } from './CustomSettings';
 import {
   FIRMDETAILS,

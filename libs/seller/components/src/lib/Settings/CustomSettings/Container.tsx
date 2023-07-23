@@ -8,9 +8,10 @@ import {
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { AlertMessage } from '../../AlertMessage';
-import { COMMUNICATION, PAYMENTS } from '../constants';
 import CustomSetting from './CustomSetting';
-import { PaymentSettings } from './PaymentSettings';
+import { isWeb } from '@zonofi/shared';
+import { NotificationSettings } from './NotificationSettings';
+const isWebPlatform = isWeb();
 
 const Container = (props) => {
   const { setIsLoading } = props;
@@ -48,7 +49,9 @@ const Container = (props) => {
 
   return (
     <View>
-      {activeTab === COMMUNICATION ? (
+      {isWebPlatform ? (
+        <NotificationSettings />
+      ) : (
         <CustomSetting
           workspaceData={workspaceData}
           isSandBox={isSandBox}
@@ -57,8 +60,6 @@ const Container = (props) => {
           setIsSaveActive={setIsSaveActive}
           onSaveClick={saveFirmDetails}
         />
-      ) : (
-        <PaymentSettings />
       )}
     </View>
   );

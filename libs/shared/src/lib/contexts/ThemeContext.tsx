@@ -12,8 +12,8 @@ const appTheme: AppTheme = {
       secondary: colors.black.color,
     },
     text: {
-      primary: colors.white.color,
-      secondary: colors.white.color,
+      primary: colors.white.primaryColor,
+      secondary: colors.white.primaryColor,
     },
     dropDown: {
       background: colors.gunMetal.teritiary,

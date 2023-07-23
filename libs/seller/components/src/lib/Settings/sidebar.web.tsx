@@ -5,9 +5,8 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import {
   FIRMDETAILS,
-  USERPROFILE,
   GSTPROFILE,
-  CUSTOMSETTINGS,
+  NOTIFICATION_SETTINGS,
   PAYMENTS
 } from './constants';
 import { AnalyticsService } from '@zonofi/seller-utilities';
@@ -23,35 +22,25 @@ export default (props) => {
   const [firmHover, setFirmHover] = useState(false);
   const [settingsHover, setSettingsHover] = useState(false);
   const [gstHover, setGstHover] = useState(false);
-  const [profile, setProfile] = useState(false);
+  const [paymentHover, setPaymentHover] = useState(false);
   useEffect(() => {
     if (activeTab === FIRMDETAILS) {
       setFirmHover(true);
     }
   }, [activeTab]);
   const isFirmDetailsActive = activeTab === FIRMDETAILS;
-  const isUserProfileActive = activeTab === USERPROFILE;
+  const isPaymentActive = activeTab === PAYMENTS;
   const isGSTProfileActive = activeTab === GSTPROFILE;
-  const isSettingsActive = activeTab === CUSTOMSETTINGS;
+  const isSettingsActive = activeTab === NOTIFICATION_SETTINGS;
 
-  const settingsFontColor = isSettingsActive ? theme.highlight.text : '#909195';
   const settingsActiveStyle = isSettingsActive ? styles.buttonActive : {};
   const firmDetailsActiveStyle = isFirmDetailsActive ? styles.buttonActive : {};
-  const userProfileActiveStyle = isUserProfileActive ? styles.buttonActive : {};
+  const paymentActiveStyle = isPaymentActive ? styles.buttonActive : {};
   const GSTProfileActiveStyle = isGSTProfileActive ? styles.buttonActive : {};
   const firmDetailsFont = isFirmDetailsActive ? fonts.semiBold : fonts.regular;
   const GSTProfileFont = isGSTProfileActive ? fonts.semiBold : fonts.regular;
   const settingsFont = isSettingsActive ? fonts.semiBold : fonts.regular;
-  const userprofileFont = isUserProfileActive ? fonts.semiBold : fonts.regular;
-  const firmDetailsFontColor = isFirmDetailsActive
-    ? theme.highlight.text
-    : '#909195';
-  const GSTProfileFontColor = isGSTProfileActive
-    ? theme.highlight.text
-    : '#909195';
-  const userProfileFontColor = isUserProfileActive
-    ? theme.highlight.text
-    : '#909195';
+  const userprofileFont = isPaymentActive ? fonts.semiBold : fonts.regular;
 
   return (
     <View
@@ -142,10 +131,10 @@ export default (props) => {
         onPress={() => setActiveTab(PAYMENTS)}
         style={[
           styles.button,
-          userProfileActiveStyle,
+          paymentActiveStyle,
           {
             backgroundColor:
-              profile || isUserProfileActive
+              paymentHover || isPaymentActive
                 ? theme.enableEdit
                   ? '#1A1B23'
                   : theme.linearGradient.secondary
@@ -154,8 +143,8 @@ export default (props) => {
         ]}
       >
         <div
-          onMouseEnter={() => setProfile(true)}
-          onMouseLeave={() => setProfile(false)}
+          onMouseEnter={() => setPaymentHover(true)}
+          onMouseLeave={() => setPaymentHover(false)}
           style={{
             width: '100%',
             padding: 5,
@@ -172,29 +161,6 @@ export default (props) => {
           </Text>
         </div>
       </Pressable>
-      {/* <Pressable style={[styles.button, styles.buttonActive]}>
-        <Icon type='ionicon'
-          name='settings-sharp'
-          size={12}
-          color='#fff'
-          style={styles.icon}
-        />
-        <Text style={styles.title}>Firm Location</Text>
-      </Pressable>
-      <Pressable
-        style={[styles.button, userProfileActiveStyle]}
-        onPress={() => setActiveTab(USERPROFILE)}
-      >
-        <Icon type='font-awesome'
-          name='user-circle-o'
-          size={12}
-          color={userProfileFontColor}
-          style={styles.icon}
-        />
-        <Text style={[styles.title, userProfileFont, {color: userProfileFontColor}]}>User Profile</Text>
-      </Pressable> */}
- 
-
       <Pressable
         style={[
           styles.button,
@@ -209,7 +175,7 @@ export default (props) => {
           },
         ]}
         onPress={() => {
-          setActiveTab(CUSTOMSETTINGS);
+          setActiveTab(NOTIFICATION_SETTINGS);
           AnalyticsService.logEvent({
             category: 'Setting',
             action: 'settings',
@@ -227,7 +193,7 @@ export default (props) => {
           <Text
             style={[styles.title, settingsFont, { color: theme.text.primary}]}
           >
-            Settings
+            Notification Settings
           </Text>
         </div>
       </Pressable>
@@ -242,8 +208,6 @@ const styles = EStyleSheet.create({
     borderRadius: 5,
     marginTop: 20,
     marginLeft: 10,
-    // backgroundColor: '#21222b',
-    // borderTopColor: '#34353e',
   },
   button: {
     height: 45,
@@ -251,7 +215,6 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
   },
   buttonActive: {
-    // backgroundColor: '#F39C26',
     borderRightWidth: 3,
     borderRightColor: '#F39C26',
   },

@@ -98,7 +98,7 @@ export type CfaOrdersColumnKey =
   | 'orderSavings'
   | 'divisions'
   | 'bouncedAmt'
-  | 'bouncedQty';
+  | 'bouncedQty';  
 
 export type PrincipalSchemesColumnKey =
   | 'schemeCode'
@@ -279,7 +279,23 @@ export type TableKey =
   | 'cart'
   | 'customerProducts'
   | 'cfaProducts'
-  | 'principalProducts';
+  | 'principalProducts'
+  | 'bankAccounts'
+  | 'upiIds'
+
+  export type BankAccountColumnKey =
+   | 'bankName'
+   | 'accountNumber'
+   | 'accountHolderName'
+   | 'ifscCode'
+   | 'alias'
+   | 'settings'
+  
+  export type UPIIdColumnKey = 
+  | 'UPIId'
+  | 'phoneNumber' 
+  | 'UPIAccountHolderName'
+  | 'settings'
 
 export interface ColumnConfig {
   name: string;

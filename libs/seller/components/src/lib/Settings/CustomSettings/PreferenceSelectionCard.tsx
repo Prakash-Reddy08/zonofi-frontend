@@ -17,16 +17,28 @@ export const PreferenceSelectionCard: React.FC<
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
-    <View style={[styles.container]}>
+    <View
+      style={[
+        styles.container,
+        {
+          borderBottomColor: theme.enableEdit ? theme.input.border : '#DFE0E0',
+        },
+      ]}
+    >
       {icon}
-      <Text style={[styles.paymentType, { color: theme.text.primary }]}>
+      <Text
+        style={[
+          styles.paymentType,
+          { color: theme.text.primary },
+        ]}
+      >
         {paymentType}
       </Text>
 
       <Text
         style={[
           styles.text,
-          { color: theme.enableEdit ? theme.text.primary : '#808285' },
+          { color: theme.enableEdit ? theme.input.label : '#808285' },
         ]}
       >
         {text}
@@ -36,11 +48,11 @@ export const PreferenceSelectionCard: React.FC<
         onValueChange={() => onChange(paymentType, !isSelected)}
         style={[
           styles.switch,
-          { backgroundColor: isSelected ? '#4481B4' : '#808285'},
+          { backgroundColor: isSelected ? '#4481B4' : '#808285' },
         ]}
         color="#fff"
         trackColor={{ false: '#808285', true: '#4481B4' }}
-        thumbColor={theme.enableEdit ? '#9295A5' : '#fff'}
+        thumbColor={theme.enableEdit ? '#ededed' : '#fff'}
       />
     </View>
   );
@@ -69,7 +81,7 @@ const styles = StyleSheet.create({
     width: '65%',
   },
   paymentType: {
-    fontSize: 19,
+    fontSize: 16,
     fontFamily: 'Fira Sans, Regular',
     color: '#FFFFFF',
     width: 100,

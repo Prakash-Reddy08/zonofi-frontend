@@ -1,11 +1,11 @@
 export const FIRMDETAILS = 'FIRMDETAILS';
 export const USERPROFILE = 'USERPROFILE';
 export const GSTPROFILE = 'GSTPROFILE';
-export const GST_NAME = 'Firm Details';
+export const FIRM_DETAILS = 'Firm Details';
 export const ADDRESS_DETAILS = 'Firm Adress';
 export const CURRENCY_TIME = 'Currency & Time Zone';
 export const HIERARCHY = 'Hierarchy';
-export const CUSTOMSETTINGS = 'SETTINGS';
+export const NOTIFICATION_SETTINGS = 'SETTINGS';
 export const COMMUNICATION = 'COMMUNICATION';
 export const PAYMENTS = 'PAYMENTS';
 export const FIRM_LICENSE_DETAILS = 'Firm License Details';
