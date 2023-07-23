@@ -7,17 +7,14 @@ import {
   Modal,
 } from 'react-native';
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
-
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { DropDownOptions } from '../types';
 import { CheckListItem } from '../check-list-item/check-list-item';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { colors } from '../colors/colors';
+
 /* eslint-disable-next-line */
 export interface PaginationDropDownProps {
   onSelect?: (value: string) => void;
@@ -104,9 +101,10 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
             }}
             onPress={onItemPress}
             selectedIds={selectedItem}
+            showCheckIcon={false}
           />
         )}
-        contentContainerStyle={{ paddingHorizontal: 10 }}
+        contentContainerStyle={{ paddingLeft: 10 }}
         scrollEnabled={true}
         nestedScrollEnabled={true}
         showsVerticalScrollIndicator={false}

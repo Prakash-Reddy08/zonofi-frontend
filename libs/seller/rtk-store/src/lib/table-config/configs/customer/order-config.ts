@@ -90,22 +90,28 @@ export const customerOrderConfig: Record<
     name: 'Invoiced Items',
     isVisible: false,
     isAdditional: true,
+    alignment: 'flex-end',
   },
   invoicedValue: {
     name: 'Invoiced Value',
     isVisible: false,
     isAdditional: true,
+    alignment: 'flex-end',
   },
   orderValue: {
     name: 'Order Value',
     sortField: 'orderedAmount',
     isVisible: false,
     isAdditional: true,
+    alignment: 'flex-end',
   },
 
   download: {
     name: '',
-    isComponent: true,
-    isActionable: true,
+  },
+  headerDivision: {
+    name: 'Header Division',
+    isAdditional: true,
+    isVisible: false,
   },
 };

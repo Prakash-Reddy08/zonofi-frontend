@@ -52,9 +52,6 @@ export const principalOrderConfig: Record<
   },
   download: {
     name: '',
-    field: 'download',
-    isComponent: true,
-    isActionable: true,
   },
   subTotal: {
     name: 'Sub Total',
@@ -95,15 +92,23 @@ export const principalOrderConfig: Record<
     name: 'Invoiced Items',
     isVisible: false,
     isAdditional: true,
+    alignment: 'flex-end',
   },
   invoicedValue: {
     name: 'Invoiced Value',
     isVisible: false,
     isAdditional: true,
+    alignment: 'flex-end',
   },
   orderValue: {
     name: 'Order Value',
     isVisible: false,
     isAdditional: true,
+    alignment: 'flex-end',
+  },
+  headerDivision: {
+    name: 'Header Division',
+    isAdditional: true,
+    isVisible: false,
   },
 };

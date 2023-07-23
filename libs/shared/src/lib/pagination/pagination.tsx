@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useMemo, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { ThemeContext } from '../contexts/ThemeContext';
@@ -18,6 +18,37 @@ export interface PaginationProps {
   pageSize?: number;
 }
 
+const perPage = [
+  {
+    id: '10',
+    mainText: '10 / page',
+  },
+  {
+    id: '15',
+    mainText: '15 / page',
+  },
+  {
+    id: '20',
+    mainText: '20 / page',
+  },
+  {
+    id: '25',
+    mainText: '25 / page',
+  },
+  {
+    id: '30',
+    mainText: '30 / page',
+  },
+  {
+    id: '35',
+    mainText: '35 / page',
+  },
+  {
+    id: '40',
+    mainText: '40 / page',
+  },
+];
+
 export const Pagination: React.FC<PaginationProps> = ({
   startRecord,
   endRecord,
@@ -29,39 +60,11 @@ export const Pagination: React.FC<PaginationProps> = ({
   setPageSize,
   pageSize,
 }) => {
-  const perPage = [
-    {
-      id: '10',
-      mainText: '10 / page',
-    },
-    {
-      id: '15',
-      mainText: '15 / page',
-    },
-    {
-      id: '20',
-      mainText: '20 / page',
-    },
-    {
-      id: '25',
-      mainText: '25 / page',
-    },
-    {
-      id: '30',
-      mainText: '30 / page',
-    },
-    {
-      id: '35',
-      mainText: '35 / page',
-    },
-    {
-      id: '40',
-      mainText: '40 / page',
-    },
-  ];
-  const result = perPage.find((x) => x.id === pageSize?.toString());
-  const finalValue = result ? perPage.indexOf(result) : 0;
-  const [value, setValue] = useState(perPage[finalValue]);
+  const currentPerPage = useMemo(
+    () => perPage.find((x) => x.id === pageSize?.toString()) ?? perPage[0],
+    [pageSize]
+  );
+  const [value, setValue] = useState(currentPerPage);
   const onSelectPage = (id: string) => {
     const value = perPage.find((x) => x?.id === id);
     setPageSize && setPageSize(Number(id));
@@ -69,6 +72,10 @@ export const Pagination: React.FC<PaginationProps> = ({
   };
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  useEffect(() => {
+    setValue(currentPerPage);
+  }, [currentPerPage]);
 
   return (
     <View

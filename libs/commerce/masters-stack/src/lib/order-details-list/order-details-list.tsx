@@ -92,7 +92,9 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         orderedQty: item?.quantity,
         orderedAmt: getFormattedAmount(Number(item?.proratedLinePriceWithTax)),
         invoicedQty: item?.invoiceLineSummary?.totalQty || 0,
-        invoicedAmt: item?.invoiceLineSummary?.totalAmount || '-',
+        invoicedAmt: getFormattedAmount(
+          Number(item?.invoiceLineSummary?.totalAmount)
+        ),
         orderSaving: `${getFormattedAmount(
           Number(item?.linePrice) - Number(item?.discountedLinePrice)
         )}`,
@@ -110,7 +112,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         scheme: '-',
         CO: item?.erpOrderNumber,
         division: item?.divisionName,
-        headerDivision: item?.orderLineMetaData?.headDivisionName,
+        headerDivision: item?.orderLineMetaData?.headDivisonName,
         cfaName: item?.orderLineMetaData?.cfa,
         actualNumberOfPlacedItems: item?.quantity || '-',
         numberOfFulfilledItems: item?.invoiceLineSummary?.invoicedItem || '-',
