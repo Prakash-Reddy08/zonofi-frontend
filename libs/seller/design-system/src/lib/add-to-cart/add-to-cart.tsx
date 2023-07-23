@@ -219,7 +219,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     } else if(e.nativeEvent.key === 'Tab' || e.nativeEvent.key === 'Escape'){
       e.nativeEvent.preventDefault();
       inputRef.current?.blur();
-      setIsEdit(false);
+      keyboardItemMetaData?.keyboardCallback(keyboardItemMetaData?.keyboardListIndex)
     } else if(e.nativeEvent.key === 'Delete'){
       e.nativeEvent.preventDefault();
       changeQuantityToCart(Action.remove)
@@ -273,23 +273,24 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     if (keyboardItemMetaData?.keyboardAddToCart) {
       if (product.quantity === 0) {
         sendPostRequest(minOrderQty);
-      } else {
-        console.log("edittrue in kaddtocart: ", keyboardItemMetaData?.keyboardAddToCart)
-        inputRef.current?.focus();
-        setIsEdit(true);
       }
     }
     setKeyboardAddToCart(keyboardItemMetaData?.keyboardAddToCart);
   }, [keyboardItemMetaData?.keyboardAddToCart]);
 
-  // useEffect(() => {
-  //   if (keyboardItemMetaData?.keyboardIsActive) {
+  useEffect(() => {
+    setKeyboardIsActive(keyboardItemMetaData?.keyboardIsActive);
+  }, [keyboardItemMetaData?.keyboardIsActive]);
 
-  //     inputRef.current?.focus();
-  //     setIsEdit(true);
-  //   }
-  //   setKeyboardIsActive(keyboardItemMetaData?.keyboardIsActive);
-  // }, [keyboardItemMetaData?.keyboardIsActive]);
+  useEffect(() => {
+    if (keyboardItemMetaData?.keyboardEditQty) {
+      inputRef.current?.focus();
+      setIsEdit(true);
+    } else {
+      inputRef.current?.blur();
+      setIsEdit(false);
+    }
+  }, [keyboardItemMetaData?.keyboardEditQty])
 
   return product.quantity === 0 ? (
     <View style={{ alignItems: 'flex-start' }}>

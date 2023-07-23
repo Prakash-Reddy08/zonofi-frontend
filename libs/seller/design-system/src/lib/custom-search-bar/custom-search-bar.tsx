@@ -128,10 +128,20 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             newCurrentIndex = -1;
           } else {
             newCurrentIndex = Math.max(currentIndex - 1, 0);
+            let tempArr = keyboardItemMetaData.slice();
+            if (tempArr) {
+              tempArr[newCurrentIndex].keyboardEditQty = true;
+            }
+            setSearchItemMetaData(tempArr);
             scrollToItem(newCurrentIndex);
           }
         } else if (event.code === 'ArrowDown') {
           newCurrentIndex = Math.min(currentIndex + 1, (data?.length ?? 0) - 1);
+          let tempArr = keyboardItemMetaData.slice();
+          if (tempArr) {
+            tempArr[newCurrentIndex].keyboardEditQty = true;
+          }
+          setSearchItemMetaData(tempArr);
           scrollToItem(newCurrentIndex);
         } else if (event.code === 'Enter') {
           let tempArr = keyboardItemMetaData.slice();
@@ -165,12 +175,23 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     }
   };
 
+  const toggleKeyboardQty = (selectedIndex: number) => {
+    setSearchItemMetaData((prevState) => {
+      let tempArr = prevState;
+      tempArr[selectedIndex].keyboardEditQty = !tempArr[selectedIndex].keyboardEditQty;
+      return tempArr;
+    });
+  };
+
   useEffect(() => {
     let tempArr: KeyboardItemMetaData[] = [];
     data?.forEach((item, index) => {
       tempArr.push({
         keyboardAddToCart: 0,
-        keyboardIsActive: false
+        keyboardIsActive: false,
+        keyboardEditQty: false,
+        keyboardCallback: toggleKeyboardQty,
+        keyboardListIndex: index
       });
     });
     setSearchItemMetaData(tempArr);

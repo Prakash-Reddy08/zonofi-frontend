@@ -3,6 +3,9 @@ import { useCallback, useEffect, useRef } from 'react';
 export interface KeyboardItemMetaData {
   keyboardAddToCart: number;
   keyboardIsActive: boolean;
+  keyboardEditQty: boolean;
+  keyboardCallback: (index: number) => void;
+  keyboardListIndex: number;
 }
 
 type KeyType = 'ArrowUp'| 'ArrowDown'| 'Enter'| 'Backspace'
@@ -28,6 +31,8 @@ export const useKeyPress = (
     },
     [targetKeys]
   );
+
+  console.log("activeHandler: ", activeHandler)
 
   useEffect(() => {
     if(activeHandler){
