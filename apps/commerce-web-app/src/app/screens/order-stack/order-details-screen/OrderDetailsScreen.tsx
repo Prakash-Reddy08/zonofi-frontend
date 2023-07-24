@@ -331,7 +331,7 @@ export const OrderDetailsScreen: React.FC = () => {
         onDownload={onDownloadOrder}
         invoices={
           response?.data?.invoiceSummary?.invoices?.map((x) => ({
-            id: x.id,
+            id: x.invoiceId,
             invoiceNumber: x.invoiceNumber,
           })) ?? []
         }

@@ -92,8 +92,8 @@ export const OrdersList: React.FC<OrdersListProps> = ({
             orderId={item?.id?.toString()}
             invoices={ 
               // @ts-ignore
-              item?.invoiceSummary?.invoices?.map(({ id, invoiceNumber }) => ({
-                id,
+              item?.invoiceSummary?.invoices?.map(({ invoiceId, invoiceNumber }) => ({
+                id: invoiceId,
                 invoiceNumber,
               })) ?? []
             }

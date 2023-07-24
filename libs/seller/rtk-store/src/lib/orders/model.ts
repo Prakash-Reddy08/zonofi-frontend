@@ -48,6 +48,7 @@ export interface OrderInvoice {
   totalQty: number;
   totalAmount: string;
   invoiceNumber: string;
+  invoiceId: string;
   discount: string;
   taxAmount: string;
 }
@@ -1250,6 +1251,7 @@ export interface POInvoice {
     totalQty: number;
     discount: number;
     taxAmount: number;
+    invoiceId: string;
     invoiceNumber: string;
     id: string;
   }[];
