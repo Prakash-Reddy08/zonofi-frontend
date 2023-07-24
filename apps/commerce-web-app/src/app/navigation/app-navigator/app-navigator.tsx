@@ -61,8 +61,16 @@ export const AppNavigator = () => {
           element={<ManualReturnScreen />}
         />
         <Route
+          path={ROUTES.SALES_RETURN_LIST}
+          element={<ReturnsScreen />}
+        />
+        <Route
+          path={ROUTES.SALES_RETURN_DETAILS_SCREEN}
+          element={<ReturnsDetailsScreen />}
+        />
+        <Route
           path={ROUTES.PRINCIPAL_RETURNS_DETAILS_SCREEN}
-          element={<ReturnsDetailsScreen/>}
+          element={<ReturnsDetailsScreen />}
         />
         <Route
           path={ROUTES.CFA_ORDER_DETAILS_SCREEN}
@@ -124,6 +132,8 @@ export const AppNavigator = () => {
 
         <Route path={ROUTES.CFA_SCREEN} element={<CfaScreen />} />
         <Route path={ROUTES.DIVISIONS_SCREEN} element={<DivisionScreen />} />
+        <Route path={ROUTES.CFA_RETURNS_LIST} element={<ReturnsScreen />} />
+        <Route path={ROUTES.CFA_RETURNS_DETAILS_SCREEN} element={<ReturnsDetailsScreen />} />
         <Route
           path={ROUTES.CONFIG_SETTINGS_DIVISIONS_SCREEN}
           element={<DivisionsScreen />}

@@ -51,6 +51,7 @@ const SalesHeader = ({ disable = false }) => {
   const ledger = route.name === 'ledgers';
   const invoices = route.name === 'invoices';
   const customers = route.name === 'list';
+  const returns = route.name === 'returns';
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const schemesApp = route.name === 'schemes' || route.name === 'createScheme';
   const [isSearchActive, setIsSearchActive] = useState(false);
@@ -222,12 +223,13 @@ const SalesHeader = ({ disable = false }) => {
               )}
               {disable ? (
                 <View style={[styles.tabView, { width: '50rem' }]}>
-                  {tab('Customers', customers, () => {}, disable)}
-                  {tab('Ledgers', ledger, () => {}, disable)}
-                  {tab('Orders', ordersApp, () => {}, disable)}
-                  {tab('Invoices', invoices, () => {}, disable)}
-                  {tab('Products', products, () => {}, disable)}
-                  {tab('Schemes', schemesApp, () => {}, disable)}
+                  {tab('Customers', customers, () => { }, disable)}
+                  {tab('Ledgers', ledger, () => { }, disable)}
+                  {tab('Orders', ordersApp, () => { }, disable)}
+                  {tab('Invoices', invoices, () => { }, disable)}
+                  {tab('Products', products, () => { }, disable)}
+                  {tab('Returns', returns, () => { }, disable)}
+                  {tab('Schemes', schemesApp, () => { }, disable)}
                 </View>
               ) : (
                 <View style={styles.tabView}>
@@ -240,14 +242,15 @@ const SalesHeader = ({ disable = false }) => {
                   {tab('Products', products, () => {
                     navigateTo('products');
                   })}
-
                   {tab('Schemes', schemesApp, () => {
                     navigateTo('schemes');
                   })}
                   {tab('Orders', ordersApp, () => {
                     navigateTo('orders');
                   })}
-
+                  {tab('Returns', ordersApp, () => {
+                    navigateTo('returns');
+                  })}
                   {tab('Invoices', invoices, () => {
                     navigateTo('invoices');
                   })}

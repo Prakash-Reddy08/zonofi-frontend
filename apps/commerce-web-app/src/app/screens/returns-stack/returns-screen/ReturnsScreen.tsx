@@ -26,6 +26,7 @@ import {
   getSearchKey,
   updateSearchKey,
   updateSearchActive,
+  getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
@@ -85,7 +86,7 @@ export const ReturnsScreen: React.FC = () => {
   const enterResponseAll = returnsResponse;
   const enterResponseDrafts = returnsDraftsResponse;
 
-  const returnsAllColumnConfig = UseTableConfigSelector('Returns');
+  const returnsAllColumnConfig = useAppSelector(getConfigByTableKey('returns'));
   console.log('returnsAllColumnConfig', returnsAllColumnConfig);
   // const trackPoColumnConfig = useAppSelector(getConfigByTableKey('trackPO'));
 

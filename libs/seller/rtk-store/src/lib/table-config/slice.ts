@@ -46,7 +46,7 @@ export const initialTableConfigState: TableConfig = {
     customerProducts: customerProductConfig,
     cfaProducts: cfaProductConfig,
     principalProducts: principalProductConfig,
-    customerReturns:returnsConfig,
+    returns:returnsConfig,
     returnDetails:returnDetailsConfig
   },
 };

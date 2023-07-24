@@ -18,21 +18,21 @@ export type ColumnKey =
   | OrderDetailsColumnKey
   | CfaCustomersColumnKey
   | ReturnsAllColumnKey
-  |ReturnDetailsColumnKey;
+  | ReturnDetailsColumnKey;
 
 
-  export type ReturnDetailsColumnKey = 
-  |'batchNumber'
-  |'title'
-  |'quantity'
-  |'expiryDate'
-  |'invoiceNumber'
-  |'pts'
-  |'category'
-  |'cfaType'
-  |'cfaRemarks' ;
+export type ReturnDetailsColumnKey =
+  | 'batchNumber'
+  | 'title'
+  | 'quantity'
+  | 'expiryDate'
+  | 'invoiceNumber'
+  | 'pts'
+  | 'category'
+  | 'cfaType'
+  | 'cfaRemarks';
 
-  export type ReturnsAllColumnKey =
+export type ReturnsAllColumnKey =
   | 'returnOrderNo'
   | 'erpOrderNumber'
   | 'date'
@@ -307,8 +307,8 @@ export type TableKey =
   | 'customerProducts'
   | 'cfaProducts'
   | 'principalProducts'
-  | 'customerReturns'
-  |'returnDetails';
+  | 'returns'
+  | 'returnDetails';
 
 export interface ColumnConfig {
   name: string;
@@ -317,17 +317,17 @@ export interface ColumnConfig {
   isAdditional?: boolean;
   isActionable?: boolean;
   alignment?:
-    | 'flex-start'
-    | 'flex-end'
-    | 'center'
-    | 'space-between'
-    | 'space-around'
-    | 'space-evenly';
+  | 'flex-start'
+  | 'flex-end'
+  | 'center'
+  | 'space-between'
+  | 'space-around'
+  | 'space-evenly';
   isHyperlink?: boolean;
   isVisible?: boolean;
   isCheckboxField?: boolean;
   checkboxIcon?: string;
-  isComponent?:boolean;
+  isComponent?: boolean;
   handleCheckboxClick?: () => void;
   color?: string;
   headerExtra?: {
@@ -352,17 +352,17 @@ export interface SharedContext {
 export interface Font {
   fontFamily: string;
   fontWeight:
-    | 'normal'
-    | 'bold'
-    | '100'
-    | '200'
-    | '300'
-    | '400'
-    | '500'
-    | '600'
-    | '700'
-    | '800'
-    | '900';
+  | 'normal'
+  | 'bold'
+  | '100'
+  | '200'
+  | '300'
+  | '400'
+  | '500'
+  | '600'
+  | '700'
+  | '800'
+  | '900';
 }
 
 export interface PaymentErrorBottomSheetModalRef {
@@ -461,9 +461,9 @@ export interface TagStyle {
   borderRadius: number;
 }
 
-export interface TooltipStyle{
-  color?:string;
-  text?:string;
+export interface TooltipStyle {
+  color?: string;
+  text?: string;
 }
 export interface Theme {
   primary: string;
@@ -682,11 +682,11 @@ export interface Theme {
     email: TagStyle;
     manual: TagStyle;
   };
-  returnTooltipTags:{
-    accepted:TooltipStyle,
-    rejected:TooltipStyle,
-    templateNotFound:TooltipStyle,
-    ticketCreated:TooltipStyle,
+  returnTooltipTags: {
+    accepted: TooltipStyle,
+    rejected: TooltipStyle,
+    templateNotFound: TooltipStyle,
+    ticketCreated: TooltipStyle,
   }
   orderStatusTags: {
     submitted: TagStyle;
