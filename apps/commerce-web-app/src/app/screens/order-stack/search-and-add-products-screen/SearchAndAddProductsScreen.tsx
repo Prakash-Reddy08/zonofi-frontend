@@ -277,6 +277,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
+    setPageNo(1);
   };
 
   const renderSearchCard = (item: any, searchKey: string) => {

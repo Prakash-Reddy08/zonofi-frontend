@@ -52,7 +52,6 @@ export const OrderDetailsScreen: React.FC = () => {
   const { theme } = currentTheme;
   const location = useLocation();
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const selectedTab = location.state && location.state.selectedTab;
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -138,10 +137,12 @@ export const OrderDetailsScreen: React.FC = () => {
     if (!cfaView) {
       dispatch(updateHeaderVisible(true));
       navigate(ROUTES.PRINCIPAL_ORDER_LIST, {
-        state: { selectedTab: selectedTab },
+        state: location.state,
       });
     } else {
-      navigate(ROUTES.CFA_ORDER_LIST);
+      navigate(ROUTES.CFA_ORDER_LIST, {
+        state: location.state,
+      });
     }
   };
 

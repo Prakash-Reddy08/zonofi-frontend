@@ -46,14 +46,17 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
 
   const DownloadView = ({
     poFileId,
-    invoiceIds,
+    invoices,
   }: {
     poFileId: string;
-    invoiceIds: string[];
+    invoices: {
+      id: string;
+      invoiceNumber: string;
+    }[];
   }) => (
     <TouchableOpacity>
       <DownloadButton
-        invoices={invoiceIds.map((x) => ({ id: x, invoiceNumber: '' }))}
+        invoices={invoices}
         fromTable={true}
         onSubmit={() => {
           downloadPOorder({
@@ -111,7 +114,12 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
         download: (
           <DownloadView
             poFileId={item?.id?.toString()}
-            invoiceIds={item?.invoice?.invoices?.map(({ id }) => id) ?? []}
+            invoices={
+              item?.invoice?.invoices?.map(({ id, invoiceNumber }) => ({
+                id,
+                invoiceNumber,
+              })) ?? []
+            }
           />
         ),
       };

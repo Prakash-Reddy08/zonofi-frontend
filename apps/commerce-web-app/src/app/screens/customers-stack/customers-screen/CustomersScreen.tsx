@@ -95,6 +95,7 @@ const Customers: React.FC = () => {
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
+    setPageNo(1);
   };
   const isFiltersActive = useAppSelector(getFiltersActive);
   React.useEffect(() => {
@@ -232,7 +233,7 @@ const Customers: React.FC = () => {
     if (cfaView) {
       payloadObj = {
         ...payloadObj,
-        includeCartCount: 1,
+        includeOrderCount: 1,
       };
     }
     const response = await getCustomerList(payloadObj);
@@ -402,8 +403,6 @@ const Customers: React.FC = () => {
                 searchData: customerSearchListRes?.data?.customers ?? [],
                 showSearchCard: showSearchCard,
                 isLoading: customerSearchListRes?.isLoading,
-                placeholderText:
-                  'Search by Customer Name, Customer Code, Mobile Number',
               }}
             />
           </View>

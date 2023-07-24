@@ -103,6 +103,7 @@ export const SchemesScreen: React.FC = () => {
   };
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
+    setPageNo(1);
   };
 
   React.useEffect(() => {
@@ -253,6 +254,9 @@ export const SchemesScreen: React.FC = () => {
     if (searchTerm) {
       setShowSearchCard(true);
       handleSearch('searchTerm');
+    }
+    if (searchTerm.length === 0) {
+      setSchemeFilters();
     }
   }, [searchTerm]);
 
@@ -409,7 +413,6 @@ export const SchemesScreen: React.FC = () => {
               renderSearchCard: renderSearchCard,
               showSearchCard: showSearchCard,
               isLoading: searchSchemesResponse?.isLoading,
-              placeholderText: 'Search by Scheme Code, SKU Code, Title',
             }}
             iconViewColor={theme.table.linearGradient.primary}
           />
@@ -434,7 +437,7 @@ export const SchemesScreen: React.FC = () => {
               />
               <LoadingSpinner size={'large'} />
             </View>
-          ) : hasPromotions ? (
+          ) : hasPromotions && !_.isEmpty(schemesData) ? (
             <SchemesList
               schemes={schemesData}
               onOpenDrawer={onOpenDrawer}

@@ -82,12 +82,6 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
 
   const goBack = () => {
     if (isCfa) {
-      dispatch(
-        updateSelectedCustomerDetails({
-          id: '',
-          name: '',
-        })
-      );
       navigate(ROUTES.CFA_ORDER_LIST);
     } else {
       dispatch(updateHeaderVisible(true));

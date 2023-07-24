@@ -34,7 +34,10 @@ import {
 export const DivisionScreen: React.FC = () => {
   const [fetch, response] = useLazyGetDivisionsQuery();
   const [search, searchResponse] = useLazyGetDivisionsQuery();
+  const [searchEnter, searchEnterResponse] = useLazyGetDivisionsQuery();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [isSearchShow, setIsSearchShow] = useState(false);
+  const [showSearchCard, setShowSearchCard] = useState(true);
 
   const workspaceId = selectedPrincipal?.sellerId;
   const cfaView = selectedPrincipal.isCfa;
@@ -56,9 +59,13 @@ export const DivisionScreen: React.FC = () => {
       ...filter,
     });
   };
-  useEffect(() => {
-    search({ workspaceId: workspaceId, searchKey: searchTerm });
-  }, [workspaceId, searchTerm]);
+
+  React.useEffect(() => {
+    if (searchTerm.length === 0) {
+      setIsSearchShow(false);
+    }
+  }, [searchTerm]);
+
 
   useEffect(() => {
     if (response?.isSuccess) {
@@ -69,6 +76,47 @@ export const DivisionScreen: React.FC = () => {
     dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
     setPageNo(1);
+  };
+
+  const handleSearch = async (eventType: string) => {
+    const params = {
+      workspaceId: workspaceId,
+      searchKey: searchTerm,
+    };
+
+    try {
+      if (searchTerm) {
+        if (eventType === 'searchTerm') {
+          await search(params);
+        } else {
+          const res = await searchEnter(params);
+          if (res?.data?.divisions) {
+            setIsSearchShow(true);
+          }
+        }
+      }
+    } catch (error) {
+      // Handle any errors that occur during the search
+      console.error('Error occurred during search:', error);
+    }
+  };
+
+  useEffect(() => {
+    if (searchTerm) {
+      setShowSearchCard(true);
+      handleSearch('searchTerm');
+    }
+  }, [workspaceId, searchTerm]);
+
+  // useEffect(() => {
+  //   if (searchEnterResponse?.data?.divisions) {
+  //     setIsSearchShow(true);
+  //   }
+  // }, [searchEnterResponse]);
+
+  const handleKeyEnter = () => {
+    setShowSearchCard(false);
+    handleSearch('keyEnter');
   };
 
   useEffect(() => {
@@ -152,11 +200,11 @@ export const DivisionScreen: React.FC = () => {
             listInputItemOptions: [ListInputItemOptions.states],
           }}
           search={{
-            handleKeyEnter: () => {},
+            handleKeyEnter: handleKeyEnter,
             renderSearchCard: renderSearchCard,
             searchData: searchResponse?.data?.divisions,
-            showSearchCard: true,
-            placeholderText: 'Search by Division Name, Division Code',
+            showSearchCard: showSearchCard,
+            isLoading: searchResponse?.isLoading,
           }}
           iconViewColor={theme.table.linearGradient.primary}
         />
@@ -182,7 +230,13 @@ export const DivisionScreen: React.FC = () => {
             <LoadingSpinner size={'large'} />
           </View>
         ) : response?.data?.totalRecords > 0 ? (
-          <DivisionList data={data} />
+          <DivisionList
+            data={
+              isSearchShow
+                ? searchEnterResponse?.data?.divisions ?? []
+                : response?.data?.divisions ?? []
+            }
+          />
         ) : (
           <EmptyView
             image={SVGS.NoCFA}

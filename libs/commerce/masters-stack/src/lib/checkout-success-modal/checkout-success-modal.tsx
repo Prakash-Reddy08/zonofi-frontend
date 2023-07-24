@@ -1,9 +1,8 @@
 import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
-  closeCartModal,
-  closeExtendedCartModal,
-  dispatch,
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Button, Modal, ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext } from 'react';
@@ -21,10 +20,12 @@ export interface CheckoutSuccessModalProps {
 export const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
   open,
   onClose,
-  orderCounts
+  orderCounts,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const cfaView = selectedPrincipal.isCfa;
 
   const navigation = useNavigation();
 
@@ -95,8 +96,13 @@ export const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
             gradientColors={Object.values(theme.gradientFilter)}
             onPress={() => {
               onClose();
-              // @ts-ignore
-              navigation.navigate('principal', { screen: 'orders' });
+              if (cfaView) {
+                // @ts-ignore
+                navigation.navigate('orders');
+              } else {
+                // @ts-ignore
+                navigation.navigate('principal', { screen: 'orders' });
+              }
             }}
           />
         </View>

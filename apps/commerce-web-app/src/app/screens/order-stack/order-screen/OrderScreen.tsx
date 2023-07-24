@@ -380,13 +380,13 @@ export const OrderScreen: React.FC = () => {
         poNo={highlight(item?.number?.toString() ?? '', searchKey)}
         orderNo={item?.number}
         date={moment(item?.uploadedDate).format('DD/MM/YYYY')}
-        id={item?.number ?? ''}
+        id={item?.id}
         status={item?.status}
         coNo={'-'}
         skuCount={item?.skuCount}
         orderedAmt={item?.total}
         invoiceNo={'-'}
-        invoiceAmt={'-'}
+        invoiceAmt={item?.invoiceAmt}
         enableDivider={true}
         handleNavigate={handleNavigatePo}
       />
