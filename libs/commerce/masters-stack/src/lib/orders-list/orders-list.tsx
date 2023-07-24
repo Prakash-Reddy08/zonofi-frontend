@@ -90,9 +90,10 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         download: (
           <DownloadView
             orderId={item?.id?.toString()}
-            invoices={
-              item?.invoice?.invoiceLines?.map(({ id, invoiceNumber }) => ({
-                id,
+            invoices={ 
+              // @ts-ignore
+              item?.invoiceSummary?.invoices?.map(({ invoiceId, invoiceNumber }) => ({
+                id: invoiceId,
                 invoiceNumber,
               })) ?? []
             }

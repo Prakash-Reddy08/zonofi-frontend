@@ -158,6 +158,7 @@ export const OrderDetailsScreen: React.FC = () => {
       searchKey: searchTerm,
       includeInvoice: true,
       includeTax: true,
+      ...(cfaView ? { includeCustomer: true } : {}),
       includePromotions: true,
       sortBy,
       sortDirection,
@@ -330,7 +331,7 @@ export const OrderDetailsScreen: React.FC = () => {
         onDownload={onDownloadOrder}
         invoices={
           response?.data?.invoiceSummary?.invoices?.map((x) => ({
-            id: x.id,
+            id: x.invoiceId,
             invoiceNumber: x.invoiceNumber,
           })) ?? []
         }
