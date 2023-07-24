@@ -237,7 +237,7 @@ const PharmaBaseLayout: React.FC<PharmaBaseLayoutProps> = ({
       style={{
         flex: 1,
         flexDirection: 'row',
-        width: '100vw',
+        // width: '100vw',
       }}
     >
       <LinearGradient
@@ -269,7 +269,7 @@ const PharmaBaseLayout: React.FC<PharmaBaseLayoutProps> = ({
           <View
             style={{
               flexGrow: 1,
-              width: '100%',
+              // width: '100%',
               backgroundColor: 'black',
             }}
           >

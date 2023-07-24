@@ -19,6 +19,12 @@ import {
   AddMobileScreen,
   FirmDetailsScreen,
   WorkspaceSuccessScreen,
+  SentTeamInviteListLayout,
+  HierarchyListLayout,
+  CreateHierarchyLayout,
+  HierarchyGroupLayout,
+  CreateGroupsLayout,
+  HierarchySegmentationLayout,
 } from '../../screens';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import { PHARMA_CUSTOMER_ROUTES } from '@zonofi/shared';
@@ -73,6 +79,41 @@ const PharmaRoutes: React.FC = () => {
           </>
         ) : (
           <>
+            {/* SETTINGS ROUTES */}
+            <Route
+              path={PHARMA_CUSTOMER_ROUTES.TEAM_INVITES_LIST}
+              element={
+                <PharmaBaseLayout component={<SentTeamInviteListLayout />} />
+              }
+            />
+            {/* HIERARCHY */}
+            <Route
+              path={PHARMA_CUSTOMER_ROUTES.HIERARCHY_CREATE}
+              element={
+                <PharmaBaseLayout component={<CreateHierarchyLayout />} />
+              }
+            />
+            <Route
+              path={PHARMA_CUSTOMER_ROUTES.HIERARCHY_LIST}
+              element={<PharmaBaseLayout component={<HierarchyListLayout />} />}
+            />
+            <Route
+              path={PHARMA_CUSTOMER_ROUTES.HIERARCHY_GROUP}
+              element={
+                <PharmaBaseLayout component={<HierarchyGroupLayout />} />
+              }
+            />
+            <Route
+              path={PHARMA_CUSTOMER_ROUTES.HIERARCHY_GROUP_CREATE}
+              element={<PharmaBaseLayout component={<CreateGroupsLayout />} />}
+            />
+            <Route
+              path={PHARMA_CUSTOMER_ROUTES.HIERARCHY_SEGMENTATION}
+              element={
+                <PharmaBaseLayout component={<HierarchySegmentationLayout />} />
+              }
+            />
+
             <Route
               path={PHARMA_CUSTOMER_ROUTES.HOME_PAGE}
               element={<PharmaBaseLayout component={<HomeLayout />} />}

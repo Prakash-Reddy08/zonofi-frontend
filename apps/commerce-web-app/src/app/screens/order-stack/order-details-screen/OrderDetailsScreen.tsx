@@ -145,7 +145,7 @@ export const OrderDetailsScreen: React.FC = () => {
           selectedPrincipalName
         ) + PHARMA_CUSTOMER_ROUTES.ORDERS_LIST,
         {
-          state: { selectedTab: selectedTab },
+          // state: { selectedTab: selectedTab },
         }
       );
     } else {
@@ -398,7 +398,12 @@ export const OrderDetailsScreen: React.FC = () => {
               }
             />
             <AppliedSmartFilterView />
-            <View style={{ zIndex: -1, flex: 1 }}>
+            <View
+              style={
+                {}
+                // { zIndex: -1, flex: 1 }
+              }
+            >
               {response?.isLoading ? (
                 <View style={{ height: '100vh' }}>
                   <LoadingSpinner size={'large'} />

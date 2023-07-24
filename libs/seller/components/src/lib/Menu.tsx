@@ -2,7 +2,6 @@ import React, { useContext, useEffect } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import { useLinkTo } from '@react-navigation/native';
 import Icon from 'react-native-easy-icon';
 import {
   dispatch,
@@ -14,9 +13,10 @@ import {
   useLazyGetHierarchyListQuery,
 } from '@zonofi/seller-rtk-store';
 import { NavigationService } from '@zonofi/seller-utilities';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { PHARMA_CUSTOMER_ROUTES, ThemeContext, colors } from '@zonofi/shared';
 import { SVGS } from './Assets';
 import { color } from 'react-native-reanimated';
+import { useNavigate } from 'react-router-dom';
 
 const Menu = () => {
   const currentTheme = useContext(ThemeContext);
@@ -25,7 +25,7 @@ const Menu = () => {
   const theme1 = useTheme() as any;
   const workspaceData = useAppSelector(getWorkspace);
   const { fonts, fontSize } = theme1;
-  const linkTo = useLinkTo();
+  const navigate = useNavigate();
   const user = useAppSelector(getUserData);
   const userRole = user?.role;
   const userfirstName = user?.firstName;
@@ -73,7 +73,7 @@ const Menu = () => {
         </View>
         <View style={styles['divider']} />
         <TouchableOpacity
-          onPress={() => linkTo('/admin/teaminvites')}
+          onPress={() => navigate(PHARMA_CUSTOMER_ROUTES.TEAM_INVITES_LIST)}
           style={{ flexDirection: 'row', alignItems: 'center' }}
         >
           <Icon
@@ -110,9 +110,9 @@ const Menu = () => {
         <TouchableOpacity
           onPress={() => {
             if (hierarchyList.length > 0) {
-              linkTo('/admin/hierarchy/list');
+              navigate(PHARMA_CUSTOMER_ROUTES.HIERARCHY_LIST);
             } else {
-              linkTo('/admin/hierarchy/create');
+              navigate(PHARMA_CUSTOMER_ROUTES.HIERARCHY_CREATE);
             }
           }}
           style={{ flexDirection: 'row', alignItems: 'center' }}
@@ -136,7 +136,7 @@ const Menu = () => {
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={() => linkTo('/admin/imports')}
+          // onPress={() => linkTo('/admin/imports')}
           style={{ flexDirection: 'row', alignItems: 'center' }}
         >
           <Icon
@@ -160,7 +160,7 @@ const Menu = () => {
         {userRole === 'support' && (
           <TouchableOpacity
             onPress={() => {
-              linkTo('/admin/loginOnBehalf');
+              // linkTo('/admin/loginOnBehalf');
             }}
             style={{ flexDirection: 'row', alignItems: 'center' }}
           >
@@ -231,7 +231,7 @@ const Menu = () => {
           )}
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={() => linkTo('/admin/settings')}
+          // onPress={() => linkTo('/admin/settings')}
           style={{ flexDirection: 'row', alignItems: 'center' }}
         >
           <Icon
@@ -253,7 +253,7 @@ const Menu = () => {
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={() => linkTo('/admin/help')}
+          // onPress={() => linkTo('/admin/help')}
           style={{ flexDirection: 'row', alignItems: 'center' }}
         >
           <Icon
@@ -277,7 +277,7 @@ const Menu = () => {
         <TouchableOpacity
           onPress={() => {
             dispatch(logOut());
-            linkTo('/login');
+            navigate('/login');
           }}
           style={[styles['logout']]}
         >

@@ -24,6 +24,15 @@ export const PHARMA_CUSTOMER_ROUTES = {
   CREATE_CHANNEL_SCREEN: '/create-channel',
   CLAIM_DETAILS_SCREEN: '/claim/details',
   ORDER_DETAILS_SCREEN: '/order/details',
+  //SETTINGS
+  TEAM_INVITES_LIST: '/admin/teaminvites/sentTeamInvitesList',
+  //HIERARCHY
+  HIERARCHY_CREATE: '/admin/hierarchy/create',
+  HIERARCHY_LIST: '/admin/hierarchy/list',
+  HIERARCHY_GROUP: '/admin/hierarchy/group',
+  HIERARCHY_GROUP_CREATE: '/admin/hierarchy/creategroups',
+  HIERARCHY_SEGMENTATION: '/admin/hierarchy/segmentation',
+  SETTINGS: '/admin/settings',
 };
 
 export const PHARMA_CUSTOMER_ROUTES_VARIABLES = {
@@ -31,4 +40,13 @@ export const PHARMA_CUSTOMER_ROUTES_VARIABLES = {
     `/admin/principal/${principalName}`,
   ORDERS_VIEW_DETAILS: (id: number) => `/orders/${id}`,
   TRACK_PO_VIEW_DETAILS: (id: string) => `/orders/poFiles/${id}`,
+  HIERARCHY_GROUP: (id: any) => `/admin/hierarchy/group?id=${id}`,
+  HIERARCHY_SEGMENTATION: (name: any) =>
+    `/admin/hierarchy/segmentation?name=${name}`,
+  HIERARCHY_GROUP_CREATE: (data: {
+    itemId: any;
+    groupsName: any;
+    parentGroupId: any;
+  }) =>
+    `/admin/hierarchy/creategroups?id=${data.itemId}&name=${data.groupsName}&parentGroupId=${data.parentGroupId}`,
 };
