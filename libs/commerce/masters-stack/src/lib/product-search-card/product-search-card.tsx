@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { ThemeContext, colors, CustomPopUp, KeyboardItemMetaData } from '@zonofi/shared';
+import {
+  ThemeContext,
+  colors,
+  CustomPopUp,
+  KeyboardItemMetaData,
+} from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -229,8 +234,8 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
                             <>
                               {getTag(
                                 collection?.promotionType === 'buy_x_get_y_free'
-                                  ? 'Free Product'
-                                  : 'Offer',
+                                  ? `Buy ${collection.minQtyASC} Qty, get ${collection.freeQtyASC} free`
+                                  : `Buy ${collection.minQtyASC} Qty, get ${collection.discount} % off`,
                                 collection?.promotionType === 'buy_x_get_y_free'
                                   ? SVGS.Free
                                   : SVGS.offer
@@ -357,7 +362,10 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
         <>
           {enableAddToCart ? (
             <View style={{ marginRight: 50 }}>
-              <AddToCart selectedOrder={data} keyboardItemMetaData={keyboardItemMetaData} />
+              <AddToCart
+                selectedOrder={data}
+                keyboardItemMetaData={keyboardItemMetaData}
+              />
             </View>
           ) : (
             <TouchableOpacity

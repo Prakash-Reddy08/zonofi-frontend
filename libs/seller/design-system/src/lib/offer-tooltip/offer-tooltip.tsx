@@ -22,11 +22,13 @@ import { Button } from '../button/button';
 export interface OfferTooltipProps {
   variant: 'Offer Applied' | 'Offer Missed' | 'Free Product' | 'Discount';
   promotionId: number;
+  text?: string;
 }
 
 export const OfferTooltip: React.FC<OfferTooltipProps> = ({
   variant,
   promotionId,
+  text,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -238,7 +240,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
         <View style={{ marginLeft: -4 }}>
           <Tag
             style={tagStyle}
-            label={variant}
+            label={text ? text : variant}
             iconRight={
               offerApplied || offerMissed ? (
                 <Image
