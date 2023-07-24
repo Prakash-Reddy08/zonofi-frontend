@@ -227,6 +227,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       }
 
       const disc = Number(product?.promotions[0]?.discount);
+      const discType = product?.promotions[0]?.promotionType;
       return {
         id: product.id,
         skuCode: product.sku,
@@ -422,7 +423,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         pts: (
           <View style={styles.ptsWrapper}>
             <Text>{getFormattedAmount((product.price ?? 0) / 100)}</Text>
-            {!_.isNaN(disc) && (
+            {!_.isNaN(disc) && discType !== 'buy_x_get_y_free' && (
               <Text
                 style={[
                   styles.strikedText,
