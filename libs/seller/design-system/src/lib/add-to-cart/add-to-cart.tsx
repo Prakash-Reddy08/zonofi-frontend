@@ -75,13 +75,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   const inputRef = useRef(null) as any;
 
-  const [keyboardAddToCart, setKeyboardAddToCart] = useState(
-    keyboardItemMetaData?.keyboardAddToCart
-  );
-  const [keyboardIsActive, setKeyboardIsActive] = useState(
-    keyboardItemMetaData?.keyboardIsActive
-  );
-
   const product = useMemo(() => {
     const selectedOrderId = selectedOrder?.id || selectedOrder?.product?.sku;
     const filteredProduct = orderLines?.find(
@@ -208,22 +201,59 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   );
 
   const handleKeyPress = (e: any) => {
-    if(e.nativeEvent.key === 'Enter'){
-      updateQuantity(Number(quantity))
-    } else if(e.nativeEvent.key === 'ArrowUp'){
+    if (e.nativeEvent.key === 'Enter') {
+      updateQuantity(Number(quantity));
+    } else if (e.nativeEvent.key === 'ArrowUp') {
       e.nativeEvent.preventDefault();
-     changeQuantityToCart(Action.add);
-    } else if(e.nativeEvent.key === 'ArrowDown'){
+      changeQuantityToCart(Action.add);
+    } else if (e.nativeEvent.key === 'ArrowDown') {
       e.nativeEvent.preventDefault();
-      changeQuantityToCart(Action.delete)
-    } else if(e.nativeEvent.key === 'Tab' || e.nativeEvent.key === 'Escape'){
+      changeQuantityToCart(Action.delete);
+    } else if (e.nativeEvent.key === 'Escape') {
       e.nativeEvent.preventDefault();
       inputRef.current?.blur();
-      keyboardItemMetaData?.keyboardCallback(keyboardItemMetaData?.keyboardListIndex)
-    } else if(e.nativeEvent.key === 'Delete'){
+      keyboardItemMetaData?.keyboardCallback(
+        keyboardItemMetaData?.keyboardListIndex,
+        'escape'
+      );
+    } else if (e.shiftKey && e.nativeEvent.key === 'Tab') {
       e.nativeEvent.preventDefault();
-      changeQuantityToCart(Action.remove)
+      inputRef.current?.blur();
+      keyboardItemMetaData?.keyboardCallback(
+        keyboardItemMetaData?.keyboardListIndex,
+        'shiftTab'
+      );
+    } else if (e.nativeEvent.key === 'Tab') {
+      e.nativeEvent.preventDefault();
+      inputRef.current?.blur();
+      keyboardItemMetaData?.keyboardCallback(
+        keyboardItemMetaData?.keyboardListIndex,
+        'tab'
+      );
+    } else if (e.nativeEvent.key === 'Delete') {
+      e.nativeEvent.preventDefault();
+      changeQuantityToCart(Action.remove);
+      keyboardItemMetaData?.keyboardCallback(
+        keyboardItemMetaData?.keyboardListIndex,
+        'delete'
+      );
     }
+  };
+
+  const handleClick = () => {
+    console.log("clicked")
+    keyboardItemMetaData?.keyboardCallback(
+      keyboardItemMetaData?.keyboardListIndex,
+      'click'
+    );
+  }
+
+  const handleBlur = () => {
+    updateQuantity(Number(quantity));
+    keyboardItemMetaData?.keyboardCallback(
+      keyboardItemMetaData?.keyboardListIndex,
+      'blur'
+    );
   }
 
   useEffect(() => {
@@ -275,12 +305,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         sendPostRequest(minOrderQty);
       }
     }
-    setKeyboardAddToCart(keyboardItemMetaData?.keyboardAddToCart);
   }, [keyboardItemMetaData?.keyboardAddToCart]);
-
-  useEffect(() => {
-    setKeyboardIsActive(keyboardItemMetaData?.keyboardIsActive);
-  }, [keyboardItemMetaData?.keyboardIsActive]);
 
   useEffect(() => {
     if (keyboardItemMetaData?.keyboardEditQty) {
@@ -303,7 +328,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           }}
           disabled={isDisabled ? isDisabled : false}
           style={
-            keyboardIsActive
+            keyboardItemMetaData?.keyboardIsActive
               ? {
                   padding: 10,
                   backgroundColor: theme?.table.underline,
@@ -316,7 +341,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         >
           <Text
             style={
-              keyboardIsActive
+              keyboardItemMetaData?.keyboardIsActive
                 ? {
                     fontSize: 16,
                     color: 'white',
@@ -338,7 +363,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               type={'font-awesome'}
               name={'arrow-circle-right'}
               color={
-                keyboardIsActive
+                keyboardItemMetaData?.keyboardIsActive
                   ? 'white'
                   : isDisabled
                   ? isDisabled
@@ -457,6 +482,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             }}
             editable={!isLoading}
             onKeyPress={handleKeyPress}
+            onFocus={handleClick}
             value={isEdit ? quantity : product.quantity.toString()}
             style={[
               styles.inputBox,
@@ -466,7 +492,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 fontSize: 14,
               },
             ]}
-            onBlur={() => updateQuantity(Number(quantity))}
+            onBlur={handleBlur}
           />
           <TouchableOpacity
             disabled={isLoading}

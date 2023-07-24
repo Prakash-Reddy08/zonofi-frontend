@@ -146,7 +146,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         } else if (event.code === 'Enter') {
           let tempArr = keyboardItemMetaData.slice();
           if (tempArr) {
-            tempArr[currentIndex].keyboardAddToCart += 1;
+            tempArr[currentIndex].keyboardAddToCart = true;
           }
           setSearchItemMetaData(tempArr);
         }
@@ -187,7 +187,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     let tempArr: KeyboardItemMetaData[] = [];
     data?.forEach((item, index) => {
       tempArr.push({
-        keyboardAddToCart: 0,
+        keyboardAddToCart: true,
         keyboardIsActive: false,
         keyboardEditQty: false,
         keyboardCallback: toggleKeyboardQty,

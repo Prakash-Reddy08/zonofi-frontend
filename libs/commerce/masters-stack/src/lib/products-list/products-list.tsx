@@ -61,7 +61,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const [currentActiveIndex, setCurrentActiveIndex] = useState(0);
 
   useKeyPress(
-    ['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'],
+    ['ArrowUp', 'ArrowDown', 'Enter', 'Backspace', 'Tab'],
     (event: KeyboardEvent) => {
       const container = containerRef.current;
 
@@ -92,9 +92,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         } else if (event.code === 'Enter') {
           let tempArr = keyboardItemMetaData.slice();
           if (tempArr) {
-            tempArr[currentActiveIndex].keyboardAddToCart += 1;
+            tempArr[currentActiveIndex].keyboardAddToCart = true;
           }
           setSearchItemMetaData(tempArr);
+        } else if(event.code === 'Tab'){
+          event.stopPropagation();
+          event.preventDefault();
         }
         setCurrentActiveIndex(newCurrentIndex);
       }
@@ -108,8 +111,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         const containerRect = containerRef.current.getBoundingClientRect();
         const itemRect = listItemRef.getBoundingClientRect();
 
-        const itemTop = itemRect.top - containerRect.top;
-        const itemBottom = itemRect.bottom - containerRect.top;
+        const itemTop = itemRect.top - containerRect.top - 100;
+        const itemBottom = itemRect.bottom - containerRect.top + 50;
         const containerHeight = containerRef.current.clientHeight;
 
         if (itemTop < 0) {
@@ -120,11 +123,36 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       }
     }
   };
+  
 
-  const toggleKeyboardQty = (selectedIndex: number) => {
+  const keyboardCallback = (
+    selectedIndex: number,
+    keyCombination?: string
+  ) => {
     setSearchItemMetaData((prevState) => {
       let tempArr = prevState;
-      tempArr[selectedIndex].keyboardEditQty = !tempArr[selectedIndex].keyboardEditQty;
+      tempArr[selectedIndex].keyboardEditQty =
+        !tempArr[selectedIndex].keyboardEditQty;
+      let newCurrentIndex = selectedIndex;
+      if (keyCombination === 'tab') {
+        newCurrentIndex = Math.min(selectedIndex + 1, (data?.length ?? 0) - 1);
+        tempArr[newCurrentIndex].keyboardEditQty = true;
+      } else if(keyCombination === 'shiftTab'){
+        newCurrentIndex = Math.min(selectedIndex - 1, (data?.length ?? 0) - 1);
+        tempArr[newCurrentIndex].keyboardEditQty = true;
+      } else if(keyCombination === 'delete'){
+        tempArr[newCurrentIndex].keyboardAddToCart = false;
+      } else if(keyCombination === 'escape'){
+        tempArr[newCurrentIndex].keyboardEditQty = false;
+      } else if(keyCombination === 'click'){
+        newCurrentIndex = selectedIndex;
+        tempArr[newCurrentIndex].keyboardEditQty = true;
+      } else if(keyCombination === 'blur'){
+        newCurrentIndex = selectedIndex;
+        tempArr[newCurrentIndex].keyboardEditQty = false;
+      }
+      scrollToItem(newCurrentIndex);
+      setCurrentActiveIndex(newCurrentIndex);
       return tempArr;
     });
   };
@@ -133,10 +161,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     let tempArr: KeyboardItemMetaData[] = [];
     data?.forEach((item, index) => {
       tempArr.push({
-        keyboardAddToCart: 0,
+        keyboardAddToCart: false,
         keyboardIsActive: false,
         keyboardEditQty: false,
-        keyboardCallback: toggleKeyboardQty,
+        keyboardCallback: keyboardCallback,
         keyboardListIndex: index,
       });
     });

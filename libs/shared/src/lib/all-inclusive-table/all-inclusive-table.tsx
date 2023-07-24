@@ -145,10 +145,6 @@ export const AllInclusiveTable = (props: any) => {
           {tableInstance.getRowModel().rows.map((row, index) => {
             const evenRow = index % 2 === 0;
             const isSelected = currentActiveIndex === index;
-            let ref = null;
-            if(listItemRefs){
-              ref = listItemRefs.current[index];
-            } 
             return row.getCanExpand() ? (
               <tr key={row.id}>
                 <td>
@@ -169,7 +165,7 @@ export const AllInclusiveTable = (props: any) => {
                     totalSubRowCounts: row.getParentRow()?.subRows.length || 0,
                   }),
                 }}
-                ref={ref}
+                ref={(ref) => listItemRefs ? listItemRefs.current[index] = ref : ref}
               >
                 {row.getVisibleCells().map((cell) => (
                   <td
