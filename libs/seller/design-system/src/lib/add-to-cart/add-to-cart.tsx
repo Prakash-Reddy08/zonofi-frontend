@@ -73,6 +73,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     []
   );
 
+  const [keyboardAddToCart, setKeyboardAddToCart] = useState(keyboardItemMetaData?.keyboardAddToCart);
+
   const inputRef = useRef(null) as any;
 
   const product = useMemo(() => {
@@ -309,8 +311,10 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     if (keyboardItemMetaData?.keyboardAddToCart) {
       if (product.quantity === 0) {
         sendPostRequest(minOrderQty);
+        console.log("enter press from addtocart")
       }
     }
+    setKeyboardAddToCart(keyboardItemMetaData?.keyboardAddToCart);
   }, [keyboardItemMetaData?.keyboardAddToCart]);
 
   useEffect(() => {

@@ -116,20 +116,16 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   useKeyPress(
     ['ArrowUp', 'ArrowDown', 'Enter', 'Backspace', 'Tab'],
     (event: KeyboardEvent) => {
-      // Search Bar handler
+      // Product list handler
       const container = containerRef.current;
 
       if (container) {
         let newCurrentIndex = currentActiveIndex;
 
         if (event.code === 'ArrowUp') {
-          if (currentActiveIndex === 0) {
-            listItemRefs?.current[0].blur();
-            inputRef.current?.focus();
-            newCurrentIndex = -1;
-          } else {
+          if (currentActiveIndex !== 0) {
             newCurrentIndex = Math.max(currentActiveIndex - 1, 0);
-            let tempArr = keyboardItemMetaData.slice();
+            const tempArr = keyboardItemMetaData?.slice();
             if (tempArr) {
               tempArr[newCurrentIndex].keyboardEditQty = true;
             }
@@ -137,19 +133,25 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             scrollToItem(newCurrentIndex);
           }
         } else if (event.code === 'ArrowDown') {
-          newCurrentIndex = Math.min(currentActiveIndex + 1, (data?.length ?? 0) - 1);
-          let tempArr = keyboardItemMetaData.slice();
+          newCurrentIndex = Math.min(
+            currentActiveIndex + 1,
+            (data?.length ?? 0) - 1
+          );
+          const tempArr = keyboardItemMetaData?.slice();
           if (tempArr) {
             tempArr[newCurrentIndex].keyboardEditQty = true;
           }
           setSearchItemMetaData(tempArr);
           scrollToItem(newCurrentIndex);
         } else if (event.code === 'Enter') {
-          let tempArr = keyboardItemMetaData.slice();
+          const tempArr = keyboardItemMetaData?.slice();
           if (tempArr) {
             tempArr[currentActiveIndex].keyboardAddToCart = true;
           }
           setSearchItemMetaData(tempArr);
+        } else if (event.code === 'Tab') {
+          event.stopPropagation();
+          event.preventDefault();
         }
         setCurrentActiveIndex(newCurrentIndex);
       }
@@ -177,26 +179,23 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     }
   };
 
-  const keyboardCallback = (
-    selectedIndex: number,
-    keyCombination?: string
-  ) => {
+  const keyboardCallback = (selectedIndex: number, keyCombination?: string) => {
     setSearchItemMetaData((prevState) => {
-      let tempArr = prevState;
+      const tempArr = prevState;
       let newCurrentIndex = selectedIndex;
       if (keyCombination === 'tab') {
         newCurrentIndex = Math.min(selectedIndex + 1, (data?.length ?? 0) - 1);
         tempArr[selectedIndex].keyboardEditQty = false;
         tempArr[newCurrentIndex].keyboardEditQty = true;
-      } else if(keyCombination === 'shiftTab'){
-        newCurrentIndex = Math.min(selectedIndex - 1, (data?.length ?? 0) - 1);
+      } else if (keyCombination === 'shiftTab') {
+        newCurrentIndex = Math.max(selectedIndex - 1, 0);
         tempArr[selectedIndex].keyboardEditQty = false;
         tempArr[newCurrentIndex].keyboardEditQty = true;
-      } else if(keyCombination === 'delete'){
+      } else if (keyCombination === 'delete') {
         tempArr[newCurrentIndex].keyboardAddToCart = false;
-      } else if(keyCombination === 'escape' || keyCombination === 'blur'){
+      } else if (keyCombination === 'escape' || keyCombination === 'blur') {
         tempArr[newCurrentIndex].keyboardEditQty = false;
-      } else if(keyCombination === 'click'){
+      } else if (keyCombination === 'click') {
         tempArr[newCurrentIndex].keyboardEditQty = true;
       }
       scrollToItem(newCurrentIndex);
