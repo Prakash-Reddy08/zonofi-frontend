@@ -377,16 +377,16 @@ export const OrderScreen: React.FC = () => {
   const renderPoSearchCard = (item: any, searchKey: string) => {
     return (
       <PoorderSearchCard
-        id={highlight(item?.number?.toString() ?? '', searchKey)}
+        poNo={highlight(item?.number?.toString() ?? '', searchKey)}
         orderNo={item?.number}
         date={moment(item?.uploadedDate).format('DD/MM/YYYY')}
-        poNo={item?.number ?? ''}
+        id={item?.id}
         status={item?.status}
         coNo={'-'}
         skuCount={item?.skuCount}
         orderedAmt={item?.total}
         invoiceNo={'-'}
-        invoiceAmt={'-'}
+        invoiceAmt={item?.invoiceAmt}
         enableDivider={true}
         handleNavigate={handleNavigatePo}
       />

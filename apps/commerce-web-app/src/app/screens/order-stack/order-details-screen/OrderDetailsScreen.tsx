@@ -52,7 +52,6 @@ export const OrderDetailsScreen: React.FC = () => {
   const { theme } = currentTheme;
   const location = useLocation();
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const selectedTab = location.state && location.state.selectedTab;
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -126,7 +125,6 @@ export const OrderDetailsScreen: React.FC = () => {
         invoicedItems={item?.invoice?.totalQty || 0}
         invoiceAmt={item?.invoice?.totalAmount || '-'}
         enableDivider={true}
-        handleNavigate={() => {}}
       />
     );
   };
@@ -135,10 +133,12 @@ export const OrderDetailsScreen: React.FC = () => {
     if (!cfaView) {
       dispatch(updateHeaderVisible(true));
       navigate(ROUTES.PRINCIPAL_ORDER_LIST, {
-        state: { selectedTab: selectedTab },
+        state: location.state,
       });
     } else {
-      navigate(ROUTES.CFA_ORDER_LIST);
+      navigate(ROUTES.CFA_ORDER_LIST, {
+        state: location.state,
+      });
     }
   };
 
@@ -227,8 +227,7 @@ export const OrderDetailsScreen: React.FC = () => {
     } else if (submitResponse.isError) {
       dispatch(
         showToast({
-          // @ts-ignore
-          message: submitResponse.error?.data?.message,
+          message: (submitResponse.error as any)?.data?.message,
           type: ErrorVariants.DANGER,
           canDisplay: true,
           responseStatus: 'Error',
@@ -309,6 +308,13 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   };
 
+  const onDownloadOrder = () => {
+    downloadOrderDetails({
+      workspaceId: workspaceId,
+      orderId: response?.data?.id?.toString(),
+    });
+  };
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -321,12 +327,7 @@ export const OrderDetailsScreen: React.FC = () => {
         tagRequired={true}
         isCfaView={cfaView}
         onSubmit={onSubmitOrder}
-        onDownload={() => {
-          downloadOrderDetails({
-            workspaceId: workspaceId,
-            orderId: response?.data?.id?.toString(),
-          });
-        }}
+        onDownload={onDownloadOrder}
         invoices={
           response?.data?.invoiceSummary?.invoices?.map((x) => ({
             id: x.id,
@@ -334,7 +335,11 @@ export const OrderDetailsScreen: React.FC = () => {
           })) ?? []
         }
       />
-      <OrderDetailsSummary summary={response?.data} isCfaView={cfaView} />
+      <OrderDetailsSummary
+        summary={response?.data}
+        isCfaView={cfaView}
+        onDownload={onDownloadOrder}
+      />
       <LinearGradientCard
         cardStyle={{
           flex: 1,
@@ -405,7 +410,6 @@ export const OrderDetailsScreen: React.FC = () => {
                   sortDirection={sortDirection}
                   setSortDirection={setSortDirection}
                   columnConfig={columnConfig}
-                  handleNavigate={() => {}}
                 />
               ) : (
                 <EmptyView

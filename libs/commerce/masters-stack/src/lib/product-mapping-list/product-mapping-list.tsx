@@ -82,7 +82,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             id: x.id,
             distributorErpSku: x.distributorErpSku,
             principalErpSku: x.principalErpSku ?? '-',
-            principalProductName: x.isMapped ? x.distributorProductName : '-',
+            principalProductName: x.principalProductName ?? '-',
             distributorProductName: x.distributorProductName,
             isMapped: x.isMapped,
             poFileId: x.poFileId,
@@ -182,6 +182,10 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           principalProductName: selectedProduct?.name ?? '',
           minQty: selectedProduct?.minOrderQty ?? 0,
           currentStock: selectedProduct?.stock ?? 'NA',
+          unitQuantity:
+            Math.ceil(
+              (x.unitQuantity ?? 0) / (selectedProduct?.packSize ?? 1)
+            ) * (selectedProduct?.packSize ?? 1),
         };
       } else {
         return x;

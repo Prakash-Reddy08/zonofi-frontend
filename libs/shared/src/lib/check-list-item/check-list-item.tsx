@@ -13,12 +13,14 @@ interface CheckListItemProps {
   };
   onPress: (id: string) => void;
   selectedIds: string[];
+  showCheckIcon?: boolean;
 }
 
 export const CheckListItem: React.FC<CheckListItemProps> = ({
   listItem,
   onPress,
   selectedIds,
+  showCheckIcon = true,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -34,6 +36,7 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
       >
         {listItem.icon}
         <Text
+          numberOfLines={1}
           style={[
             styles.regularText,
             {
@@ -57,21 +60,23 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
           </Text>
         )}
       </View>
-      {selectedIds.includes(listItem.id) ? (
-        <Icon
-          type="material"
-          name="check-circle"
-          color={colors.jade.secondary}
-          size={20}
-        />
-      ) : (
-        <Icon
-          type="material"
-          name="circle"
-          color={colors.chineseBlack.secondary}
-          size={20}
-        />
-      )}
+      {showCheckIcon ? (
+        selectedIds.includes(listItem.id) ? (
+          <Icon
+            type="material"
+            name="check-circle"
+            color={colors.jade.secondary}
+            size={20}
+          />
+        ) : (
+          <Icon
+            type="material"
+            name="circle"
+            color={colors.chineseBlack.secondary}
+            size={20}
+          />
+        )
+      ) : null}
     </TouchableOpacity>
   );
 };

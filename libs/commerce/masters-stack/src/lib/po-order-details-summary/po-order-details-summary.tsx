@@ -1,219 +1,241 @@
-import React, { useContext } from 'react';
-import { ThemeContext, getFormattedAmount, DetailsItem } from '@zonofi/shared';
+import React, { useContext, useRef, useState } from 'react';
+import {
+  ThemeContext,
+  getFormattedAmount,
+  DetailsItem,
+  LoadingSpinner,
+} from '@zonofi/shared';
 import { View } from 'react-native';
-import OrderSummary from '../order-summary/order-summary';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import { PoOrderDetailsResponse } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { isFinite } from 'lodash';
 
 export interface PoOrderDetailsSummaryProps {
-  data: PoOrderDetailsResponse;
+  summary: PoOrderDetailsResponse;
+  onDownload?: () => void;
+}
+
+interface SummaryItem {
+  id: string;
+  header: string;
+  value: string;
+  color?: string;
+  underline?: boolean;
+  bold?: boolean;
 }
 
 export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
-  data,
+  summary,
+  onDownload,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const totalOrderValue =
-    Number(data?.totalWithTax) - Number(data?.tax) + Number(data?.discount);
-  const grossOrderValue = totalOrderValue - Number(data?.discount);
+  const ref = useRef(null) as any;
+  const [width, setWidth] = useState(0);
+  const handleLayout = () => {
+    ref.current?.measure((_x: any, _y: any, width: any, _height: any) => {
+      setWidth(width);
+    });
+  };
 
-  const dataa = () => {
+  const totalOrderValue =
+    Number(summary?.totalWithTax) -
+    Number(summary?.tax) +
+    Number(summary?.discount);
+  const grossOrderValue = totalOrderValue - Number(summary?.discount);
+
+  const summaryLine1: SummaryItem[] = [
+    {
+      id: 'orderDate',
+      header: 'Order Date',
+      value: summary?.uploadedDate
+        ? moment(summary?.uploadedDate).format('DD/MM/YYYY')
+        : '-',
+    },
+    {
+      id: 'skuCount',
+      header: 'SKU Count',
+      value: summary?.skuCount?.toString() ?? '-',
+    },
+    {
+      id: 'orderVia',
+      header: 'Mode of Order',
+      value: summary?.importSource ?? 'manual',
+    },
+    {
+      id: 'orderedBy',
+      header: 'Ordered By',
+      value: summary?.orderedBy?.userName
+        ? `${summary?.orderedBy?.userName} (${
+            summary?.orderedBy?.userType ?? ''
+          })`
+        : '',
+      color: '#4481B4',
+      underline: true,
+    },
+  ];
+
+  const summaryLine2: SummaryItem[] = [
+    {
+      id: 'totalOrderValue',
+      header: 'Total Order Value',
+      value: getFormattedAmount(totalOrderValue),
+      bold: true,
+    },
+    {
+      id: 'schemeSavings',
+      header: '(-) Scheme Savings',
+      value: getFormattedAmount(Number(summary?.discount)),
+      color: '#4F9E52',
+      bold: true,
+    },
+    {
+      id: 'grossOrderValue',
+      header: '(=) Gross Order Value',
+      value: getFormattedAmount(grossOrderValue),
+      bold: true,
+    },
+    {
+      id: 'tax',
+      header: '(+) Tax',
+      value: getFormattedAmount(Number(summary?.tax)),
+      bold: true,
+    },
+    {
+      id: 'netOrderValue',
+      header: '(=) Net Order Value',
+      value: getFormattedAmount(grossOrderValue + Number(summary?.tax)),
+      bold: true,
+    },
+  ];
+
+  const summaryLine3: SummaryItem[] = [
+    {
+      id: 'totalInvoicedValue',
+      header: 'Total Invoiced Value',
+      value: getFormattedAmount(Number(summary?.invoiceSummary?.totalAmount)),
+      bold: true,
+    },
+    {
+      id: 'schemeSavings',
+      header: '(-) Scheme Savings',
+      value: getFormattedAmount(Number(summary?.invoiceSummary?.discount)),
+      color: '#4F9E52',
+      bold: true,
+    },
+    {
+      id: 'grossInvoicedValue',
+      header: '(=) Gross Invoiced Value',
+      value: getFormattedAmount(
+        Number(summary?.invoiceSummary?.totalAmount) -
+          Number(
+            isFinite(Number(summary?.invoiceSummary?.discount))
+              ? summary?.invoiceSummary?.discount
+              : 0
+          )
+      ),
+      bold: true,
+    },
+    {
+      id: 'tax',
+      header: '(+) Tax',
+      value: getFormattedAmount(Number(summary?.invoiceSummary?.taxAmount)),
+      bold: true,
+    },
+    {
+      id: 'netOrderValue',
+      header: '(=) Net Order Value',
+      value: getFormattedAmount(Number(summary?.invoiceSummary?.totalAmount)),
+      bold: true,
+    },
+    {
+      id: 'invoicedQty',
+      header: 'Invoiced Qty',
+      value: isFinite(Number(summary?.invoiceSummary?.totalQty))
+        ? summary?.invoiceSummary?.totalQty.toLocaleString()
+        : '0',
+      bold: true,
+    },
+  ];
+
+  const itemWidth = width / 6;
+
+  const displayData = (data: SummaryItem[]) => {
     return (
-      <View>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <View style={{ width: '15%' }}>
-            <DetailsItem
-              heading={'Order Date'}
-              value={
-                data?.uploadedDate
-                  ? moment(data?.uploadedDate).format('DD/MM/YYYY')
-                  : '-'
-              }
-              padding={true}
-              headingFont={theme.fontConfig.bold}
-            />
-          </View>
-          <View style={{ width: '15%' }}>
-            <DetailsItem
-              heading={'SKU Count'}
-              value={data?.skuCount ?? '-'}
-              padding={true}
-              headingFont={theme.fontConfig.regular}
-            />
-          </View>
-          <View
-            style={{
-              width: '15%',
-              justifyContent: 'space-between',
-              flexDirection: 'row',
-            }}
-          >
-            <DetailsItem
-              heading={'Mode of Order'}
-              list={
-                <View style={{ marginLeft: -4 }}>
-                  <OrderTypeTag
-                    type={data?.importSource ?? 'manual'}
-                    category="Order"
-                  />
-                </View>
-              }
-              padding={true}
-              headingFont={theme.fontConfig.bold}
-            />
-          </View>
-          <View style={{ width: '45%' }}>
-            <DetailsItem
-              heading={'Ordered By'}
-              value={
-                data?.orderedBy?.userName
-                  ? `${data?.orderedBy?.userName} (${
-                      data?.orderedBy?.userType ?? ''
-                    })`
-                  : ''
-              }
-              padding={true}
-              headingFont={theme.fontConfig.bold}
-              textColor={'#4481B4'}
-              underline={true}
-            />
-          </View>
-        </View>
-        <View
-          style={{
-            borderWidth: 1,
-            borderColor: theme.table.highlight,
-            backgroundColor: theme.table.highlight,
-            marginTop: 6,
-            marginBottom: 1,
-            marginHorizontal: 10,
-          }}
-        ></View>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <View style={{ width: '15%' }}>
-            <DetailsItem
-              heading={'Total Order Value'}
-              value={totalOrderValue}
-              padding={true}
-              valueFont={theme.fontConfig.bold}
-              headingFont={theme.fontConfig.bold}
-            />
-            <DetailsItem
-              heading={'Total Invoiced Value'}
-              value={getFormattedAmount(
-                Number(data?.invoiceSummary?.totalAmount)
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        {data.map((item) => {
+          const bold = item.bold ?? false;
+          return (
+            <View style={{ width: itemWidth }}>
+              {item.id === 'orderVia' ? (
+                <DetailsItem
+                  heading={item.header}
+                  list={
+                    <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
+                      <OrderTypeTag
+                        type={item.value}
+                        category="Order"
+                        fileDateTime={summary?.uploadedDate}
+                        downloadFile={onDownload}
+                      />
+                    </View>
+                  }
+                  padding={true}
+                  headingFont={theme.fontConfig.bold}
+                />
+              ) : (
+                <DetailsItem
+                  heading={item.header}
+                  value={item.value}
+                  padding={true}
+                  headingFont={theme.fontConfig.bold}
+                  underline={item.underline}
+                  textColor={item.color}
+                  valueFont={
+                    bold ? theme.fontConfig.bold : theme.fontConfig.regular
+                  }
+                />
               )}
-              padding={true}
-              valueFont={theme.fontConfig.bold}
-              headingFont={theme.fontConfig.bold}
-            />
-          </View>
-          <View style={{ width: '15%' }}>
-            <DetailsItem
-              heading={'(-) Scheme Savings'}
-              value={getFormattedAmount(Number(data?.discount))}
-              padding={true}
-              valueFont={theme.fontConfig.bold}
-              headingFont={theme.fontConfig.bold}
-              textColor={'#4F9E52'}
-            />
-            <DetailsItem
-              heading={'(-) Scheme Savings'}
-              value={getFormattedAmount(
-                Number(data?.invoiceSummary?.totalAmount) -
-                  Number(
-                    isFinite(Number(data?.invoiceSummary?.discount))
-                      ? data?.invoiceSummary?.discount
-                      : 0
-                  )
-              )}
-              padding={true}
-              valueFont={theme.fontConfig.bold}
-              headingFont={theme.fontConfig.bold}
-              textColor={'#4F9E52'}
-            />
-          </View>
-          <View style={{ width: '15%' }}>
-            <DetailsItem
-              heading={'(=) Gross Order Value'}
-              value={getFormattedAmount(grossOrderValue)}
-              padding={true}
-              valueFont={theme.fontConfig.bold}
-              headingFont={theme.fontConfig.bold}
-            />
-            <DetailsItem
-              heading={'(=) Gross Invoiced Value'}
-              value={getFormattedAmount(Number(data?.invoiceSummary?.discount))}
-              padding={true}
-              valueFont={theme.fontConfig.bold}
-              headingFont={theme.fontConfig.bold}
-            />
-          </View>
-          <View>
-            <DetailsItem
-              heading={'(+) Tax'}
-              value={getFormattedAmount(Number(data?.tax))}
-              padding={true}
-              valueFont={theme.fontConfig.bold}
-              headingFont={theme.fontConfig.bold}
-            />
-            <DetailsItem
-              heading={'(+) Tax'}
-              value={getFormattedAmount(
-                Number(data?.invoiceSummary?.taxAmount)
-              )}
-              padding={true}
-              valueFont={theme.fontConfig.bold}
-              headingFont={theme.fontConfig.bold}
-            />
-          </View>
-          <View>
-            <DetailsItem
-              heading={'(=) Net Order Value'}
-              value={getFormattedAmount(grossOrderValue + Number(data?.tax))}
-              padding={true}
-              valueFont={theme.fontConfig.bold}
-              headingFont={theme.fontConfig.regular}
-            />
-            <DetailsItem
-              heading={'(=) Net Order Value'}
-              value={getFormattedAmount(
-                Number(data?.invoiceSummary?.totalAmount)
-              )}
-              padding={true}
-              valueFont={theme.fontConfig.bold}
-              headingFont={theme.fontConfig.bold}
-            />
-          </View>
-          <View
-            style={{
-              justifyContent: 'center',
-              width: '10%',
-              marginTop: 26,
-              alignItems: 'flex-start',
-            }}
-          >
-            <DetailsItem
-              heading={'Invoiced Qty'}
-              value={
-                isFinite(Number(data?.invoiceSummary?.totalQty))
-                  ? data?.invoiceSummary?.totalQty
-                  : '0'
-              }
-              padding={true}
-              valueFont={theme.fontConfig.bold}
-              headingFont={theme.fontConfig.bold}
-            />
-          </View>
-        </View>
+            </View>
+          );
+        })}
       </View>
     );
   };
-  return <OrderSummary value={dataa()} />;
+
+  return (
+    <View
+      ref={ref}
+      onLayout={handleLayout}
+      style={{
+        backgroundColor: theme.table.linearGradient.primary,
+        borderRadius: 4,
+        marginVertical: 10,
+        height: 196,
+        padding: 10,
+      }}
+    >
+      {width === 0 ? (
+        <LoadingSpinner size={'large'} />
+      ) : (
+        <>
+          {displayData(summaryLine1)}
+          <View
+            style={{
+              height: 1,
+              backgroundColor: theme.table.highlight,
+              marginVertical: 6,
+              marginHorizontal: 10,
+            }}
+          />
+          {displayData(summaryLine2)}
+          {displayData(summaryLine3)}
+        </>
+      )}
+    </View>
+  );
 };
 
 export default PoOrderDetailsSummary;
