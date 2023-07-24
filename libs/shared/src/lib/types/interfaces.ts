@@ -322,6 +322,7 @@ export interface ColumnConfig {
     | 'space-evenly';
   isHyperlink?: boolean;
   isVisible?: boolean;
+  isComponent?: boolean;
   isCheckboxField?: boolean;
   checkboxIcon?: string;
   handleCheckboxClick?: () => void;
