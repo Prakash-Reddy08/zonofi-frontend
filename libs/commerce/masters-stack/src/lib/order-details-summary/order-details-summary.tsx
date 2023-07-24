@@ -78,7 +78,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
       header: 'SKU Count',
       value: summary?.skucount?.toString() ?? '-',
     },
-    { id: 'distributor', header: 'Distributor', value: '-' },
+    { id: 'distributor', header: 'Distributor', value: summary?.customerName ?? '-' },
     {
       id: 'orderedBy',
       header: 'Ordered By',
@@ -158,6 +158,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
 
     return (
       <View
+        key={item?.id}
         style={[
           { width: itemWidth * size },
           item.id === 'netOrderValue' && {

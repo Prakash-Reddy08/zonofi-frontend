@@ -7,6 +7,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { CustomSvg, Strings, ThemeContext } from '@zonofi/shared';
+import _ from 'lodash';
 import React, { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 
@@ -34,7 +35,9 @@ export const CartHeader: React.FC<CartHeaderProps> = ({ cartType }) => {
           fontSize: 22,
         }}
       >
-        {`${selectedCustomer.name ?? 'Your'} Cart`}
+        {`${
+          !_.isEmpty(selectedCustomer.name) ? selectedCustomer.name : 'Your'
+        } Cart`}
       </Text>
       <View style={styles.row}>
         {cartType !== 'mini' && (

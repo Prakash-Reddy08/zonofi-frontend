@@ -68,6 +68,11 @@ export const cfaOrderConfig: Record<CfaOrdersColumnKey, ColumnConfig> = {
     isVisible: false,
     isAdditional: true,
   },
+  headerDivision: {
+    name: 'Header Division',
+    isAdditional: true,
+    isVisible: false,
+  },
   divisions: {
     name: 'Divisions',
     isVisible: false,
@@ -75,12 +80,5 @@ export const cfaOrderConfig: Record<CfaOrdersColumnKey, ColumnConfig> = {
   },
   download: {
     name: '',
-    isActionable: true,
-    isComponent: true
-  },
-  headerDivision: {
-    name: 'Header Division',
-    isAdditional: true,
-    isVisible: false,
   },
 };
