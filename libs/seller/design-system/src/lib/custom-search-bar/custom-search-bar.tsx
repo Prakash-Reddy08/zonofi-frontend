@@ -93,10 +93,15 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   const handleKeyDown = (e: any) => {
     if (e.nativeEvent.key === 'Enter') {
       handleKeyEnter();
-    } else if (e.code === 'ArrowDown') {
+    } else if (e.code === 'Tab') {
       e.nativeEvent.preventDefault();
       inputRef.current?.blur();
       listItemRefs?.current[0].focus();
+      const tempArr = keyboardItemMetaData?.slice();
+      if (tempArr && tempArr[0]) {
+        tempArr[0].keyboardEditQty = true;
+      }
+      setSearchItemMetaData(tempArr);
       setCurrentActiveIndex(0);
     } else if(e.nativeEvent.key === 'Escape'){
       onCancel();
@@ -131,6 +136,15 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             }
             setSearchItemMetaData(tempArr);
             scrollToItem(newCurrentIndex);
+          } else {
+            const tempArr = keyboardItemMetaData?.slice();
+            if (tempArr) {
+              tempArr[newCurrentIndex].keyboardEditQty = false;
+              tempArr[newCurrentIndex].keyboardIsActive = false;
+            }
+            listItemRefs?.current[0].blur();
+            inputRef.current?.focus();
+            setSearchItemMetaData(tempArr);
           }
         } else if (event.code === 'Tab') {
           newCurrentIndex = Math.min(
@@ -189,9 +203,16 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         tempArr[selectedIndex].keyboardEditQty = false;
         tempArr[newCurrentIndex].keyboardEditQty = true;
       } else if (keyCombination === 'shiftTab') {
-        newCurrentIndex = Math.max(selectedIndex - 1, 0);
-        tempArr[selectedIndex].keyboardEditQty = false;
-        tempArr[newCurrentIndex].keyboardEditQty = true;
+        if (selectedIndex === 0) {
+          tempArr[newCurrentIndex].keyboardEditQty = false;
+          listItemRefs?.current[0].blur();
+          inputRef.current?.focus();
+          newCurrentIndex = -1;
+        } else {
+          newCurrentIndex = Math.max(selectedIndex - 1, 0);
+          tempArr[selectedIndex].keyboardEditQty = false;
+          tempArr[newCurrentIndex].keyboardEditQty = true;
+        }
       } else if (keyCombination === 'delete') {
         tempArr[newCurrentIndex].keyboardAddToCart = false;
       } else if (keyCombination === 'escape' || keyCombination === 'blur') {

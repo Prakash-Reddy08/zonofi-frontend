@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { View, TouchableOpacity, Image, Text, StyleSheet } from 'react-native';
 import {
   colors,
@@ -72,8 +72,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
 
       if (container) {
         let newCurrentIndex = currentActiveIndex;
-        console.log("pressed button")
-        console.log("alt: ", event)
         if (event.shiftKey && event.code === 'Tab') {
           if (currentActiveIndex !== 0) {
             newCurrentIndex = Math.max(currentActiveIndex - 1, 0);
@@ -102,8 +100,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           }
           setSearchItemMetaData(tempArr);
         } else if (event.altKey && event.key === 's') {
-          console.log("alt + s")
-          dispatch(updateSearchActive(true))
+          dispatch(updateSearchActive(true));
         }
         setCurrentActiveIndex(newCurrentIndex);
       }
@@ -169,8 +166,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         });
       });
     }
+    if (tempArr && tempArr[0]) {
+      tempArr[0].keyboardEditQty = true;
+    }
     setSearchItemMetaData(tempArr);
-  }, [data]);
+  }, [data, data[0]?.name]);
 
   const getTag = (text: string, image: string) => {
     return (
@@ -532,9 +532,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(data ?? [])}
-        containerRef={isSearchActive ? null : containerRef}
-        currentActiveIndex={isSearchActive ? null : currentActiveIndex}
-        listItemRefs={isSearchActive ? null : listItemRefs}
+        containerRef={containerRef}
+        currentActiveIndex={currentActiveIndex}
+        listItemRefs={listItemRefs}
       />
     </View>
   );
