@@ -460,7 +460,7 @@ export interface OrderData {
     customerId?: string;
     customerName?: string;
   };
-  invoiceSummary: invoiceRootSummary[];
+  invoiceSummary: InvoiceRootSummary[];
 }
 
 export interface LineData {
@@ -539,12 +539,14 @@ export interface IOrderInvoices {
   invoiceNumber: string;
   discount: string;
   taxAmount: string;
+  invoiceId?: string
 }
 
-export interface invoiceRootSummary {
+export interface InvoiceRootSummary {
   totalQty: number;
   totalAmount: string;
   invoicedItem: number;
+  invoices: IOrderInvoices[];
   invoiceLines: any[];
 }
 
