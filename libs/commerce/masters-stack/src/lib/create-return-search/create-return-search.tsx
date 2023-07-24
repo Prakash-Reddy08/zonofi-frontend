@@ -4,9 +4,17 @@ import React, { useContext, useState } from 'react';
 import { View } from 'react-native';
 
 /* eslint-disable-next-line */
-export interface CreateReturnSearchProps {}
+export interface CreateReturnSearchProps {
+  handleSearch: (type: 'batch' | 'product') => void;
+  renderSearchCard: (type: 'batch' | 'product') => JSX.Element;
+  showSearchCard: boolean;
+}
 
-export const CreateReturnSearch: React.FC<CreateReturnSearchProps> = () => {
+export const CreateReturnSearch: React.FC<CreateReturnSearchProps> = ({
+  handleSearch,
+  renderSearchCard,
+  showSearchCard,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -16,6 +24,18 @@ export const CreateReturnSearch: React.FC<CreateReturnSearchProps> = () => {
     { id: '1', mainText: 'Batch' },
     { id: '2', mainText: 'Product' },
   ];
+
+  let searchCard;
+  const handleSearchEnter = () => {
+    if (selectedCategory === 'batch') {
+      handleSearch('batch');
+      searchCard = renderSearchCard('batch');
+    } else {
+      handleSearch('product');
+      searchCard = renderSearchCard('product');
+    }
+  };
+
   return (
     <View
       style={{
@@ -44,11 +64,12 @@ export const CreateReturnSearch: React.FC<CreateReturnSearchProps> = () => {
         style={{ width: 1, height: '100%', backgroundColor: theme.secondary }}
       />
       <CustomSearchBar
-        handleKeyEnter={() => {}}
         multipleKeys={true}
         borderless={true}
         placeholderText={`Enter multiple ${selectedCategory} numbers, separating them by space`}
+        handleKeyEnter={handleSearchEnter}
       />
+      {showSearchCard && searchCard}
     </View>
   );
 };

@@ -326,7 +326,12 @@ export const useReactTableCell = (
           </View>
         );
       case 'dropdown':
-        return <SearchDropDown optionList={value.list} />;
+        return value.list ? (
+          <SearchDropDown
+            optionList={value.list}
+            initialValue={value.selectedValue || value.list[0]}
+          />
+        ) : null;
       case 'textinput':
         return (
           <View
@@ -339,8 +344,7 @@ export const useReactTableCell = (
             }}
           >
             <TextInput
-              value={value.text}
-              onChangeText={(text) => value.setText(text)}
+              defaultValue={value?.default}
               placeholder={value.placeHolder}
               placeholderTextColor={theme.input.placeHolder}
               style={{
@@ -348,14 +352,20 @@ export const useReactTableCell = (
                 color: theme.text.primary,
                 fontSize: 16,
                 ...theme.fontConfig.regular,
-                textAlign: value.align ?? 'left',
+                textAlign: alignment === 'flex-end' ? 'right' : 'left',
               }}
+              onBlur={(e) =>
+                value.handleChange(e.nativeEvent.text, data?.row.original?.id)
+              }
             />
           </View>
         );
       case 'dropdownOrInput':
         return value.list ? (
-          <SearchDropDown optionList={value.list} />
+          <SearchDropDown
+            optionList={value.list}
+            initialValue={value.selectedValue || value.list[0]}
+          />
         ) : (
           <View
             style={{
@@ -367,8 +377,7 @@ export const useReactTableCell = (
             }}
           >
             <TextInput
-              value={value.text}
-              onChangeText={(text) => value.setText(text)}
+              defaultValue={value?.default}
               placeholder={value.placeHolder}
               placeholderTextColor={theme.input.placeHolder}
               style={{
@@ -376,8 +385,11 @@ export const useReactTableCell = (
                 color: theme.text.primary,
                 fontSize: 16,
                 ...theme.fontConfig.regular,
-                textAlign: value.align ?? 'left',
+                textAlign: alignment === 'flex-end' ? 'right' : 'left',
               }}
+              onBlur={(e) =>
+                value.handleChange(e.nativeEvent.text, data?.row.original?.id)
+              }
             />
           </View>
         );

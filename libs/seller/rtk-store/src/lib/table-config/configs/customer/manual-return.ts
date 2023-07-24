@@ -13,6 +13,6 @@ export const customerManualReturnConfig: Record<
   pts: { name: 'PTS' },
   invoiceNo: { name: 'Invoice Number', field: 'dropdownOrInput' },
   category: { name: 'Category' },
-  returnQty: { name: 'Return Qty', field: 'textinput' },
-  delete: { name: '', isActionable: true },
+  returnQty: { name: 'Return Qty', field: 'textinput', alignment: 'flex-end' },
+  delete: { name: '' },
 };

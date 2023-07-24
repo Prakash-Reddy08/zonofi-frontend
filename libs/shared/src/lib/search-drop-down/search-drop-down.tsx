@@ -13,10 +13,12 @@ import { DropDownOptions } from '../types';
 import { Text } from 'react-native';
 import { isWeb } from '../helpers';
 import _ from 'lodash';
+import { Modal } from 'react-bootstrap';
 
 /* eslint-disable-next-line */
 export interface SearchDropDownProps {
   optionList: DropDownOptions[];
+  initialValue?: DropDownOptions;
   disabled?: boolean;
   onSelect?: (id: string) => void;
   onSearch?: (searchKey: string) => DropDownOptions[];
@@ -27,6 +29,7 @@ export interface SearchDropDownProps {
 
 export const SearchDropDown: React.FC<SearchDropDownProps> = ({
   disabled = false,
+  initialValue,
   optionList,
   onSelect,
   onSearch,
@@ -38,7 +41,7 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
   const { theme } = currentTheme;
   const DropdownButton = useRef(undefined) as any;
   const [focus, setFocus] = useState(false);
-  const [dropdown, setDropdown] = useState({ top: 0, width: 0 });
+  const [dropdown, setDropdown] = useState({ top: 0, left: 0, width: 0 });
   const [searchKey, setSearchKey] = useState('');
   const [options, setOptions] = useState<DropDownOptions[]>(optionList);
   const [hoverId, setHoverId] = useState('');
@@ -50,6 +53,12 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
     }
   }, [disabled, optionList, disableSearch]);
 
+  useEffect(() => {
+    if (initialValue) {
+      setSelectedItem(initialValue);
+    }
+  }, [initialValue]);
+
   const openDropdown = (): void => {
     if (DropdownButton && DropdownButton.current) {
       DropdownButton?.current?.measure(
@@ -58,10 +67,10 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
           _fy: number,
           w: number,
           h: number,
-          _px: number,
-          _py: number
+          px: number,
+          py: number
         ) => {
-          setDropdown({ top: h, width: w });
+          setDropdown({ top: py + h, left: px, width: w });
         }
       );
     }
@@ -200,25 +209,30 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
           )
         ) : null}
       </TouchableOpacity>
-      {focus ? (
-        <View
-          style={[
-            styles.list,
-            {
-              backgroundColor: theme.dropDown.background,
-              top: dropdown.top + 10,
-              width: dropdown.width,
-            },
-          ]}
-        >
-          <FlatList
-            data={options}
-            renderItem={({ item }) => renderItem(item)}
-            scrollEnabled={true}
-            nestedScrollEnabled={true}
-          />
-        </View>
-      ) : null}
+      <Modal
+        show={focus}
+        onHide={toggleDropdown}
+        onBackdropClick={toggleDropdown}
+        style={{
+          backgroundColor: theme.dropDown.background,
+          top: dropdown.top,
+          left: dropdown.left,
+          width: dropdown.width,
+          maxHeight: hp(30),
+          position: 'absolute',
+          borderRadius: 6,
+          borderTopLeftRadius: 0,
+          boxShadow: '0px 0px 10px #00000040',
+          zIndex: 9999,
+        }}
+      >
+        <FlatList
+          data={options}
+          renderItem={({ item }) => renderItem(item)}
+          scrollEnabled={true}
+          nestedScrollEnabled={true}
+        />
+      </Modal>
     </>
   );
 };
@@ -243,7 +257,7 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     shadowOffset: { height: 4, width: 0 },
     shadowOpacity: 0.5,
-    zIndex: 999,
+    zIndex: 9999,
   },
   overlay: {
     width: '100%',

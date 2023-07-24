@@ -54,7 +54,7 @@ export const CfaSelectionModal: React.FC<CfaSelectionModalProps> = ({
       }}
       customModalStyle={{
         borderRadius: 22,
-        width: '30%',
+        width: '40%',
       }}
       modalContent={
         <View style={{ paddingHorizontal: '10%', paddingVertical: '5%' }}>
