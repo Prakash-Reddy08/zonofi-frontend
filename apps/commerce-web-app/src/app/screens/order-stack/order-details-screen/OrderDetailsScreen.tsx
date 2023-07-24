@@ -158,6 +158,7 @@ export const OrderDetailsScreen: React.FC = () => {
       searchKey: searchTerm,
       includeInvoice: true,
       includeTax: true,
+      ...(cfaView ? { includeCustomer: true } : {}),
       includePromotions: true,
       sortBy,
       sortDirection,

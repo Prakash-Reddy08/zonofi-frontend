@@ -34,6 +34,7 @@ export interface CreateOrderResponse {
   userType?: OrderedUserType;
   refOrderNumber?: string;
   invoiceSummary: OrderInvoiceSummary;
+  customerName?: string;
 }
 export interface OrderInvoiceSummary {
   totalQty: number;
