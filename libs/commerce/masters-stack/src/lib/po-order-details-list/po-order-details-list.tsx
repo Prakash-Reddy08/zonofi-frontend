@@ -2,11 +2,9 @@ import React, { useContext } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   AllInclusiveTable,
-  colors,
   ColumnConfig,
   ColumnKey,
   getFormattedAmount,
-  ReactTable,
   ThemeContext,
 } from '@zonofi/shared';
 import { View } from 'react-native';
@@ -14,6 +12,7 @@ import OrderStatusTags from '../order-status-tags/order-status-tags';
 import { POLines } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { isArray } from 'lodash';
+import _ from 'lodash';
 export interface PoOrderDetailsListProps {
   data: POLines[];
   setSortBy: (value: string) => void;
@@ -60,11 +59,17 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         },
 
         coNo: item.erpOrderNumber ?? '-',
-        productTitle:
-          item?.productVariant?.translations &&
-          isArray(item?.productVariant?.translations)
-            ? item?.productVariant?.translations[0].name
-            : '-',
+        productTitle: {
+          text:
+            item?.productVariant?.translations &&
+            isArray(item?.productVariant?.translations)
+              ? item?.productVariant?.translations[0].name ?? '-'
+              : '-',
+          promotionId:
+            item?.promotionIds && !_.isEmpty(item?.promotionIds)
+              ? Number(item?.promotionIds[0])
+              : 0,
+        },
         orderNo: {
           title: item?.refOrderNumberL,
           isHyperLink: true,
@@ -79,7 +84,9 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
 
         orderedQty: item?.quantity,
         orderedAmt: getFormattedAmount(Number(item?.linePrice ?? '0')),
-        tax: getFormattedAmount((Number(item?.linePriceWithTax) - Number(item?.linePrice)) ?? 0),
+        tax: getFormattedAmount(
+          Number(item?.linePriceWithTax) - Number(item?.linePrice) ?? 0
+        ),
         orderSaving: getFormattedAmount(
           Number(item?.linePrice) - Number(item?.discountedLinePrice)
         ),

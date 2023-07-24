@@ -81,7 +81,7 @@ export const CartFilters: React.FC<CartFiltersProps> = ({
             onChangeText={(txt) => {
               setText(txt);
             }}
-            placeholder={'Search by PO number, SKU, Product title'}
+            placeholder={'Search by Product SKU, Product title'}
             placeholderTextColor={'rgba(0,0,0,0.5)'}
           />
         </View>

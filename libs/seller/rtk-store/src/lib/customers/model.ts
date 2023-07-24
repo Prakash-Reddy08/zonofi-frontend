@@ -356,7 +356,19 @@ export interface CustomerData {
   isActive?: number;
   cartCount?: number;
   closingBalance?: number;
+  orderCount:OrderCount;
 }
+
+interface OrderCount {
+  Approved: string;
+  SubmittedByCustomer: string;
+  Confirmed: string;
+  AddingItems: string;
+  WaitingForCNF: string;
+  Created: number;
+  [key: string]: string | number; // To allow any other string keys with string or number values
+}
+
 
 export type OutStandingCustomers = Array<CustomerData>;
 

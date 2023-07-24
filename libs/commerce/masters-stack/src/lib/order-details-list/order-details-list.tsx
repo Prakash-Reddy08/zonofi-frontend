@@ -7,12 +7,7 @@ import {
   getFormattedAmount,
 } from '@zonofi/shared';
 import { Image, View } from 'react-native';
-import {
-  LineData,
-  getPrincipalWorkspaceDetails,
-  useAppSelector,
-  useLazyGetSchemeQuery,
-} from '@zonofi/seller-rtk-store';
+import { LineData } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import _ from 'lodash';
@@ -28,7 +23,7 @@ export interface OrderDetailsListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
-  handleNavigate: (id: number) => void;
+  handleNavigate?: (id: number) => void;
 }
 
 export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
@@ -44,7 +39,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   handleNavigate,
 }) => {
   const getRowCellDataMap = (orderItems: LineData[]) => {
-    
     return orderItems.map((item) => {
       return {
         skuCode: {
@@ -90,11 +84,17 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         pts: getFormattedAmount(Number(item?.unitPrice)),
         tax: `${getFormattedAmount(
           Number(item.linePriceWithTax) - Number(item.linePrice)
-        )} (${item.taxLines ? item.taxLines[0]?.taxCategory : ''})`,
+        )} ${
+          item.taxLines && !_.isEmpty(item.taxLines)
+            ? `(${item.taxLines[0]?.taxCategory})`
+            : ''
+        }`,
         orderedQty: item?.quantity,
         orderedAmt: getFormattedAmount(Number(item?.proratedLinePriceWithTax)),
         invoicedQty: item?.invoiceLineSummary?.totalQty || 0,
-        invoicedAmt: item?.invoiceLineSummary?.totalAmount || '-',
+        invoicedAmt: getFormattedAmount(
+          Number(item?.invoiceLineSummary?.totalAmount)
+        ),
         orderSaving: `${getFormattedAmount(
           Number(item?.linePrice) - Number(item?.discountedLinePrice)
         )}`,
@@ -112,7 +112,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         scheme: '-',
         CO: item?.erpOrderNumber,
         division: item?.divisionName,
-        headerDivision: item?.orderLineMetaData?.headDivisionName,
+        headerDivision: item?.orderLineMetaData?.headDivisonName,
         cfaName: item?.orderLineMetaData?.cfa,
         actualNumberOfPlacedItems: item?.quantity || '-',
         numberOfFulfilledItems: item?.invoiceLineSummary?.invoicedItem || '-',
@@ -145,7 +145,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     sortDirection,
     setSortDirection,
     SVGS.SortIcon,
-    handleNavigate,
+    () => {},
     checkboxData
   );
   return (

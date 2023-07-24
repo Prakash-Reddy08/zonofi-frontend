@@ -170,7 +170,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         facets: data?.facets ?? [],
         division: data?.division ?? [],
         collections: data?.collections ?? [],
-        cfa: data?.cfa ?? [],
+        cfa: data?.cfas ?? [],
         MRP: (data?.MRP / 100).toFixed(2) ?? '-',
         packingInfo: data?.packingInfo ?? '-',
         upc: data?.upcCode ?? '-',

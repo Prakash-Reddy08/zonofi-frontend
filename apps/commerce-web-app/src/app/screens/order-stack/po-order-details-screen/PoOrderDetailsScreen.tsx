@@ -284,12 +284,16 @@ export const PoOrderDetailsScreen: React.FC = () => {
     );
   };
 
-  console.log(response, 'po order details response');
+  const onDownload = () =>
+    download({
+      workspaceId: workspaceId,
+      poFileId: response?.data?.pofileId,
+    });
 
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1, paddingBottom: '0.2%' }}
+      style={{ flex: 1, paddingBottom: '0.2%', marginHorizontal: 10 }}
     >
       <DetailsHeader
         value={response?.data?.poNumber ?? '-'}
@@ -297,21 +301,15 @@ export const PoOrderDetailsScreen: React.FC = () => {
         goBack={goBack}
         isCfaView={false}
         invoices={response?.data?.invoiceSummary?.invoices}
-        onDownload={() =>
-          download({
-            workspaceId: workspaceId,
-            poFileId: response?.data?.pofileId,
-          })
-        }
+        onDownload={onDownload}
       />
-      <PoOrderDetailsSummary data={response?.data} />
+      <PoOrderDetailsSummary summary={response?.data} onDownload={onDownload} />
       <LinearGradientCard
         cardStyle={{
           flex: 1,
           width: '99%',
           height: '98%',
           borderRadius: 4,
-          marginHorizontal: 10,
           marginBottom: 10,
         }}
       >

@@ -46,14 +46,15 @@ export type PrincipalOrdersColumnKey =
   | 'download'
   | 'subTotal'
   | 'orderedBy'
-  | 'totalItems'
+  | 'totalQty'
   | 'totalOrderValue'
   | 'orderSavings'
   | 'divisions'
   | 'cfa'
   | 'invoicedItems'
   | 'invoicedValue'
-  | 'orderValue';
+  | 'orderValue'
+  | 'headerDivision';
 
 export type CustomerOrdersColumnKey =
   | 'orderNo'
@@ -70,14 +71,15 @@ export type CustomerOrdersColumnKey =
   | 'download'
   | 'subTotal'
   | 'orderedBy'
-  | 'totalItems'
+  | 'totalQty'
   | 'totalOrderValue'
   | 'orderSavings'
   | 'divisions'
   | 'cfa'
   | 'invoicedItems'
   | 'invoicedValue'
-  | 'orderValue';
+  | 'orderValue'
+  | 'headerDivision';
 
 export type CfaOrdersColumnKey =
   | 'orderNo'
@@ -94,11 +96,12 @@ export type CfaOrdersColumnKey =
   | 'invoicedAmt'
   | 'download'
   | 'orderedBy'
-  | 'totalItems'
+  | 'totalQty'
   | 'orderSavings'
   | 'divisions'
   | 'bouncedAmt'
-  | 'bouncedQty';
+  | 'bouncedQty'
+  | 'headerDivision';
 
 export type PrincipalSchemesColumnKey =
   | 'schemeCode'
@@ -191,7 +194,7 @@ export type OrderDetailsColumnKey =
   // | 'recommendedOrderValue'
   | 'scheme'
   | 'division'
-  // | 'headerDivision'
+  | 'headerDivision'
   // | 'cfaName'
   | 'actualNumberOfPlacedItems'
   | 'actualValueOfPlacedItems'
@@ -286,7 +289,6 @@ export interface ColumnConfig {
   field?: string;
   sortField?: string;
   isAdditional?: boolean;
-  isComponent?: boolean;
   isActionable?: boolean;
   alignment?:
     | 'flex-start'
