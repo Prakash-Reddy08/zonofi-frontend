@@ -282,6 +282,7 @@ export const SchemesScreen: React.FC = () => {
       />
     );
   };
+
   const handleKeyEnter = () => {
     setShowSearchCard(false);
     handleSearch('keyEnter');
@@ -318,11 +319,12 @@ export const SchemesScreen: React.FC = () => {
       setSchemesData(data);
     }
   };
+
   useEffect(() => {
     if (response || searchEnterResponse) {
       setResponse(isSearchShow ? searchEnterResponse : response);
     }
-  }, [response, searchEnterResponse]);
+  }, [response, searchEnterResponse, isSearchShow]);
 
   const postAddToCartItems = () => {
     console.log('selectedRows', selectedRows);
