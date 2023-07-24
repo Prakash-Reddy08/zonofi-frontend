@@ -230,6 +230,8 @@ const TeamDetails = (props: TeamListProps) => {
               { paddingLeft: 3 },
             ]}
             title="Enter Mobile Number"
+            disabled={false}
+            editable={true}
             isMobileNumber
             countryCode={
               data[0]?.phone && false
@@ -253,6 +255,15 @@ const TeamDetails = (props: TeamListProps) => {
             <SelectDropDown
               data={userTypeOptions}
               title="Role"
+              containerStyles={[
+                styles.selectContainerStyle,
+                // {paddingRight: 10 },
+              ]}
+              disabled={false}
+              dropDownContainerStyles={[
+                styles.dropDownContainerStyles,
+
+              ]}
               showDropdown={dropDownShown}
               setShowDropdown={setDropDownShown}
               selectedValue={userType}
@@ -419,6 +430,11 @@ const styles = EStyleSheet.create({
     marginRight: 30,
     alignItems: 'center',
   },
+  selectContainerStyle: {
+    height: 50,
+    width: '320rem',
+    marginRight: 15,
+  },
   label: {
     marginTop: 10,
     color: 'white',
@@ -457,7 +473,7 @@ const styles = EStyleSheet.create({
   inputContainerStyle: {
     // borderColor: '#34353e',
     borderWidth: 1,
-    height: '65rem',
+    height: '50rem',
     borderRadius: '6rem',
     paddingTop: '20rem',
     marginTop: 18,
@@ -468,7 +484,7 @@ const styles = EStyleSheet.create({
   inputContainerStyleN: {
     // borderColor: '#34353e',
     borderWidth: 1,
-    height: '65rem',
+    height: '50rem',
     borderRadius: '6rem',
     paddingTop: '20rem',
     marginTop: 18,
@@ -520,6 +536,11 @@ const styles = EStyleSheet.create({
       android: 'FiraSans-SemiBold',
       web: 'Fira Sans, sans-serif',
     }),
+  },
+  dropDownContainerStyles: {
+    width: 320,
+    borderColor: '#29346280',
+    marginRight: 15,
   },
 });
 

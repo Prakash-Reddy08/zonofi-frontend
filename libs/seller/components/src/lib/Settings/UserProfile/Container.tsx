@@ -22,6 +22,7 @@ const Container = (props) => {
   const setUserProfileInitialValues = () => {
     setUsername(userData?.firstName ?? '');
     setEmailId(userData?.email ?? '');
+    
     setContentType(userData?.avatar?.mimeType ?? '');
   };
 

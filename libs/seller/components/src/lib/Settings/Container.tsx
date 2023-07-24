@@ -54,6 +54,8 @@ const Container = () => {
     }
   };
 
+  console.log('userData', userData)
+
   return isWeb() ? (
     <SettingsWeb
       updateWorkspaceCredentials={updateWorkspaceCredentials}

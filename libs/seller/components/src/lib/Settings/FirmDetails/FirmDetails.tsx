@@ -80,6 +80,7 @@ export default (props) => {
     updateUserToServer,
     setIsLoading,
     throwError,
+    country,
   } = props;
 
   const hiearachyData = hierarchyData?.length > 0;
@@ -515,7 +516,7 @@ export default (props) => {
                 editable={false}
                 disabled={true}
                 title="Country"
-                value={''}
+                value={country}
               />
             </View>
           </View>

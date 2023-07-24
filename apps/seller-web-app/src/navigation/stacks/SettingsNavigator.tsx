@@ -14,7 +14,7 @@ export const SettingsNavigator = () => {
           headerShown: false,
         }}
       >
-         <settings.Screen name="myAccount" component={SettingsLayout} />
+        <settings.Screen name="myAccount" component={SettingsLayout} />
         <settings.Screen name="payment" component={PaymentSettingsLayout} />
       </settings.Navigator>
   );

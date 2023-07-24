@@ -12,6 +12,7 @@ interface NotificationItem {
   webSelected: boolean;
   smsSelected: boolean;
   appSelected: boolean;
+  isDisabled: boolean;
 }
 
 interface NotificationItemProps {
@@ -50,6 +51,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
         return renderCheckBox(
           Notifications.EMAIL,
           notification.emailSelected,
+          notification.isDisabled,
           (selected: boolean) =>
             setNotification(
               notificationList.map((x) =>
@@ -63,6 +65,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
         return renderCheckBox(
           Notifications.WEB,
           notification.webSelected,
+          notification.isDisabled,
           (selected: boolean) =>
             setNotification(
               notificationList.map((x) =>
@@ -76,6 +79,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
         return renderCheckBox(
           Notifications.SMS,
           notification.smsSelected,
+          notification.isDisabled,
           (selected: boolean) =>
             setNotification(
               notificationList.map((x) =>
@@ -89,6 +93,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
         return renderCheckBox(
           Notifications.APP,
           notification.appSelected,
+          notification.isDisabled,
           (selected: boolean) =>
             setNotification(
               notificationList.map((x) =>
@@ -106,13 +111,24 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
   const renderCheckBox = (
     type: string,
     selected: boolean,
+    isDisabled: boolean,
     onChange: (selected: boolean) => void
   ) => {
     return (
       <View style={styles.row}>
-        <TouchableOpacity onPress={() => onChange(!selected)}>
+        <TouchableOpacity
+          onPress={() => onChange(!selected)}
+          disabled={isDisabled}
+        >
           <Image
-            source={{ uri: selected ? SVGS.CheckBoxBlueSVG : SVGS.CheckBox }}
+            source={{
+              uri:
+                isDisabled && selected
+                  ? SVGS.ChechBoxGreySVG
+                  : selected
+                  ? SVGS.CheckBoxBlueSVG
+                  : SVGS.CheckBox,
+            }}
             style={styles.checkBox}
           />
         </TouchableOpacity>
@@ -129,6 +145,34 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
     );
   };
 
+  const getObj = () => {
+    let isTrue;
+    return notificationList.map((x) => {
+      if (x.notificationType === NotificationType.SELECT_ALL_UPDATES) {
+        isTrue = x.isSelected;
+      }
+      return {
+        ...x,
+        isSelected: !isTrue,
+        isDisabled: isTrue,
+      };
+    });
+  };
+  const getObj_ = () => {
+    return notificationList.map((x) => {
+      if (x.notificationType === notificationType) {
+        const isTrue = x.isSelected;
+        if (isTrue) {
+          return { ...x, isSelected: !x.isSelected, isDisabled: true };
+        } else {
+          return { ...x, isSelected: !x.isSelected, isDisabled: false };
+        }
+      } else {
+        return x;
+      }
+    });
+  };
+
   return (
     <View
       style={[
@@ -143,19 +187,8 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
           value={notification.isSelected}
           onValueChange={() =>
             notificationType === NotificationType.SELECT_ALL_UPDATES
-              ? setNotification(
-                  notificationList.map((x) => ({
-                    ...x,
-                    isSelected: !x.isSelected,
-                  }))
-                )
-              : setNotification(
-                  notificationList.map((x) =>
-                    x.notificationType === notificationType
-                      ? { ...x, isSelected: !x.isSelected }
-                      : x
-                  )
-                )
+              ? setNotification(getObj())
+              : setNotification(getObj_())
           }
           style={[
             styles.switch,

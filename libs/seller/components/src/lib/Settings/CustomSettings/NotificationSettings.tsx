@@ -54,11 +54,12 @@ export const NotificationSettings: React.FC = () => {
 
   const notifications_ = n_types.map((type, index) => ({
     notificationType: type,
-    isSelected: false,
-    emailSelected: false,
-    webSelected: false,
-    smsSelected: false,
-    appSelected: false,
+    isSelected: true,
+    emailSelected: true,
+    webSelected: true,
+    smsSelected: true,
+    appSelected: true,
+    isDisabled: false,
   }));
 
   const [notifications, setNotifications] = useState(notifications_);
