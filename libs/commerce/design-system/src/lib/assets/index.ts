@@ -100,6 +100,7 @@ import InfoIcon from './svgs/infoIcon.svg';
 import Tick from './svgs/tick.svg';
 import Share from './svgs/share.svg'; 
 import DownloadIcon from './svgs/download';
+import PharmaIcon from './svgs/pharma.svg'
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -199,7 +200,7 @@ export const SVGS = {
   SearchLarge: SearchLarge,
   InfoIcon: InfoIcon,
   Tick: Tick,
-
+  PharmaIcon: PharmaIcon,
 };
 
 export const PNGS = {
