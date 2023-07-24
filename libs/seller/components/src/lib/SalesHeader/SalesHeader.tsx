@@ -248,7 +248,7 @@ const SalesHeader = ({ disable = false }) => {
                   {tab('Orders', ordersApp, () => {
                     navigateTo('orders');
                   })}
-                  {tab('Returns', ordersApp, () => {
+                  {tab('Returns', returns, () => {
                     navigateTo('returns');
                   })}
                   {tab('Invoices', invoices, () => {
