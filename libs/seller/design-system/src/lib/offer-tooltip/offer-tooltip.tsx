@@ -97,7 +97,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
         <View style={{ marginLeft: -10 }}>
           <DetailsItem
             heading="Scheme Code"
-            value={schemeResponse.data?.promotionCode ?? ''}
+            value={schemeResponse.data?.id ?? ''}
             headingColor={theme.text.primary}
             headingFontSize={10}
             valueFontSize={12}
