@@ -114,7 +114,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   };
 
   useKeyPress(
-    ['ArrowUp', 'ArrowDown', 'Enter', 'Backspace', 'Tab'],
+    ['Enter', 'Backspace', 'Tab'],
     (event: KeyboardEvent) => {
       // Product list handler
       const container = containerRef.current;
@@ -122,7 +122,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       if (container) {
         let newCurrentIndex = currentActiveIndex;
 
-        if (event.code === 'ArrowUp') {
+        if (event.shiftKey && event.code === 'Tab') {
           if (currentActiveIndex !== 0) {
             newCurrentIndex = Math.max(currentActiveIndex - 1, 0);
             const tempArr = keyboardItemMetaData?.slice();
@@ -132,7 +132,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             setSearchItemMetaData(tempArr);
             scrollToItem(newCurrentIndex);
           }
-        } else if (event.code === 'ArrowDown') {
+        } else if (event.code === 'Tab') {
           newCurrentIndex = Math.min(
             currentActiveIndex + 1,
             (data?.length ?? 0) - 1
@@ -149,10 +149,11 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             tempArr[currentActiveIndex].keyboardAddToCart = true;
           }
           setSearchItemMetaData(tempArr);
-        } else if (event.code === 'Tab') {
-          event.stopPropagation();
-          event.preventDefault();
         }
+        //  else if (event.code === 'Tab') {
+        //   event.stopPropagation();
+        //   event.preventDefault();
+        // }
         setCurrentActiveIndex(newCurrentIndex);
       }
     },

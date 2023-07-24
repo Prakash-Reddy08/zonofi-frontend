@@ -470,7 +470,6 @@ export const ProductsScreen: React.FC = () => {
     ? ['search', 'filter', 'pagination']
     : ['search', 'filter', 'break', 'pagination'];
 
-  console.log('products screen rerendered');
   return (
     <>
       <LinearGradientCard

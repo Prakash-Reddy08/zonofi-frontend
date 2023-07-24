@@ -20,6 +20,8 @@ import {
   getActivePOOrderLines,
   POLineData,
   getSearchActive,
+  dispatch,
+  updateSearchActive,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -63,15 +65,16 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const isSearchActive = useAppSelector(getSearchActive);
 
   useKeyPress(
-    ['ArrowUp', 'ArrowDown', 'Enter', 'Backspace', 'Tab'],
+    ['Enter', 'Backspace', 'Tab', 's'],
     (event: KeyboardEvent) => {
       // Product list handler
       const container = containerRef.current;
 
       if (container) {
         let newCurrentIndex = currentActiveIndex;
-
-        if (event.code === 'ArrowUp') {
+        console.log("pressed button")
+        console.log("alt: ", event)
+        if (event.shiftKey && event.code === 'Tab') {
           if (currentActiveIndex !== 0) {
             newCurrentIndex = Math.max(currentActiveIndex - 1, 0);
             const tempArr = keyboardItemMetaData?.slice();
@@ -81,7 +84,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             setSearchItemMetaData(tempArr);
             scrollToItem(newCurrentIndex);
           }
-        } else if (event.code === 'ArrowDown') {
+        } else if (event.key === 'Tab') {
           newCurrentIndex = Math.min(
             currentActiveIndex + 1,
             (data?.length ?? 0) - 1
@@ -98,9 +101,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             tempArr[currentActiveIndex].keyboardAddToCart = true;
           }
           setSearchItemMetaData(tempArr);
-        } else if (event.code === 'Tab') {
-          event.stopPropagation();
-          event.preventDefault();
+        } else if (event.altKey && event.key === 's') {
+          console.log("alt + s")
+          dispatch(updateSearchActive(true))
         }
         setCurrentActiveIndex(newCurrentIndex);
       }
@@ -225,8 +228,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           keyboardItemMetaData[index].keyboardIsActive = false;
         }
       }
-
+      //@ts-ignore
       const disc = Number(product?.promotions[0]?.discount);
+      //@ts-ignore
       const discType = product?.promotions[0]?.promotionType;
       return {
         id: product.id,
