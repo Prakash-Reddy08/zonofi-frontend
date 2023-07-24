@@ -122,6 +122,7 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
             const itemId = item.key;
             return (
               <List.Item
+                key={itemId}
                 title={
                   <Text
                     style={[
