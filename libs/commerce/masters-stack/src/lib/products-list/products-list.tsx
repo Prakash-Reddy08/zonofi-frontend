@@ -62,7 +62,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const [currentActiveIndex, setCurrentActiveIndex] = useState(0);
   const isSearchActive = useAppSelector(getSearchActive);
 
-  if (!isSearchActive) {
     useKeyPress(
       ['ArrowUp', 'ArrowDown', 'Enter', 'Backspace', 'Tab'],
       (event: KeyboardEvent) => {
@@ -75,7 +74,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           if (event.code === 'ArrowUp') {
             if (currentActiveIndex !== 0) {
               newCurrentIndex = Math.max(currentActiveIndex - 1, 0);
-              let tempArr = keyboardItemMetaData?.slice();
+              const tempArr = keyboardItemMetaData?.slice();
               if (tempArr) {
                 tempArr[newCurrentIndex].keyboardEditQty = true;
               }
@@ -87,14 +86,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               currentActiveIndex + 1,
               (data?.length ?? 0) - 1
             );
-            let tempArr = keyboardItemMetaData?.slice();
+            const tempArr = keyboardItemMetaData?.slice();
             if (tempArr) {
               tempArr[newCurrentIndex].keyboardEditQty = true;
             }
             setSearchItemMetaData(tempArr);
             scrollToItem(newCurrentIndex);
           } else if (event.code === 'Enter') {
-            let tempArr = keyboardItemMetaData?.slice();
+            const tempArr = keyboardItemMetaData?.slice();
             if (tempArr) {
               tempArr[currentActiveIndex].keyboardAddToCart = true;
             }
@@ -105,9 +104,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           }
           setCurrentActiveIndex(newCurrentIndex);
         }
-      }
+      }, isSearchActive
     );
-  }
+
 
   const scrollToItem = (index: number) => {
     const listItemRef = listItemRefs.current[index];
@@ -131,7 +130,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
 
   const keyboardCallback = (selectedIndex: number, keyCombination?: string) => {
     setSearchItemMetaData((prevState) => {
-      let tempArr = prevState;
+      const tempArr = prevState;
       let newCurrentIndex = selectedIndex;
       if (keyCombination === 'tab') {
         newCurrentIndex = Math.min(selectedIndex + 1, (data?.length ?? 0) - 1);
@@ -155,7 +154,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   };
 
   useEffect(() => {
-    let tempArr: KeyboardItemMetaData[] = [];
+    const tempArr: KeyboardItemMetaData[] = [];
     if(data?.length){
       data?.forEach((item, index) => {
         tempArr.push({

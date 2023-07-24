@@ -62,7 +62,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
 
   const containerRef = useRef<any>(null);
   const listItemRefs = useRef<any[]>([]);
-  
+
   const [keyboardItemMetaData, setSearchItemMetaData] = useState<KeyboardItemMetaData[]>([]);
 
   const onCancel = () => {
@@ -153,7 +153,8 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         }
         setCurrentActiveIndex(newCurrentIndex);
       }
-    }
+    },
+    false
   );
 
   const scrollToItem = (index: number) => {
