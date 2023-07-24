@@ -291,7 +291,10 @@ export const PoOrderDetailsScreen: React.FC = () => {
         isDownloading={isDownLoading}
         goBack={goBack}
         isCfaView={false}
-        invoices={response?.data?.invoiceSummary?.invoices}
+        invoices={response?.data?.invoiceSummary?.invoices?.map(curInvoice => ({
+          id: curInvoice.invoiceId,
+          invoiceNumber: curInvoice.invoiceNumber
+        }))}
         onDownload={onDownload}
       />
       <PoOrderDetailsSummary summary={response?.data} onDownload={onDownload} />
