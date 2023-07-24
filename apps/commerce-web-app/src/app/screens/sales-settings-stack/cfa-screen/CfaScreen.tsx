@@ -39,6 +39,7 @@ export const CfaScreen: React.FC = () => {
   const [cfaCode, setCfaCode] = useState('');
   const [fetch, response] = useLazyGetAllLocationsQuery();
   const [search, SearchResponse] = useLazyGetAllLocationsQuery();
+  const [searchEnter, searchEnterResponse] = useLazyGetAllLocationsQuery();
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
   const [data, setData] = useState<Location[]>([]);
   const [pageNo, setPageNo] = useState(1);
@@ -47,10 +48,13 @@ export const CfaScreen: React.FC = () => {
   const searchTerm = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const isFiltersActive = useAppSelector(getFiltersActive);
+  const [isSearchShow, setIsSearchShow] = useState(false);
+  const [showSearchCard, setShowSearchCard] = useState(true);
 
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
+    setPageNo(1);
   };
 
   const [sortDirection, setSortDirection] = useState('ASC');
@@ -122,14 +126,16 @@ export const CfaScreen: React.FC = () => {
   }, [appliedFilters, pageDetails]);
 
   useEffect(() => {
-    search({ workspaceId: workspaceId, searchKey: searchTerm });
-  }, [searchTerm, workspaceId]);
-
-  useEffect(() => {
     if (response?.isSuccess) {
       setData(response.data?.cfas);
     }
   }, [response]);
+
+  React.useEffect(() => {
+    if (searchTerm.length === 0) {
+      setIsSearchShow(false);
+    }
+  }, [searchTerm]);
 
   const onOpenDrawer = (obj: UpdateProps) => {
     setOpen(true);
@@ -157,6 +163,41 @@ export const CfaScreen: React.FC = () => {
         enableDivider={true}
       />
     );
+  };
+
+  const handleSearch = async (eventType: string) => {
+    const params = {
+      workspaceId: workspaceId,
+      searchKey: searchTerm,
+    };
+
+    try {
+      if (searchTerm) {
+        if (eventType === 'searchTerm') {
+          await search(params);
+        } else {
+          const res = await searchEnter(params);
+          if (res?.data?.cfas) {
+            setIsSearchShow(true);
+          }
+        }
+      }
+    } catch (error) {
+      // Handle any errors that occur during the search
+      console.error('Error occurred during search:', error);
+    }
+  };
+
+  useEffect(() => {
+    if (searchTerm) {
+      setShowSearchCard(true);
+      handleSearch('searchTerm');
+    }
+  }, [workspaceId, searchTerm]);
+
+  const handleKeyEnter = () => {
+    setShowSearchCard(false);
+    handleSearch('keyEnter');
   };
 
   return (
@@ -201,10 +242,11 @@ export const CfaScreen: React.FC = () => {
               ],
             }}
             search={{
-              handleKeyEnter: () => {},
+              handleKeyEnter: handleKeyEnter,
               renderSearchCard: renderSearchCard,
               searchData: SearchResponse?.data?.cfas,
-              showSearchCard: true,
+              showSearchCard: showSearchCard,
+              isLoading: SearchResponse?.isLoading,
             }}
             placeholderText="Search by CFA Name, Mobile Number, CFA Code"
           />
@@ -227,7 +269,11 @@ export const CfaScreen: React.FC = () => {
             {response?.data?.totalRecords > 0 ? (
               <CfaList
                 onOpenDrawer={onOpenDrawer}
-                data={data}
+                data={
+                  isSearchShow
+                    ? searchEnterResponse?.data?.cfas ?? []
+                    : response?.data?.cfas ?? []
+                }
                 setSortBy={setSortBy}
                 sortDirection={sortDirection}
                 setSortDirection={setSortDirection}

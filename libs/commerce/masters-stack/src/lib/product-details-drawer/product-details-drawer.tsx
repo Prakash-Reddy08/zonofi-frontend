@@ -8,7 +8,13 @@ import {
   useGetProductsListMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
-import { Button, colors, LoadingSpinner, ThemeContext } from '@zonofi/shared';
+import {
+  Button,
+  colors,
+  getFormattedAmount,
+  LoadingSpinner,
+  ThemeContext,
+} from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import Drawer from 'react-modern-drawer';
@@ -170,7 +176,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         facets: data?.facets ?? [],
         division: data?.division ?? [],
         collections: data?.collections ?? [],
-        cfa: data?.cfa ?? [],
+        cfa: data?.cfas ?? [],
         MRP: (data?.MRP / 100).toFixed(2) ?? '-',
         packingInfo: data?.packingInfo ?? '-',
         upc: data?.upcCode ?? '-',

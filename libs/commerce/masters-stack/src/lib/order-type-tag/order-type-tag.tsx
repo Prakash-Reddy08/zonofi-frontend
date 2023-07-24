@@ -7,13 +7,17 @@ import {
   Tag,
   CustomPopUp,
   colors,
+  DetailsItem,
 } from '@zonofi/shared';
+import moment from 'moment';
 import React, { useContext } from 'react';
-import { View } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
+import { Divider } from 'react-native-paper';
 
 export interface OrderTypeTagProps {
   orderType: string;
-  fileDetails?: JSX.Element;
+  fileDateTime?: string;
+  downloadFile?: () => void;
 }
 
 interface OrderTypeConfig {
@@ -27,7 +31,8 @@ interface OrderTypeConfig {
 
 export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
   orderType,
-  fileDetails,
+  fileDateTime,
+  downloadFile,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -66,7 +71,7 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
       iconLeft={<CustomSvg svg={config.svg} colors={{ fill: theming?.text }} />}
       iconRight={
         config.svgRight ? (
-          fileDetails ? (
+          orderType !== OrderImportSourceEnum.MANUAL && fileDateTime ? (
             <CustomPopUp
               icon={
                 <CustomSvg
@@ -90,7 +95,73 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
                     },
                   ]}
                 >
-                  {fileDetails}
+                  <View style={{ paddingHorizontal: 16 }}>
+                    <Text
+                      style={[
+                        { ...theme.fontConfig.bold, color: theme.filter.text },
+                        { letterSpacing: 1, fontSize: 10 },
+                      ]}
+                    >
+                      {`${config.label.toLocaleUpperCase()} - FILE DETAILS`}
+                    </Text>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                      }}
+                    >
+                      <View style={{ marginLeft: -10 }}>
+                        <DetailsItem
+                          heading="Date of Upload"
+                          value={moment(fileDateTime).format('DD/MM/YYYY')}
+                          headingFont={theme.fontConfig.bold}
+                        />
+                      </View>
+                      <View>
+                        <DetailsItem
+                          heading="Time"
+                          value={moment(fileDateTime).format('hh:mm A')}
+                          headingFont={theme.fontConfig.bold}
+                        />
+                      </View>
+                    </View>
+                  </View>
+                  {downloadFile ? (
+                    <>
+                      <Divider
+                        style={{
+                          height: 1,
+                          width: '100%',
+                          backgroundColor: theme.table.highlight,
+                        }}
+                      />
+                      <TouchableOpacity
+                        onPress={downloadFile}
+                        style={{
+                          marginTop: 8,
+                          paddingHorizontal: 16,
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                        }}
+                      >
+                        <CustomSvg
+                          svg={SVGS.Download}
+                          colors={{ fill: theme.filter.highlight }}
+                        />
+                        <Text
+                          style={{
+                            color: theme.filter.highlight,
+                            fontSize: 16,
+                            ...theme.fontConfig.regular,
+                            marginLeft: 5,
+                          }}
+                        >
+                          Download File
+                        </Text>
+                      </TouchableOpacity>
+                    </>
+                  ) : null}
                 </View>
               }
             />

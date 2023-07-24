@@ -358,13 +358,16 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             <Text
               style={{
                 ...theme.fontConfig.bold,
-                color: (item?.cartCount ? colors.steelBlue.color : colors.philippineGrey.color),
+                color: (item?.orderCount?.AddingItems
+                  ? colors.steelBlue.color
+                  : colors.philippineGrey.color
+                ),
                 marginLeft: 5,
                 fontSize: 16,
                 marginBottom: 5,
               }}
             >
-              {item?.cartCount || 0}
+              {item?.orderCount?.AddingItems || 0}
             </Text>
           ),
           image: (
@@ -374,20 +377,23 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               size={18}
               style={{
                 ...theme.fontConfig.bold,
-                color: (item?.cartCount ? colors.steelBlue.color : colors.philippineGrey.color),
+                color: (item?.orderCount?.AddingItems  ? colors.steelBlue.color : colors.philippineGrey.color),
                 marginLeft: 2,
               }}
             />
           ),
           isHyperLink: true,
           navigate: () => {
-            dispatch(
-              updateSelectedCustomerDetails({
-                id: item.id,
-                name: item.name ?? '',
-              })
-            );
-            dispatch(openCartModal())
+            // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+            Number(item?.orderCount?.AddingItems) > 0 && [
+              dispatch(
+                updateSelectedCustomerDetails({
+                  id: item.id,
+                  name: item.name ?? '',
+                })
+              ),
+              dispatch(openCartModal())
+            ]
           },
         },
         action: {

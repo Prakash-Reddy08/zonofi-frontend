@@ -22,7 +22,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
-  ColumnKey,
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
@@ -278,6 +277,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
+    setPageNo(1);
   };
 
   const renderSearchCard = (item: any, searchKey: string) => {
@@ -306,7 +306,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
     postCart({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
       body: {
-        customerId: selectedPrincipal?.inviteId,
+        customerId: selectedPrincipal?.inviteId || selectedCustomer.id,
         sellerWorkspaceId: selectedPrincipal?.sellerId,
         lines: selectedRows.map((row) => ({
           productVariantId: row?.id,
