@@ -125,10 +125,6 @@ export const OrderDetailsScreen: React.FC = () => {
         invoicedItems={item?.invoice?.totalQty || 0}
         invoiceAmt={item?.invoice?.totalAmount || '-'}
         enableDivider={true}
-<<<<<<< HEAD
-        handleNavigate={() => {}}
-=======
->>>>>>> 0b88f6bd7158923de0e996229e63fa00f6b8032f
       />
     );
   };
@@ -374,11 +370,6 @@ export const OrderDetailsScreen: React.FC = () => {
                 },
                 showSearchCard: showSearchCard,
                 isLoading: searchResponse?.isLoading,
-<<<<<<< HEAD
-                placeholderText:
-                  'Search by Order Number, PO Number and Company Order Number',
-=======
->>>>>>> 0b88f6bd7158923de0e996229e63fa00f6b8032f
               }}
               columnsFilter={{
                 columns: additionalColumns,

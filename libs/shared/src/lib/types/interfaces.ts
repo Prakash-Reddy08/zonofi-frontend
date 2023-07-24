@@ -327,6 +327,7 @@ export interface ColumnConfig {
   isVisible?: boolean;
   isCheckboxField?: boolean;
   checkboxIcon?: string;
+  isComponent?:boolean;
   handleCheckboxClick?: () => void;
   color?: string;
   headerExtra?: {

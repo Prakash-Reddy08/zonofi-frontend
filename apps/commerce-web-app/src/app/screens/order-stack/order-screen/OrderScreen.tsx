@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import moment from 'moment';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -437,14 +437,14 @@ export const OrderScreen: React.FC = () => {
       selectedTab === 0 && response?.data?.totalOrderValue
         ? getFormattedAmount(Number(response?.data?.totalOrderValue))
         : selectedTab === 1 && responsePo?.data?.summary?.totalOrderValue
-        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
-        : '-',
+          ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
+          : '-',
     totalAmountSaved:
       selectedTab === 0 && response?.data?.totalAmountSaved
         ? getFormattedAmount(Number(response?.data?.totalAmountSaved))
         : selectedTab === 1 && responsePo?.data?.summary?.totalDiscount
-        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
-        : '-',
+          ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
+          : '-',
     totalInvoicedValue: '-',
     totalInvoicedQty: '-',
   };
@@ -578,13 +578,13 @@ export const OrderScreen: React.FC = () => {
           extraJSXElements={
             selectedPrincipal.type === 'P'
               ? [
-                  <CreateOrderDropdown
-                    uploadOrderFilePath={
-                      ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING
-                    }
-                    searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
-                  />,
-                ]
+                <CreateOrderDropdown
+                  uploadOrderFilePath={
+                    ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING
+                  }
+                  searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
+                />,
+              ]
               : null
           }
         />
@@ -596,10 +596,10 @@ export const OrderScreen: React.FC = () => {
                 <LoadingSpinner size={'large'} />
               </View>
             ) : (
-                isSearchShow
-                  ? !_.isEmpty(ordersEnterlistResponse?.data?.order)
-                  : !_.isEmpty(response?.data?.order)
-              ) ? (
+              isSearchShow
+                ? !_.isEmpty(ordersEnterlistResponse?.data?.order)
+                : !_.isEmpty(response?.data?.order)
+            ) ? (
               <OrdersList
                 data={
                   isSearchShow
@@ -619,8 +619,8 @@ export const OrderScreen: React.FC = () => {
                   isSearchShow
                     ? 'No matching orders for the applied filter.'
                     : filterEmpty
-                    ? 'Sorry, we couldn’t find any orders.'
-                    : 'No matching orders for the applied filter.'
+                      ? 'Sorry, we couldn’t find any orders.'
+                      : 'No matching orders for the applied filter.'
                 }
                 subHeader={''}
               />

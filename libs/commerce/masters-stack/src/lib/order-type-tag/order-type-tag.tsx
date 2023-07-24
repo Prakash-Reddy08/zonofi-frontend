@@ -15,7 +15,8 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { Divider } from 'react-native-paper';
 
 export interface OrderTypeTagProps {
-  orderType: string;
+  type: string;
+  category:'Order'|'Return'
   fileDateTime?: string;
   downloadFile?: () => void;
 }
@@ -30,7 +31,7 @@ interface OrderTypeConfig {
 }
 
 export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
-  orderType,
+  type,category,
   fileDateTime,
   downloadFile,
 }) => {
@@ -71,7 +72,7 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
       iconLeft={<CustomSvg svg={config.svg} colors={{ fill: theming?.text }} />}
       iconRight={
         config.svgRight ? (
-          orderType !== OrderImportSourceEnum.MANUAL && fileDateTime ? (
+          type !== OrderImportSourceEnum.MANUAL && fileDateTime ? (
             <CustomPopUp
               icon={
                 <CustomSvg
