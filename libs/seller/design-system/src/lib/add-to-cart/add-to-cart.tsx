@@ -203,7 +203,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   );
 
   const handleKeyPress = (e: any) => {
-    setTabInput(false)
+    setTabInput(false);
     if (e.nativeEvent.key === 'Enter') {
       updateQuantity(Number(quantity));
     } else if (e.nativeEvent.key === 'ArrowUp') {
@@ -220,7 +220,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         'escape'
       );
     } else if (e.shiftKey && e.nativeEvent.key === 'Tab') {
-      setTabInput(true)
+      setTabInput(true);
       e.nativeEvent.preventDefault();
       inputRef.current?.blur();
       keyboardItemMetaData?.keyboardCallback(
@@ -228,7 +228,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         'shiftTab'
       );
     } else if (e.nativeEvent.key === 'Tab') {
-      setTabInput(true)
+      setTabInput(true);
       e.nativeEvent.preventDefault();
       inputRef.current?.blur();
       keyboardItemMetaData?.keyboardCallback(
@@ -247,7 +247,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   const handleClick = () => {
     keyboardItemMetaData?.keyboardCallback(
-      keyboardItemMetaData?.keyboardListIndex, 'click'
+      keyboardItemMetaData?.keyboardListIndex,
+      'click'
     );
     setIsEdit(true);
   };
@@ -311,7 +312,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     if (keyboardItemMetaData?.keyboardAddToCart) {
       if (product.quantity === 0) {
         sendPostRequest(minOrderQty);
-        console.log("enter press from addtocart")
       }
     }
     setKeyboardAddToCart(keyboardItemMetaData?.keyboardAddToCart);
@@ -326,6 +326,14 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       setIsEdit(false);
     }
   }, [keyboardItemMetaData?.keyboardEditQty]);
+
+  useEffect(()=>{
+    if(keyboardItemMetaData?.keyboardEditQty){
+      setQuantity(product?.quantity);
+      inputRef.current?.focus();
+      setIsEdit(true);
+    }
+  }, [product?.quantity])
 
   return product.quantity === 0 ? (
     <View style={{ alignItems: 'flex-start' }}>
