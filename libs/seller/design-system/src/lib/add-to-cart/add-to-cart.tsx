@@ -241,12 +241,12 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   };
 
   const handleClick = () => {
-    console.log("clicked")
+    console.log('clicked');
     keyboardItemMetaData?.keyboardCallback(
-      keyboardItemMetaData?.keyboardListIndex,
-      'click'
+      keyboardItemMetaData?.keyboardListIndex, 'click'
     );
-  }
+    setIsEdit(true);
+  };
 
   const handleBlur = () => {
     updateQuantity(Number(quantity));
@@ -254,7 +254,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       keyboardItemMetaData?.keyboardListIndex,
       'blur'
     );
-  }
+  };
 
   useEffect(() => {
     if (
@@ -315,7 +315,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       inputRef.current?.blur();
       setIsEdit(false);
     }
-  }, [keyboardItemMetaData?.keyboardEditQty])
+  }, [keyboardItemMetaData?.keyboardEditQty]);
 
   return product.quantity === 0 ? (
     <View style={{ alignItems: 'flex-start' }}>

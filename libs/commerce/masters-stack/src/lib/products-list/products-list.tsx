@@ -19,6 +19,7 @@ import {
   ProductVariants,
   getActivePOOrderLines,
   POLineData,
+  getSearchActive,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -59,50 +60,54 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const containerRef = useRef<any>(null);
   const listItemRefs = useRef<any[]>([]);
   const [currentActiveIndex, setCurrentActiveIndex] = useState(0);
+  const isSearchActive = useAppSelector(getSearchActive);
 
-  useKeyPress(
-    ['ArrowUp', 'ArrowDown', 'Enter', 'Backspace', 'Tab'],
-    (event: KeyboardEvent) => {
-      const container = containerRef.current;
+  if (!isSearchActive) {
+    useKeyPress(
+      ['ArrowUp', 'ArrowDown', 'Enter', 'Backspace', 'Tab'],
+      (event: KeyboardEvent) => {
+        // Product list handler
+        const container = containerRef.current;
 
-      if (container) {
-        let newCurrentIndex = currentActiveIndex;
+        if (container) {
+          let newCurrentIndex = currentActiveIndex;
 
-        if (event.code === 'ArrowUp') {
-          if (currentActiveIndex !== 0) {
-            newCurrentIndex = Math.max(currentActiveIndex - 1, 0);
-            let tempArr = keyboardItemMetaData.slice();
+          if (event.code === 'ArrowUp') {
+            if (currentActiveIndex !== 0) {
+              newCurrentIndex = Math.max(currentActiveIndex - 1, 0);
+              let tempArr = keyboardItemMetaData?.slice();
+              if (tempArr) {
+                tempArr[newCurrentIndex].keyboardEditQty = true;
+              }
+              setSearchItemMetaData(tempArr);
+              scrollToItem(newCurrentIndex);
+            }
+          } else if (event.code === 'ArrowDown') {
+            newCurrentIndex = Math.min(
+              currentActiveIndex + 1,
+              (data?.length ?? 0) - 1
+            );
+            let tempArr = keyboardItemMetaData?.slice();
             if (tempArr) {
               tempArr[newCurrentIndex].keyboardEditQty = true;
             }
             setSearchItemMetaData(tempArr);
             scrollToItem(newCurrentIndex);
+          } else if (event.code === 'Enter') {
+            let tempArr = keyboardItemMetaData?.slice();
+            if (tempArr) {
+              tempArr[currentActiveIndex].keyboardAddToCart = true;
+            }
+            setSearchItemMetaData(tempArr);
+          } else if (event.code === 'Tab') {
+            event.stopPropagation();
+            event.preventDefault();
           }
-        } else if (event.code === 'ArrowDown') {
-          newCurrentIndex = Math.min(
-            currentActiveIndex + 1,
-            (data?.length ?? 0) - 1
-          );
-          let tempArr = keyboardItemMetaData.slice();
-          if (tempArr) {
-            tempArr[newCurrentIndex].keyboardEditQty = true;
-          }
-          setSearchItemMetaData(tempArr);
-          scrollToItem(newCurrentIndex);
-        } else if (event.code === 'Enter') {
-          let tempArr = keyboardItemMetaData.slice();
-          if (tempArr) {
-            tempArr[currentActiveIndex].keyboardAddToCart = true;
-          }
-          setSearchItemMetaData(tempArr);
-        } else if(event.code === 'Tab'){
-          event.stopPropagation();
-          event.preventDefault();
+          setCurrentActiveIndex(newCurrentIndex);
         }
-        setCurrentActiveIndex(newCurrentIndex);
       }
-    }
-  );
+    );
+  }
 
   const scrollToItem = (index: number) => {
     const listItemRef = listItemRefs.current[index];
@@ -123,33 +128,25 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       }
     }
   };
-  
 
-  const keyboardCallback = (
-    selectedIndex: number,
-    keyCombination?: string
-  ) => {
+  const keyboardCallback = (selectedIndex: number, keyCombination?: string) => {
     setSearchItemMetaData((prevState) => {
       let tempArr = prevState;
-      tempArr[selectedIndex].keyboardEditQty =
-        !tempArr[selectedIndex].keyboardEditQty;
       let newCurrentIndex = selectedIndex;
       if (keyCombination === 'tab') {
         newCurrentIndex = Math.min(selectedIndex + 1, (data?.length ?? 0) - 1);
+        tempArr[selectedIndex].keyboardEditQty = false;
         tempArr[newCurrentIndex].keyboardEditQty = true;
-      } else if(keyCombination === 'shiftTab'){
-        newCurrentIndex = Math.min(selectedIndex - 1, (data?.length ?? 0) - 1);
+      } else if (keyCombination === 'shiftTab') {
+        newCurrentIndex = Math.max(selectedIndex - 1, 0);
+        tempArr[selectedIndex].keyboardEditQty = false;
         tempArr[newCurrentIndex].keyboardEditQty = true;
-      } else if(keyCombination === 'delete'){
+      } else if (keyCombination === 'delete') {
         tempArr[newCurrentIndex].keyboardAddToCart = false;
-      } else if(keyCombination === 'escape'){
+      } else if (keyCombination === 'escape' || keyCombination === 'blur') {
         tempArr[newCurrentIndex].keyboardEditQty = false;
-      } else if(keyCombination === 'click'){
-        newCurrentIndex = selectedIndex;
+      } else if (keyCombination === 'click') {
         tempArr[newCurrentIndex].keyboardEditQty = true;
-      } else if(keyCombination === 'blur'){
-        newCurrentIndex = selectedIndex;
-        tempArr[newCurrentIndex].keyboardEditQty = false;
       }
       scrollToItem(newCurrentIndex);
       setCurrentActiveIndex(newCurrentIndex);
@@ -159,15 +156,17 @@ export const ProductsList: React.FC<ProductsListProps> = ({
 
   useEffect(() => {
     let tempArr: KeyboardItemMetaData[] = [];
-    data?.forEach((item, index) => {
-      tempArr.push({
-        keyboardAddToCart: false,
-        keyboardIsActive: false,
-        keyboardEditQty: false,
-        keyboardCallback: keyboardCallback,
-        keyboardListIndex: index,
+    if(data?.length){
+      data?.forEach((item, index) => {
+        tempArr.push({
+          keyboardAddToCart: false,
+          keyboardIsActive: false,
+          keyboardEditQty: false,
+          keyboardCallback: keyboardCallback,
+          keyboardListIndex: index,
+        });
       });
-    });
+    }
     setSearchItemMetaData(tempArr);
   }, [data]);
 
@@ -425,10 +424,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           : '-',
         packSize: product.packSize ?? '1',
         taxCategory: product.taxCategory.name,
-        addToCart: {
-          product: product,
-          keyboardItemMetaData: keyboardItemMetaData[index],
-        },
+        addToCart: isSearchActive
+          ? product
+          : {
+              product: product,
+              keyboardItemMetaData: keyboardItemMetaData[index],
+            },
       };
     });
   };
@@ -474,9 +475,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(data ?? [])}
-        containerRef={containerRef}
-        currentActiveIndex={currentActiveIndex}
-        listItemRefs={listItemRefs}
+        containerRef={isSearchActive ? null : containerRef}
+        currentActiveIndex={isSearchActive ? null : currentActiveIndex}
+        listItemRefs={isSearchActive ? null : listItemRefs}
       />
     </View>
   );

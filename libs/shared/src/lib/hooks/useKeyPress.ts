@@ -16,6 +16,7 @@ export const useKeyPress = (
   targetKeys: KeyType[],
   callback: (event: KeyboardEvent) => void
 ) => {
+  console.log("useKeyPress called")
   const callbackRef = useRef(callback);
 
   useEffect(() => {
@@ -32,7 +33,7 @@ export const useKeyPress = (
     [targetKeys]
   );
 
-  // console.log("activeHandler: ", activeHandler)
+  console.log("activeHandler: ", callbackRef.current)
 
   useEffect(() => {
     if(activeHandler){
