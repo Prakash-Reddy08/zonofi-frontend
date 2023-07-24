@@ -329,7 +329,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 if (_.isString(item)) {
                   return item === 'isSpecial'
                     ? getTag('Special Product', SVGS.Special)
-                    : getTag(item, item === 'New' ? SVGS.New : SVGS.Folder);
+                    : item.toLowerCase() === 'new' ? getTag(item, item.toLowerCase() === 'new' ? SVGS.New : SVGS.Folder) : null;
                 } else
                   return (
                     <OfferTooltip

@@ -8,7 +8,7 @@ export const customerProductConfig: Record<CustomerProductColumnKey, ColumnConfi
   },
   productTitle: { name: 'Product Title', field: 'multiLine' },
   pts: { name: 'PTS', sortField: 'price', alignment: 'flex-end' },
-  ptr: { name: 'PTR', alignment: 'flex-end' },
+  ptr: { name: 'PTR', alignment: 'flex-end', isVisible: false },
   currentStock: { name: 'Current Stock', alignment: 'flex-end' },
   cfaInventory: {
     name: 'CFA Inventory',
@@ -17,6 +17,6 @@ export const customerProductConfig: Record<CustomerProductColumnKey, ColumnConfi
   },
   margin: { name: 'Margin', alignment: 'flex-end' },
   packSize: { name: 'Pack Size', alignment: 'flex-end' },
-  scheme: { name: 'Scheme' },
+  scheme: { name: 'Scheme', isVisible: false },
   addToCart: { name: 'Action', field: 'addToCart' },
 };

@@ -10,14 +10,11 @@ export interface KeyboardItemMetaData {
 
 type KeyType = 'ArrowUp'| 'ArrowDown'| 'Enter'| 'Backspace' | 'Tab' | 'Escape' | 'Shift'
 
-let activeHandler: any = null;
-
 export const useKeyPress = (
   targetKeys: KeyType[],
   callback: (event: KeyboardEvent) => void,
   disable?: boolean
 ) => {
-  console.log('useKeyPress called');
   const callbackRef = useRef(callback);
 
   useEffect(() => {
@@ -26,9 +23,6 @@ export const useKeyPress = (
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
-      if (disable) {
-        return; // Do nothing if search is not active
-      }
       if (targetKeys.includes(event.key as KeyType)) {
         event.preventDefault();
         callbackRef.current(event);
@@ -37,17 +31,14 @@ export const useKeyPress = (
     [targetKeys]
   );
 
-  console.log('activeHandler: ', callbackRef.current);
-
   useEffect(() => {
-    if (activeHandler) {
-      document.removeEventListener('keydown', activeHandler);
-    }
-    document.addEventListener('keydown', handleKeyDown);
-    activeHandler = handleKeyDown;
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-    };
+    if(!disable){
+        document.addEventListener('keydown', handleKeyDown);
+        return () => {
+          document.removeEventListener('keydown', handleKeyDown);
+        };
+      }
+      return ()=>{}
   }, [handleKeyDown]);
 };
 

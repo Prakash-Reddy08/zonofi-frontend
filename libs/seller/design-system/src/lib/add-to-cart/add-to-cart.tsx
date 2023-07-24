@@ -94,7 +94,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   }, [fromCart, orderLines, selectedOrder]);
 
   const [quantity, setQuantity] = useState<number>(Number(product.quantity));
-
+  const [tabInput, setTabInput] = useState(false);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -201,6 +201,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   );
 
   const handleKeyPress = (e: any) => {
+    setTabInput(false)
     if (e.nativeEvent.key === 'Enter') {
       updateQuantity(Number(quantity));
     } else if (e.nativeEvent.key === 'ArrowUp') {
@@ -217,6 +218,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         'escape'
       );
     } else if (e.shiftKey && e.nativeEvent.key === 'Tab') {
+      setTabInput(true)
       e.nativeEvent.preventDefault();
       inputRef.current?.blur();
       keyboardItemMetaData?.keyboardCallback(
@@ -224,6 +226,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         'shiftTab'
       );
     } else if (e.nativeEvent.key === 'Tab') {
+      setTabInput(true)
       e.nativeEvent.preventDefault();
       inputRef.current?.blur();
       keyboardItemMetaData?.keyboardCallback(
@@ -241,7 +244,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   };
 
   const handleClick = () => {
-    console.log('clicked');
     keyboardItemMetaData?.keyboardCallback(
       keyboardItemMetaData?.keyboardListIndex, 'click'
     );
@@ -286,6 +288,10 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         })
       );
       setOpenWarningModal(false);
+      keyboardItemMetaData?.keyboardCallback(
+        keyboardItemMetaData?.keyboardListIndex,
+        'delete'
+      );
     } else if (response?.isError) {
       dispatch(
         showToast({
@@ -394,7 +400,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         >
           {isAllowedMultiplier && !response?.isLoading && baseUOM}
         </Text>
-        {isAllowedQnty && response?.isLoading && (
+        {isAllowedQnty && response?.isLoading && !tabInput && (
           <ActivityIndicator color={theme?.text.primary} size={16} />
         )}
         {/* {isAllowedMultiplier && (
