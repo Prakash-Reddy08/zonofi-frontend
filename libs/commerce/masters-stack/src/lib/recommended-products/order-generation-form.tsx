@@ -111,11 +111,10 @@ export const OrderGenerationForm = () => {
       <View style={styles.inputFields}>
         <Text
           style={{
-            flex: 1,
             color: theme.text.primary,
             fontFamily: theme.fontConfig.bold.fontFamily,
             fontSize: 16,
-            height: '90%',
+            width: '15%'
           }}
         >
           Get Recommended Products based on
@@ -127,7 +126,7 @@ export const OrderGenerationForm = () => {
           label="Sales Days"
           defaultValue="30 Days"
           style={{
-            flex: 1,
+            width: '15%'
           }}
           sx={sx}
         >
@@ -142,7 +141,7 @@ export const OrderGenerationForm = () => {
           required
           defaultValue="1.5"
           style={{
-            flex: 1,
+            width: '15%'
           }}
           sx={sx}
         ></TextField>
@@ -160,7 +159,7 @@ export const OrderGenerationForm = () => {
           label="CFA"
           select
           style={{
-            flex: 2,
+            width: '25%'
           }}
           InputLabelProps={{ shrink: true }}
           sx={sx}
@@ -175,7 +174,7 @@ export const OrderGenerationForm = () => {
           label="Division"
           select
           style={{
-            flex: 2,
+            width: '25%'
           }}
           sx={sx}
           InputLabelProps={{ shrink: true }}
@@ -203,7 +202,7 @@ export const OrderGenerationForm = () => {
           fontSize: 16,
         }}
         outerStyle={{
-          width: '9%',
+          width: '10%',
         }}
         style={{
           alignItems: 'center',
@@ -219,18 +218,16 @@ export const OrderGenerationForm = () => {
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    flex: 1,
-    paddingHorizontal: 20,
+    padding: 20,
     justifyContent: 'space-between',
     alignItems: 'center',
-    height: 65,
-    paddingVertical: 15,
+    gap: 10,
   },
   inputFields: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: 10,
-    width: '90%',
+    width: '80%',
   },
 });

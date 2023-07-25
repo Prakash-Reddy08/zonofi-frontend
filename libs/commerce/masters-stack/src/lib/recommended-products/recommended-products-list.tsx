@@ -90,7 +90,6 @@ export const RecommendedProductsList = () => {
   const columnConfig = useAppSelector(
     getConfigByTableKey('recommendedProducts')
   );
-  console.log('columnConfig ', columnConfig);
 
   const checkBoxCell = (productId: number) => {
     return(
@@ -178,13 +177,10 @@ export const RecommendedProductsList = () => {
   );
 
   return (
-    <View style={{ height: '100vh' }}>
       <AllInclusiveTable
         data={getRowCellDataMap(mockProductsData) ?? []}
         columns={columns}
       />
-      {/* Todo Recommended Product DetailModal */}
-    </View>
   );
 };
 

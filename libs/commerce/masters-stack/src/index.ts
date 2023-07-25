@@ -1,3 +1,4 @@
+export * from './lib/recommonded-checkout-button/recommonded-checkout-button';
 export * from './lib/orders-details-search-card/orders-details-search-card';
 export * from './lib/find-and-map-product/find-and-map-product';
 export * from './lib/poorder-search-card/poorder-search-card';

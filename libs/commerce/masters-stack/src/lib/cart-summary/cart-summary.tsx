@@ -23,6 +23,7 @@ export interface CartSummaryProps {
   selectedIds?: string[];
   orderType?: OrderImportSourceEnum;
   orderData?: PoFile[];
+  isRecommended?: boolean;
 }
 
 export const CartSummary: React.FC<CartSummaryProps> = ({
@@ -31,6 +32,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
   selectedIds,
   orderType,
   orderData,
+  isRecommended,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;

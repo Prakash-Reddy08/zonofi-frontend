@@ -21,7 +21,7 @@ const summaryProps = {
 
 export const RecommendedProducts = () => {
   return (
-    <View>
+    <>
       {/* Todo OrderGenerationForm */}
       {/* Todo Summary Header */}
       {/* Todo RecommendedProductsList */}
@@ -29,6 +29,6 @@ export const RecommendedProducts = () => {
       {/* @ts-ignore */}
       <CartSummary {...summaryProps} />
       <RecommendedProductsList/>
-    </View>
+    </>
   );
 };
