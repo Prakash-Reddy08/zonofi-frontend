@@ -7,7 +7,6 @@ export const recommendedProductsConfig: Record<
   checkbox: { name: '', isCheckboxField: true },
   skuCodeAndProductTitle: {
     name: 'SKU Code & Product Title',
-    isComponent: true,
   },
   savings: { name: 'S.Savings', sortField: 'savings', alignment: 'flex-end' },
   stock: { name: 'C.Stock', sortField: 'stock', alignment: 'flex-end' },
@@ -18,5 +17,5 @@ export const recommendedProductsConfig: Record<
   tax: { name: 'Tax', alignment: 'flex-end' },
   total: { name: 'Total', sortField: 'total', alignment: 'flex-end' },
   packSize: { name: 'Pck Size', alignment: 'flex-end' },
-  recommendedQty: { name: 'R.Qty', alignment: 'flex-end', isComponent: true },
+  recommendedQty: { name: 'R.Qty', alignment: 'flex-end' },
 };
